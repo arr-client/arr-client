@@ -1,13 +1,14 @@
 name: CI
+# Runs on pull requests and on the merge queue, which tests each one on top of the latest main before
+# merging it. Nothing here runs on main itself; cache.yml saves the caches there.
 on:
-  push:
-    branches: [main]
   pull_request:
+  merge_group:
 permissions:
   contents: read
 concurrency:
   group: ci-${{ github.ref }}
-  # A newer push replaces a pull request's run. Runs on main finish, so that they save the caches.
+  # A newer push replaces a pull request's run.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   repo-checks:
@@ -99,7 +100,7 @@ jobs:
           done
           # Renamed tests must not leave this step passing with nothing run.
           test "$ran" = 1
-  # The debug and the release build run side by side. The release one saves the caches on main.
+  # The debug and the release build run side by side.
   apk:
     runs-on: ubuntu-latest
     strategy:
@@ -118,10 +119,6 @@ jobs:
         uses: ./.github/actions/setup-flutter
         with:
           gradle: true
-      # Start a new Gradle cache with an empty build cache, so that it holds only what this build
-      # uses and does not grow with every save.
-      - if: matrix.mode == 'release' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.setup.outputs.gradle-hit != 'true'
-        run: rm -rf ~/.gradle/caches/build-cache-1
       - if: steps.changes.outputs.code == 'true'
         name: Fetch dependencies and generate code
         run: |
@@ -141,36 +138,6 @@ jobs:
       - if: steps.changes.outputs.code == 'true'
         name: Check that SQLite was compiled from source, not downloaded
         run: dart run tool/check_sqlite_source.dart --built=android
-      # The cache about to be saved has no transforms, and pull requests build debug from it too.
-      # This puts what a debug build needs into the build cache.
-      - if: matrix.mode == 'release' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.setup.outputs.gradle-hit != 'true'
-        name: Build debug as well, for the Gradle cache
-        run: cd apps/arr_client && flutter build apk --debug
-      # Caches are saved only by the steps below, and only from main.
-      - if: matrix.mode == 'release' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.setup.outputs.flutter-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ steps.setup.outputs.flutter-path }}
-          key: ${{ steps.setup.outputs.flutter-key }}
-      - if: matrix.mode == 'release' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.setup.outputs.pub-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ steps.setup.outputs.pub-path }}
-          key: ${{ steps.setup.outputs.pub-key }}
-      # The wrapper needs only the unpacked distribution, not the archive it came from. Transforms
-      # are a large part of the cache, and a build without them is no slower: Gradle makes them
-      # again, or takes them from the build cache.
-      - if: matrix.mode == 'release' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.setup.outputs.gradle-hit != 'true'
-        run: |
-          find ~/.gradle/wrapper/dists -name '*.zip' -delete
-          rm -rf ~/.gradle/caches/*/transforms
-      - if: matrix.mode == 'release' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.setup.outputs.gradle-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ steps.setup.outputs.gradle-key }}
   # The required check. It must run even when a job it needs failed or was cancelled: GitHub counts
   # a skipped required check as passed.
   flutter:
