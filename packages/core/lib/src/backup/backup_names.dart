@@ -12,22 +12,29 @@ typedef NamedRecord = ({String name, String? current});
 /// replaces another, then a new one.
 List<String> uniqueNames(List<NamedRecord> records, Iterable<String> taken) {
   final used = {for (final name in taken) name.toLowerCase()};
-  // The next number to try for a name, so that a file full of one name does
-  // not take quadratic time.
-  final next = <String, int>{};
+  // The next number to try after a stem, so that a file full of one name, or of
+  // names that are shortened to one, does not take quadratic time.
+  final next = <(int digits, String stem), int>{};
 
   String claim(String name) {
-    final key = name.toLowerCase();
-    if (used.add(key)) return name;
-    for (var number = next[key] ?? 2; ; number++) {
-      final suffix = ' ($number)';
-      // A name has at most 40 characters, counted in code points.
-      final base = String.fromCharCodes(name.runes.take(40 - suffix.length));
-      final candidate = '${base.trimRight()}$suffix';
-      if (used.add(candidate.toLowerCase())) {
-        next[key] = number + 1;
-        return candidate;
+    if (used.add(name.toLowerCase())) return name;
+    // By the digits of the number, which decide how much of the name is left:
+    // all names with the same stem then have the same candidates.
+    for (var digits = 1, first = 1; ; digits++, first *= 10) {
+      // A name has at most 40 characters, counted in code points. The suffix
+      // takes three besides the digits.
+      final stem = String.fromCharCodes(name.runes.take(40 - 3 - digits))
+          .trimRight();
+      final key = (digits, stem.toLowerCase());
+      var number = next[key] ?? (first == 1 ? 2 : first);
+      for (; number < first * 10; number++) {
+        final candidate = '$stem ($number)';
+        if (used.add(candidate.toLowerCase())) {
+          next[key] = number + 1;
+          return candidate;
+        }
       }
+      next[key] = number;
     }
   }
 

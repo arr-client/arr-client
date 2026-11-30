@@ -6,6 +6,7 @@ library;
 
 import 'dart:convert';
 
+import '../background/notification_event_type.dart';
 import '../instances/auth_kind.dart';
 import '../instances/credential.dart';
 import '../instances/instance_link.dart';
@@ -23,12 +24,8 @@ import '../preferences/library_view.dart';
 import '../preferences/preferences_json.dart';
 
 /// The event types of data-model.md NotificationSubscription.
-const subscriptionEventTypes = {
-  'imported',
-  'downloadProblem',
-  'healthIssue',
-  'pendingRequest',
-  'ownRequestUpdate',
+final subscriptionEventTypes = {
+  for (final type in NotificationEventType.values) type.name,
 };
 
 /// The libraries a view is saved for, each named by the kind of its top-level
@@ -211,8 +208,7 @@ final class _Reader {
   BackupInstance _instance(Map<String, Object?> json) {
     final serviceType = _as<String>(json['serviceType']);
     final module = _modules[serviceType] ?? _refuse();
-    final url = Uri.tryParse(_as<String>(json['url'])) ?? _refuse();
-    if (!isValidInstanceUrl(url)) _refuse();
+    final url = _address(_as<String>(json['url']));
     // The form offers no others.
     final authKind =
         AuthKind.values.asNameMap()[_as<String>(json['authKind'])] ?? _refuse();
@@ -236,6 +232,21 @@ final class _Reader {
       createdAt: _date(json['createdAt']),
       credential: _credential(json['credential'], module, authKind),
     );
+  }
+
+  Uri _address(String text) {
+    // Not `Uri.tryParse`, which throws for some inputs all the same, as can
+    // the getters of what it returns. Their errors quote the text.
+    try {
+      final url = Uri.parse(text);
+      return isValidInstanceUrl(url) ? url : _refuse();
+    } on FormatException {
+      // Such as a port too large for an integer.
+      _refuse();
+    } on RangeError {
+      // Such as an unfinished address in brackets.
+      _refuse();
+    }
   }
 
   String _id(Object? value) {
