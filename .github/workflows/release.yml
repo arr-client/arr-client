@@ -1,6 +1,5 @@
 name: Release
-# Before tagging vX.Y.Z, set "version: X.Y.Z+N" in apps/arr_client/pubspec.yaml with a higher N.
-# Pre-releases use X.Y.Z-beta.1+N and tag vX.Y.Z-beta.1.
+# Push a tag to release: vX.Y.Z, or vX.Y.Z-beta.N for a pre-release. The tag sets the app version.
 on:
   push:
     tags: ["v*.*.*"]
@@ -15,7 +14,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Check the version
+      - name: Take the version from the tag
+        id: version
         run: python3 .github/scripts/check_version.py "$GITHUB_REF_NAME"
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
@@ -47,9 +47,13 @@ jobs:
             "${KEY_PASSWORD//\\/\\\\}" \
             > apps/arr_client/android/key.properties
       - name: Build
+        env:
+          BUILD_NAME: ${{ steps.version.outputs.name }}
+          BUILD_NUMBER: ${{ steps.version.outputs.build }}
         run: |
           cd apps/arr_client
-          flutter build apk --release --split-per-abi
+          flutter build apk --release --split-per-abi \
+            --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER"
           cd build/app/outputs/flutter-apk
           sha256sum ./*-release.apk > SHA256SUMS
       # Nothing after the build needs the key, also when the build failed.

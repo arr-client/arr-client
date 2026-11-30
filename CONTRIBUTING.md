@@ -179,10 +179,10 @@ sanitized first. If you paste logs into an issue, check them for keys.
 
 ## Releases
 
-Maintainers set `version: X.Y.Z+N` in `apps/arr_client/pubspec.yaml` (N always higher than the last
-release), merge, then push tag `vX.Y.Z`. The release workflow refuses a mismatch. A pre-release uses
-`version: X.Y.Z-beta.1+N` with tag `vX.Y.Z-beta.1`; the `-` is what marks the GitHub release as a
-pre-release.
+Maintainers push a tag on `main`: `vX.Y.Z`, or `vX.Y.Z-beta.N` for a pre-release (the `-` is what
+marks the GitHub release as one). Nothing has to be committed first: the release workflow takes the
+version name and the Android version code from the tag, and refuses a tag that is not higher than
+every earlier one. The `version` in `apps/arr_client/pubspec.yaml` is only for local builds.
 
 The workflow signs the APKs with the key in the secrets of the `release` environment:
 `ANDROID_KEYSTORE_BASE64` (the keystore file in base64), `ANDROID_STORE_PASSWORD`,
