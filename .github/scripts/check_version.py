@@ -1,29 +1,56 @@
-"""Fail a release unless the app version matches the tag and the build number increases."""
-import pathlib
+"""Take the app version of a release from its tag, and require it to be higher than earlier ones.
+
+Tags are vX.Y.Z, or vX.Y.Z-beta.N for a pre-release. The tag alone sets the version name and the
+build number (Android's version code); nothing has to be committed before tagging.
+"""
+import os
 import re
 import subprocess
 import sys
 
-PUBSPEC = "apps/arr_client/pubspec.yaml"
+TAG = re.compile(r"v(0|[1-9]\d*)\.(0|[1-9]\d?)\.(0|[1-9]\d?)(?:-beta\.([1-9]\d?))?\Z")
+# The build number leaves two digits for the beta, and 99 for the final release, so that every beta
+# of a version comes before the version itself.
+FINAL = 99
 
 
-def parse(text):
-    match = re.search(r"^version:\s*([^+\s]+)\+(\d+)\s*$", text, re.M)
+def parse(tag):
+    """The version name and build number of `tag`, or None if it is not a release tag."""
+    match = TAG.match(tag)
     if not match:
-        sys.exit(f"{PUBSPEC} needs 'version: X.Y.Z+N'")
-    return match.group(1), int(match.group(2))
+        return None
+    major, minor, patch = (int(part) for part in match.group(1, 2, 3))
+    beta = int(match.group(4)) if match.group(4) else FINAL
+    # Android's highest version code is 2,100,000,000, and Flutter adds up to 4000 per ABI.
+    if major > 2000 or (match.group(4) and beta >= FINAL):
+        return None
+    return tag[1:], major * 1_000_000 + minor * 10_000 + patch * 100 + beta
 
 
-tag = sys.argv[1]
-name, build = parse(pathlib.Path(PUBSPEC).read_text(encoding="utf-8"))
-if tag != f"v{name}":
-    sys.exit(f"tag {tag} does not match app version {name}")
+def release(tag, tags):
+    """The version of `tag`, refused unless its build number is above that of every other tag."""
+    version = parse(tag)
+    if version is None:
+        raise ValueError(f"tag {tag} is not vX.Y.Z or vX.Y.Z-beta.N (Y, Z up to 99, N up to 98)")
+    for other in tags:
+        earlier = parse(other)
+        if other != tag and earlier is not None and earlier[1] >= version[1]:
+            raise ValueError(f"{tag} is not higher than the existing tag {other}")
+    return version
 
-tags = subprocess.run(["git", "tag", "--list", "v*"], check=True, capture_output=True, text=True)
-for old in tags.stdout.split():
-    if old == tag:
-        continue
-    shown = subprocess.run(["git", "show", f"{old}:{PUBSPEC}"], capture_output=True, text=True)
-    if shown.returncode == 0 and parse(shown.stdout)[1] >= build:
-        sys.exit(f"build number {build} is not higher than the one in {old}")
-print(f"Releasing {name}, build {build}.")
+
+def main():
+    listed = subprocess.run(["git", "tag", "--list", "v*"], check=True, capture_output=True, text=True)
+    try:
+        name, build = release(sys.argv[1], listed.stdout.split())
+    except ValueError as error:
+        sys.exit(str(error))
+    print(f"Releasing {name}, build {build}.")
+    output = os.environ.get("GITHUB_OUTPUT")
+    if output:
+        with open(output, "a", encoding="utf-8") as file:
+            file.write(f"name={name}\nbuild={build}\n")
+
+
+if __name__ == "__main__":
+    main()

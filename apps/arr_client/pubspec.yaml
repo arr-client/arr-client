@@ -2,7 +2,7 @@ name: arr_client
 description: Mobile companion app for self-hosted media services.
 publish_to: none
 resolution: workspace
-# release.yml checks this against the tag.
+# For local builds only: a release takes its version from the git tag (release.yml).
 version: 0.0.0+1
 
 environment:

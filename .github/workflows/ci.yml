@@ -18,6 +18,8 @@ jobs:
           persist-credentials: false
       - name: Check repository files
         run: python3 .github/scripts/check_repo.py
+      - name: Test the release version script
+        run: python3 -m unittest discover -s .github/scripts -p "test_*.py"
   # In two shards that run side by side. "app" also holds the checks that run once for the whole
   # repository. Together they test every directory under apps/ and packages/.
   analyze-test:
