@@ -27,6 +27,8 @@ class SubtitlesScreen extends StatelessWidget {
         appBar: AppBar(
           title: Text(name),
           bottom: TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
             tabs: [
               for (final tab in SubtitleTab.values)
                 Tab(

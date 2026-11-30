@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:bazarr/bazarr_module.dart';
 import 'package:core/core.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -388,4 +389,21 @@ void main() {
       semantics.dispose();
     });
   }
+
+  testWidgets('shows the whole of each tab label at large text', (
+    tester,
+  ) async {
+    await _open(tester, _main, size: const Size(320, 640), textScale: 2);
+
+    for (final label in const ['Wanted', 'History', 'Browse']) {
+      final text = tester.renderObject<RenderParagraph>(
+        find.descendant(of: find.text(label), matching: find.byType(RichText)),
+      );
+      expect(
+        text.size.width,
+        greaterThanOrEqualTo(text.getMaxIntrinsicWidth(double.infinity)),
+        reason: label,
+      );
+    }
+  });
 }

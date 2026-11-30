@@ -56,6 +56,8 @@ class _IndexerScreenState extends ConsumerState<IndexerScreen> {
         appBar: AppBar(
           title: Text(widget.name),
           bottom: TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
             tabs: [
               Tab(text: strings.searchTab),
               Tab(text: strings.indexersTab),
