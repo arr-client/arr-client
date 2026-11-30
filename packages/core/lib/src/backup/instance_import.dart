@@ -10,9 +10,12 @@ final class InstanceImport {
     required this.nameInFile,
     required this.action,
     required this.url,
+    required this.hasCredential,
     this.previousUrl,
     this.certPin,
     this.customCa,
+    this.previousCertPin,
+    this.previousCustomCa,
   });
 
   /// The instance's id.
@@ -41,4 +44,14 @@ final class InstanceImport {
 
   /// The certificate authority the file would make the app trust, PEM.
   final String? customCa;
+
+  /// The certificate fingerprint trusted now, if the instance is replaced.
+  final String? previousCertPin;
+
+  /// The certificate authority trusted now, if the instance is replaced, PEM.
+  final String? previousCustomCa;
+
+  /// Whether the file carries sign-in details, which are then used in place of
+  /// any saved here.
+  final bool hasCredential;
 }

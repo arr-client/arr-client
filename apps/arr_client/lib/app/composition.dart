@@ -9,6 +9,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../features/settings/backup/setup_documents.dart';
 import 'background/device_notifications.dart';
 import 'background/notification_service.dart';
 import 'background/periodic_check.dart';
@@ -63,6 +64,7 @@ final class AppServices {
     required NetworkConnectivity connectivity,
     required this.localNetwork,
     required this.sharer,
+    required this.documents,
     required Future<Directory> Function() cacheDirectory,
     required DeviceNotifications notifications,
     required PeriodicCheck periodicCheck,
@@ -80,6 +82,14 @@ final class AppServices {
       navigator: navigator,
       log: log,
       localNetwork: localNetwork,
+    );
+    backup = SetupBackup(
+      database: database,
+      profiles: profiles,
+      preferences: preferences,
+      secrets: secrets,
+      log: log,
+      modules: modules.modules,
     );
     prober = InstanceProber(
       registry: registry,
@@ -114,6 +124,7 @@ final class AppServices {
     DeviceNotifications notifications = const NoNotifications(),
     PeriodicCheck periodicCheck = const NoPeriodicCheck(),
     bool inBackground = false,
+    SetupDocuments documents = const SystemSetupDocuments(),
   }) async {
     final log = DiagnosticLog();
     final registered = ModuleRegistry(modules ?? serviceModules());
@@ -136,6 +147,7 @@ final class AppServices {
       connectivity: connectivity,
       localNetwork: localNetwork,
       sharer: sharer,
+      documents: documents,
       cacheDirectory: cacheDirectory,
       notifications: notifications,
       periodicCheck: periodicCheck,
@@ -164,6 +176,9 @@ final class AppServices {
   /// The system's share sheet.
   final TextSharer sharer;
 
+  /// The system's document screens, for setup files.
+  final SetupDocuments documents;
+
   /// The user's preferences.
   final PreferencesRepository preferences;
 
@@ -187,6 +202,9 @@ final class AppServices {
 
   /// Notifications: permission, subscriptions and taps.
   late final NotificationService notifications;
+
+  /// Exports and imports the setup.
+  late final SetupBackup backup;
 
   /// The preferences as last read.
   var currentPreferences = const Preferences();

@@ -220,6 +220,53 @@ void main() {
 
       expect(preview.instances.single.previousUrl, local.url);
     });
+
+    test(
+      'what is trusted now and whether the file has sign-in details',
+      () async {
+        final local = await device.add('Movies', certPin: pin, customCa: ca);
+        Map<String, Object?> replacing(Map<String, Object?>? credential) =>
+            payload(
+              profiles: [
+                {'id': device.home, 'name': 'Default', 'sortOrder': 0},
+              ],
+              instances: [
+                {
+                  ...instanceJson(
+                    2,
+                    'Movies',
+                    profile: 1,
+                    certPin: otherPin,
+                    credential: credential,
+                  ),
+                  'id': local.id,
+                  'profileId': device.home,
+                },
+                {
+                  ...instanceJson(3, 'New', profile: 1),
+                  'profileId': device.home,
+                },
+              ],
+            );
+
+        final plain = await device.preview(plainFile(replacing(null)));
+        final sealed = await device.preview(
+          await encryptedFile(replacing({'apiKey': apiKey})),
+          passphrase,
+        );
+
+        final [replaced, added] = plain.instances;
+        expect(replaced.previousCertPin, pin);
+        expect(replaced.previousCustomCa, ca);
+        expect(replaced.certPin, otherPin);
+        expect(replaced.customCa, isNull);
+        expect(replaced.hasCredential, isFalse);
+        expect(added.previousCertPin, isNull);
+        expect(added.previousCustomCa, isNull);
+        expect(sealed.instances.first.hasCredential, isTrue);
+        expect(sealed.instances.last.hasCredential, isFalse);
+      },
+    );
   });
 
   test('what the file does not name is kept', () async {

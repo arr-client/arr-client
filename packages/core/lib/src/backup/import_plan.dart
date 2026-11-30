@@ -129,6 +129,9 @@ final class ImportPlan implements ImportPreview {
               : Uri.parse(row.url),
           certPin: instance.certPin,
           customCa: instance.customCa,
+          previousCertPin: row?.certPin,
+          previousCustomCa: row?.customCa,
+          hasCredential: instance.credential != null,
         ),
       );
     }

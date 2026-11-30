@@ -69,6 +69,13 @@ class SettingsScreen extends ConsumerWidget {
               ClearCacheTile(contentPadding: padding),
               ListTile(
                 contentPadding: padding,
+                leading: const Icon(Icons.import_export),
+                title: Text(strings.backupTitle),
+                subtitle: Text(strings.backupSummary),
+                onTap: () => context.go(backupLocation),
+              ),
+              ListTile(
+                contentPadding: padding,
                 leading: const Icon(Icons.article_outlined),
                 title: Text(strings.diagnosticLog),
                 subtitle: Text(strings.diagnosticLogSummary),

@@ -14,6 +14,7 @@ import '../../features/onboarding/service_picker_screen.dart';
 import '../../features/search/add/add_screen.dart';
 import '../../features/search/add_request.dart';
 import '../../features/search/search_screen.dart';
+import '../../features/settings/backup/backup_screen.dart';
 import '../../features/settings/diagnostics/diagnostic_log_screen.dart';
 import '../../features/settings/instances/instances_screen.dart';
 import '../../features/settings/instances/links.dart';
@@ -95,6 +96,10 @@ GoRouter createRouter(ModuleRegistry modules) {
                       : MorePage(entry: entry),
                   routes: [
                     if (entry == MoreEntry.settings) ...[
+                      GoRoute(
+                        path: backupPath,
+                        builder: (context, state) => const BackupScreen(),
+                      ),
                       GoRoute(
                         path: diagnosticLogPath,
                         builder: (context, state) =>
