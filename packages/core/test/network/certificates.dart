@@ -38,6 +38,47 @@ enum TestCertificate {
     '7818468aa9633e86d39a16622cf821fcaf2778814bcddd005a9caede48097ea5',
   ),
 
+  chainCa(
+    'chain_ca',
+    '822b80f3d60ae4a50f0fbf13c6a074385fdeac8e3914b8a6ae77b469d2f59b3d',
+  ),
+  intermediate(
+    'int',
+    '7b53824d19fec22f825e61a0c489904cf209424613ad552c180c6309517d94d3',
+  ),
+  intermediateExpired(
+    'int_expired',
+    'e45514cb3272f07d1f041392af3a60df799c60f591018ea2696777987cdcb59c',
+  ),
+  intermediateNotCa(
+    'int_not_ca',
+    'f548f4966ea1f76be81bc0d67324b40cc2f7affdf21aeb1a07542b34627d1d24',
+  ),
+  intermediateImpostor(
+    'int_impostor',
+    'a732535d841014f6f1a721e26f4dbfdf48300f643163a62e008adf906928505a',
+  ),
+
+  /// Signed by [intermediate], and in order.
+  leafChain(
+    'leaf_chain',
+    '573323b195e011e86d04126014c48efa7a821ca3425de2ba04d52b4e4d63442c',
+  ),
+
+  /// Not valid yet.
+  leafFuture(
+    'leaf_future',
+    '24489c514a786fa10ffaeb6028f128c2c0ce8f2b59f2820597d0146aaec717e5',
+  ),
+  leafExpiredIntermediate(
+    'leaf_expired_intermediate',
+    'a52e410b601e9eb05e96187f4d89c40ce7e9b8d644b672b94704ea73cac73ae8',
+  ),
+  leafNotCaIntermediate(
+    'leaf_not_ca_intermediate',
+    '0e22aab14ebe7251a8829cebf007ecaaed6b0987f6539d6a0cc9e3461aca21e3',
+  ),
+
   /// Expired, and for another host.
   selfSignedStale(
     'self_signed_stale',
@@ -55,8 +96,15 @@ enum TestCertificate {
   String get pem => File('$_directory/$file.pem').readAsStringSync();
 
   /// What a server presenting this certificate needs. With [withCa], it also
-  /// sends the issuing authority.
-  SecurityContext serverContext({bool withCa = false}) => SecurityContext()
-    ..useCertificateChainBytes(utf8.encode('$pem${withCa ? ca.pem : ''}'))
+  /// sends the issuing authority; [chain] is sent after the certificate.
+  SecurityContext serverContext({
+    bool withCa = false,
+    List<TestCertificate> chain = const [],
+  }) => SecurityContext()
+    ..useCertificateChainBytes(
+      utf8.encode(
+        [this, if (withCa) ca, ...chain].map((sent) => sent.pem).join(),
+      ),
+    )
     ..usePrivateKey('$_directory/$file.key');
 }

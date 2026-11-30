@@ -92,6 +92,49 @@ void main() {
     expect(server.bytes, isEmpty);
   });
 
+  test('is read from a server whose certificate became a valid one', () async {
+    final server = await TlsServer.start(TestCertificate.leaf.serverContext());
+    final loader = loaderFor(
+      settingsFor(
+        server.url(),
+        certPin: TestCertificate.selfSigned.sha256,
+        customCa: TestCertificate.ca.pem,
+      ),
+    );
+
+    // Answered `{}`, which is no picture.
+    await expectLater(
+      widthOf(loader.image(instanceImage('poster'))),
+      throwsA(anything),
+    );
+
+    expect(server.received, startsWith('GET /poster HTTP/1.1'));
+  });
+
+  for (final certificate in [
+    TestCertificate.selfSigned,
+    TestCertificate.leaf,
+    TestCertificate.leafExpired,
+    TestCertificate.leafFuture,
+    TestCertificate.leafWrongHost,
+    TestCertificate.leafExpiredIntermediate,
+  ]) {
+    test('is read once ${certificate.file} is accepted', () async {
+      final server = await TlsServer.start(certificate.serverContext());
+      final loader = loaderFor(
+        settingsFor(server.url(), certPin: certificate.sha256),
+      );
+
+      // Answered `{}`, which is no picture.
+      await expectLater(
+        widthOf(loader.image(instanceImage('poster'))),
+        throwsA(anything),
+      );
+
+      expect(server.received, startsWith('GET /poster HTTP/1.1'));
+    });
+  }
+
   test('is read from a server with the pinned certificate', () async {
     // A body of ASCII, as the server writes its answer as latin-1.
     final server = await TlsServer.start(

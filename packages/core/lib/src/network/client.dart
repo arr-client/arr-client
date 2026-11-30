@@ -48,10 +48,10 @@ const _attemptSteps = 10;
 /// names.
 ///
 /// Nothing is written to an https connection before its certificate has been
-/// accepted: against `certPin` alone if the settings have one, and else against
-/// the system's roots and `customCa`. A pin says which certificate to expect, so
-/// a send with one to an http address fails and sends nothing. An authority only
-/// adds trust, and is ignored there.
+/// accepted: it must be valid for the host under the system's roots and
+/// `customCa`, or be the one `certPin` names. A pin says that a certificate is
+/// expected, so a send with one to an http address fails and sends nothing. An
+/// authority only adds trust, and is ignored there.
 final class InstanceHttpClient implements ServiceHttpClient {
   /// A client of settings of the caller's choosing, loaded for every send.
   ///
@@ -229,11 +229,8 @@ final class InstanceHttpClient implements ServiceHttpClient {
   /// The client of the trust that [settings] ask for.
   Dio _clientFor(ConnectionSettings settings) {
     final certPin = settings.certPin;
-    // A pin alone decides, and http has no certificate: the authority is then
-    // not even read.
-    final customCa = certPin == null && settings.url.isScheme('https')
-        ? settings.customCa
-        : null;
+    // http has no certificate: the authority is then not even read.
+    final customCa = settings.url.isScheme('https') ? settings.customCa : null;
     return _clients[(certPin, customCa)] ??= _newDio(
       _timeout,
       newHttpClient(certPin: certPin, customCa: customCa),

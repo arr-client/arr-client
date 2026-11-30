@@ -194,6 +194,36 @@ _Element _only(List<_Element> elements) => elements.length == 1
     ? elements.first
     : throw const FormatException('Not one element');
 
+/// The DNS names and IP addresses among the subject alternative names of the
+/// certificate [der] (RFC 5280, section 4.2.1.6), or null if it cannot be read.
+({List<String> dnsNames, List<List<int>> ipAddresses})? readSubjectAltNames(
+  List<int> der,
+) {
+  try {
+    final certificate = _inside(_only(_elements(der)));
+    if (certificate.isEmpty) return null;
+    final dnsNames = <String>[];
+    final ipAddresses = <List<int>>[];
+    final signed = _inside(certificate.first);
+    for (final tagged in signed.where((element) => element.tag == 0xa3)) {
+      for (final extension in _inside(_only(_inside(tagged, 0xa3)))) {
+        final parts = _inside(extension);
+        if (parts.length < 2) return null;
+        if (parts.first.body.join('.') != '85.29.17') continue;
+        if (parts.last.tag != 0x04) return null;
+        for (final name in _inside(_only(_elements(parts.last.body)))) {
+          // dNSName [2] and iPAddress [7].
+          if (name.tag == 0x82) dnsNames.add(latin1.decode(name.body));
+          if (name.tag == 0x87) ipAddresses.add(name.body);
+        }
+      }
+    }
+    return (dnsNames: dnsNames, ipAddresses: ipAddresses);
+  } on FormatException {
+    return null;
+  }
+}
+
 /// Whether the extensions, tagged [3] among [rest], have basic constraints
 /// that say "CA".
 bool _isMarkedAuthority(Iterable<_Element> rest) {

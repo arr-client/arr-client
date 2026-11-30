@@ -39,6 +39,8 @@ File extension `.arrclient.json`, UTF-8 JSON.
 - Imported preferences replace the current ones. The preview says so and lists each setting that
   would change, including third-party artwork loading, before the user confirms.
 - Certificate pins and custom CA certificates are exported, and are listed in the import preview.
+  An imported pin means what an accepted one does (research R4): that certificate is accepted in
+  addition to those that validate normally.
 - Import rejects unknown `format` or newer `version`, files over 1 MiB, and kdf parameters above
   memoryKiB 131072 or iterations 10, parallelism other than 1, a salt other than 16 bytes or a nonce
   other than 12 bytes. Records are validated by the same rules as manual entry.

@@ -68,7 +68,7 @@ class CertificateTrustSection extends StatelessWidget {
         if (authority != null) ...[
           const SizedBox(height: 12),
           if (pin != null) ...[
-            FormNote(strings.trustPinComesFirst),
+            FormNote(strings.trustPinAndAuthority),
             const SizedBox(height: 12),
           ],
           switch (authority) {

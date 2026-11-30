@@ -6,8 +6,9 @@
 /// - `customCa` (PEM) is trusted in addition, for that client only, with the
 ///   usual checks of chain, host name and dates.
 /// - `certPin` is the SHA-256 of the DER form of the leaf certificate, 64
-///   lower-case hex digits. When set it alone decides, whatever the chain, host
-///   name, dates and `customCa` say.
+///   lower-case hex digits. That certificate is accepted whatever its chain,
+///   host name and dates. Any other is accepted only if it would be without the
+///   pin. The system's roots are covered by system_roots_test.dart.
 /// - A refused certificate gets no application byte: [CertificateChanged] when
 ///   a pin is set, else [CertificateUntrusted], each describing the leaf. This
 ///   holds for writes too, which are then not [OutcomeUnknown].
@@ -127,13 +128,56 @@ void main() {
       );
     });
 
-    test('refuses what the authority would accept', () async {
+    test(
+      'accepts another certificate that the authority vouches for',
+      () async {
+        final server = await _serving(TestCertificate.leaf);
+
+        await _accepted(
+          server,
+          certPin: TestCertificate.selfSigned.sha256,
+          customCa: TestCertificate.ca.pem,
+        );
+      },
+    );
+
+    for (final (name, certificate, authority) in [
+      ('of another authority', TestCertificate.leaf, TestCertificate.otherCa),
+      ('signed by itself', TestCertificate.selfSigned, TestCertificate.ca),
+      ('for another host', TestCertificate.leafWrongHost, TestCertificate.ca),
+      ('that has expired', TestCertificate.leafExpired, TestCertificate.ca),
+    ]) {
+      test('with an authority, refuses a certificate $name', () async {
+        final server = await _serving(certificate);
+
+        final failure = await _refused<CertificateChanged>(
+          server,
+          certPin: TestCertificate.selfSignedOther.sha256,
+          customCa: authority.pem,
+          method: HttpMethod.post,
+        );
+
+        expect(failure.certificate.sha256, certificate.sha256);
+      });
+    }
+
+    test('works beside an authority that cannot be read', () async {
+      final server = await _serving(TestCertificate.selfSigned);
+
+      await _accepted(
+        server,
+        certPin: TestCertificate.selfSigned.sha256,
+        customCa: 'not a certificate',
+      );
+    });
+
+    test('with an unreadable authority, still refuses another', () async {
       final server = await _serving(TestCertificate.leaf);
 
       await _refused<CertificateChanged>(
         server,
         certPin: TestCertificate.selfSigned.sha256,
-        customCa: TestCertificate.ca.pem,
+        customCa: 'not a certificate',
       );
     });
 

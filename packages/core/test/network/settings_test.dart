@@ -179,6 +179,42 @@ void main() {
     });
   }
 
+  for (final certificate in [
+    TestCertificate.leafExpired,
+    TestCertificate.leafFuture,
+    TestCertificate.leafWrongHost,
+    TestCertificate.leafNotCaIntermediate,
+  ]) {
+    test('uses ${certificate.file}, accepted when editing', () async {
+      final server = await TlsServer.start(certificate.serverContext());
+      final instance = await add(_draft(server.url()));
+      final client = clientOf(instance.id);
+      expectFailure<CertificateUntrusted>(await client.send(get()));
+
+      final edited = await repository.updateInstance(
+        instance.id,
+        _draft(server.url(), certPin: certificate.sha256),
+      );
+      expect(edited, isA<Ok<Instance, RuleViolation>>());
+
+      expectOk(await client.send(get()));
+      expect(server.received, contains(_oldKey));
+    });
+  }
+
+  // Nothing the user decided is changed because the server moved on.
+  test('keeps the saved pin when a valid certificate is presented', () async {
+    final server = await TlsServer.start(TestCertificate.leaf.serverContext());
+    final pin = TestCertificate.selfSigned.sha256;
+    final instance = await add(
+      _draft(server.url(), certPin: pin, customCa: TestCertificate.ca.pem),
+    );
+
+    expectOk(await clientOf(instance.id).send(get()));
+
+    expect((await repository.instance(instance.id))!.certPin, pin);
+  });
+
   test('a client follows an edit with its next request', () async {
     final instance = await add(_draft(oldServer.url()));
     final client = clientOf(instance.id);
