@@ -7,7 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../l10n/generated/seerr_localizations.dart';
+import '../routes.dart';
 import 'labels.dart';
+import 'manage/manage_rules.dart';
 import 'request_rules.dart';
 import 'seasons_controller.dart';
 import 'seerr_source.dart';
@@ -164,6 +166,27 @@ class _Title extends ConsumerWidget {
           ],
           ..._variant(context, offer, is4k: false),
           if (offer4k != null) ..._variant(context, offer4k, is4k: true),
+          // An issue is filed against the server's own record of the title.
+          if (user != null && mayReport(user) && title.mediaId != null) ...[
+            const SizedBox(height: 24),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: isStale
+                    ? null
+                    : () => unawaited(
+                        context.push<void>(
+                          ModuleRoute(
+                            instanceId: source.instanceId,
+                            path: titlePath(reportIssuePattern, title),
+                          ).location,
+                        ),
+                      ),
+                icon: const Icon(Icons.report_problem_outlined),
+                label: Text(strings.reportIssue),
+              ),
+            ),
+          ],
         ],
       ),
     );

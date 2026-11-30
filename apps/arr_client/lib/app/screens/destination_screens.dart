@@ -1,5 +1,5 @@
 /// The primary destinations. What is offered of each follows the profile's
-/// capabilities; not all of their content is built yet.
+/// capabilities.
 library;
 
 import 'dart:async';
@@ -146,7 +146,8 @@ class DiscoverScreen extends ConsumerWidget {
         for (final tab in tabs)
           switch (tab) {
             DiscoverTab.browse => const _BrowseTab(),
-            DiscoverTab.requests || DiscoverTab.issues => const _NotBuilt(),
+            DiscoverTab.requests ||
+            DiscoverTab.issues => _RequestServicesTab(tab: tab),
           },
       ],
     );
@@ -171,6 +172,38 @@ class _BrowseTab extends ConsumerWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push(provider.entryRoute().location),
             ),
+      ],
+    );
+  }
+}
+
+/// The request services whose requests or issues the identity may be offered;
+/// the lists are their modules' screens.
+class _RequestServicesTab extends ConsumerWidget {
+  const _RequestServicesTab({required this.tab});
+
+  final DiscoverTab tab;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scope = ref.watch(scopeProvider);
+    return ListView(
+      children: [
+        if (scope != null)
+          for (final (active, provider) in scope.providers(
+            CapabilityKind.request,
+          ))
+            if (offersTab(tab, active.permissions))
+              ListTile(
+                title: Text(active.instance.name),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(
+                  (tab == DiscoverTab.issues
+                          ? provider.issuesRoute()
+                          : provider.requestsRoute())
+                      .location,
+                ),
+              ),
       ],
     );
   }
@@ -324,15 +357,15 @@ class _Tabbed extends StatelessWidget {
   const _Tabbed({
     required this.title,
     required this.tabs,
+    required this.views,
     this.actions = const [],
-    this.views,
   });
 
   final String title;
   final List<String> tabs;
 
-  /// One for each of [tabs]; without them each says it is not built.
-  final List<Widget>? views;
+  /// One for each of [tabs].
+  final List<Widget> views;
   final List<Widget> actions;
 
   @override
@@ -358,22 +391,10 @@ class _Tabbed extends StatelessWidget {
             tabs: [for (final tab in tabs) Tab(text: tab)],
           ),
         ),
-        body: TabBarView(
-          children: views ?? [for (final _ in tabs) const _NotBuilt()],
-        ),
+        body: TabBarView(children: views),
       ),
     );
   }
-}
-
-class _NotBuilt extends StatelessWidget {
-  const _NotBuilt();
-
-  @override
-  Widget build(BuildContext context) => StateMessage(
-    icon: Icons.construction_outlined,
-    message: AppLocalizations.of(context).notBuilt,
-  );
 }
 
 class _Loading extends StatelessWidget {

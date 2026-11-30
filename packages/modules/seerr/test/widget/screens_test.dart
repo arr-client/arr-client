@@ -5,47 +5,12 @@
 import 'dart:async';
 
 import 'package:core/core.dart';
-import 'package:core/testing/allow_list.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:seerr/seerr_module.dart';
 import 'package:ui/ui.dart';
 
-import '../allow_list.dart';
 import '../contract/support.dart';
-
-/// Holds a request in [held] until its completer is.
-class _Server extends FakeSeerr {
-  final held = <String, Completer<void>>{};
-
-  @override
-  Future<Answer> send(ServiceRequest request) async {
-    final answer = await super.send(request);
-    await held['${request.method.name.toUpperCase()} ${request.path}']?.future;
-    return answer;
-  }
-}
-
-class _NoArtwork implements ArtworkLoader {
-  @override
-  ImageProvider<Object>? image(MediaImage image) => null;
-}
-
-class _Navigator extends Fake implements AppNavigator {}
-
-class _Cache extends Fake implements CacheScope {}
-
-class _Logger implements Logger {
-  @override
-  void log(
-    LogLevel level,
-    String message, {
-    Object? error,
-    StackTrace? stackTrace,
-  }) {}
-}
+import 'support.dart';
 
 /// A movie nobody has asked for.
 const _movie = 'seerr/titles/movie/19';
@@ -86,7 +51,7 @@ Map<String, Object?> _movieTitle({
     },
 };
 
-_Server _server({String me = _member}) => _Server()
+HeldServer _server({String me = _member}) => HeldServer()
   ..set('GET api/v1/auth/me', ok(fixture(me)))
   ..set('GET api/v1/user/2/quota', ok(fixture('quota_used')))
   ..set('GET api/v1/user/1/quota', ok(fixture('quota_used')))
@@ -101,101 +66,10 @@ _Server _server({String me = _member}) => _Server()
   )
   ..set('POST api/v1/request', answered(201, fixture('request_created_movie')));
 
-/// As saved after a probe that found [permissions].
-Instance _instance(Set<ServicePermission> permissions) {
-  final saved = instance(product: Product.seerr);
-  return Instance(
-    id: saved.id,
-    profileId: saved.profileId,
-    name: saved.name,
-    serviceType: saved.serviceType,
-    url: saved.url,
-    authKind: saved.authKind,
-    lastProbe: ProbeSnapshot(
-      product: Product.seerr.label,
-      version: Product.seerr.version,
-      capabilities: saved.lastProbe!.capabilities,
-      permissions: permissions,
-    ),
-    createdAt: saved.createdAt,
-    updatedAt: saved.updatedAt,
-  );
-}
-
-Future<GoRouter> _open(
-  WidgetTester tester,
-  FakeSeerr server, {
-  String at = 'seerr/discover',
-  Size size = const Size(400, 2000),
-  double textScale = 1,
-  Brightness brightness = Brightness.light,
-  Set<ServicePermission> permissions = const {ServicePermission.requestMovies},
-}) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-
-  final instanceContext = InstanceContext(
-    instance: _instance(permissions),
-    http: AllowListClient(allowList, server),
-    artwork: _NoArtwork(),
-    navigator: _Navigator(),
-    cache: _Cache(),
-    logger: _Logger(),
-  );
-  final module = SeerrModule();
-  final router = GoRouter(
-    initialLocation: '/instances/i1/$at',
-    routes: [
-      for (final screen in module.routes())
-        GoRoute(
-          path: '/instances/:instanceId/${screen.path}',
-          builder: (context, state) => screen.builder(
-            context,
-            instanceContext,
-            {...state.pathParameters, ...state.uri.queryParameters},
-          ),
-        ),
-    ],
-  );
-  addTearDown(router.dispose);
-  await tester.pumpWidget(
-    ProviderScope(
-      child: MaterialApp.router(
-        routerConfig: router,
-        theme: brightness == Brightness.light
-            ? ArrTheme.light()
-            : ArrTheme.dark(),
-        localizationsDelegates: const [
-          SeerrLocalizations.delegate,
-          ...uiLocalizationsDelegates,
-        ],
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child!,
-        ),
-      ),
-    ),
-  );
-  await tester.pumpAndSettle();
-  return router;
-}
-
-Future<void> _tap(WidgetTester tester, Finder finder) async {
-  await tester.tap(finder);
-  await tester.pumpAndSettle();
-}
-
-Finder _button(String label) => find.widgetWithText(FilledButton, label);
-
-bool _enabled(WidgetTester tester, String label) =>
-    tester.widget<FilledButton>(_button(label)).onPressed != null;
-
 void main() {
   group('discover', () {
     testWidgets('lists titles with their availability', (tester) async {
-      await _open(tester, _server());
+      await openSeerr(tester, _server());
 
       expect(find.text('Metropolis'), findsOneWidget);
       expect(find.text('Movie · 1968'), findsNWidgets(2));
@@ -212,10 +86,10 @@ void main() {
           json(_results([(21, 'Soon', 2)])),
         )
         ..set('GET api/v1/search', json(_results([(22, 'Found', 3)])));
-      await _open(tester, server);
+      await openSeerr(tester, server);
 
       await tester.ensureVisible(find.text('Upcoming movies'));
-      await _tap(tester, find.text('Upcoming movies'));
+      await tapOn(tester, find.text('Upcoming movies'));
       expect(find.text('Soon'), findsOneWidget);
       expect(find.text('Waiting for approval'), findsOneWidget);
 
@@ -233,7 +107,7 @@ void main() {
 
     testWidgets('reads the next page when asked', (tester) async {
       final server = _server();
-      await _open(tester, server);
+      await openSeerr(tester, server);
       server.set(
         'GET api/v1/discover/trending',
         json({
@@ -242,7 +116,7 @@ void main() {
         }),
       );
 
-      await _tap(tester, find.text('Show more'));
+      await tapOn(tester, find.text('Show more'));
 
       expect(server.reads('discover/trending').last.query['page'], ['2']);
       // The title on both pages is listed once.
@@ -253,10 +127,10 @@ void main() {
 
     testWidgets('keeps what it has when reading again fails', (tester) async {
       final server = _server();
-      await _open(tester, server);
+      await openSeerr(tester, server);
       server.set('GET api/v1/discover/trending', unsent(const Unreachable()));
 
-      await _tap(tester, find.byTooltip('Refresh'));
+      await tapOn(tester, find.byTooltip('Refresh'));
 
       expect(find.text('Metropolis'), findsOneWidget);
       expect(find.byType(StaleNotice), findsOneWidget);
@@ -266,7 +140,7 @@ void main() {
       final server = _server()
         ..set('GET api/v1/discover/trending', unsent(const Unreachable()));
 
-      await _open(tester, server);
+      await openSeerr(tester, server);
 
       expect(find.text('Retry'), findsOneWidget);
     });
@@ -276,13 +150,13 @@ void main() {
     testWidgets('opens from the list and offers what is permitted', (
       tester,
     ) async {
-      await _open(tester, _server());
+      await openSeerr(tester, _server());
 
-      await _tap(tester, find.text('Metropolis'));
+      await tapOn(tester, find.text('Metropolis'));
 
       expect(find.text('Movie · 1927'), findsOneWidget);
       expect(find.text('Standard'), findsOneWidget);
-      expect(_button('Request'), findsOneWidget);
+      expect(filledButton('Request'), findsOneWidget);
       expect(find.text('Request in 4K'), findsNothing);
     });
 
@@ -299,21 +173,21 @@ void main() {
             ),
           ),
         );
-      await _open(tester, server);
+      await openSeerr(tester, server);
       // A list says nothing of requests.
       expect(find.text('Request waiting for approval'), findsNothing);
-      await _tap(tester, find.text('Metropolis'));
+      await tapOn(tester, find.text('Metropolis'));
 
-      await _tap(tester, find.byType(BackButton));
+      await tapOn(tester, find.byType(BackButton));
 
       expect(find.text('Request waiting for approval'), findsOneWidget);
       expect(server.reads('discover/trending'), hasLength(1));
     });
 
     testWidgets('offers 4K to who may request it', (tester) async {
-      await _open(tester, _server(me: 'auth_me_admin'), at: _movie);
+      await openSeerr(tester, _server(me: 'auth_me_admin'), at: _movie);
 
-      expect(_button('Request'), findsOneWidget);
+      expect(filledButton('Request'), findsOneWidget);
       expect(
         find.widgetWithText(OutlinedButton, 'Request in 4K'),
         findsOneWidget,
@@ -334,11 +208,11 @@ void main() {
           ),
         );
 
-      await _open(tester, server, at: _movie);
+      await openSeerr(tester, server, at: _movie);
 
       expect(find.text('Waiting for approval'), findsOneWidget);
       expect(find.text('Request waiting for approval'), findsOneWidget);
-      expect(_button('Request'), findsNothing);
+      expect(filledButton('Request'), findsNothing);
       expect(find.text('Request in 4K'), findsOneWidget);
     });
 
@@ -346,10 +220,10 @@ void main() {
       final server = _server()
         ..set('GET api/v1/movie/19', json(_movieTitle(status: 6)));
 
-      await _open(tester, server, at: _movie);
+      await openSeerr(tester, server, at: _movie);
 
       expect(find.text('Blocklisted'), findsOneWidget);
-      expect(_button('Request'), findsNothing);
+      expect(filledButton('Request'), findsNothing);
     });
 
     testWidgets('offers nothing when permissions cannot be read', (
@@ -358,25 +232,25 @@ void main() {
       final server = _server()
         ..set('GET api/v1/auth/me', unsent(const Unreachable()));
 
-      await _open(tester, server, at: _movie);
+      await openSeerr(tester, server, at: _movie);
 
       expect(
         find.text('What you may request could not be checked.'),
         findsOneWidget,
       );
-      expect(_button('Request'), findsNothing);
+      expect(filledButton('Request'), findsNothing);
     });
 
     testWidgets('says that a title is gone', (tester) async {
       final server = _server()..set('GET api/v1/movie/19', answered(404, '{}'));
 
-      await _open(tester, server, at: _movie);
+      await openSeerr(tester, server, at: _movie);
 
       expect(find.byType(ItemGoneView), findsOneWidget);
     });
 
     testWidgets('a path that names no title says so', (tester) async {
-      await _open(tester, _server(), at: 'seerr/titles/person/1');
+      await openSeerr(tester, _server(), at: 'seerr/titles/person/1');
 
       expect(find.byType(ItemGoneView), findsOneWidget);
     });
@@ -384,8 +258,8 @@ void main() {
 
   group('request', () {
     Future<void> openRequest(WidgetTester tester, FakeSeerr server) async {
-      await _open(tester, server, at: _movie);
-      await _tap(tester, _button('Request'));
+      await openSeerr(tester, server, at: _movie);
+      await tapOn(tester, filledButton('Request'));
     }
 
     testWidgets('sends a movie once and shows its status', (tester) async {
@@ -393,9 +267,9 @@ void main() {
       await openRequest(tester, server);
       expect(find.text('2 of 2 used in the last 7 days'), findsOneWidget);
 
-      await tester.tap(_button('Request movie'));
+      await tester.tap(filledButton('Request movie'));
       await tester.pump();
-      expect(_enabled(tester, 'Sending request'), isFalse);
+      expect(filledEnabled(tester, 'Sending request'), isFalse);
       server.set(
         'GET api/v1/movie/19',
         json(
@@ -429,7 +303,7 @@ void main() {
         );
       await openRequest(tester, server);
 
-      await _tap(tester, _button('Request movie'));
+      await tapOn(tester, filledButton('Request movie'));
 
       expect(
         find.text(
@@ -438,7 +312,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(_enabled(tester, 'Request movie'), isTrue);
+      expect(filledEnabled(tester, 'Request movie'), isTrue);
     });
 
     testWidgets('asks before sending again after an unknown outcome', (
@@ -449,20 +323,20 @@ void main() {
       await openRequest(tester, server);
       final reads = server.reads('movie/19').length;
 
-      await _tap(tester, _button('Request movie'));
+      await tapOn(tester, filledButton('Request movie'));
 
       expect(find.textContaining('arrived. Check its status'), findsOneWidget);
       expect(server.reads('movie/19').length, greaterThan(reads));
       expect(server.writes, hasLength(1));
-      await _tap(tester, find.byIcon(Icons.close));
+      await tapOn(tester, find.byIcon(Icons.close));
 
-      await _tap(tester, _button('Request movie'));
+      await tapOn(tester, filledButton('Request movie'));
       expect(find.text('Send the request again?'), findsOneWidget);
-      await _tap(tester, find.text('Cancel'));
+      await tapOn(tester, find.text('Cancel'));
       expect(server.writes, hasLength(1));
 
-      await _tap(tester, _button('Request movie'));
-      await _tap(tester, _button('Send again'));
+      await tapOn(tester, filledButton('Request movie'));
+      await tapOn(tester, filledButton('Send again'));
       expect(server.writes, hasLength(2));
     });
 
@@ -472,17 +346,17 @@ void main() {
           'POST api/v1/request',
           answered(201, fixture('request_created_tv')),
         );
-      await _open(tester, server, at: _series);
-      await _tap(tester, _button('Request'));
+      await openSeerr(tester, server, at: _series);
+      await tapOn(tester, filledButton('Request'));
 
       expect(find.text('Season 1'), findsOneWidget);
       expect(find.text('Specials'), findsNothing);
-      expect(_enabled(tester, 'Choose seasons'), isFalse);
+      expect(filledEnabled(tester, 'Choose seasons'), isFalse);
 
-      await _tap(tester, find.text('All seasons'));
-      expect(_button('Request 2 seasons'), findsOneWidget);
-      await _tap(tester, find.text('Season 1'));
-      await _tap(tester, _button('Request 1 season'));
+      await tapOn(tester, find.text('All seasons'));
+      expect(filledButton('Request 2 seasons'), findsOneWidget);
+      await tapOn(tester, find.text('Season 1'));
+      await tapOn(tester, filledButton('Request 1 season'));
 
       expect(sent(server.writes.single), {
         'mediaType': 'tv',
@@ -504,10 +378,10 @@ void main() {
           'POST api/v1/request',
           answered(201, fixture('request_created_tv')),
         );
-      await _open(tester, server, at: _series);
-      await _tap(tester, _button('Request'));
+      await openSeerr(tester, server, at: _series);
+      await tapOn(tester, filledButton('Request'));
 
-      await _tap(tester, _button('Request 2 seasons'));
+      await tapOn(tester, filledButton('Request 2 seasons'));
 
       expect(sent(server.writes.single)['seasons'], [1, 2]);
     });
@@ -515,16 +389,16 @@ void main() {
     testWidgets('offers nothing where no season is left', (tester) async {
       final server = _server()..set('GET api/v1/tv/1100', ok(fixture('tv')));
 
-      await _open(tester, server, at: _series);
+      await openSeerr(tester, server, at: _series);
 
-      expect(_button('Request'), findsNothing);
+      expect(filledButton('Request'), findsNothing);
       expect(find.text('No season is left to request.'), findsOneWidget);
     });
 
     testWidgets('sends nothing where no season is left', (tester) async {
       final server = _server()..set('GET api/v1/tv/1100', ok(fixture('tv')));
 
-      await _open(tester, server, at: '$_series/request?is4k=false');
+      await openSeerr(tester, server, at: '$_series/request?is4k=false');
 
       expect(find.text('No season is left to request.'), findsOneWidget);
       expect(find.text('22 episodes · Requested'), findsNWidgets(2));
@@ -556,16 +430,16 @@ void main() {
             'POST api/v1/request',
             answered(201, fixture('request_created_tv')),
           );
-        await _open(tester, server, at: _series);
+        await openSeerr(tester, server, at: _series);
 
-        await _tap(
+        await tapOn(
           tester,
           is4k
               ? find.widgetWithText(OutlinedButton, 'Request in 4K')
-              : _button('Request'),
+              : filledButton('Request'),
         );
-        await _tap(tester, find.text('Season 2'));
-        await _tap(tester, _button('Request 1 season'));
+        await tapOn(tester, find.text('Season 2'));
+        await tapOn(tester, filledButton('Request 1 season'));
 
         expect(sent(server.writes.single)['seasons'], [2]);
         expect(sent(server.writes.single)['is4k'], is4k);
@@ -584,15 +458,15 @@ void main() {
           'POST api/v1/request',
           answered(201, fixture('request_created_tv')),
         );
-      await _open(tester, server, at: '$_series/request?is4k=false');
+      await openSeerr(tester, server, at: '$_series/request?is4k=false');
 
-      await _tap(tester, find.text('All seasons'));
-      expect(_button('Request 2 seasons'), findsOneWidget);
-      await _tap(tester, find.text('Specials'));
-      expect(_button('Request 3 seasons'), findsOneWidget);
-      await _tap(tester, find.text('All seasons'));
-      expect(_button('Request 1 season'), findsOneWidget);
-      await _tap(tester, _button('Request 1 season'));
+      await tapOn(tester, find.text('All seasons'));
+      expect(filledButton('Request 2 seasons'), findsOneWidget);
+      await tapOn(tester, find.text('Specials'));
+      expect(filledButton('Request 3 seasons'), findsOneWidget);
+      await tapOn(tester, find.text('All seasons'));
+      expect(filledButton('Request 1 season'), findsOneWidget);
+      await tapOn(tester, filledButton('Request 1 season'));
 
       expect(sent(server.writes.single)['seasons'], [0]);
     });
@@ -604,11 +478,11 @@ void main() {
       await openRequest(tester, server);
 
       expect(find.text('Movie requests'), findsNothing);
-      expect(_enabled(tester, 'Request movie'), isTrue);
+      expect(filledEnabled(tester, 'Request movie'), isTrue);
     });
 
     testWidgets('explains a request that is not offered', (tester) async {
-      await _open(tester, _server(), at: '$_movie/request?is4k=true');
+      await openSeerr(tester, _server(), at: '$_movie/request?is4k=true');
 
       expect(find.text('Your account may not request this.'), findsOneWidget);
       expect(find.byType(FilledButton), findsNothing);
@@ -616,9 +490,9 @@ void main() {
   });
 
   testWidgets('shows the quota', (tester) async {
-    await _open(tester, _server());
+    await openSeerr(tester, _server());
 
-    await _tap(tester, find.byTooltip('Request quota'));
+    await tapOn(tester, find.byTooltip('Request quota'));
 
     expect(find.text('Movie requests'), findsOneWidget);
     expect(find.text('2 of 2 used in the last 7 days'), findsOneWidget);
@@ -626,7 +500,7 @@ void main() {
   });
 
   testWidgets('offers no quota to who may request nothing', (tester) async {
-    await _open(tester, _server(), permissions: {});
+    await openSeerr(tester, _server(), permissions: {});
 
     expect(find.byTooltip('Request quota'), findsNothing);
   });
@@ -635,10 +509,10 @@ void main() {
     tester,
   ) async {
     final server = _server();
-    await _open(tester, server, textScale: 2);
+    await openSeerr(tester, server, textScale: 2);
     // With a notice above the list, too.
     server.set('GET api/v1/discover/trending', unsent(const Unreachable()));
-    await _tap(tester, find.byTooltip('Refresh'));
+    await tapOn(tester, find.byTooltip('Refresh'));
 
     tester.view
       ..physicalSize = const Size(800, 360)
@@ -655,7 +529,7 @@ void main() {
     testWidgets('fits a narrow screen with large text, $brightness', (
       tester,
     ) async {
-      final router = await _open(
+      final router = await openSeerr(
         tester,
         _server(me: 'auth_me_admin'),
         size: const Size(320, 640),

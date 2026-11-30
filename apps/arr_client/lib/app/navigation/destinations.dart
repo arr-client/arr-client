@@ -41,6 +41,15 @@ const _aboutIssues = {
   ServicePermission.manageIssues,
 };
 
+/// Whether an identity with [permissions] on a request service is offered what
+/// the Discover tab [tab] lists.
+bool offersTab(DiscoverTab tab, Set<ServicePermission> permissions) =>
+    switch (tab) {
+      DiscoverTab.browse => true,
+      DiscoverTab.requests => permissions.any(_aboutRequests.contains),
+      DiscoverTab.issues => permissions.any(_aboutIssues.contains),
+    };
+
 /// What of the navigation applies to one [ProfileScope].
 final class Navigation {
   /// Without a [scope], only what is always there.
@@ -67,8 +76,9 @@ final class Navigation {
       discoverTabs: [
         if (offered.contains(CapabilityKind.discovery)) ...[
           DiscoverTab.browse,
-          if (permissions.any(_aboutRequests.contains)) DiscoverTab.requests,
-          if (permissions.any(_aboutIssues.contains)) DiscoverTab.issues,
+          if (offersTab(DiscoverTab.requests, permissions))
+            DiscoverTab.requests,
+          if (offersTab(DiscoverTab.issues, permissions)) DiscoverTab.issues,
         ],
       ],
       activityTabs: [
