@@ -11,6 +11,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qbittorrent/qbittorrent_module.dart';
 import 'package:radarr/radarr_module.dart';
+import 'package:seerr/seerr_module.dart';
 
 import '../../app/support.dart';
 
@@ -213,6 +214,31 @@ void main() {
       QbittorrentModule(),
       AuthKind.userPassword,
       const Credential(username: 'admin', password: 'zq-pass-123456'),
+    );
+
+    expect(
+      failureOf(result),
+      isA<Unreachable>().having(
+        (e) => e.connectionFailed,
+        'no connection',
+        false,
+      ),
+    );
+    expect(requests, hasLength(1));
+  });
+
+  test('nor is one in the middle of a sign-in', () async {
+    // Seerr reads its public settings before it sends the sign-in.
+    answer = (request) async {
+      request.response.persistentConnection = false;
+      json(request, '{}');
+      await server.close();
+    };
+
+    final result = await run(
+      SeerrModule(),
+      AuthKind.userPassword,
+      const Credential(username: 'me@films.test', password: 'zq-pass-123456'),
     );
 
     expect(

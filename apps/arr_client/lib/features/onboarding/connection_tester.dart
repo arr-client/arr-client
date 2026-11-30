@@ -103,18 +103,20 @@ final class ConnectionTest {
             _log.addCredential(Credential(sessionCookie: value));
             credential = _withSession(credential, value);
           case Err(:final error):
-            return Err(_ofSignIn(error, http.status));
+            return Err(
+              _unlessConnected(_ofSignIn(error, http.status), connected),
+            );
         }
         if (_cancelled) return _abandoned;
       }
       final http = _StatusClient(_open(credential));
       final probe = await module.probe(_context(http));
-      // https did work, so that a later refusal is no reason to leave it.
-      if (probe case Err(error: Unreachable(connectionFailed: true))
-          when connected || http.connected) {
-        return const Err(Unreachable());
-      }
-      return probe;
+      return switch (probe) {
+        Ok() => probe,
+        Err(:final error) => Err(
+          _unlessConnected(error, connected || http.connected),
+        ),
+      };
     } catch (error) {
       // The type only: the text may quote an address or a secret.
       _log.log(
@@ -135,6 +137,16 @@ final class ConnectionTest {
         (OutcomeUnknown(), _) => const Unreachable(),
         _ => failure,
       };
+
+  /// If a request got through, https did work, so that a later connection that
+  /// fails is no reason to leave it.
+  static ServiceFailure _unlessConnected(
+    ServiceFailure failure,
+    bool connected,
+  ) => switch (failure) {
+    Unreachable(connectionFailed: true) when connected => const Unreachable(),
+    _ => failure,
+  };
 
   Future<bool> _mayUseNetwork(ExplainLocalNetwork explain) async {
     final host = input.url.host;
