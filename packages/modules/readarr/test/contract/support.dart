@@ -306,7 +306,17 @@ class FakeReadarr implements ServiceHttpClient {
         );
       case (HttpMethod.post, 'bookshelf'):
         return ok(jsonEncode(sentBody(request)), 202);
-      case (HttpMethod.put, 'book/monitor' || 'author/editor'):
+      case (HttpMethod.put, 'book/monitor'):
+        final sent = sentBody(request)! as Map<String, Object?>;
+        final ids = sent['bookIds']! as List<Object?>;
+        if (!ids.every((id) => books.any((book) => book['id'] == id))) {
+          return ok(
+            '{"message":"Expected query to return 1 rows but returned 0"}',
+            500,
+          );
+        }
+        return ok('[]', 202);
+      case (HttpMethod.put, 'author/editor'):
         return ok('[]', 202);
       case (HttpMethod.delete, 'queue/bulk' || 'blocklist/bulk'):
         return ok('{}');

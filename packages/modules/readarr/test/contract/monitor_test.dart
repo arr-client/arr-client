@@ -58,6 +58,20 @@ void main() {
       });
     }
 
+    // What the server says of an id it has no book for.
+    test('a book that is gone is not found and leaves the cache', () async {
+      final harness = Harness();
+      await ok(harness.library.children(authorRef(1)));
+      harness.server.books.removeWhere((book) => book['id'] == 8);
+
+      expect(
+        await failureOf(harness.library.setMonitored(book(), true)),
+        isA<NotFound>(),
+      );
+      expect(await harness.cache.entry(MediaKind.book, 8), isNull);
+      expect(await harness.cache.entry(MediaKind.author, 1), isNotNull);
+    });
+
     for (final (name, target) in [
       ('a movie', movie),
       ('a season', MediaTarget(authorRef(1), seasonNumber: 1)),

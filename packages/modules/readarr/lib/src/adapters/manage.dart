@@ -36,9 +36,11 @@ final class ReadarrLibraryWrites {
               ItemEdit(monitored: monitored),
             ),
           );
-        // The server accepts a book it does not have, so none is found gone.
         case MediaKind.book:
-          return _api.monitorBooks([ref.remoteId], monitored: monitored);
+          return _forgettingGone(
+            ref,
+            _api.monitorBooks([ref.remoteId], monitored: monitored),
+          );
         default:
       }
     }

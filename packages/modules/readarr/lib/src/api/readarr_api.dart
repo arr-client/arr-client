@@ -110,12 +110,14 @@ final class ReadarrApi {
     required int page,
   }) => shared.history(page: page, filter: _ofBook(bookId));
 
-  /// Turns monitoring of the books [ids] on or off.
+  /// Turns monitoring of the books [ids] on or off. A book the server does not
+  /// have is [NotFound].
   ServiceResult<void> monitorBooks(List<int> ids, {required bool monitored}) =>
       _write(
         HttpMethod.put,
         'book/monitor',
         body: JsonBody({'bookIds': ids, 'monitored': monitored}),
+        classify: _classifyByIds,
       );
 
   /// Has the books of the author [id] monitored as [monitor] says. An author
@@ -129,12 +131,7 @@ final class ReadarrApi {
       ],
       'monitoringOptions': {'monitor': monitor},
     }),
-    classify: (error) => switch (error.failure) {
-      _ when _saysNoSuchRecord(error) => const NotFound(),
-      // The path names no author, so this does not say that it is gone.
-      NotFound() => const ServerError(statusCode: 404),
-      final failure => failure,
-    },
+    classify: _classifyByIds,
   );
 
   /// Deletes the author or book at [path], such as `book/1`.
@@ -211,6 +208,14 @@ final class ReadarrApi {
     'bookId': ['$id'],
   };
 }
+
+/// The failure of a write whose body, not its path, names the records.
+ServiceFailure _classifyByIds(HttpError error) => switch (error.failure) {
+  _ when _saysNoSuchRecord(error) => const NotFound(),
+  // The path names no record, so this does not say that one is gone.
+  NotFound() => const ServerError(statusCode: 404),
+  final failure => failure,
+};
 
 // What the server says of an id it has no record for, where it looks up a list
 // of them.

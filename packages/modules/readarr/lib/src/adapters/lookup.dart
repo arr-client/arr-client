@@ -61,6 +61,10 @@ final class ReadarrLookupAdapter implements LookupProvider {
   /// does not have is made with the choices; one it has is sent as found, and
   /// of the choices only `searchNow` then applies.
   ///
+  /// After its first scan of a new author the server applies the author's
+  /// monitor option to the added book too, so `none`, `future`, `existing`,
+  /// `first` or `latest` can leave that book unmonitored.
+  ///
   /// An item the instance has is a [Conflict]. A root folder it no longer has
   /// is [Validation], and nothing is sent.
   @override
