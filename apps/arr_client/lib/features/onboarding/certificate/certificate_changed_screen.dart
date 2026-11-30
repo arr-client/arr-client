@@ -1,5 +1,5 @@
-/// A certificate other than the accepted one (FR-005): it may be a renewal or
-/// someone in between, and only the user can tell which.
+/// A certificate that is neither the accepted one nor valid (FR-005): it may be
+/// a renewal or someone in between, and only the user can tell which.
 library;
 
 import 'package:core/core.dart';
@@ -26,8 +26,7 @@ class CertificateChangedScreen extends StatelessWidget {
   /// The fingerprint that was accepted.
   final String? pinned;
 
-  /// An imported authority, which was to replace the accepted certificate, did
-  /// not vouch for this one.
+  /// An imported authority did not vouch for this certificate.
   final bool hasCustomCa;
 
   @override
@@ -42,6 +41,7 @@ class CertificateChangedScreen extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text(strings.certificateChangedCauses),
+        CertificateFaults(certificate, host: url.host),
         if (hasCustomCa) ...[
           const SizedBox(height: 12),
           CertificateWarning(strings.certificateAuthorityNotEnough),

@@ -35,6 +35,7 @@ class FingerprintReviewScreen extends StatelessWidget {
           strings.certificateUntrustedBy(url.authority),
           style: theme.textTheme.bodyLarge,
         ),
+        CertificateFaults(certificate, host: url.host),
         if (hasCustomCa) ...[
           const SizedBox(height: 12),
           CertificateWarning(strings.certificateAuthorityNotEnough),

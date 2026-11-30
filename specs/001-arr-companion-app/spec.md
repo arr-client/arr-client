@@ -61,9 +61,13 @@ areas appear; remove it and confirm they disappear.
    denied local network permission, **When** the user tests, **Then** the message says which of
    these happened and what to do next.
 3. **Given** an HTTPS server with a self-signed certificate, **When** the user is shown its
-   fingerprint and accepts it, **Then** that instance connects, and a later different certificate is
-   refused until the user accepts it again. A user with a private certificate authority can instead
-   import its certificate for that instance, so renewed certificates keep working.
+   fingerprint and accepts it, **Then** that instance connects. A later different certificate is
+   used without asking if it is valid for the address (trusted chain, matching host name, in date),
+   and is otherwise refused until the user accepts it. A user with a private certificate authority
+   can instead import its certificate for that instance, so renewed certificates keep working.
+   The same holds for any certificate that does not validate (unknown authority, expired, not yet
+   valid, other host name, faulty or incomplete chain): the user is shown the server's own
+   certificate with what is wrong as far as it can be told, and may accept it.
 4. **Given** one profile, **When** the user creates another (empty, or as a copy of an existing one
    including its tokens) and edits addresses in it, **Then** each profile keeps its own addresses.
 5. **Given** several profiles, **When** the user switches from the home screen, **Then** all content,
@@ -450,7 +454,13 @@ The user exports their app setup and restores it on another device, and can lock
 - **FR-004**: Users MUST be able to create, copy, rename, delete and switch between profiles. The app
   MUST NOT switch profile or address by itself, and MUST show which profile is active.
 - **FR-005**: The app MUST support per-instance acceptance of a self-signed certificate by
-  fingerprint (refusing a changed one until accepted) or import of a private certificate authority.
+  fingerprint or import of a private certificate authority. An accepted certificate MUST NOT cause
+  a certificate that is valid for the address (under the system's authorities or the instance's
+  imported one) to be refused; any other different certificate MUST be refused until accepted.
+  The user MUST be able to accept whichever certificate fails validation and then use the instance,
+  except where the TLS library gives up the handshake itself (a key whose stated usage forbids it,
+  or a key type or size the library does not support). The review MUST NOT claim a fault that it
+  cannot tell.
 - **FR-006**: The app MUST request the operating system's local network permission only when an
   instance needs it, explain why, and report clearly when it is denied.
 - **FR-007**: A connection test MUST verify the service type and version and classify failures:

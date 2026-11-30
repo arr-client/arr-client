@@ -50,6 +50,42 @@ self_signed self_signed_other $local_names $from $to
 # Expired and for another host: only a pin can accept it.
 self_signed self_signed_stale DNS:other.test 20200101000000Z 20210101000000Z
 
+# Faults of a chain, and others that a user may accept. An authority of its own,
+# whose intermediates sign the leaves, each wrong in one way or not at all.
+intermediate() { # file name, key and subject, basicConstraints, notBefore, notAfter
+  [ -f "$work/$2.key" ] || key "$work/$2.key"
+  openssl req -new -key "$work/$2.key" -subj "/CN=arr-client test $2" \
+    -out "$work/$1.csr"
+  printf 'basicConstraints=critical,%s\n' "$3" >"$work/$1.ext"
+  openssl x509 -req -in "$work/$1.csr" -CA chain_ca.pem \
+    -CAkey "$work/chain_ca.key" -set_serial "0x$(openssl rand -hex 8)" \
+    -extfile "$work/$1.ext" -not_before "$4" -not_after "$5" -out "$1.pem"
+}
+
+issued() { # file name, intermediate's file name and key, notBefore, notAfter
+  key "$1.key"
+  openssl req -new -key "$1.key" -subj "/CN=$1" -out "$work/$1.csr"
+  printf '%s\n' 'basicConstraints=CA:FALSE' 'extendedKeyUsage=serverAuth' \
+    "subjectAltName=$local_names" >"$work/$1.ext"
+  openssl x509 -req -in "$work/$1.csr" -CA "$2.pem" -CAkey "$work/$3.key" \
+    -set_serial "0x$(openssl rand -hex 8)" -extfile "$work/$1.ext" \
+    -not_before "$4" -not_after "$5" -out "$1.pem"
+}
+
+ca chain_ca 'arr-client chain test CA'
+intermediate int int 'CA:TRUE' $from $to
+intermediate int_expired expired 'CA:TRUE' 20200101000000Z 20210101000000Z
+intermediate int_not_ca not_ca 'CA:FALSE' $from $to
+# The name of int and another key, so that a signature of int does not verify.
+key "$work/impostor.key"
+openssl req -x509 -new -key "$work/impostor.key" -subj '/CN=arr-client test int' \
+  -not_before $from -not_after $to -out int_impostor.pem \
+  -addext 'basicConstraints=critical,CA:TRUE'
+issued leaf_chain int int $from $to
+issued leaf_future int int 21200101000000Z $to
+issued leaf_expired_intermediate int_expired expired $from $to
+issued leaf_not_ca_intermediate int_not_ca not_ca $from $to
+
 for file in *.pem; do
   printf '%s %s\n' "$file" \
     "$(openssl x509 -in "$file" -outform der | sha256sum | cut -d' ' -f1)"

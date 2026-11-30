@@ -278,8 +278,7 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
       url: input.url,
       failure: failed.failure,
       pinned: input.certPin ?? _trust.unprovenPin(input.url),
-      // With a certificate pinned, the authority had no say.
-      hasCustomCa: input.certPin == null && input.customCa != null,
+      hasCustomCa: input.customCa != null,
     );
     if (trust == null || !mounted) return;
     if (trust.certPin case final pin?) {

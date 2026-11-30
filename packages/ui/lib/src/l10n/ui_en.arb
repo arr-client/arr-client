@@ -70,7 +70,7 @@
   "@failureCertificateUntrusted": {
     "description": "Error: untrusted certificate."
   },
-  "failureCertificateChanged": "The server's certificate has changed, so nothing was sent. Review it in the connection settings.",
+  "failureCertificateChanged": "The server's certificate has changed and is not trusted, so nothing was sent. Review it in the connection settings.",
   "@failureCertificateChanged": {
     "description": "Error: changed certificate."
   },

@@ -174,6 +174,44 @@ String? certificateName(String? name) {
       : text;
 }
 
+/// What can be told from [certificate] itself about why it is not trusted for
+/// [host]. TLS does not say what it found, so nothing else is claimed. Its dates
+/// are warned of by [CertificateDetails].
+class CertificateFaults extends StatelessWidget {
+  const CertificateFaults(this.certificate, {required this.host, super.key});
+
+  final CertificateInfo certificate;
+  final String host;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final now = DateTime.now();
+    final outsideDates =
+        (certificate.notAfter?.isBefore(now) ?? false) ||
+        (certificate.notBefore?.isAfter(now) ?? false);
+    final otherHost = certificate.isForOtherHost(host);
+    final subject = certificate.subject;
+    final selfSigned =
+        subject != null && subject.isNotEmpty && subject == certificate.issuer;
+    final faults = [
+      if (otherHost) strings.certificateOtherHost(host),
+      if (selfSigned) strings.certificateSelfSigned,
+      if (!outsideDates && !otherHost && !selfSigned)
+        strings.certificateFaultUnknown,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final fault in faults) ...[
+          const SizedBox(height: 12),
+          CertificateWarning(fault),
+        ],
+      ],
+    );
+  }
+}
+
 /// Whom a certificate names, who signed it, when it is valid, and a warning if
 /// that is not now. What the certificate does not say is left out.
 class CertificateDetails extends StatelessWidget {

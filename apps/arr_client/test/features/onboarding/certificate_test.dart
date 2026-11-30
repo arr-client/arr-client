@@ -458,6 +458,90 @@ void main() {
     await app.stop(tester);
   });
 
+  for (final (name, certificate, says, silent) in [
+    (
+      'a certificate for another host',
+      CertificateInfo(
+        sha256: newPin,
+        subject: '/CN=other.test',
+        issuer: '/CN=ca',
+        dnsNames: const ['other.test'],
+        ipAddresses: const [],
+      ),
+      ['not for nas.test.'],
+      ['self-signed', 'does not show what is wrong'],
+    ),
+    (
+      'a self-signed certificate',
+      presented(newPin),
+      ['self-signed'],
+      ['not for', 'does not show what is wrong'],
+    ),
+    (
+      'an expired certificate',
+      CertificateInfo(
+        sha256: newPin,
+        subject: '/CN=nas.test',
+        issuer: '/CN=ca',
+        notAfter: DateTime.utc(2021, 1, 1, 12),
+      ),
+      ['has expired'],
+      ['self-signed', 'does not show what is wrong'],
+    ),
+    (
+      'a certificate not valid yet',
+      CertificateInfo(
+        sha256: newPin,
+        subject: '/CN=nas.test',
+        issuer: '/CN=ca',
+        notBefore: DateTime.utc(2120, 1, 1, 12),
+      ),
+      ['not valid yet'],
+      ['self-signed', 'does not show what is wrong'],
+    ),
+    (
+      'a certificate that shows no fault',
+      CertificateInfo(sha256: newPin, subject: '/CN=nas', issuer: '/CN=ca'),
+      ['does not show what is wrong'],
+      ['self-signed', 'not for'],
+    ),
+  ]) {
+    testWidgets('says what is wrong with $name', (tester) async {
+      final (app, films) = await start(tester);
+      films.answer = () async => Err(CertificateUntrusted(certificate));
+      await addSecure(tester);
+      await press(tester, button('Test connection'));
+
+      await press(tester, button('Review certificate'));
+
+      for (final text in says) {
+        expect(find.textContaining(text), findsOneWidget);
+      }
+      for (final text in silent) {
+        expect(find.textContaining(text), findsNothing);
+      }
+      await app.stop(tester);
+    });
+  }
+
+  testWidgets('says that the authority beside the certificate was tried', (
+    tester,
+  ) async {
+    final (app, films) = await start(tester);
+    final instance = await addPinned(app, customCa: storedCa);
+    await tester.pumpAndSettle();
+    go(tester, editInstanceLocation(instance.id));
+    await tester.pumpAndSettle();
+    serve(films, newPin);
+    await press(tester, button('Test connection'));
+
+    await press(tester, button('Review certificate'));
+
+    expect(find.textContaining('is not trusted'), findsOneWidget);
+    expect(find.textContaining('does not vouch'), findsOneWidget);
+    await app.stop(tester);
+  });
+
   testWidgets('removes what was trusted, when saved', (tester) async {
     final (app, films) = await start(tester);
     final instance = await addPinned(app, customCa: storedCa);
@@ -466,7 +550,10 @@ void main() {
     await tester.pumpAndSettle();
     films.probed.clear();
     await press(tester, find.text('Advanced'));
-    expect(find.textContaining('it alone decides'), findsOneWidget);
+    expect(
+      find.textContaining('is accepted as well as any valid'),
+      findsOneWidget,
+    );
 
     await press(tester, button('Stop trusting this certificate'));
     await press(tester, button('Remove certificate authority'));

@@ -92,6 +92,62 @@ void main() {
     expect(requests.single.$2.value('x-api-key'), key);
   });
 
+  // The certificates of core's network tests.
+  const certs = '../../packages/core/test/network/certs';
+
+  for (final file in [
+    'self_signed',
+    'self_signed_stale',
+    'leaf',
+    'leaf_expired',
+    'leaf_future',
+    'leaf_wrong_host',
+    'leaf_expired_intermediate',
+    'leaf_not_ca_intermediate',
+  ]) {
+    test('shows the certificate $file, and passes once accepted', () async {
+      var received = 0;
+      final secure = await HttpServer.bindSecure(
+        InternetAddress.loopbackIPv4,
+        0,
+        SecurityContext()
+          ..useCertificateChain('$certs/$file.pem')
+          ..usePrivateKey('$certs/$file.key'),
+      );
+      addTearDown(() => secure.close(force: true));
+      secure.listen((request) async {
+        received++;
+        json(request, '{"appName":"Radarr","version":"5.6.0.1"}');
+        await request.response.close();
+      }, onError: (Object _) {});
+      Future<Result<ProbeResult, ServiceFailure>> probe(String? certPin) =>
+          ConnectionTest(
+            module: RadarrModule(),
+            input: ConnectionInput(
+              url: Uri.parse('https://127.0.0.1:${secure.port}'),
+              authKind: AuthKind.apiKey,
+              credential: const Credential(apiKey: key),
+              certPin: certPin,
+            ),
+            log: log,
+            localNetwork: FakePermission(),
+            artwork: artwork,
+            cache: CacheRepository(database),
+            navigator: RouterAppNavigator(),
+          ).run(() async => true);
+
+      final refused = failureOf(await probe(null));
+      expect(refused, isA<CertificateUntrusted>());
+      expect(received, 0);
+
+      final accepted = await probe(
+        (refused as CertificateUntrusted).certificate.sha256,
+      );
+      expect(accepted, isA<Ok<ProbeResult, ServiceFailure>>());
+      expect(received, 1);
+    });
+  }
+
   test('a refused key, another service and a web page differ', () async {
     const credential = Credential(apiKey: key);
     Future<ServiceFailure> test() async =>

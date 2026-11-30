@@ -21,15 +21,27 @@ safely load code at runtime and stores forbid it. **Alternative**: build flavour
 (multiplies releases for no user benefit).
 
 ## R4 HTTP, certificates and redirects
-**Decision**: one `dio` client per instance built by core. For instances with an accepted certificate, the adapter uses
-`HttpClient.connectionFactory` to open a `SecureSocket`, compares the SHA-256 of the peer's leaf
-certificate with the pin, and returns the socket only on a match, so no request bytes or
-credentials are sent first. Pinning replaces chain validation for that instance only. Automatic
-redirects are disabled; same-origin redirects are followed by our code, others are errors.
-**Why**: `badCertificateCallback` alone may report an issuer rather than the leaf and is not called
-for valid chains.
+**Decision**: one `dio` client per instance built by core. For every https connection the adapter uses
+`HttpClient.connectionFactory` to open a `SecureSocket`, notes whether normal validation (chain,
+host name, dates) failed, and returns the socket only if it passed or the SHA-256 of the peer's leaf
+certificate equals the instance's accepted one, so no request bytes or credentials are sent first.
+An accepted certificate adds to normal validation for that instance and does not replace it: a
+server that moves to a valid certificate keeps working without a review. The stored fingerprint is
+then kept, as nothing the user decided is changed without them; they can remove it in the form.
+Automatic redirects are disabled; same-origin redirects are followed by our code, others are errors.
+**Why**: `badCertificateCallback` of `HttpClient` alone may report an issuer rather than the leaf.
+**Trade-off**: a certificate that is valid for the address is trusted although it is not the accepted
+one, as it would be for an instance that never had one.
+**What can be accepted**: whatever fails validation, since the failure only marks the connection and
+the leaf is compared afterwards (tested: self-signed, unknown authority, expired, not yet valid,
+other host, missing, expired or unusable intermediate, bad signature). The handshake itself fails,
+and reads as unreachable, for a key usage that forbids the key exchange and for keys that the TLS
+library does not support (such as RSA 512, P-521 or Ed25519); `dart:io` cannot change that.
+**Saying what is wrong**: `dart:io` does not give the reason. The review states only what the leaf
+shows (dates, host names, being self-issued) and otherwise that it cannot tell.
 **Private CAs**: Dart loads only the Android system root store, not user-installed CAs. An instance
-may therefore carry an imported CA certificate (PEM), added to that instance's `SecurityContext`.
+may therefore carry an imported CA certificate (PEM), added to that instance's `SecurityContext`,
+also while it has an accepted certificate.
 Outbound HTTP proxies and client certificates (mTLS) are not in 1.0.
 
 ## R5 Profiles and probing
