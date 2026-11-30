@@ -11,6 +11,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qbittorrent/qbittorrent_module.dart';
 import 'package:radarr/radarr_module.dart';
+import 'package:seerr/seerr_module.dart';
 
 import '../../app/support.dart';
 
@@ -167,6 +168,88 @@ void main() {
 
     await server.close(force: true);
     expect(await test(), isA<Unreachable>());
+  });
+
+  test('https to a server that speaks only http is no answer', () async {
+    answer = (request) async =>
+        json(request, '{"appName":"Radarr","version":"5.6.0.1"}');
+
+    // The failure that the advice to type http:// goes with.
+    final result = await ConnectionTest(
+      module: RadarrModule(),
+      input: ConnectionInput(
+        url: Uri.parse('https://127.0.0.1:$port'),
+        authKind: AuthKind.apiKey,
+        credential: const Credential(apiKey: key),
+      ),
+      log: log,
+      localNetwork: FakePermission(),
+      artwork: artwork,
+      cache: CacheRepository(database),
+      navigator: RouterAppNavigator(),
+    ).run(() async => true);
+
+    expect(
+      failureOf(result),
+      isA<Unreachable>().having(
+        (e) => e.connectionFailed,
+        'no connection',
+        true,
+      ),
+    );
+    expect(requests, isEmpty);
+  });
+
+  test('a refused connection after a sign-in is not one that failed', () async {
+    answer = (request) async {
+      request.response.headers
+        ..add('set-cookie', 'SID=abc123; HttpOnly')
+        ..persistentConnection = false;
+      request.response.write('Ok.');
+      // Nothing listens for the probe.
+      await server.close();
+    };
+
+    final result = await run(
+      QbittorrentModule(),
+      AuthKind.userPassword,
+      const Credential(username: 'admin', password: 'zq-pass-123456'),
+    );
+
+    expect(
+      failureOf(result),
+      isA<Unreachable>().having(
+        (e) => e.connectionFailed,
+        'no connection',
+        false,
+      ),
+    );
+    expect(requests, hasLength(1));
+  });
+
+  test('nor is one in the middle of a sign-in', () async {
+    // Seerr reads its public settings before it sends the sign-in.
+    answer = (request) async {
+      request.response.persistentConnection = false;
+      json(request, '{}');
+      await server.close();
+    };
+
+    final result = await run(
+      SeerrModule(),
+      AuthKind.userPassword,
+      const Credential(username: 'me@films.test', password: 'zq-pass-123456'),
+    );
+
+    expect(
+      failureOf(result),
+      isA<Unreachable>().having(
+        (e) => e.connectionFailed,
+        'no connection',
+        false,
+      ),
+    );
+    expect(requests, hasLength(1));
   });
 
   test('signs in once and probes with the session', () async {

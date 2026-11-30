@@ -11,6 +11,7 @@ final class ConnectionInput {
     required this.credential,
     this.certPin,
     this.customCa,
+    this.httpsAdded = false,
   });
 
   final Uri url;
@@ -22,6 +23,10 @@ final class ConnectionInput {
 
   /// A private certificate authority, PEM.
   final String? customCa;
+
+  /// The user typed no scheme, so that [url] is https without having been
+  /// asked for. Only the words about a failure depend on it.
+  final bool httpsAdded;
 }
 
 /// Asks the user whether to go on to the system's local network prompt.
@@ -77,6 +82,8 @@ final class ConnectionTest {
       if (_cancelled) return _abandoned;
 
       var credential = input.credential;
+      // Whether any request got further than connecting.
+      var connected = false;
       final handler = module.sessionHandler;
       final signsIn = switch (input.authKind) {
         AuthKind.userPassword || AuthKind.mediaServerAccount => true,
@@ -90,16 +97,26 @@ final class ConnectionTest {
           http: http,
         );
         _client?.close();
+        connected = http.connected;
         switch (login) {
           case Ok(:final value):
             _log.addCredential(Credential(sessionCookie: value));
             credential = _withSession(credential, value);
           case Err(:final error):
-            return Err(_ofSignIn(error, http.status));
+            return Err(
+              _unlessConnected(_ofSignIn(error, http.status), connected),
+            );
         }
         if (_cancelled) return _abandoned;
       }
-      return await module.probe(_context(_open(credential)));
+      final http = _StatusClient(_open(credential));
+      final probe = await module.probe(_context(http));
+      return switch (probe) {
+        Ok() => probe,
+        Err(:final error) => Err(
+          _unlessConnected(error, connected || http.connected),
+        ),
+      };
     } catch (error) {
       // The type only: the text may quote an address or a secret.
       _log.log(
@@ -120,6 +137,16 @@ final class ConnectionTest {
         (OutcomeUnknown(), _) => const Unreachable(),
         _ => failure,
       };
+
+  /// If a request got through, https did work, so that a later connection that
+  /// fails is no reason to leave it.
+  static ServiceFailure _unlessConnected(
+    ServiceFailure failure,
+    bool connected,
+  ) => switch (failure) {
+    Unreachable(connectionFailed: true) when connected => const Unreachable(),
+    _ => failure,
+  };
 
   Future<bool> _mayUseNetwork(ExplainLocalNetwork explain) async {
     final host = input.url.host;
@@ -196,8 +223,8 @@ final class ConnectionTest {
       );
 }
 
-/// Remembers the status of the last answer, which a [SessionHandler] does not
-/// pass on with its failure.
+/// Remembers what a [SessionHandler] or a probe does not pass on: the status of
+/// the last answer, and whether a connection was ever made.
 final class _StatusClient implements ServiceHttpClient {
   _StatusClient(this._client);
 
@@ -205,11 +232,16 @@ final class _StatusClient implements ServiceHttpClient {
 
   int? status;
 
+  var connected = false;
+
   @override
   Future<Result<ServiceResponse, HttpError>> send(
     ServiceRequest request,
   ) async {
     final result = await _client.send(request);
+    if (result case Ok() || Err(error: HttpError(response: _?))) {
+      connected = true;
+    }
     status = switch (result) {
       Ok(:final value) => value.statusCode,
       Err(:final error) => error.response?.statusCode,

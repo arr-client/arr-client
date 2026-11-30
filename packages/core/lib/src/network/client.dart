@@ -273,7 +273,13 @@ final class InstanceHttpClient implements ServiceHttpClient {
         }
         return _failed(
           request,
-          await _failureOfFault(fault, uri.host, isRead: isRead),
+          await _failureOfFault(
+            fault,
+            uri.host,
+            isRead: isRead,
+            // An earlier attempt or hop got through to the server.
+            first: !retried && redirects == 0,
+          ),
           cause: '${fault.name}, ${error.error.runtimeType}',
         );
       }
@@ -413,6 +419,7 @@ final class InstanceHttpClient implements ServiceHttpClient {
     _Fault fault,
     String host, {
     required bool isRead,
+    required bool first,
   }) async {
     // A denied permission looks like a timeout (research R6).
     if ((fault == _Fault.connectTimeout || fault == _Fault.timeout) &&
@@ -421,7 +428,8 @@ final class InstanceHttpClient implements ServiceHttpClient {
     }
     return switch (fault) {
       _Fault.dns => const DnsFailure(),
-      _Fault.notConnected || _Fault.connectTimeout => const Unreachable(),
+      _Fault.notConnected ||
+      _Fault.connectTimeout => Unreachable(connectionFailed: first),
       // From here on the request may have arrived.
       _ when !isRead => const OutcomeUnknown(),
       _Fault.timeout || _Fault.overdue || _Fault.lost => const Unreachable(),
