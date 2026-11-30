@@ -16,13 +16,16 @@ Release builds with R8, signed with a throwaway key, on an emulator (Android 17,
 
 | Run | Commit | Date | What |
 |---|---|---|---|
-| A | 4801e13; later ed8d16c with the two fixes (update, changed certificate, permission) | 2026-11-26 to 30 | Every check below, much of it driven by hand |
-| B | 42ff457 with this change's two fixes | 2026-11-30 | The scripted checks again: connection, 200% text, TalkBack, secrets, traffic |
+| A | 4801e13 | 2026-11-26 to 30 | The full pass, much of it driven by hand: connection, stories 2 to 4, secrets, backups, traffic, 200% text, TalkBack |
+| A | ed8d16c with this change's fixes, as each was made | 2026-11-30 | Only: update over the 4801e13 build, secret, backup and traffic audit, TalkBack on the queue and a movie, three-button navigation, changed certificate, revoked permission, one double tap |
+| B | 42ff457 with both fixes | 2026-11-30 | Build and tests, the scripted checks (connection, 200% text, TalkBack, secrets, backups, traffic), and by hand an address typed without a scheme, artwork turned off and the diagnostic log |
+
+"A" in the tables below stands for either commit of run A.
 
 The commit that gets tagged is the one that counts. **Re-run run B on it** if anything under
-`apps/`, `packages/` or the Android build has changed since 42ff457. The APK of the release workflow
-is signed with the release key and split by ABI; what was run here is neither that key nor the
-arm64 APK.
+`apps/`, `packages/` or the Android build differs from 42ff457 with this change's two fixes. The
+APK of the release workflow is signed with the release key and split by ABI; what was run here is
+neither that key nor the arm64 APK.
 
 ### Results
 
@@ -43,7 +46,7 @@ The letters say which run checked it.
 | Story 4: queue with qBittorrent's progress, details, history, mark failed, blocklist and its removal, remove from queue with blocklist | Pass (A) |
 | Secrets: logcat (all buffers) | Pass (A, B): none, apart from adbd logging what the test typed |
 | Secrets: every file of the app (plain, base64, hex, UTF-16) | Pass (A, B): none |
-| Secrets: diagnostic log and what its share button hands on | Pass (A, B): no key, password or address |
+| Secrets: diagnostic log and what its share button hands on | Pass (A, B): no key or address; that no password shows was checked in A only |
 | Backups: cloud backup and device transfer through the local test transport | Pass (A, B): nothing of the app is stored |
 | Traffic: only configured hosts and public artwork hosts | Pass (A, B) |
 | Traffic: each secret only to its own instance | Pass (A, B) for cleartext; see the limits below |
@@ -54,12 +57,16 @@ The letters say which run checked it.
 Run B results are in [the table of run B](#run-b).
 
 Traffic, from the app's own packets: the three configured addresses (`10.0.2.2` on their ports),
-`image.tmdb.org` and `artworks.thetvdb.com` over TLS, and IPv6 connection attempts to the former's
-CDN. No UDP. The release manifest has `INTERNET`, `ACCESS_LOCAL_NETWORK` and `ACCESS_NETWORK_STATE`;
-`allowBackup` is left on, and both rule files exclude every domain.
+public artwork hosts over TLS (`image.tmdb.org` in both runs, `artworks.thetvdb.com` in run A), and
+IPv6 connection attempts to the former's CDN. No UDP.
 
-The transport reports "rejected" for the app, which is what it does when there is nothing to send;
-other packages on the same emulator backed up successfully (tried once, in run A).
+The manifest of run A's first APK has `INTERNET`, `ACCESS_LOCAL_NETWORK`, `ACCESS_NETWORK_STATE` and
+AndroidX's permission of the app's own for its receivers. `allowBackup` is left on, and both rule
+files exclude every domain.
+
+The transport reports "rejected" for the app. This is taken to mean that there was nothing to send,
+as every domain is excluded; other packages on the same emulator backed up successfully (tried once,
+in run A).
 
 The recorded runs of `audit.py` printed megabytes of logcat, the app's files and the backup
 manager's result, so they did look at something. The scripts have since been made to fail where they
@@ -69,9 +76,11 @@ tried against a stand-in `adb` only, **not on a device**.
 ### Fixed here
 
 1. A queue row, and the queue block on a movie, were announced by TalkBack as a "Progress bar"
-   starting with "0%", not as a button, on Home, Activity and the details page.
+   starting with "0%", not as a button, on Home, Activity and the movie page. Heard fixed on the
+   queue and the movie page in run A, and on Home as well in run B.
 2. On the page of a search result that every service already has, the last line lay behind the
-   three-button navigation bar and could not be scrolled into view.
+   three-button navigation bar and could not be scrolled into view. Seen fixed on the emulator in
+   run A; run B did not repeat it.
 
 ### Found and not fixed (none blocks a beta)
 
@@ -91,14 +100,14 @@ tried against a stand-in `adb` only, **not on a device**.
 
 ### Not verified
 
-- A physical phone, the arm64 and armeabi-v7a APKs, and any Android version but 17 (the minimum is
-  8.0).
+- A physical phone, the arm64 and armeabi-v7a APKs, and the release build on any Android version
+  but 17 (the minimum is 8.0).
 - HTTPS with a publicly trusted certificate to a configured service (public artwork hosts do work),
   and an imported private certificate authority.
 - On the release build: basic authentication, custom headers, redirects, the HTML login page and
   most other failure messages, several profiles, disabling and removing services.
-  `integration_test/connect_test.dart` and the unit tests cover them; the integration test was not
-  run for this gate.
+  `integration_test/connect_test.dart` and the unit tests cover them. CI runs the integration test
+  on a debug build on Android 15, not on the release build.
 - **Adding a series**, in either run. Its add page and add sheet (series type, season folders,
   monitoring) were never opened, at any text size or with TalkBack, and no series was added through
   the app: the test series was put there through Sonarr's API. `walk.py` (`search_add`) opens a
@@ -135,6 +144,10 @@ tried against a stand-in `adb` only, **not on a device**.
 Changes merged during the gate that run B did **not** exercise: following artwork redirects to other
 hosts (no host redirected), accepting a publicly valid certificate despite a pin (needs such a
 certificate), and the Bazarr, Seerr and Readarr work (outside stories 1 to 4).
+
+Nor did run B repeat these from run A: the actions of stories 2 to 4 (adding, marking failed,
+removing, saved data), the changed certificate, the revoked permission, the update and the
+three-button check.
 
 ## How to run them
 
