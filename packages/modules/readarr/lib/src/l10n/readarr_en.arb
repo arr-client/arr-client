@@ -34,7 +34,7 @@
   },
   "automaticSearch": "Search automatically",
   "@automaticSearch": {
-    "description": "Button: have the server search for the artist or album and pick releases itself."
+    "description": "Button: have the server search for the author or book and pick releases itself."
   },
   "moreActions": "More actions",
   "@moreActions": {

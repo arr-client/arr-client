@@ -1,6 +1,8 @@
 // What the user can do on the author and book screens (spec stories 5 and 8),
 // over the module's own adapters and the recorded server.
 
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +23,20 @@ const _bookScreen = ModuleRoute(
 );
 
 const _delete = 'Delete the file 40.epub';
+
+/// A server that answers no write until [answer] completes.
+class _SlowReadarr extends FakeReadarr {
+  // Made in the test, so that it completes in the test's own zone.
+  final answer = Completer<void>();
+
+  @override
+  Future<Result<ServiceResponse, HttpError>> send(
+    ServiceRequest request,
+  ) async {
+    if (request.method != HttpMethod.get) await answer.future;
+    return super.send(request);
+  }
+}
 
 void main() {
   late FakeReadarr server;
@@ -198,6 +214,33 @@ void main() {
     expect(screens.navigator.opened, [('delete', bookRef(8))]);
   });
 
+  // Delete among them: nothing is destroyed on the strength of saved data.
+  for (final (screen, route, delete) in [
+    ('author', _authorScreen, 'Delete author'),
+    ('book', _bookScreen, 'Delete book'),
+  ]) {
+    testWidgets('the menu of the $screen screen does not open on saved data', (
+      tester,
+    ) async {
+      await open(tester, route);
+      await screens.back(tester);
+      server.goOffline();
+      await screens.open(tester, route);
+      expect(find.textContaining('Saved data from'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('More actions'));
+      await tester.pumpAndSettle();
+      expect(find.text(delete), findsNothing);
+
+      server.always = null;
+      await tester.tap(find.byTooltip('Refresh'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('More actions'));
+      await tester.pumpAndSettle();
+      expect(find.text(delete), findsOneWidget);
+    });
+  }
+
   for (final (screen, route, entry, command) in [
     ('author', _authorScreen, 'Refresh metadata', 'RefreshAuthor'),
     ('author', _authorScreen, 'Rescan files', 'RescanFolders'),
@@ -277,6 +320,62 @@ void main() {
 
       expect(server.writes, isEmpty);
       expect(find.textContaining('Nothing was deleted'), findsOneWidget);
+    });
+
+    testWidgets('sends nothing if the list has gone out of date meanwhile', (
+      tester,
+    ) async {
+      await ask(tester);
+      // The same file is still shown, but the server did not just list it.
+      server.overrides['bookfile'] = FakeReadarr.body('{}', status: 500);
+      await tester
+          .widget<RefreshIndicator>(
+            find.byType(RefreshIndicator, skipOffstage: false),
+          )
+          .onRefresh();
+      await tester.pumpAndSettle();
+
+      await confirm(tester);
+
+      expect(server.writes, isEmpty);
+      expect(find.textContaining('Nothing was deleted'), findsOneWidget);
+    });
+
+    testWidgets('holds every file back while one is being deleted', (
+      tester,
+    ) async {
+      // As the parts of an audiobook: two files of one book.
+      final slow = _SlowReadarr();
+      slow.bookFiles.add({
+        ...byId(slow.bookFiles, 1),
+        'id': 90,
+        'path': '/redacted/41.epub',
+      });
+      screens = Screens(server: slow);
+      bool enabled(String tooltip) =>
+          tester
+              .widget<IconButton>(
+                find.ancestor(
+                  of: find.byTooltip(tooltip),
+                  matching: find.byType(IconButton),
+                ),
+              )
+              .onPressed !=
+          null;
+      await open(tester, _bookScreen);
+      await tester.tap(find.byTooltip(_delete));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete file'));
+      await step(tester);
+
+      expect(enabled(_delete), isFalse);
+      expect(enabled('Delete the file 41.epub'), isFalse);
+
+      slow.answer.complete();
+      await tester.pumpAndSettle();
+      expect(slow.writes.map(name), ['delete bookfile/1']);
+      expect(enabled('Delete the file 41.epub'), isTrue);
     });
 
     testWidgets('that fails says why, and can be asked for again', (
