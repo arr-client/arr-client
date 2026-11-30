@@ -11,7 +11,9 @@ destination with its TLS server name or HTTP Host, and says where each secret wa
 `device` needs a root adb. It searches logcat, every file of the app and a backup made by the
 system's local backup transport for the secrets. KEYS.json maps a name to a secret.
 
-`device` exits with 1 if it finds a secret or anything of the app in a backup.
+`device` exits with 1 if it finds a secret or anything of the app in a backup. Both also exit
+with 1, saying NOT CHECKED, where there was nothing to look at: an adb error, no root, an empty
+logcat or capture, an app that was not set up, or a backup that did not run.
 """
 
 import argparse
@@ -21,6 +23,7 @@ import ipaddress
 import json
 import pathlib
 import re
+import shlex
 import struct
 import subprocess
 import sys
@@ -119,6 +122,8 @@ def traffic(path, secrets, since):
             key = sequence if protocol == "tcp" else len(segments)
             if len(payload) > len(segments.get(key, b"")):
                 segments[key] = payload
+    if not flows:
+        fail(f"{path} holds no packet of the app" + (f" since {since}" if since else ""))
 
     destinations = collections.defaultdict(lambda: [0, set(), set(), set()])
     for (protocol, destination, port, _), segments in flows.items():
@@ -142,10 +147,33 @@ def traffic(path, secrets, since):
 
 
 # Device.
+#
+# An audit that could not look must not pass: every adb call has to succeed, and each part has to
+# show that it had something to look at.
 
 
 def adb(serial, *args):
-    return subprocess.run(["adb", "-s", serial, *args], capture_output=True, timeout=600).stdout
+    result = subprocess.run(["adb", "-s", serial, *args], capture_output=True, timeout=600)
+    if result.returncode:
+        error = (result.stderr or result.stdout).decode(errors="replace").strip()
+        fail(f"`adb {' '.join(args)}` exited with {result.returncode}: {error}")
+    return result.stdout
+
+
+def shell(serial, command):
+    return adb(serial, "shell", command).decode(errors="replace")
+
+
+def fail(reason):
+    raise SystemExit(f"NOT CHECKED: {reason}")
+
+
+def files_under(serial, directories):
+    """Every file under those of `directories` that exist."""
+    command = "".join(
+        f"if [ -d {d} ]; then find {d} -type f || exit 1; fi; " for d in map(shlex.quote, directories)
+    )
+    return shell(serial, command).splitlines()
 
 
 def device(serial, secrets, out):
@@ -159,56 +187,100 @@ def device(serial, secrets, out):
         leaked = leaked or bool(found)
         print(f"{what} ({len(data)} bytes): {', '.join(found) or 'no secret'}")
 
-    log = adb(serial, "logcat", "-d", "-b", "all")
-    # adbd logs the commands it is given, so what ui.py types would be found here.
-    log = b"\n".join(l for l in log.split(b"\n") if b"adbd service requested" not in l)
+    if shell(serial, "id -u").strip() != "0":
+        fail("adb is not root (`adb root`), so the app's files cannot be read")
+    if not shell(serial, f"pm path {PACKAGE}").startswith("package:"):
+        fail(f"{PACKAGE} is not installed")
+
+    # adbd logs the commands it is given, so what ui.py types would be found there.
+    log = b"\n".join(
+        line
+        for line in adb(serial, "logcat", "-d", "-b", "all").split(b"\n")
+        if line.strip()
+        and not line.startswith(b"--------- ")
+        and b"adbd service requested" not in line
+    )
+    if not log:
+        fail("logcat is empty")
     (out / "logcat.txt").write_bytes(log)
     report("logcat, all buffers, without adbd's own lines", log)
 
-    paths = [
-        f"/data/data/{PACKAGE}",
-        f"/data/user_de/0/{PACKAGE}",
-        f"/storage/emulated/0/Android/data/{PACKAGE}",
-    ]
-    listing = adb(serial, "shell", f"find {' '.join(paths)} -type f 2>/dev/null").decode()
-    files = listing.split("\n")[:-1]
+    files = files_under(
+        serial,
+        [
+            f"/data/data/{PACKAGE}",
+            f"/data/user_de/0/{PACKAGE}",
+            f"/storage/emulated/0/Android/data/{PACKAGE}",
+        ],
+    )
+    if f"/data/data/{PACKAGE}/files/arr_client.sqlite" not in files:
+        fail(f"the app's database is not among its {len(files)} files: was the app set up?")
     print(f"{len(files)} files of the app")
     for name in files:
-        data = adb(serial, "exec-out", f"cat '{name}'")
+        data = adb(serial, "shell", f"cat {shlex.quote(name)}")
         found = secrets_in(data, secrets)
         leaked = leaked or bool(found)
         print(f"  {len(data):9}  {name}  {', '.join(found)}")
 
-    # A backup, as the system would make one, kept on the device by its test transport: once as a
-    # cloud backup and once as a device-to-device transfer, which have rules of their own. With
-    # everything excluded the agent has nothing to send, and the transport says it rejected the
-    # package.
+    return backups(serial, report) or leaked
+
+
+def backups(serial, report):
+    """A backup, as the system would make one, kept on the device by its test transport: once as a
+    cloud backup and once as a device-to-device transfer, which have rules of their own. With
+    everything excluded the agent has nothing to send, and the transport says it rejected the
+    package. True if anything of the app was stored."""
     transport = "com.android.localtransport/.LocalTransport"
-    adb(serial, "shell", "bmgr enable true")
-    previous = re.findall(r"\* (\S+)", adb(serial, "shell", "bmgr list transports").decode())
-    adb(serial, "shell", f"bmgr transport {transport}")
-    for mode, value in (("cloud backup", "false"), ("device transfer", "true")):
-        adb(
-            serial,
-            "shell",
-            f"settings put secure backup_local_transport_parameters is_device_transfer={value}",
-        )
-        result = adb(serial, "shell", f"bmgr backupnow {PACKAGE}").decode()
-        print(f"bmgr backupnow, as {mode}:", " | ".join(result.split("\n")))
-        kept = adb(
-            serial,
-            "shell",
-            "find /data/data/com.android.localtransport -type f"
-            f" -path '*{PACKAGE}*' 2>/dev/null",
-        ).decode().split()
-        print("  files of the app in the backup:", kept or "none")
-        for name in kept:
-            report(name, adb(serial, "exec-out", f"cat '{name}'"))
-        leaked = leaked or bool(kept)
-    adb(serial, "shell", "settings delete secure backup_local_transport_parameters")
-    if previous:
-        adb(serial, "shell", f"bmgr transport {previous[0]}")
+    stored = "/data/data/com.android.localtransport"
+    leaked = False
+
+    def selected():
+        return re.findall(r"\* (\S+)", shell(serial, "bmgr list transports"))
+
+    shell(serial, "bmgr enable true")
+    if "currently enabled" not in shell(serial, "bmgr enabled"):
+        fail("the backup manager is not enabled")
+    previous = selected()
+    shell(serial, f"bmgr transport {transport}")
+    try:
+        if selected() != [transport]:
+            fail("the local backup transport could not be selected")
+        for mode, value in (("cloud backup", "false"), ("device transfer", "true")):
+            shell(
+                serial,
+                "settings put secure backup_local_transport_parameters"
+                f" is_device_transfer={value}",
+            )
+            result = shell(serial, f"bmgr backupnow {PACKAGE}")
+            print(f"bmgr backupnow, as {mode}:", " | ".join(result.split("\n")))
+            outcome = re.search(rf"Package {re.escape(PACKAGE)} with result: (.+)", result)
+            if "Backup finished with result: Success" not in result or not outcome:
+                fail(f"the {mode} did not run")
+            outcome = outcome.group(1).strip()
+            # What the transport holds of the system's own record shows that data reaches it.
+            held = files_under(serial, [f"{stored}/files"])
+            if not held:
+                fail(f"the local transport holds nothing at all after the {mode}")
+            kept = [name for name in held if PACKAGE in name]
+            print("  files of the app in the backup:", kept or "none")
+            for name in kept:
+                report(name, adb(serial, "shell", f"cat {shlex.quote(name)}"))
+            if kept or outcome == "Success":
+                leaked = True
+            elif not outcome.startswith(("Transport rejected package", "Backup is not allowed")):
+                fail(f"the {mode} ended with: {outcome}")
+    finally:
+        shell(serial, "settings delete secure backup_local_transport_parameters")
+        if previous:
+            shell(serial, f"bmgr transport {previous[0]}")
     return leaked
+
+
+def read_keys(path):
+    secrets = json.loads(pathlib.Path(path).read_text())
+    if not secrets or not all(isinstance(s, str) and len(s) >= 8 for s in secrets.values()):
+        fail(f"{path} does not name secrets of at least 8 characters to look for")
+    return secrets
 
 
 def main():
@@ -223,7 +295,7 @@ def main():
     two.add_argument("keys")
     two.add_argument("out")
     args = parser.parse_args()
-    secrets = json.loads(pathlib.Path(args.keys).read_text())
+    secrets = read_keys(args.keys)
     if args.command == "traffic":
         traffic(args.capture, secrets, args.since)
     elif device(args.serial, secrets, args.out):

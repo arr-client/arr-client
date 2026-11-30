@@ -14,9 +14,7 @@ import json
 import pathlib
 import time
 
-from ui import Device
-
-PACKAGE = "io.github.arrclient.app"
+from ui import PACKAGE, Device
 
 
 def expect(device, label, timeout=40):
@@ -38,6 +36,8 @@ def finish(device, product):
     # The button, where the title of the page does not say the same.
     device.tap("Add service")
     time.sleep(3)
+    if any(n.cls == "EditText" for n in device.app_nodes()):
+        raise SystemExit(f"FAIL: the form is still open, {product} was not saved")
 
 
 def form(device, kind):
@@ -59,8 +59,9 @@ def main():
     keys = json.loads(pathlib.Path(args.keys).read_text())
     device = Device(args.serial)
 
-    device.shell(f"pm clear {PACKAGE}")
-    device.shell(f"am start -W -n {PACKAGE}/.MainActivity")
+    if "Success" not in device.shell(f"pm clear {PACKAGE}"):
+        raise SystemExit("FAIL: the app's data could not be cleared")
+    device.launch()
 
     device.tap("Add service", timeout=40)
     device.tap("Radarr ~ Movies")

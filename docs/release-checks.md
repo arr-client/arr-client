@@ -16,7 +16,7 @@ Release builds with R8, signed with a throwaway key, on an emulator (Android 17,
 
 | Run | Commit | Date | What |
 |---|---|---|---|
-| A | 4801e13, then ed8d16c with the fixes for the changed certificate, permission and update checks | 2026-11-26 to 30 | Every check below, much of it driven by hand |
+| A | 4801e13; later ed8d16c with the two fixes (update, changed certificate, permission) | 2026-11-26 to 30 | Every check below, much of it driven by hand |
 | B | 42ff457 with this change's two fixes | 2026-11-30 | The scripted checks again: connection, 200% text, TalkBack, secrets, traffic |
 
 The commit that gets tagged is the one that counts. **Re-run run B on it** if anything under
@@ -26,26 +26,30 @@ arm64 APK.
 
 ### Results
 
+The letters say which run checked it.
+
 | Check | Result |
 |---|---|
-| Release build starts, R8 on, SQLite compiled from source | Pass |
+| Release build starts, R8 on, SQLite compiled from source | Pass (A, B) |
 | Radarr over cleartext HTTP; qBittorrent over HTTP with user name and password | Pass (A, B) |
-| Sonarr over HTTPS under a sub-path, self-signed: refused, fingerprint matches the server's, accepted | Pass (A, B) |
+| Sonarr over HTTPS under a sub-path, self-signed: refused, then accepted | Pass (A, B) |
+| The fingerprint shown is the server's own | Pass (A) |
 | The accepted certificate is replaced: refused, shown old and new, accepted, connects | Pass (A) |
-| Local network permission: explained, asked, granted; revoked, each service says so | Pass (A); the message took about a minute to appear |
+| Local network permission: explained, asked, granted | Pass (A, B) |
+| Local network permission revoked: each service says so | Pass (A); the message took about a minute to appear |
 | Saved sign-ins and the accepted certificate survive a restart and an update over the same key | Pass (A) |
 | Story 2: libraries, movie and series details, saved data with its age while Radarr is stopped | Pass (A) |
-| Story 3: search both services, add a movie, the server has it with the chosen options | Pass (A) |
+| Story 3: search both services, add a movie, the server has it with the chosen options | Pass (A); adding a series is not verified |
 | Story 4: queue with qBittorrent's progress, details, history, mark failed, blocklist and its removal, remove from queue with blocklist | Pass (A) |
 | Secrets: logcat (all buffers) | Pass (A, B): none, apart from adbd logging what the test typed |
-| Secrets: every file of the app (plain, base64, hex, UTF-16) | Pass: none |
-| Secrets: diagnostic log and what its share button hands on | Pass (A): no key, password or address |
-| Backups: cloud backup and device transfer through the local test transport | Pass: nothing of the app is stored |
-| Traffic: only configured hosts and public artwork hosts | Pass |
-| Traffic: each secret only to its own instance | Pass for cleartext; see the limits below |
-| Traffic: with third-party artwork off, no public host | Pass (A) |
-| 200% text, stories 1 to 4 | Pass (A, B): everything reachable by scrolling; findings below |
-| TalkBack, stories 1 to 4: names, roles, states, reading order | Pass after the first fix below; findings below |
+| Secrets: every file of the app (plain, base64, hex, UTF-16) | Pass (A, B): none |
+| Secrets: diagnostic log and what its share button hands on | Pass (A, B): no key, password or address |
+| Backups: cloud backup and device transfer through the local test transport | Pass (A, B): nothing of the app is stored |
+| Traffic: only configured hosts and public artwork hosts | Pass (A, B) |
+| Traffic: each secret only to its own instance | Pass (A, B) for cleartext; see the limits below |
+| Traffic: with third-party artwork off, no public host | Pass (A, B) |
+| 200% text, the screens of stories 1 to 4 that were walked | Pass (A, B): everything reachable by scrolling; findings below. Not every screen, see "Not verified" |
+| TalkBack, the same screens: names, roles, states, reading order | Pass after the first fix below (A, B); findings below. Not every screen |
 
 Run B results are in [the table of run B](#run-b).
 
@@ -55,7 +59,12 @@ CDN. No UDP. The release manifest has `INTERNET`, `ACCESS_LOCAL_NETWORK` and `AC
 `allowBackup` is left on, and both rule files exclude every domain.
 
 The transport reports "rejected" for the app, which is what it does when there is nothing to send;
-other packages on the same emulator back up successfully.
+other packages on the same emulator backed up successfully (tried once, in run A).
+
+The recorded runs of `audit.py` printed megabytes of logcat, the app's files and the backup
+manager's result, so they did look at something. The scripts have since been made to fail where they
+cannot look (an adb error, no root, nothing to read, a backup that did not run). Those versions were
+tried against a stand-in `adb` only, **not on a device**.
 
 ### Fixed here
 
@@ -90,6 +99,14 @@ other packages on the same emulator back up successfully.
   most other failure messages, several profiles, disabling and removing services.
   `integration_test/connect_test.dart` and the unit tests cover them; the integration test was not
   run for this gate.
+- **Adding a series**, in either run. Its add page and add sheet (series type, season folders,
+  monitoring) were never opened, at any text size or with TalkBack, and no series was added through
+  the app: the test series was put there through Sonarr's API. `walk.py` (`search_add`) opens a
+  movie only.
+- Screens of stories 1 to 4 that were not opened at 200% or with TalkBack, besides those: season and
+  episodes, the series tab of the search results, profiles, the unfolded "Advanced" part of the
+  service form, the changed certificate, licences. Season and episodes were not opened at all.
+- Applying a filter, a sort or the text filter to a library: their controls were only opened.
 - Story 4: manual import, "grab now" and bulk removal, as the dev stack produces no stuck, delayed
   or several downloads.
 - Story 4 has no integration test yet (T078).
@@ -159,7 +176,8 @@ under `build/`, which git ignores. The scripts are in `tool/release_gate/`.
 5. **200% text**: `adb -s $SERIAL shell settings put system font_scale 2.0`, then
    `tool/release_gate/walk.py $SERIAL build/walk200`. Read the screenshots. Set the scale back to
    1.0.
-6. **TalkBack**: `talkback.py $SERIAL on` (twice on a new emulator, after
+6. **TalkBack**: `talkback.py $SERIAL on` (on a new emulator the first one exits with 1 and says
+   to run it again; before it,
    `adb shell pm grant com.google.android.marvin.talkback android.permission.POST_NOTIFICATIONS`),
    `talkback.py $SERIAL off`, then `walk.py --talkback $SERIAL build/speech`. Read the
    `*.speech.txt` files. The touchscreen it swipes on is that of the Pixel 6 emulator.
@@ -173,7 +191,11 @@ under `build/`, which git ignores. The scripts are in `tool/release_gate/`.
 
    `traffic --since $(adb shell date +%s)` limits it to what follows, for example after turning
    third-party artwork off.
-8. **By hand**: add a search result; mark a grab failed, remove it from the blocklist
+
+   A script that exits with a status other than 0 has not passed; `audit.py` says `NOT CHECKED`
+   where it could not look. `walk.py` does not fail on its findings: read them.
+8. **By hand**: add a movie and a series from the search, the series at 200% and with TalkBack too
+   (`walk.py` does not); mark a grab failed, remove it from the blocklist
    (`seed.py --push-only` refills the queue); remove a queue entry; read the diagnostic log and share
    it.
 9. **Clean up**: `adb -s $SERIAL emu kill`, `docker compose -p arrgate -f tool/devstack/compose.yaml

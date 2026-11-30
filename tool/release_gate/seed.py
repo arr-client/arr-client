@@ -30,7 +30,7 @@ def docker(*args):
 
 def api_key(project, service):
     out = docker("exec", f"{project}_{service}_1", "cat", "/config/config.xml").stdout
-    return re.search(r"<ApiKey>(.*)</ApiKey>", out).group(1)
+    return re.search(r"<ApiKey>(.+)</ApiKey>", out).group(1)
 
 
 def call(base, key, path, body=None):
@@ -63,6 +63,8 @@ def push_release(radarr, key, movie):
         },
     )
     print("release push:", [(r.get("approved"), r.get("rejections")) for r in pushed])
+    if not any(r.get("approved") for r in pushed):
+        raise SystemExit("the release was not taken: there is no queue item to check")
 
 
 def main():
@@ -106,7 +108,8 @@ def main():
         with opener.open(request, timeout=30) as response:
             return response.read().decode()
 
-    qb("auth/login", {"username": "admin", "password": temporary})
+    if qb("auth/login", {"username": "admin", "password": temporary}) == "Fails.":
+        raise SystemExit("qBittorrent refused the session password")
     qb("app/setPreferences", {"json": json.dumps({"web_ui_password": password})})
 
     for base, key, path in ((radarr, radarr_key, "/data/movies"), (sonarr, sonarr_key, "/data/tv")):

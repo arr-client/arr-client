@@ -16,6 +16,8 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 
+PACKAGE = "io.github.arrclient.app"
+
 
 class Device:
     def __init__(self, serial):
@@ -70,8 +72,24 @@ class Device:
         time.sleep(1)
 
     def shot(self, path):
+        picture = self.adb("exec-out", "screencap", "-p", binary=True)
+        if not picture.startswith(b"\x89PNG"):
+            raise RuntimeError(f"no screenshot: {picture[:200]!r}")
         with open(path, "wb") as out:
-            out.write(self.adb("exec-out", "screencap", "-p", binary=True))
+            out.write(picture)
+
+    def launch(self):
+        """Opens the app. `am` exits with 0 even where it could not, so its answer is read."""
+        answer = self.shell(f"am start -W -n {PACKAGE}/.MainActivity")
+        if "Status: ok" not in answer:
+            raise RuntimeError(f"the app did not start: {answer.strip()}")
+
+    def app_nodes(self):
+        """The app's nodes; fails where the app is not what is on screen."""
+        found = [n for n in self.nodes() if n.package == PACKAGE]
+        if not any(n.label for n in found):
+            raise RuntimeError("the app is not on screen")
+        return found
 
     def swipe_up(self):
         width, height = map(int, re.findall(r"(\d+)x(\d+)", self.shell("wm size"))[-1])
@@ -123,13 +141,14 @@ class Node:
 def audit(device):
     """Controls that a screen reader would announce without a name, or that are under 48 dp."""
     scale = device.density()
+    device.app_nodes()
     nodes = device.nodes()
     # What is cut off by the edge of a scrolled page is not small: check it scrolled into view.
     # Above the gesture navigation bar, which is 24 dp.
     screen_bottom = max(n.bounds[3] for n in nodes) - 24 * scale
     problems = []
     for node in nodes:
-        if node.package != "io.github.arrclient.app":
+        if node.package != PACKAGE:
             continue
         if not (node.clickable or node.checkable or node.long_clickable):
             continue

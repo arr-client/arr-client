@@ -13,6 +13,8 @@ tree says in a .txt beside it. Set the text size before running it:
 
     adb -s SERIAL shell settings put system font_scale 2.0
 
+Exits with 1 if a flow could not be walked to its end. Findings do not change that: read them.
+
 Read the screenshots: a release build draws no overflow stripes and logs no overflow. A "small"
 finding is false where the control is cut off by the edge of a scrolled page or dialog.
 
@@ -27,9 +29,7 @@ import time
 import traceback
 
 import talkback
-from ui import Device, audit
-
-PACKAGE = "io.github.arrclient.app"
+from ui import PACKAGE, Device, audit
 
 
 class Walk:
@@ -42,7 +42,7 @@ class Walk:
 
     def launch(self):
         self.device.shell(f"am force-stop {PACKAGE}")
-        self.device.shell(f"am start -W -n {PACKAGE}/.MainActivity")
+        self.device.launch()
         time.sleep(3)
 
     def tap(self, label, index=0):
@@ -58,13 +58,18 @@ class Walk:
     def listen(self, name):
         talkback.enable(self.device)
         print("--", name, flush=True)
-        lines = talkback.read(self.device, 60)
-        (self.out / f"{name}.speech.txt").write_text("\n".join(lines) + "\n")
-        talkback.disable(self.device)
+        try:
+            lines = talkback.read(self.device, 60)
+            (self.out / f"{name}.speech.txt").write_text("\n".join(lines) + "\n")
+        finally:
+            # Left on, it would be in the way of the taps that follow.
+            talkback.disable(self.device)
         time.sleep(1)
 
     def screen(self, name, scrolls=4):
         time.sleep(2)
+        # Whatever else is on screen would be saved as this screen of the app.
+        self.device.app_nodes()
         if self.speech:
             self.listen(name)
             return
@@ -214,8 +219,13 @@ def main():
         except Exception:
             failed.append(flow)
             traceback.print_exc()
-            walk.device.shot(walk.out / f"failed-{flow}.png")
+            try:
+                walk.device.shot(walk.out / f"failed-{flow}.png")
+            except Exception as error:
+                print("no picture of the failure:", error)
     print("failed flows:", failed or "none")
+    if failed:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

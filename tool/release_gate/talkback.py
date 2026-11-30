@@ -32,7 +32,7 @@ def gesture(device, points):
     for x, y in points:
         events += [f"3 53 {int(x * 32767)}", f"3 54 {int(y * 32767)}", "3 58 512", "0 0 0"]
     events += ["3 57 4294967295", "1 330 0", "0 0 0"]
-    device.shell(";".join(f"sendevent {TOUCHSCREEN} {event}" for event in events))
+    device.shell(" && ".join(f"sendevent {TOUCHSCREEN} {event}" for event in events))
 
 
 def swipe_right(device):
@@ -70,6 +70,8 @@ def read(device, count):
         first = first or text
         lines.append(f"{step + 1:3}  {text}")
         print(lines[-1], flush=True)
+    if not any(line.split(maxsplit=1)[1:] for line in lines):
+        raise RuntimeError("TalkBack said nothing: is it on, with its log (`on`)?")
     return lines
 
 
@@ -79,18 +81,23 @@ def disable(device):
 
 
 def enable(device):
+    if device.shell("id -u").strip() != "0":
+        raise SystemExit("adb is not root (`adb root`): TalkBack's log cannot be turned on")
     device.shell('settings put secure enabled_accessibility_services ""')
     device.shell("am force-stop com.google.android.marvin.talkback")
     # TalkBack writes its preferences at its first start; before that there is nothing to edit.
-    if "map" in device.shell(f"cat {PREFERENCES}", check=False):
+    logging = "map" in device.shell(f"cat {PREFERENCES}", check=False)
+    if logging:
         if "pref_log_level" not in device.shell(f"cat {PREFERENCES}"):
             entry = '    <string name="pref_log_level">2</string>'
             device.shell(f"sed -i 's#</map>#{entry}\\n</map>#' {PREFERENCES}")
-    else:
-        print("run it again once TalkBack has started, to turn on its log")
     device.shell(f"settings put secure enabled_accessibility_services {SERVICE}")
     device.shell("settings put secure accessibility_enabled 1")
     time.sleep(5)
+    if "label=TalkBack" not in device.shell("dumpsys accessibility"):
+        raise SystemExit("TalkBack did not start")
+    if not logging:
+        raise SystemExit("TalkBack is on for the first time, without its log: run `on` again")
 
 
 def main():
