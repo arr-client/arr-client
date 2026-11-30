@@ -87,6 +87,21 @@ class _Header {
 // What `dart:io` will send: visible ASCII, spaces and tabs.
 final _sendable = RegExp(r'^[\t\x20-\x7e]*$');
 
+/// Whether at most one character was typed, deleted or replaced.
+bool _oneCharacterApart(String a, String b) {
+  final shorter = a.length < b.length ? a.length : b.length;
+  var start = 0;
+  while (start < shorter && a[start] == b[start]) {
+    start++;
+  }
+  var end = 0;
+  while (end < shorter - start &&
+      a[a.length - 1 - end] == b[b.length - 1 - end]) {
+    end++;
+  }
+  return a.length - start - end <= 1 && b.length - start - end <= 1;
+}
+
 class _InstanceFormState extends ConsumerState<_InstanceForm> {
   final _form = GlobalKey<FormState>();
   final _result = GlobalKey();
@@ -109,6 +124,9 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
 
   /// The `https://` in the address field was put there by the app.
   var _httpsAdded = false;
+
+  /// The address field before the latest change to it.
+  var _addressBefore = '';
   String? _nameError;
 
   ServiceModule get _module => widget.seed.module;
@@ -187,7 +205,7 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
     final url = address.value;
     if (!namesScheme(_address.text)) _httpsAdded = true;
     // So that the user sees what is used, such as the added `https://`.
-    _address.text = url.toString();
+    _address.text = _addressBefore = url.toString();
 
     final signsIn =
         _authKind == AuthKind.userPassword ||
@@ -570,8 +588,14 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
       keyboardType: TextInputType.url,
       validator: _checkAddress,
       onChanged: (text) {
-        // A scheme that the user changes or takes away is no longer the app's.
-        if (!text.startsWith('https://')) _httpsAdded = false;
+        // The scheme stays the app's while the rest is edited by single
+        // characters. Anything larger, such as a paste, may be a new address
+        // whose https:// the user chose.
+        if (!text.startsWith('https://') ||
+            !_oneCharacterApart(_addressBefore, text)) {
+          _httpsAdded = false;
+        }
+        _addressBefore = text;
         _changed();
       },
     ),

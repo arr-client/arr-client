@@ -11,7 +11,11 @@ sealed class ServiceFailure {
 /// No answer from the address.
 final class Unreachable extends ServiceFailure {
   /// Creates an [Unreachable].
-  const Unreachable();
+  const Unreachable({this.connectionFailed = false});
+
+  /// No connection was made, so nothing was sent: it was refused or not made
+  /// in time, or the TLS handshake failed. False if that is not known.
+  final bool connectionFailed;
 }
 
 /// The host name could not be resolved.

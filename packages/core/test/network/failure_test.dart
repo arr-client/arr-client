@@ -73,6 +73,12 @@ Future<Uri> _closedPort() async {
 // without traffic.
 final _unknownHost = Uri.parse('http://${'a' * 64}.invalid');
 
+Matcher _connectionFailed(bool failed) => isA<Unreachable>().having(
+  (failure) => failure.connectionFailed,
+  'connectionFailed',
+  failed,
+);
+
 void main() {
   Matcher serverError(int status) =>
       isA<ServerError>().having((f) => f.statusCode, 'statusCode', status);
@@ -190,8 +196,9 @@ void main() {
         settingsFor(server.url().replace(scheme: 'https')),
       );
 
-      expectFailure<Unreachable>(await client.send(request(method)));
+      final result = await client.send(request(method));
 
+      expect(expectError(result).failure, _connectionFailed(true));
       expect(server.requests, isEmpty);
     });
 
@@ -202,7 +209,9 @@ void main() {
         timeout: _timeout,
       );
 
-      expectFailure<Unreachable>(await client.send(request(method)));
+      final result = await client.send(request(method));
+
+      expect(expectError(result).failure, _connectionFailed(true));
     });
 
     test('${method.name} over https to an unknown host', () async {
@@ -224,7 +233,7 @@ void main() {
 
       final error = expectError(await client.send(get()));
 
-      expect(error.failure, isA<Unreachable>());
+      expect(error.failure, _connectionFailed(false));
       expect(error.response, isNull);
     });
   }

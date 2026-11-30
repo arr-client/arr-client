@@ -188,8 +188,42 @@ void main() {
       navigator: RouterAppNavigator(),
     ).run(() async => true);
 
-    expect(failureOf(result), isA<Unreachable>());
+    expect(
+      failureOf(result),
+      isA<Unreachable>().having(
+        (e) => e.connectionFailed,
+        'no connection',
+        true,
+      ),
+    );
     expect(requests, isEmpty);
+  });
+
+  test('a refused connection after a sign-in is not one that failed', () async {
+    answer = (request) async {
+      request.response.headers
+        ..add('set-cookie', 'SID=abc123; HttpOnly')
+        ..persistentConnection = false;
+      request.response.write('Ok.');
+      // Nothing listens for the probe.
+      await server.close();
+    };
+
+    final result = await run(
+      QbittorrentModule(),
+      AuthKind.userPassword,
+      const Credential(username: 'admin', password: 'zq-pass-123456'),
+    );
+
+    expect(
+      failureOf(result),
+      isA<Unreachable>().having(
+        (e) => e.connectionFailed,
+        'no connection',
+        false,
+      ),
+    );
+    expect(requests, hasLength(1));
   });
 
   test('signs in once and probes with the session', () async {

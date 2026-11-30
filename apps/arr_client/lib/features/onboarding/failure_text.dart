@@ -26,12 +26,13 @@ FailureText testFailureText(
   FailureText text(String title, [String? message]) =>
       (title: title, message: message ?? shared());
   return switch (failure) {
-    // A refused connection and a failed handshake are both this.
-    Unreachable() => text(
+    // http would send the key in clear text, so it is only mentioned when https
+    // got no connection at all.
+    Unreachable(:final connectionFailed) => text(
       strings.testUnreachableTitle,
       [
         strings.testUnreachable,
-        if (httpsAdded) strings.testUnreachableHttpsAdded,
+        if (httpsAdded && connectionFailed) strings.testUnreachableHttpsAdded,
       ].join('\n'),
     ),
     DnsFailure() => text(strings.testDnsTitle),

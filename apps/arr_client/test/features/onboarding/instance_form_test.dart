@@ -214,7 +214,7 @@ void main() {
     tester,
   ) async {
     final (app, films) = await start(tester);
-    films.answer = () async => const Err(Unreachable());
+    films.answer = () async => const Err(Unreachable(connectionFailed: true));
     await openForm(tester);
     await fill(tester);
     final hint = find.textContaining('type http:// instead');
@@ -224,6 +224,7 @@ void main() {
     // The field now holds the https:// that the app added.
     await press(tester, button('Test again'));
     expect(hint, findsOneWidget);
+    // The port, by one character.
     await enter(tester, 'address', 'https://192.168.1.10:7879');
     await press(tester, button('Test connection'));
     expect(hint, findsOneWidget);
@@ -244,6 +245,43 @@ void main() {
         'https://nas.test',
       ],
     );
+    await app.stop(tester);
+  });
+
+  testWidgets('a pasted https address is the user\'s own', (tester) async {
+    final (app, films) = await start(tester);
+    films.answer = () async => const Err(Unreachable(connectionFailed: true));
+    await openForm(tester);
+    await fill(tester);
+    final hint = find.textContaining('type http:// instead');
+    await press(tester, button('Test connection'));
+    expect(hint, findsOneWidget);
+
+    // Over the whole field, as a paste does.
+    await enter(tester, 'address', 'https://other.test');
+    await press(tester, button('Test connection'));
+    expect(hint, findsNothing);
+
+    // Typed without a scheme again, then only the host replaced.
+    await enter(tester, 'address', 'nas.test');
+    await press(tester, button('Test connection'));
+    expect(hint, findsOneWidget);
+    await enter(tester, 'address', 'https://away.example');
+    await press(tester, button('Test connection'));
+    expect(hint, findsNothing);
+    await app.stop(tester);
+  });
+
+  testWidgets('no word of http when https got a connection', (tester) async {
+    final (app, films) = await start(tester);
+    films.answer = () async => const Err(Unreachable());
+    await openForm(tester);
+    await fill(tester);
+
+    await press(tester, button('Test connection'));
+
+    expect(find.text('No answer'), findsOneWidget);
+    expect(find.textContaining('type http:// instead'), findsNothing);
     await app.stop(tester);
   });
 
