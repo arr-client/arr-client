@@ -27,5 +27,246 @@
   "monitorNone": "None",
   "@monitorNone": {
     "description": "Choice of what to monitor of an author, being added or already there: nothing."
+  },
+  "refresh": "Refresh",
+  "@refresh": {
+    "description": "Button that reads the screen from the server again."
+  },
+  "automaticSearch": "Search automatically",
+  "@automaticSearch": {
+    "description": "Button: have the server search for the artist or album and pick releases itself."
+  },
+  "moreActions": "More actions",
+  "@moreActions": {
+    "description": "Tooltip of the menu of an author or book screen."
+  },
+  "interactiveSearch": "Interactive search",
+  "@interactiveSearch": {
+    "description": "Button: list the releases of the author or book, for the user to pick one."
+  },
+  "editAuthor": "Edit author",
+  "@editAuthor": {
+    "description": "Menu entry that opens the author's settings."
+  },
+  "refreshMetadata": "Refresh metadata",
+  "@refreshMetadata": {
+    "description": "Menu entry: have the server fetch the author's or book's details again."
+  },
+  "rescanFiles": "Rescan files",
+  "@rescanFiles": {
+    "description": "Menu entry: have the server look for the author's files on disk again."
+  },
+  "deleteAuthor": "Delete author",
+  "@deleteAuthor": {
+    "description": "Menu entry that leads to deleting the author."
+  },
+  "deleteBook": "Delete book",
+  "@deleteBook": {
+    "description": "Menu entry that leads to deleting the book."
+  },
+  "authorMonitorOnAccepted": "The author is now monitored",
+  "@authorMonitorOnAccepted": {
+    "description": "The server accepted turning monitoring on."
+  },
+  "authorMonitorOffAccepted": "The author is no longer monitored",
+  "@authorMonitorOffAccepted": {
+    "description": "The server accepted turning monitoring off."
+  },
+  "bookMonitorOnAccepted": "The book is now monitored",
+  "@bookMonitorOnAccepted": {
+    "description": "The server accepted turning monitoring on."
+  },
+  "bookMonitorOffAccepted": "The book is no longer monitored",
+  "@bookMonitorOffAccepted": {
+    "description": "The server accepted turning monitoring off."
+  },
+  "details": "Details",
+  "@details": {
+    "description": "Heading of the facts about an author."
+  },
+  "books": "Books",
+  "@books": {
+    "description": "Heading of an author's books."
+  },
+  "noBooks": "No books",
+  "@noBooks": {
+    "description": "Shown for an author without books."
+  },
+  "retryBooks": "Retry books",
+  "@retryBooks": {
+    "description": "Button that tries to load the books again."
+  },
+  "files": "Files",
+  "@files": {
+    "description": "Heading of a book's files."
+  },
+  "noFiles": "No files",
+  "@noFiles": {
+    "description": "Shown for a book without files."
+  },
+  "retryFiles": "Retry files",
+  "@retryFiles": {
+    "description": "Button that tries to load the files again."
+  },
+  "editions": "Editions",
+  "@editions": {
+    "description": "Heading of the editions of a book."
+  },
+  "noEditions": "No editions",
+  "@noEditions": {
+    "description": "Shown for a book without editions."
+  },
+  "untitledEdition": "No title",
+  "@untitledEdition": {
+    "description": "An edition whose title the server does not know."
+  },
+  "monitoredEdition": "Monitored edition",
+  "@monitoredEdition": {
+    "description": "Marks the edition of a book that the server looks for."
+  },
+  "pages": "{count, plural, =1{1 page} other{{count} pages}}",
+  "@pages": {
+    "description": "Length of an edition of a book.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "isbn": "ISBN {number}",
+  "@isbn": {
+    "description": "The number that identifies an edition of a book.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "qualityProfile": "Quality profile",
+  "@qualityProfile": {
+    "description": "Name of a fact about an author."
+  },
+  "metadataProfile": "Metadata profile",
+  "@metadataProfile": {
+    "description": "Name of a fact about an author."
+  },
+  "tags": "Tags",
+  "@tags": {
+    "description": "Name of a fact about an author."
+  },
+  "path": "Path",
+  "@path": {
+    "description": "Where the server stores an author."
+  },
+  "sizeOnDisk": "{size} on disk",
+  "@sizeOnDisk": {
+    "description": "Space an author or book takes on the server.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "openAuthor": "Author",
+  "@openAuthor": {
+    "description": "Link from a book to its author when the name is not known."
+  },
+  "deleteFile": "Delete file",
+  "@deleteFile": {
+    "description": "The confirm button of the dialog that deletes a book's file."
+  },
+  "deleteFileOf": "Delete the file {name}",
+  "@deleteFileOf": {
+    "description": "Button that deletes a file; name is the file's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteFileTitle": "Delete file?",
+  "@deleteFileTitle": {
+    "description": "Title of the dialog that confirms deleting a book file."
+  },
+  "deleteFileConsequence": "The server deletes this file of {book}. The book stays in the library, and if it is monitored the server may download it again.",
+  "@deleteFileConsequence": {
+    "description": "What deleting a file does; book is the title of the book.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "fileDeleted": "The file was deleted",
+  "@fileDeleted": {
+    "description": "The server accepted the deletion of a file."
+  },
+  "fileChanged": "Nothing was deleted: the file could no longer be confirmed. Check it and try again.",
+  "@fileChanged": {
+    "description": "The confirmed file is no longer the one the server lists, or the list cannot be relied on."
+  },
+  "dateAndTime": "{date}, {time}",
+  "@dateAndTime": {
+    "description": "A day and a time of day.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "history": "History",
+  "@history": {
+    "description": "Heading of what happened to an item."
+  },
+  "noHistory": "No history",
+  "@noHistory": {
+    "description": "Shown for an item without history."
+  },
+  "historyFailed": "History could not be loaded.",
+  "@historyFailed": {
+    "description": "Shown instead of history, above the reason."
+  },
+  "retryHistory": "Retry history",
+  "@retryHistory": {
+    "description": "Button that tries to load history again."
+  },
+  "showAllHistory": "Show all history",
+  "@showAllHistory": {
+    "description": "Button that opens the whole history of an item."
+  },
+  "eventGrabbed": "Grabbed",
+  "@eventGrabbed": {
+    "description": "History: a release was sent to a download client."
+  },
+  "eventImported": "Imported",
+  "@eventImported": {
+    "description": "History: a file was imported."
+  },
+  "eventFailed": "Download failed",
+  "@eventFailed": {
+    "description": "History: a download failed."
+  },
+  "eventRenamed": "File renamed",
+  "@eventRenamed": {
+    "description": "History: a file was renamed."
+  },
+  "eventDeleted": "File deleted",
+  "@eventDeleted": {
+    "description": "History: a file was deleted."
+  },
+  "eventOther": "Other event",
+  "@eventOther": {
+    "description": "History: something else."
+  },
+  "separator": " · ",
+  "@separator": {
+    "description": "Between short facts on one line."
+  },
+  "listSeparator": ", ",
+  "@listSeparator": {
+    "description": "Between the items of a list on one line."
   }
 }

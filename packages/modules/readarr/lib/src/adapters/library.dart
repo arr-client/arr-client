@@ -9,6 +9,7 @@ import '../api/readarr_api.dart';
 import '../models/json_fields.dart';
 import '../models/library_record.dart';
 import '../models/media_record.dart';
+import '../readarr_routes.dart';
 import 'manage.dart';
 import 'monitor_options.dart';
 
@@ -182,7 +183,7 @@ final class ReadarrLibraryAdapter implements LibraryProvider {
   ServiceResult<void> deleteFile(MediaFile file) => _writes.deleteFile(file);
 
   @override
-  ModuleRoute detailRoute(ItemRef ref) => throw UnimplementedError('T121');
+  ModuleRoute detailRoute(ItemRef ref) => itemRoute(ref);
 
   ServiceResult<List<MediaFile>> _files(
     ItemRef ref,

@@ -13,6 +13,8 @@ import 'src/adapters/lookup.dart';
 import 'src/adapters/manage.dart';
 import 'src/adapters/overview.dart';
 import 'src/api/readarr_api.dart';
+import 'src/screens/readarr_screens.dart';
+import 'src/screens/readarr_sources.dart';
 
 // The app adds the delegate to its own, for the names the module supplies.
 export 'src/l10n/generated/readarr_localizations.dart'
@@ -40,6 +42,11 @@ final _versionPattern = RegExp(r'^\d{1,9}(\.\d{1,9})*$');
 
 /// The Readarr service.
 final class ReadarrModule implements ServiceModule {
+  // One for each connection to an instance, which is its client: the app may
+  // build the context anew while a screen is open, as after a rename. The
+  // screens' state is kept under it.
+  final _sources = Expando<ReadarrSources>();
+
   @override
   String get id => 'readarr';
 
@@ -99,7 +106,17 @@ final class ReadarrModule implements ServiceModule {
   }
 
   @override
-  List<ModuleScreen> routes() => throw UnimplementedError('T121');
+  List<ModuleScreen> routes() => readarrScreens(
+    (context) => _sources[context.http] ??= ReadarrSources(
+      instanceId: context.instance.id,
+      library: ReadarrLibraryAdapter(ReadarrApi(context), context.cache),
+      history: ReadarrHistoryAdapter(ReadarrApi(context)),
+      commands: ReadarrCommandAdapter(ReadarrApi(context)),
+      artwork: context.artwork,
+      navigator: context.navigator,
+      removals: context.cache.removals,
+    ),
+  );
 }
 
 ServiceFailure _classify(HttpError error) {

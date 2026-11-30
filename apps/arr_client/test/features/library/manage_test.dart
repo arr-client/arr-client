@@ -565,6 +565,67 @@ void main() {
     });
   });
 
+  group('a book of a library of authors', () {
+    Future<(String, ItemRef)> addBook(WidgetTester tester) async {
+      await start(tester);
+      final library = libraries['Books'] = ManagedLibrary(
+        itemKind: MediaKind.author,
+      );
+      commandsOf['Books'] = FakeCommands();
+      final id = await app.add(module, 'Books');
+      final ref = ItemRef(instanceId: id, kind: MediaKind.book, remoteId: 3);
+      library.items = [
+        Book(
+          ref: ref,
+          title: 'Emma',
+          sortTitle: 'emma',
+          monitored: true,
+          state: ItemState.downloaded,
+          year: 1815,
+        ),
+      ];
+      await app.pump(tester);
+      return (id, ref);
+    }
+
+    testWidgets('can be deleted on its own', (tester) async {
+      final (id, ref) = await addBook(tester);
+      navigatorOf(id).openDelete(ref).ignore();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Delete book?'), findsOneWidget);
+      expect(find.text('Emma (1815)'), findsOneWidget);
+      expect(
+        find.text('The book is removed from Books. This cannot be undone.'),
+        findsOneWidget,
+      );
+      await tap(tester, find.text('Delete files'));
+      expect(
+        find.text(
+          "All files of the book are permanently deleted from the server's "
+          'disk.',
+        ),
+        findsOneWidget,
+      );
+      await tap(tester, button('Delete book'));
+
+      expect(libraries['Books']!.deletes, [(ref, true, false)]);
+      await app.stop(tester);
+    });
+
+    testWidgets('has no settings to edit', (tester) async {
+      final (id, ref) = await addBook(tester);
+      navigatorOf(id).openEdit(ref).ignore();
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('No service in this profile offers this.'),
+        findsOneWidget,
+      );
+      await app.stop(tester);
+    });
+  });
+
   group('an album of a library of artists', () {
     Future<(String, ItemRef)> addAlbum(WidgetTester tester) async {
       await start(tester);
