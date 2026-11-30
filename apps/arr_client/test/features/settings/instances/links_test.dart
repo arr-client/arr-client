@@ -313,6 +313,28 @@ void main() {
     await app.stop(tester);
   });
 
+  testWidgets('tells screen readers that the group titles are headings', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final app = await start(tester);
+    await app.add(_films, 'Films');
+    await app.add(_shows, 'Shows');
+    await app.add(_subs, 'Subs');
+    await openServices(tester, app);
+
+    await openLinks(tester, 'Subs');
+
+    for (final heading in ['Movies', 'Series']) {
+      expect(
+        tester.getSemantics(find.text(heading)),
+        isSemantics(label: heading, isHeader: true),
+      );
+    }
+    semantics.dispose();
+    await app.stop(tester);
+  });
+
   testWidgets('fits at twice the text size and names its choices', (
     tester,
   ) async {
