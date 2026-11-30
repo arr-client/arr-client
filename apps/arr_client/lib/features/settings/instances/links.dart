@@ -8,6 +8,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
 
 import '../../../app/composition.dart';
 import '../../../app/providers.dart';
@@ -78,71 +79,82 @@ class _InstanceLinksScreenState extends ConsumerState<InstanceLinksScreen> {
   ) {
     final strings = AppLocalizations.of(context);
     final linked = {for (final link in instance.links) link.instanceId};
-    const padding = EdgeInsets.symmetric(horizontal: 16);
     return Scaffold(
       appBar: AppBar(title: Text(strings.serviceLinks)),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.only(top: 8, bottom: 16),
-          children: [
-            Padding(
-              padding: padding,
-              child: Text(strings.linksExplanation(instance.name)),
-            ),
-            // In a fixed order, whatever that of the services.
-            for (final category in ModuleCategory.values)
-              if (targets[category] case final candidates?) ...[
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final padding = EdgeInsets.symmetric(
+              horizontal: screenMargin(constraints.maxWidth),
+            );
+            return ListView(
+              padding: const EdgeInsets.only(top: 8, bottom: 16),
+              children: [
                 Padding(
-                  padding: padding.add(
-                    const EdgeInsets.only(top: 16, bottom: 8),
-                  ),
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      category == ModuleCategory.movies
-                          ? strings.categoryMovies
-                          : strings.categorySeries,
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                  ),
+                  padding: padding,
+                  child: Text(strings.linksExplanation(instance.name)),
                 ),
-                RadioGroup<String>(
-                  groupValue:
-                      candidates
-                          .where((target) => linked.contains(target.id))
-                          .firstOrNull
-                          ?.id ??
-                      _none,
-                  onChanged: (chosen) {
-                    if (chosen != null) {
-                      unawaited(
-                        _choose(category, chosen == _none ? null : chosen),
-                      );
-                    }
-                  },
-                  child: Column(
-                    children: [
-                      RadioListTile<String>(
-                        contentPadding: padding,
-                        value: _none,
-                        title: Text(strings.linksNone),
+                // In a fixed order, whatever that of the services.
+                for (final category in ModuleCategory.values)
+                  if (targets[category] case final candidates?) ...[
+                    Padding(
+                      padding: padding.add(
+                        const EdgeInsets.only(top: 16, bottom: 8),
                       ),
-                      for (final target in candidates) _target(strings, target),
-                    ],
-                  ),
-                ),
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          category == ModuleCategory.movies
+                              ? strings.categoryMovies
+                              : strings.categorySeries,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                      ),
+                    ),
+                    RadioGroup<String>(
+                      groupValue:
+                          candidates
+                              .where((target) => linked.contains(target.id))
+                              .firstOrNull
+                              ?.id ??
+                          _none,
+                      onChanged: (chosen) {
+                        if (chosen != null) {
+                          unawaited(
+                            _choose(category, chosen == _none ? null : chosen),
+                          );
+                        }
+                      },
+                      child: Column(
+                        children: [
+                          RadioListTile<String>(
+                            contentPadding: padding,
+                            value: _none,
+                            title: Text(strings.linksNone),
+                          ),
+                          for (final target in candidates)
+                            _target(strings, target, padding),
+                        ],
+                      ),
+                    ),
+                  ],
               ],
-          ],
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _target(AppLocalizations strings, Instance target) {
+  Widget _target(
+    AppLocalizations strings,
+    Instance target,
+    EdgeInsets padding,
+  ) {
     final module = ref.read(appServicesProvider).modules[target.serviceType]!;
     return RadioListTile<String>(
       key: ValueKey(target.id),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      contentPadding: padding,
       value: target.id,
       title: Text(target.name),
       subtitle: Column(
