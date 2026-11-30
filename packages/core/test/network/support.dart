@@ -178,9 +178,10 @@ class TestServer {
   /// `200 {}`.
   static Future<TestServer> start([
     Future<void> Function(Received received, HttpResponse response)? answer,
+    InternetAddress? address,
   ]) async {
     final server = TestServer._(
-      await HttpServer.bind(InternetAddress.loopbackIPv4, 0),
+      await HttpServer.bind(address ?? InternetAddress.loopbackIPv4, 0),
     );
     addTearDown(() => server._server.close(force: true));
     server._server.listen((request) async {
@@ -253,9 +254,10 @@ class RawServer {
 
   static Future<RawServer> start([
     void Function(Socket socket, String request)? onRequest,
+    InternetAddress? address,
   ]) async {
     final server = RawServer._(
-      await ServerSocket.bind(InternetAddress.loopbackIPv4, 0),
+      await ServerSocket.bind(address ?? InternetAddress.loopbackIPv4, 0),
     );
     addTearDown(() async {
       for (final socket in server._sockets) {
