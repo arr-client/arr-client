@@ -1,6 +1,6 @@
 name: Set up Java and Flutter
-# Caches are only restored here. The one job that saves them does so on pushes to main, with the
-# paths and keys output below, so pull requests read main's caches and store none of their own.
+# Caches are only restored here. cache.yml alone saves them, on main, with the paths and keys output
+# below, so pull requests and the merge queue read main's caches and store none of their own.
 description: Install Java and the pinned Flutter SDK, restoring the caches saved from main
 inputs:
   gradle:
@@ -52,7 +52,7 @@ runs:
       if: inputs.gradle == 'true'
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        # The save step in ci.yml must list the same paths.
+        # The save step in cache.yml must list the same paths.
         path: |
           ~/.gradle/caches
           ~/.gradle/wrapper

@@ -158,7 +158,8 @@ Before specifying a **new** feature, `unset SPECIFY_FEATURE_DIRECTORY`; otherwis
 - Add or update tests. Service adapters are test-first, using recorded responses.
 - The title's `feat`, `fix` or `docs` prefix also labels the pull request for the release notes.
 - Generated Dart files are not committed.
-- CI must pass.
+- CI must pass. A maintainer then adds the pull request to the merge queue, which runs CI again on
+  it together with the latest `main` and merges it only if that passes. CI does not run on `main`.
 
 ## Adding a service
 

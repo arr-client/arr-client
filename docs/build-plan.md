@@ -10,7 +10,8 @@ QA agents are not counted in the five.
    chain (below), the last builder opens it.
 2. A **new** QA agent reviews that exact commit. It changes nothing.
 3. Findings go back to the same build agent (in a chain, the one whose task the finding concerns). After the fix, another **new** QA agent reviews.
-4. Squash merge when the latest commit has passed QA **and** CI.
+4. When the latest commit has passed QA **and** CI, add it to the merge queue, which squash merges it
+   once CI passes on top of the latest `main`.
 5. A rebase that needed conflict resolution counts as a new commit and is reviewed again.
 6. If QA comes back two or three times with different complaints about the same code, that part may
    be rewritten instead of patched again. The same build agent or a new one may do the rewrite, and a

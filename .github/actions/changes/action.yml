@@ -1,6 +1,6 @@
 name: Did code change
-# A pull request that touches only documents needs no tests and no APK. Pushes to main always have
-# code. Callers skip steps, not jobs, so the required check still gets a result. The checkout before
+# A pull request that touches only documents needs no tests and no APK. The merge queue always runs
+# the checks. Callers skip steps, not jobs, so the required check still gets a result. The checkout before
 # this needs fetch-depth: 2.
 description: Say whether anything but documents changed
 outputs:
