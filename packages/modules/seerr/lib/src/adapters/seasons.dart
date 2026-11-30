@@ -16,6 +16,7 @@ final class SeasonChoice {
     required this.availability,
     required this.requested,
     this.episodeCount,
+    this.inAll = true,
   });
 
   /// Season number; 0 holds specials.
@@ -29,6 +30,9 @@ final class SeasonChoice {
 
   /// Whether a request that is not over names it.
   final bool requested;
+
+  /// Whether choosing all seasons chooses it.
+  final bool inAll;
 
   /// Whether the server takes a request for it.
   bool get isOpen =>
@@ -60,7 +64,8 @@ final class SeerrSeasonAdapter {
   final SeerrServer _server;
 
   /// The seasons of the series [tmdbId], for the standard or the 4K variant.
-  /// Specials are left out unless the server takes requests for them.
+  /// A season without episodes is left out. Specials are offered as the web
+  /// interface of each product offers them.
   ServiceResult<SeasonChoices> seasons(int tmdbId, {required bool is4k}) async {
     final Map<String, Object?> settings;
     switch (await _api.readObject('settings/public')) {
@@ -69,15 +74,20 @@ final class SeerrSeasonAdapter {
       case Ok(:final value):
         settings = value;
     }
+    final mayChoose = settings['partialRequestsEnabled'] != false;
+    // Seerr and Jellyseerr say whether specials are requested at all.
+    // Overseerr has no such setting: they are chosen one by one, so not where
+    // seasons go together, and all seasons does not include them.
+    final specials = settings['enableSpecialEpisodes'];
     return readRecord(
       _api,
       'tv/$tmdbId',
       (series) => _choices(
         series,
         is4k: is4k,
-        // As in the web interface: Overseerr has neither setting.
-        specials: settings['enableSpecialEpisodes'] == true,
-        mayChoose: settings['partialRequestsEnabled'] != false,
+        specials: specials is bool ? specials : mayChoose,
+        specialsInAll: specials == true,
+        mayChoose: mayChoose,
       ),
     );
   }
@@ -86,6 +96,7 @@ final class SeerrSeasonAdapter {
     JsonObject series, {
     required bool is4k,
     required bool specials,
+    required bool specialsInAll,
     required bool mayChoose,
   }) {
     final media = switch (series['mediaInfo']) {
@@ -112,7 +123,7 @@ final class SeerrSeasonAdapter {
       seasons: [
         for (final season in asObjects(series['seasons']))
           if (requireInt(season, 'seasonNumber') case final number
-              when number > 0 || specials)
+              when (number > 0 || specials) && season['episodeCount'] != 0)
             SeasonChoice(
               number: number,
               episodeCount: switch (season['episodeCount']) {
@@ -121,6 +132,7 @@ final class SeerrSeasonAdapter {
               },
               availability: states[number] ?? Availability.unknown,
               requested: requested.contains(number),
+              inAll: number > 0 || specialsInAll,
             ),
       ],
     );

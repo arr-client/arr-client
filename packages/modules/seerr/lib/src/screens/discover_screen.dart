@@ -105,7 +105,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final margin = screenMargin(constraints.maxWidth);
-            return Column(
+            final header = Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
@@ -152,6 +153,23 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                           ),
                         ),
                     ],
+                  ),
+                ),
+              ],
+            );
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // With little height, as in landscape with the keyboard up,
+                // the header scrolls and leaves room for the list.
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: constraints.maxHeight / 2,
+                  ),
+                  child: SingleChildScrollView(
+                    // The list is the screen's primary scroll view.
+                    primary: false,
+                    child: header,
                   ),
                 ),
                 Expanded(

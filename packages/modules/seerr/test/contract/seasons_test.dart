@@ -80,7 +80,51 @@ void main() {
     );
 
     expect(choices.seasons.map((season) => season.number), [0, 1, 2]);
+    expect(choices.seasons.every((season) => season.inAll), isTrue);
     expect(choices.mayChoose, isFalse);
+  });
+
+  group('without the setting for specials, as Overseerr', () {
+    FakeSeerr overseerr({required bool partial}) => _server()
+      ..set(
+        'GET api/v1/settings/public',
+        json(
+          {...publicSettings(), 'partialRequestsEnabled': partial}
+            ..remove('enableSpecialEpisodes'),
+        ),
+      );
+
+    test('offers specials singly, apart from all seasons', () async {
+      final choices = await _seasons(overseerr(partial: true));
+
+      expect(
+        [for (final season in choices.seasons) (season.number, season.inAll)],
+        [(0, false), (1, true), (2, true)],
+      );
+    });
+
+    test('leaves specials out where seasons go together', () async {
+      final choices = await _seasons(overseerr(partial: false));
+
+      expect(choices.seasons.map((season) => season.number), [1, 2]);
+    });
+  });
+
+  test('leaves out a season without episodes', () async {
+    final http = _server();
+    http.set(
+      'GET api/v1/tv/1100',
+      json({
+        ...recorded('tv'),
+        'mediaInfo': null,
+        'seasons': [
+          {'seasonNumber': 1, 'episodeCount': 22},
+          {'seasonNumber': 2, 'episodeCount': 0},
+        ],
+      }),
+    );
+
+    expect(_open(await _seasons(http)), {1: true});
   });
 
   test('a season is open again after its request is over', () async {

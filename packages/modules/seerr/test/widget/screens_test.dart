@@ -512,14 +512,89 @@ void main() {
       expect(sent(server.writes.single)['seasons'], [1, 2]);
     });
 
+    testWidgets('offers nothing where no season is left', (tester) async {
+      final server = _server()..set('GET api/v1/tv/1100', ok(fixture('tv')));
+
+      await _open(tester, server, at: _series);
+
+      expect(_button('Request'), findsNothing);
+      expect(find.text('No season is left to request.'), findsOneWidget);
+    });
+
     testWidgets('sends nothing where no season is left', (tester) async {
       final server = _server()..set('GET api/v1/tv/1100', ok(fixture('tv')));
-      await _open(tester, server, at: _series);
-      await _tap(tester, _button('Request'));
+
+      await _open(tester, server, at: '$_series/request?is4k=false');
 
       expect(find.text('No season is left to request.'), findsOneWidget);
       expect(find.text('22 episodes · Requested'), findsNWidgets(2));
-      expect(_enabled(tester, 'Choose seasons'), isFalse);
+      expect(find.byType(FilledButton), findsNothing);
+    });
+
+    for (final is4k in [false, true]) {
+      testWidgets('requests a new season of an available series, 4K $is4k', (
+        tester,
+      ) async {
+        final server = _server(me: 'auth_me_admin')
+          ..set(
+            'GET api/v1/tv/1100',
+            json({
+              ...recorded('tv'),
+              'name': 'A series',
+              'mediaInfo': {
+                'id': 10,
+                'status': 5,
+                'status4k': 5,
+                'seasons': [
+                  {'seasonNumber': 1, 'status': 5, 'status4k': 5},
+                ],
+                'requests': <Object?>[],
+              },
+            }),
+          )
+          ..set(
+            'POST api/v1/request',
+            answered(201, fixture('request_created_tv')),
+          );
+        await _open(tester, server, at: _series);
+
+        await _tap(
+          tester,
+          is4k
+              ? find.widgetWithText(OutlinedButton, 'Request in 4K')
+              : _button('Request'),
+        );
+        await _tap(tester, find.text('Season 2'));
+        await _tap(tester, _button('Request 1 season'));
+
+        expect(sent(server.writes.single)['seasons'], [2]);
+        expect(sent(server.writes.single)['is4k'], is4k);
+      });
+    }
+
+    testWidgets('keeps specials out of all seasons on Overseerr', (
+      tester,
+    ) async {
+      final server = _server()
+        ..set(
+          'GET api/v1/settings/public',
+          json(publicSettings()..remove('enableSpecialEpisodes')),
+        )
+        ..set(
+          'POST api/v1/request',
+          answered(201, fixture('request_created_tv')),
+        );
+      await _open(tester, server, at: '$_series/request?is4k=false');
+
+      await _tap(tester, find.text('All seasons'));
+      expect(_button('Request 2 seasons'), findsOneWidget);
+      await _tap(tester, find.text('Specials'));
+      expect(_button('Request 3 seasons'), findsOneWidget);
+      await _tap(tester, find.text('All seasons'));
+      expect(_button('Request 1 season'), findsOneWidget);
+      await _tap(tester, _button('Request 1 season'));
+
+      expect(sent(server.writes.single)['seasons'], [0]);
     });
 
     testWidgets('leaves out a quota that cannot be read', (tester) async {
@@ -554,6 +629,26 @@ void main() {
     await _open(tester, _server(), permissions: {});
 
     expect(find.byTooltip('Request quota'), findsNothing);
+  });
+
+  testWidgets('discover fits in landscape with the keyboard up', (
+    tester,
+  ) async {
+    final server = _server();
+    await _open(tester, server, textScale: 2);
+    // With a notice above the list, too.
+    server.set('GET api/v1/discover/trending', unsent(const Unreachable()));
+    await _tap(tester, find.byTooltip('Refresh'));
+
+    tester.view
+      ..physicalSize = const Size(800, 360)
+      ..viewInsets = const FakeViewPadding(bottom: 140);
+    await tester.pumpAndSettle();
+    for (var inset = 100.0; inset <= 160; inset += 5) {
+      tester.view.viewInsets = FakeViewPadding(bottom: inset);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: '$inset');
+    }
   });
 
   for (final brightness in Brightness.values) {

@@ -220,23 +220,27 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
               const SizedBox(height: 16),
               Semantics(liveRegion: true, child: Text(strings.sendUnknown)),
             ],
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: isStale || !ready || mark == SendMark.sending
-                  ? null
-                  : () =>
-                        unawaited(_send(title, isSeries ? selected : const [])),
-              child: Text(
-                mark == SendMark.sending
-                    ? strings.sending
-                    : switch (title.mediaType) {
-                        DiscoveryMediaType.movie => strings.requestMovie,
-                        DiscoveryMediaType.series => strings.requestSeasons(
-                          selected.length,
-                        ),
-                      },
+            // Nothing to send where no season is left.
+            if (choices == null || open.isNotEmpty) ...[
+              const SizedBox(height: 24),
+              FilledButton(
+                onPressed: isStale || !ready || mark == SendMark.sending
+                    ? null
+                    : () => unawaited(
+                        _send(title, isSeries ? selected : const []),
+                      ),
+                child: Text(
+                  mark == SendMark.sending
+                      ? strings.sending
+                      : switch (title.mediaType) {
+                          DiscoveryMediaType.movie => strings.requestMovie,
+                          DiscoveryMediaType.series => strings.requestSeasons(
+                            selected.length,
+                          ),
+                        },
+                ),
               ),
-            ),
+            ],
           ],
         ],
       ),
@@ -285,28 +289,33 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
           ),
         ];
       case Ok(value: SeasonChoices(seasons: final all, :final mayChoose)):
-        final ticked = open.where(_chosen.contains).length;
+        // What choosing all seasons chooses.
+        final together = [
+          for (final season in all)
+            if (season.isOpen && season.inAll) season.number,
+        ];
+        final ticked = together.where(_chosen.contains).length;
         return [
           ...heading,
           if (open.isEmpty)
             Text(strings.noSeasonsOpen)
           else if (!mayChoose)
             Text(strings.allSeasonsOnly)
-          else
+          else if (together.isNotEmpty)
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,
               tristate: true,
               value: ticked == 0
                   ? false
-                  : ticked == open.length
+                  : ticked == together.length
                   ? true
                   : null,
               onChanged: (_) => setState(() {
-                if (ticked == open.length) {
-                  _chosen.clear();
+                if (ticked == together.length) {
+                  _chosen.removeAll(together);
                 } else {
-                  _chosen.addAll(open);
+                  _chosen.addAll(together);
                 }
               }),
               title: Text(strings.allSeasons),

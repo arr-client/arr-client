@@ -9,6 +9,7 @@ import 'package:ui/ui.dart';
 import '../l10n/generated/seerr_localizations.dart';
 import 'labels.dart';
 import 'request_rules.dart';
+import 'seasons_controller.dart';
 import 'seerr_source.dart';
 import 'title_controller.dart';
 import 'title_parts.dart';
@@ -29,7 +30,11 @@ class TitleScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final key = (source, wanted);
     final state = ref.watch(titleProvider(key));
-    Future<void> refresh() => ref.read(titleProvider(key).notifier).refresh();
+    Future<void> refresh() {
+      ref.invalidate(seasonsProvider);
+      return ref.read(titleProvider(key).notifier).refresh();
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: Text(switch (state) {
@@ -66,7 +71,23 @@ class TitleScreen extends ConsumerWidget {
   }
 }
 
-class _Title extends StatelessWidget {
+/// Whether the way to request a variant is shown, and whether it leads
+/// anywhere yet.
+enum _Offer {
+  /// Not offered.
+  none,
+
+  /// A series whose seasons are being read.
+  checking,
+
+  /// A series with no season left to request.
+  noSeasons,
+
+  /// Offered.
+  open,
+}
+
+class _Title extends ConsumerWidget {
   const _Title({
     required this.source,
     required this.page,
@@ -79,12 +100,34 @@ class _Title extends StatelessWidget {
   final bool isStale;
   final VoidCallback onRetry;
 
+  // For a series the seasons decide, which are read only where it is on offer.
+  _Offer _offer(WidgetRef ref, {required bool is4k}) {
+    final title = page.title;
+    final user = page.user;
+    if (user == null || requestBlock(title, user, is4k: is4k) != null) {
+      return _Offer.none;
+    }
+    if (title.mediaType == DiscoveryMediaType.movie) return _Offer.open;
+    final seasons = ref.watch(
+      seasonsProvider((source: source, tmdbId: title.tmdbId, is4k: is4k)),
+    );
+    if (seasons.isLoading) return _Offer.checking;
+    return switch (seasons.value) {
+      Ok(:final value) when !value.seasons.any((season) => season.isOpen) =>
+        _Offer.noSeasons,
+      // The request screen says why the seasons could not be read.
+      _ => _Offer.open,
+    };
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final strings = SeerrLocalizations.of(context);
     final theme = Theme.of(context);
     final title = page.title;
     final user = page.user;
+    final offer = _offer(ref, is4k: false);
+    final offer4k = shows4k(title, user) ? _offer(ref, is4k: true) : null;
     return LayoutBuilder(
       builder: (context, constraints) => ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -119,23 +162,23 @@ class _Title extends StatelessWidget {
               ),
             ),
           ],
-          ..._variant(context, is4k: false),
-          if (shows4k(title, user)) ..._variant(context, is4k: true),
+          ..._variant(context, offer, is4k: false),
+          if (offer4k != null) ..._variant(context, offer4k, is4k: true),
         ],
       ),
     );
   }
 
-  List<Widget> _variant(BuildContext context, {required bool is4k}) {
+  List<Widget> _variant(
+    BuildContext context,
+    _Offer offer, {
+    required bool is4k,
+  }) {
     final strings = SeerrLocalizations.of(context);
     final title = page.title;
     final availability = is4k ? title.availability4k : title.availability;
     final status = is4k ? title.requestStatus4k : title.requestStatus;
-    final offered = switch (page.user) {
-      final user? => requestBlock(title, user, is4k: is4k) == null,
-      null => false,
-    };
-    final VoidCallback? request = isStale
+    final VoidCallback? request = isStale || offer == _Offer.checking
         ? null
         : () => unawaited(
             context.push<void>(
@@ -159,7 +202,10 @@ class _Title extends StatelessWidget {
       ),
       if (requestStatusLabel(strings, status) case final text?)
         IconLine(Icons.assignment_outlined, text),
-      if (offered) ...[
+      if (offer == _Offer.noSeasons) ...[
+        const SizedBox(height: 8),
+        Text(strings.noSeasonsOpen),
+      ] else if (offer != _Offer.none) ...[
         const SizedBox(height: 8),
         Align(
           alignment: AlignmentDirectional.centerStart,

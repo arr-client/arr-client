@@ -32,8 +32,8 @@ bool mayRequest(
 
 /// Why the variant of [title] is not offered to [user], or null if it is.
 ///
-/// A series that is only partly there or asked for stays on offer: which of
-/// its seasons can be requested is known with the seasons.
+/// A series that is there or asked for, in part or as a whole, stays on offer:
+/// it can gain seasons, and which can be requested is known with the seasons.
 RequestBlock? requestBlock(
   DiscoveryTitle title,
   SessionUser user, {
@@ -43,8 +43,9 @@ RequestBlock? requestBlock(
   final status = is4k ? title.requestStatus4k : title.requestStatus;
   final isMovie = title.mediaType == DiscoveryMediaType.movie;
   if (availability.blocksRequest) return RequestBlock.blocklisted;
-  if (availability == Availability.available ||
-      isMovie && availability == Availability.partial) {
+  if (isMovie &&
+      (availability == Availability.available ||
+          availability == Availability.partial)) {
     return RequestBlock.available;
   }
   // The server takes one request for a movie until it is declined or done.
