@@ -394,6 +394,40 @@ void main() {
     expect(described(notices), ['imported One']);
   });
 
+  // data-model.md: only instances of the active profile are checked, so only
+  // they give the scheduler a reason to run.
+  test('says whether there is anything to check, as that changes', () async {
+    final seen = <bool>[];
+    final watch = world.engine.watchAnyToCheck().listen(seen.add);
+    addTearDown(watch.cancel);
+    Future<void> becomes(bool value) async {
+      while (seen.isEmpty || seen.last != value) {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
+    }
+
+    await becomes(false);
+    await world.engine.subscribe(world.active(id), _imported);
+    await becomes(true);
+    await world.setEnabled(id, false);
+    await becomes(false);
+    await world.setEnabled(id, true);
+    await becomes(true);
+    final away = await world.profile('Away');
+    await world.activate(away);
+    await becomes(false);
+    await world.activate(world.home);
+    await becomes(true);
+    await world.engine.unsubscribe(id, _imported);
+    await becomes(false);
+    await world.engine.subscribe(world.active(id), _health);
+    await becomes(true);
+    await world.profiles.deleteInstance(id);
+    await becomes(false);
+    // Each answer is a change.
+    expect(seen, [for (var i = 0; i < seen.length; i++) i.isOdd]);
+  });
+
   group('profiles', () {
     late String away;
     late FakeServer cabin;

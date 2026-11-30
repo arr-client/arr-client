@@ -6,6 +6,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:arr_client/app/app.dart';
+import 'package:arr_client/app/background/device_notifications.dart';
+import 'package:arr_client/app/background/periodic_check.dart';
 import 'package:arr_client/app/composition.dart';
 import 'package:arr_client/app/platform/text_sharer.dart';
 import 'package:core/core.dart';
@@ -250,6 +252,8 @@ class TestApp {
     Iterable<ServiceModule>? modules,
     LocalNetworkPermission? localNetwork,
     Future<Directory> Function()? cacheDirectory,
+    DeviceNotifications notifications = const NoNotifications(),
+    PeriodicCheck periodicCheck = const NoPeriodicCheck(),
   }) async {
     final sharer = FakeSharer();
     final services = await AppServices.start(
@@ -261,6 +265,8 @@ class TestApp {
       cacheDirectory:
           cacheDirectory ?? () async => Directory('build/test-cache'),
       modules: modules ?? [movies, series, subtitles, downloads],
+      notifications: notifications,
+      periodicCheck: periodicCheck,
     );
     return TestApp._(services, sharer);
   }

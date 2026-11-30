@@ -82,6 +82,31 @@ class NotificationEngine {
     };
   }
 
+  /// Whether there is anything to check: an event is enabled for an enabled
+  /// instance of the active profile. Now and after every change that is made
+  /// through this database.
+  Stream<bool> watchAnyToCheck() {
+    final subscriptions = _database.notificationSubscriptions;
+    final instances = _database.instances;
+    final preferences = _database.appPreferences;
+    final query =
+        _database.select(subscriptions).join([
+            innerJoin(
+              instances,
+              instances.id.equalsExp(subscriptions.instanceId),
+            ),
+            innerJoin(
+              preferences,
+              preferences.activeProfileId.equalsExp(instances.profileId),
+            ),
+          ])
+          ..where(
+            subscriptions.enabled.equals(true) & instances.enabled.equals(true),
+          )
+          ..limit(1);
+    return query.watch().map((rows) => rows.isNotEmpty).distinct();
+  }
+
   /// Enables [type] for [instance] and takes its baseline, without notifying.
   /// If the instance does not answer, the first successful check takes it.
   Future<void> subscribe(

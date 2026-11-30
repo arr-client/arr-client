@@ -9,6 +9,9 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'background/device_notifications.dart';
+import 'background/notification_service.dart';
+import 'background/periodic_check.dart';
 import 'modules.dart';
 import 'navigation/router_app_navigator.dart';
 import 'platform/connectivity.dart';
@@ -19,11 +22,15 @@ import 'platform/text_sharer.dart';
 /// Starts the app's services on the device's own. The integration tests keep
 /// their data apart from what the installed app has stored, and stand in for a
 /// permission that their emulator does not enforce.
+///
+/// [inBackground] is for the isolate of a background check, which has no
+/// screen: its services only reach the active profile's instances.
 Future<AppServices> startOnDevice({
   Future<Directory> Function() dataDirectory = getApplicationSupportDirectory,
   Future<Directory> Function() cacheDirectory = getApplicationCacheDirectory,
   SecretStore secrets = const KeystoreSecretStore(),
   LocalNetworkPermission? localNetwork,
+  bool inBackground = false,
 }) async {
   final directory = await dataDirectory();
   return AppServices.start(
@@ -37,6 +44,9 @@ Future<AppServices> startOnDevice({
     connectivity: DeviceNetworkConnectivity(),
     localNetwork: localNetwork ?? DeviceLocalNetworkPermission(),
     cacheDirectory: cacheDirectory,
+    notifications: LocalNotifications(),
+    periodicCheck: WorkmanagerCheck(),
+    inBackground: inBackground,
   );
 }
 
@@ -54,6 +64,8 @@ final class AppServices {
     required this.localNetwork,
     required this.sharer,
     required Future<Directory> Function() cacheDirectory,
+    required DeviceNotifications notifications,
+    required PeriodicCheck periodicCheck,
   }) {
     artwork = ArtworkCache(
       directory: cacheDirectory,
@@ -76,11 +88,21 @@ final class AppServices {
       connectivity: connectivity,
       log: log,
     );
+    this.notifications = NotificationService(
+      device: notifications,
+      periodic: periodicCheck,
+      engine: NotificationEngine(database: database, log: log),
+      registry: registry,
+      log: log,
+    );
   }
 
   /// Makes the services, creates the first profile if there is none, loads the
   /// active one and begins probing its instances. If that fails, what was
   /// opened is closed again and the error is thrown.
+  ///
+  /// [inBackground] only loads the active profile: nothing is created, probed
+  /// or scheduled.
   static Future<AppServices> start({
     required QueryExecutor database,
     required SecretStore secrets,
@@ -89,6 +111,9 @@ final class AppServices {
     required Future<Directory> Function() cacheDirectory,
     Iterable<ServiceModule>? modules,
     TextSharer sharer = const SystemTextSharer(),
+    DeviceNotifications notifications = const NoNotifications(),
+    PeriodicCheck periodicCheck = const NoPeriodicCheck(),
+    bool inBackground = false,
   }) async {
     final log = DiagnosticLog();
     final registered = ModuleRegistry(modules ?? serviceModules());
@@ -112,9 +137,11 @@ final class AppServices {
       localNetwork: localNetwork,
       sharer: sharer,
       cacheDirectory: cacheDirectory,
+      notifications: notifications,
+      periodicCheck: periodicCheck,
     );
     try {
-      await services._start();
+      await (inBackground ? services.registry.start() : services._start());
       return services;
     } catch (_) {
       await services.close();
@@ -158,6 +185,9 @@ final class AppServices {
   /// Probes them without being asked.
   late final InstanceProber prober;
 
+  /// Notifications: permission, subscriptions and taps.
+  late final NotificationService notifications;
+
   /// The preferences as last read.
   var currentPreferences = const Preferences();
 
@@ -174,6 +204,7 @@ final class AppServices {
     // Before the registry starts, so that it sees the first scope.
     prober.start();
     await registry.start();
+    notifications.start();
   }
 
   /// Catches up with what was saved while the app was in the background, and
@@ -195,6 +226,7 @@ final class AppServices {
 
   /// Stops everything. Writes under way still finish.
   Future<void> close() async {
+    await notifications.close();
     await prober.close();
     await registry.close();
     await _watch?.cancel();
