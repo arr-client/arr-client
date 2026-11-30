@@ -161,13 +161,13 @@ void main() {
     await press(tester, button('Test connection'));
 
     expect(find.text('Connected to Films 5.1'), findsOneWidget);
-    expect(find.text('http://192.168.1.10:7878'), findsOneWidget);
+    expect(find.text('https://192.168.1.10:7878'), findsOneWidget);
     expect(await saved(app), isEmpty);
     await press(tester, button('Add service'));
 
     final instance = (await saved(app)).single;
     expect(instance.name, 'Films');
-    expect(instance.url, Uri.parse('http://192.168.1.10:7878'));
+    expect(instance.url, Uri.parse('https://192.168.1.10:7878'));
     expect(instance.authKind, AuthKind.apiKey);
     expect(instance.detectedVersion, '5.1');
     expect(instance.authFailed, isFalse);
@@ -207,6 +207,81 @@ void main() {
     final instance = (await saved(app)).single;
     expect(instance.lastProbe, isNull);
     expect(instance.authFailed, isFalse);
+    await app.stop(tester);
+  });
+
+  testWidgets('says how to ask for http only if no scheme was typed', (
+    tester,
+  ) async {
+    final (app, films) = await start(tester);
+    films.answer = () async => const Err(Unreachable(connectionFailed: true));
+    await openForm(tester);
+    await fill(tester);
+    final hint = find.textContaining('type http:// instead');
+
+    await press(tester, button('Test connection'));
+    expect(hint, findsOneWidget);
+    // The field now holds the https:// that the app added.
+    await press(tester, button('Test again'));
+    expect(hint, findsOneWidget);
+    // The port, by one character.
+    await enter(tester, 'address', 'https://192.168.1.10:7879');
+    await press(tester, button('Test connection'));
+    expect(hint, findsOneWidget);
+
+    await enter(tester, 'address', 'http://192.168.1.10:7878');
+    await press(tester, button('Test connection'));
+    expect(hint, findsNothing);
+    await enter(tester, 'address', 'https://nas.test');
+    await press(tester, button('Test connection'));
+    expect(hint, findsNothing);
+    expect(
+      [for (final probe in films.probed) '${probe.url}'],
+      [
+        'https://192.168.1.10:7878',
+        'https://192.168.1.10:7878',
+        'https://192.168.1.10:7879',
+        'http://192.168.1.10:7878',
+        'https://nas.test',
+      ],
+    );
+    await app.stop(tester);
+  });
+
+  testWidgets('a pasted https address is the user\'s own', (tester) async {
+    final (app, films) = await start(tester);
+    films.answer = () async => const Err(Unreachable(connectionFailed: true));
+    await openForm(tester);
+    await fill(tester);
+    final hint = find.textContaining('type http:// instead');
+    await press(tester, button('Test connection'));
+    expect(hint, findsOneWidget);
+
+    // Over the whole field, as a paste does.
+    await enter(tester, 'address', 'https://other.test');
+    await press(tester, button('Test connection'));
+    expect(hint, findsNothing);
+
+    // Typed without a scheme again, then only the host replaced.
+    await enter(tester, 'address', 'nas.test');
+    await press(tester, button('Test connection'));
+    expect(hint, findsOneWidget);
+    await enter(tester, 'address', 'https://away.example');
+    await press(tester, button('Test connection'));
+    expect(hint, findsNothing);
+    await app.stop(tester);
+  });
+
+  testWidgets('no word of http when https got a connection', (tester) async {
+    final (app, films) = await start(tester);
+    films.answer = () async => const Err(Unreachable());
+    await openForm(tester);
+    await fill(tester);
+
+    await press(tester, button('Test connection'));
+
+    expect(find.text('No answer'), findsOneWidget);
+    expect(find.textContaining('type http:// instead'), findsNothing);
     await app.stop(tester);
   });
 
