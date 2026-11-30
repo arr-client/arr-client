@@ -85,10 +85,11 @@ decision: the services say where artwork is). Limits: 5 redirects; 20 MiB; only 
 as a JPEG, PNG, GIF, BMP or WebP file; the setting is checked before every hop. Two redirects are
 refused. From https to http, which would show what is loaded to the network; no artwork host is
 known to need it. From a public host to a local one (loopback, private, link-local, carrier-grade
-NAT, multicast, `.local`), so that only an address the service itself gave can reach into the
-user's network. A name is resolved just before the request, so this does not stop DNS rebinding,
-where the harm is limited to a `GET` without credentials whose answer is only shown if it is a
-picture. Redirects of requests to an instance, its artwork included, stay within the origin (R4):
+NAT, multicast, reserved), so that only an address the service itself gave can reach into the
+user's network. Both are judged by the address the connection reached, not by a name lookup, so a
+name with a public and a private record, or a changing answer, does not get round it; the refused
+local host sees a connection but no request. A local host with a global IPv6 address counts as
+public. Redirects of requests to an instance, its artwork included, stay within the origin (R4):
 no supported service is known to redirect its own artwork elsewhere. Request
 service posters use the instance's image proxy when its image cache is enabled: Seerr and later
 Jellyseerr use `/imageproxy/tmdb/<path>`; Overseerr and early Jellyseerr use `/imageproxy/<path>`

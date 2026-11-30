@@ -52,15 +52,17 @@ void main() {
   });
 
   /// Redirects `/poster` to [location] and answers anything else.
-  Future<TestServer> redirecting(String location) => TestServer.start(
-    (received, response) => received.target == '/poster'
-        ? reply(
-            response,
-            status: 302,
-            headers: {'location': location, 'set-cookie': 'track=1'},
-          )
-        : picture(response, threePixels),
-  );
+  Future<TestServer> redirecting(String location, [InternetAddress? address]) =>
+      TestServer.start(
+        (received, response) => received.target == '/poster'
+            ? reply(
+                response,
+                status: 302,
+                headers: {'location': location, 'set-cookie': 'track=1'},
+              )
+            : picture(response, threePixels),
+        address,
+      );
 
   test('follows a redirect within the origin, carrying nothing', () async {
     final server = await redirecting('/moved');
@@ -153,68 +155,87 @@ void main() {
     );
   });
 
-  /// A client for which `localhost` is local and `127.0.0.1` public.
+  /// A client for which the IPv6 loopback address is local and the IPv4 one
+  /// public. Servers listen on the IPv4 one unless told otherwise.
   RemoteClient split({int maximumBytes = 1024}) {
     final client = RemoteClient(
       maximumBytes: maximumBytes,
-      isLocal: (host) async => host == 'localhost',
+      isLocal: (address) => address.type == InternetAddressType.IPv6,
     );
     addTearDown(client.close);
     return client;
   }
 
-  test('is not led from a public host to a local one', () async {
-    final local = await RawServer.start();
-    final server = await redirecting('http://localhost:${local.port}/admin');
+  Future<RawServer> localServer() =>
+      RawServer.start(null, InternetAddress.loopbackIPv6);
 
-    await expectLater(
-      split().get(server.url('/poster'), allowed: () => true),
-      throwsA(isA<HttpException>()),
-    );
-    await pause();
-    expect(local.connections, 0);
-  });
+  // `localhost` has both loopback addresses: a name with a public and a local
+  // record, of which the one connected to is what counts.
+  for (final (from, to) in [
+    ('127.0.0.1', '[::1]'),
+    ('localhost', '[::1]'),
+    ('127.0.0.1', 'localhost'),
+    // The same name, with only the local address listening on the port.
+    ('localhost', 'localhost'),
+  ]) {
+    test('is not led from a public $from to a local $to', () async {
+      final local = await localServer();
+      final server = await redirecting('http://$to:${local.port}/admin');
+
+      await expectLater(
+        split().get(
+          Uri.parse('http://$from:${server.port}/poster'),
+          allowed: () => true,
+        ),
+        throwsA(isA<HttpException>()),
+      );
+      await pause();
+      expect(server.requests, hasLength(1));
+      expect(local.bytes, isEmpty);
+    });
+  }
 
   test('may be led from a local host to a public and a local one', () async {
-    final target = await pictureServer(onePixel);
-    final outward = await redirecting('${target.url('/image')}');
-    final within = await redirecting('http://localhost:${target.port}/image');
+    final public = await pictureServer(onePixel);
+    final local = await TestServer.start(
+      (_, response) => picture(response, twoPixels),
+      InternetAddress.loopbackIPv6,
+    );
 
-    // The first starts at a local name, the second also ends at one.
-    for (final start in [outward, within]) {
+    for (final (target, bytes) in [
+      ('${public.url('/image')}', onePixel),
+      ('http://[::1]:${local.port}/image', twoPixels),
+    ]) {
+      final start = await redirecting(target, InternetAddress.loopbackIPv6);
+
       final answer = await split().get(
-        Uri.parse('http://localhost:${start.port}/poster'),
+        Uri.parse('http://[::1]:${start.port}/poster'),
         allowed: () => true,
       );
 
-      expect(answer.bytes, onePixel);
+      expect(answer.bytes, bytes);
     }
   });
 
-  test('looks nothing up once switched off during a redirect', () async {
-    var allowed = true;
-    final looked = <String>[];
-    final server = await TestServer.start((_, response) {
-      allowed = false;
-      return reply(
-        response,
-        status: 302,
-        headers: {'location': 'http://image.invalid/a'},
-      );
-    });
-    final client = RemoteClient(
-      isLocal: (host) async {
-        looked.add(host);
-        return false;
-      },
-    );
-    addTearDown(client.close);
+  test('sends nothing when switched off while connecting', () async {
+    final server = await RawServer.start();
+    // On when the connection is begun, off once it is there.
+    var asked = 0;
 
     await expectLater(
-      client.get(server.url('/poster'), allowed: () => allowed),
-      throwsA(isA<HttpException>()),
+      split().get(server.url('/poster'), allowed: () => asked++ == 0),
+      throwsA(
+        isA<HttpException>().having(
+          (e) => e.message,
+          'message',
+          'Switched off',
+        ),
+      ),
     );
-    expect(looked, isEmpty);
+    await pause();
+    expect(asked, greaterThan(1));
+    expect(server.connections, 1);
+    expect(server.bytes, isEmpty);
   });
 
   test('gives up on an answer that is too large after a redirect', () async {
@@ -315,12 +336,10 @@ void main() {
     }
   });
 
-  // Addresses and names that need no name server.
-  group('as a host', () {
-    for (final host in [
-      'localhost',
-      'LOCALHOST.',
-      'nas.local',
+  group('the address', () {
+    bool local(String address) => isLocalAddress(InternetAddress(address));
+
+    for (final address in [
       '0.0.0.0',
       '10.1.2.3',
       '100.64.0.1',
@@ -335,16 +354,14 @@ void main() {
       '::1',
       'fc00::1',
       'fd12:3456::1',
-      'fe80::1%wlan0',
+      'fe80::1',
       'ff02::1',
       '::ffff:192.168.1.1',
     ]) {
-      test('$host is local', () async {
-        expect(await isLocalHost(host), isTrue);
-      });
+      test('$address is local', () => expect(local(address), isTrue));
     }
 
-    for (final host in [
+    for (final address in [
       '1.1.1.1',
       '100.63.0.1',
       '100.128.0.1',
@@ -354,9 +371,7 @@ void main() {
       '2606:4700::1111',
       '::ffff:1.1.1.1',
     ]) {
-      test('$host is public', () async {
-        expect(await isLocalHost(host), isFalse);
-      });
+      test('$address is public', () => expect(local(address), isFalse));
     }
   });
 

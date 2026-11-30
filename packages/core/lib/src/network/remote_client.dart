@@ -27,32 +27,11 @@ bool isRemoteAddress(Uri url) =>
 bool followsRemoteRedirect(Uri from, Uri to) =>
     isRemoteAddress(to) && !(from.isScheme('https') && to.isScheme('http'));
 
-/// Whether [host], a name or an address without port or brackets, is this
-/// device or may be on a network near it: loopback, private, link-local,
-/// carrier-grade NAT, multicast or reserved. A name is if any of its addresses
-/// is.
-///
-/// Throws a [SocketException] if a name cannot be resolved.
-Future<bool> isLocalHost(String host) async {
-  var name = host.toLowerCase();
-  // The zone of a link-local address does not change what it is.
-  if (name.contains(':')) name = name.split('%').first;
-  if (name.endsWith('.')) name = name.substring(0, name.length - 1);
-  final literal = InternetAddress.tryParse(name);
-  // Resolving a `.local` name is itself local network traffic.
-  if (literal == null &&
-      (name == 'localhost' ||
-          name.endsWith('.localhost') ||
-          name.endsWith('.local'))) {
-    return true;
-  }
-  final addresses = literal != null
-      ? [literal]
-      : await InternetAddress.lookup(name);
-  return addresses.any((address) => _isLocalAddress(address.rawAddress));
-}
+/// Whether [address] is this device or may be on a network near it: loopback,
+/// private, link-local, carrier-grade NAT, multicast or reserved.
+bool isLocalAddress(InternetAddress address) => _isLocal(address.rawAddress);
 
-bool _isLocalAddress(List<int> bytes) {
+bool _isLocal(List<int> bytes) {
   if (bytes.length == 4) {
     final second = bytes[1];
     return switch (bytes[0]) {
@@ -68,7 +47,7 @@ bool _isLocalAddress(List<int> bytes) {
   if (bytes.take(10).every((byte) => byte == 0) &&
       bytes[10] == 0xff &&
       bytes[11] == 0xff) {
-    return _isLocalAddress(bytes.sublist(12));
+    return _isLocal(bytes.sublist(12));
   }
   // The unspecified and the loopback address.
   if (bytes.take(15).every((byte) => byte == 0) && bytes[15] <= 1) return true;
@@ -87,29 +66,30 @@ bool _isLocalAddress(List<int> bytes) {
 /// A service may name any address, and up to five redirects of it are followed,
 /// to other hosts too. Not followed are those that [followsRemoteRedirect]
 /// refuses, and one from a public host to a local one: only the address a
-/// service gave may lead into the user's own network. That is judged by what a
-/// name resolves to just before the request, so it does not hold against a name
-/// server that answers differently the second time.
+/// service gave may lead into the user's own network. A host is judged by the
+/// address connected to, not by what its name resolves to, so a name with
+/// several addresses, or one that changes, cannot pass for another. A refused
+/// local host has been connected to, but is sent no request.
 final class RemoteClient {
   /// [timeout] limits each wait for the server; a whole read may take four
   /// times that. An answer over [maximumBytes] is given up on. [isLocal] says
-  /// which hosts are local, in place of [isLocalHost].
+  /// which addresses are local, in place of [isLocalAddress].
   RemoteClient({
     this._timeout = const Duration(seconds: 30),
     this._maximumBytes = 20 * 1024 * 1024,
-    this._isLocal = isLocalHost,
+    this._isLocal = isLocalAddress,
   });
 
   final Duration _timeout;
   final int _maximumBytes;
-  final Future<bool> Function(String host) _isLocal;
+  final bool Function(InternetAddress address) _isLocal;
   late final HttpClient _client = newHttpClient()..connectionTimeout = _timeout;
 
   /// The answer to a `GET` of [url], whatever its status.
   ///
-  /// [allowed] is asked before every request and name lookup, those of each
-  /// redirect included, as the user may switch public hosts off while one is
-  /// under way.
+  /// [allowed] is asked before every connection and again before the request
+  /// is sent on it, those of each redirect included, as the user may switch
+  /// public hosts off while one is under way.
   ///
   /// Throws if there is none, [url] is not [isRemoteAddress], a redirect is not
   /// followed, or [allowed] says no. The text of what is thrown may quote an
@@ -120,17 +100,27 @@ final class RemoteClient {
   }) async {
     final elapsed = Stopwatch()..start();
     var address = url;
+    // Whether a public host has been asked, after which no local one is.
+    var wasPublic = false;
     for (var redirects = 0; ; redirects++) {
       if (!isRemoteAddress(address)) {
         throw const HttpException('Not a public address');
       }
       _check(allowed);
       final request = await _client.getUrl(address.removeFragment());
-      // Connecting takes a while.
-      if (!allowed()) {
+      // Of the connection itself. Unknown counts as public where it redirects
+      // from, and as local where it leads to.
+      final peer = request.connectionInfo?.remoteAddress;
+      final local = peer != null && _isLocal(peer);
+      final inward = wasPublic && (peer == null || local);
+      // Nothing has been sent yet. Connecting takes a while, so [allowed] is
+      // asked again.
+      if (inward || !allowed()) {
         request.abort();
         _check(allowed);
+        throw const HttpException('Redirect not followed');
       }
+      wasPublic = wasPublic || !local;
       // Followed here, so that every target is checked.
       request.followRedirects = false;
       final response = await request.close().timeout(
@@ -149,21 +139,11 @@ final class RemoteClient {
       await response.listen(null).cancel();
       final target = address.resolve(location);
       if (redirects == _maximumRedirects ||
-          !followsRemoteRedirect(address, target) ||
-          await _leadsInward(address, target, allowed)) {
+          !followsRemoteRedirect(address, target)) {
         throw const HttpException('Redirect not followed');
       }
       address = target;
     }
-  }
-
-  /// Whether going from [from] to [to] leaves the public hosts for a local one.
-  Future<bool> _leadsInward(Uri from, Uri to, bool Function() allowed) async {
-    if (from.host == to.host) return false;
-    _check(allowed);
-    if (!await _isLocal(to.host).timeout(_timeout)) return false;
-    _check(allowed);
-    return !await _isLocal(from.host).timeout(_timeout);
   }
 
   static void _check(bool Function() allowed) {
