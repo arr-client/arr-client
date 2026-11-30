@@ -2,6 +2,7 @@
 library;
 
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:arr_client/app/app.dart';
 import 'package:core/core.dart';
@@ -97,6 +98,23 @@ void main() {
     expect(find.text('Warning · Import blocked'), findsOneWidget);
     expect(find.text('No files found are eligible for import'), findsOneWidget);
     expect(find.text('WEBDL-1080p · Torrents · Shows'), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  testWidgets('a row is a button to a screen reader, not a progress bar', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await start(tester);
+    films.items = [entry(1, 'A film')];
+
+    await open(tester);
+
+    final row = tester.getSemantics(find.text('A film'));
+    expect(row, isSemantics(isButton: true));
+    expect(row.getSemanticsData().role, isNot(SemanticsRole.progressBar));
+    expect(row.label, contains('50%'));
+    semantics.dispose();
     await app.stop(tester);
   });
 

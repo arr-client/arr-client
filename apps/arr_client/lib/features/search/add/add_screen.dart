@@ -77,73 +77,77 @@ class AddScreen extends ConsumerWidget {
                 semanticsLabel: UiLocalizations.of(context).loading,
               ),
             )
-          : LayoutBuilder(
-              builder: (context, constraints) => ListView(
-                padding: EdgeInsets.all(screenMargin(constraints.maxWidth)),
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox.fromSize(
-                        size: _posterSize,
-                        child: ArtworkPoster(
-                          kind: candidate.kind,
-                          images: candidate.images,
-                          artwork: artwork,
-                          width: _posterSize.width,
+          // Without the button below, the end of the page would otherwise lie
+          // behind the system's navigation bar.
+          : SafeArea(
+              child: LayoutBuilder(
+                builder: (context, constraints) => ListView(
+                  padding: EdgeInsets.all(screenMargin(constraints.maxWidth)),
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox.fromSize(
+                          size: _posterSize,
+                          child: ArtworkPoster(
+                            kind: candidate.kind,
+                            images: candidate.images,
+                            artwork: artwork,
+                            width: _posterSize.width,
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Semantics(
+                                header: true,
+                                child: Text(
+                                  candidate.title,
+                                  style: theme.textTheme.headlineSmall,
+                                ),
+                              ),
+                              if (candidate.parentTitle case final parent?)
+                                Text(parent, style: quiet),
+                              // A year is a name, not a quantity: no grouping.
+                              if (candidate.year case final year?)
+                                Text('$year', style: quiet),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (candidate.overview case final overview?) ...[
+                      const SizedBox(height: 16),
+                      Text(overview, style: theme.textTheme.bodyLarge),
+                    ],
+                    if (held.isNotEmpty) ...[
+                      const SizedBox(height: 24),
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          strings.addAlreadyIn,
+                          style: theme.textTheme.titleMedium,
                         ),
                       ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Semantics(
-                              header: true,
-                              child: Text(
-                                candidate.title,
-                                style: theme.textTheme.headlineSmall,
-                              ),
-                            ),
-                            if (candidate.parentTitle case final parent?)
-                              Text(parent, style: quiet),
-                            // A year is a name, not a quantity: no grouping.
-                            if (candidate.year case final year?)
-                              Text('$year', style: quiet),
-                          ],
+                      for (final (active, item) in held)
+                        _Holder(
+                          name: active.instance.name,
+                          location: itemLocation(active, item, candidate.title),
                         ),
+                    ],
+                    if (targets.isEmpty || allHaveIt) ...[
+                      const SizedBox(height: 24),
+                      Text(
+                        targets.isEmpty
+                            ? strings.addNoService
+                            : strings.addNowhereLeft,
+                        style: quiet,
                       ),
                     ],
-                  ),
-                  if (candidate.overview case final overview?) ...[
-                    const SizedBox(height: 16),
-                    Text(overview, style: theme.textTheme.bodyLarge),
                   ],
-                  if (held.isNotEmpty) ...[
-                    const SizedBox(height: 24),
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        strings.addAlreadyIn,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                    ),
-                    for (final (active, item) in held)
-                      _Holder(
-                        name: active.instance.name,
-                        location: itemLocation(active, item, candidate.title),
-                      ),
-                  ],
-                  if (targets.isEmpty || allHaveIt) ...[
-                    const SizedBox(height: 24),
-                    Text(
-                      targets.isEmpty
-                          ? strings.addNoService
-                          : strings.addNowhereLeft,
-                      style: quiet,
-                    ),
-                  ],
-                ],
+                ),
               ),
             ),
       bottomNavigationBar: !canTake

@@ -495,6 +495,29 @@ void main() {
     await add.stop(tester);
   });
 
+  testWidgets('the end of the page stays above the system navigation bar', (
+    tester,
+  ) async {
+    final add = await _Add.start(tester);
+    // The three buttons of Android's navigation, over the app.
+    tester.view.padding = FakeViewPadding(
+      bottom: 48 * tester.view.devicePixelRatio,
+    );
+    addTearDown(tester.view.resetPadding);
+    add['Films'].held = 5;
+    await add.open(tester, add.candidate(held: ['Films']));
+
+    final page = tester.getRect(
+      find.ancestor(
+        of: find.textContaining('already has it'),
+        matching: find.byType(ListView),
+      ),
+    );
+    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+    expect(page.bottom, screen.height - 48);
+    await add.stop(tester);
+  });
+
   testWidgets('what was deleted since the search can be added again', (
     tester,
   ) async {

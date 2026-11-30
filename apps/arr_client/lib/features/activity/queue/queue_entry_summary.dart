@@ -59,10 +59,11 @@ class QueueEntrySummary extends StatelessWidget {
             Text(message, maxLines: 2, overflow: TextOverflow.ellipsis),
         if (!waiting) ...[
           const SizedBox(height: 8),
-          LinearProgressIndicator(
-            value: item.progress,
-            semanticsLabel: strings.queueProgress,
-            semanticsValue: percent,
+          // The text below says the figure. Heard as well, the bar would give
+          // the whole row its role, and a row that opens is then announced as
+          // a progress bar instead of a button.
+          ExcludeSemantics(
+            child: LinearProgressIndicator(value: item.progress),
           ),
           const SizedBox(height: 8),
         ],
