@@ -1,13 +1,14 @@
 import 'package:core/core.dart';
 
-/// Saves a new [name] or [enabled] of the instance [id] and leaves the rest as
-/// it is saved now, credential included. Null if it was saved or the instance is
+/// Saves a new [name], [enabled] or [links] of the instance [id] and leaves the
+/// rest as it is saved now, credential included. Null if it was saved or the instance is
 /// gone, and otherwise why it was refused.
 Future<RuleViolation?> changeInstance(
   ProfileRepository profiles,
   String id, {
   String? name,
   bool? enabled,
+  List<InstanceLink>? links,
 }) async {
   // Read here: what the screen shows may be out of date.
   final saved = await profiles.instance(id);
@@ -21,7 +22,7 @@ Future<RuleViolation?> changeInstance(
       authKind: saved.authKind,
       customCa: saved.customCa,
       enabled: enabled ?? saved.enabled,
-      links: saved.links,
+      links: links ?? saved.links,
     ),
   );
   return switch (result) {

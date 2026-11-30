@@ -71,6 +71,25 @@ final savedInstanceProvider = StreamProvider.autoDispose
       });
     });
 
+/// A saved instance and all instances of its profile, itself included, in their
+/// order.
+typedef InstanceAndSiblings = ({Instance instance, List<Instance> siblings});
+
+/// One instance of any profile with its profile's; null if there is none with
+/// the id.
+final instanceSiblingsProvider = StreamProvider.autoDispose
+    .family<InstanceAndSiblings?, String>((ref, id) {
+      final services = ref.watch(appServicesProvider);
+      return _onEveryChange(services.profiles, () async {
+        final instance = await services.profiles.instance(id);
+        if (instance == null) return null;
+        return (
+          instance: instance,
+          siblings: await services.profiles.instances(instance.profileId),
+        );
+      });
+    });
+
 /// All profiles, in their order, and the id of the active one.
 typedef Profiles = ({List<Profile> all, String? activeId});
 

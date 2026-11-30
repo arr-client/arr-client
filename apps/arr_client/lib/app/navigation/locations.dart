@@ -67,6 +67,15 @@ const editInstancePath = '/services/:instanceId/edit';
 String editInstanceLocation(String instanceId) =>
     Uri(path: '/services/$instanceId/edit').toString();
 
+/// The path of the page that links a subtitle service to those it serves, with
+/// the parameter `instanceId`. Beside [editInstancePath], and like it for any
+/// saved instance.
+const instanceLinksPath = '/services/:instanceId/links';
+
+/// Where the links of [instanceId] are.
+String instanceLinksLocation(String instanceId) =>
+    Uri(path: '/services/$instanceId/links').toString();
+
 /// Where the form that adds a service of [serviceType] is, once chosen.
 String addServiceFormLocation(String serviceType) =>
     '$addInstanceLocation/$serviceType';
