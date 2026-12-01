@@ -555,13 +555,13 @@ void main() {
 
       await tester.enterText(find.byType(TextField), 'a term');
       await tester.testTextInput.receiveAction(TextInputAction.search);
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(server.reads('search').single.query['query'], ['a term']);
       expect(find.text('Found'), findsOneWidget);
       expect(find.text('Processing'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '');
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(find.text('Soon'), findsOneWidget);
     });
 
@@ -742,7 +742,7 @@ void main() {
         ),
       );
       server.held['POST api/v1/request']!.complete();
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       expect(sent(server.writes.single), {
         'mediaType': 'movie',
@@ -977,10 +977,10 @@ void main() {
     tester.view
       ..physicalSize = const Size(800, 360)
       ..viewInsets = const FakeViewPadding(bottom: 140);
-    await tester.pumpAndSettle();
+    await settle(tester);
     for (var inset = 100.0; inset <= 160; inset += 5) {
       tester.view.viewInsets = FakeViewPadding(bottom: inset);
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(tester.takeException(), isNull, reason: '$inset');
     }
   });
@@ -1003,7 +1003,7 @@ void main() {
         'seerr/quota',
       ]) {
         unawaited(router.push('/instances/i1/$path'));
-        await tester.pumpAndSettle();
+        await settle(tester);
         expect(tester.takeException(), isNull, reason: path);
       }
     });
