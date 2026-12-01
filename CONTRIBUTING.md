@@ -104,7 +104,8 @@ see it. The two graphics options avoid an emulator crash seen with software rend
 
 The tests in `apps/arr_client/integration_test/` run the app on a device or emulator, against fake
 servers that the tests start on the device itself; they need no server and keep their data apart from
-what an installed app has saved. Run one file at a time, as CI does:
+what an installed app has saved. CI divides the `*_test.dart` files among several emulators by
+itself, so a new file needs no change to the workflow. Run one file at a time, as CI does:
 
 ```sh
 cd apps/arr_client
