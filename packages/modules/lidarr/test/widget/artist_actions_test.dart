@@ -1,6 +1,8 @@
 // What the user can do on the artist and album screens (spec stories 5 and 8),
 // over the module's own adapters and the recorded server.
 
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +23,29 @@ const _albumScreen = ModuleRoute(
 );
 
 const _delete = 'Delete the file of Song 1';
+
+const _otherDelete = 'Delete the file of Song 2';
+
+/// A server that answers no write until [answer] completes and, once
+/// [holdFiles] is set, no read of the files until [files] does.
+class _SlowLidarr extends FakeLidarr {
+  // Made in the test, so that they complete in the test's own zone.
+  final answer = Completer<void>();
+  final files = Completer<void>();
+  var holdFiles = false;
+
+  @override
+  Future<Result<ServiceResponse, HttpError>> send(
+    ServiceRequest request,
+  ) async {
+    if (request.method != HttpMethod.get) {
+      await answer.future;
+    } else if (holdFiles && request.path.endsWith('/trackfile')) {
+      await files.future;
+    }
+    return super.send(request);
+  }
+}
 
 void main() {
   late FakeLidarr server;
@@ -181,6 +206,33 @@ void main() {
     expect(screens.navigator.opened, [('delete', albumRef(1))]);
   });
 
+  // Delete among them: nothing is destroyed on the strength of saved data.
+  for (final (screen, route, delete) in [
+    ('artist', _artistScreen, 'Delete artist'),
+    ('album', _albumScreen, 'Delete album'),
+  ]) {
+    testWidgets('the menu of the $screen screen does not open on saved data', (
+      tester,
+    ) async {
+      await open(tester, route);
+      await screens.back(tester);
+      server.goOffline();
+      await screens.open(tester, route);
+      expect(find.textContaining('Saved data from'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('More actions'));
+      await tester.pumpAndSettle();
+      expect(find.text(delete), findsNothing);
+
+      server.always = null;
+      await tester.tap(find.byTooltip('Refresh'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('More actions'));
+      await tester.pumpAndSettle();
+      expect(find.text(delete), findsOneWidget);
+    });
+  }
+
   for (final (screen, route, entry, command) in [
     ('artist', _artistScreen, 'Refresh metadata', 'RefreshArtist'),
     ('artist', _artistScreen, 'Rescan files', 'RescanFolders'),
@@ -262,6 +314,63 @@ void main() {
 
       expect(server.writes, isEmpty);
       expect(find.textContaining('Nothing was deleted'), findsOneWidget);
+    });
+
+    testWidgets('sends nothing if the list has gone out of date meanwhile', (
+      tester,
+    ) async {
+      await ask(tester);
+      // The same file is still shown, but the server did not just list it.
+      server.overrides['trackfile'] = FakeLidarr.body('{}', status: 500);
+      await tester
+          .widget<RefreshIndicator>(
+            find.byType(RefreshIndicator, skipOffstage: false),
+          )
+          .onRefresh();
+      await tester.pumpAndSettle();
+
+      await confirm(tester);
+
+      expect(server.writes, isEmpty);
+      expect(find.textContaining('Nothing was deleted'), findsOneWidget);
+    });
+
+    testWidgets('holds every file back until one is deleted and the tracks '
+        'are read again', (tester) async {
+      final slow = _SlowLidarr();
+      for (final track in slow.tracks) {
+        track['title'] = 'Song ${track['id']}';
+      }
+      screens = Screens(server: slow);
+      bool enabled(String tooltip) =>
+          tester
+              .widget<IconButton>(
+                find.ancestor(
+                  of: find.byTooltip(tooltip),
+                  matching: find.byType(IconButton),
+                ),
+              )
+              .onPressed !=
+          null;
+      await ask(tester);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete file'));
+      await step(tester);
+
+      expect(enabled(_delete), isFalse);
+      expect(enabled(_otherDelete), isFalse);
+
+      // The server has answered, but not yet said what is left.
+      slow.holdFiles = true;
+      slow.answer.complete();
+      await step(tester);
+      expect(slow.writes.map(name), ['delete trackfile/13']);
+      expect(enabled(_delete), isFalse);
+      expect(enabled(_otherDelete), isFalse);
+
+      slow.files.complete();
+      await tester.pumpAndSettle();
+      expect(enabled(_otherDelete), isTrue);
     });
 
     testWidgets('that fails says why, and can be asked for again', (
