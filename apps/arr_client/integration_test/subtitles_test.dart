@@ -121,7 +121,10 @@ void main() {
     await app.tap(app.button(words.manualSearch));
     await app.expectCandidate(words, language: 'fr');
     await app.tap(labelled(words.downloadFrom('fr', FakeBazarr.provider)));
-    await app.waitFor(find.text(words.downloadAsked));
+    // The result says the download was asked for as soon as it is pressed; the
+    // note, only once the server has answered.
+    await app.waitFor(find.text(words.sentNote('Bazarr')));
+    expect(find.text(words.downloadAsked), findsOneWidget);
     expectWrite(
       bazarr,
       2,
@@ -162,7 +165,8 @@ void main() {
     await app.tap(app.button(words.manualSearch));
     await app.expectCandidate(words, language: italian);
     await app.tap(labelled(words.downloadFrom(italian, FakeBazarr.provider)));
-    await app.waitFor(find.text(words.downloadAsked));
+    await app.waitFor(find.text(words.sentNote('Bazarr')));
+    expect(find.text(words.downloadAsked), findsOneWidget);
     expectWrite(
       bazarr,
       4,
