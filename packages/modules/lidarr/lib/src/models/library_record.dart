@@ -136,3 +136,54 @@ Track readTrack(
 
 int _sizeOnDisk(JsonObject record) =>
     optionalNumber(objectIn(record, 'statistics'), 'sizeOnDisk')?.toInt() ?? 0;
+
+/// The release [releaseId] among the `releases` of a record of `GET album/{id}`,
+/// with its [tracks]. Without it [FormatException] is thrown.
+ImportRelease readImportRelease(
+  JsonObject album,
+  int releaseId,
+  List<ImportTrack> tracks,
+) {
+  final release = asObjects(album['releases']).firstWhere(
+    (release) => release['id'] == releaseId,
+    orElse: () => throw const FormatException('Not a release of the album'),
+  );
+  return ImportRelease(
+    title: optionalText(release, 'title') ?? '',
+    format: optionalText(release, 'format') ?? '',
+    disambiguation: optionalText(release, 'disambiguation') ?? '',
+    trackCount: optionalPositive(release, 'trackCount') ?? 0,
+    monitored: release['monitored'] == true,
+    tracks: tracks,
+  );
+}
+
+/// Records of `GET track?albumReleaseId`, as a manual import can be matched to
+/// them, in their order on the release. One of another album than [albumId]
+/// throws [FormatException].
+List<ImportTrack> readImportTracks(
+  List<JsonObject> records, {
+  required int albumId,
+}) {
+  if (records.any((record) => record['albumId'] != albumId)) {
+    throw const FormatException('A track of another album');
+  }
+  int disc(JsonObject record) => optionalPositive(record, 'mediumNumber') ?? 1;
+  int position(JsonObject record) =>
+      optionalPositive(record, 'absoluteTrackNumber') ?? 0;
+  final ordered = [...records]
+    ..sort((a, b) {
+      final byDisc = disc(a).compareTo(disc(b));
+      return byDisc != 0 ? byDisc : position(a).compareTo(position(b));
+    });
+  return [
+    for (final record in ordered)
+      ImportTrack(
+        id: requireInt(record, 'id'),
+        title: optionalText(record, 'title') ?? '',
+        number: optionalText(record, 'trackNumber') ?? '',
+        discNumber: disc(record),
+        hasFile: record['hasFile'] == true,
+      ),
+  ];
+}

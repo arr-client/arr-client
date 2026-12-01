@@ -37,6 +37,29 @@ final class ReadarrQueueAdapter implements QueueProvider {
   @override
   ServiceResult<ImportChoices> importChoices() => _api.shared.importChoices();
 
+  /// Books have no tracks.
+  @override
+  ServiceResult<ImportRelease?> importRelease(
+    ManualImportCandidate candidate,
+  ) async => const Ok(null);
+
+  /// Files of one book must be of one edition, as Readarr's own web UI
+  /// requires: the book is monitored for one edition only.
+  @override
+  bool canImport(List<ManualImportCandidate> candidates) {
+    final editions = <int?, String?>{};
+    return candidates.isNotEmpty &&
+        candidates.every(
+          (candidate) =>
+              _isComplete(candidate) &&
+              editions.putIfAbsent(
+                    candidate.bookId,
+                    () => _editionId(candidate),
+                  ) ==
+                  _editionId(candidate),
+        );
+  }
+
   /// A candidate without an author is [Validation], and then nothing is
   /// written. The server chooses the edition, and may choose another book than
   /// the one sent.
@@ -58,8 +81,9 @@ final class ReadarrQueueAdapter implements QueueProvider {
     };
   }
 
-  /// A candidate without an author, a book and an edition of that book is
-  /// [Validation], and then nothing is written. Only the server chooses an
+  /// A candidate without an author, a book and an edition of that book, or
+  /// candidates [canImport] refuses together, are [Validation], and then
+  /// nothing is written. Only the server chooses an
   /// edition, so a newly chosen book takes a [reprocess] first.
   ///
   /// Importing deletes files. Before it puts the new file there, Readarr
@@ -68,13 +92,18 @@ final class ReadarrQueueAdapter implements QueueProvider {
   /// removing the book's formats from Calibre. `replaceExistingFiles`, which is
   /// never sent, does not change this. It also makes the file's edition the one
   /// the book is monitored for, and of several files of one book with the same
-  /// part number, as any two e-books are, imports only one. A screen that
-  /// imports with this must warn of the deletion before it does.
+  /// part number, as any two e-books are, imports only one. Where the download
+  /// client lets it move files and no book file is left in the download's
+  /// folder, it deletes that folder, past any recycle bin. Once it has
+  /// imported as many files as the release had books it counts the whole
+  /// download as imported, and may have the download client remove it with its
+  /// data, files not sent included. A screen that imports with this must warn
+  /// of the deletions before it does.
   @override
   ServiceResult<Command> importFiles(
     List<ManualImportCandidate> candidates,
   ) async {
-    if (!candidates.every(_isComplete)) return const Err(Validation([]));
+    if (!canImport(candidates)) return const Err(Validation([]));
     return _api.shared.importFiles(candidates, mapping: _mapping);
   }
 

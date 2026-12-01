@@ -9,15 +9,28 @@ import 'package:ui/ui.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import 'import_labels.dart';
 
-/// Asks for a movie or series.
+/// Asks for a movie, series, artist, album, author or book. [empty] is said
+/// where [items] has none.
 Future<ItemRef?> pickImportItem(
   BuildContext context, {
   required String title,
   required List<LibraryItem> items,
   ItemRef? current,
+  String? empty,
 }) => showDialog<ItemRef>(
   context: context,
-  builder: (_) => _ItemPicker(title: title, items: items, current: current),
+  builder: (_) =>
+      _ItemPicker(title: title, items: items, current: current, empty: empty),
+);
+
+/// Asks for at least one of [tracks], which are in their order.
+Future<List<int>?> pickImportTracks(
+  BuildContext context, {
+  required List<ImportTrack> tracks,
+  required List<int> current,
+}) => showDialog<List<int>>(
+  context: context,
+  builder: (_) => _TrackPicker(tracks: tracks, current: current),
 );
 
 /// Asks for episodes of one season of [episodes].
@@ -149,11 +162,17 @@ class _PickerPage extends StatelessWidget {
 }
 
 class _ItemPicker extends StatefulWidget {
-  const _ItemPicker({required this.title, required this.items, this.current});
+  const _ItemPicker({
+    required this.title,
+    required this.items,
+    this.current,
+    this.empty,
+  });
 
   final String title;
   final List<LibraryItem> items;
   final ItemRef? current;
+  final String? empty;
 
   @override
   State<_ItemPicker> createState() => _ItemPickerState();
@@ -193,7 +212,10 @@ class _ItemPickerState extends State<_ItemPicker> {
                     padding: const EdgeInsets.all(16),
                     child: Semantics(
                       liveRegion: true,
-                      child: Text(strings.manualImportNoMatch),
+                      child: Text(
+                        (widget.items.isEmpty ? widget.empty : null) ??
+                            strings.manualImportNoMatch,
+                      ),
                     ),
                   ),
               ],
@@ -297,6 +319,87 @@ class _EpisodePickerState extends State<_EpisodePicker> {
                   header: true,
                   child: Text(
                     importSeasonLabel(strings, season),
+                    style: theme.textTheme.titleSmall,
+                  ),
+                ),
+              ),
+              tile,
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _TrackPicker extends StatefulWidget {
+  const _TrackPicker({required this.tracks, required this.current});
+
+  final List<ImportTrack> tracks;
+  final List<int> current;
+
+  @override
+  State<_TrackPicker> createState() => _TrackPickerState();
+}
+
+class _TrackPickerState extends State<_TrackPicker> {
+  late final _chosen = {
+    for (final track in widget.tracks)
+      if (widget.current.contains(track.id)) track.id,
+  };
+
+  void _toggle(int id, bool chosen) =>
+      setState(() => chosen ? _chosen.add(id) : _chosen.remove(id));
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final tracks = widget.tracks;
+    final discs = tracks.map((track) => track.discNumber).toSet().length > 1;
+    return _PickerPage(
+      title: strings.manualImportChooseTracks,
+      action: FilledButton(
+        onPressed: _chosen.isEmpty
+            ? null
+            : () => Navigator.pop(context, [
+                for (final track in tracks)
+                  if (_chosen.contains(track.id)) track.id,
+              ]),
+        child: Text(strings.manualImportUse),
+      ),
+      body: ListView.builder(
+        itemCount: tracks.isEmpty ? 1 : tracks.length,
+        itemBuilder: (context, index) {
+          if (tracks.isEmpty) {
+            return Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(strings.manualImportNoTracks),
+            );
+          }
+          final track = tracks[index];
+          final tile = CheckboxListTile(
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(importTrackLabel(strings, track, discs: false)),
+            subtitle: track.hasFile
+                ? Text(strings.manualImportTrackHasFile)
+                : null,
+            value: _chosen.contains(track.id),
+            onChanged: (value) => _toggle(track.id, value ?? false),
+          );
+          if (!discs ||
+              (index > 0 && tracks[index - 1].discNumber == track.discNumber)) {
+            return tile;
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    strings.manualImportDisc(track.discNumber),
                     style: theme.textTheme.titleSmall,
                   ),
                 ),

@@ -30,31 +30,71 @@ class ImportFileTile extends StatelessWidget {
     final theme = Theme.of(context);
     final candidate = file.candidate;
     final match = candidate.matchedRef;
-    final series = state.needsEpisodes;
+    final kind = state.kind;
     final ready = state.isReady(candidate);
     final editable = state.canChange && !file.checking;
     final items = state.items;
-    final episodes = match == null ? null : state.episodes[match.remoteId];
+    final children = match == null ? null : state.children[match.remoteId];
+    final tracks = state.tracksOf(candidate);
     final choices = state.choices;
+    final hasMatch = match != null && state.item(match) != null;
 
     // Why it cannot be selected.
     final missing = ready
         ? null
         : match == null
-        ? series
-              ? strings.manualImportNeedsSeries
-              : strings.manualImportNeedsMovie
-        : series && candidate.episodeIds.isEmpty
-        ? strings.manualImportNeedsEpisodes
-        : strings.manualImportNeedsNames;
+        ? switch (kind) {
+            ImportKind.movie => strings.manualImportNeedsMovie,
+            ImportKind.series => strings.manualImportNeedsSeries,
+            ImportKind.music => strings.manualImportNeedsArtist,
+            ImportKind.book => strings.manualImportNeedsAuthor,
+          }
+        : !hasMatch
+        ? strings.manualImportNeedsNames
+        : switch (kind) {
+            ImportKind.movie => strings.manualImportNeedsNames,
+            ImportKind.series =>
+              candidate.episodeIds.isEmpty
+                  ? strings.manualImportNeedsEpisodes
+                  : strings.manualImportNeedsNames,
+            ImportKind.music =>
+              candidate.albumId == null
+                  ? strings.manualImportNeedsAlbum
+                  : children == null
+                  ? strings.manualImportNeedsNames
+                  : candidate.albumReleaseId == null
+                  ? strings.manualImportNeedsCheck
+                  : candidate.trackIds.isEmpty
+                  ? strings.manualImportNeedsTracks
+                  : tracks == null
+                  ? strings.manualImportNeedsNames
+                  : strings.manualImportNeedsCheck,
+            ImportKind.book =>
+              candidate.bookId == null
+                  ? strings.manualImportNeedsBook
+                  : children == null ||
+                        !state.bookFiles.containsKey(candidate.bookId)
+                  ? strings.manualImportNeedsNames
+                  : strings.manualImportNeedsCheck,
+          };
 
-    Widget fact(String label, String value, Future<void> Function()? correct) =>
-        ListTile(
-          title: Text(label, style: theme.textTheme.labelMedium),
-          subtitle: Text(value, style: theme.textTheme.bodyLarge),
-          trailing: correct == null ? null : const Icon(Icons.edit_outlined),
-          onTap: correct == null ? null : () => unawaited(correct()),
-        );
+    Widget fact(
+      String label,
+      String value,
+      Future<void> Function()? correct, {
+      String? note,
+    }) => ListTile(
+      title: Text(label, style: theme.textTheme.labelMedium),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(value, style: theme.textTheme.bodyLarge),
+          ?(note == null ? null : Text(note)),
+        ],
+      ),
+      trailing: correct == null ? null : const Icon(Icons.edit_outlined),
+      onTap: correct == null ? null : () => unawaited(correct()),
+    );
 
     Widget note(String text) => Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
@@ -82,40 +122,52 @@ class ImportFileTile extends StatelessWidget {
           ),
         ),
         fact(
-          series ? strings.manualImportSeries : strings.manualImportMovie,
+          switch (kind) {
+            ImportKind.movie => strings.manualImportMovie,
+            ImportKind.series => strings.manualImportSeries,
+            ImportKind.music => strings.manualImportArtist,
+            ImportKind.book => strings.manualImportAuthor,
+          },
           importMatchLabel(strings, state, candidate),
-          !editable || items == null
-              ? null
-              : () async {
-                  final chosen = await pickImportItem(
-                    context,
-                    title: series
-                        ? strings.manualImportChooseSeries
-                        : strings.manualImportChooseMovie,
-                    items: items,
-                    current: match,
-                  );
-                  if (chosen == null || chosen == match || !context.mounted) {
-                    return;
-                  }
-                  await controller.correct(file.path, matchedRef: chosen);
-                },
+          !editable || items == null ? null : () => _chooseItem(context, items),
         ),
-        if (series)
+        if (kind == ImportKind.series)
           fact(
             strings.manualImportEpisodes,
             importEpisodesLabel(strings, state, candidate),
-            !editable || episodes == null
+            !editable || children == null
                 ? null
-                : () async {
-                    final chosen = await pickImportEpisodes(
-                      context,
-                      episodes: episodes,
-                      current: candidate.episodeIds,
-                    );
-                    if (chosen == null || !context.mounted) return;
-                    await controller.correct(file.path, episodeIds: chosen);
-                  },
+                : () => _chooseEpisodes(
+                    context,
+                    children.whereType<Episode>().toList(),
+                  ),
+          ),
+        if (kind == ImportKind.music || kind == ImportKind.book)
+          fact(
+            kind == ImportKind.music
+                ? strings.manualImportAlbum
+                : strings.manualImportBook,
+            importChildLabel(strings, state, candidate),
+            !editable || children == null
+                ? null
+                : () => _chooseChild(context, children),
+            note: importBookFilesNote(strings, state, candidate),
+          ),
+        if (kind == ImportKind.music)
+          // Only the server chooses it.
+          fact(
+            strings.manualImportRelease,
+            importReleaseLabel(strings, state, candidate),
+            null,
+            note: importReleaseNote(strings, state, candidate),
+          ),
+        if (kind == ImportKind.music)
+          fact(
+            strings.manualImportTracks,
+            importTracksLabel(strings, state, candidate),
+            !editable || tracks == null
+                ? null
+                : () => _chooseTracks(context, tracks),
           ),
         fact(
           strings.manualImportQuality,
@@ -205,9 +257,102 @@ class ImportFileTile extends StatelessWidget {
         else if (file.unchecked)
           note(strings.manualImportUnchecked),
         if (file.episodesDropped) note(strings.manualImportEpisodesDropped),
+        if (file.matchChanged) note(strings.manualImportMatchChanged),
         const Divider(),
       ],
     );
+  }
+
+  // Each choice is a method, not a closure in [build]: the AOT compiler of
+  // Dart 3.14.0 can crash on async closures.
+
+  Future<void> _chooseItem(
+    BuildContext context,
+    List<LibraryItem> items,
+  ) async {
+    final strings = AppLocalizations.of(context);
+    final current = file.candidate.matchedRef;
+    final chosen = await pickImportItem(
+      context,
+      title: switch (state.kind) {
+        ImportKind.movie => strings.manualImportChooseMovie,
+        ImportKind.series => strings.manualImportChooseSeries,
+        ImportKind.music => strings.manualImportChooseArtist,
+        ImportKind.book => strings.manualImportChooseAuthor,
+      },
+      items: items,
+      current: current,
+    );
+    if (chosen == null || chosen == current || !context.mounted) return;
+    await controller.correct(file.path, matchedRef: chosen);
+  }
+
+  Future<void> _chooseEpisodes(
+    BuildContext context,
+    List<Episode> episodes,
+  ) async {
+    final chosen = await pickImportEpisodes(
+      context,
+      episodes: episodes,
+      current: file.candidate.episodeIds,
+    );
+    if (chosen == null || !context.mounted) return;
+    await controller.correct(file.path, episodeIds: chosen);
+  }
+
+  /// An album or a book. Choosing the same one again has the server check it
+  /// again, where it has not.
+  Future<void> _chooseChild(
+    BuildContext context,
+    List<LibraryItem> children,
+  ) async {
+    final strings = AppLocalizations.of(context);
+    final music = state.kind == ImportKind.music;
+    final candidate = file.candidate;
+    final current = music ? candidate.albumId : candidate.bookId;
+    final chosen = await pickImportItem(
+      context,
+      title: music
+          ? strings.manualImportChooseAlbum
+          : strings.manualImportChooseBook,
+      items: children,
+      current: children
+          .where((child) => child.ref.remoteId == current)
+          .firstOrNull
+          ?.ref,
+      empty: music ? strings.manualImportNoAlbums : strings.manualImportNoBooks,
+    );
+    if (chosen == null || !context.mounted) return;
+    final id = chosen.remoteId;
+    // Unchanged, and the server has said what it needs of it.
+    final checked = music
+        ? candidate.albumReleaseId != null
+        : state.canImport([candidate]);
+    if (id == current && checked) return;
+    await controller.correct(
+      file.path,
+      albumId: music ? id : null,
+      bookId: music ? null : id,
+    );
+  }
+
+  Future<void> _chooseTracks(
+    BuildContext context,
+    List<ImportTrack> tracks,
+  ) async {
+    final current = file.candidate.trackIds;
+    final chosen = await pickImportTracks(
+      context,
+      tracks: tracks,
+      current: current,
+    );
+    if (chosen == null ||
+        !context.mounted ||
+        (chosen.length == current.length &&
+            current.toSet().containsAll(chosen))) {
+      return;
+    }
+    await controller.correct(file.path, trackIds: chosen);
   }
 
   static bool _same(List<Language> a, List<Language> b) =>

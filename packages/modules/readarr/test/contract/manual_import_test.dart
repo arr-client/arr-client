@@ -329,6 +329,38 @@ void main() {
       );
     });
 
+    // The book is monitored for one edition only.
+    test('of two editions of one book is refused, nothing written', () async {
+      final harness = Harness();
+      final candidate = await _reprocessed(harness);
+      final other = ManualImportCandidate(
+        path: '/redacted/other.epub',
+        size: candidate.size,
+        rawJson: {...candidate.rawJson, 'foreignEditionId': 'another'},
+        downloadId: candidate.downloadId,
+        matchedRef: candidate.matchedRef,
+        bookId: candidate.bookId,
+        quality: candidate.quality,
+      );
+
+      expect(harness.queue.canImport([candidate]), isTrue);
+      expect(harness.queue.canImport([other]), isTrue);
+      expect(harness.queue.canImport([candidate, other]), isFalse);
+      expect(
+        await failureOf(harness.queue.importFiles([candidate, other])),
+        isA<Validation>(),
+      );
+      expect(harness.server.writes, isEmpty);
+    });
+
+    test('has no release to list, asking nothing', () async {
+      final harness = Harness();
+      final candidate = await _reprocessed(harness);
+
+      expect(await ok(harness.queue.importRelease(candidate)), isNull);
+      expect(harness.server.requests, isEmpty);
+    });
+
     test('of nothing is refused, with nothing sent', () async {
       final harness = Harness();
 

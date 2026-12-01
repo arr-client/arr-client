@@ -1,5 +1,6 @@
 import '../../models/command.dart';
 import '../../models/import_choices.dart';
+import '../../models/import_release.dart';
 import '../../models/manual_import_candidate.dart';
 import '../../models/queue_item.dart';
 import '../../models/remove_options.dart';
@@ -25,6 +26,15 @@ abstract interface class QueueProvider implements Capability {
 
   /// What candidates can be corrected to.
   ServiceResult<ImportChoices> importChoices();
+
+  /// The release of [candidate]'s [ManualImportCandidate.albumReleaseId], with
+  /// the tracks it can be matched to. Null without one, and for a service that
+  /// has no releases.
+  ServiceResult<ImportRelease?> importRelease(ManualImportCandidate candidate);
+
+  /// Whether [candidates], one or several together, say all that [importFiles]
+  /// needs and agree with each other. Needs no network.
+  bool canImport(List<ManualImportCandidate> candidates);
 
   /// Has the server evaluate corrected candidates again.
   ServiceResult<List<ManualImportCandidate>> reprocess(

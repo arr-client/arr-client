@@ -13,6 +13,7 @@ final class ManualImportCandidate {
     this.downloadId,
     this.matchedRef,
     this.albumId,
+    this.albumReleaseId,
     this.bookId,
     this.quality,
     this.episodeIds = const [],
@@ -39,6 +40,10 @@ final class ManualImportCandidate {
 
   /// Matched album.
   final int? albumId;
+
+  /// The release of [albumId] that the server chose, whose tracks [trackIds]
+  /// are. Only the server chooses one.
+  final int? albumReleaseId;
 
   /// Matched tracks.
   final List<int> trackIds;

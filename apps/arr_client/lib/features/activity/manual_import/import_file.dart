@@ -9,6 +9,7 @@ final class ImportFile {
     this.unchecked = false,
     this.checkFailure,
     this.episodesDropped = false,
+    this.matchChanged = false,
     this.earlierRejections = const [],
   });
 
@@ -29,6 +30,10 @@ final class ImportFile {
   /// Whether the server's evaluation came back without the episodes chosen.
   final bool episodesDropped;
 
+  /// Whether the server's evaluation of an album's or book's file came back
+  /// with another artist, author, album, book or tracks than those chosen.
+  final bool matchChanged;
+
   /// What the server rejected before a correction that it has not evaluated.
   final List<String> earlierRejections;
 
@@ -48,31 +53,40 @@ final class ImportFile {
     unchecked: unchecked,
     checkFailure: checkFailure,
     episodesDropped: episodesDropped,
+    matchChanged: matchChanged,
     earlierRejections: earlierRejections,
   );
 }
 
 /// [candidate] with what the user chose instead.
 ///
-/// Another movie or series takes no episodes with it, as the server does not
-/// check that they belong to it. The server has rejected nothing of the result:
-/// what it said before is kept in [ImportFile.earlierRejections].
+/// Another movie, series, artist or author takes no episodes, album, tracks or
+/// book with it, and another album no tracks: the server does not check that
+/// they belong together. Only the server chooses a release. The server has
+/// rejected nothing of the result: what it said before is kept in
+/// [ImportFile.earlierRejections].
 ManualImportCandidate correctedCandidate(
   ManualImportCandidate candidate, {
   ItemRef? matchedRef,
   List<int>? episodeIds,
+  int? albumId,
+  int? bookId,
+  List<int>? trackIds,
   Quality? quality,
   List<Language>? languages,
 }) {
   final otherItem = matchedRef != null && matchedRef != candidate.matchedRef;
+  final otherAlbum =
+      otherItem || (albumId != null && albumId != candidate.albumId);
   return ManualImportCandidate(
     path: candidate.path,
     size: candidate.size,
     rawJson: candidate.rawJson,
     downloadId: candidate.downloadId,
-    albumId: candidate.albumId,
-    bookId: candidate.bookId,
-    trackIds: candidate.trackIds,
+    albumId: albumId ?? (otherItem ? null : candidate.albumId),
+    albumReleaseId: otherAlbum ? null : candidate.albumReleaseId,
+    bookId: bookId ?? (otherItem ? null : candidate.bookId),
+    trackIds: trackIds ?? (otherAlbum ? const [] : candidate.trackIds),
     matchedRef: matchedRef ?? candidate.matchedRef,
     episodeIds: episodeIds ?? (otherItem ? const [] : candidate.episodeIds),
     quality: quality ?? candidate.quality,

@@ -76,6 +76,16 @@ final class RadarrQueueAdapter implements QueueProvider {
   @override
   ServiceResult<ImportChoices> importChoices() => _api.shared.importChoices();
 
+  /// Movies have no tracks.
+  @override
+  ServiceResult<ImportRelease?> importRelease(
+    ManualImportCandidate candidate,
+  ) async => const Ok(null);
+
+  @override
+  bool canImport(List<ManualImportCandidate> candidates) =>
+      candidates.isNotEmpty && _allHaveMovies(candidates);
+
   @override
   ServiceResult<List<ManualImportCandidate>> reprocess(
     List<ManualImportCandidate> candidates,

@@ -48,7 +48,7 @@ class _ManualImportScreenState extends ConsumerState<ManualImportScreen> {
     );
 
     if (instance.capability(CapabilityKind.queue) == null ||
-        importNeedsEpisodes(instance) == null) {
+        importKind(instance) == null) {
       return page(
         StateMessage(icon: Icons.info_outline, message: strings.notOffered),
       );
@@ -174,6 +174,15 @@ class _Import extends ConsumerWidget {
                   ],
                 ),
               ),
+              // Said before anything can be sent.
+              if (state.kind == ImportKind.music)
+                _DeletionWarning(
+                  strings.manualImportWarningMusic(instance.instance.name),
+                )
+              else if (state.kind == ImportKind.book)
+                _DeletionWarning(
+                  strings.manualImportWarningBook(instance.instance.name),
+                ),
               ImportStatus(
                 instanceName: instance.instance.name,
                 state: state,
@@ -205,6 +214,18 @@ class _Import extends ConsumerWidget {
                             ? strings.manualImportSelectAll
                             : strings.manualImportSelectNone,
                       ),
+                    ),
+                  ),
+                ),
+              if (state.selectionConflicts)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      state.kind == ImportKind.music
+                          ? strings.manualImportConflictMusic
+                          : strings.manualImportConflictBook,
                     ),
                   ),
                 ),
@@ -246,6 +267,38 @@ class _Import extends ConsumerWidget {
                       ),
               ),
             ),
+    );
+  }
+}
+
+/// That importing deletes files, above the files of music and books.
+class _DeletionWarning extends StatelessWidget {
+  const _DeletionWarning(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Card.filled(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      color: colors.errorContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.warning_amber_outlined, color: colors.onErrorContainer),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                text,
+                style: TextStyle(color: colors.onErrorContainer),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

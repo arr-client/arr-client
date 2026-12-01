@@ -87,7 +87,7 @@ their own HTTP clients or read secure storage directly. Session-based services r
 | LookupProvider | lookup, find(candidate), addOptions(kind), add | sonarr radarr lidarr readarr |
 | CommandProvider | search, refresh, rescan, commandStatus | sonarr radarr lidarr readarr |
 | ReleaseProvider | releases(target), grab | sonarr radarr lidarr readarr |
-| QueueProvider | queue, remove, removeMany, grabNow, importCandidates, importChoices, reprocess, import | sonarr radarr lidarr readarr |
+| QueueProvider | queue, remove, removeMany, grabNow, importCandidates, importChoices, importRelease, canImport, reprocess, import | sonarr radarr lidarr readarr |
 | HistoryProvider | history(item?), markFailed, eventsSince, blocklist, unblock | sonarr radarr lidarr readarr |
 | WantedProvider | missing, cutoffUnmet | sonarr radarr lidarr readarr |
 | CalendarProvider | events(from, to), recentlyAdded, importedOn(day) | sonarr radarr lidarr readarr |

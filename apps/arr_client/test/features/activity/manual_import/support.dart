@@ -27,6 +27,46 @@ class FakeImportQueue extends FakeQueue {
     ],
   );
 
+  /// The tracks of each release, by its id.
+  final tracks = <int, List<ImportTrack>>{};
+
+  /// Fails reading tracks while set.
+  ServiceFailure? tracksFailure;
+
+  /// The releases an album is not monitored for, by id.
+  final unmonitored = <int>{};
+
+  /// Holds back the answer to a read of a release while set, with what was
+  /// there when it was asked.
+  Completer<void>? releaseGate;
+
+  /// What the service refuses to import, one or several together; nothing
+  /// unless set.
+  bool Function(List<ManualImportCandidate> candidates)? refuses;
+
+  @override
+  ServiceResult<ImportRelease?> importRelease(
+    ManualImportCandidate candidate,
+  ) async {
+    if (tracksFailure case final failure?) return Err(failure);
+    final id = candidate.albumReleaseId!;
+    final listed = tracks[id] ?? const <ImportTrack>[];
+    final release = ImportRelease(
+      title: 'Pressing $id',
+      format: 'CD',
+      disambiguation: id == 60 ? 'deluxe' : '',
+      trackCount: listed.length,
+      monitored: !unmonitored.contains(id),
+      tracks: listed,
+    );
+    await releaseGate?.future;
+    return Ok(release);
+  }
+
+  @override
+  bool canImport(List<ManualImportCandidate> candidates) =>
+      !(refuses?.call(candidates) ?? false);
+
   /// Each candidate the server was asked to evaluate.
   final reprocessed = <ManualImportCandidate>[];
 
@@ -123,6 +163,27 @@ class FakeEpisodes extends FakeLibrary {
   @override
   ServiceResult<List<LibraryItem>> children(ItemRef parent) async =>
       Ok(episodes[parent.remoteId] ?? const []);
+
+  /// How many files each book has, by its id.
+  final bookFiles = <int, int>{};
+
+  /// Fails reading files while set.
+  ServiceFailure? filesFailure;
+
+  /// Holds back the answer to a read of files while set, with what was there
+  /// when it was asked.
+  Completer<void>? filesGate;
+
+  @override
+  ServiceResult<List<MediaFile>> files(ItemRef ref) async {
+    if (filesFailure case final failure?) return Err(failure);
+    final held = [
+      for (var i = 0; i < (bookFiles[ref.remoteId] ?? 0); i++)
+        MediaFile(id: i + 1, path: '/books/$i.epub', size: 1),
+    ];
+    await filesGate?.future;
+    return Ok(held);
+  }
 }
 
 /// A service with a queue, a library and commands, for one instance.
@@ -191,6 +252,10 @@ ManualImportCandidate candidate(
   ItemRef? match,
   List<int> episodeIds = const [],
   List<String> rejections = const [],
+  int? albumId,
+  int? albumReleaseId,
+  List<int> trackIds = const [],
+  int? bookId,
 }) => ManualImportCandidate(
   path: '/downloads/pack/$name',
   size: 1536 * 1024 * 1024,
@@ -198,7 +263,45 @@ ManualImportCandidate candidate(
   downloadId: 'download-1',
   matchedRef: match,
   episodeIds: episodeIds,
+  albumId: albumId,
+  albumReleaseId: albumReleaseId,
+  trackIds: trackIds,
+  bookId: bookId,
   quality: const Quality(id: 3, name: 'WEBDL-1080p'),
   languages: const [Language(id: 1, name: 'English')],
   rejections: rejections,
+);
+
+Artist artist(ItemRef ref, String name) => Artist(
+  ref: ref,
+  title: name,
+  sortTitle: name,
+  monitored: true,
+  state: ItemState.missing,
+);
+
+Album album(ItemRef ref, String title, {String? type}) => Album(
+  ref: ref,
+  title: title,
+  sortTitle: title,
+  monitored: true,
+  state: ItemState.missing,
+  albumType: type,
+);
+
+Author author(ItemRef ref, String name) => Author(
+  ref: ref,
+  title: name,
+  sortTitle: name,
+  monitored: true,
+  state: ItemState.missing,
+);
+
+Book book(ItemRef ref, String title, {int size = 0}) => Book(
+  ref: ref,
+  title: title,
+  sortTitle: title,
+  monitored: true,
+  state: ItemState.missing,
+  sizeOnDisk: size,
 );
