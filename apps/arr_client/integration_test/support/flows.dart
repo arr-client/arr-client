@@ -1,9 +1,11 @@
 /// What a user does in more than one test, through the screens.
 library;
 
+import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'fake_server.dart';
 import 'harness.dart';
 
 extension Flows on AppHarness {
@@ -49,6 +51,72 @@ extension Flows on AppHarness {
     await testConnection(strings.testPassed(service, version));
     await closeForm(strings.formAdd);
   }
+
+  /// Saves a service in the active profile unless told, with [apiKey], and has
+  /// it probed. Answers with the id of the instance.
+  Future<String> connect(
+    String type,
+    String name,
+    FakeServer server, {
+    required String apiKey,
+    String? profileId,
+  }) async {
+    final added = await services.profiles.addInstance(
+      profileId ?? (await services.preferences.read()).activeProfileId!,
+      InstanceDraft(
+        name: name,
+        serviceType: type,
+        url: Uri.parse(server.address),
+        authKind: AuthKind.apiKey,
+      ),
+      credential: Credential(apiKey: apiKey),
+    );
+    final id = (added as Ok<Instance, RuleViolation>).value.id;
+    await services.registry.refresh();
+    // The active profile's instances are probed without being asked, which
+    // says what each can do.
+    if (profileId == null) {
+      final end = DateTime.now().add(const Duration(seconds: 30));
+      while ((await services.profiles.instance(id))!.lastProbe == null) {
+        if (DateTime.now().isAfter(end)) fail('$name was not probed');
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await settle();
+    }
+    return id;
+  }
+
+  Future<void> openTab(String label) => tap(find.widgetWithText(Tab, label));
+
+  /// Scrolls the page on top until [finder] is on it, down unless [up].
+  Future<void> reveal(Finder finder, {bool up = false}) async {
+    final vertical = find
+        .byWidgetPredicate(
+          (widget) =>
+              widget is Scrollable &&
+              widget.axisDirection == AxisDirection.down,
+        )
+        .hitTestable();
+    // A page that is still arriving, as on a slow device, takes no touch yet.
+    await waitFor(vertical);
+    await tester.scrollUntilVisible(
+      finder,
+      up ? -300 : 300,
+      // The last: a notice of saved data above the page scrolls by itself.
+      scrollable: vertical.last,
+    );
+    await settle();
+  }
+
+  /// Waits for the picture itself, not the placeholder, in [within].
+  Future<void> waitForPoster(Finder within) => waitUntil(
+    () => tester
+        .widgetList<RawImage>(
+          find.descendant(of: within, matching: find.byType(RawImage)),
+        )
+        .any((raw) => raw.image != null),
+    reason: 'a poster',
+  );
 
   /// To the primary destination [label].
   Future<void> goTo(String label) => tap(destination(label));
