@@ -24,16 +24,23 @@ const _bookScreen = ModuleRoute(
 
 const _delete = 'Delete the file 40.epub';
 
-/// A server that answers no write until [answer] completes.
+/// A server that answers no write until [answer] completes and, once
+/// [holdFiles] is set, no read of the files until [files] does.
 class _SlowReadarr extends FakeReadarr {
-  // Made in the test, so that it completes in the test's own zone.
+  // Made in the test, so that they complete in the test's own zone.
   final answer = Completer<void>();
+  final files = Completer<void>();
+  var holdFiles = false;
 
   @override
   Future<Result<ServiceResponse, HttpError>> send(
     ServiceRequest request,
   ) async {
-    if (request.method != HttpMethod.get) await answer.future;
+    if (request.method != HttpMethod.get) {
+      await answer.future;
+    } else if (holdFiles && request.path.endsWith('/bookfile')) {
+      await files.future;
+    }
     return super.send(request);
   }
 }
@@ -341,9 +348,8 @@ void main() {
       expect(find.textContaining('Nothing was deleted'), findsOneWidget);
     });
 
-    testWidgets('holds every file back while one is being deleted', (
-      tester,
-    ) async {
+    testWidgets('holds every file back until one is deleted and the files '
+        'are read again', (tester) async {
       // As the parts of an audiobook: two files of one book.
       final slow = _SlowReadarr();
       slow.bookFiles.add({
@@ -372,9 +378,16 @@ void main() {
       expect(enabled(_delete), isFalse);
       expect(enabled('Delete the file 41.epub'), isFalse);
 
+      // The server has answered, but not yet said what is left.
+      slow.holdFiles = true;
       slow.answer.complete();
-      await tester.pumpAndSettle();
+      await step(tester);
       expect(slow.writes.map(name), ['delete bookfile/1']);
+      expect(enabled(_delete), isFalse);
+      expect(enabled('Delete the file 41.epub'), isFalse);
+
+      slow.files.complete();
+      await tester.pumpAndSettle();
       expect(enabled('Delete the file 41.epub'), isTrue);
     });
 
