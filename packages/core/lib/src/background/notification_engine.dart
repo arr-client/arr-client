@@ -109,13 +109,17 @@ class NotificationEngine {
     final preferences = _database.appPreferences;
     final query =
         _database.select(subscriptions).join([
+            // Only matched, never read: one bad value of an instance would
+            // otherwise fail the query.
             innerJoin(
               instances,
               instances.id.equalsExp(subscriptions.instanceId),
+              useColumns: false,
             ),
             innerJoin(
               preferences,
               preferences.activeProfileId.equalsExp(instances.profileId),
+              useColumns: false,
             ),
           ])
           ..where(

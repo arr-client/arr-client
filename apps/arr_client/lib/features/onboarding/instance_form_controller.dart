@@ -67,13 +67,14 @@ final formSeedProvider = FutureProvider.autoDispose
         final module = services.modules[serviceType];
         if (module == null) return FormUnsupported(serviceType);
         final profileId = (await services.preferences.read()).activeProfileId!;
+        final saved = await services.profiles.savedInstances(profileId);
         return FormReady(
           module: module,
           profileId: profileId,
-          suggestedName: _freeName(
-            module.descriptor.displayName,
-            await services.profiles.instances(profileId),
-          ),
+          suggestedName: _freeName(module.descriptor.displayName, [
+            for (final other in saved.instances) other.name,
+            for (final other in saved.unreadable) other.name,
+          ]),
         );
       }
       final instance = await services.profiles.instance(instanceId);
@@ -101,9 +102,9 @@ final formSeedProvider = FutureProvider.autoDispose
       );
     });
 
-/// [base], or [base] with the first number that no instance has.
-String _freeName(String base, List<Instance> instances) {
-  final taken = {for (final other in instances) other.name.toLowerCase()};
+/// [base], or [base] with the first number that none of [names] has.
+String _freeName(String base, List<String> names) {
+  final taken = {for (final name in names) name.toLowerCase()};
   var name = base;
   for (var number = 2; taken.contains(name.toLowerCase()); number++) {
     name = '$base $number';

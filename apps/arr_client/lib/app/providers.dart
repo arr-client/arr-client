@@ -23,8 +23,13 @@ final scopeProvider = NotifierProvider<ScopeNotifier, ProfileScope?>(
   ScopeNotifier.new,
 );
 
-/// The active profile and all its instances, enabled or not, in their order.
-typedef ProfileInstances = ({Profile profile, List<Instance> instances});
+/// The active profile and all its instances, enabled or not, in their order,
+/// and those of it that cannot be read.
+typedef ProfileInstances = ({
+  Profile profile,
+  List<Instance> instances,
+  List<UnreadableInstance> unreadable,
+});
 
 /// Null without an active profile.
 final profileInstancesProvider = StreamProvider.autoDispose<ProfileInstances?>((
@@ -37,9 +42,11 @@ final profileInstancesProvider = StreamProvider.autoDispose<ProfileInstances?>((
         .where((profile) => profile.id == id)
         .firstOrNull;
     if (profile == null) return null;
+    final saved = await services.profiles.savedInstances(profile.id);
     return (
       profile: profile,
-      instances: await services.profiles.instances(profile.id),
+      instances: saved.instances,
+      unreadable: saved.unreadable,
     );
   });
 });

@@ -203,9 +203,16 @@ class _InstanceLinksScreenState extends ConsumerState<InstanceLinksScreen> {
     // Read here: what the page shows may be out of date.
     final instance = await profiles.instance(widget.instanceId);
     if (instance == null) return null;
+    final saved = await profiles.savedInstances(instance.profileId);
+    // One that cannot be read is not offered, but a link to it is replaced by
+    // another of its kind like any.
+    final types = {
+      for (final other in saved.instances) other.id: other.serviceType,
+      for (final other in saved.unreadable) other.id: other.serviceType,
+    };
     final others = {
-      for (final other in await profiles.instances(instance.profileId))
-        other.id: services.modules[other.serviceType]?.descriptor.category,
+      for (final MapEntry(:key, :value) in types.entries)
+        key: services.modules[value]?.descriptor.category,
     };
     return changeInstance(
       profiles,

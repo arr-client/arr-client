@@ -76,10 +76,12 @@ class PreferencesRepository {
             .getSingleOrNull();
     if (row == null) return const LibraryView();
 
-    final instances = await (_database.select(
-      _database.instances,
-    )..where((instance) => instance.profileId.equals(profileId))).get();
-    final ids = {for (final instance in instances) instance.id};
+    // The ids alone, as one bad value fails a whole read of rows.
+    final table = _database.instances;
+    final query = _database.selectOnly(table)
+      ..addColumns([table.id])
+      ..where(table.profileId.equals(profileId));
+    final ids = {for (final one in await query.get()) one.read(table.id)!};
     return _view(row).mapInstances((id) => ids.contains(id) ? id : null);
   }
 
