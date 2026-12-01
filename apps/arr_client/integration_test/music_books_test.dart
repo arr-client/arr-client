@@ -384,7 +384,7 @@ void main() {
       await app.expectWrite(fake, 'POST queue/grab/4');
       await app.waitUntilGone(app.button(strings.queueGrabNow));
 
-      // Removed from the client and blocked, without a replacement.
+      // Removed from the client and blocked, with a replacement searched for.
       await app.reveal(find.text('Failing.Download'));
       await app.tap(find.text('Failing.Download'));
       await app.waitFor(
@@ -397,7 +397,7 @@ void main() {
       expect(choice(strings.queueBlocklist).value, isFalse);
       expect(find.text(strings.queueSearchReplacement), findsNothing);
       await app.tap(find.text(strings.queueBlocklist));
-      await app.tap(find.text(strings.queueSearchReplacement));
+      expect(choice(strings.queueSearchReplacement).value, isTrue);
       // Nothing is sent before it is confirmed.
       app.expectNoMoreWrites(fake);
       await app.confirm(strings.queueRemoveConfirm(1));
@@ -407,13 +407,14 @@ void main() {
         query: {
           'removeFromClient': 'true',
           'blocklist': 'true',
-          'skipRedownload': 'true',
+          'skipRedownload': 'false',
         },
       );
       await app.waitFor(find.text(strings.queueEntryGone));
       await app.back();
 
-      // Several at once, with the same choices.
+      // Several at once, with the same choices: now the downloads stay in the
+      // client, and no replacement is searched for.
       await app.reveal(app.button(strings.queueSelect), up: true);
       await app.tap(app.button(strings.queueSelect));
       for (final title in ['Active.Download', 'Delayed.Release']) {
@@ -1014,14 +1015,15 @@ void main() {
         expect(chosen(strings.deleteExclude), isFalse);
       }
 
+      // The files are kept.
       await openDelete(music ? lidarr.deleteAlbum : readarr.deleteBook, child);
-      await app.tap(find.text(strings.deleteFiles));
+      await app.tap(find.text(strings.deleteExclude));
       app.expectNoMoreWrites(fake);
       await app.confirm(strings.deleteConfirm(fake.child));
       await app.expectWrite(
         fake,
         'DELETE ${fake.child}/1',
-        query: {'deleteFiles': 'true', 'addImportListExclusion': 'false'},
+        query: {'deleteFiles': 'false', 'addImportListExclusion': 'true'},
       );
       await app.waitFor(find.text(shared.itemGone));
       await app.back();
@@ -1083,12 +1085,11 @@ void main() {
         parent,
       );
       await app.tap(find.text(strings.deleteFiles));
-      await app.tap(find.text(strings.deleteExclude));
       await app.confirm(strings.deleteConfirm(fake.parent));
       await app.expectWrite(
         fake,
         'DELETE ${fake.parent}/1',
-        query: {'deleteFiles': 'true', 'addImportListExclusion': 'true'},
+        query: {'deleteFiles': 'true', 'addImportListExclusion': 'false'},
       );
       await app.waitFor(find.text(shared.itemGone));
       await app.back();
@@ -1098,10 +1099,19 @@ void main() {
   }
 
   // Scenario 4: story 6.
-  appTest('shows music and books in the calendar and the downloads of today, '
-      'and searches what is wanted', (app) async {
+  appTest('shows music and books in the calendar and what was downloaded, and '
+      'searches what is wanted', (app) async {
     final music = FakeCollection.music(apiKey: key);
     final books = FakeCollection.books(apiKey: key);
+    // Beside the import of child 1 a moment ago: one at the first instant of
+    // today, and one in the last second of yesterday.
+    final now = DateTime.now();
+    final midnight = DateTime(now.year, now.month, now.day);
+    for (final fake in [music, books]) {
+      fake
+        ..imported(2, midnight)
+        ..imported(3, midnight.subtract(const Duration(seconds: 1)));
+    }
     final records = await app.serve(music.call);
     final shelf = await app.serve(books.call);
     await app.connect('lidarr', musicName, records, apiKey: key);
@@ -1126,19 +1136,54 @@ void main() {
     await app.reveal(album);
     await app.reveal(book);
 
-    // What was imported today, each with its time and quality, and opening.
+    // What was imported today, newest first, each with its time and quality.
     await app.openTab(strings.calendarTabDownloaded);
-    for (final fake in [music, books]) {
-      final row = find.widgetWithText(ListTile, fake.fullName(1));
-      await app.waitFor(row);
-      expect(within(row, find.textContaining(fake.quality)), findsOneWidget);
-      expect(
-        within(row, find.textContaining(RegExp(r'\d{1,2}:\d{2}'))),
-        findsOneWidget,
-      );
+    Finder download(FakeCollection fake, int id) =>
+        find.widgetWithText(ListTile, fake.fullName(id));
+    Future<void> expectDownloads(List<int> ids) async {
+      for (final fake in [music, books]) {
+        for (final id in [1, 2, 3]) {
+          if (!ids.contains(id)) {
+            await app.waitUntilGone(download(fake, id));
+            continue;
+          }
+          final row = download(fake, id);
+          await app.waitFor(row);
+          expect(
+            within(row, find.textContaining(fake.quality)),
+            findsOneWidget,
+          );
+          expect(
+            within(row, find.textContaining(RegExp(r'\d{1,2}:\d{2}'))),
+            findsOneWidget,
+          );
+        }
+      }
     }
+
+    await app.waitFor(find.text(strings.calendarDownloadedToday));
+    await expectDownloads([1, 2]);
+    // Of both services together, those of a moment ago are above those of
+    // midnight, though the servers give them in the other order.
+    double top(FakeCollection fake, int id) =>
+        app.tester.getTopLeft(download(fake, id)).dy;
+    for (final newer in [music, books]) {
+      for (final older in [music, books]) {
+        expect(top(newer, 1), lessThan(top(older, 2)));
+      }
+    }
+
+    // The day before.
+    await app.tap(find.byTooltip(strings.calendarPreviousDay));
+    await app.waitFor(find.text(strings.calendarDownloadedYesterday));
+    await expectDownloads([3]);
+    await app.tap(find.byTooltip(strings.calendarNextDay));
+    await app.waitFor(find.text(strings.calendarDownloadedToday));
+    await expectDownloads([1, 2]);
+
+    // Each opens its item.
     for (final fake in [music, books]) {
-      await app.tap(find.text(fake.fullName(1)));
+      await app.tap(download(fake, 1));
       await app.waitFor(find.text('An overview of ${fake.childName(1)}.'));
       await app.back();
     }

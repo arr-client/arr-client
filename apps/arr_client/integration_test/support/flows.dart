@@ -90,11 +90,14 @@ extension Flows on AppHarness {
 
   /// Scrolls the page on top until [finder] is on it, down unless [up].
   Future<void> reveal(Finder finder, {bool up = false}) async {
+    // Not that of a snack bar, which scrolls too and is over the page.
     final vertical = find
-        .byWidgetPredicate(
-          (widget) =>
-              widget is Scrollable &&
-              widget.axisDirection == AxisDirection.down,
+        .byElementPredicate(
+          (element) => switch (element.widget) {
+            Scrollable(axisDirection: AxisDirection.down) =>
+              element.findAncestorWidgetOfExactType<SnackBar>() == null,
+            _ => false,
+          },
         )
         .hitTestable();
     // A page that is still arriving, as on a slow device, takes no touch yet.

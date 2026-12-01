@@ -99,6 +99,18 @@ class FakeCollection {
   Map<String, Object?> childRecord(int id) =>
       children.singleWhere((record) => record['id'] == id);
 
+  /// A further import, of child [ofChild] of parent 1, at [date]. The server
+  /// gives it before those it had.
+  void imported(int ofChild, DateTime date) => history.insert(0, {
+    'id': 100 + ofChild,
+    parentId: 1,
+    childId: ofChild,
+    'eventType': _importEvent,
+    'date': date.toUtc().toIso8601String(),
+    'sourceTitle': '${childName(ofChild)}.Imported',
+    'quality': _quality(1, quality),
+  });
+
   void _seed() {
     final now = DateTime.now();
     String two(int number) => '$number'.padLeft(2, '0');
@@ -251,10 +263,15 @@ class FakeCollection {
       queued(4, 'Delayed.Release', ofChild: 7, status: 'delay'),
     ]);
 
-    // Imported just now, and today also where that was before midnight.
+    // Imported just now, and today also where that was before midnight: then
+    // just after it, so that it stays newer than an import at midnight.
     var imported = now.subtract(const Duration(minutes: 1));
-    final midnight = DateTime(now.year, now.month, now.day);
-    if (imported.isBefore(midnight)) imported = midnight;
+    final first = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).add(const Duration(seconds: 1));
+    if (imported.isBefore(first)) imported = first;
     Map<String, Object?> event(
       int id,
       String type,
