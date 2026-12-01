@@ -305,7 +305,7 @@ class PendingSecretDeletions extends Table {
 )
 class AppDatabase extends _$AppDatabase {
   /// The app chooses where the database lives.
-  AppDatabase(super.executor);
+  AppDatabase(QueryExecutor executor) : super(_waiting(executor));
 
   @override
   int get schemaVersion => 2;
@@ -318,14 +318,11 @@ class AppDatabase extends _$AppDatabase {
     beforeOpen: (details) async {
       // Off by default in SQLite, and the cascades depend on it.
       await customStatement('PRAGMA foreign_keys = ON');
-      // For a statement that meets a commit of the other connection. Short, as
-      // it blocks the thread; [transaction] does the longer waiting.
+      // SQLite's own waiting for the other connection. Short, as it blocks the
+      // thread; [_whileBusy] does the longer waiting.
       await customStatement('PRAGMA busy_timeout = 100');
     },
   );
-
-  /// How long a transaction waits for one of another connection to end.
-  static const _lockWait = Duration(seconds: 5);
 
   /// The background isolate has its own connection. A transaction takes the
   /// write lock as it begins, so those of two connections never interleave:
@@ -337,26 +334,97 @@ class AppDatabase extends _$AppDatabase {
   Future<T> transaction<T>(
     Future<T> Function() action, {
     bool requireNew = false,
-  }) async {
-    final waited = Stopwatch()..start();
-    while (true) {
-      var started = false;
-      try {
-        return await super.transaction(() {
-          started = true;
-          return action();
-        }, requireNew: requireNew);
-      } on Exception catch (error) {
-        // Once the action has run, nothing is repeated.
-        if (started || !_isBusy(error) || waited.elapsed > _lockWait) rethrow;
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-      }
-    }
+  }) {
+    var started = false;
+    return _whileBusy(
+      () => super.transaction(() {
+        started = true;
+        return action();
+      }, requireNew: requireNew),
+      // Once the action has run, nothing is repeated.
+      repeatable: () => !started,
+    );
   }
 
-  static bool _isBusy(Exception error) {
-    final cause = _thrown(error);
-    // 5 is SQLITE_BUSY.
-    return cause is SqliteException && cause.resultCode == 5;
+  /// A statement outside a transaction waits as a transaction does: one of the
+  /// other connection can last longer than SQLite waits by itself.
+  static QueryExecutor _waiting(QueryExecutor executor) {
+    // Not sticky: inside a transaction nothing is repeated.
+    final wait = _WaitWhileBusy();
+    // A connection keeps its stream queries, which a bare executor would not.
+    return executor is DatabaseConnection
+        ? executor.withExecutor(
+            executor.executor.interceptWith(wait, sticky: false),
+          )
+        : executor.interceptWith(wait, sticky: false);
   }
+}
+
+/// How long the other connection is waited for.
+const _lockWait = Duration(seconds: 5);
+
+/// Runs [run] again, for as long as [_lockWait] and while [repeatable], if the
+/// other connection keeps it from the database.
+Future<T> _whileBusy<T>(
+  Future<T> Function() run, {
+  bool Function()? repeatable,
+}) async {
+  final waited = Stopwatch()..start();
+  while (true) {
+    try {
+      return await run();
+    } on Exception catch (error) {
+      if (!(repeatable?.call() ?? true) ||
+          !_isBusy(error) ||
+          waited.elapsed > _lockWait) {
+        rethrow;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+  }
+}
+
+bool _isBusy(Exception error) {
+  final cause = _thrown(error);
+  // 5 is SQLITE_BUSY.
+  return cause is SqliteException && cause.resultCode == 5;
+}
+
+/// Repeats a statement that was refused because the database is locked. One by
+/// itself has then had no effect.
+class _WaitWhileBusy extends QueryInterceptor {
+  @override
+  Future<void> runCustom(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) => _whileBusy(() => executor.runCustom(statement, args));
+
+  @override
+  Future<int> runInsert(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) => _whileBusy(() => executor.runInsert(statement, args));
+
+  @override
+  Future<int> runUpdate(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) => _whileBusy(() => executor.runUpdate(statement, args));
+
+  @override
+  Future<int> runDelete(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) => _whileBusy(() => executor.runDelete(statement, args));
+
+  @override
+  Future<List<Map<String, Object?>>> runSelect(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) => _whileBusy(() => executor.runSelect(statement, args));
 }

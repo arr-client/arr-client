@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:core/src/instances/auth_kind.dart';
 import 'package:core/src/instances/instance_link_type.dart';
 import 'package:core/src/models/item_state.dart';
@@ -207,5 +210,49 @@ void main() {
         throwsA(anything),
       );
     });
+  });
+
+  group('with the connection of the background isolate', () {
+    late AppDatabase front;
+    late AppDatabase back;
+
+    setUp(() async {
+      final directory = await Directory.systemTemp.createTemp('database');
+      addTearDown(() => directory.delete(recursive: true));
+      final file = File('${directory.path}/app.sqlite');
+      // Two on purpose, each on a thread of its own, as in the app.
+      driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+      front = AppDatabase(NativeDatabase.createInBackground(file));
+      await front.select(front.profiles).get();
+      back = AppDatabase(NativeDatabase.createInBackground(file));
+      await back.select(back.profiles).get();
+      addTearDown(front.close);
+      addTearDown(back.close);
+    });
+
+    Insertable<ProfileRow> profile(String id) =>
+        ProfilesCompanion.insert(id: id, name: id);
+
+    // Much longer than SQLite waits by itself.
+    test(
+      'a write outside a transaction waits for the other one to end',
+      () async {
+        final written = Completer<void>();
+        final other = back.transaction(() async {
+          await back.into(back.profiles).insert(profile('back'));
+          written.complete();
+          await Future<void>.delayed(const Duration(milliseconds: 500));
+        });
+        await written.future;
+
+        await front.into(front.profiles).insert(profile('front'));
+        await other;
+
+        final ids = [
+          for (final row in await front.select(front.profiles).get()) row.id,
+        ];
+        expect(ids, unorderedEquals(['back', 'front']));
+      },
+    );
   });
 }
