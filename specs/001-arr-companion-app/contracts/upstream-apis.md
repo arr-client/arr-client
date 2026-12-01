@@ -130,6 +130,10 @@ request, 1024 request 4K, 2048 4K movies, 4096 4K series, 262144 request movies,
 series, 1048576 manage issues, 2097152 view issues, 4194304 create issues. 4K is also gated by
 `movie4kEnabled` and `series4kEnabled` of `settings/public`, as in the web interface.
 
+`GET request` takes `take`, `skip`, `filter` (`pending` for those waiting for approval) and
+`requestedBy` (a user id; without the right to see others' requests only the signed-in one is
+accepted).
+
 `POST request` takes `mediaType` (`movie`, `tv`), `mediaId` (the **TMDB** id), `is4k` and, for series,
 `seasons`. `POST issue` takes `issueType` (1 video, 2 audio, 3 subtitles, 4 other), `message` and
 `mediaId` (**`mediaInfo.id`**). Request status: 1 pending, 2 approved, 3 declined, 4 failed,

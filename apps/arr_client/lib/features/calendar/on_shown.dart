@@ -6,6 +6,10 @@ import 'package:material_ui/material_ui.dart';
 /// A tab or destination that is not selected, and a page covered by another,
 /// have their tickers turned off, which is how this knows. A dialog covers
 /// nothing.
+///
+/// A swipe back puts [child] on screen while the user is still on the page
+/// above, which they may then not leave. So [onShown] is only for what may be
+/// done again each time, not for what uses something up.
 class OnShown extends StatefulWidget {
   const OnShown({
     required this.onShown,

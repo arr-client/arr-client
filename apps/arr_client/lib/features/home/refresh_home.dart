@@ -4,6 +4,7 @@ import '../activity/queue/queue_controller.dart';
 import '../calendar/calendar_data.dart';
 import '../calendar/today.dart';
 import 'home_data.dart';
+import 'requests_data.dart';
 
 /// Reads everything on Home again, and completes when every service has
 /// answered. Only for use while Home is shown, as it reads what that watches.
@@ -18,6 +19,8 @@ Future<void> reloadHome(WidgetRef ref) {
     reloadImports(ref),
     ref.read(healthProvider.notifier).reload(),
     ref.read(diskSpaceProvider.notifier).reload(),
+    for (final which in HomeRequests.values)
+      ref.read(homeRequestsProvider(which).notifier).reload(),
   ]);
 }
 

@@ -11,6 +11,8 @@ import 'health_section.dart';
 import 'home_freshness.dart';
 import 'recently_added_section.dart';
 import 'refresh_home.dart';
+import 'requests_data.dart';
+import 'requests_section.dart';
 import 'services_section.dart';
 import 'upcoming_section.dart';
 
@@ -46,6 +48,8 @@ class HomeOverview extends ConsumerWidget {
                     const ActiveDownloadsSection(),
                     const HealthSection(),
                     const DiskSpaceSection(),
+                    const RequestsSection(which: HomeRequests.pending),
+                    const RequestsSection(which: HomeRequests.own),
                     ServicesSection(instances: instances),
                     const AreasSection(),
                   ],

@@ -242,12 +242,15 @@ class _Requests implements RequestProvider {
 
   /// Newest first.
   @override
-  ServiceResult<ResultPage<MediaRequest>> list({int page = 1}) =>
-      server._answer(requestsRead, () {
-        final all = server.requests.values.toList()
-          ..sort((a, b) => b.id.compareTo(a.id));
-        return _page(all, page, server.requestPageSize);
-      });
+  ServiceResult<ResultPage<MediaRequest>> list({
+    int page = 1,
+    bool pendingOnly = false,
+    bool ownOnly = false,
+  }) => server._answer(requestsRead, () {
+    final all = server.requests.values.toList()
+      ..sort((a, b) => b.id.compareTo(a.id));
+    return _page(all, page, server.requestPageSize);
+  });
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

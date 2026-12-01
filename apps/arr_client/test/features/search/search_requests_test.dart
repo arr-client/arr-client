@@ -110,6 +110,18 @@ class _Requests implements RequestProvider {
   @override
   Stream<RequestSend> get sends => wishes.sends.stream;
 
+  // Home, below the search, lists the requests.
+  @override
+  ServiceResult<ResultPage<MediaRequest>> list({
+    int page = 1,
+    bool pendingOnly = false,
+    bool ownOnly = false,
+  }) async => const Ok(ResultPage(items: [], page: 1, hasMore: false));
+
+  @override
+  ModuleRoute requestsRoute() =>
+      ModuleRoute(instanceId: instanceId, path: 'requests/items/requests');
+
   @override
   ModuleRoute requestRoute(DiscoveryTitle title, {required bool is4k}) =>
       ModuleRoute(

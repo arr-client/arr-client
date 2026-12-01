@@ -31,8 +31,13 @@ abstract interface class RequestProvider implements Capability {
   /// whatever the answer. A late listener is told nothing of the past.
   Stream<RequestSend> get sends;
 
-  /// Requests the user may see.
-  ServiceResult<ResultPage<MediaRequest>> list({int page = 1});
+  /// Requests the user may see, newest first; with [pendingOnly] those that
+  /// wait for approval, with [ownOnly] those of the signed-in user.
+  ServiceResult<ResultPage<MediaRequest>> list({
+    int page = 1,
+    bool pendingOnly = false,
+    bool ownOnly = false,
+  });
 
   /// Approves a request.
   ServiceResult<void> approve(int requestId);
