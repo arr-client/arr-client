@@ -83,6 +83,11 @@ final class SystemDeviceLock implements DeviceLock {
         authMessages: [
           AndroidAuthMessages(signInTitle: prompt.title, signInHint: ''),
         ],
+        // The dialog is asked for again each time the app is back, until it
+        // answers. Asked for just as the app is left, AndroidX Biometric shows
+        // nothing and never answers, and local_auth then takes no other
+        // request: without this, only ending the app would help.
+        persistAcrossBackgrounding: true,
       );
       return passed ? LockAnswer.passed : LockAnswer.cancelled;
     } on LocalAuthException catch (error) {

@@ -637,6 +637,57 @@ void main() {
     });
   });
 
+  // The app was off screen while the system asked, was back before the answer,
+  // and nothing has said yet whether that absence locks it.
+  group('a change dismissed after coming back', () {
+    Future<TestApp> asked(WidgetTester tester, Duration away) async {
+      final app = await _unlocked(
+        tester,
+        setting: const AppLock(enabled: true, delaySeconds: 60),
+      );
+      await open(tester, 'More');
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('App lock'),
+        100,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.ensureVisible(find.text('App lock'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('App lock'));
+      await tester.pump();
+      app.deviceLock.away = away;
+      await _leave(tester);
+      await _comeBack(tester);
+      // Hidden until the answer decides.
+      _expectHidden();
+      app.deviceLock.answer(LockAnswer.cancelled);
+      await tester.pumpAndSettle();
+      return app;
+    }
+
+    testWidgets('locks after a long absence', (tester) async {
+      final app = await asked(tester, const Duration(seconds: 61));
+
+      expect(find.text(_locked), findsOneWidget);
+      _expectHidden();
+      app.deviceLock.answer(LockAnswer.passed);
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, 'Settings'), findsOneWidget);
+      await app.stop(tester);
+    });
+
+    testWidgets('shows the app again after a short one', (tester) async {
+      final app = await asked(tester, const Duration(seconds: 59));
+
+      expect(find.widgetWithText(AppBar, 'Settings'), findsOneWidget);
+      expect(find.text(_locked), findsNothing);
+      expect((await app.services.preferences.read()).appLock.enabled, isTrue);
+      await app.stop(tester);
+    });
+  });
+
   testWidgets('the lock screen is usable with large text', (tester) async {
     final semantics = tester.ensureSemantics();
     tester.platformDispatcher.textScaleFactorTestValue = 2;
