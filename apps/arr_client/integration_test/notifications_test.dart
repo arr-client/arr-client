@@ -105,9 +105,24 @@ void main() {
     final filmsServer = await app.serve(films.call);
     final atticServer = await app.serve(attic.call);
     final seerrServer = await app.serve(seerr.call);
-    final filmsId = await app.connect('radarr', 'Films', filmsServer);
-    final atticId = await app.connect('radarr', 'Attic', atticServer);
-    final seerrId = await app.connect('seerr', 'Seerr', seerrServer);
+    final filmsId = await app.connect(
+      'radarr',
+      'Films',
+      filmsServer,
+      apiKey: key,
+    );
+    final atticId = await app.connect(
+      'radarr',
+      'Attic',
+      atticServer,
+      apiKey: key,
+    );
+    final seerrId = await app.connect(
+      'seerr',
+      'Seerr',
+      seerrServer,
+      apiKey: key,
+    );
 
     // Everything is off, and nothing is scheduled.
     await app.openNotificationSettings();
@@ -233,11 +248,13 @@ void main() {
       'radarr',
       'Films',
       await app.serve(films.call),
+      apiKey: key,
     );
     final seerrId = await app.connect(
       'seerr',
       'Seerr',
       await app.serve(seerr.call),
+      apiKey: key,
     );
     await app.subscribe(filmsId, [
       NotificationEventType.imported,
@@ -338,11 +355,17 @@ void main() {
     final second = FakeTitle(12, 'Cinder Valley');
     final seerr = FakeSeerr(apiKey: key, titles: [first, second]);
     final filmsServer = await app.serve(films.call);
-    final filmsId = await app.connect('radarr', 'Films', filmsServer);
+    final filmsId = await app.connect(
+      'radarr',
+      'Films',
+      filmsServer,
+      apiKey: key,
+    );
     final seerrId = await app.connect(
       'seerr',
       'Seerr',
       await app.serve(seerr.call),
+      apiKey: key,
     );
     await app.subscribe(filmsId, [
       NotificationEventType.imported,
@@ -397,7 +420,12 @@ void main() {
     final filmsServer = await app.serve(films.call);
     final cabinServer = await app.serve(cabin.call);
     final home = (await app.services.preferences.read()).activeProfileId!;
-    final filmsId = await app.connect('radarr', 'Films', filmsServer);
+    final filmsId = await app.connect(
+      'radarr',
+      'Films',
+      filmsServer,
+      apiKey: key,
+    );
     await app.subscribe(filmsId, [NotificationEventType.imported]);
 
     await app.services.profiles.createProfile('Away');
@@ -407,7 +435,12 @@ void main() {
       () async => !await Workmanager().isScheduledByUniqueName(checkName),
       'the check to be cancelled',
     );
-    final cabinId = await app.connect('radarr', 'Cabin', cabinServer);
+    final cabinId = await app.connect(
+      'radarr',
+      'Cabin',
+      cabinServer,
+      apiKey: key,
+    );
     await app.subscribe(cabinId, [NotificationEventType.imported]);
     // Going back to a profile starts it over.
     films.imported('While.Home.Was.Away');
@@ -574,29 +607,6 @@ class Films {
 }
 
 extension on AppHarness {
-  /// Saves a service of the active profile and waits for it to have been
-  /// probed, which says what it can do. Returns its id.
-  Future<String> connect(String type, String name, FakeServer server) async {
-    final added = await services.profiles.addInstance(
-      (await services.preferences.read()).activeProfileId!,
-      InstanceDraft(
-        name: name,
-        serviceType: type,
-        url: Uri.parse(server.address),
-        authKind: AuthKind.apiKey,
-      ),
-      credential: const Credential(apiKey: key),
-    );
-    final id = (added as Ok<Instance, RuleViolation>).value.id;
-    await services.registry.refresh();
-    await until(
-      () async => (await services.profiles.instance(id))!.lastProbe != null,
-      '$name to be probed',
-    );
-    await settle();
-    return id;
-  }
-
   /// Android goes on saying that the activity, which the tests share, was
   /// started by the notification an earlier one tapped, so this test's app
   /// follows it too, to a service that is gone. Leaves that page.
@@ -741,21 +751,6 @@ extension on AppHarness {
 
   bool isOn(String id, String label) =>
       tester.widget<SwitchListTile>(toggle(id, label)).value;
-
-  /// Scrolls the list until [finder] is built and in view.
-  Future<void> reveal(Finder finder, {bool up = false}) async {
-    await tester.scrollUntilVisible(
-      finder,
-      up ? -200 : 200,
-      scrollable: find
-          .descendant(
-            of: find.byType(ListView).last,
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    await settle();
-  }
 
   Future<Map<String, Set<NotificationEventType>>> subscriptions() =>
       services.notifications.engine.watchSubscriptions().first;
