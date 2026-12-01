@@ -5,8 +5,15 @@ Flutter, GPL-3.0.
 
 > **Status: early development.** A first beta,
 > [v0.1.0-beta.1](https://github.com/arr-client/arr-client/releases/tag/v0.1.0-beta.1), can be
-> installed; most phones need the `arm64-v8a` APK. Its release notes say what is missing and not
-> tested, and `main` has moved on since. This is a good time to join.
+> installed; most phones need the `arm64-v8a` APK. The guides under [Using the app](#using-the-app)
+> describe `main`, not the beta: the beta has, among other things, no notification settings, no
+> Lidarr or Readarr and no export or import. Its release notes do not list every difference. This is
+> a good time to join.
+>
+> **Warning for the beta: check the download before you confirm a manual import.** The beta only says
+> that a file may be replaced. Radarr and Sonarr delete the replaced file with its subtitles and
+> other extra files (for good unless the server has a recycle bin), may remove the whole download,
+> files you did not choose included, and may delete the download folder past the recycle bin.
 
 arr-client is for **using** your services, not configuring them. Add each service with its address
 and token, test it, and go. It needs Android 8.0 or later.

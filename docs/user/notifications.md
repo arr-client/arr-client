@@ -4,6 +4,9 @@ The phone makes the notifications itself: there is no push service and no server
 time to time the app asks your services what is new. Back to
 [connecting your services](connections.md).
 
+This page describes the app as it is on `main`. The published beta, v0.1.0-beta.1, has no
+notification settings, so the steps below cannot be followed in it.
+
 ## Turn them on
 
 All are off at first. Open **More**, **Settings**, then **Notifications**, and switch on what you want for each
