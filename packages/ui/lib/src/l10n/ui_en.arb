@@ -4,6 +4,10 @@
   "@cancel": {
     "description": "Button that closes a dialog or form without doing anything."
   },
+  "confirmReadFirst": "Scroll to the end of the warning first.",
+  "@confirmReadFirst": {
+    "description": "Read by screen readers on a confirm button that is disabled until the warning has been in sight."
+  },
   "retry": "Retry",
   "@retry": {
     "description": "Button that tries a failed load again."

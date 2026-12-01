@@ -175,14 +175,20 @@ class _Import extends ConsumerWidget {
                 ),
               ),
               // Said before anything can be sent.
-              if (state.kind == ImportKind.music)
-                _DeletionWarning(
-                  strings.manualImportWarningMusic(instance.instance.name),
-                )
-              else if (state.kind == ImportKind.book)
-                _DeletionWarning(
-                  strings.manualImportWarningBook(instance.instance.name),
+              _DeletionWarning(switch (state.kind) {
+                ImportKind.movie => strings.manualImportWarningMovie(
+                  instance.instance.name,
                 ),
+                ImportKind.series => strings.manualImportWarningSeries(
+                  instance.instance.name,
+                ),
+                ImportKind.music => strings.manualImportWarningMusic(
+                  instance.instance.name,
+                ),
+                ImportKind.book => strings.manualImportWarningBook(
+                  instance.instance.name,
+                ),
+              }),
               ImportStatus(
                 instanceName: instance.instance.name,
                 state: state,
@@ -271,7 +277,7 @@ class _Import extends ConsumerWidget {
   }
 }
 
-/// That importing deletes files, above the files of music and books.
+/// That importing deletes files, above the files.
 class _DeletionWarning extends StatelessWidget {
   const _DeletionWarning(this.text);
 
