@@ -130,6 +130,8 @@
   "@notificationsAllow": {"description": "Button that asks for the permission to show notifications."},
   "notificationsStillNotAllowed": "Notifications are still not allowed. Use the system settings.",
   "@notificationsStillNotAllowed": {"description": "Shown when asking did not give the permission."},
+  "notificationsCannotShow": "The app cannot show any until you allow them in the system settings.",
+  "@notificationsCannotShow": {"description": "Under the state when the permission is missing and there is nothing to turn on."},
   "notificationsStateUnknown": "Whether notifications are allowed could not be read",
   "@notificationsStateUnknown": {"description": "Shown if the system's notification permission cannot be read."},
   "notificationsOpenSettings": "Open system settings",

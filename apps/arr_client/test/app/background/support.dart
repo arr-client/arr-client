@@ -2,6 +2,8 @@
 /// to read.
 library;
 
+import 'dart:async';
+
 import 'package:arr_client/app/background/device_notifications.dart';
 import 'package:arr_client/app/background/periodic_check.dart';
 import 'package:core/core.dart';
@@ -21,8 +23,11 @@ class FakeNotifications implements DeviceNotifications {
   /// What the user answers when asked; without it nothing changes.
   bool? answer;
 
-  /// What asking throws, if anything.
+  /// What asking, reading the permission and opening the system settings throw,
+  /// if anything.
   Exception? requestFailure;
+  Exception? allowedFailure;
+  Exception? settingsFailure;
 
   /// How often the user was asked, and the system settings opened.
   var requests = 0;
@@ -48,7 +53,10 @@ class FakeNotifications implements DeviceNotifications {
     ..addAll(channels);
 
   @override
-  Future<bool> allowed() async => isAllowed;
+  Future<bool> allowed() async {
+    if (allowedFailure case final failure?) throw failure;
+    return isAllowed;
+  }
 
   @override
   Future<bool> requestPermission() async {
@@ -58,7 +66,10 @@ class FakeNotifications implements DeviceNotifications {
   }
 
   @override
-  Future<void> openSettings() async => settingsOpened++;
+  Future<void> openSettings() async {
+    if (settingsFailure case final failure?) throw failure;
+    settingsOpened++;
+  }
 
   @override
   Future<void> show(ShownNotification notification) async =>
@@ -84,6 +95,9 @@ class FakeReports {
   final issues = <HealthIssue>[];
   var reads = 0;
   var _id = 0;
+
+  /// A read of the history waits for this.
+  Completer<void>? gate;
 
   void imported(String instanceId, String title, {int item = 7}) {
     _id++;
@@ -114,6 +128,7 @@ class _History implements HistoryProvider {
     int page = 1,
   }) async {
     reports.reads++;
+    await reports.gate?.future;
     return Ok(
       ResultPage(
         items: reports.events.reversed.toList(),

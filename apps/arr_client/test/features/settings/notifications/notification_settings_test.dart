@@ -1,6 +1,8 @@
 /// The notification settings (spec story 12, scenarios 1, 4 and 5).
 library;
 
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -308,6 +310,172 @@ void main() {
 
     expect(find.byType(SwitchListTile), findsNothing);
     expect(find.textContaining('has anything to notify'), findsOneWidget);
+    await _app.stop(tester);
+  });
+
+  testWidgets('without switches, none is said to be there to turn on', (
+    tester,
+  ) async {
+    await _start(tester);
+    await _app.add(downloads, 'Torrents');
+    _device.isAllowed = false;
+    await _showAll(tester);
+
+    expect(find.text(_refused), findsOneWidget);
+    expect(find.textContaining('has anything to notify'), findsOneWidget);
+    expect(find.textContaining('Turning one on'), findsNothing);
+    expect(find.textContaining('turned on below'), findsNothing);
+    expect(
+      find.textContaining('until you allow them in the system settings'),
+      findsOneWidget,
+    );
+    expect(find.text(_settingsButton), findsOneWidget);
+    expect(find.text(_allowButton), findsNothing);
+    await _app.stop(tester);
+  });
+
+  testWidgets('with switches to turn on, it says that this asks', (
+    tester,
+  ) async {
+    await _start(tester);
+    await _app.add(_module, 'Films');
+    _device.isAllowed = false;
+    await _showAll(tester);
+
+    expect(find.textContaining('Turning one on below'), findsOneWidget);
+    await _app.stop(tester);
+  });
+
+  testWidgets('an event on but no longer offered can be turned off', (
+    tester,
+  ) async {
+    await _start(tester);
+    final id = await _app.add(_module, 'Films');
+    // The service offers no requests.
+    await _app.services.notifications.engine.subscribe(
+      _app.services.registry.scope!.instance(id)!,
+      NotificationEventType.pendingRequest,
+    );
+    await _showAll(tester);
+
+    expect(_isOn(tester, _pending), isTrue);
+    expect(_switch(_own), findsNothing);
+
+    await _tap(tester, _switch(_pending));
+
+    expect(await _subscribed(id), isEmpty);
+    expect(_switch(_pending), findsNothing);
+    await _app.stop(tester);
+  });
+
+  testWidgets('a change that cannot be saved is said', (tester) async {
+    await _start(tester);
+    final id = await _app.add(_module, 'Films');
+    await _app.services.database.customStatement(
+      'CREATE TRIGGER refuse BEFORE INSERT ON notification_subscriptions '
+      "BEGIN SELECT RAISE(ABORT, 'refused'); END",
+    );
+    await _showAll(tester);
+
+    await _tap(tester, _switch(_imported));
+
+    expect(
+      find.text('The change could not be saved. Try again.'),
+      findsOneWidget,
+    );
+    expect(_isOn(tester, _imported), isFalse);
+    expect(await _subscribed(id), isEmpty);
+    await _app.stop(tester);
+  });
+
+  testWidgets('system settings that cannot be opened are said', (tester) async {
+    await _start(tester);
+    _device
+      ..isAllowed = false
+      ..settingsFailure = Exception('no such activity');
+    await _showAll(tester);
+
+    await _tap(tester, find.text(_settingsButton));
+
+    expect(
+      find.text('The system settings could not be opened.'),
+      findsOneWidget,
+    );
+    await _app.stop(tester);
+  });
+
+  testWidgets('a permission that cannot be read is said, not guessed', (
+    tester,
+  ) async {
+    const unknown = 'Whether notifications are allowed could not be read';
+    await _start(tester);
+    _device.allowedFailure = Exception('no answer');
+    await _showAll(tester);
+
+    expect(find.text(unknown), findsOneWidget);
+    expect(find.text(_allowed), findsNothing);
+    expect(find.text(_refused), findsNothing);
+    expect(find.text(_settingsButton), findsOneWidget);
+
+    _device.allowedFailure = null;
+    await _resume(tester);
+    expect(find.text(_allowed), findsOneWidget);
+    expect(find.text(unknown), findsNothing);
+
+    // What was read before is not kept up when it can no longer be.
+    _device.allowedFailure = Exception('no answer');
+    await _resume(tester);
+    expect(find.text(unknown), findsOneWidget);
+    expect(find.text(_allowed), findsNothing);
+    await _app.stop(tester);
+  });
+
+  testWidgets('two taps before the switch has moved turn it on once', (
+    tester,
+  ) async {
+    await _start(tester);
+    final id = await _app.add(_module, 'Films');
+    await _showAll(tester);
+
+    await tester.tap(_switch(_imported));
+    await tester.tap(_switch(_imported));
+    await tester.pumpAndSettle();
+    await settle(tester);
+
+    expect(_isOn(tester, _imported), isTrue);
+    expect(await _subscribed(id), {NotificationEventType.imported});
+    expect(find.byType(SnackBar), findsNothing);
+    expect(_check.isScheduled, isTrue);
+    await _app.stop(tester);
+  });
+
+  testWidgets('off again while the service is still being asked stays off', (
+    tester,
+  ) async {
+    await _start(tester);
+    final id = await _app.add(_module, 'Films');
+    _reports.imported(id, 'Old');
+    await _showAll(tester);
+    final gate = _reports.gate = Completer<void>();
+    final before = _reports.reads;
+
+    await _tap(tester, _switch(_imported));
+    // The server is being asked, and the switch does not wait for it.
+    expect(_reports.reads, before + 1);
+    expect(_isOn(tester, _imported), isTrue);
+    await _tap(tester, _switch(_imported));
+    expect(_isOn(tester, _imported), isFalse);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+    await settle(tester);
+
+    expect(_isOn(tester, _imported), isFalse);
+    expect(await _subscribed(id), isEmpty);
+    final database = _app.services.database;
+    expect(await database.select(database.eventMarkers).get(), isEmpty);
+    expect(find.byType(SnackBar), findsNothing);
+    expect(_check.isScheduled, isFalse);
     await _app.stop(tester);
   });
 

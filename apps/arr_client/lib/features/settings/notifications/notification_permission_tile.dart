@@ -17,10 +17,14 @@ import 'notification_providers.dart';
 /// also offers to ask for the permission.
 class NotificationPermissionTile extends ConsumerWidget {
   const NotificationPermissionTile({
+    required this.switches,
     required this.subscribed,
     required this.padding,
     super.key,
   });
+
+  /// Whether the screen lists any switch.
+  final bool switches;
 
   /// Whether any notification of the active profile is turned on.
   final bool subscribed;
@@ -31,6 +35,12 @@ class NotificationPermissionTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
     return switch (ref.watch(notificationsAllowedProvider)) {
+      // First, as the value read before is still there after a failed read.
+      AsyncValue(hasError: true) => _notShown(
+        context,
+        ref,
+        title: strings.notificationsStateUnknown,
+      ),
       AsyncValue(value: true) => ListTile(
         contentPadding: padding,
         leading: const Icon(Icons.notifications_active_outlined),
@@ -42,14 +52,11 @@ class NotificationPermissionTile extends ConsumerWidget {
         title: strings.notificationsNotAllowed,
         explanation: subscribed
             ? strings.notificationsBlockedAbout
-            : strings.notificationsNotAllowedAbout,
+            : switches
+            ? strings.notificationsNotAllowedAbout
+            : strings.notificationsCannotShow,
         // Until one is turned on there is nothing to ask for.
         canAsk: subscribed,
-      ),
-      AsyncError() => _notShown(
-        context,
-        ref,
-        title: strings.notificationsStateUnknown,
       ),
       // Nothing is claimed before it is known.
       _ => const SizedBox.shrink(),
