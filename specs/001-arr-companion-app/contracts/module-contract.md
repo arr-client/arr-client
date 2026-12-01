@@ -44,7 +44,7 @@ through module ids or hard-coded route strings. Each returns a `ModuleRoute`:
 | Operation | Opened from |
 |---|---|
 | `LibraryProvider.detailRoute(ref)` | library, search (including "already exists"), queue, history, calendar, wanted, Home, notifications |
-| `DiscoveryProvider.entryRoute()`, `detailRoute(title)` | Discover tab, app-wide search |
+| `DiscoveryProvider.entryRoute()`, `detailRoute(title)` | Discover tab, app-wide search; `detailRoute` also from Home (the user's own requests) |
 | `RequestProvider.requestRoute(title, is4k)` | app-wide search and merged results |
 | `RequestProvider.requestsRoute()`, `issuesRoute()` | Discover tabs, Home, notifications |
 | `SubtitleProvider.entryRoute()` | More |
@@ -95,7 +95,7 @@ their own HTTP clients or read secure storage directly. Session-based services r
 | IndexerSearchProvider | indexers, categories, search, grab | prowlarr |
 | DownloadProgressProvider | progress (read only) | qbittorrent |
 | DiscoveryProvider | discover, search, detail | seerr |
-| RequestProvider | session, quota, request, sends (each request as it leaves and when answered), list, approve, decline, retry, delete, issues, issueDetail, reportIssue, comment, setIssueStatus | seerr |
+| RequestProvider | session, quota, request, sends (each request as it leaves and when answered), list (all, pending or own), approve, decline, retry, delete, issues, issueDetail, reportIssue, comment, setIssueStatus | seerr |
 | SubtitleProvider | browse (series, movies, episodes), wanted, history, forMedia, autoSearch, manualSearch, download, delete, sync | bazarr |
 
 ## Rules

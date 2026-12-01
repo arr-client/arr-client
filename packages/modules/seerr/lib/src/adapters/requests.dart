@@ -74,17 +74,13 @@ final class SeerrRequestAdapter implements RequestProvider {
   }
 
   @override
-  ServiceResult<Quota> quota() async {
-    final me = await readRecord(
-      _api,
-      'auth/me',
-      (object) => requireInt(object, 'id'),
-    );
-    return switch (me) {
-      Err(:final error) => Err(error),
-      Ok(:final value) => _quotaOf(value),
-    };
-  }
+  ServiceResult<Quota> quota() async => switch (await _userId()) {
+    Err(:final error) => Err(error),
+    Ok(:final value) => _quotaOf(value),
+  };
+
+  ServiceResult<int> _userId() =>
+      readRecord(_api, 'auth/me', (object) => requireInt(object, 'id'));
 
   ServiceResult<Quota> _quotaOf(int userId) => readRecord(
     _api,
@@ -165,20 +161,40 @@ final class SeerrRequestAdapter implements RequestProvider {
     return message is String ? message : null;
   }
 
+  /// With [ownOnly], who is signed in is read first.
   @override
-  ServiceResult<ResultPage<MediaRequest>> list({int page = 1}) => readRecord(
-    _api,
-    'request',
-    (object) => ResultPage(
-      items: [
-        for (final request in asObjects(object['results']))
-          mediaRequest(request, _server),
-      ],
-      page: page,
-      hasMore: _hasMore(object, page),
-    ),
-    query: _paging(page),
-  );
+  ServiceResult<ResultPage<MediaRequest>> list({
+    int page = 1,
+    bool pendingOnly = false,
+    bool ownOnly = false,
+  }) async {
+    int? requestedBy;
+    if (ownOnly) {
+      switch (await _userId()) {
+        case Err(:final error):
+          return Err(error);
+        case Ok(:final value):
+          requestedBy = value;
+      }
+    }
+    return readRecord(
+      _api,
+      'request',
+      (object) => ResultPage(
+        items: [
+          for (final request in asObjects(object['results']))
+            mediaRequest(request, _server),
+        ],
+        page: page,
+        hasMore: _hasMore(object, page),
+      ),
+      query: {
+        ..._paging(page),
+        if (pendingOnly) 'filter': ['pending'],
+        if (requestedBy != null) 'requestedBy': ['$requestedBy'],
+      },
+    );
+  }
 
   static Map<String, List<String>> _paging(int page) => {
     'take': ['$_pageSize'],

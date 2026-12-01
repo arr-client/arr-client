@@ -114,6 +114,16 @@ class _Request implements RequestProvider {
   final String module;
 
   @override
+  Stream<RequestSend> get sends => const Stream.empty();
+
+  @override
+  ServiceResult<ResultPage<MediaRequest>> list({
+    int page = 1,
+    bool pendingOnly = false,
+    bool ownOnly = false,
+  }) async => const Ok(ResultPage(items: [], page: 1, hasMore: false));
+
+  @override
   ModuleRoute requestsRoute() =>
       ModuleRoute(instanceId: instanceId, path: '$module/items/requests');
 

@@ -41,7 +41,10 @@ final allowList = AllowList([
   _read('tv/{id}'),
   _read('tv/{id}/season/{n}'),
   _read('user/{id}/quota'),
-  _read('request', query: {..._paging, 'filter': _any, 'sort': _any}),
+  _read(
+    'request',
+    query: {..._paging, 'filter': _any, 'sort': _any, 'requestedBy': _any},
+  ),
   _read('request/count'),
   _read('issue', query: {..._paging, 'filter': _any, 'sort': _any}),
   _read('issue/{id}'),

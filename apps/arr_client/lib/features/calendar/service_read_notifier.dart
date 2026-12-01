@@ -22,6 +22,9 @@ abstract class ServiceReadNotifier<P extends Capability, T>
   /// Whether a service of that [kind] has what is read.
   bool offers(P provider) => true;
 
+  /// Whether [active] is asked at all, such as by what its identity may do.
+  bool asks(ActiveInstance active) => true;
+
   /// The read this is.
   ServiceResult<List<T>> read(P provider);
 
@@ -58,7 +61,7 @@ abstract class ServiceReadNotifier<P extends Capability, T>
     if (scope == null) return null;
     _answers = [
       for (final (active, provider) in scope.providers(kind))
-        if (offers(provider))
+        if (asks(active) && offers(provider))
           ServiceAnswer(
             instanceId: active.instance.id,
             name: active.instance.name,
@@ -99,6 +102,7 @@ abstract class ServiceReadNotifier<P extends Capability, T>
           read,
           where: (active, provider) =>
               (instanceId == null || active.instance.id == instanceId) &&
+              asks(active) &&
               offers(provider),
         )
         .listen(
@@ -139,7 +143,7 @@ abstract class ServiceReadNotifier<P extends Capability, T>
       : jsonEncode([
           scope.profileId,
           for (final active in scope.instances)
-            if (active.capabilities.contains(kind))
+            if (active.capabilities.contains(kind) && asks(active))
               [
                 active.instance.id,
                 active.instance.name,

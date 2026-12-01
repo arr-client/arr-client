@@ -240,6 +240,45 @@ void main() {
       expect(page.hasMore, isTrue);
     });
 
+    test('asks for those that wait for approval', () async {
+      final http = FakeSeerr()
+        ..set('GET api/v1/request', ok(fixture('requests')));
+
+      valueOf(await requests(http).list(pendingOnly: true));
+
+      final query = http.reads('request').single.query;
+      expect(query['filter'], ['pending']);
+      expect(query, isNot(contains('requestedBy')));
+      expect(http.reads('auth/me'), isEmpty);
+    });
+
+    for (final product in Product.values) {
+      test('asks ${product.label} for the signed-in user\'s own', () async {
+        final http = FakeSeerr(product: product)
+          ..set('GET api/v1/auth/me', ok(fixture('auth_me_member', product)))
+          ..set('GET api/v1/request', ok(fixture('requests', product)));
+
+        valueOf(await requests(http).list(ownOnly: true));
+
+        final query = http.reads('request').single.query;
+        expect(query['requestedBy'], [
+          '${recorded('auth_me_member', product)['id']}',
+        ]);
+        expect(query, isNot(contains('filter')));
+      });
+    }
+
+    test('lists nothing where who is signed in cannot be read', () async {
+      final http = FakeSeerr()
+        ..set('GET api/v1/auth/me', answered(500, ''))
+        ..set('GET api/v1/request', ok(fixture('requests')));
+
+      final answer = await requests(http).list(ownOnly: true);
+
+      expect(answer, isA<Err<ResultPage<MediaRequest>, ServiceFailure>>());
+      expect(http.reads('request'), isEmpty);
+    });
+
     test('reads every status, also one it does not know', () async {
       final first = results('requests').first;
       final http = FakeSeerr()
