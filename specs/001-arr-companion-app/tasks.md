@@ -79,7 +79,7 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 - [x] T058 [US2] Implement item history view in `apps/arr_client/lib/features/activity/history/item_history.dart`
 - [x] T059 [US2] Wire cached offline reading, age banner, disabled actions and deleted-item handling in `packages/ui/lib/src/widgets/` and `packages/core/lib/src/cache/`
 - [x] T060 [US2] Implement the cache-clear action in `apps/arr_client/lib/features/settings/storage/`
-- [ ] T061 [US2] Add US2 integration tests (including offline cold start, profile switch with saved filters and cache clear) and large-library performance tests in `apps/arr_client/integration_test/browse_test.dart`
+- [x] T061 [US2] Add US2 integration tests (including offline cold start, profile switch with saved filters and cache clear) and large-library performance tests in `apps/arr_client/integration_test/browse_test.dart`
 
 ## Phase 5: US3 Search and add (P1)
 
@@ -157,9 +157,9 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 - [x] T118 [US8] Implement Lidarr `detailRoute` and detail screens (with the `downloadProgress` slot) with monitor toggles, search, refresh, rescan, interactive-search, edit and delete-item entry points and file delete in `packages/modules/lidarr/lib/src/screens/`
 - [x] T119 [US8] Implement Readarr/Bookshelf probe, library and lookup/add with metadata profile in `packages/modules/readarr/lib/`
 - [x] T120 [US8] Implement Readarr/Bookshelf activity, manual import, blocklist, releases, commands, manage, calendar, wanted and health in `packages/modules/readarr/lib/src/adapters/`
-- [ ] T121 [US8] Implement Readarr/Bookshelf `detailRoute` and detail screens (with the `downloadProgress` slot) with monitor toggles, search, refresh, rescan, interactive-search, edit and delete-item entry points and file delete in `packages/modules/readarr/lib/src/screens/`
-- [ ] T122 [US8] Add Music and Books tabs, search groups and add options (the add screen says that the search for a new artist's album starts after the artist is scanned) in `apps/arr_client/lib/features/library/` and `apps/arr_client/lib/features/search/`
-- [ ] T123 [US8] Extend manual import with artist/album/track and author/book pickers in `apps/arr_client/lib/features/activity/manual_import/`
+- [x] T121 [US8] Implement Readarr/Bookshelf `detailRoute` and detail screens (with the `downloadProgress` slot) with monitor toggles, search, refresh, rescan, interactive-search, edit and delete-item entry points and file delete in `packages/modules/readarr/lib/src/screens/`
+- [x] T122 [US8] Add Music and Books tabs, search groups and add options (the add screen says that the search for a new artist's album starts after the artist is scanned) in `apps/arr_client/lib/features/library/` and `apps/arr_client/lib/features/search/`
+- [x] T123 [US8] Extend manual import with artist/album/track and author/book pickers in `apps/arr_client/lib/features/activity/manual_import/`
 - [ ] T124 [US8] Add US8 integration test in `apps/arr_client/integration_test/music_books_test.dart`
 - [ ] T125 [US8] Record Lidarr, Readarr and Bookshelf in `docs/verification-matrix.md`
 
@@ -169,10 +169,10 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 - [x] T127 [US9] Implement Seerr probe, API key and account sessions and CSRF handling in `packages/modules/seerr/lib/src/api/`
 - [x] T128 [US9] Implement DiscoveryProvider (as a search source) and RequestProvider with permissions, quota, issues and status changes in `packages/modules/seerr/lib/src/adapters/`
 - [x] T129 [US9] Implement discover, title, request and quota screens with their route operations in `packages/modules/seerr/lib/src/screens/` and the Discover destination in `apps/arr_client/lib/app/`
-- [ ] T130 [US9] Implement request management and issue report/comment/resolve screens with `requestsRoute` and `issuesRoute` in `packages/modules/seerr/lib/src/screens/manage/`
-- [ ] T131 [US9] Show request status per variant and the request action in app-wide search, including merged results, through `detailRoute`/`requestRoute` in `apps/arr_client/lib/features/search/`
-- [ ] T132 [US9] Add recent and pending request sections to Home in `apps/arr_client/lib/features/home/`
-- [ ] T133 [US9] Add US9 integration test for limited and admin identities, merged search results (story 3 scenario 6) and a request started from search, in `apps/arr_client/integration_test/requests_test.dart`
+- [x] T130 [US9] Implement request management and issue report/comment/resolve screens with `requestsRoute` and `issuesRoute` in `packages/modules/seerr/lib/src/screens/manage/`
+- [x] T131 [US9] Show request status per variant and the request action in app-wide search, including merged results, through `detailRoute`/`requestRoute` in `apps/arr_client/lib/features/search/`
+- [x] T132 [US9] Add recent and pending request sections to Home in `apps/arr_client/lib/features/home/`
+- [x] T133 [US9] Add US9 integration test for limited and admin identities, merged search results (story 3 scenario 6) and a request started from search, in `apps/arr_client/integration_test/requests_test.dart`
 - [ ] T134 [US9] Record Seerr, Overseerr and Jellyseerr in `docs/verification-matrix.md`
 
 ## Phase 12: US10 Subtitles (P3)
@@ -180,9 +180,9 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 - [x] T135 [P] [US10] Write Bazarr probe (success, wrong service, auth, version) and contract tests (browse, wanted, history, search, download, delete, sync) in `packages/modules/bazarr/test/contract/`
 - [x] T136 [US10] Implement Bazarr probe and SubtitleProvider in `packages/modules/bazarr/lib/`
 - [x] T137 [US10] Implement wanted, history, title browse, search, delete and sync screens with `entryRoute` (data-model.md SubtitleFile.mediaType) with confirmations in `packages/modules/bazarr/lib/src/screens/`
-- [ ] T138 [US10] Implement explicit instance linking (data-model.md Instance.links) in `apps/arr_client/lib/features/settings/instances/links.dart`
-- [ ] T139 [US10] Fill the `subtitles` detail slot from SubtitleProvider in `apps/arr_client/lib/app/slots/`
-- [ ] T140 [US10] Add US10 integration test in `apps/arr_client/integration_test/subtitles_test.dart`
+- [x] T138 [US10] Implement explicit instance linking (data-model.md Instance.links) in `apps/arr_client/lib/features/settings/instances/links.dart`
+- [x] T139 [US10] Fill the `subtitles` detail slot from SubtitleProvider in `apps/arr_client/lib/app/slots/`
+- [x] T140 [US10] Add US10 integration test in `apps/arr_client/integration_test/subtitles_test.dart`
 - [ ] T141 [US10] Record Bazarr in `docs/verification-matrix.md`
 
 ## Phase 13: US11 Indexer search (P3)
@@ -197,21 +197,21 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 
 - [x] T147 [P] [US12] Write engine tests against fake capabilities in `packages/core/test/background/`: imported, queue and history-failed dedupe, health severity and clearing, request snapshot diffs, baselines on subscribe/import/re-enable, more-than-5 summary, active profile only and silent re-initialisation on profile activation, subscriptions copied with a profile and deleted with their instance
 - [x] T148 [US12] Implement engine and subscriptions composed from capabilities in `packages/core/lib/src/background/` for data-model.md NotificationSubscription.instanceId, NotificationSubscription.eventType, NotificationSubscription.enabled, EventMarker.instanceId, EventMarker.eventType, EventMarker.lastSeenCursor, EventMarker.openKeys, EventMarker.requestSnapshot
-- [ ] T149 [US12] Implement scheduler (active profile only, rescheduled at launch, permission state readable in background), channels, notification permission and deep links in `apps/arr_client/lib/app/background/`
-- [ ] T150 [US12] Implement subscription settings with delivery explanation and permission state in `apps/arr_client/lib/features/settings/notifications/`
+- [x] T149 [US12] Implement scheduler (active profile only, rescheduled at launch, permission state readable in background), channels, notification permission and deep links in `apps/arr_client/lib/app/background/`
+- [x] T150 [US12] Implement subscription settings with delivery explanation and permission state in `apps/arr_client/lib/features/settings/notifications/`
 - [ ] T151 [US12] Add US12 integration test, including a background-engine permission check, in `apps/arr_client/integration_test/notifications_test.dart`
 
 ## Phase 15: US13 Export, import, lock (P3)
 
 - [x] T152 [P] [US13] Write export tests (no secrets in plain export, limits, tamper, profiles, authFailed never imported and cleared by replaced credentials, origin change purge with and without credentials, post-import probe, payload schema, name collision, fresh-install profile handling (restored Default keeps its name), suffixed names within 40 characters, marker baseline, app lock and active profile never imported, preference changes listed in preview) in `packages/core/test/backup/`
 - [x] T153 [US13] Implement contracts/backup-format.md in `packages/core/lib/src/backup/`
-- [ ] T154 [US13] Implement export, import preview and file picking in `apps/arr_client/lib/features/settings/backup/`
+- [x] T154 [US13] Implement export, import preview and file picking in `apps/arr_client/lib/features/settings/backup/`
 - [ ] T155 [US13] Implement app lock gating every entry point and recent-apps hiding in `apps/arr_client/lib/app/lock/`
 - [ ] T156 [US13] Add US13 integration test, including a notification tap while locked and for an inactive profile, in `apps/arr_client/integration_test/backup_lock_test.dart`
 
 ## Phase 16: Polish and release
 
-- [ ] T157 Complete settings: true-black and dynamic colour, and about in `apps/arr_client/lib/features/settings/`
+- [x] T157 Complete settings: true-black and dynamic colour, and about in `apps/arr_client/lib/features/settings/`
 - [ ] T158 Implement tablet rail and list/detail layouts in `packages/ui/lib/src/layout/`
 - [ ] T159 Accessibility pass with semantics tests and TalkBack at 200% text (SC-011) in `apps/arr_client/test/a11y/`
 - [ ] T160 Run SC-001 to SC-005 timing and performance checks and fix findings; record in `docs/release-checks.md`
