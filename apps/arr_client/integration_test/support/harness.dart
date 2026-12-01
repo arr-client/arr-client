@@ -34,7 +34,11 @@ final strings = lookupAppLocalizations(const Locale('en'));
 
 /// One test of the running app. It starts with nothing saved and leaves nothing
 /// behind.
-void appTest(String description, Future<void> Function(AppHarness app) body) {
+void appTest(
+  String description,
+  Future<void> Function(AppHarness app) body, {
+  Duration timeout = const Duration(minutes: 3),
+}) {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   // A tap that lands elsewhere fails there, not at a later wait.
   WidgetController.hitTestWarningShouldBeFatal = true;
@@ -51,7 +55,7 @@ void appTest(String description, Future<void> Function(AppHarness app) body) {
     } finally {
       await app._dispose();
     }
-  }, timeout: const Timeout(Duration(minutes: 3)));
+  }, timeout: Timeout(timeout));
 }
 
 class AppHarness {
@@ -72,8 +76,9 @@ class AppHarness {
   /// What the running app runs on.
   AppServices get services => _services!;
 
-  /// Starts the app on what is saved.
-  Future<void> start() async {
+  /// Starts the app on what is saved. With [settled] false it returns after
+  /// the first frame, for a test that measures from there.
+  Future<void> start({bool settled = true}) async {
     final services = _services = await startOnDevice(
       dataDirectory: () async => _directory,
       cacheDirectory: () async => Directory('${_directory.path}/cache'),
@@ -81,7 +86,7 @@ class AppHarness {
       localNetwork: _RefusingOneHost(DeviceLocalNetworkPermission()),
     );
     await tester.pumpWidget(ArrClientApp(key: UniqueKey(), services: services));
-    await settle();
+    if (settled) await settle();
   }
 
   /// Takes the app down and stops its services. What is saved stays.
@@ -168,8 +173,7 @@ class AppHarness {
 
   Future<void> tap(Finder finder) async {
     await waitFor(finder);
-    await tester.ensureVisible(finder);
-    await settle();
+    await _bringIntoView(finder);
     // A snack bar, which goes by itself, moves and covers what is under it:
     // tapped only once nothing is over it and it stays where it is.
     Offset? last;
@@ -189,14 +193,22 @@ class AppHarness {
     await settle();
   }
 
+  // Only what cannot be touched where it is: scrolling to what already can
+  // also scrolls the pages of a tab view, away from the tab it is on.
+  Future<void> _bringIntoView(Finder finder) async {
+    if (finder.hitTestable().evaluate().isEmpty) {
+      await tester.ensureVisible(finder);
+    }
+    await settle();
+  }
+
   /// Types [text] into the field with the key [name].
   Future<void> enter(String name, String text) =>
       enterInto(find.byKey(ValueKey(name)), text);
 
   Future<void> enterInto(Finder field, String text) async {
     await waitFor(field);
-    await tester.ensureVisible(field);
-    await settle();
+    await _bringIntoView(field);
     await tester.enterText(field, text);
     await settle();
   }
