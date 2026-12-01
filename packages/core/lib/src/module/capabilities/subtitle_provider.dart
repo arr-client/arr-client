@@ -60,4 +60,7 @@ abstract interface class SubtitleProvider implements Capability {
 
   /// The subtitle screen.
   ModuleRoute entryRoute();
+
+  /// The screen of [media], with what can be done about its subtitles.
+  ModuleRoute detailRoute(SubtitleMedia media);
 }

@@ -47,6 +47,7 @@ through module ids or hard-coded route strings. Each returns a `ModuleRoute`:
 | `RequestProvider.requestRoute(title, is4k)` | app-wide search and merged results |
 | `RequestProvider.requestsRoute()`, `issuesRoute()` | Discover tabs, Home, notifications |
 | `SubtitleProvider.entryRoute()` | More |
+| `SubtitleProvider.detailRoute(media)` | the `subtitles` slot of detail screens |
 | `IndexerSearchProvider.entryRoute()` | More |
 
 `routes()` registers these with the router; the operations say which route serves which purpose.
