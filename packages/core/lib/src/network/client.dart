@@ -24,6 +24,7 @@ import '../platform/local_network_permission_state.dart';
 import 'connection_settings.dart';
 import 'http_error.dart';
 import 'http_method.dart';
+import 'read_uri.dart';
 import 'request_body.dart';
 import 'service_http_client.dart';
 import 'service_request.dart';
@@ -593,7 +594,7 @@ bool _isSendable(String value) => value.codeUnits.every(
 Uri? _target(Uri from, ServiceResponse response) {
   final location = response.headers['location']?.firstOrNull;
   if (location == null) return null;
-  final reference = Uri.tryParse(location);
+  final reference = tryReadUri(location);
   return reference == null ? null : from.resolveUri(reference);
 }
 

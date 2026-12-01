@@ -207,6 +207,29 @@ void main() {
       expect(_permitted(poster.instancePath!), isTrue);
     });
 
+    // `Uri.tryParse` throws for the first, and gives a URI whose port throws
+    // for the second.
+    for (final address in [
+      'https://[v1.é]/1.jpg',
+      'https://art.example.test:99999999999999999999/1.jpg',
+    ]) {
+      test('leaves out the remote address $address', () async {
+        final harness = Harness();
+        byId(harness.server.series, 1)['images'] = [
+          {
+            'coverType': 'poster',
+            'url': '/MediaCover/1/poster.jpg',
+            'remoteUrl': address,
+          },
+        ];
+
+        final poster = (await _list(harness))[1]!.images.single;
+
+        expect(poster.instancePath, 'api/v3/mediacover/1/poster.jpg');
+        expect(poster.remoteUrl, isNull);
+      });
+    }
+
     test(
       'artwork the server has not stored keeps its remote address',
       () async {

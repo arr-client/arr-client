@@ -171,6 +171,7 @@ export 'src/network/client.dart';
 export 'src/network/connection_settings.dart';
 export 'src/network/http_error.dart';
 export 'src/network/http_method.dart';
+export 'src/network/read_uri.dart';
 export 'src/network/request_body.dart';
 export 'src/network/service_http_client.dart';
 export 'src/network/service_request.dart';

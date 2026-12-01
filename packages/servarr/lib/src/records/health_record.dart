@@ -9,6 +9,6 @@ HealthIssue healthIssue(JsonObject record) => HealthIssue(
   message: requireString(record, 'message'),
   helpUrl: switch (optionalString(record, 'wikiUrl')) {
     null || '' => null,
-    final url => Uri.tryParse(url),
+    final url => tryReadUri(url),
   },
 );

@@ -298,6 +298,24 @@ void main() {
       );
     });
 
+    // `Uri.tryParse` throws for the first, and gives a URI whose port throws
+    // for the second.
+    for (final address in [
+      'https://[v1.é]/poster.jpg',
+      'https://images.test:99999999999999999999/poster.jpg',
+    ]) {
+      test('leaves out the public address $address', () async {
+        final result = await image({
+          'coverType': 'poster',
+          'url': '/MediaCover/1/poster.jpg',
+          'remoteUrl': address,
+        });
+
+        expect(result.instancePath, 'api/v3/mediacover/1/poster.jpg');
+        expect(result.remoteUrl, isNull);
+      });
+    }
+
     test('keeps an image the server has no copy of', () async {
       final result = await image({
         'coverType': 'someFutureType',

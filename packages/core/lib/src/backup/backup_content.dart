@@ -18,6 +18,7 @@ import '../module/module_category.dart';
 import '../module/module_descriptor.dart';
 import '../module/result.dart';
 import '../network/certificate_authority.dart';
+import '../network/read_uri.dart';
 import '../preferences/app_theme_mode.dart';
 import '../preferences/library_layout.dart';
 import '../preferences/library_view.dart';
@@ -235,18 +236,8 @@ final class _Reader {
   }
 
   Uri _address(String text) {
-    // Not `Uri.tryParse`, which throws for some inputs all the same, as can
-    // the getters of what it returns. Their errors quote the text.
-    try {
-      final url = Uri.parse(text);
-      return isValidInstanceUrl(url) ? url : _refuse();
-    } on FormatException {
-      // Such as a port too large for an integer.
-      _refuse();
-    } on RangeError {
-      // Such as an unfinished address in brackets.
-      _refuse();
-    }
+    final url = tryReadUri(text);
+    return url != null && isValidInstanceUrl(url) ? url : _refuse();
   }
 
   String _id(Object? value) {

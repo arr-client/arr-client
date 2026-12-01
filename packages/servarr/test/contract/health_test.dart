@@ -85,6 +85,19 @@ void main() {
         expect(issue.helpUrl, isNull);
       });
 
+      // `Uri.tryParse` throws for the first, and gives a URI whose port throws
+      // for the second.
+      for (final link in [
+        'https://[v1.é]/wiki',
+        'https://wiki.test:99999999999999999999/wiki',
+      ]) {
+        test('leaves out the help link $link', () async {
+          final issue = await _one(service, {'wikiUrl': link});
+
+          expect(issue.helpUrl, isNull);
+        });
+      }
+
       test('is empty on a healthy server', () async {
         final server = FakeServer.paths({'health': <Object?>[]});
 

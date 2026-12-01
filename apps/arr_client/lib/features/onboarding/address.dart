@@ -42,7 +42,7 @@ Result<Uri, AddressProblem> parseAddress(String text) {
     }
     value = 'https://$value';
   }
-  final parsed = Uri.tryParse(value);
+  final parsed = tryReadUri(value);
   if (parsed == null) return const Err(AddressProblem.invalid);
   if (parsed.userInfo.isNotEmpty) return const Err(AddressProblem.userInfo);
   if (parsed.hasQuery || parsed.hasFragment) {

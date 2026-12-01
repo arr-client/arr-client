@@ -41,7 +41,7 @@ final _id = RegExp(r'^[A-Za-z0-9_-]+$');
 /// Another app can start this one with any payload, so nothing but the locations
 /// made by [notificationLocation] is opened.
 String? payloadLocation(String payload) {
-  final uri = Uri.tryParse(payload);
+  final uri = tryReadUri(payload);
   if (uri == null || uri.hasScheme || uri.hasAuthority) return null;
   if (!uri.path.startsWith('/')) return null;
   try {

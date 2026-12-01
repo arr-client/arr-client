@@ -58,6 +58,19 @@ void main() {
     expect(parsed('https'), 'https://https');
   });
 
+  // `Uri.tryParse` throws for the first ones, and gives a URI whose port throws
+  // for the others.
+  test('refuses an address that cannot be read, without throwing', () {
+    for (final text in [
+      '[v1.é]',
+      'https://[v1.é]/radarr',
+      'nas:99999999999999999999',
+      'http://nas:99999999999999999999',
+    ]) {
+      expect(problem(text), AddressProblem.invalid, reason: text);
+    }
+  });
+
   test('says what is wrong', () {
     expect(problem('   '), AddressProblem.missing);
     expect(problem('ftp://nas'), AddressProblem.invalid);
