@@ -101,6 +101,7 @@ class FakeModule implements ServiceModule {
     this.permissions = const {},
     this.library,
     this.sessionHandler,
+    this.category = ModuleCategory.movies,
   });
 
   @override
@@ -109,6 +110,7 @@ class FakeModule implements ServiceModule {
   final Set<CapabilityKind> offers;
   final MediaKind itemKind;
   final Set<ServicePermission> permissions;
+  final ModuleCategory category;
 
   /// The library of an instance; without it an empty one.
   final LibraryProvider Function(InstanceContext context)? library;
@@ -137,7 +139,7 @@ class FakeModule implements ServiceModule {
   ModuleDescriptor get descriptor => ModuleDescriptor(
     displayName: id,
     icon: Icons.dns,
-    category: ModuleCategory.movies,
+    category: category,
     authKinds: const [AuthKind.apiKey],
     apiKeyHeader: const ApiKeyHeader('X-Api-Key'),
     defaultPort: 80,

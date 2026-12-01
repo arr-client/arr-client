@@ -15,6 +15,7 @@ import '../../features/search/add_request.dart';
 import '../../features/search/search_screen.dart';
 import '../../features/settings/diagnostics/diagnostic_log_screen.dart';
 import '../../features/settings/instances/instances_screen.dart';
+import '../../features/settings/instances/links.dart';
 import '../../features/settings/licenses_screen.dart';
 import '../../features/settings/profiles/profiles_screen.dart';
 import '../../src/l10n/generated/app_localizations.dart';
@@ -141,6 +142,14 @@ GoRouter createRouter(ModuleRegistry modules) {
         builder: (context, state) => InstanceFormScreen.edit(
           instanceId: state.pathParameters['instanceId'] ?? '',
         ),
+      ),
+      GoRoute(
+        path: instanceLinksPath,
+        builder: (context, state) {
+          final id = state.pathParameters['instanceId'] ?? '';
+          // Another service's page at the same path starts over.
+          return InstanceLinksScreen(key: ValueKey(id), instanceId: id);
+        },
       ),
       for (final module in modules.modules)
         for (final screen in module.routes())

@@ -70,7 +70,7 @@ class InstancesScreen extends ConsumerWidget {
   }
 }
 
-enum _Action { edit, rename, enable, disable, moveUp, moveDown, remove }
+enum _Action { edit, rename, links, enable, disable, moveUp, moveDown, remove }
 
 class _InstanceList extends ConsumerStatefulWidget {
   const _InstanceList({
@@ -155,6 +155,12 @@ class _InstanceListState extends ConsumerState<_InstanceList> {
                   value: _Action.rename,
                   child: Text(strings.serviceRename),
                 ),
+                // Only a subtitle service has links (data-model.md).
+                if (module.descriptor.category == ModuleCategory.subtitles)
+                  PopupMenuItem(
+                    value: _Action.links,
+                    child: Text(strings.serviceLinks),
+                  ),
                 PopupMenuItem(
                   value: instance.enabled ? _Action.disable : _Action.enable,
                   child: Text(
@@ -225,6 +231,8 @@ class _InstanceListState extends ConsumerState<_InstanceList> {
         _edit(instance);
       case _Action.rename:
         unawaited(showRenameInstanceDialog(context, ref, instance));
+      case _Action.links:
+        unawaited(context.push(instanceLinksLocation(instance.id)));
       case _Action.enable:
         unawaited(_setEnabled(instance, true));
       case _Action.disable:
