@@ -368,6 +368,8 @@ class TestApp {
     DeviceNotifications notifications = const NoNotifications(),
     PeriodicCheck periodicCheck = const NoPeriodicCheck(),
     FakeDeviceLock? deviceLock,
+    // Used by the app instead of [deviceLock].
+    DeviceLock? device,
     QueryExecutor? database,
   }) async {
     final sharer = FakeSharer();
@@ -378,7 +380,7 @@ class TestApp {
       sharer: sharer,
       documents: documents,
       database: database ?? NativeDatabase.memory(),
-      deviceLock: lock,
+      deviceLock: device ?? lock,
       secrets: secrets,
       connectivity: FakeConnectivity(),
       localNetwork: localNetwork ?? FakePermission(),

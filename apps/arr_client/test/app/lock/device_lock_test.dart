@@ -1,49 +1,36 @@
-/// [SystemDeviceLock] over a stand-in for what local_auth does on Android.
+/// [SystemDeviceLock] in the running app, over a stand-in for what local_auth
+/// does up to Android 9, where the PIN is asked on a screen of its own.
 library;
 
 import 'dart:async';
 
-import 'package:arr_client/app/lock/app_lock_controller.dart';
 import 'package:arr_client/app/lock/device_lock.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:local_auth_platform_interface/local_auth_platform_interface.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// As local_auth_android 2 with AndroidX Biometric 1.1: a dialog asked for
-/// after the app has saved its state is never shown and never answers, and no
-/// other request is taken until it has answered. Only a request that persists
-/// across backgrounding is shown again when the app is back.
-class _Android extends LocalAuthPlatform {
-  var onScreen = true;
+import '../navigation_test.dart' show open, usePhone;
+import '../support.dart';
 
-  Completer<bool>? _asking;
+/// local_auth_android 2 with the PIN screen as a separate activity: the app
+/// leaves the screen while it is asked. A request that persists across
+/// backgrounding is made again as the app comes back, whether or not the answer
+/// is still to come, which puts another PIN screen over the app once that
+/// answer has arrived.
+class _Android9 extends LocalAuthPlatform {
+  _Android9(this.tester);
+
+  final WidgetTester tester;
+
+  /// How many PIN screens were opened.
+  var screens = 0;
+
+  /// Whether one is over the app.
+  var covering = false;
+
+  Completer<bool>? _answer;
   var _persists = false;
-
-  /// How many dialogs were shown.
-  var shown = 0;
-
-  Completer<bool>? _dialog;
-
-  void resume() {
-    onScreen = true;
-    if (_asking != null && _persists) _show();
-  }
-
-  /// The user passes the dialog on screen.
-  void pass() {
-    _dialog!.complete(true);
-    _dialog = null;
-  }
-
-  void _show() {
-    shown++;
-    final asking = _asking!;
-    _dialog = Completer()
-      ..future.then((passed) {
-        _asking = null;
-        asking.complete(passed);
-      });
-  }
 
   @override
   Future<bool> authenticate({
@@ -51,46 +38,118 @@ class _Android extends LocalAuthPlatform {
     required Iterable<AuthMessages> authMessages,
     AuthenticationOptions options = const AuthenticationOptions(),
   }) {
-    if (_asking != null) {
-      throw const LocalAuthException(
-        code: LocalAuthExceptionCode.authInProgress,
-      );
-    }
-    final asking = _asking = Completer();
     _persists = options.stickyAuth;
-    if (onScreen) _show();
-    return asking.future;
+    return (_answer = Completer()).future;
+  }
+
+  /// The PIN screen of what was asked comes up over the app.
+  Future<void> comesUp() async {
+    expect(_answer, isNotNull, reason: 'nothing was asked');
+    await _cover();
+  }
+
+  Future<void> _cover() async {
+    screens++;
+    covering = true;
+    await leaveApp(tester);
+  }
+
+  /// The user enters the PIN: the app comes back, and the answer follows.
+  Future<void> enterPin() async {
+    expect(covering, isTrue);
+    covering = false;
+    await returnToApp(tester);
+    final answer = _answer!;
+    _answer = null;
+    answer.complete(true);
+    await tester.pumpAndSettle();
+    // The request made again on the way back, before the answer.
+    if (_persists) await _cover();
   }
 }
 
-void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
+Future<void> _lifecycle(
+  WidgetTester tester,
+  List<AppLifecycleState> states,
+) async {
+  for (final state in states) {
+    tester.binding.handleAppLifecycleStateChanged(state);
+    await tester.pump();
+  }
+}
 
-  test('a dialog asked for as the app was left comes up on return', () async {
-    final android = _Android();
+Future<void> leaveApp(WidgetTester tester) => _lifecycle(tester, [
+  AppLifecycleState.inactive,
+  AppLifecycleState.hidden,
+  AppLifecycleState.paused,
+]);
+
+Future<void> returnToApp(WidgetTester tester) async {
+  await _lifecycle(tester, [
+    AppLifecycleState.hidden,
+    AppLifecycleState.inactive,
+    AppLifecycleState.resumed,
+  ]);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('a PIN screen of its own is passed once', (tester) async {
+    usePhone(tester);
+    final android = _Android9(tester);
     final before = LocalAuthPlatform.instance;
     LocalAuthPlatform.instance = android;
     addTearDown(() => LocalAuthPlatform.instance = before);
-    final lock = AppLockController(const SystemDeviceLock(), DiagnosticLog())
-      ..start(const AppLock(enabled: true));
-    addTearDown(lock.dispose);
-    const prompt = (title: 'Unlock', reason: 'Confirm');
+    // The window: every absence is known, and shorter than any delay but
+    // "Immediately".
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemDeviceLock.channel,
+      (call) async => call.method == 'awayMillis' ? 100 : null,
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemDeviceLock.channel,
+        null,
+      ),
+    );
+    final app = await TestApp.start(tester, device: const SystemDeviceLock());
+    await app.pump(tester);
+    await open(tester, 'More');
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('App lock'),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.ensureVisible(find.text('App lock'));
+    await tester.pumpAndSettle();
 
-    // Left between asking and the dialog.
-    android.onScreen = false;
-    final answer = lock.authenticate(prompt);
-    lock.leftScreen();
-    expect(android.shown, 0);
+    // Turning it on.
+    await tester.tap(find.text('App lock'));
+    await tester.pump();
+    await android.comesUp();
+    await android.enterPin();
 
-    android.resume();
-    await lock.returned();
+    expect(android.screens, 1);
+    expect(android.covering, isFalse);
+    expect(
+      (await app.services.preferences.read()).appLock,
+      const AppLock(enabled: true),
+    );
+    expect(find.widgetWithText(AppBar, 'Settings'), findsOneWidget);
 
-    // Shown, and nothing unlocked by getting there.
-    expect(android.shown, 1);
-    expect(lock.locked, isTrue);
+    // Left and opened again, with the delay "Immediately".
+    await leaveApp(tester);
+    await returnToApp(tester);
+    expect(find.text('arr-client is locked'), findsOneWidget);
+    await android.comesUp();
+    await android.enterPin();
 
-    android.pass();
-    expect(await answer, LockAnswer.passed);
-    expect(lock.locked, isFalse);
+    expect(android.screens, 2);
+    expect(android.covering, isFalse);
+    expect(find.text('arr-client is locked'), findsNothing);
+    expect(find.widgetWithText(AppBar, 'Settings'), findsOneWidget);
+    await app.stop(tester);
   });
 }
