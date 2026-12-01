@@ -117,8 +117,8 @@ tried against a stand-in `adb` only, **not on a device**.
   service form, the changed certificate, licences. Season and episodes were not opened at all.
 - Applying a filter, a sort or the text filter to a library: their controls were only opened.
 - Story 4: manual import, "grab now" and bulk removal, as the dev stack produces no stuck, delayed
-  or several downloads.
-- Story 4 has no integration test yet (T078).
+  or several downloads. `integration_test/activity_test.dart` covers them against fake servers, in a
+  debug build; they have not been run on the release build or against a real Radarr or Sonarr.
 - TLS traffic was not decrypted. That no credential goes to a public artwork host, or through a
   redirect, rests on the automated tests (`packages/core/test/artwork/`,
   `packages/core/test/network/redirect_test.dart`).
