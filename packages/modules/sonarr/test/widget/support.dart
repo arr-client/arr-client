@@ -62,6 +62,9 @@ class Screens {
   /// The slots the screens have declared.
   final slots = <DetailSlot>{};
 
+  /// The items whose slots were told of a refresh, in order.
+  final refreshed = <ItemRef>[];
+
   final _module = SonarrModule();
   GoRouter? _router;
 
@@ -129,6 +132,7 @@ class Screens {
                       slots.add(slot);
                       return const SizedBox.shrink();
                     },
+                    onRefresh: refreshed.add,
                     child: child!,
                   ),
                 ),

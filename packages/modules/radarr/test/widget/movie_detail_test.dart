@@ -378,6 +378,34 @@ void main() {
     });
   });
 
+  testWidgets('a refresh by button or pull tells the slots', (tester) async {
+    final refreshed = <ItemRef>[];
+    await pump(
+      tester,
+      Harness(_server()),
+      // A pull is measured against the height of the screen.
+      size: const Size(400, 800),
+      wrap: (child) => DetailSlotScope(
+        builder: (context, slot) => const SizedBox.shrink(),
+        onRefresh: refreshed.add,
+        child: child,
+      ),
+    );
+    expect(refreshed, isEmpty);
+
+    await tester.tap(find.byTooltip('Refresh'));
+    await tester.pumpAndSettle();
+    expect(refreshed, [movieRef(1)]);
+
+    await tester.fling(
+      find.byType(Scrollable).first,
+      const Offset(0, 400),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    expect(refreshed, [movieRef(1), movieRef(1)]);
+  });
+
   testWidgets('shows the saved movie while the server is asked', (
     tester,
   ) async {

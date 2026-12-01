@@ -378,6 +378,18 @@ void main() {
     expect(find.text('Subtitle files'), findsOneWidget);
   });
 
+  test('detailRoute names the screen of each kind of title', () {
+    final subtitles = Harness().subtitles;
+    String of(SubtitleMedia media) => subtitles.detailRoute(media).location;
+
+    expect(of(const SubtitleMedia.movie(1)), _movie);
+    expect(of(const SubtitleMedia.series(1)), '$_main/series/1');
+    expect(
+      of(const SubtitleMedia.episode(seriesId: 1, episodeId: 2)),
+      '$_main/series/1/episodes/2',
+    );
+  });
+
   for (final location in [_main, _movie, _movieSearch, '$_main/series/1']) {
     testWidgets('fits large text on a small phone: $location', (tester) async {
       final semantics = tester.ensureSemantics();

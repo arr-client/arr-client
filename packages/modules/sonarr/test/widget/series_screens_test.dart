@@ -187,6 +187,31 @@ void main() {
     expect(find.text('No file'), findsNothing);
   });
 
+  for (final (name, item) in [
+    ('a series', seriesRef(1)),
+    ('an episode', episodeRef(13)),
+  ]) {
+    testWidgets('a refresh of $name by button or pull tells its slots', (
+      tester,
+    ) async {
+      final screens = Screens();
+      await screens.open(tester, _route(screens, item));
+      expect(screens.refreshed, isEmpty);
+
+      await tester.tap(find.byTooltip('Refresh'));
+      await tester.pumpAndSettle();
+      expect(screens.refreshed, [item]);
+
+      await tester.fling(
+        find.byType(Scrollable).last,
+        const Offset(0, 400),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      expect(screens.refreshed, [item, item]);
+    });
+  }
+
   testWidgets('season 0 holds the specials', (tester) async {
     final screens = Screens();
     await screens.open(tester, _season(0));

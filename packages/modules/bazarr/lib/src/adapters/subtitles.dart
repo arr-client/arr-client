@@ -201,4 +201,7 @@ final class BazarrSubtitleProvider implements SubtitleProvider {
   @override
   ModuleRoute entryRoute() =>
       ModuleRoute(instanceId: instanceId, path: subtitlesPattern);
+
+  @override
+  ModuleRoute detailRoute(SubtitleMedia media) => mediaRoute(instanceId, media);
 }
