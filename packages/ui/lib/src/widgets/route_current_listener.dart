@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../layout/shell_current.dart';
+
 /// Says whether the route it is on is the current one, that is, not covered by
-/// another page or dialog: when first built and whenever that changes. A screen
-/// stops asking the server about what nobody sees.
+/// another page or dialog, also none above a [ShellCurrent] frame it is in:
+/// when first built and whenever that changes. A screen stops asking the server
+/// about what nobody sees.
 ///
 /// [onChanged] is called while the tree is built, so it must not change state
 /// that widgets are built from.
@@ -28,8 +31,11 @@ class _RouteCurrentListenerState extends State<RouteCurrentListener> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Current where there is no route to be covered.
-    widget.onChanged(ModalRoute.isCurrentOf(context) ?? true);
+    // Current where there is no route to be covered. Both are asked, to be told
+    // of either changing.
+    final route = ModalRoute.isCurrentOf(context) ?? true;
+    final frame = ShellCurrent.of(context);
+    widget.onChanged(route && frame);
   }
 
   @override

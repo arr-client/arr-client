@@ -3,10 +3,10 @@ import 'dart:math' as math;
 
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
+import '../../app/navigation/destination_panes.dart';
 import '../../app/navigation/locations.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import 'library_controller.dart';
@@ -110,10 +110,11 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(libraryProvider(widget.kind));
+    final panes = ListDetail.of(context);
     return StateScaffold<LibraryState>(
       state: _viewState(state),
       onRetry: () => unawaited(_controller.refresh()),
-      builder: (context, state, {required isStale}) => _content(state),
+      builder: (context, state, {required isStale}) => _content(state, panes),
     );
   }
 
@@ -131,7 +132,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     return failure == null ? const ViewLoading() : ViewError(failure);
   }
 
-  Widget _content(LibraryState state) {
+  Widget _content(LibraryState state, ListDetail? panes) {
     final view = state.view!;
     final strings = AppLocalizations.of(context);
     // Fresh data being asked for again says so only here; saved data has its
@@ -215,7 +216,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                               onRetry: (id) => unawaited(_controller.retry(id)),
                             ),
                           ),
-                          _items(state, selected),
+                          _items(state, selected, panes),
                         ],
                       ),
                     ),
@@ -228,11 +229,9 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
       ],
     );
     // Back leaves the selection before it leaves the screen.
-    return PopScope(
-      canPop: selected == null,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _select(null);
-      },
+    return ListBack(
+      active: selected != null,
+      onBack: () => _select(null),
       child: column,
     );
   }
@@ -328,7 +327,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     );
   }
 
-  Widget _items(LibraryState state, Set<ItemRef>? selected) {
+  Widget _items(LibraryState state, Set<ItemRef>? selected, ListDetail? panes) {
     final entries = state.visible;
     if (entries.isEmpty) {
       // Items there are, and the filters hide them all.
@@ -384,13 +383,15 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
         : selected.first.instanceId;
     bool? marked(LibraryEntry entry) => selected?.contains(entry.item.ref);
     VoidCallback? tap(LibraryEntry entry) {
-      if (selected == null) return () => _open(state, entry);
+      if (selected == null) return () => _open(state, entry, panes);
       if (lockedTo != null && lockedTo != entry.instanceId) return null;
       return () => _toggle(entry.item.ref);
     }
 
     VoidCallback? longPress(LibraryEntry entry) =>
         selected == null ? () => _toggle(entry.item.ref) : null;
+
+    bool open(LibraryEntry entry) => panes?.shown == _paneId(entry);
 
     final view = state.view!;
     if (view.layout == LibraryLayout.list) {
@@ -409,6 +410,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
             onTap: tap(entry),
             onLongPress: longPress(entry),
             selected: marked(entry),
+            current: open(entry),
           );
         },
       );
@@ -453,6 +455,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                 onTap: tap(entry),
                 onLongPress: longPress(entry),
                 selected: marked(entry),
+                current: open(entry),
               );
             },
           ),
@@ -461,8 +464,11 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     );
   }
 
+  static PaneId _paneId(LibraryEntry entry) =>
+      (instanceId: entry.instanceId, item: entry.item.ref);
+
   /// Opens the item's screen, which its module owns.
-  void _open(LibraryState state, LibraryEntry entry) {
+  void _open(LibraryState state, LibraryEntry entry, ListDetail? panes) {
     final active = state.source(entry.instanceId)?.active;
     final library = active?.capability(CapabilityKind.library);
     if (library == null) return;
@@ -473,6 +479,6 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     } on UnimplementedError {
       location = itemPlaceholderLocation(entry.instanceId, entry.item.title);
     }
-    unawaited(context.push<void>(location));
+    openFromList(context, panes, id: _paneId(entry), location: location);
   }
 }

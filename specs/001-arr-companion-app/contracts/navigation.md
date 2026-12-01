@@ -19,6 +19,11 @@ recent own requests (pending ones for a request approver), so it is never blank 
 exists. It also always lists each instance's status, which is the whole of Home when nothing else
 applies (for example only a subtitle service). Phones use a bottom bar; widths ≥ 600 dp use a navigation rail with list/detail panes.
 
+The Library and the Activity queue show what they open beside the list while the room beside the
+rail holds both (520 dp at normal text, more with larger text). A pane is not a route: links,
+notifications and every screen opened from a detail are pages above the destinations. Turning the
+device keeps an open pane, which takes the list's place where only one fits.
+
 ## Routes
 `/instances/:instanceId/...` for everything instance-scoped, so notifications and restores can
 deep link. A route to a removed or disabled instance shows an explanation, not an error screen; a route to an

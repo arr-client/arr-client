@@ -93,7 +93,7 @@ class _ArrClientAppState extends State<ArrClientApp> {
                   builder: buildDetailSlot,
                   onRefresh: (item) =>
                       ref.read(detailRefreshProvider(item).notifier).ask(),
-                  child: child!,
+                  child: ListDetailBackScope(child: child!),
                 ),
               ),
             ),

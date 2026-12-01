@@ -23,6 +23,7 @@ import '../../features/library/library_view_body.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/wanted/wanted_screen.dart';
 import '../../src/l10n/generated/app_localizations.dart';
+import '../navigation/destination_panes.dart';
 import '../navigation/destinations.dart';
 import '../navigation/locations.dart';
 import '../providers.dart';
@@ -93,7 +94,7 @@ class LibraryScreen extends ConsumerWidget {
           LibraryTab.books => MediaKind.author,
         },
     ];
-    return _Tabbed(
+    final list = _Tabbed(
       title: strings.navLibrary,
       actions: [
         if (kinds.isNotEmpty)
@@ -121,6 +122,7 @@ class LibraryScreen extends ConsumerWidget {
       ],
       views: [for (final kind in kinds) LibraryViewBody(kind: kind)],
     );
+    return DestinationPanes(destination: AppDestination.library, list: list);
   }
 }
 
@@ -223,7 +225,7 @@ class ActivityScreen extends ConsumerWidget {
     final strings = AppLocalizations.of(context);
     final tabs = Navigation.of(ref.watch(scopeProvider)).activityTabs;
     final chosen = tabs.indexWhere((offered) => offered == tab);
-    return _Tabbed(
+    final list = _Tabbed(
       title: strings.navActivity,
       initialIndex: chosen < 0 ? 0 : chosen,
       visit: visit,
@@ -241,6 +243,11 @@ class ActivityScreen extends ConsumerWidget {
             ActivityTab.history => const HistoryTab(),
           },
       ],
+    );
+    return DestinationPanes(
+      destination: AppDestination.activity,
+      visit: visit,
+      list: list,
     );
   }
 }

@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
+import '../../../app/navigation/destination_panes.dart';
 import '../../../app/navigation/locations.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import 'client_progress_controller.dart';
@@ -54,6 +54,7 @@ class _QueueListState extends ConsumerState<_QueueList> {
     final controller = ref.read(queueProvider.notifier);
     final progress = ref.watch(clientProgressProvider);
     final progressController = ref.read(clientProgressProvider.notifier);
+    final panes = ListDetail.of(context);
 
     // Nothing from anyone yet.
     if (queues.isNotEmpty &&
@@ -157,9 +158,13 @@ class _QueueListState extends ConsumerState<_QueueList> {
                     wholeDownload: queue.goingWith(item).length > 1,
                   ),
             selected: selected?.contains(key),
+            current: panes?.shown == _paneId(key),
             onToggle: () => _toggle(key),
-            onOpen: () => unawaited(
-              context.push<void>(queueEntryLocation(key.instanceId, key.id)),
+            onOpen: () => openFromList(
+              this.context,
+              panes,
+              id: _paneId(key),
+              location: queueEntryLocation(key.instanceId, key.id),
             ),
             onGrab: () =>
                 unawaited(grabQueueEntry(this.context, ref, queue, item)),
@@ -169,11 +174,9 @@ class _QueueListState extends ConsumerState<_QueueList> {
     }
 
     // Back leaves the selection before it leaves the screen.
-    return PopScope(
-      canPop: selected == null,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _select(null);
-      },
+    return ListBack(
+      active: selected != null,
+      onBack: () => _select(null),
       child: RefreshIndicator(
         onRefresh: () {
           // A slow download client does not keep the indicator turning.
@@ -184,6 +187,9 @@ class _QueueListState extends ConsumerState<_QueueList> {
       ),
     );
   }
+
+  static PaneId _paneId(QueueKey key) =>
+      (instanceId: key.instanceId, item: key.id);
 
   static QueueKey _key(InstanceQueue queue, QueueItem item) =>
       (instanceId: queue.instance.instance.id, id: item.id);
@@ -255,6 +261,7 @@ class _QueueRow extends StatelessWidget {
     required this.item,
     required this.showInstance,
     required this.selected,
+    required this.current,
     required this.onToggle,
     required this.onOpen,
     required this.onGrab,
@@ -269,6 +276,9 @@ class _QueueRow extends StatelessWidget {
 
   /// Null while not selecting.
   final bool? selected;
+
+  /// Whether its detail is beside the list.
+  final bool current;
 
   final VoidCallback onToggle;
   final VoidCallback onOpen;
@@ -302,6 +312,9 @@ class _QueueRow extends StatelessWidget {
         ListTile(
           title: title,
           subtitle: summary,
+          selected: current,
+          selectedColor: Theme.of(context).colorScheme.onSecondaryContainer,
+          selectedTileColor: Theme.of(context).colorScheme.secondaryContainer,
           onTap: onOpen,
           onLongPress: onToggle,
         ),

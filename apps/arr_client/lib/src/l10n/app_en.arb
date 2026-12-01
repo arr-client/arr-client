@@ -1148,6 +1148,8 @@
   "@libraryClearText": {"description": "Button that empties the title filter box."},
   "librarySort": "Sort",
   "@librarySort": {"description": "Button that chooses the order of the library."},
+  "libraryViewOptions": "View options",
+  "@libraryViewOptions": {"description": "Button of a narrow library toolbar that holds selecting, the filters, the layout and the order."},
   "librarySortTitle": "Title",
   "@librarySortTitle": {"description": "Order of the library."},
   "librarySortAdded": "Date added",
@@ -2011,5 +2013,9 @@
   "subtitleLanguageHi": "{language} (hearing impaired)",
   "@subtitleLanguageHi": {"description": "A subtitle language, for the hearing impaired.", "placeholders": {"language": {"type": "String"}}},
   "subtitleLanguageForcedHi": "{language} (forced, hearing impaired)",
-  "@subtitleLanguageForcedHi": {"description": "A subtitle language, forced and for the hearing impaired.", "placeholders": {"language": {"type": "String"}}}
+  "@subtitleLanguageForcedHi": {"description": "A subtitle language, forced and for the hearing impaired.", "placeholders": {"language": {"type": "String"}}},
+  "paneEmpty": "Choose an item to see its details",
+  "@paneEmpty": {
+    "description": "Beside a list on a wide screen while nothing in it is chosen."
+  }
 }
