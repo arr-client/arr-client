@@ -8,6 +8,7 @@ import 'package:core/core.dart';
 import 'package:core/testing/allow_list.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:seerr/seerr_module.dart';
 import 'package:seerr/src/adapters/seasons.dart';
@@ -98,6 +99,38 @@ HeldServer _known() => _server()
   ..set('GET api/v1/discover/trending', json(_results([(19, 'Metropolis', 2)])))
   ..set('GET api/v1/movie/19', _requested(standard: 1));
 
+/// Opens the list and then fetches it anew with Metropolis as a title the server
+/// has a record of: a read of it that is held leaves a progress bar, which
+/// never settles.
+Future<void> _openThenFetch(WidgetTester tester, FakeSeerr server) async {
+  final trending = server.on['GET api/v1/discover/trending']!;
+  server.set('GET api/v1/discover/trending', json(_results([])));
+  await openSeerr(tester, server);
+  server.set('GET api/v1/discover/trending', trending);
+  await tester.tap(find.byTooltip('Refresh'));
+  await _advance(tester);
+}
+
+/// Sends a request for a variant of Metropolis from its request screen, and
+/// goes back to the list before the answer, which waits for what is returned.
+Future<Completer<void>> _sendAndLeave(
+  WidgetTester tester,
+  HeldServer server,
+  GoRouter router, {
+  bool is4k = false,
+}) async {
+  final answer = server.held['POST api/v1/request'] = Completer<void>();
+  unawaited(router.push('/instances/i1/$_movie/request?is4k=$is4k'));
+  await _advance(tester);
+  await tester.tap(filledButton('Request movie'));
+  await tester.pump();
+  await tester.pageBack();
+  await _advance(tester);
+  return answer;
+}
+
+Finder _saysSending() => find.bySemanticsLabel(RegExp('Sending request'));
+
 const _read19 = 'GET api/v1/movie/19';
 const _pending = 'Request waiting for approval';
 const _unread = 'The request status could not be read. ';
@@ -142,7 +175,7 @@ void main() {
       );
 
       read.complete();
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(
         find.bySemanticsLabel(RegExp('Reading request status')),
         findsNothing,
@@ -167,14 +200,14 @@ void main() {
         500,
         scrollable: find.byType(Scrollable).last,
       );
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(server.reads('movie/139'), hasLength(1));
       await tester.scrollUntilVisible(
         find.text('T100'),
         -500,
         scrollable: find.byType(Scrollable).last,
       );
-      await tester.pumpAndSettle();
+      await settle(tester);
       // Once for the list, whether or not the read succeeded.
       expect(server.reads('movie/100'), hasLength(1));
     });
@@ -224,7 +257,7 @@ void main() {
         ..set(_read19, _requested(standard: 5));
       await tester.enterText(find.byType(TextField), 'metro');
       await tester.testTextInput.receiveAction(TextInputAction.search);
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(find.text('Request completed'), findsOneWidget);
       expect(server.reads('movie/19'), hasLength(4));
     });
@@ -273,9 +306,9 @@ void main() {
         ..held.remove(_read19);
       await tester.ensureVisible(find.text('Upcoming movies'));
       await tester.tap(find.text('Upcoming movies'));
-      await tester.pumpAndSettle();
+      await settle(tester);
       older.complete();
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       expect(server.reads('movie/19'), hasLength(2));
       expect(find.text('Request approved'), findsOneWidget);
@@ -300,10 +333,10 @@ void main() {
         ..set(_read19, _requested(standard: 2))
         ..held.remove(_read19);
       await tester.tap(find.text('Metropolis'));
-      await tester.pumpAndSettle();
+      await settle(tester);
       await tapOn(tester, find.byType(BackButton));
       older.complete();
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       expect(find.text('Request approved'), findsOneWidget);
       expect(find.text(_pending), findsNothing);
@@ -316,7 +349,7 @@ void main() {
       final server = _server()..held['POST api/v1/request'] = Completer<void>();
       final router = await openSeerr(tester, server);
       unawaited(router.push('/instances/i1/$_movie/request?is4k=false'));
-      await tester.pumpAndSettle();
+      await settle(tester);
       await tester.tap(filledButton('Request movie'));
       await tester.pump();
 
@@ -328,11 +361,114 @@ void main() {
 
       server.set(_read19, _requested(standard: 1));
       server.held['POST api/v1/request']!.complete();
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       expect(server.reads('movie/19'), hasLength(reads + 1));
       expect(find.text(_pending), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('Sending request')), findsNothing);
+    });
+
+    testWidgets('keeps saying that a request is on its way in a new list', (
+      tester,
+    ) async {
+      final server = _server()
+        ..set(
+          'GET api/v1/discover/movies/upcoming',
+          json(_results([(19, 'Metropolis', null)])),
+        );
+      final router = await openSeerr(tester, server);
+      final answer = await _sendAndLeave(tester, server, router);
+
+      await tester.tap(find.byTooltip('Refresh'));
+      await _advance(tester);
+      expect(_saysSending(), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Upcoming movies'));
+      await tester.tap(find.text('Upcoming movies'));
+      await _advance(tester);
+      expect(server.reads('discover/movies/upcoming'), hasLength(1));
+      expect(_saysSending(), findsOneWidget);
+
+      answer.complete();
+      await settle(tester);
+      expect(_saysSending(), findsNothing);
+    });
+
+    testWidgets('says that a request is on its way until both variants are '
+        'answered', (tester) async {
+      final server = _server(me: 'auth_me_admin');
+      final router = await openSeerr(tester, server);
+      final standard = await _sendAndLeave(tester, server, router);
+      final in4k = await _sendAndLeave(tester, server, router, is4k: true);
+      expect(server.writes, hasLength(2));
+
+      standard.complete();
+      await _advance(tester);
+      expect(_saysSending(), findsOneWidget);
+
+      in4k.complete();
+      await settle(tester);
+      expect(_saysSending(), findsNothing);
+    });
+
+    for (final held in [false, true]) {
+      testWidgets(
+        'leaves what ${held ? 'is under way' : 'failed'} of the next page '
+        'alone when a title is read',
+        (tester) async {
+          final read = Completer<void>();
+          final more = Completer<void>();
+          final server = _known()..held[_read19] = read;
+          await _openThenFetch(tester, server);
+          if (held) {
+            server.held['GET api/v1/discover/trending'] = more;
+          } else {
+            server.set(
+              'GET api/v1/discover/trending',
+              unsent(const Unreachable()),
+            );
+          }
+          await tester.tap(find.text('Show more'));
+          await _advance(tester);
+          final pageState = held
+              ? find.byType(CircularProgressIndicator)
+              : find.textContaining('The server did not answer.');
+          expect(pageState, findsOneWidget);
+
+          read.complete();
+          await _advance(tester);
+
+          expect(find.text(_pending), findsOneWidget);
+          expect(pageState, findsOneWidget);
+          more.complete();
+          await settle(tester);
+        },
+      );
+    }
+
+    testWidgets('keeps the old status while a title is read again, and when '
+        'that fails', (tester) async {
+      final server = _known()
+        ..set('GET api/v1/auth/me', ok(fixture('auth_me_admin')));
+      final router = await openSeerr(tester, server);
+      final answer = await _sendAndLeave(tester, server, router, is4k: true);
+      final read = server.held[_read19] = Completer<void>();
+      server.set(_read19, unsent(const Unreachable()));
+      final reads = server.reads('movie/19').length;
+
+      answer.complete();
+      await _advance(tester);
+      expect(server.reads('movie/19').length, greaterThan(reads));
+      expect(
+        find.bySemanticsLabel(RegExp('Reading request status')),
+        findsOneWidget,
+      );
+      expect(find.text(_pending), findsOneWidget);
+
+      read.complete();
+      await settle(tester);
+      expect(find.textContaining(_unread), findsOneWidget);
+      expect(find.text(_pending), findsOneWidget);
     });
 
     // The app's own screens pause what they watch while covered; what the
