@@ -242,7 +242,7 @@ class _Header extends StatelessWidget {
     final strings = LidarrLocalizations.of(context);
     final theme = Theme.of(context);
     final facts = [
-      if (album.albumType case final type?) albumTypeLabel(strings, type),
+      if (album.albumType case final type?) albumTypeName(strings, type),
       // A day of the calendar, which no time zone may move.
       if (album.releaseDate case final date?)
         formatDay(context, DateTime(date.year, date.month, date.day)),

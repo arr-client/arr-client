@@ -112,6 +112,13 @@ class SearchModule extends FakeModule {
   }
 }
 
+const _musicAndBooks = [
+  MediaKind.artist,
+  MediaKind.album,
+  MediaKind.author,
+  MediaKind.book,
+];
+
 /// Servers by instance name, a running app and its search screen.
 class Search {
   Search._(this.app, this.servers, this.modules);
@@ -138,6 +145,8 @@ class Search {
       'movies': SearchModule('movies', servers),
       'shows': SearchModule('shows', servers, itemKind: MediaKind.series),
       'requests': SearchModule('requests', servers, discovery: true),
+      for (final kind in _musicAndBooks)
+        kind.name: SearchModule(kind.name, servers, itemKind: kind),
     };
     final app = await TestApp.start(tester, modules: modules.values);
     final search = Search._(app, servers, modules);
@@ -265,6 +274,44 @@ void main() {
     await tester.tap(tab('Series (1)'));
     await tester.pumpAndSettle();
     expect(find.text('Alien: Earth'), findsOneWidget);
+    await search.stop(tester);
+  });
+
+  testWidgets('music and books have a group for each kind', (tester) async {
+    final search = await Search.start(
+      tester,
+      instances: {for (final kind in _musicAndBooks) kind.name: kind.name},
+      size: const Size(600, 800),
+    );
+    await typeAndWait(tester, 'blue');
+    for (final kind in _musicAndBooks) {
+      search[kind.name].answer([
+        AddCandidate(
+          kind: kind,
+          title: 'Blue ${kind.name}',
+          parentTitle: kind == MediaKind.album ? 'The Band' : null,
+          externalIds: const ExternalIds(foreignId: '1', musicBrainzId: '1'),
+          sourceByInstance: {search.ids[kind.name]!: const {}},
+        ),
+      ]);
+    }
+    await tester.pumpAndSettle();
+
+    for (final (label, kind) in [
+      ('Artists (1)', MediaKind.artist),
+      ('Albums (1)', MediaKind.album),
+      ('Authors (1)', MediaKind.author),
+      ('Books (1)', MediaKind.book),
+    ]) {
+      await tester.ensureVisible(tab(label));
+      await tester.tap(tab(label));
+      await tester.pumpAndSettle();
+      expect(find.text('Blue ${kind.name}'), findsOneWidget, reason: label);
+      expect(
+        find.text('The Band'),
+        kind == MediaKind.album ? findsOneWidget : findsNothing,
+      );
+    }
     await search.stop(tester);
   });
 

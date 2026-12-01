@@ -24,7 +24,20 @@ int compareAlbumTypes(String a, String b) {
   return order != 0 ? order : a.compareTo(b);
 }
 
-/// The name of an album type. One the app does not know is the server's word.
+/// What one album of a type is called. One the app does not know is the
+/// server's word.
+String albumTypeName(LidarrLocalizations strings, String type) =>
+    switch (type) {
+      'Album' => strings.oneAlbum,
+      'EP' => strings.oneEp,
+      'Single' => strings.oneSingle,
+      'Broadcast' => strings.oneBroadcast,
+      'Other' => strings.oneOther,
+      _ => type,
+    };
+
+/// The heading of the albums of a type. One the app does not know is the
+/// server's word.
 String albumTypeLabel(LidarrLocalizations strings, String type) =>
     switch (type) {
       'Album' => strings.typeAlbum,

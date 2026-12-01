@@ -59,15 +59,28 @@ void main() {
 
       final event = (await _events(harness))[bookRef(8)]!;
 
-      expect(event.date, DateTime.parse(raw['releaseDate']! as String));
+      final written = DateTime.parse(raw['releaseDate']! as String);
+      expect(event.date, DateTime(written.year, written.month, written.day));
       expect(event.dateKind, CalendarDateKind.releaseDate);
       expect(event.title, contains(raw['title']! as String));
       expect(event.title, contains(_name(raw, 'author', 'authorName')));
     });
 
+    // A day, not an instant: converted from midnight UTC it would be the day
+    // before anywhere west of UTC, where CI also runs this.
+    test('keeps a release on the day written, in any time zone', () async {
+      final harness = Harness();
+      byId(harness.server.calendar, 8)['releaseDate'] = '1906-03-05T00:00:00Z';
+
+      final event = (await _events(harness))[bookRef(8)]!;
+
+      expect(event.date, DateTime(1906, 3, 5));
+    });
+
     test('keeps only the releases of the range', () async {
       final events = await ok(
-        Harness().calendar.events(DateTime.utc(1904), DateTime.utc(1908)),
+        // Local days, as the app asks for them.
+        Harness().calendar.events(DateTime(1904), DateTime(1908)),
       );
 
       expect(events.map((event) => event.itemRef), [

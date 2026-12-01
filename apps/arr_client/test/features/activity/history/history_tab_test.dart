@@ -183,6 +183,30 @@ void main() {
     await app.stop(tester);
   });
 
+  // Lidarr and Readarr mark every album or book of the download.
+  for (final (kind, others) in [
+    (MediaKind.album, 'the other albums of a discography'),
+    (MediaKind.book, 'the other books of a collection'),
+  ]) {
+    testWidgets('a grab of one ${kind.name} says what goes with it', (
+      tester,
+    ) async {
+      useScreen(tester);
+      module.of('Cellar').pages = [
+        [grab(7, downloadId: 'abc', kind: kind)],
+      ];
+      final (app, _) = await startWith(tester, module, ['Cellar']);
+      await openHistoryTab(tester);
+
+      await tester.tap(find.text('Mark as failed'));
+      await step(tester);
+
+      expect(find.textContaining(others), findsOneWidget);
+      expect(find.textContaining('season pack'), findsNothing);
+      await app.stop(tester);
+    });
+  }
+
   testWidgets('a movie grab speaks of no season pack', (tester) async {
     useScreen(tester);
     module.of('Cellar').pages = [
@@ -195,7 +219,7 @@ void main() {
     await step(tester);
 
     expect(find.text('Mark this download as failed?'), findsOneWidget);
-    expect(find.textContaining('season pack'), findsNothing);
+    expect(find.textContaining('in the same download'), findsNothing);
     await app.stop(tester);
   });
 

@@ -21,6 +21,9 @@ class _Server {
 
   final MediaKind kind;
 
+  /// What it can be asked to add, where that is more than [kind].
+  Set<MediaKind>? kinds;
+
   /// What the instance has, as `find` reports it.
   int? held;
 
@@ -76,7 +79,7 @@ class _Lookup implements LookupProvider {
       ItemRef(instanceId: instanceId, kind: server.kind, remoteId: id);
 
   @override
-  Set<MediaKind> get itemKinds => {server.kind};
+  Set<MediaKind> get itemKinds => server.kinds ?? {server.kind};
 
   @override
   ServiceResult<List<AddCandidate>> lookup(String term) async => const Ok([]);
@@ -162,13 +165,16 @@ class _Add {
     WidgetTester tester, {
     List<String> films = const ['Films'],
     List<String> shows = const [],
+    List<String> others = const [],
+    MediaKind otherKind = MediaKind.album,
     Size size = const Size(400, 800),
   }) async {
     usePhone(tester, size);
     final servers = <String, _Server>{};
     final movies = _Module('movies', servers);
     final series = _Module('shows', servers, itemKind: MediaKind.series);
-    final app = await TestApp.start(tester, modules: [movies, series]);
+    final other = _Module('others', servers, itemKind: otherKind);
+    final app = await TestApp.start(tester, modules: [movies, series, other]);
     final add = _Add._(app, servers);
     for (final name in films) {
       add.ids[name] = await app.add(movies, name);
@@ -177,6 +183,10 @@ class _Add {
     for (final name in shows) {
       add.ids[name] = await app.add(series, name);
       servers.putIfAbsent(name, () => _Server(MediaKind.series));
+    }
+    for (final name in others) {
+      add.ids[name] = await app.add(other, name);
+      servers.putIfAbsent(name, () => _Server(otherKind));
     }
     await app.pump(tester);
     return add;
@@ -450,6 +460,146 @@ void main() {
     expect(choices.seasonFolder, isFalse);
     expect(choices.searchNow, isFalse);
     expect(choices.minimumAvailability, isNull);
+    await add.stop(tester);
+  });
+
+  const afterScan =
+      'For a new artist, the search starts after the artist has been scanned.';
+
+  testWidgets('an album says when its search starts', (tester) async {
+    final add = await _Add.start(tester, films: [], others: ['Music']);
+    add['Music'].options = [
+      ...add['Music'].options,
+      const ServerOption(
+        kind: ServerOptionKind.metadataProfile,
+        id: 9,
+        label: 'Standard releases',
+      ),
+    ];
+    await add.open(
+      tester,
+      add.candidate(searched: ['Music'], kind: MediaKind.album),
+    );
+    await _openSheet(tester);
+
+    expect(find.text('Standard releases'), findsOneWidget);
+    expect(
+      find.textContaining('an artist the service already has'),
+      findsOneWidget,
+    );
+    expect(find.text(afterScan), findsOneWidget);
+    // Without a search there is nothing to say about its start.
+    await _tap(tester, find.text('Search for it now'));
+    expect(find.text(afterScan), findsNothing);
+    await _tap(tester, find.text('Search for it now'));
+    await _send(tester, 'Music');
+
+    final (_, choices) = add['Music'].added.single;
+    expect(choices.searchNow, isTrue);
+    expect(choices.metadataProfileId, 9);
+    await add.stop(tester);
+  });
+
+  for (final (kind, searches, note) in [
+    (MediaKind.artist, false, null),
+    (MediaKind.author, false, null),
+    (MediaKind.book, true, 'an author the service already has'),
+  ]) {
+    testWidgets('adding an item of kind ${kind.name}', (tester) async {
+      final add = await _Add.start(
+        tester,
+        films: [],
+        others: ['Server'],
+        otherKind: kind,
+      );
+      await add.open(tester, add.candidate(searched: ['Server'], kind: kind));
+      await _openSheet(tester);
+
+      expect(find.text(afterScan), findsNothing);
+      expect(
+        find.textContaining('the service already has'),
+        note == null ? findsNothing : findsOneWidget,
+      );
+      if (note != null) expect(find.textContaining(note), findsOneWidget);
+      await _send(tester, 'Server');
+
+      // A whole discography or bibliography is not searched for unasked.
+      expect(add['Server'].added.single.$2.searchNow, searches);
+      await add.stop(tester);
+    });
+  }
+
+  for (final (single, whole) in [
+    (MediaKind.album, MediaKind.artist),
+    (MediaKind.book, MediaKind.author),
+  ]) {
+    testWidgets('a search chosen for one ${single.name} is not carried to an '
+        '${whole.name}', (tester) async {
+      final add = await _Add.start(
+        tester,
+        films: [],
+        others: ['Server'],
+        otherKind: single,
+      );
+      add['Server'].kinds = {single, whole};
+      await add.open(tester, add.candidate(searched: ['Server'], kind: single));
+      await _openSheet(tester);
+      await _choose(tester, 'Any', 'HD');
+      await _send(tester, 'Server');
+      expect(add['Server'].added.single.$2.searchNow, isTrue);
+      expect((await add.remembered(tester, 'Server'))?.searchNow, isTrue);
+      add.app.services.navigator.router!.pop();
+      await tester.pumpAndSettle();
+
+      await add.open(tester, add.candidate(searched: ['Server'], kind: whole));
+      await _openSheet(tester);
+      // The other choices are still those of last time.
+      expect(find.text('HD'), findsOneWidget);
+      await _send(tester, 'Server');
+
+      final (candidate, choices) = add['Server'].added.last;
+      expect(candidate.kind, whole);
+      expect(choices.searchNow, isFalse);
+      expect(choices.qualityProfileId, 4);
+      await add.stop(tester);
+    });
+  }
+
+  testWidgets('a search chosen for an artist is not preselected for the next', (
+    tester,
+  ) async {
+    final add = await _Add.start(
+      tester,
+      films: [],
+      others: ['Music'],
+      otherKind: MediaKind.artist,
+    );
+    var saved = false;
+    unawaited(
+      add.app.services.preferences
+          .saveLastAddChoices(
+            add.ids['Music']!,
+            const AddChoices(
+              rootFolderId: 2,
+              qualityProfileId: 4,
+              monitorOptionId: 'second',
+              searchNow: true,
+            ),
+          )
+          .then((_) => saved = true),
+    );
+    await settle(tester, until: () => saved);
+    await add.open(
+      tester,
+      add.candidate(searched: ['Music'], kind: MediaKind.artist),
+    );
+    await _openSheet(tester);
+    await _send(tester, 'Music');
+
+    final (_, choices) = add['Music'].added.single;
+    expect(choices.searchNow, isFalse);
+    expect(choices.rootFolderId, 2);
+    expect(choices.monitorOptionId, 'second');
     await add.stop(tester);
   });
 

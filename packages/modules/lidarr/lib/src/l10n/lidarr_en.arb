@@ -116,6 +116,26 @@
   "@typeOther": {
     "description": "Heading of the releases of no particular type."
   },
+  "oneAlbum": "Album",
+  "@oneAlbum": {
+    "description": "The type of one release that is a full album."
+  },
+  "oneEp": "EP",
+  "@oneEp": {
+    "description": "The type of one release that is an EP."
+  },
+  "oneSingle": "Single",
+  "@oneSingle": {
+    "description": "The type of one release that is a single."
+  },
+  "oneBroadcast": "Broadcast",
+  "@oneBroadcast": {
+    "description": "The type of one release that is a broadcast."
+  },
+  "oneOther": "Other release",
+  "@oneOther": {
+    "description": "The type of one release of no particular type."
+  },
   "tracks": "Tracks",
   "@tracks": {
     "description": "Heading of an album's tracks."

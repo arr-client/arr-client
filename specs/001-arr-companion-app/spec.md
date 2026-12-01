@@ -135,7 +135,9 @@ server with the options they want.
 3. **Given** a result not in the library, **When** adding, **Then** the user chooses instance,
    root folder, quality profile, monitoring option, tags, whether to search immediately, and the
    service-specific choices (series type and season folders for series; minimum availability for
-   movies). Their last choices are preselected.
+   movies). Their last choices are preselected, except that the immediate search of an artist or
+   author starts off every time: it searches for everything of theirs, and the last choice may
+   have been made for a single album or book.
 4. **Given** one search source fails, **When** others succeed, **Then** their results are shown with
    a visible notice about the failed one.
 5. **Given** the item was added elsewhere meanwhile, **When** the user confirms, **Then** the app
