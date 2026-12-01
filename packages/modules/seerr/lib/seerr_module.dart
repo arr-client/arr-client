@@ -2,6 +2,8 @@
 /// Overseerr and Jellyseerr.
 library;
 
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 
@@ -47,6 +49,15 @@ final class SeerrModule implements ServiceModule {
   // screens' state is kept under it.
   final _sources = Expando<SeerrSource>();
 
+  // Likewise, so that a request sent from a screen is heard of by whoever
+  // else asked the instance for its requests.
+  final _sends = Expando<StreamController<RequestSend>>();
+
+  SeerrRequestAdapter _requests(InstanceContext context) => SeerrRequestAdapter(
+    context,
+    sends: _sends[context.http] ??= StreamController<RequestSend>.broadcast(),
+  );
+
   @override
   String get id => 'seerr';
 
@@ -76,7 +87,7 @@ final class SeerrModule implements ServiceModule {
   T? capability<T extends Capability>(InstanceContext context) {
     final Capability? found = switch (T) {
       const (DiscoveryProvider) => SeerrDiscoveryAdapter(context),
-      const (RequestProvider) => SeerrRequestAdapter(context),
+      const (RequestProvider) => _requests(context),
       _ => null,
     };
     return found as T?;
@@ -87,7 +98,7 @@ final class SeerrModule implements ServiceModule {
     (context) => _sources[context.http] ??= SeerrSource(
       instanceId: context.instance.id,
       discovery: SeerrDiscoveryAdapter(context),
-      requests: SeerrRequestAdapter(context),
+      requests: _requests(context),
       seasons: SeerrSeasonAdapter(context),
       artwork: context.artwork,
       logger: context.logger,

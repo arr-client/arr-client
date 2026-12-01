@@ -16,6 +16,8 @@ import 'add_request.dart';
 import 'search_failures.dart';
 import 'search_hit.dart';
 import 'search_notifier.dart';
+import 'search_request_status.dart';
+import 'search_requests.dart';
 import 'search_state.dart';
 import 'search_tile.dart';
 
@@ -45,6 +47,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final scope = ref.watch(scopeProvider);
     final state = ref.watch(searchProvider);
     final notifier = ref.read(searchProvider.notifier);
+    // What was read stays while the screen is open, whichever results are in
+    // view.
+    ref.listen(searchRequestsProvider, (_, _) {});
     // While switching profile it is not known what can be searched.
     final kinds = scope == null ? const <MediaKind>[] : searchKinds(scope);
 
@@ -205,7 +210,7 @@ class _Progress extends StatelessWidget {
 }
 
 /// The results of one type.
-class _Results extends StatelessWidget {
+class _Results extends ConsumerWidget {
   const _Results({
     required this.state,
     required this.kind,
@@ -220,8 +225,9 @@ class _Results extends StatelessWidget {
   final double margin;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
+    final requests = ref.read(searchRequestsProvider.notifier);
     final hits = state.of(kind);
     if (hits.isEmpty) {
       // The bar above says that it is searching.
@@ -239,12 +245,19 @@ class _Results extends StatelessWidget {
         announce: true,
       );
     }
+    // In the user's order.
+    final services = scope.providers(CapabilityKind.discovery);
     return ListView.builder(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       itemCount: hits.length,
       itemBuilder: (context, index) {
         final hit = hits[index];
         final holding = {for (final ref in hit.existingRefs) ref.instanceId};
+        final found = [
+          for (final (active, discovery) in services)
+            if (hit.discovered[active.instance.id] case final title?)
+              (active, discovery, title),
+        ];
         return SearchTile(
           hit: hit,
           margin: margin,
@@ -252,7 +265,19 @@ class _Results extends StatelessWidget {
             for (final active in scope.instances)
               if (holding.contains(active.instance.id)) active.instance.name,
           ],
-          onTap: _open(context, hit),
+          onTap: _open(context, requests, hit, found.firstOrNull),
+          requests: [
+            for (final (at, (active, discovery, title)) in found.indexed)
+              SearchRequestStatus(
+                key: ValueKey(active.instance.id),
+                instance: active,
+                discovery: discovery,
+                found: title,
+                showsName: services.length > 1,
+                // The result itself leads to the first, unless it can be added.
+                offersDetails: hit.canAdd || at > 0,
+              ),
+          ],
         );
       },
     );
@@ -260,29 +285,38 @@ class _Results extends StatelessWidget {
 
   /// What a library service found goes to the add flow. What only a request
   /// service knows goes to that service's screen of the title.
-  VoidCallback? _open(BuildContext context, SearchHit hit) {
-    void push(String location, {Object? extra}) {
-      FocusManager.instance.primaryFocus?.unfocus();
-      unawaited(context.push<void>(location, extra: extra));
-    }
-
+  VoidCallback? _open(
+    BuildContext context,
+    SearchRequests requests,
+    SearchHit hit,
+    (ActiveInstance, DiscoveryProvider, DiscoveryTitle)? found,
+  ) {
     if (hit.canAdd) {
-      return () => push(
-        addLocation,
-        extra: AddRequest(
-          hit.candidate,
-          artworkInstanceId: hit.artworkInstanceId,
+      return () {
+        FocusManager.instance.primaryFocus?.unfocus();
+        unawaited(
+          context.push<void>(
+            addLocation,
+            extra: AddRequest(
+              hit.candidate,
+              artworkInstanceId: hit.artworkInstanceId,
+            ),
+          ),
+        );
+      };
+    }
+    if (found == null) return null;
+    final (_, discovery, title) = found;
+    return () => unawaited(
+      openRequestScreen(
+        context,
+        requests,
+        discovery.detailRoute(title).location,
+        (
+          discovery,
+          DiscoveryRef(mediaType: title.mediaType, tmdbId: title.tmdbId),
         ),
-      );
-    }
-    for (final MapEntry(key: id, value: title) in hit.discovered.entries) {
-      final discovery = scope
-          .instance(id)
-          ?.capability(CapabilityKind.discovery);
-      if (discovery != null) {
-        return () => push(discovery.detailRoute(title).location);
-      }
-    }
-    return null;
+      ),
+    );
   }
 }

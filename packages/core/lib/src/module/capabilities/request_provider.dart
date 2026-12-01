@@ -4,6 +4,7 @@ import '../../models/issue_status.dart';
 import '../../models/issue_type.dart';
 import '../../models/media_request.dart';
 import '../../models/quota.dart';
+import '../../models/request_send.dart';
 import '../../models/result_page.dart';
 import '../../models/session_user.dart';
 import '../capability.dart';
@@ -24,6 +25,11 @@ abstract interface class RequestProvider implements Capability {
     required bool is4k,
     List<int> seasons = const [],
   });
+
+  /// The requests sent over the instance's connection, by whichever of its
+  /// providers: each as it leaves, and again once it has been answered,
+  /// whatever the answer. A late listener is told nothing of the past.
+  Stream<RequestSend> get sends;
 
   /// Requests the user may see.
   ServiceResult<ResultPage<MediaRequest>> list({int page = 1});

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core/core.dart';
 
 import '../api/permissions.dart';
@@ -15,14 +17,22 @@ const _pageSize = 20;
 /// What the identity may do is in [session]; the server decides again with each
 /// change.
 final class SeerrRequestAdapter implements RequestProvider {
-  SeerrRequestAdapter(InstanceContext context)
-    : _api = SeerrApi(context),
-      _server = SeerrServer.of(context.instance.lastProbe),
-      _instanceId = context.instance.id;
+  /// The adapters of one connection share [sends].
+  SeerrRequestAdapter(
+    InstanceContext context, {
+    StreamController<RequestSend>? sends,
+  }) : _sends = sends ?? StreamController<RequestSend>.broadcast(),
+       _api = SeerrApi(context),
+       _server = SeerrServer.of(context.instance.lastProbe),
+       _instanceId = context.instance.id;
 
   final SeerrApi _api;
   final SeerrServer _server;
   final String _instanceId;
+  final StreamController<RequestSend> _sends;
+
+  @override
+  Stream<RequestSend> get sends => _sends.stream;
 
   /// The quota is left out if it cannot be read.
   @override
@@ -106,6 +116,21 @@ final class SeerrRequestAdapter implements RequestProvider {
   }) async {
     final isSeries = title.mediaType == DiscoveryMediaType.series;
     if (isSeries && seasons.isEmpty) return const Err(Validation([]));
+    final ref = DiscoveryRef(mediaType: title.mediaType, tmdbId: title.tmdbId);
+    _sends.add((title: ref, is4k: is4k, sending: true));
+    try {
+      return await _send(title, is4k: is4k, seasons: seasons);
+    } finally {
+      _sends.add((title: ref, is4k: is4k, sending: false));
+    }
+  }
+
+  ServiceResult<MediaRequest> _send(
+    DiscoveryTitle title, {
+    required bool is4k,
+    required List<int> seasons,
+  }) async {
+    final isSeries = title.mediaType == DiscoveryMediaType.series;
     final answer = await _api.write(
       HttpMethod.post,
       'request',

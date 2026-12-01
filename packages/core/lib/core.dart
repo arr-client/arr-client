@@ -104,6 +104,8 @@ export 'src/models/quota_usage.dart';
 export 'src/models/rating.dart';
 export 'src/models/release.dart';
 export 'src/models/remove_options.dart';
+export 'src/models/request_rules.dart';
+export 'src/models/request_send.dart';
 export 'src/models/request_status.dart';
 export 'src/models/result_page.dart';
 export 'src/models/season.dart';
