@@ -17,6 +17,7 @@ const _own = 'My request approved, declined or available';
 const _allowed = 'The app may show notifications';
 const _refused = 'Notifications are not allowed';
 const _settingsButton = 'Open system settings';
+const _allowButton = 'Allow notifications';
 
 final _requests = FakeModule('requests', offers: {CapabilityKind.request});
 
@@ -180,6 +181,55 @@ void main() {
     await _app.stop(tester);
   });
 
+  // An import saves subscriptions without anything asking the user.
+  testWidgets('subscriptions not yet allowed can be allowed', (tester) async {
+    await _start(tester);
+    final id = await _app.add(_module, 'Films');
+    await _app.services.notifications.engine.subscribe(
+      _app.services.registry.scope!.instance(id)!,
+      NotificationEventType.imported,
+    );
+    _device
+      ..isAllowed = false
+      ..answer = false;
+    await _showAll(tester);
+
+    expect(_isOn(tester, _imported), isTrue);
+    expect(find.text(_refused), findsOneWidget);
+    expect(find.textContaining('Some are turned on below'), findsOneWidget);
+    expect(find.text(_settingsButton), findsOneWidget);
+    expect(_check.isScheduled, isTrue);
+    expect(_device.requests, 0, reason: 'only the user asks');
+
+    // As when the system no longer shows the question.
+    await _tap(tester, find.text(_allowButton));
+    expect(_device.requests, 1);
+    expect(find.textContaining('still not allowed'), findsOneWidget);
+    expect(find.text(_refused), findsOneWidget);
+
+    _device.answer = true;
+    await _tap(tester, find.text(_allowButton));
+    expect(_device.requests, 2);
+    expect(find.text(_allowed), findsOneWidget);
+    expect(find.text(_allowButton), findsNothing);
+    expect(await _subscribed(id), {NotificationEventType.imported});
+    await _app.stop(tester);
+  });
+
+  testWidgets('with nothing turned on there is nothing to ask for', (
+    tester,
+  ) async {
+    await _start(tester);
+    await _app.add(_module, 'Films');
+    _device.isAllowed = false;
+    await _showAll(tester);
+
+    expect(find.text(_refused), findsOneWidget);
+    expect(find.text(_settingsButton), findsOneWidget);
+    expect(find.text(_allowButton), findsNothing);
+    await _app.stop(tester);
+  });
+
   testWidgets('a permission revoked meanwhile is said on return', (
     tester,
   ) async {
@@ -267,7 +317,11 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     usePhone(tester);
     await _start(tester);
-    await _app.add(_module, 'Films');
+    final id = await _app.add(_module, 'Films');
+    await _app.services.notifications.engine.subscribe(
+      _app.services.registry.scope!.instance(id)!,
+      NotificationEventType.imported,
+    );
     _device.isAllowed = false;
     await _app.pump(tester);
     await open(tester, 'More');

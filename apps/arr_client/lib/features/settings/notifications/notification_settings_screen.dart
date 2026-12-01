@@ -87,7 +87,12 @@ class NotificationSettingsScreen extends ConsumerWidget {
         }
         return ListView(
           children: [
-            NotificationPermissionTile(padding: padding),
+            NotificationPermissionTile(
+              subscribed: scope.instances.any(
+                (active) => subscriptions.containsKey(active.instance.id),
+              ),
+              padding: padding,
+            ),
             DeliveryExplanation(
               profileName: profile.profile.name,
               padding: padding,
