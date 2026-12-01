@@ -12,6 +12,7 @@ void main() {
     double textScale = 1,
     Widget? options,
     bool destructive = true,
+    bool readFirst = false,
     String title = 'Delete movie?',
     String target = 'Alien (1979)',
     String consequence = 'It is removed from the server.',
@@ -28,6 +29,7 @@ void main() {
               confirmLabel: 'Delete movie',
               options: options,
               destructive: destructive,
+              readFirst: readFirst,
             ),
             child: const Text('Open'),
           ),
@@ -147,6 +149,63 @@ void main() {
     expectInSight(tester, 'Gone.');
     expect(find.text('Delete movie').hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  bool canConfirm(WidgetTester tester) =>
+      tester.widget<FilledButton>(find.byType(FilledButton)).enabled;
+
+  testWidgets('can wait until a long consequence has been in sight', (
+    tester,
+  ) async {
+    usePhone(tester);
+    final semantics = tester.ensureSemantics();
+    await open(
+      tester,
+      textScale: 2,
+      readFirst: true,
+      consequence: List.filled(20, 'Its saved data is deleted.').join(' '),
+      options: const Text('Delete files'),
+    );
+
+    expect(canConfirm(tester), isFalse);
+    expect(
+      tester.getSemantics(find.byType(FilledButton)).hint,
+      'Scroll to the end of the warning first.',
+    );
+    await tester.tap(find.text('Delete movie'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+
+    // Part of the way is not enough.
+    final scroll = find.byType(SingleChildScrollView).first;
+    await tester.drag(scroll, const Offset(0, -100));
+    await tester.pumpAndSettle();
+    expect(canConfirm(tester), isFalse);
+
+    await tester.drag(scroll, const Offset(0, -5000));
+    await tester.pumpAndSettle();
+    expect(canConfirm(tester), isTrue);
+
+    // Going back up to look again does not disable it.
+    await tester.drag(scroll, const Offset(0, 5000));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete movie'));
+    await tester.pumpAndSettle();
+    expect(await answer, isTrue);
+    semantics.dispose();
+  });
+
+  testWidgets('does not wait for a consequence that is in sight', (
+    tester,
+  ) async {
+    usePhone(tester);
+    await open(
+      tester,
+      readFirst: true,
+      options: Text([for (var i = 1; i <= 40; i++) 'Title $i'].join('\n')),
+    );
+
+    expect(canConfirm(tester), isTrue);
   });
 
   testWidgets('works at 200% text on a small screen', (tester) async {

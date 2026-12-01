@@ -92,8 +92,18 @@ Future<void> confirmImport(
     // What is deleted comes first, so that it is in sight.
     consequence: [
       ...switch (state.kind) {
-        ImportKind.movie ||
-        ImportKind.series => [strings.manualImportConsequence(instanceName)],
+        ImportKind.movie => [
+          strings.manualImportConsequenceMovie(instanceName),
+          removal,
+          strings.manualImportConsequenceVideoFolder,
+          strings.manualImportConsequence(instanceName),
+        ],
+        ImportKind.series => [
+          strings.manualImportConsequenceSeries(instanceName),
+          removal,
+          strings.manualImportConsequenceVideoFolder,
+          strings.manualImportConsequence(instanceName),
+        ],
         ImportKind.music => [
           strings.manualImportConsequenceMusic(instanceName),
           removal,
@@ -129,6 +139,8 @@ Future<void> confirmImport(
       ],
     ),
     confirmLabel: strings.manualImportAction(files.length),
+    // What is deleted does not fit every screen at every text size.
+    readFirst: true,
   );
   if (!confirmed || !context.mounted) return;
 

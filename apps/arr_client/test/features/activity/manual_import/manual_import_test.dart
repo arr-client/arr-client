@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 
 import 'package:core/core.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -163,6 +164,86 @@ void main() {
     expect(find.text('Import files'), findsNothing);
     await app.stop(tester);
   });
+
+  for (final (kind, library) in [
+    (
+      MediaKind.movie,
+      (
+        screen:
+            'Importing deletes files. Films deletes the file each chosen movie '
+            'already has, with its subtitles and other extra files, before it '
+            'puts the new one there: for good, unless it has a recycle bin. '
+            'After an import it may remove the whole download, files you did '
+            'not choose included.',
+        deleted:
+            'Films deletes the file each chosen movie already has, for good '
+            'unless it has a recycle bin. Its subtitles and other extra files '
+            'go too.',
+      ),
+    ),
+    (
+      MediaKind.series,
+      (
+        screen:
+            'Importing deletes files. Films deletes the file each chosen '
+            'episode already has, even one that holds other episodes, with its '
+            'subtitles and other extra files, before it puts the new one '
+            'there: for good, unless it has a recycle bin. After an import it '
+            'may remove the whole download, files you did not choose included.',
+        deleted:
+            'Films deletes the file each chosen episode already has, for good '
+            'unless it has a recycle bin. A file with several episodes goes '
+            'whole. Subtitles and other extra files go too.',
+      ),
+    ),
+  ]) {
+    testWidgets('says what the server may delete for a ${kind.name}', (
+      tester,
+    ) async {
+      const removal =
+          'The server may then remove the whole download from the download '
+          'client, with every file in it.';
+      const folder =
+          'If no video but samples is left in the download\'s folder, the '
+          'server may delete the folder and all in it, past any recycle bin.';
+      await start(tester, kind: kind);
+      queue.files = [
+        candidate(
+          'alpha.mkv',
+          match: module.ref(1),
+          episodeIds: kind == MediaKind.series ? [11] : [],
+        ),
+      ];
+      await open(tester);
+
+      // On the screen, above the files, before anything is chosen: the one
+      // warning of this kind of library.
+      final warning = find.text(library.screen);
+      expect(warning, findsOneWidget);
+      expect(find.textContaining('Importing deletes files'), findsOneWidget);
+      expect(
+        tester.getBottomLeft(warning).dy,
+        lessThan(tester.getTopLeft(find.text('alpha.mkv')).dy),
+      );
+
+      await askToImport(tester);
+
+      // In the confirmation, before the rest of what will happen.
+      expect(
+        find.descendant(
+          of: find.byType(Dialog),
+          matching: find.textContaining(
+            '${library.deleted}\n\n$removal\n\n$folder\n\nFilms moves or copies',
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(queue.imports, isEmpty);
+      await tap(tester, inDialog('Cancel'));
+      expect(queue.imports, isEmpty);
+      await app.stop(tester);
+    });
+  }
 
   testWidgets('says what will happen and sends nothing without a yes', (
     tester,
@@ -544,6 +625,17 @@ void main() {
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
 
+    // The warning comes first: the file is reached by scrolling.
+    await tester.scrollUntilVisible(
+      find.byType(Checkbox),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.byType(Checkbox));
+    await step(tester);
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+
     await tap(tester, find.byType(Checkbox));
     await tap(tester, button('Import 1 file'));
     expect(find.byType(AlertDialog), findsOneWidget);
@@ -587,9 +679,90 @@ void main() {
     await app.stop(tester);
   });
 
-  testWidgets('shows what will happen without scrolling on a phone', (
-    tester,
-  ) async {
+  /// Whether the confirmation's import button can be pressed.
+  bool canConfirm(WidgetTester tester) => tester
+      .widget<FilledButton>(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(FilledButton),
+        ),
+      )
+      .enabled;
+
+  /// Whether the confirmation's text, from its start to the end of [until],
+  /// shows without any scrolling.
+  void expectInSight(WidgetTester tester, String until) {
+    final view = tester.getRect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(SingleChildScrollView),
+      ),
+    );
+    final consequence = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.textContaining('moves or copies'),
+    );
+    final text = tester.widget<Text>(consequence).data!;
+    expect(text, contains(until));
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.descendant(of: consequence, matching: find.byType(RichText)),
+    );
+    final boxes = paragraph.getBoxesForSelection(
+      TextSelection(
+        baseOffset: 0,
+        extentOffset: text.indexOf(until) + until.length,
+      ),
+    );
+    final top = paragraph.localToGlobal(Offset.zero).dy;
+    expect(top, greaterThanOrEqualTo(view.top), reason: until);
+    expect(top + boxes.last.bottom, lessThanOrEqualTo(view.bottom));
+  }
+
+  for (final (kind, scale) in [
+    (MediaKind.movie, 2.0),
+    (MediaKind.series, 2.0),
+  ]) {
+    testWidgets('cannot be confirmed before the warnings of a ${kind.name} '
+        'have been in sight at large text', (tester) async {
+      await start(tester, kind: kind, size: const Size(360, 800));
+      queue.files = [
+        candidate(
+          'alpha.mkv',
+          match: module.ref(1),
+          episodeIds: kind == MediaKind.series ? [11] : [],
+        ),
+      ];
+      await open(tester);
+      await tap(tester, button('Select all ready'));
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await step(tester);
+
+      await tap(tester, button('Import 1 file'));
+
+      expect(canConfirm(tester), isFalse);
+      await confirm(tester);
+      expect(queue.imports, isEmpty);
+
+      await tester.drag(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(SingleChildScrollView),
+        ),
+        const Offset(0, -10000),
+      );
+      await step(tester);
+      expect(canConfirm(tester), isTrue);
+      await confirm(tester);
+      expect(queue.imports, hasLength(1));
+      await app.stop(tester);
+    });
+  }
+
+  // The warnings no longer fit a phone's screen together: what is deleted is
+  // in sight at once, and nothing can be sent before the rest has been.
+  testWidgets('shows what will be deleted without scrolling on a phone, and '
+      'the rest before it can be confirmed', (tester) async {
     await start(tester, size: const Size(360, 800));
     queue.files = [
       for (var i = 1; i <= 6; i++)
@@ -609,21 +782,32 @@ void main() {
 
     await tap(tester, button('Import 6 files'));
 
-    final view = tester.getRect(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.byType(SingleChildScrollView),
-      ),
+    expectInSight(tester, 'Its subtitles and other extra files go too.');
+    expectInSight(
+      tester,
+      'The server may then remove the whole download from the download '
+      'client, with every file in it.',
     );
-    final warnings = tester.getRect(find.textContaining('moves or copies'));
-    final text = tester
-        .widget<Text>(find.textContaining('moves or copies'))
-        .data!;
+    final consequence = find.textContaining('moves or copies');
+    final text = tester.widget<Text>(consequence).data!;
     expect(text, contains('This cannot be undone.'));
     expect(text, contains('rejected 6 of these'));
     expect(text, contains('Some share a match'));
-    expect(warnings.top, greaterThanOrEqualTo(view.top));
-    expect(warnings.bottom, lessThanOrEqualTo(view.bottom));
+    expect(canConfirm(tester), isFalse);
+
+    final scroll = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(SingleChildScrollView),
+    );
+    // To the end of the warnings, not past the files that follow them.
+    final hidden =
+        tester.getRect(consequence).bottom - tester.getRect(scroll).bottom;
+    await tester.drag(scroll, Offset(0, -(hidden + kDragSlopDefault + 1)));
+    await step(tester);
+
+    final view = tester.getRect(scroll);
+    expect(tester.getRect(consequence).bottom, lessThanOrEqualTo(view.bottom));
+    expect(canConfirm(tester), isTrue);
     await app.stop(tester);
   });
 

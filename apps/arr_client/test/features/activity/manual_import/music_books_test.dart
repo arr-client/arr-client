@@ -144,6 +144,12 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('for good'), findsOneWidget);
+    // Its own warning only, with what goes with a replaced file.
+    expect(find.textContaining('Importing deletes files'), findsOneWidget);
+    expect(
+      find.textContaining('with its lyrics and other extra files'),
+      findsOneWidget,
+    );
     expect(find.text('Band'), findsOneWidget);
     expect(find.text('First · Album'), findsOneWidget);
     expect(find.text('1 · Opening (has a file)'), findsOneWidget);
@@ -401,7 +407,7 @@ void main() {
     const deleted =
         'Collection deletes every file each chosen book has, of any format or '
         'edition, for good unless it has a recycle bin. Calibre loses the '
-        "book's formats.";
+        "book's formats. Their extra files go too.";
     expect(text, startsWith(deleted));
     expect(text, contains('past any recycle bin'));
     expect(text, contains('only one of them may be imported'));
