@@ -2047,5 +2047,11 @@
   "lockDelaySeconds": "{count, plural, =1{1 second} other{{count} seconds}}",
   "@lockDelaySeconds": {"description": "A lock delay in seconds.", "placeholders": {"count": {"type": "int"}}},
   "lockDelayMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
-  "@lockDelayMinutes": {"description": "A lock delay in whole minutes.", "placeholders": {"count": {"type": "int"}}}
+  "@lockDelayMinutes": {"description": "A lock delay in whole minutes.", "placeholders": {"count": {"type": "int"}}},
+  "lockWaiting": "Waiting for the device to confirm it's you.",
+  "@lockWaiting": {"description": "Shown on the lock screen while the system has not answered."},
+  "lockRestart": "Restart arr-client",
+  "@lockRestart": {"description": "Button that restarts the app when the system does not answer."},
+  "lockStuck": "The device has not answered. Restart arr-client to try again.",
+  "@lockStuck": {"description": "Shown when app lock is changed while an earlier question was never answered."}
 }

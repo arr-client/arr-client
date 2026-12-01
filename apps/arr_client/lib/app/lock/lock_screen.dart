@@ -27,7 +27,9 @@ String? lockProblem(AppLocalizations strings, LockAnswer answer) =>
     };
 
 /// Offers to unlock. While it is not yet decided whether the app is locked, it
-/// is blank. Its owner rebuilds it when [lock] changes.
+/// is blank. While a question is unanswered with the app on screen, it also
+/// offers to restart the app, as that answer may never come. Its owner rebuilds
+/// it when [lock] changes.
 class LockScreen extends StatelessWidget {
   const LockScreen({required this.lock, super.key});
 
@@ -44,7 +46,7 @@ class LockScreen extends StatelessWidget {
     // Not a Scaffold, which would show the snack bars of the screens behind.
     return Material(
       color: theme.colorScheme.surface,
-      child: !lock.locked
+      child: !lock.locked && !lock.waiting
           ? const SizedBox.expand()
           : SafeArea(
               child: LayoutBuilder(
@@ -75,15 +77,31 @@ class LockScreen extends StatelessWidget {
                             child: Text(problem, textAlign: TextAlign.center),
                           ),
                         ],
-                        const SizedBox(height: 24),
-                        FilledButton(
-                          onPressed: lock.asking
-                              ? null
-                              : () => unawaited(
-                                  lock.authenticate(lockPrompt(context)),
-                                ),
-                          child: Text(strings.lockUnlock),
-                        ),
+                        if (lock.waiting) ...[
+                          const SizedBox(height: 16),
+                          Text(
+                            strings.lockWaiting,
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                        if (lock.locked) ...[
+                          const SizedBox(height: 24),
+                          FilledButton(
+                            onPressed: lock.asking
+                                ? null
+                                : () => unawaited(
+                                    lock.authenticate(lockPrompt(context)),
+                                  ),
+                            child: Text(strings.lockUnlock),
+                          ),
+                        ],
+                        if (lock.waiting) ...[
+                          const SizedBox(height: 8),
+                          TextButton(
+                            onPressed: () => unawaited(lock.restart()),
+                            child: Text(strings.lockRestart),
+                          ),
+                        ],
                       ],
                     ),
                   ),

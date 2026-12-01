@@ -115,16 +115,29 @@ Future<void> _change(
   final strings = AppLocalizations.of(context);
   final services = ref.read(appServicesProvider);
   final messenger = ScaffoldMessenger.of(context);
-  void say(String message) {
+  void say(String message, {SnackBarAction? action}) {
     if (messenger.mounted) {
-      messenger.showSnackBar(SnackBar(content: Text(message)));
+      messenger.showSnackBar(SnackBar(content: Text(message), action: action));
     }
+  }
+
+  // The system's dialog would cover this, so an earlier question is not shown
+  // and may never be answered.
+  if (services.lock.asking) {
+    say(
+      strings.lockStuck,
+      action: SnackBarAction(
+        label: strings.lockRestart,
+        onPressed: () => unawaited(services.lock.restart()),
+      ),
+    );
+    return;
   }
 
   final answer = await services.lock.authenticate((
     title: strings.lockSetting,
     reason: strings.lockChangeReason,
-  ));
+  ), change: wanted);
   if (answer != LockAnswer.passed) {
     if (lockProblem(strings, answer) case final problem?) say(problem);
     return;

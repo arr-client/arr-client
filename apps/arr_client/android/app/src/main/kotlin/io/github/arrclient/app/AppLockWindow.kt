@@ -17,6 +17,9 @@ import io.flutter.plugin.common.MethodChannel
  * the way back before Dart has decided whether to show it.
  */
 class AppLockWindow(private val activity: Activity) {
+    /** Asking for the screen lock where that is a screen of its own. */
+    val question = ScreenLockQuestion(activity)
+
     // Until Dart has read the setting.
     private var protected = true
     private var started = true
@@ -39,10 +42,26 @@ class AppLockWindow(private val activity: Activity) {
                     "uncover" -> {
                         // Not when it stopped again since Dart asked.
                         if (started) {
-                            leftAt = null
+                            // Kept while Dart has not decided about the absence.
+                            if (call.arguments != true) leftAt = null
                             removeCover()
                         }
                         result.success(null)
+                    }
+                    "confirm" -> {
+                        val title = call.argument<String>("title")
+                        val reason = call.argument<String>("reason")
+                        if (title == null || reason == null) {
+                            result.error("arguments", null, null)
+                        } else {
+                            question.ask(title, reason, call.argument("change"), started, result)
+                        }
+                    }
+                    "passedChange" -> result.success(question.takePassedChange())
+                    // A new engine, so a new Dart, which starts locked.
+                    "restart" -> {
+                        result.success(null)
+                        activity.recreate()
                     }
                     "leave" -> {
                         activity.moveTaskToBack(true)
@@ -61,6 +80,7 @@ class AppLockWindow(private val activity: Activity) {
     }
 
     fun onStop() {
+        question.onStop()
         started = false
         if (leftAt == null) leftAt = SystemClock.elapsedRealtime()
         if (protected) addCover()

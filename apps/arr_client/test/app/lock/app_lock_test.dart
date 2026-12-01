@@ -688,6 +688,89 @@ void main() {
     });
   });
 
+  group('a question that is never answered', () {
+    testWidgets('to unlock offers a restart, and stays locked', (tester) async {
+      final device = FakeDeviceLock();
+      final app = await _restarted(tester, _on, device: device);
+      await app.pump(tester);
+
+      expect(
+        find.text('Waiting for the device to confirm it\'s you.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Restart arr-client'));
+      await tester.pumpAndSettle();
+
+      expect(device.restarted, 1);
+      expect(find.text(_locked), findsOneWidget);
+      _expectHidden();
+      await app.stop(tester);
+    });
+
+    for (final (what, tile) in [
+      ('turn app lock off', 'App lock'),
+      ('change the delay', 'Lock after leaving'),
+    ]) {
+      testWidgets('to $what is not a blank screen, nor a way in', (
+        tester,
+      ) async {
+        final app = await _unlocked(tester);
+        final device = app.deviceLock;
+        await _toSettings(tester);
+        await tester.tap(find.text(tile));
+        await tester.pumpAndSettle();
+        if (tile != 'App lock') {
+          await tester.tap(find.text('5 minutes'));
+          await tester.pumpAndSettle();
+        }
+        final uncovered = device.uncovered;
+
+        await _leave(tester);
+        await _comeBack(tester);
+
+        // Not locked, as nothing has decided that, and nothing to see.
+        expect(app.services.lock.locked, isFalse);
+        expect(app.services.lock.obscured, isTrue);
+        expect(find.text(_locked), findsOneWidget);
+        expect(find.text('Unlock'), findsNothing);
+        _expectHidden();
+        // The device's cover is not left over the button.
+        expect(device.uncovered, greaterThan(uncovered));
+
+        await tester.tap(find.text('Restart arr-client'));
+        await tester.pumpAndSettle();
+        expect(device.restarted, 1);
+        _expectHidden();
+        expect((await app.services.preferences.read()).appLock, _on);
+        await app.stop(tester);
+      });
+    }
+
+    testWidgets('to turn app lock on is said, with a restart', (tester) async {
+      usePhone(tester);
+      final app = await TestApp.start(tester);
+      await app.pump(tester);
+      await _toSettings(tester);
+      await tester.tap(find.text('App lock'));
+      await tester.pump();
+      await _leave(tester);
+      await _comeBack(tester);
+      // Nothing is locked: app lock is not on yet.
+      expect(find.byType(NavigationBar), findsOneWidget);
+
+      await tester.tap(find.text('App lock'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('has not answered'), findsOneWidget);
+      await tester.tap(find.text('Restart arr-client'));
+      await tester.pumpAndSettle();
+      expect(app.deviceLock.restarted, 1);
+      expect(app.deviceLock.asked, hasLength(1));
+      expect((await app.services.preferences.read()).appLock, const AppLock());
+      await app.stop(tester);
+    });
+  });
+
   testWidgets('the lock screen is usable with large text', (tester) async {
     final semantics = tester.ensureSemantics();
     tester.platformDispatcher.textScaleFactorTestValue = 2;
@@ -703,6 +786,19 @@ void main() {
     semantics.dispose();
     await app.stop(tester);
   });
+}
+
+Future<void> _toSettings(WidgetTester tester) async {
+  await open(tester, 'More');
+  await tester.tap(find.text('Settings'));
+  await tester.pumpAndSettle();
+  await tester.scrollUntilVisible(
+    find.text('Export and import'),
+    100,
+    scrollable: find.byType(Scrollable).last,
+  );
+  await tester.ensureVisible(find.text('App lock'));
+  await tester.pumpAndSettle();
 }
 
 Future<void> _openBackup(WidgetTester tester) async {

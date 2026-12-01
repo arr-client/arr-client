@@ -231,8 +231,15 @@ final class AppServices {
   Future<void> _start() async {
     await profiles.ensureDefaultProfile();
     currentPreferences = await preferences.read();
+    // A change of app lock that was passed after the system had destroyed the
+    // app that asked.
+    final change = await lock.takePassedChange();
+    if (change != null) {
+      await preferences.setAppLock(change);
+      currentPreferences = await preferences.read();
+    }
     // Locked, if so set, before there is anything to show.
-    lock.start(currentPreferences.appLock);
+    lock.start(currentPreferences.appLock, passed: change != null);
     _watch = preferences.watch().listen(
       (value) {
         currentPreferences = value;

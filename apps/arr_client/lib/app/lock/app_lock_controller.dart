@@ -44,6 +44,11 @@ final class AppLockController extends ChangeNotifier {
   /// Whether an authentication is under way.
   bool get asking => _asking;
 
+  /// Whether the app is on screen with a question still unanswered, which the
+  /// system's own dialog or screen would cover. Seen otherwise, the answer may
+  /// never come.
+  bool get waiting => _asking && _foreground;
+
   /// How the last authentication of the current lock ended; null before one,
   /// and while asking.
   LockAnswer? get answer => _answer;
@@ -53,12 +58,13 @@ final class AppLockController extends ChangeNotifier {
   Future<void> get unlocked =>
       obscured ? (_waiting ??= Completer()).future : Future.value();
 
-  /// Takes the saved [setting] at the start of the app: locked, if on. Call
-  /// once, before anything of the app is shown.
-  void start(AppLock setting) {
+  /// Takes the saved [setting] at the start of the app: locked, if on, unless
+  /// the user has just [passed] authentication. Call once, before anything of
+  /// the app is shown.
+  void start(AppLock setting, {bool passed = false}) {
     _setting = setting;
-    _locked = setting.enabled;
-    _promptDue = setting.enabled;
+    _locked = setting.enabled && !passed;
+    _promptDue = _locked;
     unawaited(_protect(setting.enabled));
   }
 
@@ -94,7 +100,11 @@ final class AppLockController extends ChangeNotifier {
   Future<void> returned() async {
     _foreground = true;
     // What is being asked decides when it ends.
-    if (!_asking) await _decide();
+    if (_asking) {
+      _changed();
+    } else {
+      await _decide();
+    }
   }
 
   /// Whether the user should now be asked without having to say so: once for
@@ -107,16 +117,16 @@ final class AppLockController extends ChangeNotifier {
     return true;
   }
 
-  /// Asks the user to authenticate, to unlock the app or to change app lock.
+  /// Asks the user to authenticate, to unlock the app or to save [change].
   /// Passing unlocks. [LockAnswer.cancelled] if already asking.
-  Future<LockAnswer> authenticate(LockPrompt prompt) async {
+  Future<LockAnswer> authenticate(LockPrompt prompt, {AppLock? change}) async {
     if (_asking) return LockAnswer.cancelled;
     _asking = true;
     _answer = null;
     _changed();
     var answer = LockAnswer.failed;
     try {
-      answer = await _device.authenticate(prompt);
+      answer = await _device.authenticate(prompt, change: change);
     } catch (error) {
       _warn('Authentication could not be asked', error);
     }
@@ -136,11 +146,33 @@ final class AppLockController extends ChangeNotifier {
     return answer;
   }
 
+  /// See [DeviceLock.takePassedChange].
+  Future<AppLock?> takePassedChange() async {
+    try {
+      return await _device.takePassedChange();
+    } catch (error) {
+      _warn('An answer given before could not be read', error);
+      return null;
+    }
+  }
+
+  /// Starts the app again, which is the way out of a question that is never
+  /// answered. It unlocks nothing: with app lock on, the app starts locked.
+  Future<void> restart() async {
+    try {
+      await _device.restart();
+    } catch (error) {
+      _warn('The app could not be restarted', error);
+    }
+  }
+
   /// Removes the device's cover, once what may be seen is drawn.
   Future<void> uncover() async {
-    if (_away || !_foreground) return;
+    // Away and not asking: not yet decided what may be seen. While asking it
+    // is the lock's own screen, which must be in reach.
+    if (!_foreground || (_away && !_asking)) return;
     try {
-      await _device.uncover();
+      await _device.uncover(keepTime: _away);
     } catch (error) {
       _warn('The app lock cover could not be removed', error);
     }

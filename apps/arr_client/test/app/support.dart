@@ -76,11 +76,15 @@ class FakeDeviceLock implements DeviceLock {
 
   var uncovered = 0;
   var left = 0;
+  var restarted = 0;
+
+  /// A change passed before the app was started, handed out once.
+  AppLock? passedChange;
 
   void answer(LockAnswer answer) => _asking!.complete(answer);
 
   @override
-  Future<LockAnswer> authenticate(LockPrompt prompt) {
+  Future<LockAnswer> authenticate(LockPrompt prompt, {AppLock? change}) {
     asked.add(prompt);
     if (next case final answer?) return Future.value(answer);
     return (_asking = Completer()).future;
@@ -93,7 +97,17 @@ class FakeDeviceLock implements DeviceLock {
   Future<Duration?> awayFor() async => away;
 
   @override
-  Future<void> uncover() async => uncovered++;
+  Future<void> uncover({bool keepTime = false}) async => uncovered++;
+
+  @override
+  Future<AppLock?> takePassedChange() async {
+    final change = passedChange;
+    passedChange = null;
+    return change;
+  }
+
+  @override
+  Future<void> restart() async => restarted++;
 
   @override
   Future<void> leave() async => left++;
