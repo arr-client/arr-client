@@ -12,6 +12,10 @@
 | 2026-11-26 | Application id `io.github.arrclient.app` confirmed; register it for Android developer verification before the first pre-release |
 | 2026-11-26 | The first pre-release follows the release gate (T081) and a test by the owner on a phone |
 | 2026-11-26 | Android signing key created; its secrets are in the repository's `release` environment |
+| 2026-11-30 | CI runs on pull requests and the merge queue, not on `main` |
+| 2026-12-01 | The immediate search of an artist or author starts off every time it is added (T122) |
+| 2026-12-01 | Pull requests need no screenshots; one light and dark visual pass of all screens comes before the next release (T168) |
+| 2026-12-01 | A request that completes while its series is only partly available notifies the requester |
 
 ## Open
 

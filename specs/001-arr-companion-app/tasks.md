@@ -222,6 +222,7 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 - [ ] T165 Add F-Droid metadata in `fastlane/metadata/android/`
 - [ ] T166 Update the user guides in `docs/wiki/`
 - [ ] T167 Execute every quickstart.md scenario and finalize `docs/verification-matrix.md`
+- [ ] T168 Before the next release, check every screen in light and dark against `docs/standards/ui.md` and fix findings; record in `docs/release-checks.md`
 
 ## Dependencies
 
