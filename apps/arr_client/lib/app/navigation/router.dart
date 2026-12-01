@@ -14,6 +14,7 @@ import '../../features/onboarding/service_picker_screen.dart';
 import '../../features/search/add/add_screen.dart';
 import '../../features/search/add_request.dart';
 import '../../features/search/search_screen.dart';
+import '../../features/settings/about/about_screen.dart';
 import '../../features/settings/backup/backup_screen.dart';
 import '../../features/settings/diagnostics/diagnostic_log_screen.dart';
 import '../../features/settings/instances/instances_screen.dart';
@@ -112,8 +113,14 @@ GoRouter createRouter(ModuleRegistry modules) {
                             const DiagnosticLogScreen(),
                       ),
                       GoRoute(
-                        path: licensesPath,
-                        builder: (context, state) => const LicensesScreen(),
+                        path: aboutPath,
+                        builder: (context, state) => const AboutScreen(),
+                        routes: [
+                          GoRoute(
+                            path: licensesPath,
+                            builder: (context, state) => const LicensesScreen(),
+                          ),
+                        ],
                       ),
                     ],
                   ],

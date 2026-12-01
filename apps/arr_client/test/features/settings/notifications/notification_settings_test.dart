@@ -494,6 +494,12 @@ void main() {
     await _app.pump(tester);
     await open(tester, 'More');
     await _tap(tester, find.text('Settings'));
+    // Below the theme choices, out of sight at this text size and not built.
+    await tester.scrollUntilVisible(
+      find.text('Notifications'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await _tap(tester, find.text('Notifications'));
 
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));

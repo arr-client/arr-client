@@ -9,6 +9,7 @@ import 'package:ui/ui.dart';
 
 import '../src/l10n/generated/app_localizations.dart';
 import 'composition.dart';
+import 'dynamic_color_support.dart';
 import 'localization.dart';
 import 'navigation/router.dart';
 import 'providers.dart';
@@ -67,30 +68,33 @@ class _ArrClientAppState extends State<ArrClientApp> {
       builder: (context, ref, _) {
         final preferences = ref.watch(preferencesProvider);
         return DynamicColorBuilder(
-          builder: (light, dark) => MaterialApp.router(
-            theme: ArrTheme.light(
-              dynamicScheme: preferences.dynamicColor ? light : null,
-            ),
-            darkTheme: ArrTheme.dark(
-              dynamicScheme: preferences.dynamicColor ? dark : null,
-              trueBlack: preferences.trueBlack,
-            ),
-            themeMode: switch (preferences.themeMode) {
-              AppThemeMode.system => ThemeMode.system,
-              AppThemeMode.light => ThemeMode.light,
-              AppThemeMode.dark => ThemeMode.dark,
-            },
-            localizationsDelegates: appLocalizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            routerConfig: _router,
-            // Above the navigator, so that every screen is told.
-            builder: (context, child) => ThirdPartyArtworkScope(
-              allowed: preferences.loadThirdPartyArtwork,
-              child: DetailSlotScope(
-                builder: buildDetailSlot,
-                onRefresh: (item) =>
-                    ref.read(detailRefreshProvider(item).notifier).ask(),
-                child: child!,
+          builder: (light, dark) => DynamicColorSupport(
+            available: light != null && dark != null,
+            child: MaterialApp.router(
+              theme: ArrTheme.light(
+                dynamicScheme: preferences.dynamicColor ? light : null,
+              ),
+              darkTheme: ArrTheme.dark(
+                dynamicScheme: preferences.dynamicColor ? dark : null,
+                trueBlack: preferences.trueBlack,
+              ),
+              themeMode: switch (preferences.themeMode) {
+                AppThemeMode.system => ThemeMode.system,
+                AppThemeMode.light => ThemeMode.light,
+                AppThemeMode.dark => ThemeMode.dark,
+              },
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              routerConfig: _router,
+              // Above the navigator, so that every screen is told.
+              builder: (context, child) => ThirdPartyArtworkScope(
+                allowed: preferences.loadThirdPartyArtwork,
+                child: DetailSlotScope(
+                  builder: buildDetailSlot,
+                  onRefresh: (item) =>
+                      ref.read(detailRefreshProvider(item).notifier).ask(),
+                  child: child!,
+                ),
               ),
             ),
           ),
