@@ -9,7 +9,7 @@ void main() {
 
   Future<void> open(
     WidgetTester tester, {
-    double textScale = 1,
+    double? textScale = 1,
     Widget? options,
     bool destructive = true,
     bool readFirst = false,
@@ -205,6 +205,130 @@ void main() {
       options: Text([for (var i = 1; i <= 40; i++) 'Title $i'].join('\n')),
     );
 
+    expect(canConfirm(tester), isTrue);
+  });
+
+  final long = List.filled(20, 'Its saved data is deleted.').join(' ');
+  final names = Text([for (var i = 1; i <= 40; i++) 'Title $i'].join('\n'));
+
+  ScrollPosition position(WidgetTester tester) => tester
+      .state<ScrollableState>(
+        find
+            .descendant(
+              of: find.byType(AlertDialog),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      )
+      .position;
+
+  /// The view the consequence scrolls in.
+  Rect view(WidgetTester tester) =>
+      tester.getRect(find.byType(SingleChildScrollView).first);
+
+  /// Scrolls until [below] of the consequence is still under the view.
+  Future<void> scrollShortOfEnd(WidgetTester tester, double below) async {
+    final hidden = tester.getRect(find.text(long)).bottom - view(tester).bottom;
+    position(tester).jumpTo(position(tester).pixels + hidden - below);
+    await tester.pumpAndSettle();
+  }
+
+  /// Scrolls so that the end of the consequence is in the middle of the view.
+  Future<void> scrollToEnd(WidgetTester tester) async {
+    final past =
+        view(tester).center.dy - tester.getRect(find.text(long)).bottom;
+    position(tester).jumpTo(position(tester).pixels - past);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('does not take turning the screen for reading to the end', (
+    tester,
+  ) async {
+    usePhone(tester);
+    await open(
+      tester,
+      textScale: 2,
+      readFirst: true,
+      consequence: long,
+      options: names,
+    );
+    await scrollShortOfEnd(tester, 150);
+    expect(canConfirm(tester), isFalse);
+
+    // Wider, the consequence is shorter: all of it is now above the view.
+    tester.view.physicalSize = const Size(640, 360);
+    await tester.pumpAndSettle();
+
+    expect(tester.getRect(find.text(long)).bottom, lessThan(view(tester).top));
+    expect(canConfirm(tester), isFalse);
+
+    await scrollToEnd(tester);
+    expect(canConfirm(tester), isTrue);
+  });
+
+  /// The text size set on the device, which a test changes while the dialog is
+  /// open.
+  void setDeviceText(WidgetTester tester, double scale) {
+    tester.platformDispatcher.textScaleFactorTestValue = scale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  }
+
+  testWidgets('does not take smaller text for reading to the end', (
+    tester,
+  ) async {
+    usePhone(tester);
+    setDeviceText(tester, 2);
+    await open(
+      tester,
+      textScale: null,
+      readFirst: true,
+      consequence: long,
+      options: names,
+    );
+    await scrollShortOfEnd(tester, 150);
+
+    setDeviceText(tester, 1);
+    await tester.pumpAndSettle();
+
+    expect(tester.getRect(find.text(long)).bottom, lessThan(view(tester).top));
+    expect(canConfirm(tester), isFalse);
+
+    await scrollToEnd(tester);
+    expect(canConfirm(tester), isTrue);
+  });
+
+  testWidgets('sees the end that smaller text brings into view', (
+    tester,
+  ) async {
+    usePhone(tester);
+    final consequence = List.filled(6, 'Its saved data is deleted.').join(' ');
+    setDeviceText(tester, 2);
+    await open(
+      tester,
+      textScale: null,
+      readFirst: true,
+      consequence: consequence,
+    );
+    expect(canConfirm(tester), isFalse);
+
+    setDeviceText(tester, 1);
+    await tester.pumpAndSettle();
+
+    expectInSight(tester, consequence);
+    expect(canConfirm(tester), isTrue);
+  });
+
+  testWidgets('sees the end that a larger screen brings into view', (
+    tester,
+  ) async {
+    usePhone(tester);
+    await open(tester, textScale: 2, readFirst: true, consequence: long);
+    expect(canConfirm(tester), isFalse);
+
+    tester.view.physicalSize = const Size(1200, 1600);
+    await tester.pumpAndSettle();
+
+    expectInSight(tester, long);
     expect(canConfirm(tester), isTrue);
   });
 

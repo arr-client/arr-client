@@ -82,15 +82,27 @@ class _ConfirmDialogState extends State<_ConfirmDialog> {
     if (!mounted || _read || marker == null) return;
     final box = marker.findRenderObject()! as RenderBox;
     final position = Scrollable.of(marker).position;
-    final reveal = RenderAbstractViewport.of(box).getOffsetToReveal(box, 1);
+    final viewport = RenderAbstractViewport.of(box);
+    // Scrolled this far, the end is at the bottom of the view, and at the top.
+    // Further either way it is out of sight: below, or already past, as after
+    // the screen is turned.
+    final first = viewport.getOffsetToReveal(box, 1).offset;
+    final last = viewport.getOffsetToReveal(box, 0).offset;
     // Half a pixel for rounding.
-    if (position.pixels >= reveal.offset - 0.5) setState(() => _read = true);
+    if (position.viewportDimension > 0 &&
+        position.pixels >= first - 0.5 &&
+        position.pixels <= last + 0.5) {
+      setState(() => _read = true);
+    }
   }
 
   /// Looks once the frame is laid out.
   bool _lookLater() {
     if (!_read) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _look());
+      WidgetsBinding.instance
+        ..addPostFrameCallback((_) => _look())
+        // The change may be told after its frame, with no other one coming.
+        ..ensureVisualUpdate();
     }
     return false;
   }
@@ -100,8 +112,7 @@ class _ConfirmDialogState extends State<_ConfirmDialog> {
     final theme = Theme.of(context);
     final strings = UiLocalizations.of(context);
     final options = widget.options;
-    // Again whenever the screen or the text size changes.
-    MediaQuery.of(context);
+    // The first look: the consequence may be in sight as the dialog opens.
     _lookLater();
     final confirm = FilledButton(
       style: widget.destructive
@@ -113,6 +124,8 @@ class _ConfirmDialogState extends State<_ConfirmDialog> {
       onPressed: _read ? () => Navigator.pop(context, true) : null,
       child: Text(widget.confirmLabel),
     );
+    // Told of every change of layout that moves the end of a consequence too
+    // long for the view, as when the screen or the text size changes.
     return NotificationListener<ScrollMetricsNotification>(
       onNotification: (_) => _lookLater(),
       child: NotificationListener<ScrollNotification>(
