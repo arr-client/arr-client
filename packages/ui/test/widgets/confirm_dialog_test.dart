@@ -332,6 +332,28 @@ void main() {
     expect(canConfirm(tester), isTrue);
   });
 
+  // A change of layout is told after its frame. Other things often ask for the
+  // next one, so the test tells of a change while nothing else is going on.
+  testWidgets('asks for a frame to look in when told of a change', (
+    tester,
+  ) async {
+    usePhone(tester);
+    await open(tester, textScale: 2, readFirst: true, consequence: long);
+    expect(canConfirm(tester), isFalse);
+    expect(tester.binding.hasScheduledFrame, isFalse);
+
+    // Sent from just under the dialog's listener, past all within the dialog
+    // that would ask for a frame of its own.
+    final dialog = tester.element(find.byType(AlertDialog));
+    ScrollMetricsNotification(
+      metrics: position(tester),
+      context: dialog,
+    ).dispatch(dialog);
+
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('works at 200% text on a small screen', (tester) async {
     useSmallScreen(tester);
     final semantics = tester.ensureSemantics();
