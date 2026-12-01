@@ -132,38 +132,48 @@ class DetailModule extends FakeModule {
           kind: kind,
           remoteId: int.parse(id),
         );
-        final item = refTo(
-          MediaKind.values.byName(parameters['kind']!),
-          parameters['itemId']!,
-        );
-        return Scaffold(
-          appBar: AppBar(
-            actions: [
-              Builder(
-                builder: (context) => IconButton(
-                  icon: const Icon(Icons.refresh),
-                  tooltip: 'Refresh',
-                  onPressed: () => DetailSlotScope.refresh(context, item),
-                ),
+        var id = int.parse(parameters['itemId']!);
+        return StatefulBuilder(
+          builder: (context, setState) {
+            final item = refTo(
+              MediaKind.values.byName(parameters['kind']!),
+              '$id',
+            );
+            return Scaffold(
+              appBar: AppBar(
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.skip_next),
+                    tooltip: 'Next',
+                    onPressed: () => setState(() => id++),
+                  ),
+                  Builder(
+                    builder: (context) => IconButton(
+                      icon: const Icon(Icons.refresh),
+                      tooltip: 'Refresh',
+                      onPressed: () => DetailSlotScope.refresh(context, item),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-          body: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            children: [
-              DetailSlot(
-                DetailSlotName.subtitles,
-                item: item,
-                parent: switch (parameters['kind']) {
-                  'episode' => refTo(MediaKind.series, '5'),
-                  _ => null,
-                },
+              body: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                children: [
+                  DetailSlot(
+                    DetailSlotName.subtitles,
+                    item: item,
+                    parent: switch (parameters['kind']) {
+                      'episode' => refTo(MediaKind.series, '5'),
+                      _ => null,
+                    },
+                  ),
+                  // So that the slot can be scrolled well out of sight.
+                  const SizedBox(height: 3000),
+                  const Text('The end'),
+                ],
               ),
-              // So that the slot can be scrolled well out of sight.
-              const SizedBox(height: 3000),
-              const Text('The end'),
-            ],
-          ),
+            );
+          },
         );
       },
     ),
@@ -407,6 +417,84 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Retry'));
     await step(tester);
     expect(find.widgetWithText(TextButton, 'Retry'), findsNothing);
+    await app.stop(tester);
+  });
+
+  testWidgets('marks what is shown old while it is read again on return', (
+    tester,
+  ) async {
+    await start(tester);
+    bazarr.missing = const [SubtitleLanguage(code: 'fr')];
+    await open(tester, MediaKind.movie, 7);
+    await tester.tap(find.text(manage));
+    await step(tester);
+
+    bazarr.readGate = Completer<void>();
+    app.services.navigator.router!.pop();
+    await step(tester);
+
+    expect(find.text('Missing: fr'), findsOneWidget);
+    expect(find.byType(StaleNotice), findsOneWidget);
+    bazarr.readGate!.complete();
+    await step(tester);
+    expect(find.byType(StaleNotice), findsNothing);
+    await app.stop(tester);
+  });
+
+  testWidgets('does not read again when only the look of the page changes', (
+    tester,
+  ) async {
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await start(tester);
+    await open(tester, MediaKind.movie, 7);
+    Brightness shown() =>
+        Theme.of(tester.element(find.text(manage))).brightness;
+    expect(shown(), Brightness.light);
+
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    await step(tester);
+
+    expect(shown(), Brightness.dark);
+    expect(bazarr.reads, hasLength(1));
+    await app.stop(tester);
+  });
+
+  testWidgets('drops an answer that arrives after the page was left', (
+    tester,
+  ) async {
+    await start(tester);
+    bazarr.readGate = Completer<void>();
+    await open(tester, MediaKind.movie, 7);
+    app.services.navigator.router!.pop();
+    // The page is gone once its transition is over.
+    await step(tester);
+    await step(tester);
+    expect(find.byType(SubtitlesSlot, skipOffstage: false), findsNothing);
+
+    bazarr.readGate!.complete();
+    await step(tester);
+
+    expect(tester.takeException(), isNull);
+    await app.stop(tester);
+  });
+
+  testWidgets('starts afresh for another item in the same place', (
+    tester,
+  ) async {
+    await start(tester);
+    bazarr.missing = const [SubtitleLanguage(code: 'fr')];
+    await open(tester, MediaKind.movie, 7);
+
+    bazarr.missing = const [SubtitleLanguage(code: 'de')];
+    await tester.tap(find.byTooltip('Next'));
+    await step(tester);
+
+    expect(find.text('Missing: de'), findsOneWidget);
+    expect(find.text('Missing: fr'), findsNothing);
+    expect(bazarr.reads, const [
+      SubtitleMedia.movie(7),
+      SubtitleMedia.movie(8),
+    ]);
     await app.stop(tester);
   });
 
