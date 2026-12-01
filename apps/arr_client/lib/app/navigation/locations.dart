@@ -42,6 +42,9 @@ var _activityVisits = 0;
 /// The paths of the pages of Settings, relative to it.
 const notificationSettingsPath = 'notifications';
 const diagnosticLogPath = 'diagnostic-log';
+const aboutPath = 'about';
+
+/// Relative to the about page.
 const licensesPath = 'licenses';
 const backupPath = 'backup';
 
@@ -56,8 +59,11 @@ final diagnosticLogLocation =
 /// Where export and import are.
 final backupLocation = '${moreLocation(MoreEntry.settings)}/$backupPath';
 
+/// Where the about page is.
+final aboutLocation = '${moreLocation(MoreEntry.settings)}/$aboutPath';
+
 /// Where the licenses are.
-final licensesLocation = '${moreLocation(MoreEntry.settings)}/$licensesPath';
+final licensesLocation = '$aboutLocation/$licensesPath';
 
 /// The path of the calendar opened above another screen, with the optional
 /// query `tab`, so that back returns to that screen.

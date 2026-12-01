@@ -128,8 +128,8 @@ class _Change extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
       title: Text(switch (change.setting) {
         ImportedSetting.themeMode => strings.settingsTheme,
-        ImportedSetting.trueBlack => strings.importSettingTrueBlack,
-        ImportedSetting.dynamicColor => strings.importSettingDynamicColor,
+        ImportedSetting.trueBlack => strings.themeTrueBlack,
+        ImportedSetting.dynamicColor => strings.themeDynamicColor,
         ImportedSetting.loadThirdPartyArtwork => strings.thirdPartyArtwork,
       }),
       subtitle: Text(
