@@ -353,6 +353,10 @@ const _retryAfter = Duration(milliseconds: 20);
 /// connection keeps even reading from it. Opening reads the schema version,
 /// and a database that could not is of no further use. It blocks its thread,
 /// so the database is to have one of its own.
+///
+/// It gives up after [_lockWait] too, and an [AppDatabase] that then could not
+/// be opened stays unusable. That is accepted: the app says that it could not
+/// start, and its Retry makes a new one.
 void prepareConnection(CommonDatabase database) {
   // What opening itself waits, until `beforeOpen` shortens it.
   database.execute('PRAGMA busy_timeout = ${_lockWait.inMilliseconds}');
@@ -370,23 +374,6 @@ void prepareConnection(CommonDatabase database) {
   }
 }
 
-/// Runs [run] again, for as long as [_lockWait], if the other connection keeps
-/// it from the database.
-///
-/// The waiting is here and not SQLite's, which would block the thread, and is
-/// cut short by the signals of the Dart profiler.
-Future<T> _whileBusy<T>(Future<T> Function() run) async {
-  final waited = Stopwatch()..start();
-  while (true) {
-    try {
-      return await run();
-    } on Exception catch (error) {
-      if (!_isBusy(error) || waited.elapsed > _lockWait) rethrow;
-      await Future<void>.delayed(_retryAfter);
-    }
-  }
-}
-
 bool _isBusy(Exception error) {
   final cause = _thrown(error);
   // 5 is SQLITE_BUSY.
@@ -397,6 +384,33 @@ bool _isBusy(Exception error) {
 class _Turns {
   /// Completes when the last one asked for has ended; null while none is.
   Completer<void>? _last;
+
+  /// How long, all told, whoever had its turn has been refused.
+  Duration refused = Duration.zero;
+
+  /// Runs [run], whose turn it is, again while the other connection keeps it
+  /// from the database. It was asked for when [refused] was [since].
+  ///
+  /// It gives up once refusals have kept it waiting for [_lockWait] since then,
+  /// its own and those of what was ahead of it: a lock that is never given up
+  /// does not add up over the queue. It is always tried once. Time behind what
+  /// was not refused does not count, so a long transaction of this connection
+  /// leaves what follows it its whole wait.
+  ///
+  /// The waiting is here and not SQLite's, which would block the thread, and is
+  /// cut short by the signals of the Dart profiler.
+  Future<T> whileBusy<T>(Duration since, Future<T> Function() run) async {
+    while (true) {
+      final tried = Stopwatch()..start();
+      try {
+        return await run();
+      } on Exception catch (error) {
+        if (!_isBusy(error) || refused - since >= _lockWait) rethrow;
+        await Future<void>.delayed(_retryAfter);
+        refused += tried.elapsed;
+      }
+    }
+  }
 
   /// Completes when it is the caller's turn, with what ends it. Ending it again
   /// does nothing.
@@ -416,13 +430,17 @@ class _Turns {
 /// Has statements and transactions outside a transaction take turns, and
 /// repeats the one whose turn it is while the database is locked. A statement
 /// refused for that by itself has had no effect.
+///
+/// A read waits its turn too, also where SQLite would let it past a refused
+/// write, so that it sees what was written before it was asked for.
 class _WaitWhileBusy extends QueryInterceptor {
   final _turns = _Turns();
 
   Future<T> _inTurn<T>(Future<T> Function() run) async {
+    final since = _turns.refused;
     final end = await _turns.take();
     try {
-      return await _whileBusy(run);
+      return await _turns.whileBusy(since, run);
     } finally {
       end();
     }
@@ -482,6 +500,10 @@ class _WaitWhileBusy extends QueryInterceptor {
 
 /// A transaction that has its turn from before it begins until it has ended.
 /// Only its beginning is repeated: nothing in it is done twice.
+///
+/// A refused `COMMIT`, as while the other connection is reading, is not
+/// repeated either, and the transaction fails. SQLite waits for that only as
+/// long as its `busy_timeout`. The reads it can meet are short.
 class _TransactionInTurn extends TransactionExecutor {
   _TransactionInTurn(this._parent, this._turns);
 
@@ -499,9 +521,10 @@ class _TransactionInTurn extends TransactionExecutor {
   Future<bool> ensureOpen(QueryExecutorUser user) => _opened ??= _begin(user);
 
   Future<bool> _begin(QueryExecutorUser user) async {
+    final since = _turns.refused;
     final end = _end = await _turns.take();
     try {
-      return await _whileBusy(() async {
+      return await _turns.whileBusy(since, () async {
         // One that could not begin cannot be tried again.
         final transaction = _parent.beginTransaction();
         final opened = await transaction.ensureOpen(user);

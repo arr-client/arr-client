@@ -327,6 +327,31 @@ void main() {
         expect(await profiles(), ['batched']);
       });
 
+      // Never given up, so everything waits as long as it is let to.
+      test('what is asked behind a refused write waits no longer', () async {
+        final waited = Stopwatch()..start();
+        final first = expectLater(
+          setTheme(AppThemeMode.dark),
+          throwsA(anything),
+        );
+        // Allowed beside the other's write lock, once it has its turn.
+        final read = profiles();
+        final second = expectLater(
+          setTheme(AppThemeMode.light),
+          throwsA(anything),
+        );
+        final transaction = expectLater(
+          front.transaction(() => setTheme(AppThemeMode.light)),
+          throwsA(anything),
+        );
+
+        await Future.wait([first, second, transaction]);
+
+        expect(await read, isEmpty);
+        // Each by itself would be 5 s, and these three one after another 15.
+        expect(waited.elapsed, lessThan(const Duration(seconds: 9)));
+      });
+
       test('what waits is still done when the database is closed', () async {
         final first = setTheme(AppThemeMode.dark);
         final second = setTheme(AppThemeMode.light);
