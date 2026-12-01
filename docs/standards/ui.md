@@ -2,7 +2,7 @@
 
 The app should feel like a well-made Android app, not a template. Reviewers check pull requests with
 UI changes against this page. Screenshots are not asked of each pull request: all screens are checked in
-light and dark in one pass before a release.
+light and dark in one pass before the next release (T168).
 
 ## Foundation
 
