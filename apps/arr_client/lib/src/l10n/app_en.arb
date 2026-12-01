@@ -1148,6 +1148,8 @@
   "@libraryClearText": {"description": "Button that empties the title filter box."},
   "librarySort": "Sort",
   "@librarySort": {"description": "Button that chooses the order of the library."},
+  "libraryViewOptions": "View options",
+  "@libraryViewOptions": {"description": "Button of a narrow library toolbar that holds selecting, the filters, the layout and the order."},
   "librarySortTitle": "Title",
   "@librarySortTitle": {"description": "Order of the library."},
   "librarySortAdded": "Date added",

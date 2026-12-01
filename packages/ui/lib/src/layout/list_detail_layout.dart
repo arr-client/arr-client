@@ -29,12 +29,16 @@ class PaneItem {
 
 /// What the list of a [ListDetailLayout] can ask of it.
 class ListDetail {
-  const ListDetail._(this._state, this.shown);
+  const ListDetail._(this._state, this.shown, {required this.isSplit});
 
   final _ListDetailLayoutState _state;
 
   /// The id of the item whose detail is beside the list; null if none is.
   final Object? shown;
+
+  /// Whether a detail is beside the list, which then has only part of the
+  /// width.
+  final bool isSplit;
 
   /// Shows [item] beside the list. False where there is no room for that, and
   /// the caller opens its screen instead.
@@ -43,7 +47,11 @@ class ListDetail {
   /// The layout whose list [context] is in; null outside one.
   static ListDetail? of(BuildContext context) =>
       switch (context.dependOnInheritedWidgetOfExactType<_ListScope>()) {
-        final scope? => ListDetail._(scope.state, scope.shown),
+        final scope? => ListDetail._(
+          scope.state,
+          scope.shown,
+          isSplit: scope.isSplit,
+        ),
         null => null,
       };
 }
@@ -252,6 +260,7 @@ class _ListDetailLayoutState extends State<ListDetailLayout> {
             removeRight: _split && !rtl,
             child: _ListScope(
               state: this,
+              isSplit: _split,
               shown: _split ? item?.id : null,
               hidden: listHidden,
               child: widget.list,
@@ -292,20 +301,25 @@ class _ListDetailLayoutState extends State<ListDetailLayout> {
       NotificationListener<NavigationNotification>(
         onNotification: (_) => true,
         child: HeroControllerScope.none(
-          child: Navigator(
-            key: _navigator,
-            onDidRemovePage: _removed,
-            pages: [
-              _PanePage(
-                key: const ValueKey('placeholder'),
-                child: Material(child: widget.placeholder),
-              ),
-              if (item != null)
+          // A navigator takes the focus when it is made, and the placeholder
+          // has nothing for the focus to move on to.
+          child: ExcludeFocus(
+            excluding: item == null,
+            child: Navigator(
+              key: _navigator,
+              onDidRemovePage: _removed,
+              pages: [
                 _PanePage(
-                  key: ValueKey(item.id),
-                  child: Builder(builder: item.builder),
+                  key: const ValueKey('placeholder'),
+                  child: Material(child: widget.placeholder),
                 ),
-            ],
+                if (item != null)
+                  _PanePage(
+                    key: ValueKey(item.id),
+                    child: Builder(builder: item.builder),
+                  ),
+              ],
+            ),
           ),
         ),
       );
@@ -362,6 +376,9 @@ class _PanePage extends Page<void> {
   @override
   Route<void> createRoute(BuildContext context) => PageRouteBuilder<void>(
     settings: this,
+    // The focus stays where it is, in the list; Tab goes on into the page.
+    // Menus and dialogs opened from the page still take it.
+    requestFocus: false,
     transitionDuration: Duration.zero,
     reverseTransitionDuration: Duration.zero,
     // From the settings, so that a rebuilt page is shown.
@@ -373,12 +390,14 @@ class _PanePage extends Page<void> {
 class _ListScope extends InheritedWidget {
   const _ListScope({
     required this.state,
+    required this.isSplit,
     required this.shown,
     required this.hidden,
     required super.child,
   });
 
   final _ListDetailLayoutState state;
+  final bool isSplit;
   final Object? shown;
 
   /// Whether the detail is in the list's place.
@@ -386,7 +405,9 @@ class _ListScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(_ListScope oldWidget) =>
-      shown != oldWidget.shown || hidden != oldWidget.hidden;
+      isSplit != oldWidget.isSplit ||
+      shown != oldWidget.shown ||
+      hidden != oldWidget.hidden;
 }
 
 /// Back in a list: while [active], it calls [onBack] instead of leaving, and

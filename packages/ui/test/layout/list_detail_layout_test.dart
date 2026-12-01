@@ -25,6 +25,7 @@ class _ListState extends State<_List> {
   @override
   Widget build(BuildContext context) {
     final panes = ListDetail.of(context);
+    _split = panes?.isSplit;
     return ListBack(
       active: _selecting,
       onBack: () => setState(() => _selecting = false),
@@ -58,6 +59,9 @@ class _ListState extends State<_List> {
   }
 }
 
+/// Whether [_List] was last told that a detail is beside it.
+bool? _split;
+
 /// What [_Detail] screens were last told about being covered.
 final _current = <int, bool>{};
 
@@ -70,7 +74,17 @@ class _Detail extends StatelessWidget {
   Widget build(BuildContext context) => RouteCurrentListener(
     onChanged: (current) => _current[id] = current,
     child: Scaffold(
-      appBar: AppBar(title: Text('Detail $id')),
+      appBar: AppBar(
+        title: Text('Detail $id'),
+        actions: [
+          PopupMenuButton<int>(
+            tooltip: 'Menu',
+            itemBuilder: (_) => [
+              const PopupMenuItem(value: 1, child: Text('Entry')),
+            ],
+          ),
+        ],
+      ),
       body: const TextField(decoration: InputDecoration(labelText: 'Note')),
     ),
   );
@@ -82,6 +96,9 @@ void _size(WidgetTester tester, Size size) {
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 }
+
+/// What has the keyboard's focus.
+Element? _focus() => FocusManager.instance.primaryFocus?.context as Element?;
 
 /// What the system was last told about who handles back.
 List<bool> _recordBackHandling(WidgetTester tester) {
@@ -192,7 +209,10 @@ void main() {
   });
 
   testWidgets('narrower, an item opens as a page', (tester) async {
+    await _pump(tester);
+    expect(_split, isTrue);
     await _pump(tester, size: _phone);
+    expect(_split, isFalse);
     expect(find.text('Nothing chosen'), findsNothing);
 
     await _tap(tester, 'Item 1');
@@ -312,6 +332,74 @@ void main() {
     await _backGesture(tester);
 
     expect(find.text('Nothing chosen'), findsOneWidget);
+  });
+
+  testWidgets('Tab moves on with nothing chosen', (tester) async {
+    await _pump(tester);
+
+    final reached = <Element>{};
+    for (var i = 0; i < 8; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      reached.add(_focus()!);
+    }
+
+    // The filter, the button and both items.
+    expect(reached, hasLength(4));
+  });
+
+  testWidgets('Tab moves on after a detail that had the focus is closed', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await _tap(tester, 'Item 1');
+    await tester.tap(find.widgetWithText(TextField, 'Note'));
+    await tester.pumpAndSettle();
+
+    await _back(tester);
+
+    final reached = <Element>{};
+    for (var i = 0; i < 8; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      reached.add(_focus()!);
+    }
+    expect(reached, hasLength(4));
+  });
+
+  testWidgets('widening and choosing leave the focus where it is', (
+    tester,
+  ) async {
+    await _pump(tester, size: _phone);
+    await tester.tap(find.widgetWithText(TextField, 'Filter'));
+    await tester.pumpAndSettle();
+    final filter = _focus();
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    tester.view.physicalSize = _tablet;
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nothing chosen'), findsOneWidget);
+    expect(_focus(), filter);
+    expect(tester.testTextInput.isVisible, isTrue);
+    await _tap(tester, 'Item 1');
+    expect(_focus(), filter);
+  });
+
+  testWidgets('a menu of the detail takes the focus', (tester) async {
+    await _pump(tester);
+    await _tap(tester, 'Item 1');
+
+    await tester.tap(find.byTooltip('Menu'));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+
+    // Chosen by keyboard, which closes it.
+    expect(find.text('Entry'), findsNothing);
+    expect(find.text('Detail 1'), findsOneWidget);
   });
 
   testWidgets('what can no longer be shown is closed', (tester) async {

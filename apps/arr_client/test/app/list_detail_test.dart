@@ -107,6 +107,35 @@ Future<void> _resize(WidgetTester tester, Size size) async {
   await step(tester);
 }
 
+/// Whether the keyboard's focus is on or inside one of what [finder] finds.
+bool _focused(Finder finder) {
+  final focused = FocusManager.instance.primaryFocus?.context as Element?;
+  if (focused == null) return false;
+  final targets = finder.evaluate().toSet();
+  var inside = targets.contains(focused);
+  focused.visitAncestorElements((ancestor) {
+    inside = inside || targets.contains(ancestor);
+    return !inside;
+  });
+  return inside;
+}
+
+/// The names of [places] that the focus reaches by pressing Tab.
+Future<Set<String>> _tabThrough(
+  WidgetTester tester,
+  Map<String, Finder> places,
+) async {
+  final reached = <String>{};
+  for (var i = 0; i < 40; i++) {
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    for (final MapEntry(key: name, value: finder) in places.entries) {
+      if (_focused(finder)) reached.add(name);
+    }
+  }
+  return reached;
+}
+
 /// What the system was last told about who handles back.
 List<bool> _recordBackHandling(WidgetTester tester) {
   final told = <bool>[];
@@ -255,7 +284,9 @@ void main() {
     await _choose(tester, 'Library');
     await _tap(tester, find.text('Film 1'));
 
-    await _tap(tester, find.byIcon(Icons.filter_list));
+    // The list beside the film is narrow: its buttons are in a menu.
+    await _tap(tester, find.byTooltip('View options'));
+    await _tap(tester, find.text('Filters'));
     expect(find.byType(BottomSheet), findsOneWidget);
     await _back(tester);
 
@@ -348,6 +379,110 @@ void main() {
 
     expect(find.byType(QueueDetailsScreen), findsNothing);
     expect(find.byType(Tab), findsNWidgets(2));
+    await _app.stop(tester);
+  });
+
+  // 640 dp with the test font leaves the list what 600 dp does on a device.
+  for (final width in [640.0, 800.0]) {
+    testWidgets('the filter box has room to type in at $width dp', (
+      tester,
+    ) async {
+      await _start(tester, Size(width, 800));
+      await _choose(tester, 'Library');
+      expect(find.text('Choose an item to see its details'), findsOneWidget);
+
+      expect(tester.getSize(find.byType(TextField)).width, greaterThan(140));
+      expect(tester.takeException(), isNull);
+      await _app.stop(tester);
+    });
+  }
+
+  testWidgets('beside a pane, what the toolbar offers is in its menu', (
+    tester,
+  ) async {
+    await _start(tester, const Size(640, 800));
+    await _choose(tester, 'Library');
+    Future<void> choose(String entry) async {
+      await _tap(tester, find.byTooltip('View options'));
+      await _tap(tester, find.text(entry));
+    }
+
+    await choose('Show as list');
+    expect(find.byType(LibraryListTile), findsNWidgets(2));
+
+    await choose('Year');
+    await _tap(tester, find.byTooltip('View options'));
+    expect(
+      tester
+          .widget<CheckedPopupMenuItem<Object>>(
+            find.widgetWithText(CheckedPopupMenuItem<Object>, 'Year'),
+          )
+          .checked,
+      isTrue,
+    );
+    await _back(tester);
+
+    await choose('Filters');
+    expect(find.byType(BottomSheet), findsOneWidget);
+    await _back(tester);
+
+    await choose('Select titles');
+    expect(find.byType(SelectionBar), findsOneWidget);
+    await _app.stop(tester);
+  });
+
+  for (final (destination, content) in [
+    ('Library', find.byType(LibraryGridTile)),
+    ('Activity', find.widgetWithText(ListTile, 'Queued.Release')),
+  ]) {
+    testWidgets('Tab moves through $destination with nothing chosen', (
+      tester,
+    ) async {
+      await _start(tester);
+      await _choose(tester, destination);
+
+      final reached = await _tabThrough(tester, {
+        'list': content,
+        'tabs': find.byType(TabBar),
+        'rail': find.byType(NavigationRail),
+      });
+
+      expect(reached, {'list', 'tabs', 'rail'});
+      await _app.stop(tester);
+    });
+  }
+
+  testWidgets('Tab goes into the film beside the list and out again', (
+    tester,
+  ) async {
+    await _start(tester);
+    await _choose(tester, 'Activity');
+    await _tap(tester, find.text('Queued.Release'));
+
+    final reached = await _tabThrough(tester, {
+      'detail': find.byType(QueueDetailsScreen),
+      'list': find.widgetWithText(ListTile, 'Queued.Release'),
+      'rail': find.byType(NavigationRail),
+    });
+
+    expect(reached, {'detail', 'list', 'rail'});
+    await _app.stop(tester);
+  });
+
+  testWidgets('widening keeps the filter box focused and the keyboard up', (
+    tester,
+  ) async {
+    await _start(tester, _phone);
+    await _choose(tester, 'Library');
+    await _tap(tester, find.byType(TextField));
+    expect(_focused(find.byType(TextField)), isTrue);
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    await _resize(tester, const Size(800, 400));
+
+    expect(find.text('Choose an item to see its details'), findsOneWidget);
+    expect(_focused(find.byType(TextField)), isTrue);
+    expect(tester.testTextInput.isVisible, isTrue);
     await _app.stop(tester);
   });
 
