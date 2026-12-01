@@ -59,18 +59,19 @@ class _IssueRow extends StatelessWidget {
     final strings = SeerrLocalizations.of(context);
     final theme = Theme.of(context);
     final reporter = serverText(issue.createdBy.name);
-    return InkWell(
-      onTap: () => unawaited(
-        context.push<void>(
-          ModuleRoute(
-            instanceId: source.instanceId,
-            path: issuePattern.replaceFirst(':issueId', '${issue.id}'),
-          ).location,
+    // What is read and what is tapped are one thing.
+    return MergeSemantics(
+      child: InkWell(
+        onTap: () => unawaited(
+          context.push<void>(
+            ModuleRoute(
+              instanceId: source.instanceId,
+              path: issuePattern.replaceFirst(':issueId', '${issue.id}'),
+            ).location,
+          ),
         ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: MergeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

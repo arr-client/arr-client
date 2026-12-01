@@ -23,7 +23,7 @@ import 'send_change.dart';
 /// story 9, scenario 4.
 ///
 /// It must be below a Riverpod `ProviderScope`.
-class RequestsScreen extends ConsumerWidget {
+class RequestsScreen extends ConsumerStatefulWidget {
   /// Creates the screen of [source].
   const RequestsScreen({required this.source, super.key});
 
@@ -31,62 +31,22 @@ class RequestsScreen extends ConsumerWidget {
   final SeerrSource source;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final strings = SeerrLocalizations.of(context);
-    final state = ref.watch(requestListProvider(source));
-    return ListingScaffold<MediaRequest>(
-      title: strings.requestsTitle,
-      state: state,
-      controller: ref.read(requestListProvider(source).notifier),
-      emptyMessage: strings.requestsNone,
-      row: (listing, request, {required isStale}) => _RequestRow(
-        key: ValueKey(request.id),
-        source: source,
-        listing: listing,
-        request: request,
-        isStale: isStale,
-      ),
-    );
-  }
+  ConsumerState<RequestsScreen> createState() => _RequestsScreenState();
 }
 
 /// What can be done about a request.
 enum _Change { approve, decline, retry, delete }
 
-class _RequestRow extends ConsumerStatefulWidget {
-  const _RequestRow({
-    required this.source,
-    required this.listing,
-    required this.request,
-    required this.isStale,
-    super.key,
-  });
-
-  final SeerrSource source;
-  final Listing<MediaRequest> listing;
-  final MediaRequest request;
-  final bool isStale;
-
-  @override
-  ConsumerState<_RequestRow> createState() => _RequestRowState();
-}
-
-class _RequestRowState extends ConsumerState<_RequestRow> {
-  DiscoveryTitle? get _title => widget.listing.titles[widget.request.titleRef];
-
-  // Names the title, also where it could not be read.
-  String _name(SeerrLocalizations strings) =>
-      _title?.title ??
-      strings.unnamedTitle(
-        mediaTypeLabel(strings, widget.request.titleRef.mediaType),
-        '${widget.request.titleRef.tmdbId}',
-      );
-
-  Future<void> _change(_Change change) async {
+class _RequestsScreenState extends ConsumerState<RequestsScreen> {
+  // Here and not in a row: the list is read again while a confirmation is
+  // open, and a row that moves is built anew.
+  Future<void> _change(
+    MediaRequest request,
+    String name,
+    _Change change,
+  ) async {
     final strings = SeerrLocalizations.of(context);
     final source = widget.source;
-    final request = widget.request;
-    final name = _name(strings);
     // What cannot be taken back is confirmed first.
     if (change == _Change.decline || change == _Change.delete) {
       final delete = change == _Change.delete;
@@ -94,9 +54,11 @@ class _RequestRowState extends ConsumerState<_RequestRow> {
       final confirmed = await showConfirmDialog(
         context,
         title: delete ? strings.deleteTitle : strings.declineTitle,
+        // One title can have several requests, also of one user.
         target: [
           name,
           if (request.is4k) strings.variant4k,
+          ?_seasonsOf(strings, request),
           if (requester != null) strings.requestedBy(requester),
         ].join(' · '),
         consequence: delete
@@ -141,22 +103,80 @@ class _RequestRowState extends ConsumerState<_RequestRow> {
   @override
   Widget build(BuildContext context) {
     final strings = SeerrLocalizations.of(context);
+    final source = widget.source;
+    final state = ref.watch(requestListProvider(source));
+    return ListingScaffold<MediaRequest>(
+      title: strings.requestsTitle,
+      state: state,
+      controller: ref.read(requestListProvider(source).notifier),
+      emptyMessage: strings.requestsNone,
+      row: (listing, request, {required isStale}) => _RequestRow(
+        key: ValueKey(request.id),
+        source: source,
+        listing: listing,
+        request: request,
+        isStale: isStale,
+        onChange: _change,
+      ),
+    );
+  }
+}
+
+// The seasons that [request] asks for, in words; null for none.
+String? _seasonsOf(SeerrLocalizations strings, MediaRequest request) {
+  if (request.seasons.isEmpty) return null;
+  final seasons = [...request.seasons]..sort();
+  return strings.seasonList(
+    seasons.length,
+    [for (final number in seasons) number == 0 ? strings.specials : '$number']
+        .join(', '),
+  );
+}
+
+class _RequestRow extends ConsumerWidget {
+  const _RequestRow({
+    required this.source,
+    required this.listing,
+    required this.request,
+    required this.isStale,
+    required this.onChange,
+    super.key,
+  });
+
+  final SeerrSource source;
+  final Listing<MediaRequest> listing;
+  final MediaRequest request;
+  final bool isStale;
+
+  /// Asks for a change of the request, whose title is [name].
+  final Future<void> Function(MediaRequest request, String name, _Change change)
+  onChange;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = SeerrLocalizations.of(context);
     final theme = Theme.of(context);
-    final request = widget.request;
-    final title = _title;
-    final user = widget.listing.user;
+    final title = listing.titles[request.titleRef];
+    // Names the title, also where it could not be read.
+    final name =
+        title?.title ??
+        strings.unnamedTitle(
+          mediaTypeLabel(strings, request.titleRef.mediaType),
+          '${request.titleRef.tmdbId}',
+        );
+    final user = listing.user;
     final sending =
         ref.watch(manageSendsProvider)[(
-          instanceId: widget.source.instanceId,
+          instanceId: source.instanceId,
           kind: ChangeKind.request,
           target: request.id,
         )] ==
         SendMark.sending;
 
     Widget button(_Change change, String label) => TextButton(
-      onPressed: widget.isStale || sending
+      onPressed: isStale || sending
           ? null
-          : () => unawaited(_change(change)),
+          : () => unawaited(onChange(request, name, change)),
       child: Text(label),
     );
     final actions = [
@@ -172,30 +192,30 @@ class _RequestRowState extends ConsumerState<_RequestRow> {
       ],
     ];
 
-    final seasons = [...request.seasons]..sort();
     final requester = serverText(request.requestedBy.name);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          InkWell(
-            onTap: () => unawaited(
-              context.push<void>(
-                ModuleRoute(
-                  instanceId: widget.source.instanceId,
-                  path: titleRefPath(titlePattern, request.titleRef),
-                ).location,
+          // What is read and what is tapped are one thing.
+          MergeSemantics(
+            child: InkWell(
+              onTap: () => unawaited(
+                context.push<void>(
+                  ModuleRoute(
+                    instanceId: source.instanceId,
+                    path: titleRefPath(titlePattern, request.titleRef),
+                  ).location,
+                ),
               ),
-            ),
-            child: MergeSemantics(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (title != null) ...[
                     TitlePoster(
                       title: title,
-                      artwork: widget.source.artwork,
+                      artwork: source.artwork,
                       width: 56,
                     ),
                     const SizedBox(width: 12),
@@ -204,10 +224,7 @@ class _RequestRowState extends ConsumerState<_RequestRow> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          _name(strings),
-                          style: theme.textTheme.titleMedium,
-                        ),
+                        Text(name, style: theme.textTheme.titleMedium),
                         Text(
                           [
                             mediaTypeLabel(strings, request.titleRef.mediaType),
@@ -215,16 +232,8 @@ class _RequestRowState extends ConsumerState<_RequestRow> {
                             if (request.is4k) strings.variant4k,
                           ].join(' · '),
                         ),
-                        if (seasons.isNotEmpty)
-                          Text(
-                            strings.seasonList(
-                              seasons.length,
-                              [
-                                for (final number in seasons)
-                                  number == 0 ? strings.specials : '$number',
-                              ].join(', '),
-                            ),
-                          ),
+                        if (_seasonsOf(strings, request) case final seasons?)
+                          Text(seasons),
                         if (requester != null)
                           Text(strings.requestedBy(requester)),
                         if (requestStatusLabel(strings, request.status)

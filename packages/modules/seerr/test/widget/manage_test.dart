@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:core/core.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
@@ -103,6 +104,16 @@ Finder _textButton(String label) => find.widgetWithText(TextButton, label);
 
 bool _pressable(WidgetTester tester, Finder finder) =>
     tester.widget<ButtonStyleButton>(finder).onPressed != null;
+
+/// Pumps for a while: what shows a change on its way never settles.
+Future<void> _pumpAWhile(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+/// Two requests by one user: [_request] 10 for Metropolis, 11 for Nosferatu.
+List<Object?> _two() => [_request(10), _request(11, tmdbId: 20)];
 
 List<String> _writes(FakeSeerr server) => [
   for (final request in server.writes)
@@ -250,6 +261,147 @@ void main() {
         expect(_writes(server), [write]);
       });
     }
+
+    for (final (name, meanwhile) in [
+      ('a row above it goes', [_request(11, tmdbId: 20)]),
+      ('a new request comes first', [_request(12), ..._two()]),
+    ]) {
+      testWidgets('sends a confirmed delete though $name', (tester) async {
+        final server = _server(requests: _two())
+          ..set('DELETE api/v1/request/11', answered(204, ''))
+          ..held['POST api/v1/request/10/approve'] = Completer<void>();
+        await open(tester, server);
+        await tester.tap(_textButton('Approve').first);
+        await tester.pump();
+        await tester.tap(_textButton('Delete').at(1));
+        await _pumpAWhile(tester);
+
+        // The list is read again under the dialog.
+        server.set('GET api/v1/request', _page(meanwhile));
+        server.held['POST api/v1/request/10/approve']!.complete();
+        await tester.pumpAndSettle();
+        await tapOn(tester, filledButton('Delete request'));
+
+        expect(_writes(server), [
+          'POST api/v1/request/10/approve',
+          'DELETE api/v1/request/11',
+        ]);
+      });
+    }
+
+    testWidgets('names the seasons in a confirmation', (tester) async {
+      final server = _server(
+        requests: [
+          {
+            ..._request(10),
+            'seasons': [
+              {'seasonNumber': 2},
+              {'seasonNumber': 0},
+            ],
+          },
+        ],
+      );
+      await open(tester, server);
+
+      for (final (label, confirm) in [
+        ('Decline', 'Decline request'),
+        ('Delete', 'Delete request'),
+      ]) {
+        await tapOn(tester, _textButton(label));
+        expect(
+          find.text('Metropolis · Seasons Specials, 2 · Requested by User 2'),
+          findsOneWidget,
+          reason: confirm,
+        );
+        await tapOn(tester, find.text('Cancel'));
+      }
+    });
+
+    testWidgets('sends one change for two taps in a frame', (tester) async {
+      final server = _server()
+        ..held['POST api/v1/request/10/approve'] = Completer<void>();
+      await open(tester, server);
+
+      // The button has had no frame to turn off.
+      await tester.tap(_textButton('Approve'));
+      await tester.tap(_textButton('Approve'));
+      await _pumpAWhile(tester);
+      server.held['POST api/v1/request/10/approve']!.complete();
+      await tester.pumpAndSettle();
+
+      expect(_writes(server), ['POST api/v1/request/10/approve']);
+    });
+
+    testWidgets('keeps a change on its way over leaving the screen', (
+      tester,
+    ) async {
+      final server = _server()
+        ..held['POST api/v1/request/10/approve'] = Completer<void>();
+      final router = await openSeerr(tester, server);
+      unawaited(router.push('/instances/i1/seerr/requests'));
+      await tester.pumpAndSettle();
+      await tester.tap(_textButton('Approve'));
+      await tester.pump();
+
+      router.pop();
+      await _pumpAWhile(tester);
+      expect(find.text('Metropolis'), findsNothing);
+      unawaited(router.push('/instances/i1/seerr/requests'));
+      await _pumpAWhile(tester);
+
+      for (final label in ['Approve', 'Decline', 'Delete']) {
+        expect(_pressable(tester, _textButton(label)), isFalse, reason: label);
+      }
+      server.held['POST api/v1/request/10/approve']!.complete();
+      await tester.pumpAndSettle();
+      expect(_writes(server), ['POST api/v1/request/10/approve']);
+      expect(_pressable(tester, _textButton('Approve')), isTrue);
+    });
+
+    testWidgets('reads the list again after a title is requested', (
+      tester,
+    ) async {
+      final server = _server()
+        ..set(
+          'GET api/v1/movie/20',
+          json(_movie(20, 'Nosferatu')..remove('mediaInfo')),
+        )
+        ..set(
+          'POST api/v1/request',
+          answered(201, fixture('request_created_movie')),
+        );
+      final router = await openSeerr(tester, server, at: 'seerr/requests');
+      unawaited(
+        router.push('/instances/i1/seerr/titles/movie/20/request?is4k=false'),
+      );
+      await tester.pumpAndSettle();
+      server.set('GET api/v1/request', _page(_two()));
+
+      // The screen goes back to the list by itself.
+      await tapOn(tester, filledButton('Request movie'));
+
+      expect(find.text('Nosferatu'), findsOneWidget);
+    });
+
+    testWidgets('keeps what it has when the next page fails', (tester) async {
+      final server = _server()
+        ..set('GET api/v1/request', _page([_request(10)], pages: 2));
+      await open(tester, server);
+      server.set('GET api/v1/request', unsent(const Unreachable()));
+
+      await tapOn(tester, find.text('Show more'));
+
+      expect(find.text('Metropolis'), findsOneWidget);
+      expect(find.textContaining('did not answer'), findsOneWidget);
+      expect(find.byType(StaleNotice), findsNothing);
+      server.set(
+        'GET api/v1/request',
+        _page([_request(11, tmdbId: 20)], pages: 2),
+      );
+      await tapOn(tester, find.text('Show more'));
+      expect(find.text('Nosferatu'), findsOneWidget);
+      expect(find.textContaining('did not answer'), findsNothing);
+    });
 
     testWidgets('says that a change was refused', (tester) async {
       final server = _server()
@@ -448,6 +600,49 @@ void main() {
       expect(server.reads('issue/4'), hasLength(2));
     });
 
+    testWidgets('sends one comment for two taps in a frame', (tester) async {
+      final server = _server()
+        ..held['POST api/v1/issue/4/comment'] = Completer<void>();
+      await openSeerr(tester, server, at: 'seerr/issues/4');
+      await tester.enterText(find.byType(TextField), 'Once');
+      await tester.pump();
+
+      await tester.tap(filledButton('Add comment'));
+      await tester.tap(filledButton('Add comment'));
+      await tester.pump();
+      server.held['POST api/v1/issue/4/comment']!.complete();
+      await tester.pumpAndSettle();
+
+      expect(server.writes, hasLength(1));
+    });
+
+    testWidgets('keeps a comment on its way over leaving the screen', (
+      tester,
+    ) async {
+      final server = _server()
+        ..held['POST api/v1/issue/4/comment'] = Completer<void>();
+      final router = await openSeerr(tester, server, at: 'seerr/issues');
+      unawaited(router.push('/instances/i1/seerr/issues/4'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Once');
+      await tester.pump();
+      await tester.tap(filledButton('Add comment'));
+      await tester.pump();
+
+      router.pop();
+      await tester.pumpAndSettle();
+      unawaited(router.push('/instances/i1/seerr/issues/4'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Twice');
+      await tester.pump();
+
+      expect(filledEnabled(tester, 'Sending comment'), isFalse);
+      server.held['POST api/v1/issue/4/comment']!.complete();
+      await tester.pumpAndSettle();
+      expect(server.writes, hasLength(1));
+      expect(filledEnabled(tester, 'Add comment'), isTrue);
+    });
+
     testWidgets('asks before sending a comment again', (tester) async {
       final server = _server()
         ..set('POST api/v1/issue/4/comment', unsent(const OutcomeUnknown()));
@@ -552,6 +747,58 @@ void main() {
       );
     });
   });
+
+  for (final path in [
+    'seerr/discover',
+    'seerr/requests',
+    'seerr/issues',
+    'seerr/issues/4',
+    'seerr/titles/movie/19/issue',
+  ]) {
+    testWidgets('names everything that can be tapped on $path', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final server = _server()
+        ..set(
+          'GET api/v1/discover/trending',
+          json({
+            'page': 1,
+            'totalPages': 1,
+            'results': [
+              {..._movie(19, 'Metropolis'), 'mediaType': 'movie'},
+            ],
+          }),
+        );
+
+      await openSeerr(tester, server, at: path);
+
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      semantics.dispose();
+    });
+  }
+
+  for (final path in ['seerr/discover', 'seerr/requests', 'seerr/issues']) {
+    testWidgets('a row of $path is one thing to read and tap', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final server = _server()
+        ..set(
+          'GET api/v1/discover/trending',
+          json({
+            'page': 1,
+            'totalPages': 1,
+            'results': [
+              {..._movie(19, 'Metropolis'), 'mediaType': 'movie'},
+            ],
+          }),
+        );
+
+      await openSeerr(tester, server, at: path);
+
+      final row = tester.getSemantics(find.text('Metropolis'));
+      expect(row.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      expect(row.label, contains('Metropolis'));
+      semantics.dispose();
+    });
+  }
 
   for (final brightness in Brightness.values) {
     testWidgets('fits a narrow screen with large text, $brightness', (
