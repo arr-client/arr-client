@@ -19,6 +19,7 @@ import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'certificates.dart';
 import 'fake_server.dart';
@@ -34,10 +35,15 @@ final strings = lookupAppLocalizations(const Locale('en'));
 
 /// One test of the running app. It starts with nothing saved and leaves nothing
 /// behind.
+///
+/// With [inAppData] the app stores where the installed app does, which is where
+/// code that the test does not start itself looks, such as the background
+/// check. The test then fails rather than touch what is already there.
 void appTest(
   String description,
   Future<void> Function(AppHarness app) body, {
   Duration timeout = const Duration(minutes: 3),
+  bool inAppData = false,
 }) {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   // A tap that lands elsewhere fails there, not at a later wait.
@@ -45,10 +51,16 @@ void appTest(
   testWidgets(description, (tester) async {
     // No soft keyboard, whose coming and going would move what is tapped.
     tester.testTextInput.register();
-    final app = AppHarness._(
-      tester,
-      await Directory.systemTemp.createTemp('integration'),
-    );
+    final Directory directory;
+    if (inAppData) {
+      directory = await getApplicationSupportDirectory();
+      if (await File('${directory.path}/$_database').exists()) {
+        fail('The app on this device has data: uninstall it first');
+      }
+    } else {
+      directory = await Directory.systemTemp.createTemp('integration');
+    }
+    final app = AppHarness._(tester, directory, inAppData: inAppData);
     try {
       await app.start();
       await body(app);
@@ -58,13 +70,19 @@ void appTest(
   }, timeout: Timeout(timeout));
 }
 
+/// The file startOnDevice keeps the database in.
+const _database = 'arr_client.sqlite';
+
 class AppHarness {
-  AppHarness._(this.tester, this._directory);
+  AppHarness._(this.tester, this._directory, {required this._inAppData});
 
   final WidgetTester tester;
 
   /// Where the database and the artwork of this test are.
   final Directory _directory;
+
+  /// Whether that is the app's own, of which only the database is the test's.
+  final bool _inAppData;
 
   /// The device's key store, which remembers what to erase after the test.
   final secrets = _RecordingSecrets();
@@ -121,7 +139,18 @@ class AppHarness {
         await server.close();
       }
       await secrets.erase();
-      await _directory.delete(recursive: true);
+      if (_inAppData) {
+        // The database and what SQLite keeps beside it.
+        await for (final file in _directory.list()) {
+          if (file.uri.pathSegments.last.startsWith(_database)) {
+            await file.delete();
+          }
+        }
+        final cache = Directory('${_directory.path}/cache');
+        if (await cache.exists()) await cache.delete(recursive: true);
+      } else {
+        await _directory.delete(recursive: true);
+      }
     }
   }
 

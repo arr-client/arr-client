@@ -3,10 +3,13 @@
 Usage: integration_shard.py INDEX TOTAL, with INDEX from 0. Every shard sorts the same files and
 takes each TOTAL-th one, so that the shards together run every file once and a new file needs no
 list to be added to. A shard with nothing to run fails, as does one that does not run all it has.
+Each file is run by integration_host.py, which does for a test what it cannot do from inside the
+app. With several devices connected, ANDROID_SERIAL names the one to use.
 """
 import pathlib
-import subprocess
 import sys
+
+import integration_host
 
 APP = pathlib.Path(__file__).resolve().parents[2] / "apps/arr_client"
 
@@ -28,7 +31,7 @@ def main(args, app=APP):
     # One file per run: in a single run the files after the first fail to start the Dart
     # Development Service.
     for position, file in enumerate(files):
-        if subprocess.run(["flutter", "test", file], cwd=app, stdin=subprocess.DEVNULL).returncode:
+        if integration_host.run(integration_host.test_command(file), cwd=app):
             print(f"Failed: {file}. Not run: {' '.join(files[position + 1:]) or 'none'}")
             return 1
     return 0
