@@ -92,6 +92,9 @@ void main() {
     await tester.tap(find.text('First'));
     await tester.pumpAndSettle();
 
+    // The one album is not named as the group is.
+    expect(find.textContaining(RegExp('^Album · ')), findsOneWidget);
+    expect(find.textContaining('Albums · '), findsNothing);
     expect(find.text('1. Song 1'), findsOneWidget);
     expect(find.text('4:42'), findsOneWidget);
     expect(find.textContaining('MP3-320'), findsNWidgets(3));

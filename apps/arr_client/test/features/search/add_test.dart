@@ -21,6 +21,9 @@ class _Server {
 
   final MediaKind kind;
 
+  /// What it can be asked to add, where that is more than [kind].
+  Set<MediaKind>? kinds;
+
   /// What the instance has, as `find` reports it.
   int? held;
 
@@ -76,7 +79,7 @@ class _Lookup implements LookupProvider {
       ItemRef(instanceId: instanceId, kind: server.kind, remoteId: id);
 
   @override
-  Set<MediaKind> get itemKinds => {server.kind};
+  Set<MediaKind> get itemKinds => server.kinds ?? {server.kind};
 
   @override
   ServiceResult<List<AddCandidate>> lookup(String term) async => const Ok([]);
@@ -525,6 +528,80 @@ void main() {
       await add.stop(tester);
     });
   }
+
+  for (final (single, whole) in [
+    (MediaKind.album, MediaKind.artist),
+    (MediaKind.book, MediaKind.author),
+  ]) {
+    testWidgets('a search chosen for one ${single.name} is not carried to an '
+        '${whole.name}', (tester) async {
+      final add = await _Add.start(
+        tester,
+        films: [],
+        others: ['Server'],
+        otherKind: single,
+      );
+      add['Server'].kinds = {single, whole};
+      await add.open(tester, add.candidate(searched: ['Server'], kind: single));
+      await _openSheet(tester);
+      await _choose(tester, 'Any', 'HD');
+      await _send(tester, 'Server');
+      expect(add['Server'].added.single.$2.searchNow, isTrue);
+      expect((await add.remembered(tester, 'Server'))?.searchNow, isTrue);
+      add.app.services.navigator.router!.pop();
+      await tester.pumpAndSettle();
+
+      await add.open(tester, add.candidate(searched: ['Server'], kind: whole));
+      await _openSheet(tester);
+      // The other choices are still those of last time.
+      expect(find.text('HD'), findsOneWidget);
+      await _send(tester, 'Server');
+
+      final (candidate, choices) = add['Server'].added.last;
+      expect(candidate.kind, whole);
+      expect(choices.searchNow, isFalse);
+      expect(choices.qualityProfileId, 4);
+      await add.stop(tester);
+    });
+  }
+
+  testWidgets('a search chosen for an artist is not preselected for the next', (
+    tester,
+  ) async {
+    final add = await _Add.start(
+      tester,
+      films: [],
+      others: ['Music'],
+      otherKind: MediaKind.artist,
+    );
+    var saved = false;
+    unawaited(
+      add.app.services.preferences
+          .saveLastAddChoices(
+            add.ids['Music']!,
+            const AddChoices(
+              rootFolderId: 2,
+              qualityProfileId: 4,
+              monitorOptionId: 'second',
+              searchNow: true,
+            ),
+          )
+          .then((_) => saved = true),
+    );
+    await settle(tester, until: () => saved);
+    await add.open(
+      tester,
+      add.candidate(searched: ['Music'], kind: MediaKind.artist),
+    );
+    await _openSheet(tester);
+    await _send(tester, 'Music');
+
+    final (_, choices) = add['Music'].added.single;
+    expect(choices.searchNow, isFalse);
+    expect(choices.rootFolderId, 2);
+    expect(choices.monitorOptionId, 'second');
+    await add.stop(tester);
+  });
 
   testWidgets('an instance that has it offers to open it; another takes it', (
     tester,

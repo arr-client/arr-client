@@ -48,9 +48,13 @@ Future<void> markEventFailed(
     ].join('\n'),
     consequence: [
       strings.historyMarkFailedConsequence,
-      // The grabs of one download can be several episodes. A movie's is one.
-      if (shared && event.itemRef?.kind == MediaKind.episode)
-        strings.historyMarkFailedShared,
+      // The server marks every grab of the download: those can be several
+      // episodes, albums or books. A movie's is one.
+      if (shared)
+        if (event.itemRef?.kind
+            case final kind? &&
+                (MediaKind.episode || MediaKind.album || MediaKind.book))
+          strings.historyMarkFailedShared(kind.name),
     ].join('\n\n'),
     confirmLabel: strings.historyMarkFailed,
   );
