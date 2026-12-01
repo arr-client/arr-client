@@ -70,8 +70,12 @@ class FakeDocuments implements SetupDocuments {
   /// What either throws, if anything.
   Exception? failure;
 
+  /// A save under way waits for this.
+  Completer<void>? saving;
+
   @override
   Future<bool> save(String name, Uint8List bytes) async {
+    await saving?.future;
     if (failure case final failure?) throw failure;
     if (accepts) saved[name] = bytes;
     return accepts;

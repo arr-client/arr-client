@@ -203,8 +203,9 @@ final class AppServices {
   /// Notifications: permission, subscriptions and taps.
   late final NotificationService notifications;
 
-  /// Exports and imports the setup.
-  late final SetupBackup backup;
+  /// Exports and imports the setup. A test may stand another in for it, to
+  /// have it answer what the real one rarely or never does.
+  late SetupBackup backup;
 
   /// The preferences as last read.
   var currentPreferences = const Preferences();

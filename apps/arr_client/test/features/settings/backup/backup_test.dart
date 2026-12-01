@@ -131,6 +131,51 @@ Future<void> _choose(WidgetTester tester, TestApp app, Uint8List file) async {
 Future<Instance> _saved(TestApp app, String id) async =>
     (await app.services.profiles.instance(id))!;
 
+/// Reads and previews as [_real] does, and refuses to import once [gate]
+/// completes.
+class _RefusingBackup implements SetupBackup {
+  _RefusingBackup(this._real, this.problem);
+
+  final SetupBackup _real;
+
+  final BackupProblem problem;
+
+  final gate = Completer<void>();
+
+  @override
+  Future<Result<SetupFile, BackupProblem>> read(
+    List<int> bytes, {
+    String? passphrase,
+  }) => _real.read(bytes, passphrase: passphrase);
+
+  @override
+  Future<Result<ImportPreview, BackupProblem>> preview(SetupFile file) =>
+      _real.preview(file);
+
+  @override
+  Future<Result<Uint8List, BackupProblem>> export({String? passphrase}) =>
+      _real.export(passphrase: passphrase);
+
+  @override
+  Future<Result<void, BackupProblem>> apply(ImportPreview preview) async {
+    await gate.future;
+    return Err(problem);
+  }
+}
+
+/// Chooses More on the bottom bar, which removes the screens above it, while
+/// something turns that never settles.
+Future<void> _leave(WidgetTester tester) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.text('More'),
+    ),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+}
+
 void main() {
   // A tap that misses must not pass for one that did nothing.
   setUpAll(() => WidgetController.hitTestWarningShouldBeFatal = true);
@@ -219,6 +264,39 @@ void main() {
       );
       await app.stop(tester);
     });
+  });
+
+  group('an export whose screen was removed says', () {
+    for (final (outcome, failure, message) in [
+      ('that it was saved', null, 'Setup exported'),
+      (
+        'that it failed',
+        PlatformException(code: 'failed'),
+        'The setup could not be exported. Try again.',
+      ),
+    ]) {
+      testWidgets(outcome, (tester) async {
+        final app = await _backup(tester);
+        await _tap(tester, find.text('Export setup'));
+        app.documents
+          ..saving = Completer<void>()
+          ..failure = failure;
+        await tester.tap(_button('Export'));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+
+        await _leave(tester);
+        expect(find.text('Include sign-in details'), findsNothing);
+        app.documents.saving!.complete();
+        await tester.pumpAndSettle();
+
+        expect(find.widgetWithText(SnackBar, message), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        // The page chosen instead is not taken off with it.
+        expect(find.text('Settings'), findsOneWidget);
+        await app.stop(tester);
+      });
+    }
   });
 
   group('import', () {
@@ -615,6 +693,50 @@ void main() {
         expect((await _saved(app, id)).url.host, 'elsewhere.invalid');
         await app.stop(tester);
       });
+    });
+
+    group('a refusal after the screen was removed says', () {
+      for (final (outcome, problem, message) in [
+        (
+          'that the setup changed',
+          BackupProblem.outdatedPreview,
+          'Your setup changed after the preview. Nothing was imported. Choose '
+              'the file again.',
+        ),
+        // The real import answers no other, but its type allows it.
+        (
+          'why',
+          BackupProblem.unreadableRecord,
+          'Something saved on this device cannot be read, so the file cannot '
+              'be compared with it. Nothing was imported.',
+        ),
+      ]) {
+        testWidgets(outcome, (tester) async {
+          final app = await _backup(tester);
+          final refusing = _RefusingBackup(app.services.backup, problem);
+          app.services.backup = refusing;
+          await _choose(
+            tester,
+            app,
+            _file(profileId: _uuid(1), [
+              _instance(_uuid(2), 'Films', _uuid(1)),
+            ]),
+          );
+          await _tap(tester, _button('Import'));
+          await tester.tap(_confirm('Import'));
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+
+          await _leave(tester);
+          expect(find.text('Nothing changes until you confirm.'), findsNothing);
+          refusing.gate.complete();
+          await tester.pumpAndSettle();
+
+          expect(find.widgetWithText(SnackBar, message), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          await app.stop(tester);
+        });
+      }
     });
 
     testWidgets('lists settings, new records, suffixed names and what is '
