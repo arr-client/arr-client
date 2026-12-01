@@ -2,11 +2,19 @@ package io.github.arrclient.app
 
 import android.content.Intent
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterActivityLaunchConfigs.BackgroundMode
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private var documents: SetupDocuments? = null
+
+    // The activity is exported, so another app can start it with extras of its choosing. Neither a
+    // route to open nor a window mode is taken from them: the app takes no links from outside
+    // (research R19), and a window mode that Flutter does not know stops the app from starting.
+    override fun getInitialRoute(): String? = null
+
+    override fun getBackgroundMode(): BackgroundMode = BackgroundMode.opaque
 
     @Deprecated("FlutterActivity has no activity result API")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
