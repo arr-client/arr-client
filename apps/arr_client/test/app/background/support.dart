@@ -18,6 +18,16 @@ class FakeNotifications implements DeviceNotifications {
   final shown = <ShownNotification>[];
   var initialized = 0;
 
+  /// What the user answers when asked; without it nothing changes.
+  bool? answer;
+
+  /// What asking throws, if anything.
+  Exception? requestFailure;
+
+  /// How often the user was asked, and the system settings opened.
+  var requests = 0;
+  var settingsOpened = 0;
+
   void Function(String payload)? _onTap;
 
   /// Taps a notification while the app runs.
@@ -41,10 +51,14 @@ class FakeNotifications implements DeviceNotifications {
   Future<bool> allowed() async => isAllowed;
 
   @override
-  Future<bool> requestPermission() async => isAllowed;
+  Future<bool> requestPermission() async {
+    requests++;
+    if (requestFailure case final failure?) throw failure;
+    return isAllowed = answer ?? isAllowed;
+  }
 
   @override
-  Future<void> openSettings() async {}
+  Future<void> openSettings() async => settingsOpened++;
 
   @override
   Future<void> show(ShownNotification notification) async =>

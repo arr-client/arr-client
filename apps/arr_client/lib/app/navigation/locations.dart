@@ -40,9 +40,14 @@ String activityLocation(String tab) => Uri(
 var _activityVisits = 0;
 
 /// The paths of the pages of Settings, relative to it.
+const notificationSettingsPath = 'notifications';
 const diagnosticLogPath = 'diagnostic-log';
 const licensesPath = 'licenses';
 const backupPath = 'backup';
+
+/// Where the notification settings are.
+final notificationSettingsLocation =
+    '${moreLocation(MoreEntry.settings)}/$notificationSettingsPath';
 
 /// Where the diagnostic log is.
 final diagnosticLogLocation =

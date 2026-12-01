@@ -19,6 +19,7 @@ import '../../features/settings/diagnostics/diagnostic_log_screen.dart';
 import '../../features/settings/instances/instances_screen.dart';
 import '../../features/settings/instances/links.dart';
 import '../../features/settings/licenses_screen.dart';
+import '../../features/settings/notifications/notification_settings_screen.dart';
 import '../../features/settings/profiles/profiles_screen.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../background/notification_open_page.dart';
@@ -99,6 +100,11 @@ GoRouter createRouter(ModuleRegistry modules) {
                       GoRoute(
                         path: backupPath,
                         builder: (context, state) => const BackupScreen(),
+                      ),
+                      GoRoute(
+                        path: notificationSettingsPath,
+                        builder: (context, state) =>
+                            const NotificationSettingsScreen(),
                       ),
                       GoRoute(
                         path: diagnosticLogPath,
