@@ -30,6 +30,7 @@ export 'src/instances/instance_link_type.dart';
 export 'src/instances/instance_rules.dart'
     show
         excludesBasicAuth,
+        isOtherOrigin,
         isSubtitleTarget,
         isValidHeaderName,
         isValidInstanceUrl;

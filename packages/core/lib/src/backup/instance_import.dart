@@ -10,9 +10,14 @@ final class InstanceImport {
     required this.nameInFile,
     required this.action,
     required this.url,
+    required this.hasCredential,
+    required this.hasStoredCredential,
+    this.previousName,
     this.previousUrl,
     this.certPin,
     this.customCa,
+    this.previousCertPin,
+    this.previousCustomCa,
   });
 
   /// The instance's id.
@@ -30,6 +35,10 @@ final class InstanceImport {
   /// Whether it is added or replaces one.
   final ImportAction action;
 
+  /// The name of the instance saved now that this replaces, or null if it is
+  /// added. The file may give it another.
+  final String? previousName;
+
   /// The address it will have.
   final Uri url;
 
@@ -41,4 +50,18 @@ final class InstanceImport {
 
   /// The certificate authority the file would make the app trust, PEM.
   final String? customCa;
+
+  /// The certificate fingerprint trusted now, if the instance is replaced.
+  final String? previousCertPin;
+
+  /// The certificate authority trusted now, if the instance is replaced, PEM.
+  final String? previousCustomCa;
+
+  /// Whether the file carries sign-in details, which are then used in place of
+  /// any saved here.
+  final bool hasCredential;
+
+  /// Whether sign-in details are saved now for the instance this replaces.
+  /// False for one that is added: what is left under its id is not used.
+  final bool hasStoredCredential;
 }

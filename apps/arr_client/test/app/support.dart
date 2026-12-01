@@ -4,12 +4,14 @@ library;
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:arr_client/app/app.dart';
 import 'package:arr_client/app/background/device_notifications.dart';
 import 'package:arr_client/app/background/periodic_check.dart';
 import 'package:arr_client/app/composition.dart';
 import 'package:arr_client/app/platform/text_sharer.dart';
+import 'package:arr_client/features/settings/backup/setup_documents.dart';
 import 'package:core/core.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +22,12 @@ import 'fake_library.dart';
 class MemorySecrets implements SecretStore {
   final values = <String, String>{};
 
+  /// A delete under way waits for this.
+  Completer<void>? deleting;
+
+  /// What deleting throws, if anything.
+  Exception? deleteFailure;
+
   @override
   Future<String?> read(String key) async => values[key];
 
@@ -27,7 +35,11 @@ class MemorySecrets implements SecretStore {
   Future<void> write(String key, String value) async => values[key] = value;
 
   @override
-  Future<void> delete(String key) async => values.remove(key);
+  Future<void> delete(String key) async {
+    await deleting?.future;
+    if (deleteFailure case final failure?) throw failure;
+    values.remove(key);
+  }
 }
 
 /// Keeps what would have gone to the share sheet.
@@ -41,6 +53,38 @@ class FakeSharer implements TextSharer {
   Future<void> share(String text) async {
     if (failure case final failure?) throw failure;
     shared.add(text);
+  }
+}
+
+/// Setup files kept in memory instead of where the user puts them.
+class FakeDocuments implements SetupDocuments {
+  /// What was saved, by name.
+  final saved = <String, Uint8List>{};
+
+  /// What the user chooses next; null is nothing.
+  Uint8List? chosen;
+
+  /// Whether the user chooses a place to save to.
+  var accepts = true;
+
+  /// What either throws, if anything.
+  Exception? failure;
+
+  /// A save under way waits for this.
+  Completer<void>? saving;
+
+  @override
+  Future<bool> save(String name, Uint8List bytes) async {
+    await saving?.future;
+    if (failure case final failure?) throw failure;
+    if (accepts) saved[name] = bytes;
+    return accepts;
+  }
+
+  @override
+  Future<Uint8List?> open() async {
+    if (failure case final failure?) throw failure;
+    return chosen;
   }
 }
 
@@ -241,11 +285,15 @@ final downloads = FakeModule(
 
 /// A running app without a device.
 class TestApp {
-  TestApp._(this.services, this.sharer);
+  TestApp._(this.services, this.sharer, this.documents, this.secrets);
 
   final AppServices services;
 
   final FakeSharer sharer;
+
+  final FakeDocuments documents;
+
+  final MemorySecrets secrets;
 
   static Future<TestApp> start(
     WidgetTester tester, {
@@ -256,10 +304,13 @@ class TestApp {
     PeriodicCheck periodicCheck = const NoPeriodicCheck(),
   }) async {
     final sharer = FakeSharer();
+    final documents = FakeDocuments();
+    final secrets = MemorySecrets();
     final services = await AppServices.start(
       sharer: sharer,
+      documents: documents,
       database: NativeDatabase.memory(),
-      secrets: MemorySecrets(),
+      secrets: secrets,
       connectivity: FakeConnectivity(),
       localNetwork: localNetwork ?? FakePermission(),
       cacheDirectory:
@@ -268,7 +319,7 @@ class TestApp {
       notifications: notifications,
       periodicCheck: periodicCheck,
     );
-    return TestApp._(services, sharer);
+    return TestApp._(services, sharer, documents, secrets);
   }
 
   Future<String> get activeProfile async =>

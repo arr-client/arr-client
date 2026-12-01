@@ -42,10 +42,14 @@ var _activityVisits = 0;
 /// The paths of the pages of Settings, relative to it.
 const diagnosticLogPath = 'diagnostic-log';
 const licensesPath = 'licenses';
+const backupPath = 'backup';
 
 /// Where the diagnostic log is.
 final diagnosticLogLocation =
     '${moreLocation(MoreEntry.settings)}/$diagnosticLogPath';
+
+/// Where export and import are.
+final backupLocation = '${moreLocation(MoreEntry.settings)}/$backupPath';
 
 /// Where the licenses are.
 final licensesLocation = '${moreLocation(MoreEntry.settings)}/$licensesPath';
