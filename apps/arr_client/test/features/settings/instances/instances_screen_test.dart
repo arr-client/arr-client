@@ -51,7 +51,81 @@ List<String> shown(WidgetTester tester) => [
     (tile.title! as Text).data!,
 ];
 
+/// Damages the stored row of [id] so that it cannot be read.
+Future<void> damage(TestApp app, String id) async {
+  await app.services.database.customStatement(
+    "UPDATE instances SET auth_kind = 'x' WHERE id = ?",
+    [id],
+  );
+  // Written past drift, which therefore tells nobody.
+  app.services.database.markTablesUpdated(app.services.database.allTables);
+  await app.services.registry.refresh();
+}
+
 void main() {
+  testWidgets('shows a service that cannot be read, which can be removed', (
+    tester,
+  ) async {
+    final (app, ids) = await openList(tester, ['Films', 'Shows']);
+    await damage(app, ids.last);
+    await tester.pumpAndSettle();
+
+    expect(shown(tester), ['Films', 'Shows']);
+    expect(find.textContaining('cannot be read'), findsOneWidget);
+    // The others can still be changed.
+    await choose(tester, 'Films', 'Disable');
+    expect(await savedNames(app), ['Films']);
+    expect((await saved(app)).single.enabled, isFalse);
+
+    await tester.tap(find.byTooltip('Options for Shows'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit'), findsNothing);
+    expect(find.text('Disable'), findsNothing);
+    await tester.tap(find.text('Remove'));
+    await tester.pumpAndSettle();
+    // Nothing goes before the user has said so.
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(app.secrets.values, contains('cred/${ids.last}'));
+
+    await choose(tester, 'Shows', 'Remove');
+    await tester.tap(find.text('Remove service'));
+    await tester.pumpAndSettle();
+
+    expect(shown(tester), ['Films']);
+    expect(find.textContaining('cannot be read'), findsNothing);
+    expect(app.secrets.values.keys, ['cred/${ids.first}']);
+    await app.stop(tester);
+  });
+
+  testWidgets('shows one that cannot be read when it is the only one', (
+    tester,
+  ) async {
+    final (app, ids) = await openList(tester, ['Films']);
+    await damage(app, ids.single);
+    await tester.pumpAndSettle();
+
+    expect(find.text('This profile has no services.'), findsNothing);
+    expect(shown(tester), ['Films']);
+    await app.stop(tester);
+  });
+
+  testWidgets('does not suggest the name of one that cannot be read', (
+    tester,
+  ) async {
+    final (app, ids) = await openList(tester, ['movies']);
+    await damage(app, ids.single);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Add service'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('movies'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('movies 2'), findsOneWidget);
+    await app.stop(tester);
+  });
+
   testWidgets('says when the profile has no service, and offers to add one', (
     tester,
   ) async {

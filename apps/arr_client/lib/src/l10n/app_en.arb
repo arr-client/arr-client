@@ -1304,6 +1304,8 @@
   "@bulkSearchDismiss": {"description": "Button that removes the finished progress of searches."},
   "noServicesInProfile": "This profile has no services.",
   "@noServicesInProfile": { "description": "Empty state of the list of services." },
+  "serviceUnreadable": "This saved service cannot be read. It is not used, a copy of the profile leaves it out, and no backup can be made while it is here. You can remove it and add it again.",
+  "@serviceUnreadable": { "description": "Under the name of a saved service whose stored data is damaged, in the list of services." },
   "serviceOptions": "Options for {name}",
   "@serviceOptions": {
     "description": "Button that opens the menu of a service in the list.",

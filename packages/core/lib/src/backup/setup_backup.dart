@@ -363,10 +363,8 @@ class SetupBackup {
   Future<T> _readable<T>(Future<T> Function() read) async {
     try {
       return await read();
-    } on FormatException {
-      throw const _Unreadable();
-    } on ArgumentError {
-      // An unknown name of an enum.
+    } catch (error) {
+      if (!isDamagedValue(error)) rethrow;
       throw const _Unreadable();
     }
   }
@@ -463,14 +461,15 @@ class SetupBackup {
   }) async {
     final table = _database.instances;
     // These columns alone, as one bad value fails a whole read of rows.
+    final name = storedBytes(table.name);
     final query = _database.selectOnly(table)
-      ..addColumns([table.id, table.profileId, table.name]);
+      ..addColumns([table.id, table.profileId, name]);
     final names = [
       for (final row in await query.get())
         (
           id: row.read(table.id)!,
           profileId: row.read(table.profileId)!,
-          name: row.read(table.name)!,
+          name: textOf(row.read(name)!),
         ),
     ];
     final local = {for (final one in names) one.id};
@@ -486,9 +485,8 @@ class SetupBackup {
         Uri.parse(row.url);
         replaced[row.id] = row;
       }
-    } on FormatException {
-      return const Err(BackupProblem.unreadableRecord);
-    } on ArgumentError {
+    } catch (error) {
+      if (!isDamagedValue(error)) rethrow;
       return const Err(BackupProblem.unreadableRecord);
     }
 
@@ -628,11 +626,12 @@ class SetupBackup {
     for (final profileId in {
       for (final one in content.instances) one.profileId,
     }) {
+      final sortOrder = storedNumber(table.sortOrder);
       final query = _database.selectOnly(table)
-        ..addColumns([table.sortOrder])
+        ..addColumns([sortOrder])
         ..where(table.profileId.equals(profileId));
       positions[profileId] = _after([
-        for (final row in await query.get()) row.read(table.sortOrder)!,
+        for (final row in await query.get()) row.read(sortOrder)!,
       ]);
     }
     final order = [for (var i = 0; i < content.instances.length; i++) i];

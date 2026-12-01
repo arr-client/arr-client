@@ -23,6 +23,31 @@ import '../models/media_kind.dart';
 
 part 'database.g.dart';
 
+/// Whether [error] is what reading a stored value that cannot be understood
+/// throws, as in a damaged database. A failure of the database itself is not.
+bool isDamagedValue(Object error) {
+  final cause = _thrown(error);
+  // An ArgumentError is an unknown name of an enum.
+  return cause is FormatException || cause is ArgumentError;
+}
+
+/// What was thrown: a database in another isolate wraps it.
+Object _thrown(Object error) =>
+    error is DriftRemoteException ? error.remoteCause : error;
+
+/// A text column as the bytes stored, which a damaged value cannot fail to be
+/// read as, unlike text that is not UTF-8. Read them with [textOf].
+Expression<Uint8List> storedBytes(Expression<String> column) =>
+    column.cast<Uint8List>(DriftSqlType.blob);
+
+/// The text of [bytes], with a mark for what is none.
+String textOf(Uint8List bytes) => utf8.decode(bytes, allowMalformed: true);
+
+/// A number column as whatever number SQLite makes of what is stored, so that
+/// a damaged value cannot fail the read.
+Expression<int> storedNumber(Expression<int> column) =>
+    column.cast<int>(DriftSqlType.int);
+
 /// Stores a list of ids as a JSON array, which SQL can search with `json_each`.
 class IdListConverter extends TypeConverter<List<int>, String> {
   /// Creates an [IdListConverter].
@@ -330,8 +355,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   static bool _isBusy(Exception error) {
-    // Wrapped where the database runs in another isolate.
-    final cause = error is DriftRemoteException ? error.remoteCause : error;
+    final cause = _thrown(error);
     // 5 is SQLITE_BUSY.
     return cause is SqliteException && cause.resultCode == 5;
   }

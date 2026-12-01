@@ -170,6 +170,32 @@ void main() {
     await app.stop(tester);
   });
 
+  testWidgets('another replaces a linked service that cannot be read', (
+    tester,
+  ) async {
+    final app = await start(tester);
+    final bad = await app.add(_films, 'Damaged');
+    final films = await app.add(_films, 'Films');
+    final subs = await app.add(_subs, 'Subs');
+    await openServices(tester, app);
+    await openLinks(tester, 'Subs');
+    await choose(tester, radio(bad));
+    await app.services.database.customStatement(
+      "UPDATE instances SET auth_kind = 'x' WHERE id = ?",
+      [bad],
+    );
+    // Written past drift, which therefore tells nobody.
+    app.services.database.markTablesUpdated(app.services.database.allTables);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Damaged'), findsNothing);
+    await choose(tester, radio(films));
+
+    expect(chosen(tester), [films]);
+    expect(await linked(app, subs), {films});
+    await app.stop(tester);
+  });
+
   testWidgets('renaming or disabling keeps the links', (tester) async {
     final app = await start(tester);
     final films = await app.add(_films, 'Films');

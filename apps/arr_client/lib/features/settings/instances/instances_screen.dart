@@ -1,5 +1,5 @@
 /// The services of the active profile (spec story 1): add, edit, rename,
-/// reorder, disable and remove.
+/// reorder, disable and remove. One that cannot be read can only be removed.
 library;
 
 import 'dart:async';
@@ -44,12 +44,14 @@ class InstancesScreen extends ConsumerWidget {
         label: Text(strings.addService),
       ),
       body: switch (saved) {
-        AsyncData(value: final active?) when active.instances.isNotEmpty =>
+        AsyncData(value: final active?)
+            when active.instances.isNotEmpty || active.unreadable.isNotEmpty =>
           _InstanceList(
             // Another profile's list starts over.
             key: ValueKey(active.profile.id),
             profile: active.profile,
             instances: active.instances,
+            unreadable: active.unreadable,
           ),
         AsyncData() => StateMessage(
           icon: Icons.dns_outlined,
@@ -76,11 +78,13 @@ class _InstanceList extends ConsumerStatefulWidget {
   const _InstanceList({
     required this.profile,
     required this.instances,
+    required this.unreadable,
     super.key,
   });
 
   final Profile profile;
   final List<Instance> instances;
+  final List<UnreadableInstance> unreadable;
 
   @override
   ConsumerState<_InstanceList> createState() => _InstanceListState();
@@ -108,6 +112,13 @@ class _InstanceListState extends ConsumerState<_InstanceList> {
       padding: const EdgeInsets.only(bottom: 88),
       itemCount: instances.length,
       onReorderItem: _move,
+      footer: widget.unreadable.isEmpty
+          ? null
+          : Column(
+              children: [
+                for (final one in widget.unreadable) _unreadableTile(one),
+              ],
+            ),
       itemBuilder: (context, index) => _tile(
         context,
         index,
@@ -219,6 +230,26 @@ class _InstanceListState extends ConsumerState<_InstanceList> {
     );
   }
 
+  Widget _unreadableTile(UnreadableInstance one) {
+    final strings = AppLocalizations.of(context);
+    return ListTile(
+      key: ValueKey(one.id),
+      leading: const Icon(Icons.error_outline),
+      title: Text(one.name),
+      subtitle: Text(strings.serviceUnreadable),
+      trailing: PopupMenuButton<_Action>(
+        tooltip: strings.serviceOptions(one.name),
+        onSelected: (_) => unawaited(_remove(one.id, one.name)),
+        itemBuilder: (context) => [
+          PopupMenuItem(
+            value: _Action.remove,
+            child: Text(strings.serviceRemove),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _edit(Instance instance) =>
       unawaited(context.push(editInstanceLocation(instance.id)));
 
@@ -242,7 +273,7 @@ class _InstanceListState extends ConsumerState<_InstanceList> {
       case _Action.moveDown:
         unawaited(_move(index, index + 1));
       case _Action.remove:
-        unawaited(_remove(instance));
+        unawaited(_remove(instance.id, instance.name));
     }
   }
 
@@ -275,20 +306,20 @@ class _InstanceListState extends ConsumerState<_InstanceList> {
     });
   }
 
-  Future<void> _remove(Instance instance) async {
+  Future<void> _remove(String id, String name) async {
     final strings = AppLocalizations.of(context);
     final profiles = ref.read(appServicesProvider).profiles;
     final confirmed = await showConfirmDialog(
       context,
       title: strings.removeServiceTitle,
-      target: instance.name,
+      target: name,
       consequence: strings.removeServiceConsequence(widget.profile.name),
       confirmLabel: strings.removeService,
     );
     if (!confirmed || !mounted) return;
     // Erases the secrets and the cache. The instance registry, which follows
     // what is saved, clears the artwork.
-    await _save(() => profiles.deleteInstance(instance.id));
+    await _save(() => profiles.deleteInstance(id));
   }
 
   /// Runs [change], and says so if it fails. False if it did.

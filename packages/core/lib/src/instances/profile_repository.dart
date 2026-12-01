@@ -25,6 +25,24 @@ import 'uuid.dart';
 /// An instance and its credential as read together, to authenticate with.
 typedef InstanceAccess = ({Instance instance, Credential? credential});
 
+/// A saved instance whose stored values cannot all be read: what can still be
+/// said of it, to name it and to remove it.
+typedef UnreadableInstance = ({String id, String name, String serviceType});
+
+/// The instances saved for a profile, each list in the profile's order.
+typedef SavedInstances = ({
+  List<Instance> instances,
+  List<UnreadableInstance> unreadable,
+});
+
+/// What the rules and the order need of an instance among those of its profile.
+typedef _Sibling = ({
+  String id,
+  String name,
+  String serviceType,
+  int sortOrder,
+});
+
 /// Stores profiles, their instances and the instances' credentials.
 ///
 /// Records are kept in the database and credentials in the [SecretStore]. Every
@@ -135,7 +153,8 @@ class ProfileRepository {
 
   /// Copies a profile with its instances, their credentials, links and
   /// notification subscriptions, and its saved views. The copies have new ids.
-  /// Caches, event markers and last add choices are not copied.
+  /// Caches, event markers and last add choices are not copied, nor are
+  /// instances that cannot be read, or links to them.
   Future<Result<Profile, RuleViolation>> copyProfile(
     String id, {
     required String name,
@@ -146,7 +165,10 @@ class ProfileRepository {
     if (violation != null) return Err(violation);
 
     final copy = await _insertProfile(name, existing);
-    final originals = await _instanceRows(id);
+    final originals = [
+      for (final instance in await instances(id))
+        (await _instanceRow(instance.id))!,
+    ];
     final ids = {for (final row in originals) row.id: newUuid()};
     final now = _now().toUtc();
 
@@ -165,6 +187,8 @@ class ProfileRepository {
     // After all instances, which the links refer to.
     for (final MapEntry(key: from, value: to) in ids.entries) {
       for (final link in await _linkRows([from])) {
+        // Not to one that was left out.
+        if (!ids.containsKey(link.targetInstanceId)) continue;
         await _database
             .into(_database.instanceLinks)
             .insert(
@@ -208,7 +232,7 @@ class ProfileRepository {
         if (existing.length == 1) return const Err(RuleViolation.lastProfile);
 
         final active = (await _preferences.read()).activeProfileId;
-        keys.addAll([for (final row in await _instanceRows(id)) _key(row.id)]);
+        keys.addAll([for (final other in await _siblings(id)) _key(other.id)]);
         await _addPending(keys);
         // The database cascades to the instances and everything of theirs.
         await (_database.delete(
@@ -231,7 +255,12 @@ class ProfileRepository {
   ///
   /// One whose stored values cannot be read, as in a damaged database, is left
   /// out and logged, so that the others can still be used. It stays stored.
-  Future<List<Instance>> instances(String profileId) =>
+  Future<List<Instance>> instances(String profileId) async =>
+      (await savedInstances(profileId)).instances;
+
+  /// As [instances], and also which were left out. [deleteInstance] removes
+  /// one of those.
+  Future<SavedInstances> savedInstances(String profileId) =>
       _database.transaction(() async {
         final table = _database.instances;
         // The ids alone, as one bad value fails a whole read of rows.
@@ -243,21 +272,26 @@ class ProfileRepository {
             OrderingTerm(expression: table.id),
           ]);
         final found = <Instance>[];
+        final unreadable = <UnreadableInstance>[];
+        // Read only if one is left out.
+        Map<String, _Sibling>? siblings;
         for (final result in await query.get()) {
-          final id = result.read(table.id);
-          if (id == null) continue;
-          // Only what a bad value throws: a failure of the database itself
-          // must not make instances seem to be gone.
+          final id = result.read(table.id)!;
           try {
             if (await instance(id) case final read?) found.add(read);
-          } on FormatException catch (error) {
+          } catch (error) {
+            // Only what a bad value throws: a failure of the database itself
+            // must not make instances seem to be gone.
+            if (!isDamagedValue(error)) rethrow;
             _leftOut(id, error);
-          } on ArgumentError catch (error) {
-            // An unknown name of an enum.
-            _leftOut(id, error);
+            siblings ??= {
+              for (final one in await _siblings(profileId)) one.id: one,
+            };
+            final (:name, :serviceType, id: _, sortOrder: _) = siblings[id]!;
+            unreadable.add((id: id, name: name, serviceType: serviceType));
           }
         }
-        return found;
+        return (instances: found, unreadable: unreadable);
       });
 
   /// The ids already logged, as the instances are read after every change.
@@ -300,7 +334,7 @@ class ProfileRepository {
         (await profiles()).any((profile) => profile.id == profileId),
         profileId,
       );
-      final siblings = await _instanceRows(profileId);
+      final siblings = await _siblings(profileId);
       final violation =
           _checkDraft(draft, siblings) ?? _checkCredential(draft, credential);
       if (violation != null) return Err(violation);
@@ -360,8 +394,9 @@ class ProfileRepository {
       }
       final violation = _checkDraft(
         draft,
-        await _instanceRows(row.profileId),
+        await _siblings(row.profileId),
         id: id,
+        kept: await _linkTargets(id),
       );
       if (violation != null) return Err(violation);
 
@@ -458,10 +493,10 @@ class ProfileRepository {
       });
 
   /// Deletes an instance with its credential, subscriptions, markers, cache and
-  /// the saved choices and views that name it.
+  /// the saved choices and views that name it. It need not be readable.
   Future<void> deleteInstance(String id) async {
     final deleted = await _database.transaction(() async {
-      if (await _instanceRow(id) == null) return false;
+      if (!await _exists(id)) return false;
       await _addPending([_key(id)]);
       await _preferences.removeInstanceFromViews(id);
       // The database cascades to the other rows of the instance.
@@ -694,7 +729,7 @@ class ProfileRepository {
         // In a transaction, so that no instance gets the key meanwhile.
         await _database.transaction(() async {
           final id = key.substring(_keyPrefix.length);
-          if (await _instanceRow(id) == null) await _secrets.delete(key);
+          if (!await _exists(id)) await _secrets.delete(key);
           await (_database.delete(
             _database.pendingSecretDeletions,
           )..where((row) => row.secretKey.equals(key))).go();
@@ -741,11 +776,13 @@ class ProfileRepository {
   }
 
   /// The rules for a draft saved as the instance [id], or as a new one, among
-  /// the instances [siblings] of its profile.
+  /// the instances [siblings] of its profile. [kept] are those it has a saved
+  /// link to.
   RuleViolation? _checkDraft(
     InstanceDraft draft,
-    List<InstanceRow> siblings, {
+    List<_Sibling> siblings, {
     String? id,
+    Set<String> kept = const {},
   }) {
     final module = _modules[draft.serviceType];
     if (module == null) return RuleViolation.unknownServiceType;
@@ -765,6 +802,11 @@ class ProfileRepository {
     for (final link in draft.links) {
       final target = siblings.where((s) => s.id == link.instanceId).firstOrNull;
       final category = _modules[target?.serviceType]?.category;
+      // A saved link to a service whose type can no longer be told, as when it
+      // is damaged, must not stop the edit.
+      if (target != null && category == null && kept.contains(target.id)) {
+        continue;
+      }
       // At most one of each category.
       if (category == null ||
           !isSubtitleTarget(category) ||
@@ -803,14 +845,48 @@ class ProfileRepository {
     _database.instances,
   )..where((row) => row.id.equals(id))).getSingleOrNull();
 
-  Future<List<InstanceRow>> _instanceRows(String profileId) =>
-      (_database.select(_database.instances)
-            ..where((row) => row.profileId.equals(profileId))
-            ..orderBy([
-              (row) => OrderingTerm(expression: row.sortOrder),
-              (row) => OrderingTerm(expression: row.id),
-            ]))
-          .get();
+  /// Whether there is such an instance, readable or not.
+  Future<bool> _exists(String id) async {
+    final table = _database.instances;
+    final query = _database.selectOnly(table)
+      ..addColumns([table.id])
+      ..where(table.id.equals(id));
+    return await query.getSingleOrNull() != null;
+  }
+
+  /// The instances of a profile, the unreadable ones included: their names are
+  /// taken and links to them still count. Only these columns are read, and so
+  /// that a damaged value of theirs does not fail the read.
+  Future<List<_Sibling>> _siblings(String profileId) {
+    final table = _database.instances;
+    final name = storedBytes(table.name);
+    final serviceType = storedBytes(table.serviceType);
+    final sortOrder = storedNumber(table.sortOrder);
+    final query = _database.selectOnly(table)
+      ..addColumns([table.id, name, serviceType, sortOrder])
+      ..where(table.profileId.equals(profileId));
+    return query
+        .map(
+          (row) => (
+            id: row.read(table.id)!,
+            name: textOf(row.read(name)!),
+            serviceType: textOf(row.read(serviceType)!),
+            sortOrder: row.read(sortOrder)!,
+          ),
+        )
+        .get();
+  }
+
+  /// The ids of the instances that [id] has a saved link to.
+  Future<Set<String>> _linkTargets(String id) async {
+    final table = _database.instanceLinks;
+    final query = _database.selectOnly(table)
+      ..addColumns([table.targetInstanceId])
+      ..where(table.instanceId.equals(id));
+    return {
+      for (final row in await query.get()) row.read(table.targetInstanceId)!,
+    };
+  }
 
   Future<List<InstanceLinkRow>> _linkRows(List<String> instanceIds) =>
       (_database.select(_database.instanceLinks)

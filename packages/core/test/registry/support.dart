@@ -56,10 +56,16 @@ class FakeSessionHandler implements SessionHandler {
 }
 
 class FakeModule implements ServiceModule {
-  FakeModule(this.id, {this.sessionHandler});
+  FakeModule(
+    this.id, {
+    this.sessionHandler,
+    this.category = ModuleCategory.movies,
+  });
 
   @override
   final String id;
+
+  final ModuleCategory category;
 
   /// How many capabilities have been built.
   var built = 0;
@@ -97,7 +103,7 @@ class FakeModule implements ServiceModule {
   ModuleDescriptor get descriptor => ModuleDescriptor(
     displayName: 'Fake',
     icon: const IconData(0),
-    category: ModuleCategory.movies,
+    category: category,
     authKinds: [
       sessionHandler == null ? AuthKind.apiKey : AuthKind.userPassword,
     ],

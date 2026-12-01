@@ -78,7 +78,8 @@ final class InstanceRegistry {
   _Activation? _activation;
   ProfileScope? _scope;
 
-  /// The address of every instance of every profile, as last seen.
+  /// The address of every instance of every profile, as last seen; empty for
+  /// one that could not be read.
   var _addresses = <String, String>{};
 
   Future<void> _pending = Future.value();
@@ -173,15 +174,18 @@ final class InstanceRegistry {
   Future<void> _reload() async {
     if (_closed) return;
     final activeId = (await _preferences.read()).activeProfileId;
-    final instances = <Instance>[
-      for (final profile in await _profiles.profiles())
-        ...await _profiles.instances(profile.id),
-    ];
+    final instances = <Instance>[];
+    final unreadable = <String>[];
+    for (final profile in await _profiles.profiles()) {
+      final saved = await _profiles.savedInstances(profile.id);
+      instances.addAll(saved.instances);
+      unreadable.addAll([for (final one in saved.unreadable) one.id]);
+    }
     // A switch that is on its way reloads when it has been saved.
     if (_closed || _switching > 0) return;
     _apply(activeId, instances);
     // After the instances concerned have been retired.
-    _clearArtwork(instances);
+    _clearArtwork(instances, unreadable);
   }
 
   void _apply(String? profileId, List<Instance> instances) {
@@ -327,9 +331,11 @@ final class InstanceRegistry {
     if (!_scopes.isClosed) _scopes.add(scope);
   }
 
-  void _clearArtwork(List<Instance> instances) {
+  void _clearArtwork(List<Instance> instances, List<String> unreadable) {
     final addresses = {
       for (final instance in instances) instance.id: instance.url.toString(),
+      // No address to compare, but its removal must be noticed.
+      for (final id in unreadable) id: '',
     };
     for (final MapEntry(key: id, value: address) in _addresses.entries) {
       if (addresses[id] == address) continue;

@@ -18,6 +18,11 @@ links (remapped to the copies), saved views and notification subscriptions; cach
 copied. Deleting an instance or profile also deletes its subscriptions, markers, caches and secrets.
 A secret is erased only after the deletion of its records is saved; see PendingSecretDeletion.
 
+A saved instance that cannot be read, as in a damaged database, is not used and is not deleted on its
+own: the list of services names it and lets the user remove it, with the same effect as removing any
+other. Its name stays taken and links to it are kept until one of the same kind replaces them. A copy
+of its profile leaves it and the links to it out. There is no export while it is there.
+
 ### Instance
 | Field | Type | Rules |
 |---|---|---|

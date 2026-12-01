@@ -666,6 +666,26 @@ void main() {
 
       await _until(() => filesIn(world.directory).isEmpty);
     });
+
+    test('of one that could not be read at launch is cleared too', () async {
+      final server = await pictureServer(onePixel);
+      final id = await world.add('First', server.url());
+      await widthOf(world.active(id).context.artwork.image(instanceImage('a')));
+      await registry().close();
+      await world.database.customStatement(
+        "UPDATE instances SET url = 'http://[' WHERE id = ?",
+        [id],
+      );
+      final restarted = world.newRegistry();
+      await restarted.start();
+      await pumpEventQueue();
+      expect(filesIn(world.directory), isNotEmpty);
+
+      await world.profiles.deleteInstance(id);
+      await restarted.refresh();
+
+      await _until(() => filesIn(world.directory).isEmpty);
+    });
   });
 }
 
