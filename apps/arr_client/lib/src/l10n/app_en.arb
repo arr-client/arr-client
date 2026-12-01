@@ -1614,6 +1614,8 @@
   "@notificationRequestDeclined": {"description": "Title of a notification; the film or series follows."},
   "notificationRequestAvailable": "Now available",
   "@notificationRequestAvailable": {"description": "Title of a notification about the user's request; the film or series follows."},
+  "notificationRequestCompleted": "Request completed",
+  "@notificationRequestCompleted": {"description": "Title of a notification about the user's request for part of a series: what was asked for is there, though not the whole series. The series follows."},
   "notificationRequestPartly": "Partly available",
   "@notificationRequestPartly": {"description": "Title of a notification about the user's request; the film or series follows."},
   "notificationAMovie": "A movie",

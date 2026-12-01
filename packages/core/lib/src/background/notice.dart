@@ -79,7 +79,7 @@ final class OwnRequestNotice extends Notice {
 }
 
 /// What is new about a request. Where more than one thing is, the first of
-/// declined, available, partly available and approved.
+/// declined, available, completed, partly available and approved.
 enum RequestChange {
   /// It was approved.
   approved,
@@ -89,6 +89,10 @@ enum RequestChange {
 
   /// What it asked for became available.
   available,
+
+  /// It was completed while its series is only partly available: what it asked
+  /// for is there, not the whole series.
+  completed,
 
   /// The title became partly available.
   partlyAvailable,

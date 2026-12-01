@@ -491,13 +491,22 @@ class NotificationEngine {
     );
   }
 
-  /// What is new about a request since [before]: that it has become approved or
-  /// declined, or what it asked for available or partly so. Null if nothing is.
+  /// What is new about a request since [before]: that it has become approved,
+  /// declined or completed, or what it asked for available or partly so. Null
+  /// if nothing is.
   static RequestChange? _change(RequestState? before, MediaRequest now) {
     final decided = now.status != before?.status;
     // Whatever else has happened, a refusal must be told.
     if (decided && now.status == RequestStatus.declined) {
       return RequestChange.declined;
+    }
+    // What a completed request asked for was there already, and has been told
+    // or was so at the baseline. The rest of the series arriving is no news of
+    // this request.
+    if (before?.status == RequestStatus.completed &&
+        (before?.availability == Availability.partial ||
+            before?.availability == Availability.available)) {
+      return null;
     }
     // The availability is that of the whole title. Of a request not seen before
     // it is not known to have changed: more seasons can be asked of a series
@@ -511,6 +520,14 @@ class NotificationEngine {
         : now.availability != before.availability;
     if (arrived && now.availability == Availability.available) {
       return RequestChange.available;
+    }
+    // The seasons asked for are there, though the series is only partly so,
+    // and may have been before. Not if all of it was there already.
+    if (decided &&
+        now.status == RequestStatus.completed &&
+        now.availability == Availability.partial &&
+        before?.availability != Availability.available) {
+      return RequestChange.completed;
     }
     if (arrived &&
         now.availability == Availability.partial &&

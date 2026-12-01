@@ -156,6 +156,10 @@ void main() {
       await title(RequestChange.available, RequestStatus.completed),
       'Now available',
     );
+    expect(
+      await title(RequestChange.completed, RequestStatus.completed),
+      'Request completed',
+    );
   });
 
   test('a later notice about the same thing replaces the earlier', () async {

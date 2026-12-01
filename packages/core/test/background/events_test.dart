@@ -475,13 +475,89 @@ void main() {
           availability: Availability.available,
         );
 
+        // The new one that is completed already was reported as partly
+        // available before completion had a notice of its own.
         expect(
           await changes(),
           unorderedEquals([
-            (1, RequestChange.partlyAvailable),
+            (1, RequestChange.completed),
             (2, RequestChange.available),
           ]),
         );
+        expect(await changes(), isEmpty);
+      });
+
+      for (final (status, availability) in [
+        (RequestStatus.pending, Availability.partial),
+        (RequestStatus.approved, Availability.partial),
+        // Completed and partly there at once: not told as partly available.
+        (RequestStatus.pending, Availability.unknown),
+        (RequestStatus.approved, Availability.processing),
+      ]) {
+        test('tell once that one ${status.name} on a '
+            '${availability.name} series was completed', () async {
+          requests.request(
+            1,
+            by: me,
+            status: status,
+            availability: availability,
+          );
+          await subscribe();
+
+          more(RequestStatus.completed);
+
+          expect(await changes(), [(1, RequestChange.completed)]);
+          expect(await changes(), isEmpty);
+        });
+      }
+
+      test('say nothing more of a completed one when the rest of the series '
+          'arrives', () async {
+        more(RequestStatus.approved);
+        await subscribe();
+        more(RequestStatus.completed);
+        expect(await changes(), [(1, RequestChange.completed)]);
+
+        requests.request(
+          1,
+          by: me,
+          status: RequestStatus.completed,
+          availability: Availability.available,
+        );
+
+        expect(await changes(), isEmpty);
+      });
+
+      test('say nothing of one completed before the baseline', () async {
+        more(RequestStatus.completed);
+        await subscribe();
+        expect(await changes(), isEmpty);
+
+        requests.request(
+          1,
+          by: me,
+          status: RequestStatus.completed,
+          availability: Availability.available,
+        );
+
+        expect(await changes(), isEmpty);
+      });
+
+      test('say nothing of a completion after the whole title was told '
+          'available', () async {
+        requests.request(1, by: me);
+        await subscribe();
+        requests.request(
+          1,
+          by: me,
+          status: RequestStatus.approved,
+          availability: Availability.available,
+        );
+        expect(await changes(), [(1, RequestChange.available)]);
+
+        more(RequestStatus.completed);
+
+        expect(await changes(), isEmpty);
       });
 
       test('tell a refusal over what else changed with it', () async {

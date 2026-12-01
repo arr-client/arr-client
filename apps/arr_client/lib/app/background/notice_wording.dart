@@ -140,6 +140,7 @@ Future<_Words> _words(
           RequestChange.approved => strings.notificationRequestApproved,
           RequestChange.declined => strings.notificationRequestDeclined,
           RequestChange.available => strings.notificationRequestAvailable,
+          RequestChange.completed => strings.notificationRequestCompleted,
           RequestChange.partlyAvailable => strings.notificationRequestPartly,
         },
         body: await _requestTitle(request, instance, strings),

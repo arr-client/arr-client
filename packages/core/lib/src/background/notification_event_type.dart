@@ -13,7 +13,7 @@ enum NotificationEventType {
   /// A request is waiting for approval.
   pendingRequest,
 
-  /// One of the user's own requests was approved or declined, or what it asked
-  /// for became available.
+  /// One of the user's own requests was approved, declined or completed, or
+  /// what it asked for became available.
   ownRequestUpdate,
 }
