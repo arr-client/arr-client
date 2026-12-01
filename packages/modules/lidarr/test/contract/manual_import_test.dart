@@ -254,15 +254,24 @@ void main() {
       final held = records('track_album_1');
       answer(harness, held.reversed.toList());
 
-      final tracks = await ok(harness.queue.importTracks(candidate));
+      final release = (await ok(harness.queue.importRelease(candidate)))!;
 
       expect(candidate.albumReleaseId, 1);
-      final read = harness.server.requests.single;
-      expect(read.method, HttpMethod.get);
-      expect(read.path, 'api/v1/track');
-      expect(read.query, {
+      expect(harness.asked, [
+        line(HttpMethod.get, 'track'),
+        line(HttpMethod.get, 'album/1'),
+      ]);
+      expect(harness.server.requests.first.query, {
         'albumReleaseId': ['1'],
       });
+      final listed = (byId(records('album_artist_1'), 1)['releases']! as List)
+          .cast<Map<String, Object?>>()
+          .singleWhere((r) => r['id'] == 1);
+      expect(release.title, listed['title']);
+      expect(release.format, listed['format']);
+      expect(release.trackCount, listed['trackCount']);
+      expect(release.monitored, isTrue);
+      final tracks = release.tracks;
       expect(tracks.map((t) => t.id), held.map((t) => t['id']));
       expect(tracks.map((t) => t.hasFile), held.map((t) => t['hasFile']));
       expect(tracks.first.number, held.first['trackNumber']);
@@ -275,7 +284,7 @@ void main() {
       harness.server.requests.clear();
 
       expect(candidate.albumReleaseId, isNull);
-      expect(await ok(harness.queue.importTracks(candidate)), isEmpty);
+      expect(await ok(harness.queue.importRelease(candidate)), isNull);
       expect(harness.server.requests, isEmpty);
     });
 
@@ -285,7 +294,35 @@ void main() {
       answer(harness, records('track_album_2'));
 
       expect(
-        await failureOf(harness.queue.importTracks(candidate)),
+        await failureOf(harness.queue.importRelease(candidate)),
+        isA<MalformedResponse>(),
+      );
+    });
+
+    test('says whether the album is monitored for the release', () async {
+      final harness = Harness();
+      final candidate = (await _reprocessed(harness)).first;
+      answer(harness, records('track_album_1'));
+      final album = byId(records('album_artist_1'), 1);
+      final releases = (album['releases']! as List)
+          .cast<Map<String, Object?>>();
+      releases.singleWhere((r) => r['id'] == 1)['monitored'] = false;
+      harness.server.overrides['album/1'] = FakeLidarr.body(jsonEncode(album));
+
+      final release = (await ok(harness.queue.importRelease(candidate)))!;
+
+      expect(release.monitored, isFalse);
+    });
+
+    test('fails for a release the album does not list', () async {
+      final harness = Harness();
+      final candidate = (await _reprocessed(harness)).first;
+      answer(harness, records('track_album_1'));
+      final album = byId(records('album_artist_1'), 1)..['releases'] = const [];
+      harness.server.overrides['album/1'] = FakeLidarr.body(jsonEncode(album));
+
+      expect(
+        await failureOf(harness.queue.importRelease(candidate)),
         isA<MalformedResponse>(),
       );
     });

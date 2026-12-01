@@ -9,24 +9,18 @@ import 'package:ui/ui.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import 'import_labels.dart';
 
-/// Asks for a movie, series, artist, album, author or book. [note] is said
-/// under a title, and [empty] where [items] has none.
+/// Asks for a movie, series, artist, album, author or book. [empty] is said
+/// where [items] has none.
 Future<ItemRef?> pickImportItem(
   BuildContext context, {
   required String title,
   required List<LibraryItem> items,
   ItemRef? current,
-  String? Function(LibraryItem item)? note,
   String? empty,
 }) => showDialog<ItemRef>(
   context: context,
-  builder: (_) => _ItemPicker(
-    title: title,
-    items: items,
-    current: current,
-    note: note,
-    empty: empty,
-  ),
+  builder: (_) =>
+      _ItemPicker(title: title, items: items, current: current, empty: empty),
 );
 
 /// Asks for at least one of [tracks], which are in their order.
@@ -172,14 +166,12 @@ class _ItemPicker extends StatefulWidget {
     required this.title,
     required this.items,
     this.current,
-    this.note,
     this.empty,
   });
 
   final String title;
   final List<LibraryItem> items;
   final ItemRef? current;
-  final String? Function(LibraryItem item)? note;
   final String? empty;
 
   @override
@@ -233,10 +225,6 @@ class _ItemPickerState extends State<_ItemPicker> {
           final chosen = item.ref == widget.current;
           return ListTile(
             title: Text(importItemLabel(strings, item)),
-            subtitle: switch (widget.note?.call(item)) {
-              final note? => Text(note),
-              null => null,
-            },
             selected: chosen,
             trailing: chosen ? const Icon(Icons.check) : null,
             onTap: () => Navigator.pop(context, item.ref),

@@ -168,8 +168,9 @@ as an unknown outcome. An `unknown` status stops polling and is shown as an unkn
 path, size, downloadId?, matchedRef?, episodeIds[]/albumId/albumReleaseId/trackIds[]/bookId as the
 service needs,
 quality, languages[], rejections[], selected, rawJson. Correction choices come from the server's
-quality definitions and languages. ImportTrack {id, title, number, discNumber, hasFile} is a track
-of the release the server chose for a file.
+quality definitions and languages. ImportRelease {title, format, disambiguation, trackCount,
+monitored, tracks[]} is the release the server chose for a file of music; ImportTrack {id, title,
+number, discNumber, hasFile} is one of its tracks.
 
 ### DownloadProgress (from qBittorrent, not persisted)
 instanceId, hash, infohashV1?, progress 0–1, downSpeed, eta?, state (queued, downloading, paused,

@@ -137,6 +137,27 @@ Track readTrack(
 int _sizeOnDisk(JsonObject record) =>
     optionalNumber(objectIn(record, 'statistics'), 'sizeOnDisk')?.toInt() ?? 0;
 
+/// The release [releaseId] among the `releases` of a record of `GET album/{id}`,
+/// with its [tracks]. Without it [FormatException] is thrown.
+ImportRelease readImportRelease(
+  JsonObject album,
+  int releaseId,
+  List<ImportTrack> tracks,
+) {
+  final release = asObjects(album['releases']).firstWhere(
+    (release) => release['id'] == releaseId,
+    orElse: () => throw const FormatException('Not a release of the album'),
+  );
+  return ImportRelease(
+    title: optionalText(release, 'title') ?? '',
+    format: optionalText(release, 'format') ?? '',
+    disambiguation: optionalText(release, 'disambiguation') ?? '',
+    trackCount: optionalPositive(release, 'trackCount') ?? 0,
+    monitored: release['monitored'] == true,
+    tracks: tracks,
+  );
+}
+
 /// Records of `GET track?albumReleaseId`, as a manual import can be matched to
 /// them, in their order on the release. One of another album than [albumId]
 /// throws [FormatException].

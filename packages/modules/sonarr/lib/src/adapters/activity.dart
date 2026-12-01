@@ -39,9 +39,9 @@ final class SonarrQueueAdapter implements QueueProvider {
 
   /// Series have no tracks.
   @override
-  ServiceResult<List<ImportTrack>> importTracks(
+  ServiceResult<ImportRelease?> importRelease(
     ManualImportCandidate candidate,
-  ) async => const Ok([]);
+  ) async => const Ok(null);
 
   @override
   bool canImport(List<ManualImportCandidate> candidates) =>

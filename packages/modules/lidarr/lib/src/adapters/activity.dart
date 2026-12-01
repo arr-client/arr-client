@@ -40,13 +40,13 @@ final class LidarrQueueAdapter implements QueueProvider {
   /// Asked by album, the server lists the tracks of the album's monitored
   /// release, and the release it chose for a file may be another.
   @override
-  ServiceResult<List<ImportTrack>> importTracks(
+  ServiceResult<ImportRelease?> importRelease(
     ManualImportCandidate candidate,
   ) async {
     final release = candidate.albumReleaseId;
     final album = candidate.albumId;
-    if (release == null || album == null) return const Ok([]);
-    return _api.releaseTracks(release, albumId: album);
+    if (release == null || album == null) return const Ok(null);
+    return _api.release(release, albumId: album);
   }
 
   /// Files of one album must be of one release, as Lidarr's own web UI
@@ -90,8 +90,10 @@ final class LidarrQueueAdapter implements QueueProvider {
   /// where the server has no recycle bin. It also monitors the album for the
   /// files' release and, where the download client lets it move files and no
   /// music file is left in the download's folder, deletes that folder, past
-  /// any recycle bin. A screen that imports with this must warn of the
-  /// deletion before it does.
+  /// any recycle bin. Once every file sent is imported it counts the whole
+  /// download as imported, and may have the download client remove it with its
+  /// data, files not sent included. A screen that imports with this must warn
+  /// of the deletions before it does.
   @override
   ServiceResult<Command> importFiles(
     List<ManualImportCandidate> candidates,

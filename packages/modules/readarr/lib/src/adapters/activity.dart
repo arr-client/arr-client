@@ -39,9 +39,9 @@ final class ReadarrQueueAdapter implements QueueProvider {
 
   /// Books have no tracks.
   @override
-  ServiceResult<List<ImportTrack>> importTracks(
+  ServiceResult<ImportRelease?> importRelease(
     ManualImportCandidate candidate,
-  ) async => const Ok([]);
+  ) async => const Ok(null);
 
   /// Files of one book must be of one edition, as Readarr's own web UI
   /// requires: the book is monitored for one edition only.
@@ -94,8 +94,11 @@ final class ReadarrQueueAdapter implements QueueProvider {
   /// the book is monitored for, and of several files of one book with the same
   /// part number, as any two e-books are, imports only one. Where the download
   /// client lets it move files and no book file is left in the download's
-  /// folder, it deletes that folder, past any recycle bin. A screen that
-  /// imports with this must warn of the deletion before it does.
+  /// folder, it deletes that folder, past any recycle bin. Once it has
+  /// imported as many files as the release had books it counts the whole
+  /// download as imported, and may have the download client remove it with its
+  /// data, files not sent included. A screen that imports with this must warn
+  /// of the deletions before it does.
   @override
   ServiceResult<Command> importFiles(
     List<ManualImportCandidate> candidates,

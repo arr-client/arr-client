@@ -66,18 +66,30 @@ final class LidarrApi {
   ServiceResult<List<JsonObject>> tracks(int albumId) =>
       shared.read('track', asObjects, query: _ofAlbum(albumId));
 
-  /// The tracks of the release [releaseId] of the album [albumId], in their
-  /// order on it. Fails where one is of another album.
-  ServiceResult<List<ImportTrack>> releaseTracks(
+  /// The release [releaseId] of the album [albumId] with its tracks. Fails
+  /// where the album does not list the release, or a track is of another
+  /// album.
+  ServiceResult<ImportRelease> release(
     int releaseId, {
     required int albumId,
-  }) => shared.read(
-    'track',
-    (json) => readImportTracks(asObjects(json), albumId: albumId),
-    query: {
-      'albumReleaseId': ['$releaseId'],
-    },
-  );
+  }) async {
+    final tracks = await shared.read(
+      'track',
+      (json) => readImportTracks(asObjects(json), albumId: albumId),
+      query: {
+        'albumReleaseId': ['$releaseId'],
+      },
+    );
+    switch (tracks) {
+      case Err(:final error):
+        return Err(error);
+      case Ok(:final value):
+        return shared.read(
+          'album/$albumId',
+          (json) => readImportRelease(asObject(json), releaseId, value),
+        );
+    }
+  }
 
   /// The track files of an artist.
   ServiceResult<List<JsonObject>> artistFiles(int artistId) =>

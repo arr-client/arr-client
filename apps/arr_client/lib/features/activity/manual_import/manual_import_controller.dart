@@ -52,11 +52,11 @@ ImportKind? importKind(ActiveInstance instance) =>
       _ => null,
     };
 
-/// The album and the release of it that tracks are listed of.
-typedef ImportRelease = (int albumId, int releaseId);
+/// An album and a release of it.
+typedef ImportReleaseKey = (int albumId, int releaseId);
 
-/// The release whose tracks [candidate] can be matched to, if it has one.
-ImportRelease? importRelease(ManualImportCandidate candidate) =>
+/// The release the server chose for [candidate], if it chose one.
+ImportReleaseKey? importReleaseKey(ManualImportCandidate candidate) =>
     switch ((candidate.albumId, candidate.albumReleaseId)) {
       (final album?, final release?) => (album, release),
       _ => null,
@@ -79,8 +79,10 @@ final class ManualImportState {
     this.itemsFailure,
     this.children = const {},
     this.childFailures = const {},
-    this.tracks = const {},
-    this.trackFailures = const {},
+    this.releases = const {},
+    this.releaseFailures = const {},
+    this.bookFiles = const {},
+    this.bookFileFailures = const {},
     this.sending = false,
     this.outcomeUnknown = false,
     this.command,
@@ -118,9 +120,13 @@ final class ManualImportState {
   final Map<int, List<LibraryItem>> children;
   final Map<int, ServiceFailure> childFailures;
 
-  /// The tracks of the releases that were needed.
-  final Map<ImportRelease, List<ImportTrack>> tracks;
-  final Map<ImportRelease, ServiceFailure> trackFailures;
+  /// The releases that were needed, with their tracks.
+  final Map<ImportReleaseKey, ImportRelease> releases;
+  final Map<ImportReleaseKey, ServiceFailure> releaseFailures;
+
+  /// How many files each book that was needed has, of any edition, by its id.
+  final Map<int, int> bookFiles;
+  final Map<int, ServiceFailure> bookFileFailures;
 
   /// Whether an import is being sent.
   final bool sending;
@@ -156,9 +162,13 @@ final class ManualImportState {
       ?.where((child) => child.ref.remoteId == id)
       .firstOrNull;
 
+  /// The release of [candidate], if it was read.
+  ImportRelease? releaseOf(ManualImportCandidate candidate) =>
+      releases[importReleaseKey(candidate)];
+
   /// The tracks [candidate] can be matched to, if they were read.
   List<ImportTrack>? tracksOf(ManualImportCandidate candidate) =>
-      tracks[importRelease(candidate)];
+      releaseOf(candidate)?.tracks;
 
   /// The track [id] of [candidate]'s release, if it was read.
   ImportTrack? track(ManualImportCandidate candidate, int id) =>
@@ -179,7 +189,10 @@ final class ManualImportState {
         _named(match, candidate.albumId) &&
             candidate.trackIds.isNotEmpty &&
             candidate.trackIds.every((id) => track(candidate, id) != null),
-      ImportKind.book => _named(match, candidate.bookId),
+      // What it would delete is part of what is shown.
+      ImportKind.book =>
+        _named(match, candidate.bookId) &&
+            bookFiles.containsKey(candidate.bookId),
     };
     return named && canImport([candidate]);
   }
@@ -237,9 +250,12 @@ final class ManualImportController extends Notifier<ManualImportState> {
   final _children = <int, List<LibraryItem>>{};
   final _childFailures = <int, ServiceFailure>{};
   final _readingChildren = <int>{};
-  final _tracks = <ImportRelease, List<ImportTrack>>{};
-  final _trackFailures = <ImportRelease, ServiceFailure>{};
-  final _readingTracks = <ImportRelease>{};
+  final _releases = <ImportReleaseKey, ImportRelease>{};
+  final _releaseFailures = <ImportReleaseKey, ServiceFailure>{};
+  final _readingReleases = <ImportReleaseKey>{};
+  final _bookFiles = <int, int>{};
+  final _bookFileFailures = <int, ServiceFailure>{};
+  final _readingBookFiles = <int>{};
   var _sending = false;
   var _outcomeUnknown = false;
   Command? _command;
@@ -252,8 +268,8 @@ final class ManualImportController extends Notifier<ManualImportState> {
   /// dropped.
   var _generation = 0;
 
-  /// Counts the times the children and tracks were forgotten, so that a read
-  /// begun before is dropped.
+  /// Counts the times the children, releases and books' files were forgotten,
+  /// so that a read begun before is dropped.
   var _childEpoch = 0;
 
   @override
@@ -291,7 +307,8 @@ final class ManualImportController extends Notifier<ManualImportState> {
     final generation = ++_generation;
     _loading = true;
     _childFailures.clear();
-    _trackFailures.clear();
+    _releaseFailures.clear();
+    _bookFileFailures.clear();
     _publish();
     unawaited(_readChoices());
     unawaited(_readItems());
@@ -307,9 +324,12 @@ final class ManualImportController extends Notifier<ManualImportState> {
         _children.clear();
         _childFailures.clear();
         _readingChildren.clear();
-        _tracks.clear();
-        _trackFailures.clear();
-        _readingTracks.clear();
+        _releases.clear();
+        _releaseFailures.clear();
+        _readingReleases.clear();
+        _bookFiles.clear();
+        _bookFileFailures.clear();
+        _readingBookFiles.clear();
         _childEpoch++;
         _files = [for (final candidate in value) ImportFile(candidate)];
         _fetchedAt = DateTime.now();
@@ -342,7 +362,8 @@ final class ManualImportController extends Notifier<ManualImportState> {
     if (_failure != null || _files == null) return reload();
     // The files and their corrections stay.
     _childFailures.clear();
-    _trackFailures.clear();
+    _releaseFailures.clear();
+    _bookFileFailures.clear();
     _publish();
     unawaited(_readChoices());
     unawaited(_readItems());
@@ -618,8 +639,8 @@ final class ManualImportController extends Notifier<ManualImportState> {
     _publish();
   }
 
-  /// Reads the episodes, albums, books and tracks of what the files are
-  /// matched to, where they are not yet known.
+  /// Reads the episodes, albums, books, releases and books' files of what the
+  /// files are matched to, where they are not yet known.
   void _readMatches() {
     if (_kind == ImportKind.movie) return;
     for (final file in _files ?? const <ImportFile>[]) {
@@ -632,15 +653,51 @@ final class ManualImportController extends Notifier<ManualImportState> {
           _readingChildren.add(id)) {
         unawaited(_readChildrenOf(match));
       }
-      final release = importRelease(candidate);
+      final release = importReleaseKey(candidate);
       if (_kind == ImportKind.music &&
           release != null &&
-          !_tracks.containsKey(release) &&
-          !_trackFailures.containsKey(release) &&
-          _readingTracks.add(release)) {
-        unawaited(_readTracksOf(release, candidate));
+          !_releases.containsKey(release) &&
+          !_releaseFailures.containsKey(release) &&
+          _readingReleases.add(release)) {
+        unawaited(_readReleaseOf(release, candidate));
+      }
+      final book = candidate.bookId;
+      if (_kind == ImportKind.book &&
+          book != null &&
+          !_bookFiles.containsKey(book) &&
+          !_bookFileFailures.containsKey(book) &&
+          _readingBookFiles.add(book)) {
+        unawaited(
+          _readFilesOf(
+            ItemRef(
+              instanceId: match.instanceId,
+              kind: MediaKind.book,
+              remoteId: book,
+            ),
+          ),
+        );
       }
     }
+  }
+
+  /// A book's files of every edition, all of which an import deletes. The
+  /// statistics of a book count those of its monitored edition only.
+  Future<void> _readFilesOf(ItemRef book) async {
+    final epoch = _childEpoch;
+    final result = await _read(
+      CapabilityKind.library,
+      (library) => library.files(book),
+    );
+    if (epoch != _childEpoch) return;
+    _readingBookFiles.remove(book.remoteId);
+    if (result == null) return;
+    switch (result) {
+      case Ok(:final value):
+        _bookFiles[book.remoteId] = value.length;
+      case Err(:final error):
+        _bookFileFailures[book.remoteId] = error;
+    }
+    _publish();
   }
 
   Future<void> _readChildrenOf(ItemRef parent) async {
@@ -661,23 +718,25 @@ final class ManualImportController extends Notifier<ManualImportState> {
     _publish();
   }
 
-  Future<void> _readTracksOf(
-    ImportRelease release,
+  Future<void> _readReleaseOf(
+    ImportReleaseKey release,
     ManualImportCandidate candidate,
   ) async {
     final epoch = _childEpoch;
     final result = await _read(
       CapabilityKind.queue,
-      (queue) => queue.importTracks(candidate),
+      (queue) => queue.importRelease(candidate),
     );
     if (epoch != _childEpoch) return;
-    _readingTracks.remove(release);
+    _readingReleases.remove(release);
     if (result == null) return;
     switch (result) {
-      case Ok(:final value):
-        _tracks[release] = value;
+      case Ok(:final value?):
+        _releases[release] = value;
+      case Ok():
+        _releaseFailures[release] = const MalformedResponse();
       case Err(:final error):
-        _trackFailures[release] = error;
+        _releaseFailures[release] = error;
     }
     _publish();
   }
@@ -779,8 +838,10 @@ final class ManualImportController extends Notifier<ManualImportState> {
       itemsFailure: _itemsFailure,
       children: {..._children},
       childFailures: {..._childFailures},
-      tracks: {..._tracks},
-      trackFailures: {..._trackFailures},
+      releases: {..._releases},
+      releaseFailures: {..._releaseFailures},
+      bookFiles: {..._bookFiles},
+      bookFileFailures: {..._bookFileFailures},
       sending: _sending,
       outcomeUnknown: _outcomeUnknown,
       command: _command,

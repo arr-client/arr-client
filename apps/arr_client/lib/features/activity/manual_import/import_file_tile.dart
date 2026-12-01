@@ -72,7 +72,8 @@ class ImportFileTile extends StatelessWidget {
             ImportKind.book =>
               candidate.bookId == null
                   ? strings.manualImportNeedsBook
-                  : children == null
+                  : children == null ||
+                        !state.bookFiles.containsKey(candidate.bookId)
                   ? strings.manualImportNeedsNames
                   : strings.manualImportNeedsCheck,
           };
@@ -150,9 +151,15 @@ class ImportFileTile extends StatelessWidget {
             !editable || children == null
                 ? null
                 : () => _chooseChild(context, children),
-            note: importBookHasFiles(state, candidate)
-                ? strings.manualImportBookHasFiles
-                : null,
+            note: importBookFilesNote(strings, state, candidate),
+          ),
+        if (kind == ImportKind.music)
+          // Only the server chooses it.
+          fact(
+            strings.manualImportRelease,
+            importReleaseLabel(strings, state, candidate),
+            null,
+            note: importReleaseNote(strings, state, candidate),
           ),
         if (kind == ImportKind.music)
           fact(
@@ -313,9 +320,6 @@ class ImportFileTile extends StatelessWidget {
           .where((child) => child.ref.remoteId == current)
           .firstOrNull
           ?.ref,
-      note: (child) => !music && child.sizeOnDisk > 0
-          ? strings.manualImportBookHasFiles
-          : null,
       empty: music ? strings.manualImportNoAlbums : strings.manualImportNoBooks,
     );
     if (chosen == null || !context.mounted) return;

@@ -29,12 +29,15 @@ Future<void> confirmImport(
         ImportKind.series => [importEpisodesLabel(strings, state, candidate)],
         ImportKind.music => [
           importChildLabel(strings, state, candidate),
+          strings.manualImportReleaseLine(
+            importReleaseLabel(strings, state, candidate),
+          ),
+          ?importReleaseNote(strings, state, candidate),
           importTracksLabel(strings, state, candidate),
         ],
         ImportKind.book => [
           importChildLabel(strings, state, candidate),
-          if (importBookHasFiles(state, candidate))
-            strings.manualImportBookHasFiles,
+          ?importBookFilesNote(strings, state, candidate),
         ],
       },
       [
@@ -54,6 +57,11 @@ Future<void> confirmImport(
   }
 
   final rejected = files.where((file) => file.isRejected).length;
+  // The server may remove these with the rest of the download.
+  final unchosen = (state.files?.length ?? files.length) - files.length;
+  final removal = unchosen > 0
+      ? strings.manualImportConsequenceUnchosen(unchosen)
+      : strings.manualImportConsequenceRemoval;
 
   // What two files must not both be: a movie, an episode of a series, a track
   // or a book.
@@ -88,10 +96,12 @@ Future<void> confirmImport(
         ImportKind.series => [strings.manualImportConsequence(instanceName)],
         ImportKind.music => [
           strings.manualImportConsequenceMusic(instanceName),
+          removal,
           strings.manualImportConsequenceMusicFolder,
         ],
         ImportKind.book => [
           strings.manualImportConsequenceBook(instanceName),
+          removal,
           strings.manualImportConsequenceBookFolder,
         ],
       },

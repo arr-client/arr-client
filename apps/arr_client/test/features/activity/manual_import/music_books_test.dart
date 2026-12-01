@@ -2,6 +2,8 @@
 /// files the library has.
 library;
 
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -74,11 +76,19 @@ void main() {
     } else {
       module.films.items = [author(module.ref(1), 'Writer')];
       module.films.episodes[1] = [
-        book(module.ref(7, MediaKind.book), 'Novel', size: 1000),
+        book(module.ref(7, MediaKind.book), 'Novel'),
         book(module.ref(8, MediaKind.book), 'Sequel'),
       ];
+      // The book says nothing of them, as when they are of another edition
+      // than the monitored one.
+      module.films.bookFiles[7] = 2;
     }
   }
+
+  Finder inConfirmation(String text) => find.descendant(
+    of: find.byType(AlertDialog),
+    matching: find.textContaining(text),
+  );
 
   Finder button(String label) => find.ancestor(
     of: find.text(label),
@@ -138,9 +148,31 @@ void main() {
     expect(find.text('First · Album'), findsOneWidget);
     expect(find.text('1 · Opening (has a file)'), findsOneWidget);
     expect(find.text('Languages'), findsOneWidget, reason: 'as the server');
+    expect(find.text('Pressing 50 · CD · 2 tracks'), findsOneWidget);
+    expect(find.textContaining('Not the release'), findsNothing);
+    expect(
+      find.textContaining(
+        'After an import it may remove the whole download, files you did not '
+        'choose included.',
+      ),
+      findsOneWidget,
+    );
 
     await tap(tester, find.text('one.flac'));
     await tap(tester, button('Import 1 file'));
+
+    expect(
+      inConfirmation(
+        'The server may then remove the whole download from the download '
+        'client, with every file in it.',
+      ),
+      findsOneWidget,
+    );
+    expect(inConfirmation('you did not choose'), findsNothing);
+    expect(
+      inConfirmation('First · Album\nRelease: Pressing 50 · CD · 2 tracks\n'),
+      findsOneWidget,
+    );
 
     expect(
       find.descendant(
@@ -152,10 +184,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('past any recycle bin'), findsOneWidget);
-    expect(
-      find.textContaining('Band\nFirst · Album\n1 · Opening (has a file)'),
-      findsOneWidget,
-    );
+    expect(inConfirmation('1 · Opening (has a file)'), findsOneWidget);
     await tap(tester, inDialog('Cancel'));
     expect(queue.imports, isEmpty);
 
@@ -308,6 +337,13 @@ void main() {
       find.textContaining('different releases of one album'),
       findsOneWidget,
     );
+    expect(
+      find.textContaining(
+        'Do not import only one of them first: the server may then remove the '
+        'whole download, the others with it.',
+      ),
+      findsOneWidget,
+    );
     expect(enabled(tester, 'Import 2 files'), isFalse);
     await tap(tester, find.text('two.flac'));
     expect(enabled(tester, 'Import 1 file'), isTrue);
@@ -323,7 +359,10 @@ void main() {
       ..tracksFailure = const Unreachable();
     await open(tester);
 
-    expect(find.textContaining('Tracks could not be loaded.'), findsOneWidget);
+    expect(
+      find.textContaining('The release and its tracks could not be loaded.'),
+      findsOneWidget,
+    );
     expect(box(tester, 'one.flac').onChanged, isNull);
 
     queue.tracksFailure = null;
@@ -376,7 +415,19 @@ void main() {
     final top = paragraph.localToGlobal(Offset.zero).dy;
     expect(top, greaterThanOrEqualTo(view.top));
     expect(top + boxes.last.bottom, lessThanOrEqualTo(view.bottom));
-    expect(find.textContaining('This book has files now'), findsWidgets);
+    // So is that the download may go.
+    const removal =
+        '$deleted\n\nThe server may then remove the whole download from the '
+        'download client, with every file in it.';
+    expect(text, startsWith(removal));
+    final removalBoxes = paragraph.getBoxesForSelection(
+      const TextSelection(baseOffset: 0, extentOffset: removal.length),
+    );
+    expect(top + removalBoxes.last.bottom, lessThanOrEqualTo(view.bottom));
+    expect(
+      inConfirmation('Novel\nThis book has 2 files now, which'),
+      findsNWidgets(2),
+    );
     await tap(tester, inDialog('Cancel'));
     expect(queue.imports, isEmpty);
     await app.stop(tester);
@@ -389,14 +440,10 @@ void main() {
     expect(find.text('Choose a book to import this file.'), findsOneWidget);
 
     await tap(tester, find.text('None chosen'));
-    expect(
-      inDialog('This book has files now, which the import deletes.'),
-      findsOneWidget,
-    );
     await tap(tester, inDialog('Sequel'));
 
     expect(queue.reprocessed.single.bookId, 8);
-    expect(find.textContaining('This book has files now'), findsNothing);
+    expect(find.textContaining('which the import deletes'), findsNothing);
     await tap(tester, find.text('novel.epub'));
     await tap(tester, button('Import 1 file'));
     expect(queue.imports, isEmpty);
@@ -427,7 +474,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.text('This book has files now, which the import deletes.'),
+      find.text('This book has 2 files now, which the import deletes.'),
       findsOneWidget,
     );
     await app.stop(tester);
@@ -448,6 +495,190 @@ void main() {
       find.textContaining('The server has not confirmed this match.'),
       findsOneWidget,
     );
+    await app.stop(tester);
+  });
+
+  testWidgets('says that files not chosen may go with the download', (
+    tester,
+  ) async {
+    await start(tester, MediaKind.artist, size: const Size(360, 800));
+    queue.files = [
+      song('one.flac'),
+      song('two.flac', trackIds: const [502]),
+      song('three.flac', trackIds: const [502]),
+    ];
+    await open(tester);
+    await tap(tester, find.text('one.flac'));
+    await tap(tester, button('Import 1 file'));
+
+    const unchosen =
+        '2 files you did not choose may be deleted too: the server may remove '
+        'the whole download.';
+    final consequence = inConfirmation(unchosen);
+    final text = tester.widget<Text>(consequence).data!;
+    final end = text.indexOf(unchosen) + unchosen.length;
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.descendant(of: consequence, matching: find.byType(RichText)),
+    );
+    final boxes = paragraph.getBoxesForSelection(
+      TextSelection(baseOffset: 0, extentOffset: end),
+    );
+    final view = tester.getRect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(SingleChildScrollView),
+      ),
+    );
+    expect(
+      paragraph.localToGlobal(Offset.zero).dy + boxes.last.bottom,
+      lessThanOrEqualTo(view.bottom),
+    );
+    expect(queue.imports, isEmpty);
+    await app.stop(tester);
+  });
+
+  testWidgets('warns of files two choices of which share a track', (
+    tester,
+  ) async {
+    await start(tester, MediaKind.artist);
+    queue.files = [
+      song('one.flac'),
+      song('same.flac'),
+      song('two.flac', trackIds: const [502]),
+    ];
+    await open(tester);
+
+    await tap(tester, find.text('one.flac'));
+    await tap(tester, find.text('two.flac'));
+    await tap(tester, button('Import 2 files'));
+    expect(inConfirmation('Some share a track'), findsNothing);
+    await tap(tester, inDialog('Cancel'));
+
+    await tap(tester, find.text('same.flac'));
+    await tap(tester, button('Import 3 files'));
+    expect(
+      inConfirmation('Some share a track: only one of them may be imported.'),
+      findsOneWidget,
+    );
+    await app.stop(tester);
+  });
+
+  testWidgets('unselects a file for which other tracks are chosen', (
+    tester,
+  ) async {
+    await start(tester, MediaKind.artist);
+    queue.files = [song('one.flac')];
+    await open(tester);
+    await tap(tester, find.text('one.flac'));
+
+    await tap(tester, find.text('Tracks'));
+    await tap(tester, inDialog('1 · Opening'));
+    await tap(tester, inDialog('2 · Closing'));
+    await tap(tester, inDialog('Use selection'));
+
+    expect(box(tester, 'one.flac').value, isFalse);
+    expect(queue.reprocessed, isEmpty);
+    await app.stop(tester);
+  });
+
+  testWidgets('says when the release is not the monitored one', (tester) async {
+    await start(tester, MediaKind.artist);
+    queue
+      ..files = [
+        song('one.flac', release: 60, trackIds: const [601]),
+      ]
+      ..unmonitored.add(60);
+    await open(tester);
+    const note = 'Not the release the album is monitored for.';
+
+    expect(find.text('Pressing 60 · CD · 1 track · deluxe'), findsOneWidget);
+    expect(find.textContaining(note), findsOneWidget);
+
+    await tap(tester, find.text('one.flac'));
+    await tap(tester, button('Import 1 file'));
+    expect(
+      inConfirmation('Release: Pressing 60 · CD · 1 track · deluxe\n$note'),
+      findsOneWidget,
+    );
+    await app.stop(tester);
+  });
+
+  ImportTrack renamed(String title) => ImportTrack(
+    id: 501,
+    title: title,
+    number: '1',
+    discNumber: 1,
+    hasFile: false,
+  );
+
+  testWidgets('reads the release again with the files', (tester) async {
+    await start(tester, MediaKind.artist);
+    queue.files = [song('one.flac')];
+    await open(tester);
+    expect(find.text('1 · Opening (has a file)'), findsOneWidget);
+
+    queue.tracks[50] = [renamed('Renamed')];
+    await tap(tester, find.byTooltip('Reload the files'));
+
+    expect(find.text('1 · Renamed'), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  testWidgets('drops a release read that began before a reload', (
+    tester,
+  ) async {
+    await start(tester, MediaKind.artist);
+    final gate = Completer<void>();
+    queue
+      ..files = [song('one.flac')]
+      ..releaseGate = gate;
+    await open(tester);
+
+    queue
+      ..releaseGate = null
+      ..tracks[50] = [renamed('Renamed')];
+    await tap(tester, find.byTooltip('Reload the files'));
+    expect(find.text('1 · Renamed'), findsOneWidget);
+    gate.complete();
+    await step(tester);
+
+    expect(find.text('1 · Renamed'), findsOneWidget);
+    expect(find.text('1 · Opening (has a file)'), findsNothing);
+    await app.stop(tester);
+  });
+
+  testWidgets('counts a book\'s files again with the files', (tester) async {
+    await start(tester, MediaKind.author);
+    queue.files = [candidate('novel.epub', match: module.ref(1), bookId: 7)];
+    await open(tester);
+
+    module.films.bookFiles[7] = 1;
+    await tap(tester, find.byTooltip('Reload the files'));
+
+    expect(
+      find.text('This book has 1 file now, which the import deletes.'),
+      findsOneWidget,
+    );
+    await app.stop(tester);
+  });
+
+  testWidgets('does not import a book whose files cannot be read', (
+    tester,
+  ) async {
+    await start(tester, MediaKind.author);
+    module.films.filesFailure = const Unreachable();
+    queue.files = [candidate('novel.epub', match: module.ref(1), bookId: 7)];
+    await open(tester);
+
+    expect(
+      find.textContaining('The book\'s files could not be loaded.'),
+      findsOneWidget,
+    );
+    expect(box(tester, 'novel.epub').onChanged, isNull);
+
+    module.films.filesFailure = null;
+    await tap(tester, button('Try loading again'));
+    expect(box(tester, 'novel.epub').onChanged, isNotNull);
     await app.stop(tester);
   });
 

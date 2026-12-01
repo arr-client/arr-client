@@ -106,8 +106,10 @@ class ImportStatus extends StatelessWidget {
               ImportKind.movie ||
               ImportKind.series => strings.manualImportEpisodesFailed,
             }, failure),
-          if (state.trackFailures.values.firstOrNull case final failure?)
+          if (state.releaseFailures.values.firstOrNull case final failure?)
             loadFailure(strings.manualImportTracksFailed, failure),
+          if (state.bookFileFailures.values.firstOrNull case final failure?)
+            loadFailure(strings.manualImportBookFilesFailed, failure),
         ],
       ],
     );

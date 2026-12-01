@@ -33,17 +33,35 @@ class FakeImportQueue extends FakeQueue {
   /// Fails reading tracks while set.
   ServiceFailure? tracksFailure;
 
+  /// The releases an album is not monitored for, by id.
+  final unmonitored = <int>{};
+
+  /// Holds back the answer to a read of a release while set, with what was
+  /// there when it was asked.
+  Completer<void>? releaseGate;
+
   /// What the service refuses to import, one or several together; nothing
   /// unless set.
   bool Function(List<ManualImportCandidate> candidates)? refuses;
 
   @override
-  ServiceResult<List<ImportTrack>> importTracks(
+  ServiceResult<ImportRelease?> importRelease(
     ManualImportCandidate candidate,
-  ) async => switch (tracksFailure) {
-    final failure? => Err(failure),
-    null => Ok(tracks[candidate.albumReleaseId] ?? const []),
-  };
+  ) async {
+    if (tracksFailure case final failure?) return Err(failure);
+    final id = candidate.albumReleaseId!;
+    final listed = tracks[id] ?? const <ImportTrack>[];
+    final release = ImportRelease(
+      title: 'Pressing $id',
+      format: 'CD',
+      disambiguation: id == 60 ? 'deluxe' : '',
+      trackCount: listed.length,
+      monitored: !unmonitored.contains(id),
+      tracks: listed,
+    );
+    await releaseGate?.future;
+    return Ok(release);
+  }
 
   @override
   bool canImport(List<ManualImportCandidate> candidates) =>
@@ -145,6 +163,22 @@ class FakeEpisodes extends FakeLibrary {
   @override
   ServiceResult<List<LibraryItem>> children(ItemRef parent) async =>
       Ok(episodes[parent.remoteId] ?? const []);
+
+  /// How many files each book has, by its id.
+  final bookFiles = <int, int>{};
+
+  /// Fails reading files while set.
+  ServiceFailure? filesFailure;
+
+  @override
+  ServiceResult<List<MediaFile>> files(ItemRef ref) async =>
+      switch (filesFailure) {
+        final failure? => Err(failure),
+        null => Ok([
+          for (var i = 0; i < (bookFiles[ref.remoteId] ?? 0); i++)
+            MediaFile(id: i + 1, path: '/books/$i.epub', size: 1),
+        ]),
+      };
 }
 
 /// A service with a queue, a library and commands, for one instance.

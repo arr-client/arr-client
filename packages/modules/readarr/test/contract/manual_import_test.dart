@@ -353,11 +353,11 @@ void main() {
       expect(harness.server.writes, isEmpty);
     });
 
-    test('lists no tracks, asking nothing', () async {
+    test('has no release to list, asking nothing', () async {
       final harness = Harness();
       final candidate = await _reprocessed(harness);
 
-      expect(await ok(harness.queue.importTracks(candidate)), isEmpty);
+      expect(await ok(harness.queue.importRelease(candidate)), isNull);
       expect(harness.server.requests, isEmpty);
     });
 

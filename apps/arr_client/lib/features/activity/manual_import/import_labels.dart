@@ -76,18 +76,45 @@ String importTracksLabel(
   ].join('\n');
 }
 
-/// Whether the book of [candidate] is known to have files now.
-bool importBookHasFiles(
+/// The release the server chose for [candidate]: what tells it from others.
+String importReleaseLabel(
+  AppLocalizations strings,
   ManualImportState state,
   ManualImportCandidate candidate,
 ) {
-  final author = candidate.matchedRef;
-  final book = candidate.bookId;
-  return state.kind == ImportKind.book &&
-      author != null &&
-      book != null &&
-      (state.child(author, book)?.sizeOnDisk ?? 0) > 0;
+  if (candidate.albumReleaseId == null) return strings.manualImportNoneChosen;
+  final release = state.releaseOf(candidate);
+  if (release == null) return strings.manualImportNameMissing;
+  return [
+    if (release.title.isNotEmpty) release.title,
+    if (release.format.isNotEmpty) release.format,
+    if (release.trackCount > 0)
+      strings.manualImportTrackCount(release.trackCount),
+    if (release.disambiguation.isNotEmpty) release.disambiguation,
+  ].join(' · ');
 }
+
+/// That the release of [candidate] is not the one its album is monitored for;
+/// null if it is, or is not known.
+String? importReleaseNote(
+  AppLocalizations strings,
+  ManualImportState state,
+  ManualImportCandidate candidate,
+) => (state.releaseOf(candidate)?.monitored ?? true)
+    ? null
+    : strings.manualImportReleaseNotMonitored;
+
+/// What the book of [candidate] loses; null if it is known to have no file, or
+/// is not known.
+String? importBookFilesNote(
+  AppLocalizations strings,
+  ManualImportState state,
+  ManualImportCandidate candidate,
+) => switch (state.bookFiles[candidate.bookId]) {
+  final count? when state.kind == ImportKind.book && count > 0 =>
+    strings.manualImportBookFiles(count),
+  _ => null,
+};
 
 String importEpisodeLabel(AppLocalizations strings, Episode episode) =>
     strings.manualImportEpisode(
