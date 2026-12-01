@@ -4,13 +4,15 @@ import '../../src/l10n/generated/app_localizations.dart';
 import 'search_hit.dart';
 import 'search_poster.dart';
 
-/// One result: poster, title, year, overview and the instances that have it.
+/// One result: poster, title, year, overview and the instances that have it,
+/// and below them what [requests] adds.
 class SearchTile extends StatelessWidget {
   const SearchTile({
     required this.hit,
     required this.libraries,
     required this.margin,
     required this.onTap,
+    this.requests = const [],
     super.key,
   });
 
@@ -25,6 +27,10 @@ class SearchTile extends StatelessWidget {
   /// Null where there is nowhere to go.
   final VoidCallback? onTap;
 
+  /// What the request services say, one for each that found the title. Their
+  /// buttons are targets of their own, outside the result's.
+  final List<Widget> requests;
+
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
@@ -37,7 +43,7 @@ class SearchTile extends StatelessWidget {
       // A year is a name, not a quantity: no digit grouping.
       if (hit.year case final year?) '$year',
     ];
-    return MergeSemantics(
+    final result = MergeSemantics(
       child: Semantics(
         button: onTap != null,
         child: InkWell(
@@ -96,6 +102,26 @@ class SearchTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+    if (requests.isEmpty) return result;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        result,
+        Padding(
+          // Under the text, beside the poster.
+          padding: EdgeInsetsDirectional.only(
+            start: margin + searchPosterSize.width + 16,
+            end: margin,
+            bottom: 8,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: requests,
+          ),
+        ),
+      ],
     );
   }
 }
