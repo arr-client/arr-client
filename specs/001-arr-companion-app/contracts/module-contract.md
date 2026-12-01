@@ -35,7 +35,8 @@ in `InstanceContext` and implemented by the app: `openReleases(target)`, `openEd
 `openDelete(ref)`, `openHistory(ref)`, `openAdd(candidate)`. Detail screens may
 also declare named slots that the app fills from other capabilities: `subtitles` and
 `downloadProgress`. Every movie, series, episode, album and book detail screen declares both where
-they can apply.
+they can apply. A movie, series or episode screen that the user refreshes also tells its slots
+(`DetailSlotScope.refresh(context, item)`), so that they read again.
 
 App screens reach module-owned screens only through route operations on capabilities, never
 through module ids or hard-coded route strings. Each returns a `ModuleRoute`:

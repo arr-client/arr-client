@@ -8,6 +8,7 @@ import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
 import '../providers.dart';
+import 'detail_refresh.dart';
 
 /// The subtitles of a movie, series or episode, as each subtitle service
 /// linked to its instance has them, with the way to that service's screen of
@@ -74,6 +75,7 @@ class SubtitlesSlot extends ConsumerWidget {
             // An edit of the instance brings another provider, which has not
             // been asked yet.
             key: ObjectKey(provider),
+            item: item,
             active: active,
             provider: provider,
             media: media,
@@ -83,16 +85,19 @@ class SubtitlesSlot extends ConsumerWidget {
   }
 }
 
-/// What one subtitle service has. It is asked when this comes on screen, and
-/// again each time its page is returned to, as it may have been changed since.
+/// What one subtitle service has. It is asked when this comes on screen, again
+/// each time its page is returned to, as it may have been changed since, and
+/// when the page is refreshed.
 class _Service extends ConsumerStatefulWidget {
   const _Service({
+    required this.item,
     required this.active,
     required this.provider,
     required this.media,
     super.key,
   });
 
+  final ItemRef item;
   final ActiveInstance active;
   final SubtitleProvider provider;
   final SubtitleMedia media;
@@ -183,6 +188,9 @@ class _ServiceState extends ConsumerState<_Service>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    // A server may only have queued what was asked of it when the page was
+    // returned to.
+    ref.listen(detailRefreshProvider(widget.item), (_, _) => _retry());
     final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final name = widget.active.instance.name;

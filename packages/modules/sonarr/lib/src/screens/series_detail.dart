@@ -40,6 +40,7 @@ class SeriesDetailScreen extends ConsumerWidget {
     // saved for offline use.
     ref.listen(episodesProvider(key), (_, _) {});
     Future<void> refresh() async {
+      DetailSlotScope.refresh(context, item);
       ref
         ..invalidate(historyProvider(key))
         ..invalidate(optionsProvider(sources));

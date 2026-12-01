@@ -38,6 +38,7 @@ class EpisodeScreen extends ConsumerWidget {
     final state = ref.watch(episodeProvider(key));
 
     Future<void> refresh() {
+      DetailSlotScope.refresh(context, item);
       ref.invalidate(historyProvider(key));
       return ref.read(episodeProvider(key).notifier).refresh();
     }

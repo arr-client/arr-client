@@ -29,7 +29,10 @@ class MovieDetailScreen extends ConsumerWidget {
     final provider = movieDetailProvider(source);
     final state = ref.watch(provider);
     final controller = ref.read(provider.notifier);
-    Future<void> refresh() => ref.read(provider.notifier).refresh();
+    Future<void> refresh() {
+      DetailSlotScope.refresh(context, source.item);
+      return ref.read(provider.notifier).refresh();
+    }
 
     // Kept while the screen is, so that the tasks and what covers them are.
     ref.listen(movieActionsProvider(source), (_, _) {});

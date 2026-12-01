@@ -3,10 +3,15 @@ library;
 
 import 'dart:async';
 
+import 'package:arr_client/app/providers.dart';
+import 'package:arr_client/app/slots/subtitles_slot.dart';
 import 'package:arr_client/features/settings/instances/change_instance.dart';
+import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
 
 import '../../features/activity/queue/support.dart';
 import '../support.dart';
@@ -32,8 +37,13 @@ class FakeSubtitles implements SubtitleProvider {
   @override
   ServiceResult<SubtitleTitle> forMedia(SubtitleMedia media) async {
     reads.add(media);
+    final answer = _answer(media);
     await readGate?.future;
     if (error case final error?) throw error;
+    return answer;
+  }
+
+  Result<SubtitleTitle, ServiceFailure> _answer(SubtitleMedia media) {
     if (failure case final failure?) return Err(failure);
     return Ok(
       SubtitleTitle(
@@ -122,17 +132,28 @@ class DetailModule extends FakeModule {
           kind: kind,
           remoteId: int.parse(id),
         );
+        final item = refTo(
+          MediaKind.values.byName(parameters['kind']!),
+          parameters['itemId']!,
+        );
         return Scaffold(
-          appBar: AppBar(),
+          appBar: AppBar(
+            actions: [
+              Builder(
+                builder: (context) => IconButton(
+                  icon: const Icon(Icons.refresh),
+                  tooltip: 'Refresh',
+                  onPressed: () => DetailSlotScope.refresh(context, item),
+                ),
+              ),
+            ],
+          ),
           body: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             children: [
               DetailSlot(
                 DetailSlotName.subtitles,
-                item: refTo(
-                  MediaKind.values.byName(parameters['kind']!),
-                  parameters['itemId']!,
-                ),
+                item: item,
                 parent: switch (parameters['kind']) {
                   'episode' => refTo(MediaKind.series, '5'),
                   _ => null,
@@ -196,13 +217,17 @@ void main() {
       ..missing = const [
         SubtitleLanguage(code: 'fr'),
         SubtitleLanguage(code: 'de', forced: true),
+        SubtitleLanguage(code: 'es', forced: true, hi: true),
       ]
       ..files = const [SubtitleLanguage(code: 'en', hi: true)];
 
     await open(tester, MediaKind.movie, 7);
 
     expect(find.text(heading), findsOneWidget);
-    expect(find.text('Missing: fr, de (forced)'), findsOneWidget);
+    expect(
+      find.text('Missing: fr, de (forced), es (forced, hearing impaired)'),
+      findsOneWidget,
+    );
     expect(find.text('Subtitle files: en (hearing impaired)'), findsOneWidget);
     expect(bazarr.reads, const [SubtitleMedia.movie(7)]);
 
@@ -406,6 +431,159 @@ void main() {
     await app.stop(tester);
   });
 
+  testWidgets('a refresh of the page reads again, marking what is shown '
+      'old meanwhile, also when scrolled away', (tester) async {
+    await start(tester);
+    bazarr.missing = const [SubtitleLanguage(code: 'fr')];
+    bazarr.readGate = Completer<void>();
+    await open(tester, MediaKind.movie, 7);
+    expect(
+      tester
+          .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
+          .semanticsLabel,
+      'Reading subtitles from Bazarr',
+    );
+    expect(find.text(manage), findsNothing);
+    bazarr.readGate!.complete();
+    await step(tester);
+    expect(find.text('Missing: fr'), findsOneWidget);
+
+    bazarr.missing = const [];
+    bazarr.readGate = Completer<void>();
+    await tester.tap(find.byTooltip('Refresh'));
+    await step(tester);
+    expect(find.text('Missing: fr'), findsOneWidget);
+    expect(find.byType(StaleNotice), findsOneWidget);
+    bazarr.readGate!.complete();
+    await step(tester);
+    expect(find.text('No subtitles are missing.'), findsOneWidget);
+    expect(find.byType(StaleNotice), findsNothing);
+    expect(bazarr.reads, hasLength(2));
+
+    bazarr.readGate = null;
+    await tester.scrollUntilVisible(
+      find.text('The end'),
+      500,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await step(tester);
+    await tester.tap(find.byTooltip('Refresh'));
+    await step(tester);
+    expect(bazarr.reads, hasLength(3));
+    await app.stop(tester);
+  });
+
+  testWidgets('believes only the newest read', (tester) async {
+    await start(tester);
+    bazarr.missing = const [SubtitleLanguage(code: 'fr')];
+    final first = bazarr.readGate = Completer<void>();
+    await open(tester, MediaKind.movie, 7);
+
+    bazarr
+      ..readGate = null
+      ..missing = const [SubtitleLanguage(code: 'de')];
+    await tester.tap(find.byTooltip('Refresh'));
+    await step(tester);
+    expect(find.text('Missing: de'), findsOneWidget);
+
+    first.complete();
+    await step(tester);
+    expect(find.text('Missing: de'), findsOneWidget);
+    expect(find.text('Missing: fr'), findsNothing);
+    await app.stop(tester);
+  });
+
+  testWidgets('drops what was shown when the title is no longer listed', (
+    tester,
+  ) async {
+    await start(tester);
+    bazarr.missing = const [SubtitleLanguage(code: 'fr')];
+    await open(tester, MediaKind.movie, 7);
+
+    bazarr.failure = const NotFound();
+    await tester.tap(find.byTooltip('Refresh'));
+    await step(tester);
+
+    expect(find.text('Bazarr does not list this title.'), findsOneWidget);
+    expect(find.text('Missing: fr'), findsNothing);
+    expect(find.text(manage), findsNothing);
+    await app.stop(tester);
+  });
+
+  testWidgets('reads an edited subtitle service anew', (tester) async {
+    await start(tester);
+    bazarr.missing = const [SubtitleLanguage(code: 'fr')];
+    await open(tester, MediaKind.movie, 7);
+
+    // The module gives the edited instance another provider.
+    final renamed = subs.of('Renamed')
+      ..missing = const [SubtitleLanguage(code: 'de')];
+    await _change(tester, app, _idOf(app, 'Bazarr'), name: 'Renamed');
+
+    expect(find.text('Missing: de'), findsOneWidget);
+    expect(find.text('Missing: fr'), findsNothing);
+    expect(renamed.reads, hasLength(1));
+    await app.stop(tester);
+  });
+
+  // The app's routes do not show the screen of a disabled instance, and take a
+  // replaced instance's slot down with the next frame: these two are of the
+  // slot alone.
+
+  testWidgets('is empty for an item of a disabled instance, which a link '
+      'outlives', (tester) async {
+    await start(tester);
+    final films = _idOf(app, 'Films');
+    await _enable(tester, app, 'Films', false);
+    expect(
+      app.services.registry.scope!.instances
+          .firstWhere((active) => active.instance.name == 'Bazarr')
+          .instance
+          .links
+          .single
+          .instanceId,
+      films,
+    );
+
+    await _pumpSlot(tester, app, films);
+
+    expect(find.text(heading), findsNothing);
+    expect(bazarr.reads, isEmpty);
+    await app.stop(tester);
+  });
+
+  testWidgets('shows nothing of an answer from an instance no longer current', (
+    tester,
+  ) async {
+    await start(tester);
+    var current = true;
+    final real = app.services.registry.scope!;
+    final scope = ProfileScope(
+      profileId: real.profileId,
+      instances: [
+        for (final active in real.instances)
+          ActiveInstance(
+            module: active.module,
+            context: active.context,
+            isCurrent: () => current,
+          ),
+      ],
+      isCurrent: () => true,
+      log: app.services.log,
+    );
+    bazarr.readGate = Completer<void>();
+    await _pumpSlot(tester, app, _idOf(app, 'Films'), scope: scope);
+    expect(bazarr.reads, hasLength(1));
+
+    current = false;
+    bazarr.readGate!.complete();
+    await step(tester);
+
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.text(manage), findsNothing);
+    await app.stop(tester);
+  });
+
   testWidgets('fits large text', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -422,6 +600,50 @@ void main() {
     expect(tester.takeException(), isNull);
     await app.stop(tester);
   });
+}
+
+/// The slot of a movie of the instance [instanceId] by itself, over the app's
+/// scope unless given another.
+Future<void> _pumpSlot(
+  WidgetTester tester,
+  TestApp app,
+  String instanceId, {
+  ProfileScope? scope,
+}) async {
+  await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        appServicesProvider.overrideWithValue(app.services),
+        if (scope != null) scopeProvider.overrideWith(() => _Scope(scope)),
+      ],
+      child: MaterialApp(
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...uiLocalizationsDelegates,
+        ],
+        home: Scaffold(
+          body: SubtitlesSlot(
+            item: ItemRef(
+              instanceId: instanceId,
+              kind: MediaKind.movie,
+              remoteId: 7,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await step(tester);
+}
+
+class _Scope extends ScopeNotifier {
+  _Scope(this.scope);
+
+  final ProfileScope scope;
+
+  @override
+  ProfileScope? build() => scope;
 }
 
 String _idOf(TestApp app, String name) => app.services.registry.scope!.instances
@@ -465,6 +687,7 @@ Future<void> _change(
   WidgetTester tester,
   TestApp app,
   String id, {
+  String? name,
   bool? enabled,
   List<InstanceLink>? links,
 }) async {
@@ -473,6 +696,7 @@ Future<void> _change(
     changeInstance(
       app.services.profiles,
       id,
+      name: name,
       enabled: enabled,
       links: links,
     ).then((refused) async {
