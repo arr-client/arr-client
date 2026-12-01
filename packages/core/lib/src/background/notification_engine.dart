@@ -500,14 +500,6 @@ class NotificationEngine {
     if (decided && now.status == RequestStatus.declined) {
       return RequestChange.declined;
     }
-    // What a completed request asked for was there already, and has been told
-    // or was so at the baseline. The rest of the series arriving is no news of
-    // this request.
-    if (before?.status == RequestStatus.completed &&
-        (before?.availability == Availability.partial ||
-            before?.availability == Availability.available)) {
-      return null;
-    }
     // The availability is that of the whole title. Of a request not seen before
     // it is not known to have changed: more seasons can be asked of a series
     // that is partly there. So it counts for one only where the request has
@@ -699,9 +691,30 @@ class NotificationEngine {
     type,
     snapshot: {
       ...before,
-      for (final request in list) request.id: requestState(request),
+      for (final request in list)
+        request.id: _toKeep(before[request.id], requestState(request)),
     },
   );
+
+  /// What to store of a request now in the state [now]. A server can report
+  /// less of a title again, as a series with a new episode is only partly there
+  /// until that has come. So that nothing is told twice of a completed request,
+  /// its availability does not go back: from available at all, or from partly
+  /// available once it has been seen completed.
+  static RequestState _toKeep(RequestState? before, RequestState now) {
+    int there(Availability availability) => switch (availability) {
+      Availability.available => 2,
+      Availability.partial => 1,
+      _ => 0,
+    };
+    return before != null &&
+            now.status == RequestStatus.completed &&
+            there(before.availability) > there(now.availability) &&
+            (before.status == RequestStatus.completed ||
+                before.availability == Availability.available)
+        ? (status: now.status, availability: before.availability)
+        : now;
+  }
 
   // The type only: the text of an error may quote an address or a secret.
   void _report(Object error, StackTrace stackTrace) => _log.log(
