@@ -1,0 +1,38 @@
+/// The words and icons of what the screens show.
+library;
+
+import 'package:core/core.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/generated/readarr_localizations.dart';
+
+/// The name of the file at [path], which the server may write either way.
+String fileName(String path) => path.split(RegExp(r'[/\\]')).last;
+
+/// What a history event was.
+({String label, IconData icon}) eventLook(
+  ReadarrLocalizations strings,
+  HistoryEventType type,
+) => switch (type) {
+  HistoryEventType.grabbed => (
+    label: strings.eventGrabbed,
+    icon: Icons.cloud_download_outlined,
+  ),
+  HistoryEventType.imported => (
+    label: strings.eventImported,
+    icon: Icons.download_done,
+  ),
+  HistoryEventType.failed => (
+    label: strings.eventFailed,
+    icon: Icons.error_outline,
+  ),
+  HistoryEventType.renamed => (
+    label: strings.eventRenamed,
+    icon: Icons.drive_file_rename_outline,
+  ),
+  HistoryEventType.deleted => (
+    label: strings.eventDeleted,
+    icon: Icons.delete_outline,
+  ),
+  HistoryEventType.other => (label: strings.eventOther, icon: Icons.history),
+};

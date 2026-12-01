@@ -89,7 +89,7 @@ class _DeleteDialogState extends ConsumerState<DeleteDialog> {
       ),
     );
     if (result case Ok() || Err(error: NotFound() || OutcomeUnknown())) {
-      // The library lists what holds an album, not the album.
+      // The library lists what holds an album or book, not the item itself.
       reloadLibrary(container, widget.library.itemKind, widget.item.instanceId);
     }
 

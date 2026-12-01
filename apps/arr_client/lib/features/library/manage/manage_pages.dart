@@ -34,10 +34,13 @@ GoRoute deleteItemRoute() => GoRoute(
       state,
       (instance, library, item) =>
           DeleteDialog(instance: instance, library: library, item: item),
-      // An album can be deleted on its own, but has nothing to edit beyond
-      // whether it is monitored.
-      also: (library, kind) =>
-          library.itemKind == MediaKind.artist && kind == MediaKind.album,
+      // An album or book can be deleted on its own, but has nothing to edit
+      // beyond whether it is monitored.
+      also: (library, kind) => switch (library.itemKind) {
+        MediaKind.artist => kind == MediaKind.album,
+        MediaKind.author => kind == MediaKind.book,
+        _ => false,
+      },
     ),
   ),
 );
