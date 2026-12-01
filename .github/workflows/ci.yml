@@ -137,6 +137,10 @@ jobs:
         run: python3 .github/scripts/install_android_sdk.py --flutter-ndk
       - if: steps.changes.outputs.code == 'true' && matrix.mode == 'debug'
         run: cd apps/arr_client && flutter build apk --debug
+      # After the build, which writes the Gradle wrapper and what the tests compile against.
+      - if: steps.changes.outputs.code == 'true' && matrix.mode == 'debug'
+        name: Test the app's Kotlin
+        run: cd apps/arr_client/android && ./gradlew :app:testDebugUnitTest
       # Only a release build compiles Dart ahead of time, which can fail on code that a debug
       # build and the tests accept. Built as release.yml builds, but unsigned.
       - if: steps.changes.outputs.code == 'true' && matrix.mode == 'release'

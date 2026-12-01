@@ -64,6 +64,16 @@ flutter build apk --release    # build/app/outputs/flutter-apk/app-release.apk
 flutter run                    # needs a device or emulator; check with `flutter devices`
 ```
 
+The Android part has unit tests of its own. Run them after a debug build, from
+`apps/arr_client/android`:
+
+```sh
+./gradlew :app:testDebugUnitTest
+```
+
+In the Nix shell the Flutter SDK is read-only and Gradle needs a directory of its own: add
+`--project-cache-dir="$HOME/.cache/arr-client-gradle"`.
+
 The app needs Android 8.0 (API 26) or later, and so far shows only an empty screen.
 
 A release build is **unsigned** unless you give it a key, and Android does not install an unsigned

@@ -7,6 +7,8 @@ import 'dart:io';
 
 import 'package:arr_client/app/background/notification_target.dart';
 import 'package:arr_client/app/lock/device_lock.dart';
+import 'package:arr_client/app/navigation/locations.dart';
+import 'package:arr_client/features/settings/profiles/profiles_screen.dart';
 import 'package:core/core.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
@@ -363,6 +365,73 @@ void main() {
     await tester.pumpAndSettle();
     // Still where it was.
     expect(find.widgetWithText(AppBar, 'Settings'), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  // Whoever takes the gesture hears of it: a locked app must be among them,
+  // and take it before the router does.
+  testWidgets('a locked app takes a predictive back gesture itself', (
+    tester,
+  ) async {
+    final app = await _unlocked(tester);
+
+    Future<Object?> start() async {
+      ByteData? reply;
+      await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        SystemChannels.backGesture.name,
+        SystemChannels.backGesture.codec.encodeMethodCall(
+          const MethodCall('startBackGesture', {
+            'touchOffset': [5.0, 300.0],
+            'progress': 0.0,
+            'swipeEdge': 0,
+          }),
+        ),
+        (data) => reply = data,
+      );
+      return SystemChannels.backGesture.codec.decodeEnvelope(reply!);
+    }
+
+    // Nothing to go back to: no one takes it.
+    expect(await start(), isFalse);
+
+    await _leave(tester);
+    await _comeBack(tester);
+
+    expect(await start(), isTrue);
+    app.deviceLock.answer(LockAnswer.passed);
+    await tester.pumpAndSettle();
+    await app.stop(tester);
+  });
+
+  testWidgets('a route pushed from outside does not reach a locked app', (
+    tester,
+  ) async {
+    final app = await _unlocked(tester);
+
+    Future<void> push() async {
+      await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        SystemChannels.navigation.name,
+        SystemChannels.navigation.codec.encodeMethodCall(
+          MethodCall('pushRouteInformation', {
+            'location': profilesLocation,
+            'state': null,
+          }),
+        ),
+        (_) {},
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await _leave(tester);
+    await _comeBack(tester);
+    await push();
+    app.deviceLock.answer(LockAnswer.passed);
+    await tester.pumpAndSettle();
+    expect(find.byType(ProfilesScreen, skipOffstage: false), findsNothing);
+
+    // The same push does arrive while unlocked.
+    await push();
+    expect(find.byType(ProfilesScreen), findsOneWidget);
     await app.stop(tester);
   });
 

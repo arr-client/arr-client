@@ -23,12 +23,8 @@ class ScreenLockQuestion(private val activity: Activity) {
     // Who is waiting; gone if the activity was destroyed meanwhile.
     private var waiting: MethodChannel.Result? = null
 
-    // The setting the user was changing by answering, if any; saved with the activity.
-    private var change: String? = null
-
-    // An answer no one has received, and when it came.
-    private var passed: Boolean? = null
-    private var answeredAt = 0L
+    // Counts the time the device slept, and no one can set this clock.
+    private val memory = ScreenLockMemory { SystemClock.elapsedRealtime() }
 
     /** Asks, unless there is an answer to a question to unlock that no one has received. */
     fun ask(title: String, text: String, change: String?, onScreen: Boolean, result: MethodChannel.Result) {
@@ -37,8 +33,7 @@ class ScreenLockQuestion(private val activity: Activity) {
             return
         }
         if (change == null) {
-            held()?.let {
-                forget()
+            memory.takeAnswer()?.let {
                 result.success(word(it))
                 return
             }
@@ -52,8 +47,7 @@ class ScreenLockQuestion(private val activity: Activity) {
             // Off screen the system would not show it, and nothing would ever answer.
             result.success("cancelled")
         } else {
-            forget()
-            this.change = change
+            memory.asked(change)
             waiting = result
             @Suppress("DEPRECATION")
             activity.startActivityForResult(intent, REQUEST)
@@ -66,11 +60,11 @@ class ScreenLockQuestion(private val activity: Activity) {
         val ok = resultCode == Activity.RESULT_OK
         val receiver = waiting
         if (receiver != null) {
-            forget()
+            waiting = null
+            memory.forget()
             receiver.success(word(ok))
         } else {
-            passed = ok
-            answeredAt = SystemClock.elapsedRealtime()
+            memory.answered(ok)
         }
         return true
     }
@@ -79,42 +73,15 @@ class ScreenLockQuestion(private val activity: Activity) {
      * The change of the setting that was passed after the app that asked had been destroyed, to be
      * made by the app now started; null if none. Handed out once.
      */
-    fun takePassedChange(): String? {
-        val made = change
-        if (held() != true || made == null) return null
-        forget()
-        return made
-    }
+    fun takePassedChange(): String? = memory.takePassedChange()
 
-    /** An answer is for whoever stayed: it does not wait for a later visit. */
-    fun onStop() {
-        if (passed != null) forget()
-    }
+    fun onStop() = memory.left()
 
     fun save(state: Bundle) {
-        change?.let { state.putString(CHANGE, it) }
-        passed?.let {
-            state.putBoolean(PASSED, it)
-            state.putLong(ANSWERED_AT, answeredAt)
-        }
+        memory.toSave()?.let { state.putString(CHANGE, it) }
     }
 
-    fun restore(state: Bundle) {
-        change = state.getString(CHANGE)
-        if (state.containsKey(PASSED)) {
-            passed = state.getBoolean(PASSED)
-            answeredAt = state.getLong(ANSWERED_AT)
-        }
-    }
-
-    private fun held(): Boolean? =
-        passed?.takeIf { SystemClock.elapsedRealtime() - answeredAt in 0..HELD_FOR_MILLIS }
-
-    private fun forget() {
-        waiting = null
-        change = null
-        passed = null
-    }
+    fun restore(state: Bundle) = memory.restore(state.getString(CHANGE))
 
     private fun word(ok: Boolean) = if (ok) "passed" else "cancelled"
 
@@ -122,11 +89,6 @@ class ScreenLockQuestion(private val activity: Activity) {
         // Apart from the codes of SetupDocuments and of plugins.
         const val REQUEST = 0x6174
 
-        // Long enough for the app to start again on a slow device.
-        const val HELD_FOR_MILLIS = 60_000L
-
         const val CHANGE = "appLock.change"
-        const val PASSED = "appLock.passed"
-        const val ANSWERED_AT = "appLock.answeredAt"
     }
 }
