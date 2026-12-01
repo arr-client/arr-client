@@ -99,8 +99,15 @@ class ImportStatus extends StatelessWidget {
             loadFailure(strings.manualImportItemsFailed, failure),
           if (state.choicesFailure case final failure?)
             loadFailure(strings.manualImportChoicesFailed, failure),
-          if (state.episodeFailures.values.firstOrNull case final failure?)
-            loadFailure(strings.manualImportEpisodesFailed, failure),
+          if (state.childFailures.values.firstOrNull case final failure?)
+            loadFailure(switch (state.kind) {
+              ImportKind.music => strings.manualImportAlbumsFailed,
+              ImportKind.book => strings.manualImportBooksFailed,
+              ImportKind.movie ||
+              ImportKind.series => strings.manualImportEpisodesFailed,
+            }, failure),
+          if (state.trackFailures.values.firstOrNull case final failure?)
+            loadFailure(strings.manualImportTracksFailed, failure),
         ],
       ],
     );

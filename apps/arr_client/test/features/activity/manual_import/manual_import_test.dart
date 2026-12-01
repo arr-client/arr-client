@@ -137,36 +137,32 @@ void main() {
     await app.stop(tester);
   });
 
-  for (final kind in [MediaKind.artist, MediaKind.author]) {
-    testWidgets('is not offered for a library of kind ${kind.name}', (
-      tester,
-    ) async {
-      useScreen(tester, const Size(400, 1400));
-      module = ImportModule(kind: kind);
-      app = await TestApp.start(tester, modules: [module]);
-      await app.add(module, 'Collection');
-      module.queue.items = [
-        entry(
-          1,
-          'A.Download',
-          trackedState: TrackedState.importBlocked,
-          needsManualImport: true,
-        ),
-      ];
-      await app.pump(tester);
-      await go(tester, 'Activity');
-      await tap(tester, find.text('A.Download'));
+  testWidgets('is not offered without a library', (tester) async {
+    useScreen(tester, const Size(400, 1400));
+    final queues = QueueModule();
+    app = await TestApp.start(tester, modules: [queues]);
+    await app.add(queues, 'Collection');
+    queues.of('Collection').items = [
+      entry(
+        1,
+        'A.Download',
+        trackedState: TrackedState.importBlocked,
+        needsManualImport: true,
+      ),
+    ];
+    await app.pump(tester);
+    await go(tester, 'Activity');
+    await tap(tester, find.text('A.Download'));
 
-      expect(
-        find.text(
-          'This app cannot import it yet. Use the web interface of Collection.',
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Import files'), findsNothing);
-      await app.stop(tester);
-    });
-  }
+    expect(
+      find.text(
+        'This app cannot import it yet. Use the web interface of Collection.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Import files'), findsNothing);
+    await app.stop(tester);
+  });
 
   testWidgets('says what will happen and sends nothing without a yes', (
     tester,

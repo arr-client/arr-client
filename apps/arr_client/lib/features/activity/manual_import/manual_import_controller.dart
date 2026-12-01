@@ -26,19 +26,49 @@ final manualImportProvider = NotifierProvider.autoDispose
       ManualImportController.new,
     );
 
-/// Whether the files of [instance] need episodes besides a series. Null if
-/// this app cannot import for it.
-bool? importNeedsEpisodes(ActiveInstance instance) =>
+/// What the files of an import are matched to.
+enum ImportKind {
+  /// A movie.
+  movie,
+
+  /// A series and episodes.
+  series,
+
+  /// An artist, an album and tracks.
+  music,
+
+  /// An author and a book.
+  book,
+}
+
+/// What the files of [instance] are matched to. Null if this app cannot import
+/// for it.
+ImportKind? importKind(ActiveInstance instance) =>
     switch (instance.capability(CapabilityKind.library)?.itemKind) {
-      MediaKind.movie => false,
-      MediaKind.series => true,
+      MediaKind.movie => ImportKind.movie,
+      MediaKind.series => ImportKind.series,
+      MediaKind.artist => ImportKind.music,
+      MediaKind.author => ImportKind.book,
       _ => null,
     };
+
+/// The album and the release of it that tracks are listed of.
+typedef ImportRelease = (int albumId, int releaseId);
+
+/// The release whose tracks [candidate] can be matched to, if it has one.
+ImportRelease? importRelease(ManualImportCandidate candidate) =>
+    switch ((candidate.albumId, candidate.albumReleaseId)) {
+      (final album?, final release?) => (album, release),
+      _ => null,
+    };
+
+bool _canImportNothing(List<ManualImportCandidate> candidates) => false;
 
 /// What is known of a download's files and of an import of them.
 final class ManualImportState {
   const ManualImportState({
-    this.needsEpisodes = false,
+    this.kind = ImportKind.movie,
+    this.canImport = _canImportNothing,
     this.files,
     this.fetchedAt,
     this.failure,
@@ -47,16 +77,21 @@ final class ManualImportState {
     this.choicesFailure,
     this.items,
     this.itemsFailure,
-    this.episodes = const {},
-    this.episodeFailures = const {},
+    this.children = const {},
+    this.childFailures = const {},
+    this.tracks = const {},
+    this.trackFailures = const {},
     this.sending = false,
     this.outcomeUnknown = false,
     this.command,
     this.commandFailure,
   });
 
-  /// Whether a file needs episodes besides its series.
-  final bool needsEpisodes;
+  /// What the files are matched to.
+  final ImportKind kind;
+
+  /// What the service says of whether candidates can be imported.
+  final bool Function(List<ManualImportCandidate> candidates) canImport;
 
   /// The files as last read, with the user's corrections; null if no read has
   /// succeeded.
@@ -74,13 +109,18 @@ final class ManualImportState {
   final ImportChoices? choices;
   final ServiceFailure? choicesFailure;
 
-  /// The movies or series of the library; null until read.
+  /// The movies, series, artists or authors of the library; null until read.
   final List<LibraryItem>? items;
   final ServiceFailure? itemsFailure;
 
-  /// The episodes of the series that were needed, by the series' id.
-  final Map<int, List<Episode>> episodes;
-  final Map<int, ServiceFailure> episodeFailures;
+  /// The episodes, albums or books of the series, artists or authors that
+  /// were needed, by their id.
+  final Map<int, List<LibraryItem>> children;
+  final Map<int, ServiceFailure> childFailures;
+
+  /// The tracks of the releases that were needed.
+  final Map<ImportRelease, List<ImportTrack>> tracks;
+  final Map<ImportRelease, ServiceFailure> trackFailures;
 
   /// Whether an import is being sent.
   final bool sending;
@@ -109,18 +149,53 @@ final class ManualImportState {
       items?.where((item) => item.ref == ref).firstOrNull;
 
   /// The episode [id] of [series], if it was read.
-  Episode? episode(ItemRef series, int id) => episodes[series.remoteId]
-      ?.where((episode) => episode.ref.remoteId == id)
+  Episode? episode(ItemRef series, int id) => child(series, id) as Episode?;
+
+  /// The episode, album or book [id] of [parent], if it was read.
+  LibraryItem? child(ItemRef parent, int id) => children[parent.remoteId]
+      ?.where((child) => child.ref.remoteId == id)
       .firstOrNull;
 
+  /// The tracks [candidate] can be matched to, if they were read.
+  List<ImportTrack>? tracksOf(ManualImportCandidate candidate) =>
+      tracks[importRelease(candidate)];
+
+  /// The track [id] of [candidate]'s release, if it was read.
+  ImportTrack? track(ManualImportCandidate candidate, int id) =>
+      tracksOf(candidate)?.where((track) => track.id == id).firstOrNull;
+
   /// Whether [candidate] says enough to be imported, in words the user has
-  /// seen: its movie, or its series and episodes.
+  /// seen: its movie; its series and episodes; its artist, album and tracks;
+  /// or its author and book.
   bool isReady(ManualImportCandidate candidate) {
     final match = candidate.matchedRef;
     if (match == null || item(match) == null) return false;
-    return !needsEpisodes ||
-        (candidate.episodeIds.isNotEmpty &&
-            candidate.episodeIds.every((id) => episode(match, id) != null));
+    final named = switch (kind) {
+      ImportKind.movie => true,
+      ImportKind.series =>
+        candidate.episodeIds.isNotEmpty &&
+            candidate.episodeIds.every((id) => episode(match, id) != null),
+      ImportKind.music =>
+        _named(match, candidate.albumId) &&
+            candidate.trackIds.isNotEmpty &&
+            candidate.trackIds.every((id) => track(candidate, id) != null),
+      ImportKind.book => _named(match, candidate.bookId),
+    };
+    return named && canImport([candidate]);
+  }
+
+  bool _named(ItemRef parent, int? id) =>
+      id != null && child(parent, id) != null;
+
+  /// Whether each file marked can be imported, but not all of them together.
+  bool get selectionConflicts {
+    final selected = [
+      for (final file in files ?? const <ImportFile>[])
+        if (file.selected) file.candidate,
+    ];
+    return selected.isNotEmpty &&
+        selected.every(isReady) &&
+        !canImport(selected);
   }
 
   /// Whether [file] can be marked together with the others, without being
@@ -136,6 +211,7 @@ final class ManualImportState {
         if (file.selected) file,
     ];
     return canChange &&
+            !selectionConflicts &&
             selected.every((f) => !f.checking && isReady(f.candidate))
         ? selected
         : const [];
@@ -149,7 +225,7 @@ final class ManualImportController extends Notifier<ManualImportState> {
 
   final ManualImportKey key;
 
-  var _needsEpisodes = false;
+  var _kind = ImportKind.movie;
   List<ImportFile>? _files;
   DateTime? _fetchedAt;
   ServiceFailure? _failure;
@@ -158,9 +234,12 @@ final class ManualImportController extends Notifier<ManualImportState> {
   ServiceFailure? _choicesFailure;
   List<LibraryItem>? _items;
   ServiceFailure? _itemsFailure;
-  final _episodes = <int, List<Episode>>{};
-  final _episodeFailures = <int, ServiceFailure>{};
-  final _readingEpisodes = <int>{};
+  final _children = <int, List<LibraryItem>>{};
+  final _childFailures = <int, ServiceFailure>{};
+  final _readingChildren = <int>{};
+  final _tracks = <ImportRelease, List<ImportTrack>>{};
+  final _trackFailures = <ImportRelease, ServiceFailure>{};
+  final _readingTracks = <ImportRelease>{};
   var _sending = false;
   var _outcomeUnknown = false;
   Command? _command;
@@ -173,9 +252,9 @@ final class ManualImportController extends Notifier<ManualImportState> {
   /// dropped.
   var _generation = 0;
 
-  /// Counts the times the episodes were forgotten, so that a read begun before
-  /// is dropped.
-  var _episodeEpoch = 0;
+  /// Counts the times the children and tracks were forgotten, so that a read
+  /// begun before is dropped.
+  var _childEpoch = 0;
 
   @override
   ManualImportState build() {
@@ -196,12 +275,12 @@ final class ManualImportController extends Notifier<ManualImportState> {
       lifecycle.dispose();
     });
     final active = _active();
-    _needsEpisodes = active != null && (importNeedsEpisodes(active) ?? false);
+    _kind = (active == null ? null : importKind(active)) ?? ImportKind.movie;
     // Not at once: there is no state to change until this returns.
     scheduleMicrotask(() {
       if (ref.mounted) unawaited(reload());
     });
-    return ManualImportState(needsEpisodes: _needsEpisodes);
+    return ManualImportState(kind: _kind);
   }
 
   /// Reads the files, and whatever else is still missing, from the server.
@@ -211,7 +290,8 @@ final class ManualImportController extends Notifier<ManualImportState> {
     if (!ref.mounted) return;
     final generation = ++_generation;
     _loading = true;
-    _episodeFailures.clear();
+    _childFailures.clear();
+    _trackFailures.clear();
     _publish();
     unawaited(_readChoices());
     unawaited(_readItems());
@@ -224,10 +304,13 @@ final class ManualImportController extends Notifier<ManualImportState> {
     switch (result) {
       case Ok(:final value):
         // An import or the server may have changed them.
-        _episodes.clear();
-        _episodeFailures.clear();
-        _readingEpisodes.clear();
-        _episodeEpoch++;
+        _children.clear();
+        _childFailures.clear();
+        _readingChildren.clear();
+        _tracks.clear();
+        _trackFailures.clear();
+        _readingTracks.clear();
+        _childEpoch++;
         _files = [for (final candidate in value) ImportFile(candidate)];
         _fetchedAt = DateTime.now();
         _failure = null;
@@ -235,7 +318,7 @@ final class ManualImportController extends Notifier<ManualImportState> {
         _failure = error;
     }
     _publish();
-    _readEpisodes();
+    _readMatches();
   }
 
   /// Reads again at the user's request what could not be read. After a
@@ -258,11 +341,12 @@ final class ManualImportController extends Notifier<ManualImportState> {
     if (!ref.mounted) return;
     if (_failure != null || _files == null) return reload();
     // The files and their corrections stay.
-    _episodeFailures.clear();
+    _childFailures.clear();
+    _trackFailures.clear();
     _publish();
     unawaited(_readChoices());
     unawaited(_readItems());
-    _readEpisodes();
+    _readMatches();
   }
 
   /// Marks the file at [path] for import, or not.
@@ -283,10 +367,17 @@ final class ManualImportController extends Notifier<ManualImportState> {
 
   /// Applies a correction and, once the file has all the server needs, has the
   /// server evaluate it. If it cannot, the correction stays.
+  ///
+  /// Chosen tracks are not evaluated, as the server's own web interface does
+  /// not: Lidarr would answer with the tracks it identifies instead. A file
+  /// whose artist, author, album, book or tracks change is no longer selected.
   Future<void> correct(
     String path, {
     ItemRef? matchedRef,
     List<int>? episodeIds,
+    int? albumId,
+    int? bookId,
+    List<int>? trackIds,
     Quality? quality,
     List<Language>? languages,
   }) async {
@@ -296,13 +387,21 @@ final class ManualImportController extends Notifier<ManualImportState> {
       before.candidate,
       matchedRef: matchedRef,
       episodeIds: episodeIds,
+      albumId: albumId,
+      bookId: bookId,
+      trackIds: trackIds,
       quality: quality,
       languages: languages,
     );
+    final needsEpisodes = _kind == ImportKind.series;
+    final albums = _kind == ImportKind.music || _kind == ImportKind.book;
+    // What an album's or book's file deletes follows from its match.
+    final rematched = albums && !_sameMatch(before.candidate, candidate);
     // The server fails on a file without its movie, series or episodes.
     final complete =
+        trackIds == null &&
         candidate.matchedRef != null &&
-        (!_needsEpisodes || candidate.episodeIds.isNotEmpty);
+        (!needsEpisodes || candidate.episodeIds.isNotEmpty);
     final generation = _generation;
     // Kept until the server says otherwise.
     final earlier = before.candidate.rejections.isNotEmpty
@@ -316,13 +415,14 @@ final class ManualImportController extends Notifier<ManualImportState> {
         // Its episodes may still be on the way.
         selected:
             file.selected &&
-            (!_needsEpisodes || candidate.episodeIds.isNotEmpty),
+            !rematched &&
+            (!needsEpisodes || candidate.episodeIds.isNotEmpty),
         checking: complete,
         unchecked: true,
         earlierRejections: earlier,
       ),
     );
-    _readEpisodes();
+    _readMatches();
     if (!complete) return;
 
     final result = await _send(
@@ -347,15 +447,38 @@ final class ManualImportController extends Notifier<ManualImportState> {
           },
         );
       }
-      final dropped = _needsEpisodes && answer.episodeIds.isEmpty;
+      final dropped = needsEpisodes && answer.episodeIds.isEmpty;
+      final changed = albums && _overruled(candidate, answer);
       return ImportFile(
         answer,
-        selected: file.selected && answer.matchedRef != null && !dropped,
+        selected:
+            file.selected && answer.matchedRef != null && !dropped && !changed,
         episodesDropped: dropped,
+        matchChanged: changed,
       );
     });
-    _readEpisodes();
+    _readMatches();
   }
+
+  static bool _sameMatch(ManualImportCandidate a, ManualImportCandidate b) =>
+      a.matchedRef == b.matchedRef &&
+      a.albumId == b.albumId &&
+      a.bookId == b.bookId &&
+      _sameIds(a.trackIds, b.trackIds);
+
+  static bool _sameIds(List<int> a, List<int> b) =>
+      a.length == b.length && a.toSet().containsAll(b);
+
+  /// Whether the server's [answer] replaced something [sent] named. What it
+  /// only added is no replacement.
+  static bool _overruled(
+    ManualImportCandidate sent,
+    ManualImportCandidate answer,
+  ) =>
+      answer.matchedRef != sent.matchedRef ||
+      (sent.albumId != null && answer.albumId != sent.albumId) ||
+      (sent.bookId != null && answer.bookId != sent.bookId) ||
+      (sent.trackIds.isNotEmpty && !_sameIds(sent.trackIds, answer.trackIds));
 
   /// Sends the import of [candidates], once.
   ServiceResult<Command> importFiles(
@@ -495,46 +618,85 @@ final class ManualImportController extends Notifier<ManualImportState> {
     _publish();
   }
 
-  /// Reads the episodes of the series the files are matched to, where they are
-  /// not yet known.
-  void _readEpisodes() {
-    if (!_needsEpisodes) return;
+  /// Reads the episodes, albums, books and tracks of what the files are
+  /// matched to, where they are not yet known.
+  void _readMatches() {
+    if (_kind == ImportKind.movie) return;
     for (final file in _files ?? const <ImportFile>[]) {
-      final series = file.candidate.matchedRef;
-      if (series == null) continue;
-      final id = series.remoteId;
-      if (_episodes.containsKey(id) ||
-          _episodeFailures.containsKey(id) ||
-          !_readingEpisodes.add(id)) {
-        continue;
+      final candidate = file.candidate;
+      final match = candidate.matchedRef;
+      if (match == null) continue;
+      final id = match.remoteId;
+      if (!_children.containsKey(id) &&
+          !_childFailures.containsKey(id) &&
+          _readingChildren.add(id)) {
+        unawaited(_readChildrenOf(match));
       }
-      unawaited(_readEpisodesOf(series));
+      final release = importRelease(candidate);
+      if (_kind == ImportKind.music &&
+          release != null &&
+          !_tracks.containsKey(release) &&
+          !_trackFailures.containsKey(release) &&
+          _readingTracks.add(release)) {
+        unawaited(_readTracksOf(release, candidate));
+      }
     }
   }
 
-  Future<void> _readEpisodesOf(ItemRef series) async {
-    final epoch = _episodeEpoch;
+  Future<void> _readChildrenOf(ItemRef parent) async {
+    final epoch = _childEpoch;
     final result = await _read(
       CapabilityKind.library,
-      (library) => library.children(series),
+      (library) => library.children(parent),
     );
-    if (epoch != _episodeEpoch) return;
-    _readingEpisodes.remove(series.remoteId);
+    if (epoch != _childEpoch) return;
+    _readingChildren.remove(parent.remoteId);
     if (result == null) return;
     switch (result) {
       case Ok(:final value):
-        _episodes[series.remoteId] = value.whereType<Episode>().toList()
-          ..sort((a, b) {
-            final bySeason = a.seasonNumber.compareTo(b.seasonNumber);
-            return bySeason != 0
-                ? bySeason
-                : a.episodeNumber.compareTo(b.episodeNumber);
-          });
+        _children[parent.remoteId] = [...value]..sort(_inOrder);
       case Err(:final error):
-        _episodeFailures[series.remoteId] = error;
+        _childFailures[parent.remoteId] = error;
     }
     _publish();
   }
+
+  Future<void> _readTracksOf(
+    ImportRelease release,
+    ManualImportCandidate candidate,
+  ) async {
+    final epoch = _childEpoch;
+    final result = await _read(
+      CapabilityKind.queue,
+      (queue) => queue.importTracks(candidate),
+    );
+    if (epoch != _childEpoch) return;
+    _readingTracks.remove(release);
+    if (result == null) return;
+    switch (result) {
+      case Ok(:final value):
+        _tracks[release] = value;
+      case Err(:final error):
+        _trackFailures[release] = error;
+    }
+    _publish();
+  }
+
+  /// Episodes by season and number, albums and books by title.
+  static int _inOrder(LibraryItem a, LibraryItem b) {
+    if (a is Episode && b is Episode) {
+      final bySeason = a.seasonNumber.compareTo(b.seasonNumber);
+      return bySeason != 0
+          ? bySeason
+          : a.episodeNumber.compareTo(b.episodeNumber);
+    }
+    return a.sortTitle.toLowerCase().compareTo(b.sortTitle.toLowerCase());
+  }
+
+  /// What the service says of [candidates]; no while it cannot be asked.
+  bool _canImport(List<ManualImportCandidate> candidates) =>
+      _active()?.capability(CapabilityKind.queue)?.canImport(candidates) ??
+      false;
 
   /// The instance, while it is still the one this was made for.
   ActiveInstance? _active() {
@@ -605,7 +767,8 @@ final class ManualImportController extends Notifier<ManualImportState> {
     if (!ref.mounted) return;
     final files = _files;
     state = ManualImportState(
-      needsEpisodes: _needsEpisodes,
+      kind: _kind,
+      canImport: _canImport,
       files: files == null ? null : List.unmodifiable(files),
       fetchedAt: _fetchedAt,
       failure: _failure,
@@ -614,8 +777,10 @@ final class ManualImportController extends Notifier<ManualImportState> {
       choicesFailure: _choicesFailure,
       items: _items,
       itemsFailure: _itemsFailure,
-      episodes: {..._episodes},
-      episodeFailures: {..._episodeFailures},
+      children: {..._children},
+      childFailures: {..._childFailures},
+      tracks: {..._tracks},
+      trackFailures: {..._trackFailures},
       sending: _sending,
       outcomeUnknown: _outcomeUnknown,
       command: _command,

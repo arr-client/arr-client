@@ -37,6 +37,16 @@ final class SonarrQueueAdapter implements QueueProvider {
   @override
   ServiceResult<ImportChoices> importChoices() => _api.shared.importChoices();
 
+  /// Series have no tracks.
+  @override
+  ServiceResult<List<ImportTrack>> importTracks(
+    ManualImportCandidate candidate,
+  ) async => const Ok([]);
+
+  @override
+  bool canImport(List<ManualImportCandidate> candidates) =>
+      candidates.isNotEmpty && candidates.every(_isMatched);
+
   /// A candidate without a series or without episodes is [Validation], and
   /// then nothing is written.
   @override

@@ -27,6 +27,28 @@ class FakeImportQueue extends FakeQueue {
     ],
   );
 
+  /// The tracks of each release, by its id.
+  final tracks = <int, List<ImportTrack>>{};
+
+  /// Fails reading tracks while set.
+  ServiceFailure? tracksFailure;
+
+  /// What the service refuses to import, one or several together; nothing
+  /// unless set.
+  bool Function(List<ManualImportCandidate> candidates)? refuses;
+
+  @override
+  ServiceResult<List<ImportTrack>> importTracks(
+    ManualImportCandidate candidate,
+  ) async => switch (tracksFailure) {
+    final failure? => Err(failure),
+    null => Ok(tracks[candidate.albumReleaseId] ?? const []),
+  };
+
+  @override
+  bool canImport(List<ManualImportCandidate> candidates) =>
+      !(refuses?.call(candidates) ?? false);
+
   /// Each candidate the server was asked to evaluate.
   final reprocessed = <ManualImportCandidate>[];
 
@@ -191,6 +213,10 @@ ManualImportCandidate candidate(
   ItemRef? match,
   List<int> episodeIds = const [],
   List<String> rejections = const [],
+  int? albumId,
+  int? albumReleaseId,
+  List<int> trackIds = const [],
+  int? bookId,
 }) => ManualImportCandidate(
   path: '/downloads/pack/$name',
   size: 1536 * 1024 * 1024,
@@ -198,7 +224,45 @@ ManualImportCandidate candidate(
   downloadId: 'download-1',
   matchedRef: match,
   episodeIds: episodeIds,
+  albumId: albumId,
+  albumReleaseId: albumReleaseId,
+  trackIds: trackIds,
+  bookId: bookId,
   quality: const Quality(id: 3, name: 'WEBDL-1080p'),
   languages: const [Language(id: 1, name: 'English')],
   rejections: rejections,
+);
+
+Artist artist(ItemRef ref, String name) => Artist(
+  ref: ref,
+  title: name,
+  sortTitle: name,
+  monitored: true,
+  state: ItemState.missing,
+);
+
+Album album(ItemRef ref, String title, {String? type}) => Album(
+  ref: ref,
+  title: title,
+  sortTitle: title,
+  monitored: true,
+  state: ItemState.missing,
+  albumType: type,
+);
+
+Author author(ItemRef ref, String name) => Author(
+  ref: ref,
+  title: name,
+  sortTitle: name,
+  monitored: true,
+  state: ItemState.missing,
+);
+
+Book book(ItemRef ref, String title, {int size = 0}) => Book(
+  ref: ref,
+  title: title,
+  sortTitle: title,
+  monitored: true,
+  state: ItemState.missing,
+  sizeOnDisk: size,
 );

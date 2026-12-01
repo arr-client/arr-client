@@ -37,6 +37,35 @@ final class LidarrQueueAdapter implements QueueProvider {
   @override
   ServiceResult<ImportChoices> importChoices() => _api.shared.importChoices();
 
+  /// Asked by album, the server lists the tracks of the album's monitored
+  /// release, and the release it chose for a file may be another.
+  @override
+  ServiceResult<List<ImportTrack>> importTracks(
+    ManualImportCandidate candidate,
+  ) async {
+    final release = candidate.albumReleaseId;
+    final album = candidate.albumId;
+    if (release == null || album == null) return const Ok([]);
+    return _api.releaseTracks(release, albumId: album);
+  }
+
+  /// Files of one album must be of one release, as Lidarr's own web UI
+  /// requires: the album is monitored for one release only.
+  @override
+  bool canImport(List<ManualImportCandidate> candidates) {
+    final releases = <int?, int?>{};
+    return candidates.isNotEmpty &&
+        candidates.every(
+          (candidate) =>
+              _isComplete(candidate) &&
+              releases.putIfAbsent(
+                    candidate.albumId,
+                    () => _releaseId(candidate),
+                  ) ==
+                  _releaseId(candidate),
+        );
+  }
+
   /// A candidate without an artist is [Validation], and then nothing is
   /// written. Lidarr identifies the tracks of a file again, so those of the
   /// answer may not be those sent.
@@ -51,19 +80,23 @@ final class LidarrQueueAdapter implements QueueProvider {
   }
 
   /// A candidate without an artist, an album, tracks and a release of that
-  /// album is [Validation], and then nothing is written. Only the server
+  /// album, or candidates [canImport] refuses together, are [Validation], and
+  /// then nothing is written. Only the server
   /// chooses a release, so a newly chosen album takes a [reprocess] first.
   ///
   /// Importing deletes files. `replaceExistingFiles` is never sent, so the
   /// album's files are not all removed first, but Lidarr still deletes the file
   /// each matched track already has before it puts the new one there: for good
-  /// where the server has no recycle bin. A screen that imports with this must
-  /// warn of that before it does.
+  /// where the server has no recycle bin. It also monitors the album for the
+  /// files' release and, where the download client lets it move files and no
+  /// music file is left in the download's folder, deletes that folder, past
+  /// any recycle bin. A screen that imports with this must warn of the
+  /// deletion before it does.
   @override
   ServiceResult<Command> importFiles(
     List<ManualImportCandidate> candidates,
   ) async {
-    if (!candidates.every(_isComplete)) return const Err(Validation([]));
+    if (!canImport(candidates)) return const Err(Validation([]));
     return _api.shared.importFiles(candidates, mapping: _mapping);
   }
 

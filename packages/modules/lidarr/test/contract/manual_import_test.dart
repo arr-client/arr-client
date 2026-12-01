@@ -243,6 +243,54 @@ void main() {
     });
   });
 
+  group('tracks', () {
+    /// As `track?albumReleaseId` answers, out of order.
+    void answer(Harness harness, List<Map<String, Object?>> tracks) =>
+        harness.server.overrides['track'] = FakeLidarr.body(jsonEncode(tracks));
+
+    test('are read of the release the server chose', () async {
+      final harness = Harness();
+      final candidate = (await _reprocessed(harness)).first;
+      final held = records('track_album_1');
+      answer(harness, held.reversed.toList());
+
+      final tracks = await ok(harness.queue.importTracks(candidate));
+
+      expect(candidate.albumReleaseId, 1);
+      final read = harness.server.requests.single;
+      expect(read.method, HttpMethod.get);
+      expect(read.path, 'api/v1/track');
+      expect(read.query, {
+        'albumReleaseId': ['1'],
+      });
+      expect(tracks.map((t) => t.id), held.map((t) => t['id']));
+      expect(tracks.map((t) => t.hasFile), held.map((t) => t['hasFile']));
+      expect(tracks.first.number, held.first['trackNumber']);
+      expect(tracks.first.title, held.first['title']);
+    });
+
+    test('none where the server has chosen no release', () async {
+      final harness = Harness();
+      final candidate = (await _candidates(harness)).first;
+      harness.server.requests.clear();
+
+      expect(candidate.albumReleaseId, isNull);
+      expect(await ok(harness.queue.importTracks(candidate)), isEmpty);
+      expect(harness.server.requests, isEmpty);
+    });
+
+    test('of another album are not taken', () async {
+      final harness = Harness();
+      final candidate = (await _reprocessed(harness)).first;
+      answer(harness, records('track_album_2'));
+
+      expect(
+        await failureOf(harness.queue.importTracks(candidate)),
+        isA<MalformedResponse>(),
+      );
+    });
+  });
+
   group('import', () {
     test('starts the import of the chosen files', () async {
       final harness = Harness();
@@ -300,6 +348,38 @@ void main() {
             .map((d) => d['quality']! as Map<String, Object?>)
             .singleWhere((q) => q['id'] == 6),
       );
+    });
+
+    // The album is monitored for one release only.
+    test('of two releases of one album is refused, nothing written', () async {
+      final harness = Harness();
+      final candidates = await _reprocessed(harness);
+      final other = candidates[1];
+      final mixed = [
+        candidates.first,
+        ManualImportCandidate(
+          path: other.path,
+          size: other.size,
+          rawJson: {...other.rawJson, 'albumReleaseId': 2},
+          downloadId: other.downloadId,
+          matchedRef: other.matchedRef,
+          albumId: other.albumId,
+          albumReleaseId: 2,
+          trackIds: other.trackIds,
+          quality: other.quality,
+        ),
+      ];
+
+      expect(harness.queue.canImport([mixed.first]), isTrue);
+      expect(harness.queue.canImport([mixed.last]), isTrue);
+      expect(harness.queue.canImport(mixed), isFalse);
+      expect(
+        await failureOf(harness.queue.importFiles(mixed)),
+        isA<Validation>(),
+      );
+      expect(harness.server.writes, isEmpty);
+      expect(harness.queue.canImport(candidates), isTrue);
+      expect(harness.queue.canImport([]), isFalse);
     });
 
     test('of nothing is refused, with nothing sent', () async {

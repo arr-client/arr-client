@@ -21,6 +21,7 @@ ManualImportCandidate importCandidate(
     matchedRef: match.item,
     episodeIds: match.episodeIds,
     albumId: _albumId(record),
+    albumReleaseId: _albumReleaseId(record),
     bookId: _bookId(record),
     trackIds: _trackIds(record),
     quality: recordQuality(record['quality']),
@@ -47,6 +48,7 @@ ManualImportCandidate reprocessedCandidate(
     matchedRef: match.item,
     episodeIds: match.episodeIds,
     albumId: _albumId(record),
+    albumReleaseId: _albumReleaseId(record),
     bookId: _bookId(record),
     trackIds: _trackIds(record),
     quality: recordQuality(record['quality']),
@@ -130,6 +132,12 @@ int? _bookId(JsonObject record) => switch (record['book']) {
 // Only records of music have an album and tracks.
 int? _albumId(JsonObject record) => switch (record['album']) {
   {'id': final int id} when id > 0 => id,
+  _ => null,
+};
+
+// 0 where the server has chosen none.
+int? _albumReleaseId(JsonObject record) => switch (record['albumReleaseId']) {
+  final int id when id > 0 && _albumId(record) != null => id,
   _ => null,
 };
 

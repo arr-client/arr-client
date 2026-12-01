@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:servarr/servarr.dart';
 
 import '../models/json_fields.dart';
+import '../models/library_record.dart';
 
 const _apiPath = 'api/v1';
 
@@ -64,6 +65,19 @@ final class LidarrApi {
   /// list.
   ServiceResult<List<JsonObject>> tracks(int albumId) =>
       shared.read('track', asObjects, query: _ofAlbum(albumId));
+
+  /// The tracks of the release [releaseId] of the album [albumId], in their
+  /// order on it. Fails where one is of another album.
+  ServiceResult<List<ImportTrack>> releaseTracks(
+    int releaseId, {
+    required int albumId,
+  }) => shared.read(
+    'track',
+    (json) => readImportTracks(asObjects(json), albumId: albumId),
+    query: {
+      'albumReleaseId': ['$releaseId'],
+    },
+  );
 
   /// The track files of an artist.
   ServiceResult<List<JsonObject>> artistFiles(int artistId) =>
