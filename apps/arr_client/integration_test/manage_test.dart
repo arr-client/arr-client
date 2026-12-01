@@ -48,10 +48,9 @@ void main() {
   });
 
   // Scenario 1.
-  appTest('turns monitoring of a movie, series, season and episode off and on, '
-      'and back when the server refuses', (app) async {
-    final (:radarrFake, :sonarrFake, :radarrServer, :sonarrServer) = await app
-        .connectBoth();
+  manageTest('turns monitoring of a movie, series, season and episode off and on, '
+      'and back when the server refuses', (app, servers) async {
+    final (:radarrFake, :sonarrFake, :radarrServer, :sonarrServer) = servers;
 
     /// The switch on top, from what [server] has to the other value and back;
     /// [line] with [body] is what each change sends, and [has] what the server
@@ -158,10 +157,10 @@ void main() {
   });
 
   // Scenario 2.
-  appTest('searches, refreshes and rescans where the server offers it, and '
-      'shows how each task goes', (app) async {
+  manageTest('searches, refreshes and rescans where the server offers it, and '
+      'shows how each task goes', (app, servers) async {
     final (:radarrFake, :sonarrFake, radarrServer: _, sonarrServer: _) =
-        await app.connectBoth();
+        servers;
 
     /// Starts a task with [start], which sends [body], and watches it run and
     /// end as [end] says.
@@ -177,10 +176,13 @@ void main() {
       },
     }) async {
       fake.task = {'status': 'started'};
+      // Not still that of the task before.
+      await app.waitUntilGone(find.text(started));
       await start();
-      await app.expectWrite(fake, 'POST command', body: body);
-      // Accepted, and then how far it is.
+      // That it was accepted passes on its own, so it is looked for first.
       await app.waitFor(find.text(started));
+      await app.expectWrite(fake, 'POST command', body: body);
+      // And then how far it is.
       await app.waitFor(find.text(shared.taskRunning(task)));
       fake.task = end;
       await app.waitFor(
@@ -325,12 +327,12 @@ void main() {
   });
 
   // Scenario 3.
-  appTest(
+  manageTest(
     'lists the releases of a movie, season and episode with what is known '
     'of them, sorted and filtered',
-    (app) async {
+    (app, servers) async {
       final (:radarrFake, :sonarrFake, radarrServer: _, sonarrServer: _) =
-          await app.connectBoth();
+          servers;
       await app.openMovie(movieTitles[0]);
       await app.tap(app.button(radarr.movieInteractiveSearch));
       await app.waitForReleases(_all);
@@ -479,12 +481,12 @@ void main() {
   );
 
   // Scenario 4.
-  appTest(
+  manageTest(
     'grabs a rejected release only after repeating why and being told to, '
     'and one without reasons at once',
-    (app) async {
+    (app, servers) async {
       final (:radarrFake, :sonarrFake, radarrServer: _, sonarrServer: _) =
-          await app.connectBoth();
+          servers;
 
       /// On the releases of what [target] names.
       Future<void> grabEach(FakeManaged fake, Map<String, int> target) async {
@@ -571,151 +573,157 @@ void main() {
   );
 
   // Scenarios 5 and 8.
-  appTest('saves only what was changed of a movie and series, on top of what '
-      'the server has by then, and applies a monitoring option', (app) async {
-    final (:radarrFake, :sonarrFake, radarrServer: _, sonarrServer: _) =
-        await app.connectBoth();
+  manageTest(
+    'saves only what was changed of a movie and series, on top of what '
+    'the server has by then, and applies a monitoring option',
+    (app, servers) async {
+      final (:radarrFake, :sonarrFake, radarrServer: _, sonarrServer: _) =
+          servers;
 
-    Future<void> openEdit(String more, String edit, String name) async {
-      await app.tap(find.byTooltip(more));
-      await app.tap(find.text(edit));
-      await app.waitFor(find.text(strings.editTitle(name)));
-      await app.waitFor(find.widgetWithText(FilterChip, 'kids'));
-    }
+      Future<void> openEdit(String more, String edit, String name) async {
+        await app.tap(find.byTooltip(more));
+        await app.tap(find.text(edit));
+        await app.waitFor(find.text(strings.editTitle(name)));
+        await app.waitFor(find.widgetWithText(FilterChip, 'kids'));
+      }
 
-    /// Saves, which writes the record the server has then with [changes].
-    Future<void> save(
-      FakeManaged fake,
-      String line,
-      Map<String, Object?> changes,
-    ) async {
-      final expected = {...fake.served(1), ...changes};
-      await app.tap(app.button(strings.editSave));
-      final sent = await app.expectWrite(fake, line);
-      expect(sent.body, expected);
-      await app.waitUntilGone(find.byType(BottomSheet));
-    }
+      /// Saves, which writes the record the server has then with [changes].
+      Future<void> save(
+        FakeManaged fake,
+        String line,
+        Map<String, Object?> changes,
+      ) async {
+        final expected = {...fake.served(1), ...changes};
+        await app.tap(app.button(strings.editSave));
+        final sent = await app.expectWrite(fake, line);
+        expect(sent.body, expected);
+        await app.waitUntilGone(find.byType(BottomSheet));
+      }
 
-    Finder chip(String label) => find.widgetWithText(FilterChip, label);
+      Finder chip(String label) => find.widgetWithText(FilterChip, label);
 
-    // A movie: quality profile, tags and minimum availability.
-    final movie = '${movieTitles[0]} (2001)';
-    await app.openMovie(movieTitles[0]);
-    Future<void> editMovie() =>
-        openEdit(radarr.movieMoreActions, radarr.movieEdit, movie);
-    await editMovie();
-    await app.choose(strings.addQualityProfile, 'Ultra');
-    await app.choose(strings.addMinimumAvailability, strings.addInCinemas);
-    await app.tap(chip('kids'));
-    await save(radarrFake, 'PUT movie/1', {
-      'qualityProfileId': 2,
-      'minimumAvailability': 'inCinemas',
-      'tags': [3, 4],
-    });
-    await app.reveal(find.text('Ultra'));
-
-    // Changed elsewhere while the sheet is open.
-    await editMovie();
-    radarrFake.item(1)
-      ..['qualityProfileId'] = 1
-      ..['monitored'] = false
-      ..['overview'] = 'Rewritten elsewhere.'
-      ..['serverNote'] = 'changed elsewhere';
-    // Only the tag was changed here: the rest stays as the server has it now.
-    await app.tap(chip('family'));
-    await save(radarrFake, 'PUT movie/1', {
-      'tags': [4],
-    });
-    // And the screen shows what the server now has.
-    await app.reveal(find.text('HD'));
-    await app.reveal(find.text('Rewritten elsewhere.'), up: true);
-    await app.reveal(find.byType(SwitchListTile), up: true);
-    await app.waitUntil(() => !app.monitored, reason: 'monitoring as changed');
-
-    // Monitoring is one of the fields of the sheet too, both ways.
-    for (final monitored in [true, false]) {
+      // A movie: quality profile, tags and minimum availability.
+      final movie = '${movieTitles[0]} (2001)';
+      await app.openMovie(movieTitles[0]);
+      Future<void> editMovie() =>
+          openEdit(radarr.movieMoreActions, radarr.movieEdit, movie);
       await editMovie();
-      // The sheet's, over the one of the screen, which says the same.
-      await app.tap(
-        within(
-          find.byType(BottomSheet),
-          find.widgetWithText(SwitchListTile, strings.editMonitored),
-        ),
-      );
-      await save(radarrFake, 'PUT movie/1', {'monitored': monitored});
+      await app.choose(strings.addQualityProfile, 'Ultra');
+      await app.choose(strings.addMinimumAvailability, strings.addInCinemas);
+      await app.tap(chip('kids'));
+      await save(radarrFake, 'PUT movie/1', {
+        'qualityProfileId': 2,
+        'minimumAvailability': 'inCinemas',
+        'tags': [3, 4],
+      });
+      await app.reveal(find.text('Ultra'));
+
+      // Changed elsewhere while the sheet is open.
+      await editMovie();
+      radarrFake.item(1)
+        ..['qualityProfileId'] = 1
+        ..['monitored'] = false
+        ..['overview'] = 'Rewritten elsewhere.'
+        ..['serverNote'] = 'changed elsewhere';
+      // Only the tag was changed here: the rest stays as the server has it now.
+      await app.tap(chip('family'));
+      await save(radarrFake, 'PUT movie/1', {
+        'tags': [4],
+      });
+      // And the screen shows what the server now has.
+      await app.reveal(find.text('HD'));
+      await app.reveal(find.text('Rewritten elsewhere.'), up: true);
+      await app.reveal(find.byType(SwitchListTile), up: true);
       await app.waitUntil(
-        () => app.monitored == monitored,
-        reason: 'monitoring $monitored',
+        () => !app.monitored,
+        reason: 'monitoring as changed',
       );
-    }
-    await app.back();
 
-    // A series: quality profile, tags, series type and season folders.
-    final series = '${seriesTitles[0]} (2001)';
-    await app.openSeries(seriesTitles[0]);
-    Future<void> editSeries() =>
-        openEdit(sonarr.moreActions, sonarr.editSeries, series);
-    final folders = find.widgetWithText(
-      SwitchListTile,
-      strings.addSeasonFolders,
-    );
-    await editSeries();
-    await app.choose(strings.addQualityProfile, 'Ultra');
-    await app.choose(strings.addSeriesType, strings.addSeriesTypeAnime);
-    await app.tap(folders);
-    await app.tap(chip('kids'));
-    await save(sonarrFake, 'PUT series/1', {
-      'qualityProfileId': 2,
-      'seriesType': 'anime',
-      'seasonFolder': false,
-      'tags': [3, 4],
-    });
-    await app.reveal(find.text(sonarr.typeAnime));
+      // Monitoring is one of the fields of the sheet too, both ways.
+      for (final monitored in [true, false]) {
+        await editMovie();
+        // The sheet's, over the one of the screen, which says the same.
+        await app.tap(
+          within(
+            find.byType(BottomSheet),
+            find.widgetWithText(SwitchListTile, strings.editMonitored),
+          ),
+        );
+        await save(radarrFake, 'PUT movie/1', {'monitored': monitored});
+        await app.waitUntil(
+          () => app.monitored == monitored,
+          reason: 'monitoring $monitored',
+        );
+      }
+      await app.back();
 
-    await editSeries();
-    sonarrFake.item(1)
-      ..['qualityProfileId'] = 1
-      ..['overview'] = 'Rewritten elsewhere.'
-      ..['serverNote'] = 'changed elsewhere';
-    await app.choose(strings.addSeriesType, strings.addSeriesTypeDaily);
-    await app.tap(folders);
-    await save(sonarrFake, 'PUT series/1', {
-      'seriesType': 'daily',
-      'seasonFolder': true,
-    });
-    await app.reveal(find.text(sonarr.typeDaily));
-    await app.reveal(find.text('Rewritten elsewhere.'), up: true);
-
-    // A monitoring option is a change of its own, which writes no record.
-    await editSeries();
-    for (final (label, option) in [
-      (sonarr.monitorMissing, 'missing'),
-      (sonarr.monitorNone, 'none'),
-    ]) {
-      await app.choose(strings.editMonitorOption, label);
-      await app.tap(app.button(strings.editApplyMonitorOption));
-      await app.expectWrite(
-        sonarrFake,
-        'POST seasonpass',
-        body: {
-          'series': [
-            {'id': 1},
-          ],
-          'monitoringOptions': {'monitor': option},
-        },
+      // A series: quality profile, tags, series type and season folders.
+      final series = '${seriesTitles[0]} (2001)';
+      await app.openSeries(seriesTitles[0]);
+      Future<void> editSeries() =>
+          openEdit(sonarr.moreActions, sonarr.editSeries, series);
+      final folders = find.widgetWithText(
+        SwitchListTile,
+        strings.addSeasonFolders,
       );
-      await app.waitFor(find.text(strings.editMonitorOptionAccepted(shows)));
-    }
-    app
-      ..expectNoMoreWrites(radarrFake)
-      ..expectNoMoreWrites(sonarrFake);
-  });
+      await editSeries();
+      await app.choose(strings.addQualityProfile, 'Ultra');
+      await app.choose(strings.addSeriesType, strings.addSeriesTypeAnime);
+      await app.tap(folders);
+      await app.tap(chip('kids'));
+      await save(sonarrFake, 'PUT series/1', {
+        'qualityProfileId': 2,
+        'seriesType': 'anime',
+        'seasonFolder': false,
+        'tags': [3, 4],
+      });
+      await app.reveal(find.text(sonarr.typeAnime));
+
+      await editSeries();
+      sonarrFake.item(1)
+        ..['qualityProfileId'] = 1
+        ..['overview'] = 'Rewritten elsewhere.'
+        ..['serverNote'] = 'changed elsewhere';
+      await app.choose(strings.addSeriesType, strings.addSeriesTypeDaily);
+      await app.tap(folders);
+      await save(sonarrFake, 'PUT series/1', {
+        'seriesType': 'daily',
+        'seasonFolder': true,
+      });
+      await app.reveal(find.text(sonarr.typeDaily));
+      await app.reveal(find.text('Rewritten elsewhere.'), up: true);
+
+      // A monitoring option is a change of its own, which writes no record.
+      await editSeries();
+      for (final (label, option) in [
+        (sonarr.monitorMissing, 'missing'),
+        (sonarr.monitorNone, 'none'),
+      ]) {
+        await app.choose(strings.editMonitorOption, label);
+        await app.tap(app.button(strings.editApplyMonitorOption));
+        await app.expectWrite(
+          sonarrFake,
+          'POST seasonpass',
+          body: {
+            'series': [
+              {'id': 1},
+            ],
+            'monitoringOptions': {'monitor': option},
+          },
+        );
+        await app.waitFor(find.text(strings.editMonitorOptionAccepted(shows)));
+      }
+      app
+        ..expectNoMoreWrites(radarrFake)
+        ..expectNoMoreWrites(sonarrFake);
+    },
+  );
 
   // Scenario 6, and deleting the files of an item that stays.
-  appTest('deletes a file, and movies and series with each choice of files and '
-      'import list exclusion, after naming what goes', (app) async {
+  manageTest('deletes a file, and movies and series with each choice of files and '
+      'import list exclusion, after naming what goes', (app, servers) async {
     final (:radarrFake, :sonarrFake, radarrServer: _, sonarrServer: _) =
-        await app.connectBoth();
+        servers;
     final dialog = find.byType(AlertDialog);
 
     /// Asks to delete the only file with [button], first thinking better of it.
@@ -837,179 +845,203 @@ void main() {
   });
 
   // Scenario 7.
-  appTest('changes monitoring, quality profile and tags of several movies and '
-      'series at once, listing what failed, and searches them', (app) async {
-    final (:radarrFake, :sonarrFake, :radarrServer, :sonarrServer) = await app
-        .connectBoth();
-    await app.goTo(strings.navLibrary);
+  manageTest(
+    'changes monitoring, quality profile and tags of several movies and '
+    'series at once, listing what failed, and searches them',
+    (app, servers) async {
+      final (:radarrFake, :sonarrFake, :radarrServer, :sonarrServer) = servers;
+      await app.goTo(strings.navLibrary);
 
-    for (final series in [false, true]) {
-      final fake = series ? sonarrFake : radarrFake;
-      final server = series ? sonarrServer : radarrServer;
-      final titles = (series ? seriesTitles : movieTitles).take(2).toList();
-      final names = [
-        for (final (index, title) in titles.indexed) '$title (${2001 + index})',
-      ];
-      final service = series ? shows : films;
-      final items = series ? 'series' : 'movie';
-      final ids = series ? 'seriesIds' : 'movieIds';
-      await app.openTab(series ? strings.tabSeries : strings.tabMovies);
+      for (final series in [false, true]) {
+        final fake = series ? sonarrFake : radarrFake;
+        final server = series ? sonarrServer : radarrServer;
+        final titles = (series ? seriesTitles : movieTitles).take(2).toList();
+        final names = [
+          for (final (index, title) in titles.indexed)
+            '$title (${2001 + index})',
+        ];
+        final service = series ? shows : films;
+        final items = series ? 'series' : 'movie';
+        final ids = series ? 'seriesIds' : 'movieIds';
+        await app.openTab(series ? strings.tabSeries : strings.tabMovies);
 
-      Future<void> select() async {
-        await app.tap(find.byTooltip(strings.selectionStart));
-        for (final title in titles) {
-          await app.tap(app.libraryTile(title));
+        Future<void> select() async {
+          await app.tap(find.byTooltip(strings.selectionStart));
+          for (final title in titles) {
+            await app.tap(app.libraryTile(title));
+          }
+          await app.waitFor(find.text(strings.selectionCount(2)));
         }
-        await app.waitFor(find.text(strings.selectionCount(2)));
-      }
 
-      /// Makes the [choices] in the sheet, and confirms them.
-      Future<void> edit({
-        String? monitoring,
-        String? quality,
-        String? tagChange,
-        List<String> tags = const [],
-      }) async {
-        await app.tap(app.button(strings.selectionEdit));
-        if (monitoring != null) {
-          await app.choose(strings.libraryFilterMonitoring, monitoring);
+        /// Makes the [choices] in the sheet, and confirms them.
+        Future<void> edit({
+          String? monitoring,
+          String? quality,
+          String? tagChange,
+          List<String> tags = const [],
+        }) async {
+          await app.tap(app.button(strings.selectionEdit));
+          if (monitoring != null) {
+            await app.choose(strings.libraryFilterMonitoring, monitoring);
+          }
+          if (quality != null) {
+            await app.choose(strings.addQualityProfile, quality);
+          }
+          if (tagChange != null) {
+            await app.choose(strings.addTags, tagChange);
+            for (final tag in tags) {
+              await app.tap(find.widgetWithText(FilterChip, tag));
+            }
+          }
+          await app.tap(app.button(strings.bulkReview));
+          // Named again, and nothing sent yet.
+          for (final title in names) {
+            await app.waitFor(
+              within(find.byType(AlertDialog), find.textContaining(title)),
+            );
+          }
+          app.expectNoMoreWrites(fake);
+          await app.confirm(strings.bulkConfirm(2));
         }
-        if (quality != null) {
-          await app.choose(strings.addQualityProfile, quality);
+
+        /// Expects the one request for both, with [changes] and nothing else.
+        Future<void> expectEdit(Map<String, Object?> changes) async {
+          final sent = await app.expectWrite(fake, 'PUT $items/editor');
+          expect(sent.body, {
+            ids: unorderedEquals([1, 2]),
+            ...changes,
+          });
         }
-        if (tagChange != null) {
-          await app.choose(strings.addTags, tagChange);
-          for (final tag in tags) {
-            await app.tap(find.widgetWithText(FilterChip, tag));
+
+        void expectBoth(String field, Object? value) {
+          for (final id in [1, 2]) {
+            expect(fake.item(id)[field], value, reason: '$items $id: $field');
           }
         }
-        await app.tap(app.button(strings.bulkReview));
-        // Named again, and nothing sent yet.
-        for (final title in names) {
-          await app.waitFor(
-            within(find.byType(AlertDialog), find.textContaining(title)),
+
+        // A refusal lists what was not changed, which stays selected.
+        await select();
+        fake.refuseNext = 'Nothing may change now';
+        await edit(monitoring: strings.bulkUnmonitor);
+        await expectEdit({'monitored': false});
+        await app.waitFor(find.text(strings.bulkFailedTitle(2)));
+        final dialog = find.byType(AlertDialog);
+        for (final text in [...names, 'Nothing may change now']) {
+          expect(
+            within(dialog, find.textContaining(text)),
+            findsOneWidget,
+            reason: text,
           );
         }
-        app.expectNoMoreWrites(fake);
-        await app.confirm(strings.bulkConfirm(2));
-      }
+        expectBoth('monitored', true);
+        await app.tap(within(dialog, find.widgetWithText(TextButton, 'Close')));
+        await app.waitUntilGone(dialog);
+        await app.waitFor(find.text(strings.selectionCount(2)));
 
-      /// Expects the one request for both, with [changes] and nothing else.
-      Future<void> expectEdit(Map<String, Object?> changes) async {
-        final sent = await app.expectWrite(fake, 'PUT $items/editor');
-        expect(sent.body, {
-          ids: unorderedEquals([1, 2]),
-          ...changes,
-        });
-      }
-
-      void expectBoth(String field, Object? value) {
-        for (final id in [1, 2]) {
-          expect(fake.item(id)[field], value, reason: '$items $id: $field');
-        }
-      }
-
-      // A refusal lists what was not changed, which stays selected.
-      await select();
-      fake.refuseNext = 'Nothing may change now';
-      await edit(monitoring: strings.bulkUnmonitor);
-      await expectEdit({'monitored': false});
-      await app.waitFor(find.text(strings.bulkFailedTitle(2)));
-      final dialog = find.byType(AlertDialog);
-      for (final text in [...names, 'Nothing may change now']) {
-        expect(
-          within(dialog, find.textContaining(text)),
-          findsOneWidget,
-          reason: text,
+        // The same again, now with everything.
+        final listed = server.requests.length;
+        await edit(
+          monitoring: strings.bulkUnmonitor,
+          quality: 'Ultra',
+          tagChange: strings.bulkAddTags,
+          tags: ['kids'],
         );
+        // That it was accepted passes on its own, so it is looked for first.
+        await app.waitFor(find.text(strings.bulkAccepted(service, 2)));
+        await expectEdit({
+          'monitored': false,
+          'qualityProfileId': 2,
+          'tags': [4],
+          'applyTags': 'add',
+        });
+        expectBoth('monitored', false);
+        expectBoth('qualityProfileId', 2);
+        expectBoth('tags', unorderedEquals([3, 4]));
+        // The library reads them again.
+        await app.waitUntil(
+          () => server.requests
+              .skip(listed)
+              .any(
+                (request) =>
+                    request.method == 'GET' && request.path == '/api/v3/$items',
+              ),
+          reason: 'the library read again',
+        );
+
+        await select();
+        await edit(
+          monitoring: strings.bulkMonitor,
+          quality: 'HD',
+          tagChange: strings.bulkRemoveTags,
+          tags: ['family'],
+        );
+        await expectEdit({
+          'monitored': true,
+          'qualityProfileId': 1,
+          'tags': [3],
+          'applyTags': 'remove',
+        });
+        await app.waitUntilGone(find.byTooltip(strings.selectionCancel));
+        expectBoth('monitored', true);
+        expectBoth('tags', [4]);
+
+        // Tags alone: nothing else is sent. Replacing with none clears them.
+        await select();
+        await edit(tagChange: strings.bulkReplaceTags);
+        await expectEdit({'tags': <Object?>[], 'applyTags': 'replace'});
+        await app.waitUntilGone(find.byTooltip(strings.selectionCancel));
+        expectBoth('tags', isEmpty);
+
+        // One search each, followed to the end.
+        await select();
+        await app.tap(app.button(strings.selectionSearch));
+        app.expectNoMoreWrites(fake);
+        await app.confirm(strings.bulkSearchConfirm(2));
+        final searched = <Object?>[];
+        for (var i = 0; i < 2; i++) {
+          final sent = await app.expectWrite(fake, 'POST command');
+          searched.add(sent.body);
+        }
+        expect(
+          searched,
+          unorderedEquals([
+            for (final id in [1, 2])
+              series
+                  ? {'name': 'SeriesSearch', 'seriesId': id}
+                  : {
+                      'name': 'MoviesSearch',
+                      'movieIds': [id],
+                    },
+          ]),
+        );
+        await app.waitFor(find.text(strings.bulkSearchDone(2, 2)));
+        app.expectNoMoreWrites(fake);
       }
-      expectBoth('monitored', true);
-      await app.tap(within(dialog, find.widgetWithText(TextButton, 'Close')));
-      await app.waitUntilGone(dialog);
-      await app.waitFor(find.text(strings.selectionCount(2)));
-
-      // The same again, now with everything.
-      final listed = server.requests.length;
-      await edit(
-        monitoring: strings.bulkUnmonitor,
-        quality: 'Ultra',
-        tagChange: strings.bulkAddTags,
-        tags: ['kids'],
-      );
-      await expectEdit({
-        'monitored': false,
-        'qualityProfileId': 2,
-        'tags': [4],
-        'applyTags': 'add',
-      });
-      await app.waitFor(find.text(strings.bulkAccepted(service, 2)));
-      expectBoth('monitored', false);
-      expectBoth('qualityProfileId', 2);
-      expectBoth('tags', unorderedEquals([3, 4]));
-      // The library reads them again.
-      await app.waitUntil(
-        () => server.requests
-            .skip(listed)
-            .any(
-              (request) =>
-                  request.method == 'GET' && request.path == '/api/v3/$items',
-            ),
-        reason: 'the library read again',
-      );
-
-      await select();
-      await edit(
-        monitoring: strings.bulkMonitor,
-        quality: 'HD',
-        tagChange: strings.bulkRemoveTags,
-        tags: ['family'],
-      );
-      await expectEdit({
-        'monitored': true,
-        'qualityProfileId': 1,
-        'tags': [3],
-        'applyTags': 'remove',
-      });
-      await app.waitUntilGone(find.byTooltip(strings.selectionCancel));
-      expectBoth('monitored', true);
-      expectBoth('tags', [4]);
-
-      // Tags alone: nothing else is sent. Replacing with none clears them.
-      await select();
-      await edit(tagChange: strings.bulkReplaceTags);
-      await expectEdit({'tags': <Object?>[], 'applyTags': 'replace'});
-      await app.waitUntilGone(find.byTooltip(strings.selectionCancel));
-      expectBoth('tags', isEmpty);
-
-      // One search each, followed to the end.
-      await select();
-      await app.tap(app.button(strings.selectionSearch));
-      app.expectNoMoreWrites(fake);
-      await app.confirm(strings.bulkSearchConfirm(2));
-      final searched = <Object?>[];
-      for (var i = 0; i < 2; i++) {
-        final sent = await app.expectWrite(fake, 'POST command');
-        searched.add(sent.body);
-      }
-      expect(
-        searched,
-        unorderedEquals([
-          for (final id in [1, 2])
-            series
-                ? {'name': 'SeriesSearch', 'seriesId': id}
-                : {
-                    'name': 'MoviesSearch',
-                    'movieIds': [id],
-                  },
-        ]),
-      );
-      await app.waitFor(find.text(strings.bulkSearchDone(2, 2)));
-      app.expectNoMoreWrites(fake);
-    }
-  });
+    },
+  );
 }
 
 const _all = ['Alpha', 'Bravo', 'Charlie'];
+
+/// A Radarr and a Sonarr, and the servers they answer on.
+typedef Connected = ({
+  FakeManaged radarrFake,
+  FakeManaged sonarrFake,
+  FakeServer radarrServer,
+  FakeServer sonarrServer,
+});
+
+/// A test that starts with both connected, and ends only once the app has asked
+/// them nothing for a while: a screen that was just returned to reads again,
+/// and saving what it read must not meet the database being closed.
+void manageTest(
+  String description,
+  Future<void> Function(AppHarness app, Connected servers) body,
+) => appTest(description, (app) async {
+  final servers = await app.connectBoth();
+  await body(app, servers);
+  await app.atRest([servers.radarrServer, servers.sonarrServer]);
+});
 
 /// [what] inside [outer].
 Finder within(Finder outer, Finder what) =>
@@ -1022,16 +1054,24 @@ Finder releaseRow(String title) => find.widgetWithText(ReleaseRow, title);
 final _seen = Expando<int>();
 
 extension on AppHarness {
+  /// Waits until none of [servers] has been asked anything for two seconds.
+  Future<void> atRest(List<FakeServer> servers) {
+    int asked() =>
+        servers.fold(0, (count, server) => count + server.requests.length);
+    var last = asked();
+    var since = DateTime.now();
+    return waitUntil(() {
+      final now = asked();
+      if (now != last) {
+        last = now;
+        since = DateTime.now();
+      }
+      return DateTime.now().difference(since) > const Duration(seconds: 2);
+    }, reason: 'the app to ask nothing more');
+  }
+
   /// A Radarr and a Sonarr, saved and probed.
-  Future<
-    ({
-      FakeManaged radarrFake,
-      FakeManaged sonarrFake,
-      FakeServer radarrServer,
-      FakeServer sonarrServer,
-    })
-  >
-  connectBoth() async {
+  Future<Connected> connectBoth() async {
     final radarrFake = FakeManaged.radarr(apiKey: key, titles: movieTitles);
     final sonarrFake = FakeManaged.sonarr(apiKey: key, titles: seriesTitles);
     final radarrServer = await serve(radarrFake.call);
