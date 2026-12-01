@@ -7,14 +7,16 @@
 ///     dart run drift_dev schema dump lib/src/storage/database.dart drift_schemas/
 library;
 
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart';
 // Experimental in drift, but there is no other way to see what a database in
 // another isolate threw. The tests with two connections would show a change.
 // ignore: experimental_member_use
 import 'package:drift/remote.dart' show DriftRemoteException;
-import 'package:sqlite3/common.dart' show SqliteException;
+import 'package:sqlite3/common.dart' show CommonDatabase, SqliteException;
 
 import '../instances/auth_kind.dart';
 import '../instances/instance_link_type.dart';
@@ -287,6 +289,12 @@ class PendingSecretDeletions extends Table {
 ///
 /// Times are stored as ISO 8601 text; write them in UTC. Deleting a profile or
 /// an instance deletes the rows that belong to it.
+///
+/// The background isolate has its own connection. What finds the database
+/// locked by the other one waits, and what is asked for meanwhile waits behind
+/// it, so that everything is done in the order asked. A transaction takes the
+/// write lock as it begins, so those of two connections never interleave. A
+/// file is to be opened with [prepareConnection] as its `setup`.
 @DriftDatabase(
   tables: [
     Profiles,
@@ -307,6 +315,17 @@ class AppDatabase extends _$AppDatabase {
   /// The app chooses where the database lives.
   AppDatabase(QueryExecutor executor) : super(_waiting(executor));
 
+  static QueryExecutor _waiting(QueryExecutor executor) {
+    // Not sticky: what is inside a transaction has had its turn.
+    final wait = _WaitWhileBusy();
+    // A connection keeps its stream queries, which a bare executor would not.
+    return executor is DatabaseConnection
+        ? executor.withExecutor(
+            executor.executor.interceptWith(wait, sticky: false),
+          )
+        : executor.interceptWith(wait, sticky: false);
+  }
+
   @override
   int get schemaVersion => 2;
 
@@ -319,67 +338,51 @@ class AppDatabase extends _$AppDatabase {
       // Off by default in SQLite, and the cascades depend on it.
       await customStatement('PRAGMA foreign_keys = ON');
       // SQLite's own waiting for the other connection. Short, as it blocks the
-      // thread; [_whileBusy] does the longer waiting.
+      // thread; the longer waiting is done outside SQLite.
       await customStatement('PRAGMA busy_timeout = 100');
     },
   );
-
-  /// The background isolate has its own connection. A transaction takes the
-  /// write lock as it begins, so those of two connections never interleave:
-  /// one that finds the other's under way waits here and starts over.
-  ///
-  /// SQLite's own waiting would block the thread, and is cut short by the
-  /// signals of the Dart profiler.
-  @override
-  Future<T> transaction<T>(
-    Future<T> Function() action, {
-    bool requireNew = false,
-  }) {
-    var started = false;
-    return _whileBusy(
-      () => super.transaction(() {
-        started = true;
-        return action();
-      }, requireNew: requireNew),
-      // Once the action has run, nothing is repeated.
-      repeatable: () => !started,
-    );
-  }
-
-  /// A statement outside a transaction waits as a transaction does: one of the
-  /// other connection can last longer than SQLite waits by itself.
-  static QueryExecutor _waiting(QueryExecutor executor) {
-    // Not sticky: inside a transaction nothing is repeated.
-    final wait = _WaitWhileBusy();
-    // A connection keeps its stream queries, which a bare executor would not.
-    return executor is DatabaseConnection
-        ? executor.withExecutor(
-            executor.executor.interceptWith(wait, sticky: false),
-          )
-        : executor.interceptWith(wait, sticky: false);
-  }
 }
 
 /// How long the other connection is waited for.
 const _lockWait = Duration(seconds: 5);
 
-/// Runs [run] again, for as long as [_lockWait] and while [repeatable], if the
-/// other connection keeps it from the database.
-Future<T> _whileBusy<T>(
-  Future<T> Function() run, {
-  bool Function()? repeatable,
-}) async {
+const _retryAfter = Duration(milliseconds: 20);
+
+/// The `setup` of a file's [AppDatabase], which waits while the other
+/// connection keeps even reading from it. Opening reads the schema version,
+/// and a database that could not is of no further use. It blocks its thread,
+/// so the database is to have one of its own.
+void prepareConnection(CommonDatabase database) {
+  // What opening itself waits, until `beforeOpen` shortens it.
+  database.execute('PRAGMA busy_timeout = ${_lockWait.inMilliseconds}');
+  // SQLite's waiting is cut short by the signals of the Dart profiler, so the
+  // time is also kept here.
+  final waited = Stopwatch()..start();
+  while (true) {
+    try {
+      database.select('PRAGMA user_version');
+      return;
+    } on SqliteException catch (error) {
+      if (!_isBusy(error) || waited.elapsed > _lockWait) rethrow;
+      sleep(_retryAfter);
+    }
+  }
+}
+
+/// Runs [run] again, for as long as [_lockWait], if the other connection keeps
+/// it from the database.
+///
+/// The waiting is here and not SQLite's, which would block the thread, and is
+/// cut short by the signals of the Dart profiler.
+Future<T> _whileBusy<T>(Future<T> Function() run) async {
   final waited = Stopwatch()..start();
   while (true) {
     try {
       return await run();
     } on Exception catch (error) {
-      if (!(repeatable?.call() ?? true) ||
-          !_isBusy(error) ||
-          waited.elapsed > _lockWait) {
-        rethrow;
-      }
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      if (!_isBusy(error) || waited.elapsed > _lockWait) rethrow;
+      await Future<void>.delayed(_retryAfter);
     }
   }
 }
@@ -390,41 +393,178 @@ bool _isBusy(Exception error) {
   return cause is SqliteException && cause.resultCode == 5;
 }
 
-/// Repeats a statement that was refused because the database is locked. One by
-/// itself has then had no effect.
+/// Gives one caller at a time its turn, in the order asked.
+class _Turns {
+  /// Completes when the last one asked for has ended; null while none is.
+  Completer<void>? _last;
+
+  /// Completes when it is the caller's turn, with what ends it. Ending it again
+  /// does nothing.
+  Future<void Function()> take() async {
+    final previous = _last;
+    final own = _last = Completer<void>();
+    if (previous != null) await previous.future;
+    return () {
+      if (own.isCompleted) return;
+      // Nothing is kept for a later zone to wait on.
+      if (identical(_last, own)) _last = null;
+      own.complete();
+    };
+  }
+}
+
+/// Has statements and transactions outside a transaction take turns, and
+/// repeats the one whose turn it is while the database is locked. A statement
+/// refused for that by itself has had no effect.
 class _WaitWhileBusy extends QueryInterceptor {
+  final _turns = _Turns();
+
+  Future<T> _inTurn<T>(Future<T> Function() run) async {
+    final end = await _turns.take();
+    try {
+      return await _whileBusy(run);
+    } finally {
+      end();
+    }
+  }
+
   @override
   Future<void> runCustom(
     QueryExecutor executor,
     String statement,
     List<Object?> args,
-  ) => _whileBusy(() => executor.runCustom(statement, args));
+  ) => _inTurn(() => executor.runCustom(statement, args));
 
   @override
   Future<int> runInsert(
     QueryExecutor executor,
     String statement,
     List<Object?> args,
-  ) => _whileBusy(() => executor.runInsert(statement, args));
+  ) => _inTurn(() => executor.runInsert(statement, args));
 
   @override
   Future<int> runUpdate(
     QueryExecutor executor,
     String statement,
     List<Object?> args,
-  ) => _whileBusy(() => executor.runUpdate(statement, args));
+  ) => _inTurn(() => executor.runUpdate(statement, args));
 
   @override
   Future<int> runDelete(
     QueryExecutor executor,
     String statement,
     List<Object?> args,
-  ) => _whileBusy(() => executor.runDelete(statement, args));
+  ) => _inTurn(() => executor.runDelete(statement, args));
 
   @override
   Future<List<Map<String, Object?>>> runSelect(
     QueryExecutor executor,
     String statement,
     List<Object?> args,
-  ) => _whileBusy(() => executor.runSelect(statement, args));
+  ) => _inTurn(() => executor.runSelect(statement, args));
+
+  /// Also that of a batch.
+  @override
+  TransactionExecutor beginTransaction(QueryExecutor parent) =>
+      _TransactionInTurn(parent, _turns);
+
+  /// What waits is done first.
+  @override
+  Future<void> close(QueryExecutor inner) async {
+    final end = await _turns.take();
+    try {
+      await inner.close();
+    } finally {
+      end();
+    }
+  }
+}
+
+/// A transaction that has its turn from before it begins until it has ended.
+/// Only its beginning is repeated: nothing in it is done twice.
+class _TransactionInTurn extends TransactionExecutor {
+  _TransactionInTurn(this._parent, this._turns);
+
+  final QueryExecutor _parent;
+  final _Turns _turns;
+
+  Future<bool>? _opened;
+  TransactionExecutor? _begun;
+  void Function()? _end;
+
+  TransactionExecutor get _inner =>
+      _begun ?? (throw StateError('The transaction has not begun'));
+
+  @override
+  Future<bool> ensureOpen(QueryExecutorUser user) => _opened ??= _begin(user);
+
+  Future<bool> _begin(QueryExecutorUser user) async {
+    final end = _end = await _turns.take();
+    try {
+      return await _whileBusy(() async {
+        // One that could not begin cannot be tried again.
+        final transaction = _parent.beginTransaction();
+        final opened = await transaction.ensureOpen(user);
+        _begun = transaction;
+        return opened;
+      });
+    } catch (_) {
+      end();
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> send() async {
+    // After a failure, the rollback that follows ends the turn.
+    await _begun?.send();
+    _end?.call();
+  }
+
+  @override
+  Future<void> rollback() async {
+    try {
+      await _begun?.rollback();
+    } finally {
+      _end?.call();
+    }
+  }
+
+  @override
+  SqlDialect get dialect => _parent.dialect;
+
+  @override
+  bool get supportsNestedTransactions => _inner.supportsNestedTransactions;
+
+  @override
+  TransactionExecutor beginTransaction() => _inner.beginTransaction();
+
+  @override
+  QueryExecutor beginExclusive() => _inner.beginExclusive();
+
+  @override
+  Future<void> runBatched(BatchedStatements statements) =>
+      _inner.runBatched(statements);
+
+  @override
+  Future<void> runCustom(String statement, [List<Object?>? args]) =>
+      _inner.runCustom(statement, args);
+
+  @override
+  Future<int> runInsert(String statement, List<Object?> args) =>
+      _inner.runInsert(statement, args);
+
+  @override
+  Future<int> runUpdate(String statement, List<Object?> args) =>
+      _inner.runUpdate(statement, args);
+
+  @override
+  Future<int> runDelete(String statement, List<Object?> args) =>
+      _inner.runDelete(statement, args);
+
+  @override
+  Future<List<Map<String, Object?>>> runSelect(
+    String statement,
+    List<Object?> args,
+  ) => _inner.runSelect(statement, args);
 }

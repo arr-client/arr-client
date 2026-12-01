@@ -5,11 +5,14 @@ import 'package:core/src/instances/auth_kind.dart';
 import 'package:core/src/instances/instance_link_type.dart';
 import 'package:core/src/models/item_state.dart';
 import 'package:core/src/models/media_kind.dart';
+import 'package:core/src/preferences/app_theme_mode.dart';
+import 'package:core/src/preferences/preferences_repository.dart';
 import 'package:core/src/storage/database.dart';
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 // Generated from drift_schemas/ by .github/scripts/codegen.sh.
 import 'generated/schema.dart';
@@ -213,13 +216,14 @@ void main() {
   });
 
   group('with the connection of the background isolate', () {
+    late File file;
     late AppDatabase front;
     late AppDatabase back;
 
     setUp(() async {
       final directory = await Directory.systemTemp.createTemp('database');
       addTearDown(() => directory.delete(recursive: true));
-      final file = File('${directory.path}/app.sqlite');
+      file = File('${directory.path}/app.sqlite');
       // Two on purpose, each on a thread of its own, as in the app.
       driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
       front = AppDatabase(NativeDatabase.createInBackground(file));
@@ -232,6 +236,10 @@ void main() {
 
     Insertable<ProfileRow> profile(String id) =>
         ProfilesCompanion.insert(id: id, name: id);
+
+    Future<List<String>> profiles() async => [
+      for (final row in await front.select(front.profiles).get()) row.id,
+    ];
 
     // Much longer than SQLite waits by itself.
     test(
@@ -248,11 +256,105 @@ void main() {
         await front.into(front.profiles).insert(profile('front'));
         await other;
 
-        final ids = [
-          for (final row in await front.select(front.profiles).get()) row.id,
-        ];
-        expect(ids, unorderedEquals(['back', 'front']));
+        expect(await profiles(), unorderedEquals(['back', 'front']));
       },
     );
+
+    // A lock that is held and given up exactly when the test says.
+    group('while the database is locked', () {
+      late Database holder;
+
+      setUp(() {
+        holder = sqlite3.open(file.path)..execute('BEGIN IMMEDIATE');
+        addTearDown(holder.close);
+      });
+
+      // Long enough for what was just asked to have been refused.
+      Future<void> refused() =>
+          Future<void>.delayed(const Duration(milliseconds: 200));
+
+      void unlock() => holder.execute('COMMIT');
+
+      Future<void> setTheme(AppThemeMode mode) =>
+          PreferencesRepository(front).setThemeMode(mode);
+
+      Future<AppThemeMode> theme() async =>
+          (await PreferencesRepository(front).read()).themeMode;
+
+      // Several times: a later write must not slip in between two tries of an
+      // earlier one, which depends on when it comes.
+      test('writes are done in the order asked for', () async {
+        for (var round = 0; round < 5; round++) {
+          if (round > 0) holder.execute('BEGIN IMMEDIATE');
+          final first = setTheme(AppThemeMode.dark);
+          await refused();
+          unlock();
+          final second = setTheme(AppThemeMode.light);
+          await Future.wait([first, second]);
+
+          expect(await theme(), AppThemeMode.light, reason: 'round $round');
+        }
+      });
+
+      test('a transaction does not overtake a write', () async {
+        final first = setTheme(AppThemeMode.dark);
+        await refused();
+        unlock();
+        final second = front.transaction(() => setTheme(AppThemeMode.light));
+        await Future.wait([first, second]);
+
+        expect(await theme(), AppThemeMode.light);
+      });
+
+      test('a write does not overtake a transaction', () async {
+        final first = front.transaction(() => setTheme(AppThemeMode.dark));
+        await refused();
+        unlock();
+        final second = setTheme(AppThemeMode.light);
+        await Future.wait([first, second]);
+
+        expect(await theme(), AppThemeMode.light);
+      });
+
+      test('a batch outside a transaction waits too', () async {
+        final batch = front.batch(
+          (batch) => batch.insert(front.profiles, profile('batched')),
+        );
+        await refused();
+        unlock();
+        await batch;
+
+        expect(await profiles(), ['batched']);
+      });
+
+      test('what waits is still done when the database is closed', () async {
+        final first = setTheme(AppThemeMode.dark);
+        final second = setTheme(AppThemeMode.light);
+        await refused();
+        final closed = front.close();
+        unlock();
+        await Future.wait([first, second, closed]);
+
+        expect(
+          (await PreferencesRepository(back).read()).themeMode,
+          AppThemeMode.light,
+        );
+      });
+    });
+
+    test('a database opens while the other one writes its changes', () async {
+      // As while a commit is written: nothing can even be read.
+      final holder = sqlite3.open(file.path)..execute('BEGIN EXCLUSIVE');
+      addTearDown(holder.close);
+      final opening = AppDatabase(
+        NativeDatabase.createInBackground(file, setup: prepareConnection),
+      );
+      addTearDown(opening.close);
+
+      final read = opening.select(opening.profiles).get();
+      Timer(const Duration(milliseconds: 500), () => holder.execute('COMMIT'));
+
+      expect(await read, isEmpty);
+    });
   });
 }
