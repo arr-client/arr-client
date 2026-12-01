@@ -1,7 +1,9 @@
 /// A Seerr 3.5.2 with a few titles, in the shapes of the module's recorded
 /// fixtures. It has an administrator with an API key and a member with a local
-/// account, and refuses each what the real server would. What it is asked to
-/// change, it changes at once, so that the next read shows it.
+/// account. A wrong sign-in, a missing session, and a change that the identity
+/// may not make are refused with the status and message of the real server;
+/// duplicates, quotas, the blocklist and CSRF tokens are not enforced. What it
+/// is asked to change, it changes at once, so that the next read shows it.
 library;
 
 import 'dart:convert';
@@ -23,6 +25,7 @@ abstract final class RequestState {
   static const approved = 2;
   static const declined = 3;
   static const failed = 4;
+  static const completed = 5;
 }
 
 /// A movie, or with `series` a series, whose id is [tmdbId].
@@ -153,6 +156,7 @@ class FakeSeerr {
     FakeTitle title,
     FakeUser by, {
     int status = RequestState.pending,
+    bool is4k = false,
     List<int> seasons = const [],
   }) {
     title.known = true;
@@ -161,6 +165,7 @@ class FakeSeerr {
       title,
       by,
       status: status,
+      is4k: is4k,
       seasons: seasons,
     );
     requests.add(request);
@@ -177,6 +182,9 @@ class FakeSeerr {
     'status': 403,
     'error': 'You do not have permission to access this endpoint',
   };
+
+  static Reply _refusal(int status, String message) =>
+      Reply.json({'message': message}, status: status);
 
   Reply call(ReceivedRequest request) {
     const base = '/api/v1/';
@@ -202,7 +210,7 @@ class FakeSeerr {
     }
     if (!get && path == 'auth/local') {
       if (body['email'] != email || body['password'] != password) {
-        return Reply.json(_noPermission, status: 403);
+        return _refusal(403, 'Access denied.');
       }
       return Reply(
         200,
@@ -212,11 +220,17 @@ class FakeSeerr {
       );
     }
 
-    final user = request.headers['x-api-key'] == apiKey
+    final sentKey = request.headers['x-api-key'];
+    final cookie = request.headers['cookie'] ?? '';
+    if (sentKey == null && !cookie.contains('connect.sid=')) {
+      return _refusal(401, "cookie 'connect.sid' required");
+    }
+    final user = sentKey == apiKey
         ? admin
-        : (request.headers['cookie'] ?? '').contains('connect.sid=$_session')
+        : cookie.contains('connect.sid=$_session')
         ? member
         : null;
+    // A wrong key, and a session the server does not know.
     if (user == null) return Reply.json(_noPermission, status: 403);
 
     if (!get) {
@@ -259,13 +273,18 @@ class FakeSeerr {
     List<String> parts,
     Map<String, Object?> body,
   ) {
-    final refused = Reply.json(_noPermission, status: 403);
     switch ((method, parts)) {
       case ('POST', ['request']):
         final series = body['mediaType'] == 'tv';
         final wanted = title(body['mediaId']! as int, series: series);
         final is4k = body['is4k']! as bool;
-        if (is4k && !user.isAdmin) return refused;
+        if (is4k && !user.isAdmin) {
+          return _refusal(
+            403,
+            'You do not have permission to make 4K '
+            '${series ? 'series' : 'movie'} requests.',
+          );
+        }
         // An administrator's request needs no approval.
         final created = FakeRequest(
           _nextRequest++,
@@ -284,16 +303,19 @@ class FakeSeerr {
         return Reply.json(_request(created), status: 201);
       case ('DELETE', ['request', final id]):
         final entry = _requestOf(id);
-        // As the server does: 401 for what is not one's own to delete.
+        // Not a 403: the server answers 401 for what is not one's to delete.
         if (!user.isAdmin &&
             (entry.by.id != user.id || entry.status != RequestState.pending)) {
-          return const Reply(401);
+          return _refusal(
+            401,
+            'You do not have permission to delete this request.',
+          );
         }
         requests.remove(entry);
         _mark(entry, MediaStatus.unknown);
         return const Reply(204);
       case ('POST', ['request', final id, final action]):
-        if (!user.isAdmin) return refused;
+        if (!user.isAdmin) return Reply.json(_noPermission, status: 403);
         final entry = _requestOf(id);
         entry.status = action == 'decline'
             ? RequestState.declined
@@ -315,7 +337,17 @@ class FakeSeerr {
         return Reply.json(_issue(created, comments: true), status: 201);
       case ('POST', ['issue', final id, final action]):
         final issue = _issueOf(id);
-        if (!user.isAdmin && issue.by.id != user.id) return refused;
+        if (!user.isAdmin && issue.by.id != user.id) {
+          return action == 'comment'
+              ? _refusal(
+                  403,
+                  'You do not have permission to comment on this issue.',
+                )
+              : _refusal(
+                  401,
+                  'You do not have permission to modify this issue.',
+                );
+        }
         if (action == 'comment') {
           issue.comments.add((user, body['message']! as String));
         } else {

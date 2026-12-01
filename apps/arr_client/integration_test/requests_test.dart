@@ -253,6 +253,8 @@ void main() {
     );
     seerr.seed(pearl, member);
     seerr.seed(willow, member, status: RequestState.approved);
+    seerr.seed(umber, member, status: RequestState.completed, is4k: true);
+    seerr.seed(peaks, member, status: RequestState.approved, seasons: [1]);
     final server = await app.serve(seerr.call);
     await app.addSeerr(server, as: member);
 
@@ -302,12 +304,19 @@ void main() {
       {for (final path in seerr.lists.keys) '/api/v1/$path'},
     );
 
-    // A list says nothing of requests; the title does, and then its row too.
-    await app.tap(find.widgetWithText(ChoiceChip, words.categoryTrending));
-    await app.tap(find.text(pearl.name));
-    await app.waitFor(find.text(words.requestPending));
-    await app.back();
-    await expectRow(pearl, [words.availabilityPending, words.requestPending]);
+    // Once a title was opened, its row shows how its requests stand, for each
+    // variant.
+    final completed4k = words.in4k(words.requestCompleted);
+    for (final (category, title, status) in [
+      (words.categoryTrending, pearl, words.requestPending),
+      (words.categoryUpcomingMovies, umber, completed4k),
+    ]) {
+      await app.tap(find.widgetWithText(ChoiceChip, category));
+      await app.tap(find.text(title.name));
+      await app.waitFor(app.button(words.reportIssue));
+      await app.back();
+      await expectRow(title, [...shown[title]!, status]);
+    }
 
     // The search of Discover.
     await app.enterInto(
@@ -340,6 +349,7 @@ void main() {
         [
           words.availabilityNone,
           strings.search4k(strings.searchAvailabilityAvailable),
+          strings.search4k(strings.searchRequestCompleted),
         ],
       ),
     ]) {
@@ -352,12 +362,14 @@ void main() {
     await app.tap(
       find.widgetWithText(Tab, strings.searchTabCount(strings.tabSeries, 1)),
     );
-    await app.waitFor(
-      find.descendant(
-        of: tile(peaks.name),
-        matching: find.text(strings.searchAvailabilityPartial),
-      ),
-    );
+    for (final line in [
+      strings.searchAvailabilityPartial,
+      strings.searchRequestApproved,
+    ]) {
+      await app.waitFor(
+        find.descendant(of: tile(peaks.name), matching: find.text(line)),
+      );
+    }
     expect(seerr.writes, isEmpty);
   });
 
@@ -394,9 +406,17 @@ void main() {
       });
     // Shares only the TVDB id with Seerr's series.
     final sonarr = fakeSonarr(apiKey: key)
-      ..answers['series/lookup'] = [
-        found(patrol.name, {'tvdbId': patrol.tvdbId, 'tmdbId': 0}),
-      ];
+      ..answers.addAll({
+        'series/lookup': [
+          found(patrol.name, {'tvdbId': patrol.tvdbId, 'tmdbId': 0}),
+        ],
+        'rootfolder': [
+          {'id': 1, 'path': '/fake/series', 'accessible': true},
+        ],
+        'qualityprofile': [
+          {'id': 1, 'name': 'HD'},
+        ],
+      });
     final server = await app.serve(seerr.call);
     final movies = await app.serve(radarr.call);
     final series = await app.serve(sonarr.call);
@@ -449,17 +469,9 @@ void main() {
     );
     expect(inTile(night.name, request), findsOneWidget);
 
-    // Adding offers the movie server, which has the folder.
+    // Adding offers the movie server, and no other.
     await app.tap(inTile(lights.name, find.text(lights.name)));
-    await app.tap(app.button(strings.addItem));
-    await app.waitFor(find.text(strings.addSheetTitle(lights.name)));
-    await app.waitFor(find.textContaining('/fake/movies'));
-    expect(find.text('Radarr'), findsOneWidget);
-    expect(find.text('Sonarr'), findsNothing);
-    expect(find.text('Seerr'), findsNothing);
-    // A tap above the sheet closes it.
-    await app.tester.tapAt(const Offset(20, 60));
-    await app.waitUntilGone(find.text(strings.addSheetTitle(lights.name)));
+    await app.expectAddTarget(lights.name, 'Radarr', '/fake/movies');
     await app.back();
 
     // The series is one as well, by its TVDB id.
@@ -469,7 +481,7 @@ void main() {
     await app.waitFor(inTile(patrol.name, request));
     expect(tile(patrol.name), findsOneWidget);
     await app.tap(inTile(patrol.name, find.text(patrol.name)));
-    await app.waitFor(app.button(strings.addItem));
+    await app.expectAddTarget(patrol.name, 'Sonarr', '/fake/series');
     await app.back();
 
     // A request from the search, which then shows how it stands.
@@ -545,6 +557,7 @@ void main() {
     await app.tap(find.text(quarry.name));
     await app.waitFor(find.text(problem));
     await app.comment(seerr, member, filed, 'Still so on a second try.');
+    await app.resolveAndReopen(seerr, member, filed);
     await app.back();
     await app.back();
 
@@ -556,15 +569,8 @@ void main() {
     expect(find.text('Still so on a second try.'), findsOneWidget);
     await app.comment(seerr, admin, filed, 'A new copy is on its way.');
 
-    await app.tap(app.button(words.resolveIssue));
-    await app.expectWrite(seerr, admin, 'POST issue/${filed.id}/resolved');
-    await app.waitFor(app.button(words.reopenIssue));
-    expect(find.text(words.issueResolved), findsOneWidget);
-    await app.tap(app.button(words.reopenIssue));
-    await app.expectWrite(seerr, admin, 'POST issue/${filed.id}/open');
-    await app.waitFor(app.button(words.resolveIssue));
-    expect(find.text(words.issueOpen), findsOneWidget);
-    expect(seerr.writes, hasLength(5));
+    await app.resolveAndReopen(seerr, admin, filed);
+    expect(seerr.writes, hasLength(7));
   });
 }
 
@@ -626,6 +632,25 @@ extension on AppHarness {
 
   Future<void> openIssues() => _openDiscoverTab(strings.tabIssues);
 
+  /// Opens the add sheet from the screen of [title], expects it to offer the
+  /// server [name] alone, with its [folder], and closes it.
+  Future<void> expectAddTarget(String title, String name, String folder) async {
+    await tap(button(strings.addItem));
+    final sheet = find.text(strings.addSheetTitle(title));
+    await waitFor(sheet);
+    await waitFor(find.textContaining(folder));
+    for (final service in ['Radarr', 'Sonarr', 'Seerr']) {
+      expect(
+        find.text(service),
+        service == name ? findsOneWidget : findsNothing,
+        reason: service,
+      );
+    }
+    // As the system's back button.
+    await tester.binding.handlePopRoute();
+    await waitUntilGone(sheet);
+  }
+
   bool enabled(String label) =>
       tester.widget<ButtonStyleButton>(button(label)).enabled;
 
@@ -644,6 +669,22 @@ extension on AppHarness {
     expect(sent.write, write);
     expect(sent.by, by, reason: write);
     expect(sent.body, body, reason: write);
+  }
+
+  /// Resolves the open issue on screen and reopens it.
+  Future<void> resolveAndReopen(
+    FakeSeerr seerr,
+    FakeUser by,
+    FakeIssue issue,
+  ) async {
+    await tap(button(words.resolveIssue));
+    await expectWrite(seerr, by, 'POST issue/${issue.id}/resolved');
+    await waitFor(button(words.reopenIssue));
+    expect(find.text(words.issueResolved), findsOneWidget);
+    await tap(button(words.reopenIssue));
+    await expectWrite(seerr, by, 'POST issue/${issue.id}/open');
+    await waitFor(button(words.resolveIssue));
+    expect(find.text(words.issueOpen), findsOneWidget);
   }
 
   /// Adds [message] to the issue on screen.
