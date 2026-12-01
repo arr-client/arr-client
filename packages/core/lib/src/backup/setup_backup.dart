@@ -175,15 +175,16 @@ class SetupBackup {
   }
 
   /// What importing [file] into what is saved now would do. Changes nothing.
-  /// Throws what the secret store throws: a rule of manual entry can depend on
-  /// a stored credential.
+  /// Throws what the secret store throws: the preview says which replaced
+  /// instances have sign-in details saved, and a rule of manual entry can
+  /// depend on them.
   Future<Result<ImportPreview, BackupProblem>> preview(SetupFile file) {
     final content = switch (file) {
       _SetupFile(:final content) => content,
       _ => throw ArgumentError.value(file, 'file', 'was not read by this'),
     };
     return _database.transaction(() async {
-      switch (await _plan(content)) {
+      switch (await _plan(content, forPreview: true)) {
         case Err(:final error):
           return Err(error);
         case Ok(value: final plan):
@@ -456,7 +457,10 @@ class SetupBackup {
 
   // Import.
 
-  Future<Result<ImportPlan, BackupProblem>> _plan(BackupContent content) async {
+  Future<Result<ImportPlan, BackupProblem>> _plan(
+    BackupContent content, {
+    bool forPreview = false,
+  }) async {
     final table = _database.instances;
     // These columns alone, as one bad value fails a whole read of rows.
     final query = _database.selectOnly(table)
@@ -494,8 +498,23 @@ class SetupBackup {
       localNames: names,
       replaced: replaced,
       preferences: await _preferences.read(),
+      signedIn: forPreview ? await _signedIn(replaced.keys) : const {},
     );
     return plan == null ? const Err(BackupProblem.invalidContent) : Ok(plan);
+  }
+
+  /// Those of [instanceIds] that have sign-in details saved.
+  Future<Set<String>> _signedIn(Iterable<String> instanceIds) async {
+    final signedIn = <String>{};
+    for (final id in instanceIds) {
+      final text = await _secrets.read(_key(id));
+      if (text == null) continue;
+      final stored = decodeCredential(text);
+      if (stored != null) _log.addCredential(stored);
+      // One that cannot be read is counted: it is not known to hold nothing.
+      if (stored == null || encodeCredential(stored) != '{}') signedIn.add(id);
+    }
+    return signedIn;
   }
 
   /// What the import does to the secret of each instance whose secret it has

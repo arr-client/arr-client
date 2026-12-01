@@ -221,6 +221,45 @@ void main() {
       expect(preview.instances.single.previousUrl, local.url);
     });
 
+    test('the name saved now and whether sign-in details are', () async {
+      final signedIn = await device.add(
+        'Films',
+        credential: const Credential(apiKey: apiKey),
+      );
+      final open = await device.add('Series');
+      // Left behind under the id of an instance that the file adds.
+      device.secrets.values['cred/${uuid(4)}'] = '{"apiKey":"$apiKey"}';
+      Map<String, Object?> replacing(String id, String name, int n) => {
+        ...instanceJson(n, name, profile: 1),
+        'id': id,
+        'profileId': device.home,
+      };
+
+      final preview = await device.preview(
+        plainFile(
+          payload(
+            profiles: [
+              {'id': device.home, 'name': 'Default', 'sortOrder': 0},
+            ],
+            instances: [
+              // The names swapped.
+              replacing(signedIn.id, 'Series', 2),
+              replacing(open.id, 'Films', 3),
+              {...instanceJson(4, 'New', profile: 1), 'profileId': device.home},
+            ],
+          ),
+        ),
+      );
+
+      final [first, second, added] = preview.instances;
+      expect((first.previousName, first.name), ('Films', 'Series'));
+      expect(first.hasStoredCredential, isTrue);
+      expect((second.previousName, second.name), ('Series', 'Films'));
+      expect(second.hasStoredCredential, isFalse);
+      expect(added.previousName, isNull);
+      expect(added.hasStoredCredential, isFalse);
+    });
+
     test(
       'what is trusted now and whether the file has sign-in details',
       () async {

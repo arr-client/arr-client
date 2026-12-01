@@ -16,6 +16,19 @@ import 'trust_change.dart';
 /// A name chosen by whoever wrote the file, as harmless text.
 String fileName(String name) => serverText(name) ?? '';
 
+/// [instance] as a list names it: with the name it is saved under now, if the
+/// import gives it another.
+String listedName(AppLocalizations strings, InstanceImport instance) {
+  final name = fileName(instance.name);
+  return switch (instance.previousName) {
+    final saved? when saved != instance.name => strings.importSavedAs(
+      name,
+      fileName(saved),
+    ),
+    _ => name,
+  };
+}
+
 /// The instances of [preview] that add trust, those first whose saved sign-in
 /// details stay.
 List<InstanceImport> trustingInstances(ImportPreview preview) {
@@ -88,11 +101,16 @@ class TrustWarning extends StatelessWidget {
               fileName(profile),
               '${instance.url}',
             ),
+            if (instance.previousName case final saved?)
+              strings.importServiceReplaces(fileName(saved)),
             switch (instance.signIn) {
               SignInFate.kept => strings.importTrustKept,
               SignInFate.fromFile => strings.importTrustFromFile,
               SignInFate.removed => strings.importTrustRemoved,
-              SignInFate.none => strings.importTrustNoSignIn,
+              SignInFate.none =>
+                instance.action == ImportAction.add
+                    ? strings.importTrustNoSignIn
+                    : strings.importTrustNoSignInSaved,
             },
           ].join('\n\n'),
           danger: true,

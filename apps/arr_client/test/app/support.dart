@@ -22,6 +22,12 @@ import 'fake_library.dart';
 class MemorySecrets implements SecretStore {
   final values = <String, String>{};
 
+  /// A delete under way waits for this.
+  Completer<void>? deleting;
+
+  /// What deleting throws, if anything.
+  Exception? deleteFailure;
+
   @override
   Future<String?> read(String key) async => values[key];
 
@@ -29,7 +35,11 @@ class MemorySecrets implements SecretStore {
   Future<void> write(String key, String value) async => values[key] = value;
 
   @override
-  Future<void> delete(String key) async => values.remove(key);
+  Future<void> delete(String key) async {
+    await deleting?.future;
+    if (deleteFailure case final failure?) throw failure;
+    values.remove(key);
+  }
 }
 
 /// Keeps what would have gone to the share sheet.
@@ -271,13 +281,15 @@ final downloads = FakeModule(
 
 /// A running app without a device.
 class TestApp {
-  TestApp._(this.services, this.sharer, this.documents);
+  TestApp._(this.services, this.sharer, this.documents, this.secrets);
 
   final AppServices services;
 
   final FakeSharer sharer;
 
   final FakeDocuments documents;
+
+  final MemorySecrets secrets;
 
   static Future<TestApp> start(
     WidgetTester tester, {
@@ -289,11 +301,12 @@ class TestApp {
   }) async {
     final sharer = FakeSharer();
     final documents = FakeDocuments();
+    final secrets = MemorySecrets();
     final services = await AppServices.start(
       sharer: sharer,
       documents: documents,
       database: NativeDatabase.memory(),
-      secrets: MemorySecrets(),
+      secrets: secrets,
       connectivity: FakeConnectivity(),
       localNetwork: localNetwork ?? FakePermission(),
       cacheDirectory:
@@ -302,7 +315,7 @@ class TestApp {
       notifications: notifications,
       periodicCheck: periodicCheck,
     );
-    return TestApp._(services, sharer, documents);
+    return TestApp._(services, sharer, documents, secrets);
   }
 
   Future<String> get activeProfile async =>

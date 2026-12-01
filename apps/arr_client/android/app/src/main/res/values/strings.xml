@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shown by SetupDocuments.kt, which then has no Flutter screen to tell. -->
+    <string name="export_interrupted">The export was interrupted and nothing was saved. Export again.</string>
+</resources>

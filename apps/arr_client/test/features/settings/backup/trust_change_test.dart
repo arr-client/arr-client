@@ -10,6 +10,7 @@ InstanceImport _import({
   String url = 'https://nas.test/radarr',
   String? previousUrl,
   bool hasCredential = false,
+  bool? stored,
   String? certPin,
   String? previousCertPin,
   String? customCa,
@@ -23,6 +24,7 @@ InstanceImport _import({
   url: Uri.parse(url),
   previousUrl: previousUrl == null ? null : Uri.parse(previousUrl),
   hasCredential: hasCredential,
+  hasStoredCredential: stored ?? action == ImportAction.replace,
   certPin: certPin,
   previousCertPin: previousCertPin,
   customCa: customCa,
@@ -34,6 +36,12 @@ void main() {
     expect(_import().signIn, SignInFate.kept);
     expect(_import(hasCredential: true).signIn, SignInFate.fromFile);
     expect(_import(action: ImportAction.add).signIn, SignInFate.none);
+    // Nothing is saved to keep or to remove.
+    for (final previous in [null, 'https://other.test/radarr']) {
+      final open = _import(stored: false, previousUrl: previous);
+      expect(open.signIn, SignInFate.none);
+      expect(open.movesKeptSignIn, isFalse);
+    }
     final path = _import(previousUrl: 'https://nas.test/old');
     expect(path.signIn, SignInFate.kept);
     expect(path.movesKeptSignIn, isTrue);

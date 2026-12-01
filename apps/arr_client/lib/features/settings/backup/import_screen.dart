@@ -107,7 +107,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
           await _preview(value);
       }
     } catch (error) {
-      _failed(error);
+      _failed(services.log, error);
       _show(_Refused(strings.importFailed));
     }
   }
@@ -128,19 +128,16 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         Err(:final error) => _Refused(importProblemText(strings, error)),
       });
     } catch (error) {
-      _failed(error);
+      _failed(services.log, error);
       _show(_Refused(strings.importFailed));
     }
   }
 
   // The type only: the error may quote the file.
-  void _failed(Object error) => ref
-      .read(appServicesProvider)
-      .log
-      .log(
-        LogLevel.warning,
-        'A setup could not be imported (${error.runtimeType})',
-      );
+  void _failed(DiagnosticLog log, Object error) => log.log(
+    LogLevel.warning,
+    'A setup could not be imported (${error.runtimeType})',
+  );
 
   void _unlock() {
     final passphrase = _passphrase.text;
@@ -152,7 +149,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     final preview = shown.preview;
     final trusting = trustingInstances(preview);
     String list(Iterable<InstanceImport> instances) =>
-        instances.map((instance) => fileName(instance.name)).join(', ');
+        instances.map((one) => listedName(strings, one)).join(', ');
     final kept = trusting.where((one) => one.signIn == SignInFate.kept);
     final confirmed = await showConfirmDialog(
       context,
@@ -176,26 +173,43 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     if (confirmed && mounted) await _apply(shown);
   }
 
+  /// Imports what was previewed, and says how it ended even if the screen was
+  /// left meanwhile, which the bottom bar and the rail can do.
   Future<void> _apply(_Previewing shown) async {
     final strings = AppLocalizations.of(context);
     final services = ref.read(appServicesProvider);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
+    final route = ModalRoute.of(context)!;
+    // Not removed, nor on a tab other than the one shown.
+    bool inSight() =>
+        mounted && route.isActive && TickerMode.valuesOf(context).enabled;
+    void say(String message) {
+      if (messenger.mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(message)));
+      }
+    }
+
     setState(() => _importing = true);
     try {
       switch (await services.backup.apply(shown.preview)) {
         case Ok():
-          // The screens follow what is saved.
-          if (!mounted) return;
-          navigator.pop();
-          messenger.showSnackBar(SnackBar(content: Text(strings.importDone)));
+          // This screen, whatever is above it by now.
+          if (route.isActive) {
+            route.isCurrent ? navigator.pop() : navigator.removeRoute(route);
+          }
+          say(strings.importDone);
         case Err(error: BackupProblem.outdatedPreview):
+          if (!inSight()) say(strings.importOutdatedLeft);
           await _preview(shown.file, notice: strings.importOutdated);
         case Err(:final error):
-          _show(_Refused(importProblemText(strings, error)));
+          final message = importProblemText(strings, error);
+          if (!inSight()) say(message);
+          _show(_Refused(message));
       }
     } catch (error) {
-      _failed(error);
+      _failed(services.log, error);
+      if (!inSight()) say(strings.importFailed);
       _show(
         _Previewing(
           shown.file,

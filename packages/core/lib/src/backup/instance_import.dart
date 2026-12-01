@@ -11,6 +11,8 @@ final class InstanceImport {
     required this.action,
     required this.url,
     required this.hasCredential,
+    required this.hasStoredCredential,
+    this.previousName,
     this.previousUrl,
     this.certPin,
     this.customCa,
@@ -33,6 +35,10 @@ final class InstanceImport {
   /// Whether it is added or replaces one.
   final ImportAction action;
 
+  /// The name of the instance saved now that this replaces, or null if it is
+  /// added. The file may give it another.
+  final String? previousName;
+
   /// The address it will have.
   final Uri url;
 
@@ -54,4 +60,8 @@ final class InstanceImport {
   /// Whether the file carries sign-in details, which are then used in place of
   /// any saved here.
   final bool hasCredential;
+
+  /// Whether sign-in details are saved now for the instance this replaces.
+  /// False for one that is added: what is left under its id is not used.
+  final bool hasStoredCredential;
 }

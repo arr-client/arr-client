@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
+import android.widget.Toast
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -79,23 +80,24 @@ class SetupDocuments(private val activity: Activity, messenger: BinaryMessenger)
     /** True if the result was of a request made here. */
     fun onActivityResult(request: Int, resultCode: Int, data: Intent?): Boolean {
         if (request != CREATE && request != OPEN) return false
-        val result = pending ?: return true
+        val uri = if (resultCode == Activity.RESULT_OK) data?.data else null
         val content = bytes
+        if (request == CREATE && content == null) {
+            // Asked for before the activity or the process was ended, and the content with it.
+            if (uri != null) abandon(uri)
+            return true
+        }
+        // A file chosen to open before that is not asked for any more.
+        val result = pending ?: return true
         pending = null
         bytes = null
-        val uri = data?.data
-        if (resultCode != Activity.RESULT_OK || uri == null) {
+        if (uri == null) {
             // Nothing was chosen.
             result.success(if (request == CREATE) false else null)
         } else if (request == CREATE) {
-            // The process may have been ended meanwhile, and the content with it.
-            if (content == null) {
-                result.error("lost", null, null)
-            } else {
-                inBackground(result) {
-                    write(uri, content)
-                    true
-                }
+            inBackground(result) {
+                write(uri, content!!)
+                true
             }
         } else {
             val most = limit
@@ -107,18 +109,50 @@ class SetupDocuments(private val activity: Activity, messenger: BinaryMessenger)
         return true
     }
 
+    /**
+     * Nothing can be written to the document the user placed, and there is no one left to answer:
+     * the app has started again.
+     */
+    private fun abandon(uri: Uri) {
+        Toast.makeText(activity, R.string.export_interrupted, Toast.LENGTH_LONG).show()
+        Thread { deleteIfEmpty(uri) }.start()
+    }
+
     private fun write(uri: Uri, content: ByteArray) {
-        val stream = activity.contentResolver.openOutputStream(uri, "wt") ?: throw IOException()
+        val stream =
+            try {
+                activity.contentResolver.openOutputStream(uri, "wt") ?: throw IOException()
+            } catch (e: Exception) {
+                // A new document would stay, empty. One chosen to be replaced is left as it is.
+                deleteIfEmpty(uri)
+                throw e
+            }
         try {
             stream.use { it.write(content) }
         } catch (e: Exception) {
             // Part of a file would look like a backup and not be one.
-            try {
-                DocumentsContract.deleteDocument(activity.contentResolver, uri)
-            } catch (ignored: Exception) {
-                // The provider may not delete; the failure is reported either way.
-            }
+            delete(uri)
             throw e
+        }
+    }
+
+    /** Only an empty one: the user may have chosen a backup made earlier. */
+    private fun deleteIfEmpty(uri: Uri) {
+        val empty =
+            try {
+                activity.contentResolver.openInputStream(uri)?.use { it.read() < 0 } == true
+            } catch (e: Exception) {
+                // Not known to be empty.
+                false
+            }
+        if (empty) delete(uri)
+    }
+
+    private fun delete(uri: Uri) {
+        try {
+            DocumentsContract.deleteDocument(activity.contentResolver, uri)
+        } catch (ignored: Exception) {
+            // The provider may not delete; the user is told of the failure either way.
         }
     }
 

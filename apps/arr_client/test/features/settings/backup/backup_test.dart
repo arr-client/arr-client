@@ -2,6 +2,7 @@
 /// contracts/backup-format.md).
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -378,6 +379,242 @@ void main() {
         findsOneWidget,
       );
       await app.stop(tester);
+    });
+
+    testWidgets('a renamed replacement is named as it is saved', (
+      tester,
+    ) async {
+      final app = await _backup(tester);
+      final films = await app.add(movies, 'Films');
+      final shows = await app.add(movies, 'Shows');
+      final profile = await app.activeProfile;
+      await _choose(
+        tester,
+        app,
+        _file(profileId: profile, [
+          // The names swapped, and a new certificate for the one that was
+          // "Films".
+          _instance(films, 'Shows', profile, certPin: _pin),
+          _instance(
+            shows,
+            'Films',
+            profile,
+            url: 'http://server.invalid/Shows',
+          ),
+        ]),
+      );
+
+      // In the service's section.
+      expect(
+        find.descendant(
+          of: find.byKey(ValueKey('instance-$films')),
+          matching: find.text('Replaces the saved service Films'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(ValueKey('instance-$shows')),
+          matching: find.text('Replaces the saved service Shows'),
+        ),
+        findsOneWidget,
+      );
+      // In the warning.
+      expect(
+        find.descendant(
+          of: find.byKey(ValueKey('trust-$films')),
+          matching: find.textContaining('Replaces the saved service Films'),
+        ),
+        findsOneWidget,
+      );
+      // In the confirmation.
+      await _tap(tester, _button('Import'));
+      expect(
+        find.textContaining(
+          'those certificates vouch for: Shows (saved as Films).',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('trust is added for: Shows (saved as Films).'),
+        findsOneWidget,
+      );
+      await app.stop(tester);
+    });
+
+    testWidgets(
+      'services that keep their sign-in details are warned of first',
+      (tester) async {
+        final app = await _backup(tester);
+        final kept = await app.add(movies, 'Kept');
+        final profile = await app.activeProfile;
+        await _choose(
+          tester,
+          app,
+          _file(profileId: profile, [
+            // The file names the new one first.
+            _instance(
+              _uuid(2),
+              'New',
+              profile,
+              url: 'http://new.invalid',
+              certPin: _pin,
+            ),
+            _instance(
+              kept,
+              'Kept',
+              profile,
+              url: 'http://server.invalid/Kept',
+              certPin: _pin,
+            ),
+          ]),
+        );
+
+        expect(
+          tester.getTopLeft(find.byKey(ValueKey('trust-$kept'))).dy,
+          lessThan(
+            tester.getTopLeft(find.byKey(ValueKey('trust-${_uuid(2)}'))).dy,
+          ),
+        );
+        await _tap(tester, _button('Import'));
+        expect(
+          find.textContaining('Certificate trust is added for: Kept, New.'),
+          findsOneWidget,
+        );
+        await app.stop(tester);
+      },
+    );
+
+    testWidgets('a service with nothing saved is not said to keep or send it', (
+      tester,
+    ) async {
+      final app = await _backup(tester);
+      final id = await app.add(movies, 'Films');
+      await app.secrets.delete('cred/$id');
+      final profile = await app.activeProfile;
+      await _choose(
+        tester,
+        app,
+        _file(profileId: profile, [
+          _instance(id, 'Films', profile, certPin: _pin),
+        ]),
+      );
+
+      expect(
+        find.text('No sign-in details saved here or in the file'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('No sign-in details are saved for this service'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('are kept, and will be sent'), findsNothing);
+      await _tap(tester, _button('Import'));
+      expect(find.textContaining('Certificate trust is added'), findsOneWidget);
+      expect(find.textContaining('Saved sign-in details of'), findsNothing);
+      await app.stop(tester);
+    });
+
+    group('a failure during the import', () {
+      /// Previews a move to another server, whose import erases the saved key.
+      Future<(TestApp, String)> moving(WidgetTester tester) async {
+        final app = await _backup(tester);
+        final id = await app.add(movies, 'Films');
+        final profile = await app.activeProfile;
+        await _choose(
+          tester,
+          app,
+          _file(profileId: profile, [
+            _instance(id, 'Films', profile, url: 'http://elsewhere.invalid'),
+          ]),
+        );
+        return (app, id);
+      }
+
+      Future<void> confirm(WidgetTester tester) async {
+        await _tap(tester, _button('Import'));
+        await tester.tap(_confirm('Import'));
+        // Not settled: the progress turns while the import waits.
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+      }
+
+      Future<void> unchanged(TestApp app, String id) async {
+        expect((await _saved(app, id)).url.host, 'server.invalid');
+        expect((await app.services.profiles.credential(id))!.apiKey, _apiKey);
+      }
+
+      const failed = 'The setup could not be imported. Try again.';
+
+      testWidgets('is said above the preview, and nothing changes', (
+        tester,
+      ) async {
+        final (app, id) = await moving(tester);
+        app.secrets.deleteFailure = const FileSystemException('zq');
+
+        await _tap(tester, _button('Import'));
+        await _tap(tester, _confirm('Import'));
+
+        expect(find.text(failed), findsOneWidget);
+        expect(find.byType(SnackBar), findsNothing);
+        expect(_button('Import'), findsOneWidget);
+        await unchanged(app, id);
+        await app.stop(tester);
+      });
+
+      // The current destination removes the screen; another one hides it.
+      for (final destination in ['More', 'Home']) {
+        testWidgets('is said after $destination was chosen meanwhile', (
+          tester,
+        ) async {
+          final (app, id) = await moving(tester);
+          app.secrets
+            ..deleting = Completer<void>()
+            ..deleteFailure = const FileSystemException('zq');
+          await confirm(tester);
+
+          await tester.tap(
+            find.descendant(
+              of: find.byType(NavigationBar),
+              matching: find.text(destination),
+            ),
+          );
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+          expect(find.text('Import setup'), findsNothing);
+          app.secrets.deleting!.complete();
+          await tester.pumpAndSettle();
+
+          expect(find.widgetWithText(SnackBar, failed), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          await unchanged(app, id);
+          await app.stop(tester);
+        });
+      }
+
+      testWidgets('success is said after the screen was left too', (
+        tester,
+      ) async {
+        final (app, id) = await moving(tester);
+        app.secrets.deleting = Completer<void>();
+        await confirm(tester);
+
+        await tester.tap(
+          find.descendant(
+            of: find.byType(NavigationBar),
+            matching: find.text('More'),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text('Import setup'), findsNothing);
+        app.secrets.deleting!.complete();
+        await tester.pumpAndSettle();
+
+        expect(find.text('Setup imported'), findsOneWidget);
+        expect((await _saved(app, id)).url.host, 'elsewhere.invalid');
+        await app.stop(tester);
+      });
     });
 
     testWidgets('lists settings, new records, suffixed names and what is '

@@ -9,13 +9,13 @@ enum SignInFate {
   /// The file carries them, and they replace any saved here.
   fromFile,
 
-  /// Those saved here, if any, stay and are sent as the import says.
+  /// Those saved here stay and are sent as the import says.
   kept,
 
   /// Those saved here are removed: the address is of another server.
   removed,
 
-  /// A new service for which the file carries none.
+  /// Neither the file nor this device has any for the service.
   none,
 }
 
@@ -29,7 +29,7 @@ extension TrustChange on InstanceImport {
   /// What happens to the sign-in details.
   SignInFate get signIn {
     if (hasCredential) return SignInFate.fromFile;
-    if (action == ImportAction.add) return SignInFate.none;
+    if (!hasStoredCredential) return SignInFate.none;
     return _newOrigin ? SignInFate.removed : SignInFate.kept;
   }
 

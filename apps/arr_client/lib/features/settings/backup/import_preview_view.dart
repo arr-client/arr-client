@@ -160,7 +160,10 @@ class _Instance extends StatelessWidget {
             ? strings.importSignInMoved
             : strings.importSignInKept,
       SignInFate.removed => strings.importSignInRemoved,
-      SignInFate.none => strings.importSignInNone,
+      SignInFate.none =>
+        instance.action == ImportAction.add
+            ? strings.importSignInNone
+            : strings.importSignInNoneSaved,
     };
     return Padding(
       padding: const EdgeInsets.only(top: 16),
@@ -168,11 +171,10 @@ class _Instance extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(fileName(instance.name), style: theme.textTheme.titleMedium),
-          Text(
-            instance.action == ImportAction.add
-                ? strings.importServiceAdded
-                : strings.importServiceReplaced,
-          ),
+          Text(switch (instance.previousName) {
+            final saved? => strings.importServiceReplaces(fileName(saved)),
+            null => strings.importServiceAdded,
+          }),
           if (instance.name != instance.nameInFile)
             Text(strings.importNameSuffixed(fileName(instance.nameInFile))),
           Text(strings.importAddress('${instance.url}')),

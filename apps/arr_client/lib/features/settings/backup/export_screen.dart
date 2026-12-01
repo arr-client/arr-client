@@ -66,8 +66,14 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
       _working = true;
       _problem = null;
     });
+    final messenger = ScaffoldMessenger.of(context);
     final problem = await _write(strings, passphrase);
-    if (!mounted) return;
+    if (!mounted) {
+      if (problem != null && messenger.mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(problem)));
+      }
+      return;
+    }
     setState(() {
       _working = false;
       _problem = problem;
@@ -92,8 +98,8 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
             setupFileName(DateTime.now()),
             value,
           );
-          if (saved && mounted) {
-            navigator.pop();
+          if (saved && messenger.mounted) {
+            if (mounted) navigator.pop();
             messenger.showSnackBar(SnackBar(content: Text(strings.exportDone)));
           }
           return null;

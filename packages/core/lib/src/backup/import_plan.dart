@@ -32,8 +32,9 @@ final class ImportPlan implements ImportPreview {
   });
 
   /// Plans the import of [content]. [localProfiles] and [localNames] are what
-  /// is saved, and [replaced] the rows of the instances that the file names,
-  /// by id.
+  /// is saved, [replaced] the rows of the instances that the file names, by id,
+  /// and [signedIn] those of them that have saved sign-in details, which only
+  /// a preview to be shown needs.
   ///
   /// Null if the file would move an instance to another profile or change its
   /// service, which the app never does.
@@ -43,6 +44,7 @@ final class ImportPlan implements ImportPreview {
     required List<LocalName> localNames,
     required Map<String, InstanceRow> replaced,
     required Preferences preferences,
+    Set<String> signedIn = const {},
   }) {
     for (final instance in content.instances) {
       final row = replaced[instance.id];
@@ -122,6 +124,7 @@ final class ImportPlan implements ImportPreview {
           profileId: instance.profileId,
           name: instanceNames[instance.id]!,
           nameInFile: instance.name,
+          previousName: row?.name,
           action: row == null ? ImportAction.add : ImportAction.replace,
           url: instance.url,
           previousUrl: row == null || row.url == instance.url.toString()
@@ -132,6 +135,7 @@ final class ImportPlan implements ImportPreview {
           previousCertPin: row?.certPin,
           previousCustomCa: row?.customCa,
           hasCredential: instance.credential != null,
+          hasStoredCredential: signedIn.contains(instance.id),
         ),
       );
     }
