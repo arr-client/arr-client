@@ -24,6 +24,7 @@ final class Reply {
     this.body = '',
     this.contentType = 'text/plain',
     this.headers = const {},
+    this.bytes,
   });
 
   Reply.json(Object? value, {int status = 200})
@@ -34,10 +35,18 @@ final class Reply {
 
   Reply.redirect(String location) : this(302, headers: {'location': location});
 
+  /// A body that is already bytes: a picture, or JSON that is encoded once
+  /// because it is large.
+  const Reply.bytes(List<int> bytes, {String contentType = 'application/json'})
+    : this(200, bytes: bytes, contentType: contentType);
+
   final int status;
   final String body;
   final String contentType;
   final Map<String, String> headers;
+
+  /// Sent in place of [body].
+  final List<int>? bytes;
 }
 
 /// How a server answers. Called for every request.
@@ -45,7 +54,7 @@ typedef Handler = Reply Function(ReceivedRequest request);
 
 /// One server on 127.0.0.1, on a port the system chooses.
 final class FakeServer {
-  FakeServer._(this._server, this._secure, this.handler);
+  FakeServer._(this._server, this._secure, this.handler) : port = _server.port;
 
   /// With a [certificate] the server speaks https.
   static Future<FakeServer> start(
@@ -67,23 +76,39 @@ final class FakeServer {
   /// Replaced to change how the server answers from now on.
   Handler handler;
 
+  Future<void>? _held;
+
+  /// Receives requests from now on, and answers none of them until the result
+  /// is completed.
+  Completer<void> hold() {
+    final release = Completer<void>();
+    _held = release.future;
+    return release;
+  }
+
   /// Every request received, oldest first.
   final requests = <ReceivedRequest>[];
 
-  int get port => _server.port;
+  /// Kept, so that [reopen] knows it once the server is closed.
+  final int port;
 
   /// The address as the user types it.
   String get address => '${_secure ? 'https' : 'http'}://127.0.0.1:$port';
 
   /// Comes back on the same port with [certificate], dropping every connection.
   Future<void> present(TestCertificate certificate) async {
-    final port = this.port;
     await _server.close(force: true);
     _server = await _bind(port, certificate);
     _listen();
   }
 
   Future<void> close() => _server.close(force: true);
+
+  /// Listens again on the same port after [close].
+  Future<void> reopen() async {
+    _server = await _bind(port, null);
+    _listen();
+  }
 
   static Future<HttpServer> _bind(int port, TestCertificate? certificate) {
     if (certificate == null) {
@@ -116,11 +141,16 @@ final class FakeServer {
       );
       requests.add(received);
       final reply = handler(received);
+      await _held;
       request.response
         ..statusCode = reply.status
         ..headers.set('content-type', reply.contentType);
       reply.headers.forEach(request.response.headers.set);
-      request.response.write(reply.body);
+      if (reply.bytes case final bytes?) {
+        request.response.add(bytes);
+      } else {
+        request.response.write(reply.body);
+      }
       await request.response.close();
     } on IOException {
       // The app closed the connection.

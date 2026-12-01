@@ -21,3 +21,8 @@ for pubspec in packages/*/pubspec.yaml packages/modules/*/pubspec.yaml apps/*/pu
       dart run drift_dev schema generate drift_schemas/ test/storage/generated/)
   fi
 done
+# The large library of the app's integration tests, which run on a device and so need its generator
+# inside the app: no file of a package may import one outside it (tool/check_dependencies.dart).
+if "$test_helpers"; then
+  cp tool/gen_large_library.dart apps/arr_client/integration_test/support/large_library.g.dart
+fi

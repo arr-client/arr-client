@@ -19,7 +19,8 @@
 /// and dates from 2090 as future.
 ///
 /// This file imports only the SDK, so a test can also import it and build the
-/// records in memory.
+/// records in memory. `.github/scripts/codegen.sh` copies it into the app for
+/// the integration tests, which may not import a file outside the app.
 library;
 
 import 'dart:convert';
