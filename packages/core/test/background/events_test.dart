@@ -386,6 +386,113 @@ void main() {
         expect(await check(), ['own 1 approved available']);
       });
 
+      Future<List<(int, RequestChange)>> changes() async => [
+        for (final notice in await world.check())
+          if (notice case OwnRequestNotice(:final request, :final change))
+            (request.id, change),
+      ];
+
+      /// Request 1, for more of a series that is partly there.
+      void more(RequestStatus status) => requests.request(
+        1,
+        by: me,
+        status: status,
+        availability: Availability.partial,
+      );
+
+      test('say nothing of a new one still pending, however much of the title '
+          'is there', () async {
+        await subscribe();
+
+        more(RequestStatus.pending);
+        requests.request(2, by: me, availability: Availability.available);
+
+        expect(await changes(), isEmpty);
+      });
+
+      for (final (status, change) in [
+        (RequestStatus.approved, RequestChange.approved),
+        (RequestStatus.declined, RequestChange.declined),
+      ]) {
+        test('tell that one for more of a partly available series was '
+            '${status.name}', () async {
+          await subscribe();
+          more(RequestStatus.pending);
+          expect(await changes(), isEmpty);
+
+          more(status);
+
+          expect(await changes(), [(1, change)]);
+          expect(await changes(), isEmpty);
+        });
+
+        test('tell the same of one ${status.name} before it was first '
+            'seen', () async {
+          await subscribe();
+
+          more(status);
+
+          expect(await changes(), [(1, change)]);
+        });
+      }
+
+      test('tell what became available', () async {
+        more(RequestStatus.approved);
+        requests.request(2, by: me, status: RequestStatus.approved);
+        await subscribe();
+
+        requests
+          ..request(
+            1,
+            by: me,
+            status: RequestStatus.completed,
+            availability: Availability.available,
+          )
+          ..request(
+            2,
+            by: me,
+            status: RequestStatus.approved,
+            availability: Availability.partial,
+          );
+
+        expect(
+          await changes(),
+          unorderedEquals([
+            (1, RequestChange.available),
+            (2, RequestChange.partlyAvailable),
+          ]),
+        );
+      });
+
+      test('tell what became available before it was first seen', () async {
+        await subscribe();
+
+        more(RequestStatus.completed);
+        requests.request(
+          2,
+          by: me,
+          status: RequestStatus.approved,
+          availability: Availability.available,
+        );
+
+        expect(
+          await changes(),
+          unorderedEquals([
+            (1, RequestChange.partlyAvailable),
+            (2, RequestChange.available),
+          ]),
+        );
+      });
+
+      test('tell a refusal over what else changed with it', () async {
+        requests.request(1, by: me);
+        await subscribe();
+
+        more(RequestStatus.declined);
+
+        expect(await changes(), [(1, RequestChange.declined)]);
+      });
+
       test('say nothing of what was so already', () async {
         requests.request(
           1,

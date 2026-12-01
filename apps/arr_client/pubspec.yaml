@@ -26,6 +26,10 @@ dependencies:
   file_selector: ^1.0.4
   flutter:
     sdk: flutter
+  # Local notifications, their permission and taps (research R12). BSD-3-Clause; on
+  # Android it adds AndroidX core and media and Gson, and needs core library desugaring.
+  # No push service.
+  flutter_local_notifications: ^23.0.4
   # Translations of the Flutter widgets; imported by the generated localizations.
   flutter_localizations:
     sdk: flutter
@@ -62,6 +66,10 @@ dependencies:
   # on Android it adds only AndroidX libraries, no permission and no exported
   # component.
   url_launcher: ^6.3.3
+  # Runs the background check with Android's WorkManager (research R12). MIT; on Android it
+  # adds AndroidX Work, Room and SQLite (the system's), no Play services. The foreground
+  # service it declares is left out in AndroidManifest.xml.
+  workmanager: ^0.10.10
 
 dev_dependencies:
   flutter_test:

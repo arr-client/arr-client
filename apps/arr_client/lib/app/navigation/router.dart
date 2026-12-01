@@ -1,4 +1,5 @@
 import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,6 +20,9 @@ import '../../features/settings/instances/links.dart';
 import '../../features/settings/licenses_screen.dart';
 import '../../features/settings/profiles/profiles_screen.dart';
 import '../../src/l10n/generated/app_localizations.dart';
+import '../background/notification_open_page.dart';
+import '../background/notification_target.dart';
+import '../providers.dart';
 import '../screens/destination_screens.dart';
 import '../screens/message_page.dart';
 import 'destinations.dart';
@@ -65,7 +69,20 @@ GoRouter createRouter(ModuleRegistry modules) {
           branch(AppDestination.home, const HomeScreen()),
           branch(AppDestination.library, const LibraryScreen()),
           branch(AppDestination.discover, const DiscoverScreen()),
-          branch(AppDestination.activity, const ActivityScreen()),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: destinationLocation(AppDestination.activity),
+                builder: (context, state) {
+                  final query = state.uri.queryParameters;
+                  return ActivityScreen(
+                    tab: ActivityTab.values.asNameMap()[query['tab']],
+                    visit: query['at'],
+                  );
+                },
+              ),
+            ],
+          ),
           branch(
             AppDestination.more,
             const MoreScreen(),
@@ -162,6 +179,21 @@ GoRouter createRouter(ModuleRegistry modules) {
               {...state.pathParameters, ...state.uri.queryParameters},
             ),
           ),
+      scoped('/open/:place', (context, active, state) {
+        final place = NotificationPlace.values
+            .asNameMap()[state.pathParameters['place']];
+        if (place == null) {
+          return MessagePage(message: AppLocalizations.of(context).pageUnknown);
+        }
+        return Consumer(
+          builder: (context, ref, _) => NotificationOpenPage(
+            instance: active,
+            place: place,
+            scope: ref.watch(scopeProvider),
+            item: itemQueryRef(active.instance.id, state.uri.queryParameters),
+          ),
+        );
+      }),
       scoped(
         '/queue/:queueId',
         (context, active, state) => QueueDetailsScreen(

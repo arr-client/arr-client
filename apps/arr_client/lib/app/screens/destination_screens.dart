@@ -210,14 +210,23 @@ class _RequestServicesTab extends ConsumerWidget {
 }
 
 class ActivityScreen extends ConsumerWidget {
-  const ActivityScreen({super.key});
+  const ActivityScreen({this.tab, this.visit, super.key});
+
+  /// The tab to open on; the first without one.
+  final ActivityTab? tab;
+
+  /// Tells one request for [tab] from the next.
+  final String? visit;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
     final tabs = Navigation.of(ref.watch(scopeProvider)).activityTabs;
+    final chosen = tabs.indexWhere((offered) => offered == tab);
     return _Tabbed(
       title: strings.navActivity,
+      initialIndex: chosen < 0 ? 0 : chosen,
+      visit: visit,
       tabs: [
         for (final tab in tabs)
           switch (tab) {
@@ -359,7 +368,14 @@ class _Tabbed extends StatelessWidget {
     required this.tabs,
     required this.views,
     this.actions = const [],
+    this.initialIndex = 0,
+    this.visit,
   });
+
+  final int initialIndex;
+
+  /// A new one starts again at [initialIndex].
+  final String? visit;
 
   final String title;
   final List<String> tabs;
@@ -378,8 +394,9 @@ class _Tabbed extends StatelessWidget {
       );
     }
     return DefaultTabController(
-      // Starts over when the profile offers other tabs.
-      key: ValueKey(tabs.join('\n')),
+      // Starts over when the profile offers other tabs, or one is asked for.
+      key: ValueKey('${tabs.join('\n')}\n$visit'),
+      initialIndex: initialIndex,
       length: tabs.length,
       child: Scaffold(
         appBar: AppBar(

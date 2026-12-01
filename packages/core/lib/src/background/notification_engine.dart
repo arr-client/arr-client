@@ -82,6 +82,31 @@ class NotificationEngine {
     };
   }
 
+  /// Whether there is anything to check: an event is enabled for an enabled
+  /// instance of the active profile. Now and after every change that is made
+  /// through this database.
+  Stream<bool> watchAnyToCheck() {
+    final subscriptions = _database.notificationSubscriptions;
+    final instances = _database.instances;
+    final preferences = _database.appPreferences;
+    final query =
+        _database.select(subscriptions).join([
+            innerJoin(
+              instances,
+              instances.id.equalsExp(subscriptions.instanceId),
+            ),
+            innerJoin(
+              preferences,
+              preferences.activeProfileId.equalsExp(instances.profileId),
+            ),
+          ])
+          ..where(
+            subscriptions.enabled.equals(true) & instances.enabled.equals(true),
+          )
+          ..limit(1);
+    return query.watch().map((rows) => rows.isNotEmpty).distinct();
+  }
+
   /// Enables [type] for [instance] and takes its baseline, without notifying.
   /// If the instance does not answer, the first successful check takes it.
   Future<void> subscribe(
@@ -417,16 +442,17 @@ class NotificationEngine {
     final changed = [
       if (marker != null)
         for (final request in list)
-          if (_isNews(before[request.id], request)) request,
+          if (_change(before[request.id], request) case final change?)
+            (request: request, change: change),
     ];
-    var own = const <MediaRequest>[];
+    var own = const <({MediaRequest request, RequestChange change})>[];
     if (changed.isNotEmpty) {
       final user = await _read(provider.session);
       // The marker stays, so that they are told apart later.
       if (user == null) return null;
       own = [
-        for (final request in changed)
-          if (request.requestedBy.id == user.id) request,
+        for (final news in changed)
+          if (news.request.requestedBy.id == user.id) news,
       ];
     }
     return _Step(
@@ -437,25 +463,45 @@ class NotificationEngine {
         list,
       ),
       [
-        for (final request in own)
-          OwnRequestNotice(instanceId: instance.instance.id, request: request),
+        for (final (:request, :change) in own)
+          OwnRequestNotice(
+            instanceId: instance.instance.id,
+            request: request,
+            change: change,
+          ),
       ],
     );
   }
 
-  /// Whether a request has become approved or declined, or what it asked for
-  /// available or partly so.
-  static bool _isNews(RequestState? before, MediaRequest now) {
-    final decided =
-        now.status != before?.status &&
-        (now.status == RequestStatus.approved ||
-            now.status == RequestStatus.declined);
-    final arrived =
-        now.availability != before?.availability &&
-        (now.availability == Availability.available ||
-            now.availability == Availability.partial &&
-                before?.availability != Availability.available);
-    return decided || arrived;
+  /// What is new about a request since [before]: that it has become approved or
+  /// declined, or what it asked for available or partly so. Null if nothing is.
+  static RequestChange? _change(RequestState? before, MediaRequest now) {
+    final decided = now.status != before?.status;
+    // Whatever else has happened, a refusal must be told.
+    if (decided && now.status == RequestStatus.declined) {
+      return RequestChange.declined;
+    }
+    // The availability is that of the whole title. Of a request not seen before
+    // it is not known to have changed: more seasons can be asked of a series
+    // that is partly there. So it counts for one only where the request has
+    // been completed, or where the title is wholly there and the request was
+    // approved.
+    final arrived = before == null
+        ? now.status == RequestStatus.completed ||
+              now.status == RequestStatus.approved &&
+                  now.availability == Availability.available
+        : now.availability != before.availability;
+    if (arrived && now.availability == Availability.available) {
+      return RequestChange.available;
+    }
+    if (arrived &&
+        now.availability == Availability.partial &&
+        before?.availability != Availability.available) {
+      return RequestChange.partlyAvailable;
+    }
+    return decided && now.status == RequestStatus.approved
+        ? RequestChange.approved
+        : null;
   }
 
   /// The notices of the conditions that are new or worse than [before].

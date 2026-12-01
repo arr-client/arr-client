@@ -33,13 +33,24 @@ class _ArrClientAppState extends State<ArrClientApp> {
   void initState() {
     super.initState();
     widget.services.navigator.router = _router;
+    unawaited(widget.services.notifications.openTaps(_openNotification));
     _lifecycle = AppLifecycleListener(
       onResume: () => unawaited(widget.services.resume()),
     );
   }
 
+  /// Opens what a tapped notification is about above what is shown.
+  void _openNotification(String location) {
+    // After a frame, as the router may not have its first page yet.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_router.push<void>(location));
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
   @override
   void dispose() {
+    widget.services.notifications.closeTaps();
     _lifecycle.dispose();
     widget.services.navigator.router = null;
     _router.dispose();

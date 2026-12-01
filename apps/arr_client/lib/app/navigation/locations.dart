@@ -30,6 +30,15 @@ String morePath(MoreEntry entry) => switch (entry) {
 String moreLocation(MoreEntry entry) =>
     '${destinationLocation(AppDestination.more)}/${morePath(entry)}';
 
+/// Where Activity opened on the tab called [tab] is. Each call gives another
+/// location, so that the tab is chosen again after the user has chosen another.
+String activityLocation(String tab) => Uri(
+  path: destinationLocation(AppDestination.activity),
+  queryParameters: {'tab': tab, 'at': '${_activityVisits++}'},
+).toString();
+
+var _activityVisits = 0;
+
 /// The paths of the pages of Settings, relative to it.
 const diagnosticLogPath = 'diagnostic-log';
 const licensesPath = 'licenses';
