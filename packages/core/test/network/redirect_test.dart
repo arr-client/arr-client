@@ -5,6 +5,8 @@
 /// would send it a second time. The API is described in client_test.dart.
 library;
 
+import 'dart:convert';
+
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -125,6 +127,36 @@ void main() {
     // At most 20 followed, and a read may be retried once.
     expect(server.requests.length, lessThanOrEqualTo(42));
   });
+
+  // Sent as bytes, as `HttpServer` would not send the é. `Uri.tryParse` throws
+  // for the first, and gives a URI whose port throws for the others.
+  for (final location in [
+    'http://[v1.é]/moved',
+    'http://127.0.0.1:99999999999999999999/moved',
+    '//127.0.0.1:99999999999999999999/moved',
+  ]) {
+    for (final method in HttpMethod.values) {
+      test('${method.name} redirected to $location fails', () async {
+        final server = await RawServer.start(
+          (socket, _) => socket.add(
+            latin1.encode(
+              'HTTP/1.1 302 Found\r\nlocation: $location\r\n'
+              'content-length: 0\r\n\r\n',
+            ),
+          ),
+        );
+        final client = clientFor(settingsFor(server.url()));
+
+        final failure = expectFailure<Redirected>(
+          await client.send(request(method, 'start')),
+        );
+
+        expect(failure.host, isNull);
+        await pause();
+        expect(server.requests, hasLength(1));
+      });
+    }
+  }
 
   for (final method in writeMethods) {
     for (final status in _statuses) {

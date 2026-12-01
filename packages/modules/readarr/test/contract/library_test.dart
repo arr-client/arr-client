@@ -121,6 +121,29 @@ void main() {
       );
       expect(_permitted(poster.instancePath!), isTrue);
     });
+
+    // `Uri.tryParse` throws for the first, and gives a URI whose port throws
+    // for the second.
+    for (final address in [
+      'https://[v1.é]/poster.jpg',
+      'https://images.test:99999999999999999999/poster.jpg',
+    ]) {
+      test('leaves out the remote address $address', () async {
+        final harness = Harness();
+        byId(harness.server.authors, 1)['images'] = [
+          {
+            'coverType': 'poster',
+            'url': '/MediaCover/1/poster.jpg',
+            'remoteUrl': address,
+          },
+        ];
+
+        final image = (await _list(harness))[1]!.images.single;
+
+        expect(image.instancePath, 'api/v1/mediacover/author/1/poster.jpg');
+        expect(image.remoteUrl, isNull);
+      });
+    }
   });
 
   group('books', () {

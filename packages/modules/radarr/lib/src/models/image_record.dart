@@ -39,7 +39,7 @@ String? _instancePath(JsonObject image) {
 }
 
 Uri? _remoteUrl(JsonObject image) {
-  final url = Uri.tryParse(optionalText(image, 'remoteUrl') ?? '');
+  final url = tryReadUri(optionalText(image, 'remoteUrl') ?? '');
   return url != null && (url.isScheme('http') || url.isScheme('https'))
       ? url
       : null;

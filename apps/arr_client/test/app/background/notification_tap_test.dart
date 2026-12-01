@@ -51,6 +51,8 @@ void main() {
         '//example.invalid/instances/a-1/open/home',
         ':',
         '%',
+        '//[v1.é]/instances/a-1/open/home',
+        '//nas:99999999999999999999/instances/a-1/open/home',
       ]) {
         expect(payloadLocation(payload), isNull, reason: payload);
       }

@@ -28,7 +28,7 @@ MediaImage? _image(JsonObject record) {
       ? null
       : 'api/v1/mediacover/${cover[1] == null ? 'author' : 'book'}'
             '/${cover[2]}/${cover[3]}${cover[4] ?? ''}';
-  final remote = Uri.tryParse(optionalText(record, 'remoteUrl') ?? '');
+  final remote = tryReadUri(optionalText(record, 'remoteUrl') ?? '');
   final remoteUrl =
       remote != null && (remote.isScheme('http') || remote.isScheme('https'))
       ? remote
