@@ -36,6 +36,7 @@ class _Tile extends StatelessWidget {
     required this.onTap,
     required this.onLongPress,
     required this.selected,
+    required this.current,
     required this.child,
   });
 
@@ -45,6 +46,9 @@ class _Tile extends StatelessWidget {
 
   /// Null while not selecting.
   final bool? selected;
+
+  /// Whether its detail is beside the list.
+  final bool current;
 
   final Widget child;
 
@@ -56,6 +60,7 @@ class _Tile extends StatelessWidget {
       button: true,
       enabled: barred ? false : null,
       checked: selected,
+      selected: current ? true : null,
       label: label.nonNulls.join(', '),
       onTap: onTap,
       onLongPress: onLongPress,
@@ -64,7 +69,15 @@ class _Tile extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         onTap: onTap,
         onLongPress: onLongPress,
-        child: Opacity(opacity: barred ? 0.4 : 1, child: child),
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            color: current
+                ? Theme.of(context).colorScheme.secondaryContainer
+                : null,
+          ),
+          child: Opacity(opacity: barred ? 0.4 : 1, child: child),
+        ),
       ),
     );
   }
@@ -149,6 +162,7 @@ class LibraryGridTile extends StatelessWidget {
     this.onLongPress,
     this.selected,
     this.instanceName,
+    this.current = false,
     super.key,
   });
 
@@ -163,6 +177,9 @@ class LibraryGridTile extends StatelessWidget {
   /// Null while not selecting.
   final bool? selected;
   final String? instanceName;
+
+  /// Whether its detail is beside the list.
+  final bool current;
 
   /// The height of a tile [width] wide: the poster, two lines of title, the
   /// state and, if shown, the instance.
@@ -203,6 +220,7 @@ class LibraryGridTile extends StatelessWidget {
       onTap: onTap,
       onLongPress: onLongPress,
       selected: selected,
+      current: current,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -266,6 +284,7 @@ class LibraryListTile extends StatelessWidget {
     this.onLongPress,
     this.selected,
     this.instanceName,
+    this.current = false,
     super.key,
   });
 
@@ -282,6 +301,9 @@ class LibraryListTile extends StatelessWidget {
   /// Null while not selecting.
   final bool? selected;
   final String? instanceName;
+
+  /// Whether its detail is beside the list.
+  final bool current;
 
   static const _posterWidth = 56.0;
 
@@ -318,6 +340,7 @@ class LibraryListTile extends StatelessWidget {
       onTap: onTap,
       onLongPress: onLongPress,
       selected: selected,
+      current: current,
       child: LayoutBuilder(
         builder: (context, constraints) => Padding(
           padding: EdgeInsets.symmetric(

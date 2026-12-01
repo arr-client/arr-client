@@ -2011,5 +2011,9 @@
   "subtitleLanguageHi": "{language} (hearing impaired)",
   "@subtitleLanguageHi": {"description": "A subtitle language, for the hearing impaired.", "placeholders": {"language": {"type": "String"}}},
   "subtitleLanguageForcedHi": "{language} (forced, hearing impaired)",
-  "@subtitleLanguageForcedHi": {"description": "A subtitle language, forced and for the hearing impaired.", "placeholders": {"language": {"type": "String"}}}
+  "@subtitleLanguageForcedHi": {"description": "A subtitle language, forced and for the hearing impaired.", "placeholders": {"language": {"type": "String"}}},
+  "paneEmpty": "Choose an item to see its details",
+  "@paneEmpty": {
+    "description": "Beside a list on a wide screen while nothing in it is chosen."
+  }
 }

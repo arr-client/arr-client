@@ -1,34 +1,24 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
 import '../providers.dart';
 import 'destinations.dart';
 
-/// From this width on, a navigation rail replaces the bottom bar.
-const railBreakpoint = 600.0;
+/// How often a destination was chosen while it already was the current one,
+/// which closes what its list has open beside it.
+final reselectedProvider =
+    NotifierProvider.family<Reselected, int, AppDestination>(
+      (destination) => Reselected(),
+    );
 
-/// Tells the screens of the destinations whether a page or dialog covers the
-/// frame they are in. Their own routes stay current under one.
-class ShellCurrent extends InheritedWidget {
-  const ShellCurrent({
-    required this.isCurrent,
-    required super.child,
-    super.key,
-  });
-
-  /// Whether nothing covers the frame.
-  final bool isCurrent;
-
-  /// True outside the frame, where a screen's own route says it.
-  static bool of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<ShellCurrent>()?.isCurrent ??
-      true;
-
+class Reselected extends Notifier<int> {
   @override
-  bool updateShouldNotify(ShellCurrent oldWidget) =>
-      isCurrent != oldWidget.isCurrent;
+  int build() => 0;
+
+  void count() => state++;
 }
 
 /// The frame around the primary destinations: a bottom bar or a rail with those
@@ -66,65 +56,26 @@ class AppShell extends ConsumerWidget {
     void select(int index) {
       final branch = shown[index].index;
       // Choosing the current one again goes back to its first page.
-      shell.goBranch(branch, initialLocation: branch == shell.currentIndex);
+      final again = branch == shell.currentIndex;
+      if (again) {
+        ref.read(reselectedProvider(shown[index]).notifier).count();
+      }
+      shell.goBranch(branch, initialLocation: again);
     }
 
     final strings = AppLocalizations.of(context);
-    final wide = MediaQuery.sizeOf(context).width >= railBreakpoint;
-    // The same tree for both, so that turning the device keeps the state of the
-    // screens.
-    return Scaffold(
-      body: Row(
-        children: [
-          if (wide)
-            SafeArea(
-              right: false,
-              child: NavigationRail(
-                scrollable: true,
-                labelType: NavigationRailLabelType.all,
-                selectedIndex: selected,
-                onDestinationSelected: select,
-                destinations: [
-                  for (final destination in shown)
-                    NavigationRailDestination(
-                      icon: Icon(destinationIcon(destination)),
-                      selectedIcon: Icon(_selectedIcon(destination)),
-                      label: Text(destinationLabel(strings, destination)),
-                    ),
-                ],
-              ),
-            )
-          else
-            const SizedBox.shrink(),
-          // The rail keeps clear of the left inset, so the screens beside it
-          // must not again. Wrapped in both layouts, to keep their state.
-          Expanded(
-            // The context below the Scaffold: its MediaQuery already lacks the
-            // bottom padding and keyboard that the Scaffold has dealt with.
-            child: Builder(
-              builder: (context) => MediaQuery.removePadding(
-                context: context,
-                removeLeft: wide,
-                child: ShellCurrent(isCurrent: onTop, child: shell),
-              ),
-            ),
+    return NavigationFrame(
+      selectedIndex: selected,
+      onSelected: select,
+      destinations: [
+        for (final destination in shown)
+          FrameDestination(
+            icon: destinationIcon(destination),
+            selectedIcon: _selectedIcon(destination),
+            label: destinationLabel(strings, destination),
           ),
-        ],
-      ),
-      bottomNavigationBar: wide
-          ? null
-          : NavigationBar(
-              selectedIndex: selected,
-              onDestinationSelected: select,
-              destinations: [
-                for (final destination in shown)
-                  NavigationDestination(
-                    icon: Icon(destinationIcon(destination)),
-                    selectedIcon: Icon(_selectedIcon(destination)),
-                    label: destinationLabel(strings, destination),
-                  ),
-              ],
-            ),
+      ],
+      body: shell,
     );
   }
 
