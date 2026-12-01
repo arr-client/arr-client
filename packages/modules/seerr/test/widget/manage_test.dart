@@ -226,7 +226,7 @@ void main() {
       }
       server.set('GET api/v1/request', _page([_request(10, status: 2)]));
       server.held['POST api/v1/request/10/approve']!.complete();
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       expect(_writes(server), ['POST api/v1/request/10/approve']);
       expect(find.text('Approved the request for Metropolis.'), findsOneWidget);
@@ -279,7 +279,7 @@ void main() {
         // The list is read again under the dialog.
         server.set('GET api/v1/request', _page(meanwhile));
         server.held['POST api/v1/request/10/approve']!.complete();
-        await tester.pumpAndSettle();
+        await settle(tester);
         await tapOn(tester, filledButton('Delete request'));
 
         expect(_writes(server), [
@@ -327,7 +327,7 @@ void main() {
       await tester.tap(_textButton('Approve'));
       await _pumpAWhile(tester);
       server.held['POST api/v1/request/10/approve']!.complete();
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       expect(_writes(server), ['POST api/v1/request/10/approve']);
     });
@@ -339,7 +339,7 @@ void main() {
         ..held['POST api/v1/request/10/approve'] = Completer<void>();
       final router = await openSeerr(tester, server);
       unawaited(router.push('/instances/i1/seerr/requests'));
-      await tester.pumpAndSettle();
+      await settle(tester);
       await tester.tap(_textButton('Approve'));
       await tester.pump();
 
@@ -353,7 +353,7 @@ void main() {
         expect(_pressable(tester, _textButton(label)), isFalse, reason: label);
       }
       server.held['POST api/v1/request/10/approve']!.complete();
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(_writes(server), ['POST api/v1/request/10/approve']);
       expect(_pressable(tester, _textButton('Approve')), isTrue);
     });
@@ -374,7 +374,7 @@ void main() {
       unawaited(
         router.push('/instances/i1/seerr/titles/movie/20/request?is4k=false'),
       );
-      await tester.pumpAndSettle();
+      await settle(tester);
       server.set('GET api/v1/request', _page(_two()));
 
       // The screen goes back to the list by itself.
@@ -589,7 +589,7 @@ void main() {
       await tester.pump();
       expect(filledEnabled(tester, 'Sending comment'), isFalse);
       server.held['POST api/v1/issue/4/comment']!.complete();
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       expect(sent(server.writes.single), {'message': 'Looking into it'});
       expect(find.text('Comment added.'), findsOneWidget);
@@ -611,7 +611,7 @@ void main() {
       await tester.tap(filledButton('Add comment'));
       await tester.pump();
       server.held['POST api/v1/issue/4/comment']!.complete();
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       expect(server.writes, hasLength(1));
     });
@@ -623,22 +623,22 @@ void main() {
         ..held['POST api/v1/issue/4/comment'] = Completer<void>();
       final router = await openSeerr(tester, server, at: 'seerr/issues');
       unawaited(router.push('/instances/i1/seerr/issues/4'));
-      await tester.pumpAndSettle();
+      await settle(tester);
       await tester.enterText(find.byType(TextField), 'Once');
       await tester.pump();
       await tester.tap(filledButton('Add comment'));
       await tester.pump();
 
       router.pop();
-      await tester.pumpAndSettle();
+      await settle(tester);
       unawaited(router.push('/instances/i1/seerr/issues/4'));
-      await tester.pumpAndSettle();
+      await settle(tester);
       await tester.enterText(find.byType(TextField), 'Twice');
       await tester.pump();
 
       expect(filledEnabled(tester, 'Sending comment'), isFalse);
       server.held['POST api/v1/issue/4/comment']!.complete();
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(server.writes, hasLength(1));
       expect(filledEnabled(tester, 'Add comment'), isTrue);
     });
@@ -818,18 +818,18 @@ void main() {
         'seerr/titles/movie/19/issue',
       ]) {
         unawaited(router.push('/instances/i1/$path'));
-        await tester.pumpAndSettle();
+        await settle(tester);
         expect(tester.takeException(), isNull, reason: path);
       }
       unawaited(router.push('/instances/i1/seerr/requests'));
-      await tester.pumpAndSettle();
+      await settle(tester);
       await tester.scrollUntilVisible(
         _textButton('Delete'),
         200,
         scrollable: find.byType(Scrollable).last,
       );
       await tester.ensureVisible(_textButton('Delete'));
-      await tester.pumpAndSettle();
+      await settle(tester);
       await tapOn(tester, _textButton('Delete'));
       expect(tester.takeException(), isNull);
     });

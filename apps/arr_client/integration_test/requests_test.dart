@@ -258,16 +258,26 @@ void main() {
     final server = await app.serve(seerr.call);
     await app.addSeerr(server, as: member);
 
+    // How the requests for those that have one stand, for each variant.
+    final requested = {
+      pearl: words.requestPending,
+      willow: words.requestApproved,
+      umber: words.in4k(words.requestCompleted),
+      peaks: words.requestApproved,
+    };
+
     // What a row of the discover screen says of a title.
     Future<void> expectRow(FakeTitle title, List<String> lines) async {
       final row = find.widgetWithText(InkWell, title.name);
+      Finder said(String line) =>
+          find.descendant(of: row, matching: find.text(line));
       await app.waitFor(row);
-      for (final line in lines) {
-        expect(
-          find.descendant(of: row, matching: find.text(line)),
-          findsOneWidget,
-          reason: '${title.name}: $line',
-        );
+      // A list says nothing of requests: that comes once the row has had the
+      // title's own record read.
+      final status = requested[title];
+      if (status != null) await app.waitFor(said(status));
+      for (final line in [...lines, ?status]) {
+        expect(said(line), findsOneWidget, reason: '${title.name}: $line');
       }
     }
 
@@ -304,18 +314,16 @@ void main() {
       {for (final path in seerr.lists.keys) '/api/v1/$path'},
     );
 
-    // Once a title was opened, its row shows how its requests stand, for each
-    // variant.
-    final completed4k = words.in4k(words.requestCompleted);
-    for (final (category, title, status) in [
-      (words.categoryTrending, pearl, words.requestPending),
-      (words.categoryUpcomingMovies, umber, completed4k),
+    // A visit to a title leaves its row saying the same.
+    for (final (category, title) in [
+      (words.categoryTrending, pearl),
+      (words.categoryUpcomingMovies, umber),
     ]) {
       await app.tap(find.widgetWithText(ChoiceChip, category));
       await app.tap(find.text(title.name));
       await app.waitFor(app.button(words.reportIssue));
       await app.back();
-      await expectRow(title, [...shown[title]!, status]);
+      await expectRow(title, shown[title]!);
     }
 
     // The search of Discover.

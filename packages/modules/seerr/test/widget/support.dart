@@ -125,14 +125,23 @@ Future<GoRouter> openSeerr(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await settle(tester);
   return router;
 }
+
+/// Lets the screens settle. A screen that never does, as one that reads without
+/// end, fails soon rather than after the ten minutes of frames allowed by
+/// default, which take long to run.
+Future<void> settle(WidgetTester tester) => tester.pumpAndSettle(
+  const Duration(milliseconds: 100),
+  EnginePhase.sendSemanticsUpdate,
+  const Duration(seconds: 10),
+);
 
 /// Taps [finder] and lets the screens settle.
 Future<void> tapOn(WidgetTester tester, Finder finder) async {
   await tester.tap(finder);
-  await tester.pumpAndSettle();
+  await settle(tester);
 }
 
 /// The filled button that says [label].

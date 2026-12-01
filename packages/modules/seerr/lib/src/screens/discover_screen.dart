@@ -223,7 +223,11 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
             itemCount: titles.length + (state.hasMore ? 1 : 0),
             itemBuilder: (context, index) => index == titles.length
                 ? _more(context, state)
-                : _TitleRow(source: widget.source, title: titles[index]),
+                : _TitleRow(
+                    source: widget.source,
+                    title: titles[index],
+                    read: state.reads[_refOf(titles[index])],
+                  ),
           );
         },
       ),
@@ -258,66 +262,155 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   }
 }
 
-/// A title in a list. A list says nothing about requests, which the title's
-/// own screen reads; what is known from there is shown.
-class _TitleRow extends StatelessWidget {
-  const _TitleRow({required this.source, required this.title});
+DiscoveryRef _refOf(DiscoveryTitle title) =>
+    DiscoveryRef(mediaType: title.mediaType, tmdbId: title.tmdbId);
+
+/// A title in a list. A list says nothing of requests, so a row that is shown
+/// has its title read.
+class _TitleRow extends ConsumerStatefulWidget {
+  const _TitleRow({
+    required this.source,
+    required this.title,
+    required this.read,
+  });
 
   final SeerrSource source;
+
+  /// As listed.
   final DiscoveryTitle title;
+
+  /// What has been read of it since.
+  final TitleRead? read;
+
+  @override
+  ConsumerState<_TitleRow> createState() => _TitleRowState();
+}
+
+class _TitleRowState extends ConsumerState<_TitleRow> {
+  static const _posterWidth = 56.0;
+  static const _gap = 12.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  @override
+  void didUpdateWidget(_TitleRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _start();
+  }
+
+  // Not while the tree is being built.
+  void _start() => scheduleMicrotask(() {
+    // Only a title the server has a record of can have been requested.
+    if (mounted && widget.title.mediaId != null) {
+      _controller.readOnce(_refOf(widget.title));
+    }
+  });
+
+  DiscoverController get _controller =>
+      ref.read(discoverProvider(widget.source).notifier);
 
   @override
   Widget build(BuildContext context) {
     final strings = SeerrLocalizations.of(context);
     final theme = Theme.of(context);
-    // What is read and what is tapped are one thing.
-    return MergeSemantics(
-      child: InkWell(
-        onTap: () => unawaited(
-          context.push<void>(source.discovery.detailRoute(title).location),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TitlePoster(title: title, artwork: source.artwork, width: 56),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title.title, style: theme.textTheme.titleMedium),
-                    Text(
-                      titleFacts(strings, title),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    IconLine(
-                      availabilityIcon(title.availability),
-                      availabilityLabel(strings, title.availability),
-                    ),
-                    if (requestStatusLabel(strings, title.requestStatus)
-                        case final status?)
-                      IconLine(Icons.assignment_outlined, status),
-                    if (title.availability4k != Availability.unknown)
-                      IconLine(
-                        availabilityIcon(title.availability4k),
-                        strings.in4k(
-                          availabilityLabel(strings, title.availability4k),
+    final source = widget.source;
+    final read = widget.read;
+    final title = read?.title ?? widget.title;
+    final reading = read?.reading ?? false;
+    final sending = read?.sending ?? false;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // What is read and what is tapped are one thing.
+        MergeSemantics(
+          child: InkWell(
+            onTap: () => unawaited(
+              context.push<void>(source.discovery.detailRoute(title).location),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  TitlePoster(
+                    title: title,
+                    artwork: source.artwork,
+                    width: _posterWidth,
+                  ),
+                  const SizedBox(width: _gap),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title.title, style: theme.textTheme.titleMedium),
+                        Text(
+                          titleFacts(strings, title),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
-                      ),
-                    if (requestStatusLabel(strings, title.requestStatus4k)
-                        case final status?)
-                      IconLine(Icons.assignment_outlined, strings.in4k(status)),
-                  ],
-                ),
+                        IconLine(
+                          availabilityIcon(title.availability),
+                          availabilityLabel(strings, title.availability),
+                        ),
+                        if (requestStatusLabel(strings, title.requestStatus)
+                            case final status?)
+                          IconLine(Icons.assignment_outlined, status),
+                        if (title.availability4k != Availability.unknown)
+                          IconLine(
+                            availabilityIcon(title.availability4k),
+                            strings.in4k(
+                              availabilityLabel(strings, title.availability4k),
+                            ),
+                          ),
+                        if (requestStatusLabel(strings, title.requestStatus4k)
+                            case final status?)
+                          IconLine(
+                            Icons.assignment_outlined,
+                            strings.in4k(status),
+                          ),
+                        if (reading || sending)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: LinearProgressIndicator(
+                              semanticsLabel: sending
+                                  ? strings.sending
+                                  : strings.requestStatusReading,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
-      ),
+        // Outside what opens the title, as it does something else.
+        if (read?.failure case final failure?)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: _posterWidth + _gap,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  strings.requestStatusUnread(failureMessage(context, failure)),
+                ),
+                TextButton(
+                  onPressed: () =>
+                      unawaited(_controller.read(_refOf(widget.title))),
+                  child: Text(UiLocalizations.of(context).retry),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

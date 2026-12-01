@@ -5,10 +5,20 @@
 import 'dart:async';
 
 import 'package:core/core.dart';
+import 'package:core/testing/allow_list.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:seerr/seerr_module.dart';
+import 'package:seerr/src/adapters/seasons.dart';
+import 'package:seerr/src/screens/discover_controller.dart';
+import 'package:seerr/src/screens/request_sends.dart';
+import 'package:seerr/src/screens/seerr_source.dart';
+import 'package:seerr/src/screens/title_controller.dart';
 import 'package:ui/ui.dart';
 
+import '../allow_list.dart';
 import '../contract/support.dart';
 import 'support.dart';
 
@@ -66,7 +76,457 @@ HeldServer _server({String me = _member}) => HeldServer()
   )
   ..set('POST api/v1/request', answered(201, fixture('request_created_movie')));
 
+/// Metropolis with a request for each variant named, by the server's numbers.
+Answer _requested({int? standard, int? in4k}) => json(
+  _movieTitle(
+    status: 2,
+    requests: [
+      if (standard != null) {'id': 1, 'status': standard, 'is4k': false},
+      if (in4k != null) {'id': 2, 'status': in4k, 'is4k': true},
+    ],
+  ),
+);
+
+/// Lets what is not held happen. A progress bar never settles.
+Future<void> _advance(WidgetTester tester) async {
+  for (var frame = 0; frame < 5; frame++) {
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+}
+
+/// A list that holds Metropolis as a title the server has a record of.
+HeldServer _known() => _server()
+  ..set('GET api/v1/discover/trending', json(_results([(19, 'Metropolis', 2)])))
+  ..set('GET api/v1/movie/19', _requested(standard: 1));
+
+/// Opens the list and then fetches it anew with Metropolis as a title the server
+/// has a record of: a read of it that is held leaves a progress bar, which
+/// never settles.
+Future<void> _openThenFetch(WidgetTester tester, FakeSeerr server) async {
+  final trending = server.on['GET api/v1/discover/trending']!;
+  server.set('GET api/v1/discover/trending', json(_results([])));
+  await openSeerr(tester, server);
+  server.set('GET api/v1/discover/trending', trending);
+  await tester.tap(find.byTooltip('Refresh'));
+  await _advance(tester);
+}
+
+/// Sends a request for a variant of Metropolis from its request screen, and
+/// goes back to the list before the answer, which waits for what is returned.
+Future<Completer<void>> _sendAndLeave(
+  WidgetTester tester,
+  HeldServer server,
+  GoRouter router, {
+  bool is4k = false,
+}) async {
+  final answer = server.held['POST api/v1/request'] = Completer<void>();
+  unawaited(router.push('/instances/i1/$_movie/request?is4k=$is4k'));
+  await _advance(tester);
+  await tester.tap(filledButton('Request movie'));
+  await tester.pump();
+  await tester.pageBack();
+  await _advance(tester);
+  return answer;
+}
+
+Finder _saysSending() => find.bySemanticsLabel(RegExp('Sending request'));
+
+const _read19 = 'GET api/v1/movie/19';
+const _pending = 'Request waiting for approval';
+const _unread = 'The request status could not be read. ';
+
 void main() {
+  group('request status in the list', () {
+    testWidgets('is read for each title the server has a record of', (
+      tester,
+    ) async {
+      final server = _known()
+        ..set(
+          'GET api/v1/discover/trending',
+          json(_results([(19, 'Metropolis', 2), (20, 'Nosferatu', null)])),
+        )
+        ..set(_read19, _requested(standard: 1, in4k: 2));
+
+      await openSeerr(tester, server);
+
+      expect(find.text(_pending), findsOneWidget);
+      expect(find.text('4K: Request approved'), findsOneWidget);
+      expect(server.reads('movie/19'), hasLength(1));
+      // Nobody can have requested a title the server has no record of.
+      expect(server.reads('movie/20'), isEmpty);
+    });
+
+    testWidgets('says that it is being read', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final read = Completer<void>();
+      final server = _known()..held[_read19] = read;
+      server.set('GET api/v1/discover/trending', json(_results([])));
+      await openSeerr(tester, server);
+      server.set(
+        'GET api/v1/discover/trending',
+        json(_results([(19, 'Metropolis', 2)])),
+      );
+
+      await tester.tap(find.byTooltip('Refresh'));
+      await _advance(tester);
+      expect(
+        find.bySemanticsLabel(RegExp('Reading request status')),
+        findsOneWidget,
+      );
+
+      read.complete();
+      await settle(tester);
+      expect(
+        find.bySemanticsLabel(RegExp('Reading request status')),
+        findsNothing,
+      );
+      expect(find.text(_pending), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('is read only for rows that are built', (tester) async {
+      final server = _server()
+        ..set(
+          'GET api/v1/discover/trending',
+          json(_results([for (var id = 100; id < 140; id++) (id, 'T$id', 2)])),
+        );
+
+      await openSeerr(tester, server, size: const Size(400, 700));
+
+      expect(server.reads('movie/100'), hasLength(1));
+      expect(server.reads('movie/139'), isEmpty);
+      await tester.scrollUntilVisible(
+        find.text('T139'),
+        500,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await settle(tester);
+      expect(server.reads('movie/139'), hasLength(1));
+      await tester.scrollUntilVisible(
+        find.text('T100'),
+        -500,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await settle(tester);
+      // Once for the list, whether or not the read succeeded.
+      expect(server.reads('movie/100'), hasLength(1));
+    });
+
+    testWidgets('says why it could not be read, until asked again', (
+      tester,
+    ) async {
+      final server = _known()..set(_read19, unsent(const Unreachable()));
+      await openSeerr(tester, server);
+
+      expect(find.textContaining(_unread), findsOneWidget);
+      await tester.pump(const Duration(minutes: 5));
+      expect(server.reads('movie/19'), hasLength(1));
+
+      server.set(_read19, _requested(standard: 1));
+      await tapOn(tester, find.text('Retry'));
+
+      expect(find.text(_pending), findsOneWidget);
+      expect(find.textContaining(_unread), findsNothing);
+      expect(server.reads('movie/19'), hasLength(2));
+      // Retrying did not open the title.
+      expect(find.byType(BackButton), findsNothing);
+      expect(find.byType(TextField), findsOneWidget);
+    });
+
+    testWidgets('is read again for each newly fetched list', (tester) async {
+      final server = _known()
+        ..set(
+          'GET api/v1/discover/movies/upcoming',
+          json(_results([(19, 'Metropolis', 2)])),
+        );
+      await openSeerr(tester, server);
+
+      server.set(_read19, _requested(standard: 2));
+      await tapOn(tester, find.byTooltip('Refresh'));
+      expect(find.text('Request approved'), findsOneWidget);
+      expect(server.reads('movie/19'), hasLength(2));
+
+      server.set(_read19, _requested(standard: 3));
+      await tester.ensureVisible(find.text('Upcoming movies'));
+      await tapOn(tester, find.text('Upcoming movies'));
+      expect(find.text('Request declined'), findsOneWidget);
+      expect(server.reads('movie/19'), hasLength(3));
+
+      server
+        ..set('GET api/v1/search', json(_results([(19, 'Metropolis', 2)])))
+        ..set(_read19, _requested(standard: 5));
+      await tester.enterText(find.byType(TextField), 'metro');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await settle(tester);
+      expect(find.text('Request completed'), findsOneWidget);
+      expect(server.reads('movie/19'), hasLength(4));
+    });
+
+    testWidgets('is kept when more is listed and when a refresh fails', (
+      tester,
+    ) async {
+      final server = _known();
+      await openSeerr(tester, server);
+
+      server.set(
+        'GET api/v1/discover/trending',
+        json({
+          ..._results([(23, 'Later', null)]),
+          'page': 2,
+        }),
+      );
+      await tapOn(tester, find.text('Show more'));
+      server.set('GET api/v1/discover/trending', unsent(const Unreachable()));
+      await tapOn(tester, find.byTooltip('Refresh'));
+
+      expect(find.byType(StaleNotice), findsOneWidget);
+      expect(find.text(_pending), findsOneWidget);
+      expect(server.reads('movie/19'), hasLength(1));
+    });
+
+    testWidgets('drops the late read of a list that is gone', (tester) async {
+      final older = Completer<void>();
+      final server = _known()
+        ..set(
+          'GET api/v1/discover/movies/upcoming',
+          json(_results([(19, 'Metropolis', 2)])),
+        )
+        ..held[_read19] = older;
+      server.set('GET api/v1/discover/trending', json(_results([])));
+      await openSeerr(tester, server);
+      server.set(
+        'GET api/v1/discover/trending',
+        json(_results([(19, 'Metropolis', 2)])),
+      );
+      await tester.tap(find.byTooltip('Refresh'));
+      await _advance(tester);
+
+      server
+        ..set(_read19, _requested(standard: 2))
+        ..held.remove(_read19);
+      await tester.ensureVisible(find.text('Upcoming movies'));
+      await tester.tap(find.text('Upcoming movies'));
+      await settle(tester);
+      older.complete();
+      await settle(tester);
+
+      expect(server.reads('movie/19'), hasLength(2));
+      expect(find.text('Request approved'), findsOneWidget);
+      expect(find.text(_pending), findsNothing);
+    });
+
+    testWidgets('drops a read that the title page has overtaken', (
+      tester,
+    ) async {
+      final older = Completer<void>();
+      final server = _known()..held[_read19] = older;
+      server.set('GET api/v1/discover/trending', json(_results([])));
+      await openSeerr(tester, server);
+      server.set(
+        'GET api/v1/discover/trending',
+        json(_results([(19, 'Metropolis', 2)])),
+      );
+      await tester.tap(find.byTooltip('Refresh'));
+      await _advance(tester);
+
+      server
+        ..set(_read19, _requested(standard: 2))
+        ..held.remove(_read19);
+      await tester.tap(find.text('Metropolis'));
+      await settle(tester);
+      await tapOn(tester, find.byType(BackButton));
+      older.complete();
+      await settle(tester);
+
+      expect(find.text('Request approved'), findsOneWidget);
+      expect(find.text(_pending), findsNothing);
+    });
+
+    testWidgets('is read again once a request has been answered', (
+      tester,
+    ) async {
+      // No record of the title yet, so the list does not read it.
+      final server = _server()..held['POST api/v1/request'] = Completer<void>();
+      final router = await openSeerr(tester, server);
+      unawaited(router.push('/instances/i1/$_movie/request?is4k=false'));
+      await settle(tester);
+      await tester.tap(filledButton('Request movie'));
+      await tester.pump();
+
+      // Left before the answer: the list says the request is on its way.
+      await tester.pageBack();
+      await _advance(tester);
+      expect(find.bySemanticsLabel(RegExp('Sending request')), findsOneWidget);
+      final reads = server.reads('movie/19').length;
+
+      server.set(_read19, _requested(standard: 1));
+      server.held['POST api/v1/request']!.complete();
+      await settle(tester);
+
+      expect(server.reads('movie/19'), hasLength(reads + 1));
+      expect(find.text(_pending), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Sending request')), findsNothing);
+    });
+
+    testWidgets('keeps saying that a request is on its way in a new list', (
+      tester,
+    ) async {
+      final server = _server()
+        ..set(
+          'GET api/v1/discover/movies/upcoming',
+          json(_results([(19, 'Metropolis', null)])),
+        );
+      final router = await openSeerr(tester, server);
+      final answer = await _sendAndLeave(tester, server, router);
+
+      await tester.tap(find.byTooltip('Refresh'));
+      await _advance(tester);
+      expect(_saysSending(), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Upcoming movies'));
+      await tester.tap(find.text('Upcoming movies'));
+      await _advance(tester);
+      expect(server.reads('discover/movies/upcoming'), hasLength(1));
+      expect(_saysSending(), findsOneWidget);
+
+      answer.complete();
+      await settle(tester);
+      expect(_saysSending(), findsNothing);
+    });
+
+    testWidgets('says that a request is on its way until both variants are '
+        'answered', (tester) async {
+      final server = _server(me: 'auth_me_admin');
+      final router = await openSeerr(tester, server);
+      final standard = await _sendAndLeave(tester, server, router);
+      final in4k = await _sendAndLeave(tester, server, router, is4k: true);
+      expect(server.writes, hasLength(2));
+
+      standard.complete();
+      await _advance(tester);
+      expect(_saysSending(), findsOneWidget);
+
+      in4k.complete();
+      await settle(tester);
+      expect(_saysSending(), findsNothing);
+    });
+
+    for (final held in [false, true]) {
+      testWidgets(
+        'leaves what ${held ? 'is under way' : 'failed'} of the next page '
+        'alone when a title is read',
+        (tester) async {
+          final read = Completer<void>();
+          final more = Completer<void>();
+          final server = _known()..held[_read19] = read;
+          await _openThenFetch(tester, server);
+          if (held) {
+            server.held['GET api/v1/discover/trending'] = more;
+          } else {
+            server.set(
+              'GET api/v1/discover/trending',
+              unsent(const Unreachable()),
+            );
+          }
+          await tester.tap(find.text('Show more'));
+          await _advance(tester);
+          final pageState = held
+              ? find.byType(CircularProgressIndicator)
+              : find.textContaining('The server did not answer.');
+          expect(pageState, findsOneWidget);
+
+          read.complete();
+          await _advance(tester);
+
+          expect(find.text(_pending), findsOneWidget);
+          expect(pageState, findsOneWidget);
+          more.complete();
+          await settle(tester);
+        },
+      );
+    }
+
+    testWidgets('keeps the old status while a title is read again, and when '
+        'that fails', (tester) async {
+      final server = _known()
+        ..set('GET api/v1/auth/me', ok(fixture('auth_me_admin')));
+      final router = await openSeerr(tester, server);
+      final answer = await _sendAndLeave(tester, server, router, is4k: true);
+      final read = server.held[_read19] = Completer<void>();
+      server.set(_read19, unsent(const Unreachable()));
+      final reads = server.reads('movie/19').length;
+
+      answer.complete();
+      await _advance(tester);
+      expect(server.reads('movie/19').length, greaterThan(reads));
+      expect(
+        find.bySemanticsLabel(RegExp('Reading request status')),
+        findsOneWidget,
+      );
+      expect(find.text(_pending), findsOneWidget);
+
+      read.complete();
+      await settle(tester);
+      expect(find.textContaining(_unread), findsOneWidget);
+      expect(find.text(_pending), findsOneWidget);
+    });
+
+    // The app's own screens pause what they watch while covered; what the
+    // controllers listen to must be heard of all the same.
+    test(
+      'is not overwritten by an older read of a covered title page',
+      () async {
+        final server = _known()..set(_read19, json(_movieTitle(status: 1)));
+        final instance = context(AllowListClient(allowList, server));
+        final module = SeerrModule();
+        final source = SeerrSource(
+          instanceId: instance.instance.id,
+          discovery: module.capability<DiscoveryProvider>(instance)!,
+          requests: module.capability<RequestProvider>(instance)!,
+          seasons: SeerrSeasonAdapter(instance),
+          artwork: instance.artwork,
+          logger: instance.logger,
+        );
+        const wanted = DiscoveryRef(
+          mediaType: DiscoveryMediaType.movie,
+          tmdbId: 19,
+        );
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
+        final list = container.listen(discoverProvider(source), (_, _) {});
+        final page = container.listen(
+          titleProvider((source, wanted)),
+          (_, _) {},
+        );
+        await pumpEventQueue();
+
+        final older = Completer<void>();
+        server.held[_read19] = older;
+        unawaited(
+          container.read(titleProvider((source, wanted)).notifier).reload(),
+        );
+        await pumpEventQueue();
+        list.pause();
+        page.pause();
+        server
+          ..held.remove(_read19)
+          ..set(_read19, _requested(standard: 1));
+        await container
+            .read(requestSendsProvider.notifier)
+            .send(source, title(), is4k: false);
+        await pumpEventQueue();
+        older.complete();
+        await pumpEventQueue();
+        list.resume();
+
+        expect(
+          list.read().reads[wanted]?.title?.requestStatus,
+          RequestStatus.pending,
+        );
+      },
+    );
+  });
+
   group('discover', () {
     testWidgets('lists titles with their availability', (tester) async {
       await openSeerr(tester, _server());
@@ -95,13 +555,13 @@ void main() {
 
       await tester.enterText(find.byType(TextField), 'a term');
       await tester.testTextInput.receiveAction(TextInputAction.search);
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(server.reads('search').single.query['query'], ['a term']);
       expect(find.text('Found'), findsOneWidget);
       expect(find.text('Processing'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '');
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(find.text('Soon'), findsOneWidget);
     });
 
@@ -282,7 +742,7 @@ void main() {
         ),
       );
       server.held['POST api/v1/request']!.complete();
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       expect(sent(server.writes.single), {
         'mediaType': 'movie',
@@ -517,10 +977,10 @@ void main() {
     tester.view
       ..physicalSize = const Size(800, 360)
       ..viewInsets = const FakeViewPadding(bottom: 140);
-    await tester.pumpAndSettle();
+    await settle(tester);
     for (var inset = 100.0; inset <= 160; inset += 5) {
       tester.view.viewInsets = FakeViewPadding(bottom: inset);
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(tester.takeException(), isNull, reason: '$inset');
     }
   });
@@ -543,7 +1003,7 @@ void main() {
         'seerr/quota',
       ]) {
         unawaited(router.push('/instances/i1/$path'));
-        await tester.pumpAndSettle();
+        await settle(tester);
         expect(tester.takeException(), isNull, reason: path);
       }
     });
