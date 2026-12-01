@@ -270,13 +270,14 @@ class _TitleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = SeerrLocalizations.of(context);
     final theme = Theme.of(context);
-    return InkWell(
-      onTap: () => unawaited(
-        context.push<void>(source.discovery.detailRoute(title).location),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: MergeSemantics(
+    // What is read and what is tapped are one thing.
+    return MergeSemantics(
+      child: InkWell(
+        onTap: () => unawaited(
+          context.push<void>(source.discovery.detailRoute(title).location),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

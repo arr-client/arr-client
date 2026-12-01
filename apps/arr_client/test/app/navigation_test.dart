@@ -224,6 +224,44 @@ void main() {
     await app.stop(tester);
   });
 
+  for (final (tab, screen) in [
+    ('Requests', 'requests'),
+    ('Issues', 'issues'),
+  ]) {
+    testWidgets('$tab opens the list of a service that offers it', (
+      tester,
+    ) async {
+      usePhone(tester);
+      final requests = FakeModule(
+        'requests',
+        offers: {CapabilityKind.discovery, CapabilityKind.request},
+        permissions: {
+          ServicePermission.requestMovies,
+          ServicePermission.viewIssues,
+        },
+      );
+      // Its identity may do nothing, so neither tab lists it.
+      final other = FakeModule('other', offers: {CapabilityKind.request});
+      final app = await TestApp.start(tester, modules: [requests, other]);
+      await app.add(requests, 'Requests server');
+      await app.add(other, 'Other server');
+      await app.pump(tester);
+      await open(tester, 'Discover');
+      await tester.tap(find.widgetWithText(Tab, tab));
+      await tester.pumpAndSettle();
+      expect(find.text('Other server'), findsNothing);
+
+      await tester.tap(find.widgetWithText(ListTile, 'Requests server'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('Requests server item $screen'),
+        findsOneWidget,
+      );
+      await app.stop(tester);
+    });
+  }
+
   testWidgets('search opens above the destinations', (tester) async {
     usePhone(tester);
     final app = await TestApp.start(tester);

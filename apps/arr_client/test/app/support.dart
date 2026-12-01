@@ -62,6 +62,19 @@ class FakePermission implements LocalNetworkPermission {
 }
 
 class _Request implements RequestProvider {
+  _Request(this.instanceId, this.module);
+
+  final String instanceId;
+  final String module;
+
+  @override
+  ModuleRoute requestsRoute() =>
+      ModuleRoute(instanceId: instanceId, path: '$module/items/requests');
+
+  @override
+  ModuleRoute issuesRoute() =>
+      ModuleRoute(instanceId: instanceId, path: '$module/items/issues');
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -176,7 +189,7 @@ class FakeModule implements ServiceModule {
     final Capability? found = switch (T) {
       const (LibraryProvider) =>
         library?.call(context) ?? FakeLibrary(itemKind: itemKind),
-      const (RequestProvider) => _Request(),
+      const (RequestProvider) => _Request(context.instance.id, id),
       const (DiscoveryProvider) => _Discovery(
         context.instance.id,
         '$id/items/discover',

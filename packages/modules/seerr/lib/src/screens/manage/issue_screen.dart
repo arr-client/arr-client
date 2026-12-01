@@ -1,0 +1,282 @@
+import 'dart:async';
+
+import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
+
+import '../../l10n/generated/seerr_localizations.dart';
+import '../../routes.dart';
+import '../request_sends.dart';
+import '../seerr_source.dart';
+import '../title_parts.dart';
+import 'issues_screen.dart';
+import 'list_controllers.dart';
+import 'manage_changes.dart';
+import 'manage_parts.dart';
+import 'manage_rules.dart';
+import 'send_change.dart';
+
+/// One issue with its conversation and, where the user may, the way to add to
+/// it and to resolve or reopen it.
+class IssueScreen extends ConsumerStatefulWidget {
+  /// Creates the screen of the issue [id].
+  const IssueScreen({required this.source, required this.id, super.key});
+
+  /// The instance's.
+  final SeerrSource source;
+
+  /// The issue.
+  final int id;
+
+  @override
+  ConsumerState<IssueScreen> createState() => _IssueScreenState();
+}
+
+class _IssueScreenState extends ConsumerState<IssueScreen> {
+  final _message = TextEditingController();
+
+  IssueKey get _key => (widget.source, widget.id);
+
+  ChangeKey _change(ChangeKind kind) =>
+      (instanceId: widget.source.instanceId, kind: kind, target: widget.id);
+
+  @override
+  void dispose() {
+    _message.dispose();
+    super.dispose();
+  }
+
+  Future<void> _refresh() => ref.read(issueProvider(_key).notifier).reload();
+
+  Future<void> _comment(Issue issue) async {
+    final strings = SeerrLocalizations.of(context);
+    final text = _message.text.trim();
+    if (text.isEmpty) return;
+    final mark = ref.read(manageSendsProvider)[_change(ChangeKind.comment)];
+    if (mark == SendMark.unknown) {
+      final confirmed = await showConfirmDialog(
+        context,
+        title: strings.commentAgainTitle,
+        target: issueTitle(strings, issue),
+        consequence: strings.commentUnknown,
+        confirmLabel: strings.sendAgain,
+        destructive: false,
+      );
+      // An edit of the instance takes the screen from under the dialog.
+      if (!confirmed || !mounted) return;
+    }
+    final source = widget.source;
+    final id = widget.id;
+    final sending = ref
+        .read(manageSendsProvider.notifier)
+        .send<void>(
+          source,
+          ChangeKind.comment,
+          id,
+          () => source.requests.comment(id, text),
+        );
+    if (sending == null) return;
+    final result = await reportChange<void>(
+      context,
+      sending: sending,
+      accepted: strings.commentAdded,
+      unknown: strings.commentOutcomeUnknown,
+      refused: strings.commentRefused,
+    );
+    // What was typed meanwhile stays.
+    if (result is Ok && mounted && _message.text.trim() == text) {
+      _message.clear();
+    }
+  }
+
+  Future<void> _setStatus(Issue issue, IssueStatus status) async {
+    final strings = SeerrLocalizations.of(context);
+    final name = issueTitle(strings, issue);
+    final source = widget.source;
+    final id = widget.id;
+    final sending = ref
+        .read(manageSendsProvider.notifier)
+        .send<void>(
+          source,
+          ChangeKind.issueStatus,
+          id,
+          () => source.requests.setIssueStatus(id, status),
+        );
+    if (sending == null) return;
+    await reportChange<void>(
+      context,
+      sending: sending,
+      accepted: status == IssueStatus.resolved
+          ? strings.resolved(name)
+          : strings.reopened(name),
+      unknown: strings.changeUnknown(name),
+      refused: (reason) => strings.changeRefused(name, reason),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = SeerrLocalizations.of(context);
+    final state = ref.watch(issueProvider(_key));
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(strings.issueScreenTitle),
+        actions: [
+          // Pulling down does this too, which a screen reader cannot.
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: strings.refresh,
+            onPressed: () => unawaited(_refresh()),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        top: false,
+        child: RefreshIndicator(
+          onRefresh: _refresh,
+          child: StateScaffold<IssuePage>(
+            state: state,
+            itemId: widget.id,
+            onRetry: () => unawaited(_refresh()),
+            builder: (context, page, {required isStale}) => LayoutBuilder(
+              builder: (context, constraints) => ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.all(screenMargin(constraints.maxWidth)),
+                children: switch (page.issue) {
+                  null => [Text(strings.issuesRefused)],
+                  final issue => _issue(
+                    context,
+                    issue,
+                    page.user,
+                    isStale: isStale,
+                  ),
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _issue(
+    BuildContext context,
+    Issue issue,
+    SessionUser user, {
+    required bool isStale,
+  }) {
+    final strings = SeerrLocalizations.of(context);
+    final theme = Theme.of(context);
+    final marks = ref.watch(manageSendsProvider);
+    final commentMark = marks[_change(ChangeKind.comment)];
+    final statusSending =
+        marks[_change(ChangeKind.issueStatus)] == SendMark.sending;
+    final mayChange = mayChangeIssue(issue, user);
+    final reporter = serverText(issue.createdBy.name);
+    // What the button turns the issue into; a status the app does not know
+    // gets no button.
+    final turned = switch (issue.status) {
+      IssueStatus.open => (IssueStatus.resolved, strings.resolveIssue),
+      IssueStatus.resolved => (IssueStatus.open, strings.reopenIssue),
+      IssueStatus.unknown => null,
+    };
+    return [
+      Text(issueTitle(strings, issue), style: theme.textTheme.titleLarge),
+      Text(issueTypeLabel(strings, issue.type)),
+      if (reporter != null) Text(strings.reportedBy(reporter)),
+      Text(formatMoment(context, issue.createdAt)),
+      if (issueStatusLabel(strings, issue.status) case final status?)
+        IconLine(issueStatusIcon(issue.status), status),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: TextButton(
+          onPressed: () => unawaited(
+            context.push<void>(
+              ModuleRoute(
+                instanceId: widget.source.instanceId,
+                path: titleRefPath(titlePattern, issue.mediaRef),
+              ).location,
+            ),
+          ),
+          child: Text(strings.openTitle),
+        ),
+      ),
+      if (mayChange && turned != null)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: OutlinedButton(
+            onPressed: isStale || statusSending
+                ? null
+                : () => unawaited(_setStatus(issue, turned.$1)),
+            child: Text(turned.$2),
+          ),
+        ),
+      const SizedBox(height: 16),
+      Semantics(
+        header: true,
+        child: Text(strings.comments, style: theme.textTheme.titleMedium),
+      ),
+      if (issue.comments.isEmpty) Text(strings.commentsNone),
+      for (final comment in issue.comments)
+        Padding(
+          key: ValueKey(comment.id),
+          padding: const EdgeInsets.only(top: 12),
+          child: MergeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  [
+                    ?serverText(comment.author.name),
+                    formatMoment(context, comment.createdAt),
+                  ].join(' · '),
+                  style: theme.textTheme.titleSmall,
+                ),
+                Text(commentText(comment.message)),
+              ],
+            ),
+          ),
+        ),
+      if (mayChange) ...[
+        const SizedBox(height: 16),
+        TextField(
+          controller: _message,
+          minLines: 2,
+          maxLines: 6,
+          keyboardType: TextInputType.multiline,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(
+            labelText: strings.commentLabel,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        if (commentMark == SendMark.unknown) ...[
+          const SizedBox(height: 8),
+          Semantics(liveRegion: true, child: Text(strings.commentUnknown)),
+        ],
+        const SizedBox(height: 8),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: ValueListenableBuilder(
+            valueListenable: _message,
+            builder: (context, value, _) => FilledButton(
+              onPressed:
+                  isStale ||
+                      commentMark == SendMark.sending ||
+                      value.text.trim().isEmpty
+                  ? null
+                  : () => unawaited(_comment(issue)),
+              child: Text(
+                commentMark == SendMark.sending
+                    ? strings.commentSending
+                    : strings.addComment,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ];
+  }
+}

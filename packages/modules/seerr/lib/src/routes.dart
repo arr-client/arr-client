@@ -1,5 +1,4 @@
 /// The paths of the Seerr screens, which the module's capabilities point to.
-/// Those of the lists of requests and issues have no screen yet (T130).
 library;
 
 import 'package:core/core.dart';
@@ -22,7 +21,19 @@ const requestsPattern = 'seerr/requests';
 /// The list of issues.
 const issuesPattern = 'seerr/issues';
 
+/// One issue with its conversation. Only the module's screens lead to it.
+const issuePattern = 'seerr/issues/:issueId';
+
+/// Reporting a problem with one title. Only the module's screens lead to it.
+const reportIssuePattern = 'seerr/titles/:mediaType/:tmdbId/issue';
+
 /// [pattern] filled in with [title].
-String titlePath(String pattern, DiscoveryTitle title) => pattern
-    .replaceFirst(':mediaType', title.mediaType.name)
-    .replaceFirst(':tmdbId', '${title.tmdbId}');
+String titlePath(String pattern, DiscoveryTitle title) => titleRefPath(
+  pattern,
+  DiscoveryRef(mediaType: title.mediaType, tmdbId: title.tmdbId),
+);
+
+/// [pattern] filled in with the title that [ref] names.
+String titleRefPath(String pattern, DiscoveryRef ref) => pattern
+    .replaceFirst(':mediaType', ref.mediaType.name)
+    .replaceFirst(':tmdbId', '${ref.tmdbId}');

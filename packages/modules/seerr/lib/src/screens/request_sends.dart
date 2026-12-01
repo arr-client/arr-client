@@ -6,6 +6,7 @@ library;
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'manage/manage_changes.dart';
 import 'quota_controller.dart';
 import 'seasons_controller.dart';
 import 'seerr_source.dart';
@@ -66,6 +67,9 @@ final class RequestSends extends Notifier<Map<SendKey, SendMark>> {
     if (!ref.mounted) return result;
     // Whatever the answer, what the screens show may be out of date.
     ref.read(titleChangesProvider((source, key.title)).notifier).changed();
+    ref
+        .read(listChangesProvider((source, SeerrList.requests)).notifier)
+        .changed();
     ref
       ..invalidate(seasonsProvider)
       ..invalidate(quotaProvider(source));
