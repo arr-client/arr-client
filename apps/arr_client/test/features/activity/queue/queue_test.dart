@@ -347,6 +347,9 @@ void main() {
     expect(find.text('The first reason'), findsOneWidget);
     expect(find.text('The second reason'), findsOneWidget);
     expect(find.textContaining('waiting for a manual import'), findsOneWidget);
+    // Without a library this app can import for, it is not offered.
+    expect(find.textContaining('web interface of'), findsOneWidget);
+    expect(find.text('Import files'), findsNothing);
     expect(find.text('Torrent'), findsOneWidget);
     final reads = films.reads;
     await tester.pump(interval);

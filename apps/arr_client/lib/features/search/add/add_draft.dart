@@ -42,8 +42,8 @@ final class AddDraft {
   /// choices preselected as far as the server still offers them.
   ///
   /// Without a memory the first of each list is taken, and a search is started
-  /// at once except for a series, which could be a great many downloads; the
-  /// web forms of Radarr and Sonarr start likewise.
+  /// at once except for a series, artist or author, which could be a great many
+  /// downloads.
   factory AddDraft.from(
     MediaKind kind,
     AddOptions options,
@@ -55,7 +55,12 @@ final class AddDraft {
     metadataProfileId: remembered?.metadataProfileId,
     monitorOptionId: remembered?.monitorOptionId,
     tagIds: remembered?.tagIds ?? const {},
-    searchNow: remembered?.searchNow ?? kind != MediaKind.series,
+    searchNow:
+        remembered?.searchNow ??
+        switch (kind) {
+          MediaKind.series || MediaKind.artist || MediaKind.author => false,
+          _ => true,
+        },
     seriesType: kind != MediaKind.series
         ? null
         : seriesTypeChoices.contains(remembered?.seriesType)

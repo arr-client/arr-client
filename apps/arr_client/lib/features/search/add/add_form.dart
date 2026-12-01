@@ -66,6 +66,17 @@ class AddForm extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // An album or book brings its artist or author along; the choices
+        // below are made for that one, unless the server has it already.
+        if (draft.kind == MediaKind.album || draft.kind == MediaKind.book)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Text(
+              draft.kind == MediaKind.album
+                  ? strings.addForNewArtistOnly
+                  : strings.addForNewAuthorOnly,
+            ),
+          ),
         if (folders.isNotEmpty)
           choice<int>(
             label: strings.addRootFolder,
@@ -135,6 +146,9 @@ class AddForm extends StatelessWidget {
             draft.withSeasonFolder,
           ),
         toggle(strings.addSearchNow, draft.searchNow, draft.withSearchNow),
+        // Lidarr cannot search an album of a new artist at once.
+        if (draft.kind == MediaKind.album && draft.searchNow)
+          Text(strings.addSearchAfterArtistScan),
         if (tags.isNotEmpty) ...[
           const SizedBox(height: 8),
           Text(strings.addTags, style: theme.textTheme.titleSmall),

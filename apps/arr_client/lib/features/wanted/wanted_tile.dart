@@ -7,10 +7,12 @@ import '../library/state_appearance.dart';
 import 'wanted_controller.dart';
 
 /// What names [item] among all others: an episode also by its series and
-/// number.
+/// number, an album or book also by its artist or author.
 String wantedItemName(AppLocalizations strings, LibraryItem item) =>
     switch (item) {
       Episode() => '${_title(strings, item)} ${_number(strings, item)}',
+      Album(:final parentTitle?) ||
+      Book(:final parentTitle?) => '$parentTitle - ${_title(strings, item)}',
       _ => _title(strings, item),
     };
 

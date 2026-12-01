@@ -72,7 +72,9 @@ final class ReadarrCalendarAdapter implements CalendarProvider {
       CalendarEvent(
         itemRef: _api.bookRef(id),
         title: _title(embeddedAuthorName(record), requireText(record, 'title')),
-        date: released,
+        // The day as written, at local midnight: as an instant it would be
+        // the day before anywhere west of UTC.
+        date: DateTime(released.year, released.month, released.day),
         dateKind: CalendarDateKind.releaseDate,
         state: bookState(
           record,

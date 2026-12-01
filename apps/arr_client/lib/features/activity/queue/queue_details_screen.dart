@@ -9,6 +9,8 @@ import 'package:ui/ui.dart';
 import '../../../app/navigation/locations.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import '../../search/add/open_item.dart';
+import '../manual_import/manual_import_controller.dart'
+    show importNeedsEpisodes;
 import 'client_progress_controller.dart';
 import 'client_progress_lines.dart';
 import 'client_progress_notice.dart';
@@ -200,17 +202,24 @@ class _Entry extends ConsumerWidget {
             const SizedBox(height: 16),
             Text(strings.queueNeedsManualImport),
             const SizedBox(height: 8),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: FilledButton(
-                onPressed: () => unawaited(
-                  context.push<void>(
-                    queueImportLocation(queue.instance.instance.id, item.id),
-                  ),
+            if (importNeedsEpisodes(queue.instance) == null)
+              Text(
+                strings.queueManualImportElsewhere(
+                  queue.instance.instance.name,
                 ),
-                child: Text(strings.manualImportOpen),
+              )
+            else
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FilledButton(
+                  onPressed: () => unawaited(
+                    context.push<void>(
+                      queueImportLocation(queue.instance.instance.id, item.id),
+                    ),
+                  ),
+                  child: Text(strings.manualImportOpen),
+                ),
               ),
-            ),
           ],
           if (!waiting) ...[
             const SizedBox(height: 16),

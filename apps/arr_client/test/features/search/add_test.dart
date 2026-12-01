@@ -162,13 +162,16 @@ class _Add {
     WidgetTester tester, {
     List<String> films = const ['Films'],
     List<String> shows = const [],
+    List<String> others = const [],
+    MediaKind otherKind = MediaKind.album,
     Size size = const Size(400, 800),
   }) async {
     usePhone(tester, size);
     final servers = <String, _Server>{};
     final movies = _Module('movies', servers);
     final series = _Module('shows', servers, itemKind: MediaKind.series);
-    final app = await TestApp.start(tester, modules: [movies, series]);
+    final other = _Module('others', servers, itemKind: otherKind);
+    final app = await TestApp.start(tester, modules: [movies, series, other]);
     final add = _Add._(app, servers);
     for (final name in films) {
       add.ids[name] = await app.add(movies, name);
@@ -177,6 +180,10 @@ class _Add {
     for (final name in shows) {
       add.ids[name] = await app.add(series, name);
       servers.putIfAbsent(name, () => _Server(MediaKind.series));
+    }
+    for (final name in others) {
+      add.ids[name] = await app.add(other, name);
+      servers.putIfAbsent(name, () => _Server(otherKind));
     }
     await app.pump(tester);
     return add;
@@ -452,6 +459,72 @@ void main() {
     expect(choices.minimumAvailability, isNull);
     await add.stop(tester);
   });
+
+  const afterScan =
+      'For a new artist, the search starts after the artist has been scanned.';
+
+  testWidgets('an album says when its search starts', (tester) async {
+    final add = await _Add.start(tester, films: [], others: ['Music']);
+    add['Music'].options = [
+      ...add['Music'].options,
+      const ServerOption(
+        kind: ServerOptionKind.metadataProfile,
+        id: 9,
+        label: 'Standard releases',
+      ),
+    ];
+    await add.open(
+      tester,
+      add.candidate(searched: ['Music'], kind: MediaKind.album),
+    );
+    await _openSheet(tester);
+
+    expect(find.text('Standard releases'), findsOneWidget);
+    expect(
+      find.textContaining('an artist the service already has'),
+      findsOneWidget,
+    );
+    expect(find.text(afterScan), findsOneWidget);
+    // Without a search there is nothing to say about its start.
+    await _tap(tester, find.text('Search for it now'));
+    expect(find.text(afterScan), findsNothing);
+    await _tap(tester, find.text('Search for it now'));
+    await _send(tester, 'Music');
+
+    final (_, choices) = add['Music'].added.single;
+    expect(choices.searchNow, isTrue);
+    expect(choices.metadataProfileId, 9);
+    await add.stop(tester);
+  });
+
+  for (final (kind, searches, note) in [
+    (MediaKind.artist, false, null),
+    (MediaKind.author, false, null),
+    (MediaKind.book, true, 'an author the service already has'),
+  ]) {
+    testWidgets('adding an item of kind ${kind.name}', (tester) async {
+      final add = await _Add.start(
+        tester,
+        films: [],
+        others: ['Server'],
+        otherKind: kind,
+      );
+      await add.open(tester, add.candidate(searched: ['Server'], kind: kind));
+      await _openSheet(tester);
+
+      expect(find.text(afterScan), findsNothing);
+      expect(
+        find.textContaining('the service already has'),
+        note == null ? findsNothing : findsOneWidget,
+      );
+      if (note != null) expect(find.textContaining(note), findsOneWidget);
+      await _send(tester, 'Server');
+
+      // A whole discography or bibliography is not searched for unasked.
+      expect(add['Server'].added.single.$2.searchNow, searches);
+      await add.stop(tester);
+    });
+  }
 
   testWidgets('an instance that has it offers to open it; another takes it', (
     tester,

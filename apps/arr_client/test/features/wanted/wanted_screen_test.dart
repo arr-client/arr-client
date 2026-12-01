@@ -122,6 +122,50 @@ void main() {
     await wanted.stop(tester);
   });
 
+  testWidgets('names an album and a book by their artist and author too', (
+    tester,
+  ) async {
+    final wanted = await WantedHarness.start(tester, names: ['Collection']);
+    ItemRef ref(MediaKind kind, int id) => ItemRef(
+      instanceId: wanted.ids['Collection']!,
+      kind: kind,
+      remoteId: id,
+    );
+    wanted.server('Collection').missing = [
+      [
+        Album(
+          ref: ref(MediaKind.album, 3),
+          title: 'Greatest Hits',
+          sortTitle: 'greatest hits',
+          parentTitle: 'The Band',
+          monitored: true,
+          state: ItemState.missing,
+        ),
+        Book(
+          ref: ref(MediaKind.book, 4),
+          title: 'Poems',
+          sortTitle: 'poems',
+          parentTitle: 'A Poet',
+          monitored: true,
+          state: ItemState.missing,
+        ),
+      ],
+    ];
+    await wanted.pump(tester);
+
+    expect(find.text('Greatest Hits'), findsOneWidget);
+    expect(find.text('The Band'), findsOneWidget);
+    expect(_searchButton('The Band - Greatest Hits'), findsOneWidget);
+    expect(_searchButton('A Poet - Poems'), findsOneWidget);
+
+    await tester.tap(_searchButton('The Band - Greatest Hits'));
+    await tester.pumpAndSettle();
+    expect(wanted.server('Collection').searches, [
+      [3],
+    ]);
+    await wanted.stop(tester);
+  });
+
   testWidgets('searches for the selected items, one command a service', (
     tester,
   ) async {

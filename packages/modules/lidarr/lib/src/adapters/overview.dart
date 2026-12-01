@@ -72,7 +72,9 @@ final class LidarrCalendarAdapter implements CalendarProvider {
       CalendarEvent(
         itemRef: _api.albumRef(id),
         title: _title(embeddedArtistName(record), requireText(record, 'title')),
-        date: released,
+        // The day as written, at local midnight: as an instant it would be
+        // the day before anywhere west of UTC.
+        date: DateTime(released.year, released.month, released.day),
         dateKind: CalendarDateKind.releaseDate,
         state: containerState(record, downloading: downloading.contains(id)),
       ),
