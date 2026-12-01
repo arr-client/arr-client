@@ -64,10 +64,34 @@ final class PendingRequestNotice extends Notice {
 /// One of the user's own requests changed.
 final class OwnRequestNotice extends Notice {
   /// Creates an [OwnRequestNotice].
-  const OwnRequestNotice({required super.instanceId, required this.request});
+  const OwnRequestNotice({
+    required super.instanceId,
+    required this.request,
+    required this.change,
+  });
 
   /// The request as it is now.
   final MediaRequest request;
+
+  /// What is new. The request alone does not tell: its availability is that of
+  /// the whole title, which may have been so before the request.
+  final RequestChange change;
+}
+
+/// What is new about a request. Where more than one thing is, the first of
+/// declined, available, partly available and approved.
+enum RequestChange {
+  /// It was approved.
+  approved,
+
+  /// It was declined.
+  declined,
+
+  /// What it asked for became available.
+  available,
+
+  /// The title became partly available.
+  partlyAvailable,
 }
 
 /// Stands for all the events of one instance in one check, when there are more

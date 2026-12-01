@@ -132,15 +132,15 @@ Future<_Words> _words(
         place: NotificationPlace.requests,
         item: null,
       );
-    case OwnRequestNotice(:final request):
+    case OwnRequestNotice(:final request, :final change):
       return (
         channel: NotificationChannelId.ownRequestUpdate,
         key: request.id,
-        title: switch ((request.availability, request.status)) {
-          (Availability.available, _) => strings.notificationRequestAvailable,
-          (Availability.partial, _) => strings.notificationRequestPartly,
-          (_, RequestStatus.declined) => strings.notificationRequestDeclined,
-          _ => strings.notificationRequestApproved,
+        title: switch (change) {
+          RequestChange.approved => strings.notificationRequestApproved,
+          RequestChange.declined => strings.notificationRequestDeclined,
+          RequestChange.available => strings.notificationRequestAvailable,
+          RequestChange.partlyAvailable => strings.notificationRequestPartly,
         },
         body: await _requestTitle(request, instance, strings),
         place: NotificationPlace.requests,

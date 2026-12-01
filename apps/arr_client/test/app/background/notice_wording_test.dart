@@ -123,16 +123,15 @@ void main() {
     expect(shown.body, 'A movie, requested by Alex');
   });
 
-  test("the user's own request says how it changed", () async {
+  test("the user's own request says what changed", () async {
     final instance = await _instance();
-    Future<String> title(
-      RequestStatus status,
-      Availability availability,
-    ) async {
+    // On a series that is partly there, whatever happened to the request.
+    Future<String> title(RequestChange change, RequestStatus status) async {
       final shown = await wordNotice(
         OwnRequestNotice(
           instanceId: 'a',
-          request: _request(status: status, availability: availability),
+          request: _request(status: status, availability: Availability.partial),
+          change: change,
         ),
         instance,
         strings,
@@ -142,19 +141,19 @@ void main() {
     }
 
     expect(
-      await title(RequestStatus.approved, Availability.processing),
+      await title(RequestChange.approved, RequestStatus.approved),
       'Request approved',
     );
     expect(
-      await title(RequestStatus.declined, Availability.unknown),
+      await title(RequestChange.declined, RequestStatus.declined),
       'Request declined',
     );
     expect(
-      await title(RequestStatus.approved, Availability.partial),
+      await title(RequestChange.partlyAvailable, RequestStatus.approved),
       'Partly available',
     );
     expect(
-      await title(RequestStatus.completed, Availability.available),
+      await title(RequestChange.available, RequestStatus.completed),
       'Now available',
     );
   });
