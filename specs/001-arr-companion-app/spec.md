@@ -370,8 +370,8 @@ The user opts into notifications generated on the device, with no third-party pu
    type, **Then** the app explains that delivery is periodic and may be delayed.
 2. **Given** enabled events (item imported, download failed or needing attention, new or worsened
    (warning to error) health problem, new pending request, own request
-   approved/declined/available), **When** the app next checks, **Then** each event notifies once and
-   tapping it opens the related screen.
+   approved/declined/available, or completed while its series is only partly available), **When**
+   the app next checks, **Then** each event notifies once and tapping it opens the related screen.
 3. **Given** the instance is unreachable during a check, **Then** no notification is raised for that
    and missed events are reported at the next successful check; more than 5 events for one instance
    in one check become a single summary.

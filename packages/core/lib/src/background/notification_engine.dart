@@ -491,8 +491,9 @@ class NotificationEngine {
     );
   }
 
-  /// What is new about a request since [before]: that it has become approved or
-  /// declined, or what it asked for available or partly so. Null if nothing is.
+  /// What is new about a request since [before]: that it has become approved,
+  /// declined or completed, or what it asked for available or partly so. Null
+  /// if nothing is.
   static RequestChange? _change(RequestState? before, MediaRequest now) {
     final decided = now.status != before?.status;
     // Whatever else has happened, a refusal must be told.
@@ -511,6 +512,14 @@ class NotificationEngine {
         : now.availability != before.availability;
     if (arrived && now.availability == Availability.available) {
       return RequestChange.available;
+    }
+    // The seasons asked for are there, though the series is only partly so,
+    // and may have been before. Not if all of it was there already.
+    if (decided &&
+        now.status == RequestStatus.completed &&
+        now.availability == Availability.partial &&
+        before?.availability != Availability.available) {
+      return RequestChange.completed;
     }
     if (arrived &&
         now.availability == Availability.partial &&
@@ -682,9 +691,30 @@ class NotificationEngine {
     type,
     snapshot: {
       ...before,
-      for (final request in list) request.id: requestState(request),
+      for (final request in list)
+        request.id: _toKeep(before[request.id], requestState(request)),
     },
   );
+
+  /// What to store of a request now in the state [now]. A server can report
+  /// less of a title again, as a series with a new episode is only partly there
+  /// until that has come. So that nothing is told twice of a completed request,
+  /// its availability does not go back: from available at all, or from partly
+  /// available once it has been seen completed.
+  static RequestState _toKeep(RequestState? before, RequestState now) {
+    int there(Availability availability) => switch (availability) {
+      Availability.available => 2,
+      Availability.partial => 1,
+      _ => 0,
+    };
+    return before != null &&
+            now.status == RequestStatus.completed &&
+            there(before.availability) > there(now.availability) &&
+            (before.status == RequestStatus.completed ||
+                before.availability == Availability.available)
+        ? (status: now.status, availability: before.availability)
+        : now;
+  }
 
   // The type only: the text of an error may quote an address or a secret.
   void _report(Object error, StackTrace stackTrace) => _log.log(

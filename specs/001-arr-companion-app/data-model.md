@@ -90,7 +90,11 @@ unreachable), without notifying. Only instances of the active profile are checke
 - healthIssue: health entries (condition key: source + message).
 - pendingRequest: ids new to the snapshot with status pending.
 - ownRequestUpdate: own requests whose status becomes approved or declined, or whose availability
-  becomes available or partial.
+  becomes available or partial, and series requests whose status becomes `completed` while the series
+  stays or becomes only partly available (what was asked for is there). One notice per request and
+  check: the first of declined, available, completed, partly available and approved. The rest of the
+  series arriving after that notifies available. So that nothing is notified twice, the snapshot of a
+  `completed` request does not go back from available, nor from partial once seen `completed`.
 
 ### CacheEntry
 instanceId, kind, remoteId, parentRemoteId? (episodes, tracks, albums, books), sortTitle, state,
