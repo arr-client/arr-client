@@ -14,6 +14,7 @@ typedef ReceivedRequest = ({
   String path,
   Map<String, List<String>> query,
   Map<String, String> headers,
+  String body,
 });
 
 /// What a [FakeServer] answers.
@@ -103,7 +104,7 @@ final class FakeServer {
 
   Future<void> _answer(HttpRequest request) async {
     try {
-      await request.drain<void>();
+      final body = await utf8.decodeStream(request);
       final headers = <String, String>{};
       request.headers.forEach((name, values) => headers[name] = values.join());
       final received = (
@@ -111,6 +112,7 @@ final class FakeServer {
         path: request.uri.path,
         query: request.uri.queryParametersAll,
         headers: headers,
+        body: body,
       );
       requests.add(received);
       final reply = handler(received);
