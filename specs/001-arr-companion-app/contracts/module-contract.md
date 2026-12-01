@@ -93,7 +93,7 @@ their own HTTP clients or read secure storage directly. Session-based services r
 | IndexerSearchProvider | indexers, categories, search, grab | prowlarr |
 | DownloadProgressProvider | progress (read only) | qbittorrent |
 | DiscoveryProvider | discover, search, detail | seerr |
-| RequestProvider | session, quota, request, list, approve, decline, retry, delete, issues, issueDetail, reportIssue, comment, setIssueStatus | seerr |
+| RequestProvider | session, quota, request, sends (each request as it leaves and when answered), list, approve, decline, retry, delete, issues, issueDetail, reportIssue, comment, setIssueStatus | seerr |
 | SubtitleProvider | browse (series, movies, episodes), wanted, history, forMedia, autoSearch, manualSearch, download, delete, sync | bazarr |
 
 ## Rules

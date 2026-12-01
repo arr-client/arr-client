@@ -4,6 +4,7 @@ library;
 
 import 'dart:async';
 
+import 'package:arr_client/features/search/search_poster.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,11 +51,20 @@ class _Wishes {
   /// How a read of the record goes instead.
   ServiceFailure? failure;
 
-  /// A read of the record under way waits for this.
+  /// A read of the record started now waits for this, and then answers with
+  /// what [own] and [failure] were when it started.
   Completer<void>? gate;
+
+  /// A search waits for this.
+  Completer<void>? searchGate;
+
+  /// The requests sent, as the request screen would send them.
+  final sends = StreamController<RequestSend>.broadcast();
 
   /// The records read.
   final reads = <DiscoveryRef>[];
+
+  void close() => unawaited(sends.close());
 }
 
 class _Discovery implements DiscoveryProvider {
@@ -67,14 +77,17 @@ class _Discovery implements DiscoveryProvider {
   ServiceResult<ResultPage<DiscoveryTitle>> search(
     String term, {
     int page = 1,
-  }) async => Ok(ResultPage(items: [wishes.found], page: 1, hasMore: false));
+  }) async {
+    await wishes.searchGate?.future;
+    return Ok(ResultPage(items: [wishes.found], page: 1, hasMore: false));
+  }
 
   @override
   ServiceResult<DiscoveryTitle> detail(DiscoveryRef ref) async {
     wishes.reads.add(ref);
-    await wishes.gate?.future;
-    if (wishes.failure case final failure?) return Err(failure);
-    return Ok(wishes.own);
+    final (gate, own, failure) = (wishes.gate, wishes.own, wishes.failure);
+    await gate?.future;
+    return failure == null ? Ok(own) : Err(failure);
   }
 
   @override
@@ -89,9 +102,13 @@ class _Discovery implements DiscoveryProvider {
 }
 
 class _Requests implements RequestProvider {
-  _Requests(this.instanceId);
+  _Requests(this.wishes, this.instanceId);
 
+  final _Wishes wishes;
   final String instanceId;
+
+  @override
+  Stream<RequestSend> get sends => wishes.sends.stream;
 
   @override
   ModuleRoute requestRoute(DiscoveryTitle title, {required bool is4k}) =>
@@ -122,7 +139,7 @@ class _Module extends FakeModule {
     final wishes = servers.putIfAbsent(context.instance.name, _Wishes.new);
     final Capability? found = switch (T) {
       const (DiscoveryProvider) => _Discovery(wishes, context.instance.id),
-      const (RequestProvider) => _Requests(context.instance.id),
+      const (RequestProvider) => _Requests(wishes, context.instance.id),
       _ => null,
     };
     return found as T?;
@@ -191,16 +208,23 @@ class _App {
     await tester.pumpAndSettle();
   }
 
-  Future<void> stop(WidgetTester tester) => app.stop(tester);
+  Future<void> stop(WidgetTester tester) async {
+    await app.stop(tester);
+    for (final wishes in servers.values) {
+      wishes.close();
+    }
+  }
 }
 
 final _request = find.widgetWithText(OutlinedButton, 'Request');
 final _request4k = find.widgetWithText(OutlinedButton, 'Request in 4K');
-final _reading = find.byWidgetPredicate(
+Finder _progress(String label) => find.byWidgetPredicate(
   (widget) =>
-      widget is LinearProgressIndicator &&
-      widget.semanticsLabel == 'Reading the request status',
+      widget is LinearProgressIndicator && widget.semanticsLabel == label,
 );
+
+final _reading = _progress('Reading the request status');
+final _sending = _progress('Sending the request');
 final _details = find.widgetWithText(TextButton, 'Details in Wishes');
 
 bool _enabled(WidgetTester tester, Finder button) =>
@@ -437,6 +461,115 @@ void main() {
 
     expect(_enabled(tester, _request), isFalse);
     expect(find.text('The request status could not be read.'), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  testWidgets('an older read answering late is dropped', (tester) async {
+    final app = await _App.start(tester);
+    final older = Completer<void>();
+    app.wishes
+      ..found = _title(mediaId: 10)
+      ..own = _title(mediaId: 10)
+      ..gate = older;
+    await typeAndWait(tester, 'alien');
+    await step(tester);
+
+    // The way to the title's screen and back reads again while the first read
+    // still waits.
+    await tester.tap(find.text('Alien'));
+    await step(tester);
+    await step(tester);
+    app.wishes
+      ..gate = null
+      ..own = _title(mediaId: 10, status: RequestStatus.pending);
+    await app.back(tester);
+    expect(app.wishes.reads, hasLength(2));
+    expect(find.text('Request waiting for approval'), findsOneWidget);
+
+    older.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Request waiting for approval'), findsOneWidget);
+    expect(_request, findsNothing);
+    await app.stop(tester);
+  });
+
+  testWidgets('what was read stays while no row shows it', (tester) async {
+    final app = await _App.start(tester);
+    app.wishes
+      ..found = _title(mediaId: 10)
+      ..own = _title(mediaId: 10, status: RequestStatus.declined);
+    await app.search(tester);
+    expect(app.wishes.reads, hasLength(1));
+
+    await tester.tap(find.widgetWithText(Tab, 'Series (0)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Alien'), findsNothing);
+    await tester.tap(find.widgetWithText(Tab, 'Movies (1)'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Request declined'), findsOneWidget);
+    expect(app.wishes.reads, hasLength(1));
+    await app.stop(tester);
+  });
+
+  testWidgets('a request still on its way when back is read once answered', (
+    tester,
+  ) async {
+    final app = await _App.start(tester);
+    await app.search(tester);
+    await tester.tap(_request);
+    await tester.pumpAndSettle();
+    const ref = DiscoveryRef(mediaType: DiscoveryMediaType.movie, tmdbId: 1);
+    app.wishes.sends.add((title: ref, is4k: false, sending: true));
+
+    // The server does not know of it yet. The progress bar does not settle.
+    app.app.services.navigator.router!.pop();
+    await step(tester);
+    await step(tester);
+    expect(_sending, findsOneWidget);
+    expect(_enabled(tester, _request), isFalse);
+    expect(_enabled(tester, _request4k), isFalse);
+
+    app.wishes.own = _title(mediaId: 10, status: RequestStatus.pending);
+    app.wishes.sends.add((title: ref, is4k: false, sending: false));
+    await tester.pumpAndSettle();
+
+    expect(_sending, findsNothing);
+    expect(find.text('Request waiting for approval'), findsOneWidget);
+    expect(_request, findsNothing);
+    expect(_enabled(tester, _request4k), isTrue);
+    await app.stop(tester);
+  });
+
+  testWidgets('a result stays in place when a request service answers late', (
+    tester,
+  ) async {
+    final app = await _App.start(tester, library: true);
+    final gate = Completer<void>();
+    app.wishes.searchGate = gate;
+    await typeAndWait(tester, 'alien');
+    app.films['Films']!.answer([
+      AddCandidate(
+        kind: MediaKind.movie,
+        title: 'Alien',
+        externalIds: const ExternalIds(tmdbId: 1),
+        sourceByInstance: {
+          app.filmsId!: {'tmdbId': 1},
+        },
+      ),
+    ]);
+    await step(tester);
+    expect(_request, findsNothing);
+    final poster = tester.element(find.byType(SearchPoster));
+    final name = tester.element(find.text('Alien'));
+
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(_request, findsOneWidget);
+    expect(tester.element(find.byType(SearchPoster)), same(poster));
+    expect(tester.element(find.text('Alien')), same(name));
     await app.stop(tester);
   });
 

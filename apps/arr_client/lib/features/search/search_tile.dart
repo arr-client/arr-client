@@ -103,24 +103,26 @@ class SearchTile extends StatelessWidget {
         ),
       ),
     );
-    if (requests.isEmpty) return result;
+    // A column also without requests: those that arrive later are added below,
+    // and the result is not built anew, which would lose the focus on it.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         result,
-        Padding(
-          // Under the text, beside the poster.
-          padding: EdgeInsetsDirectional.only(
-            start: margin + searchPosterSize.width + 16,
-            end: margin,
-            bottom: 8,
+        if (requests.isNotEmpty)
+          Padding(
+            // Under the text, beside the poster.
+            padding: EdgeInsetsDirectional.only(
+              start: margin + searchPosterSize.width + 16,
+              end: margin,
+              bottom: 8,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: requests,
+            ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
-            children: requests,
-          ),
-        ),
       ],
     );
   }

@@ -56,23 +56,27 @@ class _SearchRequestStatusState extends ConsumerState<SearchRequestStatus> {
   @override
   void initState() {
     super.initState();
-    _readKnown();
+    _start();
   }
 
   @override
   void didUpdateWidget(SearchRequestStatus oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _readKnown();
+    _start();
   }
 
-  /// Only a title the server has a record of can have been requested.
-  void _readKnown() {
-    if (widget.found.mediaId == null) return;
-    final key = _key;
-    // Not while the tree is being built.
-    scheduleMicrotask(() {
-      if (mounted) ref.read(searchRequestsProvider.notifier).readOnce(key);
-    });
+  // Not while the tree is being built.
+  void _start() => scheduleMicrotask(_follow);
+
+  void _follow() {
+    if (!mounted) return;
+    final notifier = ref.read(searchRequestsProvider.notifier);
+    if (widget.instance.capability(CapabilityKind.request)
+        case final requests?) {
+      notifier.follow(widget.discovery, requests);
+    }
+    // Only a title the server has a record of can have been requested.
+    if (widget.found.mediaId != null) notifier.readOnce(_key);
   }
 
   void _open(ModuleRoute route) => unawaited(
@@ -98,8 +102,10 @@ class _SearchRequestStatusState extends ConsumerState<SearchRequestStatus> {
     // Nothing is offered before it is known how a title's requests stand, and
     // nothing can be pressed while what is shown may be out of date.
     final known = read?.title != null || widget.found.mediaId == null;
-    final current = read == null ? known : !read.reading && !read.failed;
-    final reading = read == null ? !known : read.reading;
+    final failed = read?.failed ?? false;
+    final reading = (read?.reading ?? false) || (read == null && !known);
+    final sending = read?.sending ?? false;
+    final current = known && !reading && !failed && !sending;
 
     Widget? request({required bool is4k}) {
       if (requests == null ||
@@ -125,7 +131,7 @@ class _SearchRequestStatusState extends ConsumerState<SearchRequestStatus> {
             strings.searchRequestDetails(widget.instance.instance.name),
           ),
         ),
-      if (read != null && read.failed)
+      if (failed)
         TextButton(
           onPressed: () =>
               unawaited(ref.read(searchRequestsProvider.notifier).read(key)),
@@ -162,16 +168,18 @@ class _SearchRequestStatusState extends ConsumerState<SearchRequestStatus> {
                 ),
               if (status4k != null)
                 _Line(Icons.assignment_outlined, strings.search4k(status4k)),
-              if (read != null && read.failed)
+              if (failed)
                 _Line(Icons.error_outline, strings.searchRequestUnread),
             ],
           ),
         ),
-        if (reading)
+        if (reading || sending)
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: LinearProgressIndicator(
-              semanticsLabel: strings.searchRequestReading,
+              semanticsLabel: sending
+                  ? strings.searchRequestSending
+                  : strings.searchRequestReading,
             ),
           ),
         if (actions.isNotEmpty) Wrap(spacing: 8, children: actions),

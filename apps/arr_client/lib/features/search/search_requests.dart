@@ -19,7 +19,12 @@ typedef RequestKey = (DiscoveryProvider service, DiscoveryRef title);
 
 /// What has been read of a title.
 final class RequestRead {
-  const RequestRead({this.title, this.reading = false, this.failed = false});
+  const RequestRead({
+    this.title,
+    this.reading = false,
+    this.failed = false,
+    this.sending = false,
+  });
 
   /// As last read; null before a read has succeeded.
   final DiscoveryTitle? title;
@@ -29,6 +34,9 @@ final class RequestRead {
 
   /// Whether the newest read failed.
   final bool failed;
+
+  /// Whether a request for the title is on its way.
+  final bool sending;
 }
 
 /// The titles read for the search on screen.
@@ -37,23 +45,71 @@ final searchRequestsProvider =
       SearchRequests.new,
     );
 
-/// Reads titles one by one, as they are shown. Only the newest read of a title
-/// is believed.
+/// Reads titles one by one, as they are shown, and again once a request for
+/// one has been answered. Only the newest read of a title is believed.
 class SearchRequests extends Notifier<Map<RequestKey, RequestRead>> {
   final _newest = <RequestKey, int>{};
   var _reads = 0;
+  final _followed = <DiscoveryProvider, StreamSubscription<RequestSend>>{};
+
+  /// The variants of each title whose request is on its way.
+  final _sending = <RequestKey, Set<bool>>{};
 
   @override
   Map<RequestKey, RequestRead> build() {
-    // Another search reads anew.
-    ref.watch(searchProvider.select((search) => search.term));
-    _newest.clear();
+    // Another search reads anew. Listened to rather than watched, so that what
+    // is on its way is still heard of.
+    ref.listen(searchProvider.select((search) => search.term), (_, _) {
+      _newest.clear();
+      state = {
+        for (final key in _sending.keys) key: const RequestRead(sending: true),
+      };
+    });
+    ref.onDispose(_unfollow);
     return const {};
+  }
+
+  /// Hears of the requests sent for the titles of [service].
+  void follow(DiscoveryProvider service, RequestProvider requests) {
+    if (!ref.mounted) return;
+    _followed[service] ??= requests.sends.listen(
+      (send) => _sent(service, send),
+    );
+  }
+
+  /// A request has left or been answered.
+  void _sent(DiscoveryProvider service, RequestSend send) {
+    if (!ref.mounted) return;
+    final key = (service, send.title);
+    if (send.sending) {
+      (_sending[key] ??= {}).add(send.is4k);
+      final before = state[key];
+      state = {
+        ...state,
+        key: RequestRead(
+          title: before?.title,
+          reading: before?.reading ?? false,
+          failed: before?.failed ?? false,
+          sending: true,
+        ),
+      };
+    } else {
+      final variants = _sending[key]?..remove(send.is4k);
+      if (variants != null && variants.isEmpty) _sending.remove(key);
+      unawaited(read(key));
+    }
+  }
+
+  void _unfollow() {
+    for (final subscription in _followed.values) {
+      unawaited(subscription.cancel());
+    }
+    _followed.clear();
   }
 
   /// Reads [key] unless that has been done or is under way.
   void readOnce(RequestKey key) {
-    if (ref.mounted && !state.containsKey(key)) unawaited(read(key));
+    if (ref.mounted && !_newest.containsKey(key)) unawaited(read(key));
   }
 
   /// Reads [key] again; what was read before stays meanwhile.
@@ -61,14 +117,28 @@ class SearchRequests extends Notifier<Map<RequestKey, RequestRead>> {
     if (!ref.mounted) return;
     final number = _newest[key] = ++_reads;
     final before = state[key]?.title;
-    state = {...state, key: RequestRead(title: before, reading: true)};
+    state = {
+      ...state,
+      key: RequestRead(
+        title: before,
+        reading: true,
+        sending: _sending.containsKey(key),
+      ),
+    };
     final answer = await _detail(key);
     if (!ref.mounted || _newest[key] != number) return;
     state = {
       ...state,
       key: switch (answer) {
-        Ok(:final value) => RequestRead(title: value),
-        Err() => RequestRead(title: before, failed: true),
+        Ok(:final value) => RequestRead(
+          title: value,
+          sending: _sending.containsKey(key),
+        ),
+        Err() => RequestRead(
+          title: before,
+          failed: true,
+          sending: _sending.containsKey(key),
+        ),
       },
     };
   }

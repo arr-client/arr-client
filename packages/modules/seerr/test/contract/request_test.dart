@@ -3,6 +3,7 @@
 
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:seerr/seerr_module.dart';
 
 import 'support.dart';
 
@@ -154,6 +155,45 @@ void main() {
         await refused(unsent(const OutcomeUnknown())),
         isA<OutcomeUnknown>(),
       );
+    });
+  });
+
+  group('sends', () {
+    const ref = DiscoveryRef(mediaType: DiscoveryMediaType.movie, tmdbId: 19);
+
+    test('tells of a request as it leaves and once answered', () async {
+      // As the app and the module's screens do: two providers of one
+      // connection.
+      final module = SeerrModule();
+      final context = contextOf(FakeSeerr());
+      final listened = module.capability<RequestProvider>(context)!;
+      final sender = module.capability<RequestProvider>(context)!;
+      final heard = <RequestSend>[];
+      final subscription = listened.sends.listen(heard.add);
+
+      await sender.request(title(), is4k: true);
+      await pumpEventQueue();
+
+      expect(heard, [
+        (title: ref, is4k: true, sending: true),
+        (title: ref, is4k: true, sending: false),
+      ]);
+      await subscription.cancel();
+    });
+
+    test('says nothing where nothing is sent', () async {
+      final provider = requests(FakeSeerr());
+      final heard = <RequestSend>[];
+      final subscription = provider.sends.listen(heard.add);
+
+      await provider.request(
+        title(type: DiscoveryMediaType.series),
+        is4k: false,
+      );
+      await pumpEventQueue();
+
+      expect(heard, isEmpty);
+      await subscription.cancel();
     });
   });
 
