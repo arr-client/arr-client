@@ -9,6 +9,7 @@ import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/calendar/today.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -224,6 +225,38 @@ Future<void> _answer(WidgetTester tester) async {
 
 Finder _tile(String title) => find.widgetWithText(ListTile, title);
 
+/// What Android sends while the user swipes back (predictive back).
+Future<void> _backGesture(
+  WidgetTester tester,
+  String method, [
+  double? progress,
+]) async {
+  await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+    'flutter/backgesture',
+    const StandardMethodCodec().encodeMethodCall(
+      MethodCall(
+        method,
+        progress == null
+            ? null
+            : {
+                'touchOffset': [5 + 300 * progress, 300.0],
+                'progress': progress,
+                'swipeEdge': 0,
+              },
+      ),
+    ),
+    (_) {},
+  );
+  await tester.pump();
+}
+
+/// A swipe back that has begun and shows what is underneath.
+Future<void> _swipe(WidgetTester tester) async {
+  await _backGesture(tester, 'startBackGesture', 0);
+  await _backGesture(tester, 'updateBackGestureProgress', 0.5);
+  await _answer(tester);
+}
+
 void main() {
   testWidgets('shows the user their own requests and how they stand', (
     tester,
@@ -394,6 +427,99 @@ void main() {
       await app.stop(tester);
     });
   }
+
+  for (final (away, name) in const [
+    (Duration(seconds: 1), 'at once'),
+    (Duration(seconds: 11), 'after a while'),
+  ]) {
+    for (final way in ['Arrival', 'See all requests']) {
+      testWidgets('reads on the way back $name from $way, not on a swipe that '
+          'is cancelled', (tester) async {
+        var now = DateTime(2026, 5, 4, 12);
+        final module = _Module('wishes', _approver);
+        final server = module.server('Wishes')
+          ..requests = [_request(1)]
+          ..titles[101] = 'Arrival';
+        final app = await _pump(tester, [(module, 'Wishes')], clock: () => now);
+        final reads = server.reads.length;
+
+        await tester.tap(find.text(way));
+        await _answer(tester);
+        now = now.add(away);
+        await _swipe(tester);
+        // Home shows underneath, and the user has not left the screen.
+        expect(_tile('Arrival'), findsOneWidget);
+        await _backGesture(tester, 'cancelBackGesture');
+        await _answer(tester);
+        expect(find.text('Requests of Wishes'), findsOneWidget);
+        expect(server.reads, hasLength(reads));
+
+        // Decided there, which nothing tells Home of.
+        server.requests = [];
+        await tester.pageBack();
+        await _answer(tester);
+        expect(server.reads, hasLength(reads + 1));
+        expect(
+          find.text('No requests are waiting for approval.'),
+          findsOneWidget,
+        );
+
+        await app.stop(tester);
+      });
+    }
+
+    testWidgets('reads once after a swipe back $name', (tester) async {
+      var now = DateTime(2026, 5, 4, 12);
+      final module = _Module('wishes', _approver);
+      final server = module.server('Wishes')
+        ..requests = [_request(1)]
+        ..titles[101] = 'Arrival';
+      final app = await _pump(tester, [(module, 'Wishes')], clock: () => now);
+      final reads = server.reads.length;
+
+      await tester.tap(_tile('Arrival'));
+      await _answer(tester);
+      now = now.add(away);
+      server.requests = [];
+      await _swipe(tester);
+      expect(server.reads, hasLength(reads));
+      await _backGesture(tester, 'commitBackGesture');
+      await _answer(tester);
+
+      expect(find.text('Requests of Wishes'), findsNothing);
+      expect(server.reads, hasLength(reads + 1));
+      expect(
+        find.text('No requests are waiting for approval.'),
+        findsOneWidget,
+      );
+
+      await app.stop(tester);
+    });
+  }
+
+  testWidgets('reads on the way back from a screen left at once', (
+    tester,
+  ) async {
+    final module = _Module('wishes', _approver);
+    final server = module.server('Wishes')
+      ..requests = [_request(1)]
+      ..titles[101] = 'Arrival';
+    final app = await _pump(tester, [(module, 'Wishes')]);
+    final reads = server.reads.length;
+
+    // Back before the screen has covered Home.
+    await tester.tap(_tile('Arrival'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 20));
+    server.requests = [];
+    unawaited(tester.binding.handlePopRoute());
+    await _answer(tester);
+
+    expect(server.reads, hasLength(reads + 1));
+    expect(find.text('No requests are waiting for approval.'), findsOneWidget);
+
+    await app.stop(tester);
+  });
 
   testWidgets('moves a service when what its identity may do changes', (
     tester,

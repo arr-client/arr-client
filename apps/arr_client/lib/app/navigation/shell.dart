@@ -9,6 +9,28 @@ import 'destinations.dart';
 /// From this width on, a navigation rail replaces the bottom bar.
 const railBreakpoint = 600.0;
 
+/// Tells the screens of the destinations whether a page or dialog covers the
+/// frame they are in. Their own routes stay current under one.
+class ShellCurrent extends InheritedWidget {
+  const ShellCurrent({
+    required this.isCurrent,
+    required super.child,
+    super.key,
+  });
+
+  /// Whether nothing covers the frame.
+  final bool isCurrent;
+
+  /// True outside the frame, where a screen's own route says it.
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ShellCurrent>()?.isCurrent ??
+      true;
+
+  @override
+  bool updateShouldNotify(ShellCurrent oldWidget) =>
+      isCurrent != oldWidget.isCurrent;
+}
+
 /// The frame around the primary destinations: a bottom bar or a rail with those
 /// the active profile offers.
 class AppShell extends ConsumerWidget {
@@ -83,7 +105,7 @@ class AppShell extends ConsumerWidget {
               builder: (context) => MediaQuery.removePadding(
                 context: context,
                 removeLeft: wide,
-                child: shell,
+                child: ShellCurrent(isCurrent: onTop, child: shell),
               ),
             ),
           ),
