@@ -1,5 +1,9 @@
-/// The titles the discover screen lists.
+/// The titles the discover screen lists, and how their requests stand. A list
+/// says only whether a title is there; its requests are read from the title's
+/// own record.
 library;
+
+import 'dart:async';
 
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +13,29 @@ import 'title_news.dart';
 
 /// What is listed: the titles matching [term], or else those of [category].
 typedef DiscoverQuery = ({DiscoveryCategory category, String term});
+
+/// What has been read of one title of the list.
+final class TitleRead {
+  /// Creates a [TitleRead].
+  const TitleRead({
+    this.title,
+    this.reading = false,
+    this.failure,
+    this.sending = false,
+  });
+
+  /// As last read; null before a read has succeeded.
+  final DiscoveryTitle? title;
+
+  /// Whether a read is under way.
+  final bool reading;
+
+  /// Why the newest read failed.
+  final ServiceFailure? failure;
+
+  /// Whether a request for the title is on its way.
+  final bool sending;
+}
 
 /// What is known of the list asked for.
 final class DiscoverState {
@@ -24,6 +51,7 @@ final class DiscoverState {
     this.loading = false,
     this.loadingMore = false,
     this.moreFailure,
+    this.reads = const {},
   });
 
   /// What was asked for.
@@ -56,6 +84,9 @@ final class DiscoverState {
   /// Why a further page could not be read.
   final ServiceFailure? moreFailure;
 
+  /// The titles read one by one since the list was.
+  final Map<DiscoveryRef, TitleRead> reads;
+
   /// This list with what is given changed. The failures and the flags are not
   /// carried over.
   DiscoverState _with({
@@ -67,6 +98,7 @@ final class DiscoverState {
     bool loading = false,
     bool loadingMore = false,
     ServiceFailure? moreFailure,
+    Map<DiscoveryRef, TitleRead>? reads,
   }) => DiscoverState(
     query: query,
     listing: listing,
@@ -78,6 +110,7 @@ final class DiscoverState {
     loading: loading,
     loadingMore: loadingMore,
     moreFailure: moreFailure,
+    reads: reads ?? this.reads,
   );
 }
 
@@ -87,8 +120,9 @@ final discoverProvider = NotifierProvider.autoDispose
       DiscoverController.new,
     );
 
-/// Reads the list asked for, a page at a time. Only the newest read is
-/// believed.
+/// Reads the list asked for, a page at a time, and its titles one by one, as
+/// they are shown, and again once a request for one has been answered. Only the
+/// newest read of the list, and of each title, is believed.
 final class DiscoverController extends Notifier<DiscoverState> {
   /// For [source].
   DiscoverController(this.source);
@@ -99,11 +133,20 @@ final class DiscoverController extends Notifier<DiscoverState> {
   // Counts the reads of a first page.
   var _load = 0;
 
+  // The newest read of each title of this list that has been read.
+  final _newest = <DiscoveryRef, int>{};
+  var _reads = 0;
+
+  // The variants of each title whose request is on its way.
+  final _sending = <DiscoveryRef, Set<bool>>{};
+
   @override
   DiscoverState build() {
     ref.listen(readTitleProvider(source), (_, title) {
-      if (title != null) _replace(title);
+      if (title != null) _opened(title);
     });
+    final sends = source.requests.sends.listen(_sent);
+    ref.onDispose(() => unawaited(sends.cancel()));
     // Not at once: there is no state to change until this returns.
     Future.microtask(refresh);
     return DiscoverState(
@@ -116,7 +159,12 @@ final class DiscoverController extends Notifier<DiscoverState> {
   /// Lists what [query] names. What is listed already is left as it is.
   Future<void> show(DiscoverQuery query) async {
     if (query == state.query) return;
-    state = DiscoverState(query: query, listing: Object(), loading: true);
+    state = DiscoverState(
+      query: query,
+      listing: Object(),
+      loading: true,
+      reads: _dropReads(),
+    );
     await refresh();
   }
 
@@ -133,6 +181,7 @@ final class DiscoverController extends Notifier<DiscoverState> {
         page: value.page,
         hasMore: value.hasMore,
         fetchedAt: DateTime.now(),
+        reads: _dropReads(),
       ),
       Err(:final error) => state._with(failure: error),
     };
@@ -171,19 +220,92 @@ final class DiscoverController extends Notifier<DiscoverState> {
     }
   }
 
-  // Shows [title] as its own page has just read it.
-  void _replace(DiscoveryTitle title) {
-    final items = state.items;
-    if (items == null) return;
+  /// Reads [wanted] unless that has been done, or is under way, for this list.
+  void readOnce(DiscoveryRef wanted) {
+    if (ref.mounted && !_newest.containsKey(wanted)) unawaited(read(wanted));
+  }
+
+  /// Reads [wanted] again; what was read before stays meanwhile.
+  Future<void> read(DiscoveryRef wanted) async {
+    if (!ref.mounted) return;
+    final number = _newest[wanted] = ++_reads;
+    final before = state.reads[wanted]?.title;
+    _put(wanted, title: before, reading: true);
+    final answer = await source.guard(() => source.discovery.detail(wanted));
+    if (!ref.mounted || _newest[wanted] != number) return;
+    switch (answer) {
+      case Ok(:final value):
+        _put(wanted, title: value);
+      case Err(:final error):
+        _put(wanted, title: before, failure: error);
+    }
+  }
+
+  // The title's own page has just read it, which is newer than a read under way.
+  void _opened(DiscoveryTitle title) {
+    final wanted = _refOf(title);
+    if (!_lists(wanted)) return;
+    _newest[wanted] = ++_reads;
+    _put(wanted, title: title);
+  }
+
+  // A request has left or been answered.
+  void _sent(RequestSend send) {
+    if (!ref.mounted) return;
+    final wanted = send.title;
+    if (send.sending) {
+      (_sending[wanted] ??= {}).add(send.is4k);
+    } else {
+      final variants = _sending[wanted]?..remove(send.is4k);
+      if (variants != null && variants.isEmpty) _sending.remove(wanted);
+      // Whatever the answer, the title may now have a request.
+      if (_lists(wanted)) {
+        unawaited(read(wanted));
+        return;
+      }
+    }
+    final before = state.reads[wanted];
+    _put(
+      wanted,
+      title: before?.title,
+      reading: before?.reading ?? false,
+      failure: before?.failure,
+    );
+  }
+
+  bool _lists(DiscoveryRef wanted) =>
+      state.items?.any((item) => _refOf(item) == wanted) ?? false;
+
+  void _put(
+    DiscoveryRef wanted, {
+    DiscoveryTitle? title,
+    bool reading = false,
+    ServiceFailure? failure,
+  }) {
     state = state._with(
-      items: List.unmodifiable([
-        for (final item in items) _refOf(item) == _refOf(title) ? title : item,
-      ]),
+      reads: Map.unmodifiable({
+        ...state.reads,
+        wanted: TitleRead(
+          title: title,
+          reading: reading,
+          failure: failure,
+          sending: _sending.containsKey(wanted),
+        ),
+      }),
       failure: state.failure,
       loading: state.loading,
       loadingMore: state.loadingMore,
       moreFailure: state.moreFailure,
     );
+  }
+
+  // Another list is read anew; what is on its way is still shown as that.
+  Map<DiscoveryRef, TitleRead> _dropReads() {
+    _newest.clear();
+    return Map.unmodifiable({
+      for (final wanted in _sending.keys)
+        wanted: const TitleRead(sending: true),
+    });
   }
 
   ServiceResult<ResultPage<DiscoveryTitle>> _read(int page) {
