@@ -65,6 +65,13 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ),
               const Divider(),
+              ListTile(
+                contentPadding: padding,
+                leading: const Icon(Icons.notifications_outlined),
+                title: Text(strings.notificationSettings),
+                subtitle: Text(strings.notificationSettingsSummary),
+                onTap: () => context.go(notificationSettingsLocation),
+              ),
               ThirdPartyArtworkTile(contentPadding: padding),
               ClearCacheTile(contentPadding: padding),
               ListTile(

@@ -59,7 +59,8 @@ final class NotificationService {
   /// Whether the user lets the app show notifications.
   Future<bool> allowed() => _device.allowed();
 
-  /// Asks for that, which only subscribing should do: they are off until then.
+  /// Asks for that, which only a subscription should lead to: they are off until
+  /// then.
   Future<bool> requestPermission() => _device.requestPermission();
 
   /// The system's notification settings of the app.

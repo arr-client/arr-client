@@ -82,6 +82,24 @@ class NotificationEngine {
     };
   }
 
+  /// The events the user has enabled, by instance id; an instance without any
+  /// is left out. Now and after every change that is made through this
+  /// database.
+  Stream<Map<String, Set<NotificationEventType>>> watchSubscriptions() {
+    final query = _database.select(_database.notificationSubscriptions)
+      ..where((row) => row.enabled.equals(true));
+    return query.watch().map((rows) {
+      final types = NotificationEventType.values.asNameMap();
+      final subscriptions = <String, Set<NotificationEventType>>{};
+      for (final row in rows) {
+        if (types[row.eventType] case final type?) {
+          (subscriptions[row.instanceId] ??= {}).add(type);
+        }
+      }
+      return subscriptions;
+    });
+  }
+
   /// Whether there is anything to check: an event is enabled for an enabled
   /// instance of the active profile. Now and after every change that is made
   /// through this database.

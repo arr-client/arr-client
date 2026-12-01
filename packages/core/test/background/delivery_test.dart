@@ -428,6 +428,33 @@ void main() {
     expect(seen, [for (var i = 0; i < seen.length; i++) i.isOdd]);
   });
 
+  test('says which events are on, as that changes', () async {
+    final seen = <Map<String, Set<NotificationEventType>>>[];
+    final watch = world.engine.watchSubscriptions().listen(seen.add);
+    addTearDown(watch.cancel);
+    Future<void> becomes(Map<String, Set<NotificationEventType>> value) async {
+      while (seen.isEmpty || !equals(value).matches(seen.last, {})) {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
+    }
+
+    await becomes({});
+    await world.engine.subscribe(world.active(id), _imported);
+    await becomes({
+      id: {_imported},
+    });
+    await world.engine.subscribe(world.active(id), _health);
+    await becomes({
+      id: {_imported, _health},
+    });
+    await world.engine.unsubscribe(id, _imported);
+    await becomes({
+      id: {_health},
+    });
+    await world.engine.unsubscribe(id, _health);
+    await becomes({});
+  });
+
   group('profiles', () {
     late String away;
     late FakeServer cabin;
