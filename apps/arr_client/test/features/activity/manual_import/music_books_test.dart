@@ -662,6 +662,34 @@ void main() {
     await app.stop(tester);
   });
 
+  testWidgets('drops a count of a book\'s files that began before a reload', (
+    tester,
+  ) async {
+    await start(tester, MediaKind.author);
+    final gate = Completer<void>();
+    // None yet when first asked: taken late, that would hide what is deleted.
+    module.films
+      ..bookFiles[7] = 0
+      ..filesGate = gate;
+    queue.files = [candidate('novel.epub', match: module.ref(1), bookId: 7)];
+    await open(tester);
+
+    module.films
+      ..filesGate = null
+      ..bookFiles[7] = 2;
+    await tap(tester, find.byTooltip('Reload the files'));
+    const note = 'This book has 2 files now, which the import deletes.';
+    expect(find.text(note), findsOneWidget);
+    gate.complete();
+    await step(tester);
+
+    expect(find.text(note), findsOneWidget);
+    await tap(tester, find.text('novel.epub'));
+    await tap(tester, button('Import 1 file'));
+    expect(inConfirmation(note), findsOneWidget);
+    await app.stop(tester);
+  });
+
   testWidgets('does not import a book whose files cannot be read', (
     tester,
   ) async {

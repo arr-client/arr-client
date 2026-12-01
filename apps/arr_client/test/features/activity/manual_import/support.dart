@@ -170,15 +170,20 @@ class FakeEpisodes extends FakeLibrary {
   /// Fails reading files while set.
   ServiceFailure? filesFailure;
 
+  /// Holds back the answer to a read of files while set, with what was there
+  /// when it was asked.
+  Completer<void>? filesGate;
+
   @override
-  ServiceResult<List<MediaFile>> files(ItemRef ref) async =>
-      switch (filesFailure) {
-        final failure? => Err(failure),
-        null => Ok([
-          for (var i = 0; i < (bookFiles[ref.remoteId] ?? 0); i++)
-            MediaFile(id: i + 1, path: '/books/$i.epub', size: 1),
-        ]),
-      };
+  ServiceResult<List<MediaFile>> files(ItemRef ref) async {
+    if (filesFailure case final failure?) return Err(failure);
+    final held = [
+      for (var i = 0; i < (bookFiles[ref.remoteId] ?? 0); i++)
+        MediaFile(id: i + 1, path: '/books/$i.epub', size: 1),
+    ];
+    await filesGate?.future;
+    return Ok(held);
+  }
 }
 
 /// A service with a queue, a library and commands, for one instance.
