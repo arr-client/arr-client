@@ -11,6 +11,7 @@ import '../src/l10n/generated/app_localizations.dart';
 import 'composition.dart';
 import 'dynamic_color_support.dart';
 import 'localization.dart';
+import 'lock/lock_gate.dart';
 import 'navigation/router.dart';
 import 'providers.dart';
 import 'slots/detail_refresh.dart';
@@ -41,8 +42,12 @@ class _ArrClientAppState extends State<ArrClientApp> {
     );
   }
 
-  /// Opens what a tapped notification is about above what is shown.
-  void _openNotification(String location) {
+  /// Opens what a tapped notification is about above what is shown, once the
+  /// app is unlocked.
+  void _openNotification(String location) => unawaited(_openUnlocked(location));
+
+  Future<void> _openUnlocked(String location) async {
+    await widget.services.lock.unlocked;
     // After a frame, as the router may not have its first page yet.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(_router.push<void>(location));
@@ -86,14 +91,18 @@ class _ArrClientAppState extends State<ArrClientApp> {
               localizationsDelegates: appLocalizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               routerConfig: _router,
-              // Above the navigator, so that every screen is told.
-              builder: (context, child) => ThirdPartyArtworkScope(
-                allowed: preferences.loadThirdPartyArtwork,
-                child: DetailSlotScope(
-                  builder: buildDetailSlot,
-                  onRefresh: (item) =>
-                      ref.read(detailRefreshProvider(item).notifier).ask(),
-                  child: ListDetailBackScope(child: child!),
+              // Above the navigator, so that every screen is told, and app
+              // lock covers all of them.
+              builder: (context, child) => LockGate(
+                lock: widget.services.lock,
+                child: ThirdPartyArtworkScope(
+                  allowed: preferences.loadThirdPartyArtwork,
+                  child: DetailSlotScope(
+                    builder: buildDetailSlot,
+                    onRefresh: (item) =>
+                        ref.read(detailRefreshProvider(item).notifier).ask(),
+                    child: ListDetailBackScope(child: child!),
+                  ),
                 ),
               ),
             ),

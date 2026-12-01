@@ -10,9 +10,11 @@ import 'package:arr_client/app/app.dart';
 import 'package:arr_client/app/background/device_notifications.dart';
 import 'package:arr_client/app/background/periodic_check.dart';
 import 'package:arr_client/app/composition.dart';
+import 'package:arr_client/app/lock/device_lock.dart';
 import 'package:arr_client/app/platform/text_sharer.dart';
 import 'package:arr_client/features/settings/backup/setup_documents.dart';
 import 'package:core/core.dart';
+import 'package:drift/drift.dart' show QueryExecutor;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -56,6 +58,47 @@ class FakeSharer implements TextSharer {
   }
 }
 
+/// A device whose answers a test gives.
+class FakeDeviceLock implements DeviceLock {
+  /// The words of every authentication asked for.
+  final asked = <LockPrompt>[];
+
+  /// What the next authentication answers; null waits for [answer].
+  LockAnswer? next;
+
+  Completer<LockAnswer>? _asking;
+
+  /// How long the app was away, whenever asked.
+  Duration? away = Duration.zero;
+
+  /// Whether the window is protected, as at the start of the app.
+  var protected = true;
+
+  var uncovered = 0;
+  var left = 0;
+
+  void answer(LockAnswer answer) => _asking!.complete(answer);
+
+  @override
+  Future<LockAnswer> authenticate(LockPrompt prompt) {
+    asked.add(prompt);
+    if (next case final answer?) return Future.value(answer);
+    return (_asking = Completer()).future;
+  }
+
+  @override
+  Future<void> protect({required bool on}) async => protected = on;
+
+  @override
+  Future<Duration?> awayFor() async => away;
+
+  @override
+  Future<void> uncover() async => uncovered++;
+
+  @override
+  Future<void> leave() async => left++;
+}
+
 /// Setup files kept in memory instead of where the user puts them.
 class FakeDocuments implements SetupDocuments {
   /// What was saved, by name.
@@ -81,8 +124,12 @@ class FakeDocuments implements SetupDocuments {
     return accepts;
   }
 
+  /// An open under way waits for this, as while the user chooses.
+  Completer<void>? opening;
+
   @override
   Future<Uint8List?> open() async {
+    await opening?.future;
     if (failure case final failure?) throw failure;
     return chosen;
   }
@@ -295,7 +342,13 @@ final downloads = FakeModule(
 
 /// A running app without a device.
 class TestApp {
-  TestApp._(this.services, this.sharer, this.documents, this.secrets);
+  TestApp._(
+    this.services,
+    this.sharer,
+    this.documents,
+    this.secrets,
+    this.deviceLock,
+  );
 
   final AppServices services;
 
@@ -305,6 +358,8 @@ class TestApp {
 
   final MemorySecrets secrets;
 
+  final FakeDeviceLock deviceLock;
+
   static Future<TestApp> start(
     WidgetTester tester, {
     Iterable<ServiceModule>? modules,
@@ -312,14 +367,18 @@ class TestApp {
     Future<Directory> Function()? cacheDirectory,
     DeviceNotifications notifications = const NoNotifications(),
     PeriodicCheck periodicCheck = const NoPeriodicCheck(),
+    FakeDeviceLock? deviceLock,
+    QueryExecutor? database,
   }) async {
     final sharer = FakeSharer();
     final documents = FakeDocuments();
     final secrets = MemorySecrets();
+    final lock = deviceLock ?? FakeDeviceLock();
     final services = await AppServices.start(
       sharer: sharer,
       documents: documents,
-      database: NativeDatabase.memory(),
+      database: database ?? NativeDatabase.memory(),
+      deviceLock: lock,
       secrets: secrets,
       connectivity: FakeConnectivity(),
       localNetwork: localNetwork ?? FakePermission(),
@@ -329,7 +388,7 @@ class TestApp {
       notifications: notifications,
       periodicCheck: periodicCheck,
     );
-    return TestApp._(services, sharer, documents, secrets);
+    return TestApp._(services, sharer, documents, secrets, lock);
   }
 
   Future<String> get activeProfile async =>
@@ -363,8 +422,11 @@ class TestApp {
     return (added as Ok<Instance, RuleViolation>).value.id;
   }
 
+  /// The app's root widget.
+  Widget get widget => ArrClientApp(services: services);
+
   Future<void> pump(WidgetTester tester) async {
-    await tester.pumpWidget(ArrClientApp(services: services));
+    await tester.pumpWidget(widget);
     await tester.pumpAndSettle();
   }
 

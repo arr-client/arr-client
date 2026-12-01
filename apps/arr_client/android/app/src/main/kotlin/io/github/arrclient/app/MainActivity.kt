@@ -1,17 +1,36 @@
 package io.github.arrclient.app
 
 import android.content.Intent
-import io.flutter.embedding.android.FlutterActivity
+import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivityLaunchConfigs.BackgroundMode
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity() {
+// A FragmentActivity, which the system's authentication dialog needs.
+class MainActivity : FlutterFragmentActivity() {
     private var documents: SetupDocuments? = null
+    private val lock = AppLockWindow(this)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // Secure before the first frame; Dart takes it off if app lock is not on.
+        lock.secure()
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun onStart() {
+        lock.onStart()
+        super.onStart()
+    }
+
+    override fun onStop() {
+        lock.onStop()
+        super.onStop()
+    }
 
     // The activity is exported, so another app can start it with extras of its choosing. Neither a
-    // route to open nor a window mode is taken from them: the app takes no links from outside
-    // (research R19), and a window mode that Flutter does not know stops the app from starting.
+    // route to open nor a transparent window, which would draw Flutter above the lock's cover, is
+    // taken from them.
     override fun getInitialRoute(): String? = null
 
     override fun getBackgroundMode(): BackgroundMode = BackgroundMode.opaque
@@ -20,10 +39,7 @@ class MainActivity : FlutterActivity() {
     // engine, and its memory and threads, behind each time the app is started and closed.
     override fun shouldDestroyEngineWithHost(): Boolean = true
 
-    // Nor whether state is restored, which the app does not use, and which this extra could switch.
-    override fun shouldRestoreAndSaveState(): Boolean = true
-
-    @Deprecated("FlutterActivity has no activity result API")
+    @Deprecated("FlutterFragmentActivity passes results on to plugins this way")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (documents?.onActivityResult(requestCode, resultCode, data) == true) return
         // Those of plugins.
@@ -32,6 +48,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        lock.attach(flutterEngine.dartExecutor.binaryMessenger)
         documents = SetupDocuments(this, flutterEngine.dartExecutor.binaryMessenger)
         // SystemTextSharer in lib/app/platform/text_sharer.dart.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "io.github.arrclient.app/share")
