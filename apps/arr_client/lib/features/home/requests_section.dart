@@ -8,6 +8,7 @@ import 'package:ui/ui.dart';
 
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
+import 'home_freshness.dart';
 import 'home_section.dart';
 import 'requests_data.dart';
 
@@ -33,12 +34,10 @@ class RequestsSection extends ConsumerWidget {
       (answer) => answer.value!,
     );
 
-    // Reads again on the way back: a request may have been changed there.
-    Future<void> open(String instanceId, String location) async {
-      await context.push<void>(location);
-      if (context.mounted) {
-        await ref.read(provider.notifier).reload(instanceId: instanceId);
-      }
+    // Read again on the way back: a request may have been changed there.
+    void open(String instanceId, String location) {
+      HomeFreshness.readRequestsOnReturn(context, which, instanceId);
+      unawaited(context.push<void>(location));
     }
 
     ModuleRoute? listRoute(String instanceId) => scope
@@ -77,7 +76,7 @@ class RequestsSection extends ConsumerWidget {
             service: answers.length > 1 ? answer.name : null,
             onTap: route == null
                 ? null
-                : () => unawaited(open(answer.instanceId, route.location)),
+                : () => open(answer.instanceId, route.location),
           ),
         );
       }
@@ -108,8 +107,7 @@ class RequestsSection extends ConsumerWidget {
               label: answers.length > 1
                   ? strings.homeAllRequestsIn(answer.name)
                   : strings.homeAllRequests,
-              onPressed: () =>
-                  unawaited(open(answer.instanceId, route.location)),
+              onPressed: () => open(answer.instanceId, route.location),
             ),
       ],
     );

@@ -7,6 +7,7 @@ import '../activity/queue/queue_controller.dart';
 import '../calendar/on_shown.dart';
 import '../calendar/today.dart';
 import 'refresh_home.dart';
+import 'requests_data.dart';
 
 /// The least time between two reads that coming back to Home causes.
 const homeReturnInterval = Duration(seconds: 10);
@@ -18,6 +19,18 @@ class HomeFreshness extends ConsumerStatefulWidget {
   const HomeFreshness({required this.child, super.key});
 
   final Widget child;
+
+  /// Has [instanceId]'s requests of [which] read again when the user comes back
+  /// to Home, as before leaving for a screen that may change them. Where coming
+  /// back reads all of Home, that is the one read. [context] is below Home's.
+  static void readRequestsOnReturn(
+    BuildContext context,
+    HomeRequests which,
+    String instanceId,
+  ) => context.findAncestorStateOfType<_HomeFreshnessState>()?._left.add((
+    which: which,
+    instanceId: instanceId,
+  ));
 
   @override
   ConsumerState<HomeFreshness> createState() => _HomeFreshnessState();
@@ -33,6 +46,9 @@ class _HomeFreshnessState extends ConsumerState<HomeFreshness> {
   /// once more afterwards, so that at most one such read of each is under way.
   final _reading = <String>{};
   final _again = <String>{};
+
+  /// What was asked to be read on the way back.
+  final _left = <({HomeRequests which, String instanceId})>{};
 
   @override
   void initState() {
@@ -73,16 +89,32 @@ class _HomeFreshnessState extends ConsumerState<HomeFreshness> {
   }
 
   void _shown({required bool first}) {
+    final left = {..._left};
+    _left.clear();
     final now = ref.read(clockProvider)();
     // The first time, everything is being read anyway. A clock set back must
     // not stop the reading.
     final last = _readAt;
-    if (last != null && now.difference(last).abs() < homeReturnInterval) return;
+    if (last != null && now.difference(last).abs() < homeReturnInterval) {
+      if (left.isNotEmpty) scheduleMicrotask(() => _readRequests(left));
+      return;
+    }
     _readAt = now;
     if (first) return;
     scheduleMicrotask(() {
       if (mounted) unawaited(reloadHome(ref));
     });
+  }
+
+  void _readRequests(Set<({HomeRequests which, String instanceId})> left) {
+    if (!mounted) return;
+    for (final (:which, :instanceId) in left) {
+      unawaited(
+        ref
+            .read(homeRequestsProvider(which).notifier)
+            .reload(instanceId: instanceId),
+      );
+    }
   }
 
   @override

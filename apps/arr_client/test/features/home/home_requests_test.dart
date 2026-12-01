@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:arr_client/app/localization.dart';
 import 'package:arr_client/app/navigation/router.dart';
 import 'package:arr_client/app/providers.dart';
+import 'package:arr_client/features/calendar/today.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -169,12 +170,15 @@ Future<TestApp> _pump(
   List<(_Module, String)> instances, {
   Size size = const Size(400, 3000),
   double textScale = 1,
+  DateTime Function()? clock,
+  List<_Module> also = const [],
 }) async {
   tester.view
     ..physicalSize = size
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final modules = {for (final (module, _) in instances) module};
+  // [also] are modules whose instances the test adds itself.
+  final modules = {for (final (module, _) in instances) module, ...also};
   addTearDown(() {
     for (final module in modules) {
       for (final server in module.servers.values) {
@@ -190,7 +194,10 @@ Future<TestApp> _pump(
   addTearDown(router.dispose);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [appServicesProvider.overrideWithValue(app.services)],
+      overrides: [
+        appServicesProvider.overrideWithValue(app.services),
+        if (clock != null) clockProvider.overrideWithValue(clock),
+      ],
       retry: (_, _) => null,
       child: MaterialApp.router(
         theme: ArrTheme.light(),
@@ -355,6 +362,143 @@ void main() {
     await _answer(tester);
     expect(find.text('Retry'), findsNothing);
     expect(admin.server('Family').reads, hasLength(family));
+
+    await app.stop(tester);
+  });
+
+  for (final (away, name) in const [
+    (Duration(seconds: 1), 'at once'),
+    (Duration(seconds: 11), 'after a while'),
+  ]) {
+    testWidgets('reads once on the way back $name', (tester) async {
+      var now = DateTime(2026, 5, 4, 12);
+      final module = _Module('wishes', _approver);
+      final server = module.server('Wishes')
+        ..requests = [_request(1)]
+        ..titles[101] = 'Arrival';
+      final app = await _pump(tester, [(module, 'Wishes')], clock: () => now);
+
+      for (final way in ['Arrival', 'See all requests']) {
+        final reads = server.reads.length;
+        await tester.tap(find.text(way));
+        await _answer(tester);
+        expect(find.text('Requests of Wishes'), findsOneWidget);
+        expect(server.reads, hasLength(reads));
+
+        now = now.add(away);
+        await tester.pageBack();
+        await _answer(tester);
+        expect(server.reads, hasLength(reads + 1), reason: way);
+      }
+
+      await app.stop(tester);
+    });
+  }
+
+  testWidgets('moves a service when what its identity may do changes', (
+    tester,
+  ) async {
+    final module = _Module('wishes', _requester);
+    final server = module.server('Wishes')
+      ..requests = [_request(1)]
+      ..titles[101] = 'Arrival';
+    final app = await _pump(tester, [(module, 'Wishes')]);
+    expect(find.text('Your requests'), findsOneWidget);
+
+    // As a later probe finds it, with the instance otherwise as it was.
+    Future<void> probed(Set<ServicePermission> permissions) async {
+      final id = app.services.registry.scope!.instances.single.instance.id;
+      final access = await app.services.profiles.instanceWithCredential(id);
+      await app.services.profiles.recordProbe(
+        access!,
+        ProbeSnapshot(
+          product: module.id,
+          version: '1',
+          capabilities: module.offers,
+          permissions: permissions,
+        ),
+      );
+      await app.services.registry.refresh();
+      await _answer(tester);
+    }
+
+    await probed(_approver);
+    expect(find.text('Requests to approve'), findsOneWidget);
+    expect(find.text('Your requests'), findsNothing);
+    expect(server.reads.last, (pendingOnly: true, ownOnly: false));
+    expect(_tile('Arrival'), findsOneWidget);
+
+    await probed(_requester);
+    expect(find.text('Your requests'), findsOneWidget);
+    expect(find.text('Requests to approve'), findsNothing);
+    expect(server.reads.last, (pendingOnly: false, ownOnly: true));
+
+    await app.stop(tester);
+  });
+
+  testWidgets('reads a title anew after its instance is edited', (
+    tester,
+  ) async {
+    final module = _Module('wishes', _requester);
+    final server = module.server('Wishes')
+      ..requests = [_request(1)]
+      ..titles[101] = 'Arrival';
+    final app = await _pump(tester, [(module, 'Wishes')]);
+    expect(_tile('Arrival'), findsOneWidget);
+
+    // As if the instance now pointed at another server.
+    server.titles[101] = 'Dune';
+    final id = app.services.registry.scope!.instances.single.instance.id;
+    await app.services.profiles.updateInstance(
+      id,
+      InstanceDraft(
+        name: 'Wishes',
+        serviceType: module.id,
+        url: Uri.parse('http://other.invalid/'),
+        authKind: AuthKind.apiKey,
+        probe: module.snapshot,
+      ),
+      credential: const Credential(apiKey: 'zq-key-9876543210'),
+    );
+    await app.services.registry.refresh();
+    await _answer(tester);
+
+    expect(_tile('Dune'), findsOneWidget);
+    expect(_tile('Arrival'), findsNothing);
+
+    await app.stop(tester);
+  });
+
+  testWidgets('shows only the requests of the active profile', (tester) async {
+    final mine = _Module('mine', _requester);
+    final admin = _Module('admin', _approver);
+    mine.server('Wishes')
+      ..requests = [_request(1)]
+      ..titles[101] = 'Arrival';
+    final other = admin.server('Elsewhere')
+      ..requests = [_request(2)]
+      ..titles[102] = 'Dune';
+    final app = await _pump(tester, [(mine, 'Wishes')], also: [admin]);
+    final first = await app.activeProfile;
+    final second = await app.addProfile('Away');
+    await app.add(admin, 'Elsewhere', profileId: second);
+    await _answer(tester);
+    expect(_tile('Arrival'), findsOneWidget);
+    expect(other.reads, isEmpty);
+
+    await app.services.registry.switchTo(second);
+    await _answer(tester);
+    expect(find.text('Requests to approve'), findsOneWidget);
+    expect(find.text('Your requests'), findsNothing);
+    expect(_tile('Dune'), findsOneWidget);
+    expect(_tile('Arrival'), findsNothing);
+
+    await app.services.registry.switchTo(first);
+    await _answer(tester);
+    expect(find.text('Your requests'), findsOneWidget);
+    expect(find.text('Requests to approve'), findsNothing);
+    expect(_tile('Arrival'), findsOneWidget);
+    expect(_tile('Dune'), findsNothing);
 
     await app.stop(tester);
   });
