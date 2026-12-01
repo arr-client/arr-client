@@ -144,7 +144,9 @@ class Device:
 def test_command(*args):
     """`flutter test` with args, on the device that ANDROID_SERIAL names, if it does."""
     serial = os.environ.get("ANDROID_SERIAL")
-    return ["flutter", "test", *(["-d", serial] if serial else []), *args]
+    # A reporter that passes on a test's output as it comes. The one chosen on GitHub's runners
+    # holds it until the test has ended, which the test waits out for what it asked.
+    return ["flutter", "test", "--reporter", "expanded", *(["-d", serial] if serial else []), *args]
 
 
 def run(command, cwd, device=None):

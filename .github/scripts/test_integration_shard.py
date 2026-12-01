@@ -56,10 +56,11 @@ class IntegrationShardTest(unittest.TestCase):
             self.assertEqual(status, 1)
 
     def test_android_serial_names_the_device(self):
+        flutter = ["flutter", "test", "--reporter", "expanded"]
         self.run_shard(0, len(self.tests))
-        self.assertEqual(self.commands[0][:-1], ["flutter", "test"])
+        self.assertEqual(self.commands[0][:-1], flutter)
         self.run_shard(0, len(self.tests), env={"ANDROID_SERIAL": "emulator-5554"})
-        self.assertEqual(self.commands[0][:-1], ["flutter", "test", "-d", "emulator-5554"])
+        self.assertEqual(self.commands[0][:-1], [*flutter, "-d", "emulator-5554"])
 
     def test_a_shard_outside_the_total_is_refused(self):
         for index, total in [(3, 3), (-1, 3), (0, 0)]:
