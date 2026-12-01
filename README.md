@@ -3,12 +3,23 @@
 A free, open-source mobile client for the *arr apps you host yourself. Android first, built with
 Flutter, GPL-3.0.
 
-> **Status: early development.** There is no usable app yet and nothing to install. The spec is
-> written and the project skeleton builds, but the app only shows an empty screen. This is a good
-> time to join.
+> **Status: early development.** A first beta,
+> [v0.1.0-beta.1](https://github.com/arr-client/arr-client/releases/tag/v0.1.0-beta.1), can be
+> installed; most phones need the `arm64-v8a` APK. Its release notes say what is missing and not
+> tested, and `main` has moved on since. This is a good time to join.
 
 arr-client is for **using** your services, not configuring them. Add each service with its address
-and token, test it, and go.
+and token, test it, and go. It needs Android 8.0 or later.
+
+## Using the app
+
+- [Connecting your services](docs/user/connections.md): addresses, sign-in, HTTP and HTTPS, the local
+  network permission, test results, export and import
+- [Reverse proxies](docs/user/reverse-proxies.md): sub-paths, basic authentication, headers, login
+  pages
+- [Certificates](docs/user/certificates.md): self-signed certificates and your own authority
+- [Notifications](docs/user/notifications.md): what you can be told about, and the delivery limits
+- [Supported versions](docs/user/supported-versions.md): minimum versions and what is verified
 
 ## Planned for 1.0
 
