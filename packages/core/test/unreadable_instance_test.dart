@@ -2,10 +2,15 @@
 /// app reads them all as it starts, and the user goes on editing the others.
 library;
 
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:core/core.dart';
+import 'package:drift/drift.dart' show QueryExecutor;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'artwork/support.dart' show temporaryDirectory;
 import 'registry/support.dart';
 
 void main() {
@@ -16,9 +21,14 @@ void main() {
   late ProfileRepository profiles;
   late String profile;
 
-  setUp(() async {
-    database = AppDatabase(NativeDatabase.memory());
-    addTearDown(database.close);
+  final modules = [
+    FakeModule('radarr'),
+    FakeModule('bazarr', category: ModuleCategory.subtitles),
+  ];
+
+  Future<void> open(QueryExecutor executor) async {
+    final opened = database = AppDatabase(executor);
+    addTearDown(opened.close);
     secrets = MemorySecrets();
     log = DiagnosticLog();
     preferences = PreferencesRepository(database);
@@ -27,14 +37,39 @@ void main() {
       secrets: secrets,
       log: log,
       preferences: preferences,
-      modules: [
-        FakeModule('radarr'),
-        FakeModule('bazarr', category: ModuleCategory.subtitles),
-      ],
+      modules: modules,
     );
     await profiles.ensureDefaultProfile();
     profile = (await profiles.profiles()).single.id;
-  });
+  }
+
+  setUp(() => open(NativeDatabase.memory()));
+
+  SetupBackup backup() => SetupBackup(
+    database: database,
+    profiles: profiles,
+    preferences: preferences,
+    secrets: secrets,
+    log: log,
+    modules: modules,
+  );
+
+  /// A file of what is saved now.
+  Future<SetupFile> exported() async {
+    final bytes = await backup().export();
+    final file = await backup().read(
+      (bytes as Ok<Uint8List, BackupProblem>).value,
+    );
+    return (file as Ok<SetupFile, BackupProblem>).value;
+  }
+
+  Future<void> import(SetupFile file) async {
+    final preview = await backup().preview(file);
+    final applied = await backup().apply(
+      (preview as Ok<ImportPreview, BackupProblem>).value,
+    );
+    expect(applied, isA<Ok<void, BackupProblem>>());
+  }
 
   InstanceDraft draft(
     String name, {
@@ -218,6 +253,197 @@ void main() {
 
         expect(await engine.watchAnyToCheck().first, isTrue);
       });
+    });
+  }
+
+  // Every column but the two that say which row it is and whose. The first
+  // test below fails when the table has one that is not here.
+  const columns = [
+    'name',
+    'service_type',
+    'url',
+    'auth_kind',
+    'auth_failed',
+    'cert_pin',
+    'custom_ca',
+    'enabled',
+    'sort_order',
+    'detected_version',
+    'last_probe',
+    'unsupported_version',
+    'created_at',
+    'updated_at',
+  ];
+
+  /// Bytes that are no text.
+  const noText = "CAST(x'4180' AS TEXT)";
+
+  Future<void> spoil(String id, String column, String value) async {
+    // A damaged file need not keep to what the table allows.
+    await database.customStatement('PRAGMA ignore_check_constraints = ON');
+    await database.customStatement(
+      'UPDATE instances SET $column = $value WHERE id = ?',
+      [id],
+    );
+  }
+
+  test('every column of an instance is damaged below', () {
+    expect([
+      for (final column in database.instances.$columns) column.$name,
+    ], unorderedEquals(['id', 'profile_id', ...columns]));
+  });
+
+  for (final column in columns) {
+    test('$column that is no text hides only its own instance', () async {
+      final good = await add('good');
+      final bad = await add('bad');
+      await spoil(bad, column, noText);
+
+      final saved = await profiles.savedInstances(profile);
+
+      expect(saved.instances.map((one) => one.id), [good]);
+      expect(saved.unreadable.map((one) => one.id), [bad]);
+      expect(saved.unreadable.single.name, column == 'name' ? 'A�' : 'bad');
+      expect(
+        await profiles.copyProfile(profile, name: 'Copy'),
+        isA<Ok<Profile, RuleViolation>>(),
+      );
+      expect(
+        await backup().export(),
+        isA<Err<Uint8List, BackupProblem>>().having(
+          (result) => result.error,
+          'error',
+          BackupProblem.unreadableRecord,
+        ),
+      );
+    });
+
+    // Also a value of the wrong type, which reading the whole row would not
+    // survive: what is done beside it must not read it.
+    for (final value in [noText, "'x'", "x'01'"]) {
+      group('with $column set to $value', () {
+        late String good;
+        late String bad;
+        late SetupFile file;
+
+        setUp(() async {
+          good = await add('good');
+          // Imports back what was there before the damaged one.
+          file = await exported();
+          bad = await add('bad');
+          await database.customStatement(
+            'INSERT INTO notification_subscriptions '
+            '(instance_id, event_type, enabled) '
+            "VALUES (?, 'imported', 1), (?, 'imported', 1)",
+            [good, bad],
+          );
+          await preferences.saveView(
+            profile,
+            MediaKind.movie,
+            LibraryView(instanceScope: good),
+          );
+          await spoil(bad, column, value);
+        });
+
+        test('what is done beside it works, and it can be removed', () async {
+          expect(
+            (await profiles.instances(profile)).map((one) => one.id),
+            contains(good),
+          );
+          final view = await preferences.view(profile, MediaKind.movie);
+          expect(view.instanceScope, good);
+          final engine = NotificationEngine(database: database, log: log);
+          expect(await engine.watchAnyToCheck().first, isTrue);
+
+          await import(file);
+          final added = await add('new');
+          expect(
+            await profiles.updateInstance(good, draft('renamed')),
+            isA<Ok<Instance, RuleViolation>>(),
+          );
+          await profiles.deleteInstance(bad);
+
+          expect(await storedIds(), unorderedEquals([good, added]));
+          expect(secrets.values, isNot(contains('cred/$bad')));
+        });
+
+        test('the others can be moved', () async {
+          await profiles.reorderInstances(profile, [bad, good]);
+
+          expect(await storedIds(), hasLength(2));
+        });
+
+        test('its profile can be deleted', () async {
+          await profiles.createProfile('Other');
+
+          expect(
+            await profiles.deleteProfile(profile),
+            isA<Ok<void, RuleViolation>>(),
+          );
+
+          expect(await storedIds(), isEmpty);
+          expect(secrets.values, isEmpty);
+        });
+      });
+    }
+  }
+
+  // As the app opens it, where what is thrown while a row is fetched arrives
+  // wrapped.
+  test('a database in another isolate tells the same', () async {
+    final directory = temporaryDirectory();
+    await open(
+      NativeDatabase.createInBackground(File('${directory.path}/db.sqlite')),
+    );
+    final good = await add('good');
+    final file = await exported();
+    final bad = await add('bad');
+    final all = await exported();
+    await spoil(bad, 'name', noText);
+
+    final saved = await profiles.savedInstances(profile);
+
+    expect(saved.instances.map((one) => one.id), [good]);
+    expect(saved.unreadable, [(id: bad, name: 'A�', serviceType: 'radarr')]);
+    expect(
+      await backup().export(),
+      isA<Err<Uint8List, BackupProblem>>().having(
+        (result) => result.error,
+        'error',
+        BackupProblem.unreadableRecord,
+      ),
+    );
+    // One that would replace it cannot be compared with it; another can.
+    expect(
+      await backup().preview(all),
+      isA<Err<ImportPreview, BackupProblem>>().having(
+        (result) => result.error,
+        'error',
+        BackupProblem.unreadableRecord,
+      ),
+    );
+    await import(file);
+    await profiles.deleteInstance(bad);
+    expect(await storedIds(), [good]);
+  });
+
+  for (final value in [noText, "'x'", "x'01'"]) {
+    test('an edit keeps a link to one of service type $value', () async {
+      final bad = await add('bad');
+      final subtitles = await add(
+        'subs',
+        serviceType: 'bazarr',
+        links: [linkTo(bad)],
+      );
+      await spoil(bad, 'service_type', value);
+
+      final result = await profiles.updateInstance(
+        subtitles,
+        draft('renamed', serviceType: 'bazarr', links: [linkTo(bad)]),
+      );
+
+      expect(result, isA<Ok<Instance, RuleViolation>>());
+      expect(await linksOf(subtitles), [bad]);
     });
   }
 

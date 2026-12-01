@@ -263,9 +263,9 @@ class ProfileRepository {
   Future<SavedInstances> savedInstances(String profileId) =>
       _database.transaction(() async {
         final table = _database.instances;
-        // These columns alone, as one bad value fails a whole read of rows.
+        // The ids alone, as one bad value fails a whole read of rows.
         final query = _database.selectOnly(table)
-          ..addColumns([table.id, table.name, table.serviceType])
+          ..addColumns([table.id])
           ..where(table.profileId.equals(profileId))
           ..orderBy([
             OrderingTerm(expression: table.sortOrder),
@@ -273,26 +273,22 @@ class ProfileRepository {
           ]);
         final found = <Instance>[];
         final unreadable = <UnreadableInstance>[];
+        // Read only if one is left out.
+        Map<String, _Sibling>? siblings;
         for (final result in await query.get()) {
           final id = result.read(table.id)!;
-          void leaveOut(Object error) {
-            _leftOut(id, error);
-            unreadable.add((
-              id: id,
-              name: result.read(table.name)!,
-              serviceType: result.read(table.serviceType)!,
-            ));
-          }
-
-          // Only what a bad value throws: a failure of the database itself
-          // must not make instances seem to be gone.
           try {
             if (await instance(id) case final read?) found.add(read);
-          } on FormatException catch (error) {
-            leaveOut(error);
-          } on ArgumentError catch (error) {
-            // An unknown name of an enum.
-            leaveOut(error);
+          } catch (error) {
+            // Only what a bad value throws: a failure of the database itself
+            // must not make instances seem to be gone.
+            if (!isDamagedValue(error)) rethrow;
+            _leftOut(id, error);
+            siblings ??= {
+              for (final one in await _siblings(profileId)) one.id: one,
+            };
+            final (:name, :serviceType, id: _, sortOrder: _) = siblings[id]!;
+            unreadable.add((id: id, name: name, serviceType: serviceType));
           }
         }
         return (instances: found, unreadable: unreadable);
@@ -400,6 +396,7 @@ class ProfileRepository {
         draft,
         await _siblings(row.profileId),
         id: id,
+        kept: await _linkTargets(id),
       );
       if (violation != null) return Err(violation);
 
@@ -779,11 +776,13 @@ class ProfileRepository {
   }
 
   /// The rules for a draft saved as the instance [id], or as a new one, among
-  /// the instances [siblings] of its profile.
+  /// the instances [siblings] of its profile. [kept] are those it has a saved
+  /// link to.
   RuleViolation? _checkDraft(
     InstanceDraft draft,
     List<_Sibling> siblings, {
     String? id,
+    Set<String> kept = const {},
   }) {
     final module = _modules[draft.serviceType];
     if (module == null) return RuleViolation.unknownServiceType;
@@ -803,6 +802,11 @@ class ProfileRepository {
     for (final link in draft.links) {
       final target = siblings.where((s) => s.id == link.instanceId).firstOrNull;
       final category = _modules[target?.serviceType]?.category;
+      // A saved link to a service whose type can no longer be told, as when it
+      // is damaged, must not stop the edit.
+      if (target != null && category == null && kept.contains(target.id)) {
+        continue;
+      }
       // At most one of each category.
       if (category == null ||
           !isSubtitleTarget(category) ||
@@ -851,23 +855,37 @@ class ProfileRepository {
   }
 
   /// The instances of a profile, the unreadable ones included: their names are
-  /// taken and links to them still count. Only these columns are read, as one
-  /// bad value fails a whole read of rows.
+  /// taken and links to them still count. Only these columns are read, and so
+  /// that a damaged value of theirs does not fail the read.
   Future<List<_Sibling>> _siblings(String profileId) {
     final table = _database.instances;
+    final name = storedBytes(table.name);
+    final serviceType = storedBytes(table.serviceType);
+    final sortOrder = storedNumber(table.sortOrder);
     final query = _database.selectOnly(table)
-      ..addColumns([table.id, table.name, table.serviceType, table.sortOrder])
+      ..addColumns([table.id, name, serviceType, sortOrder])
       ..where(table.profileId.equals(profileId));
     return query
         .map(
           (row) => (
             id: row.read(table.id)!,
-            name: row.read(table.name)!,
-            serviceType: row.read(table.serviceType)!,
-            sortOrder: row.read(table.sortOrder)!,
+            name: textOf(row.read(name)!),
+            serviceType: textOf(row.read(serviceType)!),
+            sortOrder: row.read(sortOrder)!,
           ),
         )
         .get();
+  }
+
+  /// The ids of the instances that [id] has a saved link to.
+  Future<Set<String>> _linkTargets(String id) async {
+    final table = _database.instanceLinks;
+    final query = _database.selectOnly(table)
+      ..addColumns([table.targetInstanceId])
+      ..where(table.instanceId.equals(id));
+    return {
+      for (final row in await query.get()) row.read(table.targetInstanceId)!,
+    };
   }
 
   Future<List<InstanceLinkRow>> _linkRows(List<String> instanceIds) =>
