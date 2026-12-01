@@ -77,6 +77,14 @@ void main() {
     await app.filterBy(['family'], shows: 2);
     await app.waitForTitles(['Amber Anchor', 'Crimson Compass']);
     await app.clearFilters(shows: states.length);
+    // Of the three in that profile, one is not monitored.
+    await app.filterBy(['Ultra'], shows: 3);
+    await app.waitForTitles([
+      'Brisk Badger',
+      'Distant Dynamo',
+      'Electric Ember',
+    ]);
+    await app.clearFilters(shows: states.length);
     await app.filterBy(['Ultra', strings.libraryFilterMonitored], shows: 2);
     await app.waitForTitles(['Brisk Badger', 'Electric Ember']);
     await app.clearFilters(shows: states.length);
@@ -90,15 +98,21 @@ void main() {
     final shared = lookupUiLocalizations(const Locale('en'));
     await app.tap(app.tile('Amber Anchor'));
     await app.waitFor(find.text('An overview of the anchor.'));
+    expect(find.text('2001'), findsOneWidget);
     for (final fact in [
       '7.5',
       'Drama',
       'Fake Studio',
       movie.movieMinutes(100),
       'PG-13',
+      // In cinemas, then the digital and the physical release.
+      'Friday, March 2, 2001',
+      'Tuesday, June 5, 2001',
+      'Tuesday, July 10, 2001',
       'HD',
       '/fake/movies/Amber Anchor',
       'Bluray-1080p',
+      '3.7 GiB',
       'English',
       'x264',
       'AC3',
@@ -116,11 +130,17 @@ void main() {
     await app.openTab(strings.tabSeries);
     await app.tap(app.tile('Harbor Lights'));
     await app.waitFor(find.text('An overview of the harbor.'));
+    expect(find.text('2010 · Ended'), findsOneWidget);
+    expect(find.text('667.6 MiB on disk'), findsOneWidget);
     for (final fact in [
+      '8.4 · 12 votes',
       'Mystery',
       'Fake Network',
+      '45 min',
       'TV-14',
+      'Standard',
       'HD',
+      'family',
       '/fake/series/Harbor Lights',
       'Season 1',
       '1 of 2 episodes',
@@ -130,14 +150,25 @@ void main() {
     await app.tap(find.text('Season 1'));
     await app.waitFor(find.text('1. First Light'));
     expect(find.text('2. Second Light'), findsOneWidget);
+    expect(find.text('Friday, January 1, 2010'), findsOneWidget);
+    expect(find.text('Saturday, January 2, 2010'), findsOneWidget);
     expect(find.text('Downloaded'), findsOneWidget);
     expect(find.text('Missing'), findsOneWidget);
+    expect(find.text('WEBDL-720p · 667.6 MiB'), findsOneWidget);
     await app.tap(find.text('1. First Light'));
     await app.waitFor(find.text('First Light'));
+    expect(
+      find.textContaining('Air date: Friday, January 1, 2010'),
+      findsOneWidget,
+    );
     await app.reveal(find.textContaining('WEBDL-720p').first);
     expect(find.text(shared.retry), findsNothing);
     await app.back();
     await app.back();
+    // The history of the series, below its seasons.
+    await app.reveal(find.text('Imported · Season 1, episode 1'));
+    await app.reveal(find.text('Harbor.Lights.S01E01'));
+    expect(find.text(shared.retry), findsNothing);
     await app.back();
 
     // A movie deleted on the server says so, and leaves the list.
@@ -259,7 +290,7 @@ void main() {
     await app.start();
 
     // Saved data, which says how old it is and why it is no newer.
-    final age = find.text(shared.staleUnderAMinute);
+    final age = savedAge();
     final unreachable = find.text(shared.failureUnreachable);
     await app.openLibrary();
     await app.openTab(strings.tabMovies);
@@ -363,9 +394,8 @@ void main() {
     report('2,000 movies: from opening the app to the saved library', watch);
     expect(watch.elapsed, lessThan(const Duration(seconds: 20)));
     // Still asking: the list is there with the refresh under way.
-    final shared = lookupUiLocalizations(const Locale('en'));
     await app.waitUntil(
-      () => find.text(shared.staleUnderAMinute).evaluate().isNotEmpty,
+      () => savedAge().evaluate().isNotEmpty,
       reason: 'the age of the saved library',
       thenSettle: false,
     );
@@ -376,7 +406,7 @@ void main() {
     stalls.report('2,000 movies: scrolling');
     expect(stalls.longest, lessThan(freezeLimit));
     answer.complete();
-    await app.waitUntilGone(find.text(shared.staleUnderAMinute));
+    await app.waitUntilGone(savedAge());
   });
 
   // SC-004.
@@ -469,6 +499,19 @@ void main() {
     stalls.report('1,000 series: loading, scrolling and opening');
     expect(stalls.longest, lessThan(freezeLimit));
   });
+}
+
+/// The age of data saved a moment ago, as the notice of saved data words it.
+/// A slow machine may take a few minutes to get there.
+Finder savedAge() {
+  final shared = lookupUiLocalizations(const Locale('en'));
+  final ages = {
+    shared.staleUnderAMinute,
+    for (var minutes = 1; minutes <= 5; minutes++) shared.staleMinutes(minutes),
+  };
+  return find.byWidgetPredicate(
+    (widget) => widget is Text && ages.contains(widget.data),
+  );
 }
 
 /// Far above SC-004's 1 second, which is for a release build on a phone: see
@@ -594,11 +637,14 @@ FakeFilms fakeFilms() {
         'imdb': {'value': 7.5, 'votes': 10},
       },
       'path': '/fake/movies/Amber Anchor',
+      'inCinemas': '2001-03-02T00:00:00Z',
+      'digitalRelease': '2001-06-05T00:00:00Z',
+      'physicalRelease': '2001-07-10T00:00:00Z',
       'movieFile': file,
     },
     movie(2, 'Brisk Badger', year: 2002, profile: 2),
     movie(3, 'Crimson Compass', year: 2003, available: false, tags: [1]),
-    movie(4, 'Distant Dynamo', year: 2004, monitored: false),
+    movie(4, 'Distant Dynamo', year: 2004, monitored: false, profile: 2),
     movie(5, 'Electric Ember', year: 2005, profile: 2),
   ], file);
 }
@@ -659,6 +705,10 @@ Handler fakeShows() {
     'sortTitle': 'harbor lights',
     'year': 2010,
     'status': 'ended',
+    'runtime': 45,
+    'seriesType': 'standard',
+    'ratings': {'value': 8.4, 'votes': 12},
+    'tags': [1],
     'monitored': true,
     'overview': 'An overview of the harbor.',
     'network': 'Fake Network',
@@ -669,7 +719,11 @@ Handler fakeShows() {
     'images': [
       {'coverType': 'poster', 'url': '/MediaCover/1/poster.jpg'},
     ],
-    'statistics': {'episodeCount': 2, 'episodeFileCount': 1},
+    'statistics': {
+      'episodeCount': 2,
+      'episodeFileCount': 1,
+      'sizeOnDisk': 700000000,
+    },
     'seasons': [
       {
         'seasonNumber': 1,
@@ -697,7 +751,8 @@ Handler fakeShows() {
     'seasonNumber': 1,
     'episodeNumber': number,
     'title': title,
-    'airDateUtc': '2010-01-0${number}T20:00:00Z',
+    // Noon where the device is, so that the day is the same in any zone.
+    'airDateUtc': DateTime(2010, 1, number, 12).toUtc().toIso8601String(),
     'monitored': true,
     'hasFile': number == 1,
     if (number == 1) 'episodeFile': file,
@@ -709,9 +764,21 @@ Handler fakeShows() {
       'series/1': series,
       'episode': [first, episode(2, 'Second Light')],
       'episodefile': [file],
-      'history/series': const <Object?>[],
+      'history/series': [
+        {
+          'id': 1,
+          'seriesId': 1,
+          'episodeId': 1,
+          'eventType': 'downloadFolderImported',
+          'date': '2026-01-02T03:04:05Z',
+          'sourceTitle': 'Harbor.Lights.S01E01',
+        },
+      ],
       'qualityprofile': [
         {'id': 1, 'name': 'HD'},
+      ],
+      'tag': [
+        {'id': 1, 'label': 'family'},
       ],
     });
   // One episode is asked for by the same path as the list of them.
@@ -787,7 +854,7 @@ extension on AppHarness {
     ),
   );
 
-  /// The titles built, in their order.
+  /// The titles on screen, in their order.
   List<String> get titles => [
     for (final widget in tester.widgetList(
       find.byWidgetPredicate(
@@ -884,7 +951,16 @@ extension on AppHarness {
   /// each time that only the items near the screen are built.
   Future<void> scrollThrough() async {
     final view = find.byType(CustomScrollView);
-    void expectFewBuilt() => expect(titles.length, inInclusiveRange(1, 40));
+    // Off screen too: a finder leaves those out, and they are what a list
+    // that builds everything would be full of.
+    void expectFewBuilt() {
+      final built = find
+          .byType(LibraryGridTile, skipOffstage: false)
+          .evaluate()
+          .length;
+      expect(built, inInclusiveRange(1, 40));
+    }
+
     expectFewBuilt();
     final position = tester.widget<CustomScrollView>(view).controller!;
     for (var i = 0; i < 3; i++) {
