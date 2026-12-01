@@ -46,8 +46,8 @@ void main() {
     final films = fakeFilms();
     final radarr = await app.serve(withPosters(films.call));
     final sonarr = await app.serve(withPosters(fakeShows()));
-    await app.connect('radarr', 'Films', radarr);
-    await app.connect('sonarr', 'Shows', sonarr);
+    await app.connect(apiKey: key, 'radarr', 'Films', radarr);
+    await app.connect(apiKey: key, 'sonarr', 'Shows', sonarr);
     await app.openLibrary();
 
     // Each title with its state.
@@ -183,7 +183,7 @@ void main() {
     final copies = await app.serve(
       withPosters(fakeRadarr(apiKey: key, movies: ['Amber Anchor']).call),
     );
-    await app.connect('radarr', 'Copies', copies);
+    await app.connect(apiKey: key, 'radarr', 'Copies', copies);
     await app.waitUntil(
       () => app.tile('Amber Anchor').evaluate().length == 2,
       reason: 'the title of both instances',
@@ -208,9 +208,11 @@ void main() {
         fakeRadarr(apiKey: key, movies: ['Cabin One', 'Cabin Two']).call,
       ),
     );
-    await app.connect('radarr', 'Films', home);
+    await app.connect(apiKey: key, 'radarr', 'Films', home);
     final created = await app.services.profiles.createProfile('Cabin');
     await app.connect(
+      apiKey: key,
+
       'radarr',
       'Cabin films',
       cabin,
@@ -260,8 +262,8 @@ void main() {
       'cache is cleared', (app) async {
     final radarr = await app.serve(withPosters(fakeFilms().call));
     final sonarr = await app.serve(withPosters(fakeShows()));
-    await app.connect('radarr', 'Films', radarr);
-    await app.connect('sonarr', 'Shows', sonarr);
+    await app.connect(apiKey: key, 'radarr', 'Films', radarr);
+    await app.connect(apiKey: key, 'sonarr', 'Shows', sonarr);
     final movie = await RadarrLocalizations.delegate.load(const Locale('en'));
     final shared = lookupUiLocalizations(const Locale('en'));
 
@@ -380,7 +382,7 @@ void main() {
       'movie': utf8.encode(jsonEncode(movies)),
     });
     final radarr = await app.serve(library.call);
-    await app.connect('radarr', 'Films', radarr);
+    await app.connect(apiKey: key, 'radarr', 'Films', radarr);
     final first = firstTitle(movies);
     await app.openLibrary();
     await app.waitFor(find.text(first));
@@ -416,7 +418,7 @@ void main() {
       'movie': utf8.encode(jsonEncode(movies)),
     });
     final radarr = await app.serve(library.call);
-    await app.connect('radarr', 'Films', radarr);
+    await app.connect(apiKey: key, 'radarr', 'Films', radarr);
     final first = firstTitle(movies);
 
     var stalls = Stalls();
@@ -473,7 +475,7 @@ void main() {
       },
     );
     final sonarr = await app.serve(server.call);
-    await app.connect('sonarr', 'Shows', sonarr);
+    await app.connect(apiKey: key, 'sonarr', 'Shows', sonarr);
 
     final first = firstTitle(series);
     final stalls = Stalls();
@@ -792,37 +794,6 @@ Handler fakeShows() {
 }
 
 extension on AppHarness {
-  /// Saves a service in the active profile unless told, and has it probed.
-  Future<void> connect(
-    String type,
-    String name,
-    FakeServer server, {
-    String? profileId,
-  }) async {
-    final added = await services.profiles.addInstance(
-      profileId ?? (await services.preferences.read()).activeProfileId!,
-      InstanceDraft(
-        name: name,
-        serviceType: type,
-        url: Uri.parse(server.address),
-        authKind: AuthKind.apiKey,
-      ),
-      credential: const Credential(apiKey: key),
-    );
-    final id = (added as Ok<Instance, RuleViolation>).value.id;
-    await services.registry.refresh();
-    // The active profile's instances are probed without being asked, which
-    // says what each can do.
-    if (profileId == null) {
-      final end = DateTime.now().add(const Duration(seconds: 30));
-      while ((await services.profiles.instance(id))!.lastProbe == null) {
-        if (DateTime.now().isAfter(end)) fail('$name was not probed');
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      await settle();
-    }
-  }
-
   Future<void> openLibrary() => goTo(strings.navLibrary);
 
   /// Opens the app and then the library, and returns as soon as [title] is
@@ -843,8 +814,6 @@ extension on AppHarness {
       thenSettle: false,
     );
   }
-
-  Future<void> openTab(String label) => tap(find.widgetWithText(Tab, label));
 
   /// The poster or row of [title].
   Finder tile(String title) => find.ancestor(
@@ -924,28 +893,6 @@ extension on AppHarness {
 
   Future<void> filterText(String text) =>
       enterInto(find.byType(TextField), text);
-
-  /// Scrolls the page on top until [finder] is on it.
-  Future<void> reveal(Finder finder) async {
-    await settle();
-    await tester.scrollUntilVisible(
-      finder,
-      300,
-      // The last: a notice of saved data above the page scrolls by itself.
-      scrollable: find.byType(Scrollable).hitTestable().last,
-    );
-    await settle();
-  }
-
-  /// Waits for the picture itself, not the placeholder, in [tile].
-  Future<void> waitForPoster(Finder tile) => waitUntil(
-    () => tester
-        .widgetList<RawImage>(
-          find.descendant(of: tile, matching: find.byType(RawImage)),
-        )
-        .any((raw) => raw.image != null),
-    reason: 'a poster',
-  );
 
   /// Flings down the library, jumps to its end and back to its start, checking
   /// each time that only the items near the screen are built.
