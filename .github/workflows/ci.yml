@@ -19,7 +19,7 @@ jobs:
           persist-credentials: false
       - name: Check repository files
         run: python3 .github/scripts/check_repo.py
-      - name: Test the release version script
+      - name: Test the CI and release scripts
         run: python3 -m unittest discover -s .github/scripts -p "test_*.py"
   # In two shards that run side by side. "app" also holds the checks that run once for the whole
   # repository. Together they test every directory under apps/ and packages/.
@@ -155,8 +155,14 @@ jobs:
           test "$APK" = success
   # The app on an emulator, against fake servers that the tests run on the emulator itself.
   # It needs no other job, and waiting for one would only make a pull request slower.
-  integration:
+  # In shards that run side by side, each with its own emulator; integration_shard.py divides the
+  # test files among them. A shard without a file fails, so use no more shards than there are files.
+  integration-test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     # A hung emulator must not hold the runner for the default six hours.
     timeout-minutes: 30
     steps:
@@ -193,6 +199,19 @@ jobs:
           arch: x86_64
           # A phone's screen; the default one is far smaller.
           profile: pixel_6
-          # One file per run: in a single run the files after the first fail to start the Dart
-          # Development Service. The action runs each line of a script in its own shell.
-          script: cd apps/arr_client && files=$(find integration_test -name '*_test.dart' | sort) && test -n "$files" && for file in $files; do flutter test "$file" || exit 1; done
+          # The job's position in the matrix and the matrix's size, so that changing the list
+          # above cannot leave a shard out.
+          script: python3 .github/scripts/integration_shard.py ${{ strategy.job-index }} ${{ strategy.job-total }}
+  # One check name for all the shards, however many there are. As for "flutter", it must run even
+  # when a shard failed or was cancelled.
+  integration:
+    needs: integration-test
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - env:
+          RESULT: ${{ needs.integration-test.result }}
+        run: |
+          echo "integration-test: $RESULT"
+          test "$RESULT" = success
