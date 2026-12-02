@@ -69,8 +69,8 @@ class ScreenLockQuestion(private val activity: Activity) {
         return true
     }
 
-    /** The app is on screen: its window has the focus. */
-    fun onFocus() {
+    /** The app is on screen. */
+    fun onScreen() {
         memory.onScreen()?.let { give(it) }
     }
 

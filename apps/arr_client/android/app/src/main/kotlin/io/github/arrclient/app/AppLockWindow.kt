@@ -75,17 +75,23 @@ class AppLockWindow(private val activity: Activity) {
     /** Call before anything is shown. */
     fun secure() = activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
 
-    /**
-     * Whether the window has the focus, which is when the app is on screen and can be used. The
-     * system also resumes an activity for a moment, without the focus, to give it an answer.
-     */
-    var focused = false
-        private set
+    private val screen = OnScreen()
 
+    /** Whether the app is on screen and can be used. */
+    val onScreen: Boolean
+        get() = screen.value
+
+    fun onResume() {
+        if (screen.resumed(true)) question.onScreen()
+    }
+
+    fun onPause() {
+        screen.resumed(false)
+    }
+
+    // Before Flutter is told that the app is back, so that the answer is not after it.
     fun onWindowFocusChanged(hasFocus: Boolean) {
-        focused = hasFocus
-        // Before Flutter is told that the app is back, so that the answer is not after it.
-        if (hasFocus) question.onFocus()
+        if (screen.focused(hasFocus)) question.onScreen()
     }
 
     fun onStart() {
