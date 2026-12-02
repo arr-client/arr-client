@@ -33,6 +33,8 @@ jobs:
         run: |
           flutter pub get
           bash .github/scripts/codegen.sh
+      - name: Install the NDK, retrying a bad download
+        run: python3 .github/scripts/install_android_sdk.py --flutter-ndk
       - name: Prepare signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
