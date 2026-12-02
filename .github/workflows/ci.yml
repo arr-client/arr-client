@@ -132,8 +132,8 @@ jobs:
       # Gradle would download the NDK while it configures, and a corrupt download fails the build.
       - if: steps.changes.outputs.code == 'true'
         name: Install the NDK, retrying a bad download
-        # Three attempts of five minutes at most.
-        timeout-minutes: 20
+        # The script gives up by itself after ten minutes in all, with its own message.
+        timeout-minutes: 15
         run: python3 .github/scripts/install_android_sdk.py --flutter-ndk
       - if: steps.changes.outputs.code == 'true' && matrix.mode == 'debug'
         run: cd apps/arr_client && flutter build apk --debug
@@ -196,8 +196,9 @@ jobs:
       # Keep the image the same as the action's api-level and arch.
       - if: steps.changes.outputs.code == 'true'
         name: Install the NDK, emulator and system image, retrying a bad download
-        # Each package: three attempts of five minutes at most.
-        timeout-minutes: 20
+        # All the packages together: the script gives up by itself after ten minutes, with its own
+        # message. That time comes out of the job's 30 minutes, with the shards' own deadline.
+        timeout-minutes: 15
         run: python3 .github/scripts/install_android_sdk.py --flutter-ndk emulator 'system-images;android-35;default;x86_64'
       # The long first build is done before the emulator runs beside it.
       - if: steps.changes.outputs.code == 'true'

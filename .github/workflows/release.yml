@@ -36,8 +36,8 @@ jobs:
           flutter pub get
           bash .github/scripts/codegen.sh
       - name: Install the NDK, retrying a bad download
-        # Three attempts of five minutes at most.
-        timeout-minutes: 20
+        # The script gives up by itself after ten minutes in all, with its own message.
+        timeout-minutes: 15
         run: python3 .github/scripts/install_android_sdk.py --flutter-ndk
       - name: Prepare signing key
         env:

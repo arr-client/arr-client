@@ -8,8 +8,10 @@ content") fails the build with no retry.
 A package is installed when its directory holds package.xml, which sdkmanager writes last; one that
 is installed already is not touched, so the emulator action that installs the same packages
 afterwards finds them there. Each other package gets three attempts of five minutes at most (a hung
-download is killed). Between attempts, a directory that has no package.xml is a partial download and
-is removed, along with sdkmanager's .temp; a complete package is never removed. The SDK is ANDROID_HOME.
+download is killed), and all the packages together ten minutes: no attempt starts or runs past that,
+so the script ends with its own message and a step timeout above ten minutes never cuts it short.
+Between attempts, a directory that has no package.xml is a partial download and is removed, along
+with sdkmanager's .temp; a complete package is never removed. The SDK is ANDROID_HOME.
 """
 import os
 import pathlib
@@ -22,6 +24,7 @@ import time
 
 ATTEMPTS = 3
 ATTEMPT_TIMEOUT = 300
+TOTAL_BUDGET = 600
 PAUSE = 10
 
 
@@ -66,25 +69,29 @@ def run_command(command, timeout=ATTEMPT_TIMEOUT):
         return None
 
 
-def install(sdk, package, run=run_command, sleep=time.sleep):
-    """True once the package is installed."""
+def install(sdk, package, run=run_command, sleep=time.sleep, deadline=float("inf"), clock=time.monotonic):
+    """True once the package is installed. No attempt runs past the deadline, a time of the clock."""
     if installed(sdk, package):
         print(f"{package} is installed already.", flush=True)
         return True
     sdkmanager = str(pathlib.Path(sdk, "cmdline-tools/latest/bin/sdkmanager"))
     for attempt in range(1, ATTEMPTS + 1):
-        status = run([sdkmanager, "--install", package, "--channel=0"], ATTEMPT_TIMEOUT)
+        limit = min(ATTEMPT_TIMEOUT, deadline - clock())
+        if limit < 1:
+            print(f"The {TOTAL_BUDGET} s for all the packages are used up.", flush=True)
+            return False
+        status = run([sdkmanager, "--install", package, "--channel=0"], limit)
         if status == 0:
             return True
-        reason = f"took more than {ATTEMPT_TIMEOUT} s" if status is None else f"exited {status}"
+        reason = f"took more than {limit:.0f} s" if status is None else f"exited {status}"
         print(f"Attempt {attempt} of {ATTEMPTS} to install {package} {reason}.", flush=True)
         clean(sdk, package)
         if attempt < ATTEMPTS:
-            sleep(PAUSE)
+            sleep(min(PAUSE, max(0, deadline - clock())))
     return False
 
 
-def main(args, env=os.environ, run=run_command, sleep=time.sleep):
+def main(args, env=os.environ, run=run_command, sleep=time.sleep, clock=time.monotonic):
     packages = [a for a in args if a != "--flutter-ndk"]
     if "--flutter-ndk" in args:
         packages.append("ndk;" + flutter_ndk_version(shutil.which("flutter")))
@@ -92,9 +99,10 @@ def main(args, env=os.environ, run=run_command, sleep=time.sleep):
     if not sdk:
         print("ANDROID_HOME is not set.")
         return 1
+    deadline = clock() + TOTAL_BUDGET
     for package in packages:
-        if not install(sdk, package, run, sleep):
-            print(f"Could not install {package} in {ATTEMPTS} attempts: the download kept failing. Run the job again.")
+        if not install(sdk, package, run, sleep, deadline, clock):
+            print(f"Could not install {package} in {ATTEMPTS} attempts or {TOTAL_BUDGET} s: the download kept failing. Run the job again.")
             return 1
     return 0
 

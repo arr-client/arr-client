@@ -61,9 +61,45 @@ class InstallAndroidSdkTest(unittest.TestCase):
         status, calls, out = self.main(["ndk;1.2"], [1])
         self.assertEqual(status, 1)
         self.assertEqual(len(calls), 3)
-        self.assertIn("Could not install ndk;1.2 in 3 attempts", out)
+        self.assertIn("Could not install ndk;1.2 in 3 attempts or", out)
         self.assertFalse((self.home / "ndk/1.2").exists())
         self.assertFalse((self.home / ".temp").exists())
+
+    def test_all_the_packages_share_one_time_budget(self):
+        now = [0.0]
+        calls = []
+
+        def run(command, timeout):
+            calls.append((command[2], timeout))
+            now[0] += timeout  # every attempt hangs until it is killed
+            return None
+
+        def sleep(seconds):
+            now[0] += seconds
+
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            status = sdk.main(["a;1", "b;2"], env={"ANDROID_HOME": str(self.home)}, run=run, sleep=sleep, clock=lambda: now[0])
+        self.assertEqual(status, 1)
+        self.assertEqual(calls, [("a;1", 300), ("a;1", 290)])
+        self.assertLessEqual(now[0], sdk.TOTAL_BUDGET)
+        self.assertIn("used up", out.getvalue())
+        self.assertIn("Could not install a;1", out.getvalue())
+
+    def test_a_package_that_is_slow_leaves_the_next_the_rest_of_the_budget(self):
+        now = [0.0]
+        limits = []
+
+        def run(command, timeout):
+            limits.append(timeout)
+            now[0] += 200
+            return 0
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            status = sdk.main(["a;1", "b;2", "c;3", "d;4"], env={"ANDROID_HOME": str(self.home)}, run=run, clock=lambda: now[0])
+        self.assertEqual(status, 1)
+        self.assertEqual(limits, [300, 300, 200])
+        self.assertEqual(now[0], 600)
 
     def test_leaves_an_installed_package_alone_and_does_not_run_sdkmanager(self):
         self.complete("emulator")
