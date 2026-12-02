@@ -207,6 +207,7 @@ def run(command, cwd, device=None, timeout=None):
         finally:
             if timer:
                 timer.cancel()
+    # A test that ends just as the timer fires is reported as timed out, though it may have passed.
     if timed_out.is_set():
         print(f"Timed out after {timeout:g} s: {' '.join(command[-1:])} was killed.", flush=True)
         stop = getattr(device, "stop_app", None)

@@ -81,19 +81,63 @@ class IntegrationShardTest(unittest.TestCase):
             # The files after the failed one still run, each once.
             self.assertEqual(sorted(ran), sorted(self.tests))
 
-    def test_a_file_runs_with_a_timeout_that_its_weight_gives(self):
-        weights = {self.tests[0]: 1000, self.tests[1]: 10}
+    def run_timed(self, weights, deadline, took, total=1):
+        """The status, the output, and the timeout of each file run by shard 0, on a clock that a
+        file moves on by took[file] seconds (a hang takes all its timeout)."""
+        now = [0.0]
         timeouts = {}
 
         def flutter(command, **kwargs):
-            timeouts[command[-1]] = kwargs["timeout"]
+            file = command[-1]
+            timeouts[file] = kwargs["timeout"]
+            seconds = took.get(file, 10)
+            if seconds is None:  # hangs
+                now[0] += kwargs["timeout"]
+                return 1
+            now[0] += seconds
             return 0
 
-        with mock.patch("integration_host.run", flutter), contextlib.redirect_stdout(io.StringIO()):
-            integration_shard.main(["0", "1"], self.app, weights)
-        self.assertEqual(timeouts[self.tests[0]], 4000)
-        self.assertEqual(timeouts[self.tests[1]], 300)
-        self.assertEqual(timeouts[self.tests[2]], 4 * integration_shard.DEFAULT_WEIGHT)
+        out = io.StringIO()
+        with mock.patch("integration_host.run", flutter), contextlib.redirect_stdout(out):
+            status = integration_shard.main(["0", str(total)], self.app, weights, deadline, lambda: now[0])
+        return status, out.getvalue(), timeouts
+
+    def test_a_file_runs_with_a_timeout_that_its_weight_gives(self):
+        weights = {self.tests[0]: 1000, self.tests[1]: 10}
+        status, _, timeouts = self.run_timed(weights, 100000, {})
+        self.assertEqual(status, 0)
+        self.assertEqual(timeouts[self.tests[0]], 2000)
+        self.assertEqual(timeouts[self.tests[1]], integration_shard.MIN_TIMEOUT)
+        self.assertEqual(timeouts[self.tests[2]], 2 * integration_shard.DEFAULT_WEIGHT)
+
+    def test_a_hung_heavy_file_is_cut_off_by_the_deadline_not_by_its_own_timeout(self):
+        weights = {f: 1000 for f in self.tests}
+        status, out, timeouts = self.run_timed(weights, 500, {self.tests[0]: None})
+        self.assertEqual(timeouts[self.tests[0]], 500)
+        self.assertEqual(status, 1)
+        self.assertIn(f"Failed: {self.tests[0]}", out)
+
+    def test_several_hangs_never_pass_the_deadline_and_the_rest_are_reported_not_run(self):
+        weights = {f: 100 for f in self.tests}
+        took = {f: None for f in self.tests}
+        status, out, timeouts = self.run_timed(weights, 700, took)
+        # 200 s each: 200, 400, 600, then 100 s are left, then 0.
+        self.assertEqual([timeouts[f] for f in self.tests[:4]], [200, 200, 200, 100])
+        self.assertEqual(status, 1)
+        for file in self.tests[4:]:
+            self.assertNotIn(file, timeouts)
+            self.assertRegex(out, f"Not run: {file}")
+        self.assertIn(f"Not run: {' '.join(self.tests[4:])}.", out)
+
+    def test_a_deadline_reached_with_files_left_fails_the_shard_naming_them(self):
+        status, out, timeouts = self.run_timed({}, 100, {self.tests[0]: 50})
+        self.assertEqual(list(timeouts), [self.tests[0]])
+        self.assertEqual(status, 1)
+        self.assertIn(f"Not run: {' '.join(self.tests[1:])}.", out)
+
+    def test_the_deadline_comes_from_the_environment(self):
+        self.assertEqual(integration_shard.deadline_of({"INTEGRATION_DEADLINE": "1234.5"}, 0), 1234.5)
+        self.assertEqual(integration_shard.deadline_of({}, 100), 100 + integration_shard.DEFAULT_BUDGET)
 
     def test_android_serial_names_the_device(self):
         flutter = ["flutter", "test", "--reporter", "expanded"]
