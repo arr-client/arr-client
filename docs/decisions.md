@@ -18,6 +18,7 @@
 | 2026-12-01 | A request that completes while its series is only partly available notifies the requester |
 | 2026-12-02 | The `integration` check is required before a pull request can merge (with `repo-checks` and `flutter`) |
 | 2026-12-02 | Until v1.0 the owner is the only user: v0.1.0-beta.1's release page gets no warning about manual import, and effort for hypothetical beta users is deferred (the owner will remind at v1.0) |
+| 2026-12-02 | App lock is offered on Android 11 and later only: before, the screen lock is a screen of its own that the system may destroy the app under, and the answer cannot be kept safely (T155) |
 
 ## Open
 

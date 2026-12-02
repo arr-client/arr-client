@@ -15,34 +15,12 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         // Secure before the first frame; Dart takes it off if app lock is not on.
         lock.secure()
-        // Before the answer of a question asked before the activity was destroyed arrives.
-        savedInstanceState?.let { lock.question.restore(it) }
         super.onCreate(savedInstanceState)
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        lock.question.save(outState)
     }
 
     override fun onStart() {
         lock.onStart()
         super.onStart()
-    }
-
-    override fun onResume() {
-        lock.onResume()
-        super.onResume()
-    }
-
-    override fun onPause() {
-        lock.onPause()
-        super.onPause()
-    }
-
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        lock.onWindowFocusChanged(hasFocus)
-        super.onWindowFocusChanged(hasFocus)
     }
 
     override fun onStop() {
@@ -63,7 +41,6 @@ class MainActivity : FlutterFragmentActivity() {
 
     @Deprecated("FlutterFragmentActivity passes results on to plugins this way")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (lock.question.onActivityResult(requestCode, resultCode, lock.onScreen)) return
         if (documents?.onActivityResult(requestCode, resultCode, data) == true) return
         // Those of plugins.
         super.onActivityResult(requestCode, resultCode, data)

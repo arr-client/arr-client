@@ -2,7 +2,6 @@
 /// the window from recent apps, and knowing how long the app was away.
 library;
 
-import 'package:core/core.dart';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:local_auth_android/local_auth_android.dart';
@@ -28,14 +27,18 @@ enum LockAnswer {
 /// The words of the system's authentication dialog.
 typedef LockPrompt = ({String title, String reason});
 
-abstract interface class DeviceLock {
-  /// Asks for biometrics or the device's screen lock. [change] is the setting
-  /// being saved by it, if it is not to unlock.
-  Future<LockAnswer> authenticate(LockPrompt prompt, {AppLock? change});
+/// The first Android version with app lock: 11 (API 30), where the screen lock
+/// is asked for in a dialog of the system's. Before, it is a screen of its own,
+/// which the system may destroy the app under, and the answer is then lost.
+const minimumLockSdk = 30;
 
-  /// The setting whose authentication was passed after the app that asked for
-  /// it had been destroyed, to be saved by the one now started; null if none.
-  Future<AppLock?> takePassedChange();
+abstract interface class DeviceLock {
+  /// Whether this device offers app lock, which is from Android 11. Where it
+  /// does not, app lock is never on.
+  Future<bool> isSupported();
+
+  /// Asks for biometrics or the device's screen lock.
+  Future<LockAnswer> authenticate(LockPrompt prompt);
 
   /// Ends the app that runs and starts it again, locked if app lock is on.
   Future<void> restart();
@@ -62,11 +65,10 @@ final class NoDeviceLock implements DeviceLock {
   const NoDeviceLock();
 
   @override
-  Future<LockAnswer> authenticate(LockPrompt prompt, {AppLock? change}) async =>
-      LockAnswer.failed;
+  Future<bool> isSupported() async => false;
 
   @override
-  Future<AppLock?> takePassedChange() async => null;
+  Future<LockAnswer> authenticate(LockPrompt prompt) async => LockAnswer.failed;
 
   @override
   Future<void> restart() async {}
@@ -84,51 +86,20 @@ final class NoDeviceLock implements DeviceLock {
   Future<void> leave() async {}
 }
 
-/// [DeviceLock] on Android, with `AppLockWindow.kt`.
-///
-/// From Android 11 local_auth asks. Before, the screen lock is a screen of its
-/// own, over which the system may destroy the app: `ScreenLockQuestion.kt` asks
-/// there, and keeps the answer for the app started again.
+/// [DeviceLock] on Android: local_auth, and `AppLockWindow.kt`.
 final class SystemDeviceLock implements DeviceLock {
   const SystemDeviceLock();
 
   static const channel = MethodChannel('io.github.arrclient.app/lock');
 
   @override
-  Future<LockAnswer> authenticate(LockPrompt prompt, {AppLock? change}) async {
-    final own = await channel.invokeMethod<String>('confirm', {
-      'title': prompt.title,
-      'reason': prompt.reason,
-      'change': change == null
-          ? null
-          : '${change.enabled}:${change.delaySeconds}',
-    });
-    return switch (own) {
-      'passed' => LockAnswer.passed,
-      'cancelled' => LockAnswer.cancelled,
-      'noScreenLock' => LockAnswer.noScreenLock,
-      'system' => _askSystemDialog(prompt),
-      _ => LockAnswer.failed,
-    };
+  Future<bool> isSupported() async {
+    final sdk = await channel.invokeMethod<int>('sdkInt');
+    return sdk != null && sdk >= minimumLockSdk;
   }
 
   @override
-  Future<AppLock?> takePassedChange() async {
-    final change = await channel.invokeMethod<String>('passedChange');
-    if (change?.split(':') case [final enabled, final delay]
-        when enabled == 'true' || enabled == 'false') {
-      final seconds = int.tryParse(delay);
-      if (seconds != null && seconds >= 0) {
-        return AppLock(enabled: enabled == 'true', delaySeconds: seconds);
-      }
-    }
-    return null;
-  }
-
-  @override
-  Future<void> restart() => channel.invokeMethod<void>('restart');
-
-  Future<LockAnswer> _askSystemDialog(LockPrompt prompt) async {
+  Future<LockAnswer> authenticate(LockPrompt prompt) async {
     try {
       // Biometrics or the device's PIN, pattern or password.
       final passed = await LocalAuthentication().authenticate(
@@ -136,9 +107,9 @@ final class SystemDeviceLock implements DeviceLock {
         authMessages: [
           AndroidAuthMessages(signInTitle: prompt.title, signInHint: ''),
         ],
-        // Never `persistAcrossBackgrounding`: where the PIN has a screen of
-        // its own, local_auth then asks again on the way back from it, before
-        // the answer, and the user is never let in.
+        // Never `persistAcrossBackgrounding`: on a screen of its own for the
+        // PIN, local_auth asks again on the way back from it, before the
+        // answer, and the user is never let in.
         //
         // Known limit: asked for just as the app is left, AndroidX Biometric
         // 1.1 shows nothing and never answers, and local_auth takes no other
@@ -159,6 +130,9 @@ final class SystemDeviceLock implements DeviceLock {
       };
     }
   }
+
+  @override
+  Future<void> restart() => channel.invokeMethod<void>('restart');
 
   @override
   Future<void> protect({required bool on}) =>

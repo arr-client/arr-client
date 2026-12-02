@@ -15,7 +15,7 @@ Decisions and their reasons are in [research.md](research.md).
 
 **Primary Dependencies**: flutter_riverpod, go_router, dio, freezed + json_serializable, drift,
 flutter_secure_storage, workmanager, flutter_local_notifications, flutter_cache_manager (with our
-own file service, research R10), local_auth, cryptography. SQLite is built from source (research
+own file service, research R10), local_auth (app lock, Android 11 and later only), cryptography. SQLite is built from source (research
 R17). Versions are resolved when added; each is license-checked.
 
 **Storage**: drift (SQLite) for instances and cache; secure storage for credentials

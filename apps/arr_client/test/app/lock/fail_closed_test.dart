@@ -30,21 +30,10 @@ class _LocalAuth extends LocalAuthPlatform {
   }) => answer();
 }
 
-/// The native side answers `confirm` with [word], and local_auth with [answer].
-void _device(String? word, [Future<bool> Function()? answer]) {
-  final messenger =
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-  messenger.setMockMethodCallHandler(
-    SystemDeviceLock.channel,
-    (call) async => call.method == 'confirm' ? word : null,
-  );
-  addTearDown(
-    () => messenger.setMockMethodCallHandler(SystemDeviceLock.channel, null),
-  );
+/// local_auth answers with [answer].
+void _device(Future<bool> Function() answer) {
   final before = LocalAuthPlatform.instance;
-  LocalAuthPlatform.instance = _LocalAuth(
-    answer ?? () => fail('local_auth was asked'),
-  );
+  LocalAuthPlatform.instance = _LocalAuth(answer);
   addTearDown(() => LocalAuthPlatform.instance = before);
 }
 
@@ -68,8 +57,14 @@ class _SlowDevice extends FakeDeviceLock {
   }
 }
 
+class _Unsure extends FakeDeviceLock {
+  @override
+  Future<bool> isSupported() async => throw PlatformException(code: 'x');
+}
+
 AppLockController _locked(DeviceLock device) {
-  final lock = AppLockController(device, DiagnosticLog())..start(_on);
+  final lock = AppLockController(device, DiagnosticLog())
+    ..start(_on, supported: true);
   addTearDown(lock.dispose);
   return lock;
 }
@@ -87,32 +82,13 @@ Future<(AppLockController, _SlowDevice)> _passed() async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('only the word passed from the native side passes', () async {
-    for (final (word, expected) in [
-      ('passed', LockAnswer.passed),
-      ('cancelled', LockAnswer.cancelled),
-      ('noScreenLock', LockAnswer.noScreenLock),
-      ('Passed', LockAnswer.failed),
-      ('ok', LockAnswer.failed),
-      ('', LockAnswer.failed),
-      (null, LockAnswer.failed),
-    ]) {
-      _device(word);
-      expect(
-        await const SystemDeviceLock().authenticate(_prompt),
-        expected,
-        reason: '$word',
-      );
-    }
-  });
-
   test('local_auth passes only by returning true', () async {
-    _device('system', () async => true);
+    _device(() async => true);
     expect(
       await const SystemDeviceLock().authenticate(_prompt),
       LockAnswer.passed,
     );
-    _device('system', () async => false);
+    _device(() async => false);
     expect(
       await const SystemDeviceLock().authenticate(_prompt),
       LockAnswer.cancelled,
@@ -121,7 +97,7 @@ void main() {
 
   test('no failure of local_auth passes', () async {
     for (final code in LocalAuthExceptionCode.values) {
-      _device('system', () async => throw LocalAuthException(code: code));
+      _device(() async => throw LocalAuthException(code: code));
       expect(
         await const SystemDeviceLock().authenticate(_prompt),
         switch (code) {
@@ -145,7 +121,7 @@ void main() {
       ('missing plugin', () async => throw MissingPluginException()),
       ('state', () async => throw StateError('x')),
     ]) {
-      _device('system', answer);
+      _device(answer);
       final lock = _locked(const SystemDeviceLock());
 
       expect(await lock.authenticate(_prompt), LockAnswer.failed);
@@ -155,33 +131,27 @@ void main() {
     }
   });
 
-  test('only a whole change of app lock is taken from the device', () async {
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    addTearDown(
-      () => messenger.setMockMethodCallHandler(SystemDeviceLock.channel, null),
-    );
-    for (final (saved, expected) in [
-      ('false:30', const AppLock(delaySeconds: 30)),
-      ('true:0', const AppLock(enabled: true)),
-      (null, null),
-      ('', null),
-      ('true', null),
-      ('yes:0', null),
-      ('false:-1', null),
-      ('false:soon', null),
-      ('false:0:0', null),
-    ]) {
-      messenger.setMockMethodCallHandler(
-        SystemDeviceLock.channel,
-        (call) async => saved,
-      );
-      expect(
-        await const SystemDeviceLock().takePassedChange(),
-        expected,
-        reason: '$saved',
-      );
-    }
+  test('where app lock is not offered it is off, whatever is saved', () async {
+    final device = FakeDeviceLock();
+    final lock = AppLockController(device, DiagnosticLog())
+      ..start(_on, supported: false);
+    addTearDown(lock.dispose);
+
+    expect(lock.supported, isFalse);
+    expect(lock.locked, isFalse);
+    expect(lock.obscured, isFalse);
+    lock.configure(_on);
+    lock.leftScreen();
+    await lock.returned();
+    expect(lock.obscured, isFalse);
+    expect(lock.takePrompt(), isFalse);
+    expect(device.protected, isFalse);
+  });
+
+  test('a device that cannot say if it offers app lock does not', () async {
+    final lock = AppLockController(_Unsure(), DiagnosticLog());
+    addTearDown(lock.dispose);
+    expect(await lock.checkSupported(), isFalse);
   });
 
   test('a time away read for an earlier absence is not used', () async {

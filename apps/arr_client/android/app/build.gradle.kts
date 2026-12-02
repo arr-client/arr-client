@@ -116,14 +116,6 @@ dependencies {
     // exception, from OpenJDK. From API 26 the release APK needs and holds none of it, so
     // /NOTICES has no entry; a dex file with `j$` classes would change that.
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
-    // For the unit tests in src/test, which CI runs with testDebugUnitTest. Apache-2.0, not
-    // JUnit, whose license is not compatible with the GPL; no APK holds it.
-    testImplementation("org.testng:testng:7.11.0")
-}
-
-tasks.withType<Test>().configureEach {
-    useTestNG()
-    testLogging { events("passed", "failed", "skipped") }
 }
 
 flutter {

@@ -2040,6 +2040,8 @@
   "@lockSetting": {"description": "Title of the app lock switch in Settings."},
   "lockSettingSummary": "Asks for the device's screen lock or biometrics and hides arr-client in recent apps. Screenshots are blocked while on.",
   "@lockSettingSummary": {"description": "Explanation under the app lock switch."},
+  "lockNeedsNewerAndroid": "App lock needs Android 11 or later",
+  "@lockNeedsNewerAndroid": {"description": "Under the disabled app lock switch in Settings, on Android 10 and older."},
   "lockDelay": "Lock after leaving",
   "@lockDelay": {"description": "Setting for how long the app may be away before it locks."},
   "lockDelayNow": "Immediately",

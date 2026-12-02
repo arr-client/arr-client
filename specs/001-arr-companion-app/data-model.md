@@ -63,7 +63,7 @@ removed from the list and its secret kept. Not exported.
 
 ### Preferences
 activeProfileId, themeMode, trueBlack, dynamicColor, loadThirdPartyArtwork (default true), appLock {enabled,
-delaySeconds}, view (per library)
+delaySeconds} (always the default before Android 11, where app lock is not offered), view (per library)
 {layout, sort, filters, instanceScope}, lastAddChoices per instance.
 `view` is keyed by (profileId, library), where library is the kind of its top-level items (movie,
 series, artist, author); profile copy copies it with instance ids remapped. Its parts:

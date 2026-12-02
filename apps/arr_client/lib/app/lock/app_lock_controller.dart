@@ -22,6 +22,7 @@ final class AppLockController extends ChangeNotifier {
   final DiagnosticLog _log;
 
   AppLock _setting = const AppLock();
+  var _supported = false;
   var _locked = false;
   var _away = false;
   var _foreground = true;
@@ -58,20 +59,35 @@ final class AppLockController extends ChangeNotifier {
   Future<void> get unlocked =>
       obscured ? (_waiting ??= Completer()).future : Future.value();
 
-  /// Takes the saved [setting] at the start of the app: locked, if on, unless
-  /// the user has just [passed] authentication. Call once, before anything of
-  /// the app is shown.
-  void start(AppLock setting, {bool passed = false}) {
-    _setting = setting;
-    _locked = setting.enabled && !passed;
+  /// Whether the device offers app lock. Where it does not, app lock is never
+  /// on, whatever is saved.
+  bool get supported => _supported;
+
+  /// Asks the device whether it offers app lock. Not supported if that fails.
+  Future<bool> checkSupported() async {
+    try {
+      return await _device.isSupported();
+    } catch (error) {
+      _warn('Support for app lock could not be read', error);
+      return false;
+    }
+  }
+
+  /// Takes the saved [setting] at the start of the app: locked, if on. Call
+  /// once, before anything of the app is shown. Without [supported] the setting
+  /// is ignored: app lock is off.
+  void start(AppLock setting, {required bool supported}) {
+    _supported = supported;
+    _setting = supported ? setting : const AppLock();
+    _locked = _setting.enabled;
     _promptDue = _locked;
-    unawaited(_protect(setting.enabled));
+    unawaited(_protect(_setting.enabled));
   }
 
   /// Follows a change of the setting. Turning app lock on does not lock: the
   /// user has just authenticated to do it.
   void configure(AppLock setting) {
-    if (setting == _setting) return;
+    if (!_supported || setting == _setting) return;
     final switched = setting.enabled != _setting.enabled;
     _setting = setting;
     if (!setting.enabled) {
@@ -117,16 +133,16 @@ final class AppLockController extends ChangeNotifier {
     return true;
   }
 
-  /// Asks the user to authenticate, to unlock the app or to save [change].
+  /// Asks the user to authenticate, to unlock the app or to change app lock.
   /// Passing unlocks. [LockAnswer.cancelled] if already asking.
-  Future<LockAnswer> authenticate(LockPrompt prompt, {AppLock? change}) async {
+  Future<LockAnswer> authenticate(LockPrompt prompt) async {
     if (_asking) return LockAnswer.cancelled;
     _asking = true;
     _answer = null;
     _changed();
     var answer = LockAnswer.failed;
     try {
-      answer = await _device.authenticate(prompt, change: change);
+      answer = await _device.authenticate(prompt);
     } catch (error) {
       _warn('Authentication could not be asked', error);
     }
@@ -144,16 +160,6 @@ final class AppLockController extends ChangeNotifier {
       _changed();
     }
     return answer;
-  }
-
-  /// See [DeviceLock.takePassedChange].
-  Future<AppLock?> takePassedChange() async {
-    try {
-      return await _device.takePassedChange();
-    } catch (error) {
-      _warn('An answer given before could not be read', error);
-      return null;
-    }
   }
 
   /// Starts the app again, which is the way out of a question that is never

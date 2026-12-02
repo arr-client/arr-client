@@ -78,13 +78,16 @@ class FakeDeviceLock implements DeviceLock {
   var left = 0;
   var restarted = 0;
 
-  /// A change passed before the app was started, handed out once.
-  AppLock? passedChange;
+  /// The Android version's API level, which app lock needs to be 30 or more.
+  var apiLevel = 36;
 
   void answer(LockAnswer answer) => _asking!.complete(answer);
 
   @override
-  Future<LockAnswer> authenticate(LockPrompt prompt, {AppLock? change}) {
+  Future<bool> isSupported() async => apiLevel >= minimumLockSdk;
+
+  @override
+  Future<LockAnswer> authenticate(LockPrompt prompt) {
     asked.add(prompt);
     if (next case final answer?) return Future.value(answer);
     return (_asking = Completer()).future;
@@ -98,13 +101,6 @@ class FakeDeviceLock implements DeviceLock {
 
   @override
   Future<void> uncover({bool keepTime = false}) async => uncovered++;
-
-  @override
-  Future<AppLock?> takePassedChange() async {
-    final change = passedChange;
-    passedChange = null;
-    return change;
-  }
 
   @override
   Future<void> restart() async => restarted++;

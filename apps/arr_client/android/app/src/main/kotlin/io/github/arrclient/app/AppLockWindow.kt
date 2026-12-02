@@ -1,6 +1,7 @@
 package io.github.arrclient.app
 
 import android.app.Activity
+import android.os.Build
 import android.os.SystemClock
 import android.util.TypedValue
 import android.view.View
@@ -17,9 +18,6 @@ import io.flutter.plugin.common.MethodChannel
  * the way back before Dart has decided whether to show it.
  */
 class AppLockWindow(private val activity: Activity) {
-    /** Asking for the screen lock where that is a screen of its own. */
-    val question = ScreenLockQuestion(activity)
-
     // Until Dart has read the setting.
     private var protected = true
     private var started = true
@@ -32,6 +30,7 @@ class AppLockWindow(private val activity: Activity) {
         MethodChannel(messenger, "io.github.arrclient.app/lock")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "sdkInt" -> result.success(Build.VERSION.SDK_INT)
                     "protect" -> {
                         protect(call.arguments == true)
                         result.success(null)
@@ -48,16 +47,6 @@ class AppLockWindow(private val activity: Activity) {
                         }
                         result.success(null)
                     }
-                    "confirm" -> {
-                        val title = call.argument<String>("title")
-                        val reason = call.argument<String>("reason")
-                        if (title == null || reason == null) {
-                            result.error("arguments", null, null)
-                        } else {
-                            question.ask(title, reason, call.argument("change"), started, result)
-                        }
-                    }
-                    "passedChange" -> result.success(question.takePassedChange())
                     // A new engine, so a new Dart, which starts locked.
                     "restart" -> {
                         result.success(null)
@@ -75,31 +64,11 @@ class AppLockWindow(private val activity: Activity) {
     /** Call before anything is shown. */
     fun secure() = activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
 
-    private val screen = OnScreen()
-
-    /** Whether the app is on screen and can be used. */
-    val onScreen: Boolean
-        get() = screen.value
-
-    fun onResume() {
-        if (screen.resumed(true)) question.onScreen()
-    }
-
-    fun onPause() {
-        screen.resumed(false)
-    }
-
-    // Before Flutter is told that the app is back, so that the answer is not after it.
-    fun onWindowFocusChanged(hasFocus: Boolean) {
-        if (screen.focused(hasFocus)) question.onScreen()
-    }
-
     fun onStart() {
         started = true
     }
 
     fun onStop() {
-        question.onStop()
         started = false
         if (leftAt == null) leftAt = SystemClock.elapsedRealtime()
         if (protected) addCover()

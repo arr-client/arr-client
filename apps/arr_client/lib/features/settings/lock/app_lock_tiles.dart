@@ -33,19 +33,25 @@ class AppLockTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
     final lock = ref.watch(preferencesProvider.select((p) => p.appLock));
+    // Before Android 11 app lock is not offered, and is never on.
+    final supported = ref.watch(appServicesProvider).lock.supported;
     return SwitchListTile(
       contentPadding: contentPadding,
       secondary: const Icon(Icons.lock_outline),
       title: Text(strings.lockSetting),
-      subtitle: Text(strings.lockSettingSummary),
-      value: lock.enabled,
-      onChanged: (enabled) => unawaited(
-        _change(
-          context,
-          ref,
-          AppLock(enabled: enabled, delaySeconds: lock.delaySeconds),
-        ),
+      subtitle: Text(
+        supported ? strings.lockSettingSummary : strings.lockNeedsNewerAndroid,
       ),
+      value: supported && lock.enabled,
+      onChanged: !supported
+          ? null
+          : (enabled) => unawaited(
+              _change(
+                context,
+                ref,
+                AppLock(enabled: enabled, delaySeconds: lock.delaySeconds),
+              ),
+            ),
     );
   }
 }
@@ -137,7 +143,7 @@ Future<void> _change(
   final answer = await services.lock.authenticate((
     title: strings.lockSetting,
     reason: strings.lockChangeReason,
-  ), change: wanted);
+  ));
   if (answer != LockAnswer.passed) {
     if (lockProblem(strings, answer) case final problem?) say(problem);
     return;

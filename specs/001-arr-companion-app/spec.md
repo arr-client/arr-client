@@ -402,7 +402,9 @@ The user exports their app setup and restores it on another device, and can lock
    numbered suffix shown in the preview.
 3. **Given** app lock is on, **When** the app is reopened after the chosen delay, **Then** device
    authentication is required and content is hidden from the recent-apps preview. Notification
-   taps also wait behind the lock.
+   taps also wait behind the lock. App lock is offered on Android 11 and later only; before, the
+   setting is disabled, says so, and the lock is never active, whatever a backup or an old
+   preference says.
 4. **Given** settings, **When** the user picks light, dark, true-black or system theme or dynamic
    colour, **Then** the app changes immediately; layouts adapt to phones and tablets.
 5. **Given** a problem to report, **When** the user opens the diagnostic log, **Then** they can read
@@ -543,7 +545,9 @@ The user exports their app setup and restores it on another device, and can lock
 - **FR-061**: The app MUST cache previously viewed library data for offline viewing, mark its age,
   and let the user clear it.
 - **FR-062**: Users MUST be able to export and import their setup as in story 13.
-- **FR-063**: Users MUST be able to enable app lock.
+- **FR-063**: Users MUST be able to enable app lock on Android 11 (API 30) and later. On Android 10
+  and older the setting MUST be disabled with the explanation "App lock needs Android 11 or later",
+  and app lock MUST never be active there.
 - **FR-064**: The app MUST offer light, dark, true-black and system themes, optional dynamic colour,
   phone and tablet layouts, and localizable text (English at 1.0).
 - **FR-065**: The app MUST offer a user-viewable diagnostic log with credentials, headers and
