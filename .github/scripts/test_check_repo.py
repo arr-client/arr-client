@@ -16,7 +16,8 @@ class CheckRepoWeightsTest(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         root = pathlib.Path(directory.name)
         (root / ".github/scripts").mkdir(parents=True)
-        shutil.copy(SCRIPT, root / ".github/scripts/check_repo.py")
+        for script in (SCRIPT, SCRIPT.with_name("check_fdroid.py")):
+            shutil.copy(script, root / ".github/scripts" / script.name)
         (root / ".github/labels.json").write_text("[]")
         (root / ".github/labeler.yml").write_text("")
         (root / ".github/scripts/integration_weights.json").write_text(json.dumps(weights))
@@ -25,7 +26,7 @@ class CheckRepoWeightsTest(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.touch()
         done = subprocess.run(
-            [sys.executable, "-I", str(root / ".github/scripts/check_repo.py")], capture_output=True, text=True
+            [sys.executable, "-B", str(root / ".github/scripts/check_repo.py")], capture_output=True, text=True
         )
         return done.returncode, done.stdout
 
