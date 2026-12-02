@@ -76,8 +76,24 @@ class IntegrationShardTest(unittest.TestCase):
 
     def test_a_failed_file_fails_the_shard(self):
         for failing in self.tests:
-            status, _ = self.run_shard(0, 1, failing=[failing])
+            status, ran = self.run_shard(0, 1, failing=[failing])
             self.assertEqual(status, 1)
+            # The files after the failed one still run, each once.
+            self.assertEqual(sorted(ran), sorted(self.tests))
+
+    def test_a_file_runs_with_a_timeout_that_its_weight_gives(self):
+        weights = {self.tests[0]: 1000, self.tests[1]: 10}
+        timeouts = {}
+
+        def flutter(command, **kwargs):
+            timeouts[command[-1]] = kwargs["timeout"]
+            return 0
+
+        with mock.patch("integration_host.run", flutter), contextlib.redirect_stdout(io.StringIO()):
+            integration_shard.main(["0", "1"], self.app, weights)
+        self.assertEqual(timeouts[self.tests[0]], 4000)
+        self.assertEqual(timeouts[self.tests[1]], 300)
+        self.assertEqual(timeouts[self.tests[2]], 4 * integration_shard.DEFAULT_WEIGHT)
 
     def test_android_serial_names_the_device(self):
         flutter = ["flutter", "test", "--reporter", "expanded"]

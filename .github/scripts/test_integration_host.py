@@ -1,7 +1,9 @@
 import contextlib
 import io
 import itertools
+import os
 import sys
+import time
 import unittest
 import xml.etree.ElementTree
 from unittest import mock
@@ -72,6 +74,58 @@ class DeviceTest(unittest.TestCase):
     def test_an_unknown_action_fails(self):
         with self.assertRaises(integration_host.HostError):
             device(FakeAdb()).perform("reboot", "")
+
+
+class TimeoutTest(unittest.TestCase):
+    class Recording:
+        stopped = False
+
+        def perform(self, action, argument):
+            pass
+
+        def stop_app(self):
+            self.stopped = True
+
+    def test_a_hung_test_is_killed_with_all_it_started_and_fails(self):
+        # The program starts a child that outlives it unless the whole group is killed.
+        program = (
+            "import subprocess, sys, time\n"
+            "child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
+            "print('CHILD', child.pid, flush=True)\n"
+            "time.sleep(60)\n"
+        )
+        out = io.StringIO()
+        device = self.Recording()
+        started = time.monotonic()
+        with contextlib.redirect_stdout(out):
+            code = integration_host.run([sys.executable, "-c", program], cwd=".", device=device, timeout=1)
+        self.assertEqual(code, 1)
+        self.assertLess(time.monotonic() - started, 30)
+        self.assertIn("Timed out after 1 s", out.getvalue())
+        self.assertTrue(device.stopped)
+        pid = int(out.getvalue().split("CHILD ")[1].split()[0])
+        for _ in range(50):
+            try:
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                break
+            time.sleep(0.1)
+        else:
+            os.kill(pid, 9)
+            self.fail("the child of the test was left running")
+
+    def test_a_test_in_time_is_not_killed(self):
+        device = self.Recording()
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = integration_host.run([sys.executable, "-c", "print('ok')"], cwd=".", device=device, timeout=30)
+        self.assertEqual(code, 0)
+        self.assertFalse(device.stopped)
+
+    def test_stopping_the_app_survives_a_failure_of_adb(self):
+        def broken(*args):
+            raise integration_host.HostError("no device")
+
+        device(broken).stop_app()
 
 
 class RunTest(unittest.TestCase):
