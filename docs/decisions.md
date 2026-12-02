@@ -16,6 +16,8 @@
 | 2026-12-01 | The immediate search of an artist or author starts off every time it is added (T122) |
 | 2026-12-01 | Pull requests need no screenshots; one light and dark visual pass of all screens comes before the next release (T168) |
 | 2026-12-01 | A request that completes while its series is only partly available notifies the requester |
+| 2026-12-02 | The `integration` check is required before a pull request can merge (with `repo-checks` and `flutter`) |
+| 2026-12-02 | Until v1.0 the owner is the only user: v0.1.0-beta.1's release page gets no warning about manual import, and effort for hypothetical beta users is deferred (the owner will remind at v1.0) |
 
 ## Open
 
