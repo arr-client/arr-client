@@ -34,5 +34,16 @@ errors.extend(f"label not defined in labels.json: {name}" for name in sorted(use
 
 errors.extend(check_fdroid.check(root))
 
+# integration_shard.py divides the integration tests by these weights; a file without one still runs.
+weights = json.loads((root / ".github/scripts/integration_weights.json").read_text())
+tests = {p.relative_to(root / "apps/arr_client").as_posix() for p in (root / "apps/arr_client").glob("integration_test/**/*_test.dart")}
+errors.extend(f"integration_weights.json: add a weight (seconds in CI) for {name}" for name in sorted(tests - set(weights)))
+errors.extend(f"integration_weights.json: no such test file {name}" for name in sorted(set(weights) - tests))
+errors.extend(
+    f"integration_weights.json: the weight of {name} must be a positive number, not {weight!r}"
+    for name, weight in weights.items()
+    if isinstance(weight, bool) or not isinstance(weight, (int, float)) or not weight > 0
+)
+
 print("\n".join(errors) or "Repository checks passed.")
 sys.exit(1 if errors else 0)

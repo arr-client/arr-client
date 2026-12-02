@@ -9,8 +9,10 @@ that ANDROID_SERIAL names, or the only one. An action that cannot be done fails 
 import os
 import pathlib
 import re
+import signal
 import subprocess
 import sys
+import threading
 import time
 import xml.etree.ElementTree
 
@@ -20,14 +22,15 @@ LABEL = "arr-client"
 PERMISSION = "android.permission.POST_NOTIFICATIONS"
 REQUEST = re.compile(r"HOST-ACTION (\d+) (\S+)(?: (.*\S))?\s*$")
 WAIT_SECONDS = 30
+STOP_SECONDS = 10
 
 
 class HostError(Exception):
     pass
 
 
-def adb(*args):
-    done = subprocess.run(["adb", *args], capture_output=True, text=True, errors="replace", timeout=60)
+def adb(*args, timeout=60):
+    done = subprocess.run(["adb", *args], capture_output=True, text=True, errors="replace", timeout=timeout)
     if done.returncode:
         raise HostError(f"adb {' '.join(args)}: {done.stderr.strip()}")
     return done.stdout
@@ -135,6 +138,15 @@ class Device:
         "tap-notification": tap_notification,
     }
 
+    def stop_app(self):
+        """Stops the app, so that the next test starts it afresh; a failure to is no matter."""
+        # A short limit: this runs when a test hung, after the shard's deadline, and a hung adb must
+        # not take a minute more of the margin that the deadline leaves before the job's limit.
+        try:
+            self.adb("shell", "am", "force-stop", PACKAGE, timeout=STOP_SECONDS)
+        except (HostError, subprocess.TimeoutExpired):
+            pass
+
     def perform(self, action, argument):
         if action not in self.ACTIONS:
             raise HostError(f"there is no action {action}")
@@ -149,26 +161,62 @@ def test_command(*args):
     return ["flutter", "test", "--reporter", "expanded", *(["-d", serial] if serial else []), *args]
 
 
-def run(command, cwd, device=None):
-    """The exit status of the test that command runs, or 1 if an action failed."""
+def run(command, cwd, device=None, timeout=None):
+    """The exit status of the test that command runs, or 1 if an action failed or it ran longer than
+    timeout seconds. Then the command and all it started are killed, and the app is stopped."""
     device = device or Device()
     failed = False
+    timed_out = threading.Event()
     done = set()
+    # Its own process group, so that the flutter tool, the Dart processes and what they started can
+    # be killed together and none is left on the runner.
     with subprocess.Popen(
-        command, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, text=True, errors="replace"
+        command,
+        cwd=cwd,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        text=True,
+        errors="replace",
+        start_new_session=True,
     ) as process:
-        for line in process.stdout:
-            print(line, end="", flush=True)
-            request = REQUEST.search(line)
-            # A reporter may repeat a test's output, as when it sums up a failure.
-            if not request or request.group(1, 2, 3) in done:
-                continue
-            done.add(request.group(1, 2, 3))
+
+        def kill():
+            timed_out.set()
             try:
-                device.perform(request.group(2), request.group(3) or "")
-            except (HostError, subprocess.TimeoutExpired) as error:
-                failed = True
-                print(f"Host action {request.group(2)} failed: {error}", flush=True)
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+
+        timer = threading.Timer(timeout, kill) if timeout else None
+        if timer:
+            timer.daemon = True
+            timer.start()
+        try:
+            for line in process.stdout:
+                print(line, end="", flush=True)
+                request = REQUEST.search(line)
+                # A reporter may repeat a test's output, as when it sums up a failure.
+                if not request or request.group(1, 2, 3) in done:
+                    continue
+                done.add(request.group(1, 2, 3))
+                try:
+                    device.perform(request.group(2), request.group(3) or "")
+                except (HostError, subprocess.TimeoutExpired) as error:
+                    failed = True
+                    print(f"Host action {request.group(2)} failed: {error}", flush=True)
+        except BaseException:
+            kill()  # Not even an interrupt leaves the test running.
+            raise
+        finally:
+            if timer:
+                timer.cancel()
+    # A test that ends just as the timer fires is reported as timed out, though it may have passed.
+    if timed_out.is_set():
+        print(f"Timed out after {timeout:g} s: {' '.join(command[-1:])} was killed.", flush=True)
+        stop = getattr(device, "stop_app", None)
+        if stop:
+            stop()
+        return 1
     return process.returncode or int(failed)
 
 
