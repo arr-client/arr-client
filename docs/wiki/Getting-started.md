@@ -1,0 +1,58 @@
+# Getting started
+
+These guides describe `main`, not the v0.1.0-beta.1 beta (see [Home](Home)). The app needs Android
+8.0 or later. Library, Discover, Activity and the entries of More appear only when a service in the
+active profile can fill them.
+
+## Add a service
+
+1. Open **More**, then **Services**, then **Add service** (Home offers it too while there are no
+   services).
+2. Choose the service, enter its address, its sign-in and a name.
+3. Press **Test connection**, then **Add service**. If the test fails you can still use
+   **Save anyway**.
+
+Radarr, Sonarr, Lidarr, Readarr (and Bookshelf, added as Readarr), Prowlarr and Bazarr sign in with
+an API key. Seerr, Overseerr and Jellyseerr take a local account, a media server account or an API
+key. qBittorrent takes an API key or a user name and password and is only read, for download
+progress. The [connections page](https://github.com/arr-client/arr-client/blob/main/docs/user/connections.md#sign-in)
+has the table with usual ports, and
+[supported versions](https://github.com/arr-client/arr-client/blob/main/docs/user/supported-versions.md)
+the minimum versions. No version is verified yet.
+
+## HTTP and HTTPS
+
+An address typed without `http://` or `https://` is taken as `https://`, and the form shows the
+address it uses. The app never falls back to HTTP, because that would send your key unencrypted. If
+your server has no HTTPS, type `http://`. HTTP works and shows no warning: use it only on a network
+you trust, or inside a VPN.
+
+## Certificates
+
+A self-signed certificate, or one from your own authority, is not trusted at first and the test says
+so. You can review its fingerprint and trust that certificate, or import your authority's
+certificate; **Advanced** in the service form has the settings. See
+[certificates](https://github.com/arr-client/arr-client/blob/main/docs/user/certificates.md). For
+sub-paths, basic authentication and login pages in front of a service, see
+[reverse proxies](https://github.com/arr-client/arr-client/blob/main/docs/user/reverse-proxies.md).
+
+## If the test fails
+
+The message says what happened: no answer, key rejected, not that kind of server, and so on. The
+[connections page](https://github.com/arr-client/arr-client/blob/main/docs/user/connections.md#when-a-test-or-connection-fails)
+lists them. After a rejected key or login the app stops trying that service until you edit it or
+press **Retry**. From Android 17 it also asks before connecting to local addresses; see
+[the permission](https://github.com/arr-client/arr-client/blob/main/docs/user/connections.md#local-network-permission).
+
+## Profiles
+
+A service has one address. To use another address when away from home, make a second profile and
+change the addresses there. Use the profile button on Home to switch, or **Manage profiles** there
+or under **More**, **Services**. A new profile can start empty or as a copy of another, with its
+services, sign-in details and notification choices. You switch yourself; the app never changes
+profile on its own. Only the active profile is shown and checked for notifications.
+
+The options of a service let you edit, rename, disable, move or remove it. Removing it deletes its
+saved sign-in details and data on the phone and changes nothing on the server.
+
+Next: [Finding and adding titles](Finding-and-adding-titles).
