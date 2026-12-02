@@ -226,6 +226,11 @@ HistoryEvent _imported(String instanceId, String title) => HistoryEvent(
   itemRef: ItemRef(instanceId: instanceId, kind: MediaKind.movie, remoteId: 7),
 );
 
+/// [source] without its comments.
+String _code(String source) => source
+    .replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '')
+    .replaceAll(RegExp(r'//.*'), '');
+
 /// Every Dart file under [path] that [keep] accepts, with its text.
 Map<String, String> _sources(String path, bool Function(String) keep) => {
   for (final entity in Directory(path).listSync(recursive: true))
@@ -250,12 +255,29 @@ void main() {
     sample = SampleModule();
   });
 
-  tearDown(() async {
+  /// Closes what a test left open, without waiting on it for good. In a widget
+  /// test it must run on the real clock, which the fake one cannot serve.
+  Future<void> closeAll() async {
     for (final services in [...open_]) {
-      await services.close();
+      open_.remove(services);
+      await services.close().timeout(const Duration(seconds: 15));
     }
-    open_.clear();
-  });
+  }
+
+  tearDown(closeAll);
+
+  /// A widget test in which a failure, or a hang of the app, ends the test
+  /// with that failure instead of waiting on the services to close.
+  void widgetTest(
+    String description,
+    Future<void> Function(WidgetTester tester) body,
+  ) => testWidgets(description, (tester) async {
+    try {
+      await body(tester);
+    } finally {
+      await tester.runAsync(closeAll);
+    }
+  }, timeout: const Timeout(Duration(seconds: 60)));
 
   Future<AppServices> start(Iterable<ServiceModule> modules) async {
     final services = await _start(directory, secrets, modules);
@@ -279,20 +301,35 @@ void main() {
       // Each module package is registered by the app, and by no more.
       expect(ids, packages);
 
-      // No other file of the app or of core names a module: not its package,
-      // and not its id as a string, which would be a list of services of its
-      // own. (tool/check_dependencies.dart enforces the imports.)
-      final named = RegExp(
-        '''(package:(${packages.join('|')})/)|(['"](${ids.join('|')})['"])''',
-      );
+      // No other file of the app, core or ui names a module in code (comments
+      // are left out): not its package, id, display name or class, as in
+      // `RadarrModule`, which would be a list of services of its own. The
+      // names match case-insensitively. Generated strings are not code of the
+      // app's. (tool/check_dependencies.dart enforces the imports.)
+      final names = {
+        ...packages,
+        ...ids,
+        for (final module in serviceModules()) module.descriptor.displayName,
+      }.map((name) => RegExp.escape(name.toLowerCase()));
+      final named = RegExp('\\b(${names.join('|')})', caseSensitive: false);
+      // One known leak of a name, not a list of services: the Bazarr
+      // subtitle model has a field `radarrId`, as that API calls it. Any
+      // other file that starts naming a module fails here.
+      const allowed = {
+        '../../packages/core/lib/src/models/subtitle_media.dart',
+      };
       final others = {
-        ..._sources('lib', (path) => !path.endsWith('app/modules.dart')),
+        ..._sources(
+          'lib',
+          (path) =>
+              !path.endsWith('app/modules.dart') && !path.contains('generated'),
+        ),
         ..._sources('../../packages/core/lib', (_) => true),
         ..._sources('../../packages/ui/lib', (_) => true),
       };
       expect([
         for (final MapEntry(:key, :value) in others.entries)
-          if (named.hasMatch(value)) key,
+          if (!allowed.contains(key) && named.hasMatch(_code(value))) key,
       ], isEmpty);
     });
 
@@ -318,7 +355,7 @@ void main() {
   });
 
   group('a module added', () {
-    testWidgets('appears in navigation, search and Home, then goes', (
+    widgetTest('appears in navigation, search and Home, then goes', (
       tester,
     ) async {
       usePhone(tester);
@@ -520,7 +557,7 @@ void main() {
       );
     });
 
-    testWidgets('leaves the app and its other modules working', (tester) async {
+    widgetTest('leaves the app and its other modules working', (tester) async {
       usePhone(tester);
       final first = await start([movies, sample]);
       await _add(first, movies, movies.snapshot, 'Films');
@@ -538,7 +575,7 @@ void main() {
   });
 
   group('a module failing', () {
-    testWidgets('does not take the app or the other modules down', (
+    widgetTest('does not take the app or the other modules down', (
       tester,
     ) async {
       usePhone(tester);
