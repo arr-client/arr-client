@@ -103,6 +103,8 @@ jobs:
   # The debug and the release build run side by side.
   apk:
     runs-on: ubuntu-latest
+    # The builds take about five minutes; a hung download must not hold the runner for six hours.
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -127,6 +129,12 @@ jobs:
           printf 'org.gradle.caching=true\norg.gradle.daemon=false\n' >> ~/.gradle/gradle.properties
           flutter pub get
           bash .github/scripts/codegen.sh --no-test-helpers
+      # Gradle would download the NDK while it configures, and a corrupt download fails the build.
+      - if: steps.changes.outputs.code == 'true'
+        name: Install the NDK, retrying a bad download
+        # The script gives up by itself after ten minutes in all, with its own message.
+        timeout-minutes: 15
+        run: python3 .github/scripts/install_android_sdk.py --flutter-ndk
       - if: steps.changes.outputs.code == 'true' && matrix.mode == 'debug'
         run: cd apps/arr_client && flutter build apk --debug
       # Only a release build compiles Dart ahead of time, which can fail on code that a debug
@@ -189,6 +197,15 @@ jobs:
           printf 'org.gradle.caching=true\n' >> ~/.gradle/gradle.properties
           flutter pub get
           bash .github/scripts/codegen.sh
+      # The NDK that the build needs, and the emulator and system image that the action below needs
+      # (it finds them installed), with a retry: a corrupt download fails the job otherwise.
+      # Keep the image the same as the action's api-level and arch.
+      - if: steps.changes.outputs.code == 'true'
+        name: Install the NDK, emulator and system image, retrying a bad download
+        # All the packages together: the script gives up by itself after ten minutes, with its own
+        # message. That time comes out of the job's 30 minutes, with the shards' own deadline.
+        timeout-minutes: 15
+        run: python3 .github/scripts/install_android_sdk.py --flutter-ndk emulator 'system-images;android-35;default;x86_64'
       # The long first build is done before the emulator runs beside it.
       - if: steps.changes.outputs.code == 'true'
         run: cd apps/arr_client && flutter build apk --debug --target-platform android-x64
