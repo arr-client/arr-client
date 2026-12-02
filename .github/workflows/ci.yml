@@ -168,9 +168,10 @@ jobs:
     timeout-minutes: 30
     steps:
       # The tests of a shard must end, or be reported as not run, before the limit above ends the
-      # job without a word: integration_shard.py takes this epoch second as its deadline, two
-      # minutes before the limit.
-      - run: echo "INTEGRATION_DEADLINE=$(( $(date +%s) + 28 * 60 ))" >> "$GITHUB_ENV"
+      # job without a word: integration_shard.py takes this epoch second as its deadline, three
+      # minutes before the limit. That leaves time to kill a hung test and stop the app (adb is
+      # given 10 s for it), after a host action that waited on adb for up to a minute.
+      - run: echo "INTEGRATION_DEADLINE=$(( $(date +%s) + 27 * 60 ))" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 2

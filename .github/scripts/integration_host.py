@@ -22,14 +22,15 @@ LABEL = "arr-client"
 PERMISSION = "android.permission.POST_NOTIFICATIONS"
 REQUEST = re.compile(r"HOST-ACTION (\d+) (\S+)(?: (.*\S))?\s*$")
 WAIT_SECONDS = 30
+STOP_SECONDS = 10
 
 
 class HostError(Exception):
     pass
 
 
-def adb(*args):
-    done = subprocess.run(["adb", *args], capture_output=True, text=True, errors="replace", timeout=60)
+def adb(*args, timeout=60):
+    done = subprocess.run(["adb", *args], capture_output=True, text=True, errors="replace", timeout=timeout)
     if done.returncode:
         raise HostError(f"adb {' '.join(args)}: {done.stderr.strip()}")
     return done.stdout
@@ -139,8 +140,10 @@ class Device:
 
     def stop_app(self):
         """Stops the app, so that the next test starts it afresh; a failure to is no matter."""
+        # A short limit: this runs when a test hung, after the shard's deadline, and a hung adb must
+        # not take a minute more of the margin that the deadline leaves before the job's limit.
         try:
-            self.adb("shell", "am", "force-stop", PACKAGE)
+            self.adb("shell", "am", "force-stop", PACKAGE, timeout=STOP_SECONDS)
         except (HostError, subprocess.TimeoutExpired):
             pass
 

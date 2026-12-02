@@ -122,10 +122,21 @@ class TimeoutTest(unittest.TestCase):
         self.assertFalse(device.stopped)
 
     def test_stopping_the_app_survives_a_failure_of_adb(self):
-        def broken(*args):
+        def broken(*args, **kwargs):
             raise integration_host.HostError("no device")
 
         device(broken).stop_app()
+
+    def test_stopping_the_app_gives_adb_only_a_short_time(self):
+        calls = []
+
+        def recording(*args, **kwargs):
+            calls.append(kwargs)
+            return ""
+
+        device(recording).stop_app()
+        self.assertEqual(calls, [{"timeout": integration_host.STOP_SECONDS}])
+        self.assertLessEqual(integration_host.STOP_SECONDS, 10)
 
 
 class RunTest(unittest.TestCase):
