@@ -69,7 +69,7 @@ void main() {
       ..release(
         2,
         'Second Light',
-        airs: DateTime.utc(now.year, now.month, now.day + 2, 23, 30),
+        airs: DateTime(now.year, now.month, now.day + 2, 12, 30),
       )
       ..imported(
         1,
@@ -128,7 +128,7 @@ void main() {
 
     // Upcoming: dated releases of both, each with its service, in the
     // device's time zone.
-    final airs = DateTime.utc(now.year, now.month, now.day + 2, 23, 30);
+    final airs = DateTime(now.year, now.month, now.day + 2, 12, 30);
     await app.show(find.text(strings.homeUpcoming));
     await app.show(find.text('Amber Anchor'));
     await app.waitFor(find.text('${strings.calendarInCinemas} · $films'));
@@ -379,7 +379,7 @@ void main() {
     final today = DateTime(now.year, now.month, now.day);
     final later = DateTime(now.year, now.month, now.day + 3);
     final noon = DateTime(now.year, now.month, now.day, 12);
-    final airs = DateTime.utc(now.year, now.month, now.day + 2, 23, 30);
+    final airs = DateTime(now.year, now.month, now.day + 2, 12, 30);
     final radarr = FakeOverview.movies(apiKey: key)
       ..release(1, 'Amber Anchor', day: today)
       ..release(2, 'Brisk Badger', day: later)
