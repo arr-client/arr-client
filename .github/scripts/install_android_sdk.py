@@ -3,19 +3,25 @@
 Usage: install_android_sdk.py [--flutter-ndk] [PACKAGE...]. With --flutter-ndk, also installs the NDK
 that Flutter's Gradle plugin asks for (flutter.ndkVersion), found from the flutter on the PATH. Gradle
 would otherwise download it while it configures the build, and a corrupt download ("Error reading Zip
-content") fails the build with no retry. Packages that are installed already are left alone, so the
-emulator action that installs the same ones afterwards finds them there. Each package gets three
-attempts; between them what the attempt left behind is removed. The SDK is ANDROID_HOME.
+content") fails the build with no retry.
+
+A package is installed when its directory holds package.xml, which sdkmanager writes last; one that
+is installed already is not touched, so the emulator action that installs the same packages
+afterwards finds them there. Each other package gets three attempts of five minutes at most (a hung
+download is killed). Between attempts, a directory that has no package.xml is a partial download and
+is removed, along with sdkmanager's .temp; a complete package is never removed. The SDK is ANDROID_HOME.
 """
 import os
 import pathlib
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
 
 ATTEMPTS = 3
+ATTEMPT_TIMEOUT = 300
 PAUSE = 10
 
 
@@ -34,24 +40,51 @@ def package_dir(sdk, package):
     return pathlib.Path(sdk, *package.split(";"))
 
 
+def installed(sdk, package):
+    return (package_dir(sdk, package) / "package.xml").is_file()
+
+
 def clean(sdk, package):
-    shutil.rmtree(package_dir(sdk, package), ignore_errors=True)
+    """Removes what a failed attempt may have left, but never a complete package."""
+    if not installed(sdk, package):
+        shutil.rmtree(package_dir(sdk, package), ignore_errors=True)
     shutil.rmtree(pathlib.Path(sdk, ".temp"), ignore_errors=True)
 
 
-def install(sdk, package, run=subprocess.run, sleep=time.sleep):
-    """True once sdkmanager has installed the package."""
+def run_command(command, timeout=ATTEMPT_TIMEOUT):
+    """The exit status of the command, or None if it was killed after timeout seconds, with what it started."""
+    try:
+        process = subprocess.Popen(command, start_new_session=True)
+    except OSError as error:
+        print(f"Cannot run {command[0]}: {error}")
+        return 127
+    try:
+        return process.wait(timeout)
+    except subprocess.TimeoutExpired:
+        os.killpg(process.pid, signal.SIGKILL)
+        process.wait()
+        return None
+
+
+def install(sdk, package, run=run_command, sleep=time.sleep):
+    """True once the package is installed."""
+    if installed(sdk, package):
+        print(f"{package} is installed already.", flush=True)
+        return True
+    sdkmanager = str(pathlib.Path(sdk, "cmdline-tools/latest/bin/sdkmanager"))
     for attempt in range(1, ATTEMPTS + 1):
-        if run(["sdkmanager", "--install", package, "--channel=0"]).returncode == 0:
+        status = run([sdkmanager, "--install", package, "--channel=0"], ATTEMPT_TIMEOUT)
+        if status == 0:
             return True
-        print(f"Attempt {attempt} of {ATTEMPTS} to install {package} failed.", flush=True)
+        reason = f"took more than {ATTEMPT_TIMEOUT} s" if status is None else f"exited {status}"
+        print(f"Attempt {attempt} of {ATTEMPTS} to install {package} {reason}.", flush=True)
         clean(sdk, package)
         if attempt < ATTEMPTS:
             sleep(PAUSE)
     return False
 
 
-def main(args, env=os.environ, run=subprocess.run, sleep=time.sleep):
+def main(args, env=os.environ, run=run_command, sleep=time.sleep):
     packages = [a for a in args if a != "--flutter-ndk"]
     if "--flutter-ndk" in args:
         packages.append("ndk;" + flutter_ndk_version(shutil.which("flutter")))

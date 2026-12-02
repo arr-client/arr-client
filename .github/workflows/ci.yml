@@ -103,6 +103,8 @@ jobs:
   # The debug and the release build run side by side.
   apk:
     runs-on: ubuntu-latest
+    # The builds take about five minutes; a hung download must not hold the runner for six hours.
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -130,6 +132,8 @@ jobs:
       # Gradle would download the NDK while it configures, and a corrupt download fails the build.
       - if: steps.changes.outputs.code == 'true'
         name: Install the NDK, retrying a bad download
+        # Three attempts of five minutes at most.
+        timeout-minutes: 20
         run: python3 .github/scripts/install_android_sdk.py --flutter-ndk
       - if: steps.changes.outputs.code == 'true' && matrix.mode == 'debug'
         run: cd apps/arr_client && flutter build apk --debug
@@ -192,6 +196,8 @@ jobs:
       # Keep the image the same as the action's api-level and arch.
       - if: steps.changes.outputs.code == 'true'
         name: Install the NDK, emulator and system image, retrying a bad download
+        # Each package: three attempts of five minutes at most.
+        timeout-minutes: 20
         run: python3 .github/scripts/install_android_sdk.py --flutter-ndk emulator 'system-images;android-35;default;x86_64'
       # The long first build is done before the emulator runs beside it.
       - if: steps.changes.outputs.code == 'true'

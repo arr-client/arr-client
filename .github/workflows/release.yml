@@ -8,6 +8,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # A hung download must not hold the runner for six hours.
+    timeout-minutes: 30
     environment: release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -34,6 +36,8 @@ jobs:
           flutter pub get
           bash .github/scripts/codegen.sh
       - name: Install the NDK, retrying a bad download
+        # Three attempts of five minutes at most.
+        timeout-minutes: 20
         run: python3 .github/scripts/install_android_sdk.py --flutter-ndk
       - name: Prepare signing key
         env:
