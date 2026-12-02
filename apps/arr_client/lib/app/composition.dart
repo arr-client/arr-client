@@ -38,8 +38,11 @@ Future<AppServices> startOnDevice({
     // No part of the app's data is backed up (res/xml).
     database: NativeDatabase.createInBackground(
       File('${directory.path}/arr_client.sqlite'),
-      // SQLite finds no directory for temporary files on Android.
-      setup: (database) => database.execute('PRAGMA temp_store = MEMORY'),
+      setup: (database) {
+        prepareConnection(database);
+        // SQLite finds no directory for temporary files on Android.
+        database.execute('PRAGMA temp_store = MEMORY');
+      },
     ),
     secrets: secrets,
     connectivity: DeviceNetworkConnectivity(),

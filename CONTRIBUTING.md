@@ -115,6 +115,17 @@ flutter test integration_test/connect_test.dart -d <device id from `flutter devi
 A run ends by uninstalling the app, so use an emulator rather than a phone whose app data you want
 to keep. What the tests share is in `integration_test/support/`.
 
+`notifications_test.dart` also needs Android's own screens driven (the permission question, the
+notification settings and the notification shade), which `.github/scripts/integration_host.py` does
+with `adb` while it runs the test; CI runs every file through it. Plain `flutter test` stops at the
+first of them. Run that file from the repository root, on an emulator without the app installed:
+
+```sh
+python3 .github/scripts/integration_host.py integration_test/notifications_test.dart
+```
+
+With several devices connected, `ANDROID_SERIAL=<device id>` before the command names the one to use.
+
 ## Optional tools
 
 None of these is required.

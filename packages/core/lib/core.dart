@@ -200,4 +200,4 @@ export 'src/registry/module_registry.dart';
 export 'src/registry/profile_scope.dart';
 export 'src/secrets/secret_store.dart';
 export 'src/session/instance_session.dart';
-export 'src/storage/database.dart' show AppDatabase;
+export 'src/storage/database.dart' show AppDatabase, prepareConnection;

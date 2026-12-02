@@ -1,7 +1,7 @@
 import contextlib
 import io
+import os
 import pathlib
-import subprocess
 import tempfile
 import unittest
 from unittest import mock
@@ -20,15 +20,21 @@ class IntegrationShardTest(unittest.TestCase):
             (self.app / file).parent.mkdir(parents=True, exist_ok=True)
             (self.app / file).touch()
 
-    def run_shard(self, index, total, failing=()):
+    def run_shard(self, index, total, failing=(), env=None):
         """The exit status of a shard, and the files it ran."""
         ran = []
+        self.commands = []
 
         def flutter(command, **_):
+            self.commands.append(command)
             ran.append(command[-1])
-            return subprocess.CompletedProcess(command, int(command[-1] in failing))
+            return int(command[-1] in failing)
 
-        with mock.patch("subprocess.run", flutter), contextlib.redirect_stdout(io.StringIO()):
+        with (
+            mock.patch("integration_host.run", flutter),
+            mock.patch.dict(os.environ, env or {}, clear=True),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
             status = integration_shard.main([str(index), str(total)], self.app)
         return status, ran
 
@@ -48,6 +54,13 @@ class IntegrationShardTest(unittest.TestCase):
         for failing in self.tests:
             status, _ = self.run_shard(0, 1, failing=[failing])
             self.assertEqual(status, 1)
+
+    def test_android_serial_names_the_device(self):
+        flutter = ["flutter", "test", "--reporter", "expanded"]
+        self.run_shard(0, len(self.tests))
+        self.assertEqual(self.commands[0][:-1], flutter)
+        self.run_shard(0, len(self.tests), env={"ANDROID_SERIAL": "emulator-5554"})
+        self.assertEqual(self.commands[0][:-1], [*flutter, "-d", "emulator-5554"])
 
     def test_a_shard_outside_the_total_is_refused(self):
         for index, total in [(3, 3), (-1, 3), (0, 0)]:
