@@ -26,6 +26,9 @@ class ScreenLockMemory(private val now: () -> Long) {
     // An answer no one has received.
     private var passed: Boolean? = null
 
+    // The system's answer for a receiver that is waiting, which is given once the app is on screen.
+    private var deferred: Boolean? = null
+
     fun asked(change: String?) {
         forget()
         this.change = change
@@ -34,6 +37,27 @@ class ScreenLockMemory(private val now: () -> Long) {
 
     /** Whether [ok], as the system's answer to the question asked, passes it. Ends the question. */
     fun answer(ok: Boolean): Boolean = (ok && inTime()).also { forget() }
+
+    /**
+     * Whether the system's answer [ok] for a receiver that waits is to be given now, as passing or
+     * not; null if it is to wait for the app to be on screen.
+     *
+     * The system may give the answer to an app that is not on screen, and the user may have left
+     * by then: the app, not told of that, would stay unlocked until the user comes back, however
+     * much later. The answer is given when the app is next on screen, which is at once when the user
+     * has stayed.
+     */
+    fun received(ok: Boolean, onScreen: Boolean): Boolean? {
+        if (onScreen) return answer(ok)
+        deferred = ok
+        return null
+    }
+
+    /** The answer that waited for the app to be on screen, given now; null if none. */
+    fun onScreen(): Boolean? {
+        val ok = deferred ?: return null
+        return answer(ok)
+    }
 
     /** An answer that came with no one waiting for it. */
     fun answered(ok: Boolean) {
@@ -79,6 +103,7 @@ class ScreenLockMemory(private val now: () -> Long) {
         change = null
         askedAt = null
         passed = null
+        deferred = null
     }
 
     // An unanswered question, asked not later than now and not too long ago.

@@ -54,19 +54,31 @@ class ScreenLockQuestion(private val activity: Activity) {
         }
     }
 
-    /** True if the result was of a question asked here. Only the system's answer to it comes. */
-    fun onActivityResult(request: Int, resultCode: Int): Boolean {
+    /**
+     * True if the result was of a question asked here. Only the system's answer to it comes. A result
+     * that comes while the app is not on screen waits for it (see [ScreenLockMemory.received]).
+     */
+    fun onActivityResult(request: Int, resultCode: Int, onScreen: Boolean): Boolean {
         if (request != REQUEST) return false
         val ok = resultCode == Activity.RESULT_OK
-        val receiver = waiting
-        if (receiver != null) {
-            waiting = null
-            // Late, or by a clock that went back, is a dismissal.
-            receiver.success(word(memory.answer(ok)))
+        if (waiting != null) {
+            memory.received(ok, onScreen)?.let { give(it) }
         } else {
             memory.answered(ok)
         }
         return true
+    }
+
+    /** The app is on screen: its window has the focus. */
+    fun onFocus() {
+        memory.onScreen()?.let { give(it) }
+    }
+
+    // Late, or by a clock that went back, is a dismissal: the memory has made it one.
+    private fun give(passes: Boolean) {
+        val receiver = waiting ?: return
+        waiting = null
+        receiver.success(word(passes))
     }
 
     /**

@@ -30,6 +30,11 @@ class MainActivity : FlutterFragmentActivity() {
         super.onStart()
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        lock.onWindowFocusChanged(hasFocus)
+        super.onWindowFocusChanged(hasFocus)
+    }
+
     override fun onStop() {
         lock.onStop()
         super.onStop()
@@ -48,7 +53,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     @Deprecated("FlutterFragmentActivity passes results on to plugins this way")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (lock.question.onActivityResult(requestCode, resultCode)) return
+        if (lock.question.onActivityResult(requestCode, resultCode, lock.focused)) return
         if (documents?.onActivityResult(requestCode, resultCode, data) == true) return
         // Those of plugins.
         super.onActivityResult(requestCode, resultCode, data)

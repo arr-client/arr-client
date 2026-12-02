@@ -180,6 +180,64 @@ class ScreenLockMemoryTest {
         assertEquals(memory.takePassedChange(), "false:0")
     }
 
+    // The system gave the answer to an app that is not on screen, which the user may have left
+    // meanwhile: it is given when the app is next on screen.
+    @Test
+    fun anAnswerToAnAppNotOnScreenWaitsForIt() {
+        for (change in listOf(null, "false:0")) {
+            val memory = memory().apply { asked(change) }
+            time += 1_000
+
+            assertNull(memory.received(true, onScreen = false))
+            assertNull(memory.received(true, onScreen = false))
+            assertEquals(memory.onScreen(), true)
+            assertNull(memory.onScreen())
+        }
+    }
+
+    @Test
+    fun anAnswerThatWaitedTooLongForTheAppIsADismissal() {
+        for (change in listOf(null, "false:0")) {
+            val memory = memory().apply { asked(change) }
+            time += 1_000
+            assertNull(memory.received(true, onScreen = false))
+            time += bound
+
+            assertEquals(memory.onScreen(), false)
+            assertHoldsNothing(memory)
+        }
+    }
+
+    @Test
+    fun aDismissalWaitsForTheAppToo() {
+        val memory = memory().apply { asked(null) }
+
+        assertNull(memory.received(false, onScreen = false))
+        assertEquals(memory.onScreen(), false)
+    }
+
+    @Test
+    fun anAnswerToAnAppOnScreenIsGivenAtOnce() {
+        val memory = memory().apply { asked(null) }
+        time += 1_000
+
+        assertEquals(memory.received(true, onScreen = true), true)
+        assertNull(memory.onScreen())
+
+        memory.asked(null)
+        time += bound + 1
+        assertEquals(memory.received(true, onScreen = true), false)
+    }
+
+    @Test
+    fun aNewQuestionForgetsAnAnswerThatWaited() {
+        val memory = memory().apply { asked(null) }
+        memory.received(true, onScreen = false)
+        memory.asked(null)
+
+        assertNull(memory.onScreen())
+    }
+
     @Test
     fun aHeldPassedChangeLapsesToo() {
         val asking = memory().apply { asked("false:0") }
