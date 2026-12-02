@@ -1,0 +1,1 @@
+A client for the Sonarr, Radarr and other *arr services you host yourself

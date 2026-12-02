@@ -1,0 +1,1 @@
+First beta. Add Radarr, Sonarr and qBittorrent, browse your libraries, handle the queue and use the calendar. Full notes: https://github.com/arr-client/arr-client/releases/tag/v0.1.0-beta.1

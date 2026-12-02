@@ -1,0 +1,28 @@
+arr-client is a free, open-source Android app for using the *arr services you host yourself. It is for using your services, not configuring them: add each service with its address and API key or sign-in, test it, and go.
+
+<b>Beta software.</b> arr-client is in early development. The service versions it aims to support are listed in its documentation, but none of them has been verified yet, so expect rough edges and report what you find.
+
+<b>Services</b>
+* Sonarr, Radarr, Lidarr and Readarr (and Bookshelf, added as Readarr)
+* Seerr (Overseerr and Jellyseerr are best effort)
+* Prowlarr and Bazarr
+* qBittorrent, read only, for download progress
+
+<b>What it does</b>
+* Browse and search your libraries and add titles
+* See and handle the download queue
+* Pick releases by hand
+* A calendar of what is coming up
+* Notifications made by the phone itself, without a push service
+* Several profiles, for example one for home and one for away
+* Export and import your setup
+
+<b>Privacy</b>
+* No analytics and no ads
+* The app has no server of its own; it connects only to the services you add
+* Sign-in details are stored encrypted on the phone and are left out of Android's cloud backup
+* Artwork can be loaded from public sites that your services name, such as image.tmdb.org; you can turn that off in Settings
+
+HTTP and HTTPS both work. An address typed without a scheme is taken as HTTPS.
+
+arr-client needs Android 8.0 or later. It is an independent community project, not affiliated with or endorsed by Sonarr, Radarr, Lidarr, Readarr, Prowlarr, Bazarr, Seerr or qBittorrent. It is licensed under GPL-3.0.
