@@ -101,6 +101,22 @@ void main() {
       expect(world.radarr.built, 0);
     });
 
+    test(
+      'leaves out an instance whose module cannot build a capability',
+      () async {
+        world.radarr.brokenFor = 'Broken';
+        await world.add('Broken', server.url);
+        final fine = await world.add('Fine', server.url);
+
+        final providers = registry().scope!.providers(CapabilityKind.health);
+
+        expect(
+          [for (final (active, _) in providers) active.instance.id],
+          [fine],
+        );
+      },
+    );
+
     test('offers what the last probe found, without a request', () async {
       final id = await world.add('First', server.url);
 

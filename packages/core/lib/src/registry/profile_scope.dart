@@ -43,13 +43,24 @@ final class ProfileScope {
     for (final active in instances) ...active.capabilities,
   };
 
-  /// The instances that offer [kind], each with its implementation.
+  /// The instances that offer [kind], each with its implementation. One whose
+  /// module cannot build it is left out, so that it does not take down what
+  /// the others show.
   List<(ActiveInstance, T)> providers<T extends Capability>(
     CapabilityKind<T> kind,
-  ) => [
-    for (final active in instances)
-      if (active.capability(kind) case final provider?) (active, provider),
-  ];
+  ) {
+    final found = <(ActiveInstance, T)>[];
+    for (final active in instances) {
+      try {
+        if (active.capability(kind) case final provider?) {
+          found.add((active, provider));
+        }
+      } catch (error, stackTrace) {
+        _report(error, stackTrace);
+      }
+    }
+    return found;
+  }
 
   /// Asks every instance that offers [kind], and that [where] accepts, at the
   /// same time, so that one that fails or is slow does not hold up the others.
