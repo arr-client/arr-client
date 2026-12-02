@@ -197,6 +197,11 @@ marks the GitHub release as one). Nothing has to be committed first: the release
 version name and the Android version code from the tag, and refuses a tag that is not higher than
 every earlier one. The `version` in `apps/arr_client/pubspec.yaml` is only for local builds.
 
+F-Droid reads `fastlane/metadata/android/` at the tagged commit. Before tagging, add a changelog
+there for the release, `changelogs/<versionCode>.txt` (500 bytes at most), named for the version
+code the tag gives (`python3 .github/scripts/check_version.py vX.Y.Z` prints it as the build
+number), in the commit that gets tagged. The release workflow refuses a tag without one.
+
 The workflow signs the APKs with the key in the secrets of the `release` environment:
 `ANDROID_KEYSTORE_BASE64` (the keystore file in base64), `ANDROID_STORE_PASSWORD`,
 `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. It refuses to publish an APK that is unsigned or

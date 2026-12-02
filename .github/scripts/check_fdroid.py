@@ -47,6 +47,27 @@ def check(root):
             problem = version_code_problem(path.name)
             if problem:
                 errors.append(f"{shown}/changelogs/{path.name}: {problem}")
-            elif len(path.read_bytes().removesuffix(b"\n")) > CHANGELOG_BYTES:
-                errors.append(f"{shown}/changelogs/{path.name}: over {CHANGELOG_BYTES} bytes")
+            else:
+                body = path.read_bytes().removesuffix(b"\n")
+                if not body.strip():
+                    errors.append(f"{shown}/changelogs/{path.name}: empty")
+                elif len(body) > CHANGELOG_BYTES:
+                    errors.append(f"{shown}/changelogs/{path.name}: over {CHANGELOG_BYTES} bytes")
     return errors
+
+
+def missing_changelogs(root, version_code):
+    """The languages of the metadata under `root` that have no changelog for `version_code`."""
+    languages = [p for p in pathlib.Path(root, "fastlane/metadata/android").glob("*/") if p.is_dir()]
+    return [f"{p.relative_to(root)}/changelogs/{version_code}.txt: missing, add it before tagging"
+            for p in sorted(languages) if not (p / "changelogs" / f"{version_code}.txt").is_file()]
+
+
+if __name__ == "__main__":
+    # Before a release: python3 check_fdroid.py <versionCode>. Without languages there is nothing to check.
+    import sys
+
+    root = pathlib.Path(__file__).resolve().parents[2]
+    problems = check(root) + (missing_changelogs(root, sys.argv[1]) if len(sys.argv) > 1 else [])
+    print("\n".join(problems) or "F-Droid metadata passed.")
+    sys.exit(1 if problems else 0)

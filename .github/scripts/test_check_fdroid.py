@@ -2,7 +2,7 @@ import pathlib
 import tempfile
 import unittest
 
-from check_fdroid import check, version_code_problem
+from check_fdroid import check, missing_changelogs, version_code_problem
 from check_version import parse
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -50,6 +50,17 @@ class CheckFdroidTest(unittest.TestCase):
     def test_refuses_a_missing_or_empty_file(self):
         self.assertEqual(len(self.errors(**{"title.txt": None})), 1)
         self.assertEqual(len(self.errors(**{"full_description.txt": " \n"})), 1)
+
+    def test_refuses_an_empty_changelog(self):
+        for text in ["", "\n", " \n"]:
+            with self.subTest(text=text):
+                self.assertEqual(len(self.errors(**{"changelogs/10001.txt": text})), 1)
+
+    def test_requires_the_changelog_of_a_release(self):
+        with tempfile.TemporaryDirectory() as root:
+            metadata(root)
+            self.assertEqual(missing_changelogs(root, 10001), [])
+            self.assertEqual(len(missing_changelogs(root, 10002)), 1)
 
     def test_refuses_a_changelog_that_is_not_named_after_a_version_code(self):
         for name in ["default.txt", "0.1.0.txt", "010001.txt", "10001", "10001.md", "10000.txt",
