@@ -156,7 +156,8 @@ jobs:
   # The app on an emulator, against fake servers that the tests run on the emulator itself.
   # It needs no other job, and waiting for one would only make a pull request slower.
   # In shards that run side by side, each with its own emulator; integration_shard.py divides the
-  # test files among them. A shard without a file fails, so use no more shards than there are files.
+  # test files among them by the weights in integration_weights.json, so that they take about as
+  # long. A shard without a file fails, so use no more shards than there are files.
   integration-test:
     runs-on: ubuntu-latest
     strategy:

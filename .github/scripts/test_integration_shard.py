@@ -1,5 +1,6 @@
 import contextlib
 import io
+import json
 import os
 import pathlib
 import tempfile
@@ -20,7 +21,7 @@ class IntegrationShardTest(unittest.TestCase):
             (self.app / file).parent.mkdir(parents=True, exist_ok=True)
             (self.app / file).touch()
 
-    def run_shard(self, index, total, failing=(), env=None):
+    def run_shard(self, index, total, failing=(), env=None, weights=None):
         """The exit status of a shard, and the files it ran."""
         ran = []
         self.commands = []
@@ -35,7 +36,7 @@ class IntegrationShardTest(unittest.TestCase):
             mock.patch.dict(os.environ, env or {}, clear=True),
             contextlib.redirect_stdout(io.StringIO()),
         ):
-            status = integration_shard.main([str(index), str(total)], self.app)
+            status = integration_shard.main([str(index), str(total)], self.app, weights)
         return status, ran
 
     def test_the_shards_run_every_file_exactly_once_and_evenly(self):
@@ -45,6 +46,24 @@ class IntegrationShardTest(unittest.TestCase):
             self.assertEqual(sorted(f for _, ran in runs for f in ran), sorted(self.tests))
             sizes = [len(ran) for _, ran in runs]
             self.assertLessEqual(max(sizes) - min(sizes), 1)
+
+    def test_the_weights_even_out_the_time(self):
+        weights = {self.tests[0]: 100, **{f: 10 for f in self.tests[1:]}}
+        runs = [self.run_shard(index, 2, weights=weights)[1] for index in range(2)]
+        self.assertIn([self.tests[0]], runs)
+        self.assertEqual(sorted(f for ran in runs for f in ran), sorted(self.tests))
+
+    def test_a_file_without_a_weight_still_runs_once(self):
+        weights = {f: 50 for f in self.tests[1:]}
+        for total in range(1, len(self.tests) + 1):
+            runs = [self.run_shard(index, total, weights=weights)[1] for index in range(total)]
+            self.assertEqual(sorted(f for ran in runs for f in ran), sorted(self.tests))
+
+    def test_the_checked_in_weights_name_the_files_there_are(self):
+        app = integration_shard.APP
+        names = {p.relative_to(app).as_posix() for p in app.glob("integration_test/**/*_test.dart")}
+        weights = json.loads(integration_shard.WEIGHTS.read_text(encoding="utf-8"))
+        self.assertEqual(set(weights), names)
 
     def test_a_shard_without_a_file_fails(self):
         total = len(self.tests) + 1

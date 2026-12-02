@@ -1,0 +1,11 @@
+{
+  "integration_test/activity_test.dart": 275,
+  "integration_test/browse_test.dart": 175,
+  "integration_test/connect_test.dart": 193,
+  "integration_test/manage_test.dart": 471,
+  "integration_test/music_books_test.dart": 372,
+  "integration_test/notifications_test.dart": 195,
+  "integration_test/requests_test.dart": 194,
+  "integration_test/search_add_test.dart": 233,
+  "integration_test/subtitles_test.dart": 112
+}
