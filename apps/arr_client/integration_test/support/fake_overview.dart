@@ -115,7 +115,23 @@ class FakeOverview {
         request.headers['x-api-key'] == activity.apiKey) {
       switch (request.path) {
         case '/api/v3/calendar':
-          return Reply.json(calendar);
+          // The records with a date in the window asked for.
+          final start = DateTime.parse(request.query['start']!.single);
+          final end = DateTime.parse(request.query['end']!.single);
+          bool inWindow(Map<String, Object?> record) {
+            for (final field in ['inCinemas', 'airDateUtc']) {
+              if (record[field] case final String written) {
+                final date = DateTime.parse(written);
+                if (!date.isBefore(start) && date.isBefore(end)) return true;
+              }
+            }
+            return false;
+          }
+
+          return Reply.json([
+            for (final record in calendar)
+              if (inWindow(record)) record,
+          ]);
         case '/api/v3/health':
           return Reply.json(health);
         case '/api/v3/diskspace':
@@ -136,6 +152,12 @@ class FakeOverview {
     }
     return activity.call(request);
   }
+
+  /// The query of the latest request for [path] below `/api/v3/`.
+  Map<String, List<String>> lastQuery(FakeServer server, String path) => server
+      .requests
+      .lastWhere((request) => request.path == '/api/v3/$path')
+      .query;
 
   static String _date(DateTime day) =>
       DateTime.utc(day.year, day.month, day.day).toIso8601String();

@@ -42,16 +42,24 @@ void main() {
   // Scenarios 3, 4 and 5, and the sections that the requests add.
   appTest('shows every section of Home, and an unreachable server does not '
       'hide the others', (app) async {
+    // Imports are put at noon of their day, so that no moment of the day
+    // moves one to another.
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final imported = now.subtract(const Duration(seconds: 20));
+    final yesterday = DateTime(now.year, now.month, now.day - 1);
+    final imported = DateTime(now.year, now.month, now.day, 12);
     final radarr = FakeOverview.movies(apiKey: key)
       ..release(1, 'Amber Anchor', day: today)
+      ..release(
+        3,
+        'Distant Dune',
+        day: DateTime(now.year, now.month, now.day + 40),
+      )
       ..imported(1, 'Anchor Landing', imported)
       ..imported(
         2,
         'Badger Landing',
-        now.subtract(const Duration(days: 1)),
+        DateTime(now.year, now.month, now.day - 1, 12),
         itemId: 2,
       )
       ..problem('warning', 'Indexers are unavailable', help: helpPage)
@@ -63,19 +71,31 @@ void main() {
         'Second Light',
         airs: DateTime.utc(now.year, now.month, now.day + 2, 23, 30),
       )
-      ..imported(1, 'Orchard Landing', now.subtract(const Duration(seconds: 5)))
+      ..imported(
+        1,
+        'Orchard Landing',
+        imported.add(const Duration(minutes: 30)),
+      )
       ..imported(
         2,
         'Orchard Landing',
-        now.subtract(const Duration(days: 1)),
+        DateTime(now.year, now.month, now.day - 1, 12, 30),
         itemId: 2,
       )
       ..problem('error', 'No download client is available')
       ..disk('/fake/shows', free: 100000000000, total: 400000000000);
     sonarr.activity.download(1, 'Harbor.Active');
-    // Down once the app is started again, with a problem that only its answer shows.
+    // Down once the app is started again, with what only its answers show.
     final far = FakeOverview.movies(apiKey: key)
-      ..problem('notice', 'The attic fan is slow');
+      ..release(
+        5,
+        'Attic Premiere',
+        day: DateTime(now.year, now.month, now.day + 1),
+      )
+      ..imported(1, 'Attic Landing', imported.add(const Duration(minutes: 10)))
+      ..problem('notice', 'The attic fan is slow')
+      ..disk('/fake/attic', free: 10000000000, total: 20000000000);
+    far.activity.download(1, 'Attic.Active');
     final farServer = await app.serve(far.call);
     final approvals = FakeSeerr(
       apiKey: key,
@@ -96,18 +116,10 @@ void main() {
       await app.serve(approvals.call),
       apiKey: key,
     );
-    await app.connect(
-      'radarr',
-      films,
-      await app.serve(radarr.call),
-      apiKey: key,
-    );
-    await app.connect(
-      'sonarr',
-      shows,
-      await app.serve(sonarr.call),
-      apiKey: key,
-    );
+    final radarrServer = await app.serve(radarr.call);
+    await app.connect('radarr', films, radarrServer, apiKey: key);
+    final sonarrServer = await app.serve(sonarr.call);
+    await app.connect('sonarr', shows, sonarrServer, apiKey: key);
     final atticId = await app.connect('radarr', attic, farServer, apiKey: key);
     await farServer.close();
     await app.restart();
@@ -125,6 +137,26 @@ void main() {
     await app.waitFor(
       find.textContaining('${words.time(airs)} · ${strings.calendarAirs}'),
     );
+    // What it asked for: the next 30 days, a day wider on each side, and not
+    // what is beyond them.
+    expect(find.text('Distant Dune'), findsNothing);
+    final window = (
+      start: today.subtract(const Duration(days: 1)).toUtc().toIso8601String(),
+      end: DateTime(
+        now.year,
+        now.month,
+        now.day + 30,
+      ).add(const Duration(days: 1)).toUtc().toIso8601String(),
+    );
+    expect(radarr.lastQuery(radarrServer, 'calendar'), {
+      'start': [window.start],
+      'end': [window.end],
+    });
+    expect(sonarr.lastQuery(sonarrServer, 'calendar'), {
+      'includeSeries': ['true'],
+      'start': [window.start],
+      'end': [window.end],
+    });
 
     // Downloaded today, newest first with time and quality.
     final downloaded = strings.calendarDownloadedToday;
@@ -149,6 +181,22 @@ void main() {
       ),
     );
     expect(app.inSection(downloaded, find.text(reelsYesterday)), findsNothing);
+    // Asked for the imports since the second before local midnight.
+    expect(radarr.lastQuery(radarrServer, 'history/since'), {
+      'includeMovie': ['true'],
+      'date': [
+        today.subtract(const Duration(seconds: 1)).toUtc().toIso8601String(),
+      ],
+      'eventType': ['3'],
+    });
+    expect(radarr.lastQuery(radarrServer, 'history'), {
+      'includeMovie': ['true'],
+      'page': ['1'],
+      'pageSize': ['50'],
+      'sortKey': ['date'],
+      'sortDirection': ['descending'],
+      'eventType': ['3'],
+    });
 
     // Recently added: of any day, under theirs.
     final added = strings.homeRecentlyAdded;
@@ -156,11 +204,7 @@ void main() {
     await app.waitFor(app.inSection(added, find.text(reelsYesterday)));
     await app.waitFor(app.inSection(added, find.text(reelsToday)));
     await app.waitFor(
-      find.text(
-        strings.homeYesterdayDate(
-          words.day(now.subtract(const Duration(days: 1))),
-        ),
-      ),
+      find.text(strings.homeYesterdayDate(words.day(yesterday))),
     );
 
     // Active downloads, with the service of each.
@@ -214,20 +258,65 @@ void main() {
     await app.show(find.widgetWithText(ListTile, 'Dune Lantern'));
     await app.waitFor(find.textContaining(strings.homeRequestPending));
 
-    // The server that cannot be reached says so in every section that reads
-    // it, with a retry, and none of what the others gave is gone.
-    for (final heading in [
-      strings.homeUpcoming,
-      strings.calendarDownloadedToday,
-      strings.homeRecentlyAdded,
-      strings.homeActiveDownloads,
-      strings.homeHealth,
-      strings.homeDiskSpace,
-    ]) {
+    // The server that cannot be reached says so, and why, in every section
+    // that reads it, with a retry, and none of what the others gave is gone.
+    final sections = [
+      // The heading, and what the server gives once it can be reached.
+      (strings.homeUpcoming, find.text('Attic Premiere')),
+      (strings.calendarDownloadedToday, find.text('Attic Landing')),
+      (strings.homeRecentlyAdded, find.text('Attic Landing')),
+      (strings.homeActiveDownloads, find.text('Attic.Active')),
+      (strings.homeHealth, find.text('The attic fan is slow')),
+      (strings.homeDiskSpace, find.text('/fake/attic')),
+    ];
+    for (final (heading, _) in sections) {
       await app.showTop(find.text(heading));
       await app.waitFor(app.noticeIn(heading, atticId));
+      await app.waitFor(
+        app.inSection(heading, find.text(shared.failureUnreachable)),
+      );
     }
     expect(find.text('The attic fan is slow'), findsNothing);
+
+    // Services: the status of each, the unreachable one's included, and the
+    // way to its form and to all of them.
+    final services = strings.moreServices;
+    await app.showTop(find.text(services));
+    for (final (name, status) in [
+      (films, strings.testPassed('Radarr', '5.20.0.1000')),
+      (shows, strings.testPassed('Sonarr', '4.0.9.2000')),
+      ('Approvals', strings.testPassed('Seerr', FakeSeerr.version)),
+      ('Mine', strings.testPassed('Seerr', FakeSeerr.version)),
+      (attic, strings.testUnreachableTitle),
+    ]) {
+      await app.waitFor(
+        find.descendant(
+          of: app.inSection(services, find.widgetWithText(ListTile, name)),
+          matching: find.text(status),
+        ),
+      );
+    }
+    await app.tap(
+      app.inSection(services, find.widgetWithText(ListTile, attic)),
+    );
+    await app.waitFor(find.byKey(const ValueKey('address')));
+    expect(
+      app.tester
+          .widget<EditableText>(
+            find.descendant(
+              of: find.byKey(const ValueKey('address')),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .controller
+          .text,
+      farServer.address,
+    );
+    await app.back();
+    await app.showTop(find.text(services));
+    await app.tap(app.button(strings.manageServices));
+    await app.waitFor(find.byTooltip(strings.manageProfiles));
+    await app.goTo(strings.navHome);
 
     // Back from a title, as the rows lead to it.
     await app.showTop(find.text(downloaded));
@@ -239,21 +328,48 @@ void main() {
     await app.waitFor(find.text('An overview of Amber Anchor.'));
     await app.back();
 
-    // The server comes back: its retry in one section brings what it says
-    // there, and the other sections keep their notice until theirs.
+    // The server comes back: the retry of each section brings what the server
+    // says there and clears its notice, whatever the others still show.
     await farServer.reopen();
-    await app.showTop(find.text(strings.homeHealth));
+    for (final (index, (heading, arrives)) in sections.indexed) {
+      await app.showTop(find.text(heading));
+      // The queue is read again by itself while Home is on screen, so its
+      // notice may be gone before the retry: one that is there is retried.
+      final notice = app.noticeIn(heading, atticId);
+      if (heading != strings.homeActiveDownloads ||
+          notice.evaluate().isNotEmpty) {
+        await app.tap(
+          find.descendant(of: notice, matching: app.button(shared.retry)),
+        );
+      }
+      await app.waitUntilGone(notice);
+      await app.waitFor(app.inSection(heading, arrives));
+      expect(
+        app.inSection(heading, find.text(shared.failureUnreachable)),
+        findsNothing,
+      );
+      // The sections not retried yet still say so.
+      if (index < sections.length - 1) {
+        final (next, _) = sections[index + 1];
+        if (next == strings.homeActiveDownloads) continue;
+        await app.showTop(find.text(next));
+        expect(app.noticeIn(next, atticId), findsOneWidget);
+      }
+    }
+
+    // Areas: a link to each primary destination, which goes there.
+    final areas = strings.homeAreas;
+    await app.showTop(find.text(areas));
+    for (final area in [strings.navLibrary, strings.navDiscover]) {
+      await app.waitFor(
+        app.inSection(areas, find.widgetWithText(ListTile, area)),
+      );
+    }
     await app.tap(
-      find.descendant(
-        of: app.noticeIn(strings.homeHealth, atticId),
-        matching: app.button(shared.retry),
-      ),
+      app.inSection(areas, find.widgetWithText(ListTile, strings.navActivity)),
     );
-    await app.show(find.text('The attic fan is slow'));
-    await app.waitUntilGone(app.noticeIn(strings.homeHealth, atticId));
-    await app.showTop(find.text(strings.homeDiskSpace));
-    expect(app.noticeIn(strings.homeDiskSpace, atticId), findsOneWidget);
-    await app.show(find.text('Indexers are unavailable'));
+    await app.waitFor(find.text('Anchor.Active'));
+    expect(find.text(areas), findsNothing);
   });
 
   // Scenarios 1 and 5.
@@ -261,31 +377,24 @@ void main() {
       'lists the downloads of each day', (app) async {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final later = today.add(const Duration(days: 3));
+    final later = DateTime(now.year, now.month, now.day + 3);
+    final noon = DateTime(now.year, now.month, now.day, 12);
     final airs = DateTime.utc(now.year, now.month, now.day + 2, 23, 30);
     final radarr = FakeOverview.movies(apiKey: key)
       ..release(1, 'Amber Anchor', day: today)
       ..release(2, 'Brisk Badger', day: later)
-      ..imported(1, 'Anchor Landing', now.subtract(const Duration(seconds: 20)))
+      ..imported(1, 'Anchor Landing', noon)
       ..imported(
         2,
         'Badger Landing',
-        now.subtract(const Duration(days: 1)),
+        DateTime(now.year, now.month, now.day - 1, 12),
         itemId: 2,
       );
     final sonarr = FakeOverview.series(apiKey: key)
       ..release(2, 'Second Light', airs: airs)
-      ..imported(
-        1,
-        'Orchard Landing',
-        now.subtract(const Duration(seconds: 5)),
-      );
-    await app.connect(
-      'radarr',
-      films,
-      await app.serve(radarr.call),
-      apiKey: key,
-    );
+      ..imported(1, 'Orchard Landing', noon.add(const Duration(minutes: 30)));
+    final radarrServer = await app.serve(radarr.call);
+    await app.connect('radarr', films, radarrServer, apiKey: key);
     await app.connect(
       'sonarr',
       shows,
@@ -316,6 +425,8 @@ void main() {
       lessThan(app.tester.getTopLeft(find.text('Brisk Badger')).dy),
     );
 
+    // The window the month view asks for, which the server honours.
+    final monthStart = DateTime(today.year, today.month);
     // Filtered by service, and back.
     await app.tap(find.widgetWithText(FilterChip, shows));
     await app.waitUntilGone(episode);
@@ -334,6 +445,24 @@ void main() {
     );
     await app.waitFor(find.text(words.day(today)));
     await app.waitFor(find.text('Amber Anchor'));
+    expect(
+      radarrServer.requests.any(
+        (request) =>
+            request.path == '/api/v3/calendar' &&
+            request.query['start']!.single ==
+                monthStart
+                    .subtract(const Duration(days: 1))
+                    .toUtc()
+                    .toIso8601String() &&
+            request.query['end']!.single ==
+                DateTime(
+                  today.year,
+                  today.month + 1,
+                ).add(const Duration(days: 1)).toUtc().toIso8601String(),
+      ),
+      isTrue,
+      reason: 'the month asked for, a day wider on each side',
+    );
     await app.tap(find.widgetWithText(FilterChip, films));
     await app.waitUntilGone(find.text('Amber Anchor'));
     await app.tap(find.widgetWithText(FilterChip, films));
@@ -362,6 +491,19 @@ void main() {
     await app.tap(find.byTooltip(strings.calendarPreviousDay));
     await app.waitFor(find.text(strings.calendarDownloadedYesterday));
     await app.waitFor(find.text(reelsYesterday));
+    expect(
+      radarrServer.requests.any(
+        (request) =>
+            request.path == '/api/v3/history/since' &&
+            request.query['date']!.single ==
+                DateTime(today.year, today.month, today.day - 1)
+                    .subtract(const Duration(seconds: 1))
+                    .toUtc()
+                    .toIso8601String(),
+      ),
+      isTrue,
+      reason: 'the imports since the end of the day before',
+    );
     expect(find.text(reelsToday), findsNothing);
     expect(find.text(boxesToday), findsNothing);
     await app.tap(find.byTooltip(strings.calendarNextDay));
