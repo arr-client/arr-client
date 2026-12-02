@@ -212,7 +212,7 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 ## Phase 16: Polish and release
 
 - [x] T157 Complete settings: true-black and dynamic colour, and about in `apps/arr_client/lib/features/settings/`
-- [ ] T158 Implement tablet rail and list/detail layouts in `packages/ui/lib/src/layout/`
+- [x] T158 Implement tablet rail and list/detail layouts in `packages/ui/lib/src/layout/`
 - [ ] T159 Accessibility pass with semantics tests and TalkBack at 200% text (SC-011) in `apps/arr_client/test/a11y/`
 - [ ] T160 Run SC-001 to SC-005 timing and performance checks and fix findings; record in `docs/release-checks.md`
 - [ ] T161 Run SC-006/SC-007 traffic and secret audit and a security review; record in `docs/release-checks.md`
