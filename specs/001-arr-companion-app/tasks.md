@@ -89,7 +89,7 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 - [x] T065 [US3] Implement Sonarr LookupProvider in `packages/modules/sonarr/lib/src/adapters/lookup.dart`
 - [x] T066 [US3] Implement aggregated search over every search provider, grouping, identifier-based merging, per-instance in-library marks and partial failure in `apps/arr_client/lib/features/search/`
 - [x] T067 [US3] Implement pre-add detail and add sheet (per-target lookup, remembered choices, already exists) in `apps/arr_client/lib/features/search/add/`
-- [ ] T068 [US3] Add US3 integration test in `apps/arr_client/integration_test/search_add_test.dart`
+- [x] T068 [US3] Add US3 integration test in `apps/arr_client/integration_test/search_add_test.dart`
 
 ## Phase 6: US4 Activity and first pre-release (P1)
 
@@ -102,7 +102,7 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 - [x] T075 [US4] Implement combined queue with visible-only polling, details, remove options, bulk remove and grab now in `apps/arr_client/lib/features/activity/queue/`
 - [x] T076 [US4] Implement manual import screen with item, quality and language correction in `apps/arr_client/lib/features/activity/manual_import/`
 - [x] T077 [US4] Implement history, mark-failed and blocklist screens in `apps/arr_client/lib/features/activity/history/`
-- [ ] T078 [US4] Add US4 integration test in `apps/arr_client/integration_test/activity_test.dart`
+- [x] T078 [US4] Add US4 integration test in `apps/arr_client/integration_test/activity_test.dart`
 - [x] T079 [US4] Implement minimal settings (theme, diagnostic log view/share, licenses) in `apps/arr_client/lib/features/settings/`
 - [x] T080 [US4] Implement the third-party artwork toggle in `apps/arr_client/lib/features/settings/`
 - [ ] T081 [US4] Pre-release gate: a connection check on the release-built APK, secret and traffic audit (SC-006, SC-007) and a TalkBack/200% text pass over US1–US4; record in `docs/release-checks.md`
@@ -122,7 +122,7 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 - [x] T092 [US5] Implement edit sheet, multi-select actions, delete dialog and command progress in `apps/arr_client/lib/features/library/manage/`
 - [x] T093 [US5] Add monitor toggles (revert on rejection), automatic search, refresh, rescan, interactive-search entry, edit and delete-item entry points (`openEdit`, `openDelete`) and file delete with confirmation to movie screens in `packages/modules/radarr/lib/src/screens/`
 - [x] T094 [US5] Add the same, including edit and delete-item entry points, at series, season and episode level in `packages/modules/sonarr/lib/src/screens/`
-- [ ] T095 [US5] Add US5 integration test in `apps/arr_client/integration_test/manage_test.dart`
+- [x] T095 [US5] Add US5 integration test in `apps/arr_client/integration_test/manage_test.dart`
 
 ## Phase 8: US6 Home, calendar, wanted (P2)
 
@@ -135,7 +135,7 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 - [x] T102 [US6] Extend Home with independent per-instance upcoming, downloaded today, recently added, active downloads (library queue), health and disk sections in `apps/arr_client/lib/features/home/`
 - [x] T103 [US6] Implement agenda and month calendar with filters, device time zone and the downloaded-today view with earlier days in `apps/arr_client/lib/features/calendar/`
 - [x] T104 [US6] Implement wanted lists with single, selected and all search in `apps/arr_client/lib/features/wanted/`
-- [ ] T105 [US6] Add US6 integration test, asserting every Home section and including one unreachable instance, in `apps/arr_client/integration_test/overview_test.dart`
+- [x] T105 [US6] Add US6 integration test, asserting every Home section and including one unreachable instance, in `apps/arr_client/integration_test/overview_test.dart`
 
 ## Phase 9: US7 Real download progress (P2)
 
@@ -160,7 +160,7 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 - [x] T121 [US8] Implement Readarr/Bookshelf `detailRoute` and detail screens (with the `downloadProgress` slot) with monitor toggles, search, refresh, rescan, interactive-search, edit and delete-item entry points and file delete in `packages/modules/readarr/lib/src/screens/`
 - [x] T122 [US8] Add Music and Books tabs, search groups and add options (the add screen says that the search for a new artist's album starts after the artist is scanned) in `apps/arr_client/lib/features/library/` and `apps/arr_client/lib/features/search/`
 - [x] T123 [US8] Extend manual import with artist/album/track and author/book pickers in `apps/arr_client/lib/features/activity/manual_import/`
-- [ ] T124 [US8] Add US8 integration test in `apps/arr_client/integration_test/music_books_test.dart`
+- [x] T124 [US8] Add US8 integration test in `apps/arr_client/integration_test/music_books_test.dart`
 - [ ] T125 [US8] Record Lidarr, Readarr and Bookshelf in `docs/verification-matrix.md`
 
 ## Phase 11: US9 Requests (P2)
@@ -199,7 +199,7 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 - [x] T148 [US12] Implement engine and subscriptions composed from capabilities in `packages/core/lib/src/background/` for data-model.md NotificationSubscription.instanceId, NotificationSubscription.eventType, NotificationSubscription.enabled, EventMarker.instanceId, EventMarker.eventType, EventMarker.lastSeenCursor, EventMarker.openKeys, EventMarker.requestSnapshot
 - [x] T149 [US12] Implement scheduler (active profile only, rescheduled at launch, permission state readable in background), channels, notification permission and deep links in `apps/arr_client/lib/app/background/`
 - [x] T150 [US12] Implement subscription settings with delivery explanation and permission state in `apps/arr_client/lib/features/settings/notifications/`
-- [ ] T151 [US12] Add US12 integration test, including a background-engine permission check, in `apps/arr_client/integration_test/notifications_test.dart`
+- [x] T151 [US12] Add US12 integration test, including a background-engine permission check, in `apps/arr_client/integration_test/notifications_test.dart`
 
 ## Phase 15: US13 Export, import, lock (P3)
 
@@ -212,14 +212,14 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 ## Phase 16: Polish and release
 
 - [x] T157 Complete settings: true-black and dynamic colour, and about in `apps/arr_client/lib/features/settings/`
-- [ ] T158 Implement tablet rail and list/detail layouts in `packages/ui/lib/src/layout/`
+- [x] T158 Implement tablet rail and list/detail layouts in `packages/ui/lib/src/layout/`
 - [ ] T159 Accessibility pass with semantics tests and TalkBack at 200% text (SC-011) in `apps/arr_client/test/a11y/`
 - [ ] T160 Run SC-001 to SC-005 timing and performance checks and fix findings; record in `docs/release-checks.md`
 - [ ] T161 Run SC-006/SC-007 traffic and secret audit and a security review; record in `docs/release-checks.md`
 - [ ] T162 Verify SC-008 messages and SC-010 delivery on a physical device; record in `docs/release-checks.md`
-- [ ] T163 Test module isolation (SC-009) with a sample module in `apps/arr_client/test/modularity_test.dart`
-- [ ] T164 Write user docs for connections, reverse proxies, certificates, notifications and supported versions in `docs/` and `README.md`
-- [ ] T165 Add F-Droid metadata in `fastlane/metadata/android/`
+- [x] T163 Test module isolation (SC-009) with a sample module in `apps/arr_client/test/modularity_test.dart`
+- [x] T164 Write user docs for connections, reverse proxies, certificates, notifications and supported versions in `docs/` and `README.md`
+- [x] T165 Add F-Droid metadata in `fastlane/metadata/android/`
 - [ ] T166 Update the user guides in `docs/wiki/`
 - [ ] T167 Execute every quickstart.md scenario and finalize `docs/verification-matrix.md`
 - [ ] T168 Before the next release, check every screen in light and dark against `docs/standards/ui.md` and fix findings; record in `docs/release-checks.md`
