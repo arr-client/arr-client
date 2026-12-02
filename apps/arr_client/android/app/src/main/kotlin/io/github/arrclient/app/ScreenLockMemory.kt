@@ -3,37 +3,57 @@ package io.github.arrclient.app
 /**
  * What ScreenLockQuestion remembers of its question, apart from Android, so that it can be tested.
  *
- * An answer is only ever held in memory. What outlives the activity ([toSave]) says which setting
- * an unanswered question is about, for the system's real answer to the activity made again, and
- * never that anything was passed: saved state is written before the app counts as left up to
- * Android 8, and comes back after leaving has forgotten the answer.
+ * A question is only answered in time: the system may deliver an answer long after the user typed
+ * it, as when the app was left before it was started again to receive it, and an answer more than
+ * [ASKED_FOR_MILLIS] after the question was asked, or that the clock puts before it, is a
+ * dismissal.
+ *
+ * An answer is only ever held in memory. What outlives the activity ([toSave]) says that a question
+ * is unanswered, when it was asked and which setting it is about, for the system's real answer to
+ * the activity made again, and never that anything was passed: saved state is written before the
+ * app counts as left up to Android 8, and comes back after leaving has forgotten the answer.
  */
 class ScreenLockMemory(private val now: () -> Long) {
+    /** What is saved: when the question was asked, and the setting it is about, if any. */
+    data class Saved(val askedAt: Long, val change: String?)
+
     // The setting the user is changing by answering; null for a question to unlock.
     private var change: String? = null
 
-    // An answer no one has received, and when it came.
+    // When the unanswered question was asked; null if there is none.
+    private var askedAt: Long? = null
+
+    // An answer no one has received.
     private var passed: Boolean? = null
-    private var answeredAt = 0L
 
     fun asked(change: String?) {
         forget()
         this.change = change
+        askedAt = now()
     }
+
+    /** Whether [ok], as the system's answer to the question asked, passes it. Ends the question. */
+    fun answer(ok: Boolean): Boolean = (ok && inTime()).also { forget() }
 
     /** An answer that came with no one waiting for it. */
     fun answered(ok: Boolean) {
-        passed = ok
-        answeredAt = now()
+        passed = ok && inTime()
     }
 
     /** The answer no one has received, handed out once; null if there is none. */
-    fun takeAnswer(): Boolean? = held()?.also { forget() }
+    fun takeAnswer(): Boolean? {
+        val held = passed ?: return null
+        // A pass that came too late was made a dismissal on arrival; one that has lapsed since is not
+        // handed out.
+        if (held && !inTime()) return null
+        forget()
+        return held
+    }
 
     /** The setting whose change was passed with no one waiting, handed out once; null if none. */
     fun takePassedChange(): String? {
         val made = change
-        if (held() != true || made == null) return null
+        if (passed != true || made == null || !inTime()) return null
         forget()
         return made
     }
@@ -43,22 +63,32 @@ class ScreenLockMemory(private val now: () -> Long) {
         if (passed != null) forget()
     }
 
-    fun toSave(): String? = change.takeIf { passed == null }
+    fun toSave(): Saved? {
+        val asked = askedAt ?: return null
+        return if (passed == null) Saved(asked, change) else null
+    }
 
-    fun restore(saved: String?) {
+    fun restore(saved: Saved?) {
         forget()
-        change = saved
+        if (saved == null) return
+        change = saved.change
+        askedAt = saved.askedAt
     }
 
     fun forget() {
         change = null
+        askedAt = null
         passed = null
     }
 
-    private fun held(): Boolean? = passed?.takeIf { now() - answeredAt in 0..HELD_FOR_MILLIS }
+    // An unanswered question, asked not later than now and not too long ago.
+    private fun inTime(): Boolean {
+        val asked = askedAt ?: return false
+        return now() - asked in 0..ASKED_FOR_MILLIS
+    }
 
     companion object {
-        // Long enough for the app to start again on a slow device.
-        const val HELD_FOR_MILLIS = 60_000L
+        // Long enough to type the PIN, and for the app to start again on a slow device.
+        const val ASKED_FOR_MILLIS = 60_000L
     }
 }

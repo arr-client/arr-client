@@ -61,8 +61,8 @@ class ScreenLockQuestion(private val activity: Activity) {
         val receiver = waiting
         if (receiver != null) {
             waiting = null
-            memory.forget()
-            receiver.success(word(ok))
+            // Late, or by a clock that went back, is a dismissal.
+            receiver.success(word(memory.answer(ok)))
         } else {
             memory.answered(ok)
         }
@@ -77,11 +77,23 @@ class ScreenLockQuestion(private val activity: Activity) {
 
     fun onStop() = memory.left()
 
+    // That a question is unanswered, when it was asked and which setting it is about: never an answer.
     fun save(state: Bundle) {
-        memory.toSave()?.let { state.putString(CHANGE, it) }
+        memory.toSave()?.let {
+            state.putLong(ASKED_AT, it.askedAt)
+            it.change?.let { change -> state.putString(CHANGE, change) }
+        }
     }
 
-    fun restore(state: Bundle) = memory.restore(state.getString(CHANGE))
+    fun restore(state: Bundle) {
+        memory.restore(
+            if (state.containsKey(ASKED_AT)) {
+                ScreenLockMemory.Saved(state.getLong(ASKED_AT), state.getString(CHANGE))
+            } else {
+                null
+            },
+        )
+    }
 
     private fun word(ok: Boolean) = if (ok) "passed" else "cancelled"
 
@@ -90,5 +102,6 @@ class ScreenLockQuestion(private val activity: Activity) {
         const val REQUEST = 0x6174
 
         const val CHANGE = "appLock.change"
+        const val ASKED_AT = "appLock.askedAt"
     }
 }

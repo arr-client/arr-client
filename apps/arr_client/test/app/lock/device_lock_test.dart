@@ -253,6 +253,44 @@ void main() {
       await app.stop(tester);
     });
 
+    // The native side answers "cancelled" to a pass that comes too long after
+    // the question, whether the app is waiting or was started again for it.
+    testWidgets('a pass that came too late leaves a waiting app locked', (
+      tester,
+    ) async {
+      usePhone(tester);
+      final screen = _OwnScreen(tester);
+      final file = _database('late-waiting');
+      final saved = await _startOn(tester, file);
+      await saved.services.preferences.setAppLock(const AppLock(enabled: true));
+      await saved.stop(tester);
+      final app = await _startOn(tester, file);
+      await leaveApp(tester);
+
+      await screen.answer('cancelled');
+
+      expect(screen.screens, 1);
+      expect(find.text(_locked), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+      await app.stop(tester);
+    });
+
+    testWidgets('a change that came too late is not saved', (tester) async {
+      usePhone(tester);
+      final screen = _OwnScreen(tester);
+      final app = await _startOn(tester, _database('late-change'));
+      await _toAppLock(tester);
+      await tester.tap(find.text('App lock'));
+      await tester.pump();
+      await leaveApp(tester);
+
+      await screen.answer('cancelled');
+
+      expect((await app.services.preferences.read()).appLock, const AppLock());
+      expect(find.text(_locked), findsNothing);
+      await app.stop(tester);
+    });
+
     testWidgets('saves the change that was passed', (tester) async {
       usePhone(tester);
       final screen = _OwnScreen(tester);
