@@ -6,6 +6,7 @@
   "integration_test/music_books_test.dart": 372,
   "integration_test/notifications_test.dart": 195,
   "integration_test/overview_test.dart": 129,
+  "integration_test/progress_test.dart": 70,
   "integration_test/requests_test.dart": 194,
   "integration_test/search_add_test.dart": 233,
   "integration_test/subtitles_test.dart": 112
