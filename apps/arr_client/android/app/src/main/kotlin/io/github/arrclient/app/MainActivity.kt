@@ -16,6 +16,13 @@ class MainActivity : FlutterActivity() {
 
     override fun getBackgroundMode(): BackgroundMode = BackgroundMode.opaque
 
+    // Nor is whether the engine goes with the activity: an extra saying it does not would leave an
+    // engine, and its memory and threads, behind each time the app is started and closed.
+    override fun shouldDestroyEngineWithHost(): Boolean = true
+
+    // Nor whether state is restored, which the app does not use, and which this extra could switch.
+    override fun shouldRestoreAndSaveState(): Boolean = true
+
     @Deprecated("FlutterActivity has no activity result API")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (documents?.onActivityResult(requestCode, resultCode, data) == true) return
