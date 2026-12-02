@@ -91,10 +91,8 @@ void main() {
     // the client being read is not said to be unavailable.
     await expectRow(row(2), ['Brisk.Usenet', '50%', 'SABnzbd']);
     expect(within(row(2), find.textContaining('$client:')), findsNothing);
-    expect(
-      find.textContaining(strings.clientProgressUnavailable('')),
-      findsNothing,
-    );
+    final unavailable = find.text(strings.clientProgressUnavailable(client));
+    expect(unavailable, findsNothing);
 
     // Without being asked, while the queue is on screen.
     torrent
@@ -148,6 +146,7 @@ void main() {
     await app.waitFor(find.textContaining(from('95%')));
     // Only the torrent's own entry has them.
     expect(find.textContaining('$client:'), findsOneWidget);
+    expect(unavailable, findsNothing);
 
     // Scenario 5: nothing was sent to the client but reads of its torrents,
     // and nothing was changed in the services either.
@@ -217,7 +216,17 @@ void main() {
       ..download(1, 'Anchor.Active', more: {'downloadId': anchorHash});
     final qb = FakeQbittorrent(apiKey: clientKey)
       ..torrent(anchorHash.toLowerCase(), progress: 0.37);
-    final qbServer = await app.serve(qb.call);
+    // Once it is back it still fails to answer the torrents, until [failing]
+    // is cleared, and when each such read arrived is kept.
+    var failing = true;
+    final reads = <DateTime>[];
+    final qbServer = await app.serve((request) {
+      if (request.path == '/api/v2/torrents/info') {
+        reads.add(DateTime.now());
+        if (failing) return const Reply(503);
+      }
+      return qb.call(request);
+    });
     final reels = await app.link(radarr, films, await app.serve(radarr.call));
     await app.connect('qbittorrent', client, qbServer, apiKey: clientKey);
     // Added, and then gone.
@@ -236,12 +245,29 @@ void main() {
     await app.waitFor(find.textContaining('50%'));
     await app.back();
 
-    // Once it is back, the user has it read again.
+    // Back, but still failing: the notice stays, and the polling goes on with
+    // pauses of 8 s and more after each failure.
     await qbServer.reopen();
+    await app.waitUntil(
+      () => reads.isNotEmpty,
+      reason: 'a read of the torrents that fails',
+      timeout: const Duration(seconds: 45),
+    );
+    await app.waitFor(find.text(strings.clientProgressUnavailable(client)));
+    // The client answers now. The next poll is 16 s after the last read, so
+    // a read before that is the user's.
+    final last = reads.last;
+    failing = false;
     await app.tap(app.button(shared.retry));
     await app.waitFor(within(row, find.textContaining(from('37%'))));
     await app.waitUntilGone(
       find.text(strings.clientProgressUnavailable(client)),
+    );
+    final answered = reads.firstWhere((time) => time.isAfter(last));
+    expect(
+      answered.difference(last),
+      lessThan(const Duration(seconds: 15)),
+      reason: 'the read that recovered was not one of the polling',
     );
 
     expect(qbServer.writes, isEmpty);
