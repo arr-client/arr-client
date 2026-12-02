@@ -7,8 +7,8 @@ arr-client is a free, open-source Android client for the *arr services you host 
 A first beta, [v0.1.0-beta.1](https://github.com/arr-client/arr-client/releases/tag/v0.1.0-beta.1),
 can be installed from its release page; most phones need the `arm64-v8a` APK. It is not on any app
 store. These guides describe `main`, which has more than the beta: the beta has, among other things,
-no notification settings, no Lidarr or Readarr and no export or import. Its release notes do not
-list every difference. You can also
+no notification settings, no Lidarr or Readarr, no export or import, no request or issue management
+and no linking of Bazarr to your services. Its release notes do not list every difference. You can also
 [build the app from source](https://github.com/arr-client/arr-client#build-from-source).
 
 **Warning for the beta: check the download before you confirm a manual import.** The beta only says

@@ -5,6 +5,9 @@ services it serves.
 
 ## Link Bazarr
 
+Linking, and the Subtitles section on movie and series screens, are on `main` and not in
+v0.1.0-beta.1, which has the Bazarr screens under **More** but no linking.
+
 Open **More**, **Services**, the options of the Bazarr service, then **Linked services**. Choose the
 Radarr and Sonarr services it gets subtitles for. Nothing is linked unless you choose it. The
 profile needs a movie or series service to link.

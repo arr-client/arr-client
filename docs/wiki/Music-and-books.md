@@ -13,8 +13,11 @@ Neither is in v0.1.0-beta.1.
 - The queue, history, blocklist, wanted lists, calendar and notifications work as for movies and
   series.
 - **Manual import** works for music and books (see [The queue and downloads](Queue-and-downloads)).
-  Lidarr deletes the file each chosen track has. Readarr deletes every file the chosen book has, of
-  any format or edition. Files matched to different releases of one album, or editions of one book,
+  Lidarr deletes the file each chosen track already has, with its lyrics and other extra files.
+  Readarr deletes every file the chosen book already has, of any format or edition, with their extra
+  files, and in a Calibre library removes the book's formats from Calibre. Both delete for good
+  unless the server has a recycle bin, and may remove the whole download, files you did not choose
+  included. Files matched to different releases of one album, or editions of one book,
   cannot be imported together.
 
 Back to [Home](Home).

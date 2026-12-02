@@ -32,9 +32,11 @@ each correction, and the app shows what it rejected. Then confirm.
 - Radarr and Sonarr delete the file that the chosen movie or episode already has, with its subtitles
   and other extra files, for good unless the server has a recycle bin. A file that holds several
   episodes goes whole.
-- Lidarr deletes the file each chosen track already has, with its lyrics and other extra files.
-  Readarr deletes every file the chosen book has, of any format or edition, and Calibre loses the
-  book's formats.
+- Lidarr deletes the file each chosen track already has, with its lyrics and other extra files, for
+  good unless the server has a recycle bin.
+- Readarr deletes every file the chosen book already has, of any format or edition, with their extra
+  files, for good unless the server has a recycle bin. In a Calibre library the book's formats are
+  removed from Calibre.
 - The server may remove the whole download, files you did not choose included, and may delete the
   download folder past the recycle bin. The dialog counts the files you did not choose.
 
