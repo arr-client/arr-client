@@ -4,6 +4,8 @@ import pathlib
 import re
 import sys
 
+import check_fdroid
+
 root = pathlib.Path(__file__).resolve().parents[2]
 errors = []
 
@@ -29,6 +31,8 @@ for form in root.glob(".github/ISSUE_TEMPLATE/*.yml"):
         used.update(json.loads(line))
 used.update(re.findall(r'^"([^"]+)":$', (root / ".github/labeler.yml").read_text(), re.M))
 errors.extend(f"label not defined in labels.json: {name}" for name in sorted(used - labels))
+
+errors.extend(check_fdroid.check(root))
 
 print("\n".join(errors) or "Repository checks passed.")
 sys.exit(1 if errors else 0)

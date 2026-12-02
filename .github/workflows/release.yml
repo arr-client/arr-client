@@ -17,6 +17,10 @@ jobs:
       - name: Take the version from the tag
         id: version
         run: python3 .github/scripts/check_version.py "$GITHUB_REF_NAME"
+      - name: Check that the tagged commit has the F-Droid changelog of this release
+        env:
+          BUILD_NUMBER: ${{ steps.version.outputs.build }}
+        run: python3 .github/scripts/check_fdroid.py "$BUILD_NUMBER"
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
