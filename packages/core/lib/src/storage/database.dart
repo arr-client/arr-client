@@ -393,9 +393,16 @@ class _Turns {
   ///
   /// It gives up once refusals have kept it waiting for [_lockWait] since then,
   /// its own and those of what was ahead of it: a lock that is never given up
-  /// does not add up over the queue. It is always tried once. Time behind what
-  /// was not refused does not count, so a long transaction of this connection
-  /// leaves what follows it its whole wait.
+  /// does not add up over the queue. Time behind what was not refused does not
+  /// count, so a long transaction of this connection leaves what follows it its
+  /// whole wait.
+  ///
+  /// The bound is not exact. What counts is the delays and the tries that were
+  /// refused, not the try that finally gives up. And whatever is asked for
+  /// after the budget is spent is still tried once, which SQLite itself waits
+  /// for up to its `busy_timeout`, 100 ms. So with a lock that is never given
+  /// up, N items queued together take about [_lockWait] plus N times 100 ms, not
+  /// [_lockWait].
   ///
   /// The waiting is here and not SQLite's, which would block the thread, and is
   /// cut short by the signals of the Dart profiler.
