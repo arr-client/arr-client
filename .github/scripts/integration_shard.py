@@ -24,6 +24,9 @@ def shard_files(app, index, total, weights=None):
         raise ValueError(f"there is no shard {index} of {total}")
     if weights is None:
         weights = json.loads(WEIGHTS.read_text(encoding="utf-8"))
+    for file, weight in weights.items():
+        if isinstance(weight, bool) or not isinstance(weight, (int, float)) or not weight > 0:
+            raise ValueError(f"{WEIGHTS.name}: the weight of {file} must be a positive number, not {weight!r}")
     files = sorted(p.relative_to(app).as_posix() for p in app.glob("integration_test/**/*_test.dart"))
     loads = [0] * total
     shards = [[] for _ in range(total)]

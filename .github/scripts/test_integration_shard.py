@@ -59,6 +59,11 @@ class IntegrationShardTest(unittest.TestCase):
             runs = [self.run_shard(index, total, weights=weights)[1] for index in range(total)]
             self.assertEqual(sorted(f for ran in runs for f in ran), sorted(self.tests))
 
+    def test_a_weight_that_is_not_a_positive_number_is_refused(self):
+        for bad in ["60", None, 0, -5, True, [1]]:
+            with self.assertRaisesRegex(ValueError, "must be a positive number"):
+                self.run_shard(0, 2, weights={self.tests[0]: bad})
+
     def test_the_checked_in_weights_name_the_files_there_are(self):
         app = integration_shard.APP
         names = {p.relative_to(app).as_posix() for p in app.glob("integration_test/**/*_test.dart")}
