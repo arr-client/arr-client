@@ -835,8 +835,7 @@ void main() {
           'deleteFiles': '$files',
           series ? 'addImportListExclusion' : 'addImportExclusion': '$exclude',
         });
-        await app.waitFor(find.text(shared.itemGone));
-        await app.back();
+        // The screen of the deleted item closes by itself.
         await app.waitUntilGone(app.libraryTile(title));
       }
       expect(fake.items, isEmpty);
