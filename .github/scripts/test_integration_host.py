@@ -129,8 +129,59 @@ class DeviceTest(unittest.TestCase):
 
     def test_resets_the_permissions_of_the_device(self):
         adb = FakeAdb()
-        device(adb).reset_permissions()
-        self.assertEqual(adb.calls, [("shell", "pm", "reset-permissions")])
+        with contextlib.redirect_stdout(io.StringIO()):
+            device(adb).reset_permissions()
+        self.assertEqual(adb.calls[0], ("shell", "pm", "reset-permissions"))
+
+    def reset_saying(self, package_dump):
+        def run(*args, **_):
+            return package_dump if args[1:3] == ("dumpsys", "package") else ""
+
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            device(run).reset_permissions()
+        return out.getvalue()
+
+    def test_a_reset_that_left_the_permission_granted_says_so_and_does_not_fail(self):
+        said = self.reset_saying(f"    {integration_host.PERMISSION}: granted=true, flags=[ ]")
+        self.assertIn("still granted", said)
+
+    def test_a_reset_that_took_the_grant_away_says_so(self):
+        said = self.reset_saying(f"    {integration_host.PERMISSION}: granted=false, flags=[ ]")
+        self.assertIn("not granted", said)
+
+    def test_a_reset_before_the_app_is_installed_says_so(self):
+        self.assertIn("not installed yet", self.reset_saying("Unable to find package"))
+
+    def test_a_reset_whose_state_cannot_be_read_says_so(self):
+        def run(*args, **_):
+            if args[1:3] == ("dumpsys", "package"):
+                raise integration_host.InfraError("no answer")
+            return ""
+
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            device(run).reset_permissions()
+        self.assertIn("could not be read", out.getvalue())
+
+    def test_the_apps_own_not_responding_dialog_fails_at_once(self):
+        label = integration_host.LABEL
+        adb = FakeAdb(
+            f'<node package="android" text="{label} isn\'t responding" bounds="[0,0][5,5]"/>'
+            '<node resource-id="android:id/aerr_wait" package="android" bounds="[20,20][40,40]"/>'
+        )
+        with self.assertRaisesRegex(integration_host.AppHang, "not responding"):
+            device(adb).nodes()
+        self.assertNotIn(("shell", "input", "tap", "30", "30"), adb.calls)
+
+    def test_another_apps_not_responding_dialog_is_answered_with_wait(self):
+        adb = FakeAdb(
+            '<node package="android" text="Maps isn\'t responding" bounds="[0,0][5,5]"/>'
+            '<node resource-id="android:id/aerr_wait" package="android" bounds="[20,20][40,40]"/>'
+        )
+        with contextlib.redirect_stdout(io.StringIO()):
+            device(adb).nodes()
+        self.assertIn(("shell", "input", "tap", "30", "30"), adb.calls)
 
     def test_grants_the_permission(self):
         adb = FakeAdb()

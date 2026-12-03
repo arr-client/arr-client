@@ -64,6 +64,10 @@ class WaitError(HostError):
     that the action assumed. That can be a bug, so it is not infrastructure."""
 
 
+class AppHang(WaitError):
+    """The system says the app itself does not respond: a hang of the app, a real bug."""
+
+
 class Reason(str):
     """Why a file failed, and of what kind: "infrastructure", or "ui" for a wait in vain on a screen
     that the app should show, which is reported as a possible bug in the app or the test."""
@@ -151,7 +155,11 @@ class Device:
         # only when it is answered. The app is slow on a busy emulator, not wrong: let it go on.
         for node in nodes:
             if node.get("resource-id") == "android:id/aerr_wait":
-                print("The system says an app is not responding: tapping Wait.", flush=True)
+                dialog = " ".join(n.get("text", "") for n in nodes if n.get("package") == "android")
+                # The app's own hang is a bug to report, not to wait out.
+                if LABEL in dialog or PACKAGE in dialog:
+                    raise AppHang(f"the system says {LABEL} is not responding: {dialog[:150]!r}")
+                print("The system says another app is not responding: tapping Wait.", flush=True)
                 self.tap(node)
                 self.sleep(1)
                 return []
@@ -219,6 +227,21 @@ class Device:
         install has: not granted, and not asked for. What an earlier run or file on this device left
         (a refusal, which changes what the system's question looks like, or a grant) is gone."""
         self.adb("shell", "pm", "reset-permissions", timeout=STOP_SECONDS)
+        # Look at the effect, so that a reset that did nothing is seen in the log. It is no failure:
+        # the app may not be installed yet, which is the first-ask state too.
+        try:
+            package = self.adb("shell", "dumpsys", "package", PACKAGE, timeout=STOP_SECONDS)
+        except (HostError, subprocess.TimeoutExpired) as error:
+            print(f"Permissions reset; their state could not be read: {error}", flush=True)
+            return
+        compact = package.replace(" ", "")
+        if f"{PERMISSION}:granted=true" in compact:
+            print(f"Note: after the reset {PERMISSION} is still granted: the first test will not start "
+                  "from the first-ask state.", flush=True)
+        elif f"{PERMISSION}:granted=false" in compact:
+            print("Permissions reset: the notification permission is not granted.", flush=True)
+        else:
+            print(f"Permissions reset; {PACKAGE} does not list {PERMISSION} (not installed yet).", flush=True)
 
     def tap_notification(self, text):
         self.adb("shell", "cmd", "statusbar", "expand-notifications")
