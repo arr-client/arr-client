@@ -688,6 +688,7 @@ ReLinker
 JetBrains annotations
 Kotlin standard library
 kotlinx.coroutines
+kotlinx.serialization
 
 These libraries of the Android app are under the Apache License, Version 2.0,
 printed below.
@@ -732,6 +733,9 @@ Parts are derived from GWT, Copyright 2007-08 Google Inc., and from Guava,
 Copyright 2011 The Guava Authors
 
 kotlinx.coroutines
+Copyright JetBrains s.r.o. and contributors
+
+kotlinx.serialization
 Copyright JetBrains s.r.o. and contributors
 
                                  Apache License

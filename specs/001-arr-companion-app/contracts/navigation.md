@@ -32,5 +32,6 @@ instance in an inactive profile offers to switch to that profile.
 ## External entry points
 - Notification taps → instance-scoped routes.
 - Flutter's built-in deep linking is disabled; the app declares no URL or file intent filters.
-- With app lock on, every entry point authenticates first and then continues to the target.
+- With app lock on (Android 11 and later only), every entry point authenticates first and then
+  continues to the target.
 - No exported component performs an action without user confirmation.

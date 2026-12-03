@@ -157,4 +157,5 @@ GET sets `XSRF-TOKEN`, and also `_csrf` when the request brought none; a rejecte
 ## R19 Intents and deep links
 **Decision**: set `flutter_deeplinking_enabled` to false (it is on by default). The app declares no
 URL or file intent filters; the only external entry points are the launcher and its own notification
-taps, which pass app lock first.
+taps, which pass app lock first (offered on Android 11 and later only: before, the screen lock is a
+screen of its own that the system may destroy the app under, which loses the answer).

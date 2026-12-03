@@ -43,6 +43,8 @@ Future<void> _entry(WidgetTester tester, String name) async {
     find.text(name),
     100,
     scrollable: find.byType(Scrollable).last,
+    // At 200% text the list is longer than the default of 50 steps reaches.
+    maxScrolls: 100,
   );
   await tester.ensureVisible(find.text(name));
   await tester.pumpAndSettle();

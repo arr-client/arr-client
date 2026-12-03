@@ -46,6 +46,11 @@ dependencies:
   intl: ^0.20.2
   lidarr:
     path: ../../packages/modules/lidarr
+  # Asks for biometrics or the device's screen lock, for app lock. Both
+  # BSD-3-Clause; on Android they add AndroidX biometric and the USE_BIOMETRIC
+  # permission, no Play services. The second only words the system's dialog.
+  local_auth: ^3.0.2
+  local_auth_android: ^2.3.1
   # Material widgets. package:flutter/material.dart is deprecated.
   material_ui: ^1.11.1
   # Where the database and the artwork cache live. BSD-3-Clause.
@@ -82,6 +87,8 @@ dev_dependencies:
   # Flutter SDK (BSD-3-Clause); release builds leave its Android plugin out.
   integration_test:
     sdk: flutter
+  # To stand a fake in for local_auth in tests. BSD-3-Clause.
+  local_auth_platform_interface: ^1.1.0
   # To stand a fake in for url_launcher in tests. Both BSD-3-Clause.
   plugin_platform_interface: ^2.1.8
   url_launcher_platform_interface: ^2.3.2

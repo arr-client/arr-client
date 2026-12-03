@@ -13,6 +13,9 @@ import '../features/settings/backup/setup_documents.dart';
 import 'background/device_notifications.dart';
 import 'background/notification_service.dart';
 import 'background/periodic_check.dart';
+import 'lock/app_lock_controller.dart';
+import 'lock/device_lock.dart';
+import 'lock/locked_documents.dart';
 import 'modules.dart';
 import 'navigation/router_app_navigator.dart';
 import 'platform/connectivity.dart';
@@ -50,6 +53,8 @@ Future<AppServices> startOnDevice({
     cacheDirectory: cacheDirectory,
     notifications: LocalNotifications(),
     periodicCheck: WorkmanagerCheck(),
+    // The isolate of a background check has no window.
+    deviceLock: inBackground ? const NoDeviceLock() : const SystemDeviceLock(),
     inBackground: inBackground,
   );
 }
@@ -67,11 +72,14 @@ final class AppServices {
     required NetworkConnectivity connectivity,
     required this.localNetwork,
     required this.sharer,
-    required this.documents,
+    required SetupDocuments documents,
+    required DeviceLock deviceLock,
     required Future<Directory> Function() cacheDirectory,
     required DeviceNotifications notifications,
     required PeriodicCheck periodicCheck,
   }) {
+    lock = AppLockController(deviceLock, log);
+    this.documents = LockedDocuments(documents, lock);
     artwork = ArtworkCache(
       directory: cacheDirectory,
       loadRemote: () => currentPreferences.loadThirdPartyArtwork,
@@ -128,6 +136,7 @@ final class AppServices {
     PeriodicCheck periodicCheck = const NoPeriodicCheck(),
     bool inBackground = false,
     SetupDocuments documents = const SystemSetupDocuments(),
+    DeviceLock deviceLock = const NoDeviceLock(),
   }) async {
     final log = DiagnosticLog();
     final registered = ModuleRegistry(modules ?? serviceModules());
@@ -151,6 +160,7 @@ final class AppServices {
       localNetwork: localNetwork,
       sharer: sharer,
       documents: documents,
+      deviceLock: deviceLock,
       cacheDirectory: cacheDirectory,
       notifications: notifications,
       periodicCheck: periodicCheck,
@@ -179,8 +189,11 @@ final class AppServices {
   /// The system's share sheet.
   final TextSharer sharer;
 
-  /// The system's document screens, for setup files.
-  final SetupDocuments documents;
+  /// The system's document screens, for setup files, behind app lock.
+  late final SetupDocuments documents;
+
+  /// App lock.
+  late final AppLockController lock;
 
   /// The user's preferences.
   final PreferencesRepository preferences;
@@ -218,8 +231,20 @@ final class AppServices {
   Future<void> _start() async {
     await profiles.ensureDefaultProfile();
     currentPreferences = await preferences.read();
+    // App lock is offered from Android 11. Where it is not, it is never on,
+    // whatever was saved (by a build before, say), and what was saved goes.
+    final supported = await lock.checkSupported();
+    if (!supported && currentPreferences.appLock != const AppLock()) {
+      await preferences.setAppLock(const AppLock());
+      currentPreferences = await preferences.read();
+    }
+    // Locked, if so set, before there is anything to show.
+    lock.start(currentPreferences.appLock, supported: supported);
     _watch = preferences.watch().listen(
-      (value) => currentPreferences = value,
+      (value) {
+        currentPreferences = value;
+        lock.configure(value.appLock);
+      },
       onError: (Object error) =>
           _warn('The preferences could not be read', error),
     );
@@ -254,6 +279,7 @@ final class AppServices {
     await _watch?.cancel();
     await artwork.close();
     await database.close();
+    lock.dispose();
   }
 
   // The type only: the text of an error may quote an address or a secret.
