@@ -27,7 +27,10 @@ the stack has no Plex.
   not appear by themselves. Scenarios 5, 7, 8, 11, 12 and 13, and the interactive search in 6, need
   an environment that has what they use; a run against the stack alone does not cover them.
 - It runs one pinned, current version of each service. A check against it says nothing about older
-  versions, including the older minimums in the spec's Supported Services.
+  versions, including the older minimums in the spec's Supported Services. An older qBittorrent
+  is the exception: `--profile qbittorrent-4` adds 4.4.5 beside the default one, the minimum
+  that Sonarr 4.0.0 can sign in to (see `tool/devstack/README.md`). Older versions of the arr
+  services are run by hand, as the verification records describe.
 
 ## Scenarios
 

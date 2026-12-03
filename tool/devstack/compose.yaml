@@ -8,6 +8,9 @@
 # Add `--profile best-effort` (after `-f ...`, on `down` too) for Bookshelf, Overseerr and
 # Jellyseerr.
 #
+# Add `--profile qbittorrent-4` for a second qBittorrent, version 4.4.5, beside the default one
+# (the supported minimum is 4.4, and Sonarr 4.0.0 cannot sign in to 5.x). See README.md.
+#
 # Every port is bound to 127.0.0.1. An Android emulator reaches it as 10.0.2.2; for a physical
 # device use `adb reverse tcp:PORT tcp:PORT`. If a port is taken, set the matching variable, for
 # example QBITTORRENT_PORT=18080, and keep it set for later compose and keys.sh commands.
@@ -15,6 +18,7 @@
 #   Sonarr 8989      Radarr 7878       Lidarr 8686       Readarr 8787     Prowlarr 9696
 #   Bazarr 6767      Seerr 5055        qBittorrent 8080  Jellyfin 8096
 #   Bookshelf 8788   Overseerr 5056    Jellyseerr 5057
+#   qBittorrent 4.4.5 8082 (profile qbittorrent-4 only)
 #   8443  HTTPS with a self-signed certificate: `/` is Radarr, and /sonarr/, /radarr/, /lidarr/,
 #         /readarr/, /prowlarr/, /bazarr/, /seerr/ and /qbittorrent/ reach each service
 #   8081  answers every request with an HTML login page
@@ -126,6 +130,21 @@ services:
       - qbittorrent-config:/config
       - media:/data
 
+  # The supported minimum, kept apart from the current version above. Only with
+  # `--profile qbittorrent-4`. It shares the media folder, so a file in /data/downloads is seen by
+  # both. Its web UI user is admin, and until you change it the password is adminadmin (a
+  # published default of this version; it is bound to 127.0.0.1 only).
+  qbittorrent-4:
+    image: lscr.io/linuxserver/qbittorrent:4.4.5-r3-ls230
+    profiles: [qbittorrent-4]
+    environment:
+      <<: *linuxserver
+      WEBUI_PORT: "${QBITTORRENT_4_PORT:-8082}"
+    ports: ["127.0.0.1:${QBITTORRENT_4_PORT:-8082}:${QBITTORRENT_4_PORT:-8082}"]
+    volumes:
+      - qbittorrent-4-config:/config
+      - media:/data
+
   https-proxy:
     image: docker.io/library/nginx:1.31.10
     environment:
@@ -184,6 +203,7 @@ volumes:
   jellyfin-config:
   jellyfin-cache:
   qbittorrent-config:
+  qbittorrent-4-config:
   bookshelf-config:
   overseerr-config:
   jellyseerr-config:

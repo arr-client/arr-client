@@ -7,7 +7,7 @@ set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 compose() {
-    docker compose -f "$here/compose.yaml" --profile best-effort "$@"
+    docker compose -f "$here/compose.yaml" --profile best-effort --profile qbittorrent-4 "$@"
 }
 
 # inside SERVICE COMMAND... : output of a command in a running container, or nothing.
@@ -58,6 +58,13 @@ api_key=$(sed -n 's/^APIKey=//p' <<<"$webui")
 no_key="none yet (create one in the web UI under Options, WebUI)"
 [ -n "$config" ] || no_key=""
 row "qbittorrent API key" "${api_key:-$no_key}"
+
+# The qbittorrent-4 profile (4.4.5); listed only when running. Its web UI login is the version's
+# default until changed there.
+if [ -n "$(inside qbittorrent-4 cat /config/qBittorrent/qBittorrent.conf)" ]; then
+    row "qbittorrent-4 user name" "admin"
+    row "qbittorrent-4 password" "adminadmin (the default of 4.4; unless you changed it)"
+fi
 
 # The best-effort profile; listed only when running.
 key=$(xml_key bookshelf)
