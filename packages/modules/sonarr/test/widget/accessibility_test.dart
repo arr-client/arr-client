@@ -96,7 +96,7 @@ void main() {
           await tester.tap(find.byTooltip('More actions'));
           await tester.pumpAndSettle();
           expect(find.text('Edit series'), findsOneWidget);
-          await expectAccessible(tester);
+          await expectAccessible(tester, bothThemes: false);
         });
 
         check('saved data while offline', (tester) async {

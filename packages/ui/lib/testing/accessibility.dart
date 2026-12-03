@@ -8,6 +8,9 @@
 /// order, focus after a dialog).
 library;
 
+import 'dart:ui' as ui;
+
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,7 +48,8 @@ Future<void> scrollThrough(
 }
 
 /// Calls [check] at the top of the scrollable, and after each drag of about a
-/// third of the window until the end, then returns to where it was.
+/// third of the window until the end, then returns to where it was. Fails if
+/// [pages] drags do not reach the end.
 Future<void> _positions(
   WidgetTester tester,
   Finder? scrollable,
@@ -61,16 +65,29 @@ Future<void> _positions(
   final start = position().pixels;
   position().jumpTo(position().minScrollExtent);
   await tester.pumpAndSettle();
+  var atEnd = false;
   for (var page = 0; page < pages; page++) {
     await check(target);
     final before = position().pixels;
     await tester.drag(target, const Offset(0, -250));
     await tester.pumpAndSettle();
-    if (position().pixels == before) break;
+    if (position().pixels == before) {
+      atEnd = true;
+      break;
+    }
   }
   await check(target);
+  final reached = position().pixels;
   position().jumpTo(start);
   await tester.pumpAndSettle();
+  // What is beyond was not looked at, which must not pass for having looked.
+  if (!atEnd && reached < position().maxScrollExtent) {
+    throw TestFailure(
+      'Stopped after $pages pages, before the end of the screen '
+      '(${reached.round()} of ${position().maxScrollExtent.round()} dp). '
+      'Raise `pages`.',
+    );
+  }
 }
 
 /// Fails unless what is on screen has no layout error, every control has a
@@ -88,7 +105,9 @@ Future<void> expectAccessible(
 }
 
 /// [expectAccessible] at every scroll position of the screen in front (or of
-/// [scrollable]), so that nothing scrolled past is left unchecked.
+/// [scrollable]), so that nothing scrolled past is left unchecked: at the top,
+/// after every drag of 250 dp, and at the end. It fails if [pages] drags do not
+/// reach the end.
 Future<void> expectAccessibleThroughout(
   WidgetTester tester, {
   Finder? scrollable,
@@ -113,15 +132,31 @@ Future<void> _inBothThemes(
     Brightness.light => Brightness.dark,
     Brightness.dark => Brightness.light,
   };
+  final before = _themeBrightness();
   tester.platformDispatcher.platformBrightnessTestValue = other;
   try {
     // Not settled: a screen may animate for as long as it is open.
     await _letThemeChange(tester);
+    final after = _themeBrightness();
+    if (before != null && before == after) {
+      throw TestFailure(
+        'The theme is $after in both runs: the app does not follow the '
+        "platform's brightness here (a forced theme mode, or no dark theme). "
+        'Give the app a dark theme, or pass `bothThemes: false` and check the '
+        'other theme by building the app with it.',
+      );
+    }
     await check();
   } finally {
     tester.platformDispatcher.clearPlatformBrightnessTestValue();
     await _letThemeChange(tester);
   }
+}
+
+/// The brightness of the theme of the first page on screen, if there is one.
+Brightness? _themeBrightness() {
+  final pages = find.byType(Scaffold).evaluate();
+  return pages.isEmpty ? null : Theme.of(pages.first).brightness;
 }
 
 /// Lets the theme change, and what animates with it, finish.
@@ -142,6 +177,7 @@ Future<void> _letThemeChange(WidgetTester tester) async {
 /// A control without a label fails the label guideline in any case.
 Future<void> _guidelines(WidgetTester tester) async {
   expect(tester.takeException(), isNull, reason: 'layout or build error');
+  _expectTargetsBigEnough(tester);
   try {
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
   } on TestFailure catch (failure) {
@@ -150,6 +186,49 @@ Future<void> _guidelines(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
   await expectLater(tester, meetsGuideline(textContrastGuideline));
   expectColourNotAlone(tester);
+}
+
+/// Fails for a labelled control whose widget is under 48 dp either way.
+///
+/// Flutter's guideline looks away from a control that touches the edge of the
+/// window or of a scrolling list, which an edge-to-edge row does: a row 20 dp
+/// high and as wide as the screen passes it. So the size of the widget is
+/// checked here, where its semantics node says it can be tapped. Of the widgets
+/// that carry the label (a button's text does too) the biggest counts, and a
+/// target bigger than it looks is not told apart.
+void _expectTargetsBigEnough(WidgetTester tester) {
+  final small = <String>[];
+  void visit(SemanticsNode node) {
+    node.visitChildren((child) {
+      visit(child);
+      return true;
+    });
+    if (node.isMergedIntoParent || node.label.trim().isEmpty) return;
+    final data = node.getSemanticsData();
+    if (!data.hasAction(ui.SemanticsAction.tap) &&
+        !data.hasAction(ui.SemanticsAction.longPress)) {
+      return;
+    }
+    if (data.flagsCollection.isHidden || data.flagsCollection.isLink) return;
+    final found = find.bySemanticsLabel(_exactly(node.label)).evaluate();
+    if (found.isEmpty) return;
+    final fits = found.any((element) {
+      final size = element.size;
+      return size != null && size.width >= 48 && size.height >= 48;
+    });
+    if (!fits) small.add('"${node.label}" is ${found.first.size}');
+  }
+
+  for (final view in tester.binding.renderViews) {
+    final root = view.owner!.semanticsOwner!.rootSemanticsNode;
+    if (root != null) visit(root);
+  }
+  expect(small, isEmpty, reason: 'controls under 48 x 48 dp');
+}
+
+RegExp _exactly(String label) {
+  final words = label.trim().split(RegExp(r'\s+')).map(RegExp.escape);
+  return RegExp('^${words.join(r'\s+')}\$');
 }
 
 /// Whether the widget of each control a failure names is itself under 48 dp.

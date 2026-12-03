@@ -267,6 +267,97 @@ void main() {
     });
   });
 
+  group('what Flutter\'s guideline looks away from', () {
+    Widget row(double height) => Semantics(
+      container: true,
+      label: 'Edge to edge',
+      button: true,
+      child: GestureDetector(
+        onTap: () {},
+        child: SizedBox(height: height),
+      ),
+    );
+
+    testWidgets('a row 20 dp high and as wide as the screen fails', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      useScreenSize(tester, narrowWidth);
+      await _pump(tester, ListView(children: [row(20)]));
+
+      // Flutter's own guideline lets it pass.
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await _fails(() => expectAccessibleThroughout(tester));
+      semantics.dispose();
+    });
+
+    testWidgets('a row of 56 dp passes', (tester) async {
+      final semantics = tester.ensureSemantics();
+      useScreenSize(tester, narrowWidth);
+      await _pump(tester, ListView(children: [row(56)]));
+
+      await expectAccessibleThroughout(tester);
+      semantics.dispose();
+    });
+  });
+
+  group('a screen longer than the pages allow', () {
+    Widget list() =>
+        ListView(children: [for (var i = 0; i < 400; i++) Text('Row $i')]);
+
+    testWidgets('fails instead of passing for what it did not reach', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      useScreenSize(tester, narrowWidth);
+      await _pump(tester, list());
+
+      await _fails(() => expectAccessibleThroughout(tester, pages: 3));
+      await _fails(() => scrollThrough(tester, pages: 3));
+      semantics.dispose();
+    });
+
+    testWidgets('passes with pages enough', (tester) async {
+      final semantics = tester.ensureSemantics();
+      useScreenSize(tester, narrowWidth);
+      await _pump(tester, list());
+
+      await expectAccessibleThroughout(tester, pages: 400);
+      semantics.dispose();
+    });
+  });
+
+  group('a theme that does not follow the platform', () {
+    testWidgets('fails, as there is no other theme to check', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ArrTheme.light(),
+          home: const Scaffold(body: Text('Only light')),
+        ),
+      );
+
+      await _fails(() => expectAccessible(tester));
+      await expectAccessible(tester, bothThemes: false);
+      semantics.dispose();
+    });
+
+    testWidgets('fails when the theme mode is forced', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ArrTheme.light(),
+          darkTheme: ArrTheme.dark(),
+          themeMode: ThemeMode.dark,
+          home: const Scaffold(body: Text('Always dark')),
+        ),
+      );
+
+      await _fails(() => expectAccessible(tester));
+      semantics.dispose();
+    });
+  });
+
   group('the other theme', () {
     Widget app() => MaterialApp(
       theme: ArrTheme.light(),
