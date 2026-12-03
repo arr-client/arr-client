@@ -696,6 +696,12 @@ void main() {
     await closeSheet(tester);
 
     expect(find.byTooltip('Filters, 2 on'), findsOneWidget);
+    // The badge's number is not the button's name.
+    final semantics = tester.ensureSemantics();
+    final button = tester.getSemantics(find.byTooltip('Filters, 2 on'));
+    expect(button.tooltip, 'Filters, 2 on');
+    expect(button.label, isEmpty);
+    semantics.dispose();
     await app.stop(tester);
   });
 
