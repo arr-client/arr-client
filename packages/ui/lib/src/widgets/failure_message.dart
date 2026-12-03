@@ -13,8 +13,13 @@ String failureMessage(BuildContext context, ServiceFailure failure) {
     DnsFailure() => l10n.failureDns,
     CertificateUntrusted() => l10n.failureCertificateUntrusted,
     CertificateChanged() => l10n.failureCertificateChanged,
-    AuthFailed(:final hint) => [
-      l10n.failureAuth,
+    AuthFailed(:final hint, :final authKind) => [
+      switch (authKind) {
+        AuthKind.apiKey => l10n.failureAuthApiKey,
+        AuthKind.userPassword => l10n.failureAuthUserPassword,
+        AuthKind.mediaServerAccount => l10n.failureAuthAccount,
+        AuthKind.none || null => l10n.failureAuth,
+      },
       if (hint != null) hint(context),
     ].join('\n'),
     Forbidden() => l10n.failureForbidden,

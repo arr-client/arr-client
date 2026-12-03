@@ -42,7 +42,7 @@ final class ReleaseGrabsController extends Notifier<Map<GrabKey, GrabMark>> {
       return Future.value(const Err(Unreachable()));
     }
     if (instance.instance.authFailed) {
-      return Future.value(const Err(AuthFailed()));
+      return Future.value(Err(instance.instance.authFailure));
     }
     _mark(key, GrabMark.sending);
     return _send(provider, release, key, before);

@@ -102,6 +102,21 @@ void main() {
     });
   }
 
+  test('a rejection names the credential the service uses', () async {
+    for (final kind in [AuthKind.apiKey, AuthKind.userPassword]) {
+      final server = await TestServer.start(
+        (_, response) => reply(response, status: 401),
+      );
+      final client = clientFor(settingsFor(server.url(), authKind: kind));
+      final failure = expectError(await client.send(request(HttpMethod.get)))
+          .failure;
+      expect(
+        failure,
+        isA<AuthFailed>().having((f) => f.authKind, 'kind', kind),
+      );
+    }
+  });
+
   // The status says more than the web page that comes with it.
   for (final status in [401, 403, 404, 502]) {
     test('status $status with a web page', () async {

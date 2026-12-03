@@ -316,7 +316,8 @@ void main() {
     await tester.pump(interval * 10);
 
     expect(films.reads, 0);
-    expect(find.textContaining('sign-in was rejected'), findsOneWidget);
+    expect(find.textContaining('The API key was rejected'), findsOneWidget);
+    expect(find.textContaining('token or login'), findsNothing);
 
     await app.services.profiles.retryAuth(id);
     await app.services.registry.refresh();

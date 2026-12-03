@@ -193,7 +193,7 @@ final class ItemHistoryController extends Notifier<ItemHistoryState> {
     final log = ref.read(appServicesProvider).log;
     Result<ResultPage<HistoryEvent>, ServiceFailure> result;
     if (active.instance.authFailed) {
-      result = const Err(AuthFailed());
+      result = Err(active.instance.authFailure);
     } else {
       try {
         result = await provider.history(

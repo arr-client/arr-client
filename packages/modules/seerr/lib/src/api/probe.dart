@@ -91,7 +91,7 @@ ServiceResult<ProbeResult> probeSeerr(
   switch (await api.readObject('auth/me')) {
     case Err(error: Forbidden())
         when context.instance.authKind != AuthKind.apiKey:
-      return const Err(AuthFailed());
+      return Err(context.instance.authFailure);
     case Err(:final error):
       return Err(error);
     case Ok(:final value):
