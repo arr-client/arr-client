@@ -123,9 +123,8 @@ class SearchTab extends ConsumerWidget {
                           ? strings.filters
                           : strings.filtersOn(value.count),
                       onPressed: () => unawaited(_filter(context, ref)),
-                      icon: Badge.count(
+                      icon: CountBadge(
                         count: value.count,
-                        isLabelVisible: value.count > 0,
                         child: const Icon(Icons.filter_list),
                       ),
                     ),
