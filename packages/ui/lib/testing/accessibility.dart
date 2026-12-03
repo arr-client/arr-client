@@ -3,7 +3,8 @@
 /// They take widgets and a [WidgetTester], never a module's fakes, so any
 /// package's tests can use them. They check what a widget test can: layout at
 /// 200% text, targets of 48 dp, labels, contrast, and meaning that colour
-/// alone would carry. They do not replace TalkBack on a device (reading
+/// alone would carry, in the light and the dark theme and at every scroll
+/// position of a screen. They do not replace TalkBack on a device (reading
 /// order, focus after a dialog).
 library;
 
@@ -31,95 +32,263 @@ void useTextScale(WidgetTester tester, double scale) {
 }
 
 /// Scrolls the screen in front from top to bottom, so that everything is laid
-/// out and an overflow fails the test.
+/// out and an overflow fails the test, then back to the top.
 ///
-/// [scrollable] defaults to the last one in the tree, which is the screen in
-/// front. Screens that do not scroll are left as they are.
+/// It checks nothing but layout; [expectAccessibleThroughout] checks the rest
+/// at every position.
 Future<void> scrollThrough(
   WidgetTester tester, {
   Finder? scrollable,
   int pages = 40,
 }) async {
-  if (find.byType(Scrollable).evaluate().isEmpty) return;
-  final target = scrollable ?? find.byType(Scrollable).last;
-  for (var page = 0; page < pages; page++) {
-    final before = tester.state<ScrollableState>(target).position.pixels;
-    await tester.drag(target, const Offset(0, -300));
-    await tester.pumpAndSettle();
-    if (tester.state<ScrollableState>(target).position.pixels == before) {
-      break;
-    }
+  await _positions(tester, scrollable, pages, (_) async {});
+}
+
+/// Calls [check] at the top of the scrollable, and after each drag of about a
+/// third of the window until the end, then returns to where it was.
+Future<void> _positions(
+  WidgetTester tester,
+  Finder? scrollable,
+  int pages,
+  Future<void> Function(Finder? target) check,
+) async {
+  if (find.byType(Scrollable).evaluate().isEmpty) {
+    await check(null);
+    return;
   }
+  final target = scrollable ?? find.byType(Scrollable).last;
+  ScrollPosition position() => tester.state<ScrollableState>(target).position;
+  final start = position().pixels;
+  position().jumpTo(position().minScrollExtent);
+  await tester.pumpAndSettle();
+  for (var page = 0; page < pages; page++) {
+    await check(target);
+    final before = position().pixels;
+    await tester.drag(target, const Offset(0, -250));
+    await tester.pumpAndSettle();
+    if (position().pixels == before) break;
+  }
+  await check(target);
+  position().jumpTo(start);
+  await tester.pumpAndSettle();
 }
 
 /// Fails unless what is on screen has no layout error, every control has a
 /// label and a target of 48 dp, every text has the contrast Android asks for,
 /// and no icon carries a meaning by colour alone.
 ///
-/// The test must hold [WidgetTester.ensureSemantics] while it runs.
-Future<void> expectAccessible(WidgetTester tester) async {
+/// With [bothThemes] the other theme is checked too, as the app follows the
+/// platform's brightness unless told otherwise. The test must hold
+/// [WidgetTester.ensureSemantics] while it runs.
+Future<void> expectAccessible(
+  WidgetTester tester, {
+  bool bothThemes = true,
+}) async {
+  await _inBothThemes(tester, bothThemes, () => _guidelines(tester));
+}
+
+/// [expectAccessible] at every scroll position of the screen in front (or of
+/// [scrollable]), so that nothing scrolled past is left unchecked.
+Future<void> expectAccessibleThroughout(
+  WidgetTester tester, {
+  Finder? scrollable,
+  bool bothThemes = true,
+  int pages = 40,
+}) async {
+  await _inBothThemes(
+    tester,
+    bothThemes,
+    () => _positions(tester, scrollable, pages, (_) => _guidelines(tester)),
+  );
+}
+
+Future<void> _inBothThemes(
+  WidgetTester tester,
+  bool bothThemes,
+  Future<void> Function() check,
+) async {
+  await check();
+  if (!bothThemes) return;
+  final other = switch (tester.platformDispatcher.platformBrightness) {
+    Brightness.light => Brightness.dark,
+    Brightness.dark => Brightness.light,
+  };
+  tester.platformDispatcher.platformBrightnessTestValue = other;
+  try {
+    // Not settled: a screen may animate for as long as it is open.
+    await _letThemeChange(tester);
+    await check();
+  } finally {
+    tester.platformDispatcher.clearPlatformBrightnessTestValue();
+    await _letThemeChange(tester);
+  }
+}
+
+/// Lets the theme change, and what animates with it, finish.
+Future<void> _letThemeChange(WidgetTester tester) async {
+  await tester.pump();
+  for (var i = 0; i < 6; i++) {
+    await tester.pump(const Duration(milliseconds: 200));
+  }
+}
+
+/// What every check looks at, as the screen is.
+///
+/// A control that is partly scrolled out of sight is as small as what shows
+/// of it, and Flutter's tap target guideline only looks away from it in some
+/// scroll views. So a control that fails for its size counts only if the
+/// widget itself, not only what shows of it, is under 48 dp.
+///
+/// A control without a label fails the label guideline in any case.
+Future<void> _guidelines(WidgetTester tester) async {
   expect(tester.takeException(), isNull, reason: 'layout or build error');
-  await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+  try {
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+  } on TestFailure catch (failure) {
+    if (await _reallySmall(tester, failure.message!)) rethrow;
+  }
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
   await expectLater(tester, meetsGuideline(textContrastGuideline));
   expectColourNotAlone(tester);
 }
 
-/// Fails if an icon that is coloured to mean something stands without a word:
-/// it needs a label of its own, or a text beside it in the same row or tile,
-/// or a tooltip or a label around it.
+/// Whether the widget of each control a failure names is itself under 48 dp.
+Future<bool> _reallySmall(WidgetTester tester, String message) async {
+  final labels = _controls(message);
+  if (labels.isEmpty) return true;
+  for (final label in labels) {
+    final found = find.bySemanticsLabel(
+      RegExp(
+        label.replaceAll(r'\n', ' ').split(' ').map(RegExp.escape).join(r'\s+'),
+      ),
+    );
+    if (found.evaluate().isEmpty) return true;
+    final size = tester.getSize(found.first);
+    if (size.width < 48 || size.height < 48) return true;
+  }
+  return false;
+}
+
+/// The labels of the controls a failure names.
+Set<String> _controls(String message) => {
+  for (final match in RegExp(
+    'label: "([^"]*)"',
+  ).allMatches(message.replaceAll(RegExp(r'\s+'), ' ')))
+    match.group(1)!,
+};
+
+/// Fails if an icon that is coloured to mean something stands without a word.
+///
+/// An icon is coloured when its own colour, or the one its [IconTheme] gives
+/// it, is not what the theme gives every icon. It is named when
+///  - it is decoration (inside [ExcludeSemantics]), or has a label of its own,
+///    or
+///  - a tooltip or a [Semantics] with a label is around it (the label is then
+///    read for it), or it is in a Material navigation bar, rail, drawer or tab
+///    bar, dropdown or drag handle, which name their icons, or
+///  - the row, wrap, chip or tile it is directly in has a text next to it:
+///    in another of the row's children, a few widgets down at most. A row
+///    further out does not count.
 void expectColourNotAlone(WidgetTester tester) {
   final alone = <String>[];
   for (final element in find.byType(Icon).evaluate()) {
     final icon = element.widget as Icon;
-    if (icon.color == null || icon.semanticLabel != null) continue;
-    var named = false;
-    element.visitAncestorElements((ancestor) {
-      final widget = ancestor.widget;
-      // The page, dialog or sheet is the limit of what can name an icon.
-      if (widget is Scaffold || widget is Dialog || widget is BottomSheet) {
-        return false;
-      }
-      // Decoration is declared, and is not read out.
-      if (widget is ExcludeSemantics && widget.excluding) {
-        named = true;
-        return false;
-      }
-      if (widget is Tooltip || (widget is Semantics && _says(widget))) {
-        named = true;
-        return false;
-      }
-      if (widget is Row ||
-          widget is Wrap ||
-          widget is ListTile ||
-          widget is Chip ||
-          widget is InputChip ||
-          widget is ActionChip) {
-        named = _hasText(ancestor);
-        return !named;
-      }
-      return true;
-    });
-    if (!named) alone.add('${icon.icon} at ${element.renderObject}');
+    if (icon.semanticLabel != null || !_isColoured(element, icon)) continue;
+    if (!_isNamed(element)) {
+      alone.add('${icon.icon} at ${element.renderObject}');
+    }
   }
   expect(alone, isEmpty, reason: 'icons whose colour is the only meaning');
+}
+
+bool _isColoured(Element element, Icon icon) {
+  final theme = Theme.of(element);
+  // What the theme gives every icon is not a meaning.
+  final plain = {theme.colorScheme.onSurface, theme.iconTheme.color};
+  final colour = icon.color ?? IconTheme.of(element).color;
+  return colour != null && !plain.contains(colour);
+}
+
+/// Material's own components that take the label of a destination, a field or
+/// a row for the icon in them.
+bool _namesItsIcons(Widget widget) =>
+    widget is NavigationBar ||
+    widget is NavigationRail ||
+    widget is NavigationDrawer ||
+    widget is BottomNavigationBar ||
+    widget is TabBar ||
+    widget is DropdownButton ||
+    widget is DropdownMenu ||
+    widget is ReorderableDragStartListener;
+
+bool _isNamed(Element icon) {
+  // A name of the whole thing the icon is part of, anywhere out to the page.
+  var named = false;
+  icon.visitAncestorElements((ancestor) {
+    final widget = ancestor.widget;
+    // The page, dialog or sheet is the limit of what can name an icon.
+    if (widget is Scaffold || widget is Dialog || widget is BottomSheet) {
+      return false;
+    }
+    if (_namesItsIcons(widget) ||
+        // Decoration is declared, and is not read out.
+        (widget is ExcludeSemantics && widget.excluding) ||
+        widget is Tooltip ||
+        (widget is Semantics && _says(widget))) {
+      named = true;
+      return false;
+    }
+    return true;
+  });
+  if (named) return true;
+
+  // Or a text next to it, in the closest row or tile and no further out.
+  var below = icon;
+  var beside = false;
+  icon.visitAncestorElements((ancestor) {
+    final widget = ancestor.widget;
+    if (widget is Scaffold || widget is Dialog || widget is BottomSheet) {
+      return false;
+    }
+    if (widget is Row || widget is Wrap) {
+      beside = _textBeside(ancestor, below);
+      return false;
+    }
+    if (widget is ListTile ||
+        widget is Chip ||
+        widget is InputChip ||
+        widget is ActionChip) {
+      beside = _hasText(ancestor, 30);
+      return false;
+    }
+    below = ancestor;
+    return true;
+  });
+  return beside;
 }
 
 bool _says(Semantics widget) =>
     (widget.properties.label ?? '').isNotEmpty ||
     (widget.properties.tooltip ?? '').isNotEmpty;
 
-bool _hasText(Element parent) {
+/// Whether a child of [row] other than the one holding the icon, [below],
+/// is or directly holds a text.
+bool _textBeside(Element row, Element below) {
   var found = false;
-  void visit(Element element) {
-    if (found) return;
-    if (element.widget is RichText) {
-      found = true;
-      return;
-    }
-    element.visitChildren(visit);
-  }
+  row.visitChildren((child) {
+    if (found || identical(child, below)) return;
+    if (_hasText(child, 8)) found = true;
+  });
+  return found;
+}
 
-  parent.visitChildren(visit);
+/// Whether there is a text in [parent], within [depth] levels.
+bool _hasText(Element parent, int depth) {
+  if (parent.widget is RichText) return true;
+  if (depth == 0) return false;
+  var found = false;
+  parent.visitChildren((child) {
+    if (!found && _hasText(child, depth - 1)) found = true;
+  });
   return found;
 }

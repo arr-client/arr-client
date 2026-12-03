@@ -1,31 +1,50 @@
-// The accessibility checks catch what they are for.
+// The accessibility checks catch what they are for, including the cases a
+// looser check would let through.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
+import 'package:ui/ui.dart';
 
 import '../widgets/app.dart';
+
+Future<void> _pump(WidgetTester tester, Widget body) =>
+    tester.pumpWidget(testApp(body));
+
+/// A label and a target are there, but the icon's colour is alone.
+void _expectAlone(WidgetTester tester) =>
+    expect(() => expectColourNotAlone(tester), throwsA(isA<TestFailure>()));
+
+/// Runs [check], which must fail the way a test does.
+Future<void> _fails(Future<void> Function() check) async {
+  var failed = false;
+  try {
+    await check();
+  } on TestFailure {
+    failed = true;
+  }
+  expect(failed, isTrue, reason: 'the check should have failed');
+}
 
 void main() {
   testWidgets('a labelled control of 48 dp with a word passes', (tester) async {
     final semantics = tester.ensureSemantics();
-    await tester.pumpWidget(
-      testApp(
-        Column(
-          children: [
-            IconButton(
-              tooltip: 'Refresh',
-              onPressed: () {},
-              icon: const Icon(Icons.refresh),
-            ),
-            const Row(
-              children: [
-                Icon(Icons.error_outline, color: Colors.red),
-                Text('Missing'),
-              ],
-            ),
-          ],
-        ),
+    await _pump(
+      tester,
+      Column(
+        children: [
+          IconButton(
+            tooltip: 'Refresh',
+            onPressed: () {},
+            icon: const Icon(Icons.refresh),
+          ),
+          const Row(
+            children: [
+              Icon(Icons.error_outline, color: Colors.red),
+              Text('Missing'),
+            ],
+          ),
+        ],
       ),
     );
 
@@ -33,33 +52,264 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('an icon coloured to mean something, alone, fails', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      testApp(
+  group('colour as the only meaning', () {
+    testWidgets('an icon coloured to mean something, alone, fails', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
         const Center(child: Icon(Icons.error_outline, color: Colors.red)),
-      ),
-    );
+      );
 
-    expect(() => expectColourNotAlone(tester), throwsA(isA<TestFailure>()));
+      _expectAlone(tester);
+    });
+
+    testWidgets('colour given by the icon theme counts', (tester) async {
+      await _pump(
+        tester,
+        const Center(
+          child: IconTheme(
+            data: IconThemeData(color: Colors.red),
+            child: Icon(Icons.error_outline),
+          ),
+        ),
+      );
+
+      _expectAlone(tester);
+    });
+
+    testWidgets('a text in another row does not name it', (tester) async {
+      await _pump(
+        tester,
+        const Column(
+          children: [
+            Row(children: [Icon(Icons.error_outline, color: Colors.red)]),
+            Row(children: [Text('Something else')]),
+          ],
+        ),
+      );
+
+      _expectAlone(tester);
+    });
+
+    testWidgets('a text deep in a sibling does not name it', (tester) async {
+      Widget deep(int levels) => levels == 0
+          ? const Text('Far')
+          : Padding(padding: const EdgeInsets.all(1), child: deep(levels - 1));
+      await _pump(
+        tester,
+        Row(
+          children: [
+            const Icon(Icons.error_outline, color: Colors.red),
+            deep(12),
+          ],
+        ),
+      );
+
+      _expectAlone(tester);
+    });
+
+    testWidgets('the theme\'s own icon colour is not a meaning', (
+      tester,
+    ) async {
+      await _pump(tester, const Center(child: Icon(Icons.error_outline)));
+
+      expectColourNotAlone(tester);
+    });
+
+    testWidgets('a navigation bar names its icons', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ArrTheme.light(),
+          home: Scaffold(
+            bottomNavigationBar: NavigationBar(
+              selectedIndex: 0,
+              destinations: const [
+                NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
+                NavigationDestination(icon: Icon(Icons.menu), label: 'More'),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      expectColourNotAlone(tester);
+    });
+
+    for (final (name, widget) in <(String, Widget)>[
+      (
+        'a text beside it',
+        const Row(
+          children: [
+            Icon(Icons.error_outline, color: Colors.red),
+            Expanded(child: Text('Missing')),
+          ],
+        ),
+      ),
+      (
+        'a label around it',
+        Semantics(
+          label: 'Missing',
+          child: const Icon(Icons.error_outline, color: Colors.red),
+        ),
+      ),
+      (
+        'decoration',
+        const ExcludeSemantics(
+          child: Icon(Icons.error_outline, color: Colors.red),
+        ),
+      ),
+      (
+        'a tile with a title',
+        const ListTile(
+          leading: Icon(Icons.error_outline, color: Colors.red),
+          title: Text('Missing'),
+        ),
+      ),
+      (
+        'a label of its own',
+        const Icon(Icons.error_outline, color: Colors.red, semanticLabel: 'x'),
+      ),
+    ]) {
+      testWidgets('$name names it', (tester) async {
+        await _pump(tester, widget);
+
+        expectColourNotAlone(tester);
+      });
+    }
   });
 
-  testWidgets('a small control without a label fails', (tester) async {
-    final semantics = tester.ensureSemantics();
-    await tester.pumpWidget(
-      testApp(
-        Align(
-          alignment: Alignment.topLeft,
-          child: GestureDetector(
-            onTap: () {},
-            child: const SizedBox(width: 20, height: 20),
+  group('what is out of sight', () {
+    Widget list() => ListView(
+      children: [
+        const Text('Header'),
+        // Not at the edge of the list, where the guideline looks away.
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Semantics(
+            container: true,
+            label: 'Too small',
+            button: true,
+            child: GestureDetector(
+              onTap: () {},
+              child: const SizedBox(width: 20, height: 20),
+            ),
+          ),
+        ),
+        for (var i = 0; i < 60; i++) Text('Row $i'),
+      ],
+    );
+
+    testWidgets('a bad control above the fold fails when scrolled past', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      useScreenSize(tester, narrowWidth);
+      await _pump(tester, list());
+
+      await _fails(() => expectAccessible(tester));
+      await tester.drag(find.byType(ListView), const Offset(0, -3000));
+      await tester.pumpAndSettle();
+      // At the bottom it cannot be seen, and the one check passes.
+      await expectAccessible(tester);
+      await tester.drag(find.byType(ListView), const Offset(0, 3000));
+      await tester.pumpAndSettle();
+
+      await _fails(() => expectAccessibleThroughout(tester));
+      semantics.dispose();
+    });
+
+    testWidgets('a bad control below the fold fails too', (tester) async {
+      final semantics = tester.ensureSemantics();
+      useScreenSize(tester, narrowWidth);
+      await _pump(
+        tester,
+        ListView(
+          children: [
+            for (var i = 0; i < 60; i++) Text('Row $i'),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Semantics(
+                container: true,
+                label: 'Too small',
+                button: true,
+                child: GestureDetector(
+                  onTap: () {},
+                  child: const SizedBox(width: 20, height: 20),
+                ),
+              ),
+            ),
+            for (var i = 0; i < 3; i++) Text('After $i'),
+          ],
+        ),
+      );
+
+      await _fails(() => expectAccessibleThroughout(tester));
+      semantics.dispose();
+    });
+
+    testWidgets('a screen of fine controls passes at every position', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      useScreenSize(tester, narrowWidth);
+      await _pump(
+        tester,
+        ListView(
+          children: [
+            for (var i = 0; i < 60; i++) ListTile(title: Text('Row $i')),
+          ],
+        ),
+      );
+
+      await expectAccessibleThroughout(tester);
+      semantics.dispose();
+    });
+  });
+
+  group('the other theme', () {
+    Widget app() => MaterialApp(
+      theme: ArrTheme.light(),
+      darkTheme: ArrTheme.dark(),
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => Text(
+            'Dark on dark',
+            // Readable on the light theme only.
+            style: TextStyle(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? const Color(0xFF222222)
+                  : const Color(0xFF000000),
+            ),
           ),
         ),
       ),
     );
 
-    await expectLater(expectAccessible(tester), throwsA(isA<TestFailure>()));
+    testWidgets('is checked, and its failure is found', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(app());
+
+      await expectAccessible(tester, bothThemes: false);
+      await _fails(() => expectAccessible(tester));
+      semantics.dispose();
+    });
+  });
+
+  testWidgets('a small control without a label fails', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(
+      tester,
+      Align(
+        alignment: Alignment.topLeft,
+        child: GestureDetector(
+          onTap: () {},
+          child: const SizedBox(width: 20, height: 20),
+        ),
+      ),
+    );
+
+    await _fails(() => expectAccessible(tester));
     semantics.dispose();
   });
 
@@ -67,16 +317,15 @@ void main() {
     tester,
   ) async {
     useScreenSize(tester, narrowWidth);
-    await tester.pumpWidget(testApp(const Text('fixed')));
+    await _pump(tester, const Text('fixed'));
     await scrollThrough(tester);
 
-    await tester.pumpWidget(
-      testApp(
-        ListView(children: [for (var i = 0; i < 50; i++) Text('Row $i')]),
-      ),
+    await _pump(
+      tester,
+      ListView(children: [for (var i = 0; i < 50; i++) Text('Row $i')]),
     );
     await scrollThrough(tester);
 
-    expect(find.text('Row 49'), findsOneWidget);
+    expect(find.text('Row 0'), findsOneWidget);
   });
 }
