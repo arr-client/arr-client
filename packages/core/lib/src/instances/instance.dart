@@ -72,6 +72,14 @@ final class Instance {
   /// Instances this one is explicitly linked to.
   final List<InstanceLink> links;
 
+  /// Whether the app can use it: a probe has found what it offers, and has not
+  /// since found its version too old. This is the rule by which the app offers
+  /// nothing of an instance (`ActiveInstance.capabilities`), so a list that
+  /// offers instances for the user to choose from asks it too. It says nothing
+  /// of whether the instance is enabled, nor of the last probe failing: what
+  /// was found stays.
+  bool get isUsable => unsupportedVersion == null && lastProbe != null;
+
   /// UTC.
   final DateTime createdAt;
 
