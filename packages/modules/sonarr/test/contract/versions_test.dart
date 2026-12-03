@@ -53,6 +53,20 @@ class VersionServer extends FakeSonarr {
 
   final String version;
 
+  /// Whether the reads of episode files fail (the others are as recorded).
+  bool failFiles = false;
+
+  /// What the reads of episode files answer, if not the recording.
+  String? filesBody;
+
+  /// What the reads of one series answer, if not the recording.
+  String? seriesBody;
+
+  /// The episode of the series with a file that has one (its id differs by
+  /// version).
+  int get withFile =>
+      list('episode_5').singleWhere((e) => e['hasFile'] == true)['id']! as int;
+
   Object? data(String name) => _read(version, name);
 
   List<Map<String, Object?>> list(String name) =>
@@ -65,6 +79,19 @@ class VersionServer extends FakeSonarr {
 
   Map<String, Object?> seriesById(int id) =>
       list('series').singleWhere((s) => s['id'] == id);
+
+  /// What the server does with includeSeries and includeEpisodeFile: 4.0.0.748
+  /// ignores them (the recording is as it answered), the others embed both.
+  Map<String, Object?> _embedded(Map<String, Object?> episode) {
+    if (version == '4.0.0.748') return episode;
+    return {
+      ...episode,
+      'series': seriesById(episode['seriesId']! as int),
+      if (episode['hasFile'] == true)
+        'episodeFile': list('episodefile_5')
+            .singleWhere((f) => f['id'] == episode['episodeFileId']),
+    };
+  }
 
   @override
   Future<Result<ServiceResponse, HttpError>> send(
@@ -100,7 +127,13 @@ class VersionServer extends FakeSonarr {
         );
       case 'episode':
         if (query.containsKey('episodeIds')) {
-          return _json(data('episode_4840'));
+          final id = query['episodeIds']!.single;
+          return _json(
+            [
+              for (final name in ['episode_5', 'episode_4840', 'episode_1'])
+                ...list(name).where((e) => '${e['id']}' == id),
+            ].map(_embedded).toList(),
+          );
         }
         return _json(switch (seriesId) {
           '$_fileSeries' => data('episode_5'),
@@ -108,6 +141,14 @@ class VersionServer extends FakeSonarr {
           _ => const <Object>[],
         });
       case 'episodefile':
+        if (failFiles) return _json({'message': 'down'}, 500);
+        if (filesBody case final body?) return FakeSonarr.body(body);
+        if (query.containsKey('episodeFileIds')) {
+          return _json([
+            for (final file in list('episodefile_5'))
+              if ('${file['id']}' == query['episodeFileIds']!.single) file,
+          ]);
+        }
         return _json(
           seriesId == '$_fileSeries' ? data('episodefile_5') : const <Object>[],
         );
@@ -145,6 +186,9 @@ class VersionServer extends FakeSonarr {
         });
     }
     final one = RegExp(r'^series/(\d+)$').firstMatch(path);
+    if (one != null && seriesBody != null) {
+      return FakeSonarr.body(seriesBody!);
+    }
     if (one != null) return _json(seriesById(int.parse(one[1]!)));
     return _json({'message': 'NotFound'}, 404);
   }
@@ -223,15 +267,148 @@ void main() {
         expect(episodes.where((e) => e.hasFile), hasLength(1));
       });
 
-      // Sonarr 4.0.0.748 ignores includeEpisodeFile on GET episode, so the
-      // module cannot show the file of an episode there (issue 196).
+      // Sonarr 4.0.0.748 ignores includeEpisodeFile on GET episode (issue 196).
       test('the file of an episode is read from the episode list', () async {
         final episodes = (await ok(
           harness.library.children(seriesRef(_fileSeries)),
         )).cast<Episode>();
 
         expect(episodes.singleWhere((e) => e.hasFile).file?.size, 2097152);
-      }, skip: version == '4.0.0.748' ? 'issue 196' : false);
+      });
+
+      test('the episode with a file shows the file and its series', () async {
+        final item = await ok(
+          harness.library.item(episodeRef(server.withFile)),
+        ) as Episode;
+        final files = await ok(
+          harness.library.files(episodeRef(server.withFile)),
+        );
+
+        expect(item.file?.size, 2097152);
+        expect(item.parentTitle, isNotEmpty);
+        expect(files.single.size, 2097152);
+      });
+
+      int reads(String prefix) => server.requests
+          .where((r) => r.path.startsWith('api/v3/$prefix'))
+          .length;
+
+      test('what is embedded is not read again', () async {
+        final old = version == '4.0.0.748';
+
+        await ok(harness.library.children(seriesRef(_fileSeries)));
+        // The series itself, and the files of it where they are not embedded.
+        expect(reads('series/'), 1);
+        expect(reads('episodefile'), old ? 1 : 0);
+
+        await ok(harness.library.item(episodeRef(server.withFile)));
+        // One read of the file and one of the series, only where missing.
+        expect(reads('series/'), old ? 2 : 1);
+        expect(reads('episodefile'), old ? 2 : 0);
+      });
+
+      test('the file of an episode reads no series', () async {
+        await ok(harness.library.files(episodeRef(server.withFile)));
+
+        expect(reads('series/'), 0);
+        expect(reads('episodefile'), version == '4.0.0.748' ? 1 : 0);
+      });
+
+      // Where the file or the series cannot be read, the screens get the
+      // failure (and their retry), never an episode that says it has no file.
+      group('when the file cannot be read', () {
+        setUp(() => server.failFiles = true);
+
+        test('the episode is the failure', () async {
+          final result = await harness.library.item(
+            episodeRef(server.withFile),
+          );
+
+          expect(
+            result,
+            version == '4.0.0.748'
+                ? isA<Err<Object?, Object?>>()
+                : isA<Ok<Object?, Object?>>(),
+          );
+        });
+
+        test('the episodes of a season are the failure', () async {
+          final result = await harness.library.children(seriesRef(_fileSeries));
+
+          expect(
+            result,
+            version == '4.0.0.748'
+                ? isA<Err<Object?, Object?>>()
+                : isA<Ok<Object?, Object?>>(),
+          );
+        });
+
+        test('the files of the episode are the failure', () async {
+          final result = await harness.library.files(
+            episodeRef(server.withFile),
+          );
+
+          expect(
+            result,
+            version == '4.0.0.748'
+                ? isA<Err<Object?, Object?>>()
+                : isA<Ok<Object?, Object?>>(),
+          );
+        });
+      });
+
+      // What is not a list of files (an object, or no JSON at all) is a
+      // malformed answer, not an exception nobody catches.
+      group('when the files are not a list', () {
+        for (final body in ['{"id": 1}', '[1, 2]', 'not json']) {
+          group(body, () {
+            setUp(() => server.filesBody = body);
+
+            test('the episode is malformed', () async {
+              if (version != '4.0.0.748') return;
+              expect(
+                await failureOf(
+                  harness.library.item(episodeRef(server.withFile)),
+                ),
+                isA<MalformedResponse>(),
+              );
+            });
+
+            test('the episodes of a season are malformed', () async {
+              if (version != '4.0.0.748') return;
+              expect(
+                await failureOf(
+                  harness.library.children(seriesRef(_fileSeries)),
+                ),
+                isA<MalformedResponse>(),
+              );
+            });
+
+            test('the files of the episode are malformed', () async {
+              if (version != '4.0.0.748') return;
+              expect(
+                await failureOf(
+                  harness.library.files(episodeRef(server.withFile)),
+                ),
+                isA<MalformedResponse>(),
+              );
+            });
+          });
+        }
+      });
+
+      test(
+        'a series that is not an object makes the episode malformed',
+        () async {
+          if (version != '4.0.0.748') return;
+          server.seriesBody = '[1]';
+
+          expect(
+            await failureOf(harness.library.item(episodeRef(server.withFile))),
+            isA<MalformedResponse>(),
+          );
+        },
+      );
 
       test('4.0.0.748 sends no episodeFile where 5.0.0.3041 does', () {
         final withFile = server

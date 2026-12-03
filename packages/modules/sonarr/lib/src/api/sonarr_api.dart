@@ -91,33 +91,84 @@ final class SonarrApi {
 
   /// The episodes of a series, with files and images. A series the server does
   /// not have gets an empty list.
-  ServiceResult<List<JsonObject>> episodes(int seriesId) => _get(
-    'episode',
-    asObjects,
-    query: {
-      ..._ofSeries(seriesId),
-      'includeEpisodeFile': ['true'],
-      'includeImages': ['true'],
-    },
-  );
+  ///
+  /// Sonarr 4.0.0.748 ignores `includeEpisodeFile`, so when an episode that has
+  /// a file comes without it, the files of the series are read and joined by
+  /// `episodeFileId`. Where the files are embedded, nothing more is read.
+  ServiceResult<List<JsonObject>> episodes(int seriesId) async {
+    final result = await _get(
+      'episode',
+      asObjects,
+      query: {
+        ..._ofSeries(seriesId),
+        'includeEpisodeFile': ['true'],
+        'includeImages': ['true'],
+      },
+    );
+    if (result case Ok(:final value) when value.any(_lacksFile)) {
+      final files = await episodeFiles(seriesId);
+      return switch (files) {
+        Ok(value: final files) => Ok([
+          for (final record in value) _withFile(record, files),
+        ]),
+        Err(:final error) => Err(error),
+      };
+    }
+    return result;
+  }
 
   /// One episode, with its series, file and images. One the server does not
   /// have is [NotFound].
-  ServiceResult<JsonObject> episode(int id) => _get(
-    'episode',
-    (json) => switch (asObjects(json)) {
-      [final record] => record,
-      _ => throw const FormatException('Not one episode'),
-    },
-    query: {
-      'episodeIds': ['$id'],
-      'includeSeries': ['true'],
-      'includeEpisodeFile': ['true'],
-      'includeImages': ['true'],
-    },
-    classify: (error) =>
-        _saysNoSuchRecord(error) ? const NotFound() : error.failure,
-  );
+  ///
+  /// Sonarr 4.0.0.748 ignores `includeSeries` and `includeEpisodeFile`, so what
+  /// is missing is read, the file by its id and the series by its own, and
+  /// added, the two together. Where both are embedded, nothing more is read. A
+  /// caller that wants the file only passes `withSeries: false`.
+  ServiceResult<JsonObject> episode(int id, {bool withSeries = true}) async {
+    final result = await _get(
+      'episode',
+      (json) => switch (asObjects(json)) {
+        [final record] => record,
+        _ => throw const FormatException('Not one episode'),
+      },
+      query: {
+        'episodeIds': ['$id'],
+        'includeSeries': ['true'],
+        'includeEpisodeFile': ['true'],
+        'includeImages': ['true'],
+      },
+      classify: (error) =>
+          _saysNoSuchRecord(error) ? const NotFound() : error.failure,
+    );
+    if (result is! Ok<JsonObject, ServiceFailure>) return result;
+    final record = result.value;
+    final needsFile = _lacksFile(record);
+    final needsSeries =
+        withSeries &&
+        record['series'] is! Map<String, Object?> &&
+        record['seriesId'] is int;
+    if (!needsFile && !needsSeries) return result;
+    // Independent of each other, so together.
+    final fileRead = needsFile
+        ? _get(
+            'episodefile',
+            asObjects,
+            query: {
+              'episodeFileIds': ['${record['episodeFileId']}'],
+            },
+          )
+        : null;
+    final seriesRead = needsSeries ? series(record['seriesId']! as int) : null;
+    final files = await fileRead;
+    final owner = await seriesRead;
+    if (files case Err(:final error)) return Err(error);
+    if (owner case Err(:final error)) return Err(error);
+    return Ok({
+      ...record,
+      if (files case Ok(:final value)) ...(_withFile(record, value)),
+      if (owner case Ok(:final value)) 'series': value,
+    });
+  }
 
   /// The episode files of a series, as received.
   ServiceResult<List<JsonObject>> episodeFiles(int seriesId) =>
@@ -269,6 +320,24 @@ final class SonarrApi {
         }
     }
   }
+}
+
+/// An episode that has a file, but not the file itself.
+bool _lacksFile(JsonObject record) =>
+    record['hasFile'] == true &&
+    record['episodeFile'] is! Map<String, Object?> &&
+    record['episodeFileId'] is int &&
+    (record['episodeFileId']! as int) > 0;
+
+/// [record] with its file among [files], if it is there.
+JsonObject _withFile(JsonObject record, List<JsonObject> files) {
+  if (!_lacksFile(record)) return record;
+  for (final file in files) {
+    if (file['id'] == record['episodeFileId']) {
+      return {...record, 'episodeFile': file};
+    }
+  }
+  return record;
 }
 
 bool _saysNoSuchRecord(HttpError error) {

@@ -468,6 +468,9 @@ void main() {
     final server = LargeServer(
       fakeSonarr(apiKey: key)
         ..answers['series/$longest'] = record
+        // The generated episodes have no embedded file, so the module asks
+        // for the files of the series (as it does of a 4.0.0.748 server).
+        ..answers['episodefile'] = const <Object?>[]
         ..answers['history/series'] = const <Object?>[],
       {
         'series': utf8.encode(jsonEncode(series)),

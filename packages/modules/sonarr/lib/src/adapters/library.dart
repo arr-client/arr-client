@@ -213,7 +213,7 @@ final class SonarrLibraryAdapter implements LibraryProvider {
           Err(:final error) => _gone(ref, error),
         };
       case MediaKind.episode:
-        return switch (await _api.episode(ref.remoteId)) {
+        return switch (await _api.episode(ref.remoteId, withSeries: false)) {
           Ok(:final value) => _reading(
             () async => [
               if (value['episodeFile'] case final JsonObject file)
