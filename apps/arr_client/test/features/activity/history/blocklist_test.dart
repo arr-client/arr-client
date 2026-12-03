@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/testing/accessibility.dart';
 
 import '../queue/support.dart';
 import 'support.dart';
@@ -232,8 +233,7 @@ void main() {
       find.bySemanticsLabel(RegExp('^Remove from blocklist: A.Very.Long')),
       findsOneWidget,
     );
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectAccessible(tester);
     await tester.tap(find.text('Select'));
     await step(tester);
     expect(tester.takeException(), isNull);

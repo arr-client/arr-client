@@ -8,6 +8,7 @@ import 'package:arr_client/features/search/search_poster.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/testing/accessibility.dart';
 
 import '../../app/navigation_test.dart' show usePhone;
 import '../../app/support.dart';
@@ -639,8 +640,7 @@ void main() {
     await app.search(tester);
 
     expect(tester.takeException(), isNull);
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectAccessible(tester);
     // The buttons are targets of their own, not part of the result's.
     expect(find.bySemanticsLabel('Request'), findsOneWidget);
     expect(find.bySemanticsLabel('Request in 4K'), findsOneWidget);

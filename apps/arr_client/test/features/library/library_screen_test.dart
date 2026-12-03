@@ -11,6 +11,7 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/testing/accessibility.dart';
 
 import '../../app/fake_library.dart';
 import '../../app/navigation_test.dart' show open, usePhone;
@@ -933,14 +934,12 @@ void main() {
     await tester.pumpAndSettle();
 
     for (final layout in ['Show as list', 'Show as grid']) {
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectAccessible(tester);
       await tester.tap(find.byTooltip(layout));
       await tester.pumpAndSettle();
     }
     await openFilters(tester);
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectAccessible(tester);
     semantics.dispose();
     await app.stop(tester);
   });

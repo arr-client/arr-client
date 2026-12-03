@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/testing/accessibility.dart';
 
 import 'support.dart';
 
@@ -387,8 +388,7 @@ void main() {
     await wanted.pump(tester, textScale: 2);
     expect(tester.takeException(), isNull);
     expect(find.bySemanticsLabel('Search all items of Films'), findsOneWidget);
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectAccessible(tester);
 
     await tester.tap(find.text('Select'));
     await tester.pumpAndSettle();

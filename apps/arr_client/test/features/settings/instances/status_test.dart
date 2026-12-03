@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/testing/accessibility.dart';
 
 import '../../../app/support.dart';
 
@@ -317,8 +318,7 @@ void main() {
       expect(node.label, label);
       expect(node, isSemantics(isButton: true, hasTapAction: true));
     }
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectAccessible(tester);
     semantics.dispose();
     await app.stop(tester);
   });

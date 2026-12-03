@@ -9,6 +9,7 @@ import 'package:arr_client/features/library/manage/search_tasks.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/testing/accessibility.dart';
 
 import '../../app/fake_library.dart';
 import '../../app/navigation_test.dart' show open, usePhone;
@@ -1080,8 +1081,7 @@ void main() {
 
       Future<void> check() async {
         expect(tester.takeException(), isNull);
-        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectAccessible(tester);
       }
 
       navigatorOf(id).openEdit(refOf(id)).ignore();
