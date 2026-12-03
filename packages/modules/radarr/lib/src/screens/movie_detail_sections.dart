@@ -313,7 +313,7 @@ class MovieHistory extends StatelessWidget {
     RadarrLocalizations strings,
     HistoryEvent event,
   ) {
-    final (label, icon) = _eventLook(strings, event.eventType);
+    final (label, icon) = movieEventLook(strings, event.eventType);
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: Icon(icon),
@@ -478,7 +478,8 @@ String _rating(RadarrLocalizations strings, Rating rating) {
   ].join(strings.movieSeparator);
 }
 
-(String, IconData) _eventLook(
+/// What a history event was.
+(String, IconData) movieEventLook(
   RadarrLocalizations strings,
   HistoryEventType type,
 ) => switch (type) {
