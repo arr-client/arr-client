@@ -1177,7 +1177,7 @@
   "libraryStateDownloading": "Downloading",
   "@libraryStateDownloading": {"description": "State of a movie or series."},
   "libraryStateNeedsAttention": "Needs attention",
-  "@libraryStateNeedsAttention": {"description": "State of a series or episode whose finished download is blocked, failed or waits to be imported."},
+  "@libraryStateNeedsAttention": {"description": "State of a series or episode whose finished download is blocked or has failed."},
   "libraryStateDownloaded": "Downloaded",
   "@libraryStateDownloaded": {"description": "State of a movie or series."},
   "libraryStatePartial": "Partly downloaded",

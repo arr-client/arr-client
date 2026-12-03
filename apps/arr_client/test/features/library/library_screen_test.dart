@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:arr_client/app/app.dart';
 import 'package:arr_client/features/library/library_controller.dart';
+import 'package:arr_client/features/library/library_filter_sheet.dart';
 import 'package:arr_client/features/library/library_tiles.dart';
 import 'package:arr_client/features/library/library_view_body.dart';
 import 'package:core/core.dart';
@@ -929,6 +930,31 @@ void main() {
       await app.stop(tester);
     });
   }
+
+  test('Needs attention is offered for series and episodes only', () {
+    for (final kind in MediaKind.values) {
+      expect(
+        filterOffers(kind, ItemState.needsAttention),
+        kind == MediaKind.series || kind == MediaKind.episode,
+        reason: '$kind',
+      );
+    }
+    // The rest are offered as before.
+    expect(filterOffers(MediaKind.movie, ItemState.partial), isFalse);
+    expect(filterOffers(MediaKind.series, ItemState.partial), isTrue);
+    expect(filterOffers(MediaKind.movie, ItemState.missing), isTrue);
+  });
+
+  testWidgets('a movie library has no Needs attention filter', (tester) async {
+    final app = await start(tester);
+    await addServer(app, 'Films', FakeLibrary(items: [movie('Alpha')]));
+    await openLibrary(tester, app);
+    await openFilters(tester);
+
+    expect(find.text('Missing'), findsOneWidget);
+    expect(find.text('Needs attention'), findsNothing);
+    await app.stop(tester);
+  });
 
   testWidgets('meets the tap target and label guidelines', (tester) async {
     final app = await start(tester);

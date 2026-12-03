@@ -242,8 +242,9 @@ void main() {
         );
       });
 
-      // 4.0.0.748 queues three transfers and a finished importPending entry for
-      // the series; 5.0.0.3041 only an importBlocked one (#206).
+      // Real records. 4.0.0.748 queues three transfers and a finished
+      // importPending entry for the series; 5.0.0.3041 only an importBlocked
+      // one (#206).
       test(
         'the series with a file reads its downloads by what they do',
         () async {

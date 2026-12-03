@@ -543,11 +543,13 @@ void main() {
   });
 
   group('a finished download that is not imported', () {
-    // Records of the fixtures of 4.0.20.3014, 4.0.0.748 and 5.0.0.3041 with
-    // these states (hand-edited from the importPending record, except that
-    // one); series 1 has files, so it would read partial by them.
+    // The queue record of the 4.0.20.3014 fixture with importPending (real:
+    // Sonarr 4.0.0.748 records the same state). The other states are
+    // HAND-EDITED copies of it, set only to the state; 5.0.0.3041's real
+    // importBlocked record is tested in versions_test. Series 1 has files, so
+    // it reads partial by them.
     for (final (state, attention) in [
-      ('importPending', true),
+      ('importPending', false),
       ('importBlocked', true),
       ('failedPending', true),
       ('failed', true),
@@ -589,7 +591,10 @@ void main() {
       final finished = harness.server.queue.singleWhere(
         (item) => item['trackedDownloadState'] == 'importPending',
       );
+      // HAND-EDITED: the importPending record, blocked, for a series with no
+      // files.
       finished['seriesId'] = 4;
+      finished['trackedDownloadState'] = 'importBlocked';
       harness.server.queue
         ..clear()
         ..add(finished);
@@ -606,7 +611,7 @@ void main() {
       expect((await _list(harness))[1]!.state, ItemState.downloading);
       expect(
         episodes.singleWhere((e) => e.ref.remoteId == 17).state,
-        ItemState.needsAttention,
+        ItemState.downloaded,
       );
       expect(
         episodes.singleWhere((e) => e.ref.remoteId == 19).state,
