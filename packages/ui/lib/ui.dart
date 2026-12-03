@@ -30,6 +30,8 @@ export 'src/widgets/monitor_switch.dart';
 export 'src/widgets/progress_message.dart';
 export 'src/widgets/route_current_listener.dart';
 export 'src/widgets/screen_margin.dart';
+export 'src/widgets/screen_messages.dart'
+    show ScreenMessages, clearScreenMessages, showLastingSnackBar;
 export 'src/widgets/stale_notice.dart';
 export 'src/widgets/state_message.dart';
 export 'src/widgets/state_scaffold.dart';

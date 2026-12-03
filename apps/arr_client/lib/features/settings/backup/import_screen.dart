@@ -184,8 +184,14 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     // Not removed, nor on a tab other than the one shown.
     bool inSight() =>
         mounted && route.isActive && TickerMode.valuesOf(context).enabled;
-    void say(String message) {
+    void say(String message, {bool lasting = false}) {
       if (messenger.mounted) {
+        final snackBar = SnackBar(content: Text(message));
+        // Importing closes the screen, and its message is for the next one.
+        if (lasting) {
+          showLastingSnackBar(messenger, snackBar);
+          return;
+        }
         messenger.showSnackBar(SnackBar(content: Text(message)));
       }
     }
@@ -198,7 +204,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
           if (route.isActive) {
             route.isCurrent ? navigator.pop() : navigator.removeRoute(route);
           }
-          say(strings.importDone);
+          say(strings.importDone, lasting: true);
         case Err(error: BackupProblem.outdatedPreview):
           if (!inSight()) say(strings.importOutdatedLeft);
           await _preview(shown.file, notice: strings.importOutdated);

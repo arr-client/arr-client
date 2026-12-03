@@ -5,9 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/ui_localizations.dart';
 import 'failure_message.dart';
-
-/// How many failures each messenger has yet to see dismissed.
-final _unreadFailures = Expando<int>();
+import 'screen_messages.dart';
 
 /// Sends one change to a server and tells the user how it went.
 ///
@@ -29,6 +27,8 @@ final _unreadFailures = Expando<int>();
 ///
 /// A failure stays on screen until dismissed, and later outcomes wait behind
 /// it. A success message passes on its own and gives way to a later outcome.
+/// Both go when the user leaves the screen (see `ScreenMessages`); one that
+/// arrives after the user has left is shown on the screen they are then on.
 ///
 /// The message is shown, and the callbacks are called, even if the screen that
 /// started the action has been left, so the callbacks must not depend on it.
@@ -60,8 +60,8 @@ Future<Result<T, ServiceFailure>> runAction<T>(
     final maxHeight = MediaQuery.sizeOf(messenger.context).height / 3;
     // Only success messages may be cleared: while a failure is unread, this
     // outcome waits behind it.
-    final unread = _unreadFailures[messenger] ?? 0;
-    if (unread == 0) messenger.clearSnackBars();
+    final unread = unreadFailuresOf(messenger);
+    if (unread.count == 0) messenger.clearSnackBars();
     final snackBar = messenger.showSnackBar(
       SnackBar(
         // Server messages can be long.
@@ -78,10 +78,12 @@ Future<Result<T, ServiceFailure>> runAction<T>(
       ),
     );
     if (failed) {
-      _unreadFailures[messenger] = unread + 1;
+      unread.count++;
+      final round = unread.round;
       unawaited(
         snackBar.closed.then((_) {
-          _unreadFailures[messenger] = (_unreadFailures[messenger] ?? 1) - 1;
+          // Not one that was cleared with the screen, already forgotten.
+          if (unread.round == round && unread.count > 0) unread.count--;
         }),
       );
     }
