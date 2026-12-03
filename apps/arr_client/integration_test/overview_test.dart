@@ -333,15 +333,13 @@ void main() {
     await farServer.reopen();
     for (final (index, (heading, arrives)) in sections.indexed) {
       await app.showTop(find.text(heading));
-      // The queue is read again by itself while Home is on screen, so its
-      // notice may be gone before the retry: one that is there is retried.
+      // What Home reads again by itself (the queue while it is on screen, and
+      // all of it on coming back to it) may clear a notice at any moment, also
+      // while the page settles for the tap: one that is there is retried.
       final notice = app.noticeIn(heading, atticId);
-      if (heading != strings.homeActiveDownloads ||
-          notice.evaluate().isNotEmpty) {
-        await app.tap(
-          find.descendant(of: notice, matching: app.button(shared.retry)),
-        );
-      }
+      await app.tapIfPresent(
+        find.descendant(of: notice, matching: app.button(shared.retry)),
+      );
       await app.waitUntilGone(notice);
       await app.waitFor(app.inSection(heading, arrives));
       expect(

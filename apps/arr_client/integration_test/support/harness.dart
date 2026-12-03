@@ -202,12 +202,32 @@ class AppHarness {
 
   Future<void> tap(Finder finder) async {
     await waitFor(finder);
+    if (!await _tapWhenSteady(finder)) {
+      fail(
+        '${finder.describeMatch(Plurality.one)} was gone before it was '
+        'tapped. On screen: $_texts',
+      );
+    }
+  }
+
+  /// Taps [finder] if it is there, and does nothing if it is not or goes by
+  /// itself on the way, as what a screen reads again in the background does.
+  /// Whether it was tapped.
+  Future<bool> tapIfPresent(Finder finder) async {
+    if (finder.evaluate().isEmpty) return false;
+    return _tapWhenSteady(finder);
+  }
+
+  Future<bool> _tapWhenSteady(Finder finder) async {
     await _bringIntoView(finder);
     // A snack bar, which goes by itself, moves and covers what is under it:
-    // tapped only once nothing is over it and it stays where it is.
+    // tapped only once nothing is over it and it stays where it is. What is no
+    // longer there ends the wait: [tap] fails for it below, [tapIfPresent]
+    // has nothing to tap.
     Offset? last;
     await waitUntil(
       () {
+        if (finder.evaluate().isEmpty) return true;
         final at = finder.hitTestable().evaluate().isEmpty
             ? null
             : tester.getCenter(finder);
@@ -218,14 +238,18 @@ class AppHarness {
       reason: 'to tap ${finder.describeMatch(Plurality.one)}',
       thenSettle: false,
     );
+    if (finder.evaluate().isEmpty) return false;
     await tester.tap(finder);
     await settle();
+    return true;
   }
 
   // Only what cannot be touched where it is: scrolling to what already can
-  // also scrolls the pages of a tab view, away from the tab it is on.
+  // also scrolls the pages of a tab view, away from the tab it is on. What is
+  // gone by the time it would be scrolled to has nothing to scroll to.
   Future<void> _bringIntoView(Finder finder) async {
-    if (finder.hitTestable().evaluate().isEmpty) {
+    if (finder.evaluate().isNotEmpty &&
+        finder.hitTestable().evaluate().isEmpty) {
       await tester.ensureVisible(finder);
     }
     await settle();
