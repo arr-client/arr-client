@@ -8,7 +8,7 @@ Android 8.0 or later. There is no iOS, desktop or web version.
 
 The minimums below are what the app enforces and aims to support. **No version is fully verified
 yet.** The [verification matrix](../verification-matrix.md), which records what has been checked,
-marks Sonarr partly verified and every other row unverified.
+marks Sonarr and qBittorrent partly verified and every other row unverified.
 
 | Service | Minimum | Newer-version notice above | Status |
 |---|---|---|---|
@@ -19,7 +19,7 @@ marks Sonarr partly verified and every other row unverified.
 | Prowlarr | 1.0 | 3.1.0.5799 | Unverified |
 | Bazarr | 1.5 | 1.6.2 | Unverified |
 | Seerr | 3.0 | 3.5.2 | Unverified |
-| qBittorrent | 4.4 | 5.3.1 | Unverified |
+| qBittorrent | 4.4 | 5.3.1 | Partly verified |
 
 Best effort, which means they are meant to work but are not promised:
 
@@ -64,9 +64,28 @@ A later run, on 2026-12-02 and 03 (UTC), checked Sonarr alone, on one emulator (
 - **Sonarr 5.0.0.3041** (a development build): connecting, the library (labels missing, unmonitored and partly downloaded), one series, an edit of its
   type and adding a series.
 
-The library's sorting and filters ran on 4.0.20.3014 and 4.0.0.748 together. Not covered: a real
-download or import, subtitle actions through Bazarr, a physical phone, and the downloads, queue and
-notifications on 4.0.0.748 and 5.0.0.3041, among other things. Each check with its version is in the
+The library's sorting and filters ran on 4.0.20.3014 and 4.0.0.748 together.
+
+A second run, on 2026-12-03 (UTC), also on one Android 16 emulator, added qBittorrent 4.4.5 (the
+minimum, which Sonarr 4.0.0 can sign in to, unlike 5.3.1) and Bazarr 1.5.3 and 1.6.2:
+
+- **Sonarr 4.0.0.748:** the download queue, manual import, history, blocking and unblocking,
+  removing from the queue, interactive search and grab; adding a series with a second root folder
+  and quality profile; combined library filters; more time zones; notifications for an import, a
+  failed download and a health problem; use behind a reverse proxy with a login page, with a custom
+  header, and with basic authentication; the subtitles block with Bazarr 1.5.3 (synchronize and
+  delete). **One defect is open: an episode with a file shows no file, and no way to delete it, on
+  this version** ([#196](https://github.com/arr-client/arr-client/issues/196)).
+- **Sonarr 5.0.0.3041:** the queue, manual import, history, blocklist, interactive search, grab;
+  the season and episode screens, monitoring, refresh, rescan, deleting a file and a series; an
+  edit that keeps every field it does not change; the calendar, wanted and health; notifications;
+  a saved HTTPS service, a changed certificate and a certificate from an imported private authority;
+  the subtitles block with Bazarr 1.6.2 (synchronize and delete).
+- **qBittorrent 4.4.5:** signing in with a user name and password, and its progress in the queue.
+
+Not covered: a real download or import of real media, a subtitle found and downloaded from a real
+provider, a physical phone, other Android versions, large libraries, and 200% text or TalkBack on the
+newer screens, among other things. Each check with its version is in the
 [release checks](../release-checks.md#sonarr-against-real-servers-t082).
 
 Those are partial checks. "Partly verified" means only that: no row above is fully verified.
