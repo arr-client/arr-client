@@ -79,13 +79,26 @@ def reset(device, why):
     return True
 
 
+POSSIBLE_BUG = "possible flaky app or test bug"
+
+
+def label(reason, result):
+    """How a retry is named in the log and the summary. A file that failed for want of a screen that
+    the app should have shown is not called an infrastructure failure: if it passes on the retry (on
+    a device with the app removed, and so without its permissions), the app or the test may be
+    state dependent, and the pass is reported as such, with the text of the first failure."""
+    if integration_host.kind_of(reason) == "ui":
+        return f"Retried, {result}: {POSSIBLE_BUG}" if result == "passed" else f"Retried, {result}: the app or the test"
+    return f"Retried for the infrastructure, {result}"
+
+
 def write_summary(index, total, retried, failed, not_run, env):
     """The retries in the job's summary page, where a pass that needed one can be seen."""
     path = env.get("GITHUB_STEP_SUMMARY")
     if not path or not (retried or failed or not_run):
         return
     lines = [f"### Integration shard {index} of {total}", ""]
-    lines += [f"- Retried for the infrastructure, {result}: `{file}` ({reason})" for file, reason, result in retried]
+    lines += [f"- {label(reason, result)}: `{file}`. First failure: {reason}" for file, reason, result in retried]
     lines += [f"- Failed: `{file}`" for file in failed] + [f"- Not run: `{file}`" for file in not_run]
     try:
         with open(path, "a", encoding="utf-8") as summary:
@@ -108,43 +121,53 @@ def main(args, app=APP, weights=None, deadline=None, clock=time.time, device=Non
     # One file per run: in a single run the files after the first fail to start the Dart
     # Development Service.
     # A file that fails or hangs does not keep the others from running: each runs once (twice, if the
-    # first run failed for the infrastructure), and the shard fails if any did.
+    # first run failed for the infrastructure or for a screen that did not show), and the shard fails
+    # if any did.
     failed = []
     not_run = []
     retried = []
     dirty = False
+
+    def run(file):
+        left = deadline - clock()
+        return integration_host.run_file(
+            integration_host.test_command(file), cwd=app, timeout=min(timeout(weights, file), left)
+        )
+
     for file in files:
+        if dirty:
+            # The file before left the device stuck, and the reset takes time of its own.
+            if deadline - clock() >= MIN_RUN:
+                reset(device, f"before {file}, for the file before it failed without a result")
+            dirty = False
         left = deadline - clock()
         if left < MIN_RUN:
             not_run.append(file)
             print(f"Not run: {file}, for only {max(left, 0):.0f} s are left before the shard's deadline.", flush=True)
             continue
-        if dirty:
-            reset(device, f"before {file}, for the file before it failed for the infrastructure")
-            dirty = False
-            left = deadline - clock()
-        status, reason = integration_host.run_file(
-            integration_host.test_command(file), cwd=app, timeout=min(timeout(weights, file), left)
-        )
+        status, reason = run(file)
         if status and reason:
             left = deadline - clock()
             if left < MIN_RETRY:
                 print(f"Not retried: {file}, for only {max(left, 0):.0f} s are left.", flush=True)
-            elif reset(device, f"to retry {file}, which failed for the infrastructure: {reason}"):
-                left = deadline - clock()
-                print(f"::warning::Retrying {file} once: {reason}", flush=True)
-                status, retry_reason = integration_host.run_file(
-                    integration_host.test_command(file), cwd=app, timeout=min(timeout(weights, file), left)
-                )
-                retried.append((file, reason, "passed" if not status else "failed again"))
-                reason = retry_reason
+            elif reset(device, f"to retry {file}: {reason}"):
+                if deadline - clock() < MIN_RUN:
+                    print(f"Not retried: {file}, for only {max(deadline - clock(), 0):.0f} s are left after the reset.", flush=True)
+                else:
+                    print(f"::warning::Retrying {file} once ({integration_host.kind_of(reason)}): {reason}", flush=True)
+                    first = reason
+                    status, reason = run(file)
+                    retried.append((file, first, "passed" if not status else "failed again"))
+                    reason = reason or first
         if status:
             failed.append(file)
             print(f"Failed: {file}", flush=True)
             # The next file must not start on a device that this one left stuck.
             dirty = bool(reason)
     for file, reason, result in retried:
-        print(f"Retried for the infrastructure: {file} ({result}): {reason}", flush=True)
+        print(f"{label(reason, result)}: {file}. First failure: {reason}", flush=True)
+        if result == "passed" and integration_host.kind_of(reason) == "ui":
+            print(f"::warning::{file} passed only on a retry after a failure of the app's or the test's own screens: {POSSIBLE_BUG}. First failure: {reason}", flush=True)
     write_summary(index, total, retried, failed, not_run, env)
     if failed or not_run:
         print(

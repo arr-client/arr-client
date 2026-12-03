@@ -189,7 +189,6 @@ class ClassifyTest(unittest.TestCase):
         for line in [
             DDS,
             "adb: device offline",
-            "Unable to connect to adb daemon on port: 5037",
             "Error connecting to the service protocol: failed to connect",
             "The Dart VM service did not start in time",
         ]:
@@ -252,6 +251,17 @@ class RunFileTest(unittest.TestCase):
         self.assertIn("the test is stopped", out)
         self.assertNotIn("Timed out", out)
 
+    def test_a_screen_that_did_not_show_stops_the_test_at_once_but_is_not_called_infrastructure(self):
+        (status, reason), out, device, seconds = self.run_printing(
+            [STARTED, "HOST-ACTION 1 allow"], integration_host.WaitError("waited 30 s for the button"), hang=True
+        )
+        self.assertEqual(status, 1)
+        self.assertEqual(integration_host.kind_of(reason), "ui")
+        self.assertIn("waited 30 s for the button", reason)
+        self.assertLess(seconds, 30)
+        self.assertTrue(device.stopped)
+        self.assertEqual(integration_host.kind_of(None), "infrastructure")
+
     def test_a_host_action_that_cannot_be_done_is_the_tests_own_failure(self):
         (status, reason), _, _, _ = self.run_printing(
             [STARTED, "HOST-ACTION 1 allow"], integration_host.HostError("already allowed")
@@ -281,51 +291,115 @@ class RunFileTest(unittest.TestCase):
         self.assertEqual(self.run_printing([LOADING, STARTED, "00:06 +1: All tests passed!"])[0], (0, None))
 
 
+def booting(states, calls=None):
+    """An adb that answers sys.boot_completed from states (an Exception fails the call) and anything else
+    with nothing."""
+    states = iter(states)
+
+    def adb(*args, timeout=None):
+        if calls is not None:
+            calls.append(args)
+        if args[:3] == ("shell", "getprop", "sys.boot_completed"):
+            state = next(states)
+            if isinstance(state, Exception):
+                raise state
+            return state
+        return ""
+
+    return adb
+
+
+def reset(adb, step=1):
+    integration_host.Device(run=adb, sleep=lambda _: None, clock=itertools.count(step=step).__next__).reset()
+
+
 class ResetTest(unittest.TestCase):
     def test_removes_the_app_reboots_waits_for_the_boot_and_turns_animations_off(self):
-        booted = iter(["", "0", "1"])
         calls = []
-
-        def adb(*args, timeout=None):
-            calls.append(args)
-            if args[:3] == ("shell", "getprop", "sys.boot_completed"):
-                return next(booted)
-            return ""
-
-        integration_host.Device(run=adb, sleep=lambda _: None, clock=itertools.count().__next__).reset()
+        reset(booting(["", "0", "1"], calls))
         self.assertEqual(calls[0], ("uninstall", integration_host.PACKAGE))
         self.assertEqual(calls[1], ("reboot",))
         self.assertEqual(sum(c[:3] == ("shell", "getprop", "sys.boot_completed") for c in calls), 3)
         self.assertIn(("shell", "settings", "put", "global", "animator_duration_scale", "0"), calls)
 
-    def test_a_device_that_does_not_come_back_fails(self):
-        def adb(*args, timeout=None):
-            if args[:2] == ("shell", "getprop"):
-                raise integration_host.InfraError("offline")
-            return ""
+    def test_the_boot_that_is_still_the_old_one_does_not_count(self):
+        # boot_completed stays 1 for a moment after the reboot command: only the 1 after the
+        # device was down is the new boot.
+        calls = []
+        offline = integration_host.InfraError("device offline")
+        reset(booting(["1", "1", offline, "0", "1"], calls))
+        polls = [c for c in calls if c[:3] == ("shell", "getprop", "sys.boot_completed")]
+        self.assertEqual(len(polls), 5)
+        self.assertIn(("shell", "wm", "dismiss-keyguard"), calls)
+        # Nothing was set on the device before the new boot completed.
+        self.assertGreater(calls.index(("shell", "wm", "dismiss-keyguard")), calls.index(polls[-1]))
 
+    def test_a_device_that_never_goes_down_did_not_reboot(self):
+        with self.assertRaisesRegex(integration_host.HostError, "did not restart"):
+            reset(booting(["1"] * 100), step=10)
+
+    def test_a_device_that_does_not_come_back_fails(self):
         with self.assertRaisesRegex(integration_host.HostError, "did not boot"):
-            integration_host.Device(run=adb, sleep=lambda _: None, clock=itertools.count(step=30).__next__).reset()
+            reset(booting([integration_host.InfraError("offline")] * 100), step=30)
 
     def test_the_failure_to_remove_an_app_that_is_not_there_is_no_matter(self):
+        inner = booting(["0", "1"])
+
         def adb(*args, timeout=None):
             if args[0] == "uninstall":
                 raise integration_host.InfraError("Failure [DELETE_FAILED_INTERNAL_ERROR]")
-            return "1"
+            return inner(*args, timeout=timeout)
 
-        integration_host.Device(run=adb, sleep=lambda _: None, clock=itertools.count().__next__).reset()
+        reset(adb)
+
+
+GRANT = "topResumedActivity=ActivityRecord{1 u0 x/.GrantPermissionsActivity t1}"
 
 
 class DescribeTest(unittest.TestCase):
-    def test_a_wait_in_vain_says_what_the_device_shows(self):
-        adb = FakeAdb("", top="topResumedActivity=ActivityRecord{1 u0 x/.GrantPermissionsActivity t1}")
+    def wait_in_vain(self, screen, top=GRANT):
+        adb = FakeAdb(screen, top=top)
+        with self.assertRaises(integration_host.HostError) as caught:
+            device(adb).perform("refuse-permission", "")
+        return caught.exception
+
+    def test_a_screen_without_the_button_is_a_failure_of_the_app_or_the_test_not_of_the_infrastructure(self):
+        error = self.wait_in_vain('<node package="com.android.settings" text="Notifications" bounds="[0,0][1,1]"/>')
+        self.assertIsInstance(error, integration_host.WaitError)
+        self.assertNotIsInstance(error, integration_host.InfraError)
+
+    def test_a_screen_that_cannot_be_read_is_infrastructure(self):
+        adb = FakeAdb("", top=GRANT)
 
         def run(*args):
             if args[1] == "uiautomator":
                 return "ERROR: could not get idle state."
             return adb(*args)
 
-        with self.assertRaisesRegex(integration_host.InfraError, "waited 30 s.*GrantPermissions.*could not get idle state"):
+        with self.assertRaisesRegex(integration_host.InfraError, "GrantPermissions.*unreadable.*could not get idle state"):
+            device(run).perform("refuse-permission", "")
+
+    def test_the_message_says_where_the_device_is_and_shows_the_text_of_the_system_only(self):
+        error = self.wait_in_vain(
+            '<node package="com.android.settings" text="Allow notifications" bounds="[0,0][1,1]"/>'
+            '<node package="com.google.android.permissioncontroller" text="Allow arr-client to send" bounds="[0,0][1,1]"/>'
+            '<node package="io.github.arrclient.app" text="Radarr at secret.example.org" bounds="[0,0][1,1]"/>'
+        )
+        message = str(error)
+        self.assertIn("GrantPermissionsActivity", message)
+        self.assertIn("3 nodes", message)
+        self.assertIn("io.github.arrclient.app", message)
+        self.assertIn("Allow notifications", message)
+        self.assertIn("Allow arr-client to send", message)
+        self.assertNotIn("secret.example.org", message)
+
+    def test_an_empty_dump_is_infrastructure(self):
+        adb = FakeAdb("", top=GRANT)
+
+        def run(*args):
+            return "" if args[1] == "uiautomator" else adb(*args)
+
+        with self.assertRaisesRegex(integration_host.InfraError, "the dump is empty"):
             device(run).perform("refuse-permission", "")
 
 

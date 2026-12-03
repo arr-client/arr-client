@@ -177,8 +177,8 @@ class IntegrationShardTest(unittest.TestCase):
         self.assertEqual(runs.count(a), 2)
         self.assertEqual(sorted(set(runs)), sorted(self.tests))
         self.assertEqual(resets, [1])
-        self.assertIn(f"::warning::Retrying {a} once: the device is offline", out)
-        self.assertIn(f"Retried for the infrastructure: {a} (passed): the device is offline", out)
+        self.assertIn(f"::warning::Retrying {a} once (infrastructure): the device is offline", out)
+        self.assertIn(f"Retried for the infrastructure, passed: {a}. First failure: the device is offline", out)
         self.assertNotIn("Failed:", out)
 
     def test_a_file_that_fails_again_after_the_retry_fails_the_shard_by_name_and_is_not_run_a_third_time(self):
@@ -186,7 +186,7 @@ class IntegrationShardTest(unittest.TestCase):
         status, out, runs, _ = self.run_scripted({a: [(1, "no device"), (1, "no device")]})
         self.assertEqual(status, 1)
         self.assertEqual(runs.count(a), 2)
-        self.assertIn(f"Retried for the infrastructure: {a} (failed again)", out)
+        self.assertIn(f"Retried for the infrastructure, failed again: {a}", out)
         self.assertIn(f"Failed: {a}", out)
         self.assertIn(f"Failed: {a}. Not run: none.", out)
 
@@ -252,7 +252,78 @@ class IntegrationShardTest(unittest.TestCase):
             )
             text = summary.read_text(encoding="utf-8")
         self.assertEqual(status, 0)
-        self.assertIn(f"Retried for the infrastructure, passed: `{a}` (the device is offline)", text)
+        self.assertIn(f"Retried for the infrastructure, passed: `{a}`. First failure: the device is offline", text)
+
+    def test_a_pass_after_a_retry_for_a_screen_that_did_not_show_is_reported_as_a_possible_bug(self):
+        a = self.tests[0]
+        reason = integration_shard.integration_host.Reason("host action refuse-permission failed: waited 30 s", "ui")
+        with tempfile.TemporaryDirectory() as directory:
+            summary = pathlib.Path(directory) / "summary.md"
+            status, out, runs, _ = self.run_scripted(
+                {a: [(1, reason), (0, None)]}, env={"GITHUB_STEP_SUMMARY": str(summary)}
+            )
+            text = summary.read_text(encoding="utf-8")
+        self.assertEqual(status, 0)
+        self.assertEqual(runs.count(a), 2)
+        self.assertNotIn("infrastructure", out.replace("(infrastructure)", "").replace("for the infrastructure", ""))
+        self.assertIn(f"::warning::{a} passed only on a retry", out)
+        self.assertIn("possible flaky app or test bug", out)
+        self.assertIn("First failure: host action refuse-permission failed: waited 30 s", out)
+        self.assertIn(f"Retried, passed: possible flaky app or test bug: `{a}`. First failure: host action", text)
+
+    def test_a_screen_that_did_not_show_twice_fails(self):
+        a = self.tests[0]
+        reason = integration_shard.integration_host.Reason("waited", "ui")
+        status, out, runs, _ = self.run_scripted({a: [(1, reason), (1, reason)]})
+        self.assertEqual(status, 1)
+        self.assertEqual(runs.count(a), 2)
+        self.assertIn(f"Failed: {a}", out)
+
+    def test_a_reset_that_uses_up_the_time_leaves_the_next_file_not_run_not_failed(self):
+        a, b = self.tests[0], self.tests[1]
+        now = [0.0]
+        runs = []
+
+        class Slow:
+            def reset(self):
+                now[0] += 200  # The worst case of a reset, with little time left.
+
+        def flutter(command, **kwargs):
+            runs.append((command[-1], kwargs["timeout"]))
+            now[0] += 10
+            return (1, "no device") if command[-1] == a else (0, None)
+
+        out = io.StringIO()
+        # After a: 10 s. Not retried (under MIN_RETRY left); the reset before b leaves under MIN_RUN.
+        deadline = 10 + integration_shard.MIN_RUN + 100
+        weights = {f: 100 for f in self.tests}
+        with mock.patch("integration_host.run_file", flutter), contextlib.redirect_stdout(out):
+            status = integration_shard.main(["0", "1"], self.app, weights, deadline, lambda: now[0], Slow(), {})
+        self.assertEqual(status, 1)
+        self.assertEqual([file for file, _ in runs], [a])
+        self.assertTrue(all(timeout > 0 for _, timeout in runs))
+        self.assertRegex(out.getvalue(), f"Not run: {b}, for only 0 s are left")
+        self.assertIn(f"Not run: {' '.join(self.tests[1:])}.", out.getvalue())
+
+    def test_a_retry_whose_reset_used_the_time_is_not_run_with_no_time(self):
+        a = self.tests[0]
+        now = [0.0]
+        runs = []
+
+        class Slow:
+            def reset(self):
+                now[0] += 450
+
+        def flutter(command, **kwargs):
+            runs.append(kwargs["timeout"])
+            return (1, "no device") if command[-1] == a else (0, None)
+
+        out = io.StringIO()
+        deadline = integration_shard.MIN_RETRY + 200  # enough to retry, not after the reset
+        with mock.patch("integration_host.run_file", flutter), contextlib.redirect_stdout(out):
+            integration_shard.main(["0", "1"], self.app, {a: 100}, deadline, lambda: now[0], Slow(), {})
+        self.assertRegex(out.getvalue(), f"Not retried: {a}, for only \\d+ s are left after the reset")
+        self.assertTrue(all(timeout > 0 for timeout in runs))
 
     def test_a_shard_outside_the_total_is_refused(self):
         for index, total in [(3, 3), (-1, 3), (0, 0)]:

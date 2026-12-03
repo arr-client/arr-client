@@ -26,6 +26,7 @@ REQUEST = re.compile(r"HOST-ACTION (\d+) (\S+)(?: (.*\S))?\s*$")
 WAIT_SECONDS = 30
 STOP_SECONDS = 10
 BOOT_SECONDS = 120
+DOWN_SECONDS = 30
 
 
 # What a file that did not pass says when the emulator or the tools around it failed, not the app.
@@ -35,7 +36,6 @@ INFRA_SIGNATURES = [
         r"Failed to start Dart Development Service",
         r"adb: device offline",
         r"adb: (?:error: )?(?:no devices|device .* not found)",
-        r"Unable to connect to adb daemon",
         r"Error connecting to the service protocol",
         r"(?:Dart VM|VM) [Ss]ervice.*(?:timed out|did not|never|unable to connect|failed to connect)",
     )
@@ -51,7 +51,29 @@ class HostError(Exception):
 
 
 class InfraError(HostError):
-    """A host action that failed for want of an answer from the device, not for what the test asked."""
+    """The device or adb gave no usable answer (adb failed or hung, the screen cannot be read): not
+    what the test asked of the app."""
+
+
+class WaitError(HostError):
+    """A screen that the app should have shown did not appear: the app or the test is not in the state
+    that the action assumed. That can be a bug, so it is not infrastructure."""
+
+
+class Reason(str):
+    """Why a file failed, and of what kind: "infrastructure", or "ui" for a wait in vain on a screen
+    that the app should show, which is reported as a possible bug in the app or the test."""
+
+    kind = "infrastructure"
+
+    def __new__(cls, text, kind="infrastructure"):
+        reason = super().__new__(cls, text)
+        reason.kind = kind
+        return reason
+
+
+def kind_of(reason):
+    return getattr(reason, "kind", "infrastructure")
 
 
 def adb(*args, timeout=60):
@@ -64,12 +86,22 @@ def adb(*args, timeout=60):
     return done.stdout
 
 
+# The screens of the system, whose text is safe in a public log; the app's own text never is.
+SYSTEM_PACKAGES = (
+    "com.android.settings",
+    "com.google.android.permissioncontroller",
+    "com.android.permissioncontroller",
+    "com.android.systemui",
+)
+
+
 class Device:
     def __init__(self, run=adb, sleep=time.sleep, clock=time.monotonic):
         self.adb = run
         self.sleep = sleep
         self.clock = clock
-        self.last_dump = ""
+        self.screen = "no screen was dumped"
+        self.readable = True
 
     def wait_for(self, what, found):
         """What found() gives, as soon as it is neither None nor False."""
@@ -80,7 +112,9 @@ class Device:
             if result is not None and result is not False:
                 return result
             if self.clock() > end:
-                raise InfraError(f"waited {WAIT_SECONDS} s for {what}; {self.describe()}")
+                message = f"waited {WAIT_SECONDS} s for {what}; {self.describe()}"
+                # A screen that cannot be read says nothing of the app.
+                raise (WaitError if self.readable else InfraError)(message)
             self.sleep(0.5)
 
     def describe(self):
@@ -89,7 +123,7 @@ class Device:
             top = self.top_activity().strip() or "none"
         except (HostError, subprocess.TimeoutExpired) as error:
             top = f"unknown ({error})"
-        return f"top activity: {top}; last screen dump: {self.last_dump[:200]!r}"
+        return f"top activity: {top}; screen: {self.screen}"
 
     def top_activity(self):
         for line in self.adb("shell", "dumpsys", "activity", "activities").splitlines():
@@ -102,10 +136,17 @@ class Device:
         text = self.adb("exec-out", "uiautomator", "dump", "/dev/tty")
         start, end = text.find("<?xml"), text.rfind("</hierarchy>")
         if start < 0 or end < 0:
-            self.last_dump = text.strip() or "(empty)"
+            self.readable = False
+            says = f"the dump says {text.strip()[:100]!r}" if text.strip() else "the dump is empty"
+            self.screen = f"unreadable, {says}"
             return []
-        self.last_dump = "(a screen)"
-        return list(xml.etree.ElementTree.fromstring(text[start : end + len("</hierarchy>")]).iter("node"))
+        self.readable = True
+        nodes = list(xml.etree.ElementTree.fromstring(text[start : end + len("</hierarchy>")]).iter("node"))
+        packages = sorted({node.get("package", "?") for node in nodes})
+        # The text only of the system's own screens: the app's is its users' data.
+        texts = [node.get("text") for node in nodes if node.get("text") and node.get("package") in SYSTEM_PACKAGES][:15]
+        self.screen = f"{len(nodes)} nodes of {', '.join(packages) or 'none'}; system texts {texts}"
+        return nodes
 
     def tap(self, node):
         left, top, right, bottom = map(int, re.findall(r"-?\d+", node.get("bounds")))
@@ -186,6 +227,12 @@ class Device:
         except (HostError, subprocess.TimeoutExpired):
             pass
 
+    def booted(self):
+        try:
+            return self.adb("shell", "getprop", "sys.boot_completed", timeout=STOP_SECONDS).strip() == "1"
+        except (HostError, subprocess.TimeoutExpired):
+            return False
+
     def reset(self):
         """Gives the next file a device that works: the app removed, so that it asks for its
         permission afresh, and the system restarted, which ends a stuck screen or graphics state.
@@ -198,14 +245,17 @@ class Device:
                 self.adb(*command, timeout=wait)
             except (HostError, subprocess.TimeoutExpired):
                 pass  # An app that is not installed fails to uninstall; a reboot may cut adb short.
+        # The device is still up for a moment after the command, with boot_completed still 1: wait
+        # until it is down (adb fails or the property is not 1) before waiting for it to be up.
+        end = self.clock() + DOWN_SECONDS
+        while self.booted():
+            if self.clock() > end:
+                raise HostError(f"the device did not restart in {DOWN_SECONDS} s")
+            self.sleep(1)
         end = self.clock() + BOOT_SECONDS
-        self.sleep(5)  # The device is still up for a moment after the command.
         while True:
-            try:
-                if self.adb("shell", "getprop", "sys.boot_completed", timeout=STOP_SECONDS).strip() == "1":
-                    break
-            except (HostError, subprocess.TimeoutExpired):
-                pass
+            if self.booted():
+                break
             if self.clock() > end:
                 raise HostError(f"the device did not boot again in {BOOT_SECONDS} s")
             self.sleep(2)
@@ -233,8 +283,10 @@ def classify(lines, failed_run, infra_action=None, timed_out=False):
     """Why a file that did not pass failed for the infrastructure, or None if it did for itself.
 
     lines is the output of the run. A test that reported its own failure (or an exception of the
-    test framework) is never infrastructure, whatever else the output says. Otherwise it is: a host
-    action that got no answer from the device, a signature of INFRA_SIGNATURES in the output, or a
+    test framework) is never infrastructure, whatever else the output says. Otherwise the reason is:
+    the host failure (a Reason: of the infrastructure if adb or the screen dump failed, of kind "ui"
+    for a screen that the app should have shown and did not), a signature of INFRA_SIGNATURES in the
+    output (the output of flutter test only: the emulator's own noise at boot is not in it), or a
     hang before any test began (nothing but the loading of the file in minutes: the app or the Dart
     service never connected)."""
     if not failed_run:
@@ -246,9 +298,9 @@ def classify(lines, failed_run, infra_action=None, timed_out=False):
     for line in lines:
         for signature in INFRA_SIGNATURES:
             if signature.search(line):
-                return f"the output says: {line.strip()[:150]}"
+                return Reason(f"the output says: {line.strip()[:150]}")
     if timed_out and not any(TEST_PROGRESS.search(line) for line in lines):
-        return "no test began before the timeout"
+        return Reason("no test began before the timeout")
     return None
 
 
@@ -299,10 +351,11 @@ def run_file(command, cwd, device=None, timeout=None):
                 except (HostError, subprocess.TimeoutExpired) as error:
                     failed = True
                     print(f"Host action {request.group(2)} failed: {error}", flush=True)
-                    if isinstance(error, (InfraError, subprocess.TimeoutExpired)):
+                    if isinstance(error, (InfraError, WaitError, subprocess.TimeoutExpired)):
                         # The test waits for what the action was to do, and hangs until its timeout.
-                        infra_action = f"host action {request.group(2)} failed: {error}"
-                        print("The device does not answer: the test is stopped.", flush=True)
+                        kind = "ui" if isinstance(error, WaitError) else "infrastructure"
+                        infra_action = Reason(f"host action {request.group(2)} failed: {error}", kind)
+                        print(f"The action got no answer ({kind}): the test is stopped.", flush=True)
                         kill(aborted)
                         break
         except BaseException:
