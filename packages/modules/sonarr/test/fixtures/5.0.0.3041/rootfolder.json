@@ -1,0 +1,18 @@
+[
+  {
+    "path": "/redacted/263",
+    "accessible": true,
+    "freeSpace": 123456789012,
+    "totalSpace": 500000000000,
+    "unmappedFolders": [],
+    "id": 1
+  },
+  {
+    "path": "/redacted/264",
+    "accessible": true,
+    "freeSpace": 123456789012,
+    "totalSpace": 500000000000,
+    "unmappedFolders": [],
+    "id": 2
+  }
+]

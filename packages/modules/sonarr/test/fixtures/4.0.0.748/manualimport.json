@@ -1,0 +1,119 @@
+[
+  {
+    "path": "/redacted/217.mkv",
+    "relativePath": "redacted-218",
+    "name": "redacted-156",
+    "size": 2097152,
+    "series": {
+      "title": "redacted-4",
+      "sortTitle": "redacted-5",
+      "status": "ended",
+      "ended": true,
+      "overview": "redacted-6",
+      "images": [
+        {
+          "coverType": "banner",
+          "remoteUrl": "https://redacted.invalid/7.jpg"
+        },
+        {
+          "coverType": "poster",
+          "remoteUrl": "https://redacted.invalid/8.jpg"
+        },
+        {
+          "coverType": "fanart",
+          "remoteUrl": "https://redacted.invalid/9.jpg"
+        }
+      ],
+      "originalLanguage": {
+        "id": 1,
+        "name": "English"
+      },
+      "seasons": [
+        {
+          "seasonNumber": 1,
+          "monitored": true
+        }
+      ],
+      "year": 2010,
+      "path": "/redacted/10",
+      "qualityProfileId": 1,
+      "seasonFolder": true,
+      "monitored": true,
+      "monitorNewItems": "all",
+      "useSceneNumbering": false,
+      "runtime": 30,
+      "tvdbId": 170551,
+      "tvRageId": 25990,
+      "tvMazeId": 4908,
+      "firstAired": "2010-06-16T00:00:00Z",
+      "lastAired": "2011-12-13T00:00:00Z",
+      "seriesType": "standard",
+      "cleanTitle": "redacted-11",
+      "imdbId": "tt1748166",
+      "titleSlug": "redacted-12",
+      "genres": [
+        "redacted-13",
+        "redacted-14"
+      ],
+      "tags": [],
+      "added": "2026-12-03T05:37:07Z",
+      "ratings": {
+        "votes": 913,
+        "value": 6.6
+      },
+      "languageProfileId": 1,
+      "id": 5
+    },
+    "seasonNumber": 1,
+    "episodes": [
+      {
+        "seriesId": 5,
+        "tvdbId": 3990381,
+        "episodeFileId": 0,
+        "seasonNumber": 1,
+        "episodeNumber": 5,
+        "title": "redacted-141",
+        "airDate": "2011-10-05",
+        "airDateUtc": "2011-10-05T04:00:00Z",
+        "runtime": 30,
+        "overview": "redacted-142",
+        "hasFile": false,
+        "monitored": true,
+        "unverifiedSceneNumbering": false,
+        "grabbed": false,
+        "id": 4844
+      }
+    ],
+    "releaseGroup": "redacted-149",
+    "quality": {
+      "quality": {
+        "id": 5,
+        "name": "WEBDL-720p",
+        "source": "web",
+        "resolution": 720
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "languages": [
+      {
+        "id": 1,
+        "name": "English"
+      }
+    ],
+    "qualityWeight": 10,
+    "downloadId": "ABCDEF0000000000000000000000000000000002",
+    "customFormats": [],
+    "customFormatScore": 0,
+    "rejections": [
+      {
+        "reason": "redacted-219",
+        "type": "permanent"
+      }
+    ],
+    "id": 1224588087
+  }
+]

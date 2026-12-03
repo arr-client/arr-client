@@ -1,0 +1,660 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "episodes.airDateUtc",
+  "sortDirection": "descending",
+  "totalRecords": 4693,
+  "records": [
+    {
+      "seriesId": 4,
+      "tvdbId": 12085476,
+      "episodeFileId": 0,
+      "seasonNumber": 31,
+      "episodeNumber": 137,
+      "title": "redacted-33",
+      "airDate": "2026-12-02",
+      "airDateUtc": "2026-12-03T04:00:00Z",
+      "runtime": 35,
+      "hasFile": false,
+      "monitored": true,
+      "unverifiedSceneNumbering": false,
+      "series": {
+        "title": "redacted-17",
+        "sortTitle": "redacted-18",
+        "status": "continuing",
+        "ended": false,
+        "overview": "redacted-19",
+        "network": "redacted-20",
+        "airTime": "23:00",
+        "images": [
+          {
+            "coverType": "banner",
+            "remoteUrl": "https://redacted.invalid/21.jpg"
+          },
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://redacted.invalid/22.jpg"
+          },
+          {
+            "coverType": "fanart",
+            "remoteUrl": "https://redacted.invalid/23.jpg"
+          },
+          {
+            "coverType": "clearlogo",
+            "remoteUrl": "https://redacted.invalid/24.png"
+          }
+        ],
+        "originalLanguage": {
+          "id": 1,
+          "name": "English"
+        },
+        "seasons": [
+          {
+            "seasonNumber": 0,
+            "monitored": false
+          },
+          {
+            "seasonNumber": 1,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 2,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 3,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 4,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 5,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 6,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 7,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 8,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 9,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 10,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 11,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 12,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 13,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 14,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 15,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 16,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 17,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 18,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 19,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 20,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 21,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 22,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 23,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 24,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 25,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 26,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 27,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 28,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 29,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 30,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 31,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 32,
+            "monitored": true
+          }
+        ],
+        "year": 1996,
+        "path": "/redacted/25",
+        "qualityProfileId": 1,
+        "seasonFolder": true,
+        "monitored": true,
+        "monitorNewItems": "all",
+        "useSceneNumbering": false,
+        "runtime": 27,
+        "tvdbId": 71256,
+        "tvRageId": 5714,
+        "tvMazeId": 66198,
+        "firstAired": "1996-07-22T00:00:00Z",
+        "lastAired": "2026-12-10T00:00:00Z",
+        "seriesType": "daily",
+        "cleanTitle": "redacted-26",
+        "imdbId": "tt0115147",
+        "titleSlug": "redacted-27",
+        "certification": "TV-14",
+        "genres": [
+          "redacted-28",
+          "redacted-29",
+          "redacted-30"
+        ],
+        "tags": [],
+        "added": "2026-12-03T05:36:43Z",
+        "ratings": {
+          "votes": 50009,
+          "value": 8.3
+        },
+        "languageProfileId": 1,
+        "id": 4
+      },
+      "images": [],
+      "grabbed": false,
+      "id": 4832
+    },
+    {
+      "seriesId": 4,
+      "tvdbId": 12085475,
+      "episodeFileId": 0,
+      "seasonNumber": 31,
+      "episodeNumber": 136,
+      "title": "redacted-31",
+      "airDate": "2026-12-01",
+      "airDateUtc": "2026-12-02T04:00:00Z",
+      "runtime": 34,
+      "overview": "redacted-32",
+      "hasFile": false,
+      "monitored": true,
+      "unverifiedSceneNumbering": false,
+      "series": {
+        "title": "redacted-17",
+        "sortTitle": "redacted-18",
+        "status": "continuing",
+        "ended": false,
+        "overview": "redacted-19",
+        "network": "redacted-20",
+        "airTime": "23:00",
+        "images": [
+          {
+            "coverType": "banner",
+            "remoteUrl": "https://redacted.invalid/21.jpg"
+          },
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://redacted.invalid/22.jpg"
+          },
+          {
+            "coverType": "fanart",
+            "remoteUrl": "https://redacted.invalid/23.jpg"
+          },
+          {
+            "coverType": "clearlogo",
+            "remoteUrl": "https://redacted.invalid/24.png"
+          }
+        ],
+        "originalLanguage": {
+          "id": 1,
+          "name": "English"
+        },
+        "seasons": [
+          {
+            "seasonNumber": 0,
+            "monitored": false
+          },
+          {
+            "seasonNumber": 1,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 2,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 3,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 4,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 5,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 6,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 7,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 8,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 9,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 10,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 11,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 12,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 13,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 14,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 15,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 16,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 17,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 18,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 19,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 20,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 21,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 22,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 23,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 24,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 25,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 26,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 27,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 28,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 29,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 30,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 31,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 32,
+            "monitored": true
+          }
+        ],
+        "year": 1996,
+        "path": "/redacted/25",
+        "qualityProfileId": 1,
+        "seasonFolder": true,
+        "monitored": true,
+        "monitorNewItems": "all",
+        "useSceneNumbering": false,
+        "runtime": 27,
+        "tvdbId": 71256,
+        "tvRageId": 5714,
+        "tvMazeId": 66198,
+        "firstAired": "1996-07-22T00:00:00Z",
+        "lastAired": "2026-12-10T00:00:00Z",
+        "seriesType": "daily",
+        "cleanTitle": "redacted-26",
+        "imdbId": "tt0115147",
+        "titleSlug": "redacted-27",
+        "certification": "TV-14",
+        "genres": [
+          "redacted-28",
+          "redacted-29",
+          "redacted-30"
+        ],
+        "tags": [],
+        "added": "2026-12-03T05:36:43Z",
+        "ratings": {
+          "votes": 50009,
+          "value": 8.3
+        },
+        "languageProfileId": 1,
+        "id": 4
+      },
+      "images": [
+        {
+          "coverType": "screenshot",
+          "remoteUrl": "https://redacted.invalid/329.jpg"
+        }
+      ],
+      "grabbed": false,
+      "id": 4831
+    },
+    {
+      "seriesId": 4,
+      "tvdbId": 12085474,
+      "episodeFileId": 0,
+      "seasonNumber": 31,
+      "episodeNumber": 135,
+      "title": "redacted-15",
+      "airDate": "2026-11-30",
+      "airDateUtc": "2026-12-01T04:00:00Z",
+      "runtime": 41,
+      "overview": "redacted-16",
+      "hasFile": false,
+      "monitored": true,
+      "unverifiedSceneNumbering": false,
+      "series": {
+        "title": "redacted-17",
+        "sortTitle": "redacted-18",
+        "status": "continuing",
+        "ended": false,
+        "overview": "redacted-19",
+        "network": "redacted-20",
+        "airTime": "23:00",
+        "images": [
+          {
+            "coverType": "banner",
+            "remoteUrl": "https://redacted.invalid/21.jpg"
+          },
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://redacted.invalid/22.jpg"
+          },
+          {
+            "coverType": "fanart",
+            "remoteUrl": "https://redacted.invalid/23.jpg"
+          },
+          {
+            "coverType": "clearlogo",
+            "remoteUrl": "https://redacted.invalid/24.png"
+          }
+        ],
+        "originalLanguage": {
+          "id": 1,
+          "name": "English"
+        },
+        "seasons": [
+          {
+            "seasonNumber": 0,
+            "monitored": false
+          },
+          {
+            "seasonNumber": 1,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 2,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 3,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 4,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 5,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 6,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 7,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 8,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 9,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 10,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 11,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 12,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 13,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 14,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 15,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 16,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 17,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 18,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 19,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 20,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 21,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 22,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 23,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 24,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 25,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 26,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 27,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 28,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 29,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 30,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 31,
+            "monitored": true
+          },
+          {
+            "seasonNumber": 32,
+            "monitored": true
+          }
+        ],
+        "year": 1996,
+        "path": "/redacted/25",
+        "qualityProfileId": 1,
+        "seasonFolder": true,
+        "monitored": true,
+        "monitorNewItems": "all",
+        "useSceneNumbering": false,
+        "runtime": 27,
+        "tvdbId": 71256,
+        "tvRageId": 5714,
+        "tvMazeId": 66198,
+        "firstAired": "1996-07-22T00:00:00Z",
+        "lastAired": "2026-12-10T00:00:00Z",
+        "seriesType": "daily",
+        "cleanTitle": "redacted-26",
+        "imdbId": "tt0115147",
+        "titleSlug": "redacted-27",
+        "certification": "TV-14",
+        "genres": [
+          "redacted-28",
+          "redacted-29",
+          "redacted-30"
+        ],
+        "tags": [],
+        "added": "2026-12-03T05:36:43Z",
+        "ratings": {
+          "votes": 50009,
+          "value": 8.3
+        },
+        "languageProfileId": 1,
+        "id": 4
+      },
+      "images": [
+        {
+          "coverType": "screenshot",
+          "remoteUrl": "https://redacted.invalid/330.jpg"
+        }
+      ],
+      "grabbed": false,
+      "id": 4830
+    }
+  ]
+}

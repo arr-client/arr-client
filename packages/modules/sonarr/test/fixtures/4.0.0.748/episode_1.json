@@ -1,0 +1,716 @@
+[
+  {
+    "seriesId": 1,
+    "tvdbId": 219120,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 13,
+    "title": "redacted-40",
+    "airDate": "1998-04-03",
+    "airDateUtc": "1998-04-03T08:25:00Z",
+    "runtime": 25,
+    "overview": "redacted-41",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 1,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/42.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 1
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 219121,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 1,
+    "title": "redacted-43",
+    "airDate": "1998-04-03",
+    "airDateUtc": "1998-04-03T08:00:00Z",
+    "runtime": 25,
+    "overview": "redacted-44",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 2,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/45.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 2
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 219122,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 2,
+    "title": "redacted-46",
+    "airDate": "1998-04-10",
+    "airDateUtc": "1998-04-10T08:00:00Z",
+    "runtime": 25,
+    "overview": "redacted-47",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 3,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/48.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 3
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 219123,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 14,
+    "title": "redacted-49",
+    "airDate": "1998-11-13",
+    "airDateUtc": "1998-11-13T08:00:00Z",
+    "runtime": 25,
+    "overview": "redacted-50",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 4,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/51.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 4
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 219124,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 15,
+    "title": "redacted-52",
+    "airDate": "1998-11-20",
+    "airDateUtc": "1998-11-20T08:00:00Z",
+    "runtime": 25,
+    "overview": "redacted-53",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 5,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/54.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 5
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 219125,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 16,
+    "title": "redacted-55",
+    "airDate": "1998-11-27",
+    "airDateUtc": "1998-11-27T08:00:00Z",
+    "runtime": 25,
+    "overview": "redacted-56",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 6,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/57.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 6
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 219126,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 3,
+    "title": "redacted-58",
+    "airDate": "1998-04-17",
+    "airDateUtc": "1998-04-17T08:00:00Z",
+    "runtime": 25,
+    "overview": "redacted-59",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 7,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/60.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 7
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 219127,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 4,
+    "title": "redacted-61",
+    "airDate": "1998-04-24",
+    "airDateUtc": "1998-04-24T08:00:00Z",
+    "runtime": 25,
+    "overview": "redacted-62",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 8,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/63.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 8
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 219128,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 5,
+    "title": "redacted-64",
+    "airDate": "1998-05-01",
+    "airDateUtc": "1998-05-01T08:00:00Z",
+    "runtime": 25,
+    "overview": "redacted-65",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 9,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/66.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 9
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 219129,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 6,
+    "title": "redacted-67",
+    "airDate": "1998-05-08",
+    "airDateUtc": "1998-05-08T08:00:00Z",
+    "runtime": 25,
+    "overview": "redacted-68",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 10,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/69.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 10
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 219130,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 7,
+    "title": "redacted-70",
+    "airDate": "1998-05-15",
+    "airDateUtc": "1998-05-15T08:00:00Z",
+    "runtime": 25,
+    "overview": "redacted-71",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 11,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/72.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 11
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 219131,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 8,
+    "title": "redacted-73",
+    "airDate": "1998-05-22",
+    "airDateUtc": "1998-05-22T08:00:00Z",
+    "runtime": 25,
+    "overview": "redacted-74",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 12,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/75.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 12
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 219132,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 9,
+    "title": "redacted-76",
+    "airDate": "1998-05-29",
+    "airDateUtc": "1998-05-29T08:00:00Z",
+    "runtime": 25,
+    "overview": "redacted-77",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 13,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/78.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 13
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 300636,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 10,
+    "title": "redacted-79",
+    "airDate": "1998-06-05",
+    "airDateUtc": "1998-06-05T08:00:00Z",
+    "runtime": 25,
+    "overview": "redacted-80",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 14,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/81.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 14
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 300637,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 11,
+    "title": "redacted-82",
+    "airDate": "1998-06-12",
+    "airDateUtc": "1998-06-12T08:00:00Z",
+    "runtime": 25,
+    "overview": "redacted-83",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 15,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/84.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 15
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 300638,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 17,
+    "title": "redacted-85",
+    "airDate": "1999-02-12",
+    "airDateUtc": "1999-02-12T08:00:00Z",
+    "runtime": 25,
+    "overview": "redacted-86",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 16,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/87.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 16
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 300639,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 18,
+    "title": "redacted-88",
+    "airDate": "1999-02-19",
+    "airDateUtc": "1999-02-19T08:00:00Z",
+    "runtime": 25,
+    "overview": "redacted-89",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 17,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/90.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 17
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 300640,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 12,
+    "title": "redacted-91",
+    "airDate": "1998-06-19",
+    "airDateUtc": "1998-06-19T08:00:00Z",
+    "runtime": 25,
+    "overview": "redacted-92",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 18,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/93.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 18
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 300641,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 19,
+    "title": "redacted-94",
+    "airDate": "1999-03-05",
+    "airDateUtc": "1999-03-05T08:00:00Z",
+    "runtime": 25,
+    "overview": "redacted-95",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 19,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/96.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 19
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 300642,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 20,
+    "title": "redacted-97",
+    "airDate": "1999-03-12",
+    "airDateUtc": "1999-03-12T08:00:00Z",
+    "runtime": 25,
+    "overview": "redacted-98",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 20,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/99.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 20
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 300643,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 21,
+    "title": "redacted-100",
+    "airDate": "1999-03-19",
+    "airDateUtc": "1999-03-19T08:00:00Z",
+    "runtime": 25,
+    "overview": "redacted-101",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 21,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/102.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 21
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 300644,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 22,
+    "title": "redacted-103",
+    "airDate": "1999-03-26",
+    "airDateUtc": "1999-03-26T08:00:00Z",
+    "runtime": 25,
+    "overview": "redacted-104",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 22,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/105.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 22
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 300645,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 23,
+    "title": "redacted-106",
+    "airDate": "1999-04-02",
+    "airDateUtc": "1999-04-02T08:00:00Z",
+    "runtime": 25,
+    "overview": "redacted-107",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 23,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/108.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 23
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 300646,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 24,
+    "title": "redacted-109",
+    "airDate": "1999-04-09",
+    "airDateUtc": "1999-04-09T08:00:00Z",
+    "runtime": 25,
+    "overview": "redacted-110",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 24,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/111.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 24
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 300647,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 25,
+    "title": "redacted-112",
+    "airDate": "1999-04-16",
+    "airDateUtc": "1999-04-16T08:00:00Z",
+    "runtime": 25,
+    "overview": "redacted-113",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 25,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/114.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 25
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 300648,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 26,
+    "title": "redacted-115",
+    "airDate": "1999-04-23",
+    "airDateUtc": "1999-04-23T08:00:00Z",
+    "runtime": 24,
+    "finaleType": "series",
+    "overview": "redacted-116",
+    "hasFile": false,
+    "monitored": true,
+    "absoluteEpisodeNumber": 26,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/117.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 26
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 7987639,
+    "episodeFileId": 0,
+    "seasonNumber": 0,
+    "episodeNumber": 1,
+    "title": "redacted-118",
+    "airDate": "1998-06-26",
+    "airDateUtc": "1998-06-26T08:00:00Z",
+    "runtime": 26,
+    "finaleType": "midseason",
+    "overview": "redacted-119",
+    "hasFile": false,
+    "monitored": false,
+    "unverifiedSceneNumbering": false,
+    "images": [],
+    "grabbed": false,
+    "id": 27
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 937401,
+    "episodeFileId": 0,
+    "seasonNumber": 0,
+    "episodeNumber": 2,
+    "title": "redacted-120",
+    "airDate": "1998-08-25",
+    "airDateUtc": "1998-08-25T08:00:00Z",
+    "runtime": 26,
+    "overview": "redacted-121",
+    "hasFile": false,
+    "monitored": false,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/122.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 28
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 360926,
+    "episodeFileId": 0,
+    "seasonNumber": 0,
+    "episodeNumber": 3,
+    "title": "redacted-123",
+    "airDate": "2001-09-01",
+    "airDateUtc": "2001-09-01T08:00:00Z",
+    "runtime": 115,
+    "overview": "redacted-124",
+    "hasFile": false,
+    "monitored": false,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/125.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 29
+  },
+  {
+    "seriesId": 1,
+    "tvdbId": 4478966,
+    "episodeFileId": 0,
+    "seasonNumber": 0,
+    "episodeNumber": 4,
+    "title": "redacted-126",
+    "airDate": "2012-12-21",
+    "airDateUtc": "2012-12-21T08:00:00Z",
+    "runtime": 1,
+    "finaleType": "season",
+    "overview": "redacted-127",
+    "hasFile": false,
+    "monitored": false,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/128.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 30
+  }
+]

@@ -1,0 +1,441 @@
+[
+  {
+    "guid": "redacted-232",
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "WEBDL-1080p",
+        "source": "web",
+        "resolution": 1080
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 1001,
+    "age": 1,
+    "ageHours": 43.71800215275,
+    "ageMinutes": 2623.0801291683333,
+    "size": 1500000000,
+    "indexerId": 1,
+    "indexer": "redacted-2",
+    "releaseGroup": "redacted-233",
+    "releaseHash": "",
+    "title": "redacted-234",
+    "fullSeason": false,
+    "sceneSource": false,
+    "seasonNumber": 1,
+    "languages": [
+      {
+        "id": 1,
+        "name": "English"
+      }
+    ],
+    "languageWeight": 0,
+    "seriesTitle": "redacted-4",
+    "episodeNumbers": [
+      1
+    ],
+    "absoluteEpisodeNumbers": [],
+    "mappedSeasonNumber": 1,
+    "mappedEpisodeNumbers": [
+      1
+    ],
+    "mappedAbsoluteEpisodeNumbers": [],
+    "mappedSeriesId": 5,
+    "mappedEpisodeInfo": [
+      {
+        "id": 4840,
+        "seasonNumber": 1,
+        "episodeNumber": 1,
+        "title": "redacted-129"
+      }
+    ],
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "tvdbId": 0,
+    "tvRageId": 0,
+    "rejections": [
+      "redacted-235",
+      "redacted-236",
+      "redacted-237"
+    ],
+    "publishDate": "2026-12-01T10:00:00Z",
+    "downloadUrl": "redacted-238",
+    "episodeRequested": false,
+    "downloadAllowed": true,
+    "releaseWeight": 0,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "magnetUrl": "",
+    "infoHash": "",
+    "seeders": 25,
+    "leechers": 5,
+    "protocol": "torrent",
+    "isDaily": false,
+    "isAbsoluteNumbering": false,
+    "isPossibleSpecialEpisode": false,
+    "special": false
+  },
+  {
+    "guid": "redacted-239",
+    "quality": {
+      "quality": {
+        "id": 5,
+        "name": "WEBDL-720p",
+        "source": "web",
+        "resolution": 720
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 801,
+    "age": 4,
+    "ageHours": 115.71800215991667,
+    "ageMinutes": 6943.080129595,
+    "size": 4000000000,
+    "indexerId": 1,
+    "indexer": "redacted-2",
+    "releaseGroup": "redacted-240",
+    "releaseHash": "",
+    "title": "redacted-241",
+    "fullSeason": true,
+    "sceneSource": false,
+    "seasonNumber": 1,
+    "languages": [
+      {
+        "id": 1,
+        "name": "English"
+      }
+    ],
+    "languageWeight": 0,
+    "seriesTitle": "redacted-4",
+    "episodeNumbers": [],
+    "absoluteEpisodeNumbers": [],
+    "mappedSeasonNumber": 1,
+    "mappedEpisodeNumbers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "mappedAbsoluteEpisodeNumbers": [],
+    "mappedSeriesId": 5,
+    "mappedEpisodeInfo": [
+      {
+        "id": 4840,
+        "seasonNumber": 1,
+        "episodeNumber": 1,
+        "title": "redacted-129"
+      },
+      {
+        "id": 4841,
+        "seasonNumber": 1,
+        "episodeNumber": 2,
+        "title": "redacted-132"
+      },
+      {
+        "id": 4842,
+        "seasonNumber": 1,
+        "episodeNumber": 3,
+        "title": "redacted-135"
+      },
+      {
+        "id": 4843,
+        "seasonNumber": 1,
+        "episodeNumber": 4,
+        "title": "redacted-138"
+      },
+      {
+        "id": 4844,
+        "seasonNumber": 1,
+        "episodeNumber": 5,
+        "title": "redacted-141"
+      },
+      {
+        "id": 4845,
+        "seasonNumber": 1,
+        "episodeNumber": 6,
+        "title": "redacted-144"
+      }
+    ],
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "tvdbId": 0,
+    "tvRageId": 0,
+    "rejections": [
+      "redacted-242",
+      "redacted-235",
+      "redacted-243",
+      "redacted-244"
+    ],
+    "publishDate": "2026-11-28T10:00:00Z",
+    "downloadUrl": "redacted-245",
+    "episodeRequested": true,
+    "downloadAllowed": true,
+    "releaseWeight": 1,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "magnetUrl": "",
+    "infoHash": "",
+    "seeders": 12,
+    "leechers": 2,
+    "protocol": "torrent",
+    "isDaily": false,
+    "isAbsoluteNumbering": false,
+    "isPossibleSpecialEpisode": false,
+    "special": false
+  },
+  {
+    "guid": "redacted-162",
+    "quality": {
+      "quality": {
+        "id": 5,
+        "name": "WEBDL-720p",
+        "source": "web",
+        "resolution": 720
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 801,
+    "age": 5,
+    "ageHours": 139.71800216102778,
+    "ageMinutes": 8383.080129661666,
+    "size": 600000000,
+    "indexerId": 1,
+    "indexer": "redacted-2",
+    "releaseGroup": "redacted-160",
+    "releaseHash": "",
+    "title": "redacted-1",
+    "fullSeason": false,
+    "sceneSource": false,
+    "seasonNumber": 1,
+    "languages": [
+      {
+        "id": 1,
+        "name": "English"
+      }
+    ],
+    "languageWeight": 0,
+    "seriesTitle": "redacted-4",
+    "episodeNumbers": [
+      4
+    ],
+    "absoluteEpisodeNumbers": [],
+    "mappedSeasonNumber": 1,
+    "mappedEpisodeNumbers": [
+      4
+    ],
+    "mappedAbsoluteEpisodeNumbers": [],
+    "mappedSeriesId": 5,
+    "mappedEpisodeInfo": [
+      {
+        "id": 4843,
+        "seasonNumber": 1,
+        "episodeNumber": 4,
+        "title": "redacted-138"
+      }
+    ],
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "tvdbId": 0,
+    "tvRageId": 0,
+    "rejections": [
+      "redacted-246",
+      "redacted-235"
+    ],
+    "publishDate": "2026-11-27T10:00:00Z",
+    "downloadUrl": "redacted-161",
+    "episodeRequested": true,
+    "downloadAllowed": true,
+    "releaseWeight": 2,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "magnetUrl": "",
+    "infoHash": "",
+    "seeders": 8,
+    "leechers": 1,
+    "protocol": "torrent",
+    "isDaily": false,
+    "isAbsoluteNumbering": false,
+    "isPossibleSpecialEpisode": false,
+    "special": false
+  },
+  {
+    "guid": "redacted-247",
+    "quality": {
+      "quality": {
+        "id": 4,
+        "name": "HDTV-720p",
+        "source": "television",
+        "resolution": 720
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 501,
+    "age": 2,
+    "ageHours": 67.7180021615,
+    "ageMinutes": 4063.08012969,
+    "size": 700000000,
+    "indexerId": 1,
+    "indexer": "redacted-2",
+    "releaseGroup": "redacted-248",
+    "releaseHash": "",
+    "title": "redacted-249",
+    "fullSeason": false,
+    "sceneSource": false,
+    "seasonNumber": 1,
+    "languages": [
+      {
+        "id": 1,
+        "name": "English"
+      }
+    ],
+    "languageWeight": 0,
+    "seriesTitle": "redacted-4",
+    "episodeNumbers": [
+      1
+    ],
+    "absoluteEpisodeNumbers": [],
+    "mappedSeasonNumber": 1,
+    "mappedEpisodeNumbers": [
+      1
+    ],
+    "mappedAbsoluteEpisodeNumbers": [],
+    "mappedSeriesId": 5,
+    "mappedEpisodeInfo": [
+      {
+        "id": 4840,
+        "seasonNumber": 1,
+        "episodeNumber": 1,
+        "title": "redacted-129"
+      }
+    ],
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "tvdbId": 0,
+    "tvRageId": 0,
+    "rejections": [
+      "redacted-235",
+      "redacted-236",
+      "redacted-237"
+    ],
+    "publishDate": "2026-11-30T10:00:00Z",
+    "downloadUrl": "redacted-250",
+    "episodeRequested": false,
+    "downloadAllowed": true,
+    "releaseWeight": 3,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "magnetUrl": "",
+    "infoHash": "",
+    "seeders": 4,
+    "leechers": 1,
+    "protocol": "torrent",
+    "isDaily": false,
+    "isAbsoluteNumbering": false,
+    "isPossibleSpecialEpisode": false,
+    "special": false
+  },
+  {
+    "guid": "redacted-251",
+    "quality": {
+      "quality": {
+        "id": 2,
+        "name": "DVD",
+        "source": "dvd",
+        "resolution": 480
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 301,
+    "age": 3,
+    "ageHours": 91.71800216197222,
+    "ageMinutes": 5503.080129718333,
+    "size": 300000000,
+    "indexerId": 1,
+    "indexer": "redacted-2",
+    "releaseGroup": "redacted-252",
+    "releaseHash": "",
+    "title": "redacted-253",
+    "fullSeason": false,
+    "sceneSource": false,
+    "seasonNumber": 1,
+    "languages": [
+      {
+        "id": 1,
+        "name": "English"
+      }
+    ],
+    "languageWeight": 0,
+    "seriesTitle": "redacted-4",
+    "episodeNumbers": [
+      1
+    ],
+    "absoluteEpisodeNumbers": [],
+    "mappedSeasonNumber": 1,
+    "mappedEpisodeNumbers": [
+      1
+    ],
+    "mappedAbsoluteEpisodeNumbers": [],
+    "mappedSeriesId": 5,
+    "mappedEpisodeInfo": [
+      {
+        "id": 4840,
+        "seasonNumber": 1,
+        "episodeNumber": 1,
+        "title": "redacted-129"
+      }
+    ],
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "tvdbId": 0,
+    "tvRageId": 0,
+    "rejections": [
+      "redacted-235",
+      "redacted-254",
+      "redacted-236",
+      "redacted-237"
+    ],
+    "publishDate": "2026-11-29T10:00:00Z",
+    "downloadUrl": "redacted-255",
+    "episodeRequested": false,
+    "downloadAllowed": true,
+    "releaseWeight": 4,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "magnetUrl": "",
+    "infoHash": "",
+    "seeders": 0,
+    "leechers": 1,
+    "protocol": "torrent",
+    "isDaily": false,
+    "isAbsoluteNumbering": false,
+    "isPossibleSpecialEpisode": false,
+    "special": false
+  }
+]

@@ -1,0 +1,93 @@
+[
+  {
+    "title": "redacted-258",
+    "sortTitle": "redacted-259",
+    "status": "ended",
+    "ended": true,
+    "overview": "redacted-260",
+    "network": "redacted-261",
+    "airTime": "17:00",
+    "images": [
+      {
+        "coverType": "banner",
+        "url": "/MediaCover/1/banner.jpg?lastWrite=639318730016879615",
+        "remoteUrl": "https://redacted.invalid/262.jpg"
+      },
+      {
+        "coverType": "poster",
+        "url": "/MediaCover/1/poster.jpg?lastWrite=639318730017419619",
+        "remoteUrl": "https://redacted.invalid/263.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "url": "/MediaCover/1/fanart.jpg?lastWrite=639318730017829621",
+        "remoteUrl": "https://redacted.invalid/264.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "url": "/MediaCover/1/clearlogo.png?lastWrite=639318730018119623",
+        "remoteUrl": "https://redacted.invalid/265.png"
+      }
+    ],
+    "originalLanguage": {
+      "id": 8,
+      "name": "Japanese"
+    },
+    "remotePoster": "https://redacted.invalid/263.jpg",
+    "seasons": [
+      {
+        "seasonNumber": 0,
+        "monitored": false
+      },
+      {
+        "seasonNumber": 1,
+        "monitored": true
+      }
+    ],
+    "year": 1998,
+    "path": "/redacted/266",
+    "qualityProfileId": 1,
+    "seasonFolder": true,
+    "monitored": true,
+    "monitorNewItems": "all",
+    "useSceneNumbering": false,
+    "runtime": 25,
+    "tvdbId": 76885,
+    "tvRageId": 3157,
+    "tvMazeId": 1121,
+    "firstAired": "1998-04-03T00:00:00Z",
+    "lastAired": "1999-04-23T00:00:00Z",
+    "seriesType": "anime",
+    "cleanTitle": "redacted-267",
+    "imdbId": "tt0213338",
+    "titleSlug": "redacted-268",
+    "folder": "redacted-258",
+    "certification": "TV-MA",
+    "genres": [
+      "redacted-269",
+      "redacted-270",
+      "redacted-271",
+      "redacted-272",
+      "redacted-28",
+      "redacted-13",
+      "redacted-14",
+      "redacted-273"
+    ],
+    "tags": [],
+    "added": "2026-12-03T05:36:41Z",
+    "ratings": {
+      "votes": 175704,
+      "value": 8.9
+    },
+    "statistics": {
+      "seasonCount": 1,
+      "episodeFileCount": 0,
+      "episodeCount": 0,
+      "totalEpisodeCount": 0,
+      "sizeOnDisk": 0,
+      "percentOfEpisodes": 0
+    },
+    "languageProfileId": 1,
+    "id": 1
+  }
+]

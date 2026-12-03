@@ -1,0 +1,31 @@
+{
+  "name": "EpisodeSearch",
+  "commandName": "Episode Search",
+  "message": "redacted-36",
+  "body": {
+    "episodeIds": [
+      4842
+    ],
+    "sendUpdatesToClient": true,
+    "updateScheduledTask": true,
+    "completionMessage": "redacted-36",
+    "requiresDiskAccess": false,
+    "isExclusive": false,
+    "isLongRunning": false,
+    "name": "EpisodeSearch",
+    "trigger": "manual",
+    "suppressMessages": false
+  },
+  "priority": "normal",
+  "status": "completed",
+  "result": "successful",
+  "queued": "2026-12-03T05:43:04Z",
+  "started": "2026-12-03T05:43:04Z",
+  "ended": "2026-12-03T05:43:06Z",
+  "duration": "00:00:01.8726428",
+  "trigger": "manual",
+  "stateChangeTime": "2026-12-03T05:43:04Z",
+  "sendUpdatesToClient": true,
+  "updateScheduledTask": true,
+  "id": 28
+}

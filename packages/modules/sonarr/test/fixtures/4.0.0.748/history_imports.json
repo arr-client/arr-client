@@ -1,0 +1,126 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "date",
+  "sortDirection": "descending",
+  "totalRecords": 1,
+  "records": [
+    {
+      "episodeId": 4841,
+      "seriesId": 5,
+      "sourceTitle": "redacted-152",
+      "languages": [
+        {
+          "id": 1,
+          "name": "English"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 5,
+          "name": "WEBDL-720p",
+          "source": "web",
+          "resolution": 720
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [],
+      "customFormatScore": 0,
+      "qualityCutoffNotMet": false,
+      "date": "2026-12-03T05:41:33Z",
+      "downloadId": "ABCDEF0000000000000000000000000000000001",
+      "eventType": "downloadFolderImported",
+      "data": {
+        "fileId": "1",
+        "droppedPath": "/redacted/153.mkv",
+        "importedPath": "/redacted/148.mkv",
+        "downloadClient": "redacted-154",
+        "downloadClientName": "redacted-155",
+        "releaseGroup": "redacted-149",
+        "customFormatScore": "0"
+      },
+      "episode": {
+        "seriesId": 5,
+        "tvdbId": 3294321,
+        "episodeFileId": 1,
+        "seasonNumber": 1,
+        "episodeNumber": 2,
+        "title": "redacted-132",
+        "airDate": "2010-06-25",
+        "airDateUtc": "2010-06-25T04:00:00Z",
+        "runtime": 30,
+        "overview": "redacted-133",
+        "hasFile": true,
+        "monitored": true,
+        "unverifiedSceneNumbering": false,
+        "grabbed": false,
+        "id": 4841
+      },
+      "series": {
+        "title": "redacted-4",
+        "sortTitle": "redacted-5",
+        "status": "ended",
+        "ended": true,
+        "overview": "redacted-6",
+        "images": [
+          {
+            "coverType": "banner",
+            "remoteUrl": "https://redacted.invalid/7.jpg"
+          },
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://redacted.invalid/8.jpg"
+          },
+          {
+            "coverType": "fanart",
+            "remoteUrl": "https://redacted.invalid/9.jpg"
+          }
+        ],
+        "originalLanguage": {
+          "id": 1,
+          "name": "English"
+        },
+        "seasons": [
+          {
+            "seasonNumber": 1,
+            "monitored": true
+          }
+        ],
+        "year": 2010,
+        "path": "/redacted/10",
+        "qualityProfileId": 1,
+        "seasonFolder": true,
+        "monitored": true,
+        "monitorNewItems": "all",
+        "useSceneNumbering": false,
+        "runtime": 30,
+        "tvdbId": 170551,
+        "tvRageId": 25990,
+        "tvMazeId": 4908,
+        "firstAired": "2010-06-16T00:00:00Z",
+        "lastAired": "2011-12-13T00:00:00Z",
+        "seriesType": "standard",
+        "cleanTitle": "redacted-11",
+        "imdbId": "tt1748166",
+        "titleSlug": "redacted-12",
+        "genres": [
+          "redacted-13",
+          "redacted-14"
+        ],
+        "tags": [],
+        "added": "2026-12-03T05:37:07Z",
+        "ratings": {
+          "votes": 913,
+          "value": 6.6
+        },
+        "languageProfileId": 1,
+        "id": 5
+      },
+      "id": 6
+    }
+  ]
+}
