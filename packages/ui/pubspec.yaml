@@ -15,14 +15,14 @@ dependencies:
   # Translations of the Flutter widgets; imported by the generated localizations.
   flutter_localizations:
     sdk: flutter
+  # The accessibility checks in lib/testing are for widget tests only; nothing
+  # else imports them, so they are not part of the app.
+  flutter_test:
+    sdk: flutter
   # Imported by the generated localizations.
   intl: ^0.20.2
   # Material widgets. package:flutter/material.dart is deprecated.
   material_ui: ^1.11.1
-
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
 
 flutter:
   # `flutter pub get` runs gen-l10n with l10n.yaml.
