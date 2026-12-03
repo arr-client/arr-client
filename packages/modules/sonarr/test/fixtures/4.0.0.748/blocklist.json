@@ -1,0 +1,101 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "date",
+  "sortDirection": "descending",
+  "totalRecords": 1,
+  "records": [
+    {
+      "seriesId": 5,
+      "episodeIds": [
+        4843
+      ],
+      "sourceTitle": "redacted-1",
+      "languages": [
+        {
+          "id": 1,
+          "name": "English"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 5,
+          "name": "WEBDL-720p",
+          "source": "web",
+          "resolution": 720
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [],
+      "date": "2026-12-03T05:41:06Z",
+      "protocol": "torrent",
+      "indexer": "redacted-2",
+      "message": "redacted-3",
+      "series": {
+        "title": "redacted-4",
+        "sortTitle": "redacted-5",
+        "status": "ended",
+        "ended": true,
+        "overview": "redacted-6",
+        "images": [
+          {
+            "coverType": "banner",
+            "remoteUrl": "https://redacted.invalid/7.jpg"
+          },
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://redacted.invalid/8.jpg"
+          },
+          {
+            "coverType": "fanart",
+            "remoteUrl": "https://redacted.invalid/9.jpg"
+          }
+        ],
+        "originalLanguage": {
+          "id": 1,
+          "name": "English"
+        },
+        "seasons": [
+          {
+            "seasonNumber": 1,
+            "monitored": true
+          }
+        ],
+        "year": 2010,
+        "path": "/redacted/10",
+        "qualityProfileId": 1,
+        "seasonFolder": true,
+        "monitored": true,
+        "monitorNewItems": "all",
+        "useSceneNumbering": false,
+        "runtime": 30,
+        "tvdbId": 170551,
+        "tvRageId": 25990,
+        "tvMazeId": 4908,
+        "firstAired": "2010-06-16T00:00:00Z",
+        "lastAired": "2011-12-13T00:00:00Z",
+        "seriesType": "standard",
+        "cleanTitle": "redacted-11",
+        "imdbId": "tt1748166",
+        "titleSlug": "redacted-12",
+        "genres": [
+          "redacted-13",
+          "redacted-14"
+        ],
+        "tags": [],
+        "added": "2026-12-03T05:37:07Z",
+        "ratings": {
+          "votes": 913,
+          "value": 6.6
+        },
+        "languageProfileId": 1,
+        "id": 5
+      },
+      "id": 1
+    }
+  ]
+}

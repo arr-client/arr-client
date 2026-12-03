@@ -1,0 +1,141 @@
+[
+  {
+    "seriesId": 5,
+    "tvdbId": 2375761,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 1,
+    "title": "redacted-129",
+    "airDate": "2010-06-16",
+    "airDateUtc": "2010-06-16T04:00:00Z",
+    "runtime": 30,
+    "overview": "redacted-130",
+    "hasFile": false,
+    "monitored": true,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/131.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 4840
+  },
+  {
+    "seriesId": 5,
+    "tvdbId": 3294321,
+    "episodeFileId": 1,
+    "seasonNumber": 1,
+    "episodeNumber": 2,
+    "title": "redacted-132",
+    "airDate": "2010-06-25",
+    "airDateUtc": "2010-06-25T04:00:00Z",
+    "runtime": 30,
+    "overview": "redacted-133",
+    "hasFile": true,
+    "monitored": true,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/134.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 4841
+  },
+  {
+    "seriesId": 5,
+    "tvdbId": 3990361,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 3,
+    "title": "redacted-135",
+    "airDate": "2011-03-28",
+    "airDateUtc": "2011-03-28T04:00:00Z",
+    "runtime": 30,
+    "overview": "redacted-136",
+    "hasFile": false,
+    "monitored": true,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/137.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 4842
+  },
+  {
+    "seriesId": 5,
+    "tvdbId": 3990371,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 4,
+    "title": "redacted-138",
+    "airDate": "2011-04-28",
+    "airDateUtc": "2011-04-28T04:00:00Z",
+    "runtime": 30,
+    "overview": "redacted-139",
+    "hasFile": false,
+    "monitored": true,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/140.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 4843
+  },
+  {
+    "seriesId": 5,
+    "tvdbId": 3990381,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 5,
+    "title": "redacted-141",
+    "airDate": "2011-10-05",
+    "airDateUtc": "2011-10-05T04:00:00Z",
+    "runtime": 30,
+    "overview": "redacted-142",
+    "hasFile": false,
+    "monitored": true,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/143.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 4844
+  },
+  {
+    "seriesId": 5,
+    "tvdbId": 3990391,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 6,
+    "title": "redacted-144",
+    "airDate": "2011-12-13",
+    "airDateUtc": "2011-12-13T05:00:00Z",
+    "runtime": 30,
+    "finaleType": "series",
+    "overview": "redacted-145",
+    "hasFile": false,
+    "monitored": true,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/146.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 4845
+  }
+]

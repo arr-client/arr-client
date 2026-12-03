@@ -1,0 +1,20 @@
+[
+  {
+    "path": "/redacted/40",
+    "label": "",
+    "freeSpace": 123456789012,
+    "totalSpace": 500000000000
+  },
+  {
+    "path": "/redacted/41",
+    "label": "",
+    "freeSpace": 123456789012,
+    "totalSpace": 500000000000
+  },
+  {
+    "path": "/redacted/42",
+    "label": "",
+    "freeSpace": 123456789012,
+    "totalSpace": 500000000000
+  }
+]

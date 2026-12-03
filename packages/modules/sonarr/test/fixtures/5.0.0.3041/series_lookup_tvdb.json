@@ -1,0 +1,123 @@
+[
+  {
+    "title": "redacted-265",
+    "sortTitle": "redacted-266",
+    "status": "ended",
+    "ended": true,
+    "overview": "redacted-267",
+    "network": "redacted-268",
+    "airTime": "17:00",
+    "images": [
+      {
+        "coverType": "banner",
+        "url": "/MediaCover/1/banner.jpg?h=7b62213a8d7d87098358",
+        "remoteUrl": "https://redacted.invalid/269.jpg"
+      },
+      {
+        "coverType": "poster",
+        "url": "/MediaCover/1/poster.jpg?h=f95db535d6d91c8566cf",
+        "remoteUrl": "https://redacted.invalid/270.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "url": "/MediaCover/1/fanart.jpg?h=5c516fd1af9af3ff567a",
+        "remoteUrl": "https://redacted.invalid/271.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "url": "/MediaCover/1/clearlogo.png?h=fabe6441d8d81bd6bfb9",
+        "remoteUrl": "https://redacted.invalid/272.png"
+      }
+    ],
+    "language": {
+      "id": 1,
+      "name": "English"
+    },
+    "originalLanguage": {
+      "id": 8,
+      "name": "Japanese"
+    },
+    "remotePoster": "https://redacted.invalid/270.jpg",
+    "seasonType": "redacted-10",
+    "seasons": [
+      {
+        "seasonNumber": 0,
+        "monitored": false
+      },
+      {
+        "seasonNumber": 1,
+        "monitored": true
+      }
+    ],
+    "seasonTypes": [
+      {
+        "name": "redacted-11",
+        "type": "redacted-10",
+        "seasonNumbers": [
+          0,
+          1
+        ],
+        "episodeCount": 26
+      },
+      {
+        "name": "redacted-27",
+        "type": "dvd",
+        "seasonNumbers": [
+          0,
+          1
+        ],
+        "episodeCount": 26
+      }
+    ],
+    "translations": [],
+    "year": 1998,
+    "path": "/redacted/303",
+    "qualityProfileId": 1,
+    "seasonFolder": true,
+    "monitored": true,
+    "monitorNewItems": "all",
+    "useSceneNumbering": false,
+    "runtime": 25,
+    "tvdbId": 76885,
+    "tvRageId": 3157,
+    "tvMazeId": 1121,
+    "tmdbId": 30991,
+    "firstAired": "1998-04-03T00:00:00Z",
+    "lastAired": "1999-04-23T00:00:00Z",
+    "seriesType": "anime",
+    "cleanTitle": "redacted-304",
+    "originalTitle": "redacted-281",
+    "cleanOriginalTitle": "redacted-281",
+    "imdbId": "tt0213338",
+    "titleSlug": "redacted-305",
+    "folder": "redacted-265",
+    "folders": [],
+    "certification": "TV-MA",
+    "genres": [
+      "redacted-306",
+      "redacted-307",
+      "redacted-308",
+      "redacted-309",
+      "redacted-31",
+      "redacted-15",
+      "redacted-16",
+      "redacted-310"
+    ],
+    "tags": [],
+    "added": "2026-12-03T05:36:45Z",
+    "ratings": {
+      "votes": 175680,
+      "value": 8.9
+    },
+    "statistics": {
+      "seasonCount": 1,
+      "episodeFileCount": 0,
+      "episodeCount": 0,
+      "totalEpisodeCount": 0,
+      "sizeOnDisk": 0,
+      "percentOfEpisodes": 0
+    },
+    "languageProfileId": 1,
+    "id": 1
+  }
+]

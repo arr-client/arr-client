@@ -1,0 +1,25 @@
+[
+  {
+    "seriesId": 5,
+    "tvdbId": 2375761,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 1,
+    "title": "redacted-129",
+    "airDate": "2010-06-16",
+    "airDateUtc": "2010-06-16T04:00:00Z",
+    "runtime": 30,
+    "overview": "redacted-130",
+    "hasFile": false,
+    "monitored": true,
+    "unverifiedSceneNumbering": false,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://redacted.invalid/131.jpg"
+      }
+    ],
+    "grabbed": false,
+    "id": 4840
+  }
+]

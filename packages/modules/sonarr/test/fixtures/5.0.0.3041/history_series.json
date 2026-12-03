@@ -1,0 +1,305 @@
+[
+  {
+    "episodeId": 4842,
+    "seriesId": 5,
+    "sourceTitle": "redacted-155",
+    "languages": [
+      {
+        "id": 1,
+        "name": "English"
+      }
+    ],
+    "quality": {
+      "quality": {
+        "id": 5,
+        "name": "WEBDL-720p",
+        "source": "web",
+        "resolution": 720
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityCutoffNotMet": false,
+    "date": "2026-12-03T05:41:33Z",
+    "downloadId": "ABCDEF0000000000000000000000000000000001",
+    "eventType": "downloadFolderImported",
+    "data": {
+      "fileId": "1",
+      "droppedPath": "/redacted/156.mkv",
+      "importedPath": "/redacted/141.mkv",
+      "downloadClient": "redacted-157",
+      "downloadClientName": "redacted-158",
+      "releaseGroup": "redacted-142",
+      "customFormatScore": "0",
+      "size": "2097152",
+      "indexerFlags": "0",
+      "releaseType": "SingleEpisode"
+    },
+    "id": 6
+  },
+  {
+    "episodeId": 4845,
+    "seriesId": 5,
+    "sourceTitle": "redacted-159",
+    "languages": [
+      {
+        "id": 1,
+        "name": "English"
+      }
+    ],
+    "quality": {
+      "quality": {
+        "id": 5,
+        "name": "WEBDL-720p",
+        "source": "web",
+        "resolution": 720
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityCutoffNotMet": false,
+    "date": "2026-12-03T05:41:33Z",
+    "downloadId": "ABCDEF0000000000000000000000000000000002",
+    "eventType": "grabbed",
+    "data": {
+      "indexer": "redacted-2",
+      "nzbInfoUrl": null,
+      "releaseGroup": "redacted-142",
+      "age": "0",
+      "ageHours": "redacted-160",
+      "ageMinutes": "0.0017466766666666667",
+      "publishedDate": "2026-12-03T05:41:33Z",
+      "downloadClient": "redacted-157",
+      "downloadClientName": "redacted-158",
+      "size": "0",
+      "downloadUrl": "redacted-161",
+      "guid": "redacted-162",
+      "tvdbId": "0",
+      "tvRageId": "redacted-163",
+      "imdbId": null,
+      "protocol": "2",
+      "customFormatScore": "0",
+      "seriesMatchType": "Title",
+      "releaseSource": "ReleasePush",
+      "indexerFlags": "0",
+      "releaseType": "SingleEpisode",
+      "torrentInfoHash": "ABCDEF0000000000000000000000000000000002"
+    },
+    "id": 5
+  },
+  {
+    "episodeId": 4843,
+    "seriesId": 5,
+    "sourceTitle": "redacted-1",
+    "languages": [
+      {
+        "id": 1,
+        "name": "English"
+      }
+    ],
+    "quality": {
+      "quality": {
+        "id": 5,
+        "name": "WEBDL-720p",
+        "source": "web",
+        "resolution": 720
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityCutoffNotMet": false,
+    "date": "2026-12-03T05:41:06Z",
+    "downloadId": "ABCDEF0000000000000000000000000000000003",
+    "eventType": "downloadFailed",
+    "data": {
+      "downloadClient": "redacted-157",
+      "downloadClientName": null,
+      "message": "redacted-3",
+      "source": null,
+      "releaseGroup": "redacted-164",
+      "size": "600000000",
+      "indexer": "redacted-2"
+    },
+    "id": 4
+  },
+  {
+    "episodeId": 4843,
+    "seriesId": 5,
+    "sourceTitle": "redacted-1",
+    "languages": [
+      {
+        "id": 1,
+        "name": "English"
+      }
+    ],
+    "quality": {
+      "quality": {
+        "id": 5,
+        "name": "WEBDL-720p",
+        "source": "web",
+        "resolution": 720
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityCutoffNotMet": false,
+    "date": "2026-12-03T05:40:59Z",
+    "downloadId": "ABCDEF0000000000000000000000000000000003",
+    "eventType": "grabbed",
+    "data": {
+      "indexer": "redacted-2",
+      "nzbInfoUrl": null,
+      "releaseGroup": "redacted-164",
+      "age": "5",
+      "ageHours": "139.68311933877777",
+      "ageMinutes": "8380.98716041",
+      "publishedDate": "2026-11-27T10:00:00Z",
+      "downloadClient": "redacted-157",
+      "downloadClientName": "redacted-158",
+      "size": "600000000",
+      "downloadUrl": "redacted-165",
+      "guid": "redacted-166",
+      "tvdbId": "0",
+      "tvRageId": "redacted-163",
+      "imdbId": null,
+      "protocol": "2",
+      "customFormatScore": "0",
+      "seriesMatchType": "Title",
+      "releaseSource": "InteractiveSearch",
+      "indexerFlags": "0",
+      "releaseType": "SingleEpisode",
+      "torrentInfoHash": "ABCDEF0000000000000000000000000000000003"
+    },
+    "id": 3
+  },
+  {
+    "episodeId": 4842,
+    "seriesId": 5,
+    "sourceTitle": "redacted-155",
+    "languages": [
+      {
+        "id": 1,
+        "name": "English"
+      }
+    ],
+    "quality": {
+      "quality": {
+        "id": 5,
+        "name": "WEBDL-720p",
+        "source": "web",
+        "resolution": 720
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityCutoffNotMet": false,
+    "date": "2026-12-03T05:38:12Z",
+    "downloadId": "ABCDEF0000000000000000000000000000000001",
+    "eventType": "grabbed",
+    "data": {
+      "indexer": "redacted-2",
+      "nzbInfoUrl": null,
+      "releaseGroup": "redacted-142",
+      "age": "0",
+      "ageHours": "redacted-167",
+      "ageMinutes": "0.0016780316666666667",
+      "publishedDate": "2026-12-03T05:38:12Z",
+      "downloadClient": "redacted-157",
+      "downloadClientName": "redacted-158",
+      "size": "0",
+      "downloadUrl": "redacted-168",
+      "guid": "redacted-169",
+      "tvdbId": "0",
+      "tvRageId": "redacted-163",
+      "imdbId": null,
+      "protocol": "2",
+      "customFormatScore": "0",
+      "seriesMatchType": "Title",
+      "releaseSource": "ReleasePush",
+      "indexerFlags": "0",
+      "releaseType": "SingleEpisode",
+      "torrentInfoHash": "ABCDEF0000000000000000000000000000000001"
+    },
+    "id": 2
+  },
+  {
+    "episodeId": 4840,
+    "seriesId": 5,
+    "sourceTitle": "redacted-170",
+    "languages": [
+      {
+        "id": 1,
+        "name": "English"
+      }
+    ],
+    "quality": {
+      "quality": {
+        "id": 5,
+        "name": "WEBDL-720p",
+        "source": "web",
+        "resolution": 720
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityCutoffNotMet": false,
+    "date": "2026-12-03T05:37:19Z",
+    "downloadId": "ABCDEF0000000000000000000000000000000004",
+    "eventType": "grabbed",
+    "data": {
+      "indexer": "redacted-2",
+      "nzbInfoUrl": null,
+      "releaseGroup": "redacted-171",
+      "age": "0",
+      "ageHours": "0.0003004778888888889",
+      "ageMinutes": "0.018029055",
+      "publishedDate": "2026-12-03T05:37:18Z",
+      "downloadClient": "redacted-157",
+      "downloadClientName": "redacted-158",
+      "size": "0",
+      "downloadUrl": null,
+      "guid": "redacted-172",
+      "tvdbId": "0",
+      "tvRageId": "redacted-163",
+      "imdbId": null,
+      "protocol": "2",
+      "customFormatScore": "0",
+      "seriesMatchType": "Title",
+      "releaseSource": "ReleasePush",
+      "indexerFlags": "0",
+      "releaseType": "SingleEpisode",
+      "torrentInfoHash": "ABCDEF0000000000000000000000000000000004"
+    },
+    "id": 1
+  }
+]

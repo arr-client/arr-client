@@ -1,0 +1,1699 @@
+[
+  {
+    "title": "redacted-265",
+    "alternateTitles": [],
+    "sortTitle": "redacted-266",
+    "status": "ended",
+    "ended": true,
+    "overview": "redacted-267",
+    "previousAiring": "1999-04-23T08:00:00Z",
+    "network": "redacted-268",
+    "airTime": "17:00",
+    "images": [
+      {
+        "coverType": "banner",
+        "url": "/MediaCover/1/banner.jpg?h=7b62213a8d7d87098358",
+        "remoteUrl": "https://redacted.invalid/269.jpg"
+      },
+      {
+        "coverType": "poster",
+        "url": "/MediaCover/1/poster.jpg?h=f95db535d6d91c8566cf",
+        "remoteUrl": "https://redacted.invalid/270.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "url": "/MediaCover/1/fanart.jpg?h=5c516fd1af9af3ff567a",
+        "remoteUrl": "https://redacted.invalid/271.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "url": "/MediaCover/1/clearlogo.png?h=fabe6441d8d81bd6bfb9",
+        "remoteUrl": "https://redacted.invalid/272.png"
+      }
+    ],
+    "language": {
+      "id": 1,
+      "name": "English"
+    },
+    "originalLanguage": {
+      "id": 8,
+      "name": "Japanese"
+    },
+    "seasonType": "redacted-10",
+    "seasons": [
+      {
+        "seasonNumber": 0,
+        "monitored": false,
+        "statistics": {
+          "episodeFileCount": 0,
+          "episodeCount": 0,
+          "totalEpisodeCount": 4,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 1,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "1999-04-23T08:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 26,
+          "totalEpisodeCount": 26,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      }
+    ],
+    "seasonTypes": [
+      {
+        "name": "redacted-11",
+        "type": "redacted-10",
+        "seasonNumbers": [
+          0,
+          1
+        ],
+        "episodeCount": 26
+      },
+      {
+        "name": "redacted-27",
+        "type": "dvd",
+        "seasonNumbers": [
+          0,
+          1
+        ],
+        "episodeCount": 26
+      }
+    ],
+    "translations": [
+      {
+        "language": {
+          "id": 25,
+          "name": "Czech"
+        },
+        "title": "redacted-273",
+        "overview": "redacted-274"
+      },
+      {
+        "language": {
+          "id": 4,
+          "name": "German"
+        },
+        "title": "redacted-265",
+        "overview": "redacted-275"
+      },
+      {
+        "language": {
+          "id": 1,
+          "name": "English"
+        },
+        "title": "redacted-265",
+        "overview": "redacted-267"
+      },
+      {
+        "language": {
+          "id": 2,
+          "name": "French"
+        },
+        "title": "redacted-265",
+        "overview": "redacted-276"
+      },
+      {
+        "language": {
+          "id": 23,
+          "name": "Hebrew"
+        },
+        "title": "redacted-277",
+        "overview": "redacted-278"
+      },
+      {
+        "language": {
+          "id": 22,
+          "name": "Hungarian"
+        },
+        "title": "redacted-265",
+        "overview": "redacted-279"
+      },
+      {
+        "language": {
+          "id": 5,
+          "name": "Italian"
+        },
+        "title": "redacted-265",
+        "overview": "redacted-280"
+      },
+      {
+        "language": {
+          "id": 8,
+          "name": "Japanese"
+        },
+        "title": "redacted-281",
+        "overview": "redacted-282"
+      },
+      {
+        "language": {
+          "id": 21,
+          "name": "Korean"
+        },
+        "title": "redacted-283",
+        "overview": "redacted-284"
+      },
+      {
+        "language": {
+          "id": 18,
+          "name": "Portuguese"
+        },
+        "title": "redacted-265",
+        "overview": "redacted-285"
+      },
+      {
+        "language": {
+          "id": 11,
+          "name": "Russian"
+        },
+        "title": "redacted-286",
+        "overview": "redacted-287"
+      },
+      {
+        "language": {
+          "id": 3,
+          "name": "Spanish"
+        },
+        "title": "redacted-265",
+        "overview": "redacted-288"
+      },
+      {
+        "language": {
+          "id": 10,
+          "name": "Chinese"
+        },
+        "title": "redacted-289",
+        "overview": "redacted-290"
+      },
+      {
+        "language": {
+          "id": 10,
+          "name": "Chinese"
+        },
+        "title": "redacted-291",
+        "overview": "redacted-292"
+      },
+      {
+        "language": {
+          "id": 12,
+          "name": "Polish"
+        },
+        "title": "redacted-265",
+        "overview": "redacted-293"
+      },
+      {
+        "language": {
+          "id": 17,
+          "name": "Turkish"
+        },
+        "title": "redacted-265",
+        "overview": "redacted-294"
+      },
+      {
+        "language": {
+          "id": 20,
+          "name": "Greek"
+        },
+        "title": "redacted-295",
+        "overview": "redacted-296"
+      },
+      {
+        "language": {
+          "id": 16,
+          "name": "Finnish"
+        },
+        "title": "redacted-265",
+        "overview": "redacted-297"
+      },
+      {
+        "language": {
+          "id": 38,
+          "name": "Catalan"
+        },
+        "title": "redacted-265",
+        "overview": "redacted-298"
+      },
+      {
+        "language": {
+          "id": 26,
+          "name": "Arabic"
+        },
+        "title": "redacted-299",
+        "overview": "redacted-300"
+      },
+      {
+        "language": {
+          "id": 18,
+          "name": "Portuguese"
+        },
+        "title": "redacted-265",
+        "overview": "redacted-301"
+      },
+      {
+        "language": {
+          "id": 7,
+          "name": "Dutch"
+        },
+        "title": "redacted-265",
+        "overview": "redacted-302"
+      }
+    ],
+    "year": 1998,
+    "path": "/redacted/303",
+    "qualityProfileId": 1,
+    "seasonFolder": true,
+    "monitored": true,
+    "monitorNewItems": "all",
+    "useSceneNumbering": false,
+    "runtime": 25,
+    "tvdbId": 76885,
+    "tvRageId": 3157,
+    "tvMazeId": 1121,
+    "tmdbId": 30991,
+    "firstAired": "1998-04-03T00:00:00Z",
+    "lastAired": "1999-04-23T00:00:00Z",
+    "seriesType": "anime",
+    "cleanTitle": "redacted-304",
+    "originalTitle": "redacted-281",
+    "cleanOriginalTitle": "redacted-281",
+    "imdbId": "tt0213338",
+    "titleSlug": "redacted-305",
+    "rootFolderPath": "/redacted/263",
+    "certification": "TV-MA",
+    "genres": [
+      "redacted-306",
+      "redacted-307",
+      "redacted-308",
+      "redacted-309",
+      "redacted-31",
+      "redacted-15",
+      "redacted-16",
+      "redacted-310"
+    ],
+    "tags": [],
+    "added": "2026-12-03T05:36:45Z",
+    "ratings": {
+      "votes": 175680,
+      "value": 8.9
+    },
+    "statistics": {
+      "seasonCount": 1,
+      "episodeFileCount": 0,
+      "episodeCount": 26,
+      "totalEpisodeCount": 30,
+      "sizeOnDisk": 0,
+      "releaseGroups": [],
+      "percentOfEpisodes": 0
+    },
+    "languageProfileId": 1,
+    "id": 1
+  },
+  {
+    "title": "redacted-311",
+    "alternateTitles": [
+      {
+        "title": "redacted-312",
+        "seasonNumber": -1
+      }
+    ],
+    "sortTitle": "redacted-313",
+    "status": "ended",
+    "ended": true,
+    "overview": "redacted-314",
+    "previousAiring": "2003-07-28T04:00:00Z",
+    "network": "redacted-315",
+    "images": [
+      {
+        "coverType": "banner",
+        "url": "/MediaCover/2/banner.jpg?h=df163eef5eb614d88792",
+        "remoteUrl": "https://redacted.invalid/316.jpg"
+      },
+      {
+        "coverType": "poster",
+        "url": "/MediaCover/2/poster.jpg?h=a23db5b857911f994ea3",
+        "remoteUrl": "https://redacted.invalid/317.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "url": "/MediaCover/2/fanart.jpg?h=a885956ff5701d715eb8",
+        "remoteUrl": "https://redacted.invalid/318.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "url": "/MediaCover/2/clearlogo.png?h=25fbadbed97745e78c9e",
+        "remoteUrl": "https://redacted.invalid/319.png"
+      }
+    ],
+    "language": {
+      "id": 1,
+      "name": "English"
+    },
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "seasonType": "redacted-10",
+    "seasons": [
+      {
+        "seasonNumber": 0,
+        "monitored": false,
+        "statistics": {
+          "episodeFileCount": 0,
+          "episodeCount": 0,
+          "totalEpisodeCount": 6,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 1,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2003-07-28T04:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 14,
+          "totalEpisodeCount": 14,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      }
+    ],
+    "seasonTypes": [
+      {
+        "name": "redacted-11",
+        "type": "redacted-10",
+        "seasonNumbers": [
+          0,
+          1
+        ],
+        "episodeCount": 14
+      },
+      {
+        "name": "redacted-27",
+        "type": "dvd",
+        "seasonNumbers": [
+          0,
+          1
+        ],
+        "episodeCount": 14
+      }
+    ],
+    "translations": [
+      {
+        "language": {
+          "id": 25,
+          "name": "Czech"
+        },
+        "title": "redacted-311",
+        "overview": "redacted-320"
+      },
+      {
+        "language": {
+          "id": 4,
+          "name": "German"
+        },
+        "title": "redacted-311",
+        "overview": "redacted-321"
+      },
+      {
+        "language": {
+          "id": 1,
+          "name": "English"
+        },
+        "title": "redacted-311",
+        "overview": "redacted-314"
+      },
+      {
+        "language": {
+          "id": 2,
+          "name": "French"
+        },
+        "title": "redacted-311",
+        "overview": "redacted-322"
+      },
+      {
+        "language": {
+          "id": 23,
+          "name": "Hebrew"
+        },
+        "title": "redacted-323",
+        "overview": "redacted-324"
+      },
+      {
+        "language": {
+          "id": 22,
+          "name": "Hungarian"
+        },
+        "title": "redacted-311",
+        "overview": "redacted-325"
+      },
+      {
+        "language": {
+          "id": 5,
+          "name": "Italian"
+        },
+        "title": "redacted-311",
+        "overview": "redacted-326"
+      },
+      {
+        "language": {
+          "id": 21,
+          "name": "Korean"
+        },
+        "title": "redacted-327"
+      },
+      {
+        "language": {
+          "id": 7,
+          "name": "Dutch"
+        },
+        "title": "redacted-311",
+        "overview": "redacted-328"
+      },
+      {
+        "language": {
+          "id": 12,
+          "name": "Polish"
+        },
+        "title": "redacted-311",
+        "overview": "redacted-329"
+      },
+      {
+        "language": {
+          "id": 18,
+          "name": "Portuguese"
+        },
+        "title": "redacted-311",
+        "overview": "redacted-330"
+      },
+      {
+        "language": {
+          "id": 11,
+          "name": "Russian"
+        },
+        "title": "redacted-331",
+        "overview": "redacted-332"
+      },
+      {
+        "language": {
+          "id": 3,
+          "name": "Spanish"
+        },
+        "title": "redacted-311",
+        "overview": "redacted-333"
+      },
+      {
+        "language": {
+          "id": 14,
+          "name": "Swedish"
+        },
+        "title": "redacted-311",
+        "overview": "redacted-334"
+      },
+      {
+        "language": {
+          "id": 10,
+          "name": "Chinese"
+        },
+        "title": "redacted-335",
+        "overview": "redacted-336"
+      },
+      {
+        "language": {
+          "id": 39,
+          "name": "Croatian"
+        },
+        "title": "redacted-311",
+        "overview": "redacted-337"
+      },
+      {
+        "language": {
+          "id": 18,
+          "name": "Portuguese"
+        },
+        "title": "redacted-311",
+        "overview": "redacted-338"
+      },
+      {
+        "language": {
+          "id": 16,
+          "name": "Finnish"
+        },
+        "title": "redacted-311",
+        "overview": "redacted-339"
+      }
+    ],
+    "year": 2002,
+    "path": "/redacted/340",
+    "qualityProfileId": 1,
+    "seasonFolder": true,
+    "monitored": true,
+    "monitorNewItems": "all",
+    "useSceneNumbering": false,
+    "runtime": 48,
+    "tvdbId": 78874,
+    "tvRageId": 3548,
+    "tvMazeId": 180,
+    "tmdbId": 1437,
+    "firstAired": "2002-09-20T00:00:00Z",
+    "lastAired": "2003-07-28T00:00:00Z",
+    "seriesType": "standard",
+    "cleanTitle": "redacted-313",
+    "originalTitle": "redacted-311",
+    "cleanOriginalTitle": "redacted-313",
+    "imdbId": "tt0303461",
+    "titleSlug": "redacted-313",
+    "rootFolderPath": "/redacted/263",
+    "certification": "TV-14",
+    "genres": [
+      "redacted-307",
+      "redacted-15",
+      "redacted-16"
+    ],
+    "tags": [],
+    "added": "2026-12-03T05:36:48Z",
+    "ratings": {
+      "votes": 305980,
+      "value": 8.9
+    },
+    "statistics": {
+      "seasonCount": 1,
+      "episodeFileCount": 0,
+      "episodeCount": 14,
+      "totalEpisodeCount": 20,
+      "sizeOnDisk": 0,
+      "releaseGroups": [],
+      "percentOfEpisodes": 0
+    },
+    "languageProfileId": 1,
+    "id": 2
+  },
+  {
+    "title": "redacted-341",
+    "alternateTitles": [
+      {
+        "title": "redacted-341",
+        "seasonNumber": -1
+      },
+      {
+        "title": "redacted-342",
+        "seasonNumber": -1
+      },
+      {
+        "title": "redacted-343",
+        "seasonNumber": -1
+      },
+      {
+        "title": "redacted-344",
+        "seasonNumber": -1
+      },
+      {
+        "title": "redacted-345",
+        "seasonNumber": -1
+      }
+    ],
+    "sortTitle": "redacted-346",
+    "status": "ended",
+    "ended": true,
+    "overview": "redacted-347",
+    "previousAiring": "2025-05-14T02:36:00Z",
+    "network": "redacted-348",
+    "airTime": "21:00",
+    "images": [
+      {
+        "coverType": "banner",
+        "url": "/MediaCover/3/banner.jpg?h=d33fa6ebcefe999e0688",
+        "remoteUrl": "https://redacted.invalid/349.jpg"
+      },
+      {
+        "coverType": "poster",
+        "url": "/MediaCover/3/poster.jpg?h=f99eed699ddea1c1d30f",
+        "remoteUrl": "https://redacted.invalid/350.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "url": "/MediaCover/3/fanart.jpg?h=2a28702e5de1c069aa15",
+        "remoteUrl": "https://redacted.invalid/351.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "url": "/MediaCover/3/clearlogo.png?h=3d87ed3708b45457b501",
+        "remoteUrl": "https://redacted.invalid/352.png"
+      }
+    ],
+    "language": {
+      "id": 1,
+      "name": "English"
+    },
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "seasonType": "redacted-10",
+    "seasons": [
+      {
+        "seasonNumber": 0,
+        "monitored": false,
+        "statistics": {
+          "episodeFileCount": 0,
+          "episodeCount": 0,
+          "totalEpisodeCount": 23,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 1,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2022-11-24T02:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 12,
+          "totalEpisodeCount": 12,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 2,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2025-05-14T02:36:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 12,
+          "totalEpisodeCount": 12,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      }
+    ],
+    "seasonTypes": [
+      {
+        "name": "redacted-11",
+        "type": "redacted-10",
+        "seasonNumbers": [
+          0,
+          1,
+          2
+        ],
+        "episodeCount": 24
+      }
+    ],
+    "translations": [
+      {
+        "language": {
+          "id": 1,
+          "name": "English"
+        },
+        "title": "redacted-341",
+        "overview": "redacted-347"
+      },
+      {
+        "language": {
+          "id": 2,
+          "name": "French"
+        },
+        "title": "redacted-341",
+        "overview": "redacted-353"
+      },
+      {
+        "language": {
+          "id": 3,
+          "name": "Spanish"
+        },
+        "title": "redacted-341",
+        "overview": "redacted-354"
+      },
+      {
+        "language": {
+          "id": 4,
+          "name": "German"
+        },
+        "title": "redacted-341",
+        "overview": "redacted-355"
+      },
+      {
+        "language": {
+          "id": 5,
+          "name": "Italian"
+        },
+        "title": "redacted-356",
+        "overview": "redacted-357"
+      },
+      {
+        "language": {
+          "id": 23,
+          "name": "Hebrew"
+        },
+        "title": "redacted-358",
+        "overview": "redacted-359"
+      },
+      {
+        "language": {
+          "id": 18,
+          "name": "Portuguese"
+        },
+        "title": "redacted-356",
+        "overview": "redacted-360"
+      },
+      {
+        "language": {
+          "id": 25,
+          "name": "Czech"
+        },
+        "title": "redacted-356",
+        "overview": "redacted-361"
+      },
+      {
+        "language": {
+          "id": 18,
+          "name": "Portuguese"
+        },
+        "title": "redacted-341",
+        "overview": "redacted-362"
+      },
+      {
+        "language": {
+          "id": 11,
+          "name": "Russian"
+        },
+        "title": "redacted-363",
+        "overview": "redacted-364"
+      },
+      {
+        "language": {
+          "id": 22,
+          "name": "Hungarian"
+        },
+        "title": "redacted-341",
+        "overview": "redacted-365"
+      },
+      {
+        "language": {
+          "id": 12,
+          "name": "Polish"
+        },
+        "title": "redacted-366",
+        "overview": "redacted-367"
+      },
+      {
+        "language": {
+          "id": 16,
+          "name": "Finnish"
+        },
+        "title": "redacted-341",
+        "overview": "redacted-368"
+      },
+      {
+        "language": {
+          "id": 20,
+          "name": "Greek"
+        },
+        "title": "redacted-341",
+        "overview": "redacted-369"
+      },
+      {
+        "language": {
+          "id": 7,
+          "name": "Dutch"
+        },
+        "title": "redacted-341",
+        "overview": "redacted-370"
+      },
+      {
+        "language": {
+          "id": 8,
+          "name": "Japanese"
+        },
+        "title": "redacted-371",
+        "overview": "redacted-372"
+      },
+      {
+        "language": {
+          "id": 10,
+          "name": "Chinese"
+        },
+        "title": "redacted-373"
+      },
+      {
+        "language": {
+          "id": 26,
+          "name": "Arabic"
+        },
+        "title": "redacted-374",
+        "overview": "redacted-375"
+      },
+      {
+        "language": {
+          "id": 30,
+          "name": "Ukrainian"
+        },
+        "title": "redacted-363",
+        "overview": "redacted-376"
+      },
+      {
+        "language": {
+          "id": 40,
+          "name": "Serbian"
+        },
+        "title": "redacted-363",
+        "overview": "redacted-377"
+      }
+    ],
+    "year": 2022,
+    "path": "/redacted/378",
+    "qualityProfileId": 1,
+    "seasonFolder": true,
+    "monitored": true,
+    "monitorNewItems": "all",
+    "useSceneNumbering": false,
+    "runtime": 48,
+    "tvdbId": 393189,
+    "tvRageId": 0,
+    "tvMazeId": 52341,
+    "tmdbId": 83867,
+    "firstAired": "2022-09-21T00:00:00Z",
+    "lastAired": "2025-05-13T00:00:00Z",
+    "seriesType": "standard",
+    "cleanTitle": "redacted-346",
+    "originalTitle": "redacted-341",
+    "cleanOriginalTitle": "redacted-346",
+    "imdbId": "tt9253284",
+    "titleSlug": "redacted-346",
+    "rootFolderPath": "/redacted/263",
+    "certification": "TV-14",
+    "genres": [
+      "redacted-306",
+      "redacted-307",
+      "redacted-15",
+      "redacted-16"
+    ],
+    "tags": [],
+    "added": "2026-12-03T05:36:49Z",
+    "ratings": {
+      "votes": 291625,
+      "value": 8.6
+    },
+    "statistics": {
+      "seasonCount": 2,
+      "episodeFileCount": 0,
+      "episodeCount": 24,
+      "totalEpisodeCount": 47,
+      "sizeOnDisk": 0,
+      "releaseGroups": [],
+      "percentOfEpisodes": 0
+    },
+    "languageProfileId": 1,
+    "id": 3
+  },
+  {
+    "title": "redacted-19",
+    "alternateTitles": [
+      {
+        "title": "redacted-19",
+        "seasonNumber": -1
+      },
+      {
+        "title": "redacted-379",
+        "seasonNumber": -1
+      },
+      {
+        "title": "redacted-380",
+        "seasonNumber": -1
+      }
+    ],
+    "sortTitle": "redacted-20",
+    "status": "continuing",
+    "ended": false,
+    "overview": "redacted-21",
+    "nextAiring": "2026-12-04T04:00:00Z",
+    "previousAiring": "2026-12-03T04:00:00Z",
+    "network": "redacted-22",
+    "airTime": "23:00",
+    "images": [
+      {
+        "coverType": "banner",
+        "url": "/MediaCover/4/banner.jpg?h=86d6c5965dd2ad8ebf1f",
+        "remoteUrl": "https://redacted.invalid/23.jpg"
+      },
+      {
+        "coverType": "poster",
+        "url": "/MediaCover/4/poster.jpg?h=451ce5f8912becf7a2ae",
+        "remoteUrl": "https://redacted.invalid/24.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "url": "/MediaCover/4/fanart.jpg?h=4eae9464f417fb67c9eb",
+        "remoteUrl": "https://redacted.invalid/25.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "url": "/MediaCover/4/clearlogo.png?h=5e50ba9b56aa94962160",
+        "remoteUrl": "https://redacted.invalid/26.png"
+      }
+    ],
+    "language": {
+      "id": 1,
+      "name": "English"
+    },
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "seasonType": "redacted-10",
+    "seasons": [
+      {
+        "seasonNumber": 0,
+        "monitored": false,
+        "statistics": {
+          "episodeFileCount": 0,
+          "episodeCount": 0,
+          "totalEpisodeCount": 111,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 1,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "1996-12-20T04:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 65,
+          "totalEpisodeCount": 65,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 2,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "1997-12-19T04:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 160,
+          "totalEpisodeCount": 160,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 3,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "1998-12-18T04:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 161,
+          "totalEpisodeCount": 161,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 4,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "1999-12-22T04:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 159,
+          "totalEpisodeCount": 159,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 5,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2000-12-22T04:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 166,
+          "totalEpisodeCount": 166,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 6,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2001-12-21T04:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 157,
+          "totalEpisodeCount": 157,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 7,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2002-12-20T04:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 160,
+          "totalEpisodeCount": 160,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 8,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2003-12-19T04:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 161,
+          "totalEpisodeCount": 161,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 9,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2004-12-17T04:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 161,
+          "totalEpisodeCount": 161,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 10,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2005-12-16T04:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 159,
+          "totalEpisodeCount": 159,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 11,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2006-12-21T04:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 161,
+          "totalEpisodeCount": 161,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 12,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2007-11-02T03:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 138,
+          "totalEpisodeCount": 138,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 13,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2008-12-12T04:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 160,
+          "totalEpisodeCount": 160,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 14,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2009-12-17T04:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 161,
+          "totalEpisodeCount": 161,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 15,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2010-12-17T04:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 161,
+          "totalEpisodeCount": 161,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 16,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2011-09-30T03:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 124,
+          "totalEpisodeCount": 124,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 17,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2012-09-28T03:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 157,
+          "totalEpisodeCount": 157,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 18,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2013-09-27T03:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 158,
+          "totalEpisodeCount": 158,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 19,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2014-09-26T03:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 159,
+          "totalEpisodeCount": 159,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 20,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2015-08-07T03:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 142,
+          "totalEpisodeCount": 142,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 21,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2016-09-30T03:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 161,
+          "totalEpisodeCount": 161,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 22,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2017-09-29T03:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 163,
+          "totalEpisodeCount": 163,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 23,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2018-09-28T03:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 157,
+          "totalEpisodeCount": 157,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 24,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2019-09-27T03:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 158,
+          "totalEpisodeCount": 158,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 25,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2020-09-25T03:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 160,
+          "totalEpisodeCount": 160,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 26,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2021-09-24T03:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 116,
+          "totalEpisodeCount": 116,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 27,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2022-09-30T03:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 140,
+          "totalEpisodeCount": 140,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 28,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2023-12-15T04:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 122,
+          "totalEpisodeCount": 122,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 29,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2024-12-13T04:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 138,
+          "totalEpisodeCount": 138,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 30,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2025-12-12T04:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 142,
+          "totalEpisodeCount": 142,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 31,
+        "monitored": true,
+        "statistics": {
+          "nextAiring": "2026-12-04T04:00:00Z",
+          "previousAiring": "2026-12-03T04:00:00Z",
+          "episodeFileCount": 0,
+          "episodeCount": 137,
+          "totalEpisodeCount": 142,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      },
+      {
+        "seasonNumber": 32,
+        "monitored": true,
+        "statistics": {
+          "episodeFileCount": 0,
+          "episodeCount": 0,
+          "totalEpisodeCount": 2,
+          "sizeOnDisk": 0,
+          "releaseGroups": [],
+          "percentOfEpisodes": 0
+        }
+      }
+    ],
+    "seasonTypes": [
+      {
+        "name": "redacted-11",
+        "type": "redacted-10",
+        "seasonNumbers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32
+        ],
+        "episodeCount": 4631
+      },
+      {
+        "name": "redacted-27",
+        "type": "dvd",
+        "seasonNumbers": [
+          0,
+          1
+        ],
+        "episodeCount": 29
+      }
+    ],
+    "translations": [
+      {
+        "language": {
+          "id": 6,
+          "name": "Danish"
+        },
+        "title": "redacted-19"
+      },
+      {
+        "language": {
+          "id": 4,
+          "name": "German"
+        },
+        "title": "redacted-380",
+        "overview": "redacted-381"
+      },
+      {
+        "language": {
+          "id": 1,
+          "name": "English"
+        },
+        "title": "redacted-19",
+        "overview": "redacted-21"
+      },
+      {
+        "language": {
+          "id": 3,
+          "name": "Spanish"
+        },
+        "title": "redacted-382",
+        "overview": "redacted-383"
+      },
+      {
+        "language": {
+          "id": 10,
+          "name": "Chinese"
+        },
+        "title": "redacted-384"
+      },
+      {
+        "language": {
+          "id": 26,
+          "name": "Arabic"
+        },
+        "title": "redacted-385",
+        "overview": "redacted-386"
+      }
+    ],
+    "year": 1996,
+    "path": "/redacted/28",
+    "qualityProfileId": 1,
+    "seasonFolder": true,
+    "monitored": true,
+    "monitorNewItems": "all",
+    "useSceneNumbering": false,
+    "runtime": 27,
+    "tvdbId": 71256,
+    "tvRageId": 5714,
+    "tvMazeId": 66198,
+    "tmdbId": 2224,
+    "firstAired": "1996-07-22T00:00:00Z",
+    "lastAired": "2026-12-10T00:00:00Z",
+    "seriesType": "daily",
+    "cleanTitle": "redacted-29",
+    "originalTitle": "redacted-19",
+    "cleanOriginalTitle": "redacted-29",
+    "imdbId": "tt0115147",
+    "titleSlug": "redacted-30",
+    "rootFolderPath": "/redacted/263",
+    "certification": "TV-14",
+    "genres": [
+      "redacted-31",
+      "redacted-32",
+      "redacted-33"
+    ],
+    "tags": [],
+    "added": "2026-12-03T05:36:54Z",
+    "ratings": {
+      "votes": 49998,
+      "value": 8.3
+    },
+    "statistics": {
+      "seasonCount": 32,
+      "episodeFileCount": 0,
+      "episodeCount": 4624,
+      "totalEpisodeCount": 4742,
+      "sizeOnDisk": 0,
+      "releaseGroups": [],
+      "percentOfEpisodes": 0
+    },
+    "languageProfileId": 1,
+    "id": 4
+  },
+  {
+    "title": "redacted-4",
+    "alternateTitles": [],
+    "sortTitle": "redacted-5",
+    "status": "ended",
+    "ended": true,
+    "overview": "redacted-6",
+    "previousAiring": "2011-12-13T05:00:00Z",
+    "images": [
+      {
+        "coverType": "banner",
+        "url": "/MediaCover/5/banner.jpg?h=42d86cc749b551ae0179",
+        "remoteUrl": "https://redacted.invalid/7.jpg"
+      },
+      {
+        "coverType": "poster",
+        "url": "/MediaCover/5/poster.jpg?h=2f3693c643154f5c2a9b",
+        "remoteUrl": "https://redacted.invalid/8.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "url": "/MediaCover/5/fanart.jpg?h=aaa8d921fec9779b3111",
+        "remoteUrl": "https://redacted.invalid/9.jpg"
+      }
+    ],
+    "language": {
+      "id": 1,
+      "name": "English"
+    },
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "seasonType": "redacted-10",
+    "seasons": [
+      {
+        "seasonNumber": 1,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2011-12-13T05:00:00Z",
+          "episodeFileCount": 1,
+          "episodeCount": 6,
+          "totalEpisodeCount": 6,
+          "sizeOnDisk": 2097152,
+          "releaseGroups": [
+            "redacted-142"
+          ],
+          "percentOfEpisodes": 16.666666666666668
+        }
+      }
+    ],
+    "seasonTypes": [
+      {
+        "name": "redacted-11",
+        "type": "redacted-10",
+        "seasonNumbers": [
+          0,
+          1
+        ],
+        "episodeCount": 6
+      }
+    ],
+    "translations": [
+      {
+        "language": {
+          "id": 1,
+          "name": "English"
+        },
+        "title": "redacted-4",
+        "overview": "redacted-6"
+      },
+      {
+        "language": {
+          "id": 2,
+          "name": "French"
+        },
+        "title": "redacted-4",
+        "overview": "redacted-387"
+      },
+      {
+        "language": {
+          "id": 18,
+          "name": "Portuguese"
+        },
+        "title": "redacted-4",
+        "overview": "redacted-388"
+      },
+      {
+        "language": {
+          "id": 11,
+          "name": "Russian"
+        },
+        "title": "redacted-389",
+        "overview": "redacted-390"
+      },
+      {
+        "language": {
+          "id": 3,
+          "name": "Spanish"
+        },
+        "title": "redacted-4",
+        "overview": "redacted-391"
+      }
+    ],
+    "year": 2010,
+    "path": "/redacted/12",
+    "qualityProfileId": 1,
+    "seasonFolder": true,
+    "monitored": true,
+    "monitorNewItems": "all",
+    "useSceneNumbering": false,
+    "runtime": 30,
+    "tvdbId": 170551,
+    "tvRageId": 25990,
+    "tvMazeId": 4908,
+    "tmdbId": 33050,
+    "firstAired": "2010-06-16T00:00:00Z",
+    "lastAired": "2011-12-13T00:00:00Z",
+    "seriesType": "standard",
+    "cleanTitle": "redacted-13",
+    "originalTitle": "redacted-4",
+    "cleanOriginalTitle": "redacted-13",
+    "imdbId": "tt1748166",
+    "titleSlug": "redacted-14",
+    "rootFolderPath": "/redacted/263",
+    "genres": [
+      "redacted-15",
+      "redacted-16"
+    ],
+    "tags": [],
+    "added": "2026-12-03T05:37:08Z",
+    "ratings": {
+      "votes": 913,
+      "value": 6.6
+    },
+    "statistics": {
+      "seasonCount": 1,
+      "episodeFileCount": 1,
+      "episodeCount": 6,
+      "totalEpisodeCount": 6,
+      "sizeOnDisk": 2097152,
+      "releaseGroups": [
+        "redacted-142"
+      ],
+      "percentOfEpisodes": 16.666666666666668
+    },
+    "languageProfileId": 1,
+    "id": 5
+  }
+]

@@ -1,0 +1,292 @@
+[
+  {
+    "title": "redacted-4",
+    "sortTitle": "redacted-5",
+    "status": "ended",
+    "ended": true,
+    "overview": "redacted-6",
+    "images": [
+      {
+        "coverType": "banner",
+        "url": "/MediaCover/5/banner.jpg?lastWrite=639318730271051320",
+        "remoteUrl": "https://redacted.invalid/7.jpg"
+      },
+      {
+        "coverType": "poster",
+        "url": "/MediaCover/5/poster.jpg?lastWrite=639318730271361322",
+        "remoteUrl": "https://redacted.invalid/8.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "url": "/MediaCover/5/fanart.jpg?lastWrite=639318730271651324",
+        "remoteUrl": "https://redacted.invalid/9.jpg"
+      }
+    ],
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "remotePoster": "https://redacted.invalid/8.jpg",
+    "seasons": [
+      {
+        "seasonNumber": 1,
+        "monitored": true
+      }
+    ],
+    "year": 2010,
+    "path": "/redacted/10",
+    "qualityProfileId": 1,
+    "seasonFolder": true,
+    "monitored": true,
+    "monitorNewItems": "all",
+    "useSceneNumbering": false,
+    "runtime": 30,
+    "tvdbId": 170551,
+    "tvRageId": 25990,
+    "tvMazeId": 4908,
+    "firstAired": "2010-06-16T00:00:00Z",
+    "lastAired": "2011-12-13T00:00:00Z",
+    "seriesType": "standard",
+    "cleanTitle": "redacted-11",
+    "imdbId": "tt1748166",
+    "titleSlug": "redacted-12",
+    "folder": "redacted-4",
+    "genres": [
+      "redacted-13",
+      "redacted-14"
+    ],
+    "tags": [],
+    "added": "2026-12-03T05:37:07Z",
+    "ratings": {
+      "votes": 913,
+      "value": 6.6
+    },
+    "statistics": {
+      "seasonCount": 1,
+      "episodeFileCount": 0,
+      "episodeCount": 0,
+      "totalEpisodeCount": 0,
+      "sizeOnDisk": 0,
+      "percentOfEpisodes": 0
+    },
+    "languageProfileId": 1,
+    "id": 5
+  },
+  {
+    "title": "redacted-299",
+    "sortTitle": "redacted-300",
+    "status": "ended",
+    "ended": true,
+    "overview": "redacted-301",
+    "network": "redacted-302",
+    "airTime": "20:00",
+    "images": [
+      {
+        "coverType": "banner",
+        "url": "/redacted/303.jpg",
+        "remoteUrl": "https://redacted.invalid/304.jpg"
+      },
+      {
+        "coverType": "poster",
+        "url": "/redacted/305.jpg",
+        "remoteUrl": "https://redacted.invalid/306.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "url": "/redacted/307.jpg",
+        "remoteUrl": "https://redacted.invalid/308.jpg"
+      }
+    ],
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "remotePoster": "https://redacted.invalid/306.jpg",
+    "seasons": [
+      {
+        "seasonNumber": 0,
+        "monitored": false
+      },
+      {
+        "seasonNumber": 1,
+        "monitored": true
+      },
+      {
+        "seasonNumber": 2,
+        "monitored": true
+      },
+      {
+        "seasonNumber": 3,
+        "monitored": true
+      },
+      {
+        "seasonNumber": 4,
+        "monitored": true
+      },
+      {
+        "seasonNumber": 5,
+        "monitored": true
+      }
+    ],
+    "year": 2001,
+    "qualityProfileId": 0,
+    "seasonFolder": false,
+    "monitored": true,
+    "monitorNewItems": "all",
+    "useSceneNumbering": false,
+    "runtime": 25,
+    "tvdbId": 70919,
+    "tvRageId": 4721,
+    "tvMazeId": 7926,
+    "firstAired": "2001-09-03T00:00:00Z",
+    "lastAired": "2006-05-15T00:00:00Z",
+    "seriesType": "standard",
+    "cleanTitle": "redacted-309",
+    "imdbId": "tt0284770",
+    "titleSlug": "redacted-310",
+    "folder": "redacted-299",
+    "genres": [
+      "redacted-28"
+    ],
+    "tags": [],
+    "added": "0001-01-01T00:00:00Z",
+    "ratings": {
+      "votes": 2893,
+      "value": 7.2
+    },
+    "statistics": {
+      "seasonCount": 5,
+      "episodeFileCount": 0,
+      "episodeCount": 0,
+      "totalEpisodeCount": 0,
+      "sizeOnDisk": 0,
+      "percentOfEpisodes": 0
+    },
+    "languageProfileId": 1
+  },
+  {
+    "title": "redacted-311",
+    "sortTitle": "redacted-312",
+    "status": "ended",
+    "ended": true,
+    "overview": "redacted-313",
+    "network": "redacted-314",
+    "images": [],
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "seasons": [
+      {
+        "seasonNumber": 0,
+        "monitored": false
+      },
+      {
+        "seasonNumber": 1,
+        "monitored": true
+      },
+      {
+        "seasonNumber": 2,
+        "monitored": true
+      },
+      {
+        "seasonNumber": 3,
+        "monitored": true
+      }
+    ],
+    "year": 1984,
+    "qualityProfileId": 0,
+    "seasonFolder": false,
+    "monitored": true,
+    "monitorNewItems": "all",
+    "useSceneNumbering": false,
+    "runtime": 50,
+    "tvdbId": 71547,
+    "tvRageId": 0,
+    "tvMazeId": 24155,
+    "firstAired": "1984-01-29T00:00:00Z",
+    "lastAired": "1987-05-02T00:00:00Z",
+    "seriesType": "standard",
+    "cleanTitle": "redacted-315",
+    "imdbId": "tt0086773",
+    "titleSlug": "redacted-316",
+    "folder": "redacted-311",
+    "genres": [
+      "redacted-28",
+      "redacted-13"
+    ],
+    "tags": [],
+    "added": "0001-01-01T00:00:00Z",
+    "ratings": {
+      "votes": 56,
+      "value": 7.4
+    },
+    "statistics": {
+      "seasonCount": 3,
+      "episodeFileCount": 0,
+      "episodeCount": 0,
+      "totalEpisodeCount": 0,
+      "sizeOnDisk": 0,
+      "percentOfEpisodes": 0
+    },
+    "languageProfileId": 1
+  },
+  {
+    "title": "redacted-317",
+    "sortTitle": "redacted-300",
+    "status": "ended",
+    "ended": true,
+    "overview": "redacted-318",
+    "network": "redacted-314",
+    "airTime": "00:00",
+    "images": [],
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "seasons": [
+      {
+        "seasonNumber": 0,
+        "monitored": false
+      },
+      {
+        "seasonNumber": 1,
+        "monitored": true
+      }
+    ],
+    "year": 2002,
+    "qualityProfileId": 0,
+    "seasonFolder": false,
+    "monitored": true,
+    "monitorNewItems": "all",
+    "useSceneNumbering": false,
+    "runtime": 40,
+    "tvdbId": 425242,
+    "tvRageId": 0,
+    "tvMazeId": 0,
+    "firstAired": "2002-09-09T00:00:00Z",
+    "lastAired": "2002-10-21T00:00:00Z",
+    "seriesType": "standard",
+    "cleanTitle": "redacted-309",
+    "titleSlug": "redacted-310",
+    "folder": "redacted-317",
+    "genres": [
+      "redacted-319"
+    ],
+    "tags": [],
+    "added": "0001-01-01T00:00:00Z",
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    },
+    "statistics": {
+      "seasonCount": 1,
+      "episodeFileCount": 0,
+      "episodeCount": 0,
+      "totalEpisodeCount": 0,
+      "sizeOnDisk": 0,
+      "percentOfEpisodes": 0
+    },
+    "languageProfileId": 1
+  }
+]
