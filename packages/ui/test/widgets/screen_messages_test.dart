@@ -188,4 +188,49 @@ void main() {
 
     expect(find.byType(SnackBar), findsOneWidget);
   });
+
+  testWidgets('a change told while building clears after the frame', (
+    tester,
+  ) async {
+    final rebuild = ValueNotifier(0);
+    var told = false;
+    await tester.pumpWidget(
+      app(
+        ValueListenableBuilder<int>(
+          valueListenable: rebuild,
+          builder: (context, _, _) => Builder(
+            builder: (context) {
+              // As a change of profile is told, by the build of a screen.
+              if (rebuild.value > 0 && !told) {
+                told = true;
+                screen.value++;
+              }
+              return page();
+            },
+          ),
+        ),
+      ),
+    );
+    // A kept message is shown again by the clear, which changes the messenger.
+    server = Completer();
+    await tester.tap(find.text('Monitor'));
+    await tester.pump();
+    server.complete(gone);
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+
+    rebuild.value++;
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(told, isTrue);
+    expect(tester.takeException(), isNull);
+    expect(
+      find.text('This item no longer exists on the server.'),
+      findsNothing,
+    );
+    expect(find.text('Service saved'), findsOneWidget);
+  });
 }
