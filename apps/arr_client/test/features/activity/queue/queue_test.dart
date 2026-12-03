@@ -141,6 +141,8 @@ void main() {
     // Nothing is added for a standard series, or an entry with no episode.
     expect(find.textContaining('S01E02'), findsNothing);
     expect(find.text('[Group] Anime - 01'), findsOneWidget);
+    // The screen is what asks for the episodes.
+    expect(module.of('Shows').askedWithEpisodes, everyElement(isTrue));
     await app.stop(tester);
   });
 

@@ -17,7 +17,8 @@ const _delayed = 968557673;
 const _completed = 1570342524;
 
 Future<Map<int, QueueItem>> _queue(Harness harness) async => {
-  for (final item in await ok(harness.queue.queue())) item.id: item,
+  for (final item in await ok(harness.queue.queue(withEpisodes: true)))
+    item.id: item,
 };
 
 /// The completed entry after [changes].
@@ -56,7 +57,7 @@ void main() {
     test('is asked for with the episode and series, once', () async {
       final harness = Harness();
 
-      await ok(harness.queue.queue());
+      await ok(harness.queue.queue(withEpisodes: true));
 
       final asked = harness.server.requests.where(
         (r) => r.path == 'api/v3/queue',
@@ -64,6 +65,19 @@ void main() {
       expect(asked, hasLength(1));
       expect(asked.single.query['includeEpisode'], ['true']);
       expect(asked.single.query['includeSeries'], ['true']);
+    });
+
+    test('is not asked for unless wanted, as by a background check', () async {
+      final harness = Harness();
+
+      final items = await ok(harness.queue.queue());
+
+      final asked = harness.server.requests.where(
+        (r) => r.path == 'api/v3/queue',
+      );
+      expect(asked.single.query.containsKey('includeEpisode'), isFalse);
+      expect(asked.single.query.containsKey('includeSeries'), isFalse);
+      expect(items.map((item) => item.episode), everyElement(isNull));
     });
 
     test('is not asked for by what only needs the ids of the queue', () async {

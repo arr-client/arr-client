@@ -10,7 +10,11 @@ import '../service_result.dart';
 /// The download queue and manual import.
 abstract interface class QueueProvider implements Capability {
   /// The whole queue, including downloads the server cannot match.
-  ServiceResult<List<QueueItem>> queue();
+  ///
+  /// With [withEpisodes] each entry also names its episode where the service
+  /// can say it ([QueueItem.episode]), which costs a larger answer: only what
+  /// shows it asks. A background check or a state lookup does not.
+  ServiceResult<List<QueueItem>> queue({bool withEpisodes = false});
 
   /// Removes one entry.
   ServiceResult<void> remove(int queueId, RemoveOptions options);

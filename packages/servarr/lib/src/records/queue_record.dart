@@ -45,8 +45,8 @@ QueueItem queueItem(
     quality: recordQuality(record['quality']),
     downloadClient: optionalString(record, 'downloadClient'),
     messages: _messages(record),
-    // As the services' web UI decides it.
     episode: episode?.call(record),
+    // As the services' web UI decides it.
     needsManualImport:
         status == QueueStatus.completed && severity == QueueSeverity.warning,
   );
