@@ -3,8 +3,8 @@ enum ItemState {
   /// In the queue, being transferred.
   downloading,
 
-  /// A finished download is blocked or has failed. Nothing is being
-  /// transferred.
+  /// A finished download is blocked, has failed, or is stuck with a warning.
+  /// Nothing is being transferred.
   needsAttention,
 
   /// All wanted files are present.

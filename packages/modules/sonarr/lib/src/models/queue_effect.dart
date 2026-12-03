@@ -3,28 +3,34 @@ import 'package:core/core.dart';
 /// What a series' or an episode's queue entries do to its state.
 ///
 /// An entry that is being transferred (or imported) makes the item downloading.
-/// A finished one that is blocked or has failed needs attention: nothing is
-/// downloading, but the item is not settled by its files either, and the
-/// Activity tab says why. One that waits for the next import cycle
-/// (importPending, which every completed download passes through), is imported
-/// or is ignored has no effect. The effects are in the order they win.
+/// A finished one that is blocked, has failed, or waits to be imported with a
+/// warning or an error needs attention: nothing is downloading, but the item is
+/// not settled by its files either, and the Activity tab says why. One that
+/// waits to be imported without a warning (importPending, which every completed
+/// download passes through), is imported or is ignored has no effect.
+/// The effects are in the order they win.
 enum QueueEffect {
   /// The queue says nothing of the item.
   none,
 
-  /// A finished download is blocked or has failed.
+  /// A finished download is blocked, has failed, or is stuck with a warning.
   needsAttention,
 
   /// Something is being transferred.
   downloading;
 
   /// The effect of one entry.
+  ///
+  /// importPending is where every completed download waits for Sonarr's next
+  /// import cycle, so on its own it says nothing: the files decide. But Sonarr
+  /// also leaves an entry there, with a warning, when it finds nothing to
+  /// import or cannot use the output path (a remote path mapping): that one
+  /// waits for the user.
   static QueueEffect of(QueueItem item) => switch (item.trackedState) {
     TrackedState.importBlocked ||
     TrackedState.failedPending ||
     TrackedState.failed => needsAttention,
-    // importPending is where every completed download waits for Sonarr's next
-    // import cycle, so it says nothing: the files decide.
+    TrackedState.importPending when _warned(item.severity) => needsAttention,
     TrackedState.importPending ||
     TrackedState.imported ||
     TrackedState.ignored => none,
@@ -32,6 +38,9 @@ enum QueueEffect {
     TrackedState.importing ||
     TrackedState.unknown => downloading,
   };
+
+  static bool _warned(QueueSeverity severity) =>
+      severity == QueueSeverity.warning || severity == QueueSeverity.error;
 
   /// The strongest effect of [items].
   static QueueEffect ofAll(Iterable<QueueItem> items) =>

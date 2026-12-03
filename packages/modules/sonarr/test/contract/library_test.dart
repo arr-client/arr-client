@@ -543,27 +543,31 @@ void main() {
   });
 
   group('a finished download that is not imported', () {
-    // The queue record of the 4.0.20.3014 fixture with importPending (real:
-    // Sonarr 4.0.0.748 records the same state). The other states are
-    // HAND-EDITED copies of it, set only to the state; 5.0.0.3041's real
+    // The queue record of the 4.0.20.3014 fixture is real: completed,
+    // importPending, with the warning (trackedDownloadStatus warning) that
+    // Sonarr gives when it finds nothing to import. The other cases are
+    // HAND-EDITED copies of it: a state, or the status set to ok for a plain
+    // importPending (the wait every completed download has). 5.0.0.3041's real
     // importBlocked record is tested in versions_test. Series 1 has files, so
     // it reads partial by them.
-    for (final (state, attention) in [
-      ('importPending', false),
-      ('importBlocked', true),
-      ('failedPending', true),
-      ('failed', true),
-      ('imported', false),
-      ('ignored', false),
+    for (final (name, state, status, attention) in [
+      ('importPending with a warning (real record)', null, null, true),
+      ('importPending without a warning (hand-edited)', null, 'ok', false),
+      ('importBlocked (hand-edited)', 'importBlocked', null, true),
+      ('failedPending (hand-edited)', 'failedPending', null, true),
+      ('failed (hand-edited)', 'failed', null, true),
+      ('imported (hand-edited)', 'imported', null, false),
+      ('ignored (hand-edited)', 'ignored', null, false),
     ]) {
       test(
-        '$state ${attention ? 'needs attention' : 'changes nothing'}',
+        '$name ${attention ? 'needs attention' : 'changes nothing'}',
         () async {
           final harness = Harness();
           final finished = harness.server.queue.singleWhere(
             (item) => item['trackedDownloadState'] == 'importPending',
           );
-          finished['trackedDownloadState'] = state;
+          if (state != null) finished['trackedDownloadState'] = state;
+          if (status != null) finished['trackedDownloadStatus'] = status;
           harness.server.queue
             ..clear()
             ..add(finished);
@@ -611,7 +615,7 @@ void main() {
       expect((await _list(harness))[1]!.state, ItemState.downloading);
       expect(
         episodes.singleWhere((e) => e.ref.remoteId == 17).state,
-        ItemState.downloaded,
+        ItemState.needsAttention,
       );
       expect(
         episodes.singleWhere((e) => e.ref.remoteId == 19).state,
