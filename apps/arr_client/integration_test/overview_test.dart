@@ -712,7 +712,7 @@ extension on AppHarness {
   Finder inSection(String heading, Finder finder) => find.descendant(
     of: find.ancestor(
       of: find.text(heading),
-      matching: find.byType(SliverList),
+      matching: find.byType(SliverToBoxAdapter),
     ),
     matching: finder,
     skipOffstage: false,

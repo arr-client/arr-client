@@ -42,6 +42,14 @@ EdgeInsetsGeometry _margin(BuildContext context) =>
 
 /// One titled part of Home, as a sliver. The title is a heading for screen
 /// readers, and every row stays a thing of its own to them.
+///
+/// The rows are one box, not a lazy list: what a section lists is short (see
+/// [homeRowLimit]), and a lazy list estimates the size of the rows it has not
+/// built, which it corrects by moving the scroll position when it finds them
+/// otherwise. Sections that change size as they load, fail and are read again,
+/// one after the other in one scroll view, can correct each other until the
+/// viewport gives up with "exceeded its maximum number of layout cycles" (seen
+/// in CI, #194). A box has the size it has, and nothing to correct.
 class HomeSection extends StatelessWidget {
   const HomeSection({required this.title, required this.children, super.key});
 
@@ -49,18 +57,21 @@ class HomeSection extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => SliverList.list(
-    children: [
-      Padding(
-        padding: _margin(context)
-            .add(const EdgeInsets.only(top: 16, bottom: 8)),
-        child: Semantics(
-          header: true,
-          child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+  Widget build(BuildContext context) => SliverToBoxAdapter(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: _margin(context)
+              .add(const EdgeInsets.only(top: 16, bottom: 8)),
+          child: Semantics(
+            header: true,
+            child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+          ),
         ),
-      ),
-      ...children,
-    ],
+        ...children,
+      ],
+    ),
   );
 }
 
