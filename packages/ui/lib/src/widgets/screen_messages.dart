@@ -114,14 +114,25 @@ class _ScreenMessagesState extends State<ScreenMessages> {
     final now = widget.screen();
     if (now == _shown) return;
     _shown = now;
-    // Clearing changes the messenger, which must not happen while building,
-    // when this may be told.
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final messenger = ScaffoldMessenger.maybeOf(context);
-      if (messenger != null) clearScreenMessages(messenger);
-    });
+    // At once, so that what is shown after the change is not taken with it.
+    // While building, which changes the messenger must not, after the frame.
+    final building = switch (SchedulerBinding.instance.schedulerPhase) {
+      SchedulerPhase.persistentCallbacks ||
+      SchedulerPhase.midFrameMicrotasks => true,
+      _ => false,
+    };
+    if (!building) {
+      _clear();
+      return;
+    }
+    SchedulerBinding.instance.addPostFrameCallback((_) => _clear());
     SchedulerBinding.instance.ensureVisualUpdate();
+  }
+
+  void _clear() {
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger != null) clearScreenMessages(messenger);
   }
 
   @override

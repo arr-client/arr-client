@@ -173,4 +173,19 @@ void main() {
 
     expect(find.text('Done'), findsOneWidget);
   });
+
+  testWidgets('a failure shown as the screen changes is not cleared', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app(page()));
+
+    screen.value++;
+    // Before the next frame.
+    server = Completer();
+    await tester.tap(find.text('Monitor'));
+    server.complete(gone);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SnackBar), findsOneWidget);
+  });
 }

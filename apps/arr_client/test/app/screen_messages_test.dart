@@ -77,6 +77,10 @@ void main() {
     await tester.tap(find.text('Services'));
     await tester.pumpAndSettle();
 
+    // The failure is first, so that the lasting message waits behind it: only
+    // clearing the failure and keeping the other lets this one be seen.
+    fail(tester);
+    await tester.pump();
     showLastingSnackBar(
       ScaffoldMessenger.of(tester.element(find.byType(NavigationBar))),
       const SnackBar(content: Text('Service saved')),
@@ -84,7 +88,29 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
+    expect(
+      find.text('This item no longer exists on the server.'),
+      findsNothing,
+    );
     expect(find.text('Service saved'), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  testWidgets('a failure shown as the page is left is not cleared', (
+    tester,
+  ) async {
+    final app = await start(tester);
+    await open(tester, 'More');
+    await tester.tap(find.text('Services'));
+    await tester.pumpAndSettle();
+
+    await tester.pageBack();
+    // Before the next frame: the page has been left, and this is about what
+    // follows.
+    fail(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SnackBar), findsOneWidget);
     await app.stop(tester);
   });
 }
