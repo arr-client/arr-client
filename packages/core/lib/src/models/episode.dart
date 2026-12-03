@@ -23,6 +23,9 @@ final class Episode extends LibraryItem {
     super.parent,
     super.parentTitle,
     this.airDateUtc,
+    this.airDay,
+    this.absoluteEpisodeNumber,
+    this.seriesType = SeriesType.standard,
     this.file,
   });
 
@@ -34,6 +37,18 @@ final class Episode extends LibraryItem {
 
   /// When it airs or aired, UTC.
   final DateTime? airDateUtc;
+
+  /// The day it airs or aired where the network is, as the server names it, so
+  /// the same day wherever the viewer is. Only the date is meaningful.
+  final DateTime? airDay;
+
+  /// The number across the whole series, which a series of type
+  /// [SeriesType.anime] is named by; null where the server gives none.
+  final int? absoluteEpisodeNumber;
+
+  /// How the series numbers its episodes; [SeriesType.standard] where the
+  /// record does not say.
+  final SeriesType seriesType;
 
   /// Whether the server has a file.
   final bool hasFile;

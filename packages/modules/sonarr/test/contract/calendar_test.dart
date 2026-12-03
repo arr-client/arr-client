@@ -110,6 +110,59 @@ void main() {
     });
   }
 
+  group('by the type of the series', () {
+    Future<String> titleOf(
+      String type, {
+      int? absolute,
+      String? airDate = '2026-09-23',
+    }) async {
+      final record = _episode({
+        'absoluteEpisodeNumber': ?absolute,
+        'airDate': airDate,
+      });
+      rename(record, 'Cowboy Bebop', 'Asteroid Blues');
+      record['series'] = {
+        ...record['series']! as Map<String, Object?>,
+        'seriesType': type,
+      };
+      return (await _events(_serving([record]))).single.title;
+    }
+
+    test('an anime episode has its absolute number after the number', () async {
+      expect(
+        await titleOf('anime', absolute: 105),
+        'Cowboy Bebop - S06E02 (#105) - Asteroid Blues',
+      );
+    });
+
+    test('an anime episode without one is as any other', () async {
+      expect(await titleOf('anime'), 'Cowboy Bebop - S06E02 - Asteroid Blues');
+    });
+
+    test('a daily episode is named by the day it aired', () async {
+      expect(
+        await titleOf('daily', airDate: '2026-12-01'),
+        'Cowboy Bebop - 2026-12-01 - Asteroid Blues',
+      );
+    });
+
+    test('a daily episode without a day is as any other', () async {
+      expect(
+        await titleOf('daily', airDate: null),
+        'Cowboy Bebop - S06E02 - Asteroid Blues',
+      );
+    });
+
+    for (final type in ['standard', 'somethingNew']) {
+      test('a $type series is named by season and episode', () async {
+        expect(
+          await titleOf(type, absolute: 105),
+          'Cowboy Bebop - S06E02 - Asteroid Blues',
+        );
+      });
+    }
+  });
+
   test('episodes of one season at one time are told apart', () async {
     final events = await _events(FakeOverview());
 

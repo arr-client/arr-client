@@ -4,6 +4,7 @@ library;
 export 'src/commands/command_follower.dart';
 export 'src/commands/command_progress.dart';
 export 'src/format/date_format.dart';
+export 'src/format/episode_numbering.dart';
 export 'src/format/format_bytes.dart';
 export 'src/format/format_duration.dart';
 export 'src/format/server_text.dart';

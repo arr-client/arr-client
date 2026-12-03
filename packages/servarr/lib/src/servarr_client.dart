@@ -30,7 +30,8 @@ final class ServarrClient with _ServarrActivity, _ServarrManage {
   /// record. [hasMetadataProfiles] says that the service has metadata profiles
   /// beside quality profiles, as those for music and books do.
   /// [correctsLanguages] is false where manual import has no languages to
-  /// correct, as for those two.
+  /// correct, as for those two. [queueQuery] is what else the queue is asked
+  /// for, and [queueEpisode] reads the episode of a queue record.
   ServarrClient(
     this._http, {
     required this._apiPath,
@@ -89,15 +90,25 @@ final class ServarrClient with _ServarrActivity, _ServarrManage {
 
   /// The whole download queue, in the server's order, each entry once.
   /// Downloads the server cannot match are included.
-  ServiceResult<List<QueueItem>> queue() async {
+  ///
+  /// [query] is what else it is asked for, and [episode] reads the episode of
+  /// a record; both are for a service that embeds it.
+  ServiceResult<List<QueueItem>> queue({
+    Map<String, List<String>> query = const {},
+    QueueEpisode? Function(JsonObject record)? episode,
+  }) async {
     // By id: the queue can change between pages, and past its end the server
     // answers with an earlier page again.
     final items = <int, QueueItem>{};
     for (var number = 1; ; number++) {
       final result = await read(
         'queue',
-        (json) => readPage(json, (record) => queueItem(record, refs(record))),
+        (json) => readPage(
+          json,
+          (record) => queueItem(record, refs(record), episode: episode),
+        ),
         query: {
+          ...query,
           'page': ['$number'],
           'pageSize': ['$_queuePageSize'],
           _includeUnknownParameter: ['true'],

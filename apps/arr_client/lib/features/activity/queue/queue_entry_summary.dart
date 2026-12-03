@@ -38,9 +38,23 @@ class QueueEntrySummary extends StatelessWidget {
       ?queueTimeLabel(context, item),
     ];
     final source = [?item.quality?.name, ?item.downloadClient, ?instanceName];
+    // An anime episode by its absolute number, a daily one by its day: what a
+    // release is named by, which the title of the entry may not say.
+    final numbering = switch (item.episode) {
+      final episode? => queueEpisodeNumbering(
+        context,
+        episode,
+        strings.wantedEpisodeNumber(
+          '${episode.seasonNumber}'.padLeft(2, '0'),
+          '${episode.episodeNumber}'.padLeft(2, '0'),
+        ),
+      ),
+      null => null,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (numbering != null) Text(numbering),
         const SizedBox(height: 4),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,

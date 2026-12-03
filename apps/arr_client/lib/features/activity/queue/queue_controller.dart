@@ -357,7 +357,7 @@ final class QueueController extends Notifier<QueueState> {
       Result<List<QueueItem>, ServiceFailure>? result;
       await for (final answer in scope.aggregate(
         CapabilityKind.queue,
-        (provider) => provider.queue(),
+        (provider) => provider.queue(withEpisodes: true),
         where: (instance, _) => instance.instance.id == feed.id,
       )) {
         result = answer.parts.firstOrNull?.result;

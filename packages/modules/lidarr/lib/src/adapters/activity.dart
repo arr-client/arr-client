@@ -17,7 +17,8 @@ final class LidarrQueueAdapter implements QueueProvider {
   final LidarrApi _api;
 
   @override
-  ServiceResult<List<QueueItem>> queue() => _api.queue();
+  ServiceResult<List<QueueItem>> queue({bool withEpisodes = false}) =>
+      _api.queue();
 
   @override
   ServiceResult<void> remove(int queueId, RemoveOptions options) =>

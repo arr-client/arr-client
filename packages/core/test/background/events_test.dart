@@ -103,6 +103,15 @@ void main() {
       expect(await check(), isEmpty);
     });
 
+    test('read the lean queue, without the episodes of its entries', () async {
+      server.download(1, 'Broken', QueueSeverity.error, downloadId: 'a');
+
+      await check();
+
+      expect(server.queueReadsWithEpisodes, isNotEmpty);
+      expect(server.queueReadsWithEpisodes, everyElement(isFalse));
+    });
+
     test('do not repeat a queue failure when the history has it', () async {
       server.download(1, 'Broken', QueueSeverity.error, downloadId: 'a');
       expect(await check(), ['problem Broken']);

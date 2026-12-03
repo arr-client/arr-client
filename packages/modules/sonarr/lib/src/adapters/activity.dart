@@ -17,7 +17,8 @@ final class SonarrQueueAdapter implements QueueProvider {
   final SonarrApi _api;
 
   @override
-  ServiceResult<List<QueueItem>> queue() => _api.queue();
+  ServiceResult<List<QueueItem>> queue({bool withEpisodes = false}) =>
+      withEpisodes ? _api.queueWithEpisodes() : _api.queue();
 
   @override
   ServiceResult<void> remove(int queueId, RemoveOptions options) =>

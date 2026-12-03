@@ -39,6 +39,10 @@ class FakeServer {
 
   final events = <HistoryEvent>[];
   final queue = <QueueItem>[];
+
+  /// How each read of the queue was asked: with the episodes of its entries
+  /// or not.
+  final queueReadsWithEpisodes = <bool>[];
   final issues = <HealthIssue>[];
   final requests = <int, MediaRequest>{};
 
@@ -209,8 +213,10 @@ class _Queue implements QueueProvider {
   final FakeServer server;
 
   @override
-  ServiceResult<List<QueueItem>> queue() =>
-      server._answer(queueRead, () => [...server.queue]);
+  ServiceResult<List<QueueItem>> queue({bool withEpisodes = false}) {
+    server.queueReadsWithEpisodes.add(withEpisodes);
+    return server._answer(queueRead, () => [...server.queue]);
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

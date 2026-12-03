@@ -48,7 +48,7 @@ class EpisodeScreen extends ConsumerWidget {
       target: MediaTarget(item),
       child: DetailPage(
         title: switch (state) {
-          ViewData(:final value) => episodeCode(strings, value),
+          ViewData(:final value) => episodeLabel(context, strings, value),
           ViewLoading() || ViewError() => '',
         },
         onRefresh: refresh,
@@ -116,8 +116,11 @@ class _EpisodeBody extends ConsumerWidget {
                 style: theme.textTheme.headlineSmall,
               ),
             ),
-            Text(episodeCode(strings, episode)),
-            if (episode.airDateUtc case final aired?)
+            Text(episodeLabel(context, strings, episode)),
+            // A daily episode's day is in its label, as the network has it.
+            if (episode.airDateUtc case final aired?
+                when episode.seriesType != SeriesType.daily ||
+                    episode.airDay == null)
               Text(
                 strings.airs(
                   strings.dateAndTime(

@@ -255,7 +255,7 @@ Future<void> _send(
   String accepted(SearchBatch batch) => switch (batch.items) {
     [final item] => strings.wantedSearchAcceptedOne(
       batch.instance.instance.name,
-      wantedItemName(strings, item),
+      wantedItemName(context, strings, item),
     ),
     final items => strings.wantedSearchAccepted(
       batch.instance.instance.name,

@@ -3,6 +3,7 @@ library;
 
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
 
 import '../l10n/generated/sonarr_localizations.dart';
 
@@ -34,6 +35,15 @@ String episodeCode(SonarrLocalizations strings, Episode episode) =>
     episode.seasonNumber == 0
     ? strings.specialCode(episode.episodeNumber)
     : strings.episodeCode(episode.seasonNumber, episode.episodeNumber);
+
+/// Where an episode stands in its series, with what its series names it by: the
+/// absolute number of an anime episode, the air date of a daily one. The season
+/// and episode stay in it.
+String episodeLabel(
+  BuildContext context,
+  SonarrLocalizations strings,
+  Episode episode,
+) => episodeNumbering(context, episode, episodeCode(strings, episode));
 
 /// An episode's title, which the server may not know yet.
 String episodeTitle(SonarrLocalizations strings, Episode episode) =>

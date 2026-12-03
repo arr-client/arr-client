@@ -170,7 +170,14 @@ class WantedHarness {
     state: state,
   );
 
-  Episode episode(String name, int id, {String title = 'Pilot'}) => Episode(
+  Episode episode(
+    String name,
+    int id, {
+    String title = 'Pilot',
+    SeriesType seriesType = SeriesType.standard,
+    int? absolute,
+    DateTime? airDay,
+  }) => Episode(
     ref: ItemRef(instanceId: ids[name]!, kind: MediaKind.episode, remoteId: id),
     title: title,
     sortTitle: '$id',
@@ -186,6 +193,9 @@ class WantedHarness {
     episodeNumber: id,
     hasFile: false,
     airDateUtc: DateTime.utc(2026, 3, 4, 12),
+    seriesType: seriesType,
+    absoluteEpisodeNumber: absolute,
+    airDay: airDay,
   );
 
   Future<void> pump(

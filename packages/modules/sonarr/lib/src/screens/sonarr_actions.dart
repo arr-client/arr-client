@@ -222,7 +222,7 @@ Future<void> deleteEpisodeFile(
   MediaFile file,
 ) async {
   final strings = SonarrLocalizations.of(context);
-  final code = episodeCode(strings, episode);
+  final code = episodeLabel(context, strings, episode);
   final confirmed = await showConfirmDialog(
     context,
     title: strings.deleteFileTitle,

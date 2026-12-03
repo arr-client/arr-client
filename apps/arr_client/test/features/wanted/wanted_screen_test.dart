@@ -167,6 +167,78 @@ void main() {
     await wanted.stop(tester);
   });
 
+  testWidgets('names an anime episode by its absolute number too', (
+    tester,
+  ) async {
+    final wanted = await WantedHarness.start(tester, names: ['Shows']);
+    wanted.server('Shows').missing = [
+      [
+        wanted.episode(
+          'Shows',
+          13,
+          seriesType: SeriesType.anime,
+          absolute: 105,
+        ),
+      ],
+    ];
+    await wanted.pump(tester);
+
+    expect(find.text('S01E13 · absolute 105 · Pilot'), findsOneWidget);
+    expect(_searchButton('The Show S01E13 · absolute 105'), findsOneWidget);
+    await wanted.stop(tester);
+  });
+
+  testWidgets('names a daily episode by the day it aired first', (
+    tester,
+  ) async {
+    final wanted = await WantedHarness.start(tester, names: ['Shows']);
+    wanted.server('Shows').missing = [
+      [
+        wanted.episode(
+          'Shows',
+          136,
+          seriesType: SeriesType.daily,
+          airDay: DateTime.utc(2026, 12, 1),
+        ),
+      ],
+    ];
+    await wanted.pump(tester);
+
+    expect(
+      find.text('Tuesday, December 1, 2026 · S01E136 · Pilot'),
+      findsOneWidget,
+    );
+    expect(
+      _searchButton('The Show Tuesday, December 1, 2026 · S01E136'),
+      findsOneWidget,
+    );
+    // The day is said once: the instant's day, in the viewer's zone, may differ.
+    expect(find.textContaining('Aired '), findsNothing);
+    await wanted.stop(tester);
+  });
+
+  testWidgets(
+    'an episode of a standard series is named by season and episode',
+    (tester) async {
+      final wanted = await WantedHarness.start(tester, names: ['Shows']);
+      wanted.server('Shows').missing = [
+        [
+          // Which a standard series has no use for.
+          wanted.episode(
+            'Shows',
+            3,
+            absolute: 103,
+            airDay: DateTime.utc(2026, 3, 4),
+          ),
+        ],
+      ];
+      await wanted.pump(tester);
+
+      expect(find.text('S01E03 · Pilot'), findsOneWidget);
+      await wanted.stop(tester);
+    },
+  );
+
   testWidgets('searches for the selected items, one command a service', (
     tester,
   ) async {

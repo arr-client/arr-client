@@ -102,6 +102,50 @@ void main() {
     await app.stop(tester);
   });
 
+  testWidgets('names an anime episode by its absolute number and a daily one '
+      'by its day, in the row of its entry', (tester) async {
+    await start(tester, others: ['Shows']);
+    films.items = [entry(1, 'A film')];
+    module.of('Shows').items = [
+      entry(
+        1,
+        '[Group] Anime - 01',
+        episode: const QueueEpisode(
+          seasonNumber: 1,
+          episodeNumber: 13,
+          seriesType: SeriesType.anime,
+          absoluteEpisodeNumber: 1,
+        ),
+      ),
+      entry(
+        2,
+        'Daily.2026.12.01',
+        episode: QueueEpisode(
+          seasonNumber: 31,
+          episodeNumber: 136,
+          seriesType: SeriesType.daily,
+          airDay: DateTime.utc(2026, 12, 1),
+        ),
+      ),
+      entry(
+        3,
+        'Standard.Show.1x02',
+        episode: const QueueEpisode(seasonNumber: 1, episodeNumber: 2),
+      ),
+    ];
+
+    await open(tester);
+
+    expect(find.text('S01E13 · absolute 1'), findsOneWidget);
+    expect(find.text('Tuesday, December 1, 2026 · S31E136'), findsOneWidget);
+    // Nothing is added for a standard series, or an entry with no episode.
+    expect(find.textContaining('S01E02'), findsNothing);
+    expect(find.text('[Group] Anime - 01'), findsOneWidget);
+    // The screen is what asks for the episodes.
+    expect(module.of('Shows').askedWithEpisodes, everyElement(isTrue));
+    await app.stop(tester);
+  });
+
   testWidgets('a row is a button to a screen reader, not a progress bar', (
     tester,
   ) async {

@@ -114,6 +114,38 @@ void main() {
         expect(listed.single.title, titled('Slow Horses', 'S06E01', 'Signals'));
       });
 
+      test('names an anime episode by its absolute number too', () async {
+        final record = _import(8);
+        rename(record, 'Cowboy Bebop', 'Asteroid Blues');
+        (record['episode']! as Map<String, Object?>)['absoluteEpisodeNumber'] =
+            105;
+        record['series'] = {
+          ...record['series']! as Map<String, Object?>,
+          'seriesType': 'anime',
+        };
+
+        final listed = await imports(_serving([record]));
+
+        expect(listed.single.title, contains('S06E01 (#105)'));
+      });
+
+      test('names a daily episode by the day it aired', () async {
+        final record = _import(8);
+        rename(record, 'The Daily Show', 'Carrie Coon');
+        (record['episode']! as Map<String, Object?>)['airDate'] = '2026-12-01';
+        record['series'] = {
+          ...record['series']! as Map<String, Object?>,
+          'seriesType': 'daily',
+        };
+
+        final listed = await imports(_serving([record]));
+
+        expect(
+          listed.single.title,
+          'The Daily Show - 2026-12-01 - Carrie Coon',
+        );
+      });
+
       test('tells the episodes of a pack apart', () async {
         final server = _serving([_import(2), _import(3), _import(4)]);
         for (final record in server.imports) {

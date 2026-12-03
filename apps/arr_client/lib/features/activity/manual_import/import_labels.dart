@@ -2,6 +2,8 @@
 library;
 
 import 'package:core/core.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
 
 import '../../../src/l10n/generated/app_localizations.dart';
 import 'manual_import_controller.dart';
@@ -116,12 +118,23 @@ String? importBookFilesNote(
   _ => null,
 };
 
-String importEpisodeLabel(AppLocalizations strings, Episode episode) =>
-    strings.manualImportEpisode(
+/// An episode as a file is matched to it; an anime episode also by its absolute
+/// number, a daily one by its air date.
+String importEpisodeLabel(
+  BuildContext context,
+  AppLocalizations strings,
+  Episode episode,
+) => strings.manualImportEpisode(
+  episodeNumbering(
+    context,
+    episode,
+    strings.wantedEpisodeNumber(
       '${episode.seasonNumber}'.padLeft(2, '0'),
       '${episode.episodeNumber}'.padLeft(2, '0'),
-      episode.title,
-    );
+    ),
+  ),
+  episode.title,
+);
 
 String importSeasonLabel(AppLocalizations strings, int number) => number == 0
     ? strings.manualImportSpecials
@@ -143,6 +156,7 @@ String importMatchLabel(
 
 /// The episodes of [candidate], one to a line.
 String importEpisodesLabel(
+  BuildContext context,
   AppLocalizations strings,
   ManualImportState state,
   ManualImportCandidate candidate,
@@ -154,7 +168,7 @@ String importEpisodesLabel(
   return [
     for (final id in candidate.episodeIds)
       if (state.episode(series, id) case final episode?)
-        importEpisodeLabel(strings, episode)
+        importEpisodeLabel(context, strings, episode)
       else
         strings.manualImportNameMissing,
   ].join('\n');

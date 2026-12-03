@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:core/core.dart';
 import 'package:servarr/servarr.dart';
 
+import '../models/episode_record.dart';
 import '../models/json_fields.dart';
+import '../models/series_record.dart';
 
 const _apiPath = 'api/v3';
 
@@ -176,6 +178,17 @@ final class SonarrApi {
 
   /// The whole download queue.
   ServiceResult<List<QueueItem>> queue() => _shared.queue();
+
+  /// The queue with the episode and series of each entry, which name an
+  /// episode of an anime or a daily series. The records are far larger (a
+  /// whole series each), so only what shows the numbering asks for it.
+  ServiceResult<List<QueueItem>> queueWithEpisodes() => _shared.queue(
+    query: const {
+      'includeEpisode': ['true'],
+      'includeSeries': ['true'],
+    },
+    episode: _queueEpisode,
+  );
 
   /// The events of a series, or of one of its seasons, newest first.
   ServiceResult<List<HistoryEvent>> seriesHistory(
@@ -380,5 +393,24 @@ ServarrRefs _refs(String instanceId, JsonObject record) {
   return (
     item: ref(MediaKind.episode, 'episodeId'),
     parent: ref(MediaKind.series, 'seriesId'),
+  );
+}
+
+/// The episode of a queue record, where the server embeds it.
+QueueEpisode? _queueEpisode(JsonObject record) {
+  final episode = record['episode'];
+  if (episode is! JsonObject) return null;
+  final season = episode['seasonNumber'];
+  final number = episode['episodeNumber'];
+  if (season is! int || number is! int) return null;
+  return QueueEpisode(
+    seasonNumber: season,
+    episodeNumber: number,
+    seriesType: switch (record['series']) {
+      final JsonObject series => readSeriesType(series['seriesType']),
+      _ => SeriesType.standard,
+    },
+    absoluteEpisodeNumber: optionalPositive(episode, 'absoluteEpisodeNumber'),
+    airDay: episodeAirDay(episode),
   );
 }

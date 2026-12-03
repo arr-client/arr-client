@@ -134,6 +134,7 @@ final class SonarrLibraryAdapter implements LibraryProvider {
         record,
         series: parent,
         seriesTitle: read.title,
+        seriesType: read.seriesType,
         downloading: downloading.contains(record['id']),
         now: now,
       );
@@ -171,14 +172,15 @@ final class SonarrLibraryAdapter implements LibraryProvider {
         item = _cachedSeries(entry);
       } else {
         final record = _decode(entry);
+        // One read on its own has its series embedded.
+        final series = record['series'] is JsonObject
+            ? asObject(record['series'])
+            : await _cachedSeriesRecord(entry.parentRemoteId);
         item = _cachedEpisode(
           entry,
           record,
-          // One read on its own has its series embedded.
-          switch (record['series']) {
-            {'title': final String title} => title,
-            _ => await _cachedTitle(entry.parentRemoteId),
-          },
+          series == null ? null : optionalText(series, 'title'),
+          series == null ? null : readSeriesType(series['seriesType']),
         );
       }
       return Cached(item, fetchedAt: entry.fetchedAt);
@@ -194,10 +196,12 @@ final class SonarrLibraryAdapter implements LibraryProvider {
         parentRemoteId: parent.remoteId,
       );
       if (snapshot == null) return null;
-      final title = await _cachedTitle(parent.remoteId);
+      final series = await _cachedSeriesRecord(parent.remoteId);
+      final title = series == null ? null : optionalText(series, 'title');
+      final type = series == null ? null : readSeriesType(series['seriesType']);
       return Cached([
         for (final entry in snapshot.entries)
-          _cachedEpisode(entry, _decode(entry), title),
+          _cachedEpisode(entry, _decode(entry), title, type),
       ], fetchedAt: snapshot.fetchedAt);
     });
   }
@@ -361,12 +365,14 @@ final class SonarrLibraryAdapter implements LibraryProvider {
     required String? seriesTitle,
     required bool downloading,
     required DateTime now,
+    SeriesType? seriesType,
   }) {
     final episode = readEpisode(
       record,
       ref: _api.episodeRef(requireInt(record, 'id')),
       series: series,
       seriesTitle: seriesTitle,
+      seriesType: seriesType,
       state: episodeState(record, downloading: downloading, now: now),
     );
     return (episode, _entry(episode, record, now: now));
@@ -399,6 +405,7 @@ final class SonarrLibraryAdapter implements LibraryProvider {
     CacheEntry entry,
     JsonObject record,
     String? seriesTitle,
+    SeriesType? seriesType,
   ) => readEpisode(
     record,
     ref: _api.episodeRef(entry.remoteId),
@@ -406,13 +413,15 @@ final class SonarrLibraryAdapter implements LibraryProvider {
       entry.parentRemoteId ?? requireInt(record, 'seriesId'),
     ),
     seriesTitle: seriesTitle,
+    seriesType: seriesType,
     state: entry.state,
   );
 
-  Future<String?> _cachedTitle(int? seriesId) async {
+  /// The cached series [seriesId], as received; null if it is not cached.
+  Future<JsonObject?> _cachedSeriesRecord(int? seriesId) async {
     if (seriesId == null) return null;
     final entry = await _cache.entry(MediaKind.series, seriesId);
-    return entry == null ? null : optionalText(_decode(entry), 'title');
+    return entry == null ? null : _decode(entry);
   }
 
   JsonObject _decode(CacheEntry entry) => asObject(jsonDecode(entry.rawJson));

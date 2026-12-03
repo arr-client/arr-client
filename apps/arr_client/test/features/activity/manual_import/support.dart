@@ -236,7 +236,18 @@ Series show(ItemRef ref, String title) => Series(
   state: ItemState.missing,
 );
 
-Episode episode(ItemRef ref, int season, int number, String title) => Episode(
+Episode episode(
+  ItemRef ref,
+  int season,
+  int number,
+  String title, {
+  SeriesType type = SeriesType.standard,
+  int? absolute,
+  DateTime? airDay,
+}) => Episode(
+  seriesType: type,
+  absoluteEpisodeNumber: absolute,
+  airDay: airDay,
   ref: ref,
   title: title,
   sortTitle: title,

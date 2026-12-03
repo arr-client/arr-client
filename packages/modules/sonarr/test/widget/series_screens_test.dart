@@ -212,6 +212,100 @@ void main() {
     });
   }
 
+  group('numbering by series type', () {
+    // Recorded series 4 is an anime: its episodes 1, 2 and 3 of season 1 are
+    // 2, 3 and 7 by absolute number, aired on 1998-04-03, 04-10 and 04-17.
+    ModuleRoute anime(String path) =>
+        ModuleRoute(instanceId: instanceId, path: 'sonarr/series/4/$path');
+
+    testWidgets('an anime season shows the absolute numbers', (tester) async {
+      final screens = Screens();
+      await screens.open(tester, anime('seasons/1'));
+
+      expect(find.text('Season 1, episode 1 · absolute 2'), findsOneWidget);
+      expect(find.text('Season 1, episode 2 · absolute 3'), findsOneWidget);
+      expect(find.text('Season 1, episode 3 · absolute 7'), findsOneWidget);
+      // The air date stays, in the viewer's zone, so a day either side of it.
+      expect(
+        find.textContaining(RegExp(r'^\w+, April \d+, 1998$')),
+        findsNWidgets(3),
+      );
+    });
+
+    testWidgets('an anime episode shows its absolute number', (tester) async {
+      final screens = Screens();
+      await screens.open(
+        tester,
+        screens.harness.library.detailRoute(episodeRef(794)),
+      );
+
+      // The title of the screen, and below it.
+      expect(find.text('Season 1, episode 3 · absolute 7'), findsNWidgets(2));
+    });
+
+    testWidgets('a daily episode shows one date, the network\'s', (
+      tester,
+    ) async {
+      final screens = Screens();
+      // A read of one episode has its series embedded.
+      final record = byId(screens.server.episodes[4]!, 789);
+      record['series'] = {
+        ...record['series']! as Map<String, Object?>,
+        'seriesType': 'daily',
+      };
+      await screens.open(
+        tester,
+        screens.harness.library.detailRoute(episodeRef(789)),
+      );
+
+      expect(
+        find.text('Friday, April 3, 1998 · Season 1, episode 1'),
+        findsNWidgets(2),
+      );
+      expect(find.textContaining('Air date'), findsNothing);
+    });
+
+    testWidgets('a daily season shows the day each episode aired', (
+      tester,
+    ) async {
+      final screens = Screens();
+      byId(screens.server.series, 4)['seriesType'] = 'daily';
+      await screens.open(tester, anime('seasons/1'));
+
+      expect(
+        find.text('Friday, April 3, 1998 · Season 1, episode 1'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('absolute'), findsNothing);
+      // Said once: the day is not repeated as the air date.
+      expect(find.text('Friday, April 3, 1998'), findsNothing);
+    });
+
+    testWidgets('a standard season shows only season and episode', (
+      tester,
+    ) async {
+      final screens = Screens();
+      await screens.open(tester, _season(1));
+
+      expect(find.textContaining('absolute'), findsNothing);
+      expect(find.textContaining('Season 1, episode'), findsNothing);
+      expect(
+        find.textContaining(RegExp(r'^\w+, September 2[5-7], 1962$')),
+        findsWidgets,
+      );
+    });
+
+    testWidgets('fits a small phone at twice the text size', (tester) async {
+      _smallPhone(tester);
+      final screens = Screens();
+      await screens.open(tester, anime('seasons/1'), textScale: 2);
+
+      await scrollTo(tester, find.textContaining('absolute 2'));
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('absolute 2'), findsOneWidget);
+    });
+  });
+
   testWidgets('season 0 holds the specials', (tester) async {
     final screens = Screens();
     await screens.open(tester, _season(0));

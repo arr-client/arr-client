@@ -147,7 +147,7 @@ class _SeriesBody extends ConsumerWidget {
             onShowAll: () =>
                 unawaited(sources.navigator.openHistory(series.ref)),
             episodeOf: (item) => switch (episodes[item]) {
-              final episode? => episodeCode(strings, episode),
+              final episode? => episodeLabel(context, strings, episode),
               null => null,
             },
           ),

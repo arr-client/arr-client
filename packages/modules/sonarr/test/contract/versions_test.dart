@@ -427,6 +427,18 @@ void main() {
         )).cast<Episode>();
 
         expect(episodes.length, raw.length);
+        // The module reads the absolute number and the type of the series.
+        for (final (index, episode) in episodes.indexed) {
+          expect(episode.seriesType, SeriesType.anime);
+          expect(
+            episode.absoluteEpisodeNumber,
+            raw[index]['absoluteEpisodeNumber'],
+          );
+        }
+        expect(
+          episodes.map((e) => e.absoluteEpisodeNumber).nonNulls,
+          isNotEmpty,
+        );
       });
 
       test('the files of a series', () async {
@@ -468,6 +480,12 @@ void main() {
           final queue = await ok(harness.queue.queue());
 
           expect(queue.length, raw.length);
+          // These recordings were made before the module asked for the
+          // episode and series of queue entries, so they name none: an entry
+          // of a server that sends none is as it was. 4.0.20.3014's queue
+          // recording has them (queue_test.dart). Neither 4.0.0.748 nor
+          // 5.0.0.3041 has been asked with the includes.
+          expect(queue.map((item) => item.episode), everyElement(isNull));
           expect(queue.map((item) => item.id), [for (final r in raw) r['id']]);
           for (final item in queue) {
             expect(item.title, isNotEmpty);
@@ -515,8 +533,10 @@ void main() {
           ),
         );
         expect(events, isNotEmpty);
+        // The show is a daily one: its episodes are named by the day.
         for (final event in events) {
-          expect(event.title, isNotEmpty);
+          expect(event.title, matches(RegExp(r' - 20\d\d-\d\d-\d\d - ')));
+          expect(event.title, isNot(matches(RegExp(r'S\d+E\d+'))));
         }
 
         final recent = await ok(harness.calendar.recentlyAdded());
@@ -527,6 +547,10 @@ void main() {
         final missing = await ok(harness.wanted.missing());
         expect(missing.items, hasLength(3));
         expect(missing.hasMore, isTrue);
+        for (final episode in missing.items.cast<Episode>()) {
+          expect(episode.seriesType, SeriesType.daily);
+          expect(episode.airDay, isNotNull);
+        }
 
         final cutoff = await ok(harness.wanted.cutoffUnmet());
         expect(cutoff.items, isEmpty);

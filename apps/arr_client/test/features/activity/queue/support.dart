@@ -29,12 +29,16 @@ class FakeQueue implements QueueProvider {
   /// How often the queue was read.
   var reads = 0;
 
+  /// How each read was asked: with the episodes of the entries or not.
+  final askedWithEpisodes = <bool>[];
+
   /// What was sent, in order.
   final writes = <String>[];
 
   @override
-  ServiceResult<List<QueueItem>> queue() async {
+  ServiceResult<List<QueueItem>> queue({bool withEpisodes = false}) async {
     reads++;
+    askedWithEpisodes.add(withEpisodes);
     await readGate?.future;
     return switch (failure) {
       final failure? => Err(failure),
@@ -181,6 +185,7 @@ QueueItem entry(
   bool needsManualImport = false,
   ItemRef? parent,
   ItemRef? itemRef,
+  QueueEpisode? episode,
 }) {
   final delayed = status == QueueStatus.delayed;
   return QueueItem(
@@ -204,6 +209,7 @@ QueueItem entry(
     needsManualImport: needsManualImport,
     parent: parent,
     itemRef: itemRef,
+    episode: episode,
   );
 }
 

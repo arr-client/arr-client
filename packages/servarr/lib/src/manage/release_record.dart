@@ -31,4 +31,25 @@ Release releaseRecord(JsonObject record, Map<String, int> target) => Release(
   rawJson: record,
   searchTarget: target,
   downloadAllowed: record['downloadAllowed'] != false,
+  numbering: _numbering(record),
 );
+
+/// The numbers a release parsed to; only where it has absolute ones, which is
+/// what a Sonarr release of an anime series is named by.
+ReleaseNumbering? _numbering(JsonObject record) {
+  List<int> numbers(String field) => [
+    if (record[field] case final List<Object?> values)
+      ...values.whereType<int>(),
+  ];
+  final absolute = numbers('absoluteEpisodeNumbers');
+  if (absolute.isEmpty) return null;
+  return ReleaseNumbering(
+    absoluteEpisodeNumbers: absolute,
+    seasonNumber: switch (record['seasonNumber']) {
+      final int number when number >= 0 => number,
+      _ => null,
+    },
+    episodeNumbers: numbers('episodeNumbers'),
+    fullSeason: record['fullSeason'] == true,
+  );
+}

@@ -26,7 +26,9 @@ Future<void> confirmImport(
       importMatchLabel(strings, state, candidate),
       ...switch (state.kind) {
         ImportKind.movie => const <String>[],
-        ImportKind.series => [importEpisodesLabel(strings, state, candidate)],
+        ImportKind.series => [
+          importEpisodesLabel(context, strings, state, candidate),
+        ],
         ImportKind.music => [
           importChildLabel(strings, state, candidate),
           strings.manualImportReleaseLine(

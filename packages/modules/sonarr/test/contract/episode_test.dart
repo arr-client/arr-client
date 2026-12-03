@@ -333,4 +333,90 @@ void main() {
       expect(cached!.value, hasLength(_all.length - 1));
     });
   });
+
+  // Recorded series 4 is an anime: its episodes 789, 790 and 794 are 1.1, 1.2
+  // and 1.3, and the absolute numbers 2, 3 and 7.
+  group('numbering by series type', () {
+    test('an anime episode has its absolute number', () async {
+      final harness = Harness();
+      // As the list of a series gives them, without the series.
+      for (final record in harness.server.episodes[4]!) {
+        record.remove('series');
+      }
+
+      final episodes = (await ok(harness.library.children(seriesRef(4))))
+          .cast<Episode>();
+
+      expect(episodes.map((e) => e.absoluteEpisodeNumber), [2, 3, 7]);
+      expect(episodes.map((e) => e.seriesType), everyElement(SeriesType.anime));
+      expect(episodes.map((e) => e.episodeNumber), [1, 2, 3]);
+    });
+
+    test('is from the series, with no request of its own', () async {
+      final harness = Harness();
+
+      await ok(harness.library.children(seriesRef(4)));
+
+      final episodes = harness.server.requests
+          .where((r) => r.path == 'api/v3/episode')
+          .toList();
+      expect(episodes, hasLength(1));
+    });
+
+    test('an episode of another type has none to show', () async {
+      final episode = (await _children(Harness()))[13]!;
+
+      expect(episode.seriesType, SeriesType.standard);
+    });
+
+    test('a daily episode has the day it aired', () async {
+      final harness = Harness();
+      byId(harness.server.series, 1)['seriesType'] = 'daily';
+
+      final episode = (await _children(harness))[13]!;
+
+      expect(episode.seriesType, SeriesType.daily);
+      expect(episode.airDay, DateTime.utc(1962, 9, 26));
+      expect(episode.airDay!.isUtc, isTrue);
+    });
+
+    test('an episode without a number or a day has none', () async {
+      final harness = Harness();
+      final special = (await _children(harness))[1]!;
+
+      expect(special.absoluteEpisodeNumber, isNull);
+      expect(special.airDay, isNull);
+    });
+
+    test('is kept in the cache, from the series', () async {
+      final harness = Harness();
+      await ok(harness.library.children(seriesRef(4)));
+
+      final cached = (await ok(harness.library.cachedChildren(seriesRef(4))))!
+          .value
+          .cast<Episode>();
+      final one = (await ok(harness.library.cachedItem(episodeRef(794))))!;
+
+      expect(cached.map((e) => e.absoluteEpisodeNumber), [2, 3, 7]);
+      expect(cached.map((e) => e.seriesType), everyElement(SeriesType.anime));
+      expect((one.value as Episode).absoluteEpisodeNumber, 7);
+      expect((one.value as Episode).seriesType, SeriesType.anime);
+    });
+
+    test(
+      'of one episode read on its own is from its embedded series',
+      () async {
+        final harness = Harness();
+        byId(harness.server.episodes[4]!, 794)['series'] = {
+          ...byId(harness.server.episodes[4]!, 794)['series']! as Map,
+          'seriesType': 'daily',
+        };
+
+        final one = await ok(harness.library.item(episodeRef(794)));
+
+        expect((one as Episode).seriesType, SeriesType.daily);
+        expect(one.absoluteEpisodeNumber, 7);
+      },
+    );
+  });
 }

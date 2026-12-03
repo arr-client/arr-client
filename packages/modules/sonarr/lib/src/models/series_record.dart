@@ -85,9 +85,7 @@ Series readSeries(JsonObject record, ItemRef ref, ItemState state) {
       null => null,
     },
     certification: optionalText(record, 'certification'),
-    seriesType:
-        SeriesType.values.asNameMap()[record['seriesType']] ??
-        SeriesType.unknown,
+    seriesType: readSeriesType(record['seriesType']),
     seasonFolder: record['seasonFolder'] == true,
     status:
         SeriesStatus.values.asNameMap()[record['status']] ??
@@ -134,3 +132,7 @@ Season _season(JsonObject record) {
     totalEpisodeCount: count('totalEpisodeCount'),
   );
 }
+
+/// The type a series names by [word], `standard`, `daily` or `anime`.
+SeriesType readSeriesType(Object? word) =>
+    SeriesType.values.asNameMap()[word] ?? SeriesType.unknown;

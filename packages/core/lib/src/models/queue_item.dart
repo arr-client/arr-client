@@ -1,6 +1,7 @@
 import 'download_protocol.dart';
 import 'item_ref.dart';
 import 'quality.dart';
+import 'queue_episode.dart';
 import 'queue_severity.dart';
 import 'queue_status.dart';
 import 'tracked_state.dart';
@@ -25,6 +26,7 @@ final class QueueItem {
     this.downloadClient,
     this.messages = const [],
     this.needsManualImport = false,
+    this.episode,
   }) : assert(progress >= 0 && progress <= 1, 'progress is from 0 to 1');
 
   /// [progress] for a download of [size] bytes with [sizeLeft] still to come.
@@ -83,4 +85,8 @@ final class QueueItem {
 
   /// Whether it waits for a manual import.
   final bool needsManualImport;
+
+  /// The episode the entry is for, where the service says so, which only
+  /// Sonarr does and only when asked to.
+  final QueueEpisode? episode;
 }

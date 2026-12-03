@@ -1,6 +1,7 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../format/episode_numbering.dart';
 import '../format/format_bytes.dart';
 import '../format/format_duration.dart';
 import '../l10n/generated/ui_localizations.dart';
@@ -70,6 +71,7 @@ class ReleaseRow extends StatelessWidget {
         strings.releaseAge(
           formatDuration(context, Duration(minutes: (age * 60).round())),
         ),
+      releaseNumberingText(context, release),
       if (releaseQualityName(release) case final name?)
         strings.releaseQuality(name),
       if (languages.isNotEmpty) strings.releaseLanguages(languages.join(', ')),
