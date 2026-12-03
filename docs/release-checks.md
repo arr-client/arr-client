@@ -242,14 +242,21 @@ What ran, in widget tests (`packages/ui/lib/testing/accessibility.dart`), and no
   end). `expectAccessible` runs them on what is shown and, as the app follows the platform's
   brightness, in the other theme too (the test flips the platform brightness and back). A control
   that Flutter's tap target guideline reports as small only because it is partly scrolled out of
-  sight is not counted: it counts when the widget itself is under 48 dp. A test of the helper
-  adds a bad control above and below the fold and a failure in the dark theme only.
+  sight is not counted: it counts when the widget itself is under 48 dp. Flutter's guideline also
+  looks away from a control that touches the edge of the window or of a list, such as an
+  edge-to-edge row, so the helper checks the size of the widget of every labelled tappable node
+  itself (the biggest widget carrying the label; a hit area bigger than the widget is not told
+  apart). A scroll that does not reach the end of the screen within `pages` drags (40 by default)
+  fails instead of passing. A run in the other theme fails if the theme did not change (a forced
+  theme mode, or no dark theme). Tests of the helper cover a bad control above and below the
+  fold, an edge-to-edge row of 20 dp, the page cap, a failure in the dark theme only and a theme
+  that does not follow the platform.
 - Sonarr module screens, at 200% text on a 320 dp window and at normal text on a 412 dp window, in
   the light and the dark theme, at every scroll position: series, season, specials, episode with
   and without a file, the menu of a series, saved data while offline, a failure with nothing
   saved, an item gone, over the 4.0.20.3014 fixtures. At 200% on 320 dp also: those screens with a
   series and episode title of 90 characters, one long word, Japanese, Arabic and Cyrillic; and,
-  over the 5.0.0.3041 fixtures (copied from the branch of #197, the same files), the anime
+  over the 5.0.0.3041 fixtures (recorded for #197), the anime
   series and the standard series with a file, their season 1, and three episodes
   (`packages/modules/sonarr/test/widget/accessibility_test.dart`). The 5.0 fixtures were not used
   beyond series, season and episode screens.
