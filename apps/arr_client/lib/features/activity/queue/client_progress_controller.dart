@@ -289,7 +289,9 @@ final class ClientProgressController extends Notifier<ClientProgressState> {
           torrents: feed.torrents,
           failure:
               feed.failure ??
-              (feed.instance.instance.authFailed ? const AuthFailed() : null),
+              (feed.instance.instance.authFailed
+                  ? feed.instance.instance.authFailure
+                  : null),
         ),
   ]);
 }

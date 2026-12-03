@@ -219,7 +219,9 @@ final class InstanceHttpClient implements ServiceHttpClient {
       if (rejected == failure is AuthFailed) return result;
       return Err(
         HttpError(
-          rejected ? const AuthFailed() : const Forbidden(),
+          rejected
+              ? AuthFailed(authKind: settings.authKind)
+              : const Forbidden(),
           response: response,
         ),
       );
@@ -401,12 +403,12 @@ final class InstanceHttpClient implements ServiceHttpClient {
     final status
         when settings.authKind == AuthKind.apiKey &&
             status == _apiKeyHeader?.rejectionStatus =>
-      const AuthFailed(),
+      AuthFailed(authKind: settings.authKind),
     >= 200 && < 300 => _isWebPage(response) ? const ProxyInterception() : null,
     // ASP.NET Core's host filtering, which the Servarr services run on.
     400 when response.text.contains('Invalid Hostname') => const HostRejected(),
     400 || 422 => Validation(_messages(response, settings.credential)),
-    401 => const AuthFailed(),
+    401 => AuthFailed(authKind: settings.authKind),
     403 => const Forbidden(),
     404 => const NotFound(),
     409 => const Conflict(),

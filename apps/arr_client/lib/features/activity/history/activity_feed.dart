@@ -274,7 +274,7 @@ abstract class ActivityFeed<T> extends Notifier<FeedState<T>> {
     if (!ref.mounted) return null;
     final active = feed.instance;
     final log = ref.read(appServicesProvider).log;
-    if (active.instance.authFailed) return const Err(AuthFailed());
+    if (active.instance.authFailed) return Err(active.instance.authFailure);
     try {
       final provider = active.capability(CapabilityKind.history);
       if (provider == null) return null;

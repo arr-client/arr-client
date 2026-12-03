@@ -76,7 +76,7 @@ final class ReleaseSearchController extends Notifier<ReleaseSearchState> {
     );
     Result<List<Release>, ServiceFailure> result;
     if (active.instance.authFailed) {
-      result = const Err(AuthFailed());
+      result = Err(active.instance.authFailure);
     } else {
       try {
         result = await provider.releases(key.target);

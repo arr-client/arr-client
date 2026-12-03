@@ -78,9 +78,21 @@
   "@failureCertificateChanged": {
     "description": "Error: changed certificate."
   },
-  "failureAuth": "The sign-in was rejected. Check the token or login in the connection settings.",
+  "failureAuth": "The sign-in was rejected. Edit the service to check how it signs in.",
   "@failureAuth": {
-    "description": "Error: wrong token or login."
+    "description": "Error: credentials rejected, kind not known."
+  },
+  "failureAuthApiKey": "The API key was rejected. Edit the service to correct the API key.",
+  "@failureAuthApiKey": {
+    "description": "Error: wrong API key."
+  },
+  "failureAuthUserPassword": "The user name or password was rejected. Edit the service to correct the sign-in.",
+  "@failureAuthUserPassword": {
+    "description": "Error: wrong user name or password."
+  },
+  "failureAuthAccount": "The media server account was rejected. Edit the service to correct the sign-in.",
+  "@failureAuthAccount": {
+    "description": "Error: media server account refused."
   },
   "failureForbidden": "The server does not allow this account to do that. Check its permissions on the server.",
   "@failureForbidden": {

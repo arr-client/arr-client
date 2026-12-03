@@ -346,7 +346,7 @@ final class QueueController extends Notifier<QueueState> {
     while (!_disposed && identical(_feeds[feed.id], feed)) {
       feed.timer?.cancel();
       if (feed.instance.instance.authFailed) {
-        feed.failure = const AuthFailed();
+        feed.failure = feed.instance.instance.authFailure;
         _publish();
         return;
       }

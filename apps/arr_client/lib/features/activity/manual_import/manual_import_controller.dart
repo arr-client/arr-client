@@ -781,7 +781,7 @@ final class ManualImportController extends Notifier<ManualImportState> {
     final log = ref.read(appServicesProvider).log;
     Result<T, ServiceFailure> result;
     if (active.instance.authFailed) {
-      result = Err<T, ServiceFailure>(const AuthFailed());
+      result = Err<T, ServiceFailure>(active.instance.authFailure);
     } else {
       try {
         result = await read(provider);

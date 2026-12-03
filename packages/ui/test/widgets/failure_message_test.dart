@@ -59,4 +59,22 @@ void main() {
     );
     expect(message(const ServerError(statusCode: 503)), contains('error 503.'));
   });
+
+  testWidgets('a rejected credential names what the service uses', (
+    tester,
+  ) async {
+    await tester.pumpWidget(testApp(const SizedBox()));
+    final context = tester.element(find.byType(SizedBox));
+    String message(AuthKind? kind) =>
+        failureMessage(context, AuthFailed(authKind: kind));
+
+    expect(message(AuthKind.apiKey), contains('API key'));
+    expect(message(AuthKind.apiKey), isNot(contains('token')));
+    expect(message(AuthKind.userPassword), contains('user name or password'));
+    expect(message(AuthKind.mediaServerAccount), contains('account'));
+    for (final kind in [...AuthKind.values, null]) {
+      expect(message(kind), contains('Edit the service'));
+      expect(message(kind), isNot(contains('token or login')));
+    }
+  });
 }

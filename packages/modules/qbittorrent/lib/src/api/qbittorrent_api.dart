@@ -37,12 +37,13 @@ final class QbittorrentApi {
     final status = error.response?.statusCode;
     return switch (error.failure) {
       // A refused host name looks the same as a refused credential.
-      AuthFailed() when status == 401 => const AuthFailed(
+      AuthFailed() when status == 401 => AuthFailed(
         hint: unauthorizedHint,
+        authKind: _context.instance.authKind,
       ),
       // How a wrong API key is refused. The core client reports it so itself.
       Forbidden() when _context.instance.authKind == AuthKind.apiKey =>
-        const AuthFailed(),
+        const AuthFailed(authKind: AuthKind.apiKey),
       // Includes a rejected sign-in, which the session reports with no
       // response and with the handler's hint.
       final failure => failure,

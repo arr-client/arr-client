@@ -1,3 +1,4 @@
+import '../instances/auth_kind.dart';
 import '../network/certificate_info.dart';
 import 'localized_text.dart';
 
@@ -45,10 +46,18 @@ final class CertificateChanged extends ServiceFailure {
 /// The token or login was rejected.
 final class AuthFailed extends ServiceFailure {
   /// Creates an [AuthFailed].
-  const AuthFailed({this.hint});
+  const AuthFailed({this.hint, this.authKind});
 
   /// A possible cause the module wants shown, where the server does not say.
   final LocalizedText? hint;
+
+  /// What the service's credential is, so that the message names it. Null where
+  /// the failure was made without the service at hand.
+  final AuthKind? authKind;
+
+  /// This, naming [kind] unless it already names one.
+  AuthFailed named(AuthKind kind) =>
+      authKind == null ? AuthFailed(hint: hint, authKind: kind) : this;
 }
 
 /// The server accepted the identity but refused this to it.

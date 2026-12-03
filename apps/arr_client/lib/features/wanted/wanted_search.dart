@@ -336,7 +336,7 @@ class _ReadingAllState extends ConsumerState<_ReadingAll> {
     // There is no dialog to close until it has been built.
     await null;
     final result = instance.instance.authFailed
-        ? const Err<WantedPages, ServiceFailure>(AuthFailed())
+        ? Err<WantedPages, ServiceFailure>(instance.instance.authFailure)
         : provider == null
         ? null
         : await readWantedPages(

@@ -262,7 +262,7 @@ class WantedController extends Notifier<List<WantedList>?> {
     );
     final loaded = before.read?.pages ?? 0;
     final result = active.instance.authFailed
-        ? const Err<WantedPages, ServiceFailure>(AuthFailed())
+        ? Err<WantedPages, ServiceFailure>(active.instance.authFailure)
         : await readWantedPages(
             provider,
             kind,

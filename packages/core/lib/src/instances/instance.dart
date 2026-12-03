@@ -1,3 +1,4 @@
+import '../module/service_failure.dart';
 import 'auth_kind.dart';
 import 'instance_link.dart';
 import 'probe_snapshot.dart';
@@ -45,6 +46,9 @@ final class Instance {
 
   /// Set by a rejected token or login; blocks automatic authenticated requests.
   final bool authFailed;
+
+  /// The failure of a request that [authFailed] stops, naming [authKind].
+  AuthFailed get authFailure => AuthFailed(authKind: authKind);
 
   /// SHA-256 of an accepted self-signed leaf certificate.
   final String? certPin;

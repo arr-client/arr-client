@@ -204,7 +204,7 @@ final class InstanceSession implements ServiceHttpClient, SessionAuthenticator {
   Future<Result<InstanceAccess, ServiceFailure>> _access() async {
     if (_unrecorded case final rejected?) {
       await _reject(rejected);
-      return const Err(AuthFailed());
+      return Err(AuthFailed(authKind: rejected.instance.authKind));
     }
     final InstanceAccess? found;
     try {
@@ -214,7 +214,9 @@ final class InstanceSession implements ServiceHttpClient, SessionAuthenticator {
       return const Err(Unreachable());
     }
     if (found == null) return const Err(Unreachable());
-    if (found.instance.authFailed) return const Err(AuthFailed());
+    if (found.instance.authFailed) {
+      return Err(AuthFailed(authKind: found.instance.authKind));
+    }
     return Ok(found);
   }
 
@@ -320,7 +322,7 @@ final class InstanceSession implements ServiceHttpClient, SessionAuthenticator {
     final credential = withSession(used.credential ?? const Credential(), null);
     // Nothing to try, for example after the platform erased what was stored.
     if (credential.username == null && credential.password == null) {
-      return const Err(AuthFailed());
+      return Err(AuthFailed(authKind: used.instance.authKind));
     }
     // The password must not be sent at the rate of polling. [login] has
     // forgotten the failure, so this never holds back the user.
@@ -377,7 +379,10 @@ final class InstanceSession implements ServiceHttpClient, SessionAuthenticator {
     switch (answer) {
       case Err(:final error):
         // Before the sign-in ends, so that nothing waiting for it tries again.
-        if (error is AuthFailed) await _reject(used);
+        if (error is AuthFailed) {
+          await _reject(used);
+          return Err(error.named(used.instance.authKind));
+        }
         return Err(error);
       case Ok(value: final session):
         if (session.isEmpty) return const Err(MalformedResponse());
