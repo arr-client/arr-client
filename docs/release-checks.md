@@ -231,6 +231,33 @@ Not run there: season and episode screens, monitoring switches, refresh, rescan,
 queue, history, blocklist, manual import, interactive search, grab, calendar, wanted, health,
 notifications, subtitles, and any failure case.
 
+### Widget-level accessibility checks on the Sonarr screens (T159, Sonarr part)
+
+What ran, in widget tests (`packages/ui/lib/testing/accessibility.dart`), and nothing else:
+
+- The checks: no layout error after scrolling a screen to its end; Flutter's
+  `androidTapTargetGuideline` (48 dp), `labeledTapTargetGuideline` and `textContrastGuideline`; and
+  that no coloured icon stands without a word, a label or a tooltip (state lines, status chips).
+- Sonarr module screens, over the 4.0.20.3014 fixtures, at 200% text on a 320 dp window and at
+  normal text on a 412 dp window, in the light and the dark theme: series, season, specials,
+  episode with and without a file, the menu of a series, saved data while offline, a failure with
+  nothing saved, an item gone (`packages/modules/sonarr/test/widget/accessibility_test.dart`).
+- The screens the app shares between services, with fake modules that answer with series, shows
+  and episodes (the module's fake cannot be imported into the app's tests): library list, grid,
+  selection and filters, add, search, calendar, wanted, queue, history, blocklist, item history,
+  manual import, interactive search with its confirmation and filters, the Bazarr subtitles block
+  and the download progress block on an item, instances and notification settings. The same checks
+  ran in the existing 200% tests of those screens in the light theme. Once, by hand, the whole
+  app test suite ran with the dark theme forced; no guideline failed (the suite's own checks of the
+  theme did).
+- Not run: 5.0 fixtures (there are none; the checks ran on 4.0.20.3014 data only), any text scale
+  other than 2.0, any width but 320 and 412 dp for the module screens.
+
+These checks do not show how TalkBack reads a screen. **Needs a person with TalkBack**, on a
+Sonarr instance: the reading order of every screen above, where the focus goes after a dialog, a
+sheet or the menu closes, and what is announced when a task finishes; also the screens above at
+200% on a device, which a widget test's fonts do not stand for.
+
 ### Where the real servers differ from the fakes and fixtures
 
 - The fixtures are all from 4.0.20.3014 ([#186](https://github.com/arr-client/arr-client/issues/186)).
@@ -270,6 +297,7 @@ notifications, subtitles, and any failure case.
   an HTTPS service that was saved, an expired or changed certificate, and a publicly trusted one.
 - A physical device, other Android versions than 16 (the earlier gate used 17), the arm64 APK, and
   200% text or TalkBack on the screens named in "Not verified" above (season, episodes, add sheet).
+  Widget-level guideline checks at 200% ran on them, see above; they are not a run with TalkBack.
 - Time zones other than GMT and America/Los_Angeles, and a daily series' date as a person reads it.
 - Concurrent edits (two phones), and Sonarr under load or with a database that is being locked.
 
