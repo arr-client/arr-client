@@ -177,7 +177,7 @@ void main() {
         'grabbed': HistoryEventType.grabbed,
         'downloadFolderImported': HistoryEventType.imported,
         'downloadFailed': HistoryEventType.failed,
-        'downloadIgnored': HistoryEventType.other,
+        'downloadIgnored': HistoryEventType.ignored,
         'unknown': HistoryEventType.other,
         'someFutureEvent': HistoryEventType.other,
         if (service == radarr) ...{

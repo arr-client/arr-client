@@ -94,7 +94,7 @@ void main() {
   test('maps the other event types', () async {
     for (final (wire, expected) in [
       ('movieFolderImported', HistoryEventType.imported),
-      ('downloadIgnored', HistoryEventType.other),
+      ('downloadIgnored', HistoryEventType.ignored),
       ('unknown', HistoryEventType.other),
       ('someFutureEvent', HistoryEventType.other),
     ]) {

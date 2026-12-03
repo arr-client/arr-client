@@ -56,6 +56,10 @@ class HistoryEventTile extends StatelessWidget {
         strings.historyDeleted,
         Icons.delete_outline,
       ),
+      HistoryEventType.ignored => (
+        strings.historyIgnored,
+        Icons.do_not_disturb_on_outlined,
+      ),
       HistoryEventType.other => (strings.historyOther, Icons.history),
     };
     // Only the values the user has a name for; the rest are the server's

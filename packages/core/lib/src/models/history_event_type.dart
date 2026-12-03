@@ -15,6 +15,9 @@ enum HistoryEventType {
   /// Files were deleted.
   deleted,
 
+  /// A download was ignored, for example removed from the queue.
+  ignored,
+
   /// Anything else.
   other,
 }

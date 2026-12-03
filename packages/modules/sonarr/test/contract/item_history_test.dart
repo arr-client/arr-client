@@ -47,7 +47,7 @@ void main() {
   // The rest of Sonarr's event types, which the recording does not hold.
   for (final (name, type) in [
     ('seriesFolderImported', HistoryEventType.imported),
-    ('downloadIgnored', HistoryEventType.other),
+    ('downloadIgnored', HistoryEventType.ignored),
     ('unknown', HistoryEventType.other),
     ('somethingNew', HistoryEventType.other),
   ]) {

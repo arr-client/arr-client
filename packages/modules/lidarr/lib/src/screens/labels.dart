@@ -95,5 +95,9 @@ String trackLength(LidarrLocalizations strings, Duration duration) {
     label: strings.eventDeleted,
     icon: Icons.delete_outline,
   ),
+  HistoryEventType.ignored => (
+    label: strings.eventIgnored,
+    icon: Icons.do_not_disturb_on_outlined,
+  ),
   HistoryEventType.other => (label: strings.eventOther, icon: Icons.history),
 };
