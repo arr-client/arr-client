@@ -29,10 +29,10 @@ class IntegrationShardTest(unittest.TestCase):
         def flutter(command, **_):
             self.commands.append(command)
             ran.append(command[-1])
-            return int(command[-1] in failing)
+            return int(command[-1] in failing), None
 
         with (
-            mock.patch("integration_host.run", flutter),
+            mock.patch("integration_host.run_file", flutter),
             mock.patch.dict(os.environ, env or {}, clear=True),
             contextlib.redirect_stdout(io.StringIO()),
         ):
@@ -93,12 +93,12 @@ class IntegrationShardTest(unittest.TestCase):
             seconds = took.get(file, 10)
             if seconds is None:  # hangs
                 now[0] += kwargs["timeout"]
-                return 1
+                return 1, None
             now[0] += seconds
-            return 0
+            return 0, None
 
         out = io.StringIO()
-        with mock.patch("integration_host.run", flutter), contextlib.redirect_stdout(out):
+        with mock.patch("integration_host.run_file", flutter), contextlib.redirect_stdout(out):
             status = integration_shard.main(["0", str(total)], self.app, weights, deadline, lambda: now[0])
         return status, out.getvalue(), timeouts
 
@@ -145,6 +145,114 @@ class IntegrationShardTest(unittest.TestCase):
         self.assertEqual(self.commands[0][:-1], flutter)
         self.run_shard(0, len(self.tests), env={"ANDROID_SERIAL": "emulator-5554"})
         self.assertEqual(self.commands[0][:-1], [*flutter, "-d", "emulator-5554"])
+
+    def run_scripted(self, script, deadline=100000, env=None):
+        """Runs shard 0 of 1 where the nth run of a file gives script[file][n] as (status, reason).
+        The status, the output, the files run in order, and the resets."""
+        runs = []
+        resets = []
+        calls = {}
+
+        class Device:
+            def reset(self):
+                resets.append(len(runs))
+
+        def flutter(command, **_):
+            file = command[-1]
+            runs.append(file)
+            n = calls[file] = calls.get(file, -1) + 1
+            return script.get(file, [(0, None)])[n]
+
+        out = io.StringIO()
+        with mock.patch("integration_host.run_file", flutter), contextlib.redirect_stdout(out):
+            status = integration_shard.main(
+                ["0", "1"], self.app, {}, deadline, lambda: 0.0, Device(), env if env is not None else {}
+            )
+        return status, out.getvalue(), runs, resets
+
+    def test_a_file_that_failed_for_the_infrastructure_is_run_once_more_and_the_retry_is_shown(self):
+        a = self.tests[0]
+        status, out, runs, resets = self.run_scripted({a: [(1, "the device is offline"), (0, None)]})
+        self.assertEqual(status, 0)
+        self.assertEqual(runs.count(a), 2)
+        self.assertEqual(sorted(set(runs)), sorted(self.tests))
+        self.assertEqual(resets, [1])
+        self.assertIn(f"::warning::Retrying {a} once: the device is offline", out)
+        self.assertIn(f"Retried for the infrastructure: {a} (passed): the device is offline", out)
+        self.assertNotIn("Failed:", out)
+
+    def test_a_file_that_fails_again_after_the_retry_fails_the_shard_by_name_and_is_not_run_a_third_time(self):
+        a = self.tests[0]
+        status, out, runs, _ = self.run_scripted({a: [(1, "no device"), (1, "no device")]})
+        self.assertEqual(status, 1)
+        self.assertEqual(runs.count(a), 2)
+        self.assertIn(f"Retried for the infrastructure: {a} (failed again)", out)
+        self.assertIn(f"Failed: {a}", out)
+        self.assertIn(f"Failed: {a}. Not run: none.", out)
+
+    def test_a_real_failure_is_never_run_again(self):
+        a = self.tests[0]
+        status, out, runs, resets = self.run_scripted({a: [(1, None), (0, None)]})
+        self.assertEqual(status, 1)
+        self.assertEqual(runs.count(a), 1)
+        self.assertEqual(resets, [])
+        self.assertIn(f"Failed: {a}", out)
+        self.assertNotIn("Retried", out)
+
+    def test_a_retry_that_fails_for_a_real_reason_fails_the_shard(self):
+        a = self.tests[0]
+        status, out, runs, _ = self.run_scripted({a: [(1, "no device"), (1, None)]})
+        self.assertEqual(status, 1)
+        self.assertEqual(runs.count(a), 2)
+        self.assertIn(f"Failed: {a}", out)
+
+    def test_nothing_is_retried_without_the_time_for_it(self):
+        a = self.tests[0]
+        status, out, runs, _ = self.run_scripted(
+            {a: [(1, "no device"), (0, None)]}, deadline=integration_shard.MIN_RETRY - 1
+        )
+        self.assertEqual(status, 1)
+        self.assertEqual(runs.count(a), 1)
+        self.assertNotIn("to retry", out)
+        self.assertIn(f"Not retried: {a}", out)
+
+    def test_a_device_left_stuck_is_reset_before_the_next_file(self):
+        a, b = self.tests[0], self.tests[1]
+        status, out, runs, resets = self.run_scripted({a: [(1, "no device"), (1, "no device")]})
+        self.assertEqual(status, 1)
+        # Once for the retry, once before the next file; none before the files after that.
+        self.assertEqual(resets, [1, 2])
+        self.assertEqual(runs[:3], [a, a, b])
+
+    def test_a_device_that_cannot_be_reset_means_no_retry(self):
+        a = self.tests[0]
+        flutter_runs = []
+
+        class Broken:
+            def reset(self):
+                raise integration_shard.integration_host.HostError("gone")
+
+        def flutter(command, **_):
+            flutter_runs.append(command[-1])
+            return (1, "no device") if command[-1] == a else (0, None)
+
+        out = io.StringIO()
+        with mock.patch("integration_host.run_file", flutter), contextlib.redirect_stdout(out):
+            status = integration_shard.main(["0", "1"], self.app, {}, 100000, lambda: 0.0, Broken(), {})
+        self.assertEqual(status, 1)
+        self.assertEqual(flutter_runs.count(a), 1)
+        self.assertIn("The device could not be reset: gone", out.getvalue())
+
+    def test_retries_are_listed_in_the_job_summary(self):
+        a = self.tests[0]
+        with tempfile.TemporaryDirectory() as directory:
+            summary = pathlib.Path(directory) / "summary.md"
+            status, _, _, _ = self.run_scripted(
+                {a: [(1, "the device is offline"), (0, None)]}, env={"GITHUB_STEP_SUMMARY": str(summary)}
+            )
+            text = summary.read_text(encoding="utf-8")
+        self.assertEqual(status, 0)
+        self.assertIn(f"Retried for the infrastructure, passed: `{a}` (the device is offline)", text)
 
     def test_a_shard_outside_the_total_is_refused(self):
         for index, total in [(3, 3), (-1, 3), (0, 0)]:

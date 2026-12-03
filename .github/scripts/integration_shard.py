@@ -7,12 +7,17 @@ added there); a file without a weight still runs, with DEFAULT_WEIGHT. So the sh
 every file once. A shard with nothing to run fails, as does one in which any file fails or is not run
 for want of time. A file that hangs is killed after a time that its weight gives, within the shard's
 deadline, and counts as failed.
+A file that fails for the infrastructure (the emulator or adb, not the test: see
+integration_host.classify) is run once more, after the device is reset, if enough time is left; each
+such retry is printed, annotated, and listed in the job summary. A file that fails for what the test
+checks is never run again.
 Each file is run by integration_host.py, which does for a test what it cannot do from inside the
 app. With several devices connected, ANDROID_SERIAL names the one to use.
 """
 import json
 import os
 import pathlib
+import subprocess
 import sys
 import time
 
@@ -31,6 +36,8 @@ TIMEOUT_FACTOR = 2
 MIN_TIMEOUT = 180
 MIN_RUN = 60
 DEFAULT_BUDGET = 1200
+# A retry takes a reset of the device (up to integration_host.BOOT_SECONDS) and a run of the file.
+MIN_RETRY = 300
 
 
 def timeout(weights, file):
@@ -61,10 +68,36 @@ def shard_files(app, index, total, weights):
     return sorted(shards[index])
 
 
-def main(args, app=APP, weights=None, deadline=None, clock=time.time):
+def reset(device, why):
+    """Resets the device; whether it came back."""
+    print(f"Resetting the device {why}", flush=True)
+    try:
+        (device or integration_host.Device()).reset()
+    except (integration_host.HostError, subprocess.TimeoutExpired) as error:
+        print(f"The device could not be reset: {error}", flush=True)
+        return False
+    return True
+
+
+def write_summary(index, total, retried, failed, not_run, env):
+    """The retries in the job's summary page, where a pass that needed one can be seen."""
+    path = env.get("GITHUB_STEP_SUMMARY")
+    if not path or not (retried or failed or not_run):
+        return
+    lines = [f"### Integration shard {index} of {total}", ""]
+    lines += [f"- Retried for the infrastructure, {result}: `{file}` ({reason})" for file, reason, result in retried]
+    lines += [f"- Failed: `{file}`" for file in failed] + [f"- Not run: `{file}`" for file in not_run]
+    try:
+        with open(path, "a", encoding="utf-8") as summary:
+            summary.write("\n".join(lines) + "\n")
+    except OSError as error:
+        print(f"Could not write the job summary: {error}", flush=True)
+
+
+def main(args, app=APP, weights=None, deadline=None, clock=time.time, device=None, env=os.environ):
     index, total = map(int, args)
     if deadline is None:
-        deadline = deadline_of(os.environ, clock())
+        deadline = deadline_of(env, clock())
     if weights is None:
         weights = load_weights()
     files = shard_files(app, index, total, weights)
@@ -74,20 +107,45 @@ def main(args, app=APP, weights=None, deadline=None, clock=time.time):
     print(f"Shard {index} of {total} runs: {' '.join(files)}", flush=True)
     # One file per run: in a single run the files after the first fail to start the Dart
     # Development Service.
-    # A file that fails or hangs does not keep the others from running: each runs once, and the
-    # shard fails if any did.
+    # A file that fails or hangs does not keep the others from running: each runs once (twice, if the
+    # first run failed for the infrastructure), and the shard fails if any did.
     failed = []
     not_run = []
+    retried = []
+    dirty = False
     for file in files:
         left = deadline - clock()
         if left < MIN_RUN:
             not_run.append(file)
             print(f"Not run: {file}, for only {max(left, 0):.0f} s are left before the shard's deadline.", flush=True)
-        elif integration_host.run(
+            continue
+        if dirty:
+            reset(device, f"before {file}, for the file before it failed for the infrastructure")
+            dirty = False
+            left = deadline - clock()
+        status, reason = integration_host.run_file(
             integration_host.test_command(file), cwd=app, timeout=min(timeout(weights, file), left)
-        ):
+        )
+        if status and reason:
+            left = deadline - clock()
+            if left < MIN_RETRY:
+                print(f"Not retried: {file}, for only {max(left, 0):.0f} s are left.", flush=True)
+            elif reset(device, f"to retry {file}, which failed for the infrastructure: {reason}"):
+                left = deadline - clock()
+                print(f"::warning::Retrying {file} once: {reason}", flush=True)
+                status, retry_reason = integration_host.run_file(
+                    integration_host.test_command(file), cwd=app, timeout=min(timeout(weights, file), left)
+                )
+                retried.append((file, reason, "passed" if not status else "failed again"))
+                reason = retry_reason
+        if status:
             failed.append(file)
             print(f"Failed: {file}", flush=True)
+            # The next file must not start on a device that this one left stuck.
+            dirty = bool(reason)
+    for file, reason, result in retried:
+        print(f"Retried for the infrastructure: {file} ({result}): {reason}", flush=True)
+    write_summary(index, total, retried, failed, not_run, env)
     if failed or not_run:
         print(
             f"Shard {index} of {total} failed. Failed: {' '.join(failed) or 'none'}. "
