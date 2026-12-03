@@ -50,14 +50,23 @@ phone, other Android versions, a publicly trusted or imported-authority certific
 basic authentication, custom headers, redirects and login pages. Some of those are covered by
 automated tests; read the page for the details.
 
-A later run, on 2026-12-02 and 03, checked Sonarr alone, against Sonarr 4.0.0.748, 4.0.20.3014 and
-5.0.0.3041 (a development build), on one emulator (Android 16). It covered connecting, the library,
-series, season and episode screens, monitoring, edit, delete, adding a series, wanted, calendar,
-health and disk space, and the failure cases (wrong key, server stopped or stalled, version too old,
-series deleted elsewhere; the version check against a Sonarr 3.0.10) on 4.0.0.748 and 4.0.20.3014; the download queue, history, blocklist, manual
-import, interactive search, grab and notifications only on 4.0.20.3014; and on 5.0.0.3041 only
-connecting, the library, one series, an edit and adding a series. It did not cover a real download or
-import, subtitle actions through Bazarr, or a physical phone, among other things. The list is in the
+A later run, on 2026-12-02 and 03, checked Sonarr alone, on one emulator (Android 16). By version:
+
+- **Sonarr 4.0.0.748:** connecting; a wrong API key; the series, season and episode screens;
+  monitoring; search, refresh and rescan; editing and deleting a series; adding a series; the
+  calendar; health and disk space on Home.
+- **Sonarr 4.0.20.3014:** connecting, also over HTTPS with a self-signed certificate; a stopped and a
+  stalled server; a series deleted elsewhere; the screens; editing two series at once; deleting a
+  series and an episode file; adding a series; the download queue, history, blocklist, manual import,
+  interactive search and grab; the wanted list; the calendar; health; the Bazarr subtitles block;
+  notifications.
+- **Sonarr 3.0.10.1567:** only that the app refuses it as too old.
+- **Sonarr 5.0.0.3041** (a development build): connecting, the library, one series, an edit of its
+  type and adding a series.
+
+The library's sorting and filters ran on 4.0.20.3014 and 4.0.0.748 together. Not covered: a real
+download or import, subtitle actions through Bazarr, a physical phone, and the downloads, queue and
+notifications on 4.0.0.748 and 5.0.0.3041, among other things. Each check with its version is in the
 [release checks](../release-checks.md#sonarr-against-real-servers-t082).
 
 Those are partial checks. "Partly verified" means only that: no row above is fully verified.
