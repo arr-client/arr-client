@@ -71,9 +71,8 @@ class ReleaseToolbar extends StatelessWidget {
               ? strings.libraryFilters
               : strings.libraryFiltersOn(filters),
           onPressed: onFilters,
-          icon: Badge.count(
+          icon: CountBadge(
             count: filters,
-            isLabelVisible: filters > 0,
             child: const Icon(Icons.filter_list),
           ),
         ),

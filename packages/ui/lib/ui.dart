@@ -22,6 +22,7 @@ export 'src/widgets/artwork_image_of.dart';
 export 'src/widgets/artwork_poster.dart';
 export 'src/widgets/command_progress_view.dart';
 export 'src/widgets/confirm_dialog.dart';
+export 'src/widgets/count_badge.dart';
 export 'src/widgets/fact_list.dart';
 export 'src/widgets/failure_message.dart';
 export 'src/widgets/item_gone_view.dart';

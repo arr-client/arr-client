@@ -183,6 +183,13 @@ void main() {
     expect(query['indexerIds'], ['${indexer['id']}']);
     expect(query['categories'], hasLength(1));
     expect(find.byTooltip('Filters, 2 on'), findsOneWidget);
+
+    // The badge's number is not the button's name.
+    final semantics = tester.ensureSemantics();
+    final button = tester.getSemantics(find.byTooltip('Filters, 2 on'));
+    expect(button.tooltip, 'Filters, 2 on');
+    expect(button.label, isEmpty);
+    semantics.dispose();
   });
 
   testWidgets('says that nothing was found and what that leaves out', (

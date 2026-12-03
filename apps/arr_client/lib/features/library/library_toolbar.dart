@@ -101,9 +101,8 @@ class LibraryToolbar extends StatelessWidget {
                       ? strings.libraryFilters
                       : strings.libraryFiltersOn(activeFilters),
                   onPressed: onFilters,
-                  icon: Badge.count(
+                  icon: CountBadge(
                     count: activeFilters,
-                    isLabelVisible: activeFilters > 0,
                     child: const Icon(Icons.filter_list),
                   ),
                 ),
@@ -195,11 +194,7 @@ class _MenuButton extends StatelessWidget {
     final filters = toolbar.activeFilters;
     return PopupMenuButton<Object>(
       tooltip: strings.libraryViewOptions,
-      icon: Badge.count(
-        count: filters,
-        isLabelVisible: filters > 0,
-        child: const Icon(Icons.more_vert),
-      ),
+      icon: CountBadge(count: filters, child: const Icon(Icons.more_vert)),
       onSelected: (value) {
         switch (value) {
           case _Action.select:
