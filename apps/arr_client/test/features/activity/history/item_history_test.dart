@@ -201,7 +201,17 @@ void main() {
     ItemRef ref(MediaKind kind, int id) =>
         ItemRef(instanceId: instance, kind: kind, remoteId: id);
 
-    Episode episode(int id, int season, int number) => Episode(
+    Episode episode(
+      int id,
+      int season,
+      int number, {
+      SeriesType type = SeriesType.standard,
+      int? absolute,
+      DateTime? airDay,
+    }) => Episode(
+      seriesType: type,
+      absoluteEpisodeNumber: absolute,
+      airDay: airDay,
       ref: ref(MediaKind.episode, id),
       title: 'Part $number',
       sortTitle: 'part $number',
@@ -256,6 +266,33 @@ void main() {
       expect(find.text('Season 2, episode 1'), findsOneWidget);
       expect(find.text('Season 2, episode 2'), findsOneWidget);
       expect(find.text('Special 4'), findsOneWidget);
+      await app.stop(tester);
+    });
+
+    testWidgets('names an anime episode by its absolute number too, a daily '
+        'one by its day', (tester) async {
+      await arrange(
+        tester,
+        episodes: () => module.episodes.onServer = [
+          episode(11, 1, 13, type: SeriesType.anime, absolute: 1),
+          episode(
+            12,
+            31,
+            136,
+            type: SeriesType.daily,
+            airDay: DateTime.utc(2026, 12, 1),
+          ),
+          episode(13, 1, 5, absolute: 105),
+        ],
+      );
+
+      expect(find.text('Season 1, episode 13 · absolute 1'), findsOneWidget);
+      expect(
+        find.text('Tuesday, December 1, 2026 · Season 31, episode 136'),
+        findsOneWidget,
+      );
+      // A standard series has no use for the number.
+      expect(find.text('Season 1, episode 5'), findsOneWidget);
       await app.stop(tester);
     });
 

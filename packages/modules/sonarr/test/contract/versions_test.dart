@@ -427,6 +427,18 @@ void main() {
         )).cast<Episode>();
 
         expect(episodes.length, raw.length);
+        // The module reads the absolute number and the type of the series.
+        for (final (index, episode) in episodes.indexed) {
+          expect(episode.seriesType, SeriesType.anime);
+          expect(
+            episode.absoluteEpisodeNumber,
+            raw[index]['absoluteEpisodeNumber'],
+          );
+        }
+        expect(
+          episodes.map((e) => e.absoluteEpisodeNumber).nonNulls,
+          isNotEmpty,
+        );
       });
 
       test('the files of a series', () async {
@@ -515,8 +527,10 @@ void main() {
           ),
         );
         expect(events, isNotEmpty);
+        // The show is a daily one: its episodes are named by the day.
         for (final event in events) {
-          expect(event.title, isNotEmpty);
+          expect(event.title, matches(RegExp(r' - 20\d\d-\d\d-\d\d - ')));
+          expect(event.title, isNot(matches(RegExp(r'S\d+E\d+'))));
         }
 
         final recent = await ok(harness.calendar.recentlyAdded());
@@ -527,6 +541,10 @@ void main() {
         final missing = await ok(harness.wanted.missing());
         expect(missing.items, hasLength(3));
         expect(missing.hasMore, isTrue);
+        for (final episode in missing.items.cast<Episode>()) {
+          expect(episode.seriesType, SeriesType.daily);
+          expect(episode.airDay, isNotNull);
+        }
 
         final cutoff = await ok(harness.wanted.cutoffUnmet());
         expect(cutoff.items, isEmpty);

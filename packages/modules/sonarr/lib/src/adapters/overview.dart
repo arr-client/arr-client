@@ -13,6 +13,7 @@ import 'package:servarr/servarr.dart';
 import '../api/sonarr_api.dart';
 import '../models/episode_record.dart';
 import '../models/json_fields.dart';
+import '../models/series_record.dart';
 
 const _includeSeries = {
   'includeSeries': ['true'],
@@ -65,13 +66,12 @@ final class SonarrCalendarAdapter implements CalendarProvider {
     required Set<int> downloading,
   }) {
     final id = requireInt(record, 'id');
-    final number = _number(record);
     final aired = DateTime.tryParse(optionalText(record, 'airDateUtc') ?? '');
     if (aired == null) return const [];
     return [
       CalendarEvent(
         itemRef: _api.episodeRef(id),
-        title: _title(_seriesTitle(record), number, record),
+        title: _title(record, record),
         date: aired.toUtc(),
         dateKind: CalendarDateKind.airDate,
         state: episodeState(
@@ -166,7 +166,7 @@ String _importTitle(JsonObject record) {
       when series != null &&
           episode['seasonNumber'] is int &&
           episode['episodeNumber'] is int) {
-    return _title(series, _number(episode), episode);
+    return _title(record, episode);
   }
   return optionalText(record, 'sourceTitle') ?? '';
 }
@@ -176,13 +176,40 @@ String? _seriesTitle(JsonObject record) => switch (record['series']) {
   _ => null,
 };
 
-/// The number of an episode, as `S06E01`.
-String _number(JsonObject episode) {
+/// The number of an episode, as `S06E01`. For a series of type anime with the
+/// absolute number after it, as `S01E13 (#1)`. A daily series is named by the
+/// day it aired, as `2026-12-01`, as Sonarr's own screens do.
+String _number(JsonObject episode, SeriesType type) {
   String part(String field) => '${requireInt(episode, field)}'.padLeft(2, '0');
-  return 'S${part('seasonNumber')}E${part('episodeNumber')}';
+  final code = 'S${part('seasonNumber')}E${part('episodeNumber')}';
+  switch (type) {
+    case SeriesType.daily:
+      if (episodeAirDay(episode) case final day?) {
+        String two(int number) => '$number'.padLeft(2, '0');
+        return '${day.year}-${two(day.month)}-${two(day.day)}';
+      }
+      return code;
+    case SeriesType.anime:
+      return switch (optionalPositive(episode, 'absoluteEpisodeNumber')) {
+        final absolute? => '$code (#$absolute)',
+        null => code,
+      };
+    case SeriesType.standard || SeriesType.unknown:
+      return code;
+  }
 }
 
 /// What names an episode among those of other series: what is known of the
-/// series, its number and its own title.
-String _title(String? series, String number, JsonObject episode) =>
-    [?series, number, ?optionalText(episode, 'title')].join(' - ');
+/// series, its number and its own title. [owner] holds the series, which is
+/// the episode's own record where the server embeds it.
+String _title(JsonObject owner, JsonObject episode) {
+  final type = switch (owner['series']) {
+    final JsonObject series => readSeriesType(series['seriesType']),
+    _ => SeriesType.standard,
+  };
+  return [
+    ?_seriesTitle(owner),
+    _number(episode, type),
+    ?optionalText(episode, 'title'),
+  ].join(' - ');
+}

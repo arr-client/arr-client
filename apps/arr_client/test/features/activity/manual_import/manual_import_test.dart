@@ -495,6 +495,40 @@ void main() {
     await app.stop(tester);
   });
 
+  testWidgets('names the episodes of an anime and a daily series by their '
+      'numbering', (tester) async {
+    await start(tester, kind: MediaKind.series);
+    module.films.episodes[1] = [
+      episode(
+        module.ref(11, MediaKind.episode),
+        1,
+        13,
+        'Pilot',
+        type: SeriesType.anime,
+        absolute: 1,
+      ),
+      episode(
+        module.ref(12, MediaKind.episode),
+        31,
+        136,
+        'Second',
+        type: SeriesType.daily,
+        airDay: DateTime.utc(2026, 12, 1),
+      ),
+    ];
+    queue.files = [
+      candidate('one.mkv', match: module.ref(1), episodeIds: [11, 12]),
+    ];
+    await open(tester);
+
+    expect(find.textContaining('S01E13 · absolute 1 · Pilot'), findsOneWidget);
+    expect(
+      find.textContaining('Tuesday, December 1, 2026 · S31E136 · Second'),
+      findsOneWidget,
+    );
+    await app.stop(tester);
+  });
+
   testWidgets('wants new episodes after the series changes', (tester) async {
     await start(tester, kind: MediaKind.series);
     queue.files = [

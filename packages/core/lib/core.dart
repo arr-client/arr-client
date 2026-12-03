@@ -105,6 +105,7 @@ export 'src/models/quota.dart';
 export 'src/models/quota_usage.dart';
 export 'src/models/rating.dart';
 export 'src/models/release.dart';
+export 'src/models/release_numbering.dart';
 export 'src/models/remove_options.dart';
 export 'src/models/request_rules.dart';
 export 'src/models/request_send.dart';

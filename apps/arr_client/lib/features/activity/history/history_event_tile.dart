@@ -5,10 +5,19 @@ import 'package:ui/ui.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 
 /// Which episode of its series [episode] is.
-String historyEpisodeLabel(AppLocalizations strings, Episode episode) =>
-    episode.seasonNumber == 0
-    ? strings.historySpecialCode(episode.episodeNumber)
-    : strings.historyEpisodeCode(episode.seasonNumber, episode.episodeNumber);
+///
+/// An anime episode also by its absolute number, a daily one by its air date.
+String historyEpisodeLabel(
+  BuildContext context,
+  AppLocalizations strings,
+  Episode episode,
+) => episodeNumbering(
+  context,
+  episode,
+  episode.seasonNumber == 0
+      ? strings.historySpecialCode(episode.episodeNumber)
+      : strings.historyEpisodeCode(episode.seasonNumber, episode.episodeNumber),
+);
 
 /// One event of a history: what happened, to which release, when, and what the
 /// server says about it. A grab that is [markable] can be marked as failed.
@@ -82,7 +91,7 @@ class HistoryEventTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (episode case final episode?)
-              Text(historyEpisodeLabel(strings, episode)),
+              Text(historyEpisodeLabel(context, strings, episode)),
             if (serverText(event.sourceTitle) case final title?) Text(title),
             Text(
               strings.historyDateAndTime(
@@ -102,7 +111,8 @@ class HistoryEventTile extends StatelessWidget {
     // the event.
     final target = [
       serverText(event.sourceTitle) ?? strings.historyUntitled,
-      if (episode case final episode?) historyEpisodeLabel(strings, episode),
+      if (episode case final episode?)
+        historyEpisodeLabel(context, strings, episode),
       ?instanceName,
     ].join(', ');
     return Column(

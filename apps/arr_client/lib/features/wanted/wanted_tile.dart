@@ -8,13 +8,16 @@ import 'wanted_controller.dart';
 
 /// What names [item] among all others: an episode also by its series and
 /// number, an album or book also by its artist or author.
-String wantedItemName(AppLocalizations strings, LibraryItem item) =>
-    switch (item) {
-      Episode() => '${_title(strings, item)} ${_number(strings, item)}',
-      Album(:final parentTitle?) ||
-      Book(:final parentTitle?) => '$parentTitle - ${_title(strings, item)}',
-      _ => _title(strings, item),
-    };
+String wantedItemName(
+  BuildContext context,
+  AppLocalizations strings,
+  LibraryItem item,
+) => switch (item) {
+  Episode() => '${_title(strings, item)} ${_number(context, strings, item)}',
+  Album(:final parentTitle?) ||
+  Book(:final parentTitle?) => '$parentTitle - ${_title(strings, item)}',
+  _ => _title(strings, item),
+};
 
 String _title(AppLocalizations strings, LibraryItem item) {
   final title = switch (item) {
@@ -24,11 +27,20 @@ String _title(AppLocalizations strings, LibraryItem item) {
   return title.isEmpty ? strings.wantedNoTitle : title;
 }
 
-String _number(AppLocalizations strings, Episode episode) =>
-    strings.wantedEpisodeNumber(
-      '${episode.seasonNumber}'.padLeft(2, '0'),
-      '${episode.episodeNumber}'.padLeft(2, '0'),
-    );
+/// The season and episode, with what the series names the episode by: its
+/// absolute number for anime, its air date for a daily series.
+String _number(
+  BuildContext context,
+  AppLocalizations strings,
+  Episode episode,
+) => episodeNumbering(
+  context,
+  episode,
+  strings.wantedEpisodeNumber(
+    '${episode.seasonNumber}'.padLeft(2, '0'),
+    '${episode.episodeNumber}'.padLeft(2, '0'),
+  ),
+);
 
 /// One wanted item. While selecting it is a checkbox; otherwise it opens the
 /// item and has a button that searches for it.
@@ -82,7 +94,9 @@ class WantedTile extends StatelessWidget {
       trailing: canSearch
           ? IconButton(
               icon: const Icon(Icons.search),
-              tooltip: strings.wantedSearchItem(wantedItemName(strings, item)),
+              tooltip: strings.wantedSearchItem(
+                wantedItemName(context, strings, item),
+              ),
               onPressed: onSearch,
             )
           : null,
@@ -107,7 +121,7 @@ class _Details extends StatelessWidget {
     final lines = [
       if (item is Episode) ...[
         [
-          _number(strings, item),
+          _number(context, strings, item),
           if (item.title.isNotEmpty) item.title,
         ].join(' · '),
         if (item.airDateUtc case final aired?)

@@ -43,7 +43,7 @@ Future<void> markEventFailed(
     title: strings.historyMarkFailedTitle,
     target: [
       serverText(event.sourceTitle) ?? strings.historyUntitled,
-      if (episode != null) historyEpisodeLabel(strings, episode),
+      if (episode != null) historyEpisodeLabel(context, strings, episode),
       if (nameInstance) name,
     ].join('\n'),
     consequence: [

@@ -288,8 +288,11 @@ sheet or the menu closes, and what is announced when a task finishes; also the s
 - The fake Sonarrs (`integration_test/support/fake_manage.dart`, `fake_services.dart`) have standard
   series only, with the seasons 1 and 2, no season 0, no anime or daily type, no absolute
   episode numbers and no series statistics. Real data has all of them; the only one that led to a
-  finding is [#185](https://github.com/arr-client/arr-client/issues/185) (absolute numbers are not
-  shown).
+  finding is [#185](https://github.com/arr-client/arr-client/issues/185) (absolute numbers of anime
+  and the dates of daily series were not shown). The app now shows them; that is tested against the
+  recorded responses of 4.0.20.3014, 4.0.0.748 and 5.0.0.3041 (an anime and a daily series are
+  among them) and against records changed by hand, and it has not been looked at on a real server's
+  screens.
 - Real Sonarr answers `DELETE series/{id}`, `seasonpass` and `episode?episodeIds=` of an id it does
   not have with 500 and "Expected query to return 1 rows but returned 0", but `GET series/{id}`
   with 404 and `episode/monitor`, `episodefile`, `queue` and `history/failed` with 404. The app's

@@ -131,6 +131,9 @@ class _EpisodeRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = SonarrLocalizations.of(context);
     final file = episode.file;
+    final code = episodeCode(strings, episode);
+    // What the series is named by; the same as the code for any other.
+    final numbering = episodeLabel(context, strings, episode);
     return ListTile(
       contentPadding: EdgeInsets.zero,
       title: Text(
@@ -142,7 +145,11 @@ class _EpisodeRow extends StatelessWidget {
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (episode.airDateUtc case final aired?)
+          if (numbering != code) Text(numbering),
+          // A daily episode's day is in its numbering.
+          if (episode.airDateUtc case final aired?
+              when episode.seriesType != SeriesType.daily ||
+                  episode.airDay == null)
             Text(formatDay(context, aired)),
           ItemStateLine(episode.state),
           if (!episode.monitored && episode.state != ItemState.unmonitored)

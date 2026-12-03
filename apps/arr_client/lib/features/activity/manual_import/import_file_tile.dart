@@ -134,7 +134,7 @@ class ImportFileTile extends StatelessWidget {
         if (kind == ImportKind.series)
           fact(
             strings.manualImportEpisodes,
-            importEpisodesLabel(strings, state, candidate),
+            importEpisodesLabel(context, strings, state, candidate),
             !editable || children == null
                 ? null
                 : () => _chooseEpisodes(

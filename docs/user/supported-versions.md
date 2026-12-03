@@ -70,3 +70,21 @@ notifications on 4.0.0.748 and 5.0.0.3041, among other things. Each check with i
 [release checks](../release-checks.md#sonarr-against-real-servers-t082).
 
 Those are partial checks. "Partly verified" means only that: no row above is fully verified.
+
+## How Sonarr series are numbered
+
+Sonarr names an episode by its season and episode, and some series by more:
+
+- A series of type **anime** has an absolute number for each episode, which releases and fans use
+  (the 105th episode). The app shows it after the season and episode, as in "Season 1, episode 13
+  · absolute 1", and as "S01E13 · absolute 1" in lists of wanted episodes. It is on the episode and
+  season screens, in the history of a series, in the wanted list, in manual import and in the
+  calendar. In an interactive search, a release that Sonarr parsed to absolute numbers says so
+  ("Numbered season 1, episodes 5, 6, absolute 105, 106"). The two numberings can differ: in
+  Cowboy Bebop, season 1 episode 13 is absolute 1.
+- A series of type **daily** is named by the day each episode aired, as Sonarr's own screens do.
+  The app puts the date first and keeps the season and episode after it.
+- Any other series is shown as before, by season and episode.
+
+These come from what Sonarr sends with the episodes, so the app asks for nothing more. The numbers
+that a scene uses and that differ from the above are not shown.

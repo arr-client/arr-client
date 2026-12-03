@@ -73,6 +73,7 @@ Release release(
   String quality = 'HD',
   List<String> rejections = const [],
   bool downloadAllowed = true,
+  ReleaseNumbering? numbering,
 }) => Release(
   guid: 'guid-$id',
   indexerId: 1,
@@ -89,6 +90,7 @@ Release release(
   downloadAllowed: downloadAllowed,
   rawJson: const {},
   searchTarget: const {'movieId': 7},
+  numbering: numbering,
 );
 
 /// Lets transitions and answers finish, also while a progress bar moves.
@@ -230,6 +232,44 @@ void main() {
     expect(find.text('Rejected:'), findsOneWidget);
     expect(find.text('Too\u{fffd} small'), findsOneWidget);
     expect(find.text('No reason given'), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  testWidgets('says what a release parsed to when that has absolute numbers', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      arrange: (fake) => fake.found = [
+        release(
+          1,
+          numbering: const ReleaseNumbering(
+            seasonNumber: 1,
+            episodeNumbers: [5, 6],
+            absoluteEpisodeNumbers: [105, 106],
+          ),
+        ),
+        release(
+          2,
+          numbering: const ReleaseNumbering(
+            seasonNumber: 1,
+            fullSeason: true,
+            absoluteEpisodeNumbers: [101, 102, 103, 104, 107],
+          ),
+        ),
+        release(3),
+      ],
+    );
+
+    expect(
+      find.text('Numbered season 1, episodes 5, 6, absolute 105, 106'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Numbered season 1, full season, absolute 101-104, 107'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Numbered'), findsNWidgets(2));
     await app.stop(tester);
   });
 

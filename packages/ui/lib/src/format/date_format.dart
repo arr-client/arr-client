@@ -18,3 +18,12 @@ String formatTime(BuildContext context, DateTime instant) =>
       TimeOfDay.fromDateTime(instant.toLocal()),
       alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
     );
+
+/// The day [day] names, with its weekday, as it is: a day the server gives
+/// without an instant, such as the day a daily show aired, is the same day
+/// wherever the viewer is.
+///
+/// [context] must be below the app's localizations.
+String formatCalendarDay(BuildContext context, DateTime day) =>
+    MaterialLocalizations.of(context)
+        .formatFullDate(DateTime(day.year, day.month, day.day));

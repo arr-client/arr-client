@@ -152,6 +152,37 @@ void main() {
         expect(episode.hasFile, record['hasFile']);
       });
 
+      test('an anime episode has its absolute number', () async {
+        final server = FakeOverview();
+        final record = _records(server, list).first;
+        record['absoluteEpisodeNumber'] = 105;
+        record['series'] = {
+          ...record['series']! as Map<String, Object?>,
+          'seriesType': 'anime',
+        };
+
+        final episode = (await read(server)).items.first as Episode;
+
+        expect(episode.seriesType, SeriesType.anime);
+        expect(episode.absoluteEpisodeNumber, 105);
+        expect(episode.episodeNumber, record['episodeNumber']);
+      });
+
+      test('a daily episode has the day it aired', () async {
+        final server = FakeOverview();
+        final record = _records(server, list).first;
+        record['airDate'] = '2026-12-01';
+        record['series'] = {
+          ...record['series']! as Map<String, Object?>,
+          'seriesType': 'daily',
+        };
+
+        final episode = (await read(server)).items.first as Episode;
+
+        expect(episode.seriesType, SeriesType.daily);
+        expect(episode.airDay, DateTime.utc(2026, 12, 1));
+      });
+
       test('has further pages when the server has more', () async {
         final server = FakeOverview();
         final records = _records(server, list);

@@ -48,7 +48,7 @@ class EpisodeScreen extends ConsumerWidget {
       target: MediaTarget(item),
       child: DetailPage(
         title: switch (state) {
-          ViewData(:final value) => episodeCode(strings, value),
+          ViewData(:final value) => episodeLabel(context, strings, value),
           ViewLoading() || ViewError() => '',
         },
         onRefresh: refresh,
@@ -116,7 +116,7 @@ class _EpisodeBody extends ConsumerWidget {
                 style: theme.textTheme.headlineSmall,
               ),
             ),
-            Text(episodeCode(strings, episode)),
+            Text(episodeLabel(context, strings, episode)),
             if (episode.airDateUtc case final aired?)
               Text(
                 strings.airs(

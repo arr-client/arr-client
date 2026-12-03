@@ -2,6 +2,7 @@ import 'download_protocol.dart';
 import 'json_object.dart';
 import 'language.dart';
 import 'quality.dart';
+import 'release_numbering.dart';
 
 /// A candidate from an indexer.
 final class Release {
@@ -23,6 +24,7 @@ final class Release {
     this.languages = const [],
     this.score = 0,
     this.rejections = const [],
+    this.numbering,
   });
 
   /// The indexer's id of the release.
@@ -77,4 +79,8 @@ final class Release {
   /// grab then tells it to take the release as [searchTarget], so the user is
   /// asked to confirm it first.
   final bool downloadAllowed;
+
+  /// The absolute numbers the release parsed to, which only a release of an
+  /// anime series has; null where it has none.
+  final ReleaseNumbering? numbering;
 }

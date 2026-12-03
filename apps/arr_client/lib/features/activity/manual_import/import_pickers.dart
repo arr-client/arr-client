@@ -303,7 +303,7 @@ class _EpisodePickerState extends State<_EpisodePicker> {
           final season = episode.seasonNumber;
           final tile = CheckboxListTile(
             controlAffinity: ListTileControlAffinity.leading,
-            title: Text(importEpisodeLabel(strings, episode)),
+            title: Text(importEpisodeLabel(context, strings, episode)),
             value: _chosen.contains(episode.ref.remoteId),
             onChanged: (value) => _toggle(episode, value ?? false),
           );

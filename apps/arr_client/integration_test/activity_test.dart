@@ -716,8 +716,7 @@ void main() {
     );
     final harbor = strings.manualImportTitleYear('Harbor Lights', '2010');
     String episode(int number) => strings.manualImportEpisode(
-      '01',
-      '0$number',
+      'S01E0$number',
       FakeActivity.episodeTitles[number - 1],
     );
 
