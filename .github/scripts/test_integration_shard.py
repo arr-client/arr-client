@@ -279,14 +279,18 @@ class IntegrationShardTest(unittest.TestCase):
         self.assertEqual(runs.count(a), 2)
         self.assertIn(f"Failed: {a}", out)
 
-    def test_a_reset_that_uses_up_the_time_leaves_the_next_file_not_run_not_failed(self):
-        a, b = self.tests[0], self.tests[1]
+    def run_stuck(self, deadline):
+        """Shard 0 of 1 in which the first file fails for the infrastructure at 10 s and every reset
+        takes the longest that it can. The status, the output, the runs, the resets, and the clock."""
+        a = self.tests[0]
         now = [0.0]
         runs = []
+        resets = []
 
-        class Slow:
+        class Slowest:
             def reset(self):
-                now[0] += 200  # The worst case of a reset, with little time left.
+                resets.append(now[0])
+                now[0] += integration_shard.integration_host.RESET_SECONDS
 
         def flutter(command, **kwargs):
             runs.append((command[-1], kwargs["timeout"]))
@@ -294,16 +298,38 @@ class IntegrationShardTest(unittest.TestCase):
             return (1, "no device") if command[-1] == a else (0, None)
 
         out = io.StringIO()
-        # After a: 10 s. Not retried (under MIN_RETRY left); the reset before b leaves under MIN_RUN.
-        deadline = 10 + integration_shard.MIN_RUN + 100
-        weights = {f: 100 for f in self.tests}
+        weights = {f: 20 for f in self.tests}
         with mock.patch("integration_host.run_file", flutter), contextlib.redirect_stdout(out):
-            status = integration_shard.main(["0", "1"], self.app, weights, deadline, lambda: now[0], Slow(), {})
+            status = integration_shard.main(["0", "1"], self.app, weights, deadline, lambda: now[0], Slowest(), {})
+        return status, out.getvalue(), runs, resets, now[0]
+
+    def test_a_reset_is_not_started_that_could_end_after_the_deadline(self):
+        a, b = self.tests[0], self.tests[1]
+        # After a: 10 s. Under MIN_RETRY left: not retried, and no reset for b either.
+        deadline = 10 + integration_shard.MIN_RETRY - 1
+        status, out, runs, resets, now = self.run_stuck(deadline)
         self.assertEqual(status, 1)
         self.assertEqual([file for file, _ in runs], [a])
-        self.assertTrue(all(timeout > 0 for _, timeout in runs))
-        self.assertRegex(out.getvalue(), f"Not run: {b}, for only 0 s are left")
-        self.assertIn(f"Not run: {' '.join(self.tests[1:])}.", out.getvalue())
+        self.assertEqual(resets, [])
+        self.assertLessEqual(now, deadline)
+        self.assertRegex(out, f"Not run: {b}, for only {integration_shard.MIN_RETRY - 1} s are left.*too little for the reset")
+        self.assertIn(f"Not run: {' '.join(self.tests[1:])}.", out)
+
+    def test_no_reset_ever_ends_after_the_deadline_nor_leaves_a_file_no_time(self):
+        for spare in range(0, 700, 37):
+            deadline = integration_shard.MIN_RETRY + spare
+            _, _, runs, resets, now = self.run_stuck(deadline)
+            self.assertTrue(all(timeout > 0 for _, timeout in runs), spare)
+            for started in resets:
+                self.assertLessEqual(started + integration_shard.integration_host.RESET_SECONDS, deadline, spare)
+
+    def test_the_reset_budget_covers_a_run_after_it(self):
+        self.assertGreaterEqual(
+            integration_shard.MIN_RETRY, integration_shard.integration_host.RESET_SECONDS + integration_shard.MIN_RUN
+        )
+        # The reset's own waits, as the host script bounds them, are inside the budget.
+        host = integration_shard.integration_host
+        self.assertGreater(host.RESET_SECONDS, host.DOWN_SECONDS + host.BOOT_SECONDS)
 
     def test_a_retry_whose_reset_used_the_time_is_not_run_with_no_time(self):
         a = self.tests[0]

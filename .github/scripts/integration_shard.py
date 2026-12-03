@@ -36,8 +36,9 @@ TIMEOUT_FACTOR = 2
 MIN_TIMEOUT = 180
 MIN_RUN = 60
 DEFAULT_BUDGET = 1200
-# A retry takes a reset of the device (up to integration_host.BOOT_SECONDS) and a run of the file.
-MIN_RETRY = 300
+# A reset of the device (up to integration_host.RESET_SECONDS) is not started with less time left
+# than it can take and a run of a file after it: a retry, or a file after one that left the device stuck.
+MIN_RETRY = integration_host.RESET_SECONDS + MIN_RUN
 
 
 def timeout(weights, file):
@@ -136,9 +137,19 @@ def main(args, app=APP, weights=None, deadline=None, clock=time.time, device=Non
 
     for file in files:
         if dirty:
-            # The file before left the device stuck, and the reset takes time of its own.
-            if deadline - clock() >= MIN_RUN:
-                reset(device, f"before {file}, for the file before it failed without a result")
+            # The file before left the device stuck: a reset first, which can take RESET_SECONDS and
+            # must end, with MIN_RUN seconds for the file, before the deadline. Else the device is
+            # left as it is, and a file that would only hang on it is not run.
+            left = deadline - clock()
+            if left < MIN_RETRY:
+                not_run.append(file)
+                print(
+                    f"Not run: {file}, for only {max(left, 0):.0f} s are left before the shard's deadline, "
+                    "too little for the reset of the device that the file before it left stuck.",
+                    flush=True,
+                )
+                continue
+            reset(device, f"before {file}, for the file before it failed without a result")
             dirty = False
         left = deadline - clock()
         if left < MIN_RUN:

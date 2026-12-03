@@ -44,6 +44,24 @@ class DeviceTest(unittest.TestCase):
         # The element has no children, so as a condition it would count as false.
         self.assertIn(("shell", "input", "tap", "50", "50"), adb.calls)
 
+    def test_a_failure_while_waiting_for_a_notification_keeps_its_kind(self):
+        for kind in (integration_host.InfraError, integration_host.WaitError):
+            adb = FakeAdb(SHADE)
+
+            def run(*args):
+                if args[1] == "uiautomator":
+                    raise kind("the screen is gone")
+                return adb(*args)
+
+            with self.assertRaises(kind) as caught:
+                device(run).perform("tap-notification", "A.Film")
+            self.assertIn("the screen is gone", str(caught.exception))
+
+    def test_a_missing_notification_is_a_wait_error_with_what_is_on_screen(self):
+        with self.assertRaises(integration_host.WaitError) as caught:
+            device(FakeAdb(SHADE)).perform("tap-notification", "B.Film")
+        self.assertIn("on screen", str(caught.exception))
+
     def test_a_notification_that_is_not_shown_fails_and_closes_the_shade(self):
         adb = FakeAdb(SHADE)
         with self.assertRaisesRegex(integration_host.HostError, "B.Film.*Imported"):

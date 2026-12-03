@@ -27,6 +27,9 @@ WAIT_SECONDS = 30
 STOP_SECONDS = 10
 BOOT_SECONDS = 120
 DOWN_SECONDS = 30
+# The longest a reset can take: the uninstall and the reboot, the waits for the old boot to end and
+# the new one to complete (each with a last poll that may take STOP_SECONDS), and five settings.
+RESET_SECONDS = 2 * STOP_SECONDS + (DOWN_SECONDS + STOP_SECONDS) + (BOOT_SECONDS + STOP_SECONDS) + 5 * STOP_SECONDS
 
 
 # What a file that did not pass says when the emulator or the tools around it failed, not the app.
@@ -209,7 +212,9 @@ class Device:
         except HostError as error:
             seen = [node.get("text") for node in self.nodes() if node.get("text")]
             self.adb("shell", "cmd", "statusbar", "collapse")
-            raise HostError(f"{error}; on screen: {seen}") from error
+            # The same class, so that the kind of failure (infrastructure, or a screen that did not show)
+            # is kept for the stop and the classification.
+            raise type(error)(f"{error}; on screen: {seen}") from error
         self.wait_for("the shade to close", lambda: shown() is None)
 
     ACTIONS = {
