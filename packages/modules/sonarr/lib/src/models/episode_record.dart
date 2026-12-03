@@ -2,18 +2,20 @@ import 'package:core/core.dart';
 
 import 'json_fields.dart';
 import 'media_record.dart';
+import 'queue_effect.dart';
 import 'series_record.dart';
 
 /// The state of an episode (data-model.md LibraryItem.state) at [now].
 ItemState episodeState(
   JsonObject record, {
-  required bool downloading,
+  required QueueEffect queue,
   required DateTime now,
 }) {
   final hasFile = record['hasFile'] == true;
   final aired = _airDate(record);
   return ItemState.resolve(
-    downloading: downloading,
+    downloading: queue == QueueEffect.downloading,
+    needsAttention: queue == QueueEffect.needsAttention,
     allWantedPresent: hasFile,
     anyPresent: hasFile,
     monitored: record['monitored'] == true,

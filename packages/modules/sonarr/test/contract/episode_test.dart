@@ -107,8 +107,8 @@ void main() {
         14: ItemState.downloading,
         15: ItemState.missing,
         16: ItemState.downloading,
-        // Completed, waiting to be imported.
-        17: ItemState.downloading,
+        // Completed, importPending with a warning: it waits for the user.
+        17: ItemState.needsAttention,
         // One release of two episodes.
         18: ItemState.downloading,
         19: ItemState.downloading,

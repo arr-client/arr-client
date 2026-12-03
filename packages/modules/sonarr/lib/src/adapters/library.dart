@@ -10,6 +10,7 @@ import '../api/sonarr_api.dart';
 import '../models/episode_record.dart';
 import '../models/json_fields.dart';
 import '../models/media_record.dart';
+import '../models/queue_effect.dart';
 import '../models/series_record.dart';
 import '../sonarr_routes.dart';
 import 'manage.dart';
@@ -51,7 +52,7 @@ final class SonarrLibraryAdapter implements LibraryProvider {
       case Err(:final error):
         return Err(error);
     }
-    final downloading = {for (final item in queue) ?item.parent?.remoteId};
+    final effects = QueueEffect.byId(queue, (item) => item.parent?.remoteId);
     return _reading(() async {
       final now = DateTime.now().toUtc();
       final items = <LibraryItem>[];
@@ -59,7 +60,7 @@ final class SonarrLibraryAdapter implements LibraryProvider {
       for (final record in records) {
         final (series, entry) = _series(
           record,
-          downloading: downloading.contains(record['id']),
+          queue: effects[record['id']] ?? QueueEffect.none,
           now: now,
         );
         items.add(series);
@@ -119,12 +120,12 @@ final class SonarrLibraryAdapter implements LibraryProvider {
     List<JsonObject> records,
     List<QueueItem> queue,
   ) async {
-    final downloading = {for (final item in queue) ?item.itemRef?.remoteId};
+    final effects = QueueEffect.byId(queue, (item) => item.itemRef?.remoteId);
     final now = DateTime.now().toUtc();
     // Kept with its episodes, whose cached records do not name it.
     final (read, seriesEntry) = _series(
       series,
-      downloading: queue.any((item) => item.parent == parent),
+      queue: QueueEffect.ofAll(queue.where((item) => item.parent == parent)),
       now: now,
     );
     final items = <LibraryItem>[];
@@ -135,7 +136,7 @@ final class SonarrLibraryAdapter implements LibraryProvider {
         series: parent,
         seriesTitle: read.title,
         seriesType: read.seriesType,
-        downloading: downloading.contains(record['id']),
+        queue: effects[record['id']] ?? QueueEffect.none,
         now: now,
       );
       items.add(episode);
@@ -297,7 +298,7 @@ final class SonarrLibraryAdapter implements LibraryProvider {
     return _reading(() async {
       final (series, entry) = _series(
         record,
-        downloading: queue.any((item) => item.parent == ref),
+        queue: QueueEffect.ofAll(queue.where((item) => item.parent == ref)),
         now: DateTime.now().toUtc(),
       );
       await _cache.put(entry);
@@ -328,7 +329,7 @@ final class SonarrLibraryAdapter implements LibraryProvider {
           {'title': final String title} => title,
           _ => null,
         },
-        downloading: queue.any((item) => item.itemRef == ref),
+        queue: QueueEffect.ofAll(queue.where((item) => item.itemRef == ref)),
         now: DateTime.now().toUtc(),
       );
       await _cache.put(entry);
@@ -346,14 +347,14 @@ final class SonarrLibraryAdapter implements LibraryProvider {
   /// A series and what the cache keeps of it.
   (Series, CacheEntry) _series(
     JsonObject record, {
-    required bool downloading,
+    required QueueEffect queue,
     required DateTime now,
   }) {
     final id = requireInt(record, 'id');
     final series = readSeries(
       record,
       _api.seriesRef(id),
-      seriesState(record, downloading: downloading),
+      seriesState(record, queue: queue),
     );
     return (series, _entry(series, record, now: now));
   }
@@ -363,7 +364,7 @@ final class SonarrLibraryAdapter implements LibraryProvider {
     JsonObject record, {
     required ItemRef series,
     required String? seriesTitle,
-    required bool downloading,
+    required QueueEffect queue,
     required DateTime now,
     SeriesType? seriesType,
   }) {
@@ -373,7 +374,7 @@ final class SonarrLibraryAdapter implements LibraryProvider {
       series: series,
       seriesTitle: seriesTitle,
       seriesType: seriesType,
-      state: episodeState(record, downloading: downloading, now: now),
+      state: episodeState(record, queue: queue, now: now),
     );
     return (episode, _entry(episode, record, now: now));
   }

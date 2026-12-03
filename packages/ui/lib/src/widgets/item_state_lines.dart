@@ -8,6 +8,7 @@ extension ItemStateLook on ItemState {
   /// The word.
   String stateLabel(UiLocalizations strings) => switch (this) {
     ItemState.downloading => strings.stateDownloading,
+    ItemState.needsAttention => strings.stateNeedsAttention,
     ItemState.downloaded => strings.stateDownloaded,
     ItemState.partial => strings.statePartial,
     ItemState.unmonitored => strings.stateUnmonitored,
@@ -18,6 +19,7 @@ extension ItemStateLook on ItemState {
   /// The icon.
   IconData get stateIcon => switch (this) {
     ItemState.downloading => Icons.downloading,
+    ItemState.needsAttention => Icons.warning_amber,
     ItemState.downloaded => Icons.check_circle,
     ItemState.partial => Icons.incomplete_circle,
     ItemState.unmonitored => Icons.bookmark_border,
@@ -29,7 +31,7 @@ extension ItemStateLook on ItemState {
   Color stateColor(ColorScheme colors) => switch (this) {
     ItemState.downloading => colors.tertiary,
     ItemState.downloaded => colors.primary,
-    ItemState.missing => colors.error,
+    ItemState.needsAttention || ItemState.missing => colors.error,
     ItemState.partial ||
     ItemState.unmonitored ||
     ItemState.unreleased => colors.onSurfaceVariant,

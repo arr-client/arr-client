@@ -208,6 +208,8 @@
   "@durationUnderAMinute": {"description": "A length of time below a minute."},
   "stateDownloading": "Downloading",
   "@stateDownloading": {"description": "State of a movie, series or episode."},
+  "stateNeedsAttention": "Needs attention",
+  "@stateNeedsAttention": {"description": "State of a series or episode whose finished download is blocked, has failed or is stuck with a warning."},
   "stateDownloaded": "Downloaded",
   "@stateDownloaded": {"description": "State of a movie, series or episode."},
   "statePartial": "Partly downloaded",

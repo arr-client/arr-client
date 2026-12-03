@@ -128,8 +128,9 @@ ref, title, sortTitle, year?, overview?, images[], monitored, state, qualityProf
 path?, sizeOnDisk, addedAt?, parent?, parentTitle?
 - parent and parentTitle: an episode's series, an album's artist, a track's album, a book's author;
   absent for top-level items.
-- state: downloaded, partial, missing, unreleased, downloading, unmonitored.
-  Precedence: downloading > downloaded > partial > unmonitored > unreleased > missing.
+- state: downloaded, partial, missing, unreleased, downloading, needsAttention, unmonitored.
+  Precedence: downloading > needsAttention > downloaded > partial > unmonitored > unreleased > missing.
+  Sonarr: a queue entry being transferred or imported makes an item downloading. A finished one that is blocked (importBlocked), has failed (failedPending, failed) or waits to be imported with a warning or error (importPending and a severity of warning or error: Sonarr found nothing to import, or cannot use the path) makes it needsAttention ("Needs attention", with a warning icon), over what its files say; one that waits for the next import cycle without a warning (importPending, which every completed download passes through), is imported or is ignored changes nothing, and the files decide. needsAttention has its own library filter chip, offered for series and episodes only, and is not part of the Downloading filter.
 - Movie: runtime, genres, certification, ratings, studio, dates, minimumAvailability, file?
 - Series: seriesType, seasonFolder, network, status, runtime, genres, certification, ratings,
   seasons[]; Season: number, monitored, counts;

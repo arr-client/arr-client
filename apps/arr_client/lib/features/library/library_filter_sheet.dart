@@ -157,9 +157,7 @@ class _FilterSheet extends ConsumerWidget {
                   spacing: 8,
                   children: [
                     for (final itemState in ItemState.values)
-                      // Only what holds several files can have some of them.
-                      if (itemState != ItemState.partial ||
-                          kind != MediaKind.movie ||
+                      if (filterOffers(kind, itemState) ||
                           filters.states.contains(itemState))
                         FilterChip(
                           label: Text(itemState.label(strings)),
@@ -234,3 +232,14 @@ class _FilterSheet extends ConsumerWidget {
     );
   }
 }
+
+/// Whether the filter offers [state] for items of [kind]: not what cannot
+/// occur. Only what holds several files can have some of them, and only Sonarr
+/// reports a finished download that needs attention.
+@visibleForTesting
+bool filterOffers(MediaKind kind, ItemState state) => switch (state) {
+  ItemState.partial => kind != MediaKind.movie,
+  ItemState.needsAttention =>
+    kind == MediaKind.series || kind == MediaKind.episode,
+  _ => true,
+};

@@ -12,6 +12,7 @@ void main() {
   test('states are declared in order of precedence', () {
     expect(ItemState.values, [
       ItemState.downloading,
+      ItemState.needsAttention,
       ItemState.downloaded,
       ItemState.partial,
       ItemState.unmonitored,
@@ -85,6 +86,20 @@ void main() {
         series(wanted: 10, files: 0, monitored: false),
         ItemState.unmonitored,
       );
+    });
+
+    test('needing attention beats files but not a transfer', () {
+      ItemState state({required bool downloading}) => ItemState.resolve(
+        downloading: downloading,
+        needsAttention: true,
+        allWantedPresent: true,
+        anyPresent: true,
+        monitored: true,
+        released: true,
+      );
+
+      expect(state(downloading: false), ItemState.needsAttention);
+      expect(state(downloading: true), ItemState.downloading);
     });
 
     test('that wants nothing but has released parts is for the caller', () {

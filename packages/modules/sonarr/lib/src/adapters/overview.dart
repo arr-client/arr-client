@@ -13,6 +13,7 @@ import 'package:servarr/servarr.dart';
 import '../api/sonarr_api.dart';
 import '../models/episode_record.dart';
 import '../models/json_fields.dart';
+import '../models/queue_effect.dart';
 import '../models/series_record.dart';
 
 const _includeSeries = {
@@ -34,7 +35,7 @@ final class SonarrCalendarAdapter implements CalendarProvider {
   ) async => switch (await _queued(_api)) {
     // Before the calendar, so that a download that ends between the two reads
     // does not leave its episode missing.
-    Ok(:final value) => _calendar(downloading: value).events(from, to),
+    Ok(:final value) => _calendar(effects: value).events(from, to),
     Err(:final error) => Err(error),
   };
 
@@ -46,11 +47,11 @@ final class SonarrCalendarAdapter implements CalendarProvider {
   ServiceResult<List<ImportedItem>> importedOn(DateTime day) =>
       _calendar().importedOn(day);
 
-  /// The shared calendar. Only its events use [downloading].
-  ServarrCalendar _calendar({Set<int> downloading = const {}}) =>
+  /// The shared calendar. Only its events use [effects].
+  ServarrCalendar _calendar({Map<int, QueueEffect> effects = const {}}) =>
       ServarrCalendar(
         _api.shared,
-        calendarEvents: (record) => _events(record, downloading: downloading),
+        calendarEvents: (record) => _events(record, effects: effects),
         calendarQuery: _includeSeries,
         importTitle: _importTitle,
         historyQuery: const {
@@ -63,7 +64,7 @@ final class SonarrCalendarAdapter implements CalendarProvider {
   /// not used: an episode without an instant is left out.
   List<CalendarEvent> _events(
     JsonObject record, {
-    required Set<int> downloading,
+    required Map<int, QueueEffect> effects,
   }) {
     final id = requireInt(record, 'id');
     final aired = DateTime.tryParse(optionalText(record, 'airDateUtc') ?? '');
@@ -76,7 +77,7 @@ final class SonarrCalendarAdapter implements CalendarProvider {
         dateKind: CalendarDateKind.airDate,
         state: episodeState(
           record,
-          downloading: downloading.contains(id),
+          queue: effects[id] ?? QueueEffect.none,
           now: DateTime.now().toUtc(),
         ),
       ),
@@ -113,11 +114,11 @@ final class SonarrWantedAdapter implements WantedProvider {
     switch (await _queued(_api)) {
       case Err(:final error):
         return Err(error);
-      case Ok(value: final downloading):
+      case Ok(value: final effects):
         return list(
           ServarrWanted(
             _api.shared,
-            item: (record) => _episode(record, downloading: downloading),
+            item: (record) => _episode(record, effects: effects),
             query: {
               ..._includeSeries,
               'includeImages': ['true'],
@@ -131,7 +132,10 @@ final class SonarrWantedAdapter implements WantedProvider {
   }
 
   /// A record of `GET wanted/missing` or `GET wanted/cutoff`.
-  Episode _episode(JsonObject record, {required Set<int> downloading}) {
+  Episode _episode(
+    JsonObject record, {
+    required Map<int, QueueEffect> effects,
+  }) {
     final id = requireInt(record, 'id');
     return readEpisode(
       record,
@@ -140,23 +144,24 @@ final class SonarrWantedAdapter implements WantedProvider {
       seriesTitle: _seriesTitle(record),
       state: episodeState(
         record,
-        downloading: downloading.contains(id),
+        queue: effects[id] ?? QueueEffect.none,
         now: DateTime.now().toUtc(),
       ),
     );
   }
 }
 
-/// The ids of the episodes in the download queue.
-Future<Result<Set<int>, ServiceFailure>> _queued(SonarrApi api) async =>
-    switch (await api.queue()) {
-      Ok(:final value) => Ok({
-        for (final item in value) ?item.itemRef?.remoteId,
-      }),
-      // NotFound would say that what was asked for is gone.
-      Err(error: NotFound()) => const Err(ServerError(statusCode: 404)),
-      Err(:final error) => Err(error),
-    };
+/// What the download queue does to each episode in it.
+Future<Result<Map<int, QueueEffect>, ServiceFailure>> _queued(
+  SonarrApi api,
+) async => switch (await api.queue()) {
+  Ok(:final value) => Ok(
+    QueueEffect.byId(value, (item) => item.itemRef?.remoteId),
+  ),
+  // NotFound would say that what was asked for is gone.
+  Err(error: NotFound()) => const Err(ServerError(statusCode: 404)),
+  Err(:final error) => Err(error),
+};
 
 /// The title of a history record: of its episode, or the release's name if the
 /// record does not say which series and episode that is.

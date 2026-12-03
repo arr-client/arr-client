@@ -242,13 +242,24 @@ void main() {
         );
       });
 
-      test('the series with a file and a download is downloading', () async {
-        final item =
-            await ok(harness.library.item(seriesRef(_fileSeries))) as Series;
+      // Real records. 4.0.0.748 queues three transfers and a finished
+      // importPending entry for the series; 5.0.0.3041 only an importBlocked
+      // one (#206).
+      test(
+        'the series with a file reads its downloads by what they do',
+        () async {
+          final item =
+              await ok(harness.library.item(seriesRef(_fileSeries))) as Series;
 
-        expect(item.sizeOnDisk, greaterThan(0));
-        expect(item.state, ItemState.downloading);
-      });
+          expect(item.sizeOnDisk, greaterThan(0));
+          expect(
+            item.state,
+            version == '5.0.0.3041'
+                ? ItemState.needsAttention
+                : ItemState.downloading,
+          );
+        },
+      );
 
       test('episodes of a series, with the file of one', () async {
         final raw = server.list('episode_5');
