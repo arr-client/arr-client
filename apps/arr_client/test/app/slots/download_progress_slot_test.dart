@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/testing/accessibility.dart';
 
 import '../../features/activity/queue/support.dart';
 import '../support.dart';
@@ -333,6 +334,7 @@ void main() {
   testWidgets('fits large text', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final semantics = tester.ensureSemantics();
     await start(tester, size: const Size(320, 640));
     films.items = [
       movie(1, 7, downloadId: 'abc'),
@@ -344,7 +346,8 @@ void main() {
     await open(tester, MediaKind.movie, 7);
 
     expect(find.text(title), findsOneWidget);
-    expect(tester.takeException(), isNull);
+    await expectAccessible(tester);
+    semantics.dispose();
     await app.stop(tester);
   });
 }
