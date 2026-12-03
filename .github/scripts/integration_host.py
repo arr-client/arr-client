@@ -22,6 +22,7 @@ APP = pathlib.Path(__file__).resolve().parents[2] / "apps/arr_client"
 PACKAGE = "io.github.arrclient.app"
 LABEL = "arr-client"
 PERMISSION = "android.permission.POST_NOTIFICATIONS"
+DENY_BUTTONS = (":id/permission_deny_button", ":id/permission_deny_and_dont_ask_again_button")
 REQUEST = re.compile(r"HOST-ACTION (\d+) (\S+)(?: (.*\S))?\s*$")
 WAIT_SECONDS = 30
 STOP_SECONDS = 10
@@ -146,6 +147,14 @@ class Device:
             return []
         self.readable = True
         nodes = list(xml.etree.ElementTree.fromstring(text[start : end + len("</hierarchy>")]).iter("node"))
+        # The system's "isn't responding" dialog covers the screen that an action waits for, and ends
+        # only when it is answered. The app is slow on a busy emulator, not wrong: let it go on.
+        for node in nodes:
+            if node.get("resource-id") == "android:id/aerr_wait":
+                print("The system says an app is not responding: tapping Wait.", flush=True)
+                self.tap(node)
+                self.sleep(1)
+                return []
         packages = sorted({node.get("package", "?") for node in nodes})
         # The text only of the system's own screens: the app's is its users' data.
         texts = [node.get("text") for node in nodes if node.get("text") and node.get("package") in SYSTEM_PACKAGES][:15]
@@ -167,15 +176,19 @@ class Device:
         self.wait_for("the app to be on top again", returned)
 
     def refuse_permission(self, _):
-        self.wait_for("the permission question", lambda: "GrantPermissions" in self.top_activity())
+        """Answers "Don't allow". Once the user has refused, the question offers "Deny & don't ask
+        again" in its place, under another id: either refuses. The question and its button are waited
+        for together, for the question is not always the activity on top when it is first looked at."""
 
         def deny():
+            if "GrantPermissions" not in self.top_activity():
+                return None
             for node in self.nodes():
-                if node.get("resource-id", "").endswith(":id/permission_deny_button"):
+                if node.get("resource-id", "").endswith(DENY_BUTTONS):
                     return node
             return None
 
-        self.tap(self.wait_for("the button that refuses", deny))
+        self.tap(self.wait_for("the permission question and the button that refuses", deny))
         self.wait_for("the question to close", lambda: "GrantPermissions" not in self.top_activity())
 
     def system_settings(self):
@@ -200,6 +213,12 @@ class Device:
 
     def allow(self, _):
         self.adb("shell", "pm", "grant", PACKAGE, PERMISSION)
+
+    def reset_permissions(self):
+        """Puts the runtime permissions of every app, the app's among them, back to what a first
+        install has: not granted, and not asked for. What an earlier run or file on this device left
+        (a refusal, which changes what the system's question looks like, or a grant) is gone."""
+        self.adb("shell", "pm", "reset-permissions", timeout=STOP_SECONDS)
 
     def tap_notification(self, text):
         self.adb("shell", "cmd", "statusbar", "expand-notifications")
@@ -314,6 +333,14 @@ def run_file(command, cwd, device=None, timeout=None):
     """(status, reason): the status that run gives, and why the run failed for the infrastructure
     (see classify) or None."""
     device = device or Device()
+    # A known permission state at the start of every file, and so again on a retry. Before the test
+    # starts the app, so that no process of it is ended by the change.
+    reset_permissions = getattr(device, "reset_permissions", None)
+    if reset_permissions:
+        try:
+            reset_permissions()
+        except (HostError, subprocess.TimeoutExpired) as error:
+            print(f"The permissions could not be reset before the test: {error}", flush=True)
     failed = False
     infra_action = None
     timed_out = threading.Event()

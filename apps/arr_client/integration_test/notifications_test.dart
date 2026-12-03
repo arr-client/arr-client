@@ -9,7 +9,9 @@
 /// and the notification shade) are driven by the host (support/host.dart), so
 /// run this file by `.github/scripts/integration_host.py`, on a device where
 /// the app is not installed. The tests run in the order written: the first
-/// needs the permission never to have been asked for.
+/// needs the permission never to have been asked for, which the host makes true
+/// before every run of the file (it resets the permissions), so that a run after
+/// another on the same device, or a retry, starts as the first does.
 ///
 /// Scenario 4 is shown with a refused permission. Revoking a granted one cannot
 /// be: Android then ends the app's process, and with it the test. What the app
@@ -155,8 +157,12 @@ void main() {
 
     // Turning one on asks the system's question. Refused.
     await app.reveal(app.toggle(filmsId, strings.notifyImported));
-    askHost(HostAction.refusePermission);
-    await app.tap(app.toggle(filmsId, strings.notifyImported));
+    // The host answers the question, and the test goes on only once it has
+    // been shown and answered.
+    await app.answerQuestion(
+      HostAction.refusePermission,
+      () => app.tap(app.toggle(filmsId, strings.notifyImported)),
+    );
     // For that service and event only, of which what is there is taken as seen.
     await app.untilBaseline(filmsId, NotificationEventType.imported);
     await app.until(
@@ -644,6 +650,30 @@ extension on AppHarness {
     if (await allowedBySystem()) return;
     askHost(HostAction.allow);
     await until(allowedBySystem, 'notifications to be allowed');
+  }
+
+  /// Has the system's question, which [open] brings up, answered by [action],
+  /// and waits until it has been: while it is up the app is not in focus, and
+  /// it is again once it is gone.
+  Future<void> answerQuestion(
+    HostAction action,
+    Future<void> Function() open,
+  ) async {
+    final states = <AppLifecycleState>[];
+    final listener = AppLifecycleListener(onStateChange: states.add);
+    try {
+      askHost(action);
+      await open();
+      await until(
+        () async =>
+            states.contains(AppLifecycleState.inactive) &&
+            states.last == AppLifecycleState.resumed,
+        'the system\'s question to have been shown and answered',
+      );
+    } finally {
+      listener.dispose();
+    }
+    await settle();
   }
 
   /// Has leaving the app to the system's settings, which [open] does, answered

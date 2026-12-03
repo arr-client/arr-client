@@ -22,7 +22,7 @@ class FakeAdb:
         self.top = top
         self.calls = []
 
-    def __call__(self, *args):
+    def __call__(self, *args, **_):
         self.calls.append(args)
         if args[1:3] == ("dumpsys", "activity"):
             return self.top
@@ -81,6 +81,56 @@ class DeviceTest(unittest.TestCase):
 
         device(run).perform("refuse-permission", "")
         self.assertIn(("shell", "input", "tap", "5", "5"), adb.calls)
+
+    def question(self, button):
+        adb = FakeAdb(
+            f'<node resource-id="x:id/{button}" bounds="[0,0][10,10]"/>',
+            top="topResumedActivity=ActivityRecord{1 u0 x/.GrantPermissionsActivity t1}",
+        )
+
+        def run(*args):
+            if args[1:3] == ("input", "tap"):
+                adb.top = APP_ON_TOP
+            return adb(*args)
+
+        return adb, run
+
+    def test_refuses_the_question_that_a_refusal_before_has_changed(self):
+        adb, run = self.question("permission_deny_and_dont_ask_again_button")
+        device(run).perform("refuse-permission", "")
+        self.assertIn(("shell", "input", "tap", "5", "5"), adb.calls)
+
+    def test_a_question_that_is_not_on_top_at_first_is_waited_for(self):
+        adb, run = self.question("permission_deny_button")
+        tops = iter([APP_ON_TOP, APP_ON_TOP, adb.top])
+
+        def late(*args):
+            if args[1:3] == ("dumpsys", "activity"):
+                adb.top = next(tops, adb.top)
+            return run(*args)
+
+        device(late).perform("refuse-permission", "")
+        self.assertIn(("shell", "input", "tap", "5", "5"), adb.calls)
+
+    def test_a_system_dialog_that_says_an_app_does_not_respond_is_answered_with_wait(self):
+        adb, run = self.question("permission_deny_button")
+        covered = '<node resource-id="android:id/aerr_wait" package="android" bounds="[20,20][40,40]"/>'
+        adb.screen = covered
+
+        def answered(*args, **_):
+            if args[1:3] == ("input", "tap") and args[3:] == ("30", "30"):
+                adb.screen = '<node resource-id="x:id/permission_deny_button" bounds="[0,0][10,10]"/>'
+                adb.calls.append(args)
+                return ""
+            return run(*args)
+
+        device(answered).perform("refuse-permission", "")
+        self.assertIn(("shell", "input", "tap", "30", "30"), adb.calls)
+
+    def test_resets_the_permissions_of_the_device(self):
+        adb = FakeAdb()
+        device(adb).reset_permissions()
+        self.assertEqual(adb.calls, [("shell", "pm", "reset-permissions")])
 
     def test_grants_the_permission(self):
         adb = FakeAdb()
@@ -188,6 +238,32 @@ class RunTest(unittest.TestCase):
 
     def test_a_failed_test_fails(self):
         self.assertEqual(self.run_printing([], status=3)[0], 3)
+
+    def test_the_permissions_are_reset_before_the_test_starts(self):
+        order = []
+
+        class Resetting:
+            def reset_permissions(self):
+                order.append("reset")
+
+            def perform(self, action, argument):
+                order.append(action)
+
+        program = "print('HOST-ACTION 1 allow', flush=True)"
+        with contextlib.redirect_stdout(io.StringIO()):
+            integration_host.run([sys.executable, "-c", program], cwd=".", device=Resetting())
+        self.assertEqual(order, ["reset", "allow"])
+
+    def test_a_permission_reset_that_fails_does_not_fail_the_test(self):
+        class Failing:
+            def reset_permissions(self):
+                raise integration_host.InfraError("adb is gone")
+
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = integration_host.run([sys.executable, "-c", "pass"], cwd=".", device=Failing())
+        self.assertEqual(code, 0)
+        self.assertIn("could not be reset", out.getvalue())
 
     def test_a_failed_action_fails_a_test_that_passes(self):
         self.assertEqual(self.run_printing(["HOST-ACTION 1 allow"], fails=["allow"])[0], 1)
