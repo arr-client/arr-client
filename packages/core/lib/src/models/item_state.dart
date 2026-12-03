@@ -39,8 +39,10 @@ enum ItemState {
   ///
   /// So a movie with its file is downloaded whether or not it is monitored. A
   /// container that wants nothing has no files either: it is unmonitored if its
-  /// flag is off, and otherwise unreleased, as is a monitored series set to
-  /// future episodes only before any of them is released.
+  /// flag is off, and otherwise unreleased if nothing of it has been released.
+  /// A container with released parts that are all unmonitored is for the caller
+  /// to report as not monitored: the count does not say whether any part has
+  /// been released, so what does is for the caller to judge.
   static ItemState resolve({
     required bool downloading,
     required bool allWantedPresent,

@@ -129,6 +129,29 @@ void main() {
       );
     });
 
+    test(
+      'a monitored series with every episode unmonitored is unmonitored',
+      () {
+        final series = [
+          entry('Pioneer One', state: ItemState.unmonitored, profile: 1),
+          entry('Heat', state: ItemState.unreleased, profile: 1),
+        ];
+        List<String> only(LibraryFilters filters) =>
+            titles(filterEntries(series, filters, {'a'}));
+
+        expect(only(const LibraryFilters(states: {ItemState.unmonitored})), [
+          'Pioneer One',
+        ]);
+        expect(only(const LibraryFilters(states: {ItemState.unreleased})), [
+          'Heat',
+        ]);
+        expect(only(const LibraryFilters(monitored: true)), [
+          'Pioneer One',
+          'Heat',
+        ]);
+      },
+    );
+
     test('by monitoring', () {
       expect(with_(const LibraryFilters(monitored: false)), ['Aliens']);
       expect(with_(const LibraryFilters(monitored: true)), ['Alien', 'Heat']);
