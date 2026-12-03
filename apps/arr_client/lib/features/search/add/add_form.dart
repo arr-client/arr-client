@@ -197,7 +197,8 @@ class AddChoice<T extends Object> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InputDecorator(
     decoration: InputDecoration(
-      labelText: label,
+      // Read once, with the button (below), not again by itself.
+      label: ExcludeSemantics(child: Text(label)),
       border: const OutlineInputBorder(),
       // The button below is already as tall as a touch target.
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),

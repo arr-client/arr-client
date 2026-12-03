@@ -980,6 +980,8 @@ void main() {
 
     await _openSheet(tester);
     expect(tester.takeException(), isNull);
+    // The field is announced once, with its value, not again by its label.
+    expect(find.bySemanticsLabel(RegExp('Root folder')), findsOneWidget);
     await tester.ensureVisible(find.text('Search for it now'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
