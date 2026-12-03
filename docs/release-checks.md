@@ -284,7 +284,9 @@ after a real import) and four smaller findings: [#206](https://github.com/arr-cl
 [#207](https://github.com/arr-client/arr-client/issues/207) (history event "download ignored" reads
 "Other event"), [#208](https://github.com/arr-client/arr-client/issues/208) (wording of a rejected
 API key) and [#209](https://github.com/arr-client/arr-client/issues/209) (name of the Filters button
-with a filter on). Sonarr stays **partly verified**: see "Not run in round 3".
+with a filter on). Status when this was written: #196 has a fix in open
+[PR #200](https://github.com/arr-client/arr-client/pull/200); #206 to #209 are open, with no pull
+request yet. Sonarr stays **partly verified**: see "Not run in round 3".
 
 ### What was run
 
@@ -331,7 +333,7 @@ Versions: **4.0.0** is Sonarr 4.0.0.748, **5.0** is Sonarr 5.0.0.3041, **qB 4.4.
 | 2 | Library state of the series: "Downloading" while queued, "Downloaded" once two files were imported and the other four episodes were unmonitored (series screen "6.8 MiB on disk", season "2 of 2"); the same series reads "Partly downloaded" on 5.0 with files for some episodes | 4.0.0, 5.0 | Pass; this is the first "Downloaded" seen on a real server |
 | 4 | Remove the finished queue entries, without the client's data | 4.0.0, 5.0 | Pass, through Sonarr's API; the history shows the records Sonarr writes as `downloadIgnored`, which the app labels "Other event" ([#207](https://github.com/arr-client/arr-client/issues/207)) |
 | 2 | Delete an episode file | 5.0 | Pass: the dialog names the path; the file and its record were gone on the server |
-| 2 | Delete an episode file | 4.0.0 | **Cannot be reached**: after a real import the episode says "Downloaded" but "File: No file" and offers no delete, which is [#196](https://github.com/arr-client/arr-client/issues/196) (open, fixed on main by the pending #200) |
+| 2 | Delete an episode file | 4.0.0 | **Cannot be reached**: after a real import the episode says "Downloaded" but "File: No file" and offers no delete, which is [#196](https://github.com/arr-client/arr-client/issues/196) (open, fix in [PR #200](https://github.com/arr-client/arr-client/pull/200)) |
 | 10 | Notifications, "Item imported", switched on after the update: three notifications "Imported" for the three episodes imported by Sonarr, at the first check (about 15 minutes after the app was last started) | 4.0.0 | Pass. The check did run while the app was in use |
 | 6 | Concurrent edit, the series screen not refreshed: tags, season folders and monitored set on the server meanwhile; the edit sheet opened after that showed them; saving a new series type kept them | 4.0.0 | Pass |
 | 6 | Concurrent edit: the monitored switch tapped on a stale screen after the server changed season folders and tags | 4.0.0 | Pass: the app reads the record again before it writes, changes the fields it was asked to, and leaves the others (tags 1 and season folders true stayed) |

@@ -68,9 +68,9 @@ The library's sorting and filters ran on 4.0.20.3014 and 4.0.0.748 together.
 
 A third run, on 2026-12-03 (UTC), on an emulator again (Android 16), with qBittorrent 4.4.5 as the download client:
 
-- **Sonarr 4.0.0.748:** searching a season (also interactively) and an episode, each ending in a
-  real download and import of a generated video, with its queue progress, history and "Imported"
-  notifications; a library of 500 and of 1500 series; changes made on the server while the app
+- **Sonarr 4.0.0.748:** searching a season interactively (the release was listed, not grabbed);
+  searching a season and an episode automatically, each ending in a real download and import of a
+  generated video, with its queue progress, history and "Imported" notifications; a library of 500 and of 1500 series; changes made on the server while the app
   showed the series; a restart, a changed API key, and answers that were slow, never finished or
   cut; the update from v0.1.0-beta.1. Deleting an episode file cannot be reached on this version
   yet ([#196](https://github.com/arr-client/arr-client/issues/196)).
