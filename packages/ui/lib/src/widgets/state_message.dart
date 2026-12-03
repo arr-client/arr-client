@@ -45,10 +45,12 @@ class StateMessage extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    icon,
-                    size: 48,
-                    color: theme.colorScheme.onSurfaceVariant,
+                  ExcludeSemantics(
+                    child: Icon(
+                      icon,
+                      size: 48,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   Semantics(

@@ -8,6 +8,7 @@ import 'package:arr_client/features/search/add_request.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/testing/accessibility.dart';
 
 import '../../app/fake_library.dart';
 import '../../app/navigation_test.dart' show usePhone;
@@ -975,15 +976,16 @@ void main() {
     add['Films'].held = 5;
     await add.open(tester, add.candidate(held: ['Films']));
     expect(tester.takeException(), isNull);
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectAccessibleThroughout(tester);
 
     await _openSheet(tester);
     expect(tester.takeException(), isNull);
+    // The field is announced once, with its value, not again by its label.
+    expect(find.bySemanticsLabel(RegExp('Root folder')), findsOneWidget);
     await tester.ensureVisible(find.text('Search for it now'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectAccessibleThroughout(tester);
     expect(_button('Add to A server with a rather long name'), findsOneWidget);
     semantics.dispose();
     await add.stop(tester);

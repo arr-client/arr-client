@@ -205,6 +205,7 @@ class WantedHarness {
         retry: (_, _) => null,
         child: MaterialApp.router(
           theme: ArrTheme.light(),
+          darkTheme: ArrTheme.dark(),
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(

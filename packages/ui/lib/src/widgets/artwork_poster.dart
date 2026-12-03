@@ -39,15 +39,18 @@ class ArtworkPoster extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final placeholder = ColoredBox(
       color: colors.surfaceContainerHighest,
-      child: Center(
-        child: Icon(switch (kind) {
-          MediaKind.series || MediaKind.episode => Icons.tv_outlined,
-          MediaKind.artist ||
-          MediaKind.album ||
-          MediaKind.track => Icons.album_outlined,
-          MediaKind.author || MediaKind.book => Icons.book_outlined,
-          MediaKind.movie => Icons.movie_outlined,
-        }, color: colors.onSurfaceVariant),
+      // Decoration: the title next to a poster says what it is.
+      child: ExcludeSemantics(
+        child: Center(
+          child: Icon(switch (kind) {
+            MediaKind.series || MediaKind.episode => Icons.tv_outlined,
+            MediaKind.artist ||
+            MediaKind.album ||
+            MediaKind.track => Icons.album_outlined,
+            MediaKind.author || MediaKind.book => Icons.book_outlined,
+            MediaKind.movie => Icons.movie_outlined,
+          }, color: colors.onSurfaceVariant),
+        ),
       ),
     );
     final picture =

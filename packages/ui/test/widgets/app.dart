@@ -6,6 +6,7 @@ import 'package:ui/ui.dart';
 /// [textScale] the text is as the platform has it.
 Widget testApp(Widget body, {double? textScale = 1}) => MaterialApp(
   theme: ArrTheme.light(),
+  darkTheme: ArrTheme.dark(),
   localizationsDelegates: uiLocalizationsDelegates,
   supportedLocales: UiLocalizations.supportedLocales,
   builder: textScale == null

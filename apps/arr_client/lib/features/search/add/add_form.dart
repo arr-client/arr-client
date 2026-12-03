@@ -197,36 +197,42 @@ class AddChoice<T extends Object> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InputDecorator(
     decoration: InputDecoration(
-      labelText: label,
+      // Read once, with the button (below), not again by itself.
+      label: ExcludeSemantics(child: Text(label)),
       border: const OutlineInputBorder(),
       // The button below is already as tall as a touch target.
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       enabled: onChanged != null,
     ),
     isEmpty: value == null,
-    child: DropdownButtonHideUnderline(
-      child: DropdownButton<T>(
-        value: value,
-        isExpanded: true,
-        isDense: false,
-        itemHeight: null,
-        items: [
-          for (final MapEntry(key: item, value: name) in items.entries)
-            DropdownMenuItem(
-              value: item,
-              // Room between names that wrap.
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(name),
+    // The button reads its value only, or nothing while there is none: the
+    // label above it is not part of it, so it is given here.
+    child: Semantics(
+      label: label,
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<T>(
+          value: value,
+          isExpanded: true,
+          isDense: false,
+          itemHeight: null,
+          items: [
+            for (final MapEntry(key: item, value: name) in items.entries)
+              DropdownMenuItem(
+                value: item,
+                // Room between names that wrap.
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(name),
+                ),
               ),
-            ),
-        ],
-        onChanged: switch (onChanged) {
-          final changed? => (value) {
-            if (value != null) changed(value);
+          ],
+          onChanged: switch (onChanged) {
+            final changed? => (value) {
+              if (value != null) changed(value);
+            },
+            null => null,
           },
-          null => null,
-        },
+        ),
       ),
     ),
   );

@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/testing/accessibility.dart';
 
 import '../../../app/background/support.dart';
 import '../../../app/navigation_test.dart' show open, usePhone;
@@ -502,8 +503,7 @@ void main() {
     );
     await _tap(tester, find.text('Notifications'));
 
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectAccessibleThroughout(tester);
 
     await tester.scrollUntilVisible(
       _switch(_health),
@@ -517,8 +517,7 @@ void main() {
       tester.getSemantics(_switch(_health)),
       isSemantics(hasToggledState: true, isToggled: false, hasTapAction: true),
     );
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectAccessibleThroughout(tester);
     expect(tester.takeException(), isNull);
     semantics.dispose();
     await _app.stop(tester);

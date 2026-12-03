@@ -8,6 +8,7 @@ import 'package:arr_client/app/app.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/testing/accessibility.dart';
 
 import '../../../app/support.dart';
 import 'support.dart';
@@ -890,8 +891,7 @@ void main() {
       await step(tester);
 
       expect(tester.takeException(), isNull);
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectAccessibleThroughout(tester);
 
       final title = find.textContaining('A film with');
       await tester.scrollUntilVisible(
@@ -914,8 +914,7 @@ void main() {
         scrollable: find.byType(Scrollable).last,
       );
       await step(tester);
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectAccessibleThroughout(tester);
       await tester.tap(button('Remove from queue'));
       await step(tester);
       expect(tester.takeException(), isNull);

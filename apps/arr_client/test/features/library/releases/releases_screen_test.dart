@@ -4,6 +4,7 @@ import 'package:arr_client/app/navigation/locations.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/testing/accessibility.dart';
 
 import '../../../app/support.dart';
 
@@ -541,6 +542,7 @@ void main() {
   testWidgets('fits a small phone at 200% text', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final semantics = tester.ensureSemantics();
     await open(
       tester,
       size: const Size(320, 640),
@@ -553,7 +555,7 @@ void main() {
         ),
       ],
     );
-    expect(tester.takeException(), isNull);
+    await expectAccessibleThroughout(tester);
 
     final button = grabButton(
       'A.Very.Long.Release.Name.2026.2160p.WEB-DL.DDP5.1.H.265-GRP',
@@ -564,7 +566,7 @@ void main() {
     await tester.tap(button);
     await step(tester);
     expect(find.text('Grab anyway'), findsOneWidget);
-    expect(tester.takeException(), isNull);
+    await expectAccessibleThroughout(tester);
     await tester.tap(find.text('Cancel'));
     await step(tester);
 
@@ -572,7 +574,8 @@ void main() {
     await step(tester);
     await tester.tap(find.byTooltip('Filters'));
     await step(tester);
-    expect(tester.takeException(), isNull);
+    await expectAccessibleThroughout(tester);
+    semantics.dispose();
     await app.stop(tester);
   });
 }

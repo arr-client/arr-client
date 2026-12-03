@@ -7,6 +7,7 @@ import 'package:core/core.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/testing/accessibility.dart';
 
 import '../../../app/support.dart';
 import '../queue/support.dart';
@@ -622,8 +623,7 @@ void main() {
       ),
     ];
     await open(tester);
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectAccessibleThroughout(tester);
 
     // The warning comes first: the file is reached by scrolling.
     await tester.scrollUntilVisible(
@@ -633,8 +633,7 @@ void main() {
     );
     await tester.ensureVisible(find.byType(Checkbox));
     await step(tester);
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectAccessibleThroughout(tester);
 
     await tap(tester, find.byType(Checkbox));
     await tap(tester, button('Import 1 file'));

@@ -11,6 +11,7 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
 
 import '../../features/activity/queue/support.dart';
@@ -675,6 +676,7 @@ void main() {
   testWidgets('fits large text', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final semantics = tester.ensureSemantics();
     await start(tester, size: const Size(320, 640));
     bazarr
       ..missing = const [
@@ -685,7 +687,8 @@ void main() {
     await open(tester, MediaKind.movie, 7);
 
     expect(find.text(heading), findsOneWidget);
-    expect(tester.takeException(), isNull);
+    await expectAccessibleThroughout(tester);
+    semantics.dispose();
     await app.stop(tester);
   });
 }

@@ -9,6 +9,7 @@ import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/testing/accessibility.dart';
 
 import '../../app/navigation_test.dart' show usePhone;
 import '../../app/support.dart';
@@ -672,8 +673,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectAccessibleThroughout(tester);
     expect(
       find.bySemanticsLabel(RegExp('A title long.*In Films', dotAll: true)),
       findsOneWidget,
