@@ -98,12 +98,15 @@ class _DeleteDialogState extends ConsumerState<DeleteDialog> {
         _sending = false;
         if (result case Err(:final error)) _deleteFailure = error;
       });
-      if (result is Ok && (route?.isCurrent ?? false)) navigator.pop();
+      if (result is Ok && (route?.isCurrent ?? false)) navigator.pop(true);
     }
     if (!messenger.mounted) return;
     switch (result) {
       case Ok():
-        messenger.showSnackBar(
+        // The screen of the item closes after this, and a message of that
+        // screen would go with it.
+        showLastingSnackBar(
+          messenger,
           SnackBar(content: Text(strings.deleteAccepted(name, title))),
         );
       // The dialog says it while it is there.

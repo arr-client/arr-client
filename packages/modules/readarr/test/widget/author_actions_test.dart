@@ -189,6 +189,20 @@ void main() {
     ]);
   });
 
+  testWidgets('an author deleted by the user leaves its screen without reading '
+      'it again', (tester) async {
+    await open(tester, _authorScreen);
+    await choose(tester, 'Delete author');
+    final reads = count('get author/1');
+
+    screens.navigator.deleted = true;
+    screens.navigator.closed.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('More actions'), findsNothing);
+    expect(count('get author/1'), reads);
+  });
+
   testWidgets('an author is edited and deleted by the app, and read again '
       'after', (tester) async {
     await open(tester, _authorScreen);

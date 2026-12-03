@@ -24,6 +24,9 @@ class RecordingNavigator extends Fake implements AppNavigator {
   /// The other flows asked for; each stays open until [closed] completes.
   final opened = <(String, Object)>[];
 
+  /// What the delete flow answers once it is closed.
+  var deleted = false;
+
   // Made when first used, so that it completes in the test's own zone.
   late final closed = Completer<void>();
 
@@ -42,7 +45,10 @@ class RecordingNavigator extends Fake implements AppNavigator {
   Future<void> openEdit(ItemRef ref) => _open('edit', ref);
 
   @override
-  Future<void> openDelete(ItemRef ref) => _open('delete', ref);
+  Future<bool> openDelete(ItemRef ref) async {
+    await _open('delete', ref);
+    return deleted;
+  }
 }
 
 /// The app around the module's screens.
@@ -67,6 +73,7 @@ class Screens {
 
   final _module = SonarrModule();
   GoRouter? _router;
+  bool? _pushed;
 
   /// The theme of the app, set before the first screen is shown.
   ThemeData theme = ArrTheme.light();
@@ -87,16 +94,39 @@ class Screens {
     if (settle) await tester.pumpAndSettle();
   }
 
+  /// What the first page shows instead of an empty one, if set.
+  WidgetBuilder? root;
+
+  /// Shows the screen of [route] as the first route, as a link opens it, with
+  /// nothing to go back to.
+  Future<void> openFirst(WidgetTester tester, ModuleRoute route) async {
+    await show(tester, route.location, first: true);
+    await tester.pumpAndSettle();
+  }
+
+  /// Shows [root] as the first page, with no screen above it.
+  Future<void> openRoot(WidgetTester tester, WidgetBuilder root) async {
+    this.root = root;
+    await show(tester, '/', first: true);
+    await tester.pumpAndSettle();
+  }
+
   Future<void> show(
     WidgetTester tester,
     String location, {
     double textScale = 1,
+    bool first = false,
   }) async {
     var router = _router;
     if (router == null) {
       router = _router = GoRouter(
+        initialLocation: first ? location : '/',
         routes: [
-          GoRoute(path: '/', builder: (context, state) => const Scaffold()),
+          GoRoute(
+            path: '/',
+            builder: (context, state) =>
+                root?.call(context) ?? const Scaffold(),
+          ),
           for (final screen in _module.routes())
             GoRoute(
               path: '/instances/:instanceId/${screen.path}',
@@ -142,7 +172,11 @@ class Screens {
         ),
       );
     }
-    router.push<void>(location).ignore();
+    if (first && _pushed == null) {
+      _pushed = true;
+    } else {
+      router.push<void>(location).ignore();
+    }
     await tester.pump();
   }
 

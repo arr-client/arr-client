@@ -1025,8 +1025,7 @@ void main() {
         'DELETE ${fake.child}/1',
         query: {'deleteFiles': 'false', 'addImportListExclusion': 'true'},
       );
-      await app.waitFor(find.text(shared.itemGone));
-      await app.back();
+      // The screen of the deleted item closes by itself, to its parent's.
       await app.waitUntilGone(find.widgetWithText(ListTile, child));
       await app.back();
 
@@ -1091,8 +1090,6 @@ void main() {
         'DELETE ${fake.parent}/1',
         query: {'deleteFiles': 'true', 'addImportListExclusion': 'false'},
       );
-      await app.waitFor(find.text(shared.itemGone));
-      await app.back();
       await app.waitUntilGone(app.libraryTile(parent));
       app.expectNoMoreWrites(fake);
     });

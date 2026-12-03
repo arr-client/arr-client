@@ -24,6 +24,9 @@ class RecordingNavigator extends Fake implements AppNavigator {
   /// The other flows asked for; each stays open until [closed] completes.
   final opened = <(String, Object)>[];
 
+  /// What the delete flow answers once it is closed.
+  var deleted = false;
+
   // Made when first used, so that it completes in the test's own zone.
   late final closed = Completer<void>();
 
@@ -42,7 +45,10 @@ class RecordingNavigator extends Fake implements AppNavigator {
   Future<void> openEdit(ItemRef ref) => _open('edit', ref);
 
   @override
-  Future<void> openDelete(ItemRef ref) => _open('delete', ref);
+  Future<bool> openDelete(ItemRef ref) async {
+    await _open('delete', ref);
+    return deleted;
+  }
 }
 
 /// The app around the module's screens.

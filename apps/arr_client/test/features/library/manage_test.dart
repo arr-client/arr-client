@@ -229,11 +229,18 @@ Future<(String, bool Function())> openEdit(WidgetTester tester) async {
   return (id, () => closed);
 }
 
+/// What the last [openDelete] completed with; null while it is open.
+bool? deleteAnswer;
+
 Future<(String, bool Function())> openDelete(WidgetTester tester) async {
   final id = await addServer('Films', ['Alpha']);
   await app.pump(tester);
   var closed = false;
-  navigatorOf(id).openDelete(refOf(id)).then((_) => closed = true).ignore();
+  deleteAnswer = null;
+  navigatorOf(id).openDelete(refOf(id)).then((answer) {
+    closed = true;
+    deleteAnswer = answer;
+  }).ignore();
   await tester.pumpAndSettle();
   return (id, () => closed);
 }
@@ -467,6 +474,7 @@ void main() {
 
       await tap(tester, button('Cancel'));
       expect(closed(), isTrue);
+      expect(deleteAnswer, isFalse);
       expect(libraries['Films']!.deletes, isEmpty);
       await app.stop(tester);
     });
@@ -479,6 +487,8 @@ void main() {
 
       expect(libraries['Films']!.deletes, [(refOf(id), false, false)]);
       expect(closed(), isTrue);
+      // So that the screen of the item can close.
+      expect(deleteAnswer, isTrue);
       expect(
         find.text('Films accepted the deletion of Alpha (2000).'),
         findsOneWidget,

@@ -11,8 +11,9 @@ abstract interface class AppNavigator {
   /// Opens the edit sheet.
   Future<void> openEdit(ItemRef ref);
 
-  /// Opens the delete confirmation.
-  Future<void> openDelete(ItemRef ref);
+  /// Opens the delete confirmation. Completes with whether the item was
+  /// deleted, so that the screen of the item can close.
+  Future<bool> openDelete(ItemRef ref);
 
   /// Opens the item's history.
   Future<void> openHistory(ItemRef ref);

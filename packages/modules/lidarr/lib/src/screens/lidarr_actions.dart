@@ -184,6 +184,20 @@ Future<void> _openFlow(
   await controller.reload();
 }
 
+/// Opens the delete flow and, once it is closed, leaves the screen if the item
+/// was deleted, or else reads it again, as the flow may have changed it.
+/// Reading a deleted item again would only find it gone.
+Future<void> _openDeleteFlow(
+  BuildContext context,
+  WidgetRef ref,
+  TargetKey key,
+  Future<bool> Function() open,
+) async {
+  final deleted = await open();
+  if (deleted && context.mounted && await Navigator.maybePop(context)) return;
+  await ref.read(lidarrActionsProvider(key).notifier).reload();
+}
+
 /// Asks for confirmation naming [file], then deletes it from the instance that
 /// listed it as the file of [track].
 Future<void> deleteTrackFile(
@@ -297,7 +311,8 @@ class LidarrMenu extends ConsumerWidget {
           key,
           CommandAction.rescan,
         ),
-        _MenuEntry.delete => _openFlow(
+        _MenuEntry.delete => _openDeleteFlow(
+          context,
           ref,
           key,
           () => navigator.openDelete(item),

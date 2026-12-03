@@ -147,6 +147,20 @@ Future<void> openMovieFlow(
   await controller.reload();
 }
 
+/// Opens the delete flow and, once it is closed, leaves the screen if the item
+/// was deleted, or else reads it again, as the flow may have changed it.
+/// Reading a deleted item again would only find it gone.
+Future<void> openMovieDeleteFlow(
+  BuildContext context,
+  WidgetRef ref,
+  MovieDetailSource source,
+  Future<bool> Function() open,
+) async {
+  final deleted = await open();
+  if (deleted && context.mounted && await Navigator.maybePop(context)) return;
+  await ref.read(movieActionsProvider(source).notifier).reload();
+}
+
 /// Asks for confirmation naming [file], then deletes it from the instance that
 /// listed it.
 Future<void> deleteMovieFile(
@@ -251,7 +265,8 @@ class MovieMenu extends ConsumerWidget {
           source,
           CommandAction.rescan,
         ),
-        _MenuEntry.delete => openMovieFlow(
+        _MenuEntry.delete => openMovieDeleteFlow(
+          context,
           ref,
           source,
           () => navigator.openDelete(movie.ref),
