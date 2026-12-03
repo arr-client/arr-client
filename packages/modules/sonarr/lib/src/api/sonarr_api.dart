@@ -190,28 +190,6 @@ final class SonarrApi {
     episode: _queueEpisode,
   );
 
-  /// The queue entries that make an item read as downloading: those still being
-  /// transferred or imported. A finished download that waits for an import, or
-  /// that cannot be imported or has failed, is not downloading: it needs
-  /// attention, as the Activity tab says, and the item reads by its files.
-  ServiceResult<List<QueueItem>> transferring() async =>
-      switch (await queue()) {
-        Ok(:final value) => Ok([
-          for (final item in value)
-            if (!_finished.contains(item.trackedState)) item,
-        ]),
-        Err(:final error) => Err(error),
-      };
-
-  static const _finished = {
-    TrackedState.importPending,
-    TrackedState.importBlocked,
-    TrackedState.imported,
-    TrackedState.failedPending,
-    TrackedState.failed,
-    TrackedState.ignored,
-  };
-
   /// The events of a series, or of one of its seasons, newest first.
   ServiceResult<List<HistoryEvent>> seriesHistory(
     int seriesId, {

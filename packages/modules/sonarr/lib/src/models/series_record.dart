@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 
 import 'json_fields.dart';
 import 'media_record.dart';
+import 'queue_effect.dart';
 
 /// The state of a series (data-model.md LibraryItem.state).
 ///
@@ -20,7 +21,7 @@ import 'media_record.dart';
 ///
 /// Files come first, as for any item: a series with some is partial or
 /// downloaded whatever else is true.
-ItemState seriesState(JsonObject record, {required bool downloading}) {
+ItemState seriesState(JsonObject record, {required QueueEffect queue}) {
   final statistics = _statistics(record);
   final wanted = optionalNumber(statistics, 'episodeCount') ?? 0;
   final present = optionalNumber(statistics, 'episodeFileCount') ?? 0;
@@ -30,7 +31,8 @@ ItemState seriesState(JsonObject record, {required bool downloading}) {
   final released =
       wanted > 0 || present > 0 || (!waiting && _hasAired(record, statistics));
   return ItemState.resolve(
-    downloading: downloading,
+    downloading: queue == QueueEffect.downloading,
+    needsAttention: queue == QueueEffect.needsAttention,
     allWantedPresent: wanted > 0 && present >= wanted,
     anyPresent: present > 0,
     monitored: record['monitored'] == true && (wanted > 0 || !released),

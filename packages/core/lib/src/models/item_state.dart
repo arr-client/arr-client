@@ -1,7 +1,11 @@
 /// A library item's state, declared from highest to lowest precedence.
 enum ItemState {
-  /// In the queue.
+  /// In the queue, being transferred.
   downloading,
+
+  /// A finished download is waiting on the user or the server: it is blocked,
+  /// failed, or yet to be imported. Nothing is being transferred.
+  needsAttention,
 
   /// All wanted files are present.
   downloaded,
@@ -50,8 +54,10 @@ enum ItemState {
     required bool anyPresent,
     required bool monitored,
     required bool released,
+    bool needsAttention = false,
   }) {
     if (downloading) return ItemState.downloading;
+    if (needsAttention) return ItemState.needsAttention;
     if (allWantedPresent) return ItemState.downloaded;
     if (anyPresent) return ItemState.partial;
     if (!monitored) return ItemState.unmonitored;

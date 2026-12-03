@@ -544,33 +544,58 @@ void main() {
 
   group('a finished download that is not imported', () {
     // Records of the fixtures of 4.0.20.3014, 4.0.0.748 and 5.0.0.3041 with
-    // these states; the series has files, so it reads by them.
-    for (final state in [
-      'importPending',
-      'importBlocked',
-      'failedPending',
-      'imported',
+    // these states (hand-edited from the importPending record, except that
+    // one); series 1 has files, so it would read partial by them.
+    for (final (state, attention) in [
+      ('importPending', true),
+      ('importBlocked', true),
+      ('failedPending', true),
+      ('failed', true),
+      ('imported', false),
+      ('ignored', false),
     ]) {
-      test('$state is not downloading', () async {
-        final harness = Harness();
-        final finished = harness.server.queue.singleWhere(
-          (item) => item['trackedDownloadState'] == 'importPending',
-        );
-        finished['trackedDownloadState'] = state;
-        harness.server.queue
-          ..clear()
-          ..add(finished);
+      test(
+        '$state ${attention ? 'needs attention' : 'changes nothing'}',
+        () async {
+          final harness = Harness();
+          final finished = harness.server.queue.singleWhere(
+            (item) => item['trackedDownloadState'] == 'importPending',
+          );
+          finished['trackedDownloadState'] = state;
+          harness.server.queue
+            ..clear()
+            ..add(finished);
+          final series = attention
+              ? ItemState.needsAttention
+              : ItemState.partial;
 
-        expect((await _list(harness))[1]!.state, ItemState.partial);
-        final series = await ok(harness.library.item(seriesRef(1)));
-        expect(series.state, ItemState.partial);
-        final episodes = await ok(harness.library.children(seriesRef(1)));
-        expect(
-          episodes.singleWhere((e) => e.ref.remoteId == 17).state,
-          isNot(ItemState.downloading),
-        );
-      });
+          expect((await _list(harness))[1]!.state, series);
+          expect((await ok(harness.library.item(seriesRef(1)))).state, series);
+          final episodes = await ok(harness.library.children(seriesRef(1)));
+          expect(
+            episodes.singleWhere((e) => e.ref.remoteId == 17).state,
+            attention ? ItemState.needsAttention : ItemState.downloaded,
+          );
+          expect(
+            (await ok(harness.library.item(episodeRef(17)))).state,
+            attention ? ItemState.needsAttention : ItemState.downloaded,
+          );
+        },
+      );
     }
+
+    test('a new series without files does not read missing', () async {
+      final harness = Harness();
+      final finished = harness.server.queue.singleWhere(
+        (item) => item['trackedDownloadState'] == 'importPending',
+      );
+      finished['seriesId'] = 4;
+      harness.server.queue
+        ..clear()
+        ..add(finished);
+
+      expect((await _list(harness))[4]!.state, ItemState.needsAttention);
+    });
 
     test('a transfer beside it still reads downloading', () async {
       final harness = Harness();
@@ -581,7 +606,7 @@ void main() {
       expect((await _list(harness))[1]!.state, ItemState.downloading);
       expect(
         episodes.singleWhere((e) => e.ref.remoteId == 17).state,
-        isNot(ItemState.downloading),
+        ItemState.needsAttention,
       );
       expect(
         episodes.singleWhere((e) => e.ref.remoteId == 19).state,

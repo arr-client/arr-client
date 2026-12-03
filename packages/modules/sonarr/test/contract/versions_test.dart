@@ -253,7 +253,9 @@ void main() {
           expect(item.sizeOnDisk, greaterThan(0));
           expect(
             item.state,
-            version == '5.0.0.3041' ? ItemState.partial : ItemState.downloading,
+            version == '5.0.0.3041'
+                ? ItemState.needsAttention
+                : ItemState.downloading,
           );
         },
       );

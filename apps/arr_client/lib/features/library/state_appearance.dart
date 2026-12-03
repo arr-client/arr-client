@@ -7,6 +7,7 @@ import '../../src/l10n/generated/app_localizations.dart';
 extension StateAppearance on ItemState {
   String label(AppLocalizations strings) => switch (this) {
     ItemState.downloading => strings.libraryStateDownloading,
+    ItemState.needsAttention => strings.libraryStateNeedsAttention,
     ItemState.downloaded => strings.libraryStateDownloaded,
     ItemState.partial => strings.libraryStatePartial,
     ItemState.unmonitored => strings.libraryStateUnmonitored,
@@ -16,6 +17,7 @@ extension StateAppearance on ItemState {
 
   IconData get icon => switch (this) {
     ItemState.downloading => Icons.downloading,
+    ItemState.needsAttention => Icons.warning_amber,
     ItemState.downloaded => Icons.check_circle,
     ItemState.partial => Icons.incomplete_circle,
     ItemState.unmonitored => Icons.bookmark_border,
@@ -26,7 +28,7 @@ extension StateAppearance on ItemState {
   Color color(ColorScheme colors) => switch (this) {
     ItemState.downloading => colors.tertiary,
     ItemState.downloaded => colors.primary,
-    ItemState.missing => colors.error,
+    ItemState.needsAttention || ItemState.missing => colors.error,
     ItemState.partial ||
     ItemState.unmonitored ||
     ItemState.unreleased => colors.onSurfaceVariant,

@@ -21,6 +21,7 @@ void main() {
 
     for (final word in [
       'Downloading',
+      'Needs attention',
       'Downloaded',
       'Partly downloaded',
       'Unmonitored',
