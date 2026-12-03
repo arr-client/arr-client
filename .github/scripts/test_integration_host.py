@@ -393,6 +393,11 @@ class DescribeTest(unittest.TestCase):
         self.assertIn("Allow arr-client to send", message)
         self.assertNotIn("secret.example.org", message)
 
+    def test_a_dialog_of_the_system_itself_shows_its_text(self):
+        error = self.wait_in_vain('<node package="android" text="Settings isn\'t responding" bounds="[0,0][1,1]"/>')
+        self.assertIn("1 nodes of android", str(error))
+        self.assertIn("isn't responding", str(error))
+
     def test_an_empty_dump_is_infrastructure(self):
         adb = FakeAdb("", top=GRANT)
 

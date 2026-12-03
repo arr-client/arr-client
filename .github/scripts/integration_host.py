@@ -88,6 +88,7 @@ def adb(*args, timeout=60):
 
 # The screens of the system, whose text is safe in a public log; the app's own text never is.
 SYSTEM_PACKAGES = (
+    "android",  # The system's own dialogs, as one that says an app does not respond.
     "com.android.settings",
     "com.google.android.permissioncontroller",
     "com.android.permissioncontroller",
