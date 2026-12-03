@@ -50,18 +50,18 @@ phone, other Android versions, a publicly trusted or imported-authority certific
 basic authentication, custom headers, redirects and login pages. Some of those are covered by
 automated tests; read the page for the details.
 
-A later run, on 2026-12-02 and 03, checked Sonarr alone, on one emulator (Android 16). By version:
+A later run, on 2026-12-02 and 03 (UTC), checked Sonarr alone, on one emulator (Android 16). By version:
 
 - **Sonarr 4.0.0.748:** connecting; a wrong API key; the series, season and episode screens;
-  monitoring; search, refresh and rescan; editing and deleting a series; adding a series; the
+  monitoring; search, refresh and rescan; the library's state labels (missing, unmonitored, unreleased); editing and deleting a series; adding a series; the
   calendar; health and disk space on Home.
 - **Sonarr 4.0.20.3014:** connecting, also over HTTPS with a self-signed certificate; a stopped and a
-  stalled server; a series deleted elsewhere; the screens; editing two series at once; deleting a
+  stalled server; a series deleted elsewhere; the screens (in GMT only); the library's state labels (including downloading); searching automatically; editing two series at once; deleting a
   series and an episode file; adding a series; the download queue, history, blocklist, manual import,
   interactive search and grab; the wanted list; the calendar; health; the Bazarr subtitles block;
   notifications.
 - **Sonarr 3.0.10.1567:** only that the app refuses it as too old.
-- **Sonarr 5.0.0.3041** (a development build): connecting, the library, one series, an edit of its
+- **Sonarr 5.0.0.3041** (a development build): connecting, the library (labels missing, unmonitored and partly downloaded), one series, an edit of its
   type and adding a series.
 
 The library's sorting and filters ran on 4.0.20.3014 and 4.0.0.748 together. Not covered: a real
