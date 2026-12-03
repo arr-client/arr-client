@@ -152,7 +152,10 @@ class Artwork extends StatelessWidget {
         ? const SizedBox.shrink()
         : ColoredBox(
             color: colors.surfaceContainerHighest,
-            child: Center(child: Icon(icon, color: colors.onSurfaceVariant)),
+            // Decoration: the title next to a poster says what it is.
+            child: ExcludeSemantics(
+              child: Center(child: Icon(icon, color: colors.onSurfaceVariant)),
+            ),
           );
     Widget child = fallback;
     if (source != null) {
