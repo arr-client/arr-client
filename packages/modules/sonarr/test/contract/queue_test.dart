@@ -52,6 +52,72 @@ void main() {
     expect(entry.parent, seriesRef(1));
   });
 
+  group('the numbering of the episode', () {
+    test('is asked for with the episode and series, once', () async {
+      final harness = Harness();
+
+      await ok(harness.queue.queue());
+
+      final asked = harness.server.requests.where(
+        (r) => r.path == 'api/v3/queue',
+      );
+      expect(asked, hasLength(1));
+      expect(asked.single.query['includeEpisode'], ['true']);
+      expect(asked.single.query['includeSeries'], ['true']);
+    });
+
+    test('is that of the episode the entry is for', () async {
+      final entry = (await _queue(Harness()))[_stalled]!;
+      final raw = byId(Harness().server.queue, _stalled);
+      final episode = raw['episode']! as Map<String, Object?>;
+
+      expect(entry.episode?.seasonNumber, episode['seasonNumber']);
+      expect(entry.episode?.episodeNumber, episode['episodeNumber']);
+      expect(entry.episode?.seriesType, SeriesType.standard);
+    });
+
+    test('of an anime has its absolute number', () async {
+      final harness = Harness();
+      final raw = byId(harness.server.queue, _stalled);
+      (raw['episode']! as Map<String, Object?>)['absoluteEpisodeNumber'] = 105;
+      raw['series'] = {
+        ...raw['series']! as Map<String, Object?>,
+        'seriesType': 'anime',
+      };
+
+      final entry = (await _queue(harness))[_stalled]!;
+
+      expect(entry.episode?.seriesType, SeriesType.anime);
+      expect(entry.episode?.absoluteEpisodeNumber, 105);
+    });
+
+    test('of a daily series has the day it aired', () async {
+      final harness = Harness();
+      final raw = byId(harness.server.queue, _stalled);
+      (raw['episode']! as Map<String, Object?>)['airDate'] = '2026-12-01';
+      raw['series'] = {
+        ...raw['series']! as Map<String, Object?>,
+        'seriesType': 'daily',
+      };
+
+      final entry = (await _queue(harness))[_stalled]!;
+
+      expect(entry.episode?.seriesType, SeriesType.daily);
+      expect(entry.episode?.airDay, DateTime.utc(2026, 12, 1));
+    });
+
+    test('is none for a download the server cannot match, or one it sends '
+        'without the episode', () async {
+      final harness = Harness();
+      byId(harness.server.queue, _stalled).remove('episode');
+
+      final queue = await _queue(harness);
+
+      expect(queue[_unmatched]!.episode, isNull);
+      expect(queue[_stalled]!.episode, isNull);
+    });
+  });
+
   test('an unmatched download names neither', () async {
     final entry = (await _queue(Harness()))[_unmatched]!;
 

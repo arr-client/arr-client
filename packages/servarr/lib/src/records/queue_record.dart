@@ -6,7 +6,11 @@ import 'protocol_record.dart';
 import 'quality_record.dart';
 
 /// A record of `GET queue`.
-QueueItem queueItem(JsonObject record, ServarrRefs refs) {
+QueueItem queueItem(
+  JsonObject record,
+  ServarrRefs refs, {
+  QueueEpisode? Function(JsonObject record)? episode,
+}) {
   final status = switch (record['status']) {
     'delay' => QueueStatus.delayed,
     final word => QueueStatus.values.asNameMap()[word] ?? QueueStatus.unknown,
@@ -42,6 +46,7 @@ QueueItem queueItem(JsonObject record, ServarrRefs refs) {
     downloadClient: optionalString(record, 'downloadClient'),
     messages: _messages(record),
     // As the services' web UI decides it.
+    episode: episode?.call(record),
     needsManualImport:
         status == QueueStatus.completed && severity == QueueSeverity.warning,
   );

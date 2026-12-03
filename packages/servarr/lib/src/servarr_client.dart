@@ -30,7 +30,8 @@ final class ServarrClient with _ServarrActivity, _ServarrManage {
   /// record. [hasMetadataProfiles] says that the service has metadata profiles
   /// beside quality profiles, as those for music and books do.
   /// [correctsLanguages] is false where manual import has no languages to
-  /// correct, as for those two.
+  /// correct, as for those two. [queueQuery] is what else the queue is asked
+  /// for, and [queueEpisode] reads the episode of a queue record.
   ServarrClient(
     this._http, {
     required this._apiPath,
@@ -38,6 +39,8 @@ final class ServarrClient with _ServarrActivity, _ServarrManage {
     required this.refs,
     this._hasMetadataProfiles = false,
     this._correctsLanguages = true,
+    this._queueQuery = const {},
+    this._queueEpisode,
   });
 
   static const _queuePageSize = 250;
@@ -48,6 +51,8 @@ final class ServarrClient with _ServarrActivity, _ServarrManage {
   final String _includeUnknownParameter;
   final bool _hasMetadataProfiles;
   final bool _correctsLanguages;
+  final Map<String, List<String>> _queueQuery;
+  final QueueEpisode? Function(JsonObject record)? _queueEpisode;
 
   /// Reads the ids of a queue or history record.
   final ServarrRefs Function(JsonObject record) refs;
@@ -96,8 +101,12 @@ final class ServarrClient with _ServarrActivity, _ServarrManage {
     for (var number = 1; ; number++) {
       final result = await read(
         'queue',
-        (json) => readPage(json, (record) => queueItem(record, refs(record))),
+        (json) => readPage(
+          json,
+          (record) => queueItem(record, refs(record), episode: _queueEpisode),
+        ),
         query: {
+          ..._queueQuery,
           'page': ['$number'],
           'pageSize': ['$_queuePageSize'],
           _includeUnknownParameter: ['true'],

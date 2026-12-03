@@ -181,6 +181,7 @@ QueueItem entry(
   bool needsManualImport = false,
   ItemRef? parent,
   ItemRef? itemRef,
+  QueueEpisode? episode,
 }) {
   final delayed = status == QueueStatus.delayed;
   return QueueItem(
@@ -204,6 +205,7 @@ QueueItem entry(
     needsManualImport: needsManualImport,
     parent: parent,
     itemRef: itemRef,
+    episode: episode,
   );
 }
 

@@ -124,7 +124,9 @@ class _Details extends StatelessWidget {
           _number(context, strings, item),
           if (item.title.isNotEmpty) item.title,
         ].join(' · '),
-        if (item.airDateUtc case final aired?)
+        // A daily episode's day is in its number, as the network has it.
+        if (item.airDateUtc case final aired?
+            when item.seriesType != SeriesType.daily || item.airDay == null)
           strings.wantedAired(formatDay(context, aired)),
       ] else ...[
         ?item.parentTitle,

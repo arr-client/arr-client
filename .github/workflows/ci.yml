@@ -78,7 +78,7 @@ jobs:
       # The runner is in UTC, where a local day and a UTC day are the same: a mix-up of the two in
       # the calendar or in what was downloaded today only fails in a zone away from it.
       - if: steps.changes.outputs.code == 'true'
-        name: Test calendar days and imports east and west of UTC
+        name: Test calendar days, imports and episode dates east and west of UTC
         env:
           SHARD: ${{ matrix.shard }}
         run: |
@@ -89,9 +89,9 @@ jobs:
           ran=0
           for dir in "${dirs[@]}"; do
             if [ ! -d "$dir/test" ]; then continue; fi
-            files=$(cd "$dir" && find test -name '*calendar*_test.dart' -o -name '*import*_test.dart' | sort)
+            files=$(cd "$dir" && find test -name '*calendar*_test.dart' -o -name '*import*_test.dart' -o -name '*wanted*_test.dart' -o -name '*series_screens*_test.dart' -o -name '*history*_test.dart' | sort)
             if [ -z "$files" ]; then continue; fi
-            for zone in Pacific/Auckland America/New_York; do
+            for zone in Pacific/Auckland America/New_York Pacific/Pago_Pago; do
               echo "$dir in $zone"
               # shellcheck disable=SC2086 # One argument for each file; none has a space.
               (cd "$dir" && TZ="$zone" flutter test --concurrency="$(nproc)" $files)

@@ -12,16 +12,54 @@ import 'date_format.dart';
 /// for a daily series the day it aired before it. Any other episode is [code].
 ///
 /// [context] must be below the app's localizations.
-String episodeNumbering(BuildContext context, Episode episode, String code) {
+String episodeNumbering(BuildContext context, Episode episode, String code) =>
+    numberingOf(
+      context,
+      code,
+      seriesType: episode.seriesType,
+      absolute: episode.absoluteEpisodeNumber,
+      airDay: episode.airDay,
+    );
+
+/// [code] with what the series names its episodes by, for an episode that is
+/// not an [Episode], such as that of a queue entry. Null where that adds
+/// nothing, which is for any series but an anime with an absolute number or a
+/// daily one with a day.
+///
+/// [context] must be below the app's localizations.
+String? queueEpisodeNumbering(
+  BuildContext context,
+  QueueEpisode episode,
+  String code,
+) {
+  final text = numberingOf(
+    context,
+    code,
+    seriesType: episode.seriesType,
+    absolute: episode.absoluteEpisodeNumber,
+    airDay: episode.airDay,
+  );
+  return text == code ? null : text;
+}
+
+/// The one rule of both, for what it is given.
+String numberingOf(
+  BuildContext context,
+  String code, {
+  required SeriesType seriesType,
+  required int? absolute,
+  required DateTime? airDay,
+}) {
   final strings = UiLocalizations.of(context);
-  return switch (episode) {
-    Episode(
-      seriesType: SeriesType.anime,
-      absoluteEpisodeNumber: final number?,
-    ) =>
-      strings.episodeWithAbsolute(code, number),
-    Episode(seriesType: SeriesType.daily, airDay: final day?) =>
-      strings.episodeWithDate(formatCalendarDay(context, day), code),
+  return switch ((seriesType, absolute, airDay)) {
+    (SeriesType.anime, final number?, _) => strings.episodeWithAbsolute(
+      code,
+      number,
+    ),
+    (SeriesType.daily, _, final day?) => strings.episodeWithDate(
+      formatCalendarDay(context, day),
+      code,
+    ),
     _ => code,
   };
 }

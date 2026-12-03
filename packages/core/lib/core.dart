@@ -98,6 +98,7 @@ export 'src/models/media_target.dart';
 export 'src/models/minimum_availability.dart';
 export 'src/models/monitor_option.dart';
 export 'src/models/quality.dart';
+export 'src/models/queue_episode.dart';
 export 'src/models/queue_item.dart';
 export 'src/models/queue_severity.dart';
 export 'src/models/queue_status.dart';

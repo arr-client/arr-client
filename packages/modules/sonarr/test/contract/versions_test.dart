@@ -480,6 +480,12 @@ void main() {
           final queue = await ok(harness.queue.queue());
 
           expect(queue.length, raw.length);
+          // These recordings were made before the module asked for the
+          // episode and series of queue entries, so they name none: an entry
+          // of a server that sends none is as it was. 4.0.20.3014's queue
+          // recording has them (queue_test.dart). Neither 4.0.0.748 nor
+          // 5.0.0.3041 has been asked with the includes.
+          expect(queue.map((item) => item.episode), everyElement(isNull));
           expect(queue.map((item) => item.id), [for (final r in raw) r['id']]);
           for (final item in queue) {
             expect(item.title, isNotEmpty);

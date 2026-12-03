@@ -212,6 +212,8 @@ void main() {
       _searchButton('The Show Tuesday, December 1, 2026 · S01E136'),
       findsOneWidget,
     );
+    // The day is said once: the instant's day, in the viewer's zone, may differ.
+    expect(find.textContaining('Aired '), findsNothing);
     await wanted.stop(tester);
   });
 

@@ -225,8 +225,11 @@ void main() {
       expect(find.text('Season 1, episode 1 · absolute 2'), findsOneWidget);
       expect(find.text('Season 1, episode 2 · absolute 3'), findsOneWidget);
       expect(find.text('Season 1, episode 3 · absolute 7'), findsOneWidget);
-      // The date stays.
-      expect(find.text('Friday, April 3, 1998'), findsOneWidget);
+      // The air date stays, in the viewer's zone, so a day either side of it.
+      expect(
+        find.textContaining(RegExp(r'^\w+, April \d+, 1998$')),
+        findsNWidgets(3),
+      );
     });
 
     testWidgets('an anime episode shows its absolute number', (tester) async {
@@ -238,6 +241,28 @@ void main() {
 
       // The title of the screen, and below it.
       expect(find.text('Season 1, episode 3 · absolute 7'), findsNWidgets(2));
+    });
+
+    testWidgets('a daily episode shows one date, the network\'s', (
+      tester,
+    ) async {
+      final screens = Screens();
+      // A read of one episode has its series embedded.
+      final record = byId(screens.server.episodes[4]!, 789);
+      record['series'] = {
+        ...record['series']! as Map<String, Object?>,
+        'seriesType': 'daily',
+      };
+      await screens.open(
+        tester,
+        screens.harness.library.detailRoute(episodeRef(789)),
+      );
+
+      expect(
+        find.text('Friday, April 3, 1998 · Season 1, episode 1'),
+        findsNWidgets(2),
+      );
+      expect(find.textContaining('Air date'), findsNothing);
     });
 
     testWidgets('a daily season shows the day each episode aired', (
@@ -264,7 +289,10 @@ void main() {
 
       expect(find.textContaining('absolute'), findsNothing);
       expect(find.textContaining('Season 1, episode'), findsNothing);
-      expect(find.text('Wednesday, September 26, 1962'), findsWidgets);
+      expect(
+        find.textContaining(RegExp(r'^\w+, September 2[5-7], 1962$')),
+        findsWidgets,
+      );
     });
 
     testWidgets('fits a small phone at twice the text size', (tester) async {

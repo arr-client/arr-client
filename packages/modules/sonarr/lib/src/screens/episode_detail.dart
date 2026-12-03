@@ -117,7 +117,10 @@ class _EpisodeBody extends ConsumerWidget {
               ),
             ),
             Text(episodeLabel(context, strings, episode)),
-            if (episode.airDateUtc case final aired?)
+            // A daily episode's day is in its label, as the network has it.
+            if (episode.airDateUtc case final aired?
+                when episode.seriesType != SeriesType.daily ||
+                    episode.airDay == null)
               Text(
                 strings.airs(
                   strings.dateAndTime(
