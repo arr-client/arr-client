@@ -101,13 +101,13 @@ class _SheetPage extends Page<void> {
   );
 }
 
-class _DialogPage extends Page<void> {
+class _DialogPage extends Page<bool> {
   const _DialogPage({required this.child, super.key});
 
   final Widget child;
 
   @override
-  Route<void> createRoute(BuildContext context) => DialogRoute<void>(
+  Route<bool> createRoute(BuildContext context) => DialogRoute<bool>(
     context: context,
     settings: this,
     builder: (context) => child,

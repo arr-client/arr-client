@@ -51,6 +51,9 @@ class _Navigator extends Fake implements AppNavigator {
   // Made when first used, so that it completes in the test's own zone.
   late final closed = Completer<void>();
 
+  /// What the delete flow answers once it is closed.
+  var deleted = false;
+
   Future<void> _open(String flow, Object of) {
     opened.add((flow, of));
     return closed.future;
@@ -63,7 +66,10 @@ class _Navigator extends Fake implements AppNavigator {
   Future<void> openEdit(ItemRef ref) => _open('edit', ref);
 
   @override
-  Future<void> openDelete(ItemRef ref) => _open('delete', ref);
+  Future<bool> openDelete(ItemRef ref) async {
+    await _open('delete', ref);
+    return deleted;
+  }
 }
 
 class _NoArtwork implements ArtworkLoader {
@@ -110,6 +116,7 @@ void main() {
     Size size = const Size(400, 4000),
     double textScale = 1,
     ThemeData? theme,
+    bool pushed = false,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -138,19 +145,24 @@ void main() {
                 .copyWith(textScaler: TextScaler.linear(textScale)),
             child: child!,
           ),
-          home: Builder(
-            builder: (context) =>
+          // Above a first page, as in the app, so that it can be left.
+          initialRoute: pushed ? '/movie' : '/',
+          routes: {
+            '/': (context) => pushed
+                ? const Scaffold()
+                : screen.builder(context, instance, {'movieId': '1'}),
+            '/movie': (context) =>
                 screen.builder(context, instance, {'movieId': '1'}),
-          ),
+          },
         ),
       ),
     );
     await tester.pumpAndSettle();
   }
 
-  Future<void> open(WidgetTester tester) async {
+  Future<void> open(WidgetTester tester, {bool pushed = false}) async {
     harness = Harness(server);
-    await pump(tester);
+    await pump(tester, pushed: pushed);
   }
 
   // Progress indicators never settle.
@@ -487,6 +499,28 @@ void main() {
       );
       expect(find.byTooltip('More actions'), findsNothing);
     });
+  });
+
+  testWidgets('a movie deleted by the user leaves its screen without reading '
+      'it again', (tester) async {
+    await open(tester, pushed: true);
+    await choose(tester, 'Delete movie');
+    final reads = server.count('GET movie/1');
+
+    server.answers['api/v3/movie/1'] = failedAnswer(
+      const NotFound(),
+      status: 404,
+    );
+    navigator.deleted = true;
+    navigator.closed.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('More actions'), findsNothing);
+    expect(
+      find.text('This item no longer exists on the server.'),
+      findsNothing,
+    );
+    expect(server.count('GET movie/1'), reads);
   });
 
   group('deleting the file', () {

@@ -174,6 +174,20 @@ void main() {
     ]);
   });
 
+  testWidgets('an artist deleted by the user leaves its screen without reading '
+      'it again', (tester) async {
+    await open(tester, _artistScreen);
+    await choose(tester, 'Delete artist');
+    final reads = count('get artist/1');
+
+    screens.navigator.deleted = true;
+    screens.navigator.closed.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('More actions'), findsNothing);
+    expect(count('get artist/1'), reads);
+  });
+
   testWidgets('an artist is edited and deleted by the app, and read again '
       'after', (tester) async {
     await open(tester, _artistScreen);

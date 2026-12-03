@@ -19,8 +19,9 @@ final class RouterAppNavigator implements AppNavigator {
       _push(itemFlowLocation(ref, InstanceFlow.edit));
 
   @override
-  Future<void> openDelete(ItemRef ref) =>
-      _push(itemFlowLocation(ref, InstanceFlow.delete));
+  Future<bool> openDelete(ItemRef ref) async =>
+      await router?.push<bool>(itemFlowLocation(ref, InstanceFlow.delete)) ??
+      false;
 
   @override
   Future<void> openHistory(ItemRef ref) => _push(itemHistoryLocation(ref));

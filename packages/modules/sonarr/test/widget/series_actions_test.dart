@@ -533,6 +533,25 @@ void main() {
     });
   });
 
+  testWidgets('a series deleted by the user leaves its screen without reading '
+      'it again', (tester) async {
+    await open(tester, _series);
+    await choose(tester, 'Delete series');
+    final reads = server.count('get series/1');
+
+    server.overrides['series/1'] = FakeSonarr.body('', status: 404);
+    screens.navigator.deleted = true;
+    screens.navigator.closed.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('More actions'), findsNothing);
+    expect(
+      find.text('This item no longer exists on the server.'),
+      findsNothing,
+    );
+    expect(server.count('get series/1'), reads);
+  });
+
   group('deleting a file', () {
     const delete = 'delete episodefile/1';
 
