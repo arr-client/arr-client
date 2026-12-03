@@ -84,12 +84,12 @@ jobs:
         run: |
           case "$SHARD" in
             app) dirs=(apps/arr_client) ;;
-            packages) dirs=(packages/servarr packages/modules/*) ;;
+            packages) dirs=(packages/servarr packages/ui packages/modules/*) ;;
           esac
           ran=0
           for dir in "${dirs[@]}"; do
             if [ ! -d "$dir/test" ]; then continue; fi
-            files=$(cd "$dir" && find test -name '*calendar*_test.dart' -o -name '*import*_test.dart' -o -name '*wanted*_test.dart' -o -name '*series_screens*_test.dart' -o -name '*history*_test.dart' | sort)
+            files=$(cd "$dir" && find test -name '*calendar*_test.dart' -o -name '*import*_test.dart' -o -name '*wanted*_test.dart' -o -name '*series_screens*_test.dart' -o -name '*history*_test.dart' -o -name '*episode*_test.dart' -o -name '*queue*_test.dart' | sort)
             if [ -z "$files" ]; then continue; fi
             for zone in Pacific/Auckland America/New_York Pacific/Pago_Pago; do
               echo "$dir in $zone"

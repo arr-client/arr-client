@@ -39,8 +39,6 @@ final class ServarrClient with _ServarrActivity, _ServarrManage {
     required this.refs,
     this._hasMetadataProfiles = false,
     this._correctsLanguages = true,
-    this._queueQuery = const {},
-    this._queueEpisode,
   });
 
   static const _queuePageSize = 250;
@@ -51,8 +49,6 @@ final class ServarrClient with _ServarrActivity, _ServarrManage {
   final String _includeUnknownParameter;
   final bool _hasMetadataProfiles;
   final bool _correctsLanguages;
-  final Map<String, List<String>> _queueQuery;
-  final QueueEpisode? Function(JsonObject record)? _queueEpisode;
 
   /// Reads the ids of a queue or history record.
   final ServarrRefs Function(JsonObject record) refs;
@@ -94,7 +90,13 @@ final class ServarrClient with _ServarrActivity, _ServarrManage {
 
   /// The whole download queue, in the server's order, each entry once.
   /// Downloads the server cannot match are included.
-  ServiceResult<List<QueueItem>> queue() async {
+  ///
+  /// [query] is what else it is asked for, and [episode] reads the episode of
+  /// a record; both are for a service that embeds it.
+  ServiceResult<List<QueueItem>> queue({
+    Map<String, List<String>> query = const {},
+    QueueEpisode? Function(JsonObject record)? episode,
+  }) async {
     // By id: the queue can change between pages, and past its end the server
     // answers with an earlier page again.
     final items = <int, QueueItem>{};
@@ -103,10 +105,10 @@ final class ServarrClient with _ServarrActivity, _ServarrManage {
         'queue',
         (json) => readPage(
           json,
-          (record) => queueItem(record, refs(record), episode: _queueEpisode),
+          (record) => queueItem(record, refs(record), episode: episode),
         ),
         query: {
-          ..._queueQuery,
+          ...query,
           'page': ['$number'],
           'pageSize': ['$_queuePageSize'],
           _includeUnknownParameter: ['true'],

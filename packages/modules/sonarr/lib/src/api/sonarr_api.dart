@@ -27,12 +27,6 @@ final class SonarrApi {
         apiPath: _apiPath,
         includeUnknownParameter: 'includeUnknownSeriesItems',
         refs: (record) => _refs(context.instance.id, record),
-        // What names an episode of an anime or a daily series in the queue.
-        queueQuery: const {
-          'includeEpisode': ['true'],
-          'includeSeries': ['true'],
-        },
-        queueEpisode: _queueEpisode,
       );
 
   /// The instance whose items the records are.
@@ -184,6 +178,17 @@ final class SonarrApi {
 
   /// The whole download queue.
   ServiceResult<List<QueueItem>> queue() => _shared.queue();
+
+  /// The queue with the episode and series of each entry, which name an
+  /// episode of an anime or a daily series. The records are far larger (a
+  /// whole series each), so only what shows the numbering asks for it.
+  ServiceResult<List<QueueItem>> queueWithEpisodes() => _shared.queue(
+    query: const {
+      'includeEpisode': ['true'],
+      'includeSeries': ['true'],
+    },
+    episode: _queueEpisode,
+  );
 
   /// The events of a series, or of one of its seasons, newest first.
   ServiceResult<List<HistoryEvent>> seriesHistory(

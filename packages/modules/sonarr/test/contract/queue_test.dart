@@ -66,6 +66,19 @@ void main() {
       expect(asked.single.query['includeSeries'], ['true']);
     });
 
+    test('is not asked for by what only needs the ids of the queue', () async {
+      final harness = Harness();
+
+      await ok(harness.library.children(seriesRef(1)));
+
+      final asked = harness.server.requests.where(
+        (r) => r.path == 'api/v3/queue',
+      );
+      expect(asked, hasLength(1));
+      expect(asked.single.query.containsKey('includeEpisode'), isFalse);
+      expect(asked.single.query.containsKey('includeSeries'), isFalse);
+    });
+
     test('is that of the episode the entry is for', () async {
       final entry = (await _queue(Harness()))[_stalled]!;
       final raw = byId(Harness().server.queue, _stalled);
