@@ -18,15 +18,25 @@ Future<ItemState> _stateWith({
   required int episodeCount,
   required int episodeFileCount,
   required bool monitored,
+  int totalEpisodeCount = 30,
+  String status = 'ended',
+  String? previousAiring,
+  String? nextAiring,
 }) async {
   final harness = Harness();
   harness.server.queue.clear();
   final series = byId(harness.server.series, 4);
   series['monitored'] = monitored;
+  series['status'] = status;
+  series.remove('previousAiring');
+  if (previousAiring != null) series['previousAiring'] = previousAiring;
+  series.remove('nextAiring');
+  if (nextAiring != null) series['nextAiring'] = nextAiring;
   series['statistics'] = {
     ...series['statistics']! as Map<String, Object?>,
     'episodeCount': episodeCount,
     'episodeFileCount': episodeFileCount,
+    'totalEpisodeCount': totalEpisodeCount,
   };
   return (await _list(harness))[4]!.state;
 }
@@ -259,8 +269,8 @@ void main() {
         1: ItemState.downloading,
         // Not monitored, no files.
         2: ItemState.unmonitored,
-        // Monitored for future episodes only, none of them released.
-        3: ItemState.unreleased,
+        // Ended and monitored, but no episode is: all of them have aired.
+        3: ItemState.unmonitored,
         4: ItemState.missing,
       });
     });
@@ -305,6 +315,214 @@ void main() {
         ),
         ItemState.unmonitored,
       );
+    });
+
+    // Issue 183: episodeCount counts the monitored aired episodes, so 0 does
+    // not mean that nothing has aired.
+    group('of a series that wants nothing', () {
+      test('is unmonitored when its episodes aired, none monitored', () async {
+        for (final status in ['ended', 'continuing']) {
+          expect(
+            await _stateWith(
+              episodeCount: 0,
+              episodeFileCount: 0,
+              monitored: true,
+              totalEpisodeCount: 6,
+              status: status,
+            ),
+            ItemState.unmonitored,
+            reason: status,
+          );
+        }
+      });
+
+      test(
+        'is unmonitored on a previous airing, whatever its status',
+        () async {
+          expect(
+            await _stateWith(
+              episodeCount: 0,
+              episodeFileCount: 0,
+              monitored: true,
+              totalEpisodeCount: 6,
+              status: 'somethingNew',
+              previousAiring: '2011-03-01T00:00:00Z',
+            ),
+            ItemState.unmonitored,
+          );
+        },
+      );
+
+      test('is unreleased with only a monitored upcoming episode', () async {
+        // Real Sonarr 4.0.20: one future episode monitored, status continuing.
+        for (final status in ['continuing', 'upcoming']) {
+          expect(
+            await _stateWith(
+              episodeCount: 0,
+              episodeFileCount: 0,
+              monitored: true,
+              totalEpisodeCount: 8,
+              status: status,
+              nextAiring: '2026-12-07T00:00:00Z',
+            ),
+            ItemState.unreleased,
+            reason: status,
+          );
+        }
+      });
+
+      test(
+        'is unreleased with aired episodes unmonitored, one to air',
+        () async {
+          // The back catalogue unmonitored, the new episodes monitored.
+          expect(
+            await _stateWith(
+              episodeCount: 0,
+              episodeFileCount: 0,
+              monitored: true,
+              totalEpisodeCount: 130,
+              status: 'continuing',
+              previousAiring: '2026-11-30T00:00:00Z',
+              nextAiring: '2026-12-07T00:00:00Z',
+            ),
+            ItemState.unreleased,
+          );
+        },
+      );
+
+      test(
+        'is unmonitored with an upcoming episode when its flag is off',
+        () async {
+          expect(
+            await _stateWith(
+              episodeCount: 0,
+              episodeFileCount: 0,
+              monitored: false,
+              totalEpisodeCount: 8,
+              status: 'continuing',
+              nextAiring: '2026-12-07T00:00:00Z',
+            ),
+            ItemState.unmonitored,
+          );
+        },
+      );
+
+      test('files come before an upcoming episode', () async {
+        for (final (wanted, files, state) in [
+          (3, 3, ItemState.downloaded),
+          (6, 2, ItemState.partial),
+        ]) {
+          expect(
+            await _stateWith(
+              episodeCount: wanted,
+              episodeFileCount: files,
+              monitored: true,
+              totalEpisodeCount: 8,
+              status: 'continuing',
+              nextAiring: '2026-12-07T00:00:00Z',
+            ),
+            state,
+          );
+        }
+      });
+
+      test('is unreleased while nothing has aired', () async {
+        expect(
+          await _stateWith(
+            episodeCount: 0,
+            episodeFileCount: 0,
+            monitored: true,
+            totalEpisodeCount: 8,
+            status: 'upcoming',
+          ),
+          ItemState.unreleased,
+        );
+      });
+
+      test('is unreleased with no episodes known yet', () async {
+        expect(
+          await _stateWith(
+            episodeCount: 0,
+            episodeFileCount: 0,
+            monitored: true,
+            totalEpisodeCount: 0,
+            status: 'continuing',
+          ),
+          ItemState.unreleased,
+        );
+      });
+
+      test('is unmonitored when its flag is off, aired or not', () async {
+        for (final status in ['ended', 'upcoming']) {
+          expect(
+            await _stateWith(
+              episodeCount: 0,
+              episodeFileCount: 0,
+              monitored: false,
+              totalEpisodeCount: 6,
+              status: status,
+            ),
+            ItemState.unmonitored,
+            reason: status,
+          );
+        }
+      });
+    });
+
+    group('of a series that wants something', () {
+      test('is missing when nothing is downloaded', () async {
+        for (final status in ['ended', 'continuing']) {
+          expect(
+            await _stateWith(
+              episodeCount: 6,
+              episodeFileCount: 0,
+              monitored: true,
+              totalEpisodeCount: 8,
+              status: status,
+            ),
+            ItemState.missing,
+            reason: status,
+          );
+        }
+      });
+
+      test('is partial when some of it is downloaded', () async {
+        expect(
+          await _stateWith(
+            episodeCount: 6,
+            episodeFileCount: 2,
+            monitored: true,
+            totalEpisodeCount: 8,
+          ),
+          ItemState.partial,
+        );
+      });
+
+      test('is downloaded when all it wants is, with more to air', () async {
+        expect(
+          await _stateWith(
+            episodeCount: 6,
+            episodeFileCount: 6,
+            monitored: true,
+            totalEpisodeCount: 8,
+            status: 'continuing',
+          ),
+          ItemState.downloaded,
+        );
+      });
+
+      test('is downloaded on files alone, the rest unmonitored', () async {
+        // The server counts an episode with a file even if unmonitored.
+        expect(
+          await _stateWith(
+            episodeCount: 3,
+            episodeFileCount: 3,
+            monitored: true,
+            totalEpisodeCount: 6,
+          ),
+          ItemState.downloaded,
+        );
+      });
     });
 
     test('any entry in the queue is downloading, even a delayed one', () async {

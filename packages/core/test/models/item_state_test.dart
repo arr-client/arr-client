@@ -87,6 +87,21 @@ void main() {
       );
     });
 
+    test('that wants nothing but has released parts is for the caller', () {
+      // A caller that knows parts were released, though none is wanted, gives
+      // the facts of an item that is not monitored (Sonarr, issue 183).
+      expect(
+        ItemState.resolve(
+          downloading: false,
+          allWantedPresent: false,
+          anyPresent: false,
+          monitored: false,
+          released: true,
+        ),
+        ItemState.unmonitored,
+      );
+    });
+
     test('that wants nothing is unreleased, or unmonitored', () {
       expect(series(wanted: 0, files: 0), ItemState.unreleased);
       expect(
