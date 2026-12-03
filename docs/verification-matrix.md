@@ -13,8 +13,8 @@ a check against it does not cover an older version or anything that needs a down
 
 | Service | Version | Level | Status | Evidence |
 |---|---|---|---|---|
-| Sonarr | 4.0 | Minimum | Unverified | None |
-| Sonarr | 5 beta, through its v3-compatible interface | Best effort | Unverified | None |
+| Sonarr | 4.0 | Minimum | Partly verified | Manual check, 2026-12-02 to 03, release build of ecf754a on Android 16 (emulator), against Sonarr 4.0.0.748 (a stable build of December 2023) and 4.0.20.3014. Library, series, season and episode screens, monitoring, refresh, rescan, edit, delete, add, wanted, calendar, health, disk space, failure modes: on 4.0.0.748. Queue, history, blocklist, manual import, interactive search and grab, notifications: on 4.0.20.3014 only. The contract fixtures are from 4.0.20.3014 only. What was not run: [Sonarr section](release-checks.md#sonarr-against-real-servers-t082) |
+| Sonarr | 5 beta, through its v3-compatible interface | Best effort | Partly verified | Manual check, 2026-12-03, same build, against Sonarr 5.0.0.3041 (develop): connect (version note shown), library, series screen, edit (series type), add. Nothing else was run on it |
 | Radarr | 5.6 | Minimum | Unverified | None |
 | Lidarr | 2.0 | Minimum | Unverified | None |
 | Readarr | 0.4 | Minimum | Unverified | None |

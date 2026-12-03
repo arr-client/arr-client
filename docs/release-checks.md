@@ -149,6 +149,106 @@ Nor did run B repeat these from run A: the actions of stories 2 to 4 (adding, ma
 removing, saved data), the changed certificate, the revoked permission, the update and the
 three-button check.
 
+## Sonarr against real servers (T082)
+
+Verdict: **no data loss, no crash, no wrong write found**. One wrong label, one test gap and four
+smaller findings ([#183](https://github.com/arr-client/arr-client/issues/183) to
+[#188](https://github.com/arr-client/arr-client/issues/188)). Sonarr is **partly** verified, see
+[the matrix](verification-matrix.md) and "Not run" below.
+
+### What was run
+
+A release build (R8, signed with a throwaway key, x86_64 only, `flutter build apk --release`) of
+ecf754a on an Android 16 emulator (`google_apis`, Pixel 6), driven through `adb` and the
+accessibility tree (`tool/release_gate/ui.py`), on 2026-12-02 and 03. The servers were throwaway
+containers from the dev stack's compose file (Sonarr 4.0.20.3014, Bazarr 1.6.2, qBittorrent 5.3.1,
+the HTTPS proxy) and, beside them, Sonarr 4.0.0.748 (`lscr.io/linuxserver/sonarr:4.0.0.748-ls221`,
+a stable build of December 2023; 4.0.0.741 and develop builds of 4.0.0 are older and were not tried), Sonarr 3.0.10.1567 (`3.0.10.1567-ls218`) and
+Sonarr 5.0.0.3041 (`develop-5.0.0.3041-ls213`). The series are real public ones with their metadata
+from Sonarr's own source, with no media: Pioneer One (standard), Cowboy Bebop (anime), The Daily
+Show (daily), Andor (a season 0 with 23 specials), Singel, Last Week Tonight, Firefly and Breaking
+Bad. Two ways to make what the stack cannot make by itself:
+
+- **Queue, history, blocklist**: `release/push` of a made-up magnet link to a Sonarr with qBittorrent
+  as its download client (as `tool/release_gate/seed.py` does for Radarr).
+- **Import blocked, manual import**: a 2 MiB file of random bytes in the shared downloads folder, a
+  hand-made torrent of it added to qBittorrent with category `sonarr` (it seeds at once), and the
+  same hash pushed as a release. Sonarr then holds a finished download it cannot import by itself.
+- **Interactive search, grab**: a 40-line fake Torznab indexer on the host answering with five made-up
+  releases (written for this run, not kept).
+
+### Results
+
+| Story | Check | Result |
+|---|---|---|
+| 1 | Connect over cleartext HTTP to 4.0.20, 4.0.0.748 and 5.0.0.3041 | Pass; 5.0 says "newer than the ones the app was tested with" |
+| 1 | HTTPS under a sub-path with the stack's self-signed certificate: refused, reviewed, trusted, connected | Pass (4.0.20); not saved, so the saved HTTPS service and a changed certificate were not repeated |
+| 1 | Wrong API key (the key renewed on a 4.0.0.748 with authentication on) | Pass: "API key rejected", the app stops trying, Home and Library say so with the saved data; correcting the key recovers |
+| 1 | Server stopped; server stalled (container paused) | Pass: saved data with its age, "The server did not answer", actions disabled, the stall ends after about 30 s |
+| 1 | Version below the minimum (3.0.10.1567) | Pass: "not supported", can be saved anyway, is not offered when adding. It is offered in the Bazarr link chooser ([#184](https://github.com/arr-client/arr-client/issues/184)) |
+| 2 | Library grid and list; sort by title, date added, year and size, each both ways; every state filter, monitored or not, quality profile and tag one at a time; text filter; one service chip | Pass; the orders were compared with the server's data; the counts of the filters were checked for consistency (monitored plus not monitored is the whole library), not row by row |
+| 2 | Library state of a series (Downloading, Missing, Unmonitored, Unreleased, Partly downloaded) | One wrong label: [#183](https://github.com/arr-client/arr-client/issues/183) |
+| 2 | Series, season (including season 0 "Specials") and episode screens; air dates in GMT and in America/Los_Angeles | Pass; the date follows `airDateUtc` in the device's zone, as the calendar does, so it can be a day before Sonarr's `airDate` in the west |
+| 2 | Series, season and episode monitoring switches, each read back from the server | Pass |
+| 2 | Search automatically (series), refresh, rescan | Pass: `SeriesSearch`, `RefreshSeries`, `RescanSeries` and their status shown |
+| 2 | Edit one series (series type, season folders, tag); edit two at once (monitoring, add a tag) | Pass |
+| 2 | Delete a series with every combination of files and exclusion: files only, exclusion only, both, neither | Pass; the folder and the exclusion list were read back |
+| 2 | Delete an episode file | Pass |
+| 2 | A series deleted elsewhere, then a switch tapped | Pass: "no longer exists" ([#187](https://github.com/arr-client/arr-client/issues/187): the snackbar stays) |
+| 2 | Saved data with its age while the server is down | Pass |
+| 3 | Search, open, add: monitor "all", "pilot" and "none"; series type standard, anime, daily; season folders on and off; search now off and on (`MissingEpisodeSearch` seen on the server when on); a tag; the service chosen | Pass, each read back. The other eight monitor values, the other root folder or quality profile were not used (the stack has one of each); the server's effect of all 14 monitor values was read with `seasonpass` |
+| 3 | Add on Sonarr 5.0.0.3041 | Pass |
+| 3 | A title that exists on one of two services | Pass: "Already added" for that one, add offered for the other |
+| 4 | Queue, queue entry, remove with "block" (one and two together), remove from the blocklist (one and two together), mark failed, history | Pass (4.0.20) |
+| 4 | Import blocked, manual import of a file with a match, reload | Pass (4.0.20): imported file, "downloaded" state and history event |
+| 4 | Interactive search with five releases, rejections shown, grab, grab of a rejected release after the warning | Pass (4.0.20); a season pack grabbed as six history rows, as Sonarr has it |
+| 4 | Wanted (missing), search for one episode, calendar (agenda, month, downloaded), Home | Pass |
+| 4 | Health (3 messages from a real Sonarr, 2 from the old one) and disk space on Home | Pass |
+| 10 | Bazarr 1.6.2 linked to Sonarr in the app: the subtitles block on a series and an episode | Pass for what is shown ("No subtitles are missing"): Bazarr was synced with Sonarr and found nothing to download; no subtitle was searched for, downloaded or deleted |
+| 10 | Notifications, Sonarr events | Pass (4.0.20): "Imported" and "Download needs attention" arrived at the first 15 minute check after a manual import and a grab marked failed (through Sonarr's API, not the app) |
+
+### Where the real servers differ from the fakes and fixtures
+
+- The fixtures are all from 4.0.20.3014 ([#186](https://github.com/arr-client/arr-client/issues/186)).
+  4.0.0.748 has no `tmdbId`, `previousAiring` or `minUpgradeFormatScore`; 5.0.0.3041 adds
+  `seasonTypes`, `translations`, `language` and more. The app read both.
+- The fake Sonarrs (`integration_test/support/fake_manage.dart`, `fake_services.dart`) have standard
+  series only, with the seasons 1 and 2, no season 0, no anime or daily type, no absolute
+  episode numbers and no series statistics. Real data has all of them; the only one that led to a
+  finding is [#185](https://github.com/arr-client/arr-client/issues/185) (absolute numbers are not
+  shown).
+- Real Sonarr answers `DELETE series/{id}`, `seasonpass` and `episode?episodeIds=` of an id it does
+  not have with 500 and "Expected query to return 1 rows but returned 0", but `GET series/{id}`
+  with 404 and `episode/monitor`, `episodefile`, `queue` and `history/failed` with 404. The app's
+  classification matches (read on 4.0.0.748, 4.0.20 and 5.0).
+- Real `queue` has `size` 0 and `sizeleft` 0 for a download still fetching its metadata, and
+  `errorMessage` set on a healthy one ("qBittorrent is downloading metadata"); the app shows it as
+  "Queued", with the server's text under "Reasons given by the server".
+- `POST series` with only a `tvdbId` is accepted by real Sonarr, which fills in the rest.
+- Real `GET history` takes `page=0` and `pageSize` of 100000 without complaint.
+- Sonarr 4.0.0.748 is refused by qBittorrent 5.3.1 as a download client
+  ([#188](https://github.com/arr-client/arr-client/issues/188)).
+
+### Not run
+
+- On 4.0.0.748 and 5.0.0.3041: queue, history, blocklist, manual import, interactive search, grab,
+  notifications (4.0.0.748: see #188; 5.0: not tried). On 5.0.0.3041 also: season and episode
+  screens, delete, monitoring switches, refresh and rescan, calendar, wanted, health.
+- A download that actually downloads or imports a real video: the stack has no indexer, and the
+  imported file was random bytes, which Sonarr took after the override the app showed.
+- Several of Sonarr's other settings of an add (a second root folder, a second quality profile, tags
+  by their choice), filters combined, a library of hundreds of series, language profiles of Sonarr 3.
+- Notifications for health problems; notifications on 4.0.0.748 or 5.0; the background check's
+  timing beyond the first one (15 minutes after the switch was turned on).
+- Subtitles: search, download, delete and synchronize through Bazarr, and Bazarr 1.5 (the minimum
+  of its own row); the stack runs 1.6.2.
+- A Sonarr behind a real reverse proxy with its own sign-in, basic authentication, custom headers,
+  an HTTPS service that was saved, an expired or changed certificate, and a publicly trusted one.
+- A physical device, other Android versions than 16 (the earlier gate used 17), the arm64 APK, and
+  200% text or TalkBack on the screens named in "Not verified" above (season, episodes, add sheet).
+- Time zones other than GMT and America/Los_Angeles, and a daily series' date as a person reads it.
+- Concurrent edits (two phones), and Sonarr under load or with a database that is being locked.
+
 ## How to run them
 
 On NixOS or x86_64 Linux, from the repository root, in
