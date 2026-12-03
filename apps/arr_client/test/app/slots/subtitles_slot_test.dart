@@ -687,7 +687,7 @@ void main() {
     await open(tester, MediaKind.movie, 7);
 
     expect(find.text(heading), findsOneWidget);
-    await expectAccessible(tester);
+    await expectAccessibleThroughout(tester);
     semantics.dispose();
     await app.stop(tester);
   });

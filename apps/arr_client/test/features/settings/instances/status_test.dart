@@ -318,7 +318,7 @@ void main() {
       expect(node.label, label);
       expect(node, isSemantics(isButton: true, hasTapAction: true));
     }
-    await expectAccessible(tester);
+    await expectAccessibleThroughout(tester);
     semantics.dispose();
     await app.stop(tester);
   });

@@ -640,7 +640,7 @@ void main() {
     await app.search(tester);
 
     expect(tester.takeException(), isNull);
-    await expectAccessible(tester);
+    await expectAccessibleThroughout(tester);
     // The buttons are targets of their own, not part of the result's.
     expect(find.bySemanticsLabel('Request'), findsOneWidget);
     expect(find.bySemanticsLabel('Request in 4K'), findsOneWidget);

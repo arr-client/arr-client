@@ -555,7 +555,7 @@ void main() {
         ),
       ],
     );
-    await expectAccessible(tester);
+    await expectAccessibleThroughout(tester);
 
     final button = grabButton(
       'A.Very.Long.Release.Name.2026.2160p.WEB-DL.DDP5.1.H.265-GRP',
@@ -566,7 +566,7 @@ void main() {
     await tester.tap(button);
     await step(tester);
     expect(find.text('Grab anyway'), findsOneWidget);
-    await expectAccessible(tester);
+    await expectAccessibleThroughout(tester);
     await tester.tap(find.text('Cancel'));
     await step(tester);
 
@@ -574,7 +574,7 @@ void main() {
     await step(tester);
     await tester.tap(find.byTooltip('Filters'));
     await step(tester);
-    await expectAccessible(tester);
+    await expectAccessibleThroughout(tester);
     semantics.dispose();
     await app.stop(tester);
   });

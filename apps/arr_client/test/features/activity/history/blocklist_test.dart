@@ -233,7 +233,7 @@ void main() {
       find.bySemanticsLabel(RegExp('^Remove from blocklist: A.Very.Long')),
       findsOneWidget,
     );
-    await expectAccessible(tester);
+    await expectAccessibleThroughout(tester);
     await tester.tap(find.text('Select'));
     await step(tester);
     expect(tester.takeException(), isNull);

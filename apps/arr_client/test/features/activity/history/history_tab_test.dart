@@ -342,7 +342,7 @@ void main() {
       find.bySemanticsLabel(RegExp('^Mark as failed: A.Very.Long')),
       findsOneWidget,
     );
-    await expectAccessible(tester);
+    await expectAccessibleThroughout(tester);
     await tester.ensureVisible(find.text('Mark as failed'));
     await step(tester);
     await tester.tap(find.text('Mark as failed'));

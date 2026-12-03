@@ -934,12 +934,52 @@ void main() {
     await tester.pumpAndSettle();
 
     for (final layout in ['Show as list', 'Show as grid']) {
-      await expectAccessible(tester);
+      await expectAccessibleThroughout(tester);
       await tester.tap(find.byTooltip(layout));
       await tester.pumpAndSettle();
     }
     await openFilters(tester);
-    await expectAccessible(tester);
+    await expectAccessibleThroughout(tester);
+    semantics.dispose();
+    await app.stop(tester);
+  });
+
+  testWidgets('holds long and non-Latin titles at 200% text on 320 dp', (
+    tester,
+  ) async {
+    final app = await start(tester, const Size(320, 640));
+    final semantics = tester.ensureSemantics();
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await addServer(
+      app,
+      'Films',
+      FakeLibrary(
+        items: [
+          for (final (i, title) in [
+            'The Extraordinarily Long and Winding Chronicles of a Series '
+                'Whose Title Never Ends',
+            'SupercalifragilisticexpialidociousSupercalifragilistic',
+            '進撃の巨人 ファイナルシーズン 完結編 前編 長いタイトルの例',
+            'مسلسل طويل جدا عنوانه يستمر ولا ينتهي أبدا في الحلقة الأخيرة',
+            'Очень длинное название сериала, которое никак не заканчивается',
+          ].indexed)
+            movie(
+              title,
+              id: i + 1,
+              year: 2000 + i,
+              state: ItemState.values[i % ItemState.values.length],
+            ),
+        ],
+      ),
+    );
+    await openLibrary(tester, app);
+
+    for (final layout in ['Show as list', 'Show as grid']) {
+      await tester.tap(find.byTooltip(layout));
+      await tester.pumpAndSettle();
+      await expectAccessibleThroughout(tester);
+    }
     semantics.dispose();
     await app.stop(tester);
   });

@@ -388,7 +388,7 @@ void main() {
     await wanted.pump(tester, textScale: 2);
     expect(tester.takeException(), isNull);
     expect(find.bySemanticsLabel('Search all items of Films'), findsOneWidget);
-    await expectAccessible(tester);
+    await expectAccessibleThroughout(tester);
 
     await tester.tap(find.text('Select'));
     await tester.pumpAndSettle();

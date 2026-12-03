@@ -549,7 +549,7 @@ void main() {
       scrollable: find.byType(Scrollable).last,
     );
     expect(tester.takeException(), isNull);
-    await expectAccessible(tester);
+    await expectAccessibleThroughout(tester);
     handle.dispose();
     await app.stop(tester);
   });

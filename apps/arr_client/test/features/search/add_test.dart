@@ -976,14 +976,14 @@ void main() {
     add['Films'].held = 5;
     await add.open(tester, add.candidate(held: ['Films']));
     expect(tester.takeException(), isNull);
-    await expectAccessible(tester);
+    await expectAccessibleThroughout(tester);
 
     await _openSheet(tester);
     expect(tester.takeException(), isNull);
     await tester.ensureVisible(find.text('Search for it now'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    await expectAccessible(tester);
+    await expectAccessibleThroughout(tester);
     expect(_button('Add to A server with a rather long name'), findsOneWidget);
     semantics.dispose();
     await add.stop(tester);

@@ -1081,7 +1081,7 @@ void main() {
 
       Future<void> check() async {
         expect(tester.takeException(), isNull);
-        await expectAccessible(tester);
+        await expectAccessibleThroughout(tester);
       }
 
       navigatorOf(id).openEdit(refOf(id)).ignore();

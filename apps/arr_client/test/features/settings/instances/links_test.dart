@@ -472,7 +472,7 @@ void main() {
     await openLinks(tester, 'Subs');
 
     expect(tester.takeException(), isNull);
-    await expectAccessible(tester);
+    await expectAccessibleThroughout(tester);
     semantics.dispose();
     await app.stop(tester);
   });

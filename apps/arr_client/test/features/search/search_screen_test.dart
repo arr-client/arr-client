@@ -673,7 +673,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    await expectAccessible(tester);
+    await expectAccessibleThroughout(tester);
     expect(
       find.bySemanticsLabel(RegExp('A title long.*In Films', dotAll: true)),
       findsOneWidget,

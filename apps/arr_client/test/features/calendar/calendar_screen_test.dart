@@ -469,7 +469,7 @@ void main() {
 
       await calendar.pump(tester, tab: view, textScale: 2);
       expect(tester.takeException(), isNull);
-      await expectAccessible(tester);
+      await expectAccessibleThroughout(tester);
       await tester.drag(find.byType(ListView).first, const Offset(0, -2000));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);

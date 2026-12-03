@@ -623,7 +623,7 @@ void main() {
       ),
     ];
     await open(tester);
-    await expectAccessible(tester);
+    await expectAccessibleThroughout(tester);
 
     // The warning comes first: the file is reached by scrolling.
     await tester.scrollUntilVisible(
@@ -633,7 +633,7 @@ void main() {
     );
     await tester.ensureVisible(find.byType(Checkbox));
     await step(tester);
-    await expectAccessible(tester);
+    await expectAccessibleThroughout(tester);
 
     await tap(tester, find.byType(Checkbox));
     await tap(tester, button('Import 1 file'));

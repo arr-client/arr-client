@@ -503,7 +503,7 @@ void main() {
     );
     await _tap(tester, find.text('Notifications'));
 
-    await expectAccessible(tester);
+    await expectAccessibleThroughout(tester);
 
     await tester.scrollUntilVisible(
       _switch(_health),
@@ -517,7 +517,7 @@ void main() {
       tester.getSemantics(_switch(_health)),
       isSemantics(hasToggledState: true, isToggled: false, hasTapAction: true),
     );
-    await expectAccessible(tester);
+    await expectAccessibleThroughout(tester);
     expect(tester.takeException(), isNull);
     semantics.dispose();
     await _app.stop(tester);

@@ -358,7 +358,7 @@ void main() {
         CustomSemanticsAction.getAction(action)!.label,
     ];
     expect(labels, contains('Move down'));
-    await expectAccessible(tester);
+    await expectAccessibleThroughout(tester);
     semantics.dispose();
     await app.stop(tester);
   });
