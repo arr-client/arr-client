@@ -22,6 +22,7 @@ APP = pathlib.Path(__file__).resolve().parents[2] / "apps/arr_client"
 PACKAGE = "io.github.arrclient.app"
 LABEL = "arr-client"
 PERMISSION = "android.permission.POST_NOTIFICATIONS"
+DENY_BUTTONS = (":id/permission_deny_button", ":id/permission_deny_and_dont_ask_again_button")
 REQUEST = re.compile(r"HOST-ACTION (\d+) (\S+)(?: (.*\S))?\s*$")
 WAIT_SECONDS = 30
 STOP_SECONDS = 10
@@ -61,6 +62,10 @@ class InfraError(HostError):
 class WaitError(HostError):
     """A screen that the app should have shown did not appear: the app or the test is not in the state
     that the action assumed. That can be a bug, so it is not infrastructure."""
+
+
+class AppHang(WaitError):
+    """The system says the app itself does not respond: a hang of the app, a real bug."""
 
 
 class Reason(str):
@@ -106,6 +111,8 @@ class Device:
         self.clock = clock
         self.screen = "no screen was dumped"
         self.readable = True
+        self.answered = False
+        self.hangs = {}
 
     def wait_for(self, what, found):
         """What found() gives, as soon as it is neither None nor False."""
@@ -135,6 +142,18 @@ class Device:
                 return line
         return ""
 
+    def report_hang(self, dialog):
+        """Says which app the system's dialog is about, once for each distinct dialog; a repeat is
+        only counted (and said at the 2nd, 4th, 8th... time), so that the log is not full of it."""
+        text = dialog.strip()[:150]
+        count = self.hangs[text] = self.hangs.get(text, 0) + 1
+        if count == 1:
+            names = sorted(set(re.findall(r"\b[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+\b", text)))
+            named = "; package or process: " + ", ".join(names) if names else ""
+            print(f"The system says another app is not responding: {text!r}{named}. Tapping Wait.", flush=True)
+        elif count & (count - 1) == 0:
+            print(f"The same dialog again, {count} times in all: {text!r}. Tapping Wait.", flush=True)
+
     def nodes(self):
         """The elements on screen; none while the system cannot say."""
         text = self.adb("exec-out", "uiautomator", "dump", "/dev/tty")
@@ -146,6 +165,19 @@ class Device:
             return []
         self.readable = True
         nodes = list(xml.etree.ElementTree.fromstring(text[start : end + len("</hierarchy>")]).iter("node"))
+        # The system's "isn't responding" dialog covers the screen that an action waits for, and ends
+        # only when it is answered. The app is slow on a busy emulator, not wrong: let it go on.
+        for node in nodes:
+            if node.get("resource-id") == "android:id/aerr_wait":
+                dialog = " ".join(n.get("text", "") for n in nodes if n.get("package") == "android")
+                # The app's own hang is a bug to report, not to wait out.
+                if LABEL in dialog or PACKAGE in dialog:
+                    raise AppHang(f"the system says {LABEL} is not responding: {dialog[:150]!r}")
+                self.report_hang(dialog)
+                self.tap(node)
+                self.answered = True
+                self.sleep(1)
+                return []
         packages = sorted({node.get("package", "?") for node in nodes})
         # The text only of the system's own screens: the app's is its users' data.
         texts = [node.get("text") for node in nodes if node.get("text") and node.get("package") in SYSTEM_PACKAGES][:15]
@@ -160,6 +192,18 @@ class Device:
         def returned():
             if PACKAGE + "/" in self.top_activity():
                 return True
+            # A dialog of the system that says another app does not respond takes the BACK key, so
+            # that it never reaches the settings: answer it first (nodes does). An unreadable screen
+            # is no matter here, but the app's own hang is.
+            try:
+                self.answered = False
+                self.nodes()
+                if self.answered:
+                    return False
+            except AppHang:
+                raise
+            except HostError:
+                pass
             self.adb("shell", "input", "keyevent", "BACK")
             self.sleep(1)
             return False
@@ -167,15 +211,19 @@ class Device:
         self.wait_for("the app to be on top again", returned)
 
     def refuse_permission(self, _):
-        self.wait_for("the permission question", lambda: "GrantPermissions" in self.top_activity())
+        """Answers "Don't allow". Once the user has refused, the question offers "Deny & don't ask
+        again" in its place, under another id: either refuses. The question and its button are waited
+        for together, for the question is not always the activity on top when it is first looked at."""
 
         def deny():
+            if "GrantPermissions" not in self.top_activity():
+                return None
             for node in self.nodes():
-                if node.get("resource-id", "").endswith(":id/permission_deny_button"):
+                if node.get("resource-id", "").endswith(DENY_BUTTONS):
                     return node
             return None
 
-        self.tap(self.wait_for("the button that refuses", deny))
+        self.tap(self.wait_for("the permission question and the button that refuses", deny))
         self.wait_for("the question to close", lambda: "GrantPermissions" not in self.top_activity())
 
     def system_settings(self):
@@ -200,6 +248,27 @@ class Device:
 
     def allow(self, _):
         self.adb("shell", "pm", "grant", PACKAGE, PERMISSION)
+
+    def reset_permissions(self):
+        """Puts the runtime permissions of every app, the app's among them, back to what a first
+        install has: not granted, and not asked for. What an earlier run or file on this device left
+        (a refusal, which changes what the system's question looks like, or a grant) is gone."""
+        self.adb("shell", "pm", "reset-permissions", timeout=STOP_SECONDS)
+        # Look at the effect, so that a reset that did nothing is seen in the log. It is no failure:
+        # the app may not be installed yet, which is the first-ask state too.
+        try:
+            package = self.adb("shell", "dumpsys", "package", PACKAGE, timeout=STOP_SECONDS)
+        except (HostError, subprocess.TimeoutExpired) as error:
+            print(f"Permissions reset; their state could not be read: {error}", flush=True)
+            return
+        compact = package.replace(" ", "")
+        if f"{PERMISSION}:granted=true" in compact:
+            print(f"Note: after the reset {PERMISSION} is still granted: the first test will not start "
+                  "from the first-ask state.", flush=True)
+        elif f"{PERMISSION}:granted=false" in compact:
+            print("Permissions reset: the notification permission is not granted.", flush=True)
+        else:
+            print(f"Permissions reset; {PACKAGE} does not list {PERMISSION} (not installed yet).", flush=True)
 
     def tap_notification(self, text):
         self.adb("shell", "cmd", "statusbar", "expand-notifications")
@@ -314,6 +383,14 @@ def run_file(command, cwd, device=None, timeout=None):
     """(status, reason): the status that run gives, and why the run failed for the infrastructure
     (see classify) or None."""
     device = device or Device()
+    # A known permission state at the start of every file, and so again on a retry. Before the test
+    # starts the app, so that no process of it is ended by the change.
+    reset_permissions = getattr(device, "reset_permissions", None)
+    if reset_permissions:
+        try:
+            reset_permissions()
+        except (HostError, subprocess.TimeoutExpired) as error:
+            print(f"The permissions could not be reset before the test: {error}", flush=True)
     failed = False
     infra_action = None
     timed_out = threading.Event()
