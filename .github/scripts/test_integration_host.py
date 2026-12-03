@@ -192,6 +192,37 @@ class DeviceTest(unittest.TestCase):
         calls = [c for c in adb.calls if c[1:3] in (("input", "tap"), ("input", "keyevent"))]
         self.assertEqual([c[1:3] for c in calls], [("input", "tap"), ("input", "keyevent")])
 
+    def test_a_not_responding_dialog_of_another_app_is_said_once_with_its_text_and_package(self):
+        dev = device(FakeAdb())
+        out = io.StringIO()
+        for _ in range(3):
+            dev.adb = FakeAdb(
+                '<node package="android" text="Process com.maps.app has stopped responding" bounds="[0,0][5,5]"/>'
+                '<node package="com.other.app" text="Secret" bounds="[0,0][5,5]"/>'
+                '<node resource-id="android:id/aerr_wait" package="android" bounds="[20,20][40,40]"/>'
+            )
+            with contextlib.redirect_stdout(out):
+                dev.nodes()
+        lines = out.getvalue().splitlines()
+        self.assertEqual(len(lines), 2)  # the first, and the second time
+        self.assertIn("Process com.maps.app has stopped responding", lines[0])
+        self.assertIn("package or process: com.maps.app", lines[0])
+        self.assertNotIn("Secret", out.getvalue())
+        self.assertIn("2 times in all", lines[1])
+
+    def test_a_different_dialog_is_said_again(self):
+        dev = device(FakeAdb())
+        out = io.StringIO()
+        for name in ("Maps", "Clock"):
+            dev.adb = FakeAdb(
+                f'<node package="android" text="{name} isn\'t responding" bounds="[0,0][5,5]"/>'
+                '<node resource-id="android:id/aerr_wait" package="android" bounds="[20,20][40,40]"/>'
+            )
+            with contextlib.redirect_stdout(out):
+                dev.nodes()
+        self.assertIn("Maps", out.getvalue())
+        self.assertIn("Clock", out.getvalue())
+
     def test_another_apps_not_responding_dialog_is_answered_with_wait(self):
         adb = FakeAdb(
             '<node package="android" text="Maps isn\'t responding" bounds="[0,0][5,5]"/>'

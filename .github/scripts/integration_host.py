@@ -112,6 +112,7 @@ class Device:
         self.screen = "no screen was dumped"
         self.readable = True
         self.answered = False
+        self.hangs = {}
 
     def wait_for(self, what, found):
         """What found() gives, as soon as it is neither None nor False."""
@@ -141,6 +142,18 @@ class Device:
                 return line
         return ""
 
+    def report_hang(self, dialog):
+        """Says which app the system's dialog is about, once for each distinct dialog; a repeat is
+        only counted (and said at the 2nd, 4th, 8th... time), so that the log is not full of it."""
+        text = dialog.strip()[:150]
+        count = self.hangs[text] = self.hangs.get(text, 0) + 1
+        if count == 1:
+            names = sorted(set(re.findall(r"\b[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+\b", text)))
+            named = "; package or process: " + ", ".join(names) if names else ""
+            print(f"The system says another app is not responding: {text!r}{named}. Tapping Wait.", flush=True)
+        elif count & (count - 1) == 0:
+            print(f"The same dialog again, {count} times in all: {text!r}. Tapping Wait.", flush=True)
+
     def nodes(self):
         """The elements on screen; none while the system cannot say."""
         text = self.adb("exec-out", "uiautomator", "dump", "/dev/tty")
@@ -160,7 +173,7 @@ class Device:
                 # The app's own hang is a bug to report, not to wait out.
                 if LABEL in dialog or PACKAGE in dialog:
                     raise AppHang(f"the system says {LABEL} is not responding: {dialog[:150]!r}")
-                print("The system says another app is not responding: tapping Wait.", flush=True)
+                self.report_hang(dialog)
                 self.tap(node)
                 self.answered = True
                 self.sleep(1)
