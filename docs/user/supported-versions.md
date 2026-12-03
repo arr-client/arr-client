@@ -8,7 +8,7 @@ Android 8.0 or later. There is no iOS, desktop or web version.
 
 The minimums below are what the app enforces and aims to support. **No version is fully verified
 yet.** The [verification matrix](../verification-matrix.md), which records what has been checked,
-marks Sonarr partly verified and every other row unverified.
+marks Sonarr and qBittorrent partly verified and every other row unverified.
 
 | Service | Minimum | Newer-version notice above | Status |
 |---|---|---|---|
@@ -19,7 +19,7 @@ marks Sonarr partly verified and every other row unverified.
 | Prowlarr | 1.0 | 3.1.0.5799 | Unverified |
 | Bazarr | 1.5 | 1.6.2 | Unverified |
 | Seerr | 3.0 | 3.5.2 | Unverified |
-| qBittorrent | 4.4 | 5.3.1 | Unverified |
+| qBittorrent | 4.4 | 5.3.1 | Partly verified |
 
 Best effort, which means they are meant to work but are not promised:
 
@@ -64,9 +64,23 @@ A later run, on 2026-12-02 and 03 (UTC), checked Sonarr alone, on one emulator (
 - **Sonarr 5.0.0.3041** (a development build): connecting, the library (labels missing, unmonitored and partly downloaded), one series, an edit of its
   type and adding a series.
 
-The library's sorting and filters ran on 4.0.20.3014 and 4.0.0.748 together. Not covered: a real
-download or import, subtitle actions through Bazarr, a physical phone, and the downloads, queue and
-notifications on 4.0.0.748 and 5.0.0.3041, among other things. Each check with its version is in the
-[release checks](../release-checks.md#sonarr-against-real-servers-t082).
+The library's sorting and filters ran on 4.0.20.3014 and 4.0.0.748 together.
+
+A third run, on 2026-12-03 (UTC), on an emulator again (Android 16), with qBittorrent 4.4.5 as the download client:
+
+- **Sonarr 4.0.0.748:** searching a season (also interactively) and an episode, each ending in a
+  real download and import of a generated video, with its queue progress, history and "Imported"
+  notifications; a library of 500 and of 1500 series; changes made on the server while the app
+  showed the series; a restart, a changed API key, and answers that were slow, never finished or
+  cut; the update from v0.1.0-beta.1. Deleting an episode file cannot be reached on this version
+  yet ([#196](https://github.com/arr-client/arr-client/issues/196)).
+- **Sonarr 5.0.0.3041:** searching a season and an episode with the same download and import, the
+  queue, and deleting an episode file.
+- **qBittorrent 4.4.5:** adding it with a user name and password, and its progress under the queue.
+
+Not covered: subtitle actions through Bazarr, a physical phone and TalkBack, which need a person,
+and the other items listed in the [release checks](../release-checks.md#not-run-in-round-3). Each
+check with its version is in the [release checks](../release-checks.md#sonarr-against-real-servers-t082)
+and [round 3](../release-checks.md#sonarr-round-3-searches-a-real-download-scale-failures-update).
 
 Those are partial checks. "Partly verified" means only that: no row above is fully verified.

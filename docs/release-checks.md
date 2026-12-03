@@ -273,6 +273,110 @@ notifications, subtitles, and any failure case.
 - Time zones other than GMT and America/Los_Angeles, and a daily series' date as a person reads it.
 - Concurrent edits (two phones), and Sonarr under load or with a database that is being locked.
 
+Round 3, below, ran part of this list; its own "Not run" says what is still open.
+
+## Sonarr, round 3: searches, a real download, scale, failures, update
+
+Verdict: **no data loss, no crash, no write of a field the user did not change**. One real defect
+that was already open ([#196](https://github.com/arr-client/arr-client/issues/196), confirmed again
+after a real import) and four smaller findings: [#206](https://github.com/arr-client/arr-client/issues/206)
+(a series with finished queue entries that cannot be imported reads "Downloading"),
+[#207](https://github.com/arr-client/arr-client/issues/207) (history event "download ignored" reads
+"Other event"), [#208](https://github.com/arr-client/arr-client/issues/208) (wording of a rejected
+API key) and [#209](https://github.com/arr-client/arr-client/issues/209) (name of the Filters button
+with a filter on). Sonarr stays **partly verified**: see "Not run in round 3".
+
+### What was run
+
+On 2026-12-03 (UTC), a release build (R8, throwaway signing key, x86_64) of commit a0026bb, built
+with `--build-name=0.1.0-beta.2 --build-number=10002` so that it could be installed over the
+v0.1.0-beta.1 release, on an Android 16 emulator (`google_apis`, Pixel 6, software graphics),
+driven through `adb` and the accessibility tree (`tool/release_gate/ui.py`). The servers were
+throwaway podman containers: Sonarr 4.0.0.748 (`4.0.0.748-ls221`), Sonarr 5.0.0.3041
+(`develop-5.0.0.3041-ls213`) and qBittorrent 4.4.5 (`4.4.5-r3-ls230`, the `qbittorrent-4` profile's
+image, started by hand so that its web port inside and outside the container is the same, which
+qBittorrent 4.4's host-header check needs). The host was busy with other work (load average above
+100 on 32 cores) and the emulator draws in software, so **times are for comparing runs made in one
+session, not for a phone**. Everything was dummy data:
+
+- **Indexer**: a small fake Torznab server on the host (not kept) answering season and episode
+  searches of one series, Pioneer One (public metadata from Sonarr's own source), with a made-up
+  release for each.
+- **Download**: the release is a real `.torrent` the fake server makes, with a web seed on the same
+  server, so qBittorrent really downloads it (throttled, so progress is visible) with no peers or
+  tracker. The file is an 11 minute test video made by ffmpeg's `testsrc` and `sine` (3.4 MiB, so not
+  a sample for Sonarr); Sonarr's minimum quality sizes were set to 0 for it. A season search returns
+  a pack with the files of episodes 1 and 2, an episode search one file.
+- **Scale**: a third Sonarr 4.0.0.748 whose database got 500, then 1500 generated series (10 episodes
+  each, mixed monitoring, types, years and dates added, no files) written into its SQLite file while
+  it was stopped. Adding them through the API needs a lookup at Sonarr's metadata source for every
+  series, which a fake cannot stand in for without changing Sonarr's trust of certificates, so this
+  was not done. The posters all pointed to one public image.
+- **Slow server**: a 60-line TCP proxy in front of Sonarr 4.0.0.748 that delays every chunk of the
+  answer by a set time, or cuts the connection after half of the first chunk (so a "10 s delay"
+  costs 10 s per chunk of an answer, and a refresh of the library took about 22 s to finish).
+
+### Results
+
+Versions: **4.0.0** is Sonarr 4.0.0.748, **5.0** is Sonarr 5.0.0.3041, **qB 4.4.5** is qBittorrent
+4.4.5.
+
+| Story | Check | Versions | Result |
+|---|---|---|---|
+| 4 | Interactive search of a season: the pack is listed with indexer, size, age, quality, seeders; not grabbed | 4.0.0 | Pass |
+| 4 | Search automatically, a season: the server searched `season=1`, grabbed the pack; the status shows "running", then "finished" | 4.0.0, 5.0 | Pass; 5.0 adds the server's "Season search completed. 1 reports downloaded." |
+| 4 | Search automatically, one episode: `season=1&ep=3` (4.0.0) and `ep=4` (5.0) searched, one release grabbed | 4.0.0, 5.0 | Pass |
+| 4 | Queue while downloading: the server's percentage, and qBittorrent's own ("56% - Downloading, 138 KiB/s, under 1 min") | 4.0.0 with qB 4.4.5 | Pass; the two differ because Sonarr polls the client once a minute. A pack is six rows, one per episode, as Sonarr has it |
+| 4 | Completed download: imported by Sonarr; files on disk, the history rows "Grabbed" and "Imported" on the episode | 4.0.0, 5.0 | Pass. The rest of a pack with two files for six episodes stays in the queue ("Waiting to import" on 4.0.0, "Import blocked" on 5.0), as Sonarr has it ([#206](https://github.com/arr-client/arr-client/issues/206)) |
+| 2 | Library state of the series: "Downloading" while queued, "Downloaded" once two files were imported and the other four episodes were unmonitored (series screen "6.8 MiB on disk", season "2 of 2"); the same series reads "Partly downloaded" on 5.0 with files for some episodes | 4.0.0, 5.0 | Pass; this is the first "Downloaded" seen on a real server |
+| 4 | Remove the finished queue entries, without the client's data | 4.0.0, 5.0 | Pass, through Sonarr's API; the history shows the records Sonarr writes as `downloadIgnored`, which the app labels "Other event" ([#207](https://github.com/arr-client/arr-client/issues/207)) |
+| 2 | Delete an episode file | 5.0 | Pass: the dialog names the path; the file and its record were gone on the server |
+| 2 | Delete an episode file | 4.0.0 | **Cannot be reached**: after a real import the episode says "Downloaded" but "File: No file" and offers no delete, which is [#196](https://github.com/arr-client/arr-client/issues/196) (open, fixed on main by the pending #200) |
+| 10 | Notifications, "Item imported", switched on after the update: three notifications "Imported" for the three episodes imported by Sonarr, at the first check (about 15 minutes after the app was last started) | 4.0.0 | Pass. The check did run while the app was in use |
+| 6 | Concurrent edit, the series screen not refreshed: tags, season folders and monitored set on the server meanwhile; the edit sheet opened after that showed them; saving a new series type kept them | 4.0.0 | Pass |
+| 6 | Concurrent edit: the monitored switch tapped on a stale screen after the server changed season folders and tags | 4.0.0 | Pass: the app reads the record again before it writes, changes the fields it was asked to, and leaves the others (tags 1 and season folders true stayed) |
+| 6 | Sonarr restarted with the series screen open | 4.0.0 | Pass: saved data, "The server did not answer" with Retry; after the restart Retry loaded the series |
+| 6 | The server's API key changed (`config.xml`, restart) | 4.0.0 | Pass for behaviour: Services says "API key rejected - The app has stopped trying it"; editing the service with the new key, testing and saving connected again. The wording on Home, Library and the series screen differs ([#208](https://github.com/arr-client/arr-client/issues/208)) |
+| 5 | Answers delayed 10 s per chunk: library refresh, series screen | 4.0.0 (through the proxy) | Pass: "Refreshing" for about 22 s and then the list; the series screen shows saved data and "Loading" for about 21 s and then the fresh data. No hung spinner |
+| 5 | Answers delayed 30 s per chunk | 4.0.0 (through the proxy) | Pass: after about 32 s the service's row says "Saved data from 2 minutes ago - The server did not answer. Check that it is running and that this device can reach its address" with Retry, while the other services' series stayed listed; Retry with the proxy passing again loaded the list |
+| 5 | Connection cut during the answer | 4.0.0 (through the proxy) | Pass: the same message as above, no hang, no crash |
+| 7 | Update: the v0.1.0-beta.1 x86_64 APK (checksum checked against the release's `SHA256SUMS`, then signed again with the throwaway key, because the release key is not available) installed, set up with a Sonarr 4.0.0.748 service, a qBittorrent 4.4.5 service with user name and password, a second profile and the dark theme; then the build of a0026bb installed over it | beta.1 to a0026bb | Pass: the database file is byte for byte the same (same checksum before and after), both services show "Connected" without being entered again (including the qBittorrent password), both profiles and the dark theme are kept |
+| 7 | Notification state across the update | beta.1 to a0026bb | **Not testable**: v0.1.0-beta.1 has no Notifications screen, so there is no state to carry. After the update the screen exists, all switches off, and asked for the permission when the first was turned on |
+| 3 | 500 series on one service: first library load, scroll, text filter, sort by year, date added and title, a state filter | 4.0.0 | Pass: app start (`am start -W`) 1.3 s; library list on the screen about 5.5 s after the tap (each poll of the accessibility tree costs about 4 s here); memory (PSS) 122 to 124 MB; text filter result by the first poll (2.3 s); sort and filter results each by the first poll (under about 4 s) |
+| 3 | 1500 series: the same, also with the cache cleared, and the Home screen | 4.0.0 | Pass: `GET series` is 4.0 MB and took 0.8 to 1.2 s on the server; app start 3.1 to 3.7 s, library list about 8 to 9 s after the tap (with and without the cache); memory 135 to 139 MB after loading, 127 MB after scrolling; Home lists the next releases ("713 more not shown") and the downloads of the day |
+| 3 | Smoothness of scrolling: frames of the app's surface from SurfaceFlinger (`--timestats`; `dumpsys gfxinfo` counts none for Flutter) | 4.0.0 | See the note below: 31 frames/s (p90 33 ms between frames) with 500 series, 15 to 17 frames/s (p90 78 to 90 ms) with 1500, and 11 to 15 frames/s (p90 70 to 74 ms) with the same 1500 filtered to about 110 titles, measured in the same minutes. No dropped frames counted |
+
+Smoothness: the 500 series run was made earlier, when the host was less busy. The filtered 1500
+run, made together with the unfiltered one, is as slow as it, so the drop is the host's load, not
+the number of titles: the list scrolls as slowly with 110 titles as with 1500. What the check can
+say is that scrolling does not get slower with more series; it cannot say how smooth it is on a
+phone.
+
+### Not run in round 3
+
+- **On a person or a device**: a physical phone, TalkBack, other Android versions than 16, the arm64
+  APK, 200% text on the screens of this round. Real subtitle providers and Bazarr (no subtitle was
+  searched for, downloaded or deleted).
+- **Update**: the real release key (the APK of beta.1 was signed again, so that the signature
+  match was tested, not the signature itself), and notification state across an update (beta.1 has
+  none).
+- **Searches**: interactive search of a season on 5.0 and of an episode on either version; a grab
+  from interactive search; automatic searches over a real indexer (the indexer was the fake one) and
+  the timing of rate limits.
+- **Download**: peers and trackers (a web seed was used), a download that stalls, fails or is
+  paused in qBittorrent, notifications for "Download failed or needs attention" and for health
+  (the queue entries that needed attention were removed before the first check; 5.0's service had
+  no notification switched on).
+- **Scale**: adding hundreds of series through the app or the API; libraries with files; several
+  services each with hundreds of series; a phone's real frame times (see the note above).
+- **Failures**: a connection that is accepted and never answered; an action whose answer is cut
+  after the server did the work (the app's "outcome unknown" path); automatic recovery without a tap
+  on Retry after a restart; a database that is locked on the server.
+- Concurrent edits from two phones; the other fields of a series that the app does not show
+  (Sonarr 4.0.0.748 did not store `useSceneNumbering` or `monitorNewItems` from a plain `PUT`, so a
+  check of those said nothing about the app).
+- Everything in "Not run" of the earlier round that this one does not name.
+
 ## How to run them
 
 On NixOS or x86_64 Linux, from the repository root, in
