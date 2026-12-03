@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sonarr/sonarr_module.dart';
 import 'package:ui/ui.dart';
 
 import '../contract/manage_support.dart';
@@ -549,6 +550,75 @@ void main() {
       find.text('This item no longer exists on the server.'),
       findsNothing,
     );
+    expect(server.count('get series/1'), reads);
+  });
+
+  testWidgets('a series deleted by the user, on a screen that is the first '
+      'route, has nowhere to go back to and is shown as gone', (tester) async {
+    size(tester);
+    await screens.openFirst(tester, _series);
+    await choose(tester, 'Delete series');
+
+    server.overrides['series/1'] = FakeSonarr.body('', status: 404);
+    screens.navigator.deleted = true;
+    screens.navigator.closed.complete();
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('This item no longer exists on the server.'),
+      findsOneWidget,
+    );
+    expect(find.byTooltip('More actions'), findsNothing);
+  });
+
+  testWidgets('a series deleted by the user from a pane beside its list '
+      'closes the pane and leaves the list', (tester) async {
+    size(tester, const Size(1000, 1000));
+    final series = SonarrModule().routes().firstWhere(
+      (route) =>
+          route.path.contains('series') && !route.path.contains('season'),
+    );
+    await screens.openRoot(
+      tester,
+      (context) => Scaffold(
+        body: ListDetailLayout(
+          placeholder: const Text('Nothing chosen'),
+          list: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => ListDetail.of(context)!.show(
+                PaneItem(
+                  id: 'series1',
+                  builder: (context) => series.builder(
+                    context,
+                    screens.harness.context,
+                    {'instanceId': instanceId, 'seriesId': '1'},
+                  ),
+                ),
+              ),
+              child: const Text('Open series'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open series'));
+    await step(tester);
+    expect(find.byTooltip('More actions'), findsOneWidget);
+    await choose(tester, 'Delete series');
+    final reads = server.count('get series/1');
+
+    server.overrides['series/1'] = FakeSonarr.body('', status: 404);
+    screens.navigator.deleted = true;
+    screens.navigator.closed.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('More actions'), findsNothing);
+    expect(
+      find.text('This item no longer exists on the server.'),
+      findsNothing,
+    );
+    expect(find.text('Nothing chosen'), findsOneWidget);
+    expect(find.text('Open series'), findsOneWidget);
     expect(server.count('get series/1'), reads);
   });
 
