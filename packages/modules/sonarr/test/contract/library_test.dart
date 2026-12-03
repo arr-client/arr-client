@@ -21,6 +21,7 @@ Future<ItemState> _stateWith({
   int totalEpisodeCount = 30,
   String status = 'ended',
   String? previousAiring,
+  String? nextAiring,
 }) async {
   final harness = Harness();
   harness.server.queue.clear();
@@ -29,6 +30,8 @@ Future<ItemState> _stateWith({
   series['status'] = status;
   series.remove('previousAiring');
   if (previousAiring != null) series['previousAiring'] = previousAiring;
+  series.remove('nextAiring');
+  if (nextAiring != null) series['nextAiring'] = nextAiring;
   series['statistics'] = {
     ...series['statistics']! as Map<String, Object?>,
     'episodeCount': episodeCount,
@@ -349,6 +352,79 @@ void main() {
           );
         },
       );
+
+      test('is unreleased with only a monitored upcoming episode', () async {
+        // Real Sonarr 4.0.20: one future episode monitored, status continuing.
+        for (final status in ['continuing', 'upcoming']) {
+          expect(
+            await _stateWith(
+              episodeCount: 0,
+              episodeFileCount: 0,
+              monitored: true,
+              totalEpisodeCount: 8,
+              status: status,
+              nextAiring: '2026-12-07T00:00:00Z',
+            ),
+            ItemState.unreleased,
+            reason: status,
+          );
+        }
+      });
+
+      test(
+        'is unreleased with aired episodes unmonitored, one to air',
+        () async {
+          // The back catalogue unmonitored, the new episodes monitored.
+          expect(
+            await _stateWith(
+              episodeCount: 0,
+              episodeFileCount: 0,
+              monitored: true,
+              totalEpisodeCount: 130,
+              status: 'continuing',
+              previousAiring: '2026-11-30T00:00:00Z',
+              nextAiring: '2026-12-07T00:00:00Z',
+            ),
+            ItemState.unreleased,
+          );
+        },
+      );
+
+      test(
+        'is unmonitored with an upcoming episode when its flag is off',
+        () async {
+          expect(
+            await _stateWith(
+              episodeCount: 0,
+              episodeFileCount: 0,
+              monitored: false,
+              totalEpisodeCount: 8,
+              status: 'continuing',
+              nextAiring: '2026-12-07T00:00:00Z',
+            ),
+            ItemState.unmonitored,
+          );
+        },
+      );
+
+      test('files come before an upcoming episode', () async {
+        for (final (wanted, files, state) in [
+          (3, 3, ItemState.downloaded),
+          (6, 2, ItemState.partial),
+        ]) {
+          expect(
+            await _stateWith(
+              episodeCount: wanted,
+              episodeFileCount: files,
+              monitored: true,
+              totalEpisodeCount: 8,
+              status: 'continuing',
+              nextAiring: '2026-12-07T00:00:00Z',
+            ),
+            state,
+          );
+        }
+      });
 
       test('is unreleased while nothing has aired', () async {
         expect(
