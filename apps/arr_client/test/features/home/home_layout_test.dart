@@ -13,11 +13,12 @@ void main() {
   testWidgets('has no lazy list of rows whose size it would estimate', (
     tester,
   ) async {
-    // A lazy list estimates the size of the rows it has not built and corrects
-    // the scroll position when it finds them otherwise, and sections that
-    // change size as they load and fail, one after the other in one scroll
-    // view, can correct each other until the viewport gives up (the layout
-    // cycles of #194).
+    // What this checks is structure: no lazy list, which estimates the size of
+    // the rows it has not built, so that the viewport has no estimate to
+    // correct between layout passes (the layout cycles of #194, a hardening,
+    // not a proven cause). It fails on the old code only for that. The scroll
+    // sweep below passes on the old code as well: no way was found to make the
+    // viewport give up here, so it only guards against a regression of its own.
     final home = await HomeHarness.start(
       tester,
       now: noon,

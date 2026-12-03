@@ -45,11 +45,13 @@ EdgeInsetsGeometry _margin(BuildContext context) =>
 ///
 /// The rows are one box, not a lazy list: what a section lists is short (see
 /// [homeRowLimit]), and a lazy list estimates the size of the rows it has not
-/// built, which it corrects by moving the scroll position when it finds them
-/// otherwise. Sections that change size as they load, fail and are read again,
-/// one after the other in one scroll view, can correct each other until the
-/// viewport gives up with "exceeded its maximum number of layout cycles" (seen
-/// in CI, #194). A box has the size it has, and nothing to correct.
+/// built. The viewport lays out again for a scroll offset correction (a sliver
+/// finding its rows otherwise than estimated) or for the maxScrollExtent
+/// changing between layout passes, and gives up after ten rounds with
+/// "exceeded its maximum number of layout cycles", which CI showed once with
+/// several such lists, built differently, one after the other in one scroll
+/// view (#194). A box has the size it has. This is a hardening against that,
+/// not a proven cause.
 class HomeSection extends StatelessWidget {
   const HomeSection({required this.title, required this.children, super.key});
 
