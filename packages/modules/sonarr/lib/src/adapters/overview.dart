@@ -149,7 +149,7 @@ final class SonarrWantedAdapter implements WantedProvider {
 
 /// The ids of the episodes in the download queue.
 Future<Result<Set<int>, ServiceFailure>> _queued(SonarrApi api) async =>
-    switch (await api.queue()) {
+    switch (await api.transferring()) {
       Ok(:final value) => Ok({
         for (final item in value) ?item.itemRef?.remoteId,
       }),

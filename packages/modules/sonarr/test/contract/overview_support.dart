@@ -46,7 +46,14 @@ class FakeOverview extends FakeSonarr {
 
   /// Puts a download of the episode [id] in the queue, which otherwise holds
   /// none of the overview's episodes.
-  void enqueue(int id) => queue.add({...queue.last, 'id': id, 'episodeId': id});
+  ///
+  /// A copy of a record that is being transferred: one that is finished and
+  /// waits for an import does not make an episode read as downloading.
+  void enqueue(int id) => queue.add({
+    ...queue.firstWhere((r) => r['trackedDownloadState'] == 'downloading'),
+    'id': id,
+    'episodeId': id,
+  });
 
   /// Fails every read of [path], below `api/v3/`.
   void breaks(String path, {int status = 500}) =>

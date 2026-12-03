@@ -542,6 +542,54 @@ void main() {
     });
   });
 
+  group('a finished download that is not imported', () {
+    // Records of the fixtures of 4.0.20.3014, 4.0.0.748 and 5.0.0.3041 with
+    // these states; the series has files, so it reads by them.
+    for (final state in [
+      'importPending',
+      'importBlocked',
+      'failedPending',
+      'imported',
+    ]) {
+      test('$state is not downloading', () async {
+        final harness = Harness();
+        final finished = harness.server.queue.singleWhere(
+          (item) => item['trackedDownloadState'] == 'importPending',
+        );
+        finished['trackedDownloadState'] = state;
+        harness.server.queue
+          ..clear()
+          ..add(finished);
+
+        expect((await _list(harness))[1]!.state, ItemState.partial);
+        final series = await ok(harness.library.item(seriesRef(1)));
+        expect(series.state, ItemState.partial);
+        final episodes = await ok(harness.library.children(seriesRef(1)));
+        expect(
+          episodes.singleWhere((e) => e.ref.remoteId == 17).state,
+          isNot(ItemState.downloading),
+        );
+      });
+    }
+
+    test('a transfer beside it still reads downloading', () async {
+      final harness = Harness();
+      harness.server.queue.removeWhere((item) => item['id'] == 1759242772);
+
+      final episodes = await ok(harness.library.children(seriesRef(1)));
+
+      expect((await _list(harness))[1]!.state, ItemState.downloading);
+      expect(
+        episodes.singleWhere((e) => e.ref.remoteId == 17).state,
+        isNot(ItemState.downloading),
+      );
+      expect(
+        episodes.singleWhere((e) => e.ref.remoteId == 19).state,
+        ItemState.downloading,
+      );
+    });
+  });
+
   group('one series', () {
     test('is read by its id', () async {
       final harness = Harness();

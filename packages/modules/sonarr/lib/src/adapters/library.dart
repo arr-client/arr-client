@@ -337,11 +337,12 @@ final class SonarrLibraryAdapter implements LibraryProvider {
   }
 
   /// The queue, for the states of items.
-  ServiceResult<List<QueueItem>> _queue() async => switch (await _api.queue()) {
-    // NotFound would say that the item asked for is gone.
-    Err(error: NotFound()) => const Err(ServerError(statusCode: 404)),
-    final result => result,
-  };
+  ServiceResult<List<QueueItem>> _queue() async =>
+      switch (await _api.transferring()) {
+        // NotFound would say that the item asked for is gone.
+        Err(error: NotFound()) => const Err(ServerError(statusCode: 404)),
+        final result => result,
+      };
 
   /// A series and what the cache keeps of it.
   (Series, CacheEntry) _series(

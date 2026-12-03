@@ -130,6 +130,7 @@ path?, sizeOnDisk, addedAt?, parent?, parentTitle?
   absent for top-level items.
 - state: downloaded, partial, missing, unreleased, downloading, unmonitored.
   Precedence: downloading > downloaded > partial > unmonitored > unreleased > missing.
+  Sonarr counts a queue entry as downloading only while it is transferred or imported: a finished one that waits for an import, is blocked, has failed or is ignored does not, and the item reads by its files (the Activity tab shows the entry).
 - Movie: runtime, genres, certification, ratings, studio, dates, minimumAvailability, file?
 - Series: seriesType, seasonFolder, network, status, runtime, genres, certification, ratings,
   seasons[]; Season: number, monitored, counts;
