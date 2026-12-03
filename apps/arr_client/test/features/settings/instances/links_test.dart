@@ -2,6 +2,7 @@
 library;
 
 import 'package:arr_client/app/navigation/locations.dart';
+import 'package:arr_client/features/settings/instances/change_instance.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -193,6 +194,101 @@ void main() {
 
     expect(chosen(tester), [films]);
     expect(await linked(app, subs), {films});
+    await app.stop(tester);
+  });
+
+  /// A series service whose probe fails with [failure], and the app with it.
+  Future<(TestApp, FakeModule)> startWithBroken(
+    WidgetTester tester,
+    ServiceFailure failure,
+  ) async {
+    final broken = FakeModule(
+      'broken',
+      offers: {CapabilityKind.library},
+      itemKind: MediaKind.series,
+      category: ModuleCategory.series,
+    )..failure = failure;
+    tester.view
+      ..physicalSize = const Size(360, 2400)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final app = await TestApp.start(tester, modules: [_shows, _subs, broken]);
+    return (app, broken);
+  }
+
+  testWidgets('does not offer a service whose version is not supported', (
+    tester,
+  ) async {
+    final (app, old) = await startWithBroken(
+      tester,
+      const UnsupportedVersion(version: '0.9'),
+    );
+    await app.add(_shows, 'Shows');
+    final stale = await app.add(old, 'Old shows');
+    final subs = await app.add(_subs, 'Subs');
+    await openServices(tester, app);
+    // The probe on opening found it too old, as the add sheet knows.
+    expect(find.text('Server version not supported'), findsOneWidget);
+
+    await openLinks(tester, 'Subs');
+
+    expect(find.text('Shows'), findsOneWidget);
+    expect(find.text('Old shows'), findsNothing);
+    expect(radio(stale), findsNothing);
+
+    // One linked before it was found too old stays, said and replaceable.
+    await changeInstance(
+      app.services.profiles,
+      subs,
+      links: [
+        InstanceLink(type: InstanceLinkType.subtitlesFor, instanceId: stale),
+      ],
+    );
+    await settle(tester);
+    await tester.pumpAndSettle();
+    expect(radio(stale), findsOneWidget);
+    expect(find.textContaining('Server version not supported'), findsOneWidget);
+    expect(chosen(tester), [stale]);
+    await choose(tester, none(0));
+    expect(await linked(app, subs), isEmpty);
+    expect(radio(stale), findsNothing);
+    await app.stop(tester);
+  });
+
+  testWidgets('does not offer a service that has never been read', (
+    tester,
+  ) async {
+    final (app, broken) = await startWithBroken(tester, const Unreachable());
+    await app.add(_shows, 'Shows');
+    final unread = await app.add(broken, 'Unread shows');
+    final subs = await app.add(_subs, 'Subs');
+    // Saved without a test, and the probe since has not been answered.
+    await app.services.database.customStatement(
+      'UPDATE instances SET last_probe = NULL WHERE id = ?',
+      [unread],
+    );
+    app.services.database.markTablesUpdated(app.services.database.allTables);
+    await openServices(tester, app);
+
+    await openLinks(tester, 'Subs');
+
+    expect(find.text('Shows'), findsOneWidget);
+    expect(find.text('Unread shows'), findsNothing);
+
+    // A link to it stays, said, and can be removed.
+    await changeInstance(
+      app.services.profiles,
+      subs,
+      links: [
+        InstanceLink(type: InstanceLinkType.subtitlesFor, instanceId: unread),
+      ],
+    );
+    await settle(tester);
+    await tester.pumpAndSettle();
+    expect(radio(unread), findsOneWidget);
+    expect(find.textContaining('Not read yet'), findsOneWidget);
+    await choose(tester, none(0));
+    expect(await linked(app, subs), isEmpty);
     await app.stop(tester);
   });
 

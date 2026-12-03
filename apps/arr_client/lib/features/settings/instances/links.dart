@@ -51,10 +51,18 @@ class _InstanceLinksScreenState extends ConsumerState<InstanceLinksScreen> {
             ModuleCategory.subtitles) {
           return MessagePage(message: strings.pageUnknown);
         }
+        final linkedIds = {
+          for (final link in saved.instance.links) link.instanceId,
+        };
         final targets = <ModuleCategory, List<Instance>>{};
         for (final other in saved.siblings) {
           final category = modules[other.serviceType]?.descriptor.category;
-          if (category != null && isSubtitleTarget(category)) {
+          // A service the app cannot use is not offered for a new link, as the
+          // add sheet does not offer it; one already linked stays, to be seen
+          // and replaced.
+          if (category != null &&
+              isSubtitleTarget(category) &&
+              (other.isUsable || linkedIds.contains(other.id))) {
             (targets[category] ??= []).add(other);
           }
         }
@@ -164,6 +172,12 @@ class _InstanceLinksScreenState extends ConsumerState<InstanceLinksScreen> {
           // Holds no secret: an address has no user information or query.
           Text('${target.url}'),
           if (!target.enabled) Text(strings.serviceDisabled),
+          if (!target.isUsable)
+            Text(
+              target.unsupportedVersion != null
+                  ? strings.linksUnsupported
+                  : strings.linksNotRead,
+            ),
         ],
       ),
     );
