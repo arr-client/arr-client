@@ -425,6 +425,10 @@
   "@eventDeleted": {
     "description": "History: a file was deleted."
   },
+  "eventIgnored": "Download ignored",
+  "@eventIgnored": {
+    "description": "History: a download was ignored."
+  },
   "eventOther": "Other event",
   "@eventOther": {
     "description": "History: something else."

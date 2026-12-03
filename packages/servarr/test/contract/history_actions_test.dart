@@ -60,7 +60,7 @@ void main() {
           HistoryEventType.grabbed,
           HistoryEventType.failed,
           // downloadIgnored
-          HistoryEventType.other,
+          HistoryEventType.ignored,
           HistoryEventType.failed,
           HistoryEventType.imported,
         ]);

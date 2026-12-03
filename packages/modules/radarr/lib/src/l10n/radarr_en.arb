@@ -187,6 +187,10 @@
   "@movieEventDeleted": {
     "description": "History event."
   },
+  "movieEventIgnored": "Download ignored",
+  "@movieEventIgnored": {
+    "description": "History: a download was ignored."
+  },
   "movieEventOther": "Other event",
   "@movieEventOther": {
     "description": "History event of a kind the app does not know."

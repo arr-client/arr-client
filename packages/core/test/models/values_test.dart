@@ -17,6 +17,7 @@ void main() {
       'failed',
       'renamed',
       'deleted',
+      'ignored',
       'other',
     ]);
   });

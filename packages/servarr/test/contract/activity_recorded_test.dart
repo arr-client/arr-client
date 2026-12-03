@@ -145,7 +145,7 @@ void main() {
           'grabbed': HistoryEventType.grabbed,
           'downloadFolderImported': HistoryEventType.imported,
           'downloadFailed': HistoryEventType.failed,
-          'downloadIgnored': HistoryEventType.other,
+          'downloadIgnored': HistoryEventType.ignored,
           if (service == radarr) ...{
             'movieFileRenamed': HistoryEventType.renamed,
             'movieFileDeleted': HistoryEventType.deleted,

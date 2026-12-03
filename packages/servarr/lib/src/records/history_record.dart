@@ -31,6 +31,7 @@ HistoryEventType _eventType(Object? word) => switch (word) {
   'episodeFileDeleted' ||
   'trackFileDeleted' ||
   'bookFileDeleted' => HistoryEventType.deleted,
+  'downloadIgnored' => HistoryEventType.ignored,
   _ => HistoryEventType.other,
 };
 
