@@ -4,6 +4,9 @@
 // What this cannot say: the order TalkBack reads in, and where its focus goes
 // after a dialog closes. Those need a person with TalkBack.
 
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui/testing/accessibility.dart';
@@ -21,11 +24,10 @@ const _specials = ModuleRoute(
   path: 'sonarr/series/1/seasons/0',
 );
 
-/// Checks one screen of [screens], as shown, down to its end.
-Future<void> _screen(WidgetTester tester) async {
-  await scrollThrough(tester);
-  await expectAccessible(tester);
-}
+/// Checks the screen in front at every scroll position. The themes are looped
+/// by the tests, which give the app one theme each.
+Future<void> _screen(WidgetTester tester) =>
+    expectAccessibleThroughout(tester, bothThemes: false);
 
 void main() {
   for (final (width, scale) in [
@@ -136,4 +138,148 @@ void main() {
       });
     }
   }
+
+  for (final (theme, mode) in [
+    (ArrTheme.light(), 'light'),
+    (ArrTheme.dark(), 'dark'),
+  ]) {
+    group('long titles at 200% on 320 dp, $mode', () {
+      for (final (name, title) in _longTitles) {
+        testWidgets(name, (tester) async {
+          final semantics = tester.ensureSemantics();
+          useScreenSize(tester, narrowWidth);
+          final server = FakeSonarr();
+          server.series.first['title'] = title;
+          server.series.first['sortTitle'] = title.toLowerCase();
+          for (final episode in server.episodes[1]!) {
+            episode['title'] = title;
+          }
+          final screens = Screens(server: server)..theme = theme;
+
+          for (final route in [
+            screens.harness.library.detailRoute(seriesRef(1)),
+            _season1,
+            screens.harness.library.detailRoute(episodeRef(13)),
+          ]) {
+            await screens.open(tester, route, textScale: largestTextScale);
+            await _screen(tester);
+            await screens.back(tester);
+          }
+          semantics.dispose();
+        });
+      }
+    });
+
+    group('Sonarr 5.0.0.3041 at 200% on 320 dp, $mode', () {
+      testWidgets('series of every type and state, a season, episodes', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        useScreenSize(tester, narrowWidth);
+        final screens = Screens(server: _sonarr5())..theme = theme;
+        final library = screens.harness.library;
+
+        // The anime, and the standard one with a file (partly downloaded).
+        for (final (series, title) in [
+          (1, 'redacted-265'),
+          (5, 'redacted-4'),
+        ]) {
+          await screens.open(
+            tester,
+            library.detailRoute(seriesRef(series)),
+            textScale: largestTextScale,
+          );
+          // It is the recorded 5.0 series that is shown.
+          expect(find.text(title, skipOffstage: false), findsWidgets);
+          if (series == 1) {
+            await scrollTo(tester, find.text('Anime'));
+            expect(find.text('Anime'), findsOneWidget);
+          }
+          await _screen(tester);
+          await screens.back(tester);
+          await screens.open(
+            tester,
+            ModuleRoute(
+              instanceId: instanceId,
+              path: 'sonarr/series/$series/seasons/1',
+            ),
+            textScale: largestTextScale,
+          );
+          await _screen(tester);
+          await screens.back(tester);
+        }
+        // An episode with a file, one without, and one of the anime.
+        for (final episode in [4842, 4843, 1]) {
+          await screens.open(
+            tester,
+            library.detailRoute(episodeRef(episode)),
+            textScale: largestTextScale,
+          );
+          await _screen(tester);
+          await screens.back(tester);
+        }
+        semantics.dispose();
+      });
+    });
+  }
+}
+
+/// Titles a screen has to hold: a long one of 90 characters with spaces, a
+/// long word, and Japanese, Arabic (right to left) and Cyrillic.
+const _longTitles = [
+  (
+    'ninety characters',
+    'The Extraordinarily Long and Winding Chronicles of a Series Whose '
+        'Title Never Ends',
+  ),
+  (
+    'one long word',
+    'Supercalifragilisticexpialidocious'
+        'Supercalifragilistic',
+  ),
+  ('Japanese', '進撃の巨人 ファイナルシーズン 完結編 前編 長いタイトルの例として使うための非常に長い日本語のタイトル'),
+  (
+    'Arabic',
+    'مسلسل طويل جدا عنوانه يستمر ولا ينتهي أبدا في الحلقة الأخيرة من الموسم الأول',
+  ),
+  (
+    'Cyrillic',
+    'Очень длинное название сериала, которое никак не заканчивается',
+  ),
+];
+
+Object? _fixture5(String name) =>
+    jsonDecode(File('test/fixtures/5.0.0.3041/$name.json').readAsStringSync());
+
+List<Map<String, Object?>> _list5(String name) =>
+    (_fixture5(name)! as List<Object?>).cast<Map<String, Object?>>();
+
+/// The recorded server over what Sonarr 5.0.0.3041 answered: five series (an
+/// anime, a daily show, three standard ones, one with a file), their episodes
+/// and files.
+FakeSonarr _sonarr5() {
+  final server = FakeSonarr();
+  server.series
+    ..clear()
+    ..addAll(_list5('series'));
+  server.episodes
+    ..clear()
+    ..[1] = _list5('episode_1')
+    ..[5] = _list5('episode_5');
+  server.episodeFiles
+    ..clear()
+    ..[5] = _list5('episodefile_5');
+  server.qualityProfiles
+    ..clear()
+    ..addAll(_list5('qualityprofile'));
+  server.rootFolders
+    ..clear()
+    ..addAll(_list5('rootfolder'));
+  server.tags
+    ..clear()
+    ..addAll(_list5('tag'));
+  server.history
+    ..clear()
+    ..addAll(_list5('history_series'));
+  return server;
 }
