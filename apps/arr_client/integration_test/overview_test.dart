@@ -333,14 +333,21 @@ void main() {
     await farServer.reopen();
     for (final (index, (heading, arrives)) in sections.indexed) {
       await app.showTop(find.text(heading));
-      // The queue is read again by itself while Home is on screen, so its
-      // notice may be gone before the retry: one that is there is retried.
       final notice = app.noticeIn(heading, atticId);
-      if (heading != strings.homeActiveDownloads ||
-          notice.evaluate().isNotEmpty) {
-        await app.tap(
-          find.descendant(of: notice, matching: app.button(shared.retry)),
-        );
+      final retry = find.descendant(
+        of: notice,
+        matching: app.button(shared.retry),
+      );
+      if (heading == strings.homeActiveDownloads) {
+        // The one section that Home reads again by itself while it is on
+        // screen (the queue), so its notice may go at any moment, also while
+        // the page settles for the tap: one that is there is retried.
+        await app.tapIfPresent(retry);
+      } else {
+        // Nothing reads the others again before the retry (coming back to Home
+        // read them while the server was closed), so the notice is there and
+        // goes only because its retry was tapped: a broken retry fails here.
+        await app.tap(retry);
       }
       await app.waitUntilGone(notice);
       await app.waitFor(app.inSection(heading, arrives));
@@ -714,7 +721,7 @@ extension on AppHarness {
   Finder inSection(String heading, Finder finder) => find.descendant(
     of: find.ancestor(
       of: find.text(heading),
-      matching: find.byType(SliverList),
+      matching: find.byType(SliverToBoxAdapter),
     ),
     matching: finder,
     skipOffstage: false,

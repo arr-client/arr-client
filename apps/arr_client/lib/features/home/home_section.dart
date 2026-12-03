@@ -42,6 +42,16 @@ EdgeInsetsGeometry _margin(BuildContext context) =>
 
 /// One titled part of Home, as a sliver. The title is a heading for screen
 /// readers, and every row stays a thing of its own to them.
+///
+/// The rows are one box, not a lazy list: what a section lists is short (see
+/// [homeRowLimit]), and a lazy list estimates the size of the rows it has not
+/// built. The viewport lays out again for a scroll offset correction (a sliver
+/// finding its rows otherwise than estimated) or for the maxScrollExtent
+/// changing between layout passes, and gives up after ten rounds with
+/// "exceeded its maximum number of layout cycles", which CI showed once with
+/// several such lists, built differently, one after the other in one scroll
+/// view (#194). A box has the size it has. This is a hardening against that,
+/// not a proven cause.
 class HomeSection extends StatelessWidget {
   const HomeSection({required this.title, required this.children, super.key});
 
@@ -49,18 +59,21 @@ class HomeSection extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => SliverList.list(
-    children: [
-      Padding(
-        padding: _margin(context)
-            .add(const EdgeInsets.only(top: 16, bottom: 8)),
-        child: Semantics(
-          header: true,
-          child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+  Widget build(BuildContext context) => SliverToBoxAdapter(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: _margin(context)
+              .add(const EdgeInsets.only(top: 16, bottom: 8)),
+          child: Semantics(
+            header: true,
+            child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+          ),
         ),
-      ),
-      ...children,
-    ],
+        ...children,
+      ],
+    ),
   );
 }
 
