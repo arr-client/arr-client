@@ -111,6 +111,7 @@ class Device:
         self.clock = clock
         self.screen = "no screen was dumped"
         self.readable = True
+        self.answered = False
 
     def wait_for(self, what, found):
         """What found() gives, as soon as it is neither None nor False."""
@@ -161,6 +162,7 @@ class Device:
                     raise AppHang(f"the system says {LABEL} is not responding: {dialog[:150]!r}")
                 print("The system says another app is not responding: tapping Wait.", flush=True)
                 self.tap(node)
+                self.answered = True
                 self.sleep(1)
                 return []
         packages = sorted({node.get("package", "?") for node in nodes})
@@ -177,6 +179,18 @@ class Device:
         def returned():
             if PACKAGE + "/" in self.top_activity():
                 return True
+            # A dialog of the system that says another app does not respond takes the BACK key, so
+            # that it never reaches the settings: answer it first (nodes does). An unreadable screen
+            # is no matter here, but the app's own hang is.
+            try:
+                self.answered = False
+                self.nodes()
+                if self.answered:
+                    return False
+            except AppHang:
+                raise
+            except HostError:
+                pass
             self.adb("shell", "input", "keyevent", "BACK")
             self.sleep(1)
             return False

@@ -174,6 +174,24 @@ class DeviceTest(unittest.TestCase):
             device(adb).nodes()
         self.assertNotIn(("shell", "input", "tap", "30", "30"), adb.calls)
 
+    def test_the_way_back_to_the_app_answers_a_dialog_that_would_take_the_back_key(self):
+        adb = FakeAdb(
+            '<node resource-id="android:id/aerr_wait" package="android" bounds="[20,20][40,40]"/>',
+            top="topResumedActivity=ActivityRecord{1 u0 com.android.settings/.S t1}",
+        )
+
+        def run(*args, **_):
+            if args[1:3] == ("input", "tap"):
+                adb.screen = ""
+            if args[1:3] == ("input", "keyevent"):
+                adb.top = APP_ON_TOP
+            return adb(*args)
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            device(run).back_to_the_app()
+        calls = [c for c in adb.calls if c[1:3] in (("input", "tap"), ("input", "keyevent"))]
+        self.assertEqual([c[1:3] for c in calls], [("input", "tap"), ("input", "keyevent")])
+
     def test_another_apps_not_responding_dialog_is_answered_with_wait(self):
         adb = FakeAdb(
             '<node package="android" text="Maps isn\'t responding" bounds="[0,0][5,5]"/>'
