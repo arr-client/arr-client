@@ -179,33 +179,53 @@ Bad. Two ways to make what the stack cannot make by itself:
 
 ### Results
 
-| Story | Check | Result |
-|---|---|---|
-| 1 | Connect over cleartext HTTP to 4.0.20, 4.0.0.748 and 5.0.0.3041 | Pass; 5.0 says "newer than the ones the app was tested with" |
-| 1 | HTTPS under a sub-path with the stack's self-signed certificate: refused, reviewed, trusted, connected | Pass (4.0.20); not saved, so the saved HTTPS service and a changed certificate were not repeated |
-| 1 | Wrong API key (the key renewed on a 4.0.0.748 with authentication on) | Pass: "API key rejected", the app stops trying, Home and Library say so with the saved data; correcting the key recovers |
-| 1 | Server stopped; server stalled (container paused) | Pass: saved data with its age, "The server did not answer", actions disabled, the stall ends after about 30 s |
-| 1 | Version below the minimum (3.0.10.1567) | Pass: "not supported", can be saved anyway, is not offered when adding. It is offered in the Bazarr link chooser ([#184](https://github.com/arr-client/arr-client/issues/184)) |
-| 2 | Library grid and list; sort by title, date added, year and size, each both ways; every state filter, monitored or not, quality profile and tag one at a time; text filter; one service chip | Pass; the orders were compared with the server's data; the counts of the filters were checked for consistency (monitored plus not monitored is the whole library), not row by row |
-| 2 | Library state of a series (Downloading, Missing, Unmonitored, Unreleased, Partly downloaded) | One wrong label: [#183](https://github.com/arr-client/arr-client/issues/183) |
-| 2 | Series, season (including season 0 "Specials") and episode screens; air dates in GMT and in America/Los_Angeles | Pass; the date follows `airDateUtc` in the device's zone, as the calendar does, so it can be a day before Sonarr's `airDate` in the west |
-| 2 | Series, season and episode monitoring switches, each read back from the server | Pass |
-| 2 | Search automatically (series), refresh, rescan | Pass: `SeriesSearch`, `RefreshSeries`, `RescanSeries` and their status shown |
-| 2 | Edit one series (series type, season folders, tag); edit two at once (monitoring, add a tag) | Pass |
-| 2 | Delete a series with every combination of files and exclusion: files only, exclusion only, both, neither | Pass; the folder and the exclusion list were read back |
-| 2 | Delete an episode file | Pass |
-| 2 | A series deleted elsewhere, then a switch tapped | Pass: "no longer exists" ([#187](https://github.com/arr-client/arr-client/issues/187): the snackbar stays) |
-| 2 | Saved data with its age while the server is down | Pass |
-| 3 | Search, open, add: monitor "all", "pilot" and "none"; series type standard, anime, daily; season folders on and off; search now off and on (`MissingEpisodeSearch` seen on the server when on); a tag; the service chosen | Pass, each read back. The other eight monitor values, the other root folder or quality profile were not used (the stack has one of each); the server's effect of all 14 monitor values was read with `seasonpass` |
-| 3 | Add on Sonarr 5.0.0.3041 | Pass |
-| 3 | A title that exists on one of two services | Pass: "Already added" for that one, add offered for the other |
-| 4 | Queue, queue entry, remove with "block" (one and two together), remove from the blocklist (one and two together), mark failed, history | Pass (4.0.20) |
-| 4 | Import blocked, manual import of a file with a match, reload | Pass (4.0.20): imported file, "downloaded" state and history event |
-| 4 | Interactive search with five releases, rejections shown, grab, grab of a rejected release after the warning | Pass (4.0.20); a season pack grabbed as six history rows, as Sonarr has it |
-| 4 | Wanted (missing), search for one episode, calendar (agenda, month, downloaded), Home | Pass |
-| 4 | Health (3 messages from a real Sonarr, 2 from the old one) and disk space on Home | Pass |
-| 10 | Bazarr 1.6.2 linked to Sonarr in the app: the subtitles block on a series and an episode | Pass for what is shown ("No subtitles are missing"): Bazarr was synced with Sonarr and found nothing to download; no subtitle was searched for, downloaded or deleted |
-| 10 | Notifications, Sonarr events | Pass (4.0.20): "Imported" and "Download needs attention" arrived at the first 15 minute check after a manual import and a grab marked failed (through Sonarr's API, not the app) |
+Versions: **4.0.20** is Sonarr 4.0.20.3014, **4.0.0** is 4.0.0.748, **3.0.10** is 3.0.10.1567 and
+**5.0** is 5.0.0.3041. Where a check names two versions, it ran on both, usually in one session with
+both services added.
+
+| Story | Check | Versions | Result |
+|---|---|---|---|
+| 1 | Connect over cleartext HTTP | 4.0.20, 4.0.0, 5.0 | Pass; 5.0 says "newer than the ones the app was tested with" |
+| 1 | HTTPS under a sub-path with the stack's self-signed certificate: refused, reviewed, trusted, connected | 4.0.20 | Pass; not saved, so the saved HTTPS service and a changed certificate were not repeated |
+| 1 | Wrong API key (the key renewed on a server with authentication on) | 4.0.0 | Pass: "API key rejected", the app stops trying, Home and Library say so with the saved data; correcting the key recovers |
+| 1 | Server stopped; server stalled (container paused) | 4.0.20 | Pass: saved data with its age, "The server did not answer", actions disabled, the stall ends after about 30 s |
+| 1 | Version below the minimum | 3.0.10 | Pass: "not supported", can be saved anyway, is not offered when adding. It is offered in the Bazarr link chooser ([#184](https://github.com/arr-client/arr-client/issues/184)) |
+| 2 | Library grid and list; sort by title, date added, year and size, each both ways; every state filter, monitored or not, quality profile and tag one at a time; text filter; one service chip | 4.0.20, 4.0.0 (as two services in one library) | Pass; the orders were compared with the server's data; the counts of the filters were checked for consistency (monitored plus not monitored is the whole library), not row by row |
+| 2 | Library state of a series (Downloading, Missing, Unmonitored, Unreleased, Partly downloaded) | 4.0.20, 4.0.0, 5.0 | One wrong label: [#183](https://github.com/arr-client/arr-client/issues/183) |
+| 2 | Series, season (including season 0 "Specials") and episode screens; air dates in GMT and in America/Los_Angeles | 4.0.0 (screens, both zones); 4.0.20 (screens, GMT); 5.0 (series screen only) | Pass; the date follows `airDateUtc` in the device's zone, as the calendar does, so it can be a day before Sonarr's `airDate` in the west |
+| 2 | Series, season and episode monitoring switches, each read back from the server | 4.0.0 (all three); 4.0.20 (the Specials season) | Pass |
+| 2 | Search automatically (series), refresh, rescan | 4.0.0 (all three); 4.0.20 (search automatically) | Pass: `SeriesSearch`, `RefreshSeries`, `RescanSeries` and their status shown |
+| 2 | Edit one series (series type, season folders, tag) | 4.0.0; 5.0 (series type only) | Pass |
+| 2 | Edit two series at once (monitoring, add a tag) | 4.0.20 | Pass |
+| 2 | Delete a series with every combination of files and exclusion | 4.0.20 (files only); 4.0.0 (exclusion only, both, neither) | Pass; the folder and the exclusion list were read back. Exclusion only: the files stayed, as chosen |
+| 2 | Delete an episode file | 4.0.20 | Pass |
+| 2 | A series deleted elsewhere, then a switch tapped | 4.0.20 | Pass: "no longer exists" ([#187](https://github.com/arr-client/arr-client/issues/187): the snackbar stays) |
+| 2 | Saved data with its age while the server is down | 4.0.20 | Pass |
+| 3 | Search, open, add: monitor "all" and "none"; series type standard and daily; search now on (`MissingEpisodeSearch` seen on the server) | 4.0.0 | Pass, each read back |
+| 3 | Search, open, add: monitor "pilot"; series type anime; season folders off; search now off; a tag | 4.0.20 | Pass, each read back. The other eight monitor values, a second root folder or quality profile were not used (the stack has one of each); the server's effect of all 14 monitor values was read with `seasonpass` on 4.0.20 and 4.0.0 |
+| 3 | Add with the sheet's preselected options | 5.0 | Pass; the server has the series with 14 of 20 episodes monitored |
+| 3 | A title that exists on one of two services | 4.0.20 has it, 4.0.0 does not | Pass: "Already added" for that one, add offered for the other |
+| 4 | Queue, queue entry, remove with "block" (one and two together), remove from the blocklist (one and two together), mark failed, history | 4.0.20 | Pass |
+| 4 | Import blocked, manual import of a file with a match, reload | 4.0.20 | Pass: imported file, "downloaded" state and history event |
+| 4 | Interactive search with five releases, rejections shown, grab, grab of a rejected release after the warning | 4.0.20 | Pass; a season pack grabbed as six history rows, as Sonarr has it |
+| 4 | Wanted (missing) | 4.0.20 | Pass |
+| 4 | Calendar (agenda, month, downloaded), Home | 4.0.20, 4.0.0 | Pass |
+| 4 | Search for one episode from the wanted list | 4.0.20 | Pass: `EpisodeSearch` |
+| 4 | Health (3 messages from 4.0.20, 2 from 4.0.0) and disk space on Home | 4.0.20, 4.0.0 | Pass |
+| 10 | Bazarr 1.6.2 linked to Sonarr in the app: the subtitles block on a series and an episode | 4.0.20 | Pass for what is shown ("No subtitles are missing"): Bazarr was synced with Sonarr and found nothing to download; no subtitle was searched for, downloaded or deleted |
+| 10 | Notifications, Sonarr events | 4.0.20 | Pass: "Imported" and "Download needs attention" arrived at the first 15 minute check after a manual import and a grab marked failed (through Sonarr's API, not the app) |
+
+### What ran on 5.0.0.3041, and nothing else
+
+1. Added the service: the test said "Connected to Sonarr 5.0.0.3041" with the newer-version note.
+2. Library: its series listed with their states (one showed files from the shared media folder).
+3. One series screen, with its seasons and history.
+4. An edit of one series' type to daily, read back from the server.
+5. Adding one series with the preselected options, read back from the server.
+
+Not run there: season and episode screens, monitoring switches, refresh, rescan, search, delete,
+queue, history, blocklist, manual import, interactive search, grab, calendar, wanted, health,
+notifications, subtitles, and any failure case.
 
 ### Where the real servers differ from the fakes and fixtures
 

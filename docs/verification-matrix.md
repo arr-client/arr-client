@@ -7,6 +7,13 @@ A row counts as supported only once a passing fixture set or a recorded manual c
 (constitution principle V, [constitution](../.specify/memory/constitution.md)). Until then it is
 **unverified**, whether it is a minimum or best effort.
 
+**Partly verified** means a recorded manual check exists, with its date, exact versions and
+evidence, but it did not cover everything the row's service does: the evidence column lists what
+ran, and the release checks list what did not. A partly verified row is **not** yet supported in the
+sense above, and it stays partly verified while any of the listed not-run items remain. It becomes
+verified only when a later record names the evidence for those items, or states that they are out of
+scope for that row.
+
 The dev stack (`tool/devstack/`) runs only current versions and cannot exercise download scenarios, so
 a check against it does not cover an older version or anything that needs a download
 ([quickstart](../specs/001-arr-companion-app/quickstart.md), Limits of the dev stack).
