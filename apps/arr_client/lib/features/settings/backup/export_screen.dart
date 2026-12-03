@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
 
 import '../../../app/providers.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
@@ -100,7 +101,10 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
           );
           if (saved && messenger.mounted) {
             if (mounted) navigator.pop();
-            messenger.showSnackBar(SnackBar(content: Text(strings.exportDone)));
+            showLastingSnackBar(
+              messenger,
+              SnackBar(content: Text(strings.exportDone)),
+            );
           }
           return null;
       }

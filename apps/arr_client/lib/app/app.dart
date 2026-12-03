@@ -72,6 +72,7 @@ class _ArrClientAppState extends State<ArrClientApp> {
     child: Consumer(
       builder: (context, ref, _) {
         final preferences = ref.watch(preferencesProvider);
+        final profile = ref.watch(scopeProvider)?.profileId;
         return DynamicColorBuilder(
           builder: (light, dark) => DynamicColorSupport(
             available: light != null && dark != null,
@@ -95,13 +96,21 @@ class _ArrClientAppState extends State<ArrClientApp> {
               // lock covers all of them.
               builder: (context, child) => LockGate(
                 lock: widget.services.lock,
-                child: ThirdPartyArtworkScope(
-                  allowed: preferences.loadThirdPartyArtwork,
-                  child: DetailSlotScope(
-                    builder: buildDetailSlot,
-                    onRefresh: (item) =>
-                        ref.read(detailRefreshProvider(item).notifier).ask(),
-                    child: ListDetailBackScope(child: child!),
+                // What a screen said goes when the user leaves it.
+                child: ScreenMessages(
+                  changes: _router.routerDelegate,
+                  screen: () => (
+                    _router.routerDelegate.currentConfiguration.uri.path,
+                    profile,
+                  ),
+                  child: ThirdPartyArtworkScope(
+                    allowed: preferences.loadThirdPartyArtwork,
+                    child: DetailSlotScope(
+                      builder: buildDetailSlot,
+                      onRefresh: (item) =>
+                          ref.read(detailRefreshProvider(item).notifier).ask(),
+                      child: ListDetailBackScope(child: child!),
+                    ),
                   ),
                 ),
               ),

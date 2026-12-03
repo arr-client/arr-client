@@ -408,7 +408,9 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
       );
       final removed = await _wasRemoved(services);
       if (!mounted) return;
-      messenger.showSnackBar(
+      // Still wanted on the screen that follows, when the form closes.
+      showLastingSnackBar(
+        messenger,
         SnackBar(
           content: Text(removed ? strings.instanceRemoved : strings.saveFailed),
         ),
@@ -419,7 +421,9 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
     if (!mounted) return;
     switch (result) {
       case Ok(:final value):
-        messenger.showSnackBar(
+        // Said on the screen that follows.
+        showLastingSnackBar(
+          messenger,
           SnackBar(
             content: Text(
               _instance == null
