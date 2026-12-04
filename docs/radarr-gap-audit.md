@@ -117,7 +117,7 @@ fake modules; Radarr's own feed is tested in the module. Tests are named by file
 | Id | Requirement | Status | Evidence, or what is missing |
 |---|---|---|---|
 | FR-019 | No server configuration written | Done | The module writes only `movie`, `movie/editor`, `moviefile`, `command`, `release`, `queue`, `blocklist`, `history/failed`, `manualimport`; `radarr/test/contract/allow_list_test.dart`, `radarr/test/allow_list.dart` |
-| FR-072, FR-073 | Destructive actions confirmed; writes sent once, an unknown outcome reported | Done | Contract tests "is sent once" and `OutcomeUnknown` cases in `delete_test.dart`, `edit_test.dart`, `command_test.dart`, `release_test.dart`, `add_test.dart` |
+| FR-072, FR-073 | Destructive actions confirmed; writes sent once, an unknown outcome reported | Done | Contract tests "is sent once"; the failure cases of `delete_test.dart` (97, 165) and `edit_test.dart` (228, 303) loop over the shared `writeFailures` list in `radarr/test/contract/manage_support.dart:143-153`, which includes `OutcomeUnknown`; `command_test.dart:153`, `release_test.dart:197` and `add_test.dart:459-477` have their own `OutcomeUnknown` cases |
 | edge: time zones | Dates from server timestamps in device time | Done | Calendar `_day` and the detail's `day()` (`movie_detail_sections.dart`) treat a release date as a day, not an instant; history times are instants shown in local time |
 | edge: older or newer server | Blocked with explanation or allowed with notice | Done | See US1-8 |
 | FR-075, SC-011 | Screen reader, 200% text, 48 dp targets | Partly | 200% fit tests only (`movie_actions_test.dart:666`, `movie_detail_test.dart:596`); no `expectAccessible` over the movie screen ([#237](https://github.com/arr-client/arr-client/issues/237), task T159). The shared screens have it (#204); TalkBack ran once on a movie and the queue (release checks, gate T081) |
@@ -138,7 +138,7 @@ Each Sonarr feature or fix of the last weeks, and whether Radarr has it, wired.
 | A message of a pushed page goes when the page is left (#224), item gone | Same | Done (shared) | `StateScaffold`, `ItemGoneView` (`ui`); used by `movie_detail.dart` |
 | Queue include parameters (`includeSeries`, `includeEpisode`) | Radarr's queue and history need only the movie id | N/A | `radarr_api.dart` sets `includeUnknownMovieItems`; ids come from `movieId`. `includeMovie` is sent for the history reads that show a title (`overview.dart`) |
 | Interactive search lines with absolute numbers (#219) | Movies have none | N/A | `release_record.dart` `_numbering` only reads absolute numbers |
-| Accessibility checks (#204) | Same for the movie screen | Missing | [#237](https://github.com/arr-client/arr-client/issues/237); `expectAccessible` is used only in `sonarr/test/widget/accessibility_test.dart` |
+| Accessibility checks (#204) | Same for the movie screen | Missing | [#237](https://github.com/arr-client/arr-client/issues/237); of the module tests, only `sonarr/test/widget/accessibility_test.dart` uses `expectAccessible`; the app tests (`apps/arr_client/test/features/...`, `test/app/slots/...`) use it too, with fake modules |
 | History event labels incl. "Download ignored" (#212) | Same | Done | `radarr/test/widget/event_labels_test.dart`, `movieEventLook` |
 | Fixtures for older versions (#186) and the older-version fixes it found (#196) | Same, for 5.6 | Missing | [#236](https://github.com/arr-client/arr-client/issues/236) |
 | Absolute and daily numbering (#185, #205), all-unmonitored container state (#183), Bazarr text (#226) | Not for movies | N/A | |
@@ -156,7 +156,7 @@ What was checked, and what it found.
 | Search commands | Each command names its movies; one with none is refused before it is sent (`manage.dart`, `servarr_manage.dart` `startCommand`) |
 | 404 and old versions | A 404 on the status path is WrongService; below 5.6 is UnsupportedVersion; a queue that is 404 is turned into a server error so that it does not say a movie is gone (`queued_movies.dart`, `queue_state_test.dart` 107). What an old Radarr's records lack is unknown without fixtures ([#236](https://github.com/arr-client/arr-client/issues/236)) |
 | Cache | A failed queue read leaves the cache as it was (`queue_state_test.dart` 71-116); this also means a failing queue read fails the library, the calendar and the wanted lists (the same for Sonarr, by design) |
-| Not defects, noted | The comment in `overview.dart` says Radarr sorts wanted lists descending while the query asks ascending (a wrong comment only). `movieFolderImported` counts as an import for notifications, as `seriesFolderImported` does for Sonarr |
+| Not defects, noted | The comment in `overview.dart` (line 130) said Radarr's order is descending while the query asks ascending; this PR corrects the comment only, with no change of behaviour. `movieFolderImported` counts as an import for notifications, as `seriesFolderImported` does for Sonarr |
 
 ## Issues filed by this audit
 
