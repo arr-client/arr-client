@@ -255,9 +255,10 @@ class RawServer {
   static Future<RawServer> start([
     void Function(Socket socket, String request)? onRequest,
     InternetAddress? address,
+    int port = 0,
   ]) async {
     final server = RawServer._(
-      await ServerSocket.bind(address ?? InternetAddress.loopbackIPv4, 0),
+      await ServerSocket.bind(address ?? InternetAddress.loopbackIPv4, port),
     );
     addTearDown(() async {
       for (final socket in server._sockets) {
