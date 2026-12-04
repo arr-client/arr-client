@@ -36,8 +36,7 @@
 //   5.6.0.8846 no `releaseDate`, `keywords`, `lastSearchTime`, trakt ratings or
 //              `statistics.movieFileQualities` on a movie; no
 //              `minUpgradeFormatScore` in a quality profile; no
-//              `audioStreams` or `subtitleStreams` in a file's media info;
-//              custom formats in a queue record
+//              `audioStreams` or `subtitleStreams` in a file's media info
 //   7.0.3.10918 those fields, none of which the module reads except the
 //              ratings it knows (an edit must send them back as they came)
 
@@ -578,12 +577,23 @@ void main() {
         (_read(version, 'movie')! as List<Object?>)
             .cast<Map<String, Object?>>();
 
+    List<Map<String, Object?>> files(String version, String name) =>
+        (_read(version, name)! as List<Object?>).cast<Map<String, Object?>>();
+
     test('5.6.0.8846 has not the fields that came after it', () {
       for (final movie in movies('5.6.0.8846')) {
         expect(movie, isNot(contains('releaseDate')));
         expect(movie, isNot(contains('keywords')));
         expect(movie, isNot(contains('lastSearchTime')));
         expect(movie['statistics'], isNot(contains('movieFileQualities')));
+        expect(movie['ratings'], isNot(contains('trakt')));
+      }
+      for (final name in ['moviefile_1', 'moviefile_2']) {
+        final media =
+            (files('5.6.0.8846', name).single)['mediaInfo']!
+                as Map<String, Object?>;
+        expect(media, isNot(contains('audioStreams')));
+        expect(media, isNot(contains('subtitleStreams')));
       }
       final profiles = (_read('5.6.0.8846', 'qualityprofile')! as List<Object?>)
           .cast<Map<String, Object?>>();
@@ -597,6 +607,19 @@ void main() {
         expect(movie, contains('releaseDate'));
         expect(movie, contains('keywords'));
         expect(movie['statistics'], contains('movieFileQualities'));
+      }
+      // Only on movies that were searched or have a rating source.
+      expect(movies('7.0.3.10918'), anyElement(contains('lastSearchTime')));
+      expect(
+        movies('7.0.3.10918').map((m) => m['ratings']),
+        anyElement(contains('trakt')),
+      );
+      for (final name in ['moviefile_1', 'moviefile_2']) {
+        final media =
+            (files('7.0.3.10918', name).single)['mediaInfo']!
+                as Map<String, Object?>;
+        expect(media, contains('audioStreams'));
+        expect(media, contains('subtitleStreams'));
       }
       final profiles =
           (_read('7.0.3.10918', 'qualityprofile')! as List<Object?>)
