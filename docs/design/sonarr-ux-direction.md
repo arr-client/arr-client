@@ -73,7 +73,7 @@ Text contrast against `guideBg` / `guideSurface` / `guideSurfaceHigh`:
 
 `guideAccent` is a yellow on dark and a dark amber on light, so it reads as text on both. As a
 fill (the "Now" bar, the "New" badge) the dark theme's yellow takes `guideOnAccent` text at 13.3:1;
-the light theme's amber takes white text at 5.8:1.
+the light theme's amber takes white text at 6.3:1 (the amber against `guideBg` is 5.8:1).
 
 Dynamic colour (a user option, FR-064) keeps working for the Material scheme (primary, secondary,
 containers, app bars, buttons). The guide tokens above and the state colours below do not follow
@@ -94,7 +94,7 @@ chips with white text (`fill`). Contrast of `ink` against `guideBg` / `guideSurf
 
 | State | Icon | Label | Dark ink | Light ink | Dark fill | Light fill |
 |---|---|---|---|---|---|---|
-| Missing (red) | `error` | Missing | `#FF6B6B` (6.9/6.3/5.5) | `#C62828` (5.2/5.6/4.7) | `#B3261E` (6.5) | `#C62828` (5.6) |
+| Missing (red) | `error_outline` | Missing | `#FF6B6B` (6.9/6.3/5.5) | `#C62828` (5.2/5.6/4.7) | `#B3261E` (6.5) | `#C62828` (5.6) |
 | Downloading (purple) | `downloading` | Downloading | `#B794FF` (7.9/7.2/6.3) | `#6A32C9` (6.7/7.2/6.1) | `#6D3FD0` (6.4) | `#6A32C9` (7.2) |
 | Downloaded (green) | `check_circle` | Downloaded | `#4ADE80` (11.0/10.0/8.7) | `#146C34` (6.0/6.5/5.5) | `#1B7F3B` (5.1) | `#146C34` (6.5) |
 | Partly downloaded (teal) | `incomplete_circle` | Partly downloaded | `#2DD4BF` (10.3/9.4/8.2) | `#00705F` (5.6/6.0/5.1) | `#0F766E` (5.5) | `#00705F` (6.0) |
@@ -394,8 +394,12 @@ Library       (series count by status: continuing, ended; monitored vs not; by n
 - Downloaded per day: count of `downloadFolderImported` history events by local day against episodes
   aired that day (calendar, `airDateUtc` in the viewer's local day, monitored and not). Both numbers
   and the ratio are shown, never only a chart.
-- Storage: the import event carries the file size (`data.size`), so downloaded gigabytes per day is
-  available too. Used space per series is `statistics.sizeOnDisk`; free space comes from `diskspace`.
+- Storage: on 4.0.20.3014 and 5.0.0.3041 every import event carries the file size (`data.size`; 20 of
+  20 and 4 of 4 events in the contract fixtures), so downloaded gigabytes per day is available. The
+  4.0.0.748 fixtures have 4 import events and none has it. There the app falls back to the `size` of
+  the episode files of that day's imported episodes (`episodefile?seriesId=` or `episodefile/{id}`,
+  matched by `data.fileId` or the episode's `episodeFileId`), and where that is not read the bytes
+  are left empty and the chart shows counts only. Used space per series is `statistics.sizeOnDisk`; free space comes from `diskspace`.
   Sonarr keeps no history of free space, so no free-space trend (the app would have to store its
   own samples; not proposed).
 - Window: 90 days at most. Aggregation happens once and is cached (section 3.4).
@@ -413,8 +417,14 @@ Data, from Sonarr (verified in the contract fixtures of 4.0.0.748, 4.0.20.3014, 
   `episode` record has no `added` field (only a series does: `series.added`). Where `includeEpisodeFile`
   is ignored (4.0.0.748 does that, see `sonarr_api.dart`), the app reads `episodefile?seriesId=`, as it
   already does.
-- `history` events `downloadFolderImported` carry `date` and `episodeId`, the same fact when the file
-  list is not at hand (Home and dashboard, which do not load every series' files).
+- `history` events of type `downloadFolderImported` carry `date` and a top-level `episodeId` in every
+  fixture set, so the episode is known without `includeEpisode`; `episode` (with its own `id`, and
+  `series` with `includeSeries`) is nested in the event only when asked for. That gives the same
+  fact when the file list is not at hand (Home and dashboard, which do not load every series' files).
+- Filters: `GET /history` takes `eventType` as an int array (`downloadFolderImported` is 3 in Sonarr's
+  `EpisodeHistoryEventType`), while `GET /history/since` takes the enum. The app sends `3` to both
+  today (`importEventNumber`, `servarr_calendar.dart`); slice 6 and 7 add a contract test for the
+  `history/since` form on each of the three versions before relying on it.
 
 Local state, new: per series (per instance and `seriesId`), `lastSeenAt` (UTC). Stored in the app
 database (a small table beside the existing cache; one migration). It is set when the series page
@@ -469,7 +479,7 @@ Plan:
    read-only so the owner can see what Sonarr is already syncing. No false promise of trending.
 3. Phase B, only if the owner decides: a direct source (TMDb with the owner's own key, entered in
    settings, or Trakt). This needs a spec change: SC-007 limits connections to configured instances
-   and artwork hosts, and FR-071 forbids third-party tracking. It would be a per-source opt-in with the
+   and artwork hosts, and the settings and docs would name the host. It would be a per-source opt-in with the
    host listed in the settings and the docs, like third-party artwork.
 
 "Not in the library" is also useful on its own: a show the owner has but never monitors or never
@@ -483,12 +493,12 @@ downloaded is marked "Not monitored" in discovery rows, with a one-tap "Monitor"
 |---|---|---|
 | Home chips | `queue` (count, downloading), `wanted/missing?pageSize=1` (`totalRecords`), `calendar` (today), `health` | Mostly yes |
 | Dashboard now and next | `calendar?start&end&includeSeries=true&includeEpisodeImages=true`: `airDateUtc`, `runtime`, `hasFile`, `monitored`, `series.images`, `images` (episode `screenshot`) | calendar and `includeSeries` yes; `includeEpisodeImages` no |
-| New shelf | Series list `statistics` (`episodeFileCount`, `previousAiring`, `nextAiring`), `episodefile?seriesId=` (`dateAdded`), `history/since?date=&eventType=downloadFolderImported` | `history/since` yes |
+| New shelf | Series list `statistics` (`episodeFileCount`, `previousAiring`, `nextAiring`), `episodefile?seriesId=` (`dateAdded`), `history/since?date=&eventType=` (3, import) | `history/since` yes |
 | Library | `series`: `images` (poster, banner, fanart, clearlogo), `statistics` (`episodeCount`, `episodeFileCount`, `totalEpisodeCount`, `sizeOnDisk`, `percentOfEpisodes`), `status`, `network`, `added`, `monitored` | Yes (clearlogo not parsed) |
 | Series page | `series/{id}` plus `episode?seriesId=&includeImages=true&includeEpisodeFile=true` (`images` has `coverType: screenshot`), `queue` for progress | Yes (screenshot parsed as `other`) |
 | Episode page | `episode/{id}` with `includeImages`, `episodefile/{id}` | Yes |
 | Calendar | `calendar?start&end&unmonitored=true&includeSeries=true&includeEpisodeImages=true`, one range per visible month or week, plus the previous and next range prefetched | Partly |
-| Stats | `history?eventType=downloadFolderImported&sortKey=date&sortDirection=descending` paged to the window (`date`, `data.size`, `episodeId`), `calendar` for the aired side, `diskspace`, `series` statistics | Imports yes; not paged over 90 days |
+| Stats | `history?eventType=3&sortKey=date&sortDirection=descending` paged to the window (`date`, `data.size` where present, `episodeId`), `calendar` for the aired side, `diskspace`, `series` statistics | Imports yes; not paged over 90 days |
 | Discovery | Seerr `discover/*`, `tv/{id}/recommendations`; Sonarr `series/lookup`, `importlist`, `importlistexclusion` | Seerr discover yes |
 
 Version notes: 4.0.0.748 ignores `includeSeries` and `includeEpisodeFile` on some endpoints (the
@@ -511,8 +521,12 @@ episode screenshot (currently `other`) is mapped explicitly.
 
 - Memory: the Flutter image cache capped at 120 MB decoded; thumbnails at 2x (a 56 dp thumbnail
   decodes at 112 px).
-- Disk: the existing artwork cache (`packages/core/lib/src/artwork/artwork_cache.dart`) with a cap of
-  500 MB by default, least recently used out, the cap and "Clear cache" already in settings storage.
+- Disk: the existing artwork cache (`packages/core/lib/src/artwork/artwork_cache.dart`) keeps a
+  separate directory per instance, each capped at 100 MB (`_maximumBytes`). Settings has only "Clear
+  cache" (`clear_cache_tile.dart`, `cache_clear_controller.dart`), no user-set cap. Screencaps raise
+  the volume, so whether 100 MB per instance still holds a large library's posters plus thumbnails is
+  to be measured in slice 2; a user-set cap in settings would be new work, proposed only if that
+  measurement says the default is too small.
 - Budget per screen on a mid-range phone: library grid at 60 fps scrolling through 1,500 posters,
   first useful content under 1 s from cache, under 3 s cold on a LAN. Images load lazily; nothing
   offscreen is decoded; scroll speed above a threshold defers loads.
@@ -524,7 +538,7 @@ episode screenshot (currently `other`) is mapped explicitly.
 ### 3.4 Stats storage
 
 History is paged; 90 days of a busy library can be thousands of events. The app keeps a small
-`daily_counts` table (instance, local day, downloaded count, bytes, aired count) in the app database,
+`daily_counts` table (instance, local day, downloaded count, bytes (nullable: empty where neither `data.size` nor file sizes were read), aired count) in the app database,
 refreshed incrementally: on open, fetch history events newer than the newest stored, recompute the
 last two days, and fill earlier days once. "Local day" follows the device's time zone at read time,
 using the same day logic as the calendar (the CI step that tests "calendar days east and west of
@@ -683,7 +697,7 @@ Series page and episode page restyling (2.4, 2.5) ride in slice 2 (thumbnails, h
 3. Do you run Seerr, and should discovery start there? Recommendation: yes, Phase A on Seerr only,
    no new hosts.
 4. Do you want a direct source (TMDb with your own key, or Trakt) for discovery if Seerr is not
-   enough? That needs a spec change to SC-007 and FR-071 (new hosts, per-source opt-in).
+   enough? That needs a spec change to SC-007 (a new host; FR-071, no analytics or tracking, is not affected by a data-source call). A per-source opt-in.
    Recommendation: not now; revisit after living with Seerr discovery for two weeks.
 5. State colours are fixed and do not follow dynamic colour (wallpaper). Recommendation: keep them
    fixed; dynamic colour still themes everything else. Is that fine?
