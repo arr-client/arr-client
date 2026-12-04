@@ -654,7 +654,23 @@ final _controls = RegExp(r'[\p{Cc}\p{Zl}\p{Zp}]+', unicode: true);
 /// untrusted, so it is cleaned of markup, control characters, secrets and
 /// URLs, and cut short.
 String? _serverMessage(ServiceResponse response, Credential credential) {
-  if (_isWebPage(response)) return null;
+  try {
+    return _cleanServerMessage(response, credential);
+    // A message is a nicety: nothing in a body may make the request throw.
+    // ignore: avoid_catches_without_on_clauses
+  } catch (_) {
+    return null;
+  }
+}
+
+/// The most a message body may be. A real message is short, and a longer body
+/// gives none, so hostile text costs nothing.
+const _messageBodyLimit = 4096;
+
+String? _cleanServerMessage(ServiceResponse response, Credential credential) {
+  if (_isWebPage(response) || response.bytes.length > _messageBodyLimit) {
+    return null;
+  }
   final body = response.text;
   if (body.trim().isEmpty) return null;
   Object? json;

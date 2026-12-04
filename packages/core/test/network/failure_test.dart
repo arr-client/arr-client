@@ -205,7 +205,7 @@ void main() {
       final message = await said(
         '"${' ' * (2000 - 10)}Bearer Abc123xyz789QRStuv"',
       );
-      expect(message, isNot(contains('abcd')));
+      expect(message, isNot(contains('Abc')));
     });
 
     test('hides a known credential cut at 2000 characters', () async {
@@ -214,15 +214,30 @@ void main() {
     });
 
     test('keeps at most three marks on a character', () async {
-      final message = await said('"a${'́' * 5000}b"');
+      final message = await said('"a${'́' * 1500}b"');
       expect(message, 'a${'́' * 3}b');
     });
 
     test('is cut short', () async {
-      final message = await said('"${'a' * 5000}"');
+      final message = await said('"${'a' * 4000}"');
       expect(message!.length, lessThanOrEqualTo(203));
       expect(message, endsWith('...'));
     });
+
+    // Long runs overflow the stack of the regular expression engine.
+    for (final (name, unit) in const [
+      ('spaces', ' '),
+      ('control characters', '\u0001'),
+      ('new lines', '\n'),
+      ('line separators', ' '),
+      ('marks', '́'),
+    ]) {
+      final run = unit * (name == 'marks' ? 5000000 : 6000000);
+      test('is none for a huge body of $name', () async {
+        expect(await said(run, contentType: 'text/plain'), isNull);
+        expect(await said('"a${run}b"'), isNull);
+      });
+    }
   });
 
   test('a rejection names the credential the service uses', () async {
