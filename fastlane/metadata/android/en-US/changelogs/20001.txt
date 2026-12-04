@@ -1,0 +1,3 @@
+Sonarr is verified on an Android emulator against Sonarr 4.0.0.748 and 5.0.0.3041, and tested against fixtures of 4.0.20.3014. Not on a phone, not with TalkBack.
+New: anime and daily numbering, a "Needs attention" state, activity history numbering, server error text, app lock (Android 11+).
+Beta, one user. Other services are unverified.
