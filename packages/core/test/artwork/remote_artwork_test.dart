@@ -166,8 +166,27 @@ void main() {
     return client;
   }
 
-  Future<RawServer> localServer() =>
-      RawServer.start(null, InternetAddress.loopbackIPv6);
+  /// A server on the IPv6 loopback address, with the same port on the IPv4 one
+  /// held by a listener that hangs up on whoever connects. An ephemeral port
+  /// of one address may be given to anything else on the other, which would
+  /// answer where nothing should (`localhost` is both addresses).
+  Future<RawServer> localServer() async {
+    for (var attempt = 0; ; attempt++) {
+      final local = await RawServer.start(null, InternetAddress.loopbackIPv6);
+      try {
+        final held = await ServerSocket.bind(
+          InternetAddress.loopbackIPv4,
+          local.port,
+        );
+        addTearDown(held.close);
+        held.listen((socket) => socket.destroy());
+        return local;
+      } on SocketException {
+        // The port is in use on the other address: take another.
+        if (attempt == 20) rethrow;
+      }
+    }
+  }
 
   // `localhost` has both loopback addresses: a name with a public and a local
   // record, of which the one connected to is what counts.
