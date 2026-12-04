@@ -162,18 +162,18 @@ void main() {
 
     test('has no bidi or invisible characters', () async {
       for (final (name, escape) in const [
-        ('a bidi override', r'‮'),
-        ('a bidi isolate', r'⁦'),
-        ('a bidi mark', r'‏'),
-        ('an Arabic letter mark', r'؜'),
-        ('a zero width space', r'​'),
-        ('a word joiner', r'⁠'),
-        ('a soft hyphen', r'­'),
-        ('a byte order mark', r'﻿'),
-        ('a tag', r'󠁁'),
-        ('a variation selector', r'️'),
-        ('a private use character', r''),
-        ('a line separator', r' '),
+        ('a bidi override', r'\u202e'),
+        ('a bidi isolate', r'\u2066'),
+        ('a bidi mark', r'\u200f'),
+        ('an Arabic letter mark', r'\u061c'),
+        ('a zero width space', r'\u200b'),
+        ('a word joiner', r'\u2060'),
+        ('a soft hyphen', r'\u00ad'),
+        ('a byte order mark', r'\ufeff'),
+        ('a tag', r'\udb40\udc41'),
+        ('a variation selector', r'\ufe0f'),
+        ('a private use character', r'\ue000'),
+        ('a line separator', r'\u2028'),
       ]) {
         final message = await said('"a${escape}b"');
         expect(message, anyOf('ab', 'a b'), reason: name);
