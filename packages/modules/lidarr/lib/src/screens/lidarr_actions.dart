@@ -245,6 +245,9 @@ Future<void> deleteTrackFile(
     // The controller reads the album again itself, and holds the buttons back
     // until it has.
     onRefresh: () {},
+    // The file is gone: the path names it. The controller reads again for
+    // that too; this says that [NotFound] is not about something else.
+    onGone: () {},
   );
 }
 

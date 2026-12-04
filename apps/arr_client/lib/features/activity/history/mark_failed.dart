@@ -72,5 +72,7 @@ Future<void> markEventFailed(
     describeFailure: (message) => strings.queueFailureOn(name, message),
     // Every answer has the history read again.
     onRefresh: () {},
+    // The path names the entry, so [NotFound] says it is gone.
+    onGone: () {},
   );
 }
