@@ -23,11 +23,30 @@ HealthWording healthWording(AppLocalizations strings, HealthIssue issue) {
 String healthWordingText(HealthWording wording) =>
     [wording.text, ?wording.key].join('\n');
 
+/// The sentences for the keys a server may send in place of its translation.
+/// A server translates the keys its own en.json has, so only a key missing
+/// there reaches the app. Checked 2026-12-04 against the en.json of Radarr,
+/// Sonarr, Lidarr, Readarr and Prowlarr (develop), Radarr v5.6.0.8846 and
+/// Sonarr v4.0.0.748; every key below is in at least one of them with this
+/// meaning, and the sentences leave out the {placeholders}.
+///
+/// Radarr 7.0.3 leaks the first three (in Radarr 5.6.0.8846's en.json, not in
+/// develop's). The rest are the same checks under the names other services
+/// use, and Radarr's old names for system time and mount, kept in case a
+/// server leaks them too.
 final _sentences = <String, String Function(AppLocalizations)>{
+  // Leaked by Radarr 7.0.3.
   'DownloadClientStatusCheckAllClientMessage': (s) =>
       s.healthKeyDownloadClientStatusCheckAllClient,
   'DownloadClientStatusCheckSingleClientMessage': (s) =>
       s.healthKeyDownloadClientStatusCheckSingleClient,
+  'DownloadClientSortingCheckMessage': (s) => s.healthKeyDownloadClientSorting,
+  // In Radarr 5.6.0.8846's en.json, not in Radarr develop's; in Lidarr's or
+  // Readarr's.
+  'SystemTimeCheckMessage': (s) => s.healthKeySystemTimeCheck,
+  'SystemTimeHealthCheckMessage': (s) => s.healthKeySystemTimeCheck,
+  'MountCheckMessage': (s) => s.healthKeyMountCheck,
+  // Keys in the en.json of Radarr, Lidarr, Readarr, Sonarr or Prowlarr.
   'DownloadClientCheckNoneAvailableMessage': (s) =>
       s.healthKeyDownloadClientCheckNoneAvailable,
   'DownloadClientCheckUnableToCommunicateMessage': (s) =>
@@ -45,8 +64,6 @@ final _sentences = <String, String Function(AppLocalizations)>{
       s.healthKeyIndexerLongTermStatusCheckAllClient,
   'IndexerLongTermStatusCheckSingleClientMessage': (s) =>
       s.healthKeyIndexerLongTermStatusCheckSingleClient,
-  'IndexerRssNoIndexersAvailableMessage': (s) =>
-      s.healthKeyIndexerRssNoIndexersAvailable,
   'IndexerRssHealthCheckNoAvailableIndexers': (s) =>
       s.healthKeyIndexerRssHealthCheckNoAvailableIndexers,
   'IndexerRssHealthCheckNoIndexers': (s) =>

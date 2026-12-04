@@ -124,6 +124,11 @@ void main() {
         message: 'DownloadClientStatusCheckAllClientMessage',
       ),
       HealthIssue(
+        source: 'DownloadClientSortingCheck',
+        level: HealthLevel.warning,
+        message: 'DownloadClientSortingCheckMessage',
+      ),
+      HealthIssue(
         source: 'SomeFutureCheck',
         level: HealthLevel.warning,
         message: 'SomeFutureCheckMessage',
@@ -134,6 +139,8 @@ void main() {
 
     expect(notifications.shown.map((n) => n.body), [
       'All download clients are unavailable due to failures.',
+      "A download client has sorting enabled for the app's category. "
+          'Disable sorting in the download client to avoid import problems.',
       'The server reports a problem (SomeFutureCheck)\nSomeFutureCheckMessage',
     ]);
   });
