@@ -72,8 +72,9 @@ servers in containers and a throwaway signing key. Each round names its build an
     name, quality, size and "Delete file" (#196); deleting a series and leaving its screen (#198); the
     library reading "Needs attention" for a finished download that cannot be imported, and
     "Downloading" for a transfer (#206); the history line "Download ignored" (#207); the wording of a
-    rejected API key (#208); the absolute numbers of an anime and the dates of a daily series in the episode list, the history of a
-    series, the wanted list, the calendar, the queue rows and manual import (#185); search and add,
+    rejected API key (#208); the absolute numbers of an anime in the episode list, the history of a series, the wanted list, the
+    calendar, the queue rows and manual import, and the dates of a daily series on Home, in the wanted
+    list, the calendar and the queue rows (#185); search and add,
     monitoring, queue actions, the blocklist, a manual import; notifications for an import and a failed
     download; HTTPS under a sub-path with a self-signed certificate. Open on this version: the snackbar of #187 stays after Back
     ([#218](https://github.com/arr-client/arr-client/issues/218)) and one interactive search line
@@ -96,8 +97,9 @@ servers in containers and a throwaway signing key. Each round names its build an
     deleting an episode file.
   - Round 4 (78f758e): deleting an episode file and a series (#196, #198); the library states
     (#206); "Download ignored" (#207); the wording of a rejected API key on Home, Library, the series
-    screen and Services (#208); numbering in the episode list and screen, the series history, wanted
-    list, calendar, queue rows and manual import, with a daily series' date (#185); search and add;
+    screen and Services (#208); the absolute numbers of an anime in the episode list and screen, the series history,
+    wanted list, calendar and queue rows, and the dates of a daily series in the calendar, queue
+    rows, manual import, season list and episode screen (#185); search and add;
     series, season and episode monitoring; queue actions and a manual import.
 - **Sonarr 3.0.10.1567** (below the minimum): that the app refuses it as too old, and (round 4) that
   Bazarr's list of linked services does not offer it (#184).

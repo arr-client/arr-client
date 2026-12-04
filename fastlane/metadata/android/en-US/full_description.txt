@@ -1,7 +1,7 @@
 arr-client is a free, open-source Android app for using the *arr services you host yourself. It is for using your services, not configuring them: add each service with its address and API key or sign-in, test it, and go.
 
 <b>Beta software.</b> arr-client is in early development, so expect rough edges and report what you find.
-* The service versions it aims to support are listed in its documentation, where each is marked unverified or, for Sonarr, partly verified. Only a few manual checks against real servers have been made; they are recorded in the project's release checks.
+* The service versions it aims to support are listed in its documentation, where each is marked unverified or partly verified (so far Sonarr and qBittorrent). Only a few manual checks against real servers have been made; they are recorded in the project's release checks.
 * Prowlarr, Bazarr and Seerr have been tested against fake servers only.
 * Lidarr and Readarr support is new.
 
