@@ -186,6 +186,9 @@ final class LeasedCache implements CacheScope {
   Stream<ItemRef> get removals => _cache.removals;
 
   @override
+  Stream<ItemRef> get changes => _cache.changes;
+
+  @override
   Future<Cached<List<ServerOption>>?> readOptions() => _cache.readOptions();
 
   @override

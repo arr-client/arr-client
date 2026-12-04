@@ -625,7 +625,20 @@ class FakeCache implements CacheScope {
   @override
   Future<void> put(CacheEntry entry) async {
     _check(entry);
+    final before = _entries[(entry.kind, entry.remoteId)];
     _entries[(entry.kind, entry.remoteId)] = entry;
+    if (before == null ||
+        before.rawJson != entry.rawJson ||
+        before.state != entry.state ||
+        before.monitored != entry.monitored) {
+      _changes.add(
+        ItemRef(
+          instanceId: instanceId,
+          kind: entry.kind,
+          remoteId: entry.remoteId,
+        ),
+      );
+    }
   }
 
   @override
@@ -652,6 +665,10 @@ class FakeCache implements CacheScope {
   }
 
   final _removals = StreamController<ItemRef>.broadcast();
+  final _changes = StreamController<ItemRef>.broadcast();
+
+  @override
+  Stream<ItemRef> get changes => _changes.stream;
 
   @override
   Stream<ItemRef> get removals => _removals.stream;

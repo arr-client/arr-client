@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:core/core.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
@@ -79,7 +80,8 @@ class MovieHeader extends StatelessWidget {
           header: true,
           child: Text(movie.title, style: theme.textTheme.headlineSmall),
         ),
-        if (movie.year case final year?) Text('$year'),
+        if (movie.year case final year?)
+          Text(NumberFormat('0', strings.localeName).format(year)),
         const SizedBox(height: 8),
         ItemStateLine(movie.state),
         const SizedBox(height: 4),

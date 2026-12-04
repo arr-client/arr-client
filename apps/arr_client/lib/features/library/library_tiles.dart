@@ -6,6 +6,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:core/core.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
@@ -213,7 +214,7 @@ class LibraryGridTile extends StatelessWidget {
     return _Tile(
       label: [
         item.title,
-        if (item.year case final year?) '$year',
+        if (item.year case final year?) _year(context, year),
         item.state.label(AppLocalizations.of(context)),
         instanceName,
       ],
@@ -323,7 +324,7 @@ class LibraryListTile extends StatelessWidget {
     final item = entry.item;
     // Missing values are left out.
     final details = [
-      if (item.year case final year?) '$year',
+      if (item.year case final year?) _year(context, year),
       if (sortField == LibrarySortField.added)
         if (item.addedAt case final added?)
           MaterialLocalizations.of(context).formatShortDate(added.toLocal()),
@@ -397,3 +398,7 @@ class LibraryListTile extends StatelessWidget {
     );
   }
 }
+
+/// The year in the digits of the language, without a thousands separator.
+String _year(BuildContext context, int year) =>
+    NumberFormat('0', Localizations.localeOf(context).toString()).format(year);

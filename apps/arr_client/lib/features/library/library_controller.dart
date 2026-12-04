@@ -22,7 +22,8 @@ final libraryProvider =
 
 /// Shows what is cached first, then what each instance answers, one instance
 /// not waiting for another, and keeps the view the user chose. An item found to
-/// be gone from its server, on whatever screen, leaves the list at once.
+/// be gone from its server, on whatever screen, leaves the list at once, and
+/// one that a screen read again and found changed shows what it is now.
 class LibraryController extends Notifier<LibraryState> {
   LibraryController(this.kind);
 
@@ -60,6 +61,8 @@ class LibraryController extends Notifier<LibraryState> {
     ref.listen(scopeProvider, (_, scope) => _apply(scope));
     final removals = _services.cache.removals.listen(_remove);
     ref.onDispose(removals.cancel);
+    final changes = _services.cache.changes.listen(_change);
+    ref.onDispose(changes.cancel);
     // Not during build, which must not set the state.
     scheduleMicrotask(() {
       if (ref.mounted) _apply(ref.read(scopeProvider));
@@ -270,6 +273,37 @@ class LibraryController extends Notifier<LibraryState> {
           for (final entry in entries)
             if (entry.item.ref != gone) entry,
         ],
+      ),
+    );
+  }
+
+  /// Shows an item as the cache has it now, in its place: one row, not the
+  /// whole list. An item the list does not have yet is added.
+  void _change(ItemRef changed) {
+    if (changed.kind != kind) return;
+    final instance = _sources[changed.instanceId];
+    if (instance == null || instance.removed.contains(changed)) return;
+    unawaited(_replaceRow(instance, changed));
+  }
+
+  Future<void> _replaceRow(_Instance instance, ItemRef changed) async {
+    final result = await _read(() => instance.provider.cachedItem(changed));
+    if (!_isCurrent(instance) || instance.removed.contains(changed)) return;
+    final item = switch (result) {
+      Ok(value: final cached?) => cached.value,
+      _ => null,
+    };
+    final entries = instance.source.entries;
+    // Not loaded yet: the load shows it.
+    if (item == null || entries == null) return;
+    final row = LibraryEntry(item);
+    final index = entries.indexWhere((entry) => entry.item.ref == changed);
+    _update(
+      instance,
+      instance.source.copyWith(
+        entries: index < 0
+            ? [...entries, row]
+            : [...entries.take(index), row, ...entries.skip(index + 1)],
       ),
     );
   }

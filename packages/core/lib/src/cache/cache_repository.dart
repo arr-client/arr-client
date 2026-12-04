@@ -32,12 +32,20 @@ final class CacheRepository {
   /// announces them.
   Stream<ItemRef> get removals => _removals.stream;
 
+  // Open for as long as the app runs, as the repository is.
+  // ignore: close_sinks
+  final _changes = StreamController<ItemRef>.broadcast();
+
+  /// The items added or changed in any instance's cache, as
+  /// [CacheScope.changes] announces them.
+  Stream<ItemRef> get changes => _changes.stream;
+
   /// The cache of one instance. Entries are returned ordered by sort title.
   ///
   /// Writing an entry of another instance, kind or parent than asked for is an
   /// [ArgumentError], and nothing is stored.
   CacheScope scope(String instanceId) =>
-      _InstanceCache(_database, _now, _removals, instanceId);
+      _InstanceCache(_database, _now, _removals, _changes, instanceId);
 
   /// Removes everything cached, for all instances.
   Future<void> clear() => _database.transaction(() async {
@@ -59,11 +67,18 @@ const _childKinds = {
 const _chunkSize = 500;
 
 final class _InstanceCache implements CacheScope {
-  _InstanceCache(this._database, this._now, this._removals, this._instanceId);
+  _InstanceCache(
+    this._database,
+    this._now,
+    this._removals,
+    this._changes,
+    this._instanceId,
+  );
 
   final AppDatabase _database;
   final DateTime Function() _now;
   final StreamController<ItemRef> _removals;
+  final StreamController<ItemRef> _changes;
   final String _instanceId;
 
   $CacheEntriesTable get _entries => _database.cacheEntries;
@@ -157,8 +172,41 @@ final class _InstanceCache implements CacheScope {
   @override
   Future<void> put(CacheEntry entry) async {
     _checkInstance(entry);
+    final before = await this.entry(entry.kind, entry.remoteId);
     await _database.into(_entries).insertOnConflictUpdate(_row(entry));
+    if (before == null || !_sameItem(before, entry)) {
+      _changes.add(
+        ItemRef(
+          instanceId: _instanceId,
+          kind: entry.kind,
+          remoteId: entry.remoteId,
+        ),
+      );
+    }
   }
+
+  /// Whether the two say the same, whenever they were fetched.
+  static bool _sameItem(CacheEntry a, CacheEntry b) =>
+      a.parentRemoteId == b.parentRemoteId &&
+      a.sortTitle == b.sortTitle &&
+      a.state == b.state &&
+      a.monitored == b.monitored &&
+      a.qualityProfileId == b.qualityProfileId &&
+      a.addedAt?.toUtc() == b.addedAt?.toUtc() &&
+      a.rawJson == b.rawJson &&
+      _sameIds(a.tagIds, b.tagIds);
+
+  static bool _sameIds(List<int> a, List<int> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  Stream<ItemRef> get changes =>
+      _changes.stream.where((ref) => ref.instanceId == _instanceId);
 
   @override
   Future<void> remove(MediaKind kind, int remoteId) async {
