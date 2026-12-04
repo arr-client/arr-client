@@ -1,0 +1,130 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "date",
+  "sortDirection": "descending",
+  "totalRecords": 1,
+  "records": [
+    {
+      "movieId": 4,
+      "sourceTitle": "redacted-44",
+      "languages": [
+        {
+          "id": 2,
+          "name": "French"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 3,
+          "name": "WEBDL-1080p",
+          "source": "webdl",
+          "resolution": 1080,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [
+        {
+          "id": 1,
+          "name": "redacted-45"
+        }
+      ],
+      "date": "2026-12-04T22:00:12Z",
+      "protocol": "torrent",
+      "indexer": "redacted-46",
+      "message": "redacted-47",
+      "movie": {
+        "title": "redacted-48",
+        "originalTitle": "redacted-49",
+        "originalLanguage": {
+          "id": 2,
+          "name": "French"
+        },
+        "alternateTitles": [],
+        "secondaryYear": 1938,
+        "secondaryYearSourceId": 0,
+        "sortTitle": "redacted-50",
+        "status": "released",
+        "overview": "redacted-51",
+        "inCinemas": "1902-06-15T00:00:00Z",
+        "physicalRelease": "2009-10-27T00:00:00Z",
+        "digitalRelease": "2012-07-22T00:00:00Z",
+        "releaseDate": "1902-06-15T00:00:00Z",
+        "images": [
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://redacted.invalid/52.jpg"
+          },
+          {
+            "coverType": "fanart",
+            "remoteUrl": "https://redacted.invalid/53.jpg"
+          }
+        ],
+        "website": "",
+        "year": 1902,
+        "youTubeTrailerId": "redacted-54",
+        "studio": "redacted-55",
+        "path": "/redacted/56",
+        "qualityProfileId": 4,
+        "movieFileId": 0,
+        "monitored": true,
+        "minimumAvailability": "announced",
+        "isAvailable": true,
+        "folderName": "/redacted/56",
+        "runtime": 15,
+        "cleanTitle": "redacted-57",
+        "imdbId": "tt0000417",
+        "tmdbId": 775,
+        "titleSlug": "redacted-58",
+        "certification": "G",
+        "genres": [
+          "redacted-17",
+          "redacted-19",
+          "redacted-59"
+        ],
+        "keywords": [
+          "redacted-60",
+          "redacted-61",
+          "redacted-62",
+          "redacted-63",
+          "redacted-64",
+          "redacted-65",
+          "redacted-66",
+          "redacted-67",
+          "redacted-68",
+          "redacted-69",
+          "redacted-70",
+          "redacted-71"
+        ],
+        "tags": [],
+        "added": "2026-12-04T21:59:21Z",
+        "ratings": {
+          "imdb": {
+            "votes": 62323,
+            "value": 8.1,
+            "type": "user"
+          },
+          "tmdb": {
+            "votes": 2122,
+            "value": 7.9,
+            "type": "user"
+          },
+          "trakt": {
+            "votes": 2358,
+            "value": 7.79474,
+            "type": "user"
+          }
+        },
+        "popularity": 4.0627,
+        "lastSearchTime": "2026-12-04T21:59:31Z",
+        "id": 4
+      },
+      "id": 1
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "movieMetadata.sortTitle",
+  "sortDirection": "ascending",
+  "totalRecords": 2,
+  "records": [
+    {
+      "title": "redacted-185",
+      "originalTitle": "redacted-185",
+      "originalLanguage": {
+        "id": 4,
+        "name": "German"
+      },
+      "alternateTitles": [],
+      "secondaryYear": 2010,
+      "secondaryYearSourceId": 0,
+      "sortTitle": "redacted-186",
+      "sizeOnDisk": 5151645,
+      "status": "released",
+      "overview": "redacted-187",
+      "inCinemas": "1927-01-10T00:00:00Z",
+      "physicalRelease": "1984-10-13T00:00:00Z",
+      "digitalRelease": "2010-09-10T00:00:00Z",
+      "images": [
+        {
+          "coverType": "poster",
+          "remoteUrl": "https://redacted.invalid/188.jpg"
+        },
+        {
+          "coverType": "fanart",
+          "remoteUrl": "https://redacted.invalid/189.jpg"
+        }
+      ],
+      "website": "",
+      "year": 1927,
+      "youTubeTrailerId": "redacted-190",
+      "studio": "redacted-191",
+      "path": "/redacted/192",
+      "qualityProfileId": 4,
+      "hasFile": true,
+      "movieFileId": 2,
+      "monitored": true,
+      "minimumAvailability": "announced",
+      "isAvailable": true,
+      "folderName": "/redacted/192",
+      "runtime": 148,
+      "cleanTitle": "redacted-186",
+      "imdbId": "tt0017136",
+      "tmdbId": 19,
+      "titleSlug": "redacted-193",
+      "certification": "NR",
+      "genres": [
+        "redacted-194",
+        "redacted-19"
+      ],
+      "tags": [
+        1
+      ],
+      "added": "2026-12-04T21:53:18Z",
+      "ratings": {
+        "imdb": {
+          "votes": 204208,
+          "value": 8.2,
+          "type": "user"
+        },
+        "tmdb": {
+          "votes": 3275,
+          "value": 8.085,
+          "type": "user"
+        },
+        "metacritic": {
+          "votes": 0,
+          "value": 98,
+          "type": "user"
+        },
+        "rottenTomatoes": {
+          "votes": 0,
+          "value": 97,
+          "type": "user"
+        }
+      },
+      "popularity": 6.3368,
+      "statistics": {
+        "movieFileCount": 1,
+        "sizeOnDisk": 5151645,
+        "releaseGroups": [
+          "redacted-169"
+        ]
+      },
+      "id": 2
+    },
+    {
+      "title": "redacted-198",
+      "originalTitle": "redacted-199",
+      "originalLanguage": {
+        "id": 4,
+        "name": "German"
+      },
+      "alternateTitles": [],
+      "secondaryYearSourceId": 0,
+      "sortTitle": "redacted-200",
+      "sizeOnDisk": 5151645,
+      "status": "released",
+      "overview": "redacted-201",
+      "inCinemas": "1922-02-16T00:00:00Z",
+      "physicalRelease": "1995-08-12T00:00:00Z",
+      "digitalRelease": "1962-09-24T00:00:00Z",
+      "images": [
+        {
+          "coverType": "poster",
+          "remoteUrl": "https://redacted.invalid/202.jpg"
+        },
+        {
+          "coverType": "fanart",
+          "remoteUrl": "https://redacted.invalid/203.jpg"
+        }
+      ],
+      "website": "",
+      "year": 1922,
+      "youTubeTrailerId": "redacted-204",
+      "studio": "redacted-205",
+      "path": "/redacted/206",
+      "qualityProfileId": 4,
+      "hasFile": true,
+      "movieFileId": 1,
+      "monitored": true,
+      "minimumAvailability": "announced",
+      "isAvailable": true,
+      "folderName": "/redacted/206",
+      "runtime": 94,
+      "cleanTitle": "redacted-200",
+      "imdbId": "tt0013442",
+      "tmdbId": 653,
+      "titleSlug": "redacted-207",
+      "certification": "NR",
+      "genres": [
+        "redacted-180",
+        "redacted-208"
+      ],
+      "tags": [],
+      "added": "2026-12-04T21:53:18Z",
+      "ratings": {
+        "imdb": {
+          "votes": 125494,
+          "value": 7.8,
+          "type": "user"
+        },
+        "tmdb": {
+          "votes": 2604,
+          "value": 7.638,
+          "type": "user"
+        }
+      },
+      "popularity": 6.3831,
+      "statistics": {
+        "movieFileCount": 1,
+        "sizeOnDisk": 5151645,
+        "releaseGroups": [
+          "redacted-169"
+        ]
+      },
+      "id": 1
+    }
+  ]
+}

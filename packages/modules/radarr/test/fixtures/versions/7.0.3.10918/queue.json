@@ -1,0 +1,98 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "timeleft",
+  "sortDirection": "descending",
+  "totalRecords": 2,
+  "records": [
+    {
+      "movieId": 6,
+      "languages": [
+        {
+          "id": 4,
+          "name": "German"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 7,
+          "name": "Bluray-1080p",
+          "source": "bluray",
+          "resolution": 1080,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [],
+      "customFormatScore": 0,
+      "size": 5151645,
+      "title": "redacted-704",
+      "added": "2026-12-04T21:59:37Z",
+      "status": "warning",
+      "trackedDownloadStatus": "ok",
+      "trackedDownloadState": "downloading",
+      "statusMessages": [],
+      "errorMessage": "redacted-705",
+      "downloadId": "ABCDEF0000000000000000000000000000000006",
+      "protocol": "torrent",
+      "downloadClient": "redacted-209",
+      "downloadClientHasPostImportCategory": false,
+      "indexer": "redacted-46",
+      "sizeleft": 5151645,
+      "id": 1707356304
+    },
+    {
+      "movieId": 3,
+      "languages": [
+        {
+          "id": 1,
+          "name": "English"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 7,
+          "name": "Bluray-1080p",
+          "source": "bluray",
+          "resolution": 1080,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [],
+      "customFormatScore": 0,
+      "size": 129354,
+      "title": "redacted-602",
+      "estimatedCompletionTime": "2026-12-04T22:01:39Z",
+      "added": "2026-12-04T21:59:31Z",
+      "status": "completed",
+      "trackedDownloadStatus": "warning",
+      "trackedDownloadState": "importPending",
+      "statusMessages": [
+        {
+          "title": "redacted-602",
+          "messages": [
+            "redacted-603"
+          ]
+        }
+      ],
+      "downloadId": "ABCDEF0000000000000000000000000000000007",
+      "protocol": "torrent",
+      "downloadClient": "redacted-209",
+      "downloadClientHasPostImportCategory": false,
+      "indexer": "redacted-46",
+      "outputPath": "/redacted/601.mkv",
+      "sizeleft": 0,
+      "timeleft": "00:00:00",
+      "id": 1887941500
+    }
+  ]
+}

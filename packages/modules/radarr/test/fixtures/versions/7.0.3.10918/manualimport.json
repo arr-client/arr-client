@@ -1,0 +1,191 @@
+[
+  {
+    "path": "/redacted/601.mkv",
+    "relativePath": "redacted-602",
+    "name": "redacted-339",
+    "size": 129354,
+    "movie": {
+      "title": "redacted-395",
+      "originalTitle": "redacted-395",
+      "originalLanguage": {
+        "id": 1,
+        "name": "English"
+      },
+      "alternateTitles": [
+        {
+          "sourceType": "tmdb",
+          "movieMetadataId": 3,
+          "title": "redacted-484",
+          "id": 38
+        },
+        {
+          "sourceType": "tmdb",
+          "movieMetadataId": 3,
+          "title": "redacted-485",
+          "id": 39
+        },
+        {
+          "sourceType": "tmdb",
+          "movieMetadataId": 3,
+          "title": "redacted-486",
+          "id": 40
+        },
+        {
+          "sourceType": "tmdb",
+          "movieMetadataId": 3,
+          "title": "redacted-487",
+          "id": 41
+        },
+        {
+          "sourceType": "tmdb",
+          "movieMetadataId": 3,
+          "title": "redacted-488",
+          "id": 42
+        },
+        {
+          "sourceType": "tmdb",
+          "movieMetadataId": 3,
+          "title": "redacted-489",
+          "id": 43
+        },
+        {
+          "sourceType": "tmdb",
+          "movieMetadataId": 3,
+          "title": "redacted-490",
+          "id": 44
+        },
+        {
+          "sourceType": "tmdb",
+          "movieMetadataId": 3,
+          "title": "redacted-491",
+          "id": 45
+        }
+      ],
+      "secondaryYearSourceId": 0,
+      "sortTitle": "redacted-396",
+      "status": "released",
+      "overview": "redacted-397",
+      "inCinemas": "1963-12-01T00:00:00Z",
+      "physicalRelease": "1990-01-01T00:00:00Z",
+      "digitalRelease": "1963-12-01T00:00:00Z",
+      "releaseDate": "1963-12-01T00:00:00Z",
+      "images": [
+        {
+          "coverType": "poster",
+          "remoteUrl": "https://redacted.invalid/398.jpg"
+        },
+        {
+          "coverType": "fanart",
+          "remoteUrl": "https://redacted.invalid/399.jpg"
+        }
+      ],
+      "website": "",
+      "year": 1963,
+      "youTubeTrailerId": "redacted-400",
+      "studio": "redacted-401",
+      "path": "/redacted/402",
+      "qualityProfileId": 4,
+      "movieFileId": 0,
+      "monitored": true,
+      "minimumAvailability": "announced",
+      "isAvailable": true,
+      "folderName": "/redacted/402",
+      "runtime": 113,
+      "cleanTitle": "redacted-396",
+      "imdbId": "tt0056923",
+      "tmdbId": 4808,
+      "titleSlug": "redacted-403",
+      "certification": "NR",
+      "genres": [
+        "redacted-59",
+        "redacted-404",
+        "redacted-405"
+      ],
+      "keywords": [
+        "redacted-406",
+        "redacted-407",
+        "redacted-408",
+        "redacted-409",
+        "redacted-410",
+        "redacted-411",
+        "redacted-412",
+        "redacted-413",
+        "redacted-414",
+        "redacted-232",
+        "redacted-415",
+        "redacted-416",
+        "redacted-417",
+        "redacted-418",
+        "redacted-419",
+        "redacted-420",
+        "redacted-421",
+        "redacted-422"
+      ],
+      "tags": [],
+      "added": "2026-12-04T21:59:21Z",
+      "ratings": {
+        "imdb": {
+          "votes": 95423,
+          "value": 7.8,
+          "type": "user"
+        },
+        "tmdb": {
+          "votes": 1644,
+          "value": 7.663,
+          "type": "user"
+        },
+        "metacritic": {
+          "votes": 0,
+          "value": 83,
+          "type": "user"
+        },
+        "trakt": {
+          "votes": 1820,
+          "value": 7.7478,
+          "type": "user"
+        }
+      },
+      "popularity": 4.7465,
+      "lastSearchTime": "2026-12-04T22:01:47Z",
+      "id": 3
+    },
+    "releaseGroup": "redacted-210",
+    "quality": {
+      "quality": {
+        "id": 20,
+        "name": "Bluray-480p",
+        "source": "bluray",
+        "resolution": 480,
+        "modifier": "none"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "languages": [
+      {
+        "id": 1,
+        "name": "English"
+      }
+    ],
+    "qualityWeight": 13,
+    "downloadId": "ABCDEF0000000000000000000000000000000007",
+    "customFormats": [
+      {
+        "id": 1,
+        "name": "redacted-45"
+      }
+    ],
+    "customFormatScore": 10,
+    "indexerFlags": 0,
+    "rejections": [
+      {
+        "reason": "redacted-603",
+        "type": "permanent"
+      }
+    ],
+    "id": 1815169889
+  }
+]

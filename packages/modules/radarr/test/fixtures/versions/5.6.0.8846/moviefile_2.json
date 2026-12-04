@@ -1,0 +1,60 @@
+[
+  {
+    "movieId": 2,
+    "relativePath": "redacted-414",
+    "path": "/redacted/184.mkv",
+    "size": 5151645,
+    "dateAdded": "2026-12-04T21:53:49Z",
+    "sceneName": "redacted-182",
+    "releaseGroup": "redacted-169",
+    "edition": "",
+    "languages": [
+      {
+        "id": 4,
+        "name": "German"
+      }
+    ],
+    "quality": {
+      "quality": {
+        "id": 1,
+        "name": "SDTV",
+        "source": "tv",
+        "resolution": 480,
+        "modifier": "none"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [
+      {
+        "id": 1,
+        "name": "redacted-24"
+      }
+    ],
+    "customFormatScore": 10,
+    "indexerFlags": 0,
+    "mediaInfo": {
+      "audioBitrate": 0,
+      "audioChannels": 1,
+      "audioCodec": "AAC",
+      "audioLanguages": "",
+      "audioStreamCount": 1,
+      "videoBitDepth": 8,
+      "videoBitrate": 0,
+      "videoCodec": "x264",
+      "videoFps": 10,
+      "videoDynamicRange": "",
+      "videoDynamicRangeType": "",
+      "resolution": "160x120",
+      "runTime": "11:40",
+      "scanType": "Progressive",
+      "subtitles": ""
+    },
+    "originalFilePath": "redacted-414",
+    "qualityCutoffNotMet": true,
+    "id": 2
+  }
+]

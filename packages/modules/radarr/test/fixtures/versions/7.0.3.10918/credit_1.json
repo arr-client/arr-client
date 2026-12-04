@@ -1,0 +1,87 @@
+[
+  {
+    "personName": "redacted-150",
+    "creditTmdbId": "redacted-151",
+    "personTmdbId": 9839,
+    "movieMetadataId": 1,
+    "images": [
+      {
+        "coverType": "headshot",
+        "url": "/redacted/152.jpg",
+        "remoteUrl": "https://redacted.invalid/153.jpg"
+      }
+    ],
+    "character": "redacted-154",
+    "order": 0,
+    "type": "cast",
+    "id": 1
+  },
+  {
+    "personName": "redacted-155",
+    "creditTmdbId": "redacted-156",
+    "personTmdbId": 9840,
+    "movieMetadataId": 1,
+    "images": [
+      {
+        "coverType": "headshot",
+        "url": "/redacted/157.jpg",
+        "remoteUrl": "https://redacted.invalid/158.jpg"
+      }
+    ],
+    "character": "redacted-159",
+    "order": 1,
+    "type": "cast",
+    "id": 2
+  },
+  {
+    "personName": "redacted-160",
+    "creditTmdbId": "redacted-161",
+    "personTmdbId": 9841,
+    "movieMetadataId": 1,
+    "images": [
+      {
+        "coverType": "headshot",
+        "url": "/redacted/162.jpg",
+        "remoteUrl": "https://redacted.invalid/163.jpg"
+      }
+    ],
+    "character": "redacted-164",
+    "order": 2,
+    "type": "cast",
+    "id": 3
+  },
+  {
+    "personName": "redacted-165",
+    "creditTmdbId": "redacted-166",
+    "personTmdbId": 9843,
+    "movieMetadataId": 1,
+    "images": [
+      {
+        "coverType": "headshot",
+        "url": "/redacted/167.jpg",
+        "remoteUrl": "https://redacted.invalid/168.jpg"
+      }
+    ],
+    "character": "redacted-169",
+    "order": 3,
+    "type": "cast",
+    "id": 4
+  },
+  {
+    "personName": "redacted-170",
+    "creditTmdbId": "redacted-171",
+    "personTmdbId": 9844,
+    "movieMetadataId": 1,
+    "images": [
+      {
+        "coverType": "headshot",
+        "url": "/redacted/172.jpg",
+        "remoteUrl": "https://redacted.invalid/173.jpg"
+      }
+    ],
+    "character": "redacted-174",
+    "order": 4,
+    "type": "cast",
+    "id": 5
+  }
+]

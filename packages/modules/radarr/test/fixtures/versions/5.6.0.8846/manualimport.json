@@ -1,0 +1,115 @@
+[
+  {
+    "path": "/redacted/401.mkv",
+    "relativePath": "redacted-402",
+    "name": "redacted-224",
+    "size": 129354,
+    "movie": {
+      "title": "redacted-254",
+      "originalTitle": "redacted-254",
+      "originalLanguage": {
+        "id": 1,
+        "name": "English"
+      },
+      "alternateTitles": [],
+      "secondaryYearSourceId": 0,
+      "sortTitle": "redacted-255",
+      "status": "released",
+      "overview": "redacted-256",
+      "inCinemas": "1963-12-01T00:00:00Z",
+      "physicalRelease": "1990-01-01T00:00:00Z",
+      "digitalRelease": "1963-12-01T00:00:00Z",
+      "images": [
+        {
+          "coverType": "poster",
+          "remoteUrl": "https://redacted.invalid/257.jpg"
+        },
+        {
+          "coverType": "fanart",
+          "remoteUrl": "https://redacted.invalid/258.jpg"
+        }
+      ],
+      "website": "",
+      "year": 1963,
+      "youTubeTrailerId": "redacted-259",
+      "studio": "redacted-260",
+      "path": "/redacted/261",
+      "qualityProfileId": 4,
+      "movieFileId": 0,
+      "monitored": true,
+      "minimumAvailability": "announced",
+      "isAvailable": true,
+      "folderName": "/redacted/261",
+      "runtime": 113,
+      "cleanTitle": "redacted-255",
+      "imdbId": "tt0056923",
+      "tmdbId": 4808,
+      "titleSlug": "redacted-262",
+      "certification": "NR",
+      "genres": [
+        "redacted-38",
+        "redacted-263",
+        "redacted-264"
+      ],
+      "tags": [],
+      "added": "2026-12-04T21:53:19Z",
+      "ratings": {
+        "imdb": {
+          "votes": 95423,
+          "value": 7.8,
+          "type": "user"
+        },
+        "tmdb": {
+          "votes": 1644,
+          "value": 7.663,
+          "type": "user"
+        },
+        "metacritic": {
+          "votes": 0,
+          "value": 83,
+          "type": "user"
+        }
+      },
+      "popularity": 4.7465,
+      "id": 3
+    },
+    "quality": {
+      "quality": {
+        "id": 20,
+        "name": "Bluray-480p",
+        "source": "bluray",
+        "resolution": 480,
+        "modifier": "none"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "languages": [
+      {
+        "id": 1,
+        "name": "English"
+      }
+    ],
+    "releaseGroup": "redacted-169",
+    "qualityWeight": 13,
+    "downloadId": "ABCDEF0000000000000000000000000000000007",
+    "customFormats": [
+      {
+        "id": 1,
+        "name": "redacted-24"
+      }
+    ],
+    "customFormatScore": 10,
+    "indexerFlags": 0,
+    "rejections": [
+      {
+        "reason": "redacted-403",
+        "type": "permanent"
+      }
+    ],
+    "id": 1815169889
+  }
+]

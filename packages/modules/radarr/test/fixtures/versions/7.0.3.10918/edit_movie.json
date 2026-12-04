@@ -1,0 +1,182 @@
+{
+  "title": "redacted-48",
+  "originalTitle": "redacted-49",
+  "originalLanguage": {
+    "id": 2,
+    "name": "French"
+  },
+  "alternateTitles": [
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 4,
+      "title": "redacted-187",
+      "id": 46
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 4,
+      "title": "redacted-188",
+      "id": 47
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 4,
+      "title": "redacted-189",
+      "id": 48
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 4,
+      "title": "redacted-190",
+      "id": 49
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 4,
+      "title": "redacted-191",
+      "id": 50
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 4,
+      "title": "redacted-192",
+      "id": 51
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 4,
+      "title": "redacted-193",
+      "id": 52
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 4,
+      "title": "redacted-194",
+      "id": 53
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 4,
+      "title": "redacted-195",
+      "id": 54
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 4,
+      "title": "redacted-196",
+      "id": 55
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 4,
+      "title": "redacted-197",
+      "id": 56
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 4,
+      "title": "redacted-198",
+      "id": 57
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 4,
+      "title": "redacted-199",
+      "id": 58
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 4,
+      "title": "redacted-200",
+      "id": 59
+    }
+  ],
+  "secondaryYear": 1938,
+  "secondaryYearSourceId": 0,
+  "sortTitle": "redacted-50",
+  "sizeOnDisk": 0,
+  "status": "released",
+  "overview": "redacted-51",
+  "inCinemas": "1902-06-15T00:00:00Z",
+  "physicalRelease": "2009-10-27T00:00:00Z",
+  "digitalRelease": "2012-07-22T00:00:00Z",
+  "releaseDate": "1902-06-15T00:00:00Z",
+  "images": [
+    {
+      "coverType": "poster",
+      "url": "/MediaCover/4/poster.jpg?h=639d2bb7fc9b5494f548",
+      "remoteUrl": "https://redacted.invalid/52.jpg"
+    },
+    {
+      "coverType": "fanart",
+      "url": "/MediaCover/4/fanart.jpg?h=90ea84f926f4f77350d9",
+      "remoteUrl": "https://redacted.invalid/53.jpg"
+    }
+  ],
+  "website": "",
+  "year": 1902,
+  "youTubeTrailerId": "redacted-54",
+  "studio": "redacted-55",
+  "path": "/redacted/56",
+  "qualityProfileId": 4,
+  "hasFile": false,
+  "movieFileId": 0,
+  "monitored": false,
+  "minimumAvailability": "announced",
+  "isAvailable": true,
+  "folderName": "/redacted/56",
+  "runtime": 15,
+  "cleanTitle": "redacted-57",
+  "imdbId": "tt0000417",
+  "tmdbId": 775,
+  "titleSlug": "redacted-58",
+  "rootFolderPath": "/redacted/16",
+  "certification": "G",
+  "genres": [
+    "redacted-17",
+    "redacted-19",
+    "redacted-59"
+  ],
+  "keywords": [
+    "redacted-60",
+    "redacted-61",
+    "redacted-62",
+    "redacted-63",
+    "redacted-64",
+    "redacted-65",
+    "redacted-66",
+    "redacted-67",
+    "redacted-68",
+    "redacted-69",
+    "redacted-70",
+    "redacted-71"
+  ],
+  "tags": [],
+  "added": "2026-12-04T21:59:21Z",
+  "ratings": {
+    "imdb": {
+      "votes": 62323,
+      "value": 8.1,
+      "type": "user"
+    },
+    "tmdb": {
+      "votes": 2122,
+      "value": 7.9,
+      "type": "user"
+    },
+    "trakt": {
+      "votes": 2358,
+      "value": 7.79474,
+      "type": "user"
+    }
+  },
+  "popularity": 4.0627,
+  "lastSearchTime": "2026-12-04T21:59:31Z",
+  "statistics": {
+    "movieFileCount": 0,
+    "sizeOnDisk": 0,
+    "releaseGroups": [],
+    "movieFileQualities": []
+  },
+  "id": 4
+}

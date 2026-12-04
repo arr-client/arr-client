@@ -1,0 +1,14 @@
+[
+  {
+    "source": "IndexerRssCheck",
+    "type": "error",
+    "message": "redacted-201",
+    "wikiUrl": "https://redacted.invalid/202"
+  },
+  {
+    "source": "IndexerSearchCheck",
+    "type": "warning",
+    "message": "redacted-203",
+    "wikiUrl": "https://redacted.invalid/204"
+  }
+]

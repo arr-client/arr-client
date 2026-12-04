@@ -1,0 +1,29 @@
+{
+  "name": "RescanMovie",
+  "commandName": "Rescan Movie",
+  "message": "redacted-105",
+  "body": {
+    "movieId": 1,
+    "sendUpdatesToClient": true,
+    "updateScheduledTask": true,
+    "isLongRunning": false,
+    "requiresDiskAccess": false,
+    "isExclusive": false,
+    "isTypeExclusive": false,
+    "name": "RescanMovie",
+    "trigger": "manual",
+    "suppressMessages": false
+  },
+  "priority": "normal",
+  "status": "completed",
+  "result": "successful",
+  "queued": "2026-12-04T21:58:01Z",
+  "started": "2026-12-04T21:58:01Z",
+  "ended": "2026-12-04T21:58:01Z",
+  "duration": "00:00:00.0106402",
+  "trigger": "manual",
+  "stateChangeTime": "2026-12-04T21:58:01Z",
+  "sendUpdatesToClient": true,
+  "updateScheduledTask": true,
+  "id": 36
+}

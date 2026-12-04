@@ -1,0 +1,307 @@
+[
+  {
+    "id": -1,
+    "name": "Any",
+    "nameLower": "redacted-423"
+  },
+  {
+    "id": -2,
+    "name": "Original",
+    "nameLower": "redacted-424"
+  },
+  {
+    "id": 0,
+    "name": "Unknown",
+    "nameLower": "redacted-425"
+  },
+  {
+    "id": 51,
+    "name": "Afrikaans",
+    "nameLower": "redacted-426"
+  },
+  {
+    "id": 50,
+    "name": "Albanian",
+    "nameLower": "redacted-427"
+  },
+  {
+    "id": 31,
+    "name": "Arabic",
+    "nameLower": "redacted-428"
+  },
+  {
+    "id": 34,
+    "name": "Bengali",
+    "nameLower": "redacted-429"
+  },
+  {
+    "id": 41,
+    "name": "Bosnian",
+    "nameLower": "redacted-430"
+  },
+  {
+    "id": 29,
+    "name": "Bulgarian",
+    "nameLower": "redacted-431"
+  },
+  {
+    "id": 38,
+    "name": "Catalan",
+    "nameLower": "redacted-432"
+  },
+  {
+    "id": 10,
+    "name": "Chinese",
+    "nameLower": "redacted-433"
+  },
+  {
+    "id": 39,
+    "name": "Croatian",
+    "nameLower": "redacted-434"
+  },
+  {
+    "id": 25,
+    "name": "Czech",
+    "nameLower": "redacted-435"
+  },
+  {
+    "id": 6,
+    "name": "Danish",
+    "nameLower": "redacted-436"
+  },
+  {
+    "id": 7,
+    "name": "Dutch",
+    "nameLower": "redacted-437"
+  },
+  {
+    "id": 1,
+    "name": "English",
+    "nameLower": "redacted-438"
+  },
+  {
+    "id": 42,
+    "name": "Estonian",
+    "nameLower": "redacted-439"
+  },
+  {
+    "id": 16,
+    "name": "Finnish",
+    "nameLower": "redacted-440"
+  },
+  {
+    "id": 19,
+    "name": "Flemish",
+    "nameLower": "redacted-441"
+  },
+  {
+    "id": 2,
+    "name": "French",
+    "nameLower": "redacted-442"
+  },
+  {
+    "id": 57,
+    "name": "Georgian",
+    "nameLower": "redacted-443"
+  },
+  {
+    "id": 4,
+    "name": "German",
+    "nameLower": "redacted-444"
+  },
+  {
+    "id": 20,
+    "name": "Greek",
+    "nameLower": "redacted-445"
+  },
+  {
+    "id": 23,
+    "name": "Hebrew",
+    "nameLower": "redacted-446"
+  },
+  {
+    "id": 26,
+    "name": "Hindi",
+    "nameLower": "redacted-447"
+  },
+  {
+    "id": 22,
+    "name": "Hungarian",
+    "nameLower": "redacted-448"
+  },
+  {
+    "id": 9,
+    "name": "Icelandic",
+    "nameLower": "redacted-449"
+  },
+  {
+    "id": 44,
+    "name": "Indonesian",
+    "nameLower": "redacted-450"
+  },
+  {
+    "id": 58,
+    "name": "Irish",
+    "nameLower": "redacted-451"
+  },
+  {
+    "id": 5,
+    "name": "Italian",
+    "nameLower": "redacted-452"
+  },
+  {
+    "id": 8,
+    "name": "Japanese",
+    "nameLower": "redacted-453"
+  },
+  {
+    "id": 49,
+    "name": "Kannada",
+    "nameLower": "redacted-454"
+  },
+  {
+    "id": 21,
+    "name": "Korean",
+    "nameLower": "redacted-455"
+  },
+  {
+    "id": 36,
+    "name": "Latvian",
+    "nameLower": "redacted-456"
+  },
+  {
+    "id": 24,
+    "name": "Lithuanian",
+    "nameLower": "redacted-457"
+  },
+  {
+    "id": 46,
+    "name": "Macedonian",
+    "nameLower": "redacted-458"
+  },
+  {
+    "id": 48,
+    "name": "Malayalam",
+    "nameLower": "redacted-459"
+  },
+  {
+    "id": 52,
+    "name": "Marathi",
+    "nameLower": "redacted-460"
+  },
+  {
+    "id": 56,
+    "name": "Mongolian",
+    "nameLower": "redacted-461"
+  },
+  {
+    "id": 15,
+    "name": "Norwegian",
+    "nameLower": "redacted-462"
+  },
+  {
+    "id": 33,
+    "name": "Persian",
+    "nameLower": "redacted-463"
+  },
+  {
+    "id": 12,
+    "name": "Polish",
+    "nameLower": "redacted-464"
+  },
+  {
+    "id": 18,
+    "name": "Portuguese",
+    "nameLower": "redacted-465"
+  },
+  {
+    "id": 30,
+    "name": "Portuguese (Brazil)",
+    "nameLower": "redacted-466"
+  },
+  {
+    "id": 27,
+    "name": "Romanian",
+    "nameLower": "redacted-467"
+  },
+  {
+    "id": 55,
+    "name": "Romansh",
+    "nameLower": "redacted-468"
+  },
+  {
+    "id": 11,
+    "name": "Russian",
+    "nameLower": "redacted-469"
+  },
+  {
+    "id": 40,
+    "name": "Serbian",
+    "nameLower": "redacted-470"
+  },
+  {
+    "id": 35,
+    "name": "Slovak",
+    "nameLower": "redacted-471"
+  },
+  {
+    "id": 47,
+    "name": "Slovenian",
+    "nameLower": "redacted-472"
+  },
+  {
+    "id": 3,
+    "name": "Spanish",
+    "nameLower": "redacted-473"
+  },
+  {
+    "id": 37,
+    "name": "Spanish (Latino)",
+    "nameLower": "redacted-474"
+  },
+  {
+    "id": 14,
+    "name": "Swedish",
+    "nameLower": "redacted-475"
+  },
+  {
+    "id": 53,
+    "name": "Tagalog",
+    "nameLower": "redacted-476"
+  },
+  {
+    "id": 43,
+    "name": "Tamil",
+    "nameLower": "redacted-477"
+  },
+  {
+    "id": 45,
+    "name": "Telugu",
+    "nameLower": "redacted-478"
+  },
+  {
+    "id": 28,
+    "name": "Thai",
+    "nameLower": "redacted-479"
+  },
+  {
+    "id": 17,
+    "name": "Turkish",
+    "nameLower": "redacted-480"
+  },
+  {
+    "id": 32,
+    "name": "Ukrainian",
+    "nameLower": "redacted-481"
+  },
+  {
+    "id": 54,
+    "name": "Urdu",
+    "nameLower": "redacted-482"
+  },
+  {
+    "id": 13,
+    "name": "Vietnamese",
+    "nameLower": "redacted-483"
+  }
+]

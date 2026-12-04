@@ -1,0 +1,332 @@
+{
+  "title": "redacted-198",
+  "originalTitle": "redacted-199",
+  "originalLanguage": {
+    "id": 4,
+    "name": "German"
+  },
+  "alternateTitles": [
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-339",
+      "id": 1
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-340",
+      "id": 2
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-341",
+      "id": 3
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-342",
+      "id": 4
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-343",
+      "id": 5
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-344",
+      "id": 6
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-345",
+      "id": 7
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-346",
+      "id": 8
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-347",
+      "id": 9
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-348",
+      "id": 10
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-349",
+      "id": 11
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-350",
+      "id": 12
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-351",
+      "id": 13
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-352",
+      "id": 14
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-353",
+      "id": 15
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-354",
+      "id": 16
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-355",
+      "id": 17
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-356",
+      "id": 18
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-357",
+      "id": 19
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-358",
+      "id": 20
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-359",
+      "id": 21
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-360",
+      "id": 22
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-361",
+      "id": 23
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-362",
+      "id": 24
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-363",
+      "id": 25
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-364",
+      "id": 26
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-365",
+      "id": 27
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-366",
+      "id": 28
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-367",
+      "id": 29
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-327",
+      "id": 30
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-368",
+      "id": 31
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-369",
+      "id": 32
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-370",
+      "id": 33
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 1,
+      "title": "redacted-371",
+      "id": 34
+    }
+  ],
+  "secondaryYearSourceId": 0,
+  "sortTitle": "redacted-200",
+  "sizeOnDisk": 5151645,
+  "status": "released",
+  "overview": "redacted-201",
+  "inCinemas": "1922-02-16T00:00:00Z",
+  "physicalRelease": "1995-08-12T00:00:00Z",
+  "digitalRelease": "1962-09-24T00:00:00Z",
+  "images": [
+    {
+      "coverType": "poster",
+      "url": "/MediaCover/1/poster.jpg?lastWrite=639320180001304800",
+      "remoteUrl": "https://redacted.invalid/202.jpg"
+    },
+    {
+      "coverType": "fanart",
+      "url": "/MediaCover/1/fanart.jpg?lastWrite=639320180005394829",
+      "remoteUrl": "https://redacted.invalid/203.jpg"
+    }
+  ],
+  "website": "",
+  "year": 1922,
+  "youTubeTrailerId": "redacted-204",
+  "studio": "redacted-205",
+  "path": "/redacted/206",
+  "qualityProfileId": 4,
+  "hasFile": true,
+  "movieFileId": 1,
+  "monitored": true,
+  "minimumAvailability": "announced",
+  "isAvailable": true,
+  "folderName": "/redacted/206",
+  "runtime": 94,
+  "cleanTitle": "redacted-200",
+  "imdbId": "tt0013442",
+  "tmdbId": 653,
+  "titleSlug": "redacted-207",
+  "rootFolderPath": "/redacted/16",
+  "certification": "NR",
+  "genres": [
+    "redacted-180",
+    "redacted-208"
+  ],
+  "tags": [],
+  "added": "2026-12-04T21:53:18Z",
+  "ratings": {
+    "imdb": {
+      "votes": 125494,
+      "value": 7.8,
+      "type": "user"
+    },
+    "tmdb": {
+      "votes": 2604,
+      "value": 7.638,
+      "type": "user"
+    }
+  },
+  "movieFile": {
+    "movieId": 1,
+    "relativePath": "redacted-211",
+    "path": "/redacted/210.mkv",
+    "size": 5151645,
+    "dateAdded": "2026-12-04T21:53:49Z",
+    "sceneName": "redacted-195",
+    "releaseGroup": "redacted-169",
+    "edition": "",
+    "languages": [
+      {
+        "id": 4,
+        "name": "German"
+      }
+    ],
+    "quality": {
+      "quality": {
+        "id": 20,
+        "name": "Bluray-480p",
+        "source": "bluray",
+        "resolution": 480,
+        "modifier": "none"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormatScore": 0,
+    "indexerFlags": 0,
+    "mediaInfo": {
+      "audioBitrate": 0,
+      "audioChannels": 1,
+      "audioCodec": "AAC",
+      "audioLanguages": "",
+      "audioStreamCount": 1,
+      "videoBitDepth": 8,
+      "videoBitrate": 0,
+      "videoCodec": "x264",
+      "videoFps": 10,
+      "videoDynamicRange": "",
+      "videoDynamicRangeType": "",
+      "resolution": "160x120",
+      "runTime": "11:40",
+      "scanType": "Progressive",
+      "subtitles": ""
+    },
+    "originalFilePath": "redacted-209",
+    "qualityCutoffNotMet": true,
+    "id": 1
+  },
+  "popularity": 6.3831,
+  "statistics": {
+    "movieFileCount": 1,
+    "sizeOnDisk": 5151645,
+    "releaseGroups": [
+      "redacted-169"
+    ]
+  },
+  "id": 1
+}

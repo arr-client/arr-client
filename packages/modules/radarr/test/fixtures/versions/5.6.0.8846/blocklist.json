@@ -1,0 +1,109 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "date",
+  "sortDirection": "descending",
+  "totalRecords": 1,
+  "records": [
+    {
+      "movieId": 4,
+      "sourceTitle": "redacted-23",
+      "languages": [
+        {
+          "id": 2,
+          "name": "French"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 3,
+          "name": "WEBDL-1080p",
+          "source": "webdl",
+          "resolution": 1080,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [
+        {
+          "id": 1,
+          "name": "redacted-24"
+        }
+      ],
+      "date": "2026-12-04T21:54:43Z",
+      "protocol": "torrent",
+      "indexer": "redacted-25",
+      "message": "redacted-26",
+      "movie": {
+        "title": "redacted-27",
+        "originalTitle": "redacted-28",
+        "originalLanguage": {
+          "id": 2,
+          "name": "French"
+        },
+        "alternateTitles": [],
+        "secondaryYear": 1938,
+        "secondaryYearSourceId": 0,
+        "sortTitle": "redacted-29",
+        "status": "released",
+        "overview": "redacted-30",
+        "inCinemas": "1902-06-15T00:00:00Z",
+        "physicalRelease": "2009-10-27T00:00:00Z",
+        "digitalRelease": "2012-07-22T00:00:00Z",
+        "images": [
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://redacted.invalid/31.jpg"
+          },
+          {
+            "coverType": "fanart",
+            "remoteUrl": "https://redacted.invalid/32.jpg"
+          }
+        ],
+        "website": "",
+        "year": 1902,
+        "youTubeTrailerId": "redacted-33",
+        "studio": "redacted-34",
+        "path": "/redacted/35",
+        "qualityProfileId": 4,
+        "movieFileId": 0,
+        "monitored": true,
+        "minimumAvailability": "announced",
+        "isAvailable": true,
+        "folderName": "/redacted/35",
+        "runtime": 15,
+        "cleanTitle": "redacted-36",
+        "imdbId": "tt0000417",
+        "tmdbId": 775,
+        "titleSlug": "redacted-37",
+        "certification": "G",
+        "genres": [
+          "redacted-17",
+          "redacted-19",
+          "redacted-38"
+        ],
+        "tags": [],
+        "added": "2026-12-04T21:53:19Z",
+        "ratings": {
+          "imdb": {
+            "votes": 62323,
+            "value": 8.1,
+            "type": "user"
+          },
+          "tmdb": {
+            "votes": 2122,
+            "value": 7.9,
+            "type": "user"
+          }
+        },
+        "popularity": 4.0627,
+        "id": 4
+      },
+      "id": 1
+    }
+  ]
+}

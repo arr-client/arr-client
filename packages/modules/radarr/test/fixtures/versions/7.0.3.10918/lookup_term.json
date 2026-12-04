@@ -1,0 +1,736 @@
+[
+  {
+    "title": "redacted-280",
+    "originalTitle": "redacted-280",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "alternateTitles": [
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 0,
+        "title": "redacted-493"
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 0,
+        "title": "redacted-494"
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 0,
+        "title": "redacted-495"
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 0,
+        "title": "redacted-496"
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 0,
+        "title": "redacted-497"
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 0,
+        "title": "redacted-498"
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 0,
+        "title": "redacted-499"
+      }
+    ],
+    "secondaryYearSourceId": 0,
+    "sortTitle": "redacted-282",
+    "status": "released",
+    "overview": "redacted-500",
+    "inCinemas": "2024-12-25T00:00:00Z",
+    "physicalRelease": "2025-02-18T00:00:00Z",
+    "digitalRelease": "2025-01-20T00:00:00Z",
+    "releaseDate": "2024-12-25T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "url": "/redacted/501.jpg",
+        "remoteUrl": "https://redacted.invalid/502.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "url": "/redacted/503.jpg",
+        "remoteUrl": "https://redacted.invalid/504.jpg"
+      }
+    ],
+    "website": "https://redacted.invalid/505",
+    "remotePoster": "https://redacted.invalid/502.jpg",
+    "year": 2024,
+    "youTubeTrailerId": "redacted-506",
+    "studio": "redacted-507",
+    "qualityProfileId": 0,
+    "movieFileId": 0,
+    "monitored": false,
+    "minimumAvailability": "tba",
+    "isAvailable": true,
+    "folderName": "",
+    "runtime": 133,
+    "cleanTitle": "redacted-282",
+    "imdbId": "tt5040012",
+    "tmdbId": 426063,
+    "titleSlug": "redacted-508",
+    "folder": "redacted-509",
+    "certification": "R",
+    "genres": [
+      "redacted-221",
+      "redacted-290"
+    ],
+    "keywords": [
+      "redacted-510",
+      "redacted-511",
+      "redacted-61",
+      "redacted-512",
+      "redacted-513",
+      "redacted-514",
+      "redacted-297",
+      "redacted-515",
+      "redacted-516",
+      "redacted-517",
+      "redacted-301",
+      "redacted-302",
+      "redacted-303",
+      "redacted-304",
+      "redacted-518",
+      "redacted-519",
+      "redacted-520",
+      "redacted-521",
+      "redacted-522",
+      "redacted-523",
+      "redacted-524",
+      "redacted-392",
+      "redacted-525",
+      "redacted-321",
+      "redacted-526"
+    ],
+    "tags": [],
+    "added": "0001-01-01T00:00:00Z",
+    "ratings": {
+      "imdb": {
+        "votes": 284880,
+        "value": 7.1,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 4226,
+        "value": 6.7,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 78,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 17297,
+        "value": 7.03856,
+        "type": "user"
+      }
+    },
+    "popularity": 17.1705
+  },
+  {
+    "title": "redacted-280",
+    "originalTitle": "redacted-281",
+    "originalLanguage": {
+      "id": 4,
+      "name": "German"
+    },
+    "alternateTitles": [
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-527",
+        "id": 1
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-528",
+        "id": 2
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-529",
+        "id": 3
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-530",
+        "id": 4
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-531",
+        "id": 5
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-532",
+        "id": 6
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-533",
+        "id": 7
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-534",
+        "id": 8
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-535",
+        "id": 9
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-536",
+        "id": 10
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-537",
+        "id": 11
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-538",
+        "id": 12
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-539",
+        "id": 13
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-540",
+        "id": 14
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-541",
+        "id": 15
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-542",
+        "id": 16
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-543",
+        "id": 17
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-544",
+        "id": 18
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-545",
+        "id": 19
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-546",
+        "id": 20
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-547",
+        "id": 21
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-548",
+        "id": 22
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-549",
+        "id": 23
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-550",
+        "id": 24
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-551",
+        "id": 25
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-552",
+        "id": 26
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-553",
+        "id": 27
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-554",
+        "id": 28
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-555",
+        "id": 29
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-498",
+        "id": 30
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-556",
+        "id": 31
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-557",
+        "id": 32
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-558",
+        "id": 33
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 1,
+        "title": "redacted-559",
+        "id": 34
+      }
+    ],
+    "secondaryYearSourceId": 0,
+    "sortTitle": "redacted-282",
+    "status": "released",
+    "overview": "redacted-283",
+    "inCinemas": "1922-02-16T00:00:00Z",
+    "physicalRelease": "1995-08-12T00:00:00Z",
+    "digitalRelease": "1962-09-24T00:00:00Z",
+    "releaseDate": "1922-02-16T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "url": "/MediaCover/1/poster.jpg?h=380b3ecf76b905e00dc9",
+        "remoteUrl": "https://redacted.invalid/284.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "url": "/MediaCover/1/fanart.jpg?h=9d13724fafb441cb6ab0",
+        "remoteUrl": "https://redacted.invalid/285.jpg"
+      }
+    ],
+    "website": "",
+    "remotePoster": "https://redacted.invalid/284.jpg",
+    "year": 1922,
+    "youTubeTrailerId": "redacted-286",
+    "studio": "redacted-287",
+    "path": "/redacted/288",
+    "qualityProfileId": 4,
+    "movieFileId": 1,
+    "monitored": true,
+    "minimumAvailability": "announced",
+    "isAvailable": true,
+    "folderName": "/redacted/288",
+    "runtime": 94,
+    "cleanTitle": "redacted-282",
+    "imdbId": "tt0013442",
+    "tmdbId": 653,
+    "titleSlug": "redacted-289",
+    "folder": "redacted-560",
+    "certification": "NR",
+    "genres": [
+      "redacted-221",
+      "redacted-290"
+    ],
+    "keywords": [
+      "redacted-291",
+      "redacted-61",
+      "redacted-62",
+      "redacted-292",
+      "redacted-293",
+      "redacted-294",
+      "redacted-295",
+      "redacted-296",
+      "redacted-297",
+      "redacted-259",
+      "redacted-261",
+      "redacted-298",
+      "redacted-299",
+      "redacted-300",
+      "redacted-301",
+      "redacted-302",
+      "redacted-303",
+      "redacted-304",
+      "redacted-229",
+      "redacted-305",
+      "redacted-232",
+      "redacted-306",
+      "redacted-282",
+      "redacted-307",
+      "redacted-308",
+      "redacted-309",
+      "redacted-310",
+      "redacted-311",
+      "redacted-312",
+      "redacted-313",
+      "redacted-314",
+      "redacted-315",
+      "redacted-316",
+      "redacted-70",
+      "redacted-317",
+      "redacted-318",
+      "redacted-319",
+      "redacted-320",
+      "redacted-321",
+      "redacted-322",
+      "redacted-323"
+    ],
+    "tags": [],
+    "added": "2026-12-04T21:59:21Z",
+    "ratings": {
+      "imdb": {
+        "votes": 125494,
+        "value": 7.8,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 2604,
+        "value": 7.638,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 3173,
+        "value": 7.39269,
+        "type": "user"
+      }
+    },
+    "movieFile": {
+      "movieId": 1,
+      "relativePath": "redacted-326",
+      "path": "/redacted/325.mkv",
+      "size": 5151645,
+      "dateAdded": "2026-12-04T21:59:32Z",
+      "sceneName": "redacted-277",
+      "releaseGroup": "redacted-210",
+      "edition": "",
+      "languages": [
+        {
+          "id": 4,
+          "name": "German"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 20,
+          "name": "Bluray-480p",
+          "source": "bluray",
+          "resolution": 480,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "indexerFlags": 0,
+      "mediaInfo": {
+        "audioBitrate": 0,
+        "audioChannels": 1,
+        "audioCodec": "AAC",
+        "audioLanguages": "und",
+        "audioStreamCount": 1,
+        "videoBitDepth": 8,
+        "videoBitrate": 0,
+        "videoCodec": "x264",
+        "videoFps": 10,
+        "videoDynamicRange": "",
+        "videoDynamicRangeType": "",
+        "resolution": "160x120",
+        "runTime": "11:40",
+        "scanType": "Progressive",
+        "subtitles": "",
+        "audioStreams": [
+          {
+            "codec": "redacted-561",
+            "profile": "redacted-562",
+            "bitrate": 0,
+            "channels": 1,
+            "channelPositions": "redacted-563",
+            "language": "und"
+          }
+        ],
+        "subtitleStreams": []
+      },
+      "originalFilePath": "redacted-324",
+      "qualityCutoffNotMet": false,
+      "id": 1
+    },
+    "popularity": 6.3831,
+    "lastSearchTime": "2026-12-04T21:59:24Z",
+    "id": 1
+  },
+  {
+    "title": "redacted-564",
+    "originalTitle": "redacted-565",
+    "originalLanguage": {
+      "id": 4,
+      "name": "German"
+    },
+    "alternateTitles": [
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 0,
+        "title": "redacted-566"
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 0,
+        "title": "redacted-567"
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 0,
+        "title": "redacted-280"
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 0,
+        "title": "redacted-568"
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 0,
+        "title": "redacted-569"
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 0,
+        "title": "redacted-547"
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 0,
+        "title": "redacted-570"
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 0,
+        "title": "redacted-571"
+      }
+    ],
+    "secondaryYearSourceId": 0,
+    "sortTitle": "redacted-572",
+    "status": "released",
+    "overview": "redacted-573",
+    "inCinemas": "1979-01-17T00:00:00Z",
+    "physicalRelease": "1994-06-01T00:00:00Z",
+    "digitalRelease": "2010-08-01T00:00:00Z",
+    "releaseDate": "1979-01-17T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "url": "/redacted/574.jpg",
+        "remoteUrl": "https://redacted.invalid/575.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "url": "/redacted/576.jpg",
+        "remoteUrl": "https://redacted.invalid/577.jpg"
+      }
+    ],
+    "website": "",
+    "remotePoster": "https://redacted.invalid/575.jpg",
+    "year": 1979,
+    "youTubeTrailerId": "redacted-578",
+    "studio": "redacted-579",
+    "qualityProfileId": 0,
+    "movieFileId": 0,
+    "monitored": false,
+    "minimumAvailability": "tba",
+    "isAvailable": true,
+    "folderName": "",
+    "runtime": 107,
+    "cleanTitle": "redacted-580",
+    "imdbId": "tt0079641",
+    "tmdbId": 6404,
+    "titleSlug": "redacted-581",
+    "folder": "redacted-582",
+    "certification": "PG",
+    "genres": [
+      "redacted-251",
+      "redacted-221"
+    ],
+    "keywords": [
+      "redacted-61",
+      "redacted-583",
+      "redacted-584",
+      "redacted-293",
+      "redacted-294",
+      "redacted-585",
+      "redacted-586",
+      "redacted-297",
+      "redacted-515",
+      "redacted-261",
+      "redacted-301",
+      "redacted-302",
+      "redacted-303",
+      "redacted-587",
+      "redacted-230",
+      "redacted-588",
+      "redacted-522",
+      "redacted-524",
+      "redacted-589",
+      "redacted-590",
+      "redacted-320",
+      "redacted-321"
+    ],
+    "tags": [],
+    "added": "0001-01-01T00:00:00Z",
+    "ratings": {
+      "imdb": {
+        "votes": 50364,
+        "value": 7.3,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 1161,
+        "value": 7.287,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 79,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 93,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 1058,
+        "value": 7.14745,
+        "type": "user"
+      }
+    },
+    "popularity": 4.075
+  },
+  {
+    "title": "redacted-280",
+    "originalTitle": "redacted-280",
+    "originalLanguage": {
+      "id": 18,
+      "name": "Portuguese"
+    },
+    "alternateTitles": [],
+    "secondaryYearSourceId": 0,
+    "sortTitle": "redacted-282",
+    "status": "announced",
+    "overview": "redacted-591",
+    "images": [
+      {
+        "coverType": "poster",
+        "url": "/redacted/592.jpg",
+        "remoteUrl": "https://redacted.invalid/593.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "url": "/redacted/594.jpg",
+        "remoteUrl": "https://redacted.invalid/595.jpg"
+      }
+    ],
+    "website": "",
+    "remotePoster": "https://redacted.invalid/593.jpg",
+    "year": 2025,
+    "youTubeTrailerId": "redacted-596",
+    "studio": "redacted-597",
+    "qualityProfileId": 0,
+    "movieFileId": 0,
+    "monitored": false,
+    "minimumAvailability": "tba",
+    "isAvailable": true,
+    "folderName": "",
+    "runtime": 88,
+    "cleanTitle": "redacted-282",
+    "imdbId": "tt38515175",
+    "tmdbId": 1528448,
+    "titleSlug": "redacted-598",
+    "folder": "redacted-599",
+    "genres": [
+      "redacted-221",
+      "redacted-251"
+    ],
+    "keywords": [
+      "redacted-600",
+      "redacted-321"
+    ],
+    "tags": [],
+    "added": "0001-01-01T00:00:00Z",
+    "ratings": {
+      "imdb": {
+        "votes": 8,
+        "value": 7.2,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 1,
+        "value": 1,
+        "type": "user"
+      }
+    },
+    "popularity": 1.5723
+  }
+]
