@@ -1,0 +1,14 @@
+[
+  {
+    "propertyName": "TmdbId",
+    "errorMessage": "redacted-3",
+    "attemptedValue": 653,
+    "severity": "error",
+    "errorCode": "MovieExistsValidator",
+    "formattedMessageArguments": [],
+    "formattedMessagePlaceholderValues": {
+      "propertyName": "redacted-4",
+      "propertyValue": 653
+    }
+  }
+]

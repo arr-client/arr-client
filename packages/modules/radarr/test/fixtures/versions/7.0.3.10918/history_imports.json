@@ -1,0 +1,483 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "date",
+  "sortDirection": "descending",
+  "totalRecords": 3,
+  "records": [
+    {
+      "movieId": 7,
+      "sourceTitle": "redacted-205",
+      "languages": [
+        {
+          "id": 1,
+          "name": "English"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 20,
+          "name": "Bluray-480p",
+          "source": "bluray",
+          "resolution": 480,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [
+        {
+          "id": 1,
+          "name": "redacted-45"
+        }
+      ],
+      "customFormatScore": 10,
+      "qualityCutoffNotMet": true,
+      "date": "2026-12-04T22:00:17Z",
+      "downloadId": "ABCDEF0000000000000000000000000000000001",
+      "eventType": "downloadFolderImported",
+      "data": {
+        "fileId": "3",
+        "droppedPath": "/redacted/206.mkv",
+        "importedPath": "/redacted/207.mkv",
+        "downloadClient": "redacted-208",
+        "downloadClientName": "redacted-209",
+        "releaseGroup": "redacted-210",
+        "customFormatScore": "0",
+        "size": "5151645",
+        "indexerFlags": "0"
+      },
+      "movie": {
+        "title": "redacted-211",
+        "originalTitle": "redacted-211",
+        "originalLanguage": {
+          "id": 1,
+          "name": "English"
+        },
+        "alternateTitles": [],
+        "secondaryYearSourceId": 0,
+        "sortTitle": "redacted-212",
+        "status": "released",
+        "overview": "redacted-213",
+        "inCinemas": "1968-10-04T00:00:00Z",
+        "physicalRelease": "1978-10-24T00:00:00Z",
+        "digitalRelease": "2008-02-19T00:00:00Z",
+        "releaseDate": "1968-10-04T00:00:00Z",
+        "images": [
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://redacted.invalid/214.jpg"
+          },
+          {
+            "coverType": "fanart",
+            "remoteUrl": "https://redacted.invalid/215.jpg"
+          }
+        ],
+        "website": "",
+        "year": 1968,
+        "youTubeTrailerId": "redacted-216",
+        "studio": "redacted-217",
+        "path": "/redacted/218",
+        "qualityProfileId": 4,
+        "movieFileId": 0,
+        "monitored": true,
+        "minimumAvailability": "announced",
+        "isAvailable": true,
+        "folderName": "/redacted/218",
+        "runtime": 96,
+        "cleanTitle": "redacted-219",
+        "imdbId": "tt0063350",
+        "tmdbId": 10331,
+        "titleSlug": "redacted-220",
+        "certification": "NR",
+        "genres": [
+          "redacted-221",
+          "redacted-19"
+        ],
+        "keywords": [
+          "redacted-222",
+          "redacted-223",
+          "redacted-62",
+          "redacted-224",
+          "redacted-225",
+          "redacted-226",
+          "redacted-227",
+          "redacted-228",
+          "redacted-229",
+          "redacted-230",
+          "redacted-231",
+          "redacted-232",
+          "redacted-233",
+          "redacted-234",
+          "redacted-235",
+          "redacted-236",
+          "redacted-237"
+        ],
+        "tags": [
+          1,
+          2
+        ],
+        "added": "2026-12-04T21:59:21Z",
+        "ratings": {
+          "imdb": {
+            "votes": 153670,
+            "value": 7.8,
+            "type": "user"
+          },
+          "tmdb": {
+            "votes": 2884,
+            "value": 7.601,
+            "type": "user"
+          },
+          "metacritic": {
+            "votes": 0,
+            "value": 89,
+            "type": "user"
+          },
+          "rottenTomatoes": {
+            "votes": 0,
+            "value": 95,
+            "type": "user"
+          },
+          "trakt": {
+            "votes": 3904,
+            "value": 7.58069,
+            "type": "user"
+          }
+        },
+        "collection": {
+          "title": "redacted-238",
+          "tmdbId": 261590
+        },
+        "popularity": 11.1234,
+        "lastSearchTime": "2026-12-04T22:00:10Z",
+        "id": 7
+      },
+      "id": 12
+    },
+    {
+      "movieId": 2,
+      "sourceTitle": "redacted-239",
+      "languages": [
+        {
+          "id": 4,
+          "name": "German"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 1,
+          "name": "SDTV",
+          "source": "tv",
+          "resolution": 480,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [
+        {
+          "id": 1,
+          "name": "redacted-45"
+        }
+      ],
+      "customFormatScore": 10,
+      "qualityCutoffNotMet": true,
+      "date": "2026-12-04T21:59:32Z",
+      "downloadId": "ABCDEF0000000000000000000000000000000002",
+      "eventType": "downloadFolderImported",
+      "data": {
+        "fileId": "2",
+        "droppedPath": "/redacted/240.mkv",
+        "importedPath": "/redacted/241.mkv",
+        "downloadClient": "redacted-208",
+        "downloadClientName": "redacted-209",
+        "releaseGroup": "redacted-210",
+        "customFormatScore": "0",
+        "size": "5151645",
+        "indexerFlags": "0"
+      },
+      "movie": {
+        "title": "redacted-242",
+        "originalTitle": "redacted-242",
+        "originalLanguage": {
+          "id": 4,
+          "name": "German"
+        },
+        "alternateTitles": [],
+        "secondaryYear": 2010,
+        "secondaryYearSourceId": 0,
+        "sortTitle": "redacted-243",
+        "status": "released",
+        "overview": "redacted-244",
+        "inCinemas": "1927-01-10T00:00:00Z",
+        "physicalRelease": "1984-10-13T00:00:00Z",
+        "digitalRelease": "2010-09-10T00:00:00Z",
+        "releaseDate": "1927-01-10T00:00:00Z",
+        "images": [
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://redacted.invalid/245.jpg"
+          },
+          {
+            "coverType": "fanart",
+            "remoteUrl": "https://redacted.invalid/246.jpg"
+          }
+        ],
+        "website": "",
+        "year": 1927,
+        "youTubeTrailerId": "redacted-247",
+        "studio": "redacted-248",
+        "path": "/redacted/249",
+        "qualityProfileId": 4,
+        "movieFileId": 2,
+        "monitored": true,
+        "minimumAvailability": "announced",
+        "isAvailable": true,
+        "folderName": "/redacted/249",
+        "runtime": 148,
+        "cleanTitle": "redacted-243",
+        "imdbId": "tt0017136",
+        "tmdbId": 19,
+        "titleSlug": "redacted-250",
+        "certification": "NR",
+        "genres": [
+          "redacted-251",
+          "redacted-19"
+        ],
+        "keywords": [
+          "redacted-61",
+          "redacted-62",
+          "redacted-252",
+          "redacted-253",
+          "redacted-254",
+          "redacted-255",
+          "redacted-256",
+          "redacted-257",
+          "redacted-258",
+          "redacted-259",
+          "redacted-260",
+          "redacted-261",
+          "redacted-262",
+          "redacted-263",
+          "redacted-264",
+          "redacted-265",
+          "redacted-266",
+          "redacted-243",
+          "redacted-267",
+          "redacted-268",
+          "redacted-269",
+          "redacted-270",
+          "redacted-271",
+          "redacted-272",
+          "redacted-70",
+          "redacted-273",
+          "redacted-274",
+          "redacted-275",
+          "redacted-276"
+        ],
+        "tags": [
+          1
+        ],
+        "added": "2026-12-04T21:59:21Z",
+        "ratings": {
+          "imdb": {
+            "votes": 204208,
+            "value": 8.2,
+            "type": "user"
+          },
+          "tmdb": {
+            "votes": 3275,
+            "value": 8.085,
+            "type": "user"
+          },
+          "metacritic": {
+            "votes": 0,
+            "value": 98,
+            "type": "user"
+          },
+          "rottenTomatoes": {
+            "votes": 0,
+            "value": 97,
+            "type": "user"
+          },
+          "trakt": {
+            "votes": 3537,
+            "value": 7.94854,
+            "type": "user"
+          }
+        },
+        "popularity": 6.3368,
+        "lastSearchTime": "2026-12-04T21:59:27Z",
+        "id": 2
+      },
+      "id": 5
+    },
+    {
+      "movieId": 1,
+      "sourceTitle": "redacted-277",
+      "languages": [
+        {
+          "id": 4,
+          "name": "German"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 20,
+          "name": "Bluray-480p",
+          "source": "bluray",
+          "resolution": 480,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [
+        {
+          "id": 1,
+          "name": "redacted-45"
+        }
+      ],
+      "customFormatScore": 10,
+      "qualityCutoffNotMet": true,
+      "date": "2026-12-04T21:59:32Z",
+      "downloadId": "ABCDEF0000000000000000000000000000000003",
+      "eventType": "downloadFolderImported",
+      "data": {
+        "fileId": "1",
+        "droppedPath": "/redacted/278.mkv",
+        "importedPath": "/redacted/279.mkv",
+        "downloadClient": "redacted-208",
+        "downloadClientName": "redacted-209",
+        "releaseGroup": "redacted-210",
+        "customFormatScore": "0",
+        "size": "5151645",
+        "indexerFlags": "0"
+      },
+      "movie": {
+        "title": "redacted-280",
+        "originalTitle": "redacted-281",
+        "originalLanguage": {
+          "id": 4,
+          "name": "German"
+        },
+        "alternateTitles": [],
+        "secondaryYearSourceId": 0,
+        "sortTitle": "redacted-282",
+        "status": "released",
+        "overview": "redacted-283",
+        "inCinemas": "1922-02-16T00:00:00Z",
+        "physicalRelease": "1995-08-12T00:00:00Z",
+        "digitalRelease": "1962-09-24T00:00:00Z",
+        "releaseDate": "1922-02-16T00:00:00Z",
+        "images": [
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://redacted.invalid/284.jpg"
+          },
+          {
+            "coverType": "fanart",
+            "remoteUrl": "https://redacted.invalid/285.jpg"
+          }
+        ],
+        "website": "",
+        "year": 1922,
+        "youTubeTrailerId": "redacted-286",
+        "studio": "redacted-287",
+        "path": "/redacted/288",
+        "qualityProfileId": 4,
+        "movieFileId": 1,
+        "monitored": true,
+        "minimumAvailability": "announced",
+        "isAvailable": true,
+        "folderName": "/redacted/288",
+        "runtime": 94,
+        "cleanTitle": "redacted-282",
+        "imdbId": "tt0013442",
+        "tmdbId": 653,
+        "titleSlug": "redacted-289",
+        "certification": "NR",
+        "genres": [
+          "redacted-221",
+          "redacted-290"
+        ],
+        "keywords": [
+          "redacted-291",
+          "redacted-61",
+          "redacted-62",
+          "redacted-292",
+          "redacted-293",
+          "redacted-294",
+          "redacted-295",
+          "redacted-296",
+          "redacted-297",
+          "redacted-259",
+          "redacted-261",
+          "redacted-298",
+          "redacted-299",
+          "redacted-300",
+          "redacted-301",
+          "redacted-302",
+          "redacted-303",
+          "redacted-304",
+          "redacted-229",
+          "redacted-305",
+          "redacted-232",
+          "redacted-306",
+          "redacted-282",
+          "redacted-307",
+          "redacted-308",
+          "redacted-309",
+          "redacted-310",
+          "redacted-311",
+          "redacted-312",
+          "redacted-313",
+          "redacted-314",
+          "redacted-315",
+          "redacted-316",
+          "redacted-70",
+          "redacted-317",
+          "redacted-318",
+          "redacted-319",
+          "redacted-320",
+          "redacted-321",
+          "redacted-322",
+          "redacted-323"
+        ],
+        "tags": [],
+        "added": "2026-12-04T21:59:21Z",
+        "ratings": {
+          "imdb": {
+            "votes": 125494,
+            "value": 7.8,
+            "type": "user"
+          },
+          "tmdb": {
+            "votes": 2604,
+            "value": 7.638,
+            "type": "user"
+          },
+          "trakt": {
+            "votes": 3173,
+            "value": 7.39269,
+            "type": "user"
+          }
+        },
+        "popularity": 6.3831,
+        "lastSearchTime": "2026-12-04T21:59:24Z",
+        "id": 1
+      },
+      "id": 4
+    }
+  ]
+}

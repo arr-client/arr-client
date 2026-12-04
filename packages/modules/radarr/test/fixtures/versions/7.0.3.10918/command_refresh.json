@@ -1,0 +1,33 @@
+{
+  "name": "RefreshMovie",
+  "commandName": "Refresh Movie",
+  "message": "redacted-147",
+  "body": {
+    "movieIds": [
+      1
+    ],
+    "isNewMovie": false,
+    "sendUpdatesToClient": true,
+    "updateScheduledTask": false,
+    "isLongRunning": true,
+    "completionMessage": "redacted-147",
+    "requiresDiskAccess": false,
+    "isExclusive": false,
+    "isTypeExclusive": false,
+    "name": "RefreshMovie",
+    "trigger": "manual",
+    "suppressMessages": false
+  },
+  "priority": "normal",
+  "status": "completed",
+  "result": "successful",
+  "queued": "2026-12-04T22:01:49Z",
+  "started": "2026-12-04T22:01:49Z",
+  "ended": "2026-12-04T22:01:49Z",
+  "duration": "00:00:00.1441162",
+  "trigger": "manual",
+  "stateChangeTime": "2026-12-04T22:01:49Z",
+  "sendUpdatesToClient": true,
+  "updateScheduledTask": false,
+  "id": 29
+}

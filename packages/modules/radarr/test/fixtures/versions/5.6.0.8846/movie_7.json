@@ -1,0 +1,151 @@
+{
+  "title": "redacted-170",
+  "originalTitle": "redacted-170",
+  "originalLanguage": {
+    "id": 1,
+    "name": "English"
+  },
+  "alternateTitles": [
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 7,
+      "title": "redacted-404",
+      "id": 93
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 7,
+      "title": "redacted-405",
+      "id": 94
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 7,
+      "title": "redacted-406",
+      "id": 95
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 7,
+      "title": "redacted-407",
+      "id": 96
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 7,
+      "title": "redacted-408",
+      "id": 97
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 7,
+      "title": "redacted-409",
+      "id": 98
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 7,
+      "title": "redacted-410",
+      "id": 99
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 7,
+      "title": "redacted-411",
+      "id": 100
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 7,
+      "title": "redacted-412",
+      "id": 101
+    },
+    {
+      "sourceType": "tmdb",
+      "movieMetadataId": 7,
+      "title": "redacted-413",
+      "id": 102
+    }
+  ],
+  "secondaryYearSourceId": 0,
+  "sortTitle": "redacted-171",
+  "sizeOnDisk": 0,
+  "status": "released",
+  "overview": "redacted-172",
+  "inCinemas": "1968-10-04T00:00:00Z",
+  "physicalRelease": "1978-10-24T00:00:00Z",
+  "digitalRelease": "2008-02-19T00:00:00Z",
+  "images": [
+    {
+      "coverType": "poster",
+      "url": "/MediaCover/7/poster.jpg?lastWrite=639320180005324829",
+      "remoteUrl": "https://redacted.invalid/173.jpg"
+    },
+    {
+      "coverType": "fanart",
+      "url": "/MediaCover/7/fanart.jpg?lastWrite=639320180008104848",
+      "remoteUrl": "https://redacted.invalid/174.jpg"
+    }
+  ],
+  "website": "",
+  "year": 1968,
+  "youTubeTrailerId": "redacted-175",
+  "studio": "redacted-176",
+  "path": "/redacted/177",
+  "qualityProfileId": 4,
+  "hasFile": false,
+  "movieFileId": 0,
+  "monitored": true,
+  "minimumAvailability": "announced",
+  "isAvailable": true,
+  "folderName": "/redacted/177",
+  "runtime": 96,
+  "cleanTitle": "redacted-178",
+  "imdbId": "tt0063350",
+  "tmdbId": 10331,
+  "titleSlug": "redacted-179",
+  "rootFolderPath": "/redacted/16",
+  "certification": "NR",
+  "genres": [
+    "redacted-180",
+    "redacted-19"
+  ],
+  "tags": [
+    1,
+    2
+  ],
+  "added": "2026-12-04T21:53:19Z",
+  "ratings": {
+    "imdb": {
+      "votes": 153670,
+      "value": 7.8,
+      "type": "user"
+    },
+    "tmdb": {
+      "votes": 2884,
+      "value": 7.601,
+      "type": "user"
+    },
+    "metacritic": {
+      "votes": 0,
+      "value": 89,
+      "type": "user"
+    },
+    "rottenTomatoes": {
+      "votes": 0,
+      "value": 95,
+      "type": "user"
+    }
+  },
+  "collection": {
+    "title": "redacted-181",
+    "tmdbId": 261590
+  },
+  "popularity": 11.1234,
+  "statistics": {
+    "movieFileCount": 0,
+    "sizeOnDisk": 0,
+    "releaseGroups": []
+  },
+  "id": 7
+}

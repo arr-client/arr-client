@@ -1,0 +1,143 @@
+[
+  {
+    "movieId": 7,
+    "sourceTitle": "/redacted/166.mkv",
+    "languages": [
+      {
+        "id": 1,
+        "name": "English"
+      }
+    ],
+    "quality": {
+      "quality": {
+        "id": 20,
+        "name": "Bluray-480p",
+        "source": "bluray",
+        "resolution": 480,
+        "modifier": "none"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityCutoffNotMet": true,
+    "date": "2026-12-04T21:56:56Z",
+    "eventType": "movieFileDeleted",
+    "data": {
+      "reason": "Manual",
+      "releaseGroup": "redacted-169",
+      "size": "5151645",
+      "indexerFlags": "0"
+    },
+    "id": 14
+  },
+  {
+    "movieId": 7,
+    "sourceTitle": "redacted-164",
+    "languages": [
+      {
+        "id": 1,
+        "name": "English"
+      }
+    ],
+    "quality": {
+      "quality": {
+        "id": 20,
+        "name": "Bluray-480p",
+        "source": "bluray",
+        "resolution": 480,
+        "modifier": "none"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [
+      {
+        "id": 1,
+        "name": "redacted-24"
+      }
+    ],
+    "customFormatScore": 10,
+    "qualityCutoffNotMet": true,
+    "date": "2026-12-04T21:56:12Z",
+    "downloadId": "ABCDEF0000000000000000000000000000000001",
+    "eventType": "downloadFolderImported",
+    "data": {
+      "fileId": "3",
+      "droppedPath": "/redacted/165.mkv",
+      "importedPath": "/redacted/166.mkv",
+      "downloadClient": "redacted-167",
+      "downloadClientName": "redacted-168",
+      "releaseGroup": "redacted-169",
+      "customFormatScore": "0",
+      "size": "5151645",
+      "indexerFlags": "0"
+    },
+    "id": 13
+  },
+  {
+    "movieId": 7,
+    "sourceTitle": "redacted-164",
+    "languages": [
+      {
+        "id": 1,
+        "name": "English"
+      }
+    ],
+    "quality": {
+      "quality": {
+        "id": 7,
+        "name": "Bluray-1080p",
+        "source": "bluray",
+        "resolution": 1080,
+        "modifier": "none"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [
+      {
+        "id": 1,
+        "name": "redacted-24"
+      }
+    ],
+    "customFormatScore": 10,
+    "qualityCutoffNotMet": false,
+    "date": "2026-12-04T21:54:42Z",
+    "downloadId": "ABCDEF0000000000000000000000000000000001",
+    "eventType": "grabbed",
+    "data": {
+      "indexer": "redacted-25",
+      "nzbInfoUrl": null,
+      "releaseGroup": "redacted-169",
+      "age": "16",
+      "ageHours": "393.9119443633611",
+      "ageMinutes": "23634.716661918334",
+      "publishedDate": "2026-11-18T12:00:00Z",
+      "downloadClient": "redacted-167",
+      "downloadClientName": "redacted-168",
+      "size": "4194304000",
+      "downloadUrl": "http://redacted.invalid/214.torrent",
+      "guid": "redacted-215",
+      "tmdbId": "0",
+      "protocol": "2",
+      "customFormatScore": "0",
+      "movieMatchType": "Title",
+      "releaseSource": "InteractiveSearch",
+      "indexerFlags": "0",
+      "indexerId": "1",
+      "torrentInfoHash": "ABCDEF0000000000000000000000000000000001"
+    },
+    "id": 9
+  }
+]

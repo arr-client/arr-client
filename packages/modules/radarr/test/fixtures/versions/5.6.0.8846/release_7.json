@@ -1,0 +1,813 @@
+[
+  {
+    "guid": "redacted-215",
+    "quality": {
+      "quality": {
+        "id": 7,
+        "name": "Bluray-1080p",
+        "source": "bluray",
+        "resolution": 1080,
+        "modifier": "none"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [
+      {
+        "id": 1,
+        "name": "redacted-24"
+      }
+    ],
+    "customFormatScore": 10,
+    "qualityWeight": 1801,
+    "age": 16,
+    "ageHours": 393.9711682813611,
+    "ageMinutes": 23638.270096883334,
+    "size": 4194304000,
+    "indexerId": 1,
+    "indexer": "redacted-25",
+    "releaseGroup": "redacted-169",
+    "releaseHash": "",
+    "title": "redacted-164",
+    "sceneSource": false,
+    "movieTitles": [
+      "redacted-170"
+    ],
+    "languages": [
+      {
+        "id": 1,
+        "name": "English"
+      }
+    ],
+    "mappedMovieId": 7,
+    "approved": true,
+    "temporarilyRejected": false,
+    "rejected": false,
+    "tmdbId": 0,
+    "imdbId": 0,
+    "rejections": [],
+    "publishDate": "2026-11-18T12:00:00Z",
+    "downloadUrl": "http://redacted.invalid/214.torrent",
+    "downloadAllowed": true,
+    "releaseWeight": 0,
+    "edition": "",
+    "magnetUrl": "",
+    "infoHash": "",
+    "seeders": 23,
+    "leechers": 2,
+    "protocol": "torrent",
+    "indexerFlags": []
+  },
+  {
+    "guid": "redacted-230",
+    "quality": {
+      "quality": {
+        "id": 7,
+        "name": "Bluray-1080p",
+        "source": "bluray",
+        "resolution": 1080,
+        "modifier": "none"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityWeight": 1801,
+    "age": 3,
+    "ageHours": 81.97116828486111,
+    "ageMinutes": 4918.270097093333,
+    "size": 6291456000,
+    "indexerId": 1,
+    "indexer": "redacted-25",
+    "releaseGroup": "redacted-169",
+    "releaseHash": "",
+    "title": "redacted-195",
+    "sceneSource": false,
+    "movieTitles": [
+      "redacted-198"
+    ],
+    "languages": [
+      {
+        "id": 0,
+        "name": "Unknown"
+      }
+    ],
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "tmdbId": 0,
+    "imdbId": 0,
+    "rejections": [
+      "redacted-501"
+    ],
+    "publishDate": "2026-12-01T12:00:00Z",
+    "downloadUrl": "http://redacted.invalid/229.torrent",
+    "downloadAllowed": false,
+    "releaseWeight": 1,
+    "edition": "",
+    "magnetUrl": "",
+    "infoHash": "",
+    "seeders": 10,
+    "leechers": 2,
+    "protocol": "torrent",
+    "indexerFlags": []
+  },
+  {
+    "guid": "redacted-228",
+    "quality": {
+      "quality": {
+        "id": 4,
+        "name": "HDTV-720p",
+        "source": "tv",
+        "resolution": 720,
+        "modifier": "none"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityWeight": 1301,
+    "age": 4,
+    "ageHours": 105.97116828625,
+    "ageMinutes": 6358.270097176666,
+    "size": 3145728000,
+    "indexerId": 1,
+    "indexer": "redacted-25",
+    "releaseGroup": "redacted-169",
+    "releaseHash": "",
+    "title": "redacted-182",
+    "sceneSource": false,
+    "movieTitles": [
+      "redacted-185"
+    ],
+    "languages": [
+      {
+        "id": 0,
+        "name": "Unknown"
+      }
+    ],
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "tmdbId": 0,
+    "imdbId": 0,
+    "rejections": [
+      "redacted-501"
+    ],
+    "publishDate": "2026-11-30T12:00:00Z",
+    "downloadUrl": "http://redacted.invalid/227.torrent",
+    "downloadAllowed": false,
+    "releaseWeight": 2,
+    "edition": "",
+    "magnetUrl": "",
+    "infoHash": "",
+    "seeders": 11,
+    "leechers": 2,
+    "protocol": "torrent",
+    "indexerFlags": []
+  },
+  {
+    "guid": "redacted-226",
+    "quality": {
+      "quality": {
+        "id": 7,
+        "name": "Bluray-1080p",
+        "source": "bluray",
+        "resolution": 1080,
+        "modifier": "none"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityWeight": 1801,
+    "age": 5,
+    "ageHours": 129.97116828669445,
+    "ageMinutes": 7798.2700972033335,
+    "size": 5242880000,
+    "indexerId": 1,
+    "indexer": "redacted-25",
+    "releaseGroup": "redacted-169",
+    "releaseHash": "",
+    "title": "redacted-224",
+    "sceneSource": false,
+    "movieTitles": [
+      "redacted-254"
+    ],
+    "languages": [
+      {
+        "id": 0,
+        "name": "Unknown"
+      }
+    ],
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "tmdbId": 0,
+    "imdbId": 0,
+    "rejections": [
+      "redacted-501"
+    ],
+    "publishDate": "2026-11-29T12:00:00Z",
+    "downloadUrl": "http://redacted.invalid/225.torrent",
+    "downloadAllowed": false,
+    "releaseWeight": 3,
+    "edition": "",
+    "magnetUrl": "",
+    "infoHash": "",
+    "seeders": 12,
+    "leechers": 2,
+    "protocol": "torrent",
+    "indexerFlags": []
+  },
+  {
+    "guid": "redacted-223",
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "WEBDL-1080p",
+        "source": "webdl",
+        "resolution": 1080,
+        "modifier": "none"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityWeight": 1701,
+    "age": 6,
+    "ageHours": 153.97116828727778,
+    "ageMinutes": 9238.270097236667,
+    "size": 5767168000,
+    "indexerId": 1,
+    "indexer": "redacted-25",
+    "releaseGroup": "redacted-169",
+    "releaseHash": "",
+    "title": "redacted-23",
+    "sceneSource": false,
+    "movieTitles": [
+      "redacted-27"
+    ],
+    "languages": [
+      {
+        "id": 0,
+        "name": "Unknown"
+      }
+    ],
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "tmdbId": 0,
+    "imdbId": 0,
+    "rejections": [
+      "redacted-501"
+    ],
+    "publishDate": "2026-11-28T12:00:00Z",
+    "downloadUrl": "http://redacted.invalid/222.torrent",
+    "downloadAllowed": false,
+    "releaseWeight": 4,
+    "edition": "",
+    "magnetUrl": "",
+    "infoHash": "",
+    "seeders": 13,
+    "leechers": 2,
+    "protocol": "torrent",
+    "indexerFlags": []
+  },
+  {
+    "guid": "redacted-221",
+    "quality": {
+      "quality": {
+        "id": 6,
+        "name": "Bluray-720p",
+        "source": "bluray",
+        "resolution": 720,
+        "modifier": "none"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityWeight": 1501,
+    "age": 7,
+    "ageHours": 177.97116828772224,
+    "ageMinutes": 10678.270097265,
+    "size": 3670016000,
+    "indexerId": 1,
+    "indexer": "redacted-25",
+    "releaseGroup": "redacted-169",
+    "releaseHash": "",
+    "title": "redacted-219",
+    "sceneSource": false,
+    "movieTitles": [
+      "redacted-231"
+    ],
+    "languages": [
+      {
+        "id": 0,
+        "name": "Unknown"
+      }
+    ],
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "tmdbId": 0,
+    "imdbId": 0,
+    "rejections": [
+      "redacted-501"
+    ],
+    "publishDate": "2026-11-27T12:00:00Z",
+    "downloadUrl": "http://redacted.invalid/220.torrent",
+    "downloadAllowed": false,
+    "releaseWeight": 5,
+    "edition": "",
+    "magnetUrl": "",
+    "infoHash": "",
+    "seeders": 14,
+    "leechers": 2,
+    "protocol": "torrent",
+    "indexerFlags": []
+  },
+  {
+    "guid": "redacted-218",
+    "quality": {
+      "quality": {
+        "id": 7,
+        "name": "Bluray-1080p",
+        "source": "bluray",
+        "resolution": 1080,
+        "modifier": "none"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityWeight": 1801,
+    "age": 8,
+    "ageHours": 201.97116828808333,
+    "ageMinutes": 12118.270097285,
+    "size": 5242880000,
+    "indexerId": 1,
+    "indexer": "redacted-25",
+    "releaseGroup": "redacted-169",
+    "releaseHash": "",
+    "title": "redacted-216",
+    "sceneSource": false,
+    "movieTitles": [
+      "redacted-241"
+    ],
+    "languages": [
+      {
+        "id": 0,
+        "name": "Unknown"
+      }
+    ],
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "tmdbId": 0,
+    "imdbId": 0,
+    "rejections": [
+      "redacted-501"
+    ],
+    "publishDate": "2026-11-26T12:00:00Z",
+    "downloadUrl": "http://redacted.invalid/217.torrent",
+    "downloadAllowed": false,
+    "releaseWeight": 6,
+    "edition": "",
+    "magnetUrl": "",
+    "infoHash": "",
+    "seeders": 15,
+    "leechers": 2,
+    "protocol": "torrent",
+    "indexerFlags": []
+  },
+  {
+    "guid": "redacted-492",
+    "quality": {
+      "quality": {
+        "id": 2,
+        "name": "DVD",
+        "source": "dvd",
+        "resolution": 0,
+        "modifier": "none"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityWeight": 801,
+    "age": 9,
+    "ageHours": 225.97116828852776,
+    "ageMinutes": 13558.270097313334,
+    "size": 734003200,
+    "indexerId": 1,
+    "indexer": "redacted-25",
+    "releaseGroup": "redacted-169",
+    "releaseHash": "",
+    "title": "redacted-493",
+    "sceneSource": false,
+    "movieTitles": [
+      "redacted-198"
+    ],
+    "languages": [
+      {
+        "id": 0,
+        "name": "Unknown"
+      }
+    ],
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "tmdbId": 0,
+    "imdbId": 0,
+    "rejections": [
+      "redacted-501"
+    ],
+    "publishDate": "2026-11-25T12:00:00Z",
+    "downloadUrl": "http://redacted.invalid/496.torrent",
+    "downloadAllowed": false,
+    "releaseWeight": 7,
+    "edition": "",
+    "magnetUrl": "",
+    "infoHash": "",
+    "seeders": 16,
+    "leechers": 2,
+    "protocol": "torrent",
+    "indexerFlags": []
+  },
+  {
+    "guid": "redacted-486",
+    "quality": {
+      "quality": {
+        "id": 19,
+        "name": "Bluray-2160p",
+        "source": "bluray",
+        "resolution": 2160,
+        "modifier": "none"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityWeight": 2201,
+    "age": 10,
+    "ageHours": 249.97116828886112,
+    "ageMinutes": 14998.270097333334,
+    "size": 31457280000,
+    "indexerId": 1,
+    "indexer": "redacted-25",
+    "releaseGroup": "redacted-169",
+    "releaseHash": "",
+    "title": "redacted-487",
+    "sceneSource": false,
+    "movieTitles": [
+      "redacted-198"
+    ],
+    "languages": [
+      {
+        "id": 0,
+        "name": "Unknown"
+      }
+    ],
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "tmdbId": 0,
+    "imdbId": 0,
+    "rejections": [
+      "redacted-501"
+    ],
+    "publishDate": "2026-11-24T12:00:00Z",
+    "downloadUrl": "http://redacted.invalid/490.torrent",
+    "downloadAllowed": false,
+    "releaseWeight": 8,
+    "edition": "",
+    "magnetUrl": "",
+    "infoHash": "",
+    "seeders": 17,
+    "leechers": 2,
+    "protocol": "torrent",
+    "indexerFlags": []
+  },
+  {
+    "guid": "redacted-497",
+    "quality": {
+      "quality": {
+        "id": 25,
+        "name": "CAM",
+        "source": "cam",
+        "resolution": 0,
+        "modifier": "none"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityWeight": 201,
+    "age": 11,
+    "ageHours": 273.97116828925,
+    "ageMinutes": 16438.270097356668,
+    "size": 314572800,
+    "indexerId": 1,
+    "indexer": "redacted-25",
+    "releaseGroup": "redacted-169",
+    "releaseHash": "",
+    "title": "redacted-498",
+    "sceneSource": false,
+    "movieTitles": [
+      "redacted-198"
+    ],
+    "languages": [
+      {
+        "id": 0,
+        "name": "Unknown"
+      }
+    ],
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "tmdbId": 0,
+    "imdbId": 0,
+    "rejections": [
+      "redacted-501"
+    ],
+    "publishDate": "2026-11-23T12:00:00Z",
+    "downloadUrl": "http://redacted.invalid/500.torrent",
+    "downloadAllowed": false,
+    "releaseWeight": 9,
+    "edition": "",
+    "magnetUrl": "",
+    "infoHash": "",
+    "seeders": 18,
+    "leechers": 2,
+    "protocol": "torrent",
+    "indexerFlags": []
+  },
+  {
+    "guid": "redacted-502",
+    "quality": {
+      "quality": {
+        "id": 7,
+        "name": "Bluray-1080p",
+        "source": "bluray",
+        "resolution": 1080,
+        "modifier": "none"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityWeight": 1801,
+    "age": 12,
+    "ageHours": 297.97116828972224,
+    "ageMinutes": 17878.270097385,
+    "size": 6291456000,
+    "indexerId": 1,
+    "indexer": "redacted-25",
+    "releaseGroup": "redacted-169",
+    "releaseHash": "",
+    "title": "redacted-503",
+    "sceneSource": false,
+    "movieTitles": [
+      "redacted-198"
+    ],
+    "languages": [
+      {
+        "id": 0,
+        "name": "Unknown"
+      }
+    ],
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "tmdbId": 0,
+    "imdbId": 0,
+    "rejections": [
+      "redacted-501"
+    ],
+    "publishDate": "2026-11-22T12:00:00Z",
+    "downloadUrl": "http://redacted.invalid/504.torrent",
+    "downloadAllowed": false,
+    "releaseWeight": 10,
+    "edition": "",
+    "magnetUrl": "",
+    "infoHash": "",
+    "seeders": 19,
+    "leechers": 2,
+    "protocol": "torrent",
+    "indexerFlags": []
+  },
+  {
+    "guid": "redacted-505",
+    "quality": {
+      "quality": {
+        "id": 7,
+        "name": "Bluray-1080p",
+        "source": "bluray",
+        "resolution": 1080,
+        "modifier": "none"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityWeight": 1801,
+    "age": 13,
+    "ageHours": 321.97116829022224,
+    "ageMinutes": 19318.270097413333,
+    "size": 6291456000,
+    "indexerId": 1,
+    "indexer": "redacted-25",
+    "releaseGroup": "redacted-169",
+    "releaseHash": "",
+    "title": "redacted-506",
+    "sceneSource": false,
+    "movieTitles": [
+      "redacted-185"
+    ],
+    "languages": [
+      {
+        "id": 0,
+        "name": "Unknown"
+      }
+    ],
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "tmdbId": 0,
+    "imdbId": 0,
+    "rejections": [
+      "redacted-501"
+    ],
+    "publishDate": "2026-11-21T12:00:00Z",
+    "downloadUrl": "http://redacted.invalid/507.torrent",
+    "downloadAllowed": false,
+    "releaseWeight": 11,
+    "edition": "",
+    "magnetUrl": "",
+    "infoHash": "",
+    "seeders": 20,
+    "leechers": 2,
+    "protocol": "torrent",
+    "indexerFlags": []
+  },
+  {
+    "guid": "redacted-508",
+    "quality": {
+      "quality": {
+        "id": 4,
+        "name": "HDTV-720p",
+        "source": "tv",
+        "resolution": 720,
+        "modifier": "none"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityWeight": 1301,
+    "age": 14,
+    "ageHours": 345.97116829066664,
+    "ageMinutes": 20758.27009744,
+    "size": 2621440000,
+    "indexerId": 1,
+    "indexer": "redacted-25",
+    "releaseGroup": "redacted-169",
+    "releaseHash": "",
+    "title": "redacted-509",
+    "sceneSource": false,
+    "movieTitles": [
+      "redacted-254"
+    ],
+    "languages": [
+      {
+        "id": 0,
+        "name": "Unknown"
+      }
+    ],
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "tmdbId": 0,
+    "imdbId": 0,
+    "rejections": [
+      "redacted-501"
+    ],
+    "publishDate": "2026-11-20T12:00:00Z",
+    "downloadUrl": "http://redacted.invalid/510.torrent",
+    "downloadAllowed": false,
+    "releaseWeight": 12,
+    "edition": "",
+    "magnetUrl": "",
+    "infoHash": "",
+    "seeders": 21,
+    "leechers": 2,
+    "protocol": "torrent",
+    "indexerFlags": []
+  },
+  {
+    "guid": "redacted-511",
+    "quality": {
+      "quality": {
+        "id": 0,
+        "name": "Unknown",
+        "source": "unknown",
+        "resolution": 0,
+        "modifier": "none"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityWeight": 1,
+    "age": 15,
+    "ageHours": 369.971168291,
+    "ageMinutes": 22198.27009746,
+    "size": 1048576000,
+    "indexerId": 1,
+    "indexer": "redacted-25",
+    "title": "redacted-512",
+    "sceneSource": false,
+    "movieTitles": [],
+    "languages": [
+      {
+        "id": 0,
+        "name": "Unknown"
+      }
+    ],
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "tmdbId": 0,
+    "imdbId": 0,
+    "rejections": [
+      "redacted-513"
+    ],
+    "publishDate": "2026-11-19T12:00:00Z",
+    "downloadUrl": "http://redacted.invalid/514.torrent",
+    "downloadAllowed": false,
+    "releaseWeight": 13,
+    "magnetUrl": "",
+    "infoHash": "",
+    "seeders": 22,
+    "leechers": 2,
+    "protocol": "torrent",
+    "indexerFlags": []
+  }
+]

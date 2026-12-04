@@ -1,0 +1,369 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "date",
+  "sortDirection": "descending",
+  "totalRecords": 3,
+  "records": [
+    {
+      "movieId": 7,
+      "sourceTitle": "redacted-164",
+      "languages": [
+        {
+          "id": 1,
+          "name": "English"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 20,
+          "name": "Bluray-480p",
+          "source": "bluray",
+          "resolution": 480,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [
+        {
+          "id": 1,
+          "name": "redacted-24"
+        }
+      ],
+      "customFormatScore": 10,
+      "qualityCutoffNotMet": true,
+      "date": "2026-12-04T21:56:12Z",
+      "downloadId": "ABCDEF0000000000000000000000000000000001",
+      "eventType": "downloadFolderImported",
+      "data": {
+        "fileId": "3",
+        "droppedPath": "/redacted/165.mkv",
+        "importedPath": "/redacted/166.mkv",
+        "downloadClient": "redacted-167",
+        "downloadClientName": "redacted-168",
+        "releaseGroup": "redacted-169",
+        "customFormatScore": "0",
+        "size": "5151645",
+        "indexerFlags": "0"
+      },
+      "movie": {
+        "title": "redacted-170",
+        "originalTitle": "redacted-170",
+        "originalLanguage": {
+          "id": 1,
+          "name": "English"
+        },
+        "alternateTitles": [],
+        "secondaryYearSourceId": 0,
+        "sortTitle": "redacted-171",
+        "status": "released",
+        "overview": "redacted-172",
+        "inCinemas": "1968-10-04T00:00:00Z",
+        "physicalRelease": "1978-10-24T00:00:00Z",
+        "digitalRelease": "2008-02-19T00:00:00Z",
+        "images": [
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://redacted.invalid/173.jpg"
+          },
+          {
+            "coverType": "fanart",
+            "remoteUrl": "https://redacted.invalid/174.jpg"
+          }
+        ],
+        "website": "",
+        "year": 1968,
+        "youTubeTrailerId": "redacted-175",
+        "studio": "redacted-176",
+        "path": "/redacted/177",
+        "qualityProfileId": 4,
+        "movieFileId": 0,
+        "monitored": true,
+        "minimumAvailability": "announced",
+        "isAvailable": true,
+        "folderName": "/redacted/177",
+        "runtime": 96,
+        "cleanTitle": "redacted-178",
+        "imdbId": "tt0063350",
+        "tmdbId": 10331,
+        "titleSlug": "redacted-179",
+        "certification": "NR",
+        "genres": [
+          "redacted-180",
+          "redacted-19"
+        ],
+        "tags": [
+          1,
+          2
+        ],
+        "added": "2026-12-04T21:53:19Z",
+        "ratings": {
+          "imdb": {
+            "votes": 153670,
+            "value": 7.8,
+            "type": "user"
+          },
+          "tmdb": {
+            "votes": 2884,
+            "value": 7.601,
+            "type": "user"
+          },
+          "metacritic": {
+            "votes": 0,
+            "value": 89,
+            "type": "user"
+          },
+          "rottenTomatoes": {
+            "votes": 0,
+            "value": 95,
+            "type": "user"
+          }
+        },
+        "collection": {
+          "title": "redacted-181",
+          "tmdbId": 261590
+        },
+        "popularity": 11.1234,
+        "id": 7
+      },
+      "id": 13
+    },
+    {
+      "movieId": 2,
+      "sourceTitle": "redacted-182",
+      "languages": [
+        {
+          "id": 4,
+          "name": "German"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 1,
+          "name": "SDTV",
+          "source": "tv",
+          "resolution": 480,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [
+        {
+          "id": 1,
+          "name": "redacted-24"
+        }
+      ],
+      "customFormatScore": 10,
+      "qualityCutoffNotMet": true,
+      "date": "2026-12-04T21:53:49Z",
+      "downloadId": "ABCDEF0000000000000000000000000000000002",
+      "eventType": "downloadFolderImported",
+      "data": {
+        "fileId": "2",
+        "droppedPath": "/redacted/183.mkv",
+        "importedPath": "/redacted/184.mkv",
+        "downloadClient": "redacted-167",
+        "downloadClientName": "redacted-168",
+        "releaseGroup": "redacted-169",
+        "customFormatScore": "0",
+        "size": "5151645",
+        "indexerFlags": "0"
+      },
+      "movie": {
+        "title": "redacted-185",
+        "originalTitle": "redacted-185",
+        "originalLanguage": {
+          "id": 4,
+          "name": "German"
+        },
+        "alternateTitles": [],
+        "secondaryYear": 2010,
+        "secondaryYearSourceId": 0,
+        "sortTitle": "redacted-186",
+        "status": "released",
+        "overview": "redacted-187",
+        "inCinemas": "1927-01-10T00:00:00Z",
+        "physicalRelease": "1984-10-13T00:00:00Z",
+        "digitalRelease": "2010-09-10T00:00:00Z",
+        "images": [
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://redacted.invalid/188.jpg"
+          },
+          {
+            "coverType": "fanart",
+            "remoteUrl": "https://redacted.invalid/189.jpg"
+          }
+        ],
+        "website": "",
+        "year": 1927,
+        "youTubeTrailerId": "redacted-190",
+        "studio": "redacted-191",
+        "path": "/redacted/192",
+        "qualityProfileId": 4,
+        "movieFileId": 2,
+        "monitored": true,
+        "minimumAvailability": "announced",
+        "isAvailable": true,
+        "folderName": "/redacted/192",
+        "runtime": 148,
+        "cleanTitle": "redacted-186",
+        "imdbId": "tt0017136",
+        "tmdbId": 19,
+        "titleSlug": "redacted-193",
+        "certification": "NR",
+        "genres": [
+          "redacted-194",
+          "redacted-19"
+        ],
+        "tags": [
+          1
+        ],
+        "added": "2026-12-04T21:53:18Z",
+        "ratings": {
+          "imdb": {
+            "votes": 204208,
+            "value": 8.2,
+            "type": "user"
+          },
+          "tmdb": {
+            "votes": 3275,
+            "value": 8.085,
+            "type": "user"
+          },
+          "metacritic": {
+            "votes": 0,
+            "value": 98,
+            "type": "user"
+          },
+          "rottenTomatoes": {
+            "votes": 0,
+            "value": 97,
+            "type": "user"
+          }
+        },
+        "popularity": 6.3368,
+        "id": 2
+      },
+      "id": 5
+    },
+    {
+      "movieId": 1,
+      "sourceTitle": "redacted-195",
+      "languages": [
+        {
+          "id": 4,
+          "name": "German"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 20,
+          "name": "Bluray-480p",
+          "source": "bluray",
+          "resolution": 480,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [
+        {
+          "id": 1,
+          "name": "redacted-24"
+        }
+      ],
+      "customFormatScore": 10,
+      "qualityCutoffNotMet": true,
+      "date": "2026-12-04T21:53:49Z",
+      "downloadId": "ABCDEF0000000000000000000000000000000003",
+      "eventType": "downloadFolderImported",
+      "data": {
+        "fileId": "1",
+        "droppedPath": "/redacted/196.mkv",
+        "importedPath": "/redacted/197.mkv",
+        "downloadClient": "redacted-167",
+        "downloadClientName": "redacted-168",
+        "releaseGroup": "redacted-169",
+        "customFormatScore": "0",
+        "size": "5151645",
+        "indexerFlags": "0"
+      },
+      "movie": {
+        "title": "redacted-198",
+        "originalTitle": "redacted-199",
+        "originalLanguage": {
+          "id": 4,
+          "name": "German"
+        },
+        "alternateTitles": [],
+        "secondaryYearSourceId": 0,
+        "sortTitle": "redacted-200",
+        "status": "released",
+        "overview": "redacted-201",
+        "inCinemas": "1922-02-16T00:00:00Z",
+        "physicalRelease": "1995-08-12T00:00:00Z",
+        "digitalRelease": "1962-09-24T00:00:00Z",
+        "images": [
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://redacted.invalid/202.jpg"
+          },
+          {
+            "coverType": "fanart",
+            "remoteUrl": "https://redacted.invalid/203.jpg"
+          }
+        ],
+        "website": "",
+        "year": 1922,
+        "youTubeTrailerId": "redacted-204",
+        "studio": "redacted-205",
+        "path": "/redacted/206",
+        "qualityProfileId": 4,
+        "movieFileId": 1,
+        "monitored": true,
+        "minimumAvailability": "announced",
+        "isAvailable": true,
+        "folderName": "/redacted/206",
+        "runtime": 94,
+        "cleanTitle": "redacted-200",
+        "imdbId": "tt0013442",
+        "tmdbId": 653,
+        "titleSlug": "redacted-207",
+        "certification": "NR",
+        "genres": [
+          "redacted-180",
+          "redacted-208"
+        ],
+        "tags": [],
+        "added": "2026-12-04T21:53:18Z",
+        "ratings": {
+          "imdb": {
+            "votes": 125494,
+            "value": 7.8,
+            "type": "user"
+          },
+          "tmdb": {
+            "votes": 2604,
+            "value": 7.638,
+            "type": "user"
+          }
+        },
+        "popularity": 6.3831,
+        "id": 1
+      },
+      "id": 4
+    }
+  ]
+}

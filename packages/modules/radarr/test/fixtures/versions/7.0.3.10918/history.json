@@ -1,0 +1,736 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "date",
+  "sortDirection": "descending",
+  "totalRecords": 14,
+  "records": [
+    {
+      "movieId": 7,
+      "sourceTitle": "/redacted/207.mkv",
+      "languages": [
+        {
+          "id": 1,
+          "name": "English"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 20,
+          "name": "Bluray-480p",
+          "source": "bluray",
+          "resolution": 480,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [
+        {
+          "id": 1,
+          "name": "redacted-45"
+        }
+      ],
+      "customFormatScore": 10,
+      "qualityCutoffNotMet": true,
+      "date": "2026-12-04T22:01:39Z",
+      "eventType": "movieFileDeleted",
+      "data": {
+        "reason": "Manual",
+        "releaseGroup": "redacted-210",
+        "size": "5151645",
+        "indexerFlags": "0"
+      },
+      "id": 14
+    },
+    {
+      "movieId": 1,
+      "sourceTitle": "/redacted/279.mkv",
+      "languages": [
+        {
+          "id": 4,
+          "name": "German"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 20,
+          "name": "Bluray-480p",
+          "source": "bluray",
+          "resolution": 480,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [
+        {
+          "id": 1,
+          "name": "redacted-45"
+        }
+      ],
+      "customFormatScore": 10,
+      "qualityCutoffNotMet": true,
+      "date": "2026-12-04T22:01:37Z",
+      "eventType": "movieFileRenamed",
+      "data": {
+        "sourcePath": "/redacted/279.mkv",
+        "sourceRelativePath": "redacted-324",
+        "path": "/redacted/325.mkv",
+        "relativePath": "redacted-326",
+        "releaseGroup": "redacted-210",
+        "size": "5151645",
+        "indexerFlags": "0"
+      },
+      "id": 13
+    },
+    {
+      "movieId": 7,
+      "sourceTitle": "redacted-205",
+      "languages": [
+        {
+          "id": 1,
+          "name": "English"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 20,
+          "name": "Bluray-480p",
+          "source": "bluray",
+          "resolution": 480,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [
+        {
+          "id": 1,
+          "name": "redacted-45"
+        }
+      ],
+      "customFormatScore": 10,
+      "qualityCutoffNotMet": true,
+      "date": "2026-12-04T22:00:17Z",
+      "downloadId": "ABCDEF0000000000000000000000000000000001",
+      "eventType": "downloadFolderImported",
+      "data": {
+        "fileId": "3",
+        "droppedPath": "/redacted/206.mkv",
+        "importedPath": "/redacted/207.mkv",
+        "downloadClient": "redacted-208",
+        "downloadClientName": "redacted-209",
+        "releaseGroup": "redacted-210",
+        "customFormatScore": "0",
+        "size": "5151645",
+        "indexerFlags": "0"
+      },
+      "id": 12
+    },
+    {
+      "movieId": 5,
+      "sourceTitle": "redacted-327",
+      "languages": [
+        {
+          "id": 1,
+          "name": "English"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 6,
+          "name": "Bluray-720p",
+          "source": "bluray",
+          "resolution": 720,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [
+        {
+          "id": 1,
+          "name": "redacted-45"
+        }
+      ],
+      "customFormatScore": 10,
+      "qualityCutoffNotMet": true,
+      "date": "2026-12-04T22:00:12Z",
+      "downloadId": "ABCDEF0000000000000000000000000000000004",
+      "eventType": "downloadIgnored",
+      "data": {
+        "downloadClient": "redacted-208",
+        "downloadClientName": "redacted-209",
+        "message": "redacted-328",
+        "releaseGroup": "redacted-210",
+        "size": "5151645",
+        "indexer": "redacted-46"
+      },
+      "id": 11
+    },
+    {
+      "movieId": 4,
+      "sourceTitle": "redacted-44",
+      "languages": [
+        {
+          "id": 2,
+          "name": "French"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 3,
+          "name": "WEBDL-1080p",
+          "source": "webdl",
+          "resolution": 1080,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [
+        {
+          "id": 1,
+          "name": "redacted-45"
+        }
+      ],
+      "customFormatScore": 10,
+      "qualityCutoffNotMet": false,
+      "date": "2026-12-04T22:00:12Z",
+      "downloadId": "ABCDEF0000000000000000000000000000000005",
+      "eventType": "downloadFailed",
+      "data": {
+        "downloadClient": "redacted-208",
+        "downloadClientName": null,
+        "message": "redacted-47",
+        "releaseGroup": "redacted-210",
+        "size": "5767168000",
+        "indexer": "redacted-46"
+      },
+      "id": 10
+    },
+    {
+      "movieId": 7,
+      "sourceTitle": "redacted-205",
+      "languages": [
+        {
+          "id": 1,
+          "name": "English"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 7,
+          "name": "Bluray-1080p",
+          "source": "bluray",
+          "resolution": 1080,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [
+        {
+          "id": 1,
+          "name": "redacted-45"
+        }
+      ],
+      "customFormatScore": 10,
+      "qualityCutoffNotMet": false,
+      "date": "2026-12-04T22:00:12Z",
+      "downloadId": "ABCDEF0000000000000000000000000000000001",
+      "eventType": "grabbed",
+      "data": {
+        "indexer": "redacted-46",
+        "nzbInfoUrl": null,
+        "releaseGroup": "redacted-210",
+        "age": "16",
+        "ageHours": "394.00336773383333",
+        "ageMinutes": "23640.202064118334",
+        "publishedDate": "2026-11-18T12:00:00Z",
+        "downloadClient": "redacted-208",
+        "downloadClientName": "redacted-209",
+        "size": "4194304000",
+        "downloadUrl": "http://redacted.invalid/329.torrent",
+        "guid": "redacted-330",
+        "tmdbId": "0",
+        "imdbId": "0",
+        "protocol": "2",
+        "customFormatScore": "0",
+        "movieMatchType": "Title",
+        "releaseSource": "InteractiveSearch",
+        "indexerFlags": "0",
+        "indexerId": "1",
+        "torrentInfoHash": "ABCDEF0000000000000000000000000000000001"
+      },
+      "id": 9
+    },
+    {
+      "movieId": 6,
+      "sourceTitle": "redacted-331",
+      "languages": [
+        {
+          "id": 4,
+          "name": "German"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 7,
+          "name": "Bluray-1080p",
+          "source": "bluray",
+          "resolution": 1080,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [
+        {
+          "id": 1,
+          "name": "redacted-45"
+        }
+      ],
+      "customFormatScore": 10,
+      "qualityCutoffNotMet": false,
+      "date": "2026-12-04T21:59:37Z",
+      "downloadId": "ABCDEF0000000000000000000000000000000006",
+      "eventType": "grabbed",
+      "data": {
+        "indexer": "redacted-46",
+        "nzbInfoUrl": null,
+        "releaseGroup": "redacted-210",
+        "age": "8",
+        "ageHours": "201.9936502506389",
+        "ageMinutes": "12119.619015118333",
+        "publishedDate": "2026-11-26T12:00:00Z",
+        "downloadClient": "redacted-208",
+        "downloadClientName": "redacted-209",
+        "size": "5242880000",
+        "downloadUrl": "http://redacted.invalid/332.torrent",
+        "guid": "redacted-333",
+        "tmdbId": "0",
+        "imdbId": "0",
+        "protocol": "2",
+        "customFormatScore": "0",
+        "movieMatchType": "Title",
+        "releaseSource": "InteractiveSearch",
+        "indexerFlags": "0",
+        "indexerId": "1",
+        "torrentInfoHash": "ABCDEF0000000000000000000000000000000006"
+      },
+      "id": 8
+    },
+    {
+      "movieId": 5,
+      "sourceTitle": "redacted-334",
+      "languages": [
+        {
+          "id": 1,
+          "name": "English"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 6,
+          "name": "Bluray-720p",
+          "source": "bluray",
+          "resolution": 720,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [
+        {
+          "id": 1,
+          "name": "redacted-45"
+        }
+      ],
+      "customFormatScore": 10,
+      "qualityCutoffNotMet": true,
+      "date": "2026-12-04T21:59:35Z",
+      "downloadId": "ABCDEF0000000000000000000000000000000004",
+      "eventType": "grabbed",
+      "data": {
+        "indexer": "redacted-46",
+        "nzbInfoUrl": null,
+        "releaseGroup": "redacted-210",
+        "age": "7",
+        "ageHours": "177.99308750380555",
+        "ageMinutes": "10679.585250361666",
+        "publishedDate": "2026-11-27T12:00:00Z",
+        "downloadClient": "redacted-208",
+        "downloadClientName": "redacted-209",
+        "size": "3670016000",
+        "downloadUrl": "http://redacted.invalid/335.torrent",
+        "guid": "redacted-336",
+        "tmdbId": "0",
+        "imdbId": "0",
+        "protocol": "2",
+        "customFormatScore": "0",
+        "movieMatchType": "Title",
+        "releaseSource": "InteractiveSearch",
+        "indexerFlags": "0",
+        "indexerId": "1",
+        "torrentInfoHash": "ABCDEF0000000000000000000000000000000004"
+      },
+      "id": 7
+    },
+    {
+      "movieId": 4,
+      "sourceTitle": "redacted-44",
+      "languages": [
+        {
+          "id": 2,
+          "name": "French"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 3,
+          "name": "WEBDL-1080p",
+          "source": "webdl",
+          "resolution": 1080,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [
+        {
+          "id": 1,
+          "name": "redacted-45"
+        }
+      ],
+      "customFormatScore": 10,
+      "qualityCutoffNotMet": false,
+      "date": "2026-12-04T21:59:33Z",
+      "downloadId": "ABCDEF0000000000000000000000000000000005",
+      "eventType": "grabbed",
+      "data": {
+        "indexer": "redacted-46",
+        "nzbInfoUrl": null,
+        "releaseGroup": "redacted-210",
+        "age": "6",
+        "ageHours": "153.99252601747222",
+        "ageMinutes": "9239.551561121667",
+        "publishedDate": "2026-11-28T12:00:00Z",
+        "downloadClient": "redacted-208",
+        "downloadClientName": "redacted-209",
+        "size": "5767168000",
+        "downloadUrl": "http://redacted.invalid/337.torrent",
+        "guid": "redacted-338",
+        "tmdbId": "0",
+        "imdbId": "0",
+        "protocol": "2",
+        "customFormatScore": "0",
+        "movieMatchType": "Title",
+        "releaseSource": "InteractiveSearch",
+        "indexerFlags": "0",
+        "indexerId": "1",
+        "torrentInfoHash": "ABCDEF0000000000000000000000000000000005"
+      },
+      "id": 6
+    },
+    {
+      "movieId": 2,
+      "sourceTitle": "redacted-239",
+      "languages": [
+        {
+          "id": 4,
+          "name": "German"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 1,
+          "name": "SDTV",
+          "source": "tv",
+          "resolution": 480,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [
+        {
+          "id": 1,
+          "name": "redacted-45"
+        }
+      ],
+      "customFormatScore": 10,
+      "qualityCutoffNotMet": true,
+      "date": "2026-12-04T21:59:32Z",
+      "downloadId": "ABCDEF0000000000000000000000000000000002",
+      "eventType": "downloadFolderImported",
+      "data": {
+        "fileId": "2",
+        "droppedPath": "/redacted/240.mkv",
+        "importedPath": "/redacted/241.mkv",
+        "downloadClient": "redacted-208",
+        "downloadClientName": "redacted-209",
+        "releaseGroup": "redacted-210",
+        "customFormatScore": "0",
+        "size": "5151645",
+        "indexerFlags": "0"
+      },
+      "id": 5
+    },
+    {
+      "movieId": 1,
+      "sourceTitle": "redacted-277",
+      "languages": [
+        {
+          "id": 4,
+          "name": "German"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 20,
+          "name": "Bluray-480p",
+          "source": "bluray",
+          "resolution": 480,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [
+        {
+          "id": 1,
+          "name": "redacted-45"
+        }
+      ],
+      "customFormatScore": 10,
+      "qualityCutoffNotMet": true,
+      "date": "2026-12-04T21:59:32Z",
+      "downloadId": "ABCDEF0000000000000000000000000000000003",
+      "eventType": "downloadFolderImported",
+      "data": {
+        "fileId": "1",
+        "droppedPath": "/redacted/278.mkv",
+        "importedPath": "/redacted/279.mkv",
+        "downloadClient": "redacted-208",
+        "downloadClientName": "redacted-209",
+        "releaseGroup": "redacted-210",
+        "customFormatScore": "0",
+        "size": "5151645",
+        "indexerFlags": "0"
+      },
+      "id": 4
+    },
+    {
+      "movieId": 3,
+      "sourceTitle": "redacted-339",
+      "languages": [
+        {
+          "id": 1,
+          "name": "English"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 7,
+          "name": "Bluray-1080p",
+          "source": "bluray",
+          "resolution": 1080,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [
+        {
+          "id": 1,
+          "name": "redacted-45"
+        }
+      ],
+      "customFormatScore": 10,
+      "qualityCutoffNotMet": false,
+      "date": "2026-12-04T21:59:31Z",
+      "downloadId": "ABCDEF0000000000000000000000000000000007",
+      "eventType": "grabbed",
+      "data": {
+        "indexer": "redacted-46",
+        "nzbInfoUrl": null,
+        "releaseGroup": "redacted-210",
+        "age": "5",
+        "ageHours": "129.9919653671111",
+        "ageMinutes": "7799.517922111667",
+        "publishedDate": "2026-11-29T12:00:00Z",
+        "downloadClient": "redacted-208",
+        "downloadClientName": "redacted-209",
+        "size": "5242880000",
+        "downloadUrl": "http://redacted.invalid/340.torrent",
+        "guid": "redacted-341",
+        "tmdbId": "0",
+        "imdbId": "0",
+        "protocol": "2",
+        "customFormatScore": "0",
+        "movieMatchType": "Title",
+        "releaseSource": "InteractiveSearch",
+        "indexerFlags": "0",
+        "indexerId": "1",
+        "torrentInfoHash": "ABCDEF0000000000000000000000000000000007"
+      },
+      "id": 3
+    },
+    {
+      "movieId": 2,
+      "sourceTitle": "redacted-239",
+      "languages": [
+        {
+          "id": 4,
+          "name": "German"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 4,
+          "name": "HDTV-720p",
+          "source": "tv",
+          "resolution": 720,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [
+        {
+          "id": 1,
+          "name": "redacted-45"
+        }
+      ],
+      "customFormatScore": 10,
+      "qualityCutoffNotMet": true,
+      "date": "2026-12-04T21:59:29Z",
+      "downloadId": "ABCDEF0000000000000000000000000000000002",
+      "eventType": "grabbed",
+      "data": {
+        "indexer": "redacted-46",
+        "nzbInfoUrl": null,
+        "releaseGroup": "redacted-210",
+        "age": "4",
+        "ageHours": "105.99140513455555",
+        "ageMinutes": "6359.48430815",
+        "publishedDate": "2026-11-30T12:00:00Z",
+        "downloadClient": "redacted-208",
+        "downloadClientName": "redacted-209",
+        "size": "3145728000",
+        "downloadUrl": "http://redacted.invalid/342.torrent",
+        "guid": "redacted-343",
+        "tmdbId": "0",
+        "imdbId": "0",
+        "protocol": "2",
+        "customFormatScore": "0",
+        "movieMatchType": "Title",
+        "releaseSource": "InteractiveSearch",
+        "indexerFlags": "0",
+        "indexerId": "1",
+        "torrentInfoHash": "ABCDEF0000000000000000000000000000000002"
+      },
+      "id": 2
+    },
+    {
+      "movieId": 1,
+      "sourceTitle": "redacted-277",
+      "languages": [
+        {
+          "id": 4,
+          "name": "German"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 7,
+          "name": "Bluray-1080p",
+          "source": "bluray",
+          "resolution": 1080,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [
+        {
+          "id": 1,
+          "name": "redacted-45"
+        }
+      ],
+      "customFormatScore": 10,
+      "qualityCutoffNotMet": false,
+      "date": "2026-12-04T21:59:27Z",
+      "downloadId": "ABCDEF0000000000000000000000000000000003",
+      "eventType": "grabbed",
+      "data": {
+        "indexer": "redacted-46",
+        "nzbInfoUrl": null,
+        "releaseGroup": "redacted-210",
+        "age": "3",
+        "ageHours": "81.99084043116666",
+        "ageMinutes": "4919.450426203333",
+        "publishedDate": "2026-12-01T12:00:00Z",
+        "downloadClient": "redacted-208",
+        "downloadClientName": "redacted-209",
+        "size": "6291456000",
+        "downloadUrl": "http://redacted.invalid/344.torrent",
+        "guid": "redacted-345",
+        "tmdbId": "0",
+        "imdbId": "0",
+        "protocol": "2",
+        "customFormatScore": "0",
+        "movieMatchType": "Title",
+        "releaseSource": "InteractiveSearch",
+        "indexerFlags": "0",
+        "indexerId": "1",
+        "torrentInfoHash": "ABCDEF0000000000000000000000000000000003"
+      },
+      "id": 1
+    }
+  ]
+}

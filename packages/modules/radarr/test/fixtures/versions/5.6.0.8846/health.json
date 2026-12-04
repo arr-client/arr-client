@@ -1,0 +1,20 @@
+[
+  {
+    "source": "IndexerRssCheck",
+    "type": "error",
+    "message": "redacted-158",
+    "wikiUrl": "https://redacted.invalid/159"
+  },
+  {
+    "source": "IndexerSearchCheck",
+    "type": "warning",
+    "message": "redacted-160",
+    "wikiUrl": "https://redacted.invalid/161"
+  },
+  {
+    "source": "UpdateCheck",
+    "type": "warning",
+    "message": "redacted-162",
+    "wikiUrl": "https://redacted.invalid/163"
+  }
+]

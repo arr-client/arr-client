@@ -1,0 +1,71 @@
+[
+  {
+    "movieId": 1,
+    "relativePath": "redacted-326",
+    "path": "/redacted/325.mkv",
+    "size": 5151645,
+    "dateAdded": "2026-12-04T21:59:32Z",
+    "sceneName": "redacted-277",
+    "releaseGroup": "redacted-210",
+    "edition": "",
+    "languages": [
+      {
+        "id": 4,
+        "name": "German"
+      }
+    ],
+    "quality": {
+      "quality": {
+        "id": 20,
+        "name": "Bluray-480p",
+        "source": "bluray",
+        "resolution": 480,
+        "modifier": "none"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [
+      {
+        "id": 1,
+        "name": "redacted-45"
+      }
+    ],
+    "customFormatScore": 10,
+    "indexerFlags": 0,
+    "mediaInfo": {
+      "audioBitrate": 0,
+      "audioChannels": 1,
+      "audioCodec": "AAC",
+      "audioLanguages": "und",
+      "audioStreamCount": 1,
+      "videoBitDepth": 8,
+      "videoBitrate": 0,
+      "videoCodec": "x264",
+      "videoFps": 10,
+      "videoDynamicRange": "",
+      "videoDynamicRangeType": "",
+      "resolution": "160x120",
+      "runTime": "11:40",
+      "scanType": "Progressive",
+      "subtitles": "",
+      "audioStreams": [
+        {
+          "codec": "redacted-561",
+          "profile": "redacted-562",
+          "bitrate": 0,
+          "channels": 1,
+          "channelPositions": "redacted-563",
+          "language": "und"
+        }
+      ],
+      "subtitleStreams": []
+    },
+    "originalFilePath": "redacted-324",
+    "qualityCutoffNotMet": true,
+    "id": 1
+  }
+]

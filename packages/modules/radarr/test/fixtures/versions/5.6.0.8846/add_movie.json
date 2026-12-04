@@ -1,0 +1,90 @@
+{
+  "title": "redacted-5",
+  "originalTitle": "redacted-5",
+  "originalLanguage": {
+    "id": 1,
+    "name": "English"
+  },
+  "alternateTitles": [],
+  "secondaryYearSourceId": 0,
+  "sortTitle": "redacted-6",
+  "sizeOnDisk": 0,
+  "status": "released",
+  "overview": "redacted-7",
+  "inCinemas": "1977-05-25T00:00:00Z",
+  "physicalRelease": "1982-05-27T00:00:00Z",
+  "digitalRelease": "1982-10-24T00:00:00Z",
+  "images": [
+    {
+      "coverType": "poster",
+      "url": "/MediaCover/11/poster.jpg",
+      "remoteUrl": "https://redacted.invalid/8.jpg"
+    },
+    {
+      "coverType": "fanart",
+      "url": "/MediaCover/11/fanart.jpg",
+      "remoteUrl": "https://redacted.invalid/9.jpg"
+    }
+  ],
+  "website": "http://redacted.invalid/10",
+  "year": 1977,
+  "youTubeTrailerId": "redacted-11",
+  "studio": "redacted-12",
+  "path": "/redacted/13",
+  "qualityProfileId": 4,
+  "hasFile": false,
+  "movieFileId": 0,
+  "monitored": true,
+  "minimumAvailability": "announced",
+  "isAvailable": true,
+  "folderName": "/redacted/13",
+  "runtime": 121,
+  "cleanTitle": "redacted-14",
+  "imdbId": "tt0076759",
+  "tmdbId": 11,
+  "titleSlug": "redacted-15",
+  "rootFolderPath": "/redacted/16",
+  "certification": "PG",
+  "genres": [
+    "redacted-17",
+    "redacted-18",
+    "redacted-19"
+  ],
+  "tags": [],
+  "added": "2026-12-04T21:57:56Z",
+  "addOptions": {
+    "searchForMovie": false,
+    "addMethod": "redacted-20",
+    "ignoreEpisodesWithFiles": false,
+    "ignoreEpisodesWithoutFiles": false,
+    "monitor": "redacted-21"
+  },
+  "ratings": {
+    "imdb": {
+      "votes": 1600135,
+      "value": 8.6,
+      "type": "user"
+    },
+    "tmdb": {
+      "votes": 23270,
+      "value": 8.207,
+      "type": "user"
+    },
+    "metacritic": {
+      "votes": 0,
+      "value": 90,
+      "type": "user"
+    }
+  },
+  "collection": {
+    "title": "redacted-22",
+    "tmdbId": 10
+  },
+  "popularity": 32.1993,
+  "statistics": {
+    "movieFileCount": 0,
+    "sizeOnDisk": 0,
+    "releaseGroups": []
+  },
+  "id": 11
+}

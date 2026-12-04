@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "name": "redacted-45",
+    "includeCustomFormatWhenRenaming": false,
+    "specifications": [
+      {
+        "name": "redacted-175",
+        "implementation": "redacted-176",
+        "implementationName": "redacted-177",
+        "infoLink": "https://redacted.invalid/178",
+        "negate": false,
+        "required": true,
+        "fields": [
+          {
+            "order": 0,
+            "name": "redacted-179",
+            "label": "redacted-180",
+            "helpText": "redacted-181",
+            "value": "redacted",
+            "type": "redacted-182",
+            "advanced": false,
+            "privacy": "redacted-183",
+            "isFloat": false
+          }
+        ]
+      }
+    ]
+  }
+]
