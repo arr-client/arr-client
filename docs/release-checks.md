@@ -1131,6 +1131,11 @@ Defects of this round, ranked (data loss, wrong data, crash, missing feature, co
 - **On 5.6, not run**: the bulk edit, the delete of a movie's file,
   the edit sheet's monitored switch and the Cutoff unmet "Search all"
   confirmation: these ran on 7.0 only (Home's "Downloaded today" rows were seen on both).
+- **Changes made elsewhere and refusals** (audit items US2-6, US5-8, US5-1, US4-3): a movie deleted
+  on the server while the app shows it (the app says so and leaves the list); a movie changed
+  elsewhere meanwhile, then an edit from a stale screen (only the changed fields applied); the
+  monitoring switch reverting, with the server's reason, when the server refuses it; grabbing a
+  delayed queue item ("grab now").
 - **Collections**: the app has no collection screen (only the monitor option "Movie and collection",
   which the server accepted; the collection's own state was not read back).
 - **The calendar's digital and physical releases**: no movie of the run had one in the window.
