@@ -129,10 +129,32 @@ void main() {
     Navigator.of(tester.element(find.text('Series'))).pop();
     await tester.pumpAndSettle();
 
-    server.complete(gone);
+    server.complete(
+      const Err<void, ServiceFailure>(ServerError(statusCode: 500)),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.text('Open'), findsOneWidget);
+  });
+
+  testWidgets('"no longer exists" that arrives after leaving is not shown', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app(list()));
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    server = Completer();
+    await tester.tap(find.text('Monitor'));
+    await tester.pump();
+    Navigator.of(tester.element(find.text('Series'))).pop();
+    await tester.pumpAndSettle();
+
+    server.complete(gone);
+    await tester.pumpAndSettle();
+
+    // It is about the page the user has left, not the one they are on.
+    expect(find.byType(SnackBar), findsNothing);
     expect(find.text('Open'), findsOneWidget);
   });
 

@@ -28,7 +28,9 @@ import 'screen_messages.dart';
 /// A failure stays on screen until dismissed, and later outcomes wait behind
 /// it. A success message passes on its own and gives way to a later outcome.
 /// Both go when the user leaves the screen (see `ScreenMessages`); one that
-/// arrives after the user has left is shown on the screen they are then on.
+/// arrives after the user has left is shown on the screen they are then on,
+/// but for "no longer exists": that is about the screen the user has left, and
+/// means nothing on the one they are on. [onGone] is still called.
 ///
 /// The message is shown, and the callbacks are called, even if the screen that
 /// started the action has been left, so the callbacks must not depend on it.
@@ -47,9 +49,15 @@ Future<Result<T, ServiceFailure>> runAction<T>(
 }) async {
   // Taken before the wait, after which context may be unmounted.
   final messenger = ScaffoldMessenger.of(context);
+  final started = unreadFailuresOf(messenger).round;
   final result = await action();
 
-  if (messenger.mounted) {
+  // The messages of a screen are cleared as it is left: if that happened while
+  // the server was answering, this one is about a screen that is gone.
+  final left = unreadFailuresOf(messenger).round != started;
+  final aboutLeftScreen =
+      left && result is Err<T, ServiceFailure> && result.error is NotFound;
+  if (messenger.mounted && !aboutLeftScreen) {
     var message = switch (result) {
       Ok() => acceptedMessage,
       Err(error: NotFound()) => UiLocalizations.of(messenger.context).itemGone,

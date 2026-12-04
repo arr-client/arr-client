@@ -1,12 +1,60 @@
 /// What a screen said goes when the user leaves it (issue 187).
 library;
 
+import 'dart:async';
+
+import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
+import 'fake_library.dart';
 import 'navigation_test.dart' show open, usePhone;
 import 'support.dart';
+
+/// A service whose item screen has one switch, which the server answers with
+/// [answer], once [reply] completes if that is set.
+class _ItemModule extends FakeModule {
+  _ItemModule() : super('films', offers: {CapabilityKind.library});
+
+  /// What the server answers to the switch; null accepts it.
+  ServiceFailure? answer = const NotFound();
+
+  Completer<void>? reply;
+
+  final films = FakeLibrary();
+
+  @override
+  T? capability<T extends Capability>(InstanceContext context) =>
+      T == LibraryProvider ? films as T : super.capability<T>(context);
+
+  @override
+  List<ModuleScreen> routes() => [
+    ModuleScreen(
+      path: 'films/items/:itemId',
+      builder: (context, instance, parameters) => Scaffold(
+        appBar: AppBar(title: const Text('Item screen')),
+        body: Builder(
+          builder: (context) => Switch(
+            value: true,
+            onChanged: (_) => unawaited(
+              runAction<void>(
+                context,
+                action: () async {
+                  await reply?.future;
+                  final failure = answer;
+                  return failure == null ? const Ok(null) : Err(failure);
+                },
+                acceptedMessage: 'Saved',
+                onRefresh: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ];
+}
 
 void main() {
   void fail(WidgetTester tester) {
@@ -112,5 +160,82 @@ void main() {
 
     expect(find.byType(SnackBar), findsOneWidget);
     await app.stop(tester);
+  });
+
+  group('a message of the item screen', () {
+    Future<(TestApp, _ItemModule)> openItem(WidgetTester tester) async {
+      usePhone(tester);
+      final module = _ItemModule();
+      final app = await TestApp.start(tester, modules: [module]);
+      final id = await app.add(module, 'Films');
+      module.films
+        ..items = [
+          Movie(
+            ref: ItemRef(instanceId: id, kind: MediaKind.movie, remoteId: 1),
+            title: 'Film 1',
+            sortTitle: 'film 1',
+            monitored: true,
+            state: ItemState.downloaded,
+          ),
+        ]
+        ..route = (ref) => ModuleRoute(
+          instanceId: ref.instanceId,
+          path: 'films/items/${ref.remoteId}',
+        );
+      await app.pump(tester);
+      await open(tester, 'Library');
+      await tester.tap(find.text('Film 1'));
+      await tester.pumpAndSettle();
+      expect(find.text('Item screen'), findsOneWidget);
+      return (app, module);
+    }
+
+    testWidgets('goes when the user goes back', (tester) async {
+      final (app, _) = await openItem(tester);
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsOneWidget);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Item screen'), findsNothing);
+      expect(find.byType(SnackBar), findsNothing);
+      await app.stop(tester);
+    });
+
+    testWidgets('"no longer exists" arriving after Back is not shown', (
+      tester,
+    ) async {
+      final (app, module) = await openItem(tester);
+      module.reply = Completer();
+      await tester.tap(find.byType(Switch));
+      await tester.pump();
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      module.reply!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SnackBar), findsNothing);
+      await app.stop(tester);
+    });
+
+    testWidgets('a failure arriving after Back is still shown', (tester) async {
+      final (app, module) = await openItem(tester);
+      module
+        ..answer = const ServerError(statusCode: 500)
+        ..reply = Completer();
+      await tester.tap(find.byType(Switch));
+      await tester.pump();
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      module.reply!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SnackBar), findsOneWidget);
+      await app.stop(tester);
+    });
   });
 }

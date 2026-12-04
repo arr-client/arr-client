@@ -99,10 +99,7 @@ class _ArrClientAppState extends State<ArrClientApp> {
                 // What a screen said goes when the user leaves it.
                 child: ScreenMessages(
                   changes: _router.routerDelegate,
-                  screen: () => (
-                    _router.routerDelegate.currentConfiguration.uri.path,
-                    profile,
-                  ),
+                  screen: () => (_screenPath(_router), profile),
                   child: ThirdPartyArtworkScope(
                     allowed: preferences.loadThirdPartyArtwork,
                     child: DetailSlotScope(
@@ -120,4 +117,11 @@ class _ArrClientAppState extends State<ArrClientApp> {
       },
     ),
   );
+}
+
+/// Where the user is: of a page that was pushed, its own path, which the
+/// router's `uri` is not (it stays that of the screen beneath).
+String _screenPath(GoRouter router) {
+  final configuration = router.routerDelegate.currentConfiguration;
+  return configuration.lastOrNull?.matchedLocation ?? configuration.uri.path;
 }
