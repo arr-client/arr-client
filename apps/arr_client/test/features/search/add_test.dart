@@ -129,6 +129,38 @@ class _Lookup implements LookupProvider {
   }
 }
 
+/// A library whose delete is what the real ones do: the server forgets the
+/// item and the cache announces it.
+class _Library extends FakeLibrary {
+  _Library(this.server, this.cache, {super.itemKind});
+
+  final _Server server;
+  final CacheScope cache;
+
+  @override
+  ServiceResult<LibraryItem> item(ItemRef ref) async => Ok(
+    Movie(
+      ref: ref,
+      title: _title,
+      sortTitle: 'alien',
+      monitored: true,
+      state: ItemState.downloaded,
+      minimumAvailability: MinimumAvailability.released,
+    ),
+  );
+
+  @override
+  ServiceResult<void> delete(
+    ItemRef ref, {
+    required bool deleteFiles,
+    required bool addImportExclusion,
+  }) async {
+    server.held = null;
+    await cache.remove(ref.kind, ref.remoteId);
+    return const Ok(null);
+  }
+}
+
 class _Module extends FakeModule {
   _Module(super.id, this.servers, {super.itemKind})
     : super(offers: {CapabilityKind.library, CapabilityKind.lookup});
@@ -144,7 +176,7 @@ class _Module extends FakeModule {
     final Capability? found = switch (T) {
       const (LookupProvider) => _Lookup(server, context.instance.id),
       const (LibraryProvider) =>
-        FakeLibrary(itemKind: itemKind)
+        _Library(server, context.cache, itemKind: itemKind)
           ..route = (ref) => ModuleRoute(
             instanceId: ref.instanceId,
             path: '$id/items/${ref.remoteId}',
@@ -683,6 +715,40 @@ void main() {
 
     final (candidate, _) = add['Films'].added.single;
     expect(candidate.sourceByInstance[add.ids['Films']], {'foundThere': true});
+    await add.stop(tester);
+  });
+
+  testWidgets('an item deleted from the screen opened through the page can be '
+      'added again', (tester) async {
+    final add = await _Add.start(tester);
+    add['Films'].held = 5;
+    await add.open(tester, add.candidate(held: ['Films']));
+    expect(find.text('Already added'), findsOneWidget);
+
+    await tester.tap(find.text('Open in Films'));
+    await tester.pumpAndSettle();
+    final ref = ItemRef(
+      instanceId: add.ids['Films']!,
+      kind: MediaKind.movie,
+      remoteId: 5,
+    );
+    unawaited(
+      add.app.services.registry.scope!
+          .instance(ref.instanceId)!
+          .context
+          .navigator
+          .openDelete(ref),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(_button('Delete movie'));
+    await tester.pumpAndSettle();
+    // The screen of the item, which the add page was left for.
+    add.app.services.navigator.router!.pop();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Already added'), findsNothing);
+    expect(find.text('Open in Films'), findsNothing);
+    expect(_button('Add'), findsOneWidget);
     await add.stop(tester);
   });
 
