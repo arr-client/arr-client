@@ -97,6 +97,21 @@ void main() {
     return used;
   }
 
+  testWidgets('the poster placeholder is declared decoration', (tester) async {
+    await show(tester, width: 412, scale: 1, theme: ArrTheme.light());
+    final icon = find.byIcon(Icons.movie_outlined);
+    expect(icon, findsOneWidget);
+    expect(
+      find.ancestor(
+        of: icon,
+        matching: find.byWidgetPredicate(
+          (widget) => widget is ExcludeSemantics && widget.excluding,
+        ),
+      ),
+      findsOneWidget,
+    );
+  });
+
   for (final (theme, mode) in [
     (ArrTheme.light(), 'light'),
     (ArrTheme.dark(), 'dark'),
