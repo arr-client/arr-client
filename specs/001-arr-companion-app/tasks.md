@@ -213,7 +213,7 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 
 - [x] T157 Complete settings: true-black and dynamic colour, and about in `apps/arr_client/lib/features/settings/`
 - [x] T158 Implement tablet rail and list/detail layouts in `packages/ui/lib/src/layout/`
-- [ ] T159 Accessibility pass with semantics tests and TalkBack at 200% text (SC-011) in `apps/arr_client/test/a11y/` (Open: Sonarr has the full widget-level accessibility suite (#204) and the shared app screens were extended with it; the other modules only have text-scale and tap-target checks in their widget tests, `test/a11y/` does not exist, and there is no TalkBack pass)
+- [ ] T159 Accessibility pass with semantics tests and TalkBack at 200% text (SC-011) in `apps/arr_client/test/a11y/` (Open: Sonarr has the full widget-level accessibility suite (#204) and the shared app screens were extended with it; the other modules only have text-scale and tap-target checks in their widget tests, `test/a11y/` does not exist, and there is no full TalkBack pass (the pre-release gate T081 ran TalkBack on the queue and a movie only))
 - [ ] T160 Run SC-001 to SC-005 timing and performance checks and fix findings; record in `docs/release-checks.md` (Open: not run)
 - [ ] T161 Run SC-006/SC-007 traffic and secret audit and a security review; record in `docs/release-checks.md` (Open: not run)
 - [ ] T162 Verify SC-008 messages and SC-010 delivery on a physical device; record in `docs/release-checks.md` (Open: needs a physical device; not run)
