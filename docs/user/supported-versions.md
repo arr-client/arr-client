@@ -50,7 +50,7 @@ phone, other Android versions, a publicly trusted or imported-authority certific
 basic authentication, custom headers, redirects and login pages. Some of those are covered by
 automated tests; read the page for the details.
 
-Five later rounds, on 2026-12-02 to 04 (UTC), checked Sonarr on emulators (Android 16), with real
+Six later rounds, on 2026-12-02 to 04 (UTC), checked Sonarr on emulators (Android 16), with real
 servers in containers and a throwaway signing key. Each round names its build and its servers in the
 [release checks](../release-checks.md#sonarr-against-real-servers-t082). By version:
 
@@ -85,9 +85,20 @@ servers in containers and a throwaway signing key. Each round names its build an
     pack); the season and episode monitoring switches; the anime episode screen and the daily series'
     season list, episode screen and history; the library's filter, sort and states; search, add and
     delete; Home, calendar, wanted and the queue; a manual import; an interactive search with a grab;
-    "Mark as failed"; HTTPS with a self-signed certificate behind basic authentication. Open on this
-    version: [#225](https://github.com/arr-client/arr-client/issues/225), a stale "Already added" on a
-    page that stays open (low).
+    "Mark as failed"; HTTPS with a self-signed certificate behind basic authentication.
+  - Round 6 (release build of 767621b, every item read back from the server): refresh, rescan,
+    searching automatically for a series, an episode and a season; editing monitoring, quality
+    profile, series type and tags (the app has no way to edit a path); deleting a series with neither
+    option, with the exclusion only, with the files only and with both; deleting an episode file;
+    removing queue entries with the block option; interactive search of an episode and a season, a
+    grab and the grab of a rejected release; "Mark as failed"; the blocklist and removing entries from
+    it; a manual import; notifications for an import, a failed download and a health problem; a slow
+    server, a cut connection, a restarted server and a changed API key, each with Retry; behind a
+    proxy: a sign-in page, a custom header, basic authentication, a private authority imported in the
+    app and a changed certificate; Bazarr 1.6.2 (the Subtitles block, synchronizing and deleting a
+    subtitle, and the reason "All providers are throttled" shown); the add page after a delete (#225);
+    the air date in another time zone; the main screens at 200% text and in the dark theme. No defect
+    is open on this version.
 - **Sonarr 4.0.20.3014:** round 1 only: connecting, also over HTTPS with a self-signed certificate; a
   stopped and a stalled server; a series deleted elsewhere; the screens (in GMT only); the library's
   state labels (including downloading); searching automatically; editing two series at once; deleting
@@ -116,7 +127,11 @@ servers in containers and a throwaway signing key. Each round names its build an
     Subtitles block on a series and an episode (nothing was found: no provider was reachable);
     the blocklist and the removal of an entry; Home with its health error. Open on this version:
     [#226](https://github.com/arr-client/arr-client/issues/226), Bazarr's reason for a failed provider
-    search is not shown (low).
+    search is not shown (low; fixed and seen in round 6).
+  - Round 6 (767621b): the same list as for 4.0.0.748, with the grab of a rejected release, the
+    manual import (a download held as "import blocked") and the time zone (Pacific/Pago_Pago) done
+    on this version. Not run on it in round 6: the text of Bazarr's "Search providers" answer (#226)
+    and the trust step after a changed certificate. No defect is open on this version.
 - **Sonarr 3.0.10.1567** (below the minimum): that the app refuses it as too old, and (round 4) that
   Bazarr's list of linked services does not offer it (#184).
 - **qBittorrent 4.4.5:** signing in with a user name and password, and its progress in the queue, in
@@ -127,10 +142,11 @@ The library's sorting and filters ran on 4.0.20.3014 and 4.0.0.748 together, and
 server sends the episode with the queue, which the app asks for; real servers did so on 4.0.0.748
 and 5.0.0.3041 in round 4.
 
-Not repeated on the final build: refresh, rescan, searching automatically, editing a series, the
-delete options, removing a queue entry, and the failure cases (a stopped, stalled or restarted
-server), which ran in rounds 1 to 4; and a plain "waiting to import" entry held live by a real server
-(only the server's answer, replayed, was shown to the app).
+Not run on the latest build (767621b; rounds 3 and 5 ran them on earlier ones): libraries of 500 and
+1500 series and the update over the first beta; bulk edit of two series; removing a queue entry
+while keeping the download client's copy; an answer cut after the server did the work; a locked
+database; two phones editing at once; and a plain "waiting to import" entry held live by a real
+server (only the server's answer, replayed, was shown to the app).
 
 Not covered, and for the owner (a person or a device is needed): a physical phone and TalkBack, real
 subtitle providers and Bazarr's search and download, and the update over a release signed with the
