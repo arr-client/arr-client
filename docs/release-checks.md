@@ -654,7 +654,7 @@ stays after Back ([#218](https://github.com/arr-client/arr-client/issues/218), a
 was deleted on the server a moment before the app tried to delete it), and the interactive search
 line of an anime release reads "Absolute episode 2" instead of "season 0"
 ([#219](https://github.com/arr-client/arr-client/issues/219)). The Activity history now shows the
-numbering of an episode ([#221](https://github.com/arr-client/arr-client/pull/221)): absolute numbers
+numbering of an episode ([#221](https://github.com/arr-client/arr-client/issues/221), fixed by [PR #223](https://github.com/arr-client/arr-client/pull/223)): absolute numbers
 of an anime, the day of a daily episode, one row per episode of a pack. Two new findings, both low:
 [#225](https://github.com/arr-client/arr-client/issues/225) (a stale "Already added" on a page that
 stays on the stack) and [#226](https://github.com/arr-client/arr-client/issues/226) (Bazarr's own
@@ -665,8 +665,8 @@ round 5" below for what is missing, and "What is left for the owner".
 
 On 2026-12-04 (UTC, from about 07:30 to 08:45), a release build (R8, throwaway PKCS12 key made
 outside the repository and deleted, x86_64 only: `flutter build apk --release --target-platform
-android-x64 --split-per-abi`) of **a29d99b**, which is main with #218, #219 and #221 (and the fix of
-#224, a message of a pushed page goes when the page is left). It ran on an Android 16 emulator
+android-x64 --split-per-abi`) of **a29d99b**, which is main with the fixes of issues #218 (PR #224, a message of a
+pushed page goes when the page is left), #219 (PR #222) and #221 (PR #223). It ran on an Android 16 emulator
 (`google_apis`, Pixel 6, software graphics, no window) with an adb server and an emulator port of its
 own, so that no other session's adb could reach the device; every adb call named the device. It was
 driven through `adb` and the accessibility tree (`tool/release_gate/ui.py`). The servers were
@@ -701,7 +701,7 @@ added to the app as a service of its own. Where a check ran on one version only,
 | #218, the late 404 of a file: open the episode screen of an episode with a file, delete the file on the server (`DELETE episodefile`), then "Delete file" and confirm in the app | 4.0.0 (anime episode S01E05), 5.0 (Pioneer One episode 4) | Pass: the screen says "No file" with "This item no longer exists on the server." while it is open; after Back, the season screen shows no message |
 | [#219](https://github.com/arr-client/arr-client/issues/219): interactive search of Cowboy Bebop season 1 episode 1 (eight releases) | Both | Pass: "[Group] Cowboy Bebop - 02 [720p]" reads "Absolute episode 2"; "- 01-03" reads "Absolute episodes 1-3"; "(01-26) Batch" reads "Absolute episodes 1-26". The releases that Sonarr parsed to a season and an episode (`Cowboy.Bebop.S01E05...`, `Pioneer.One.S01E02...`) and a daily one have no numbering line, as the code says (the line is only there where a release has absolute numbers). Read from the server: the three anime releases arrive with `seasonNumber` 0, `episodeNumbers` empty and `absoluteEpisodeNumbers` set. A release with season, episodes and absolute numbers together ("Numbered season 1, episodes 5, 6, absolute 105, 106") was not on offer: it is covered by the tests of PR #222 only |
 | #219, a whole-season interactive search of the anime (season 1, 26 episodes) | 4.0.0 | Not usable on this indexer, and not an app fault: Sonarr searches the 26 episodes one after the other and took longer than the app's 2 minutes, so the app said "The server did not answer" (its own text says the search "can take up to 2 minutes") |
-| [#221](https://github.com/arr-client/arr-client/pull/221): Activity, History | Both | Pass: a three-episode pack gives three rows "Imported ~ S01E02 · absolute 3", "S01E01 · absolute 2", "S01E13 · absolute 1" (and three "Grabbed"); a daily episode "Imported ~ Tuesday, March 5, 2024 · S29E14"; the service is named on each row; "Mark as failed" has the numbering in its name |
+| [#221](https://github.com/arr-client/arr-client/issues/221) (PR #223): Activity, History | Both | Pass: a three-episode pack gives three rows "Imported ~ S01E02 · absolute 3", "S01E01 · absolute 2", "S01E13 · absolute 1" (and three "Grabbed"); a daily episode "Imported ~ Tuesday, March 5, 2024 · S29E14"; the service is named on each row; "Mark as failed" has the numbering in its name |
 | A plain `importPending` entry (no warning) leaves the state alone (#206) | 4.0.0, 5.0 | Pass, with the server's payload replayed: see below |
 | Season and episode monitoring switches, each read back on the server (Pioneer One) | 4.0.0 | Pass: the season switch off read `monitored: false` for the season, and Sonarr set its six episodes to false with it; on again, the season read `true` and the six episodes read `true`. The episode switch of episode 4 off read `false` for that episode only, on again read `true` for all six |
 | The anime episode screen (Cowboy Bebop S01E05) of an episode with a file: "Season 1, episode 5 · absolute 9", state "Downloaded", File block with quality and size, "Delete file" | 4.0.0 | Pass |
@@ -765,7 +765,7 @@ its next try); the library keeps its saved state until a refresh.
   a changed certificate and one from a private authority, a proxy with a login page or a custom header,
   failures (stopped, stalled, cut, restarted, a changed API key), 500 and 1500 series, and the update
   over an older build. They ran in rounds 1 to 4 on earlier builds; nothing changed in the code that
-  they use since round 4 except #218, #219, #221 and #224, but they are not evidence for this build.
+  they use since round 4 except the fixes of PRs #222, #223 and #224 (issues #219, #221 and #218), but they are not evidence for this build.
 - **On one version only** (the other not run in round 5): manual import and the interactive search grab
   (4.0.0 only), the notifications and the Bazarr screens (5.0 only), search and add, the blocklist
   removal and the HTTPS check (one version each, see the table).

@@ -110,7 +110,7 @@ servers in containers and a throwaway signing key. Each round names its build an
     wanted list, calendar and queue rows, and the dates of a daily series in the calendar, queue
     rows, manual import, season list and episode screen (#185); search and add;
     series, season and episode monitoring; queue actions and a manual import.
-  - Round 5 (a29d99b): #218 and #219 again, and the numbering in the Activity history (#221); the
+  - Round 5 (a29d99b): #218 and #219 again, and the numbering in the Activity history (issue #221, PR #223); the
     anime and daily series' history; notifications for an import, a failed download and a health
     problem (a summary for more than five events); Bazarr 1.6.2 linked to this Sonarr, with its
     Subtitles block on a series and an episode (nothing was found: no provider was reachable);
