@@ -422,6 +422,35 @@ void main() {
     expect(find.text('Nothing chosen'), findsOneWidget);
   });
 
+  Future<void> say(WidgetTester tester) async {
+    ScaffoldMessenger.of(tester.element(find.text('Detail 1')))
+        .showSnackBar(const SnackBar(content: Text('About item 1')));
+    await tester.pumpAndSettle();
+    expect(find.text('About item 1'), findsOneWidget);
+  }
+
+  testWidgets('what the detail said goes when it is reset', (tester) async {
+    await _pump(tester, resetOn: 1);
+    await _tap(tester, 'Item 1');
+    await say(tester);
+
+    await _pump(tester, resetOn: 2);
+
+    expect(find.text('About item 1'), findsNothing);
+  });
+
+  testWidgets('what the detail said goes when it can no longer be shown', (
+    tester,
+  ) async {
+    await _pump(tester, keeps: (_) => true);
+    await _tap(tester, 'Item 1');
+    await say(tester);
+
+    await _pump(tester, keeps: (id) => id != 1);
+
+    expect(find.text('About item 1'), findsNothing);
+  });
+
   testWidgets('600 dp beside a rail holds two panes at normal text', (
     tester,
   ) async {

@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/screen_messages.dart';
 import 'shell_current.dart';
 
 /// The least width, at the normal text size, at which list and detail are
@@ -175,11 +176,13 @@ class _ListDetailLayoutState extends State<ListDetailLayout> {
     if (widget.resetOn != oldWidget.resetOn ||
         !(widget.keeps?.call(item.id) ?? true)) {
       _item = null;
+      _leftDetail(afterFrame: true);
     }
   }
 
   bool _show(PaneItem item) {
     if (!_split) return false;
+    if (_item?.id != item.id) _leftDetail();
     setState(() => _item = item);
     return true;
   }
@@ -187,7 +190,25 @@ class _ListDetailLayoutState extends State<ListDetailLayout> {
   void _removed(Page<Object?> page) {
     final item = _item;
     if (item != null && page.key == ValueKey(item.id)) {
+      _leftDetail();
       setState(() => _item = null);
+    }
+  }
+
+  /// What the detail said goes with it: a detail is not a route, so
+  /// `ScreenMessages` is not told of it by the router.
+  void _leftDetail({bool afterFrame = false}) {
+    void clear() {
+      if (!mounted) return;
+      final messenger = ScaffoldMessenger.maybeOf(context);
+      if (messenger != null) clearScreenMessages(messenger);
+    }
+
+    if (afterFrame) {
+      // Changing the messenger is not allowed while building.
+      WidgetsBinding.instance.addPostFrameCallback((_) => clear());
+    } else {
+      clear();
     }
   }
 

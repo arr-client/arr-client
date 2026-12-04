@@ -200,6 +200,9 @@ Future<void> deleteMovieFile(
     // The controller reads the movie again itself, and holds the button back
     // until it has.
     onRefresh: () {},
+    // The file is gone: the path names it. The controller reads again for
+    // that too; this says that [NotFound] is not about something else.
+    onGone: () {},
   );
 }
 

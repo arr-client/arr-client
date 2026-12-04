@@ -150,20 +150,28 @@ class Screens {
             ],
             supportedLocales: SonarrLocalizations.supportedLocales,
             routerConfig: router,
-            builder: (context, child) => ValueListenableBuilder(
-              valueListenable: artworkAllowed,
-              builder: (context, allowed, _) => ThirdPartyArtworkScope(
-                allowed: allowed,
-                child: MediaQuery(
-                  data: MediaQuery.of(context)
-                      .copyWith(textScaler: TextScaler.linear(textScale)),
-                  child: DetailSlotScope(
-                    builder: (context, slot) {
-                      slots.add(slot);
-                      return const SizedBox.shrink();
-                    },
-                    onRefresh: refreshed.add,
-                    child: child!,
+            // As the app clears what a screen said when it is left.
+            builder: (context, child) => ScreenMessages(
+              changes: router!.routerDelegate,
+              screen: () {
+                final now = router!.routerDelegate.currentConfiguration;
+                return (now.lastOrNull?.matchedLocation, now.matches.length);
+              },
+              child: ValueListenableBuilder(
+                valueListenable: artworkAllowed,
+                builder: (context, allowed, _) => ThirdPartyArtworkScope(
+                  allowed: allowed,
+                  child: MediaQuery(
+                    data: MediaQuery.of(context)
+                        .copyWith(textScaler: TextScaler.linear(textScale)),
+                    child: DetailSlotScope(
+                      builder: (context, slot) {
+                        slots.add(slot);
+                        return const SizedBox.shrink();
+                      },
+                      onRefresh: refreshed.add,
+                      child: child!,
+                    ),
                   ),
                 ),
               ),

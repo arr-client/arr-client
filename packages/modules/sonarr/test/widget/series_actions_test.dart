@@ -675,6 +675,41 @@ void main() {
       expect(find.text('No file'), findsOneWidget);
     });
 
+    testWidgets('"no longer exists" arriving after the screen was left is not '
+        'shown', (tester) async {
+      await open(tester, _season(1));
+      await screens.open(tester, _episode);
+      await tester.tap(find.text('Delete file'));
+      await tester.pumpAndSettle();
+      final answered = server.held[delete] = Completer<void>();
+      server.deleteAnswer = FakeSonarr.body('', status: 404, write: true);
+      await confirm(tester);
+      await screens.back(tester);
+
+      answered.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('a failure arriving after the screen was left is shown', (
+      tester,
+    ) async {
+      await open(tester, _season(1));
+      await screens.open(tester, _episode);
+      await tester.tap(find.text('Delete file'));
+      await tester.pumpAndSettle();
+      final answered = server.held[delete] = Completer<void>();
+      server.deleteAnswer = FakeSonarr.body('', status: 403, write: true);
+      await confirm(tester);
+      await screens.back(tester);
+
+      answered.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('does not allow'), findsOneWidget);
+    });
+
     testWidgets('with an unknown outcome, says so, looks and does not send '
         'again', (tester) async {
       server.deleteAnswer = const Err(HttpError(OutcomeUnknown()));
