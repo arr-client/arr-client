@@ -234,6 +234,13 @@ void main() {
         expect(found[2], ItemState.missing);
       }
     });
+
+    test('is needs attention for a blocked import', () async {
+      final harness = _harness()
+        ..enqueue(5, {'trackedDownloadState': 'importBlocked'});
+
+      expect((await states(harness))[5], ItemState.needsAttention);
+    });
   });
 
   test('is empty when nothing is coming', () async {

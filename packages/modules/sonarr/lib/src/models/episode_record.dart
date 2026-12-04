@@ -1,8 +1,8 @@
 import 'package:core/core.dart';
+import 'package:servarr/servarr.dart';
 
 import 'json_fields.dart';
 import 'media_record.dart';
-import 'queue_effect.dart';
 import 'series_record.dart';
 
 /// The state of an episode (data-model.md LibraryItem.state) at [now].

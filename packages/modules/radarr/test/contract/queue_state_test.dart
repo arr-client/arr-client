@@ -115,6 +115,77 @@ void main() {
     });
   });
 
+  // The recorded queue has transfers only. These are HAND-EDITED copies of its
+  // first record (movie 2: a file, not monitored): Radarr's records carry the
+  // same trackedDownloadState and trackedDownloadStatus as Sonarr's, and a
+  // finished download that waits for the user is not downloading.
+  group('a finished download that is not imported', () {
+    for (final (name, state, status, attention) in [
+      ('importBlocked', 'importBlocked', 'warning', true),
+      ('failedPending', 'failedPending', 'ok', true),
+      ('failed', 'failed', 'error', true),
+      ('importPending with a warning', 'importPending', 'warning', true),
+      ('importPending with an error', 'importPending', 'error', true),
+      ('importPending without a warning', 'importPending', 'ok', false),
+      ('imported', 'imported', 'ok', false),
+      ('ignored', 'ignored', 'ok', false),
+    ]) {
+      test(
+        '$name ${attention ? 'needs attention' : 'changes nothing'}',
+        () async {
+          final harness = Harness();
+          // Movie 3 has no file, so it would read missing by its files.
+          harness.server.queue = [
+            {
+              ...FakeRadarr.recordedQueue().first,
+              'movieId': 3,
+              'trackedDownloadState': state,
+              'trackedDownloadStatus': status,
+            },
+          ];
+          final expected = attention
+              ? ItemState.needsAttention
+              : ItemState.missing;
+
+          expect((await _states(harness))[3], expected);
+          expect(
+            (await succeed(harness.library.item(movieRef(3)))).state,
+            expected,
+          );
+          expect(harness.cache.entries[(MediaKind.movie, 3)]!.state, expected);
+        },
+      );
+    }
+
+    test(
+      'a movie with a file does not read downloaded while blocked',
+      () async {
+        final harness = Harness();
+        harness.server.queue = [
+          {
+            ...FakeRadarr.recordedQueue().first,
+            'movieId': 1,
+            'trackedDownloadState': 'importBlocked',
+          },
+        ];
+
+        expect((await _states(harness))[1], ItemState.needsAttention);
+      },
+    );
+
+    test('a transfer beside it still reads downloading', () async {
+      final harness = Harness();
+      final blocked = {
+        ...FakeRadarr.recordedQueue().first,
+        'id': 99,
+        'trackedDownloadState': 'importBlocked',
+      };
+      harness.server.queue = [blocked, FakeRadarr.recordedQueue().first];
+
+      expect((await _states(harness))[2], ItemState.downloading);
+    });
+  });
+
   test('follows the queue on the next read', () async {
     final harness = _queued();
     await succeed(harness.library.list());

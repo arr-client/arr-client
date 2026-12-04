@@ -5,12 +5,12 @@ library;
 import 'dart:convert';
 
 import 'package:core/core.dart';
+import 'package:servarr/servarr.dart';
 
 import '../api/sonarr_api.dart';
 import '../models/episode_record.dart';
 import '../models/json_fields.dart';
 import '../models/media_record.dart';
-import '../models/queue_effect.dart';
 import '../models/series_record.dart';
 import '../sonarr_routes.dart';
 import 'manage.dart';

@@ -40,19 +40,23 @@ final class RadarrCalendarAdapter implements CalendarProvider {
   ServiceResult<List<ImportedItem>> importedOn(DateTime day) =>
       _calendar().importedOn(day);
 
-  /// The family's calendar, giving the movies of [queued] as downloading.
-  ServarrCalendar _calendar({Set<int> queued = const {}}) => ServarrCalendar(
-    _api.shared,
-    calendarEvents: (record) => _releases(record, queued),
-    calendarQuery: const {},
-    importTitle: _importTitle,
-    historyQuery: const {
-      'includeMovie': ['true'],
-    },
-  );
+  /// The family's calendar, giving each movie the state its queue entries lead to.
+  ServarrCalendar _calendar({Map<int, QueueEffect> queued = const {}}) =>
+      ServarrCalendar(
+        _api.shared,
+        calendarEvents: (record) => _releases(record, queued),
+        calendarQuery: const {},
+        importTitle: _importTitle,
+        historyQuery: const {
+          'includeMovie': ['true'],
+        },
+      );
 
   /// One event for each release date of the movie in [record].
-  List<CalendarEvent> _releases(JsonObject record, Set<int> queued) {
+  List<CalendarEvent> _releases(
+    JsonObject record,
+    Map<int, QueueEffect> queued,
+  ) {
     final id = requireInt(record, 'id');
     final ref = ItemRef(
       instanceId: _instanceId,
@@ -60,7 +64,7 @@ final class RadarrCalendarAdapter implements CalendarProvider {
       remoteId: id,
     );
     final title = requireText(record, 'title');
-    final state = movieState(record, downloading: queued.contains(id));
+    final state = movieState(record, queue: queued[id] ?? QueueEffect.none);
     return [
       for (final (field, kind) in _releaseFields)
         if (_day(record, field) case final date?)
@@ -119,13 +123,16 @@ final class RadarrWantedAdapter implements WantedProvider {
     Err(:final error) => Err(error),
   };
 
-  /// The family's wanted lists, giving the movies of [queued] as downloading.
-  ServarrWanted _wanted(Set<int> queued) => ServarrWanted(
+  /// The family's wanted lists, giving each movie the state its queue entries lead to.
+  ServarrWanted _wanted(Map<int, QueueEffect> queued) => ServarrWanted(
     _api.shared,
     item: (record) => readMovie(
       record,
       instanceId: _instanceId,
-      state: movieState(record, downloading: queued.contains(record['id'])),
+      state: movieState(
+        record,
+        queue: queued[record['id']] ?? QueueEffect.none,
+      ),
     ),
     // By title, ascending: Radarr's own default order.
     query: const {
