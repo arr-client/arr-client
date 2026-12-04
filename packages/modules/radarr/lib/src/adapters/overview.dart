@@ -127,7 +127,7 @@ final class RadarrWantedAdapter implements WantedProvider {
       instanceId: _instanceId,
       state: movieState(record, downloading: queued.contains(record['id'])),
     ),
-    // By title, ascending: not Radarr's own order, which is descending.
+    // By title, ascending: Radarr's own default order.
     query: const {
       'sortKey': ['movieMetadata.sortTitle'],
       'sortDirection': ['ascending'],
