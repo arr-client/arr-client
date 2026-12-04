@@ -106,7 +106,7 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 - [x] T079 [US4] Implement minimal settings (theme, diagnostic log view/share, licenses) in `apps/arr_client/lib/features/settings/`
 - [x] T080 [US4] Implement the third-party artwork toggle in `apps/arr_client/lib/features/settings/`
 - [ ] T081 [US4] Pre-release gate: a connection check on the release-built APK, secret and traffic audit (SC-006, SC-007) and a TalkBack/200% text pass over US1–US4; record in `docs/release-checks.md`
-- [ ] T082 [US4] Record Radarr and Sonarr results in `docs/verification-matrix.md`
+- [ ] T082 [US4] Record Radarr and Sonarr results in `docs/verification-matrix.md` (Open: Sonarr is partly verified against real servers (#189); Radarr is unverified)
 - [ ] T083 [US4] Owner, only after the pre-release gate passes, the owner has tried the app on a phone and the application id and signing certificate are registered for Android developer verification (the signing key and the `release` environment secrets exist since 2026-11-26): wire `key.properties` into the Gradle build and tag `v0.1.0-beta.1`, the first pre-release, through `.github/workflows/release.yml`
 
 ## Phase 7: US5 Manage and choose releases (P2)
@@ -145,7 +145,7 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 - [x] T109 [US7] Implement progress matching in `packages/core/lib/src/progress/`
 - [x] T110 [US7] Show client progress, speed, time remaining, state, whole-download note and unavailable notice in `apps/arr_client/lib/features/activity/queue/`
 - [x] T111 [US7] Fill the `downloadProgress` detail slot from matched progress in `apps/arr_client/lib/app/slots/`
-- [ ] T112 [US7] Add US7 integration test, including that no write request is made, in `apps/arr_client/integration_test/progress_test.dart`
+- [x] T112 [US7] Add US7 integration test, including that no write request is made, in `apps/arr_client/integration_test/progress_test.dart`
 - [ ] T113 [US7] Record qBittorrent in `docs/verification-matrix.md`
 
 ## Phase 10: US8 Music and books (P2)
@@ -190,7 +190,7 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 - [x] T142 [P] [US11] Write Prowlarr probe (success, wrong service, auth, version) and contract tests (system status, indexer status, health, categories, search, grab) in `packages/modules/prowlarr/test/contract/`
 - [x] T143 [US11] Implement Prowlarr probe, IndexerSearchProvider and HealthProvider in `packages/modules/prowlarr/lib/`
 - [x] T144 [US11] Implement search, grab and read-only indexer status screens with `entryRoute` in `packages/modules/prowlarr/lib/src/screens/`
-- [ ] T145 [US11] Add US11 integration test in `apps/arr_client/integration_test/indexers_test.dart`
+- [x] T145 [US11] Add US11 integration test in `apps/arr_client/integration_test/indexers_test.dart`
 - [ ] T146 [US11] Record Prowlarr in `docs/verification-matrix.md`
 
 ## Phase 14: US12 Notifications (P3)
@@ -206,23 +206,23 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 - [x] T152 [P] [US13] Write export tests (no secrets in plain export, limits, tamper, profiles, authFailed never imported and cleared by replaced credentials, origin change purge with and without credentials, post-import probe, payload schema, name collision, fresh-install profile handling (restored Default keeps its name), suffixed names within 40 characters, marker baseline, app lock and active profile never imported, preference changes listed in preview) in `packages/core/test/backup/`
 - [x] T153 [US13] Implement contracts/backup-format.md in `packages/core/lib/src/backup/`
 - [x] T154 [US13] Implement export, import preview and file picking in `apps/arr_client/lib/features/settings/backup/`
-- [ ] T155 [US13] Implement app lock gating every entry point and recent-apps hiding in `apps/arr_client/lib/app/lock/`
-- [ ] T156 [US13] Add US13 integration test, including a notification tap while locked and for an inactive profile, in `apps/arr_client/integration_test/backup_lock_test.dart`
+- [x] T155 [US13] Implement app lock gating every entry point and recent-apps hiding in `apps/arr_client/lib/app/lock/`
+- [ ] T156 [US13] Add US13 integration test, including a notification tap while locked and for an inactive profile, in `apps/arr_client/integration_test/backup_lock_test.dart` (Open: `backup_lock_test.dart` does not exist)
 
 ## Phase 16: Polish and release
 
 - [x] T157 Complete settings: true-black and dynamic colour, and about in `apps/arr_client/lib/features/settings/`
 - [x] T158 Implement tablet rail and list/detail layouts in `packages/ui/lib/src/layout/`
-- [ ] T159 Accessibility pass with semantics tests and TalkBack at 200% text (SC-011) in `apps/arr_client/test/a11y/`
-- [ ] T160 Run SC-001 to SC-005 timing and performance checks and fix findings; record in `docs/release-checks.md`
-- [ ] T161 Run SC-006/SC-007 traffic and secret audit and a security review; record in `docs/release-checks.md`
-- [ ] T162 Verify SC-008 messages and SC-010 delivery on a physical device; record in `docs/release-checks.md`
+- [ ] T159 Accessibility pass with semantics tests and TalkBack at 200% text (SC-011) in `apps/arr_client/test/a11y/` (Open: Sonarr has the full widget-level accessibility suite (#204) and the shared app screens were extended with it; the other modules only have text-scale and tap-target checks in their widget tests, `test/a11y/` does not exist, and there is no full TalkBack pass (the pre-release gate T081 ran TalkBack on the queue and a movie only))
+- [ ] T160 Run SC-001 to SC-005 timing and performance checks and fix findings; record in `docs/release-checks.md` (Open: not run)
+- [ ] T161 Run SC-006/SC-007 traffic and secret audit and a security review; record in `docs/release-checks.md` (Open: not run)
+- [ ] T162 Verify SC-008 messages and SC-010 delivery on a physical device; record in `docs/release-checks.md` (Open: needs a physical device; not run)
 - [x] T163 Test module isolation (SC-009) with a sample module in `apps/arr_client/test/modularity_test.dart`
 - [x] T164 Write user docs for connections, reverse proxies, certificates, notifications and supported versions in `docs/` and `README.md`
 - [x] T165 Add F-Droid metadata in `fastlane/metadata/android/`
-- [ ] T166 Update the user guides in `docs/wiki/`
-- [ ] T167 Execute every quickstart.md scenario and finalize `docs/verification-matrix.md`
-- [ ] T168 Before the next release, check every screen in light and dark against `docs/standards/ui.md` and fix findings; record in `docs/release-checks.md`
+- [ ] T166 Update the user guides in `docs/wiki/` (Open: the guides do not yet describe the app lock (#142))
+- [ ] T167 Execute every quickstart.md scenario and finalize `docs/verification-matrix.md` (Open: most scenarios are not executed; the matrix lists most services as Unverified)
+- [ ] T168 Before the next release, check every screen in light and dark against `docs/standards/ui.md` and fix findings; record in `docs/release-checks.md` (Open: not done)
 
 ## Dependencies
 
