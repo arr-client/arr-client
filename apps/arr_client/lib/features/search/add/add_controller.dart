@@ -67,9 +67,26 @@ class AddController extends Notifier<AddState> {
         }
       }
     });
+    // An item deleted on any screen, such as the one this was left for.
+    final removals = ref
+        .read(appServicesProvider)
+        .cache
+        .removals
+        .listen(_removed);
+    ref.onDispose(removals.cancel);
     // What may have changed since the search is asked at once.
     scheduleMicrotask(_confirm);
     return const AddState();
+  }
+
+  /// What [gone] was held as is no longer: the instance is asked again, which
+  /// finds that the title can be added.
+  void _removed(ItemRef gone) {
+    if (!ref.mounted) return;
+    if (state.targets[gone.instanceId] case TargetHeld(ref: final held)
+        when held == gone) {
+      _read(gone.instanceId);
+    }
   }
 
   /// Asks the instances that the search showed as having the title, which may
