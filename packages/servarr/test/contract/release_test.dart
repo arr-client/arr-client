@@ -207,6 +207,60 @@ void main() {
         expect(releases.map((release) => release.score), contains(25));
       });
 
+      if (service == sonarr) {
+        group('numbering', () {
+          test('is none for a release without absolute numbers', () async {
+            expect((await _release(service)).numbering, isNull);
+          });
+
+          test('has no season for an absolute-only release', () async {
+            final release = await _release(service, {
+              'seasonNumber': 0,
+              'episodeNumbers': <int>[],
+              'absoluteEpisodeNumbers': [2],
+              'fullSeason': false,
+              'special': false,
+            });
+
+            expect(release.numbering?.seasonNumber, isNull);
+            expect(release.numbering?.absoluteEpisodeNumbers, [2]);
+          });
+
+          test('keeps season 0 of a special', () async {
+            final release = await _release(service, {
+              'seasonNumber': 0,
+              'episodeNumbers': [3],
+              'absoluteEpisodeNumbers': [2],
+              'special': true,
+            });
+
+            expect(release.numbering?.seasonNumber, 0);
+            expect(release.numbering?.episodeNumbers, [3]);
+          });
+
+          test('keeps season 0 of a full season of Specials', () async {
+            final release = await _release(service, {
+              'seasonNumber': 0,
+              'episodeNumbers': <int>[],
+              'absoluteEpisodeNumbers': [1, 2],
+              'fullSeason': true,
+            });
+
+            expect(release.numbering?.seasonNumber, 0);
+            expect(release.numbering?.fullSeason, isTrue);
+          });
+
+          test('keeps the season of a release that has one', () async {
+            final release = await _release(service, {
+              'absoluteEpisodeNumbers': [105],
+            });
+
+            expect(release.numbering?.seasonNumber, 1);
+            expect(release.numbering?.fullSeason, isTrue);
+          });
+        });
+      }
+
       test('reads a protocol it does not know as unknown', () async {
         final release = await _release(service, {'protocol': 'carrierPigeon'});
 

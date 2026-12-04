@@ -43,13 +43,20 @@ ReleaseNumbering? _numbering(JsonObject record) {
   ];
   final absolute = numbers('absoluteEpisodeNumbers');
   if (absolute.isEmpty) return null;
+  final episodes = numbers('episodeNumbers');
+  final fullSeason = record['fullSeason'] == true;
+  // Season 0 is Specials, but Sonarr also sends 0 for a release it parsed to
+  // no season at all, as one named by its absolute number only. It is a
+  // season only where the release names episodes of it or all of it.
+  final named = episodes.isNotEmpty || fullSeason || record['special'] == true;
   return ReleaseNumbering(
     absoluteEpisodeNumbers: absolute,
     seasonNumber: switch (record['seasonNumber']) {
+      0 when !named => null,
       final int number when number >= 0 => number,
       _ => null,
     },
-    episodeNumbers: numbers('episodeNumbers'),
-    fullSeason: record['fullSeason'] == true,
+    episodeNumbers: episodes,
+    fullSeason: fullSeason,
   );
 }
