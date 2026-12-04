@@ -3,6 +3,7 @@ library;
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:core/core.dart';
 import 'package:core/src/network/remote_client.dart';
@@ -166,24 +167,24 @@ void main() {
     return client;
   }
 
-  /// A server on the IPv6 loopback address, with the same port on the IPv4 one
-  /// held by a listener that hangs up on whoever connects. An ephemeral port
-  /// of one address may be given to anything else on the other, which would
-  /// answer where nothing should (`localhost` is both addresses).
+  /// A server on the IPv6 loopback address, on a port that is free on the IPv4
+  /// one as well. `localhost` is both, and the IPv4 one counts as public here:
+  /// where something else listened on it, the redirect would be followed. The
+  /// system gives out ports of 32768 and up, so one below that is taken by
+  /// nothing that does not ask for it.
   Future<RawServer> localServer() async {
+    final random = Random();
     for (var attempt = 0; ; attempt++) {
-      final local = await RawServer.start(null, InternetAddress.loopbackIPv6);
+      final port = 20000 + random.nextInt(10000);
       try {
-        final held = await ServerSocket.bind(
+        final probe = await ServerSocket.bind(
           InternetAddress.loopbackIPv4,
-          local.port,
+          port,
         );
-        addTearDown(held.close);
-        held.listen((socket) => socket.destroy());
-        return local;
+        await probe.close();
+        return await RawServer.start(null, InternetAddress.loopbackIPv6, port);
       } on SocketException {
-        // The port is in use on the other address: take another.
-        if (attempt == 20) rethrow;
+        if (attempt == 50) rethrow;
       }
     }
   }
@@ -206,7 +207,14 @@ void main() {
           Uri.parse('http://$from:${server.port}/poster'),
           allowed: () => true,
         ),
-        throwsA(isA<HttpException>()),
+        // The policy refuses it, which a connection that fails does not say.
+        throwsA(
+          isA<HttpException>().having(
+            (e) => e.message,
+            'message',
+            'Redirect not followed',
+          ),
+        ),
       );
       await pause();
       expect(server.requests, hasLength(1));
