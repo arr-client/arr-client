@@ -1,5 +1,6 @@
 import 'history_event_type.dart';
 import 'item_ref.dart';
+import 'queue_episode.dart';
 
 /// An entry of the history.
 final class HistoryEvent {
@@ -11,6 +12,7 @@ final class HistoryEvent {
     required this.sourceTitle,
     this.itemRef,
     this.downloadId,
+    this.episode,
     this.details = const {},
   });
 
@@ -28,6 +30,10 @@ final class HistoryEvent {
 
   /// The download concerned.
   final String? downloadId;
+
+  /// The episode concerned, where the service embeds it and was asked to; null
+  /// for anything but a series' episode.
+  final QueueEpisode? episode;
 
   /// The release's title.
   final String sourceTitle;

@@ -187,7 +187,21 @@ final class SonarrApi {
       'includeEpisode': ['true'],
       'includeSeries': ['true'],
     },
-    episode: _queueEpisode,
+    episode: _embeddedEpisode,
+  );
+
+  /// One page of the whole history with the episode and series of each event,
+  /// for the screen that lists it. Records are far larger, so the check that
+  /// runs in the background does not use it.
+  ServiceResult<ResultPage<HistoryEvent>> historyWithEpisodes({
+    required int page,
+  }) => _shared.history(
+    page: page,
+    filter: const {
+      'includeEpisode': ['true'],
+      'includeSeries': ['true'],
+    },
+    episode: _embeddedEpisode,
   );
 
   /// The events of a series, or of one of its seasons, newest first.
@@ -396,8 +410,8 @@ ServarrRefs _refs(String instanceId, JsonObject record) {
   );
 }
 
-/// The episode of a queue record, where the server embeds it.
-QueueEpisode? _queueEpisode(JsonObject record) {
+/// The episode of a queue or history record, where the server embeds it.
+QueueEpisode? _embeddedEpisode(JsonObject record) {
   final episode = record['episode'];
   if (episode is! JsonObject) return null;
   final season = episode['seasonNumber'];

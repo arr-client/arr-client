@@ -350,7 +350,7 @@ final class HistoryFeed extends ActivityFeed<HistoryEvent> {
   ServiceResult<ResultPage<HistoryEvent>> read(
     HistoryProvider provider,
     int page,
-  ) => provider.history(page: page);
+  ) => provider.history(page: page, withEpisodes: true);
 
   @override
   int idOf(HistoryEvent item) => item.id;

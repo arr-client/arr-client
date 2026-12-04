@@ -51,6 +51,7 @@ class _SampleHistory implements HistoryProvider {
   ServiceResult<ResultPage<HistoryEvent>> history({
     MediaTarget? target,
     int page = 1,
+    bool withEpisodes = false,
   }) async =>
       Ok(ResultPage(items: events.reversed.toList(), page: 1, hasMore: false));
 

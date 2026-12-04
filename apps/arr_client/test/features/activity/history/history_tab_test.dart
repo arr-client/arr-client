@@ -325,6 +325,94 @@ void main() {
     await app.stop(tester);
   });
 
+  testWidgets('names the episode of each event, keeping the release as the '
+      'title, and asks the history for the episodes', (tester) async {
+    useScreen(tester, const Size(400, 2000));
+    module.of('Cellar').pages = [
+      [
+        grab(
+          4,
+          title: '[Group] Anime - 01',
+          day: 4,
+          episode: const QueueEpisode(
+            seasonNumber: 1,
+            episodeNumber: 13,
+            seriesType: SeriesType.anime,
+            absoluteEpisodeNumber: 1,
+          ),
+        ),
+        grab(
+          3,
+          title: 'Daily.2026.12.01',
+          day: 3,
+          episode: QueueEpisode(
+            seasonNumber: 31,
+            episodeNumber: 136,
+            seriesType: SeriesType.daily,
+            airDay: DateTime.utc(2026, 12, 1),
+          ),
+        ),
+        grab(
+          2,
+          title: 'Standard.Show.1x02',
+          day: 2,
+          episode: const QueueEpisode(seasonNumber: 1, episodeNumber: 2),
+        ),
+        grab(1, title: 'A.Film.2026', day: 1, kind: MediaKind.movie),
+      ],
+    ];
+    final (app, _) = await startWith(tester, module, ['Cellar']);
+    await openHistoryTab(tester);
+
+    expect(find.text('S01E13 · absolute 1'), findsOneWidget);
+    expect(find.text('Tuesday, December 1, 2026 · S31E136'), findsOneWidget);
+    expect(find.text('S01E02'), findsOneWidget);
+    expect(find.text('[Group] Anime - 01'), findsOneWidget);
+    expect(find.text('A.Film.2026'), findsOneWidget);
+    // Only the three rows with an episode have a line of numbering.
+    expect(find.textContaining(RegExp(r'S\d\dE\d')), findsNWidgets(3));
+    expect(module.of('Cellar').askedWithEpisodes, everyElement(isTrue));
+    expect(module.of('Cellar').askedWithEpisodes, isNotEmpty);
+    await app.stop(tester);
+  });
+
+  testWidgets('the numbering is read with the row at large text', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final handle = tester.ensureSemantics();
+    useScreen(tester, const Size(320, 640));
+    module.of('Cellar').pages = [
+      [
+        grab(
+          1,
+          title: '[Group] Anime - 01',
+          episode: const QueueEpisode(
+            seasonNumber: 1,
+            episodeNumber: 13,
+            seriesType: SeriesType.anime,
+            absoluteEpisodeNumber: 1,
+          ),
+        ),
+      ],
+    ];
+    final (app, _) = await startWith(tester, module, ['Cellar']);
+    await openHistoryTab(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.bySemanticsLabel(RegExp('S01E13 · absolute 1')), findsWidgets);
+    expect(
+      find.bySemanticsLabel(
+        RegExp('^Mark as failed: .*Anime - 01, S01E13 · absolute 1'),
+      ),
+      findsOneWidget,
+    );
+    await expectAccessibleThroughout(tester);
+    handle.dispose();
+    await app.stop(tester);
+  });
+
   testWidgets('fits a narrow screen with large text', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);

@@ -4,12 +4,19 @@ import '../json_reading.dart';
 import '../servarr_refs.dart';
 
 /// A record of `GET history`.
-HistoryEvent historyEvent(JsonObject record, ServarrRefs refs) => HistoryEvent(
+///
+/// [episode] reads the episode a record embeds, for a service that has them.
+HistoryEvent historyEvent(
+  JsonObject record,
+  ServarrRefs refs, {
+  QueueEpisode? Function(JsonObject record)? episode,
+}) => HistoryEvent(
   id: requireInt(record, 'id'),
   eventType: _eventType(record['eventType']),
   date: DateTime.parse(requireString(record, 'date')).toUtc(),
   itemRef: refs.item,
   downloadId: optionalString(record, 'downloadId'),
+  episode: episode?.call(record),
   sourceTitle: optionalString(record, 'sourceTitle') ?? '',
   details: _details(record['data']),
 );

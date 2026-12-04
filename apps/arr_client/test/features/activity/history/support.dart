@@ -34,6 +34,9 @@ class FakeActivity implements HistoryProvider {
   /// The pages of the history that were asked for.
   final reads = <int>[];
 
+  /// Whether each read of the history asked for the episodes.
+  final askedWithEpisodes = <bool>[];
+
   /// The pages of the blocklist that were asked for.
   final blocklistReads = <int>[];
 
@@ -44,8 +47,10 @@ class FakeActivity implements HistoryProvider {
   ServiceResult<ResultPage<HistoryEvent>> history({
     MediaTarget? target,
     int page = 1,
+    bool withEpisodes = false,
   }) {
     reads.add(page);
+    askedWithEpisodes.add(withEpisodes);
     return _page(pages, page);
   }
 
@@ -115,12 +120,14 @@ HistoryEvent grab(
   HistoryEventType type = HistoryEventType.grabbed,
   String? downloadId,
   MediaKind? kind,
+  QueueEpisode? episode,
 }) => HistoryEvent(
   id: id,
   eventType: type,
   date: DateTime.utc(2026, 3, day, 12),
   sourceTitle: title ?? 'Release $id',
   downloadId: downloadId,
+  episode: episode,
   itemRef: kind == null
       ? null
       : ItemRef(instanceId: 'any', kind: kind, remoteId: id),
