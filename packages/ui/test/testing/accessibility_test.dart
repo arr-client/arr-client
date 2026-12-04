@@ -419,4 +419,85 @@ void main() {
 
     expect(find.text('Row 0'), findsOneWidget);
   });
+
+  group('text contrast', () {
+    const grey = Color(0xFFBBBBBB);
+
+    /// A row of a title and a line under it that merge into one label, as a
+    /// list tile's do; Flutter's guideline measures neither text of it.
+    Widget row(Color colour) => Semantics(
+      container: true,
+      child: MergeSemantics(
+        child: Column(
+          children: [
+            const Text('A title'),
+            Text('A reason it was rejected', style: TextStyle(color: colour)),
+          ],
+        ),
+      ),
+    );
+
+    testWidgets('a light grey text in a row of merged semantics fails', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(tester, row(grey));
+
+      await _fails(() => expectAccessible(tester, bothThemes: false));
+      semantics.dispose();
+    });
+
+    testWidgets('the same row in the colour of the theme passes', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(tester, row(Colors.black87));
+
+      await expectAccessible(tester, bothThemes: false);
+      semantics.dispose();
+    });
+
+    testWidgets('large text may be lighter than normal text', (tester) async {
+      final semantics = tester.ensureSemantics();
+      // About 3.4 to 1 on white.
+      const mid = Color(0xFF858585);
+      await _pump(
+        tester,
+        const Column(
+          children: [Text('Large', style: TextStyle(color: mid, fontSize: 24))],
+        ),
+      );
+      await expectAccessible(tester, bothThemes: false);
+
+      await _pump(
+        tester,
+        const Column(
+          children: [Text('Small', style: TextStyle(color: mid, fontSize: 14))],
+        ),
+      );
+      await _fails(() => expectAccessible(tester, bothThemes: false));
+      semantics.dispose();
+    });
+
+    testWidgets('a grey text of a control that is switched off passes', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(
+        tester,
+        const Column(
+          children: [
+            SwitchListTile(
+              value: true,
+              onChanged: null,
+              title: Text('Monitored'),
+            ),
+          ],
+        ),
+      );
+
+      await expectAccessible(tester, bothThemes: false);
+      semantics.dispose();
+    });
+  });
 }
