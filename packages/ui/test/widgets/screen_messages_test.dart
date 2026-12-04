@@ -53,8 +53,19 @@ void main() {
               action: () => server.future,
               acceptedMessage: 'Done',
               onRefresh: () {},
+              onGone: () {},
             ),
             child: const Text('Monitor'),
+          ),
+          // For which NotFound need not mean that the item is gone.
+          TextButton(
+            onPressed: () => runAction<void>(
+              context,
+              action: () => server.future,
+              acceptedMessage: 'Done',
+              onRefresh: () {},
+            ),
+            child: const Text('Bulk'),
           ),
           TextButton(
             onPressed: () => showLastingSnackBar(
@@ -156,6 +167,24 @@ void main() {
     // It is about the page the user has left, not the one they are on.
     expect(find.byType(SnackBar), findsNothing);
     expect(find.text('Open'), findsOneWidget);
+  });
+
+  testWidgets('a "not found" that may not mean gone is shown after leaving', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app(list()));
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    server = Completer();
+    await tester.tap(find.text('Bulk'));
+    await tester.pump();
+    Navigator.of(tester.element(find.text('Series'))).pop();
+    await tester.pumpAndSettle();
+
+    server.complete(gone);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SnackBar), findsOneWidget);
   });
 
   testWidgets('what the app says after closing a screen stays', (tester) async {
