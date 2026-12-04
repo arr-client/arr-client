@@ -58,6 +58,19 @@ void main() {
       endsWith(':\nPath is taken\nTag is unknown'),
     );
     expect(message(const ServerError(statusCode: 503)), contains('error 503.'));
+    expect(
+      message(
+        const ServerError(
+          statusCode: 500,
+          message: 'All providers are throttled',
+        ),
+      ),
+      allOf(contains('error 500.'), endsWith('\nAll providers are throttled')),
+    );
+    expect(
+      message(const ServerError(message: 'Boom')),
+      allOf(contains('reported an error.'), endsWith('\nBoom')),
+    );
   });
 
   testWidgets('a rejected credential names what the service uses', (

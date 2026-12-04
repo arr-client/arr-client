@@ -415,7 +415,10 @@ final class InstanceHttpClient implements ServiceHttpClient {
     421 => const HostRejected(),
     // A gateway cannot say whether the server behind it did the work.
     502 || 504 when !isRead => const OutcomeUnknown(),
-    final status => ServerError(statusCode: status),
+    final status => ServerError(
+      statusCode: status,
+      message: _serverMessage(response, settings.credential),
+    ),
   };
 
   Future<ServiceFailure> _failureOfFault(
@@ -628,4 +631,80 @@ List<String> _messages(ServiceResponse response, Credential credential) {
         if (entry case {'errorMessage': final String message}) clean(message),
     if (json case {'message': final String message}) clean(message),
   ];
+}
+
+const _messageLimit = 200;
+
+/// Characters that show nothing or change how the text around them is shown:
+/// format characters (bidi controls, zero width, tags), private use,
+/// unassigned and variation selectors. They go before anything is looked for,
+/// so a secret split by one is found.
+final _invisible = RegExp(
+  r'[\p{Cf}\p{Cs}\p{Co}\p{Cn}\u180b-\u180d\ufe00-\ufe0f\u{e0100}-\u{e01ef}]',
+  unicode: true,
+);
+
+final _marks = RegExp(r'(\p{M}{3})\p{M}+', unicode: true);
+final _markup = RegExp(r'<[^>]*>?');
+final _controls = RegExp(r'[\p{Cc}\p{Zl}\p{Zp}]+', unicode: true);
+
+/// What the server said about its own failure, or null if it said nothing
+/// that is fit to show: a JSON string, or `message`, `error` or `detail` of a
+/// JSON object, or a plain text body. A web page gives none. The text is
+/// untrusted, so it is cleaned of markup, control characters, secrets and
+/// URLs, and cut short.
+String? _serverMessage(ServiceResponse response, Credential credential) {
+  try {
+    return _cleanServerMessage(response, credential);
+    // A message is a nicety: nothing in a body may make the request throw.
+    // ignore: avoid_catches_without_on_clauses
+  } catch (_) {
+    return null;
+  }
+}
+
+/// The most a message body may be. A real message is short, and a longer body
+/// gives none, so hostile text costs nothing.
+const _messageBodyLimit = 4096;
+
+String? _cleanServerMessage(ServiceResponse response, Credential credential) {
+  if (_isWebPage(response) || response.bytes.length > _messageBodyLimit) {
+    return null;
+  }
+  final body = response.text;
+  if (body.trim().isEmpty) return null;
+  Object? json;
+  try {
+    json = jsonDecode(body);
+  } on FormatException {
+    // Plain text, unless it looks like markup.
+    if (body.trimLeft().startsWith('<')) return null;
+    json = body;
+  }
+  final raw = switch (json) {
+    final String text => text,
+    {'message': final String text} => text,
+    {'error': final String text} => text,
+    {'detail': final String text} => text,
+    _ => null,
+  };
+  if (raw == null) return null;
+  final redactor = SecretRedactor()..addCredential(credential);
+  final clean = redactor
+      // The whole text is redacted before it is cut, so that a secret cut at
+      // the limit cannot leave a prefix that no rule recognises. The body is
+      // already read and parsed whole, so this costs no more than that.
+      .redact(raw.replaceAll(_invisible, ''))
+      .replaceAll(_url, SecretRedactor.marker)
+      .replaceAll(_markup, ' ')
+      .replaceAll(_controls, ' ')
+      // More than three marks on one character only pile up on the screen.
+      .replaceAllMapped(_marks, (match) => match[1]!)
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  if (clean.isEmpty) return null;
+  final runes = clean.runes;
+  return runes.length <= _messageLimit
+      ? clean
+      : '${String.fromCharCodes(runes.take(_messageLimit)).trimRight()}...';
 }

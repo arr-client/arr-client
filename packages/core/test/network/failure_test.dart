@@ -102,6 +102,144 @@ void main() {
     });
   }
 
+  group('what the server says of its failure', () {
+    Future<String?> said(
+      String body, {
+      String contentType = 'application/json',
+      int status = 500,
+    }) async {
+      final error = await _answered(
+        status,
+        body: body,
+        contentType: contentType,
+      );
+      final failure = error.failure;
+      expect(failure, isA<ServerError>());
+      return (failure as ServerError).message;
+    }
+
+    test('is the JSON string Bazarr answers with', () async {
+      expect(
+        await said('"All providers are throttled"'),
+        'All providers are throttled',
+      );
+    });
+
+    test('is a message, an error or a detail of an object', () async {
+      expect(await said('{"message":"Boom"}'), 'Boom');
+      expect(await said('{"error":"Bang"}'), 'Bang');
+      expect(await said('{"detail":"Crash"}'), 'Crash');
+    });
+
+    test('is a plain text body', () async {
+      expect(
+        await said('  Upstream down\n', contentType: 'text/plain'),
+        'Upstream down',
+      );
+    });
+
+    test('is none for a web page, an empty body or other JSON', () async {
+      expect(await said(_page, contentType: 'text/html'), isNull);
+      expect(await said(_page), isNull);
+      expect(await said('', contentType: 'text/plain'), isNull);
+      expect(await said('{"message":42}'), isNull);
+      expect(await said('[1,2]'), isNull);
+    });
+
+    test('has no markup, control characters, URLs or secrets', () async {
+      final message = await said(
+        r'"<b>Bad</b>\u0000 \u001b[31mred\u0007\r\nline '
+        r'http://user:pw@host/x?token=1 <script>alert(1)"',
+      );
+      expect(message, isNot(contains('<')));
+      expect(message, isNot(contains('script')));
+      expect(message, isNot(contains('pw@')));
+      expect(message, isNot(contains('http')));
+      expect(message, isNot(matches(RegExp(r'[\u0000-\u001f]'))));
+      expect(message, contains('Bad'));
+      expect(message, contains('line'));
+    });
+
+    test('has no bidi or invisible characters', () async {
+      for (final (name, escape) in const [
+        ('a bidi override', r'\u202e'),
+        ('a bidi isolate', r'\u2066'),
+        ('a bidi mark', r'\u200f'),
+        ('an Arabic letter mark', r'\u061c'),
+        ('a zero width space', r'\u200b'),
+        ('a word joiner', r'\u2060'),
+        ('a soft hyphen', r'\u00ad'),
+        ('a byte order mark', r'\ufeff'),
+        ('a tag', r'\udb40\udc41'),
+        ('a variation selector', r'\ufe0f'),
+        ('a private use character', r'\ue000'),
+        ('a line separator', r'\u2028'),
+      ]) {
+        final message = await said('"a${escape}b"');
+        expect(message, anyOf('ab', 'a b'), reason: name);
+      }
+    });
+
+    test('still hides a secret split by an invisible character', () async {
+      final split = '${apiKey.substring(0, 3)}\\u200b${apiKey.substring(3)}';
+      final message = await said('"key $split end"');
+      expect(message, isNot(contains(apiKey)));
+      expect(message, isNot(contains(apiKey.substring(3))));
+    });
+
+    test('is not cut inside a surrogate pair', () async {
+      final message = await said('"${'\u{1F600}' * 500}"');
+      expect(message, '${'\u{1F600}' * 200}...');
+    });
+
+    // Spaces fall together, so what is left of the body shows at once.
+    for (final k in [8, 20, 31]) {
+      test('hides a key that straddles the input of $k characters', () async {
+        const key = '0123456789abcdef0123456789abcdef';
+        final message = await said('"${' ' * (2000 - k)}$key tail"');
+        expect(message, isNot(contains(key.substring(0, 6))));
+      });
+    }
+
+    test('hides a bearer token cut at 2000 characters', () async {
+      final message = await said(
+        '"${' ' * (2000 - 10)}Bearer Abc123xyz789QRStuv"',
+      );
+      expect(message, isNot(contains('Abc')));
+    });
+
+    test('hides a known credential cut at 2000 characters', () async {
+      final message = await said('"${' ' * (2000 - 5)}$apiKey"');
+      expect(message, isNot(contains('zq-a')));
+    });
+
+    test('keeps at most three marks on a character', () async {
+      final message = await said('"a${'́' * 1500}b"');
+      expect(message, 'a${'́' * 3}b');
+    });
+
+    test('is cut short', () async {
+      final message = await said('"${'a' * 4000}"');
+      expect(message!.length, lessThanOrEqualTo(203));
+      expect(message, endsWith('...'));
+    });
+
+    // Long runs overflow the stack of the regular expression engine.
+    for (final (name, unit) in const [
+      ('spaces', ' '),
+      ('control characters', '\u0001'),
+      ('new lines', '\n'),
+      ('line separators', ' '),
+      ('marks', '́'),
+    ]) {
+      final run = unit * (name == 'marks' ? 5000000 : 6000000);
+      test('is none for a huge body of $name', () async {
+        expect(await said(run, contentType: 'text/plain'), isNull);
+        expect(await said('"a${run}b"'), isNull);
+      });
+    }
+  });
+
   test('a rejection names the credential the service uses', () async {
     for (final kind in [AuthKind.apiKey, AuthKind.userPassword]) {
       final server = await TestServer.start(

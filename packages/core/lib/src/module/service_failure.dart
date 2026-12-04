@@ -139,10 +139,14 @@ final class Validation extends ServiceFailure {
 /// The server failed.
 final class ServerError extends ServiceFailure {
   /// Creates a [ServerError].
-  const ServerError({this.statusCode});
+  const ServerError({this.statusCode, this.message});
 
   /// The HTTP status.
   final int? statusCode;
+
+  /// What the server said about it, cleaned and cut short: untrusted text,
+  /// without markup, secrets or URLs. Null if it said nothing fit to show.
+  final String? message;
 }
 
 /// The response could not be understood.

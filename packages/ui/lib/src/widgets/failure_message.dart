@@ -40,8 +40,12 @@ String failureMessage(BuildContext context, ServiceFailure failure) {
     Validation(:final messages) => l10n.failureValidationMessages(
       messages.join('\n'),
     ),
-    ServerError(:final statusCode?) => l10n.failureServerStatus('$statusCode'),
-    ServerError() => l10n.failureServer,
+    ServerError(:final statusCode, :final message) => [
+      statusCode == null
+          ? l10n.failureServer
+          : l10n.failureServerStatus('$statusCode'),
+      ?message,
+    ].join('\n'),
     MalformedResponse() => l10n.failureMalformed,
     OutcomeUnknown() => l10n.failureOutcomeUnknown,
   };
