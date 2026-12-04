@@ -155,9 +155,16 @@ class VersionServer extends FakeSonarr {
       case 'queue':
         return _json(data('queue'));
       case 'history':
+        // Both servers embed the episode and series only when asked for
+        // (history_with_episodes is the same read with both flags).
+        final withEpisodes =
+            query['includeEpisode']?.single == 'true' &&
+            query['includeSeries']?.single == 'true';
         return _json(
           query.containsKey('eventType')
               ? data('history_imports')
+              : withEpisodes
+              ? data('history_with_episodes')
               : data('history'),
         );
       case 'history/series':
@@ -526,6 +533,62 @@ void main() {
         expect(blocked.items, hasLength(1));
         expect(blocked.items.single.itemRef?.remoteId, _fileSeries);
         expect(blocked.items.single.sourceTitle, isNotEmpty);
+      });
+
+      // Real records of two anime grabs (Cowboy Bebop, absolute 5 and 6 of
+      // season 1 episodes 15 and 16) and, for a release holding two episodes,
+      // one record per episode under the one title.
+      test('the history with episodes names each event\'s episode', () async {
+        final raw = server.pageRows('history_with_episodes');
+
+        final page = await ok(harness.history.history(withEpisodes: true));
+
+        final asked = server.requests.where((r) => r.path == 'api/v3/history');
+        expect(asked, hasLength(1));
+        expect(asked.single.query['includeEpisode'], ['true']);
+        expect(asked.single.query['includeSeries'], ['true']);
+        expect(page.items.map((event) => event.id), [
+          for (final record in raw) record['id'],
+        ]);
+        for (final event in page.items) {
+          final record = raw.singleWhere((r) => r['id'] == event.id);
+          final episode = record['episode']! as Map<String, Object?>;
+          final series = record['series']! as Map<String, Object?>;
+          expect(event.episode, isNotNull);
+          expect(event.episode!.seasonNumber, episode['seasonNumber']);
+          expect(event.episode!.episodeNumber, episode['episodeNumber']);
+          expect(event.episode!.seriesType.name, series['seriesType']);
+          expect(
+            event.episode!.absoluteEpisodeNumber,
+            episode['absoluteEpisodeNumber'],
+          );
+        }
+        final anime = page.items
+            .where((e) => e.episode!.seriesType == SeriesType.anime)
+            .toList();
+        expect(anime.map((e) => e.episode!.absoluteEpisodeNumber), [6, 5]);
+        // The pack's two episodes are two events of one release.
+        final pack = page.items
+            .where((e) => e.episode!.seriesType == SeriesType.standard)
+            .toList();
+        expect(pack.length, greaterThanOrEqualTo(2));
+        expect(
+          pack.map((e) => e.sourceTitle).toSet().length,
+          lessThan(pack.length),
+        );
+        expect(
+          pack.map((e) => e.episode!.absoluteEpisodeNumber),
+          everyElement(isNull),
+        );
+      });
+
+      test('the history without episodes is lean and names none', () async {
+        final page = await ok(harness.history.history());
+
+        final asked = server.requests.where((r) => r.path == 'api/v3/history');
+        expect(asked.single.query.containsKey('includeEpisode'), isFalse);
+        expect(asked.single.query.containsKey('includeSeries'), isFalse);
+        expect(page.items.map((event) => event.episode), everyElement(isNull));
       });
 
       test('the history of an episode', () async {
