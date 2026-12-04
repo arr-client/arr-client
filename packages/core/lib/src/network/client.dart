@@ -635,8 +635,20 @@ List<String> _messages(ServiceResponse response, Credential credential) {
 
 const _messageLimit = 200;
 
+/// How much of a message is looked at, so that a huge body costs little.
+const _messageInput = 2000;
+
+/// Characters that show nothing or change how the text around them is shown:
+/// format characters (bidi controls, zero width, tags), private use,
+/// unassigned and variation selectors. They go before anything is looked for,
+/// so a secret split by one is found.
+final _invisible = RegExp(
+  r'[\p{Cf}\p{Cs}\p{Co}\p{Cn}\u180b-\u180d\ufe00-\ufe0f\u{e0100}-\u{e01ef}]',
+  unicode: true,
+);
+
 final _markup = RegExp(r'<[^>]*>?');
-final _controls = RegExp(r'[\u0000-\u001f\u007f-\u009f\u2028\u2029]+');
+final _controls = RegExp(r'[\p{Cc}\p{Zl}\p{Zp}]+', unicode: true);
 
 /// What the server said about its own failure, or null if it said nothing
 /// that is fit to show: a JSON string, or `message`, `error` or `detail` of a
@@ -665,14 +677,18 @@ String? _serverMessage(ServiceResponse response, Credential credential) {
   if (raw == null) return null;
   final redactor = SecretRedactor()..addCredential(credential);
   final clean = redactor
-      .redact(raw)
+      .redact(
+        String.fromCharCodes(raw.runes.take(_messageInput))
+            .replaceAll(_invisible, ''),
+      )
       .replaceAll(_url, SecretRedactor.marker)
       .replaceAll(_markup, ' ')
       .replaceAll(_controls, ' ')
       .replaceAll(RegExp(r'\s+'), ' ')
       .trim();
   if (clean.isEmpty) return null;
-  return clean.length <= _messageLimit
+  final runes = clean.runes;
+  return runes.length <= _messageLimit
       ? clean
-      : '${clean.substring(0, _messageLimit).trimRight()}...';
+      : '${String.fromCharCodes(runes.take(_messageLimit)).trimRight()}...';
 }

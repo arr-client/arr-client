@@ -160,6 +160,38 @@ void main() {
       expect(message, contains('line'));
     });
 
+    test('has no bidi or invisible characters', () async {
+      for (final (name, escape) in const [
+        ('a bidi override', r'‮'),
+        ('a bidi isolate', r'⁦'),
+        ('a bidi mark', r'‏'),
+        ('an Arabic letter mark', r'؜'),
+        ('a zero width space', r'​'),
+        ('a word joiner', r'⁠'),
+        ('a soft hyphen', r'­'),
+        ('a byte order mark', r'﻿'),
+        ('a tag', r'󠁁'),
+        ('a variation selector', r'️'),
+        ('a private use character', r''),
+        ('a line separator', r' '),
+      ]) {
+        final message = await said('"a${escape}b"');
+        expect(message, anyOf('ab', 'a b'), reason: name);
+      }
+    });
+
+    test('still hides a secret split by an invisible character', () async {
+      final split = '${apiKey.substring(0, 3)}\\u200b${apiKey.substring(3)}';
+      final message = await said('"key $split end"');
+      expect(message, isNot(contains(apiKey)));
+      expect(message, isNot(contains(apiKey.substring(3))));
+    });
+
+    test('is not cut inside a surrogate pair', () async {
+      final message = await said('"${'\u{1F600}' * 500}"');
+      expect(message, '${'\u{1F600}' * 200}...');
+    });
+
     test('is cut short', () async {
       final message = await said('"${'a' * 5000}"');
       expect(message!.length, lessThanOrEqualTo(203));
