@@ -106,7 +106,7 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 - [x] T079 [US4] Implement minimal settings (theme, diagnostic log view/share, licenses) in `apps/arr_client/lib/features/settings/`
 - [x] T080 [US4] Implement the third-party artwork toggle in `apps/arr_client/lib/features/settings/`
 - [ ] T081 [US4] Pre-release gate: a connection check on the release-built APK, secret and traffic audit (SC-006, SC-007) and a TalkBack/200% text pass over US1–US4; record in `docs/release-checks.md`
-- [ ] T082 [US4] Record Radarr and Sonarr results in `docs/verification-matrix.md` (Open: Sonarr is partly verified against real servers (#189); Radarr is unverified)
+- [ ] T082 [US4] Record Radarr and Sonarr results in `docs/verification-matrix.md` (Open: Sonarr is verified on an emulator against 4.0.0.748 and 5.0.0.3041, rounds 2 to 7 of the release checks; Radarr and the other services are unverified, so the task stays open)
 - [ ] T083 [US4] Owner, only after the pre-release gate passes, the owner has tried the app on a phone and the application id and signing certificate are registered for Android developer verification (the signing key and the `release` environment secrets exist since 2026-11-26): wire `key.properties` into the Gradle build and tag `v0.1.0-beta.1`, the first pre-release, through `.github/workflows/release.yml`
 
 ## Phase 7: US5 Manage and choose releases (P2)

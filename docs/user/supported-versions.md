@@ -6,13 +6,14 @@ Android 8.0 or later. There is no iOS, desktop or web version.
 
 ## Services
 
-The minimums below are what the app enforces and aims to support. **No version is fully verified
-yet.** The [verification matrix](../verification-matrix.md), which records what has been checked,
-marks Sonarr and qBittorrent partly verified and every other row unverified.
+The minimums below are what the app enforces and aims to support. **Only Sonarr is verified.** The
+[verification matrix](../verification-matrix.md), which records what has been checked, marks Sonarr
+verified (4.0.0.748 and 5.0.0.3041, in seven rounds on an emulator; what only a person can check is
+listed and not claimed), qBittorrent partly verified and every other row unverified.
 
 | Service | Minimum | Newer-version notice above | Status |
 |---|---|---|---|
-| Sonarr | 4.0 | 4.0.20.3014 | Partly verified |
+| Sonarr | 4.0 | 4.0.20.3014 | Verified |
 | Radarr | 5.6 | 7.0.3.10918 | Unverified |
 | Lidarr | 2.0 | 3.1.6.5079 | Unverified |
 | Readarr | 0.4 | 0.4.21.182 | Unverified |
@@ -25,7 +26,7 @@ Best effort, which means they are meant to work but are not promised:
 
 | Service | Versions | Newer-version notice above | Status |
 |---|---|---|---|
-| Sonarr 5 beta, through its v3-compatible interface | 5 | 4.0.20.3014 | Partly verified |
+| Sonarr 5 beta, through its v3-compatible interface | 5 | 4.0.20.3014 | Verified |
 | Bookshelf, a fork of Readarr with the same API (add it as Readarr) | Not specified | As Readarr | Unverified |
 | Overseerr (add it as Seerr) | 1.34 and later | 1.35.0 | Unverified |
 | Jellyseerr (add it as Seerr) | 2.x | 2.7.3 | Unverified |
@@ -50,7 +51,7 @@ phone, other Android versions, a publicly trusted or imported-authority certific
 basic authentication, custom headers, redirects and login pages. Some of those are covered by
 automated tests; read the page for the details.
 
-Six later rounds, on 2026-12-02 to 04 (UTC), checked Sonarr on emulators (Android 16), with real
+Seven later rounds, on 2026-12-02 to 04 (UTC), checked Sonarr on emulators (Android 16), with real
 servers in containers and a throwaway signing key. Each round names its build and its servers in the
 [release checks](../release-checks.md#sonarr-against-real-servers-t082). By version:
 
@@ -132,6 +133,14 @@ servers in containers and a throwaway signing key. Each round names its build an
     manual import (a download held as "import blocked") and the time zone (Pacific/Pago_Pago) done
     on this version. Not run on it in round 6: the text of Bazarr's "Search providers" answer (#226)
     and the trust step after a changed certificate. No defect is open on this version.
+  - Round 7 (66ca825, the app code of 767621b), on both versions unless said: bulk edit of two series; removing a queue entry while
+    keeping the download client's copy; a health warning that becomes an error, with its
+    notifications; libraries of 500 and 1500 series; the update over v0.1.0-beta.1 (data, services,
+    profiles and theme kept; 4.0.0.748 only, it does not depend on the server); the trust step after a
+    changed certificate and the text of the Bazarr provider search (5.0.0.3041); a proxy's sign-in
+    page with a real Sonarr behind it; a plain "waiting to import" entry held by the server while the
+    app read it; a locked database; an answer cut after the server did the work; and a screen that
+    another client had made stale. Sonarr is verified from this round on.
 - **Sonarr 3.0.10.1567** (below the minimum): that the app refuses it as too old, and (round 4) that
   Bazarr's list of linked services does not offer it (#184).
 - **qBittorrent 4.4.5:** signing in with a user name and password, and its progress in the queue, in
@@ -142,18 +151,12 @@ The library's sorting and filters ran on 4.0.20.3014 and 4.0.0.748 together, and
 server sends the episode with the queue, which the app asks for; real servers did so on 4.0.0.748
 and 5.0.0.3041 in round 4.
 
-Not run on the latest build (767621b; rounds 3 and 5 ran them on earlier ones): libraries of 500 and
-1500 series and the update over the first beta; bulk edit of two series; removing a queue entry
-while keeping the download client's copy; an answer cut after the server did the work; a locked
-database; two phones editing at once; a health warning that becomes an error; and a plain "waiting to import" entry held live by a real
-server (only the server's answer, replayed, was shown to the app).
-
-Not covered, and for the owner (a person or a device is needed): a physical phone and TalkBack, real
-subtitle providers and Bazarr's search and download, and the update over a release signed with the
-release key. Also not covered: other Android versions, the arm64 APK, and what each round lists
-under "Not run". Those are partial checks. "Partly verified" means only that: no row above is fully
-verified. The [release checks](../release-checks.md#sonarr-what-is-left-for-the-owner) list what
-stands between Sonarr and "verified".
+What only a person or a device can check is not claimed, and "verified" for Sonarr means only what the
+rounds recorded on an Android 16 emulator: a physical phone and TalkBack, real subtitle providers and
+Bazarr's search and download, the update over a release signed with the release key, a second phone
+editing the same series, a time zone with a daylight-saving change on an airing day, other Android
+versions and the arm64 APK. The [release checks](../release-checks.md#sonarr-what-is-left-for-the-owner)
+list them with their reasons.
 
 ## How Sonarr series are numbered
 
