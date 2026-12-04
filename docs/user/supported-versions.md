@@ -50,7 +50,7 @@ phone, other Android versions, a publicly trusted or imported-authority certific
 basic authentication, custom headers, redirects and login pages. Some of those are covered by
 automated tests; read the page for the details.
 
-Four later rounds, on 2026-12-02 and 03 (UTC), checked Sonarr on emulators (Android 16), with real
+Five later rounds, on 2026-12-02 to 04 (UTC), checked Sonarr on emulators (Android 16), with real
 servers in containers and a throwaway signing key. Each round names its build and its servers in the
 [release checks](../release-checks.md#sonarr-against-real-servers-t082). By version:
 
@@ -76,9 +76,18 @@ servers in containers and a throwaway signing key. Each round names its build an
     calendar, the queue rows and manual import, and the dates of a daily series on Home, in the wanted
     list, the calendar and the queue rows (#185); search and add,
     monitoring, queue actions, the blocklist, a manual import; notifications for an import and a failed
-    download; HTTPS under a sub-path with a self-signed certificate. Open on this version: the snackbar of #187 stays after Back
-    ([#218](https://github.com/arr-client/arr-client/issues/218)) and one interactive search line
-    reads "season 0" for an anime release ([#219](https://github.com/arr-client/arr-client/issues/219)).
+    download; HTTPS under a sub-path with a self-signed certificate. Two defects found there (the
+    snackbar of #187 stayed after Back, [#218](https://github.com/arr-client/arr-client/issues/218);
+    an interactive search line read "season 0" for an anime release,
+    [#219](https://github.com/arr-client/arr-client/issues/219)) were fixed and passed in round 5.
+  - Round 5 (release build of a29d99b): #218 and #219 again, and the numbering in the Activity
+    history (absolute numbers of an anime, the day of a daily episode, one row per episode of a
+    pack); the season and episode monitoring switches; the anime episode screen and the daily series'
+    season list, episode screen and history; the library's filter, sort and states; search, add and
+    delete; Home, calendar, wanted and the queue; a manual import; an interactive search with a grab;
+    "Mark as failed"; HTTPS with a self-signed certificate behind basic authentication. Open on this
+    version: [#225](https://github.com/arr-client/arr-client/issues/225), a stale "Already added" on a
+    page that stays open (low).
 - **Sonarr 4.0.20.3014:** round 1 only: connecting, also over HTTPS with a self-signed certificate; a
   stopped and a stalled server; a series deleted elsewhere; the screens (in GMT only); the library's
   state labels (including downloading); searching automatically; editing two series at once; deleting
@@ -101,6 +110,13 @@ servers in containers and a throwaway signing key. Each round names its build an
     wanted list, calendar and queue rows, and the dates of a daily series in the calendar, queue
     rows, manual import, season list and episode screen (#185); search and add;
     series, season and episode monitoring; queue actions and a manual import.
+  - Round 5 (a29d99b): #218 and #219 again, and the numbering in the Activity history (#221); the
+    anime and daily series' history; notifications for an import, a failed download and a health
+    problem (a summary for more than five events); Bazarr 1.6.2 linked to this Sonarr, with its
+    Subtitles block on a series and an episode (nothing was found: no provider was reachable);
+    the blocklist and the removal of an entry; Home with its health error. Open on this version:
+    [#226](https://github.com/arr-client/arr-client/issues/226), Bazarr's reason for a failed provider
+    search is not shown (low).
 - **Sonarr 3.0.10.1567** (below the minimum): that the app refuses it as too old, and (round 4) that
   Bazarr's list of linked services does not offer it (#184).
 - **qBittorrent 4.4.5:** signing in with a user name and password, and its progress in the queue, in
@@ -110,6 +126,11 @@ The library's sorting and filters ran on 4.0.20.3014 and 4.0.0.748 together, and
 4.0.0.748 and 5.0.0.3041 together. The queue rows show the numbering of an episode only where the
 server sends the episode with the queue, which the app asks for; real servers did so on 4.0.0.748
 and 5.0.0.3041 in round 4.
+
+Not repeated on the final build: refresh, rescan, searching automatically, editing a series, the
+delete options, removing a queue entry, and the failure cases (a stopped, stalled or restarted
+server), which ran in rounds 1 to 4; and a plain "waiting to import" entry held live by a real server
+(only the server's answer, replayed, was shown to the app).
 
 Not covered, and for the owner (a person or a device is needed): a physical phone and TalkBack, real
 subtitle providers and Bazarr's search and download, and the update over a release signed with the
@@ -127,7 +148,7 @@ Sonarr names an episode by its season and episode, and some series by more:
   · absolute 1", and as "S01E13 · absolute 1" in lists of wanted episodes. It is on the episode and
   season screens, in the history of a series, in the wanted list, in manual import, in the
   calendar, on the rows of the download queue, where it stands above the state of the entry, and on the rows of the History tab of Activity, where it stands above the release's name. In an interactive search, a release that Sonarr parsed to absolute numbers says so
-  ("Numbered season 1, episodes 5, 6, absolute 105, 106"). The two numberings can differ: in
+  ("Numbered season 1, episodes 5, 6, absolute 105, 106"; a release that names only absolute numbers says "Absolute episode 2" or "Absolute episodes 1-3"). The two numberings can differ: in
   Cowboy Bebop, season 1 episode 13 is absolute 1.
 - A series of type **daily** is named by the day each episode aired, as Sonarr's own screens do.
   The app puts the date first and keeps the season and episode after it.
