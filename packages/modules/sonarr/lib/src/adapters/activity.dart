@@ -110,8 +110,13 @@ final class SonarrHistoryAdapter implements HistoryProvider {
   ServiceResult<ResultPage<HistoryEvent>> history({
     MediaTarget? target,
     int page = 1,
+    bool withEpisodes = false,
   }) async {
-    if (target == null) return _api.shared.history(page: page);
+    if (target == null) {
+      return withEpisodes
+          ? _api.historyWithEpisodes(page: page)
+          : _api.shared.history(page: page);
+    }
     final ref = target.item;
     switch (ref.kind) {
       case MediaKind.episode:

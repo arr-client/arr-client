@@ -79,7 +79,7 @@ Sonarr names an episode by its season and episode, and some series by more:
   (the 105th episode). The app shows it after the season and episode, as in "Season 1, episode 13
   · absolute 1", and as "S01E13 · absolute 1" in lists of wanted episodes. It is on the episode and
   season screens, in the history of a series, in the wanted list, in manual import, in the
-  calendar and on the rows of the download queue, where it stands above the state of the entry. In an interactive search, a release that Sonarr parsed to absolute numbers says so
+  calendar, on the rows of the download queue, where it stands above the state of the entry, and on the rows of the History tab of Activity, where it stands above the release's name. In an interactive search, a release that Sonarr parsed to absolute numbers says so
   ("Numbered season 1, episodes 5, 6, absolute 105, 106"). The two numberings can differ: in
   Cowboy Bebop, season 1 episode 13 is absolute 1.
 - A series of type **daily** is named by the day each episode aired, as Sonarr's own screens do.
@@ -88,6 +88,9 @@ Sonarr names an episode by its season and episode, and some series by more:
 - A queue row keeps the release's name as its title. The line with the numbering is there only
   when the server sends the episode with the queue, which the app asks for; a server that does not
   (not checked on 4.0.0.748 and 5.0.0.3041) leaves the row with the release's name alone.
+- A row of the Activity history is the same: the release's name stays, and the line with the
+  numbering is there only when the server sends the episode with the history, which the app asks
+  for on that screen alone. An event without an episode keeps the release's name alone.
 - A daily episode's day is the day where the network is, so it can differ from the day of the same
   airing in your time zone, which the calendar uses. The screens that show the day do not also show
   the airing's own date.

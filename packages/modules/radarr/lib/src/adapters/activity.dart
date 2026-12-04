@@ -14,6 +14,7 @@ final class RadarrHistoryAdapter implements HistoryProvider {
   ServiceResult<ResultPage<HistoryEvent>> history({
     MediaTarget? target,
     int page = 1,
+    bool withEpisodes = false,
   }) async {
     if (target == null) return _api.shared.history(page: page);
     // The server gives a movie's history whole, as the first page.

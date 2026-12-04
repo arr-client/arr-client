@@ -133,16 +133,18 @@ final class ServarrClient with _ServarrActivity, _ServarrManage {
   }
 
   /// One page of the history, newest first. Pages start at 1. [filter] narrows
-  /// it by the service's own parameters, such as `episodeId`.
+  /// it by the service's own parameters, such as `episodeId`. [episode] reads
+  /// the episode of a record, for a read that asked for them.
   ServiceResult<ResultPage<HistoryEvent>> history({
     int page = 1,
     Map<String, List<String>> filter = const {},
+    QueueEpisode? Function(JsonObject record)? episode,
   }) => read(
     'history',
     (json) {
       final paged = readPage(
         json,
-        (record) => historyEvent(record, refs(record)),
+        (record) => historyEvent(record, refs(record), episode: episode),
       );
       return ResultPage(
         items: paged.records,

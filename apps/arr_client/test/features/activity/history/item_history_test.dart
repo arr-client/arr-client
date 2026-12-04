@@ -65,6 +65,7 @@ class FakeHistory implements HistoryProvider {
   ServiceResult<ResultPage<HistoryEvent>> history({
     MediaTarget? target,
     int page = 1,
+    bool withEpisodes = false,
   }) async {
     reads.add((target, page));
     // As things were when asked.

@@ -1,0 +1,692 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "date",
+  "sortDirection": "descending",
+  "totalRecords": 5,
+  "records": [
+    {
+      "episodeId": 85,
+      "seriesId": 3,
+      "sourceTitle": "redacted-1",
+      "languages": [
+        {
+          "id": 1,
+          "name": "English"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 5,
+          "name": "WEBDL-720p",
+          "source": "web",
+          "resolution": 720
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [],
+      "customFormatScore": 0,
+      "qualityCutoffNotMet": false,
+      "date": "2026-12-04T05:03:09Z",
+      "downloadId": "ABCDEF0000000000000000000000000000000001",
+      "eventType": "grabbed",
+      "data": {
+        "indexer": null,
+        "nzbInfoUrl": null,
+        "releaseGroup": "redacted-2",
+        "age": "0",
+        "ageHours": "0.00014722102777777778",
+        "ageMinutes": "0.008833356666666667",
+        "publishedDate": "2026-12-04T05:03:09Z",
+        "downloadClient": "redacted-3",
+        "downloadClientName": "redacted-4",
+        "size": "0",
+        "downloadUrl": "redacted-5",
+        "guid": "redacted-6",
+        "tvdbId": "0",
+        "tvRageId": "redacted-7",
+        "protocol": "2",
+        "customFormatScore": "0",
+        "seriesMatchType": "Title",
+        "releaseSource": "Rss",
+        "torrentInfoHash": "ABCDEF0000000000000000000000000000000001"
+      },
+      "episode": {
+        "seriesId": 3,
+        "tvdbId": 3990371,
+        "episodeFileId": 0,
+        "seasonNumber": 1,
+        "episodeNumber": 4,
+        "title": "redacted-8",
+        "airDate": "2011-04-28",
+        "airDateUtc": "2011-04-28T04:00:00Z",
+        "runtime": 30,
+        "overview": "redacted-9",
+        "hasFile": false,
+        "monitored": true,
+        "unverifiedSceneNumbering": false,
+        "grabbed": false,
+        "id": 85
+      },
+      "series": {
+        "title": "redacted-10",
+        "sortTitle": "redacted-11",
+        "status": "ended",
+        "ended": true,
+        "overview": "redacted-12",
+        "images": [
+          {
+            "coverType": "banner",
+            "remoteUrl": "https://redacted.invalid/13.jpg"
+          },
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://redacted.invalid/14.jpg"
+          },
+          {
+            "coverType": "fanart",
+            "remoteUrl": "https://redacted.invalid/15.jpg"
+          }
+        ],
+        "originalLanguage": {
+          "id": 1,
+          "name": "English"
+        },
+        "seasons": [
+          {
+            "seasonNumber": 1,
+            "monitored": true
+          }
+        ],
+        "year": 2010,
+        "path": "/redacted/16",
+        "qualityProfileId": 1,
+        "seasonFolder": false,
+        "monitored": true,
+        "monitorNewItems": "all",
+        "useSceneNumbering": false,
+        "runtime": 30,
+        "tvdbId": 170551,
+        "tvRageId": 25990,
+        "tvMazeId": 4908,
+        "firstAired": "2010-06-16T00:00:00Z",
+        "lastAired": "2011-12-13T00:00:00Z",
+        "seriesType": "standard",
+        "cleanTitle": "redacted-17",
+        "imdbId": "tt1748166",
+        "titleSlug": "redacted-18",
+        "genres": [
+          "redacted-19",
+          "redacted-20"
+        ],
+        "tags": [],
+        "added": "2026-12-04T05:03:01Z",
+        "ratings": {
+          "votes": 913,
+          "value": 6.6
+        },
+        "languageProfileId": 1,
+        "id": 3
+      },
+      "id": 5
+    },
+    {
+      "episodeId": 84,
+      "seriesId": 3,
+      "sourceTitle": "redacted-1",
+      "languages": [
+        {
+          "id": 1,
+          "name": "English"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 5,
+          "name": "WEBDL-720p",
+          "source": "web",
+          "resolution": 720
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [],
+      "customFormatScore": 0,
+      "qualityCutoffNotMet": false,
+      "date": "2026-12-04T05:03:09Z",
+      "downloadId": "ABCDEF0000000000000000000000000000000001",
+      "eventType": "grabbed",
+      "data": {
+        "indexer": null,
+        "nzbInfoUrl": null,
+        "releaseGroup": "redacted-2",
+        "age": "0",
+        "ageHours": "0.00014655958333333334",
+        "ageMinutes": "0.008793658333333332",
+        "publishedDate": "2026-12-04T05:03:09Z",
+        "downloadClient": "redacted-3",
+        "downloadClientName": "redacted-4",
+        "size": "0",
+        "downloadUrl": "redacted-5",
+        "guid": "redacted-6",
+        "tvdbId": "0",
+        "tvRageId": "redacted-7",
+        "protocol": "2",
+        "customFormatScore": "0",
+        "seriesMatchType": "Title",
+        "releaseSource": "Rss",
+        "torrentInfoHash": "ABCDEF0000000000000000000000000000000001"
+      },
+      "episode": {
+        "seriesId": 3,
+        "tvdbId": 3990361,
+        "episodeFileId": 0,
+        "seasonNumber": 1,
+        "episodeNumber": 3,
+        "title": "redacted-21",
+        "airDate": "2011-03-28",
+        "airDateUtc": "2011-03-28T04:00:00Z",
+        "runtime": 30,
+        "overview": "redacted-22",
+        "hasFile": false,
+        "monitored": true,
+        "unverifiedSceneNumbering": false,
+        "grabbed": false,
+        "id": 84
+      },
+      "series": {
+        "title": "redacted-10",
+        "sortTitle": "redacted-11",
+        "status": "ended",
+        "ended": true,
+        "overview": "redacted-12",
+        "images": [
+          {
+            "coverType": "banner",
+            "remoteUrl": "https://redacted.invalid/13.jpg"
+          },
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://redacted.invalid/14.jpg"
+          },
+          {
+            "coverType": "fanart",
+            "remoteUrl": "https://redacted.invalid/15.jpg"
+          }
+        ],
+        "originalLanguage": {
+          "id": 1,
+          "name": "English"
+        },
+        "seasons": [
+          {
+            "seasonNumber": 1,
+            "monitored": true
+          }
+        ],
+        "year": 2010,
+        "path": "/redacted/16",
+        "qualityProfileId": 1,
+        "seasonFolder": false,
+        "monitored": true,
+        "monitorNewItems": "all",
+        "useSceneNumbering": false,
+        "runtime": 30,
+        "tvdbId": 170551,
+        "tvRageId": 25990,
+        "tvMazeId": 4908,
+        "firstAired": "2010-06-16T00:00:00Z",
+        "lastAired": "2011-12-13T00:00:00Z",
+        "seriesType": "standard",
+        "cleanTitle": "redacted-17",
+        "imdbId": "tt1748166",
+        "titleSlug": "redacted-18",
+        "genres": [
+          "redacted-19",
+          "redacted-20"
+        ],
+        "tags": [],
+        "added": "2026-12-04T05:03:01Z",
+        "ratings": {
+          "votes": 913,
+          "value": 6.6
+        },
+        "languageProfileId": 1,
+        "id": 3
+      },
+      "id": 4
+    },
+    {
+      "episodeId": 83,
+      "seriesId": 3,
+      "sourceTitle": "redacted-23",
+      "languages": [
+        {
+          "id": 1,
+          "name": "English"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 5,
+          "name": "WEBDL-720p",
+          "source": "web",
+          "resolution": 720
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [],
+      "customFormatScore": 0,
+      "qualityCutoffNotMet": false,
+      "date": "2026-12-04T05:03:06Z",
+      "downloadId": "ABCDEF0000000000000000000000000000000002",
+      "eventType": "grabbed",
+      "data": {
+        "indexer": null,
+        "nzbInfoUrl": null,
+        "releaseGroup": "redacted-24",
+        "age": "0",
+        "ageHours": "0.00012877566666666667",
+        "ageMinutes": "0.007726635",
+        "publishedDate": "2026-12-04T05:03:06Z",
+        "downloadClient": "redacted-3",
+        "downloadClientName": "redacted-4",
+        "size": "0",
+        "downloadUrl": "redacted-25",
+        "guid": "redacted-26",
+        "tvdbId": "0",
+        "tvRageId": "redacted-7",
+        "protocol": "2",
+        "customFormatScore": "0",
+        "seriesMatchType": "Title",
+        "releaseSource": "Rss",
+        "torrentInfoHash": "ABCDEF0000000000000000000000000000000002"
+      },
+      "episode": {
+        "seriesId": 3,
+        "tvdbId": 3294321,
+        "episodeFileId": 0,
+        "seasonNumber": 1,
+        "episodeNumber": 2,
+        "title": "redacted-27",
+        "airDate": "2010-06-25",
+        "airDateUtc": "2010-06-25T04:00:00Z",
+        "runtime": 30,
+        "overview": "redacted-28",
+        "hasFile": false,
+        "monitored": true,
+        "unverifiedSceneNumbering": false,
+        "grabbed": false,
+        "id": 83
+      },
+      "series": {
+        "title": "redacted-10",
+        "sortTitle": "redacted-11",
+        "status": "ended",
+        "ended": true,
+        "overview": "redacted-12",
+        "images": [
+          {
+            "coverType": "banner",
+            "remoteUrl": "https://redacted.invalid/13.jpg"
+          },
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://redacted.invalid/14.jpg"
+          },
+          {
+            "coverType": "fanart",
+            "remoteUrl": "https://redacted.invalid/15.jpg"
+          }
+        ],
+        "originalLanguage": {
+          "id": 1,
+          "name": "English"
+        },
+        "seasons": [
+          {
+            "seasonNumber": 1,
+            "monitored": true
+          }
+        ],
+        "year": 2010,
+        "path": "/redacted/16",
+        "qualityProfileId": 1,
+        "seasonFolder": false,
+        "monitored": true,
+        "monitorNewItems": "all",
+        "useSceneNumbering": false,
+        "runtime": 30,
+        "tvdbId": 170551,
+        "tvRageId": 25990,
+        "tvMazeId": 4908,
+        "firstAired": "2010-06-16T00:00:00Z",
+        "lastAired": "2011-12-13T00:00:00Z",
+        "seriesType": "standard",
+        "cleanTitle": "redacted-17",
+        "imdbId": "tt1748166",
+        "titleSlug": "redacted-18",
+        "genres": [
+          "redacted-19",
+          "redacted-20"
+        ],
+        "tags": [],
+        "added": "2026-12-04T05:03:01Z",
+        "ratings": {
+          "votes": 913,
+          "value": 6.6
+        },
+        "languageProfileId": 1,
+        "id": 3
+      },
+      "id": 3
+    },
+    {
+      "episodeId": 6,
+      "seriesId": 1,
+      "sourceTitle": "redacted-29",
+      "languages": [
+        {
+          "id": 8,
+          "name": "Japanese"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 9,
+          "name": "HDTV-1080p",
+          "source": "television",
+          "resolution": 1080
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [],
+      "customFormatScore": 0,
+      "qualityCutoffNotMet": false,
+      "date": "2026-12-04T05:02:35Z",
+      "downloadId": "ABCDEF0000000000000000000000000000000003",
+      "eventType": "grabbed",
+      "data": {
+        "indexer": null,
+        "nzbInfoUrl": null,
+        "releaseGroup": "redacted-30",
+        "age": "0",
+        "ageHours": "0.00025923030555555557",
+        "ageMinutes": "0.01555388",
+        "publishedDate": "2026-12-04T05:02:35Z",
+        "downloadClient": "redacted-3",
+        "downloadClientName": "redacted-4",
+        "size": "0",
+        "downloadUrl": "redacted-31",
+        "guid": "redacted-32",
+        "tvdbId": "0",
+        "tvRageId": "redacted-7",
+        "protocol": "2",
+        "customFormatScore": "0",
+        "seriesMatchType": "Title",
+        "releaseSource": "Rss",
+        "releaseHash": "redacted-33",
+        "torrentInfoHash": "ABCDEF0000000000000000000000000000000003"
+      },
+      "episode": {
+        "seriesId": 1,
+        "tvdbId": 219125,
+        "episodeFileId": 0,
+        "seasonNumber": 1,
+        "episodeNumber": 16,
+        "title": "redacted-34",
+        "airDate": "1998-11-27",
+        "airDateUtc": "1998-11-27T08:00:00Z",
+        "runtime": 25,
+        "overview": "redacted-35",
+        "hasFile": false,
+        "monitored": true,
+        "absoluteEpisodeNumber": 6,
+        "unverifiedSceneNumbering": false,
+        "grabbed": false,
+        "id": 6
+      },
+      "series": {
+        "title": "redacted-36",
+        "sortTitle": "redacted-37",
+        "status": "ended",
+        "ended": true,
+        "overview": "redacted-38",
+        "network": "redacted-39",
+        "airTime": "17:00",
+        "images": [
+          {
+            "coverType": "banner",
+            "remoteUrl": "https://redacted.invalid/40.jpg"
+          },
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://redacted.invalid/41.jpg"
+          },
+          {
+            "coverType": "fanart",
+            "remoteUrl": "https://redacted.invalid/42.jpg"
+          },
+          {
+            "coverType": "clearlogo",
+            "remoteUrl": "https://redacted.invalid/43.png"
+          }
+        ],
+        "originalLanguage": {
+          "id": 8,
+          "name": "Japanese"
+        },
+        "seasons": [
+          {
+            "seasonNumber": 0,
+            "monitored": false
+          },
+          {
+            "seasonNumber": 1,
+            "monitored": true
+          }
+        ],
+        "year": 1998,
+        "path": "/redacted/44",
+        "qualityProfileId": 1,
+        "seasonFolder": false,
+        "monitored": true,
+        "monitorNewItems": "all",
+        "useSceneNumbering": false,
+        "runtime": 25,
+        "tvdbId": 76885,
+        "tvRageId": 3157,
+        "tvMazeId": 1121,
+        "firstAired": "1998-04-03T00:00:00Z",
+        "lastAired": "1999-04-23T00:00:00Z",
+        "seriesType": "anime",
+        "cleanTitle": "redacted-45",
+        "imdbId": "tt0213338",
+        "titleSlug": "redacted-46",
+        "certification": "TV-MA",
+        "genres": [
+          "redacted-47",
+          "redacted-48",
+          "redacted-49",
+          "redacted-50",
+          "redacted-51",
+          "redacted-19",
+          "redacted-20",
+          "redacted-52"
+        ],
+        "tags": [],
+        "added": "2026-12-04T05:02:26Z",
+        "ratings": {
+          "votes": 175727,
+          "value": 8.9
+        },
+        "languageProfileId": 1,
+        "id": 1
+      },
+      "id": 2
+    },
+    {
+      "episodeId": 5,
+      "seriesId": 1,
+      "sourceTitle": "redacted-53",
+      "languages": [
+        {
+          "id": 8,
+          "name": "Japanese"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 9,
+          "name": "HDTV-1080p",
+          "source": "television",
+          "resolution": 1080
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [],
+      "customFormatScore": 0,
+      "qualityCutoffNotMet": false,
+      "date": "2026-12-04T05:02:32Z",
+      "downloadId": "ABCDEF0000000000000000000000000000000004",
+      "eventType": "grabbed",
+      "data": {
+        "indexer": null,
+        "nzbInfoUrl": null,
+        "releaseGroup": "redacted-30",
+        "age": "0",
+        "ageHours": "0.0002445558611111111",
+        "ageMinutes": "0.014673725",
+        "publishedDate": "2026-12-04T05:02:32Z",
+        "downloadClient": "redacted-3",
+        "downloadClientName": "redacted-4",
+        "size": "0",
+        "downloadUrl": "redacted-54",
+        "guid": "redacted-55",
+        "tvdbId": "0",
+        "tvRageId": "redacted-7",
+        "protocol": "2",
+        "customFormatScore": "0",
+        "seriesMatchType": "Title",
+        "releaseSource": "Rss",
+        "releaseHash": "redacted-56",
+        "torrentInfoHash": "ABCDEF0000000000000000000000000000000004"
+      },
+      "episode": {
+        "seriesId": 1,
+        "tvdbId": 219124,
+        "episodeFileId": 0,
+        "seasonNumber": 1,
+        "episodeNumber": 15,
+        "title": "redacted-57",
+        "airDate": "1998-11-20",
+        "airDateUtc": "1998-11-20T08:00:00Z",
+        "runtime": 25,
+        "overview": "redacted-58",
+        "hasFile": false,
+        "monitored": true,
+        "absoluteEpisodeNumber": 5,
+        "unverifiedSceneNumbering": false,
+        "grabbed": false,
+        "id": 5
+      },
+      "series": {
+        "title": "redacted-36",
+        "sortTitle": "redacted-37",
+        "status": "ended",
+        "ended": true,
+        "overview": "redacted-38",
+        "network": "redacted-39",
+        "airTime": "17:00",
+        "images": [
+          {
+            "coverType": "banner",
+            "remoteUrl": "https://redacted.invalid/40.jpg"
+          },
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://redacted.invalid/41.jpg"
+          },
+          {
+            "coverType": "fanart",
+            "remoteUrl": "https://redacted.invalid/42.jpg"
+          },
+          {
+            "coverType": "clearlogo",
+            "remoteUrl": "https://redacted.invalid/43.png"
+          }
+        ],
+        "originalLanguage": {
+          "id": 8,
+          "name": "Japanese"
+        },
+        "seasons": [
+          {
+            "seasonNumber": 0,
+            "monitored": false
+          },
+          {
+            "seasonNumber": 1,
+            "monitored": true
+          }
+        ],
+        "year": 1998,
+        "path": "/redacted/44",
+        "qualityProfileId": 1,
+        "seasonFolder": false,
+        "monitored": true,
+        "monitorNewItems": "all",
+        "useSceneNumbering": false,
+        "runtime": 25,
+        "tvdbId": 76885,
+        "tvRageId": 3157,
+        "tvMazeId": 1121,
+        "firstAired": "1998-04-03T00:00:00Z",
+        "lastAired": "1999-04-23T00:00:00Z",
+        "seriesType": "anime",
+        "cleanTitle": "redacted-45",
+        "imdbId": "tt0213338",
+        "titleSlug": "redacted-46",
+        "certification": "TV-MA",
+        "genres": [
+          "redacted-47",
+          "redacted-48",
+          "redacted-49",
+          "redacted-50",
+          "redacted-51",
+          "redacted-19",
+          "redacted-20",
+          "redacted-52"
+        ],
+        "tags": [],
+        "added": "2026-12-04T05:02:26Z",
+        "ratings": {
+          "votes": 175727,
+          "value": 8.9
+        },
+        "languageProfileId": 1,
+        "id": 1
+      },
+      "id": 1
+    }
+  ]
+}

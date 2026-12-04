@@ -126,6 +126,7 @@ class _History implements HistoryProvider {
   ServiceResult<ResultPage<HistoryEvent>> history({
     MediaTarget? target,
     int page = 1,
+    bool withEpisodes = false,
   }) async {
     reports.reads++;
     await reports.gate?.future;

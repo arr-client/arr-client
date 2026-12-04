@@ -149,6 +149,7 @@ final class LidarrHistoryAdapter implements HistoryProvider {
   ServiceResult<ResultPage<HistoryEvent>> history({
     MediaTarget? target,
     int page = 1,
+    bool withEpisodes = false,
   }) async {
     if (target == null) return _api.shared.history(page: page);
     final ref = target.item;

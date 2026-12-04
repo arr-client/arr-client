@@ -187,6 +187,7 @@ class _History implements HistoryProvider {
   ServiceResult<ResultPage<HistoryEvent>> history({
     MediaTarget? target,
     int page = 1,
+    bool withEpisodes = false,
   }) => server._answer(historyRead, () => _page(server._newestFirst, page, 20));
 
   /// As the real servers: asking since a reported time, which is in whole

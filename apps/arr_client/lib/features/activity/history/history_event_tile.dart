@@ -19,6 +19,21 @@ String historyEpisodeLabel(
       : strings.historyEpisodeCode(episode.seasonNumber, episode.episodeNumber),
 );
 
+/// Which episode of its series [episode] is, for an event whose record embeds
+/// it, as the rows of the download queue say it: `S01E13`, with an anime's
+/// absolute number after it and a daily series' day before it.
+String historyEventEpisodeLabel(
+  BuildContext context,
+  AppLocalizations strings,
+  QueueEpisode episode,
+) {
+  final code = strings.wantedEpisodeNumber(
+    '${episode.seasonNumber}'.padLeft(2, '0'),
+    '${episode.episodeNumber}'.padLeft(2, '0'),
+  );
+  return queueEpisodeNumbering(context, episode, code) ?? code;
+}
+
 /// One event of a history: what happened, to which release, when, and what the
 /// server says about it. A grab that is [markable] can be marked as failed.
 class HistoryEventTile extends StatelessWidget {
@@ -85,6 +100,17 @@ class HistoryEventTile extends StatelessWidget {
         strings.historyReleaseGroup(value),
     ];
 
+    // The episode of a series' history is the library's; in the overall
+    // history it is the one the record embeds.
+    final episodeLabel = switch ((episode, event.episode)) {
+      (final episode?, _) => historyEpisodeLabel(context, strings, episode),
+      (_, final embedded?) => historyEventEpisodeLabel(
+        context,
+        strings,
+        embedded,
+      ),
+      _ => null,
+    };
     final tile = MergeSemantics(
       child: ListTile(
         contentPadding: EdgeInsets.zero,
@@ -94,8 +120,7 @@ class HistoryEventTile extends StatelessWidget {
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (episode case final episode?)
-              Text(historyEpisodeLabel(context, strings, episode)),
+            if (episodeLabel != null) Text(episodeLabel),
             if (serverText(event.sourceTitle) case final title?) Text(title),
             Text(
               strings.historyDateAndTime(
@@ -115,8 +140,7 @@ class HistoryEventTile extends StatelessWidget {
     // the event.
     final target = [
       serverText(event.sourceTitle) ?? strings.historyUntitled,
-      if (episode case final episode?)
-        historyEpisodeLabel(context, strings, episode),
+      ?episodeLabel,
       ?instanceName,
     ].join(', ');
     return Column(
