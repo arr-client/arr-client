@@ -464,7 +464,7 @@ after a real import) and four smaller findings: [#206](https://github.com/arr-cl
 API key) and [#209](https://github.com/arr-client/arr-client/issues/209) (name of the Filters button
 with a filter on). All five were fixed on main afterwards (#196 in
 [PR #200](https://github.com/arr-client/arr-client/pull/200)) and were looked at again in
-[round 4](#round-4-the-fixes-re-checked-on-the-current-build). Sonarr stays **partly** verified: see
+[round 4](#round-4-the-fixes-re-checked-on-the-current-build). Sonarr stayed **partly** (historic: see round 7) verified: see
 "Not run in round 3" and round 4.
 
 #### What was run
@@ -568,8 +568,8 @@ was found in the interactive search line of an anime release
 ([#219](https://github.com/arr-client/arr-client/issues/219)). An anime and a daily series, which the
 earlier rounds could not add, were added from Sonarr's own metadata source and checked on real
 screens for the first time. Both defects were fixed afterwards and passed in
-[round 5](#round-5-the-last-fixes-and-the-surface-once-more-on-the-final-build). Sonarr stays **partly**
-verified: see "Not run in round 4" and "What is left for the owner".
+[round 5](#round-5-the-last-fixes-and-the-surface-once-more-on-the-final-build). Sonarr stayed **partly** (historic: see round 7)
+verified then (historic: see round 7): see "Not run in round 4" and "What is left for the owner".
 
 #### What was run
 
@@ -669,7 +669,7 @@ numbering of an episode ([#221](https://github.com/arr-client/arr-client/issues/
 of an anime, the day of a daily episode, one row per episode of a pack. Two new findings, both low:
 [#225](https://github.com/arr-client/arr-client/issues/225) (a stale "Already added" on a page that
 stays on the stack) and [#226](https://github.com/arr-client/arr-client/issues/226) (Bazarr's own
-reason for a failed provider search is not shown). Sonarr stays **partly** verified: see "Not run in
+reason for a failed provider search is not shown). Sonarr stayed **partly** (historic: see round 7) verified: see "Not run in
 round 5" below for what is missing, and "What is left for the owner".
 
 #### What was run
@@ -799,7 +799,7 @@ certificate were read on 4.0.0.748 only), and
 [#225](https://github.com/arr-client/arr-client/issues/225) and
 [#226](https://github.com/arr-client/arr-client/issues/226) (fixed by
 [PR #227](https://github.com/arr-client/arr-client/pull/227) and
-[PR #228](https://github.com/arr-client/arr-client/pull/228)) passed. Sonarr stays **partly**
+[PR #228](https://github.com/arr-client/arr-client/pull/228)) passed. Sonarr stayed **partly** (historic: see round 7)
 verified: the items under "Not run in round 6" are not covered on this build, and the owner's list is
 unchanged.
 
@@ -957,6 +957,28 @@ that stay with a person.
 | **Real indexers and real releases** | A fake indexer with generated videos was used in every round; the app reads what Sonarr says and never talks to an indexer | **Out of scope**: it is Sonarr's behaviour, and the app reads its answers |
 | A physical phone and TalkBack, real subtitle providers, the release-key update path, arm64 and other Android versions | Not run | **Owner's list**, below |
 
+#### The older Not run items, one line each
+
+Items that rounds 1 to 6 listed under "Not run" and that were not put in scope, out of scope or on the
+owner's list before. The runs marked "round 7" were made afterwards on the same app code (a build of
+the branch of this record, main at 66ca825 plus docs), on 4.0.0.748 with a qBittorrent 4.4.5, an
+nginx and a socket that accepts and never answers.
+
+| Item | Where it stands |
+|---|---|
+| An **expired certificate** | Run (round 7): the review screen says "This certificate has expired." with its dates (valid until Jan 2, 2020); after comparing the SHA-256 with openssl's and trusting it, "Connected to Sonarr 4.0.0.748". The check is made before any Sonarr answers, so it was run once, on 4.0.0.748 |
+| A **download stalled or paused in qBittorrent** | Run (round 7): a torrent whose web seed answers 404 reads "qBittorrent: 0% · Stalled" with Sonarr's "Download client warning"; a paused one reads "Paused" on the row and "qBittorrent: 0% · Paused". Version-independent (the state comes from qBittorrent) |
+| A **connection accepted and never answered** | Run (round 7): the connection test of a service at such an address says "No answer ... Nothing usable answered at this address" after about 20 s. For a saved service, an answer that stays away is the slow and cut cases of rounds 3 and 6 (30 s limit, saved data and Retry) |
+| **Recovery after a server restart without tapping Retry** | Run (round 7): there is none by itself. After Sonarr 4.0.0.748 came back, the library kept "Saved data ... The server did not answer" with Retry for over four minutes, also after leaving the app and coming back. Retry recovers (rounds 3, 6 and 7, both versions), and so does starting the app again. This is how the screens are built (Retry is the way), not a fault |
+| **Series fields the app does not show** (`useSceneNumbering`, `monitorNewItems`, season folders, translations) | Run: after an edit of a tag in the app, only `tags` differed on 4.0.0.748 (round 7); on 5.0.0.3041 the same fields were read after an edit in rounds 2 and 6 |
+| **Libraries with files and several services at scale** | Round 7 ran 500 and 1500 series on both versions alongside two small servers whose series had files; files change the per-series statistics Sonarr sends in the same list, not the size or the shape of the answer. A library with hundreds of series that all have files was not made: **out of scope**, with that reason. A person can check it with their own library |
+| **Sonarr under load**, **rate limits** and their timing | **Out of scope**: they are Sonarr's and the indexers' behaviour. What the app does when an answer is slow, cut or missing was run in rounds 3, 6 and 7 |
+| **Peers and trackers** of a download (a web seed was the source) | **Out of scope**: the app reads the progress that qBittorrent and Sonarr report, and does not talk to peers or trackers |
+| **Real-phone frame times** | **Owner's list** (a physical phone). The emulator's frame times of round 3 compare runs and do not stand for a phone |
+| **Notifications over days**, and the background check's timing beyond the first one | Covered: delivery at the first check after the switches were turned on (rounds 2 to 7, baseline taken at that check) and the 15 minute rhythm that WorkManager keeps, seen without a forced run over the checks of rounds 4, 5, 6 and 7 (for example, in round 7: switches on 16:54, notifications posted at the checks after about 17:09 and 17:27). **Out of scope for an emulator run** over days: Android's battery limits (Doze, standby buckets) change the timing on a phone; a person can check it by using the app for a few days with the switches on |
+| **Bazarr 1.5** | Round 2 ran Bazarr 1.5.3 beside Sonarr 4.0.0.748: the Subtitles block, synchronize and delete (search was sent, no provider reachable). Rounds 2 and 5 to 7 ran 1.6.2 beside 5.0.0.3041 and, in round 6, beside 4.0.0.748. The later lists that say "Bazarr 1.5" mean the minimum of Bazarr's own row, which this record does not verify. Bazarr 1.5 on the final build was not run: **out of scope** for the Sonarr rows (the app's Bazarr calls are the same on 1.5 and 1.6; Bazarr's own row stays unverified) |
+| **Time zones**, and a daily series' date as a person reads it | Covered: the air date and Home's "today" at fixed offsets of -11, +5:45, +12:45 and +14 in round 2, and at +5:45 and -11 in round 6; a daily episode shows the day where the network is (see "How Sonarr series are numbered"). **A daylight-saving change on an airing day is out of scope** (see the decision list) |
+
 #### Not run in round 7
 
 - A plain `importPending` entry was read live through a slowed import (a test aid, ffprobe wrapped to
@@ -986,6 +1008,7 @@ anything in this record:
 - **The release-key update path**: installing the APK that the release workflow signs over a
   previous release of the same key. Rounds 3 to 7 used a throwaway key and re-signed beta.1 with it,
   so the signature check itself was not tried.
+- **Real-phone frame times**, and **notifications over days** on a phone with its battery limits.
 - **A second phone** editing the same series (the stand-in in round 7 was a second client over the
   API), and **a time zone with a daylight-saving change on an airing day**.
 - The arm64 and armeabi-v7a APKs, Android versions other than 16 (and 17 in the first gate), and a
