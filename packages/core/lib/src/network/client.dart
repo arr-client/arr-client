@@ -415,7 +415,10 @@ final class InstanceHttpClient implements ServiceHttpClient {
     421 => const HostRejected(),
     // A gateway cannot say whether the server behind it did the work.
     502 || 504 when !isRead => const OutcomeUnknown(),
-    final status => ServerError(statusCode: status),
+    final status => ServerError(
+      statusCode: status,
+      message: _serverMessage(response, settings.credential),
+    ),
   };
 
   Future<ServiceFailure> _failureOfFault(
@@ -628,4 +631,48 @@ List<String> _messages(ServiceResponse response, Credential credential) {
         if (entry case {'errorMessage': final String message}) clean(message),
     if (json case {'message': final String message}) clean(message),
   ];
+}
+
+const _messageLimit = 200;
+
+final _markup = RegExp(r'<[^>]*>?');
+final _controls = RegExp(r'[\u0000-\u001f\u007f-\u009f\u2028\u2029]+');
+
+/// What the server said about its own failure, or null if it said nothing
+/// that is fit to show: a JSON string, or `message`, `error` or `detail` of a
+/// JSON object, or a plain text body. A web page gives none. The text is
+/// untrusted, so it is cleaned of markup, control characters, secrets and
+/// URLs, and cut short.
+String? _serverMessage(ServiceResponse response, Credential credential) {
+  if (_isWebPage(response)) return null;
+  final body = response.text;
+  if (body.trim().isEmpty) return null;
+  Object? json;
+  try {
+    json = jsonDecode(body);
+  } on FormatException {
+    // Plain text, unless it looks like markup.
+    if (body.trimLeft().startsWith('<')) return null;
+    json = body;
+  }
+  final raw = switch (json) {
+    final String text => text,
+    {'message': final String text} => text,
+    {'error': final String text} => text,
+    {'detail': final String text} => text,
+    _ => null,
+  };
+  if (raw == null) return null;
+  final redactor = SecretRedactor()..addCredential(credential);
+  final clean = redactor
+      .redact(raw)
+      .replaceAll(_url, SecretRedactor.marker)
+      .replaceAll(_markup, ' ')
+      .replaceAll(_controls, ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  if (clean.isEmpty) return null;
+  return clean.length <= _messageLimit
+      ? clean
+      : '${clean.substring(0, _messageLimit).trimRight()}...';
 }

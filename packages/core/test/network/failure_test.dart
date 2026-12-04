@@ -102,6 +102,71 @@ void main() {
     });
   }
 
+  group('what the server says of its failure', () {
+    Future<String?> said(
+      String body, {
+      String contentType = 'application/json',
+      int status = 500,
+    }) async {
+      final error = await _answered(
+        status,
+        body: body,
+        contentType: contentType,
+      );
+      final failure = error.failure;
+      expect(failure, isA<ServerError>());
+      return (failure as ServerError).message;
+    }
+
+    test('is the JSON string Bazarr answers with', () async {
+      expect(
+        await said('"All providers are throttled"'),
+        'All providers are throttled',
+      );
+    });
+
+    test('is a message, an error or a detail of an object', () async {
+      expect(await said('{"message":"Boom"}'), 'Boom');
+      expect(await said('{"error":"Bang"}'), 'Bang');
+      expect(await said('{"detail":"Crash"}'), 'Crash');
+    });
+
+    test('is a plain text body', () async {
+      expect(
+        await said('  Upstream down\n', contentType: 'text/plain'),
+        'Upstream down',
+      );
+    });
+
+    test('is none for a web page, an empty body or other JSON', () async {
+      expect(await said(_page, contentType: 'text/html'), isNull);
+      expect(await said(_page), isNull);
+      expect(await said('', contentType: 'text/plain'), isNull);
+      expect(await said('{"message":42}'), isNull);
+      expect(await said('[1,2]'), isNull);
+    });
+
+    test('has no markup, control characters, URLs or secrets', () async {
+      final message = await said(
+        r'"<b>Bad</b>\u0000 \u001b[31mred\u0007\r\nline '
+        r'http://user:pw@host/x?token=1 <script>alert(1)"',
+      );
+      expect(message, isNot(contains('<')));
+      expect(message, isNot(contains('script')));
+      expect(message, isNot(contains('pw@')));
+      expect(message, isNot(contains('http')));
+      expect(message, isNot(matches(RegExp(r'[\u0000-\u001f]'))));
+      expect(message, contains('Bad'));
+      expect(message, contains('line'));
+    });
+
+    test('is cut short', () async {
+      final message = await said('"${'a' * 5000}"');
+      expect(message!.length, lessThanOrEqualTo(203));
+      expect(message, endsWith('...'));
+    });
+  });
+
   test('a rejection names the credential the service uses', () async {
     for (final kind in [AuthKind.apiKey, AuthKind.userPassword]) {
       final server = await TestServer.start(
