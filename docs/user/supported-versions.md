@@ -8,7 +8,7 @@ Android 8.0 or later. There is no iOS, desktop or web version.
 
 The minimums below are what the app enforces and aims to support. **No version is fully verified
 yet.** The [verification matrix](../verification-matrix.md), which records what has been checked,
-marks Sonarr partly verified and every other row unverified.
+marks Sonarr and qBittorrent partly verified and every other row unverified.
 
 | Service | Minimum | Newer-version notice above | Status |
 |---|---|---|---|
@@ -19,7 +19,7 @@ marks Sonarr partly verified and every other row unverified.
 | Prowlarr | 1.0 | 3.1.0.5799 | Unverified |
 | Bazarr | 1.5 | 1.6.2 | Unverified |
 | Seerr | 3.0 | 3.5.2 | Unverified |
-| qBittorrent | 4.4 | 5.3.1 | Unverified |
+| qBittorrent | 4.4 | 5.3.1 | Partly verified |
 
 Best effort, which means they are meant to work but are not promised:
 
@@ -50,26 +50,94 @@ phone, other Android versions, a publicly trusted or imported-authority certific
 basic authentication, custom headers, redirects and login pages. Some of those are covered by
 automated tests; read the page for the details.
 
-A later run, on 2026-12-02 and 03 (UTC), checked Sonarr alone, on one emulator (Android 16). By version:
+Five later rounds, on 2026-12-02 to 04 (UTC), checked Sonarr on emulators (Android 16), with real
+servers in containers and a throwaway signing key. Each round names its build and its servers in the
+[release checks](../release-checks.md#sonarr-against-real-servers-t082). By version:
 
-- **Sonarr 4.0.0.748:** connecting; a wrong API key; the series, season and episode screens;
-  monitoring; search, refresh and rescan; the library's state labels (missing, unmonitored, unreleased); editing and deleting a series; adding a series; the
-  calendar; health and disk space on Home.
-- **Sonarr 4.0.20.3014:** connecting, also over HTTPS with a self-signed certificate; a stopped and a
-  stalled server; a series deleted elsewhere; the screens (in GMT only); the library's state labels (including downloading); searching automatically; editing two series at once; deleting a
-  series and an episode file; adding a series; the download queue, history, blocklist, manual import,
-  interactive search and grab; the wanted list; the calendar; health; the Bazarr subtitles block;
-  notifications.
-- **Sonarr 3.0.10.1567:** only that the app refuses it as too old.
-- **Sonarr 5.0.0.3041** (a development build): connecting, the library (labels missing, unmonitored and partly downloaded), one series, an edit of its
-  type and adding a series.
+- **Sonarr 4.0.0.748** (the minimum, a stable build of December 2023):
+  - Round 1: connecting; a wrong API key; the series, season and episode screens; monitoring; search,
+    refresh and rescan; the library's state labels (missing, unmonitored, unreleased); editing and
+    deleting a series; adding a series; the calendar; health and disk space on Home.
+  - Round 2: the download queue, manual import, history, blocking and unblocking, removing from the
+    queue, interactive search and grab; adding a series with a second root folder and quality
+    profile; combined library filters; more time zones; notifications for an import, a failed
+    download and a health problem; use behind a reverse proxy with a login page, with a custom header
+    and with basic authentication; the subtitles block with Bazarr 1.5.3 (synchronize and delete).
+  - Round 3: searching a season interactively; searching a season and an episode automatically, each
+    ending in a real download and import of a generated video, with its queue progress, history and
+    "Imported" notifications; a library of 500 and of 1500 series; changes made on the server while the
+    app showed the series; a restart, a changed API key, and answers that were slow, never finished or
+    cut; the update from v0.1.0-beta.1.
+  - Round 4 (release build of 78f758e): an episode with a file after a real import, with its series
+    name, quality, size and "Delete file" (#196); deleting a series and leaving its screen (#198); the
+    library reading "Needs attention" for a finished download that cannot be imported, and
+    "Downloading" for a transfer (#206); the history line "Download ignored" (#207); the wording of a
+    rejected API key (#208); the absolute numbers of an anime in the episode list, the history of a series, the wanted list, the
+    calendar, the queue rows and manual import, and the dates of a daily series on Home, in the wanted
+    list, the calendar and the queue rows (#185); search and add,
+    monitoring, queue actions, the blocklist, a manual import; notifications for an import and a failed
+    download; HTTPS under a sub-path with a self-signed certificate. Two defects found there (the
+    snackbar of #187 stayed after Back, [#218](https://github.com/arr-client/arr-client/issues/218);
+    an interactive search line read "season 0" for an anime release,
+    [#219](https://github.com/arr-client/arr-client/issues/219)) were fixed and passed in round 5.
+  - Round 5 (release build of a29d99b): #218 and #219 again, and the numbering in the Activity
+    history (absolute numbers of an anime, the day of a daily episode, one row per episode of a
+    pack); the season and episode monitoring switches; the anime episode screen and the daily series'
+    season list, episode screen and history; the library's filter, sort and states; search, add and
+    delete; Home, calendar, wanted and the queue; a manual import; an interactive search with a grab;
+    "Mark as failed"; HTTPS with a self-signed certificate behind basic authentication. Open on this
+    version: [#225](https://github.com/arr-client/arr-client/issues/225), a stale "Already added" on a
+    page that stays open (low).
+- **Sonarr 4.0.20.3014:** round 1 only: connecting, also over HTTPS with a self-signed certificate; a
+  stopped and a stalled server; a series deleted elsewhere; the screens (in GMT only); the library's
+  state labels (including downloading); searching automatically; editing two series at once; deleting
+  a series and an episode file; adding a series; the download queue, history, blocklist, manual
+  import, interactive search and grab; the wanted list; the calendar; health; the Bazarr subtitles
+  block; notifications.
+- **Sonarr 5.0.0.3041** (a development build):
+  - Round 1: connecting, the library (labels missing, unmonitored and partly downloaded), one series,
+    an edit of its type and adding a series.
+  - Round 2: the queue, manual import, history, blocklist, interactive search, grab; the season and
+    episode screens, monitoring, refresh, rescan, deleting a file and a series; an edit that keeps
+    every field it does not change; the calendar, wanted and health; notifications; a saved HTTPS
+    service, a changed certificate and a certificate from an imported private authority; the
+    subtitles block with Bazarr 1.6.2 (synchronize and delete).
+  - Round 3: searching a season and an episode with the same download and import, the queue, and
+    deleting an episode file.
+  - Round 4 (78f758e): deleting an episode file and a series (#196, #198); the library states
+    (#206); "Download ignored" (#207); the wording of a rejected API key on Home, Library, the series
+    screen and Services (#208); the absolute numbers of an anime in the episode list and screen, the series history,
+    wanted list, calendar and queue rows, and the dates of a daily series in the calendar, queue
+    rows, manual import, season list and episode screen (#185); search and add;
+    series, season and episode monitoring; queue actions and a manual import.
+  - Round 5 (a29d99b): #218 and #219 again, and the numbering in the Activity history (issue #221, PR #223); the
+    anime and daily series' history; notifications for an import, a failed download and a health
+    problem (a summary for more than five events); Bazarr 1.6.2 linked to this Sonarr, with its
+    Subtitles block on a series and an episode (nothing was found: no provider was reachable);
+    the blocklist and the removal of an entry; Home with its health error. Open on this version:
+    [#226](https://github.com/arr-client/arr-client/issues/226), Bazarr's reason for a failed provider
+    search is not shown (low).
+- **Sonarr 3.0.10.1567** (below the minimum): that the app refuses it as too old, and (round 4) that
+  Bazarr's list of linked services does not offer it (#184).
+- **qBittorrent 4.4.5:** signing in with a user name and password, and its progress in the queue, in
+  rounds 2 to 4.
 
-The library's sorting and filters ran on 4.0.20.3014 and 4.0.0.748 together. Not covered: a real
-download or import, subtitle actions through Bazarr, a physical phone, and the downloads, queue and
-notifications on 4.0.0.748 and 5.0.0.3041, among other things. Each check with its version is in the
-[release checks](../release-checks.md#sonarr-against-real-servers-t082).
+The library's sorting and filters ran on 4.0.20.3014 and 4.0.0.748 together, and again in round 4 on
+4.0.0.748 and 5.0.0.3041 together. The queue rows show the numbering of an episode only where the
+server sends the episode with the queue, which the app asks for; real servers did so on 4.0.0.748
+and 5.0.0.3041 in round 4.
 
-Those are partial checks. "Partly verified" means only that: no row above is fully verified.
+Not repeated on the final build: refresh, rescan, searching automatically, editing a series, the
+delete options, removing a queue entry, and the failure cases (a stopped, stalled or restarted
+server), which ran in rounds 1 to 4; and a plain "waiting to import" entry held live by a real server
+(only the server's answer, replayed, was shown to the app).
+
+Not covered, and for the owner (a person or a device is needed): a physical phone and TalkBack, real
+subtitle providers and Bazarr's search and download, and the update over a release signed with the
+release key. Also not covered: other Android versions, the arm64 APK, and what each round lists
+under "Not run". Those are partial checks. "Partly verified" means only that: no row above is fully
+verified. The [release checks](../release-checks.md#sonarr-what-is-left-for-the-owner) list what
+stands between Sonarr and "verified".
 
 ## How Sonarr series are numbered
 
@@ -80,17 +148,19 @@ Sonarr names an episode by its season and episode, and some series by more:
   · absolute 1", and as "S01E13 · absolute 1" in lists of wanted episodes. It is on the episode and
   season screens, in the history of a series, in the wanted list, in manual import, in the
   calendar, on the rows of the download queue, where it stands above the state of the entry, and on the rows of the History tab of Activity, where it stands above the release's name. In an interactive search, a release that Sonarr parsed to absolute numbers says so
-  ("Numbered season 1, episodes 5, 6, absolute 105, 106"). The two numberings can differ: in
+  ("Numbered season 1, episodes 5, 6, absolute 105, 106"; a release that names only absolute numbers says "Absolute episode 2" or "Absolute episodes 1-3"). The two numberings can differ: in
   Cowboy Bebop, season 1 episode 13 is absolute 1.
 - A series of type **daily** is named by the day each episode aired, as Sonarr's own screens do.
   The app puts the date first and keeps the season and episode after it.
 - Any other series is shown as before, by season and episode.
 - A queue row keeps the release's name as its title. The line with the numbering is there only
   when the server sends the episode with the queue, which the app asks for; a server that does not
-  (not checked on 4.0.0.748 and 5.0.0.3041) leaves the row with the release's name alone.
+  leaves the row with the release's name alone. Sonarr 4.0.0.748 and 5.0.0.3041 do send it (read from
+  the servers and seen on screen in round 4).
 - A row of the Activity history is the same: the release's name stays, and the line with the
   numbering is there only when the server sends the episode with the history, which the app asks
-  for on that screen alone. An event without an episode keeps the release's name alone.
+  for on that screen alone. An event without an episode keeps the release's name alone. Seen on
+  screen in round 5 on both versions.
 - A daily episode's day is the day where the network is, so it can differ from the day of the same
   airing in your time zone, which the calendar uses. The screens that show the day do not also show
   the airing's own date.
