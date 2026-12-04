@@ -74,6 +74,34 @@ void main() {
       expect(await ok(harness.library.cachedChildren(seriesRef(1))), isNull);
     });
 
+    test(
+      'announces the item the add page holds, for it to be asked again',
+      () async {
+        final harness = ManageHarness();
+        // The server has series 1 as added: this is what `find` says it holds.
+        harness.sonarr.tvdbLookup.single['id'] = 1;
+        final held = (await ok(
+          harness.lookup.find(
+            AddCandidate(
+              kind: MediaKind.series,
+              title: 'Held',
+              externalIds: ExternalIds(
+                tvdbId: harness.sonarr.tvdbLookup.single['tvdbId']! as int,
+              ),
+            ),
+          ),
+        )).existingRefs.single;
+        final gone = <ItemRef>[];
+        final subscription = harness.cache.removals.listen(gone.add);
+
+        await ok(_delete(harness, ref: held));
+        await Future<void>.delayed(Duration.zero);
+        await subscription.cancel();
+
+        expect(gone, [held]);
+      },
+    );
+
     // An episode's id would name some other series.
     for (final (name, ref) in [
       ('an episode', episodeRef(1)),
