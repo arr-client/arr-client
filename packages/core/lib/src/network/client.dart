@@ -635,9 +635,6 @@ List<String> _messages(ServiceResponse response, Credential credential) {
 
 const _messageLimit = 200;
 
-/// How much of a message is looked at, so that a huge body costs little.
-const _messageInput = 2000;
-
 /// Characters that show nothing or change how the text around them is shown:
 /// format characters (bidi controls, zero width, tags), private use,
 /// unassigned and variation selectors. They go before anything is looked for,
@@ -647,6 +644,7 @@ final _invisible = RegExp(
   unicode: true,
 );
 
+final _marks = RegExp(r'(\p{M}{3})\p{M}+', unicode: true);
 final _markup = RegExp(r'<[^>]*>?');
 final _controls = RegExp(r'[\p{Cc}\p{Zl}\p{Zp}]+', unicode: true);
 
@@ -677,13 +675,15 @@ String? _serverMessage(ServiceResponse response, Credential credential) {
   if (raw == null) return null;
   final redactor = SecretRedactor()..addCredential(credential);
   final clean = redactor
-      .redact(
-        String.fromCharCodes(raw.runes.take(_messageInput))
-            .replaceAll(_invisible, ''),
-      )
+      // The whole text is redacted before it is cut, so that a secret cut at
+      // the limit cannot leave a prefix that no rule recognises. The body is
+      // already read and parsed whole, so this costs no more than that.
+      .redact(raw.replaceAll(_invisible, ''))
       .replaceAll(_url, SecretRedactor.marker)
       .replaceAll(_markup, ' ')
       .replaceAll(_controls, ' ')
+      // More than three marks on one character only pile up on the screen.
+      .replaceAllMapped(_marks, (match) => match[1]!)
       .replaceAll(RegExp(r'\s+'), ' ')
       .trim();
   if (clean.isEmpty) return null;

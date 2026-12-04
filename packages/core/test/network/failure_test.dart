@@ -192,6 +192,32 @@ void main() {
       expect(message, '${'\u{1F600}' * 200}...');
     });
 
+    // Spaces fall together, so what is left of the body shows at once.
+    for (final k in [8, 20, 31]) {
+      test('hides a key that straddles the input of $k characters', () async {
+        const key = '0123456789abcdef0123456789abcdef';
+        final message = await said('"${' ' * (2000 - k)}$key tail"');
+        expect(message, isNot(contains(key.substring(0, 6))));
+      });
+    }
+
+    test('hides a bearer token cut at 2000 characters', () async {
+      final message = await said(
+        '"${' ' * (2000 - 10)}Bearer Abc123xyz789QRStuv"',
+      );
+      expect(message, isNot(contains('abcd')));
+    });
+
+    test('hides a known credential cut at 2000 characters', () async {
+      final message = await said('"${' ' * (2000 - 5)}$apiKey"');
+      expect(message, isNot(contains('zq-a')));
+    });
+
+    test('keeps at most three marks on a character', () async {
+      final message = await said('"a${'́' * 5000}b"');
+      expect(message, 'a${'́' * 3}b');
+    });
+
     test('is cut short', () async {
       final message = await said('"${'a' * 5000}"');
       expect(message!.length, lessThanOrEqualTo(203));
