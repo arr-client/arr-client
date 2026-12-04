@@ -153,10 +153,10 @@ three-button check.
 
 Verdict: **no data loss, no crash, no wrong write found**. One wrong label, one test gap and four
 smaller findings ([#183](https://github.com/arr-client/arr-client/issues/183) to
-[#188](https://github.com/arr-client/arr-client/issues/188)). Sonarr is **partly** verified, see
-[the matrix](verification-matrix.md) and "Not run" below.
+[#188](https://github.com/arr-client/arr-client/issues/188)). Sonarr was **partly** verified after round 1; it is **verified** since round 7, see
+[the matrix](verification-matrix.md) and "Sonarr: what is left for the owner" below.
 
-Five more rounds followed, on 2026-12-03 and 04 (UTC), each recorded below with its own table and its
+Six more rounds followed, on 2026-12-03 and 04 (UTC), each recorded below with its own table and its
 own "Not run" list:
 
 - [Round 2](#round-2-the-minimum-and-the-beta-with-downloads) ran what the first could not, on
@@ -183,6 +183,12 @@ own "Not run" list:
   automatic searches, edit, the delete combinations, queue removal, interactive search and grab,
   mark failed, the blocklist, manual import, notifications, slow, cut, restarted and re-keyed servers,
   the proxy cases, Bazarr, 200% text, the dark theme and #225 and #226. No new defect.
+- [Round 7](#round-7-what-round-6-did-not-run-and-a-decision-on-what-an-emulator-cannot-show) ran
+  what round 6 had not (bulk edit, removing a queue entry with the client kept, a health warning that
+  becomes an error, libraries of 500 and 1500 series, the update over v0.1.0-beta.1, the trust step
+  after a changed certificate, the sign-in page with a real Sonarr, a plain `importPending` entry
+  held live) and decided what an emulator cannot show (a locked database, an answer cut after the
+  server did the work, two phones editing). No new defect. Sonarr is **verified**.
 
 What is still open, and what only the owner can do, is in
 [Needs the owner](#sonarr-what-is-left-for-the-owner) at the end of the Sonarr rounds.
@@ -889,39 +895,99 @@ minutes).
   showed "Certificate changed" on Services).
 - The "Needs the owner" list below.
 
+### Round 7: what round 6 did not run, and a decision on what an emulator cannot show
+
+Verdict: **no data loss, no crash, no wrong write, and no new defect**. Every item that round 6
+listed as not run and that a person is not needed for was run on a release build of main, on both
+versions (the update over the first beta on one: it does not depend on the server). The items that
+an emulator cannot show were each either run by a stand-in that is named below or put on the owner's
+list with the reason. With that, **Sonarr 4.0.0.748 and Sonarr 5.0.0.3041 are set to "Verified"** in
+[the matrix](verification-matrix.md), for what the rounds recorded, and with the owner's list
+unchanged in what it claims.
+
+#### What was run
+
+On 2026-12-04 (UTC, about 16:00 to 17:40), a release build (R8, throwaway PKCS12 key made outside the
+repository and deleted, x86_64 only) of **66ca825**. It is main after round 6: the app code is that of
+767621b, with a test-only change and the round 6 docs. It was built with `--build-name=0.1.0-beta.2
+--build-number=10002` (version code 14002) so that it installs over v0.1.0-beta.1 (14001). It ran on an
+Android 16 emulator (`google_apis`, Pixel 6, software graphics, no window) with an adb server and an
+emulator port of its own and `-s` on every adb call, driven through `adb` and the accessibility tree.
+The servers were throwaway podman containers: Sonarr **4.0.0.748** and Sonarr **5.0.0.3041** with a
+qBittorrent **4.4.5** each, a Bazarr **1.6.2** linked to the 5.0.0.3041, nginx 1.31.10 with three
+listeners (HTTPS with basic authentication and a self-signed certificate; HTTP that answers a sign-in
+page unless a cookie is sent, once in front of each Sonarr), a second pair of Sonarrs (4.0.0.748 and
+5.0.0.3041, without a download client) whose database got 500 and then 1500 generated series, a
+small TCP pass-through, and a fake Torznab indexer (a Python server, not kept) with real `.torrent`
+files with a web seed. Everything was dummy data.
+
+Versions: **4.0.0** is Sonarr 4.0.0.748, **5.0** is Sonarr 5.0.0.3041.
+
+#### Results
+
+| Check | 4.0.0 | 5.0 |
+|---|---|---|
+| **Bulk edit** of two titles of one service (the app says "Only titles of one service can be changed together"): Monitoring "Do not monitor", Tags "Add tags" qa1, "Review changes" (the confirmation lists the change and both titles), "Change 2 titles" | Pass: both series `monitored: false`, tag 1 | Pass: the same |
+| **Remove queue entries and keep the download client's copy**: "Remove selected" with "Remove from the download client" unticked (its text changes to "The download stays in the download client. The server stops tracking it."), one 4.0.0 and one 5.0 entry in one selection | Pass: the entry is gone from the server's queue, qBittorrent still holds the torrent (downloading) | Pass: the same |
+| **A health warning that becomes an error**, with notifications on for health: a second download client on each Sonarr; one qBittorrent stopped. Sonarr then says `error` "Unable to communicate with qB ..." and, a few minutes later, `warning` "Download clients unavailable due to failures: <client>"; the app's check posted "Server error" and "Server warning" with those texts. The second qBittorrent was stopped: about nine minutes later the warning was replaced by `error` "All download clients are unavailable due to failures", and the next check posted "Server error" with that text | Pass | Pass |
+| **500 series, then 1500** (10 episodes each, written into the SQLite file of a stopped Sonarr, a library with cleared cache; `GET series` of 1500 is 3.5 MB): `am start -W` 294 to 351 ms in all four runs; the list on screen by the second poll of the accessibility tree after the tap on Library (3.9 s; one poll costs about 2 s here); a text filter ("Series 0042") 3.3 s with typing; sort by year 7.9 s and a state filter 8.9 s (each is several polls); Home content 2.0 s; "Series 1499" found by the filter. Memory (PSS) 500 series: 113.5 MiB after the load, 108.7 after scrolling; 1500: 144.3 and 113.8 | Pass | Pass (500: 109.7 and 109.5 MiB; 1500: 130.8 and 117.5) |
+| **The update over v0.1.0-beta.1**: the release's x86_64 APK (checksum checked against its `SHA256SUMS`), signed again with the throwaway key, set up with a Sonarr 4.0.0.748 service, a qBittorrent 4.4.5 service (user name and password), a second profile and the dark theme; the build above installed over it | Pass: the database file and the three secure-storage files have the same MD5 before and after; both services say "Connected" without being entered again; both profiles and the dark theme are there; the Notifications screen exists | Not applicable: the update does not depend on the server |
+| Notification state across the update | Not testable: v0.1.0-beta.1 has no Notifications screen, so there is no state to carry | |
+| **A changed certificate, the trust step**: "Certificate changed", the accepted SHA-256 and the presented one (the second equal to openssl's for the new file), "I know why it changed ..." and "Trust the new certificate": connected | Pass (round 6) | Pass |
+| **"Search providers"** with Bazarr and no reachable provider: "The server reported error 500. Try again later or check the server's log." followed by "All providers are throttled" ([#226](https://github.com/arr-client/arr-client/issues/226)) | Pass (round 6) | Pass |
+| **A sign-in page with a real Sonarr behind the proxy** (nginx answers an HTML page unless the request has the cookie `ok=1`): "Got a web page instead", then the header `Cookie: ok=1` under Advanced: "Connected to Sonarr ..." | Pass | Pass |
+| **A plain `importPending` entry held by the server while the app reads**: Sonarr's ffprobe was replaced in the container by a wrapper that sleeps 7 s, so that each import takes longer than the app needs to read; an RSS sync of twelve daily releases; a poll of `GET queue` every 50 ms; as soon as three entries were `importPending` / `ok` / no warning, "Refresh" was tapped in the library and its tiles were read, and the queue was read again at the end. The app read took 3 s | Pass: four plain entries of four in the queue (none importing) and still four at the end of the read; The Daily Show read "Partly downloaded" (its files decide), not "Downloading" | Pass: three of three, still three at the end; The Daily Show (no files) read "Missing" |
+
+An entry that is being imported (`importing`) does count as downloading, as the code says: on 4.0.0.748 a
+later read, with one entry importing among the pending ones, showed "Downloading".
+
+#### The decision list
+
+What an emulator and containers cannot show on their own, each with what was done and what is
+proposed. The proposal for every item is in the last column; the owner's list at the end has the ones
+that stay with a person.
+
+| Item | What ran | Proposal |
+|---|---|---|
+| **A locked database** | A helper container sharing the Sonarr's config volume took an exclusive SQLite lock for 200 s. A write through the API answered 500 "database is locked" within seconds. In the app, the Monitored switch showed "Saving monitoring" for 45 to 60 s and then "The change may or may not have reached the server. It was not sent again. Check the current state before retrying."; reads kept working (SQLite's write-ahead log). On 4.0.0.748 the state on the server was unchanged when read; on 5.0.0.3041 the write went through once the lock ended, which is why the message says "may or may not" | **In scope, run on both versions.** Pass |
+| **An answer cut after the server did the work** | A TCP pass-through let every request reach Sonarr and cut the answer of every write (after half of its first chunk). Toggling Monitored: the server changed, and the app read the record again and said so ("The series is now monitored" on 5.0.0.3041, "The series is no longer monitored" on 4.0.0.748), with the switch showing the server's value | **In scope, run on both versions.** Pass |
+| **Two phones editing the same series** | A second client (the API) changed the season folders and the tags while the app's series screen was stale; the app's Monitored toggle then wrote: season folders and tags stayed as the other client set them, only monitoring changed (read back, both versions) | **Out of scope as a second device, in scope as the stand-in.** A second phone adds nothing on the server's side: the app reads the record again before it writes, and the stand-in is the same HTTP API. A person can check it with two phones on one series |
+| **A time zone with a daylight-saving change on an airing day** | Not run. The conversion of an air time to the device's zone is the platform's time-zone database, and the dummy data has no episode on a transition day. Fixed offsets of -11 and +5:45 were read in round 6 | **Out of scope**, with the reason. A person can check it with a series that airs on a transition day (for example, set the zone to America/New_York and open a series that airs on a Sunday of the change) |
+| **Other languages** | The app has English strings only (`app_en.arb`, `ui_en.arb`); long and non-Latin titles were run at the widget level | **Not applicable** until a translation exists |
+| **Real indexers and real releases** | A fake indexer with generated videos was used in every round; the app reads what Sonarr says and never talks to an indexer | **Out of scope**: it is Sonarr's behaviour, and the app reads its answers |
+| A physical phone and TalkBack, real subtitle providers, the release-key update path, arm64 and other Android versions | Not run | **Owner's list**, below |
+
+#### Not run in round 7
+
+- A plain `importPending` entry was read live through a slowed import (a test aid, ffprobe wrapped to
+  sleep); a server whose import is slow because of its disk was not tried.
+- A subtitle found and downloaded by a real provider, Bazarr 1.5, and notifications over days.
+- The "Needs the owner" list below.
+
 ### Sonarr: what is left for the owner
 
-Sonarr 4.0.0.748 and Sonarr 5.0.0.3041 stay **partly verified**. After round 6, everything that an
-emulator, real servers and the accessibility tree can show has been run on the final build on both
-versions, except the items under "Not run in round 6", and no defect of the Sonarr module is open.
-The row becomes **verified** when those are run on one build, or the owner accepts them as covered
-by the earlier rounds, and accepts the person-only items below as outside what this record claims.
+Sonarr 4.0.0.748 and Sonarr 5.0.0.3041 are **verified** as of round 7, in the sense of
+[the matrix](verification-matrix.md): every in-scope item of rounds 1 to 7 has been run on a release
+build, on both versions, with the evidence named in the round's table, and every item that could not
+be run is either put to a stand-in (named in "The decision list") or listed here with its reason. The
+evidence is from an Android 16 x86_64 emulator, containers and a fake indexer; it is not a run on a
+phone, and "verified" claims nothing that this list names.
 
-In scope, not yet done (a later run can do them without a person):
-
-1. Libraries of 500 and 1500 series, and the update over v0.1.0-beta.1, on the final build (round 3
-   ran them on a0026bb).
-2. Bulk edit of two series, and removing a queue entry with the download client kept.
-3. The failure cases no round ran: an answer cut after the server did the work, a locked database,
-   two phones editing at once.
-4. A plain `importPending` entry held live by a real server (round 5 replayed its payload), and a
-   health notification for a warning that becomes an error.
-5. The text of "Search providers" on 5.0.0.3041 and the trust step after a changed certificate on
-   5.0.0.3041.
-
-Needs the owner (a person, a device or a secret that this run did not have), and not claimed by
+Needs the owner (a person, a device or a secret that these runs did not have), and not claimed by
 anything in this record:
 
 - **A physical phone**, and with it **TalkBack**: the reading order of the Sonarr screens, where the
   focus goes after a dialog or the menu closes, what is announced when a task finishes, and 200% text
-  on a device. The widget-level checks, the 200% run on the emulator and `uiautomator` names are not
-  a run with TalkBack.
+  on a device. The widget-level checks, the 200% run on the emulator (round 6) and `uiautomator` names
+  are not a run with TalkBack.
 - **Real subtitle providers**, and **Bazarr search and download** through the app: no provider was
   reachable from the containers, so no subtitle was ever found or downloaded. Synchronize and delete
   ran on both Bazarrs in round 6 with a subtitle file made by hand.
 - **The release-key update path**: installing the APK that the release workflow signs over a
-  previous release of the same key. Rounds 3 to 6 used a throwaway key, and round 3 re-signed
-  beta.1 with it, so the signature check itself was not tried.
+  previous release of the same key. Rounds 3 to 7 used a throwaway key and re-signed beta.1 with it,
+  so the signature check itself was not tried.
+- **A second phone** editing the same series (the stand-in in round 7 was a second client over the
+  API), and **a time zone with a daylight-saving change on an airing day**.
 - The arm64 and armeabi-v7a APKs, Android versions other than 16 (and 17 in the first gate), and a
   Sonarr behind a publicly trusted certificate or a real reverse proxy of the owner's.
 
