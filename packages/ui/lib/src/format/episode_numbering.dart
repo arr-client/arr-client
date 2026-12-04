@@ -72,6 +72,15 @@ String? releaseNumberingText(BuildContext context, Release release) {
   final numbering = release.numbering;
   if (numbering == null) return null;
   final strings = UiLocalizations.of(context);
+  final absolute = numbering.absoluteEpisodeNumbers;
+  if (numbering.seasonNumber == null &&
+      !numbering.fullSeason &&
+      numbering.episodeNumbers.isEmpty) {
+    return strings.releaseNumberAbsoluteOnly(
+      {...absolute}.length,
+      numberRanges(absolute),
+    );
+  }
   final parts = [
     if (numbering.seasonNumber case final season?)
       strings.releaseNumberSeason(season),

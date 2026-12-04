@@ -97,6 +97,46 @@ void main() {
       'Numbered season 1, episode 5, absolute 105',
     );
     expect(
+      releaseNumberingText(
+        context,
+        release(const ReleaseNumbering(absoluteEpisodeNumbers: [2])),
+      ),
+      'Absolute episode 2',
+    );
+    expect(
+      releaseNumberingText(
+        context,
+        release(const ReleaseNumbering(absoluteEpisodeNumbers: [1, 2, 3])),
+      ),
+      'Absolute episodes 1-3',
+    );
+    expect(
+      releaseNumberingText(
+        context,
+        release(
+          const ReleaseNumbering(
+            seasonNumber: 0,
+            episodeNumbers: [3],
+            absoluteEpisodeNumbers: [2],
+          ),
+        ),
+      ),
+      'Numbered season 0, episode 3, absolute 2',
+    );
+    expect(
+      releaseNumberingText(
+        context,
+        release(
+          const ReleaseNumbering(
+            seasonNumber: 1,
+            fullSeason: true,
+            absoluteEpisodeNumbers: [1, 2],
+          ),
+        ),
+      ),
+      'Numbered season 1, full season, absolute 1, 2',
+    );
+    expect(
       numberRanges([107, 101, 102, 103, 104, 109, 110]),
       '101-104, 107, 109, 110',
     );

@@ -280,6 +280,8 @@
   "@releaseNumberEpisodes": {"description": "A part of what a release parsed to: the episodes of its season; list is already formatted.", "placeholders": {"count": {"type": "int"}, "list": {"type": "String"}}},
   "releaseNumberAbsolute": "absolute {list}",
   "@releaseNumberAbsolute": {"description": "A part of what a release parsed to: the numbers across the whole series, which anime is named by; list is already formatted.", "placeholders": {"list": {"type": "String"}}},
+  "releaseNumberAbsoluteOnly": "{count, plural, one{Absolute episode {list}} other{Absolute episodes {list}}}",
+  "@releaseNumberAbsoluteOnly": {"description": "What a release parsed to when it names no season and no episodes of one, only the numbers across the whole series, which anime is named by; a whole line. list is already formatted.", "placeholders": {"count": {"type": "int"}, "list": {"type": "String"}}},
   "episodeWithAbsolute": "{code} · absolute {number}",
   "@episodeWithAbsolute": {"description": "An episode of an anime series: where it stands by season, then its number across the whole series.", "placeholders": {"code": {"type": "String"}, "number": {"type": "int"}}},
   "episodeWithDate": "{date} · {code}",
