@@ -110,6 +110,7 @@ void main() {
       ),
       'Absolute episodes 1-3',
     );
+    // Hand-made: a special of season 0 with its episode.
     expect(
       releaseNumberingText(
         context,

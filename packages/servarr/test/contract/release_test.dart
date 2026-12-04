@@ -208,7 +208,10 @@ void main() {
       });
 
       if (service == sonarr) {
-        group('numbering', () {
+        // The records here are the first recorded release with its fields
+        // changed by hand: they are not recordings. Real ones are in the
+        // Sonarr module's release_numbering_test.dart.
+        group('numbering, hand-made records', () {
           test('is none for a release without absolute numbers', () async {
             expect((await _release(service)).numbering, isNull);
           });
