@@ -9,12 +9,12 @@ Android 8.0 or later. There is no iOS, desktop or web version.
 The minimums below are what the app enforces and aims to support. **Only Sonarr is verified.** The
 [verification matrix](../verification-matrix.md), which records what has been checked, marks Sonarr
 verified (4.0.0.748 and 5.0.0.3041, in seven rounds on an emulator; what only a person can check is
-listed and not claimed), qBittorrent partly verified and every other row unverified.
+listed and not claimed), Radarr and qBittorrent partly verified and every other row unverified.
 
 | Service | Minimum | Newer-version notice above | Status |
 |---|---|---|---|
 | Sonarr | 4.0 | 4.0.20.3014 | Verified |
-| Radarr | 5.6 | 7.0.3.10918 | Unverified |
+| Radarr | 5.6 | 7.0.3.10918 | Partly verified |
 | Lidarr | 2.0 | 3.1.6.5079 | Unverified |
 | Readarr | 0.4 | 0.4.21.182 | Unverified |
 | Prowlarr | 1.0 | 3.1.0.5799 | Unverified |
@@ -157,6 +157,35 @@ Bazarr's search and download, the update over a release signed with the release 
 editing the same series, a time zone with a daylight-saving change on an airing day, other Android
 versions and the arm64 APK. The [release checks](../release-checks.md#sonarr-what-is-left-for-the-owner)
 list them with their reasons.
+
+One round, on 2026-12-04 (UTC), checked Radarr on an emulator (Android 16, a release build of
+e73e34e) against real servers in containers, with qBittorrent 4.4.5 and Bazarr 1.6.2. It found no data
+loss, crash or wrong write; Radarr stays **partly verified** because much was not run. Open: a movie
+whose finished download Radarr will not import reads "Downloading" instead of "Needs attention"
+([#235](https://github.com/arr-client/arr-client/issues/235)), and Radarr 7.0.3's own text for one
+health check is a key, shown as is ([#242](https://github.com/arr-client/arr-client/issues/242)). Details
+and the list of what was not run are in the
+[release checks](../release-checks.md#radarr-against-real-servers).
+
+- **Radarr 5.6.0.8846** (the minimum): connecting, a wrong key, a wrong address and a wrong service;
+  HTTPS with a self-signed certificate and a changed one; a proxy with a sign-in page and one with
+  basic authentication and a header; the library's states, filter and sorts; the movie screen with
+  and without a file; monitoring, searching automatically, interactive search and the grab of a
+  rejected release; editing quality profile, minimum availability and a tag; deleting with each
+  combination of files and exclusion; searching by title and TMDb id and adding with the options; the
+  queue, a manual import, removing entries, history, "Mark as failed", the blocklist, the wanted
+  lists, the calendar, Home; notifications for a failed download and a health problem; Bazarr 1.6.2
+  linked to it (the subtitles block, synchronize and delete; no provider was reachable); a paused
+  server and a changed API key.
+- **Radarr 7.0.3.10918** (the newest stable, the version the app was tested with): connecting, a
+  proxy that needs a header; the library and a movie with a file; editing a movie and two at once;
+  deleting a movie and a file; adding; interactive search with the custom-format score; the queue,
+  a manual import, removing entries with the client's copy kept, history, "Mark as failed", the
+  wanted list below the cutoff, the calendar, Home; notifications for an import, a failed download
+  and a health problem; a stopped server; 200% text.
+- Not run: refresh and rescan of a movie, the calendar's digital and physical releases, libraries of
+  hundreds of movies, the dark theme, slow or cut answers, the update over the first beta, versions
+  between 5.6 and 7.0, and anything that needs a phone, TalkBack, real indexers or providers.
 
 ## How Sonarr series are numbered
 
