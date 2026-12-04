@@ -153,7 +153,8 @@ three-button check.
 
 Verdict: **no data loss, no crash, no wrong write found**. One wrong label, one test gap and four
 smaller findings ([#183](https://github.com/arr-client/arr-client/issues/183) to
-[#188](https://github.com/arr-client/arr-client/issues/188)). Sonarr was **partly** verified after round 1; it is **verified** since round 7, see
+[#188](https://github.com/arr-client/arr-client/issues/188)). Sonarr was **partly** verified after
+round 1; it is **verified** since round 7, see
 [the matrix](verification-matrix.md) and "Sonarr: what is left for the owner" below.
 
 Six more rounds followed, on 2026-12-03 and 04 (UTC), each recorded below with its own table and its
@@ -464,7 +465,7 @@ after a real import) and four smaller findings: [#206](https://github.com/arr-cl
 API key) and [#209](https://github.com/arr-client/arr-client/issues/209) (name of the Filters button
 with a filter on). All five were fixed on main afterwards (#196 in
 [PR #200](https://github.com/arr-client/arr-client/pull/200)) and were looked at again in
-[round 4](#round-4-the-fixes-re-checked-on-the-current-build). Sonarr stayed **partly** (historic: see round 7) verified: see
+[round 4](#round-4-the-fixes-re-checked-on-the-current-build). Sonarr was **partly** verified at that time (since round 7 it is verified): see
 "Not run in round 3" and round 4.
 
 #### What was run
@@ -568,8 +569,7 @@ was found in the interactive search line of an anime release
 ([#219](https://github.com/arr-client/arr-client/issues/219)). An anime and a daily series, which the
 earlier rounds could not add, were added from Sonarr's own metadata source and checked on real
 screens for the first time. Both defects were fixed afterwards and passed in
-[round 5](#round-5-the-last-fixes-and-the-surface-once-more-on-the-final-build). Sonarr stayed **partly** (historic: see round 7)
-verified then (historic: see round 7): see "Not run in round 4" and "What is left for the owner".
+[round 5](#round-5-the-last-fixes-and-the-surface-once-more-on-the-final-build). Sonarr was **partly** verified at that time (since round 7 it is verified): see "Not run in round 4" and "What is left for the owner".
 
 #### What was run
 
@@ -669,7 +669,7 @@ numbering of an episode ([#221](https://github.com/arr-client/arr-client/issues/
 of an anime, the day of a daily episode, one row per episode of a pack. Two new findings, both low:
 [#225](https://github.com/arr-client/arr-client/issues/225) (a stale "Already added" on a page that
 stays on the stack) and [#226](https://github.com/arr-client/arr-client/issues/226) (Bazarr's own
-reason for a failed provider search is not shown). Sonarr stayed **partly** (historic: see round 7) verified: see "Not run in
+reason for a failed provider search is not shown). Sonarr was **partly** verified at that time (since round 7 it is verified): see "Not run in
 round 5" below for what is missing, and "What is left for the owner".
 
 #### What was run
@@ -799,8 +799,7 @@ certificate were read on 4.0.0.748 only), and
 [#225](https://github.com/arr-client/arr-client/issues/225) and
 [#226](https://github.com/arr-client/arr-client/issues/226) (fixed by
 [PR #227](https://github.com/arr-client/arr-client/pull/227) and
-[PR #228](https://github.com/arr-client/arr-client/pull/228)) passed. Sonarr stayed **partly** (historic: see round 7)
-verified: the items under "Not run in round 6" are not covered on this build, and the owner's list is
+[PR #228](https://github.com/arr-client/arr-client/pull/228)) passed. Sonarr was **partly** verified at that time (since round 7 it is verified): the items under "Not run in round 6" are not covered on this build, and the owner's list is
 unchanged.
 
 #### What was run
@@ -969,9 +968,11 @@ nginx and a socket that accepts and never answers.
 | An **expired certificate** | Run (round 7): the review screen says "This certificate has expired." with its dates (valid until Jan 2, 2020); after comparing the SHA-256 with openssl's and trusting it, "Connected to Sonarr 4.0.0.748". The check is made before any Sonarr answers, so it was run once, on 4.0.0.748 |
 | A **download stalled or paused in qBittorrent** | Run (round 7): a torrent whose web seed answers 404 reads "qBittorrent: 0% · Stalled" with Sonarr's "Download client warning"; a paused one reads "Paused" on the row and "qBittorrent: 0% · Paused". Version-independent (the state comes from qBittorrent) |
 | A **connection accepted and never answered** | Run (round 7): the connection test of a service at such an address says "No answer ... Nothing usable answered at this address" after about 20 s. For a saved service, an answer that stays away is the slow and cut cases of rounds 3 and 6 (30 s limit, saved data and Retry) |
-| **Recovery after a server restart without tapping Retry** | Run (round 7): there is none by itself. After Sonarr 4.0.0.748 came back, the library kept "Saved data ... The server did not answer" with Retry for over four minutes, also after leaving the app and coming back. Retry recovers (rounds 3, 6 and 7, both versions), and so does starting the app again. This is how the screens are built (Retry is the way), not a fault |
+| **Recovery after a server restart without tapping Retry** | Run (round 7): there is none by itself. After Sonarr 4.0.0.748 came back, the library kept "Saved data ... The server did not answer" with Retry for over four minutes, also after leaving the app and coming back. Retry recovers (rounds 3, 6 and 7, both versions), and so does starting the app again. The same on 5.0.0.3041 was not tried: it is the same app code path, which does not depend on the server version. Filed as the low-priority enhancement [#234](https://github.com/arr-client/arr-client/issues/234); the screens are built so that Retry is the way, and nothing is lost |
 | **Series fields the app does not show** (`useSceneNumbering`, `monitorNewItems`, season folders, translations) | Run: after an edit of a tag in the app, only `tags` differed on 4.0.0.748 (round 7); on 5.0.0.3041 the same fields were read after an edit in rounds 2 and 6 |
-| **Libraries with files and several services at scale** | Round 7 ran 500 and 1500 series on both versions alongside two small servers whose series had files; files change the per-series statistics Sonarr sends in the same list, not the size or the shape of the answer. A library with hundreds of series that all have files was not made: **out of scope**, with that reason. A person can check it with their own library |
+| **Libraries with files, and several services each with hundreds of series** | What ran (round 7): one library of 500 and one of 1500 series on each version, shown together with two small servers whose series had files (so four services in one library at the 1500 size). Files change the per-series statistics in the same list, not its size or shape. **Out of scope**: a person's library of several services with hundreds of series each with files; reason: the app holds the lists in memory and the 1500-series library took 131 to 144 MiB after loading, so the size per series is known, and the cost grows with the number of series, not with the number of services. A person can check it with their own libraries |
+| **Adding hundreds of series through the app** | **Out of scope**: the add flow ran per series on both versions in rounds 2 to 7; the cost of many adds is Sonarr's metadata lookup at its source, which the app only waits for. The libraries of 500 and 1500 series were written into Sonarr's database, as in round 3, not added through the app |
+| **Language profiles of Sonarr 3** | **Not applicable**: Sonarr 3 is below the minimum and unsupported; the app refuses it (round 1, and #184 in round 4) |
 | **Sonarr under load**, **rate limits** and their timing | **Out of scope**: they are Sonarr's and the indexers' behaviour. What the app does when an answer is slow, cut or missing was run in rounds 3, 6 and 7 |
 | **Peers and trackers** of a download (a web seed was the source) | **Out of scope**: the app reads the progress that qBittorrent and Sonarr report, and does not talk to peers or trackers |
 | **Real-phone frame times** | **Owner's list** (a physical phone). The emulator's frame times of round 3 compare runs and do not stand for a phone |

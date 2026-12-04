@@ -14,13 +14,17 @@ sense above, and it stays partly verified while any of the listed not-run items 
 verified only when a later record names the evidence for those items, or states that they are out of
 scope for that row.
 
-**Verified** means that every item in the row's scope was run on the named service versions on a
-release build of the final app code, and recorded with its evidence (the version, the build and what
-was seen, in the [release checks](release-checks.md)). The evidence is from an Android emulator, real
-servers in containers and fake indexers, not from a phone. Whatever a person or a device is needed
-for (a physical phone, TalkBack, real providers, the release-key update path, arm64 and other Android
-versions) is not claimed and is listed in the owner's list of the release checks, so a verified row
-must not be read as verified on a phone.
+**Verified** means that every item in the row's scope was run on a release build against the service
+versions the row names, and recorded with its evidence (the version, the build and what was seen, in
+the [release checks](release-checks.md)). Rounds 1 to 5 ran on older builds of the app; what they
+could not run, and what changed since, was run again on the final app code in rounds 6 and 7 (builds
+767621b and 66ca825, the same app code), and each round's table says which item ran on which build.
+Round 1 also ran on Sonarr 4.0.20.3014, a newer build than the one the Sonarr 4.0 row names: that
+evidence is extra, and nothing the row claims rests on it alone. The evidence is from an Android
+emulator, real servers in containers and fake indexers, not from a phone. Whatever a person or a
+device is needed for (a physical phone, TalkBack, real providers, the release-key update path, arm64
+and other Android versions) is not claimed and is listed in the owner's list of the release checks, so
+a verified row must not be read as verified on a phone.
 
 The dev stack (`tool/devstack/`) runs only current versions (except the `qbittorrent-4` profile, which
 adds qBittorrent 4.4.5) and cannot exercise download scenarios by itself, so a check against it does not
@@ -35,9 +39,9 @@ cover an older version or anything that needs a download
 | Lidarr | 2.0 | Minimum | Unverified | None |
 | Readarr | 0.4 | Minimum | Unverified | None |
 | Bookshelf (API-compatible fork of Readarr) | Not specified | Best effort | Unverified | None |
-| Prowlarr | 1.0 | Minimum | Unverified | None |
-| Bazarr | 1.5 | Minimum | Unverified | None |
-| Seerr | 3.0 | Minimum | Unverified | None |
+| Prowlarr | 1.0 | Minimum | Unverified | Fake servers only |
+| Bazarr | 1.5 | Minimum | Unverified | Fake servers; real Bazarr 1.5.3 and 1.6.2 only through Sonarr's subtitles screens (release checks, rounds 2 to 7) |
+| Seerr | 3.0 | Minimum | Unverified | Fake servers only |
 | Overseerr | 1.34+ | Best effort | Unverified | None |
 | Jellyseerr | 2.x | Best effort | Unverified | None |
 | qBittorrent | 4.4 | Minimum | Partly verified | Manual checks, 2026-12-03 (UTC), release builds on Android 16 (emulator), against qBittorrent 4.4.5 (`4.4.5-r3-ls230`, the dev stack's `qbittorrent-4` profile): added with user name and password ("Connected to qBittorrent 4.4.5") in rounds 2 to 4 (builds 6f1000b, a0026bb, 78f758e), and kept over an update from v0.1.0-beta.1 (round 3); its percentage, speed and remaining time shown beside queue entries of Sonarr 4.0.0.748 and Sonarr 5.0.0.3041, for a real download of about 7 MiB (round 3) and of 4.6 MiB (round 4; "100% · Downloaded" or "Seeding", and "2% · Downloading" under a 2 KiB/s limit); Not run: an API key (4.4 has none), basic authentication in front of it, a stalled, paused or failed torrent, the app's own actions on it (it is only read), and other 4.x versions ([release checks](release-checks.md#sonarr-against-real-servers-t082)) |
