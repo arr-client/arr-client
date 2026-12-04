@@ -94,8 +94,11 @@ class MovieHeader extends StatelessWidget {
 
     final placeholder = ColoredBox(
       color: colors.surfaceContainerHighest,
-      child: Center(
-        child: Icon(Icons.movie_outlined, color: colors.onSurfaceVariant),
+      // Decoration: the title next to a poster says what it is.
+      child: ExcludeSemantics(
+        child: Center(
+          child: Icon(Icons.movie_outlined, color: colors.onSurfaceVariant),
+        ),
       ),
     );
     final source =
