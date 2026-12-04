@@ -192,6 +192,46 @@ class DeviceTest(unittest.TestCase):
         calls = [c for c in adb.calls if c[1:3] in (("input", "tap"), ("input", "keyevent"))]
         self.assertEqual([c[1:3] for c in calls], [("input", "tap"), ("input", "keyevent")])
 
+    def test_the_way_back_brings_the_app_forward_when_the_home_screen_is_on_top(self):
+        adb = FakeAdb("", top="topResumedActivity=ActivityRecord{1 u0 com.android.launcher3/.uioverrides.QuickstepLauncher t7}")
+
+        def run(*args, **_):
+            if args[1] == "monkey":
+                adb.top = APP_ON_TOP
+            return adb(*args)
+
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            device(run).back_to_the_app()
+        self.assertIn(("shell", "monkey", "-p", integration_host.PACKAGE, "-c", "android.intent.category.LAUNCHER", "1"), adb.calls)
+        self.assertNotIn(("shell", "input", "keyevent", "BACK"), adb.calls)
+        self.assertIn("::warning::", out.getvalue())
+
+    def test_the_way_back_still_fails_when_the_app_does_not_come_forward(self):
+        adb = FakeAdb("", top="topResumedActivity=ActivityRecord{1 u0 com.android.launcher3/.L t7}")
+        with contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(integration_host.WaitError):
+                device(adb).back_to_the_app()
+
+    def test_a_notification_is_tapped_only_where_two_readings_in_a_row_put_it(self):
+        moved = '<node text="Imported" bounds="[0,0][100,20]"/><node text="A.Film" bounds="[10,%d][90,%d]"/>'
+        positions = iter([(40, 60), (80, 100), (80, 100)])
+        adb = FakeAdb(moved % next(positions))
+
+        def run(*args, **_):
+            if args[1] == "uiautomator" and adb.screen:
+                out = adb(*args)
+                try:
+                    adb.screen = moved % next(positions)
+                except StopIteration:
+                    pass
+                return out
+            return adb(*args)
+
+        device(run).perform("tap-notification", "A.Film")
+        taps = [c for c in adb.calls if c[1:3] == ("input", "tap")]
+        self.assertEqual(taps, [("shell", "input", "tap", "50", "90")])
+
     def test_a_not_responding_dialog_of_another_app_is_said_once_with_its_text_and_package(self):
         dev = device(FakeAdb())
         out = io.StringIO()
@@ -371,6 +411,7 @@ class RunTest(unittest.TestCase):
 
 LOADING = "00:00 +0: loading /x/integration_test/a_test.dart"
 STARTED = "00:05 +0: (setUpAll)"
+INSTALLING = "Installing build/app/outputs/flutter-apk/app-debug.apk...          605ms"
 FAILED_TEST = "01:10 +2 -1: shows the profile [E]"
 DDS = "Failed to start Dart Development Service"
 
@@ -424,14 +465,14 @@ class RunFileTest(unittest.TestCase):
         def stop_app(self):
             self.stopped = True
 
-    def run_printing(self, lines, error=None, status=0, timeout=None, hang=False):
+    def run_printing(self, lines, error=None, status=0, timeout=None, hang=False, startup=None):
         program = f"import sys, time\nfor line in {lines!r}: print(line, flush=True)\n"
         program += "time.sleep(60)\n" if hang else f"sys.exit({status})\n"
         device = self.Recording(error)
         out = io.StringIO()
         started = time.monotonic()
         with contextlib.redirect_stdout(out):
-            result = integration_host.run_file([sys.executable, "-c", program], ".", device, timeout)
+            result = integration_host.run_file([sys.executable, "-c", program], ".", device, timeout, startup)
         return result, out.getvalue(), device, time.monotonic() - started
 
     def test_a_host_action_that_gets_no_answer_stops_the_test_at_once_and_is_infrastructure(self):
@@ -476,6 +517,32 @@ class RunFileTest(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("no test began", reason)
         self.assertIn("Timed out after 1 s", out)
+
+    def test_an_app_that_shows_no_test_soon_after_the_install_is_stopped_long_before_the_timeout(self):
+        (status, reason), out, device, seconds = self.run_printing(
+            [LOADING, INSTALLING], timeout=60, hang=True, startup=1
+        )
+        self.assertEqual(status, 1)
+        self.assertEqual(integration_host.kind_of(reason), "infrastructure")
+        self.assertIn("no test began within", reason)
+        self.assertIn("No test began within 1 s of the install", out)
+        self.assertNotIn("Timed out", out)
+        self.assertLess(seconds, 30)
+        self.assertTrue(device.stopped)
+
+    def test_the_startup_limit_counts_from_the_install_not_from_the_build_before_it(self):
+        (status, reason), out, _, _ = self.run_printing(
+            [LOADING, "Running Gradle task 'assembleDebug'...", INSTALLING, STARTED, "00:06 +1: All tests passed!"],
+            startup=1,
+        )
+        self.assertEqual((status, reason), (0, None))
+        self.assertNotIn("No test began", out)
+
+    def test_a_test_that_began_in_time_is_not_a_startup_hang_when_it_runs_long(self):
+        (status, reason), out, _, _ = self.run_printing([LOADING, INSTALLING, STARTED], timeout=3, startup=1, hang=True)
+        self.assertEqual((status, reason), (1, None))
+        self.assertIn("Timed out after 3 s", out)
+        self.assertNotIn("No test began", out)
 
     def test_a_hang_in_a_test_is_not_infrastructure(self):
         (status, reason), _, _, _ = self.run_printing([LOADING, STARTED], timeout=1, hang=True)

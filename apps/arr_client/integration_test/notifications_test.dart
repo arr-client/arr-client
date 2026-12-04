@@ -752,6 +752,7 @@ extension on AppHarness {
   /// only opens the app.
   Future<void> tapNotification(String text) async {
     await dismissNotifications(except: {text});
+    await untilAlone(text);
     askHost(HostAction.tapNotification, text);
     // A tapped one is taken away by the system.
     await until(
@@ -763,6 +764,25 @@ extension on AppHarness {
       'the app to be on top',
     );
     await settle();
+  }
+
+  /// Draws frames until (for at most [timeout]) the system lists
+  /// nothing of the app's but the notification that shows [text]: the others
+  /// taken away are gone, and with them the group that the system made of
+  /// several, whose summary opens the app without the payload of a notification
+  /// and takes the whole group away. Cancelling is asynchronous, so a tap right
+  /// after it can land on that summary. It goes on after [timeout] all the same,
+  /// for the system may keep a summary of its own for one notification.
+  Future<void> untilAlone(
+    String text, {
+    Duration timeout = const Duration(seconds: 10),
+  }) async {
+    final end = DateTime.now().add(timeout);
+    while (DateTime.now().isBefore(end)) {
+      final all = await _system.getActiveNotifications();
+      if (all.length == 1 && all.single.body == text) return;
+      await tester.pump(const Duration(milliseconds: 200));
+    }
   }
 
   Future<void> openNotificationSettings() async {
