@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Home service picker</title>
+<style>
+:root{--bg:#0B0F17;--surf:#141A24;--hi:#1E2634;--line:#2F394A;--text:#EAF0F8;--muted:#A7B3C4;--accent:#FFD23F;--onaccent:#0B0F17;
+--missing:#FF6B6B;--down:#B794FF;--done:#4ADE80;--attn:#FFB020}
+@media (prefers-color-scheme:light){:root{--bg:#F4F6FA;--surf:#FFFFFF;--hi:#E8ECF3;--line:#C9D1DE;--text:#141A24;--muted:#4A5668;--accent:#7A5B00;--onaccent:#FFFFFF;
+--missing:#C62828;--down:#6A32C9;--done:#146C34;--attn:#8A5300}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/20px system-ui,sans-serif}
+.phone{max-width:420px;margin:0 auto;padding:16px}
+h1{font-size:24px;line-height:32px;margin:8px 0 16px}
+h2{font-size:16px;line-height:24px;margin:24px 0 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{border-radius:16px;padding:16px;color:#fff;min-height:132px;display:flex;flex-direction:column;justify-content:space-between}
+.glyph{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-weight:700;font-size:20px}
+.name{font-size:16px;line-height:24px;font-weight:600;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.chip{display:inline-flex;gap:4px;align-items:center;padding:0 8px;border-radius:999px;background:#fff;font-size:12px;line-height:20px;font-weight:600}
+.chip.m{color:#B3261E}.chip.d{color:#6D3FD0}.chip.n{background:#FFD23F;color:#0B0F17}
+.ok{font-size:12px;font-weight:600}
+.sonarr{background:#1F6FEB}.radarr{background:#8A5A00}.lidarr{background:#0E7C66}.seerr{background:#0F6E8C}
+.rail{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.cell{flex:0 0 150px;background:var(--surf);border-radius:8px;overflow:hidden;border-left:4px solid var(--c)}
+.shot{height:84px;background:linear-gradient(135deg,#27344d,#3a2f5c);position:relative}
+.cell .t{padding:8px;font-size:12px;line-height:16px}
+.cell b{display:block;font-size:14px;line-height:20px}
+.st{color:var(--c);font-weight:600}
+.badge{position:absolute;right:4px;top:4px;background:var(--accent);color:var(--onaccent);font-size:11px;line-height:16px;font-weight:700;padding:0 6px;border-radius:4px}
+.attn{margin-top:16px;padding:12px;background:var(--surf);border-radius:8px;border-left:4px solid var(--attn)}
+.note{color:var(--muted);font-size:12px;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="phone">
+<h1>Channels</h1>
+<div class="grid">
+  <div class="tile sonarr"><div><div class="glyph">TV</div><div class="name">Sonarr</div></div>
+    <div class="chips"><span class="chip m">&#9888; 3 Missing</span><span class="chip d">&#8681; 1 Downloading</span><span class="chip n">2 New</span></div></div>
+  <div class="tile radarr"><div><div class="glyph">&#9654;</div><div class="name">Radarr</div></div>
+    <div class="chips"><span class="chip m">&#9888; 5 Missing</span></div></div>
+  <div class="tile lidarr"><div><div class="glyph">&#9835;</div><div class="name">Lidarr</div></div>
+    <div class="ok">&#10003; All caught up</div></div>
+  <div class="tile seerr"><div><div class="glyph">?</div><div class="name">Seerr</div></div>
+    <div class="chips"><span class="chip">2 pending</span></div></div>
+</div>
+
+<h2>Now showing</h2>
+<div class="rail">
+  <div class="cell" style="--c:var(--done)"><div class="shot"><span class="badge">NEW</span></div><div class="t"><b>Show A 4x07</b><span class="st">&#10003; Downloaded</span></div></div>
+  <div class="cell" style="--c:var(--down)"><div class="shot"></div><div class="t"><b>Show B 2x03</b><span class="st">&#8681; Downloading 64%</span></div></div>
+  <div class="cell" style="--c:var(--missing)"><div class="shot"></div><div class="t"><b>Show C 1x01</b><span class="st">&#9888; Missing</span></div></div>
+</div>
+
+<div class="attn"><b>Needs attention</b><br>1 health warning in Sonarr. Disk 78% used.</div>
+<p class="note">Mockup only. Tile colours and glyphs are original, not the services' logos. Colours follow docs/design/sonarr-ux-direction.md and switch with the system light or dark setting.</p>
+</div>
+</body>
+</html>
