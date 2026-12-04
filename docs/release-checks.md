@@ -178,7 +178,7 @@ own "Not run" list:
   once over the Sonarr screens. It found two low findings
   ([#225](https://github.com/arr-client/arr-client/issues/225),
   [#226](https://github.com/arr-client/arr-client/issues/226)).
-- [Round 6](#round-6-everything-round-5-did-not-repeat-on-the-final-build) ran what round 5 had not
+- [Round 6](#round-6-the-actions-round-5-did-not-repeat-on-the-final-build) ran what round 5 had not
   repeated, on a release build of main (767621b) and both versions: refresh, rescan, the three
   automatic searches, edit, the delete combinations, queue removal, interactive search and grab,
   mark failed, the blocklist, manual import, notifications, slow, cut, restarted and re-keyed servers,
@@ -783,10 +783,13 @@ its next try); the library keeps its saved state until a refresh.
   change, other languages, other Android versions and the arm64 APK.
 - The list "Needs the owner" below.
 
-### Round 6: everything round 5 did not repeat, on the final build
+### Round 6: the actions round 5 did not repeat, on the final build
 
 Verdict: **no data loss, no crash, no wrong write, and no new defect**. Every action of the Sonarr
-module that round 5 listed as not repeated on the final build was run against both versions, and
+module that round 5 listed as not repeated on the final build was run against both versions, except
+those under "Not run in round 6" (libraries of 500 and 1500 series and the update over an older
+build were not run at all; the text of "Search providers" (#226) and the trust step after a changed
+certificate were read on 4.0.0.748 only), and
 [#225](https://github.com/arr-client/arr-client/issues/225) and
 [#226](https://github.com/arr-client/arr-client/issues/226) (fixed by
 [PR #227](https://github.com/arr-client/arr-client/pull/227) and
@@ -847,7 +850,7 @@ different split is said in the row. Reads "from the server" are from its API.
 | **A private certificate authority imported through the app**: "Certificate not trusted", "Import a certificate authority instead", the file chosen with the system's file chooser, its fingerprint compared with openssl (equal), "Use this authority": connected with no review of the server's own certificate | Pass | Pass |
 | **A changed certificate** on a saved service: the Library says "The server's certificate has changed and is not trusted ... Review it in the connection settings", Services says "Certificate changed", the test shows the accepted and the presented SHA-256 (the second equal to openssl's for the new file), "I know why it changed ..." and "Trust the new certificate": connected | Pass, with the trust step | Pass as far as "Certificate changed" on Services (the trust step is the same screen) |
 | **Bazarr 1.6.2 linked to this Sonarr**: the Subtitles block on a series ("4 subtitles missing") and an episode ("Missing: en"), "Manage in Bazarr", "Search and download" ("Request sent to Bazarr. It may still be working ..."), **"Search providers"** (below), a subtitle file made by hand: **Synchronize** (the cue times moved in the file), **Delete subtitle** (the file was gone) | Pass | Pass |
-| [#226](https://github.com/arr-client/arr-client/issues/226): Bazarr's "Search providers" with no provider reachable | Pass: "The server reported error 500. Try again later or check the server's log." followed by Bazarr's own text, "All providers are throttled" | **Not read**: the search was run on the Subtitles screen of the episode, but the text of the answer was not captured; Bazarr 2 is the same version and answers the same way (checked on 4.0.0.748's) |
+| [#226](https://github.com/arr-client/arr-client/issues/226): Bazarr's "Search providers" with no provider reachable | Pass: "The server reported error 500. Try again later or check the server's log." followed by Bazarr's own text, "All providers are throttled" | **Not read**: the search was run on the Subtitles screen of the episode, but the text of the answer was not captured; the second Bazarr is the same 1.6.2 build. The text was read on 4.0.0.748's Bazarr only |
 | [#225](https://github.com/arr-client/arr-client/issues/225): add Firefly from Search, "Already added", "Open in <service>", delete the series from its screen, back to the add page | Pass: the page offers "Add" again | Pass |
 | Time zones: the air date of Pioneer One episode 2 (airs 2010-06-25 04:00 UTC), the zone set on the device | Asia/Kathmandu (+5:45): "Friday, June 25, 2010, 9:45 AM" | Pacific/Pago_Pago (-11): "Thursday, June 24, 2010, 5:00 PM" |
 | **200% text** (`settings put system font_scale 2.0`): home, library grid and list, filters, sort, series (top, middle, bottom), season, episode (and its file), interactive search, queue, history, calendar, wanted, blocklist, services, notifications; screenshots read for three of them (episode, interactive search, queue): nothing clipped, long names wrap or end in an ellipsis; `ui.py audit` found no control without a name or smaller than 48 dp except two buttons cut by the bottom bar | Pass | Pass |

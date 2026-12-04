@@ -145,7 +145,7 @@ and 5.0.0.3041 in round 4.
 Not run on the latest build (767621b; rounds 3 and 5 ran them on earlier ones): libraries of 500 and
 1500 series and the update over the first beta; bulk edit of two series; removing a queue entry
 while keeping the download client's copy; an answer cut after the server did the work; a locked
-database; two phones editing at once; and a plain "waiting to import" entry held live by a real
+database; two phones editing at once; a health warning that becomes an error; and a plain "waiting to import" entry held live by a real
 server (only the server's answer, replayed, was shown to the app).
 
 Not covered, and for the owner (a person or a device is needed): a physical phone and TalkBack, real
