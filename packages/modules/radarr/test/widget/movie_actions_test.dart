@@ -237,6 +237,81 @@ void main() {
       expect(server.writes, ['PUT movie/1']);
     });
 
+    // The server's own words, as the core client classifies its answers: 400 and
+    // 422 carry the messages, 403 and 5xx have their own text.
+    for (final (name, failure, status, text) in [
+      (
+        'a 422 with several messages',
+        const Validation(['Path is in use', 'Quality profile is gone']),
+        422,
+        'Quality profile is gone',
+      ),
+      ('a 403', const Forbidden(), 403, 'does not allow this account'),
+      ('a 500', const ServerError(statusCode: 500), 500, '500'),
+      ('a 503', const ServerError(statusCode: 503), 503, '503'),
+      ('a lost connection', const Unreachable(), null, 'did not answer'),
+    ]) {
+      testWidgets('returns when the server answers with $name, and says '
+          'why', (tester) async {
+        server.routes['PUT movie/1'] = failedAnswer(failure, status: status);
+        await open(tester);
+
+        await tester.tap(find.byType(SwitchListTile));
+        await tester.pumpAndSettle();
+
+        expect(toggle(tester).value, isTrue);
+        expect(toggle(tester).onChanged, isNotNull);
+        expect(find.textContaining(text), findsOneWidget);
+        expect(find.text('The movie is no longer monitored'), findsNothing);
+        expect(server.writes, ['PUT movie/1']);
+      });
+    }
+
+    testWidgets('writes onto the movie as the server has it now, not as the '
+        'screen showed it', (tester) async {
+      await open(tester);
+      // Changed elsewhere after the screen was read.
+      final now = {
+        ..._movie(),
+        'tags': [1, 2],
+        'qualityProfileId': 6,
+        'minimumAvailability': 'announced',
+        'path': '/redacted/moved',
+      };
+      server.answers['api/v3/movie/1'] = jsonAnswer(now);
+
+      await tester.tap(find.byType(SwitchListTile));
+      await tester.pumpAndSettle();
+
+      final sent = server.requests.singleWhere(
+        (request) => request.method == HttpMethod.put,
+      );
+      expect(sentBody(sent), {...now, 'monitored': false});
+      expect(server.writes, ['PUT movie/1']);
+    });
+
+    testWidgets('says a movie deleted elsewhere is gone, and forgets it', (
+      tester,
+    ) async {
+      await open(tester);
+      server.answers['api/v3/movie/1'] = failedAnswer(
+        const NotFound(),
+        status: 404,
+      );
+
+      await tester.tap(find.byType(SwitchListTile));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('This item no longer exists on the server.'),
+        findsWidgets,
+      );
+      // Nothing was written over the missing movie.
+      expect(server.writes, isEmpty);
+      expect(find.byType(SwitchListTile), findsNothing);
+      expect(harness.cache.entries, isEmpty);
+    });
+
     testWidgets('with an unknown outcome, reads the movie and does not send '
         'again', (tester) async {
       server.routes['PUT movie/1'] = failedAnswer(const OutcomeUnknown());
