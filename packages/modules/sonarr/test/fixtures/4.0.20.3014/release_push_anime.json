@@ -1,0 +1,941 @@
+[
+  {
+    "guid": "redacted-1",
+    "quality": {
+      "quality": {
+        "id": 4,
+        "name": "HDTV-720p",
+        "source": "television",
+        "resolution": 720
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 601,
+    "age": 2,
+    "ageHours": 67.38524464580556,
+    "ageMinutes": 4043.114679005,
+    "size": 0,
+    "indexerId": 0,
+    "releaseGroup": "redacted-2",
+    "releaseHash": "",
+    "title": "redacted-3",
+    "fullSeason": false,
+    "sceneSource": false,
+    "seasonNumber": 0,
+    "languages": [
+      {
+        "id": 8,
+        "name": "Japanese"
+      }
+    ],
+    "languageWeight": 0,
+    "seriesTitle": "redacted-4",
+    "episodeNumbers": [],
+    "absoluteEpisodeNumbers": [
+      2
+    ],
+    "mappedSeasonNumber": 1,
+    "mappedEpisodeNumbers": [
+      1
+    ],
+    "mappedAbsoluteEpisodeNumbers": [
+      2
+    ],
+    "mappedSeriesId": 1,
+    "mappedEpisodeInfo": [
+      {
+        "id": 2,
+        "seasonNumber": 1,
+        "episodeNumber": 1,
+        "absoluteEpisodeNumber": 2,
+        "title": "redacted-5"
+      }
+    ],
+    "approved": true,
+    "temporarilyRejected": false,
+    "rejected": false,
+    "tvdbId": 0,
+    "tvRageId": 0,
+    "rejections": [],
+    "publishDate": "2026-12-01T10:00:00Z",
+    "downloadUrl": "http://redacted.invalid/6",
+    "episodeRequested": false,
+    "downloadAllowed": true,
+    "releaseWeight": 0,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "protocol": "torrent",
+    "indexerFlags": 0,
+    "isDaily": false,
+    "isAbsoluteNumbering": true,
+    "isPossibleSpecialEpisode": false,
+    "special": false
+  },
+  {
+    "guid": "redacted-7",
+    "quality": {
+      "quality": {
+        "id": 4,
+        "name": "HDTV-720p",
+        "source": "television",
+        "resolution": 720
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 601,
+    "age": 2,
+    "ageHours": 67.38531473211111,
+    "ageMinutes": 4043.118883935,
+    "size": 0,
+    "indexerId": 0,
+    "releaseGroup": "redacted-2",
+    "releaseHash": "",
+    "title": "redacted-8",
+    "fullSeason": false,
+    "sceneSource": false,
+    "seasonNumber": 0,
+    "languages": [
+      {
+        "id": 8,
+        "name": "Japanese"
+      }
+    ],
+    "languageWeight": 0,
+    "seriesTitle": "redacted-4",
+    "episodeNumbers": [],
+    "absoluteEpisodeNumbers": [
+      1,
+      2,
+      3
+    ],
+    "mappedSeasonNumber": 1,
+    "mappedEpisodeNumbers": [
+      13,
+      1,
+      2
+    ],
+    "mappedAbsoluteEpisodeNumbers": [
+      1,
+      2,
+      3
+    ],
+    "mappedSeriesId": 1,
+    "mappedEpisodeInfo": [
+      {
+        "id": 1,
+        "seasonNumber": 1,
+        "episodeNumber": 13,
+        "absoluteEpisodeNumber": 1,
+        "title": "redacted-9"
+      },
+      {
+        "id": 2,
+        "seasonNumber": 1,
+        "episodeNumber": 1,
+        "absoluteEpisodeNumber": 2,
+        "title": "redacted-5"
+      },
+      {
+        "id": 3,
+        "seasonNumber": 1,
+        "episodeNumber": 2,
+        "absoluteEpisodeNumber": 3,
+        "title": "redacted-10"
+      }
+    ],
+    "approved": true,
+    "temporarilyRejected": false,
+    "rejected": false,
+    "tvdbId": 0,
+    "tvRageId": 0,
+    "rejections": [],
+    "publishDate": "2026-12-01T10:00:00Z",
+    "downloadUrl": "http://redacted.invalid/11",
+    "episodeRequested": false,
+    "downloadAllowed": true,
+    "releaseWeight": 0,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "protocol": "torrent",
+    "indexerFlags": 0,
+    "isDaily": false,
+    "isAbsoluteNumbering": true,
+    "isPossibleSpecialEpisode": false,
+    "special": false
+  },
+  {
+    "guid": "redacted-12",
+    "quality": {
+      "quality": {
+        "id": 4,
+        "name": "HDTV-720p",
+        "source": "television",
+        "resolution": 720
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 601,
+    "age": 2,
+    "ageHours": 67.38538358394445,
+    "ageMinutes": 4043.1230150633332,
+    "size": 0,
+    "indexerId": 0,
+    "releaseGroup": "redacted-2",
+    "releaseHash": "",
+    "title": "redacted-13",
+    "fullSeason": false,
+    "sceneSource": false,
+    "seasonNumber": 0,
+    "languages": [
+      {
+        "id": 8,
+        "name": "Japanese"
+      }
+    ],
+    "languageWeight": 0,
+    "seriesTitle": "redacted-4",
+    "episodeNumbers": [],
+    "absoluteEpisodeNumbers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26
+    ],
+    "mappedSeasonNumber": 1,
+    "mappedEpisodeNumbers": [
+      13,
+      1,
+      2,
+      14,
+      15,
+      16,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      17,
+      18,
+      12,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26
+    ],
+    "mappedAbsoluteEpisodeNumbers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26
+    ],
+    "mappedSeriesId": 1,
+    "mappedEpisodeInfo": [
+      {
+        "id": 1,
+        "seasonNumber": 1,
+        "episodeNumber": 13,
+        "absoluteEpisodeNumber": 1,
+        "title": "redacted-9"
+      },
+      {
+        "id": 2,
+        "seasonNumber": 1,
+        "episodeNumber": 1,
+        "absoluteEpisodeNumber": 2,
+        "title": "redacted-5"
+      },
+      {
+        "id": 3,
+        "seasonNumber": 1,
+        "episodeNumber": 2,
+        "absoluteEpisodeNumber": 3,
+        "title": "redacted-10"
+      },
+      {
+        "id": 4,
+        "seasonNumber": 1,
+        "episodeNumber": 14,
+        "absoluteEpisodeNumber": 4,
+        "title": "redacted-14"
+      },
+      {
+        "id": 5,
+        "seasonNumber": 1,
+        "episodeNumber": 15,
+        "absoluteEpisodeNumber": 5,
+        "title": "redacted-15"
+      },
+      {
+        "id": 6,
+        "seasonNumber": 1,
+        "episodeNumber": 16,
+        "absoluteEpisodeNumber": 6,
+        "title": "redacted-16"
+      },
+      {
+        "id": 7,
+        "seasonNumber": 1,
+        "episodeNumber": 3,
+        "absoluteEpisodeNumber": 7,
+        "title": "redacted-17"
+      },
+      {
+        "id": 8,
+        "seasonNumber": 1,
+        "episodeNumber": 4,
+        "absoluteEpisodeNumber": 8,
+        "title": "redacted-18"
+      },
+      {
+        "id": 9,
+        "seasonNumber": 1,
+        "episodeNumber": 5,
+        "absoluteEpisodeNumber": 9,
+        "title": "redacted-19"
+      },
+      {
+        "id": 10,
+        "seasonNumber": 1,
+        "episodeNumber": 6,
+        "absoluteEpisodeNumber": 10,
+        "title": "redacted-20"
+      },
+      {
+        "id": 11,
+        "seasonNumber": 1,
+        "episodeNumber": 7,
+        "absoluteEpisodeNumber": 11,
+        "title": "redacted-21"
+      },
+      {
+        "id": 12,
+        "seasonNumber": 1,
+        "episodeNumber": 8,
+        "absoluteEpisodeNumber": 12,
+        "title": "redacted-22"
+      },
+      {
+        "id": 13,
+        "seasonNumber": 1,
+        "episodeNumber": 9,
+        "absoluteEpisodeNumber": 13,
+        "title": "redacted-23"
+      },
+      {
+        "id": 14,
+        "seasonNumber": 1,
+        "episodeNumber": 10,
+        "absoluteEpisodeNumber": 14,
+        "title": "redacted-24"
+      },
+      {
+        "id": 15,
+        "seasonNumber": 1,
+        "episodeNumber": 11,
+        "absoluteEpisodeNumber": 15,
+        "title": "redacted-25"
+      },
+      {
+        "id": 16,
+        "seasonNumber": 1,
+        "episodeNumber": 17,
+        "absoluteEpisodeNumber": 16,
+        "title": "redacted-26"
+      },
+      {
+        "id": 17,
+        "seasonNumber": 1,
+        "episodeNumber": 18,
+        "absoluteEpisodeNumber": 17,
+        "title": "redacted-27"
+      },
+      {
+        "id": 18,
+        "seasonNumber": 1,
+        "episodeNumber": 12,
+        "absoluteEpisodeNumber": 18,
+        "title": "redacted-28"
+      },
+      {
+        "id": 19,
+        "seasonNumber": 1,
+        "episodeNumber": 19,
+        "absoluteEpisodeNumber": 19,
+        "title": "redacted-29"
+      },
+      {
+        "id": 20,
+        "seasonNumber": 1,
+        "episodeNumber": 20,
+        "absoluteEpisodeNumber": 20,
+        "title": "redacted-30"
+      },
+      {
+        "id": 21,
+        "seasonNumber": 1,
+        "episodeNumber": 21,
+        "absoluteEpisodeNumber": 21,
+        "title": "redacted-31"
+      },
+      {
+        "id": 22,
+        "seasonNumber": 1,
+        "episodeNumber": 22,
+        "absoluteEpisodeNumber": 22,
+        "title": "redacted-32"
+      },
+      {
+        "id": 23,
+        "seasonNumber": 1,
+        "episodeNumber": 23,
+        "absoluteEpisodeNumber": 23,
+        "title": "redacted-33"
+      },
+      {
+        "id": 24,
+        "seasonNumber": 1,
+        "episodeNumber": 24,
+        "absoluteEpisodeNumber": 24,
+        "title": "redacted-34"
+      },
+      {
+        "id": 25,
+        "seasonNumber": 1,
+        "episodeNumber": 25,
+        "absoluteEpisodeNumber": 25,
+        "title": "redacted-35"
+      },
+      {
+        "id": 26,
+        "seasonNumber": 1,
+        "episodeNumber": 26,
+        "absoluteEpisodeNumber": 26,
+        "title": "redacted-36"
+      }
+    ],
+    "approved": true,
+    "temporarilyRejected": false,
+    "rejected": false,
+    "tvdbId": 0,
+    "tvRageId": 0,
+    "rejections": [],
+    "publishDate": "2026-12-01T10:00:00Z",
+    "downloadUrl": "http://redacted.invalid/37",
+    "episodeRequested": false,
+    "downloadAllowed": true,
+    "releaseWeight": 0,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "protocol": "torrent",
+    "indexerFlags": 0,
+    "isDaily": false,
+    "isAbsoluteNumbering": true,
+    "isPossibleSpecialEpisode": false,
+    "special": false
+  },
+  {
+    "guid": "redacted-38",
+    "quality": {
+      "quality": {
+        "id": 4,
+        "name": "HDTV-720p",
+        "source": "television",
+        "resolution": 720
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 601,
+    "age": 2,
+    "ageHours": 67.38542535133334,
+    "ageMinutes": 4043.125521105,
+    "size": 0,
+    "indexerId": 0,
+    "releaseGroup": "redacted-2",
+    "releaseHash": "",
+    "title": "redacted-39",
+    "fullSeason": true,
+    "sceneSource": false,
+    "seasonNumber": 1,
+    "languages": [
+      {
+        "id": 8,
+        "name": "Japanese"
+      }
+    ],
+    "languageWeight": 0,
+    "seriesTitle": "redacted-4",
+    "episodeNumbers": [],
+    "absoluteEpisodeNumbers": [],
+    "mappedSeasonNumber": 1,
+    "mappedEpisodeNumbers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26
+    ],
+    "mappedAbsoluteEpisodeNumbers": [
+      2,
+      3,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      18,
+      1,
+      4,
+      5,
+      6,
+      16,
+      17,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26
+    ],
+    "mappedSeriesId": 1,
+    "mappedEpisodeInfo": [
+      {
+        "id": 2,
+        "seasonNumber": 1,
+        "episodeNumber": 1,
+        "absoluteEpisodeNumber": 2,
+        "title": "redacted-5"
+      },
+      {
+        "id": 3,
+        "seasonNumber": 1,
+        "episodeNumber": 2,
+        "absoluteEpisodeNumber": 3,
+        "title": "redacted-10"
+      },
+      {
+        "id": 7,
+        "seasonNumber": 1,
+        "episodeNumber": 3,
+        "absoluteEpisodeNumber": 7,
+        "title": "redacted-17"
+      },
+      {
+        "id": 8,
+        "seasonNumber": 1,
+        "episodeNumber": 4,
+        "absoluteEpisodeNumber": 8,
+        "title": "redacted-18"
+      },
+      {
+        "id": 9,
+        "seasonNumber": 1,
+        "episodeNumber": 5,
+        "absoluteEpisodeNumber": 9,
+        "title": "redacted-19"
+      },
+      {
+        "id": 10,
+        "seasonNumber": 1,
+        "episodeNumber": 6,
+        "absoluteEpisodeNumber": 10,
+        "title": "redacted-20"
+      },
+      {
+        "id": 11,
+        "seasonNumber": 1,
+        "episodeNumber": 7,
+        "absoluteEpisodeNumber": 11,
+        "title": "redacted-21"
+      },
+      {
+        "id": 12,
+        "seasonNumber": 1,
+        "episodeNumber": 8,
+        "absoluteEpisodeNumber": 12,
+        "title": "redacted-22"
+      },
+      {
+        "id": 13,
+        "seasonNumber": 1,
+        "episodeNumber": 9,
+        "absoluteEpisodeNumber": 13,
+        "title": "redacted-23"
+      },
+      {
+        "id": 14,
+        "seasonNumber": 1,
+        "episodeNumber": 10,
+        "absoluteEpisodeNumber": 14,
+        "title": "redacted-24"
+      },
+      {
+        "id": 15,
+        "seasonNumber": 1,
+        "episodeNumber": 11,
+        "absoluteEpisodeNumber": 15,
+        "title": "redacted-25"
+      },
+      {
+        "id": 18,
+        "seasonNumber": 1,
+        "episodeNumber": 12,
+        "absoluteEpisodeNumber": 18,
+        "title": "redacted-28"
+      },
+      {
+        "id": 1,
+        "seasonNumber": 1,
+        "episodeNumber": 13,
+        "absoluteEpisodeNumber": 1,
+        "title": "redacted-9"
+      },
+      {
+        "id": 4,
+        "seasonNumber": 1,
+        "episodeNumber": 14,
+        "absoluteEpisodeNumber": 4,
+        "title": "redacted-14"
+      },
+      {
+        "id": 5,
+        "seasonNumber": 1,
+        "episodeNumber": 15,
+        "absoluteEpisodeNumber": 5,
+        "title": "redacted-15"
+      },
+      {
+        "id": 6,
+        "seasonNumber": 1,
+        "episodeNumber": 16,
+        "absoluteEpisodeNumber": 6,
+        "title": "redacted-16"
+      },
+      {
+        "id": 16,
+        "seasonNumber": 1,
+        "episodeNumber": 17,
+        "absoluteEpisodeNumber": 16,
+        "title": "redacted-26"
+      },
+      {
+        "id": 17,
+        "seasonNumber": 1,
+        "episodeNumber": 18,
+        "absoluteEpisodeNumber": 17,
+        "title": "redacted-27"
+      },
+      {
+        "id": 19,
+        "seasonNumber": 1,
+        "episodeNumber": 19,
+        "absoluteEpisodeNumber": 19,
+        "title": "redacted-29"
+      },
+      {
+        "id": 20,
+        "seasonNumber": 1,
+        "episodeNumber": 20,
+        "absoluteEpisodeNumber": 20,
+        "title": "redacted-30"
+      },
+      {
+        "id": 21,
+        "seasonNumber": 1,
+        "episodeNumber": 21,
+        "absoluteEpisodeNumber": 21,
+        "title": "redacted-31"
+      },
+      {
+        "id": 22,
+        "seasonNumber": 1,
+        "episodeNumber": 22,
+        "absoluteEpisodeNumber": 22,
+        "title": "redacted-32"
+      },
+      {
+        "id": 23,
+        "seasonNumber": 1,
+        "episodeNumber": 23,
+        "absoluteEpisodeNumber": 23,
+        "title": "redacted-33"
+      },
+      {
+        "id": 24,
+        "seasonNumber": 1,
+        "episodeNumber": 24,
+        "absoluteEpisodeNumber": 24,
+        "title": "redacted-34"
+      },
+      {
+        "id": 25,
+        "seasonNumber": 1,
+        "episodeNumber": 25,
+        "absoluteEpisodeNumber": 25,
+        "title": "redacted-35"
+      },
+      {
+        "id": 26,
+        "seasonNumber": 1,
+        "episodeNumber": 26,
+        "absoluteEpisodeNumber": 26,
+        "title": "redacted-36"
+      }
+    ],
+    "approved": true,
+    "temporarilyRejected": false,
+    "rejected": false,
+    "tvdbId": 0,
+    "tvRageId": 0,
+    "rejections": [],
+    "publishDate": "2026-12-01T10:00:00Z",
+    "downloadUrl": "http://redacted.invalid/42",
+    "episodeRequested": false,
+    "downloadAllowed": true,
+    "releaseWeight": 0,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "protocol": "torrent",
+    "indexerFlags": 0,
+    "isDaily": false,
+    "isAbsoluteNumbering": false,
+    "isPossibleSpecialEpisode": false,
+    "special": false
+  },
+  {
+    "guid": "redacted-43",
+    "quality": {
+      "quality": {
+        "id": 4,
+        "name": "HDTV-720p",
+        "source": "television",
+        "resolution": 720
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 601,
+    "age": 2,
+    "ageHours": 67.38545581330555,
+    "ageMinutes": 4043.127348815,
+    "size": 0,
+    "indexerId": 0,
+    "releaseGroup": "redacted-2",
+    "releaseHash": "",
+    "title": "redacted-44",
+    "fullSeason": false,
+    "sceneSource": false,
+    "seasonNumber": 1,
+    "languages": [
+      {
+        "id": 0,
+        "name": "Unknown"
+      }
+    ],
+    "languageWeight": 0,
+    "seriesTitle": "redacted-4",
+    "episodeNumbers": [
+      5
+    ],
+    "absoluteEpisodeNumbers": [
+      105
+    ],
+    "mappedEpisodeNumbers": [],
+    "mappedAbsoluteEpisodeNumbers": [],
+    "mappedSeriesId": 1,
+    "mappedEpisodeInfo": [],
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "tvdbId": 0,
+    "tvRageId": 0,
+    "rejections": [
+      "redacted-53"
+    ],
+    "publishDate": "2026-12-01T10:00:00Z",
+    "downloadUrl": "http://redacted.invalid/46",
+    "episodeRequested": false,
+    "downloadAllowed": false,
+    "releaseWeight": 0,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "protocol": "torrent",
+    "indexerFlags": 0,
+    "isDaily": false,
+    "isAbsoluteNumbering": true,
+    "isPossibleSpecialEpisode": false,
+    "special": false
+  },
+  {
+    "guid": "redacted-47",
+    "quality": {
+      "quality": {
+        "id": 5,
+        "name": "WEBDL-720p",
+        "source": "web",
+        "resolution": 720
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 901,
+    "age": 2,
+    "ageHours": 67.38562415794445,
+    "ageMinutes": 4043.137449555,
+    "size": 0,
+    "indexerId": 0,
+    "releaseGroup": "redacted-48",
+    "releaseHash": "",
+    "title": "redacted-49",
+    "fullSeason": false,
+    "sceneSource": false,
+    "seasonNumber": 0,
+    "languages": [
+      {
+        "id": 8,
+        "name": "Japanese"
+      }
+    ],
+    "languageWeight": 0,
+    "seriesTitle": "redacted-4",
+    "episodeNumbers": [
+      1
+    ],
+    "absoluteEpisodeNumbers": [],
+    "mappedSeasonNumber": 0,
+    "mappedEpisodeNumbers": [
+      1
+    ],
+    "mappedAbsoluteEpisodeNumbers": [],
+    "mappedSeriesId": 1,
+    "mappedEpisodeInfo": [
+      {
+        "id": 27,
+        "seasonNumber": 0,
+        "episodeNumber": 1,
+        "title": "redacted-50"
+      }
+    ],
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "tvdbId": 0,
+    "tvRageId": 0,
+    "rejections": [
+      "redacted-51"
+    ],
+    "publishDate": "2026-12-01T10:00:00Z",
+    "downloadUrl": "http://redacted.invalid/52",
+    "episodeRequested": false,
+    "downloadAllowed": true,
+    "releaseWeight": 0,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "protocol": "torrent",
+    "indexerFlags": 0,
+    "isDaily": false,
+    "isAbsoluteNumbering": false,
+    "isPossibleSpecialEpisode": false,
+    "special": false
+  }
+]
