@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/health_wording.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import 'home_data.dart';
 import 'home_section.dart';
@@ -95,15 +96,21 @@ class _IssueTile extends StatelessWidget {
       ),
     };
     final url = issue.helpUrl;
+    final wording = healthWording(strings, issue);
     return ListTile(
       leading: Icon(icon, color: color),
-      title: Text(issue.message),
-      subtitle: Text([level, ?service].join(' · ')),
+      title: Text(wording.text),
+      subtitle: Text(
+        [
+          [level, ?service].join(' · '),
+          ?wording.key,
+        ].join('\n'),
+      ),
       trailing: url == null || !isWebPage(url)
           ? null
           : IconButton(
               icon: const Icon(Icons.open_in_new),
-              tooltip: strings.homeHealthHelp(issue.message),
+              tooltip: strings.homeHealthHelp(wording.text),
               onPressed: () => unawaited(openWebPage(context, url)),
             ),
     );

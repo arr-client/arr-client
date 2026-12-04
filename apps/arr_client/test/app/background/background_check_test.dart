@@ -114,6 +114,30 @@ void main() {
     expect(notifications.shown.map((shown) => shown.body), ['A.Film']);
   });
 
+  // Hand-made record: Radarr 7.0.3.10918 sends the key as the message.
+  test('words a health problem sent as a key as a sentence', () async {
+    await subscribe(NotificationEventType.healthIssue);
+    reports.issues.addAll(const [
+      HealthIssue(
+        source: 'DownloadClientStatusCheck',
+        level: HealthLevel.error,
+        message: 'DownloadClientStatusCheckAllClientMessage',
+      ),
+      HealthIssue(
+        source: 'SomeFutureCheck',
+        level: HealthLevel.warning,
+        message: 'SomeFutureCheckMessage',
+      ),
+    ]);
+
+    await check();
+
+    expect(notifications.shown.map((n) => n.body), [
+      'All download clients are unavailable due to failures.',
+      'The server reports a problem (SomeFutureCheck)\nSomeFutureCheckMessage',
+    ]);
+  });
+
   test('shows what is new once, and probes nothing', () async {
     await subscribe(NotificationEventType.imported);
     await subscribe(NotificationEventType.healthIssue);

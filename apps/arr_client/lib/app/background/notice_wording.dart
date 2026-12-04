@@ -7,6 +7,7 @@ import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
+import '../health_wording.dart';
 import 'device_notifications.dart';
 import 'notification_channel_id.dart';
 import 'notification_target.dart';
@@ -116,7 +117,7 @@ Future<_Words> _words(
         title: issue.level == HealthLevel.error
             ? strings.notificationHealthError
             : strings.notificationHealthWarning,
-        body: issue.message,
+        body: healthWordingText(healthWording(strings, issue)),
         place: NotificationPlace.home,
         item: null,
       );
