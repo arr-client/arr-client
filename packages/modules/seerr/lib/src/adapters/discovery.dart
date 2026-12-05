@@ -42,10 +42,27 @@ final class SeerrDiscoveryAdapter implements DiscoveryProvider {
     );
   }
 
+  @override
+  ServiceResult<ResultPage<DiscoveryTitle>> related(
+    DiscoveryRef ref, {
+    int page = 1,
+  }) => _page(
+    '${wireName(ref.mediaType)}/${ref.tmdbId}/recommendations',
+    page,
+    fallback: ref.mediaType,
+  );
+
+  DiscoveryMediaType? _typeOf(
+    JsonObject result,
+    DiscoveryMediaType? fallback,
+  ) =>
+      result['mediaType'] == null ? fallback : mediaTypeOf(result['mediaType']);
+
   ServiceResult<ResultPage<DiscoveryTitle>> _page(
     String path,
     int page, {
     Map<String, List<String>> query = const {},
+    DiscoveryMediaType? fallback,
   }) async {
     final answer = await readRecord(
       _api,
@@ -53,7 +70,7 @@ final class SeerrDiscoveryAdapter implements DiscoveryProvider {
       (object) => (
         results: [
           for (final result in asObjects(object['results']))
-            if (mediaTypeOf(result['mediaType']) != null) result,
+            if (_typeOf(result, fallback) != null) result,
         ],
         hasMore: page < requireInt(object, 'totalPages'),
       ),
@@ -73,7 +90,7 @@ final class SeerrDiscoveryAdapter implements DiscoveryProvider {
               for (final result in value.results)
                 discoveryTitle(
                   result,
-                  mediaTypeOf(result['mediaType'])!,
+                  _typeOf(result, fallback)!,
                   server: _server,
                   cacheImages: cacheImages,
                 ),

@@ -14,6 +14,11 @@ abstract interface class DiscoveryProvider implements Capability {
 
   ServiceResult<ResultPage<DiscoveryTitle>> search(String term, {int page = 1});
 
+  ServiceResult<ResultPage<DiscoveryTitle>> related(
+    DiscoveryRef ref, {
+    int page = 1,
+  });
+
   ServiceResult<DiscoveryTitle> detail(DiscoveryRef ref);
 
   ModuleRoute entryRoute();
