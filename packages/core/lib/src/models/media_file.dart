@@ -1,5 +1,6 @@
 import 'language.dart';
 import 'quality.dart';
+import 'release_flag.dart';
 
 final class MediaFile {
   const MediaFile({
@@ -16,6 +17,13 @@ final class MediaFile {
     this.relativePath,
     this.customFormats = const [],
     this.customFormatScore,
+    this.sceneName,
+    this.flags = const {},
+    this.videoBitDepth,
+    this.dynamicRange,
+    this.audioLanguages,
+    this.subtitles,
+    this.mediaRunTime,
   });
 
   final int id;
@@ -43,4 +51,18 @@ final class MediaFile {
   final List<String> customFormats;
 
   final int? customFormatScore;
+
+  final String? sceneName;
+
+  final Set<ReleaseFlag> flags;
+
+  final int? videoBitDepth;
+
+  final String? dynamicRange;
+
+  final String? audioLanguages;
+
+  final String? subtitles;
+
+  final String? mediaRunTime;
 }

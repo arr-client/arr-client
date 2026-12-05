@@ -34,6 +34,7 @@ final class Episode extends LibraryItem {
     this.sceneEpisodeNumber,
     this.usesSceneNumbering = false,
     this.queueProgress,
+    this.network,
   });
 
   final int seasonNumber;
@@ -69,4 +70,6 @@ final class Episode extends LibraryItem {
   final bool usesSceneNumbering;
 
   final double? queueProgress;
+
+  final String? network;
 }
