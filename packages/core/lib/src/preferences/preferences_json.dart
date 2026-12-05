@@ -41,6 +41,7 @@ Map<String, Object?> filtersToJson(LibraryFilters filters) {
     'monitored': filters.monitored,
     'qualityProfiles': ids(filters.qualityProfiles),
     'tags': ids(filters.tags),
+    'quick': ?filters.quick,
   };
 }
 
@@ -64,6 +65,10 @@ LibraryFilters filtersFromJson(Map<String, Object?> json) {
     monitored: _boolOrNull(json['monitored']),
     qualityProfiles: ids(json['qualityProfiles']),
     tags: ids(json['tags']),
+    quick: switch (json['quick']) {
+      final String quick when quick.isNotEmpty => quick,
+      _ => null,
+    },
   );
 }
 

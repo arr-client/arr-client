@@ -12,9 +12,11 @@ import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import 'library_controller.dart';
 import 'library_entry.dart';
+import 'library_facts.dart';
 import 'library_filter_sheet.dart';
 import 'library_notices.dart';
 import 'library_query.dart';
+import 'library_quick_filters.dart';
 import 'library_state.dart';
 import 'library_tiles.dart';
 import 'library_toolbar.dart';
@@ -135,6 +137,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
         else
           LibraryToolbar(
             view: view,
+            sortFields: LibrarySortField.offered(state.ordering),
             text: _text,
             activeFilters: activeFilterCount(state),
             onText: _controller.setText,
@@ -143,6 +146,12 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                 unawaited(showLibraryFilters(context, widget.kind)),
             onLayout: _controller.setLayout,
             onSelect: state.visible.isEmpty ? null : () => _select({}),
+          ),
+        if (selected == null && state.ordering != null)
+          QuickFilters(
+            choices: quickChoices(state.ordering!),
+            selected: quickSelected(view.filters),
+            onChoose: _controller.chooseQuick,
           ),
         SizedBox(
           height: 4,
@@ -374,8 +383,18 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     };
 
     final view = state.view!;
+    final field = LibrarySortField.of(view.sort.field);
+    final options = {
+      for (final source in state.shown) source.id: namesOf(source.options),
+    };
+    String? fact(LibraryEntry entry) => factText(
+      context,
+      field,
+      factOf(entry, field, options[entry.instanceId] ?? const LibraryNames()),
+    );
+    final showsFact =
+        field != LibrarySortField.title && field != LibrarySortField.year;
     if (view.layout == LibraryLayout.list) {
-      final field = LibrarySortField.of(view.sort.field);
       return SliverFixedExtentList.builder(
         itemExtent: LibraryListTile.height(
           context,
@@ -388,8 +407,8 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
             key: keyOf(entry),
             entry: entry,
             artwork: artwork[entry.instanceId]!,
-            sortField: field,
             news: newsOf(entry),
+            fact: fact(entry),
             instanceName: showsInstance ? names[entry.instanceId] : null,
             onTap: tap(entry),
             onLongPress: longPress(entry),
@@ -423,6 +442,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                 context,
                 width,
                 showsInstance: showsInstance,
+                showsFact: showsFact,
               ),
             ),
             itemCount: entries.length,
@@ -434,6 +454,8 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                 artwork: artwork[entry.instanceId]!,
                 width: width,
                 news: newsOf(entry),
+                fact: fact(entry),
+                showsFact: showsFact,
                 instanceName: showsInstance ? names[entry.instanceId] : null,
                 onTap: tap(entry),
                 onLongPress: longPress(entry),

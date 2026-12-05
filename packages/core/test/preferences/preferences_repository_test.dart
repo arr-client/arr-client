@@ -20,6 +20,7 @@ final _view = LibraryView(
       const InstanceOptionId('movies', 1),
       const InstanceOptionId('more', 1),
     },
+    quick: 'missing',
   ),
   instanceScope: 'movies',
 );
@@ -316,6 +317,37 @@ void main() {
         await repository.view('home', MediaKind.movie),
         const LibraryView(filters: LibraryFilters(states: {ItemState.missing})),
       );
+    });
+
+    test('read a quick filter that is damaged as none', () async {
+      await addProfile('home');
+      for (final (library, quick) in [('movie', '7'), ('series', '""')]) {
+        await database
+            .into(database.viewPreferences)
+            .insert(
+              ViewPreferencesCompanion.insert(
+                profileId: 'home',
+                library: library,
+                layout: 'grid',
+                sort: '{}',
+                filters: '{"quick":$quick}',
+              ),
+            );
+      }
+
+      expect(
+        (await repository.view('home', MediaKind.movie)).filters.quick,
+        isNull,
+      );
+      expect(
+        (await repository.view('home', MediaKind.series)).filters.quick,
+        isNull,
+      );
+    });
+
+    test('keep the quick filter when options are dropped', () {
+      expect(_view.filters.withoutUnresolved(const {}).quick, 'missing');
+      expect(_view.mapInstances((id) => id).filters.quick, 'missing');
     });
 
     test('drop options a server no longer has, keeping unknown servers', () {

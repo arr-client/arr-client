@@ -6,34 +6,98 @@ import 'library_entry.dart';
 
 enum LibrarySortField {
   title,
+  monitoredStatus,
+  network,
+  qualityProfile,
+  nextAiring,
+  previousAiring,
   added,
-  year,
-  size;
+  seasons,
+  episodeProgress,
+  episodeCount,
+  latestSeason,
+  path,
+  size,
+  rating,
+  tags,
+  year;
+
+  static const common = [title, added, year, size];
 
   static LibrarySortField of(String name) => values.asNameMap()[name] ?? title;
 
-  bool get ascendingFirst => this == title;
+  static List<LibrarySortField> offered(LibraryOrdering? ordering) {
+    if (ordering == null) return common;
+    final byName = values.asNameMap();
+    return [for (final name in ordering.sortFields) ?byName[name]];
+  }
+
+  bool get ascendingFirst => const {
+    title,
+    network,
+    qualityProfile,
+    nextAiring,
+    path,
+    tags,
+  }.contains(this);
 }
 
-List<LibraryEntry> sortEntries(List<LibraryEntry> entries, LibrarySort sort) {
+LibraryNames namesOf(List<ServerOption>? options) => LibraryNames(
+  profiles: {
+    for (final option in options ?? const <ServerOption>[])
+      if (option.kind == ServerOptionKind.qualityProfile)
+        option.id: option.label,
+  },
+  tags: {
+    for (final option in options ?? const <ServerOption>[])
+      if (option.kind == ServerOptionKind.tag) option.id: option.label,
+  },
+);
+
+LibraryFact? factOf(
+  LibraryEntry entry,
+  LibrarySortField field,
+  LibraryNames names,
+) {
+  final item = entry.item;
+  return switch (field) {
+    LibrarySortField.title => null,
+    LibrarySortField.added => switch (item.addedAt) {
+      final added? => DateFact(added),
+      null => null,
+    },
+    LibrarySortField.year => switch (item.year) {
+      final year? => CountFact(year),
+      null => null,
+    },
+    LibrarySortField.size => BytesFact(item.sizeOnDisk),
+    _ => entry.ordering?.fact(field.name, item, names),
+  };
+}
+
+List<LibraryEntry> sortEntries(
+  List<LibraryEntry> entries,
+  LibrarySort sort, {
+  LibraryNames Function(String instanceId)? names,
+}) {
   final field = LibrarySortField.of(sort.field);
   final sign = sort.ascending ? 1 : -1;
-  int values(LibraryEntry a, LibraryEntry b) {
-    final Comparable<Object>? left;
-    final Comparable<Object>? right;
-    switch (field) {
-      case LibrarySortField.title:
-        return sign * a.sortKey.compareTo(b.sortKey);
-      case LibrarySortField.added:
-        left = a.item.addedAt?.microsecondsSinceEpoch;
-        right = b.item.addedAt?.microsecondsSinceEpoch;
-      case LibrarySortField.year:
-        left = a.item.year;
-        right = b.item.year;
-      case LibrarySortField.size:
-        left = a.item.sizeOnDisk;
-        right = b.item.sizeOnDisk;
+  final facts = field == LibrarySortField.title
+      ? const <LibraryFact?>[]
+      : [
+          for (final entry in entries)
+            factOf(
+              entry,
+              field,
+              names?.call(entry.instanceId) ?? const LibraryNames(),
+            ),
+        ];
+  int values(int a, int b) {
+    if (field == LibrarySortField.title) {
+      return sign * entries[a].sortKey.compareTo(entries[b].sortKey);
     }
+    final left = facts[a]?.key;
+    final right = facts[b]?.key;
     if (left == null || right == null) {
       if (left == right) return 0;
       return left == null ? 1 : -1;
@@ -43,13 +107,48 @@ List<LibraryEntry> sortEntries(List<LibraryEntry> entries, LibrarySort sort) {
 
   final order = List<int>.generate(entries.length, (index) => index)
     ..sort((a, b) {
-      var result = values(entries[a], entries[b]);
+      var result = values(a, b);
       if (result == 0) {
         result = entries[a].sortKey.compareTo(entries[b].sortKey);
       }
       return result != 0 ? result : a.compareTo(b);
     });
   return [for (final index in order) entries[index]];
+}
+
+const quickAll = 'all';
+const quickMonitored = 'monitored';
+const quickUnmonitored = 'unmonitored';
+
+List<String> quickChoices(LibraryOrdering ordering) => [
+  quickAll,
+  quickMonitored,
+  quickUnmonitored,
+  ...ordering.quickFilters,
+];
+
+String quickSelected(LibraryFilters filters) =>
+    filters.quick ??
+    switch (filters.monitored) {
+      true => quickMonitored,
+      false => quickUnmonitored,
+      null => quickAll,
+    };
+
+LibraryFilters quickApplied(LibraryFilters filters, String choice) {
+  final generic = {quickAll, quickMonitored, quickUnmonitored};
+  return LibraryFilters(
+    text: filters.text,
+    states: filters.states,
+    monitored: switch (choice) {
+      quickMonitored => true,
+      quickUnmonitored => false,
+      _ => null,
+    },
+    qualityProfiles: filters.qualityProfiles,
+    tags: filters.tags,
+    quick: generic.contains(choice) ? null : choice,
+  );
 }
 
 List<LibraryEntry> filterEntries(
@@ -66,9 +165,11 @@ List<LibraryEntry> filterEntries(
   final tags = shown(filters.tags);
   final states = filters.states;
   final monitored = filters.monitored;
+  final quick = filters.quick;
   if (text.isEmpty &&
       states.isEmpty &&
       monitored == null &&
+      quick == null &&
       profiles.isEmpty &&
       tags.isEmpty) {
     return entries;
@@ -78,6 +179,9 @@ List<LibraryEntry> filterEntries(
     if (text.isNotEmpty && !entry.titleKey.contains(text)) return false;
     if (states.isNotEmpty && !states.contains(item.state)) return false;
     if (monitored != null && item.monitored != monitored) return false;
+    if (quick != null && !(entry.ordering?.matches(quick, item) ?? true)) {
+      return false;
+    }
     if (profiles.isNotEmpty) {
       final profile = item.qualityProfileId;
       if (profile == null ||

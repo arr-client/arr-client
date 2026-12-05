@@ -1,6 +1,5 @@
 import 'package:arr_client/app/localization.dart';
 import 'package:arr_client/features/library/library_entry.dart';
-import 'package:arr_client/features/library/library_query.dart';
 import 'package:arr_client/features/library/library_tiles.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
@@ -53,7 +52,7 @@ void main() {
                 child: LibraryListTile(
                   entry: _entry(state),
                   artwork: artwork,
-                  sortField: LibrarySortField.title,
+                  fact: null,
                   onTap: () {},
                 ),
               ),
@@ -68,6 +67,7 @@ void main() {
                         entry: _entry(state),
                         artwork: artwork,
                         width: 56,
+                        fact: null,
                         onTap: () {},
                       ),
                     ),

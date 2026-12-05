@@ -1,0 +1,96 @@
+import '../../models/library_item.dart';
+import 'library_provider.dart';
+
+sealed class LibraryFact {
+  const LibraryFact();
+
+  Comparable<Object> get key;
+}
+
+final class TextFact extends LibraryFact {
+  const TextFact(this.text);
+
+  final String text;
+
+  @override
+  Comparable<Object> get key => text.toLowerCase();
+}
+
+final class CountFact extends LibraryFact {
+  const CountFact(this.count);
+
+  final int count;
+
+  @override
+  Comparable<Object> get key => count;
+}
+
+final class DateFact extends LibraryFact {
+  const DateFact(this.date);
+
+  final DateTime date;
+
+  @override
+  Comparable<Object> get key => date.microsecondsSinceEpoch;
+}
+
+final class BytesFact extends LibraryFact {
+  const BytesFact(this.bytes);
+
+  final int bytes;
+
+  @override
+  Comparable<Object> get key => bytes;
+}
+
+final class RatingFact extends LibraryFact {
+  const RatingFact(this.value);
+
+  final double value;
+
+  @override
+  Comparable<Object> get key => value;
+}
+
+final class ProgressFact extends LibraryFact {
+  const ProgressFact({required this.files, required this.episodes});
+
+  final int files;
+
+  final int episodes;
+
+  int get percent => episodes <= 0 ? 100 : (files * 100) ~/ episodes;
+
+  @override
+  Comparable<Object> get key =>
+      (episodes <= 0 ? 100.0 : files * 100 / episodes) + episodes / 1000000;
+}
+
+final class StatusFact extends LibraryFact {
+  const StatusFact({required this.monitored, required this.continuing});
+
+  final bool monitored;
+
+  final bool continuing;
+
+  @override
+  Comparable<Object> get key => (monitored ? 2 : 0) + (continuing ? 1 : 0);
+}
+
+final class LibraryNames {
+  const LibraryNames({this.profiles = const {}, this.tags = const {}});
+
+  final Map<int, String> profiles;
+
+  final Map<int, String> tags;
+}
+
+abstract interface class LibraryOrdering implements LibraryProvider {
+  List<String> get sortFields;
+
+  List<String> get quickFilters;
+
+  LibraryFact? fact(String field, LibraryItem item, LibraryNames names);
+
+  bool matches(String filter, LibraryItem item);
+}

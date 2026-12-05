@@ -9,7 +9,6 @@ import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
 import 'library_entry.dart';
-import 'library_query.dart';
 import 'state_appearance.dart';
 
 double _line(BuildContext context, TextStyle style) =>
@@ -162,11 +161,13 @@ class LibraryGridTile extends StatelessWidget {
     required this.entry,
     required this.artwork,
     required this.width,
+    required this.fact,
     required this.onTap,
     this.onLongPress,
     this.selected,
     this.instanceName,
     this.news,
+    this.showsFact = false,
     this.current = false,
     super.key,
   });
@@ -176,6 +177,10 @@ class LibraryGridTile extends StatelessWidget {
   final double width;
 
   final SeriesNews? news;
+
+  final bool showsFact;
+
+  final String? fact;
 
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
@@ -189,15 +194,21 @@ class LibraryGridTile extends StatelessWidget {
     BuildContext context,
     double width, {
     required bool showsInstance,
+    bool showsFact = false,
   }) {
     return width * 1.5 +
         4 +
-        _captionHeight(context, showsInstance: showsInstance);
+        _captionHeight(
+          context,
+          showsInstance: showsInstance,
+          showsFact: showsFact,
+        );
   }
 
   static double _captionHeight(
     BuildContext context, {
     required bool showsInstance,
+    required bool showsFact,
   }) {
     final text = Theme.of(context).textTheme;
     return 2 * _line(context, text.bodyMedium!) +
@@ -205,6 +216,7 @@ class LibraryGridTile extends StatelessWidget {
           _stateLines(context) * _line(context, text.bodySmall!),
           _iconSize(context),
         ) +
+        (showsFact ? _line(context, text.bodySmall!) : 0) +
         (showsInstance ? _line(context, text.labelSmall!) : 0);
   }
 
@@ -220,6 +232,7 @@ class LibraryGridTile extends StatelessWidget {
         _stateWord(context, item.state, news),
         if (news case SeriesNews(hasNew: true, :final newCount))
           NewMarker.spoken(UiLocalizations.of(context), newCount),
+        fact,
         instanceName,
       ],
       onTap: onTap,
@@ -250,6 +263,7 @@ class LibraryGridTile extends StatelessWidget {
             height: _captionHeight(
               context,
               showsInstance: instanceName != null,
+              showsFact: showsFact,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -265,6 +279,15 @@ class LibraryGridTile extends StatelessWidget {
                   lines: _stateLines(context),
                   caughtUp: news?.caughtUp ?? false,
                 ),
+                if (fact case final fact?)
+                  Text(
+                    fact,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                 if (instanceName case final name?)
                   Text(
                     name,
@@ -287,7 +310,7 @@ class LibraryListTile extends StatelessWidget {
   const LibraryListTile({
     required this.entry,
     required this.artwork,
-    required this.sortField,
+    required this.fact,
     required this.onTap,
     this.onLongPress,
     this.selected,
@@ -300,7 +323,7 @@ class LibraryListTile extends StatelessWidget {
   final LibraryEntry entry;
   final ArtworkLoader artwork;
 
-  final LibrarySortField sortField;
+  final String? fact;
 
   final SeriesNews? news;
 
@@ -330,11 +353,7 @@ class LibraryListTile extends StatelessWidget {
     final item = entry.item;
     final details = [
       if (item.year case final year?) _year(context, year),
-      if (sortField == LibrarySortField.added)
-        if (item.addedAt case final added?)
-          MaterialLocalizations.of(context).formatShortDate(added.toLocal()),
-      if (sortField == LibrarySortField.size && item.sizeOnDisk > 0)
-        formatBytes(context, item.sizeOnDisk),
+      ?fact,
       ?instanceName,
     ];
     return _Tile(

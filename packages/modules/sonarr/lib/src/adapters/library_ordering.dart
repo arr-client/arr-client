@@ -1,0 +1,86 @@
+library;
+
+import 'dart:math' as math;
+
+import 'package:core/core.dart';
+
+const sonarrSortFields = [
+  'title',
+  'monitoredStatus',
+  'network',
+  'qualityProfile',
+  'nextAiring',
+  'previousAiring',
+  'added',
+  'seasons',
+  'episodeProgress',
+  'episodeCount',
+  'latestSeason',
+  'path',
+  'size',
+  'rating',
+  'tags',
+  'year',
+];
+
+const sonarrQuickFilters = ['continuing', 'ended', 'missing'];
+
+LibraryFact? sonarrFact(String field, LibraryItem item, LibraryNames names) {
+  if (item is! Series) return null;
+  switch (field) {
+    case 'monitoredStatus':
+      return StatusFact(
+        monitored: item.monitored,
+        continuing: item.status == SeriesStatus.continuing,
+      );
+    case 'network':
+      return _text(item.network);
+    case 'qualityProfile':
+      return _text(names.profiles[item.qualityProfileId]);
+    case 'nextAiring':
+      return _date(item.nextAiring);
+    case 'previousAiring':
+      return _date(item.previousAiring);
+    case 'seasons':
+      return _count(item.seasonCount);
+    case 'episodeProgress':
+      return ProgressFact(
+        files: item.episodeFileCount,
+        episodes: item.episodeCount,
+      );
+    case 'episodeCount':
+      return CountFact(item.totalEpisodeCount);
+    case 'latestSeason':
+      return _count(
+        item.seasons.isEmpty
+            ? null
+            : item.seasons.map((season) => season.number).reduce(math.max),
+      );
+    case 'path':
+      return _text(item.path);
+    case 'rating':
+      return item.ratings.isEmpty ? null : RatingFact(item.ratings.first.value);
+    case 'tags':
+      final tags = [for (final id in item.tagIds) ?names.tags[id]]
+        ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+      return _text(tags.join(', '));
+  }
+  return null;
+}
+
+bool sonarrMatches(String filter, LibraryItem item) {
+  if (item is! Series) return false;
+  return switch (filter) {
+    'continuing' => item.status == SeriesStatus.continuing,
+    'ended' => item.status == SeriesStatus.ended,
+    'missing' => item.episodeCount - item.episodeFileCount > 0,
+    _ => true,
+  };
+}
+
+LibraryFact? _text(String? text) =>
+    text == null || text.trim().isEmpty ? null : TextFact(text.trim());
+
+LibraryFact? _date(DateTime? when) => when == null ? null : DateFact(when);
+
+LibraryFact? _count(int? count) => count == null ? null : CountFact(count);

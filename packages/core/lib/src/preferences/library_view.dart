@@ -36,6 +36,7 @@ final class LibraryView {
         monitored: filters.monitored,
         qualityProfiles: mapped(filters.qualityProfiles),
         tags: mapped(filters.tags),
+        quick: filters.quick,
       ),
       instanceScope: scope == null ? null : replace(scope),
     );

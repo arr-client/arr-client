@@ -12,6 +12,7 @@ final class LibraryFilters {
     this.monitored,
     this.qualityProfiles = const {},
     this.tags = const {},
+    this.quick,
   });
 
   final String text;
@@ -23,6 +24,8 @@ final class LibraryFilters {
   final Set<InstanceOptionId> qualityProfiles;
 
   final Set<InstanceOptionId> tags;
+
+  final String? quick;
 
   LibraryFilters withoutUnresolved(Map<String, List<ServerOption>> options) {
     Set<InstanceOptionId> resolved(
@@ -46,6 +49,7 @@ final class LibraryFilters {
         ServerOptionKind.qualityProfile,
       ),
       tags: resolved(tags, ServerOptionKind.tag),
+      quick: quick,
     );
   }
 
@@ -56,7 +60,8 @@ final class LibraryFilters {
       setEquals(other.states, states) &&
       other.monitored == monitored &&
       setEquals(other.qualityProfiles, qualityProfiles) &&
-      setEquals(other.tags, tags);
+      setEquals(other.tags, tags) &&
+      other.quick == quick;
 
   @override
   int get hashCode => Object.hash(
@@ -65,5 +70,6 @@ final class LibraryFilters {
     monitored,
     Object.hashAllUnordered(qualityProfiles),
     Object.hashAllUnordered(tags),
+    quick,
   );
 }
