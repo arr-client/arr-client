@@ -337,6 +337,20 @@ final class SonarrApi {
   ServiceResult<void> deleteEpisodeFile(int id) =>
       _write(HttpMethod.delete, 'episodefile/$id');
 
+  ServiceResult<void> deleteEpisodeFiles(List<int> ids) => _write(
+    HttpMethod.delete,
+    'episodefile/bulk',
+    body: JsonBody({'episodeFileIds': ids}),
+  );
+
+  ServiceResult<void> editEpisodeFiles(List<JsonObject> changes) =>
+      _write(HttpMethod.put, 'episodefile/bulk', body: JsonBody(changes));
+
+  ServiceResult<List<JsonObject>> qualityDefinitions() =>
+      _get('qualitydefinition', asObjects);
+
+  ServiceResult<List<JsonObject>> languages() => _get('language', asObjects);
+
   static Map<String, List<String>> _ofSeries(int id) => {
     'seriesId': ['$id'],
   };

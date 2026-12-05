@@ -4,6 +4,7 @@ import 'package:ui/ui.dart';
 
 import '../sonarr_routes.dart';
 import 'episode_detail.dart';
+import 'files_screen.dart';
 import 'season_detail.dart';
 import 'series_detail.dart';
 import 'sonarr_sources.dart';
@@ -40,6 +41,24 @@ List<ModuleScreen> sonarrScreens(
           sources: sources,
           seriesId: id,
           number: season,
+        ),
+        _ => null,
+      },
+    ),
+    screen(
+      filesPath,
+      (sources, number) => switch (number('seriesId')) {
+        final id? => FilesScreen(sources: sources, seriesId: id),
+        null => null,
+      },
+    ),
+    screen(
+      seasonFilesPath,
+      (sources, number) => switch ((number('seriesId'), number('season'))) {
+        (final id?, final season?) => FilesScreen(
+          sources: sources,
+          seriesId: id,
+          season: season,
         ),
         _ => null,
       },

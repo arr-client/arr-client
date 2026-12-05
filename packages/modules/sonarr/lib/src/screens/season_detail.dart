@@ -106,6 +106,21 @@ class SeasonScreen extends ConsumerWidget {
                       monitored: season?.monitored,
                       isStale: isStale,
                     ),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton.icon(
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                        ),
+                        icon: const Icon(Icons.folder_open),
+                        label: Text(strings.manageFiles),
+                        onPressed: () => unawaited(
+                          context.push<void>(
+                            filesRoute(series, season: number).location,
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
                 SliverList.builder(

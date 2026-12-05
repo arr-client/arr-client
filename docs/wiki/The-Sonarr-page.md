@@ -39,6 +39,22 @@ Every season is a card, newest first with Specials last. A card shows the season
 
 Each card has its own **Monitored** switch. While the series itself is not monitored the switches are off and say why, as Sonarr does. The menu of a card (the three dots) has **Search season**, which asks first and says it searches the monitored episodes and may grab a season pack, **Interactive search** for the season pack and its episodes, **Season history** and **Episodes**. A season with no episodes says so and has no actions. A series Sonarr has no seasons for shows the warning "No episode information is available".
 
+## Episode files
+
+**Manage episode files** (in the menu of a series, and under a season) lists every file of the
+series or of that season: its path inside the series folder, the episodes it holds, quality,
+languages, release group, size, and whether its quality meets the profile's cutoff ("Cutoff met" or
+"Cutoff not met", each with an icon and a word). Tick files, or use **Select all**. The info button
+of a file opens its facts: the full path (shown only), custom formats and score, video, audio,
+subtitles, when it was added and its scene name.
+
+With files ticked, **Change quality, language or release group** opens a form: leave a field alone
+to keep it. After you review it, one request sets the choices on every ticked file. Only what the
+server records about the files changes: the files on disk are not renamed, moved or touched.
+**Delete selected files** names the files and what follows (the episodes stay in the library and
+may be downloaded again) and asks you to confirm; it cannot be undone. If a request fails, the
+files stay in the list, marked "Last action failed", with the reason, and stay ticked.
+
 ## Statistics
 
 The **Statistics** button opens totals and charts for this Sonarr.
