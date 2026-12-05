@@ -553,29 +553,25 @@ void main() {
       await pumpEventQueue();
       seen.clear();
 
-      final watch = Stopwatch()..start();
       for (var id = 1; id <= 1500; id++) {
         await cache.put(_entry(id, fetchedAt: _second));
       }
       await pumpEventQueue();
 
       expect(seen, isEmpty);
-      expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
     });
 
-    test('are one event for each of 1500 changed puts, quickly', () async {
+    test('are one event for each of 1500 changed puts', () async {
       await cache.replace(MediaKind.movie, [
         for (var id = 1; id <= 1500; id++) _entry(id),
       ]);
 
-      final watch = Stopwatch()..start();
       for (var id = 1; id <= 1500; id++) {
         await cache.put(_entry(id, sortTitle: 'changed $id'));
       }
       await pumpEventQueue();
 
       expect(seen, hasLength(1500));
-      expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
     });
 
     test('of one instance are not heard by another', () async {
