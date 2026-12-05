@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Series page</title>
+<style>
+:root{--bg:#0B0F17;--surf:#141A24;--hi:#1E2634;--line:#2F394A;--text:#EAF0F8;--muted:#A7B3C4;--accent:#FFD23F;--onaccent:#0B0F17;
+--missing:#FF6B6B;--down:#B794FF;--done:#4ADE80;--attn:#FFB020;--unrel:#8FB4E8;--partial:#2DD4BF;--fillm:#B3261E;--filld:#1B7F3B;--fillp:#6D3FD0;--fillu:#2F4A73}
+@media (prefers-color-scheme:light){:root{--bg:#F4F6FA;--surf:#FFFFFF;--hi:#E8ECF3;--line:#C9D1DE;--text:#141A24;--muted:#4A5668;--accent:#7A5B00;--onaccent:#FFFFFF;
+--missing:#C62828;--down:#6A32C9;--done:#146C34;--attn:#8A5300;--unrel:#2F5D9E;--partial:#00705F;--fillm:#C62828;--filld:#146C34;--fillp:#6A32C9;--fillu:#2F5D9E}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/20px system-ui,sans-serif}
+.phone{max-width:420px;margin:0 auto}
+.hero{height:200px;background:linear-gradient(160deg,#27344d,#4a2f5c 60%,#1b2a3f);position:relative;display:flex;align-items:flex-end;padding:16px}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--bg),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.poster{width:80px;height:120px;border-radius:8px;background:#3a4a6b;margin-right:12px;border:2px solid var(--bg);flex:none}
+h1{font-size:24px;line-height:32px;margin:0}
+.meta{color:var(--muted)}
+.body{padding:0 16px 24px}
+.pill{display:inline-flex;gap:4px;padding:0 8px;border-radius:999px;font-size:12px;line-height:20px;font-weight:600;color:#fff;margin:8px 4px 0 0}
+.pill.d{background:var(--filld)}.pill.n{background:var(--accent);color:var(--onaccent)}
+p{margin:12px 0}
+.chips{display:flex;gap:8px;margin:16px 0}
+.sc{padding:4px 12px;border-radius:8px;background:var(--hi);font-weight:600;border:1px solid var(--line)}
+.sc.sel{outline:2px solid var(--accent)}
+.sc small{display:block;font-size:11px;line-height:16px}
+.ok{color:var(--done)}.bad{color:var(--missing)}
+.bar{height:6px;border-radius:3px;background:var(--hi);display:flex;overflow:hidden;margin:4px 0 12px}
+.bar i{display:block}
+.ep{display:flex;gap:12px;background:var(--surf);border-radius:8px;border-left:4px solid var(--c);margin-bottom:8px;overflow:hidden}
+.shot{flex:none;width:128px;height:72px;background:linear-gradient(135deg,#2c3a55,#3b3258);position:relative}
+.rib{position:absolute;left:4px;top:4px;color:#fff;font-size:11px;line-height:16px;font-weight:700;padding:0 6px;border-radius:4px;background:var(--r)}
+.ept{padding:8px 8px 8px 0;flex:1}
+.ept b{display:block}
+.st{color:var(--c);font-weight:600}
+.badge{position:absolute;right:4px;bottom:4px;background:var(--accent);color:var(--onaccent);font-size:11px;line-height:16px;font-weight:700;padding:0 6px;border-radius:4px}
+.note{color:var(--muted);font-size:12px;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="phone">
+<div class="hero"><div class="poster"></div><div><h1>Example Show</h1><div class="meta">2019 &middot; Example Network &middot; Continuing</div></div></div>
+<div class="body">
+  <span class="pill d">&#10003; Caught up</span><span class="pill n">NEW 1</span>
+  <p>One line of overview, then more on tap. Status colours the whole page: the season bars and every episode row below.</p>
+  <div class="chips">
+    <div class="sc sel">S3<small class="bad">&#9888; 1 missing</small></div>
+    <div class="sc">S2<small class="ok">&#10003; Done</small></div>
+    <div class="sc">S1<small class="ok">&#10003; Done</small></div>
+  </div>
+  <b>Season 3 &middot; 6 of 8 downloaded</b>
+  <div class="bar" role="img" aria-label="6 of 8 downloaded, 1 missing, 1 not out yet"><i style="width:75%;background:var(--filld)"></i><i style="width:12.5%;background:var(--fillm)"></i><i style="width:12.5%;background:var(--fillu)"></i></div>
+
+  <div class="ep" style="--c:var(--unrel);--r:var(--fillu)"><div class="shot"><span class="rib">&#8987; Not out</span></div><div class="ept"><b>3x08 Finale</b>Sun 14 Dec &middot; airs in 10 days<br><span class="st">&#8987; Not out yet</span></div></div>
+  <div class="ep" style="--c:var(--missing);--r:var(--fillm)"><div class="shot"><span class="rib">&#9888; Missing</span></div><div class="ept"><b>3x07 The Long Night</b>Sun 30 Nov<br><span class="st">&#9888; Missing</span></div></div>
+  <div class="ep" style="--c:var(--done);--r:var(--filld)"><div class="shot"><span class="rib">&#10003; Downloaded</span><span class="badge">NEW</span></div><div class="ept"><b>3x06 Aftermath</b>Sun 23 Nov &middot; 1080p &middot; 2.1 GB<br><span class="st">&#10003; Downloaded</span></div></div>
+  <div class="ep" style="--c:var(--down);--r:var(--fillp)"><div class="shot"><span class="rib">&#8681; Downloading</span></div><div class="ept"><b>3x05 Crossroads</b>Sun 16 Nov<br><span class="st">&#8681; Downloading 64%</span></div></div>
+  <p class="note">Mockup only. Screencaps are placeholders. Colours follow docs/design/sonarr-ux-direction.md and switch with the system light or dark setting.</p>
+</div>
+</div>
+</body>
+</html>

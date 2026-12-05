@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Calendar week guide grid</title>
+<style>
+:root{--bg:#0B0F17;--surf:#141A24;--hi:#1E2634;--line:#2F394A;--text:#EAF0F8;--muted:#A7B3C4;--accent:#FFD23F;--onaccent:#0B0F17;
+--missing:#FF6B6B;--down:#B794FF;--done:#4ADE80;--unrel:#8FB4E8}
+@media (prefers-color-scheme:light){:root{--bg:#F4F6FA;--surf:#FFFFFF;--hi:#E8ECF3;--line:#C9D1DE;--text:#141A24;--muted:#4A5668;--accent:#7A5B00;--onaccent:#FFFFFF;
+--missing:#C62828;--down:#6A32C9;--done:#146C34;--unrel:#2F5D9E}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/20px system-ui,sans-serif;padding:16px}
+h1{font-size:24px;line-height:32px;margin:0 0 4px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:8px 0 16px}
+.seg span{padding:4px 16px;font-weight:600}.seg .on{background:var(--accent);color:var(--onaccent)}
+.wrap{overflow-x:auto}
+table{border-collapse:separate;border-spacing:0;min-width:760px;width:100%}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:4px;vertical-align:top;background:var(--surf)}
+th{font-size:11px;line-height:16px;font-weight:600;text-align:center;background:var(--bg);color:var(--muted)}
+th.today{background:var(--accent);color:var(--onaccent)}
+td.today{background:var(--hi)}
+td.show,th.show{position:sticky;left:0;z-index:1;width:130px;min-width:130px;font-weight:600;text-align:left}
+td.show{background:var(--surf)}
+.thumb{display:inline-block;width:20px;height:30px;border-radius:4px;background:#3a4a6b;vertical-align:middle;margin-right:6px}
+.ep{display:block;min-height:48px;border-radius:8px;padding:4px 6px;font-size:12px;line-height:16px;border-left:4px solid var(--c);background:var(--hi)}
+.ep b{display:block;font-size:13px}
+.ep span{color:var(--c);font-weight:600}
+td.today .ep{background:var(--bg)}
+tfoot td{font-size:11px;line-height:16px;text-align:center;color:var(--muted);font-weight:600;background:var(--bg)}
+.now{height:3px;background:var(--accent);border-radius:2px;margin-top:4px}
+.sum{margin-top:16px;padding:12px;background:var(--surf);border-radius:8px;display:flex;gap:24px;flex-wrap:wrap}
+.sum b{font-size:24px;line-height:32px;display:block}
+.note{color:var(--muted);font-size:12px;margin-top:24px}
+</style>
+</head>
+<body>
+<h1>Week of 1 December</h1>
+<div class="seg" role="group" aria-label="View"><span>Month</span><span class="on">Week</span><span>Agenda</span></div>
+<div class="wrap">
+<table>
+<thead><tr><th class="show">Show</th><th>Mon 1</th><th class="today">Tue 2 &middot; today</th><th>Wed 3</th><th>Thu 4</th><th>Fri 5</th><th>Sat 6</th><th>Sun 7</th></tr></thead>
+<tbody>
+<tr><td class="show"><i class="thumb"></i>Show A</td><td></td><td class="today"><a class="ep" style="--c:var(--done)"><b>4x07</b><span>&#10003; Downloaded</span></a><div class="now"></div></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="show"><i class="thumb"></i>Show B</td><td><a class="ep" style="--c:var(--done)"><b>2x02</b><span>&#10003; Downloaded</span></a></td><td class="today"></td><td></td><td></td><td></td><td></td><td><a class="ep" style="--c:var(--unrel)"><b>2x03</b><span>&#8987; Not out</span></a></td></tr>
+<tr><td class="show"><i class="thumb"></i>Show C</td><td></td><td class="today"><a class="ep" style="--c:var(--down)"><b>1x01</b><span>&#8681; Downloading</span></a></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="show"><i class="thumb"></i>Show D</td><td><a class="ep" style="--c:var(--missing)"><b>5x09</b><span>&#9888; Missing</span></a></td><td class="today"></td><td></td><td><a class="ep" style="--c:var(--unrel)"><b>5x10</b><span>&#8987; Not out</span></a></td><td></td><td></td><td></td></tr>
+<tr><td class="show"><i class="thumb"></i>Show E</td><td></td><td class="today"></td><td><a class="ep" style="--c:var(--unrel)"><b>3x04</b><span>&#8987; Not out</span></a></td><td></td><td></td><td><a class="ep" style="--c:var(--unrel)"><b>3x05</b><span>&#8987; Not out</span></a></td><td></td></tr>
+</tbody>
+<tfoot><tr><td class="show">Aired / downloaded</td><td>2 / 1</td><td>2 / 1</td><td>0 / 0</td><td>0 / 0</td><td>0 / 0</td><td>0 / 0</td><td>0 / 0</td></tr></tfoot>
+</table>
+</div>
+<div class="sum"><div><b>4</b>Aired</div><div><b>2</b>Downloaded</div><div><b>1</b>Missing</div><div><b>1</b>Downloading</div></div>
+<p class="note">Mockup only. The show column stays in view while the days scroll sideways on a phone. Colours follow docs/design/sonarr-ux-direction.md and switch with the system light or dark setting.</p>
+</body>
+</html>
