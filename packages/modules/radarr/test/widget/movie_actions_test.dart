@@ -22,6 +22,9 @@ class _Radarr extends FakeRadarr {
   final routes = <String, Result<ServiceResponse, HttpError>>{};
   final held = <String, Completer<void>>{};
 
+  /// Answers that are given once, and then the route's or the recorded ones.
+  final once = <String, Result<ServiceResponse, HttpError>>{};
+
   @override
   Future<Result<ServiceResponse, HttpError>> send(
     ServiceRequest request,
@@ -30,6 +33,7 @@ class _Radarr extends FakeRadarr {
     final answer = await super.send(request);
     await held[key]?.future;
     return down ??
+        once.remove(key) ??
         routes[key] ??
         (request.method == HttpMethod.get
             ? answer
@@ -93,6 +97,20 @@ Map<String, Object?> _command(String status, {String result = 'unknown'}) => {
   'status': status,
   'result': result,
 };
+
+CacheEntry _cached() => CacheEntry(
+  instanceId: instanceId,
+  kind: MediaKind.movie,
+  remoteId: 1,
+  sortTitle: 'old',
+  state: ItemState.missing,
+  monitored: true,
+  qualityProfileId: 1,
+  tagIds: const [],
+  addedAt: DateTime.utc(2026),
+  rawJson: '{"id": 1, "title": "Old", "monitored": true}',
+  fetchedAt: DateTime.utc(2026),
+);
 
 _Radarr _server() => _Radarr()
   ..answers['api/v3/movie/1'] = jsonAnswer(_movie())
@@ -290,9 +308,7 @@ void main() {
       expect(server.writes, ['PUT movie/1']);
     });
 
-    testWidgets('says a movie deleted elsewhere is gone, and forgets it', (
-      tester,
-    ) async {
+    testWidgets('says a movie deleted elsewhere is gone', (tester) async {
       await open(tester);
       server.answers['api/v3/movie/1'] = failedAnswer(
         const NotFound(),
@@ -309,7 +325,25 @@ void main() {
       // Nothing was written over the missing movie.
       expect(server.writes, isEmpty);
       expect(find.byType(SwitchListTile), findsNothing);
-      expect(harness.cache.entries, isEmpty);
+    });
+
+    // The read the screen makes after the write would forget the movie too, so
+    // it is answered as if the movie were back: only the write's own answer can
+    // then have removed it.
+    testWidgets('forgets a movie deleted elsewhere when the write finds it '
+        'gone', (tester) async {
+      await open(tester);
+      await harness.cache.put(_cached());
+      expect(harness.cache.entries, hasLength(1));
+      final removed = <ItemRef>[];
+      harness.cache.removals.listen(removed.add);
+      server.once['GET movie/1'] = failedAnswer(const NotFound(), status: 404);
+
+      await tester.tap(find.byType(SwitchListTile));
+      await tester.pumpAndSettle();
+
+      expect(removed, [movieRef(1)]);
+      expect(server.writes, isEmpty);
     });
 
     testWidgets('with an unknown outcome, reads the movie and does not send '
