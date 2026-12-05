@@ -128,29 +128,24 @@ class WantedTile extends StatelessWidget {
           : strings.wantedMonitorItem(name),
       onInvoke: item is Episode ? onMonitor : null,
     );
-    return SwipeActions(
-      dismissKey: ValueKey(item.ref),
-      start: search,
-      end: monitor,
-      child: Semantics(
-        customSemanticsActions: rowSemanticsActions([search, monitor]),
-        child: StateAccent(
-          state: item.state,
-          child: ListTile(
-            tileColor: StateAccent.tint(context, item.state),
-            leading: thumbnail,
-            title: title,
-            subtitle: subtitle,
-            onTap: onOpen,
-            onLongPress: canSearch ? onToggle : null,
-            trailing: canSearch
-                ? IconButton(
-                    icon: const Icon(Icons.search),
-                    tooltip: search.spoken,
-                    onPressed: onSearch,
-                  )
-                : null,
-          ),
+    return Semantics(
+      customSemanticsActions: rowSemanticsActions([search, monitor]),
+      child: StateAccent(
+        state: item.state,
+        child: ListTile(
+          tileColor: StateAccent.tint(context, item.state),
+          leading: thumbnail,
+          title: title,
+          subtitle: subtitle,
+          onTap: onOpen,
+          onLongPress: canSearch ? onToggle : null,
+          trailing: canSearch
+              ? IconButton(
+                  icon: const Icon(Icons.search),
+                  tooltip: search.spoken,
+                  onPressed: onSearch,
+                )
+              : null,
         ),
       ),
     );
