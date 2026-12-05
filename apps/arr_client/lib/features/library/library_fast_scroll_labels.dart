@@ -43,6 +43,16 @@ String fastScrollLetter(String key) {
   return _letters.hasMatch(first) ? first : '#';
 }
 
+String fastScrollPathLabel(String path) {
+  final parts = [
+    for (final part in path.split(RegExp(r'[\\/]')))
+      if (part.trim().isNotEmpty) part.trim(),
+  ];
+  if (parts.isEmpty) return '#';
+  if (parts.length == 1) return fastScrollLetter(parts.single.toLowerCase());
+  return '${parts.first} · ${fastScrollLetter(parts.last.toLowerCase())}';
+}
+
 FastScrollLabel Function(LibraryEntry entry) fastScrollLabeler(
   BuildContext context,
   LibrarySortField field,
@@ -79,6 +89,9 @@ FastScrollLabel Function(LibraryEntry entry) fastScrollLabeler(
     final fact = factOf(entry, field, names(entry.instanceId));
     return switch (fact) {
       null => none,
+      TextFact(:final text) when field == LibrarySortField.path => same(
+        fastScrollPathLabel(text),
+      ),
       TextFact(:final text) => letter(text.toLowerCase()),
       DateFact(:final date) => same(material.formatMonthYear(date.toLocal())),
       CountFact(:final count) when field == LibrarySortField.episodeCount =>

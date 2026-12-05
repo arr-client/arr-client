@@ -118,6 +118,52 @@ void main() {
     });
   });
 
+  group('the group of a path', () {
+    test('is the root folder and the first letter of the series folder', () {
+      expect(fastScrollPathLabel('/tv/Alpha'), 'tv · A');
+      expect(fastScrollPathLabel('/tv/Zulu/'), 'tv · Z');
+      expect(fastScrollPathLabel('/anime/Naruto'), 'anime · N');
+      expect(fastScrollPathLabel('/data/media/tv/Beta'), 'data · B');
+    });
+
+    test('reads a Windows path and a trailing separator', () {
+      expect(fastScrollPathLabel(r'C:\TV\Alpha'), 'C: · A');
+      expect(fastScrollPathLabel('D:\\Anime\\Naruto\\'), 'D: · N');
+    });
+
+    test('keeps roots apart, so several roots make several groups', () {
+      final labels = {
+        for (final path in ['/anime/Bleach', '/tv/Alpha', '/tv/Beta'])
+          fastScrollPathLabel(path),
+      };
+
+      expect(labels, {'anime · B', 'tv · A', 'tv · B'});
+    });
+
+    test('gives a library under two roots a handle', () {
+      final paths = [
+        for (var i = 0; i < 20; i++) '/anime/Show $i',
+        for (var i = 0; i < 20; i++) '/tv/Show $i',
+      ];
+      final index = FastScrollIndex.build(
+        [for (final path in paths) _entry(path)],
+        (entry) {
+          final label = fastScrollPathLabel(entry.item.title);
+          return (shown: label, spoken: label);
+        },
+      );
+
+      expect([for (final b in index.buckets) b.shown], ['anime · S', 'tv · S']);
+      expect(index.isUseful, isTrue);
+    });
+
+    test('is a letter for one folder and a hash for none', () {
+      expect(fastScrollPathLabel('/tv'), 'T');
+      expect(fastScrollPathLabel('/'), '#');
+      expect(fastScrollPathLabel(''), '#');
+    });
+  });
+
   group('the index of buckets', () {
     final entries = [
       for (final title in [
@@ -385,7 +431,10 @@ void main() {
       );
       expect(tester.getSize(box.first), const Size(48, 48));
       final area = tester.getRect(find.byType(LibraryFastScroll));
-      expect(tester.getRect(box.first).right, area.right);
+      expect(
+        tester.getRect(box.first).right,
+        area.right - fastScrollMinimumInset,
+      );
     });
 
     testWidgets('stays while selecting and the selection survives a jump', (
@@ -483,12 +532,76 @@ void main() {
         expect(handle.size, const Size(48, 48));
         expect(
           direction == TextDirection.rtl
-              ? handle.left == area.left
-              : handle.right == area.right,
+              ? handle.left == area.left + fastScrollMinimumInset
+              : handle.right == area.right - fastScrollMinimumInset,
           isTrue,
         );
       });
     }
+
+    for (final direction in TextDirection.values) {
+      testWidgets(
+        'keeps clear of the system gesture zone in ${direction.name}',
+        (tester) async {
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.resetDevicePixelRatio);
+          tester.view.systemGestureInsets = const FakeViewPadding(
+            left: 40,
+            right: 40,
+          );
+          addTearDown(tester.view.resetSystemGestureInsets);
+          await tester.pumpWidget(_harness(direction));
+          await tester.pumpAndSettle();
+
+          final box = find.ancestor(
+            of: _handle,
+            matching: find.byType(GestureDetector),
+          );
+          final area = tester.getRect(find.byType(LibraryFastScroll));
+          final handle = tester.getRect(box.first);
+          expect(handle.size, const Size(48, 48));
+          final gap = direction == TextDirection.rtl
+              ? handle.left - area.left
+              : area.right - handle.right;
+          expect(gap, greaterThanOrEqualTo(40));
+        },
+      );
+    }
+
+    testWidgets('corrects the jump when the target row is not built yet', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_harness(TextDirection.ltr, heights: _uneven));
+      await tester.pumpAndSettle();
+
+      final area = tester.getSize(find.byType(LibraryFastScroll)).height;
+      final gesture = await tester.startGesture(tester.getCenter(_handle));
+      await gesture.moveBy(Offset(0, area));
+      await tester.pump();
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(find.text(_names[60]), findsOneWidget);
+      final top = tester.getTopLeft(find.byType(ListView)).dy;
+      expect(tester.getTopLeft(find.text(_names[60])).dy - top, lessThan(56));
+    });
+
+    testWidgets('schedules nothing more once it is gone mid-jump', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_harness(TextDirection.ltr, heights: _uneven));
+      await tester.pumpAndSettle();
+
+      final area = tester.getSize(find.byType(LibraryFastScroll)).height;
+      final gesture = await tester.startGesture(tester.getCenter(_handle));
+      await gesture.moveBy(Offset(0, area));
+      await gesture.up();
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
 
     testWidgets('puts the bubble on the inside of the handle', (tester) async {
       await tester.pumpWidget(_harness(TextDirection.rtl));
@@ -583,11 +696,26 @@ final _names = [
     '${i < 60 ? 'Alpha' : 'Beta'} ${i.toString().padLeft(3, '0')}',
 ];
 
-Widget _harness(TextDirection direction) {
+Widget _harness(TextDirection direction, {double Function(int)? heights}) {
   final controller = ScrollController();
   final index = FastScrollIndex.build([
     for (final name in _names) _entry(name),
   ], _first);
+  final list = heights == null
+      ? ListView.builder(
+          controller: controller,
+          itemExtent: 56,
+          itemCount: _names.length,
+          itemBuilder: (context, i) => ListTile(title: Text(_names[i])),
+        )
+      : ListView.builder(
+          controller: controller,
+          itemCount: _names.length,
+          itemBuilder: (context, i) => SizedBox(
+            height: heights(i),
+            child: ListTile(title: Text(_names[i])),
+          ),
+        );
   return MaterialApp(
     localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -598,13 +726,15 @@ Widget _harness(TextDirection direction) {
         controller: controller,
         index: index,
         group: FastScrollGroup.letter,
-        child: ListView.builder(
-          controller: controller,
-          itemExtent: 56,
-          itemCount: _names.length,
-          itemBuilder: (context, i) => ListTile(title: Text(_names[i])),
-        ),
+        child: list,
       ),
     ),
   );
 }
+
+double _uneven(int i) => switch (i) {
+  < 30 => 2000,
+  < 60 => 56,
+  < 90 => 1000,
+  _ => 56,
+};

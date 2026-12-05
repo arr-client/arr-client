@@ -15,6 +15,8 @@ import 'library_fast_scroll_labels.dart';
 
 const fastScrollHandleSize = 48.0;
 
+const fastScrollMinimumInset = 16.0;
+
 const _settleAttempts = 8;
 
 class LibraryFastScroll extends StatefulWidget {
@@ -254,6 +256,12 @@ class _LibraryFastScrollState extends State<LibraryFastScroll> {
     );
     final bucket = index.buckets[current];
     final last = index.buckets.length - 1;
+    final gesture = MediaQuery.systemGestureInsetsOf(context);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final edge = math.max(
+      fastScrollMinimumInset,
+      rtl ? gesture.left : gesture.right,
+    );
     return LayoutBuilder(
       builder: (context, constraints) {
         final travel = math.max(
@@ -267,8 +275,8 @@ class _LibraryFastScrollState extends State<LibraryFastScroll> {
               Positioned.fill(
                 child: IgnorePointer(
                   child: Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      end: fastScrollHandleSize + 8,
+                    padding: EdgeInsetsDirectional.only(
+                      end: edge + fastScrollHandleSize + 8,
                     ),
                     child: Align(
                       alignment: AlignmentDirectional(
@@ -284,7 +292,7 @@ class _LibraryFastScrollState extends State<LibraryFastScroll> {
               ),
             PositionedDirectional(
               top: top,
-              end: 0,
+              end: edge,
               width: fastScrollHandleSize,
               height: fastScrollHandleSize,
               child: Semantics(
