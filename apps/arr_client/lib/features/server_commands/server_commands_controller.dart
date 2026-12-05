@@ -189,7 +189,10 @@ class ServerCommandsController extends Notifier<ServerCommandsState> {
 
     if (running case Err(:final error)) {
       state = state.copyWith(
-        runs: {...state.runs, command: ServerCommandRun(failure: error)},
+        runs: {
+          ...state.runs,
+          command: ServerCommandRun(failure: error),
+        },
         read: true,
         readFailure: () => error,
       );
