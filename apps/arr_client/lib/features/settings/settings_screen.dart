@@ -29,8 +29,6 @@ class SettingsScreen extends StatelessWidget {
             children: [
               ThemeSettings(padding: padding),
               const Divider(),
-              DisplaySettings(padding: padding),
-              const Divider(),
               ListTile(
                 contentPadding: padding,
                 leading: const Icon(Icons.notifications_outlined),
@@ -42,6 +40,9 @@ class SettingsScreen extends StatelessWidget {
               ClearCacheTile(contentPadding: padding),
               AppLockTile(contentPadding: padding),
               AppLockDelayTile(contentPadding: padding),
+              const Divider(),
+              DisplaySettings(padding: padding),
+              const Divider(),
               ListTile(
                 contentPadding: padding,
                 leading: const Icon(Icons.import_export),

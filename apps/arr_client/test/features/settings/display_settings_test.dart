@@ -9,9 +9,18 @@ import 'package:ui/ui.dart';
 import '../../app/navigation_test.dart' show open, usePhone;
 import '../../app/support.dart';
 
-Future<void> _tap(WidgetTester tester, Finder finder) async {
-  await tester.ensureVisible(finder);
+Future<void> _reveal(WidgetTester tester, Finder finder) async {
+  await tester.scrollUntilVisible(
+    finder,
+    100,
+    scrollable: find.byType(Scrollable).last,
+    maxScrolls: 100,
+  );
   await tester.pumpAndSettle();
+}
+
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await _reveal(tester, finder);
   await tester.tap(finder);
   await tester.pumpAndSettle();
 }
@@ -31,7 +40,7 @@ void main() {
   ) async {
     final app = await _settings(tester);
     final tile = find.widgetWithText(SwitchListTile, 'Relative dates');
-    await tester.ensureVisible(tile);
+    await _reveal(tester, tile);
     expect(tester.widget<SwitchListTile>(tile).value, isTrue);
     expect(
       (await app.services.preferences.read()).display.relativeDates,
