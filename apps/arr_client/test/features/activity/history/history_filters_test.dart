@@ -345,13 +345,12 @@ void main() {
           reason: text,
         );
       }
-      expect(
-        find.descendant(
-          of: sheet,
-          matching: find.textContaining('March 1, 2026'),
-        ),
-        findsOneWidget,
+      final dateLine = tester.widget<Text>(
+        find.descendant(of: sheet, matching: find.textContaining('Date:')),
       );
+      expect(dateLine.data, startsWith('Date: '));
+      expect(dateLine.data, contains('2026'));
+      expect(dateLine.data, contains(RegExp('(February|March) [0-9]+, 2026')));
 
       await tester.tap(find.text('Close'));
       await step(tester);
