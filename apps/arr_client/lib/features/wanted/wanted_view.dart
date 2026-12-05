@@ -9,6 +9,8 @@ import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../calendar/calendar_tiles.dart' show CalendarNote, openItem;
 import 'wanted_controller.dart';
+import 'wanted_monitor.dart';
+import 'wanted_query.dart';
 import 'wanted_search.dart';
 import 'wanted_tile.dart';
 
@@ -55,6 +57,24 @@ class _WantedViewState extends ConsumerState<WantedView>
     final selected = {...?_selected};
     if (!selected.remove(item)) selected.add(item);
     _select(selected);
+  }
+
+  var _changing = false;
+
+  Future<void> _monitor(List<SearchBatch> chosen, bool monitored) async {
+    setState(() => _changing = true);
+    try {
+      await monitorWanted(
+        context,
+        ref,
+        chosen,
+        monitored: monitored,
+        onSent: () => _select(null),
+        onRefresh: _reload,
+      );
+    } finally {
+      if (mounted) setState(() => _changing = false);
+    }
   }
 
   void _reload(String instanceId) {
@@ -114,10 +134,31 @@ class _WantedViewState extends ConsumerState<WantedView>
         chosen.isNotEmpty &&
         chosen.every((batch) => !sending.contains(batch.instance.instance.id));
 
+    final query = ref.watch(wantedQueryProvider).value ?? const WantedQuery();
+    final controlled = batches.any(
+      (batch) => wantedControls(batch.instance) != null,
+    );
+    final monitorChosen = monitorable(chosen);
+    final monitorCount = monitorChosen.fold<int>(
+      0,
+      (sum, batch) => sum + batch.items.length,
+    );
+
     final rows = <Widget>[
+      if (controlled)
+        _Controls(
+          query: query,
+          onChange: (next) =>
+              unawaited(ref.read(wantedQueryProvider.notifier).change(next)),
+        ),
       if (offered.isNotEmpty)
         _SelectionBar(
           count: selected?.length,
+          monitored: query.monitored,
+          canMonitor: controlled,
+          onMonitor: monitorCount == 0 || _changing
+              ? null
+              : () => unawaited(_monitor(chosen, !query.monitored)),
           onSelect: () => _select({}),
           onCancel: () => _select(null),
           onSearch: canSearchChosen
@@ -157,6 +198,7 @@ class _WantedViewState extends ConsumerState<WantedView>
                     ref,
                     instance,
                     widget.kind,
+                    query: query,
                     onRefresh: _reload,
                   ),
                 ),
@@ -257,15 +299,127 @@ class _WantedViewState extends ConsumerState<WantedView>
   }
 }
 
+class _Controls extends StatelessWidget {
+  const _Controls({required this.query, required this.onChange});
+
+  final WantedQuery query;
+  final void Function(WantedQuery query) onChange;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final margin = screenMargin(MediaQuery.sizeOf(context).width);
+    final order = wantedOrderName(strings, query.sort, query.ascending);
+    final shown = query.monitored
+        ? strings.wantedFilterMonitored
+        : strings.wantedFilterUnmonitored;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(margin, 8, margin, 0),
+      child: SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            _Choice(
+              icon: Icons.sort,
+              label: strings.wantedSortButton(order),
+              hint: strings.wantedSortMenu,
+              options: [
+                for (final (sort, ascending) in wantedOrders)
+                  (
+                    name: wantedOrderName(strings, sort, ascending),
+                    chosen: sort == query.sort && ascending == query.ascending,
+                    choose: () => onChange(
+                      query.copyWith(sort: sort, ascending: ascending),
+                    ),
+                  ),
+              ],
+            ),
+            _Choice(
+              icon: Icons.filter_list,
+              label: strings.wantedFilterButton(shown),
+              hint: strings.wantedFilterMenu,
+              options: [
+                for (final monitored in [true, false])
+                  (
+                    name: monitored
+                        ? strings.wantedFilterMonitored
+                        : strings.wantedFilterUnmonitored,
+                    chosen: monitored == query.monitored,
+                    choose: () =>
+                        onChange(query.copyWith(monitored: monitored)),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Choice extends StatelessWidget {
+  const _Choice({
+    required this.icon,
+    required this.label,
+    required this.hint,
+    required this.options,
+  });
+
+  final IconData icon;
+  final String label;
+
+  final String hint;
+
+  final List<({String name, bool chosen, VoidCallback choose})> options;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    return MenuAnchor(
+      menuChildren: [
+        for (final option in options)
+          MenuItemButton(
+            leadingIcon: Icon(option.chosen ? Icons.check : null),
+            onPressed: option.choose,
+            child: Text(
+              option.name,
+              semanticsLabel: option.chosen
+                  ? '${option.name}, ${strings.wantedChosen}'
+                  : option.name,
+            ),
+          ),
+      ],
+      builder: (context, controller, _) => OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+        icon: Icon(icon),
+        label: Text(label, semanticsLabel: '$hint: $label'),
+        onPressed: () =>
+            controller.isOpen ? controller.close() : controller.open(),
+      ),
+    );
+  }
+}
+
 class _SelectionBar extends StatelessWidget {
   const _SelectionBar({
     required this.count,
+    required this.monitored,
+    required this.canMonitor,
+    required this.onMonitor,
     required this.onSelect,
     required this.onCancel,
     required this.onSearch,
   });
 
   final int? count;
+
+  final bool monitored;
+
+  final bool canMonitor;
+
+  final VoidCallback? onMonitor;
 
   final VoidCallback onSelect;
   final VoidCallback onCancel;
@@ -298,6 +452,15 @@ class _SelectionBar extends StatelessWidget {
                   onPressed: onCancel,
                   child: Text(UiLocalizations.of(context).cancel),
                 ),
+                if (canMonitor)
+                  OutlinedButton(
+                    onPressed: onMonitor,
+                    child: Text(
+                      monitored
+                          ? strings.wantedUnmonitorSelected
+                          : strings.wantedMonitorSelected,
+                    ),
+                  ),
                 FilledButton.tonal(
                   onPressed: onSearch,
                   child: Text(strings.wantedSearchSelected),

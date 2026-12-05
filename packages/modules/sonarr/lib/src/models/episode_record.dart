@@ -33,6 +33,7 @@ Episode readEpisode(
   required String? seriesTitle,
   required ItemState state,
   SeriesType? seriesType,
+  String? qualityCutoff,
 }) {
   final file = switch (record['episodeFile']) {
     final JsonObject file => readFile(file),
@@ -66,6 +67,10 @@ Episode readEpisode(
         },
     hasFile: record['hasFile'] == true,
     file: file,
+    lastSearchTime: DateTime.tryParse(
+      optionalText(record, 'lastSearchTime') ?? '',
+    )?.toUtc(),
+    qualityCutoff: qualityCutoff,
   );
 }
 

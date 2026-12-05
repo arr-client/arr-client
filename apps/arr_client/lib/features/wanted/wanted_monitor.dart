@@ -1,0 +1,131 @@
+library;
+
+import 'dart:async';
+
+import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
+
+import '../../app/providers.dart';
+import '../../src/l10n/generated/app_localizations.dart';
+import 'wanted_search.dart' show SearchBatch;
+
+WantedControls? wantedControls(ActiveInstance instance) =>
+    switch (instance.capability(CapabilityKind.wanted)) {
+      final WantedControls controls => controls,
+      _ => null,
+    };
+
+List<SearchBatch> monitorable(List<SearchBatch> batches) => [
+  for (final (:instance, :items) in batches)
+    if (wantedControls(instance) != null)
+      (
+        instance: instance,
+        items: [
+          for (final item in items)
+            if (item is Episode) item,
+        ],
+      ),
+];
+
+Future<void> monitorWanted(
+  BuildContext context,
+  WidgetRef ref,
+  List<SearchBatch> batches, {
+  required bool monitored,
+  required void Function(String instanceId) onRefresh,
+  VoidCallback? onSent,
+}) async {
+  final strings = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final log = ref.read(appServicesProvider).log;
+  final asked = [
+    for (final batch in monitorable(batches))
+      if (batch.items.isNotEmpty) batch,
+  ];
+  final count = asked.fold<int>(0, (sum, batch) => sum + batch.items.length);
+  if (count == 0) return;
+
+  final confirmed = await showConfirmDialog(
+    context,
+    title: monitored
+        ? strings.wantedMonitorTitle(count)
+        : strings.wantedUnmonitorTitle(count),
+    target: [
+      for (final (:instance, :items) in asked)
+        strings.wantedItemsOn(items.length, instance.instance.name),
+    ].join('\n'),
+    consequence: monitored
+        ? strings.wantedMonitorConsequence
+        : strings.wantedUnmonitorConsequence,
+    confirmLabel: monitored
+        ? strings.wantedMonitorConfirm(count)
+        : strings.wantedUnmonitorConfirm(count),
+    destructive: false,
+  );
+  if (!confirmed || !context.mounted) return;
+  onSent?.call();
+
+  final answers = <(SearchBatch, Result<void, ServiceFailure>?)>[];
+  String done(SearchBatch batch) {
+    final name = batch.instance.instance.name;
+    return monitored
+        ? strings.wantedMonitorDone(name, batch.items.length)
+        : strings.wantedUnmonitorDone(name, batch.items.length);
+  }
+
+  String line(SearchBatch batch, Result<void, ServiceFailure>? result) {
+    final name = batch.instance.instance.name;
+    return switch (result) {
+      null => strings.releaseServiceChanged(name),
+      Ok() => done(batch),
+      Err(error: NotFound()) => strings.wantedMonitorFailed(
+        name,
+        UiLocalizations.of(messenger.context).itemGone,
+      ),
+      Err(:final error) => strings.wantedMonitorFailed(
+        name,
+        failureMessage(messenger.context, error),
+      ),
+    };
+  }
+
+  await runAction<void>(
+    context,
+    action: () async {
+      for (final batch in asked) {
+        final controls = wantedControls(batch.instance);
+        if (!batch.instance.isCurrent || controls == null) {
+          answers.add((batch, null));
+          continue;
+        }
+        try {
+          answers.add((
+            batch,
+            await controls.setMonitored([
+              for (final item in batch.items) item.ref,
+            ], monitored),
+          ));
+        } catch (error) {
+          log.log(LogLevel.error, 'Monitoring failed (${error.runtimeType})');
+          answers.add((batch, const Err(OutcomeUnknown())));
+        }
+      }
+      return answers.every((answer) => answer.$2 is Ok)
+          ? const Ok(null)
+          : const Err(Conflict());
+    },
+    acceptedMessage: [for (final batch in asked) done(batch)].join('\n'),
+    describeFailure: (_) =>
+        [for (final (batch, result) in answers) line(batch, result)].join('\n'),
+    onRefresh: () {},
+  );
+  for (final (batch, result) in answers) {
+    final changed = switch (result) {
+      Ok() || Err(error: OutcomeUnknown() || NotFound()) => true,
+      _ => false,
+    };
+    if (changed) onRefresh(batch.instance.instance.id);
+  }
+}

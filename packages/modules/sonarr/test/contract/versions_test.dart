@@ -36,6 +36,16 @@ class VersionServer extends FakeSonarr {
 
   Object? data(String name) => _read(version, name);
 
+  String? searchedAt;
+
+  Map<String, Object?> _withSearchTime(Map<String, Object?> wanted) => {
+    ...wanted,
+    'records': [
+      for (final record in (wanted['records']! as List<Object?>))
+        {...(record! as Map<String, Object?>), 'lastSearchTime': ?searchedAt},
+    ],
+  };
+
   List<Map<String, Object?>> list(String name) =>
       (data(name)! as List<Object?>).cast<Map<String, Object?>>();
 
@@ -135,9 +145,9 @@ class VersionServer extends FakeSonarr {
       case 'history/since':
         return _json(data('history_since'));
       case 'wanted/missing':
-        return _json(data('wanted_missing'));
+        return _json(_withSearchTime(page('wanted_missing')));
       case 'wanted/cutoff':
-        return _json(data('wanted_cutoff'));
+        return _json(_withSearchTime(page('wanted_cutoff')));
       case 'language':
       case 'qualitydefinition':
       case 'blocklist':
@@ -569,6 +579,52 @@ void main() {
 
         final cutoff = await ok(harness.wanted.cutoffUnmet());
         expect(cutoff.items, isEmpty);
+      });
+
+      test('what is wanted, in the order asked for', () async {
+        final wanted = harness.wanted as WantedControls;
+        server.searchedAt = '2026-12-03T05:41:06Z';
+        if (version == '5.0.0.3041') {
+          expect(
+            server.list('episode_5').map((e) => e['lastSearchTime']),
+            contains(server.searchedAt),
+          );
+        }
+
+        final missing = await ok(
+          wanted.missingBy(
+            const WantedQuery(
+              sort: WantedSort.lastSearch,
+              ascending: true,
+              monitored: false,
+            ),
+          ),
+        );
+
+        final asked = server.requests.singleWhere(
+          (r) => r.path == 'api/v3/wanted/missing',
+        );
+        expect(asked.query['sortKey'], ['episodes.lastSearchTime']);
+        expect(asked.query['sortDirection'], ['ascending']);
+        expect(asked.query['monitored'], ['false']);
+        expect(missing.items, hasLength(3));
+        expect(
+          missing.items.cast<Episode>().map((e) => e.lastSearchTime),
+          everyElement(DateTime.utc(2026, 12, 3, 5, 41, 6)),
+        );
+      });
+
+      test('an episode never searched for has no last search', () async {
+        final missing = await ok(harness.wanted.missing());
+
+        expect(
+          server.page('wanted_missing').toString(),
+          isNot(contains('lastSearchTime')),
+        );
+        expect(
+          missing.items.cast<Episode>().map((e) => e.lastSearchTime),
+          everyElement(isNull),
+        );
       });
 
       test('health and disk space', () async {

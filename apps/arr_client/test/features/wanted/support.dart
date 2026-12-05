@@ -35,6 +35,16 @@ class FakeServer {
   );
 
   Completer<void>? sending;
+
+  bool controlled = false;
+
+  final queries = <WantedQuery>[];
+
+  final monitoring = <String>[];
+
+  Result<void, ServiceFailure> monitorAnswer = const Ok(null);
+
+  Completer<void>? changing;
 }
 
 class _Wanted implements WantedProvider {
@@ -71,6 +81,38 @@ class _Wanted implements WantedProvider {
       _page(server.cutoff, page);
 }
 
+class _ControlledWanted extends _Wanted implements WantedControls {
+  _ControlledWanted(super.server);
+
+  @override
+  ServiceResult<ResultPage<LibraryItem>> missingBy(
+    WantedQuery query, {
+    int page = 1,
+  }) {
+    server.queries.add(query);
+    return missing(page: page);
+  }
+
+  @override
+  ServiceResult<ResultPage<LibraryItem>> cutoffUnmetBy(
+    WantedQuery query, {
+    int page = 1,
+  }) {
+    server.queries.add(query);
+    return cutoffUnmet(page: page);
+  }
+
+  @override
+  ServiceResult<void> setMonitored(List<ItemRef> items, bool monitored) async {
+    server.monitoring.add(
+      '${monitored ? 'monitor' : 'unmonitor'} '
+      '${[for (final item in items) item.remoteId].join(',')}',
+    );
+    await server.changing?.future;
+    return server.monitorAnswer;
+  }
+}
+
 class _Commands implements CommandProvider {
   _Commands(this.server);
 
@@ -103,7 +145,8 @@ class _WantedModule extends FakeModule {
   T? capability<T extends Capability>(InstanceContext context) {
     final server = servers.putIfAbsent(context.instance.name, FakeServer.new);
     final Capability? found = switch (T) {
-      const (WantedProvider) => _Wanted(server),
+      const (WantedProvider) =>
+        server.controlled ? _ControlledWanted(server) : _Wanted(server),
       const (CommandProvider) => _Commands(server),
       _ => null,
     };
@@ -162,31 +205,48 @@ class WantedHarness {
     SeriesType seriesType = SeriesType.standard,
     int? absolute,
     DateTime? airDay,
+    String? series,
+    DateTime? lastSearchTime,
+    String? cutoff,
+    ItemState state = ItemState.missing,
+    String? quality,
+    bool monitored = true,
   }) => Episode(
     ref: ItemRef(instanceId: ids[name]!, kind: MediaKind.episode, remoteId: id),
     title: title,
     sortTitle: '$id',
-    parentTitle: 'The Show',
+    parentTitle: series ?? 'The Show',
     parent: ItemRef(
       instanceId: ids[name]!,
       kind: MediaKind.series,
       remoteId: 9,
     ),
-    monitored: true,
-    state: ItemState.missing,
+    monitored: monitored,
+    state: state,
     seasonNumber: 1,
     episodeNumber: id,
-    hasFile: false,
     airDateUtc: DateTime.utc(2026, 3, 4, 12),
     seriesType: seriesType,
     absoluteEpisodeNumber: absolute,
     airDay: airDay,
+    lastSearchTime: lastSearchTime,
+    qualityCutoff: cutoff,
+    hasFile: quality != null,
+    file: quality == null
+        ? null
+        : MediaFile(
+            id: id,
+            path: '/tv/$id.mkv',
+            size: 1,
+            quality: Quality(id: 1, name: quality),
+          ),
   );
 
   Future<void> pump(
     WidgetTester tester, {
     double textScale = 1,
     bool settle = true,
+    bool trueBlack = false,
   }) async {
     final router = GoRouter(
       routes: [
@@ -200,7 +260,7 @@ class WantedHarness {
         retry: (_, _) => null,
         child: MaterialApp.router(
           theme: ArrTheme.light(),
-          darkTheme: ArrTheme.dark(),
+          darkTheme: ArrTheme.dark(trueBlack: trueBlack),
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(

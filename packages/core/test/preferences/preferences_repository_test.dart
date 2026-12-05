@@ -459,4 +459,84 @@ void main() {
       expect(await repository.calendarView('copy'), 'week');
     });
   });
+
+  group('wanted lists', () {
+    openInMemory();
+
+    test('are in the default order until another is chosen', () async {
+      await addProfile('home');
+
+      expect(await repository.wantedQuery('home'), const WantedQuery());
+      expect(const WantedQuery().sort, WantedSort.airDate);
+      expect(const WantedQuery().ascending, isFalse);
+      expect(const WantedQuery().monitored, isTrue);
+    });
+
+    test('are left in the order of each profile', () async {
+      await addProfile('home');
+      await addProfile('work');
+      const query = WantedQuery(
+        sort: WantedSort.lastSearch,
+        ascending: true,
+        monitored: false,
+      );
+
+      await repository.saveWantedQuery('home', query);
+      await repository.saveWantedQuery(
+        'work',
+        const WantedQuery(sort: WantedSort.series, ascending: true),
+      );
+
+      expect(await repository.wantedQuery('home'), query);
+      expect(
+        await repository.wantedQuery('work'),
+        const WantedQuery(sort: WantedSort.series, ascending: true),
+      );
+    });
+
+    test('are copied with the views of a profile, and go with it', () async {
+      await addProfile('home');
+      await addProfile('copy');
+      const query = WantedQuery(sort: WantedSort.series, monitored: false);
+      await repository.saveWantedQuery('home', query);
+
+      await repository.copyViews(
+        fromProfileId: 'home',
+        toProfileId: 'copy',
+        instanceIds: const {},
+      );
+
+      expect(await repository.wantedQuery('copy'), query);
+      await (database.delete(
+        database.profiles,
+      )..where((row) => row.id.equals('copy'))).go();
+      expect(await repository.wantedQuery('copy'), const WantedQuery());
+    });
+
+    test('use the default for an order that is not known any more', () async {
+      await addProfile('home');
+      await repository.saveWantedQuery('home', const WantedQuery());
+      await (database.update(database.viewPreferences)
+            ..where((row) => row.profileId.equals('home')))
+          .write(const ViewPreferencesCompanion(sort: Value('{"field":"x"}')));
+
+      expect((await repository.wantedQuery('home')).sort, WantedSort.airDate);
+    });
+
+    test('do not disturb the views of the libraries', () async {
+      await addProfile('home');
+      const own = LibraryView(sort: LibrarySort(field: 'added'));
+      await repository.saveView('home', MediaKind.series, own);
+      await repository.saveWantedQuery(
+        'home',
+        const WantedQuery(monitored: false),
+      );
+
+      expect(await repository.view('home', MediaKind.series), own);
+      expect(
+        await repository.view('home', MediaKind.movie),
+        const LibraryView(),
+      );
+    });
+  });
 }

@@ -13,29 +13,37 @@ final class ServarrWanted implements WantedProvider {
   final Map<String, List<String>> _query;
 
   @override
-  ServiceResult<ResultPage<LibraryItem>> missing({int page = 1}) =>
-      _list('wanted/missing', page);
+  ServiceResult<ResultPage<LibraryItem>> missing({
+    int page = 1,
+    Map<String, List<String>> query = const {},
+  }) => _list('wanted/missing', page, query);
 
   @override
-  ServiceResult<ResultPage<LibraryItem>> cutoffUnmet({int page = 1}) =>
-      _list('wanted/cutoff', page);
+  ServiceResult<ResultPage<LibraryItem>> cutoffUnmet({
+    int page = 1,
+    Map<String, List<String>> query = const {},
+  }) => _list('wanted/cutoff', page, query);
 
-  ServiceResult<ResultPage<LibraryItem>> _list(String path, int page) =>
-      _client.read(
-        path,
-        (json) {
-          final answer = readPage(json, _item);
-          return ResultPage(
-            items: answer.records,
-            page: page,
-            hasMore: page * answer.pageSize < answer.totalRecords,
-          );
-        },
-        query: {
-          ..._query,
-          'page': ['$page'],
-          'pageSize': ['$_pageSize'],
-          'monitored': ['true'],
-        },
+  ServiceResult<ResultPage<LibraryItem>> _list(
+    String path,
+    int page,
+    Map<String, List<String>> extra,
+  ) => _client.read(
+    path,
+    (json) {
+      final answer = readPage(json, _item);
+      return ResultPage(
+        items: answer.records,
+        page: page,
+        hasMore: page * answer.pageSize < answer.totalRecords,
       );
+    },
+    query: {
+      ..._query,
+      'page': ['$page'],
+      'pageSize': ['$_pageSize'],
+      'monitored': ['true'],
+      ...extra,
+    },
+  );
 }

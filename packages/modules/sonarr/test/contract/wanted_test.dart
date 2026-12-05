@@ -60,8 +60,82 @@ void main() {
         expect(server.requests.map((r) => r.path).toSet(), {
           'api/v3/${list.path}',
           'api/v3/queue',
+          if (list.state == ItemState.downloaded) 'api/v3/qualityprofile',
         });
         expect(server.writes, isEmpty);
+      });
+
+      for (final sort in WantedSort.values) {
+        for (final ascending in [true, false]) {
+          for (final monitored in [true, false]) {
+            test('is asked for ${sort.name} '
+                '${ascending ? 'ascending' : 'descending'}, '
+                '${monitored ? 'monitored' : 'unmonitored'}', () async {
+              final server = FakeOverview();
+              final wanted = Harness(server: server).wanted as WantedControls;
+              final query = WantedQuery(
+                sort: sort,
+                ascending: ascending,
+                monitored: monitored,
+              );
+
+              await ok(
+                list.path == 'wanted/missing'
+                    ? wanted.missingBy(query)
+                    : wanted.cutoffUnmetBy(query),
+              );
+
+              final request = server.asked(list.path).single;
+              expect(request.query['sortKey'], [
+                switch (sort) {
+                  WantedSort.series => 'series.sortTitle',
+                  WantedSort.airDate => 'episodes.airDateUtc',
+                  WantedSort.lastSearch => 'episodes.lastSearchTime',
+                },
+              ]);
+              expect(request.query['sortDirection'], [
+                ascending ? 'ascending' : 'descending',
+              ]);
+              expect(request.query['monitored'], ['$monitored']);
+              expect(server.writes, isEmpty);
+            });
+          }
+        }
+      }
+
+      test(
+        'says when the server last searched, or that it never did',
+        () async {
+          final server = FakeOverview();
+          final records = _records(server, list);
+          expect(records.first.containsKey('lastSearchTime'), isFalse);
+          records[1]['lastSearchTime'] = '2026-12-03T05:41:06Z';
+
+          final items = (await read(server)).items.cast<Episode>();
+
+          expect(items.first.lastSearchTime, isNull);
+          expect(items[1].lastSearchTime, DateTime.utc(2026, 12, 3, 5, 41, 6));
+        },
+      );
+
+      test('reads a last search time that has an offset as UTC', () async {
+        final server = FakeOverview();
+        _records(server, list).first['lastSearchTime'] =
+            '2026-12-03T18:41:06+13:00';
+
+        final item = (await read(server)).items.first as Episode;
+
+        expect(item.lastSearchTime, DateTime.utc(2026, 12, 3, 5, 41, 6));
+        expect(item.lastSearchTime!.isUtc, isTrue);
+      });
+
+      test('takes a last search time it cannot read for never', () async {
+        final server = FakeOverview();
+        _records(server, list).first['lastSearchTime'] = 'yesterday';
+
+        final item = (await read(server)).items.first as Episode;
+
+        expect(item.lastSearchTime, isNull);
       });
 
       test('marks a queued episode as downloading', () async {
@@ -234,4 +308,61 @@ void main() {
       });
     });
   }
+
+  group('cutoff unmet, with what the cutoff is', () {
+    test('names the quality the profile stops at', () async {
+      final server = FakeOverview();
+
+      final page = await ok(Harness(server: server).wanted.cutoffUnmet());
+
+      expect(
+        page.items.cast<Episode>().map((e) => e.qualityCutoff),
+        everyElement('Bluray-1080p'),
+      );
+      expect(server.asked('qualityprofile'), hasLength(1));
+    });
+
+    test(
+      'leaves the cutoff out, and the list whole, if the profiles fail',
+      () async {
+        final server = FakeOverview()..breaks('qualityprofile');
+
+        final page = await ok(Harness(server: server).wanted.cutoffUnmet());
+
+        expect(page.items, hasLength(5));
+        expect(page.items.cast<Episode>().map((e) => e.qualityCutoff), [
+          null,
+          null,
+          null,
+          null,
+          null,
+        ]);
+      },
+    );
+
+    test(
+      'leaves the cutoff out for a series whose profile is unknown',
+      () async {
+        final server = FakeOverview();
+        final record = server.cutoff.first;
+        record['series'] = {
+          ...record['series']! as Map<String, Object?>,
+          'qualityProfileId': 99,
+        };
+
+        final page = await ok(Harness(server: server).wanted.cutoffUnmet());
+
+        expect((page.items.first as Episode).qualityCutoff, isNull);
+        expect((page.items[1] as Episode).qualityCutoff, 'Bluray-1080p');
+      },
+    );
+
+    test('the missing list does not ask for the profiles', () async {
+      final server = FakeOverview();
+
+      await ok(Harness(server: server).wanted.missing());
+
+      expect(server.asked('qualityprofile'), isEmpty);
+    });
+  });
 }

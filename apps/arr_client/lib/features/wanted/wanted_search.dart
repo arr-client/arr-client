@@ -106,6 +106,7 @@ Future<void> searchAllWanted(
   ActiveInstance instance,
   WantedKind kind, {
   required void Function(String instanceId) onRefresh,
+  WantedQuery query = const WantedQuery(),
 }) async {
   final strings = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
@@ -121,7 +122,8 @@ Future<void> searchAllWanted(
     final result = await showDialog<Result<WantedPages, ServiceFailure>>(
       context: context,
       barrierDismissible: false,
-      builder: (context) => _ReadingAll(instance: instance, kind: kind),
+      builder: (context) =>
+          _ReadingAll(instance: instance, kind: kind, query: query),
     );
     if (!instance.isCurrent) return say(strings.releaseServiceChanged(name));
     if (!context.mounted) return;
@@ -274,10 +276,16 @@ Future<void> _send(
 }
 
 class _ReadingAll extends ConsumerStatefulWidget {
-  const _ReadingAll({required this.instance, required this.kind});
+  const _ReadingAll({
+    required this.instance,
+    required this.kind,
+    required this.query,
+  });
 
   final ActiveInstance instance;
   final WantedKind kind;
+
+  final WantedQuery query;
 
   @override
   ConsumerState<_ReadingAll> createState() => _ReadingAllState();
@@ -304,6 +312,7 @@ class _ReadingAllState extends ConsumerState<_ReadingAll> {
         : await readWantedPages(
             provider,
             widget.kind,
+            query: widget.query,
             log: log,
             proceed: () => mounted && instance.isCurrent,
             onPage: (found) {
