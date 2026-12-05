@@ -20,6 +20,7 @@ did not choose included, and may delete the download folder past the recycle bin
 
 - [Getting started](Getting-started): add a service, profiles, HTTP and HTTPS, certificates
 - [Finding and adding titles](Finding-and-adding-titles)
+- [The calendar](Calendar)
 - [The queue and downloads](Queue-and-downloads), including manual import
 - [History and blocklist](History-and-blocklist)
 - [Requests](Requests) (Seerr)

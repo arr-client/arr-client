@@ -19,11 +19,14 @@ final class RadarrCalendarAdapter implements CalendarProvider {
   final String _instanceId;
 
   @override
-  ServiceResult<List<CalendarEvent>> events(DateTime from, DateTime to) async =>
-      switch (await queuedMovies(_api)) {
-        Ok(:final value) => await _calendar(queued: value).events(from, to),
-        Err(:final error) => Err(error),
-      };
+  ServiceResult<List<CalendarEvent>> events(
+    DateTime from,
+    DateTime to, {
+    bool unmonitored = false,
+  }) async => switch (await queuedMovies(_api)) {
+    Ok(:final value) => await _calendar(queued: value).events(from, to),
+    Err(:final error) => Err(error),
+  };
 
   @override
   ServiceResult<List<ImportedItem>> recentlyAdded() =>

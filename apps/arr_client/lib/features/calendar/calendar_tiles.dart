@@ -12,8 +12,11 @@ import '../../app/navigation/locations.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../artwork/row_thumbnail.dart';
+import 'calendar_look.dart';
+import 'calendar_options_data.dart';
 import 'merge.dart';
 import 'service_answer.dart';
+import 'today.dart';
 
 class ReleaseTile extends ConsumerWidget {
   const ReleaseTile({
@@ -28,14 +31,38 @@ class ReleaseTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final strings = AppLocalizations.of(context);
     final event = release.event;
-    final details = [
-      if (event.dateKind == CalendarDateKind.airDate)
-        formatTime(context, event.date),
-      ?releaseKindLabel(strings, event.dateKind),
-      if (showService) release.service,
-    ].join(' · ');
+    if (event.slot == null) return _PlainTile(release, showService);
+    final now = ref.watch(nowProvider);
+    return release.members.length > 1
+        ? _CollapsedTile(release, showService: showService, now: now)
+        : _EpisodeTile(release, showService: showService, now: now);
+  }
+}
+
+String _details(
+  BuildContext context,
+  CalendarEvent event,
+  String service,
+  bool showService,
+) => [
+  if (event.dateKind == CalendarDateKind.airDate)
+    formatTime(context, event.date),
+  ?releaseKindLabel(AppLocalizations.of(context), event.dateKind),
+  if (showService) service,
+].join(' · ');
+
+class _PlainTile extends ConsumerWidget {
+  const _PlainTile(this.release, this.showService);
+
+  final DatedRelease release;
+
+  final bool showService;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final event = release.event;
+    final details = _details(context, event, release.service, showService);
     return StateAccent(
       state: event.state,
       child: ListTile(
@@ -60,6 +87,176 @@ class ReleaseTile extends ConsumerWidget {
         ),
         onTap: () => openItem(context, ref, event.itemRef, event.title),
       ),
+    );
+  }
+}
+
+class _EpisodeTile extends ConsumerWidget {
+  const _EpisodeTile(
+    this.release, {
+    required this.showService,
+    required this.now,
+  });
+
+  final DatedRelease release;
+
+  final bool showService;
+
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final options = ref.watch(calendarOptionsProvider);
+    final event = release.event;
+    final status = event.status(now)!;
+    final details = _details(context, event, release.service, showService);
+    final markers = orderedMarkers(event.slot!.markers);
+    final title = options.showEpisodeInformation
+        ? event.title
+        : event.groupTitle ?? event.title;
+    return StateAccent.toned(
+      tone: status.tone(context),
+      child: ListTile(
+        tileColor: status.tone(context).container,
+        leading: EpisodeThumbnail(
+          instanceId: event.itemRef.instanceId,
+          images: event.images,
+          title: event.title,
+        ),
+        title: Text(title),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (details.isNotEmpty) Text(details),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Wrap(
+                spacing: 4,
+                runSpacing: 4,
+                children: [
+                  StatusChip(status),
+                  for (final marker in markers) MarkerChip(marker),
+                ],
+              ),
+            ),
+          ],
+        ),
+        onTap: () => openItem(context, ref, event.itemRef, event.title),
+      ),
+    );
+  }
+}
+
+const _urgency = [
+  CalendarStatus.missing,
+  CalendarStatus.onAir,
+  CalendarStatus.downloading,
+  CalendarStatus.unaired,
+  CalendarStatus.unmonitored,
+  CalendarStatus.downloaded,
+];
+
+Map<CalendarStatus, int> statusCounts(
+  Iterable<CalendarEvent> events,
+  DateTime now,
+) {
+  final counts = <CalendarStatus, int>{};
+  for (final event in events) {
+    if (event.status(now) case final status?) {
+      counts.update(status, (count) => count + 1, ifAbsent: () => 1);
+    }
+  }
+  return {for (final status in _urgency) status: ?counts[status]};
+}
+
+class _CollapsedTile extends ConsumerStatefulWidget {
+  const _CollapsedTile(
+    this.release, {
+    required this.showService,
+    required this.now,
+  });
+
+  final DatedRelease release;
+
+  final bool showService;
+
+  final DateTime now;
+
+  @override
+  ConsumerState<_CollapsedTile> createState() => _CollapsedTileState();
+}
+
+class _CollapsedTileState extends ConsumerState<_CollapsedTile> {
+  var _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final release = widget.release;
+    final event = release.event;
+    final counts = statusCounts(release.members, widget.now);
+    final urgent = counts.keys.first;
+    final markers = orderedMarkers({
+      for (final member in release.members) ...member.slot!.markers,
+    });
+    final details = _details(
+      context,
+      event,
+      release.service,
+      widget.showService,
+    );
+    final count = strings.calendarEpisodeCount(release.members.length);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        StateAccent.toned(
+          tone: urgent.tone(context),
+          child: Semantics(
+            onTapHint: _open
+                ? strings.calendarCollapsedHide
+                : strings.calendarCollapsedShow,
+            child: ListTile(
+              tileColor: urgent.tone(context).container,
+              leading: EpisodeThumbnail(
+                instanceId: event.itemRef.instanceId,
+                images: event.images,
+                title: event.groupTitle ?? event.title,
+              ),
+              title: Text(event.groupTitle ?? event.title),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text([count, if (details.isNotEmpty) details].join(' · ')),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Wrap(
+                      spacing: 4,
+                      runSpacing: 4,
+                      children: [
+                        for (final MapEntry(:key, :value) in counts.entries)
+                          StatusChip(key, count: value),
+                        for (final marker in markers) MarkerChip(marker),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              trailing: Icon(_open ? Icons.expand_less : Icons.expand_more),
+              onTap: () => setState(() => _open = !_open),
+            ),
+          ),
+        ),
+        if (_open)
+          for (final member in release.members)
+            ReleaseTile(
+              release: (
+                event: member,
+                service: release.service,
+                members: [member],
+              ),
+              showService: widget.showService,
+            ),
+      ],
     );
   }
 }

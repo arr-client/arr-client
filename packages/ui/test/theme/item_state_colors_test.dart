@@ -41,6 +41,72 @@ void main() {
     }
   }
 
+  for (final theme in [ArrTheme.light(), ArrTheme.dark()]) {
+    final tone = theme.extension<ItemStateColors>()!.onAir;
+    final scheme = theme.colorScheme;
+    final reason = 'on air in the ${theme.brightness} theme';
+
+    test('text of $reason has 4.5:1', () {
+      expect(
+        _ratio(tone.onContainer, tone.container),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(_ratio(tone.accent, tone.container), greaterThanOrEqualTo(4.5));
+      expect(
+        _ratio(scheme.onSurface, tone.container),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        _ratio(scheme.onSurfaceVariant, tone.container),
+        greaterThanOrEqualTo(4.5),
+      );
+    });
+
+    test('the bar of $reason has 3:1 on the page', () {
+      expect(_ratio(tone.accent, scheme.surface), greaterThanOrEqualTo(3));
+    });
+
+    test('the bar of $reason differs from every state', () {
+      final colors = theme.extension<ItemStateColors>()!;
+      for (final state in ItemState.values) {
+        expect(colors.of(state).accent, isNot(tone.accent), reason: '$state');
+        expect(colors.of(state).container, isNot(tone.container));
+      }
+    });
+  }
+
+  testWidgets('a bar and a chip take the colours of a tone and its words', (
+    tester,
+  ) async {
+    final tone = ItemStateColors.light.onAir;
+    await tester.pumpWidget(
+      testApp(
+        StateAccent.toned(
+          tone: tone,
+          child: StateChip(tone: tone, icon: Icons.live_tv, text: 'On air'),
+        ),
+      ),
+    );
+
+    expect(find.text('On air'), findsOneWidget);
+    expect(find.byIcon(Icons.live_tv), findsOneWidget);
+    final box = tester.widget<DecoratedBox>(
+      find
+          .descendant(
+            of: find.byType(StateChip),
+            matching: find.byType(DecoratedBox),
+          )
+          .first,
+    );
+    expect((box.decoration as BoxDecoration).color, tone.container);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is ColoredBox && widget.color == tone.accent,
+      ),
+      findsOneWidget,
+    );
+  });
+
   test('missing is red, downloading purple and downloaded green', () {
     const colors = ItemStateColors.light;
     expect(colors.missing.accent.r, greaterThan(colors.missing.accent.b));

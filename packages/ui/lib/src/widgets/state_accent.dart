@@ -4,9 +4,21 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/item_state_colors.dart';
 
 class StateAccent extends StatelessWidget {
-  const StateAccent({required this.state, required this.child, super.key});
+  const StateAccent({
+    required ItemState this.state,
+    required this.child,
+    super.key,
+  }) : tone = null;
 
-  final ItemState state;
+  const StateAccent.toned({
+    required StateTone this.tone,
+    required this.child,
+    super.key,
+  }) : state = null;
+
+  final ItemState? state;
+
+  final StateTone? tone;
 
   final Widget child;
 
@@ -17,7 +29,8 @@ class StateAccent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = ItemStateColors.ofContext(context).of(state).accent;
+    final accent =
+        tone?.accent ?? ItemStateColors.ofContext(context).of(state!).accent;
     return Stack(
       fit: StackFit.passthrough,
       children: [

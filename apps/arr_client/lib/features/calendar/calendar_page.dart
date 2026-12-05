@@ -1,13 +1,17 @@
 import 'dart:async';
 
+import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
 import 'calendar_data.dart';
+import 'calendar_options_data.dart';
 import 'calendar_tiles.dart';
+import 'merge.dart';
 import 'service_answer.dart';
+import 'today.dart';
 
 class CalendarPage<T> extends ConsumerWidget {
   const CalendarPage({
@@ -47,6 +51,8 @@ class CalendarPage<T> extends ConsumerWidget {
     final content = CalendarContent<T>(
       shown,
       several: (answers?.length ?? 0) > 1,
+      options: ref.watch(calendarOptionsProvider),
+      now: ref.watch(nowProvider),
     );
 
     final rows = <Widget>[
@@ -103,11 +109,23 @@ class CalendarPage<T> extends ConsumerWidget {
 }
 
 final class CalendarContent<T> {
-  const CalendarContent(this.answers, {required this.several});
+  const CalendarContent(
+    this.answers, {
+    required this.several,
+    required this.options,
+    required this.now,
+  });
 
   final ServiceAnswers<T> answers;
 
   final bool several;
+
+  final CalendarOptions options;
+
+  final DateTime now;
+
+  List<DatedRelease> listed(List<DatedRelease> day) =>
+      options.collapse ? collapsedReleases(day) : day;
 
   bool get isReading => answers.any((answer) => answer.loading);
 

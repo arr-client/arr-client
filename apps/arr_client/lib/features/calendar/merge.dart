@@ -5,23 +5,70 @@ import 'package:core/core.dart';
 import 'service_answer.dart';
 import 'today.dart';
 
-typedef DatedRelease = ({CalendarEvent event, String service});
+typedef DatedRelease = ({
+  CalendarEvent event,
+  String service,
+  List<CalendarEvent> members,
+});
 
 typedef DatedImport = ({ImportedItem item, String service});
 
 Map<DateTime, List<DatedRelease>> releasesByDay(
-  ServiceAnswers<CalendarEvent> answers,
-) {
+  ServiceAnswers<CalendarEvent> answers, {
+  CalendarOptions options = const CalendarOptions(),
+}) {
   final releases = _ordered<CalendarEvent, DatedRelease>(
     answers,
-    (event, service) => (event: event, service: service),
+    (event, service) => (event: event, service: service, members: [event]),
     (a, b) => a.event.date.compareTo(b.event.date),
-  );
+  ).where((release) => shownWith(options, release.event)).toList();
   final days = <DateTime, List<DatedRelease>>{};
   for (final release in releases) {
     (days[dayOf(release.event.date)] ??= []).add(release);
   }
   return days;
+}
+
+bool shownWith(CalendarOptions options, CalendarEvent event) {
+  final slot = event.slot;
+  if (slot == null) return true;
+  if (options.premieresOnly && !slot.isPremiere) return false;
+  final chosen = {
+    for (final id in options.tags)
+      if (id.instanceId == event.itemRef.instanceId) id.optionId,
+  };
+  if (chosen.isNotEmpty && !slot.tagIds.any(chosen.contains)) return false;
+  return true;
+}
+
+List<DatedRelease> collapsedReleases(List<DatedRelease> day) {
+  final firsts = <(String, Object), int>{};
+  final result = <DatedRelease>[];
+  for (final release in day) {
+    final event = release.event;
+    final slot = event.slot;
+    if (slot == null) {
+      result.add(release);
+      continue;
+    }
+    final key = (
+      event.itemRef.instanceId,
+      slot.seriesId ?? event.groupTitle ?? event.title,
+    );
+    final at = firsts[key];
+    if (at == null) {
+      firsts[key] = result.length;
+      result.add(release);
+    } else {
+      final first = result[at];
+      result[at] = (
+        event: first.event,
+        service: first.service,
+        members: [...first.members, event],
+      );
+    }
+  }
+  return result;
 }
 
 List<DatedImport> importsNewestFirst(ServiceAnswers<ImportedItem> answers) =>

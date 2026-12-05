@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'calendar_options_data.dart';
 import 'service_answer.dart';
 import 'service_read_notifier.dart';
 import 'today.dart';
@@ -64,12 +65,20 @@ class _AgendaNotifier extends CalendarReadNotifier<CalendarEvent> {
   @override
   ServiceAnswers<CalendarEvent>? build() {
     ref.listen(agendaDaysProvider, (_, _) => unawaited(reload()));
+    ref.listen(
+      calendarOptionsProvider.select((options) => options.showUnmonitored),
+      (_, _) => unawaited(reload()),
+    );
     return super.build();
   }
 
   @override
   ServiceResult<List<CalendarEvent>> read(CalendarProvider provider) =>
-      provider.events(from, addDays(from, ref.read(agendaDaysProvider)));
+      provider.events(
+        from,
+        addDays(from, ref.read(agendaDaysProvider)),
+        unmonitored: ref.read(calendarOptionsProvider).showUnmonitored,
+      );
 }
 
 class _EventsNotifier extends CalendarReadNotifier<CalendarEvent> {
@@ -78,8 +87,21 @@ class _EventsNotifier extends CalendarReadNotifier<CalendarEvent> {
   final DateRange range;
 
   @override
+  ServiceAnswers<CalendarEvent>? build() {
+    ref.listen(
+      calendarOptionsProvider.select((options) => options.showUnmonitored),
+      (_, _) => unawaited(reload()),
+    );
+    return super.build();
+  }
+
+  @override
   ServiceResult<List<CalendarEvent>> read(CalendarProvider provider) =>
-      provider.events(range.from, range.to);
+      provider.events(
+        range.from,
+        range.to,
+        unmonitored: ref.read(calendarOptionsProvider).showUnmonitored,
+      );
 }
 
 class _ImportsNotifier extends CalendarReadNotifier<ImportedItem> {

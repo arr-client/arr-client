@@ -90,11 +90,15 @@ class WeekView extends StatelessWidget {
       onHiddenChanged: onHiddenChanged,
       leading: [header],
       builder: (content) {
-        final byDay = releasesByDay(content.answers);
+        final byDay = releasesByDay(content.answers, options: content.options);
         final rows = guideRows(byDay, range.from);
         return [
           CalendarSummary(
-            total: statsOfRange(statsByDay(byDay), range.from, range.to),
+            total: statsOfRange(
+              statsByDay(byDay, now: content.now),
+              range.from,
+              range.to,
+            ),
           ),
           if (rows.isEmpty)
             CalendarNote(
@@ -108,6 +112,7 @@ class WeekView extends StatelessWidget {
               today: today,
               rows: rows,
               showService: content.several,
+              collapse: content.options.collapse,
             ),
         ];
       },

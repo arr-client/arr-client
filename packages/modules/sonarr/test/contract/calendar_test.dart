@@ -49,6 +49,229 @@ void main() {
     expect(request.query['end']!.single, endsWith('Z'));
   });
 
+  test(
+    'asks for the files, and for unmonitored episodes only when told',
+    () async {
+      final server = FakeOverview();
+
+      await _events(server);
+      await ok(
+        Harness(server: server).calendar.events(_from, _to, unmonitored: true),
+      );
+
+      final requests = server.asked('calendar');
+      expect(requests.first.query['includeEpisodeFile'], ['true']);
+      expect(requests.first.query.containsKey('unmonitored'), isFalse);
+      expect(requests.last.query['unmonitored'], ['true']);
+      expect(server.writes, isEmpty);
+    },
+  );
+
+  group('the slot of an episode', () {
+    Future<EpisodeSlot> read(
+      Map<String, Object?> changes, {
+      Map<String, Object?> series = const {},
+    }) async {
+      final record = _episode(changes);
+      record['series'] = {
+        ...record['series']! as Map<String, Object?>,
+        ...series,
+      };
+      final events = await ok(
+        Harness(server: _serving([record])).calendar
+            .events(_from, _to, unmonitored: true),
+      );
+      return events.single.slot!;
+    }
+
+    test('reads the recorded episodes as the server says', () async {
+      final events = await _events(FakeOverview());
+
+      final slots = {for (final e in events) e.itemRef.remoteId: e.slot!};
+      expect(slots[40]!.hasFile, isTrue);
+      expect(slots[40]!.runtime, const Duration(minutes: 24));
+      expect(slots[40]!.markers, {CalendarMarker.seasonPremiere});
+      expect(slots[47]!.hasFile, isFalse);
+      expect(slots[47]!.monitored, isTrue);
+      expect(slots[47]!.markers, {CalendarMarker.seriesFinale});
+      expect(slots[82]!.runtime, const Duration(minutes: 47));
+      expect(slots[82]!.markers, isEmpty);
+      expect(slots[82]!.daily, isFalse);
+      expect(slots.values.every((slot) => !slot.downloading), isTrue);
+    });
+
+    test('a queued episode is downloading', () async {
+      final server = _serving([_episode({})])..enqueue(82);
+
+      expect((await _events(server)).single.slot!.downloading, isTrue);
+    });
+
+    test('a grabbed episode is downloading', () async {
+      expect((await read({'grabbed': true})).downloading, isTrue);
+    });
+
+    test('an unmonitored series is unmonitored in each episode', () async {
+      expect((await read({}, series: {'monitored': false})).monitored, isFalse);
+      expect((await read({'monitored': false})).monitored, isFalse);
+      expect((await read({})).monitored, isTrue);
+    });
+
+    test('takes the runtime of the series when the episode has none', () async {
+      final record = _episode({})..remove('runtime');
+      record['series'] = {
+        ...record['series']! as Map<String, Object?>,
+        'runtime': 31,
+      };
+
+      expect(
+        (await _events(_serving([record]))).single.slot!.runtime,
+        const Duration(minutes: 31),
+      );
+    });
+
+    test('reads the tags of the series', () async {
+      expect(
+        (await read(
+          {},
+          series: {
+            'tags': [3, 5],
+          },
+        )).tagIds,
+        {3, 5},
+      );
+      expect((await read({}, series: {'tags': <int>[]})).tagIds, isEmpty);
+    });
+
+    test('a daily series is told', () async {
+      expect((await read({}, series: {'seriesType': 'daily'})).daily, isTrue);
+    });
+
+    for (final (name, changes, expected) in [
+      (
+        'the first episode of the first season is the premiere of the series',
+        {'seasonNumber': 1, 'episodeNumber': 1},
+        {CalendarMarker.seriesPremiere},
+      ),
+      (
+        'the first episode of a later season is a season premiere',
+        {'seasonNumber': 3, 'episodeNumber': 1},
+        {CalendarMarker.seasonPremiere},
+      ),
+      (
+        'the first special is not a premiere',
+        {'seasonNumber': 0, 'episodeNumber': 1},
+        {CalendarMarker.special},
+      ),
+      (
+        'episode zero is a special',
+        {'seasonNumber': 2, 'episodeNumber': 0},
+        {CalendarMarker.special},
+      ),
+      (
+        'a midseason finale',
+        {'finaleType': 'midseason'},
+        {CalendarMarker.midseasonFinale},
+      ),
+      (
+        'a season finale',
+        {'finaleType': 'season'},
+        {CalendarMarker.seasonFinale},
+      ),
+      (
+        'a series finale',
+        {'finaleType': 'series'},
+        {CalendarMarker.seriesFinale},
+      ),
+      (
+        'a finale of a kind it does not know',
+        {'finaleType': 'someday'},
+        <CalendarMarker>{},
+      ),
+      (
+        'a file below the cutoff',
+        {
+          'hasFile': true,
+          'episodeFile': {'qualityCutoffNotMet': true},
+        },
+        {CalendarMarker.cutoffNotMet},
+      ),
+      (
+        'a file that meets the cutoff',
+        {
+          'hasFile': true,
+          'episodeFile': {'qualityCutoffNotMet': false},
+        },
+        <CalendarMarker>{},
+      ),
+      (
+        'scene numbering that is not verified',
+        {'unverifiedSceneNumbering': true},
+        {CalendarMarker.sceneNumberingNotVerified},
+      ),
+      (
+        'a premiere that is also a finale',
+        {'seasonNumber': 2, 'episodeNumber': 1, 'finaleType': 'season'},
+        {CalendarMarker.seasonPremiere, CalendarMarker.seasonFinale},
+      ),
+    ]) {
+      test('marks $name', () async {
+        expect((await read(changes)).markers, expected);
+      });
+    }
+
+    test('marks an anime episode without an absolute number', () async {
+      final slot = await read(
+        {'unverifiedSceneNumbering': true}..remove('absoluteEpisodeNumber'),
+        series: {'seriesType': 'anime'},
+      );
+
+      expect(slot.markers, {CalendarMarker.missingAbsoluteNumber});
+    });
+
+    test('an anime episode with its number is not marked', () async {
+      final slot = await read(
+        {'absoluteEpisodeNumber': 12},
+        series: {'seriesType': 'anime'},
+      );
+
+      expect(slot.markers, isEmpty);
+    });
+
+    test('an anime special needs no absolute number', () async {
+      final slot = await read(
+        {'seasonNumber': 0, 'episodeNumber': 4}
+          ..remove('absoluteEpisodeNumber'),
+        series: {'seriesType': 'anime'},
+      );
+
+      expect(slot.markers, {CalendarMarker.special});
+    });
+  });
+
+  test('unmonitored episodes come only when asked for', () async {
+    final server = _serving([
+      _episode({}),
+      _episode({'monitored': false}, id: 81),
+    ]);
+
+    final monitored = await _events(server);
+    final every = await ok(
+      Harness(server: server).calendar.events(_from, _to, unmonitored: true),
+    );
+
+    expect(monitored.map((event) => event.itemRef), [episodeRef(82)]);
+    expect(
+      every.map((event) => event.itemRef.remoteId),
+      unorderedEquals([81, 82]),
+    );
+    expect(
+      every
+          .singleWhere((event) => event.itemRef.remoteId == 81)
+          .status(DateTime.utc(2100)),
+      CalendarStatus.unmonitored,
+    );
+  });
+
   test('each episode is an event, a season released at once too', () async {
     final events = await _events(FakeOverview());
 

@@ -25,6 +25,11 @@ the container, and the accent 3:1 on the page, in both themes.
 | Needs attention | orange | `warning_amber` | `#FFDCC2` / `#2E1500` / `#A23F00` | `#5A2A00` / `#FFDCC2` / `#FFB77C` | 13.3 / 5.0, 9.2 / 7.0 |
 | Unreleased | blue-grey | `schedule` | `#D6E4F5` / `#0F1D2A` / `#456179` | `#2A3744` / `#D3E4F8` / `#9FBAD6` | 13.2 / 5.0, 9.4 / 6.1 |
 | Unmonitored | grey | `bookmark_border` | `#E3E3E3` / `#1B1B1B` / `#5F6368` | `#3A3A3A` / `#E3E3E3` / `#A8ABAF` | 13.4 / 4.7, 8.9 / 4.9 |
+| On air now (calendar only) | yellow | `live_tv` | `#FFF0A0` / `#221B00` / `#6B5500` | `#4A4000` / `#FFF0A0` / `#FFD23F` | 14.9 / 6.2, 9.0 / 7.2 |
+
+On air now is not an `ItemState`: it belongs to an episode in the calendar between its air time and the
+end of its runtime (`CalendarStatus`, `packages/core`), so it is a tone of `ItemStateColors` (`onAir`)
+and has no library meaning. It is the "Now" marker of the design direction.
 
 ## Where it is used
 
@@ -35,7 +40,10 @@ the container, and the accent 3:1 on the page, in both themes.
   any of its episodes is, as transfers win for a series), episode rows.
   An unaired episode is Unreleased (blue-grey), an unmonitored one grey.
 - Wanted list, calendar and Home upcoming rows, and imports: by the item's state
-  (imports are Downloaded).
+  (imports are Downloaded). A Sonarr episode in the calendar and on Home has one of Sonarr's six calendar
+  statuses instead (Downloaded, Downloading, Unmonitored, On air now, Missing, Not yet aired), in this
+  order of precedence: a file, a download, not being monitored, the slot, aired without a file, not
+  aired. The legend of the calendar explains them.
 - Queue rows and Home active downloads: one rule with the library rows,
   `QueueEffect` (packages/core): a transfer is Downloading (purple) whatever its
   severity; Needs attention (orange) only for import blocked, failed, failing, or

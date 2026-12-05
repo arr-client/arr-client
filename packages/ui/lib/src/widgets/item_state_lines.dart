@@ -35,8 +35,29 @@ class ItemStateLine extends StatelessWidget {
   final ItemState state;
 
   @override
+  Widget build(BuildContext context) => StateChip(
+    tone: state.tone(context),
+    icon: state.stateIcon,
+    text: state.stateLabel(UiLocalizations.of(context)),
+  );
+}
+
+class StateChip extends StatelessWidget {
+  const StateChip({
+    required this.tone,
+    required this.icon,
+    required this.text,
+    super.key,
+  });
+
+  final StateTone tone;
+
+  final IconData icon;
+
+  final String text;
+
+  @override
   Widget build(BuildContext context) {
-    final tone = state.tone(context);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: tone.container,
@@ -46,11 +67,7 @@ class ItemStateLine extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         child: DefaultTextStyle.merge(
           style: TextStyle(color: tone.onContainer),
-          child: _IconLine(
-            icon: state.stateIcon,
-            color: tone.accent,
-            text: state.stateLabel(UiLocalizations.of(context)),
-          ),
+          child: _IconLine(icon: icon, color: tone.accent, text: text),
         ),
       ),
     );

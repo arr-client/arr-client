@@ -53,3 +53,32 @@ DateTime addDays(DateTime day, int days) {
   final local = day.toLocal();
   return DateTime(local.year, local.month, local.day + days);
 }
+
+final nowProvider = NotifierProvider.autoDispose<NowNotifier, DateTime>(
+  NowNotifier.new,
+);
+
+class NowNotifier extends Notifier<DateTime> {
+  static const _tick = Duration(seconds: 30);
+
+  Timer? _next;
+
+  @override
+  DateTime build() {
+    final lifecycle = AppLifecycleListener(onResume: _update);
+    ref.onDispose(() {
+      lifecycle.dispose();
+      _next?.cancel();
+    });
+    return _read();
+  }
+
+  void _update() => state = _read();
+
+  DateTime _read() {
+    final now = ref.read(clockProvider)().toUtc();
+    _next?.cancel();
+    _next = Timer(_tick, _update);
+    return DateTime.utc(now.year, now.month, now.day, now.hour, now.minute);
+  }
+}
