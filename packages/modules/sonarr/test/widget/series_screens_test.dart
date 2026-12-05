@@ -173,7 +173,7 @@ void main() {
 
     expect(find.text('Season 1, episode 1'), findsNWidgets(2));
     expect(find.text(_title), findsOneWidget);
-    expect(find.text('Downloaded'), findsOneWidget);
+    expect(find.text('Downloaded as HDTV-720p'), findsWidgets);
     expect(
       screens.slots.map((slot) => (slot.name, slot.item, slot.parent)).toSet(),
       {
@@ -320,6 +320,7 @@ void main() {
     final screens = Screens();
     await screens.open(tester, _route(screens, episodeRef(13)));
 
+    await scrollTo(tester, find.widgetWithText(ListTile, _title));
     await tester.tap(find.widgetWithText(ListTile, _title));
     await tester.pumpAndSettle();
 

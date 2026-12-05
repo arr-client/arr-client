@@ -259,7 +259,7 @@ void main() {
 
         expect(find.textContaining('may or may not'), findsOneWidget);
         expect(server.written, ['put episode/monitor']);
-        expect(server.count('get episode'), reads + 1);
+        expect(server.count('get episode'), reads + 2);
         expect(toggle(tester).value, isTrue);
       },
     );
@@ -706,7 +706,7 @@ void main() {
       expect(find.textContaining('may or may not'), findsOneWidget);
       expect(find.text('The file was deleted'), findsNothing);
       expect(server.written, [delete]);
-      expect(server.count('get episode'), reads + 1);
+      expect(server.count('get episode'), reads + 2);
     });
 
     testWidgets('a refusal says why and leaves the file', (tester) async {

@@ -1341,5 +1341,86 @@
   "columnPath": "Relative path",
   "@columnPath": {
     "description": "Choice: show the path of each episode file inside the series folder."
+  },
+  "episodeAired": "Aired {relative}",
+  "@episodeAired": {
+    "description": "How long ago an episode aired, for example Aired 3 days ago.",
+    "placeholders": {
+      "relative": {
+        "type": "String"
+      }
+    }
+  },
+  "episodeAirs": "Airs {relative} at {time}",
+  "@episodeAirs": {
+    "description": "When an episode that has not aired yet airs, for example Airs tomorrow at 21:00.",
+    "placeholders": {
+      "relative": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "episodeNetwork": "Network: {network}",
+  "@episodeNetwork": {
+    "description": "The network that airs an episode.",
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "previousEpisode": "Previous episode",
+  "@previousEpisode": {
+    "description": "Button that opens the episode before this one in the season."
+  },
+  "nextEpisode": "Next episode",
+  "@nextEpisode": {
+    "description": "Button that opens the episode after this one in the season."
+  },
+  "previousEpisodeTo": "Previous episode: {episode}",
+  "@previousEpisodeTo": {
+    "description": "Spoken name of the button that opens the episode before this one.",
+    "placeholders": {
+      "episode": {
+        "type": "String"
+      }
+    }
+  },
+  "nextEpisodeTo": "Next episode: {episode}",
+  "@nextEpisodeTo": {
+    "description": "Spoken name of the button that opens the episode after this one.",
+    "placeholders": {
+      "episode": {
+        "type": "String"
+      }
+    }
+  },
+  "cutoffStatus": "Cutoff",
+  "@cutoffStatus": {
+    "description": "Name of a fact about a file: whether it reaches the quality the profile wants."
+  },
+  "indexerFlags": "Indexer flags",
+  "@indexerFlags": {
+    "description": "Name of a fact about a file: the flags the indexer set on the release."
+  },
+  "bitDepth": "{depth}-bit",
+  "@bitDepth": {
+    "description": "The bit depth of a video.",
+    "placeholders": {
+      "depth": {
+        "type": "int"
+      }
+    }
+  },
+  "audioLanguages": "Audio languages",
+  "@audioLanguages": {
+    "description": "Name of a fact about a file: the languages of its audio tracks."
+  },
+  "episodeFileOpenFiles": "Manage episode files of this series",
+  "@episodeFileOpenFiles": {
+    "description": "Link from an episode's file card to the screen that manages the files of its series."
   }
 }

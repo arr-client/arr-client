@@ -87,6 +87,19 @@ MediaFile readFile(JsonObject record) {
           if (language case {'id': final int id, 'name': final String name})
             Language(id: id, name: name),
     ],
+    sceneName: optionalText(record, 'sceneName'),
+    flags: switch (record['indexerFlags']) {
+      final int bits when bits > 0 => ReleaseFlag.fromBits(bits),
+      _ => const {},
+    },
+    videoBitDepth: switch (optionalNumber(media, 'videoBitDepth')) {
+      final depth? when depth > 0 => depth.toInt(),
+      _ => null,
+    },
+    dynamicRange: optionalText(media, 'videoDynamicRangeType'),
+    audioLanguages: optionalText(media, 'audioLanguages'),
+    subtitles: optionalText(media, 'subtitles'),
+    mediaRunTime: optionalText(media, 'runTime'),
     video: _words([
       optionalText(media, 'videoCodec'),
       optionalText(media, 'resolution'),

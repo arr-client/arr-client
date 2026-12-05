@@ -63,6 +63,16 @@ The title carries a marker where Sonarr knows one: **Series premiere**, **Season
 
 Each row has three buttons: a monitor switch, **Search** (automatic) and **Interactive search**. The monitor switch is off and says why while the series is not monitored. Tap the row for the episode.
 
+### The episode page
+
+The page opens with the episode's picture (the series poster when it has none), its title, its number (with the absolute number for anime, the date for daily shows and "as scene" numbering where the series uses it), the series as a link, and the status of the row with its icon, word and colour and its markers.
+
+The airing line says it in words: "Aired 3 days ago" or "Airs tomorrow at 21:00", then the exact air date, the network and the runtime. The monitor switch, **Search automatically** and **Interactive search** are under it, then the overview.
+
+The **File** card shows what the server knows about the file: the path (it cannot be changed here) and the path inside the series folder, size, quality with whether the cutoff is met, languages, video (codec, resolution, bit depth, dynamic range), audio and its languages, subtitles, run time, release group, scene name, custom formats with their score, indexer flags and the date it was added. A line the server did not send is left out, so an older server shows fewer lines, never blanks. **Manage episode files of this series** opens the list of files; **Delete file** asks first.
+
+**History** lists what happened to this episode. **Previous episode** and **Next episode** at the bottom step through the season, in episode order, and are left out at its ends.
+
 ## Episode files
 
 **Manage episode files** (in the menu of a series, and under a season) lists every file of the
