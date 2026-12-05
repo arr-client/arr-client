@@ -1,6 +1,7 @@
 import 'package:core/core.dart';
 
 import '../json_reading.dart';
+import '../records/protocol_record.dart';
 import '../records/quality_record.dart';
 import '../servarr_refs.dart';
 
@@ -12,4 +13,10 @@ BlocklistEntry blocklistEntry(JsonObject record, ServarrRefs refs) =>
       itemRef: refs.item ?? refs.parent,
       quality: recordQuality(record['quality']),
       reason: optionalString(record, 'message'),
+      protocol: recordProtocol(record['protocol']),
+      indexer: optionalString(record, 'indexer'),
+      seriesTitle: switch (record['series']) {
+        final JsonObject series => optionalString(series, 'title'),
+        _ => null,
+      },
     );

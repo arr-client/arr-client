@@ -672,6 +672,158 @@ void main() {
         expect(blocked.items.single.sourceTitle, isNotEmpty);
       });
 
+      test(
+        'the history, filtered: what the server recorded of each event',
+        () async {
+          final raw = server.pageRows('history_with_episodes');
+          final controls = harness.history as HistoryControls;
+
+          final page = await ok(
+            controls.historyFiltered(
+              HistoryFilter(
+                series: {seriesRef(_fileSeries)},
+                qualities: const {3, 7},
+                languages: const {1},
+              ),
+            ),
+          );
+
+          final asked = server.requests.singleWhere(
+            (r) => r.path == 'api/v3/history',
+          );
+          expect(asked.query['seriesIds'], ['$_fileSeries']);
+          expect(asked.query['quality'], unorderedEquals(['3', '7']));
+          expect(asked.query['languages'], ['1']);
+          expect(asked.query, isNot(contains('eventType')));
+          expect(page.items.map((event) => event.id), [
+            for (final record in raw) record['id'],
+          ]);
+          for (final event in page.items) {
+            final record = raw.singleWhere((r) => r['id'] == event.id);
+            final quality = (record['quality']! as Map)['quality']! as Map;
+            expect(event.quality?.id, quality['id']);
+            expect(event.quality?.name, quality['name']);
+            expect(event.languages, [
+              for (final language in record['languages']! as List)
+                if ((language as Map)['name'] != 'Unknown') language['name'],
+            ]);
+            expect(event.customFormatScore, record['customFormatScore']);
+            expect(event.customFormats, [
+              for (final format in record['customFormats']! as List)
+                (format as Map)['name'],
+            ]);
+            expect(
+              event.seriesTitle,
+              (record['series']! as Map<String, Object?>)['title'],
+            );
+            expect(event.eventType, HistoryEventType.grabbed);
+            expect(event.details, contains('releaseGroup'));
+            expect(event.details, contains('downloadClientName'));
+            expect(event.details, isNot(contains('downloadUrl')));
+          }
+        },
+      );
+
+      test('the history asks for one kind of event by its number', () async {
+        final controls = harness.history as HistoryControls;
+
+        await ok(
+          controls.historyFiltered(
+            const HistoryFilter(eventType: HistoryEventType.imported),
+          ),
+        );
+
+        final asked = server.requests.singleWhere(
+          (r) => r.path == 'api/v3/history',
+        );
+        expect(asked.query['eventType'], ['3']);
+      });
+
+      test('every kind of event the server recorded is a known kind', () async {
+        const known = {
+          'grabbed',
+          'downloadFolderImported',
+          'seriesFolderImported',
+          'downloadFailed',
+          'episodeFileDeleted',
+          'episodeFileRenamed',
+          'downloadIgnored',
+        };
+        final controls = harness.history as HistoryControls;
+        final plain = await ok(controls.historyFiltered(const HistoryFilter()));
+        final imported = await ok(
+          controls.historyFiltered(
+            const HistoryFilter(eventType: HistoryEventType.imported),
+          ),
+        );
+
+        for (final (name, events) in [
+          ('history_with_episodes', plain.items),
+          ('history_imports', imported.items),
+        ]) {
+          final raw = server.pageRows(name);
+          expect(
+            [for (final record in raw) record['eventType']],
+            everyElement(isIn(known)),
+            reason: name,
+          );
+          expect(events, hasLength(raw.length), reason: name);
+          expect(
+            events.map((event) => event.eventType),
+            isNot(contains(HistoryEventType.other)),
+            reason: name,
+          );
+        }
+      });
+
+      test('the blocklist, filtered', () async {
+        final controls = harness.history as HistoryControls;
+
+        final page = await ok(
+          controls.blocklistFiltered(
+            BlocklistFilter(
+              series: {seriesRef(_fileSeries)},
+              protocols: const {DownloadProtocol.torrent},
+            ),
+          ),
+        );
+
+        final asked = server.requests.singleWhere(
+          (r) => r.path == 'api/v3/blocklist',
+        );
+        expect(asked.query['seriesIds'], ['$_fileSeries']);
+        expect(asked.query['protocols'], ['torrent']);
+        final raw = server.pageRows('blocklist').single;
+        final entry = page.items.single;
+        expect(entry.protocol, DownloadProtocol.torrent);
+        expect(entry.indexer, raw['indexer']);
+        expect(
+          entry.seriesTitle,
+          (raw['series']! as Map<String, Object?>)['title'],
+        );
+      });
+
+      test('the choices of the filters', () async {
+        final controls = harness.history as HistoryControls;
+
+        final choices = await ok(controls.choices());
+
+        expect(choices.qualities, isNotEmpty);
+        expect(
+          choices.languages.map((language) => language.id),
+          everyElement(isNonNegative),
+        );
+        expect(
+          choices.series.map((series) => series.ref.remoteId),
+          contains(_fileSeries),
+        );
+        expect(server.requests.map((r) => r.path).toSet(), {
+          'api/v3/qualitydefinition',
+          'api/v3/language',
+          'api/v3/series',
+        });
+      });
+
       test('the history with episodes names each event\'s episode', () async {
         final raw = server.pageRows('history_with_episodes');
 

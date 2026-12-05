@@ -86,7 +86,7 @@ final class SonarrQueueAdapter implements QueueControls {
   };
 }
 
-final class SonarrHistoryAdapter implements HistoryProvider {
+final class SonarrHistoryAdapter implements HistoryControls {
   SonarrHistoryAdapter(this._api);
 
   final SonarrApi _api;
@@ -124,6 +124,22 @@ final class SonarrHistoryAdapter implements HistoryProvider {
         throw ArgumentError.value(ref.kind, 'kind', 'not an item of this read');
     }
   }
+
+  @override
+  ServiceResult<ResultPage<HistoryEvent>> historyFiltered(
+    HistoryFilter filter, {
+    int page = 1,
+    bool withEpisodes = false,
+  }) => _api.historyWithEpisodes(page: page, filter: filter);
+
+  @override
+  ServiceResult<ResultPage<BlocklistEntry>> blocklistFiltered(
+    BlocklistFilter filter, {
+    int page = 1,
+  }) => _api.blocklistFiltered(filter, page: page);
+
+  @override
+  ServiceResult<HistoryChoices> choices() => _api.historyChoices();
 
   @override
   ServiceResult<void> markFailed(int eventId) =>

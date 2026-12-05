@@ -46,6 +46,20 @@ const _queueRemoval = {
   'skipRedownload': _flag,
 };
 
+const _historyEvents = ParamRule.only({
+  '1',
+  '3',
+  '4',
+  '5',
+  '6',
+  '7',
+}, required: false);
+
+const _blocklistProtocols = ParamRule.only({
+  'torrent',
+  'usenet',
+}, required: false);
+
 const _ids = BodyRule.jsonObject({'ids': _nonEmpty});
 
 AllowedRequest _command(String name, List<String> targets) =>
@@ -88,7 +102,7 @@ final allowList = AllowList([
       ..._paging,
       'includeSeries': _flag,
       'includeEpisode': _flag,
-      'eventType': _any,
+      'eventType': _historyEvents,
       'episodeId': _any,
       'downloadId': _any,
       'seriesIds': _any,
@@ -152,7 +166,7 @@ final allowList = AllowList([
   ),
   AllowedRequest.read(
     'api/v3/blocklist',
-    query: {..._paging, 'seriesIds': _any, 'protocols': _any},
+    query: {..._paging, 'seriesIds': _any, 'protocols': _blocklistProtocols},
   ),
   AllowedRequest.read('api/v3/release', query: {'episodeId': _nonEmpty}),
   AllowedRequest.read(

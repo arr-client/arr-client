@@ -30,11 +30,19 @@ class FeedList<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final sources = feed.sources;
     if (sources.every((s) => s.items == null && s.failure == null)) {
-      return Center(
+      final spinner = Center(
         child: CircularProgressIndicator(
           semanticsLabel: UiLocalizations.of(context).loading,
         ),
       );
+      return head.isEmpty
+          ? spinner
+          : ListView(
+              children: [
+                ...head,
+                Padding(padding: const EdgeInsets.all(32), child: spinner),
+              ],
+            );
     }
     final notices = [
       for (final source in sources)

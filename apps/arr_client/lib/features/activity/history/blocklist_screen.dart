@@ -9,6 +9,8 @@ import '../../../src/l10n/generated/app_localizations.dart';
 import 'activity_feed.dart';
 import 'blocklist_removal.dart';
 import 'feed_list.dart';
+import 'history_controls.dart';
+import 'history_filter_controller.dart';
 import 'server_changes.dart';
 
 class BlocklistScreen extends ConsumerStatefulWidget {
@@ -53,6 +55,7 @@ class _BlocklistScreenState extends ConsumerState<BlocklistScreen> {
     final changes = ref.watch(serverChangesProvider);
     final controller = ref.read(blocklistFeedProvider.notifier);
     final several = feed.sources.length > 1;
+    final filtered = !ref.watch(blocklistFilterProvider).isEmpty;
 
     bool canRemove(FeedRow<BlocklistEntry> row) =>
         !row.source.isStale &&
@@ -79,17 +82,22 @@ class _BlocklistScreenState extends ConsumerState<BlocklistScreen> {
     final list = FeedList<BlocklistEntry>(
       feed: feed,
       controller: controller,
-      emptyMessage: strings.blocklistEmpty,
+      emptyMessage: filtered
+          ? strings.blocklistFilterNoMatches
+          : strings.blocklistEmpty,
       older: (
         show: strings.blocklistShowOlder,
         failed: strings.blocklistOlderFailed,
         retry: strings.blocklistRetryOlder,
       ),
       head: [
+        const BlocklistControlsBar(),
         if (feed.rows.isNotEmpty)
           _SelectionBar(
             count: selected?.length,
             onSelect: () => _select({}),
+            onSelectAll: () =>
+                _select({for (final row in feed.rows) _key(row)}),
             onCancel: () => _select(null),
             onRemove: canRemoveSelected ? () => remove(selected) : null,
           ),
@@ -138,6 +146,7 @@ class _SelectionBar extends StatelessWidget {
   const _SelectionBar({
     required this.count,
     required this.onSelect,
+    required this.onSelectAll,
     required this.onCancel,
     required this.onRemove,
   });
@@ -145,6 +154,7 @@ class _SelectionBar extends StatelessWidget {
   final int? count;
 
   final VoidCallback onSelect;
+  final VoidCallback onSelectAll;
   final VoidCallback onCancel;
 
   final VoidCallback? onRemove;
@@ -170,6 +180,10 @@ class _SelectionBar extends StatelessWidget {
                 Semantics(
                   liveRegion: true,
                   child: Text(strings.queueSelectedCount(count)),
+                ),
+                TextButton(
+                  onPressed: onSelectAll,
+                  child: Text(strings.blocklistSelectAll),
                 ),
                 TextButton(
                   onPressed: onCancel,
@@ -221,7 +235,19 @@ class _EntryTile extends StatelessWidget {
         ),
         if (serverText(entry.reason) case final reason?)
           Text(strings.historyReason(reason)),
+        if (serverText(entry.seriesTitle) case final name?)
+          Text(strings.historyDetailSeries(name)),
         if (serverText(entry.quality?.name) case final quality?) Text(quality),
+        if (entry.protocol != DownloadProtocol.unknown)
+          Text(
+            strings.blocklistProtocolOf(
+              entry.protocol == DownloadProtocol.torrent
+                  ? strings.queueTorrent
+                  : strings.queueUsenet,
+            ),
+          ),
+        if (serverText(entry.indexer) case final indexer?)
+          Text(strings.historyIndexer(indexer)),
         if (instanceName case final instance?) Text(instance),
       ],
     );

@@ -4,6 +4,7 @@ import 'package:ui/ui.dart';
 
 import '../../../src/l10n/generated/app_localizations.dart';
 import '../../artwork/row_thumbnail.dart';
+import 'history_kinds.dart';
 
 String historyEpisodeLabel(
   BuildContext context,
@@ -36,6 +37,7 @@ class HistoryEventTile extends StatelessWidget {
     this.instanceName,
     this.markable = false,
     this.onMarkFailed,
+    this.onOpen,
     super.key,
   });
 
@@ -49,33 +51,12 @@ class HistoryEventTile extends StatelessWidget {
 
   final VoidCallback? onMarkFailed;
 
+  final VoidCallback? onOpen;
+
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final (label, icon) = switch (event.eventType) {
-      HistoryEventType.grabbed => (
-        strings.historyGrabbed,
-        Icons.download_outlined,
-      ),
-      HistoryEventType.imported => (
-        strings.historyImported,
-        Icons.download_done,
-      ),
-      HistoryEventType.failed => (strings.historyFailed, Icons.error_outline),
-      HistoryEventType.renamed => (
-        strings.historyRenamed,
-        Icons.drive_file_rename_outline,
-      ),
-      HistoryEventType.deleted => (
-        strings.historyDeleted,
-        Icons.delete_outline,
-      ),
-      HistoryEventType.ignored => (
-        strings.historyIgnored,
-        Icons.do_not_disturb_on_outlined,
-      ),
-      HistoryEventType.other => (strings.historyOther, Icons.history),
-    };
+    final (:label, :icon, :state) = historyKindStyle(strings, event.eventType);
     String? detail(String key) => serverText(event.details[key]);
     final details = [
       if (detail('message') case final value?) strings.historyMessage(value),
@@ -95,13 +76,6 @@ class HistoryEventTile extends StatelessWidget {
         strings,
         embedded,
       ),
-      _ => null,
-    };
-    final state = switch (event.eventType) {
-      HistoryEventType.imported => ItemState.downloaded,
-      HistoryEventType.grabbed => ItemState.downloading,
-      HistoryEventType.failed => ItemState.missing,
-      HistoryEventType.ignored => ItemState.unmonitored,
       _ => null,
     };
     final tone = state == null
@@ -127,6 +101,7 @@ class HistoryEventTile extends StatelessWidget {
             : const EdgeInsetsDirectional.only(start: 12),
         tileColor: tone?.container,
         titleAlignment: ListTileTitleAlignment.top,
+        onTap: onOpen,
         leading: thumbnail ?? Icon(icon, color: tone?.accent),
         title: thumbnail == null
             ? Text(label)

@@ -7,7 +7,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import 'activity_feed.dart';
 import 'feed_list.dart';
+import 'history_controls.dart';
+import 'history_details.dart';
 import 'history_event_tile.dart';
+import 'history_filter_controller.dart';
 import 'mark_failed.dart';
 import 'server_changes.dart';
 
@@ -42,11 +45,14 @@ class _HistoryTabState extends ConsumerState<HistoryTab> {
     final changes = ref.watch(serverChangesProvider);
     final controller = ref.read(historyFeedProvider.notifier);
     final several = feed.sources.length > 1;
+    final filtered = !ref.watch(historyFilterProvider).isEmpty;
 
     return FeedList<HistoryEvent>(
       feed: feed,
       controller: controller,
-      emptyMessage: strings.historyNone,
+      emptyMessage: filtered
+          ? strings.historyFilterNoMatches
+          : strings.historyNone,
       older: (
         show: strings.historyShowOlder,
         failed: strings.historyOlderFailed,
@@ -63,6 +69,7 @@ class _HistoryTabState extends ConsumerState<HistoryTab> {
                 : () => unawaited(controller.refresh()),
           ),
         ),
+        const HistoryControlsBar(),
       ],
       rowBuilder: (row) {
         final (:source, item: event) = row;
@@ -75,6 +82,13 @@ class _HistoryTabState extends ConsumerState<HistoryTab> {
           key: ValueKey((source.id, event.id)),
           instanceName: several ? instance.instance.name : null,
           markable: true,
+          onOpen: () => unawaited(
+            showHistoryDetails(
+              context,
+              event,
+              instanceName: several ? instance.instance.name : null,
+            ),
+          ),
           onMarkFailed: canMark
               ? () => unawaited(
                   markEventFailed(

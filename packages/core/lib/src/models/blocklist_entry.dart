@@ -1,3 +1,4 @@
+import 'download_protocol.dart';
 import 'item_ref.dart';
 import 'quality.dart';
 
@@ -9,6 +10,9 @@ final class BlocklistEntry {
     this.itemRef,
     this.quality,
     this.reason,
+    this.protocol = DownloadProtocol.unknown,
+    this.indexer,
+    this.seriesTitle,
   });
 
   final int id;
@@ -22,4 +26,10 @@ final class BlocklistEntry {
   final Quality? quality;
 
   final String? reason;
+
+  final DownloadProtocol protocol;
+
+  final String? indexer;
+
+  final String? seriesTitle;
 }

@@ -77,6 +77,7 @@ export 'src/models/health_issue.dart';
 export 'src/models/health_level.dart';
 export 'src/models/history_event.dart';
 export 'src/models/history_event_type.dart';
+export 'src/models/history_view.dart';
 export 'src/models/import_choices.dart';
 export 'src/models/import_release.dart';
 export 'src/models/import_track.dart';
