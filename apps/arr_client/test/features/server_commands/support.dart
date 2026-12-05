@@ -1,5 +1,7 @@
 library;
 
+import 'dart:async';
+
 import 'package:arr_client/app/localization.dart';
 import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/server_commands/server_commands_page.dart';
@@ -16,6 +18,8 @@ class FakeLibraryCommands implements LibraryCommands {
   final started = <LibraryCommand>[];
 
   var runningReads = 0;
+
+  Completer<void>? runningGate;
 
   var statusReads = 0;
 
@@ -56,6 +60,7 @@ class FakeLibraryCommands implements LibraryCommands {
   ServiceResult<Map<LibraryCommand, ServerTask>>
   runningLibraryCommands() async {
     runningReads++;
+    await runningGate?.future;
     if (runningFailure case final failure?) return Err(failure);
     return Ok(Map.of(running));
   }

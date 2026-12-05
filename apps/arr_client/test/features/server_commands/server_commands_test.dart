@@ -1,6 +1,10 @@
 library;
 
+import 'dart:async';
+
+import 'package:arr_client/features/server_commands/server_commands_controller.dart';
 import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -198,6 +202,49 @@ void main() {
       await harness.stop(tester);
     });
   }
+
+  testWidgets('a second start while the first is being checked is refused', (
+    tester,
+  ) async {
+    final harness = await CommandsHarness.start(tester);
+    await harness.pump(tester);
+    final controller = ProviderScope.containerOf(
+      tester.element(find.byType(Scaffold)),
+    ).read(serverCommandsProvider(harness.id).notifier);
+    harness.commands.runningGate = Completer<void>();
+
+    final first = controller.start(LibraryCommand.rssSync);
+    await tester.pump();
+    final second = await controller.start(LibraryCommand.rssSync);
+    harness.commands.runningGate!.complete();
+    final sent = await first;
+
+    expect(second, isA<CommandAlreadyRunning>());
+    expect(sent, isA<CommandStarted>());
+    expect(harness.commands.started, [LibraryCommand.rssSync]);
+    await tester.pumpAndSettle();
+    await harness.stop(tester);
+  });
+
+  testWidgets('a second tap while the first question is prepared asks once', (
+    tester,
+  ) async {
+    final harness = await CommandsHarness.start(tester);
+    await harness.pump(tester);
+    final controller = ProviderScope.containerOf(
+      tester.element(find.byType(Scaffold)),
+    ).read(serverCommandsProvider(harness.id).notifier);
+
+    expect(controller.beginAsking(LibraryCommand.searchMissing), isTrue);
+    expect(controller.beginAsking(LibraryCommand.searchMissing), isFalse);
+    await tester.tap(_tile('Search all missing'));
+    await tester.pumpAndSettle();
+    expect(find.text('Search all missing episodes?'), findsNothing);
+    controller.endAsking(LibraryCommand.searchMissing);
+    expect(controller.beginAsking(LibraryCommand.searchMissing), isTrue);
+    controller.endAsking(LibraryCommand.searchMissing);
+    await harness.stop(tester);
+  });
 
   testWidgets('a queued command shows as queued and holds the button', (
     tester,
