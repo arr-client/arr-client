@@ -254,6 +254,19 @@ void main() {
     await home.stop(tester);
   });
 
+  testWidgets('opens the status of the service', (tester) async {
+    final home = await _open(tester);
+
+    final button = find.widgetWithText(FilledButton, 'Status');
+    expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    expect(location(tester), '/services/${home.ids['Shows']}/status');
+    expect(find.text('Status'), findsOneWidget);
+    await home.stop(tester);
+  });
+
   testWidgets('keeps the other shortcuts, and not the ones it replaces', (
     tester,
   ) async {

@@ -173,6 +173,7 @@ final allowList = AllowList([
     'api/v3/release',
     query: {'seriesId': _nonEmpty, 'seasonNumber': _nonEmpty},
   ),
+  AllowedRequest.read('api/v3/command'),
   AllowedRequest.read('api/v3/command/{id}'),
   AllowedRequest.read(
     'api/v3/manualimport',

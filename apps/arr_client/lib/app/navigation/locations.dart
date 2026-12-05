@@ -82,6 +82,11 @@ const instanceStatisticsPath = '/services/:instanceId/statistics';
 String instanceStatisticsLocation(String instanceId) =>
     Uri(path: '/services/$instanceId/statistics').toString();
 
+const instanceStatusPath = '/services/:instanceId/status';
+
+String instanceStatusLocation(String instanceId) =>
+    Uri(path: '/services/$instanceId/status').toString();
+
 String addServiceFormLocation(String serviceType) =>
     '$addInstanceLocation/$serviceType';
 

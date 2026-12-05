@@ -16,6 +16,7 @@ Open a Sonarr service from its tile on Home. Its page shows, from the top:
   downloaded).
 - **Missing episodes** opens the list of what Sonarr wants. **Downloading** opens the queue.
 - **Statistics** opens the statistics screen (below).
+- **Status** opens the status screen (below).
 
 Each part reads on its own: if one cannot be read it says so and offers **Retry**, and the others
 stay. Pull down to read everything again. The page does not read on a timer.
@@ -57,3 +58,27 @@ Every chart has a sentence that says what it shows, and **Show as table** swaps 
 same numbers, which a screen reader reads row by row. State is always a word and an icon as well as
 a colour. The screen reads the series list, the calendar and the history once when opened; changing
 the days does not read again. Pull down to read again.
+
+## Status
+
+The **Status** button opens what Sonarr shows under System > Status, read only. Nothing here changes
+the server: there is no Test, Restart, Shut down or Update.
+
+- **Health**: every problem Sonarr reports, worst first (Error, Warning, Notice), each with its icon,
+  its level as a word, the sentence (a message that Sonarr sends as a translation key is translated)
+  and the check it came from. The open button leads to the Servarr wiki page for that check in your
+  browser, and only when the link is a web page.
+- **Disk space**: each disk with what is free of the total and a bar. A disk is marked as Sonarr marks
+  it: "More than 80% used" is a warning and "More than 90% used" is a danger; below that it says
+  "80% used or less". A disk whose size Sonarr does not report shows only its free space.
+- **Root folders**: each folder Sonarr stores series in, whether it is accessible, its free space and
+  how many unmapped folders it holds (folders on disk that belong to no series).
+- **Running now**: what the server is working on (Running) or has queued (Queued) with the time it
+  started, for example an RSS sync or a refresh. Finished tasks are not listed.
+- **About**: version, branch, build time, package, runtime, operating system, Docker or container,
+  database and its migration, app data and startup folders, URL base, mode, when it started and for
+  how long it has been running.
+
+Each block reads on its own: if one cannot be read it says so and offers **Retry**, and the others
+stay. Pull down, or use the refresh button, to read all five again. Every state is a word and an
+icon as well as a colour.

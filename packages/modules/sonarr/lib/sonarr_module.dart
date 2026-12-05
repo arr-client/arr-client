@@ -4,13 +4,13 @@ import 'dart:convert';
 
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
-import 'package:servarr/servarr.dart';
 
 import 'src/adapters/activity.dart';
 import 'src/adapters/library.dart';
 import 'src/adapters/lookup.dart';
 import 'src/adapters/manage.dart';
 import 'src/adapters/overview.dart';
+import 'src/adapters/system.dart';
 import 'src/api/sonarr_api.dart';
 import 'src/screens/sonarr_screens.dart';
 import 'src/screens/sonarr_sources.dart';
@@ -86,7 +86,7 @@ final class SonarrModule implements ServiceModule {
       const (HistoryProvider) => SonarrHistoryAdapter(SonarrApi(context)),
       const (CalendarProvider) => SonarrCalendarAdapter(SonarrApi(context)),
       const (WantedProvider) => SonarrWantedAdapter(SonarrApi(context)),
-      const (HealthProvider) => ServarrHealth(SonarrApi(context).shared),
+      const (HealthProvider) => SonarrSystemAdapter(SonarrApi(context)),
       _ => null,
     };
     return found as T?;

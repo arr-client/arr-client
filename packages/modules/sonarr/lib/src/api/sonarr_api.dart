@@ -51,6 +51,10 @@ final class SonarrApi {
   ServiceResult<List<JsonObject>> rootFolders() =>
       _get('rootfolder', asObjects);
 
+  ServiceResult<JsonObject> systemStatus() => _get('system/status', asObject);
+
+  ServiceResult<List<JsonObject>> commands() => _get('command', asObjects);
+
   ServiceResult<int> addSeries(JsonObject series) async {
     final request = ServiceRequest(
       HttpMethod.post,

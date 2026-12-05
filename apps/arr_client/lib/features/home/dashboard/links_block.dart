@@ -65,6 +65,14 @@ class _Links extends ConsumerWidget {
                 context.push<void>(instanceStatisticsLocation(instanceId)),
               ),
             ),
+            FilledButton.tonalIcon(
+              style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+              icon: const Icon(Icons.monitor_heart_outlined),
+              label: Text(strings.sysTitle),
+              onPressed: () => unawaited(
+                context.push<void>(instanceStatusLocation(instanceId)),
+              ),
+            ),
           ],
         ),
       ),
