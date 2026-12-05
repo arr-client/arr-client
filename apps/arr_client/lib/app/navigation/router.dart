@@ -133,10 +133,8 @@ GoRouter createRouter(ModuleRegistry modules) {
         path: calendarPath,
         builder: (context, state) => MorePage(
           entry: MoreEntry.calendar,
-          calendarTab:
-              CalendarTab.values
-                  .asNameMap()[state.uri.queryParameters['tab']] ??
-              CalendarTab.agenda,
+          calendarTab: CalendarTab.values
+              .asNameMap()[state.uri.queryParameters['tab']],
         ),
       ),
       GoRoute(

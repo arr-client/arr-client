@@ -150,14 +150,13 @@ class CalendarHarness {
     int id = 1,
     CalendarDateKind kind = CalendarDateKind.digitalRelease,
     ItemState state = ItemState.missing,
+    String? group,
+    MediaKind mediaKind = MediaKind.movie,
   }) => server(name).releases.add(
     CalendarEvent(
-      itemRef: ItemRef(
-        instanceId: ids[name]!,
-        kind: MediaKind.movie,
-        remoteId: id,
-      ),
+      itemRef: ItemRef(instanceId: ids[name]!, kind: mediaKind, remoteId: id),
       title: title,
+      groupTitle: group,
       date: date,
       dateKind: kind,
       state: state,
@@ -186,7 +185,8 @@ class CalendarHarness {
 
   Future<void> pump(
     WidgetTester tester, {
-    CalendarTab tab = CalendarTab.agenda,
+    // Null opens the view that the profile left the calendar on.
+    CalendarTab? tab = CalendarTab.agenda,
     double textScale = 1,
     bool settle = true,
   }) async {

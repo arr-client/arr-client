@@ -11,6 +11,7 @@ final class CalendarEvent {
     required this.date,
     required this.dateKind,
     required this.state,
+    this.groupTitle,
   });
 
   /// The item released.
@@ -27,4 +28,8 @@ final class CalendarEvent {
 
   /// The item's state.
   final ItemState state;
+
+  /// What the item belongs to that a guide has a row for, such as the series of
+  /// an episode; null for an item that stands alone.
+  final String? groupTitle;
 }

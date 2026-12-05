@@ -90,6 +90,8 @@ void main() {
     final events = await _events(_serving([record]));
 
     expect(events.single.title, titled('Slow Horses', 'S06E02', 'Signals'));
+    // The row of the guide: the series, not the episode.
+    expect(events.single.groupTitle, 'Slow Horses');
   });
 
   for (final (season, episode, number) in [
@@ -175,6 +177,7 @@ void main() {
     final events = await _events(_serving([record]));
 
     expect(events.single.title, contains('S06E02'));
+    expect(events.single.groupTitle, isNull);
     expect(events.single.title, contains('Signals'));
     expect(events.single.title, isNot(contains('null')));
   });

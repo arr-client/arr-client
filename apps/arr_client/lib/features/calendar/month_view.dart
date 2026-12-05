@@ -5,9 +5,13 @@ import 'package:ui/ui.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import 'calendar_data.dart';
 import 'calendar_page.dart';
+import 'calendar_range.dart';
+import 'calendar_summary.dart';
 import 'calendar_tiles.dart';
+import 'day_stats.dart';
 import 'merge.dart';
 import 'month_grid.dart';
+import 'today.dart';
 
 /// A month with the number of releases of each day, and the releases of the
 /// selected day below it, or beside it where there is room.
@@ -36,6 +40,9 @@ class MonthView extends StatelessWidget {
     final material = MaterialLocalizations.of(context);
     final first = DateTime(selected.year, selected.month);
     final next = DateTime(selected.year, selected.month + 1);
+    // The weeks the grid shows, so that its days of the months either side
+    // have their releases too.
+    final range = monthGridRange(first, material.firstDayOfWeekIndex);
 
     // To today where the month has it, otherwise to its first day.
     void show(DateTime month) => onSelected(
@@ -77,21 +84,26 @@ class MonthView extends StatelessWidget {
     );
 
     return CalendarPage<CalendarEvent>(
-      provider: calendarEventsProvider((from: first, to: next)),
+      provider: calendarEventsProvider(range),
       hidden: hidden,
       onHiddenChanged: onHiddenChanged,
       leading: [header],
       builder: (content) {
         final byDay = releasesByDay(content.answers);
+        final stats = statsByDay(byDay);
         final grid = MonthGrid(
           month: first,
           today: today,
           selected: selected,
-          counts: {
-            for (final MapEntry(:key, :value) in byDay.entries)
-              key: value.length,
-          },
+          stats: stats,
           onSelected: onSelected,
+        );
+        final summary = CalendarSummary(
+          total: statsOfRange(stats, first, next),
+          days: [
+            for (var d = first; d.isBefore(next); d = addDays(d, 1))
+              stats[d] ?? DayStats.empty,
+          ],
         );
         final day = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -113,12 +125,12 @@ class MonthView extends StatelessWidget {
             builder: (context, constraints) => constraints.maxWidth < 600
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [grid, day],
+                    children: [summary, grid, day],
                   )
                 : Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(child: grid),
+                      Expanded(child: Column(children: [summary, grid])),
                       Expanded(child: day),
                     ],
                   ),

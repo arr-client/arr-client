@@ -171,6 +171,19 @@ class ViewPreferences extends Table {
   Set<Column<Object>> get primaryKey => {profileId, library};
 }
 
+/// The view the calendar was left on, one row per profile.
+@DataClassName('CalendarViewRow')
+class CalendarViews extends Table {
+  TextColumn get profileId =>
+      text().references(Profiles, #id, onDelete: KeyAction.cascade)();
+
+  /// The name of the view; one that is not known any more is ignored.
+  TextColumn get view => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {profileId};
+}
+
 /// data-model.md Preferences.lastAddChoices.
 @DataClassName('LastAddChoicesRow')
 class LastAddChoices extends Table {
@@ -303,6 +316,7 @@ class PendingSecretDeletions extends Table {
     AppPreferences,
     ViewPreferences,
     LastAddChoices,
+    CalendarViews,
     NotificationSubscriptions,
     EventMarkers,
     CacheEntries,
@@ -327,12 +341,13 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (migrator, from, to) async {
       if (from < 2) await migrator.createTable(cacheOptions);
+      if (from < 3) await migrator.createTable(calendarViews);
     },
     beforeOpen: (details) async {
       // Off by default in SQLite, and the cascades depend on it.

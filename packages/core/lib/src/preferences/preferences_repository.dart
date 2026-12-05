@@ -94,6 +94,22 @@ class PreferencesRepository {
       .into(_database.viewPreferences)
       .insertOnConflictUpdate(_row(profileId, library.name, view));
 
+  /// The name of the view the calendar was left on in a profile, or null if it
+  /// never was.
+  Future<String?> calendarView(String profileId) async {
+    final row = await (_database.select(
+      _database.calendarViews,
+    )..where((row) => row.profileId.equals(profileId))).getSingleOrNull();
+    return row?.view;
+  }
+
+  /// Remembers the view of the calendar in a profile, which must exist.
+  Future<void> saveCalendarView(String profileId, String view) => _database
+      .into(_database.calendarViews)
+      .insertOnConflictUpdate(
+        CalendarViewsCompanion.insert(profileId: profileId, view: view),
+      );
+
   /// Removes a deleted instance from the stored views.
   Future<void> removeInstanceFromViews(String instanceId) =>
       _database.transaction(() async {
@@ -126,6 +142,8 @@ class PreferencesRepository {
           .into(_database.viewPreferences)
           .insertOnConflictUpdate(_row(toProfileId, row.library, copy));
     }
+    final calendar = await calendarView(fromProfileId);
+    if (calendar != null) await saveCalendarView(toProfileId, calendar);
   });
 
   /// What was last chosen when adding to an instance, or null.

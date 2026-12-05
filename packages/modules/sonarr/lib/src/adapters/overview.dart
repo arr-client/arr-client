@@ -73,6 +73,7 @@ final class SonarrCalendarAdapter implements CalendarProvider {
       CalendarEvent(
         itemRef: _api.episodeRef(id),
         title: _title(record, record),
+        groupTitle: _seriesTitle(record),
         date: aired.toUtc(),
         dateKind: CalendarDateKind.airDate,
         state: episodeState(
