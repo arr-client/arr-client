@@ -12,8 +12,9 @@ String airingSentence(
   required DateTime aired,
   required DateTime now,
   required String time,
+  String? absolute,
 }) {
-  final relative = relativeText(strings, aired, now);
+  final relative = absolute ?? relativeText(strings, aired, now);
   return aired.isAfter(now)
       ? strings.episodeAirs(relative, time)
       : strings.episodeAired(relative);
@@ -35,6 +36,7 @@ List<String> episodeAiringLines(
         aired: aired,
         now: now,
         time: formatTime(context, aired),
+        absolute: showRelativeDates(context) ? null : formatDay(context, aired),
       ),
       if (!daily)
         strings.airs(

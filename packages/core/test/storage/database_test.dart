@@ -63,7 +63,7 @@ void main() {
         );
       final database = AppDatabase(schema.newConnection());
       addTearDown(database.close);
-      await verifier.migrateAndValidate(database, 4);
+      await verifier.migrateAndValidate(database, 5);
 
       final profiles = await database.select(database.profiles).get();
       final instances = await database.select(database.instances).get();
@@ -77,6 +77,25 @@ void main() {
       await scope.mark(4, SeenMark(seenAt: _time, fileCount: 12));
 
       expect(await scope.read(4), SeenMark(seenAt: _time, fileCount: 12));
+    });
+  });
+
+  group('the display choices', () {
+    test('are added by the upgrade from version 4, keeping the rows', () async {
+      final verifier = SchemaVerifier(GeneratedHelper());
+      final schema = await verifier.schemaAt(4);
+      schema.rawDatabase.execute(
+        'INSERT INTO app_preferences (id, true_black) VALUES (0, 1)',
+      );
+      final database = AppDatabase(schema.newConnection());
+      addTearDown(database.close);
+      await verifier.migrateAndValidate(database, 5);
+
+      final row = await database.select(database.appPreferences).getSingle();
+      expect(row.trueBlack, isTrue);
+      expect(row.relativeDates, isTrue);
+      expect(row.timeFormat, 'system');
+      expect(row.firstWeekday, 'system');
     });
   });
 

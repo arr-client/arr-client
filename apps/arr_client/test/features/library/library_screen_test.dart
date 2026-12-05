@@ -163,6 +163,11 @@ void main() {
     await open(tester, 'More');
     await tester.tap(find.text('Settings'));
     await pumpSome(tester);
+    await tester.scrollUntilVisible(
+      find.text('Artwork from public sites'),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.tap(find.text('Artwork from public sites'));
     await pumpSome(tester);
     await open(tester, 'Library');

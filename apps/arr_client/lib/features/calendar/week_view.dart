@@ -1,5 +1,6 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
 import 'calendar_data.dart';
@@ -33,8 +34,7 @@ class WeekView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final material = MaterialLocalizations.of(context);
-    final firstWeekday = material.firstDayOfWeekIndex;
+    final firstWeekday = firstWeekdayIndex(context);
     final range = weekRange(selected, firstWeekday);
     final last = addDays(range.to, -1);
 
@@ -62,8 +62,8 @@ class WeekView extends StatelessWidget {
               liveRegion: true,
               child: Text(
                 strings.calendarWeekRange(
-                  material.formatMediumDate(range.from),
-                  material.formatMediumDate(last),
+                  formatMediumDay(context, range.from),
+                  formatMediumDay(context, last),
                 ),
                 style: Theme.of(context).textTheme.titleMedium,
                 textAlign: TextAlign.center,

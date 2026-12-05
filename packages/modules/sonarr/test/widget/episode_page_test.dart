@@ -35,7 +35,75 @@ Future<void> _open(WidgetTester tester, Screens screens, int id) {
   );
 }
 
+Future<List<String>> _lines(
+  WidgetTester tester,
+  DisplayPreferences display,
+) async {
+  late List<String> lines;
+  await tester.pumpWidget(
+    MaterialApp(
+      localizationsDelegates: const [
+        SonarrLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+      ],
+      supportedLocales: const [Locale('en')],
+      home: DisplayFormatsScope(
+        preferences: display,
+        child: Builder(
+          builder: (context) {
+            lines = episodeAiringLines(
+              context,
+              SonarrLocalizations.of(context),
+              Episode(
+                ref: episodeRef(1),
+                title: 'T',
+                sortTitle: 'T',
+                monitored: true,
+                state: ItemState.missing,
+                seasonNumber: 1,
+                episodeNumber: 1,
+                hasFile: false,
+                airDateUtc: DateTime(2026, 12, 7, 15, 30).toUtc(),
+              ),
+              now: DateTime(2026, 12, 5, 12),
+            );
+            return const SizedBox();
+          },
+        ),
+      ),
+    ),
+  );
+  return lines;
+}
+
 void main() {
+  group('the display choices on the airing lines', () {
+    testWidgets('say in 2 days with relative dates on', (tester) async {
+      final lines = await _lines(tester, const DisplayPreferences());
+
+      expect(lines.first, 'Airs in 2 days at 3:30 PM');
+    });
+
+    testWidgets('say the date with relative dates off', (tester) async {
+      final lines = await _lines(
+        tester,
+        const DisplayPreferences(relativeDates: false),
+      );
+
+      expect(lines.first, 'Airs Monday, December 7, 2026 at 3:30 PM');
+    });
+
+    testWidgets('use the chosen 24 hour time', (tester) async {
+      final lines = await _lines(
+        tester,
+        const DisplayPreferences(timeFormat: TimeFormat.twentyFourHour),
+      );
+
+      expect(lines.first, 'Airs in 2 days at 15:30');
+      expect(lines[1], contains('15:30'));
+    });
+  });
+
   group('the neighbours of an episode', () {
     final all = [
       _numbered(1, 3),

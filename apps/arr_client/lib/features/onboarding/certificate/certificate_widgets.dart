@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
 
 import '../../../src/l10n/generated/app_localizations.dart';
 
@@ -207,9 +208,8 @@ class CertificateDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final dates = MaterialLocalizations.of(context);
     String? date(DateTime? value) =>
-        value == null ? null : dates.formatShortDate(value.toLocal());
+        value == null ? null : formatShortDay(context, value);
     final now = DateTime.now();
     final expired = certificate.notAfter?.isBefore(now) ?? false;
     final early = certificate.notBefore?.isAfter(now) ?? false;

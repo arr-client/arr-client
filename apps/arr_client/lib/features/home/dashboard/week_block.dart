@@ -23,11 +23,7 @@ class WeekBlock extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
     final today = ref.watch(todayProvider);
-    final key = weekKeyOf(
-      today,
-      MaterialLocalizations.of(context).firstDayOfWeekIndex,
-      instanceId,
-    );
+    final key = weekKeyOf(today, firstWeekdayIndex(context), instanceId);
     final provider = weekEventsProvider(key);
     final answers = ref.watch(provider);
     if (answers == null || answers.isEmpty) return const SliverToBoxAdapter();

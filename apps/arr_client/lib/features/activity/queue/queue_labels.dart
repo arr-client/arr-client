@@ -113,9 +113,7 @@ String? queueColumnsLine(BuildContext context, QueueItem item) {
 }
 
 String queueMoment(BuildContext context, DateTime moment) =>
-    DateFormat.MMMd(Localizations.localeOf(context).toString())
-        .add_jm()
-        .format(moment.toLocal());
+    formatDayAndTime(context, moment);
 
 String? queueTimingLine(BuildContext context, QueueItem item, DateTime now) {
   final details = item.details;
