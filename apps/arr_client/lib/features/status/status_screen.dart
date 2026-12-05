@@ -11,6 +11,7 @@ import '../../src/l10n/generated/app_localizations.dart';
 import 'about_block.dart';
 import 'disk_block.dart';
 import 'health_block.dart';
+import 'more_block.dart';
 import 'roots_block.dart';
 import 'status_data.dart';
 import 'tasks_block.dart';
@@ -75,6 +76,7 @@ class StatusScreen extends ConsumerWidget {
                             RootsBlock(instanceId: instanceId),
                             TasksBlock(instanceId: instanceId),
                             AboutBlock(instanceId: instanceId),
+                            MoreBlock(instanceId: instanceId),
                           ],
                         ),
                       ),
