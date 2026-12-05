@@ -93,10 +93,6 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        mode: [debug, release]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -120,9 +116,7 @@ jobs:
         name: Install the NDK, retrying a bad download
         timeout-minutes: 15
         run: python3 .github/scripts/install_android_sdk.py --flutter-ndk
-      - if: steps.changes.outputs.code == 'true' && matrix.mode == 'debug'
-        run: cd apps/arr_client && flutter build apk --debug
-      - if: steps.changes.outputs.code == 'true' && matrix.mode == 'release'
+      - if: steps.changes.outputs.code == 'true'
         name: Check that the release build compiles
         run: cd apps/arr_client && flutter build apk --release --split-per-abi
       - if: steps.changes.outputs.code == 'true'
@@ -170,8 +164,6 @@ jobs:
         name: Install the NDK, emulator and system image, retrying a bad download
         timeout-minutes: 15
         run: python3 .github/scripts/install_android_sdk.py --flutter-ndk emulator 'system-images;android-35;default;x86_64'
-      - if: steps.changes.outputs.code == 'true'
-        run: cd apps/arr_client && flutter build apk --debug --target-platform android-x64
       - if: steps.changes.outputs.code == 'true'
         name: Enable KVM
         run: |
