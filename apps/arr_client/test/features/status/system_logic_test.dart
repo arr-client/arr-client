@@ -201,7 +201,13 @@ void main() {
       String version, {
       bool installed = false,
       bool latest = false,
-    }) => ServerUpdate(version: version, installed: installed, latest: latest);
+      bool? installable,
+    }) => ServerUpdate(
+      version: version,
+      installed: installed,
+      latest: latest,
+      installable: installable,
+    );
 
     test('the installed and the latest are found', () {
       final updates = [
