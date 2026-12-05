@@ -2656,6 +2656,12 @@
   "@statsUnnamedProfile": {"description": "A quality profile whose name was not read.", "placeholders": {"id": {"type": "int"}}},
   "statsUnnamedTag": "Tag {id}",
   "@statsUnnamedTag": {"description": "A tag whose name was not read.", "placeholders": {"id": {"type": "int"}}},
+  "statsOther": "Other",
+  "@statsOther": {"description": "The group that holds what the biggest groups of a chart leave out."},
+  "statsTopAndOther": "{title}, top {limit} and other",
+  "@statsTopAndOther": {"description": "Title of a chart in its summary sentence when only the biggest groups are named and the rest is one group.", "placeholders": {"title": {"type": "String"}, "limit": {"type": "int"}}},
+  "statsColNameTop": "Name (top {limit} and other)",
+  "@statsColNameTop": {"description": "Heading of the first column of a table that names only the biggest groups and puts the rest in one.", "placeholders": {"limit": {"type": "int"}}},
   "statsEmptyLibrary": "There are no series in this library yet.",
   "@statsEmptyLibrary": {"description": "Shown instead of the library charts when the library is empty."}
 }

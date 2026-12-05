@@ -24,7 +24,7 @@ void main() {
     expect(find.bySemanticsLabel('Seasons: 3, 2 complete'), findsOneWidget);
     expect(find.bySemanticsLabel('Episodes: 28, 22 monitored'), findsOneWidget);
     expect(
-      find.bySemanticsLabel('Episode files: 17, 61% downloaded'),
+      find.bySemanticsLabel('Episode files: 17, 60% downloaded'),
       findsOneWidget,
     );
     expect(find.bySemanticsLabel('Missing: 5, 77% complete'), findsOneWidget);
@@ -125,7 +125,7 @@ void main() {
 
     expect(
       find.text(
-        'Downloaded 2 of 3 episodes that aired in the last 30 days, 67%.',
+        'Downloaded 2 of 3 episodes that aired in the last 30 days, 66%.',
       ),
       findsOneWidget,
     );
@@ -138,7 +138,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.text(
-        'Downloaded 2 of 3 episodes that aired in the last 7 days, 67%.',
+        'Downloaded 2 of 3 episodes that aired in the last 7 days, 66%.',
       ),
       findsOneWidget,
     );
@@ -211,6 +211,22 @@ void main() {
     expect(find.text('Totals'), findsOneWidget);
     expect(find.text('Activity over time'), findsNothing);
     expect(find.text('Retry'), findsWidgets);
+    await harness.stop(tester);
+  });
+
+  testWidgets('says that the networks are the top eight and the rest', (
+    tester,
+  ) async {
+    final harness = await StatsHarness.start(tester);
+    harness.server.library.items = [
+      for (var i = 0; i < 10; i++)
+        show(i, network: 'Net $i', size: 1024 * (10 + i)),
+    ];
+    await harness.pump(tester);
+
+    expect(find.textContaining('Networks, top 8 and other: '), findsOneWidget);
+    expect(find.text('Other'), findsOneWidget);
+    expect(find.text('2 series, 21.0 KiB'), findsOneWidget);
     await harness.stop(tester);
   });
 

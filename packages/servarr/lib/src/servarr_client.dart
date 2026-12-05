@@ -10,6 +10,7 @@ import 'manage/release_record.dart';
 import 'records/command_record.dart';
 import 'records/health_record.dart';
 import 'records/history_record.dart';
+import 'records/import_record.dart' show importEventNumber;
 import 'records/option_record.dart';
 import 'records/queue_record.dart';
 import 'servarr_refs.dart';

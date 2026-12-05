@@ -90,5 +90,5 @@ class _HistoryRead extends ServiceReadNotifier<HistoryProvider, HistoryEvent> {
 
   @override
   ServiceResult<List<HistoryEvent>> read(HistoryProvider provider) =>
-      provider.eventsSince(activityWindowStart(key.today));
+      provider.importsSince(activityWindowStart(key.today));
 }

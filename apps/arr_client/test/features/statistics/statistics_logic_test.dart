@@ -1,5 +1,7 @@
 library;
 
+import 'package:arr_client/features/home/dashboard/dashboard_logic.dart'
+    show percentOf;
 import 'package:arr_client/features/statistics/statistics_logic.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +9,115 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support.dart';
 
 void main() {
+  group('percentOf', () {
+    final cases = <(int, int, int)>[
+      (0, 0, 0),
+      (5, 0, 0),
+      (0, 10, 0),
+      (-1, 10, 0),
+      (1, 1000, 1),
+      (1, 200, 1),
+      (5, 1000, 1),
+      (10, 1000, 1),
+      (995, 1000, 99),
+      (999, 1000, 99),
+      (1000, 1000, 100),
+      (1001, 1000, 100),
+      (1, 3, 33),
+      (2, 3, 66),
+      (1, 2, 50),
+      (199, 200, 99),
+    ];
+    for (final (part, whole, expected) in cases) {
+      test('$part of $whole is $expected', () {
+        expect(percentOf(part, whole), expected);
+      });
+    }
+  });
+
+  group('percent shown with something missing', () {
+    test('995 files of 1000 is not 100%', () {
+      final stats = LibraryStats.of([
+        show(
+          1,
+          files: 995,
+          seasons: const [
+            Season(
+              number: 1,
+              monitored: true,
+              episodeCount: 1000,
+              episodeFileCount: 995,
+              totalEpisodeCount: 1000,
+            ),
+          ],
+        ),
+      ]);
+
+      expect(stats.missing, 5);
+      expect(stats.percentOfAll, 99);
+      expect(stats.percentComplete, 99);
+    });
+
+    test('a week with one of 300 missing is 99%', () {
+      final stats = ActivityStats.of(
+        range: ActivityRange.month,
+        now: DateTime(2026, 11, 26, 12),
+        events: [
+          for (var i = 0; i < 300; i++)
+            aired(DateTime(2026, 11, 25, 10), id: i, hasFile: i != 0),
+        ],
+      );
+
+      expect(stats.percentDownloaded, 99);
+    });
+
+    test('one downloaded of 300 is 1%, and all of them is 100%', () {
+      final now = DateTime(2026, 11, 26, 12);
+      final one = ActivityStats.of(
+        range: ActivityRange.month,
+        now: now,
+        events: [
+          for (var i = 0; i < 300; i++)
+            aired(DateTime(2026, 11, 25, 10), id: i, hasFile: i == 0),
+        ],
+      );
+      final all = ActivityStats.of(
+        range: ActivityRange.month,
+        now: now,
+        events: [aired(DateTime(2026, 11, 25, 10), hasFile: true)],
+      );
+
+      expect(one.percentDownloaded, 1);
+      expect(all.percentDownloaded, 100);
+    });
+  });
+
+  group('other group', () {
+    test('keeps the top eight networks and sums the rest as Other', () {
+      final stats = LibraryStats.of([
+        for (var i = 0; i < 10; i++)
+          show(i, network: 'N$i', size: 10 + i, files: 1),
+        show(20, network: 'N0', size: 100, files: 2),
+      ]);
+
+      expect(stats.byNetwork, hasLength(9));
+      expect(stats.byNetwork.first.key, 'N0');
+      final other = stats.byNetwork.last;
+      expect(other.key, otherGroup);
+      expect(other.count, 2);
+      expect(other.size, 12 + 11);
+    });
+
+    test('has no Other when everything is shown', () {
+      final stats = LibraryStats.of([
+        for (var i = 0; i < 8; i++) show(i, network: 'N$i'),
+      ]);
+
+      expect(stats.byNetwork, hasLength(8));
+      expect(stats.byNetwork.any((g) => g.key == otherGroup), isFalse);
+    });
+  });
+
   group('library', () {
     test('an empty library is all zeros', () {
       final stats = LibraryStats.of(const []);

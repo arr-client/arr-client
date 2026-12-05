@@ -94,7 +94,7 @@ void main() {
           final raw = source.events();
 
           final events = await ok(
-            source.harness().history.eventsSince(DateTime.utc(2026)),
+            source.harness().history.importsSince(DateTime.utc(2026)),
           );
 
           expect(events, hasLength(raw.length));
@@ -129,14 +129,19 @@ void main() {
         },
       );
 
-      test('asks for the events of the window in one read', () async {
+      test('asks for the imports of the window in one read, with the import filter', () async {
         final harness = source.harness();
 
-        await ok(harness.history.eventsSince(DateTime.utc(2026, 9)));
+        await ok(harness.history.importsSince(DateTime.utc(2026, 9)));
 
         final asked = harness.server.requests.single;
         expect(asked.path, 'api/v3/history/since');
-        expect(asked.query.keys, ['date']);
+        expect(asked.query.keys, ['date', 'eventType']);
+        expect(asked.query['eventType'], ['3']);
+        expect(
+          DateTime.parse(asked.query['date']!.single),
+          DateTime.utc(2026, 9),
+        );
       });
     });
   }

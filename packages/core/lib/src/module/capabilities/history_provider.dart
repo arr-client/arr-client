@@ -16,6 +16,8 @@ abstract interface class HistoryProvider implements Capability {
 
   ServiceResult<List<HistoryEvent>> eventsSince(DateTime since);
 
+  ServiceResult<List<HistoryEvent>> importsSince(DateTime since);
+
   ServiceResult<ResultPage<BlocklistEntry>> blocklist({int page = 1});
 
   ServiceResult<void> unblock(List<int> entryIds);

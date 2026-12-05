@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
+import '../home/dashboard/dashboard_logic.dart' show percentOf;
 import 'chart_card.dart';
 import 'chart_parts.dart';
 import 'statistics_logic.dart';
@@ -34,7 +35,7 @@ class CompositionBlock extends StatelessWidget {
           count: count,
           icon: icon,
           tone: tone,
-          share: percentText(context, of == 0 ? 0 : (count * 100 / of).round()),
+          share: percentText(context, of == 0 ? 0 : percentOf(count, of)),
         );
 
     Widget composition(String title, List<Part> parts) {
@@ -165,13 +166,13 @@ class CompositionBlock extends StatelessWidget {
         _ranked(
           context,
           strings.statsChartNetworks,
-          stats.byNetwork.take(topGroupLimit).toList(),
+          stats.byNetwork,
           (key) => '$key',
         ),
         _ranked(
           context,
           strings.statsChartGenres,
-          stats.byGenre.take(topGroupLimit).toList(),
+          stats.byGenre,
           (key) => '$key',
         ),
       ],
@@ -195,11 +196,15 @@ class CompositionBlock extends StatelessWidget {
       colors.onAir,
       colors.downloaded,
     ];
-    final biggest = groups.first.count;
+    final cut = groups.any((group) => group.key == otherGroup);
+    final biggest = groups.fold(
+      0,
+      (most, g) => g.count > most ? g.count : most,
+    );
     final lines = [
       for (final group in groups)
         (
-          label: name(group.key),
+          label: group.key == otherGroup ? strings.statsOther : name(group.key),
           value: strings.statsGroupValue(
             group.count,
             formatBytes(context, group.size),
@@ -210,7 +215,7 @@ class CompositionBlock extends StatelessWidget {
     return ChartCard(
       title: title,
       summary: strings.statsCompositionSummary(
-        title,
+        cut ? strings.statsTopAndOther(title, topGroupLimit) : title,
         [
           for (final line in lines)
             strings.statsGroupSentence(line.label, line.value),
@@ -223,12 +228,14 @@ class CompositionBlock extends StatelessWidget {
               label: line.label,
               value: line.value,
               fraction: biggest == 0 ? 0 : line.group.count / biggest,
-              tone: cycle[index % cycle.length],
+              tone: lines[index].group.key == otherGroup
+                  ? colors.unmonitored
+                  : cycle[index % cycle.length],
             ),
         ],
       ),
       columns: [
-        strings.statsColName,
+        cut ? strings.statsColNameTop(topGroupLimit) : strings.statsColName,
         strings.statsColSeries,
         strings.statsColSize,
       ],

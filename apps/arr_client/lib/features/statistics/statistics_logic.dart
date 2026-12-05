@@ -21,6 +21,12 @@ enum ActivityRange {
   bool get weekly => days > 30;
 }
 
+final class OtherGroup {
+  const OtherGroup();
+}
+
+const otherGroup = OtherGroup();
+
 final class StatGroup {
   const StatGroup({
     required this.key,
@@ -107,16 +113,20 @@ final class LibraryStats {
       sizeOnDisk: size,
       byStatus: status,
       byType: type,
-      byProfile: _groups<int>(library, (series) {
+      byProfile: _groups<int>(null, library, (series) {
         final id = series.qualityProfileId;
         return id == null ? const [] : [id];
       }),
-      byTag: _groups<int>(library, (series) => series.tagIds),
-      byNetwork: _groups<String>(library, (series) {
+      byTag: _groups<int>(null, library, (series) => series.tagIds),
+      byNetwork: _groups<String>(topGroupLimit, library, (series) {
         final network = series.network?.trim();
         return network == null || network.isEmpty ? const [] : [network];
       }),
-      byGenre: _groups<String>(library, (series) => series.genres.toSet()),
+      byGenre: _groups<String>(
+        topGroupLimit,
+        library,
+        (series) => series.genres.toSet(),
+      ),
     );
   }
 
@@ -141,12 +151,10 @@ final class LibraryStats {
 
   int get notWanted => _positive(totalEpisodes - episodeFiles - missing);
 
-  int get percentOfAll =>
-      totalEpisodes == 0 ? 0 : (episodeFiles * 100 / totalEpisodes).round();
+  int get percentOfAll => percentOf(episodeFiles, totalEpisodes);
 
   int get percentComplete {
-    final wanted = episodeFiles + missing;
-    return wanted == 0 ? 0 : (episodeFiles * 100 / wanted).round();
+    return percentOf(episodeFiles, episodeFiles + missing);
   }
 
   int get averageEpisodeSize =>
@@ -154,6 +162,7 @@ final class LibraryStats {
 }
 
 List<StatGroup> _groups<K extends Object>(
+  int? limit,
   Iterable<Series> library,
   Iterable<K> Function(Series series) keys,
 ) {
@@ -184,12 +193,28 @@ List<StatGroup> _groups<K extends Object>(
         size: sizes[key]!,
       ),
   ];
-  return groups..sort((a, b) {
+  groups.sort((a, b) {
     final byCount = b.count.compareTo(a.count);
     if (byCount != 0) return byCount;
     final bySize = b.size.compareTo(a.size);
     return bySize != 0 ? bySize : '${a.key}'.compareTo('${b.key}');
   });
+  if (limit == null || groups.length <= limit) return groups;
+  final top = groups.take(limit).toList();
+  final shown = {for (final group in top) group.key};
+  var count = 0;
+  var otherFiles = 0;
+  var size = 0;
+  for (final series in library) {
+    if (keys(series).every(shown.contains)) continue;
+    count++;
+    otherFiles += series.episodeFileCount;
+    size += series.sizeOnDisk;
+  }
+  return [
+    ...top,
+    StatGroup(key: otherGroup, count: count, files: otherFiles, size: size),
+  ];
 }
 
 final class ActivityBucket {
@@ -310,8 +335,7 @@ final class ActivityStats {
   int get imports => _sum((b) => b.imports);
   int get bytes => _sum((b) => b.bytes);
 
-  int get percentDownloaded =>
-      aired == 0 ? 0 : (downloaded * 100 / aired).round();
+  int get percentDownloaded => percentOf(downloaded, aired);
 
   int get busiestAired =>
       buckets.fold(0, (most, b) => b.aired > most ? b.aired : most);

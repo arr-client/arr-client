@@ -59,7 +59,7 @@ class _History implements HistoryProvider {
   final StatsServer server;
 
   @override
-  ServiceResult<List<HistoryEvent>> eventsSince(DateTime since) async {
+  ServiceResult<List<HistoryEvent>> importsSince(DateTime since) async {
     server.historyReads++;
     server.historySince = since;
     final failure = server.historyFailure;

@@ -8,6 +8,12 @@ const newForYouDays = 7;
 
 const dashboardCardLimit = 10;
 
+int percentOf(int part, int whole) {
+  if (whole <= 0 || part <= 0) return 0;
+  if (part >= whole) return 100;
+  return (part * 100 ~/ whole).clamp(1, 99);
+}
+
 bool isOnAir(CalendarEvent event, DateTime now) =>
     event.status(now) == CalendarStatus.onAir;
 
@@ -123,8 +129,7 @@ final class WeekStats {
   final int downloaded;
   final int missing;
 
-  int get percentDownloaded =>
-      aired == 0 ? 0 : (downloaded * 100 / aired).round();
+  int get percentDownloaded => percentOf(downloaded, aired);
 
   int get busiestDay =>
       days.fold(0, (most, day) => day.aired > most ? day.aired : most);
