@@ -27,6 +27,13 @@ final class Episode extends LibraryItem {
     this.file,
     this.lastSearchTime,
     this.qualityCutoff,
+    this.runtime,
+    this.grabbed = false,
+    this.markers = const {},
+    this.sceneSeasonNumber,
+    this.sceneEpisodeNumber,
+    this.usesSceneNumbering = false,
+    this.queueProgress,
   });
 
   final int seasonNumber;
@@ -48,4 +55,18 @@ final class Episode extends LibraryItem {
   final DateTime? lastSearchTime;
 
   final String? qualityCutoff;
+
+  final Duration? runtime;
+
+  final bool grabbed;
+
+  final Set<CalendarMarker> markers;
+
+  final int? sceneSeasonNumber;
+
+  final int? sceneEpisodeNumber;
+
+  final bool usesSceneNumbering;
+
+  final double? queueProgress;
 }

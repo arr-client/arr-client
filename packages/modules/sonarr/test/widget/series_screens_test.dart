@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sonarr/sonarr_module.dart';
 import 'package:sonarr/src/screens/series_detail.dart';
 import 'package:sonarr/src/screens/sonarr_sources.dart';
+import 'package:ui/testing/accessibility.dart';
 
 import '../contract/support.dart';
 import 'support.dart';
@@ -154,6 +155,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Episodes'));
     await tester.pumpAndSettle();
+    useScreenSize(tester, 412, 4000);
+    await tester.pumpAndSettle();
 
     expect(find.text('1. redacted-58'), findsOneWidget);
     expect(find.textContaining('HDTV-720p'), findsWidgets);
@@ -213,6 +216,7 @@ void main() {
         ModuleRoute(instanceId: instanceId, path: 'sonarr/series/4/$path');
 
     testWidgets('an anime season shows the absolute numbers', (tester) async {
+      useScreenSize(tester, 412, 4000);
       final screens = Screens();
       await screens.open(tester, anime('seasons/1'));
 
@@ -220,7 +224,7 @@ void main() {
       expect(find.text('Season 1, episode 2 · absolute 3'), findsOneWidget);
       expect(find.text('Season 1, episode 3 · absolute 7'), findsOneWidget);
       expect(
-        find.textContaining(RegExp(r'^\w+, April \d+, 1998$')),
+        find.textContaining(RegExp(r'^\w+, April \d+, 1998 \(.+\)$')),
         findsNWidgets(3),
       );
     });
@@ -274,13 +278,14 @@ void main() {
     testWidgets('a standard season shows only season and episode', (
       tester,
     ) async {
+      useScreenSize(tester, 412, 4000);
       final screens = Screens();
       await screens.open(tester, _season(1));
 
       expect(find.textContaining('absolute'), findsNothing);
       expect(find.textContaining('Season 1, episode'), findsNothing);
       expect(
-        find.textContaining(RegExp(r'^\w+, September 2[5-7], 1962$')),
+        find.textContaining(RegExp(r'^\w+, September 2[5-7], 1962 \(.+\)$')),
         findsWidgets,
       );
     });

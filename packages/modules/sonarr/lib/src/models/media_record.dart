@@ -61,6 +61,19 @@ MediaFile readFile(JsonObject record) {
     size: optionalNumber(record, 'size')?.toInt() ?? 0,
     addedAt: DateTime.tryParse(optionalText(record, 'dateAdded') ?? '')
         ?.toUtc(),
+    qualityCutoffNotMet: record['qualityCutoffNotMet'] == true,
+    releaseGroup: optionalText(record, 'releaseGroup'),
+    relativePath: optionalText(record, 'relativePath'),
+    customFormats: [
+      if (record['customFormats'] case final List<Object?> formats)
+        for (final format in formats)
+          if (format case {'name': final String name} when name.isNotEmpty)
+            name,
+    ],
+    customFormatScore: switch (record['customFormatScore']) {
+      final int score => score,
+      _ => null,
+    },
     quality: switch (record['quality']) {
       {'quality': {'id': final int id, 'name': final String name}} => Quality(
         id: id,

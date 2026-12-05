@@ -105,6 +105,7 @@ final class SonarrModule implements ServiceModule {
       navigator: context.navigator,
       removals: context.cache.removals,
       seen: context.seen,
+      episodeColumns: context.episodeColumns,
     ),
   );
 }

@@ -39,6 +39,16 @@ Every season is a card, newest first with Specials last. A card shows the season
 
 Each card has its own **Monitored** switch. While the series itself is not monitored the switches are off and say why, as Sonarr does. The menu of a card (the three dots) has **Search season**, which asks first and says it searches the monitored episodes and may grab a season pack, **Interactive search** for the season pack and its episodes, **Season history** and **Episodes**. A season with no episodes says so and has no actions. A series Sonarr has no seasons for shows the warning "No episode information is available".
 
+### Episodes of a season
+
+Every episode is a row with its picture, its number and title, the air date with how far away it is ("in 3 days", "2 years ago"), and a status with an icon, a word and a colour, in the order Sonarr uses: **Downloading 42%** (in the queue), **Grabbed**, **Downloaded as HDTV-720p**, **To be announced** (no air date), **Not monitored**, **Missing** (aired, no file) and **Not aired yet**. A file below the profile's cutoff is marked **Cutoff not met**.
+
+The title carries a marker where Sonarr knows one: **Series premiere**, **Season premiere**, **Midseason finale**, **Season finale**, **Series finale** or **Special**. When the series uses scene numbering the row also says "Season 2, episode 5 as scene" and flags numbering Sonarr has not verified. **New** marks what arrived since you last looked.
+
+**Row details** (above the list) chooses what else each row shows: runtime, languages, audio and video codec, release group, custom formats with their score, file size and the path of the file. The choice is kept for the profile.
+
+Each row has three buttons: a monitor switch, **Search** (automatic) and **Interactive search**. The monitor switch is off and says why while the series is not monitored. Tap the row for the episode.
+
 ## Episode files
 
 **Manage episode files** (in the menu of a series, and under a season) lists every file of the

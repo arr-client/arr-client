@@ -117,6 +117,7 @@ final class SonarrLibraryAdapter implements LibraryOrdering {
     List<QueueItem> queue,
   ) async {
     final effects = QueueEffect.byId(queue, (item) => item.itemRef?.remoteId);
+    final progress = _queueProgress(queue);
     final now = DateTime.now().toUtc();
     final (read, seriesEntry) = _series(
       series,
@@ -133,6 +134,8 @@ final class SonarrLibraryAdapter implements LibraryOrdering {
         seriesType: read.seriesType,
         queue: effects[record['id']] ?? QueueEffect.none,
         now: now,
+        usesSceneNumbering: series['useSceneNumbering'] == true,
+        queueProgress: progress[record['id']],
       );
       items.add(episode);
       entries.add(entry);
@@ -176,6 +179,7 @@ final class SonarrLibraryAdapter implements LibraryOrdering {
           record,
           series == null ? null : optionalText(series, 'title'),
           series == null ? null : readSeriesType(series['seriesType']),
+          series?['useSceneNumbering'] == true,
         );
       }
       return Cached(item, fetchedAt: entry.fetchedAt);
@@ -196,7 +200,13 @@ final class SonarrLibraryAdapter implements LibraryOrdering {
       final type = series == null ? null : readSeriesType(series['seriesType']);
       return Cached([
         for (final entry in snapshot.entries)
-          _cachedEpisode(entry, _decode(entry), title, type),
+          _cachedEpisode(
+            entry,
+            _decode(entry),
+            title,
+            type,
+            series?['useSceneNumbering'] == true,
+          ),
       ], fetchedAt: snapshot.fetchedAt);
     });
   }
@@ -324,10 +334,24 @@ final class SonarrLibraryAdapter implements LibraryOrdering {
         },
         queue: QueueEffect.ofAll(queue.where((item) => item.itemRef == ref)),
         now: DateTime.now().toUtc(),
+        queueProgress: _queueProgress(queue)[ref.remoteId],
       );
       await _cache.put(entry);
       return episode;
     });
+  }
+
+  Map<int, double> _queueProgress(List<QueueItem> queue) {
+    final progress = <int, double>{};
+    for (final item in queue) {
+      final id = item.itemRef?.remoteId;
+      if (id == null || QueueEffect.of(item) != QueueEffect.downloading) {
+        continue;
+      }
+      final best = progress[id];
+      if (best == null || item.progress > best) progress[id] = item.progress;
+    }
+    return progress;
   }
 
   ServiceResult<List<QueueItem>> _queue() async => switch (await _api.queue()) {
@@ -356,6 +380,8 @@ final class SonarrLibraryAdapter implements LibraryOrdering {
     required QueueEffect queue,
     required DateTime now,
     SeriesType? seriesType,
+    bool? usesSceneNumbering,
+    double? queueProgress,
   }) {
     final episode = readEpisode(
       record,
@@ -364,6 +390,8 @@ final class SonarrLibraryAdapter implements LibraryOrdering {
       seriesTitle: seriesTitle,
       seriesType: seriesType,
       state: episodeState(record, queue: queue, now: now),
+      usesSceneNumbering: usesSceneNumbering,
+      queueProgress: queueProgress,
     );
     return (episode, _entry(episode, record, now: now));
   }
@@ -395,6 +423,7 @@ final class SonarrLibraryAdapter implements LibraryOrdering {
     JsonObject record,
     String? seriesTitle,
     SeriesType? seriesType,
+    bool usesSceneNumbering,
   ) => readEpisode(
     record,
     ref: _api.episodeRef(entry.remoteId),
@@ -404,6 +433,7 @@ final class SonarrLibraryAdapter implements LibraryOrdering {
     seriesTitle: seriesTitle,
     seriesType: seriesType,
     state: entry.state,
+    usesSceneNumbering: usesSceneNumbering,
   );
 
   Future<JsonObject?> _cachedSeriesRecord(int? seriesId) async {

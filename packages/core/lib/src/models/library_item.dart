@@ -1,4 +1,5 @@
 import 'alternate_title.dart';
+import 'calendar_marker.dart';
 import 'edition.dart';
 import 'item_ref.dart';
 import 'item_state.dart';
