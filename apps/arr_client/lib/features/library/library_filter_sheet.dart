@@ -5,6 +5,8 @@ import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
 import 'library_controller.dart';
+import 'library_facets.dart';
+import 'library_query.dart';
 import 'library_source.dart';
 import 'library_state.dart';
 import 'state_appearance.dart';
@@ -30,6 +32,10 @@ int activeFilterCount(LibraryState state) {
     filters.qualityProfiles.any(applies),
     filters.tags.any(applies),
     filters.quick != null,
+    ...[
+      for (final entry in filters.facets.entries)
+        if (entry.value.isNotEmpty) true,
+    ],
   ].where((on) => on).length;
 }
 
@@ -61,6 +67,7 @@ class _FilterSheet extends ConsumerWidget {
         qualityProfiles: qualityProfiles ?? filters.qualityProfiles,
         tags: tags ?? filters.tags,
         quick: filters.quick,
+        facets: filters.facets,
       ),
     );
 
@@ -126,6 +133,50 @@ class _FilterSheet extends ConsumerWidget {
       ];
     }
 
+    List<Widget> facetSection(String field) {
+      final shownIds = {for (final source in state.shown) source.id};
+      final present = facetCounts(state.all, field);
+      final chosen = filters.facets[field] ?? const <String>{};
+      if (present.isEmpty && chosen.isEmpty) return const [];
+      final counts = facetCounts(
+        filterEntries(state.all, filters.withoutFacet(field), shownIds),
+        field,
+      );
+      final values = sortedFacetValues(strings, field, {
+        ...present.keys,
+        ...chosen,
+      });
+      return [
+        heading(facetTitle(strings, field)),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final value in values)
+              FilterChip(
+                avatar: switch (facetValueIcon(field, value)) {
+                  final icon? => ExcludeSemantics(child: Icon(icon)),
+                  null => null,
+                },
+                label: Text(
+                  present.containsKey(value)
+                      ? strings.libraryFacetOption(
+                          facetValueLabel(strings, field, value),
+                          counts[value] ?? 0,
+                        )
+                      : strings.libraryFacetUnavailable(
+                          facetValueLabel(strings, field, value),
+                        ),
+                ),
+                selected: chosen.contains(value),
+                onSelected: (on) => controller.setFilters(
+                  filters.withFacet(field, toggled(chosen, value, on)),
+                ),
+              ),
+          ],
+        ),
+      ];
+    }
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final margin = screenMargin(constraints.maxWidth);
@@ -180,6 +231,9 @@ class _FilterSheet extends ConsumerWidget {
                       ),
                   ],
                 ),
+                for (final field
+                    in state.ordering?.facetFields ?? const <String>[])
+                  ...facetSection(field),
                 ...options(
                   title: strings.libraryFilterQuality,
                   optionKind: ServerOptionKind.qualityProfile,
