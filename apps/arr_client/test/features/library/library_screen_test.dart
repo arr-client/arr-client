@@ -528,8 +528,7 @@ void main() {
       await pumpSome(tester);
 
       // One publish for each change, and none besides.
-      expect(publishes, lessThanOrEqualTo(100));
-      expect(publishes, greaterThan(0));
+      expect(publishes, 100);
       expect(library.listed, 1);
       await app.stop(tester);
     },
