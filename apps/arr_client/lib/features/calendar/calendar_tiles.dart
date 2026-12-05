@@ -98,7 +98,6 @@ class ImportTile extends ConsumerWidget {
             ),
           ],
         ),
-        // Without an item the server matched nothing to open.
         onTap: itemRef == null
             ? null
             : () => openItem(context, ref, itemRef, item.title),

@@ -31,12 +31,17 @@ the container, and the accent 3:1 on the page, in both themes.
 - Library list rows and grid cards: tinted background, bar along the start
   edge, icon and word.
 - Detail headers (`ItemStateLine`): a chip in the state's colours.
-- Sonarr: season rows (state from the server's episode counts), episode rows.
+- Sonarr: season rows (state from the server's episode counts; Downloading when
+  any of its episodes is, as transfers win for a series), episode rows.
   An unaired episode is Unreleased (blue-grey), an unmonitored one grey.
 - Wanted list, calendar and Home upcoming rows, and imports: by the item's state
   (imports are Downloaded).
-- Queue rows and Home active downloads: Downloading (purple), or Needs attention
-  (orange) where the entry is blocked, failed or carries a warning.
+- Queue rows and Home active downloads: one rule with the library rows,
+  `QueueEffect` (packages/core): a transfer is Downloading (purple) whatever its
+  severity; Needs attention (orange) only for import blocked, failed, failing, or
+  a pending import with a warning or error; unknown severity is not trouble. An
+  entry with no effect (pending import, imported) is done transferring and shows
+  Downloaded (green), and an ignored one grey.
 - History events: imported green, grabbed purple, failed red, ignored grey;
   renamed, deleted and other events carry no state colour.
 

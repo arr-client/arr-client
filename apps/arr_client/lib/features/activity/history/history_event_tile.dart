@@ -111,8 +111,6 @@ class HistoryEventTile extends StatelessWidget {
       ),
       _ => null,
     };
-    // Imported is green, grabbed purple, failed red, ignored grey; the rest
-    // carry no state.
     final state = switch (event.eventType) {
       HistoryEventType.imported => ItemState.downloaded,
       HistoryEventType.grabbed => ItemState.downloading,

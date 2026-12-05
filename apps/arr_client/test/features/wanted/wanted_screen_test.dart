@@ -29,7 +29,6 @@ void main() {
     expect(order, [...order]..sort());
     expect(find.text('S01E03 · Pilot'), findsOneWidget);
     expect(find.textContaining('Aired '), findsOneWidget);
-    // Each row says its state in words, as its colour only helps.
     expect(find.text('Missing'), findsNWidgets(4));
     await wanted.stop(tester);
   });

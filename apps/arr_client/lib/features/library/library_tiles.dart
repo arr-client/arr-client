@@ -41,7 +41,6 @@ class _Tile extends StatelessWidget {
     required this.child,
   });
 
-  /// Colours the tile: a tint and a bar along its start edge.
   final ItemState state;
 
   final List<String?> label;

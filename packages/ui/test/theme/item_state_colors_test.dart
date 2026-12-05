@@ -25,7 +25,6 @@ void main() {
           greaterThanOrEqualTo(4.5),
         );
         expect(_ratio(tone.accent, tone.container), greaterThanOrEqualTo(4.5));
-        // The default text of a row on the tint.
         expect(
           _ratio(scheme.onSurface, tone.container),
           greaterThanOrEqualTo(4.5),

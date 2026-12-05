@@ -1,31 +1,20 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The three colours of one item state.
-///
-/// [onContainer] is for text and [accent] for icons and edge bars, both on
-/// [container]. The pairs are fixed (not from the dynamic colour scheme) so
-/// that red, purple and green always mean missing, downloading and downloaded.
-/// docs/design/state-colours.md lists the values and their contrast.
 @immutable
 class StateTone {
-  /// Creates a [StateTone].
   const StateTone({
     required this.container,
     required this.onContainer,
     required this.accent,
   });
 
-  /// The tint behind a row or chip.
   final Color container;
 
-  /// Text and icons on [container]: at least 4.5:1.
   final Color onContainer;
 
-  /// The edge bar and icons: at least 4.5:1 on [container].
   final Color accent;
 
-  /// The tone between this one and [other].
   static StateTone lerp(StateTone a, StateTone b, double t) => StateTone(
     container: Color.lerp(a.container, b.container, t)!,
     onContainer: Color.lerp(a.onContainer, b.onContainer, t)!,
@@ -33,14 +22,8 @@ class StateTone {
   );
 }
 
-/// The colours of every [ItemState], as a theme extension.
-///
-/// Missing is red, downloading purple, downloaded green, partly downloaded
-/// amber, needs attention orange, unreleased blue-grey and unmonitored grey.
-/// The colour only helps: every surface also shows the state's icon and word.
 @immutable
 class ItemStateColors extends ThemeExtension<ItemStateColors> {
-  /// Creates [ItemStateColors] from the tone of each state.
   const ItemStateColors({
     required this.missing,
     required this.downloading,
@@ -51,7 +34,6 @@ class ItemStateColors extends ThemeExtension<ItemStateColors> {
     required this.unmonitored,
   });
 
-  /// For the light theme.
   static const light = ItemStateColors(
     missing: StateTone(
       container: Color(0xFFFFDAD6),
@@ -90,7 +72,6 @@ class ItemStateColors extends ThemeExtension<ItemStateColors> {
     ),
   );
 
-  /// For the dark theme.
   static const dark = ItemStateColors(
     missing: StateTone(
       container: Color(0xFF5C1A17),
@@ -129,28 +110,20 @@ class ItemStateColors extends ThemeExtension<ItemStateColors> {
     ),
   );
 
-  /// Wanted and absent: red.
   final StateTone missing;
 
-  /// In the queue: purple.
   final StateTone downloading;
 
-  /// All wanted files present: green.
   final StateTone downloaded;
 
-  /// Some files present: amber.
   final StateTone partial;
 
-  /// Blocked, failed or stuck: orange.
   final StateTone needsAttention;
 
-  /// Not yet released: blue-grey.
   final StateTone unreleased;
 
-  /// Not monitored: grey.
   final StateTone unmonitored;
 
-  /// The tone of [state].
   StateTone of(ItemState state) => switch (state) {
     ItemState.missing => missing,
     ItemState.downloading => downloading,
@@ -161,7 +134,6 @@ class ItemStateColors extends ThemeExtension<ItemStateColors> {
     ItemState.unmonitored => unmonitored,
   };
 
-  /// The colours of the theme in [context]: the light ones without any.
   static ItemStateColors ofContext(BuildContext context) =>
       Theme.of(context).extension<ItemStateColors>() ?? light;
 

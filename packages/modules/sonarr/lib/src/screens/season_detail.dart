@@ -96,7 +96,13 @@ class SeasonScreen extends ConsumerWidget {
                         title,
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
-                    if (season != null) SeasonProgress(season: season),
+                    if (season != null)
+                      SeasonProgress(
+                        season: season,
+                        downloading: episodes.any(
+                          (episode) => episode.state == ItemState.downloading,
+                        ),
+                      ),
                     const SizedBox(height: 8),
                     SonarrActions(
                       sources: sources,
@@ -149,7 +155,6 @@ class _EpisodeRow extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (numbering != code) Text(numbering),
-            // A daily episode's day is in its numbering.
             if (episode.airDateUtc case final aired?
                 when episode.seriesType != SeriesType.daily ||
                     episode.airDay == null)

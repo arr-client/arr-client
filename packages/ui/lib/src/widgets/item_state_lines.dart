@@ -28,12 +28,10 @@ extension ItemStateLook on ItemState {
     ItemState.missing => Icons.error_outline,
   };
 
-  /// The colours of the state in the theme of [context].
   StateTone tone(BuildContext context) =>
       ItemStateColors.ofContext(context).of(this);
 }
 
-/// An item's state, as an icon and a word on the state's colour.
 class ItemStateLine extends StatelessWidget {
   /// Creates an [ItemStateLine].
   const ItemStateLine(this.state, {super.key});
