@@ -17,6 +17,8 @@ Open a Sonarr service from its tile on Home. Its page shows, from the top:
 - **Missing episodes** opens the list of what Sonarr wants. **Downloading** opens the queue.
 - **Statistics** opens the statistics screen (below).
 - **Status** opens the status screen (below).
+- **Server commands** (in the list of shortcuts) opens Update all, RSS sync and Search all missing
+  (below). The library has the same button in its toolbar.
 
 Each part reads on its own: if one cannot be read it says so and offers **Retry**, and the others
 stay. Pull down to read everything again. The page does not read on a timer.
@@ -78,6 +80,30 @@ server records about the files changes: the files on disk are not renamed, moved
 **Delete selected files** names the files and what follows (the episodes stay in the library and
 may be downloaded again) and asks you to confirm; it cannot be undone. If a request fails, the
 files stay in the list, marked "Last action failed", with the reason, and stay ticked.
+
+## Server commands
+
+**Server commands** (on the Sonarr page, and the sync button in the library toolbar) lists three
+things Sonarr's own toolbars offer. They run on the server, not on the phone, and keep going if you
+close the screen. Each one asks first and says what it does and what it costs:
+
+- **Update all** refreshes every series from its metadata source and scans each series folder. It
+  can take several minutes, longer with a large library, and the server is busy meanwhile.
+- **RSS sync** asks every indexer for its newest releases and grabs any that match a wanted episode.
+  It counts as one request to each indexer.
+- **Search all missing** searches every indexer for each missing monitored episode and may download
+  what it finds. The question gives the number of episodes; when Sonarr cannot say it says so. It can
+  queue hundreds of searches and use up the daily search and grab limits of your indexers, which can
+  get them to block Sonarr. With nothing missing the app asks nothing and says so.
+
+After you confirm, a message says the command **started**, is **already running** or **failed**, or
+that the answer was lost and **the outcome is not known** (then look under Running now on the status
+screen before trying again). The app checks what is running before it sends, so a command that is
+already queued or running is not sent twice. Each command shows its state as an icon, a word and a
+colour: **Sending**, **Queued**, **Running**, **Done**, **Failed** or **Outcome unknown**. While a
+command is queued or running its button is off, also when it was started from somewhere else. A
+refresh of one series holds Update all too, as it does in Sonarr. Search for missing in the calendar
+is not part of this yet.
 
 ## Statistics
 

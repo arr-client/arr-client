@@ -21,6 +21,7 @@ class LibraryToolbar extends StatelessWidget {
     this.layouts = const [LibraryLayout.grid, LibraryLayout.list],
     this.onDisplay,
     this.onSelect,
+    this.onServerCommands,
     super.key,
   });
 
@@ -43,6 +44,8 @@ class LibraryToolbar extends StatelessWidget {
 
   final VoidCallback? onSelect;
 
+  final VoidCallback? onServerCommands;
+
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
@@ -53,7 +56,11 @@ class LibraryToolbar extends StatelessWidget {
         final margin = screenMargin(constraints.maxWidth);
         final compact =
             beside &&
-            constraints.maxWidth - margin - (margin - 8) - 4 - 4 * 48 <
+            constraints.maxWidth -
+                    margin -
+                    (margin - 8) -
+                    4 -
+                    (onServerCommands == null ? 4 : 5) * 48 <
                 _leastFieldWidth;
         return Padding(
           padding: EdgeInsets.fromLTRB(margin, 8, margin - 8, 4),
@@ -90,6 +97,12 @@ class LibraryToolbar extends StatelessWidget {
               if (compact)
                 _MenuButton(toolbar: this)
               else ...[
+                if (onServerCommands != null)
+                  IconButton(
+                    tooltip: strings.serverCommandsTitle,
+                    onPressed: onServerCommands,
+                    icon: const Icon(Icons.sync),
+                  ),
                 if (onSelect != null)
                   IconButton(
                     tooltip: strings.selectionStart,
@@ -252,7 +265,7 @@ List<PopupMenuEntry<T>> _sortEntries<T>(
   ];
 }
 
-enum _Action { select, filters, layout, display }
+enum _Action { select, filters, layout, display, commands }
 
 class _MenuButton extends StatelessWidget {
   const _MenuButton({required this.toolbar});
@@ -277,6 +290,8 @@ class _MenuButton extends StatelessWidget {
             toolbar.onLayout(grid ? LibraryLayout.list : LibraryLayout.grid);
           case _Action.display:
             toolbar.onDisplay?.call();
+          case _Action.commands:
+            toolbar.onServerCommands?.call();
           case final LibraryLayout layout:
             toolbar.onLayout(layout);
           case final LibrarySort sort:
@@ -284,6 +299,11 @@ class _MenuButton extends StatelessWidget {
         }
       },
       itemBuilder: (context) => [
+        if (toolbar.onServerCommands != null)
+          PopupMenuItem(
+            value: _Action.commands,
+            child: Text(strings.serverCommandsTitle),
+          ),
         if (toolbar.onSelect != null)
           PopupMenuItem(
             value: _Action.select,

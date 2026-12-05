@@ -10,6 +10,7 @@ import '../../app/navigation/destinations.dart';
 import '../../app/navigation/locations.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
+import '../server_commands/server_commands_page.dart';
 import '../settings/instances/status.dart';
 import 'active_downloads_section.dart';
 import 'dashboard/series_dashboard.dart';
@@ -117,6 +118,17 @@ class ServicePage extends ConsumerWidget {
           Icons.travel_explore,
           strings.moreIndexerSearch,
           () => context.go(moreLocation(MoreEntry.indexerSearch)),
+        ),
+      if (offered.contains(CapabilityKind.command) &&
+          active.capability(CapabilityKind.command) is LibraryCommands)
+        (
+          Icons.sync,
+          strings.serverCommandsTitle,
+          () => unawaited(
+            openServerCommands(context, [
+              (id: instance.id, name: instance.name),
+            ]),
+          ),
         ),
       (
         Icons.settings_outlined,
