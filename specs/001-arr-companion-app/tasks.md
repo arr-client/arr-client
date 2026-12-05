@@ -138,6 +138,8 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 - [x] T105 [US6] Add US6 integration test, asserting every Home section and including one unreachable instance, in `apps/arr_client/integration_test/overview_test.dart`
 - [x] T169 [US6] Show the six Sonarr statuses with a legend, the premiere, finale, special and numbering markers and the calendar options in `apps/arr_client/lib/features/calendar/`, with the slot and marker reading in `packages/modules/sonarr/lib/src/models/episode_slot_record.dart` (#270)
 
+- [x] T170 [US6] Add the read-only Sonarr status screen (about, health with wiki links, disk space with Sonarr's limits, root folders, running tasks) in `apps/arr_client/lib/features/status/`, with `SystemReports` in `packages/core` and its Sonarr adapter in `packages/modules/sonarr/lib/src/adapters/system.dart` (#282)
+
 ## Phase 9: US7 Real download progress (P2)
 
 - [x] T106 [P] [US7] Write qBittorrent probe (success, wrong service, auth, version, host rejected) and read-only contract tests (API key and password login, no Origin or Referer sent, rejected login latches with no retry, 401 causes, hash and infohash_v1, states, basic auth collision) in `packages/modules/qbittorrent/test/contract/`
