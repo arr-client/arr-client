@@ -29,6 +29,7 @@ class StatusRow extends StatelessWidget {
     this.barValue,
     this.action,
     this.sentence,
+    this.onTap,
     super.key,
   });
 
@@ -42,12 +43,13 @@ class StatusRow extends StatelessWidget {
   final String? barValue;
   final Widget? action;
   final String? sentence;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final text = theme.textTheme;
-    final content = Padding(
+    final padded = Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 12, 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,6 +101,9 @@ class StatusRow extends StatelessWidget {
         ],
       ),
     );
+    final content = onTap == null
+        ? padded
+        : InkWell(onTap: onTap, child: padded);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Material(
@@ -110,6 +115,8 @@ class StatusRow extends StatelessWidget {
           children: [
             Semantics(
               container: true,
+              button: onTap != null,
+              onTap: onTap,
               label: sentence,
               excludeSemantics: sentence != null,
               child: sentence == null

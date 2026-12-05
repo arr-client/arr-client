@@ -84,8 +84,23 @@ String instanceStatisticsLocation(String instanceId) =>
 
 const instanceStatusPath = '/services/:instanceId/status';
 
+const instanceTasksPath = '/services/:instanceId/status/tasks';
+
+const instanceUpdatesPath = '/services/:instanceId/status/updates';
+
+const instanceEventsPath = '/services/:instanceId/status/events';
+
 String instanceStatusLocation(String instanceId) =>
     Uri(path: '/services/$instanceId/status').toString();
+
+String instanceTasksLocation(String instanceId) =>
+    Uri(path: '/services/$instanceId/status/tasks').toString();
+
+String instanceUpdatesLocation(String instanceId) =>
+    Uri(path: '/services/$instanceId/status/updates').toString();
+
+String instanceEventsLocation(String instanceId) =>
+    Uri(path: '/services/$instanceId/status/events').toString();
 
 String addServiceFormLocation(String serviceType) =>
     '$addInstanceLocation/$serviceType';
