@@ -68,6 +68,9 @@ String calendarLocation(String tab) =>
 
 const searchLocation = '/search';
 
+String searchTermLocation(String term) =>
+    Uri(path: searchLocation, queryParameters: {'term': term}).toString();
+
 const addLocation = '/add';
 
 const addInstanceLocation = '/services/add';

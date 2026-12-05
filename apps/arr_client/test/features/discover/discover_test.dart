@@ -3,6 +3,7 @@ library;
 import 'package:arr_client/app/navigation/locations.dart';
 import 'package:arr_client/features/discover/discover_page.dart';
 import 'package:arr_client/features/search/add/add_screen.dart';
+import 'package:arr_client/features/search/search_screen.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -352,7 +353,7 @@ void main() {
     home.lookup.answers['tmdb:201'] = () async => const Ok([
       AddCandidate(
         kind: MediaKind.series,
-        title: 'Trending Fresh (US)',
+        title: 'Trending Fresh (2024)',
         externalIds: ExternalIds(tvdbId: 7001),
       ),
     ]);
@@ -362,6 +363,35 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AddScreen), findsOneWidget);
+    await home.stop(tester);
+  });
+
+  testWidgets('Add hands several matches to the search, never picking one', (
+    tester,
+  ) async {
+    final home = await DiscoverHarness.start(tester);
+    home.seerr!.pages[DiscoveryCategory.trending] = pageOf([
+      title(201, name: 'Trending Fresh'),
+    ]);
+    final twins = [
+      for (final id in [1, 2])
+        AddCandidate(
+          kind: MediaKind.series,
+          title: 'Trending Fresh',
+          year: 2024,
+          externalIds: ExternalIds(tvdbId: id),
+        ),
+    ];
+    home.lookup.answers['Trending Fresh'] = () async => Ok(twins);
+    await home.pump(tester);
+
+    await tester.tap(_add('Trending Fresh'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AddScreen), findsNothing);
+    expect(find.byType(SearchScreen), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Trending Fresh'), findsOneWidget);
+    expect(home.lookup.added, 0);
     await home.stop(tester);
   });
 

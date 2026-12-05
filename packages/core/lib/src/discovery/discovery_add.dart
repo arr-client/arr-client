@@ -5,11 +5,29 @@ import '../module/service_failure.dart';
 import 'discovery_logic.dart';
 import 'discovery_shelf.dart';
 
-AddCandidate? candidateFor(
-  List<AddCandidate> found,
-  DiscoveryEntry entry, {
-  bool onlyOneWillDo = false,
-}) {
+sealed class AddLookup {
+  const AddLookup();
+}
+
+final class AddFound extends AddLookup {
+  const AddFound(this.candidate);
+
+  final AddCandidate candidate;
+}
+
+final class AddAmbiguous extends AddLookup {
+  const AddAmbiguous(this.term);
+
+  final String term;
+}
+
+final class AddMissing extends AddLookup {
+  const AddMissing(this.failure);
+
+  final ServiceFailure failure;
+}
+
+AddCandidate? candidateById(List<AddCandidate> found, DiscoveryEntry entry) {
   final tvdbId = entry.tvdbId;
   for (final candidate in found) {
     final ids = candidate.externalIds;
@@ -18,24 +36,22 @@ AddCandidate? candidateFor(
       return candidate;
     }
   }
-  final named = [
-    for (final candidate in found)
-      if (sameTitleAndYear(
-        candidate.title,
-        candidate.year,
-        entry.title,
-        entry.year,
-      ))
-        candidate,
-  ];
-  if (named.isNotEmpty) return named.first;
-  if (onlyOneWillDo && found.length == 1 && _noIds(found.first)) {
-    return found.first;
-  }
   return null;
 }
 
-bool _noIds(AddCandidate candidate) => candidate.externalIds.tmdbId == null;
+List<AddCandidate> candidatesByTitle(
+  List<AddCandidate> found,
+  DiscoveryEntry entry,
+) => [
+  for (final candidate in found)
+    if (sameTitleAndYear(
+      candidate.title,
+      candidate.year,
+      entry.title,
+      entry.year,
+    ))
+      candidate,
+];
 
 List<String> lookupTerms(DiscoveryEntry entry) => [
   if (entry.tvdbId case final tvdbId?) 'tvdb:$tvdbId',
@@ -43,7 +59,7 @@ List<String> lookupTerms(DiscoveryEntry entry) => [
   entry.title,
 ];
 
-Future<Result<AddCandidate, ServiceFailure>> findForAdd(
+Future<AddLookup> findForAdd(
   LookupProvider lookup,
   DiscoveryEntry entry,
 ) async {
@@ -51,14 +67,15 @@ Future<Result<AddCandidate, ServiceFailure>> findForAdd(
   for (final term in lookupTerms(entry)) {
     switch (await lookup.lookup(term)) {
       case Ok(:final value):
-        final byId = term.startsWith('tmdb:');
-        if (candidateFor(value, entry, onlyOneWillDo: byId)
-            case final candidate?) {
-          return Ok(candidate);
+        if (candidateById(value, entry) case final candidate?) {
+          return AddFound(candidate);
         }
+        final named = candidatesByTitle(value, entry);
+        if (named.length == 1) return AddFound(named.single);
+        if (named.length > 1) return AddAmbiguous(entry.title);
       case Err(:final error):
         failure ??= error;
     }
   }
-  return Err(failure ?? const NotFound());
+  return AddMissing(failure ?? const NotFound());
 }

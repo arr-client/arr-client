@@ -11,7 +11,9 @@ List<Map<String, Object?>> _recorded(String name) => (jsonDecode(
 ) as List<Object?>).cast<Map<String, Object?>>();
 
 class _Old extends FakeSonarr {
-  _Old({this.known = const {}});
+  _Old({this.known = const {}, this.twice = false});
+
+  final bool twice;
 
   final Map<String, List<int>> known;
 
@@ -33,7 +35,10 @@ class _Old extends FakeSonarr {
     return FakeSonarr.body(
       jsonEncode([
         for (final record in lookup)
-          if (tvdbIds != null && tvdbIds.contains(record['tvdbId'])) record,
+          if (tvdbIds != null && tvdbIds.contains(record['tvdbId'])) ...[
+            record,
+            if (twice) {...record, 'tvdbId': 1},
+          ],
       ]),
     );
   }
@@ -59,25 +64,28 @@ void main() {
   });
 
   group('on Sonarr 4.0.0.748', () {
-    test('Add finds a show by the one result of a TMDB lookup', () async {
-      final server = _Old(
-        known: {
-          'tmdb:777': [70919],
-        },
-      );
-      final harness = Harness(server: server);
+    test(
+      'Add takes the one result of a TMDB lookup when its title and year match',
+      () async {
+        final server = _Old(
+          known: {
+            'tmdb:777': [70919],
+          },
+        );
+        final harness = Harness(server: server);
 
-      final found = await findForAdd(
-        harness.lookup,
-        _entry('A Name Seerr Spells Otherwise', 2001),
-      );
+        final found = await findForAdd(
+          harness.lookup,
+          _entry('Redacted 299', 2001),
+        );
 
-      final candidate = (found as Ok<AddCandidate, ServiceFailure>).value;
-      expect(candidate.externalIds.tvdbId, 70919);
-      expect(candidate.externalIds.tmdbId, isNull);
-      expect(candidate.sourceByInstance, isNotEmpty);
-      expect(server.writes, isEmpty);
-    });
+        final candidate = (found as AddFound).candidate;
+        expect(candidate.externalIds.tvdbId, 70919);
+        expect(candidate.externalIds.tmdbId, isNull);
+        expect(candidate.sourceByInstance, isNotEmpty);
+        expect(server.writes, isEmpty);
+      },
+    );
 
     test('Add falls back to the title and year when the TMDB lookup finds '
         'nothing', () async {
@@ -93,8 +101,7 @@ void main() {
         _entry('Redacted 299', 2001),
       );
 
-      final candidate = (found as Ok<AddCandidate, ServiceFailure>).value;
-      expect(candidate.externalIds.tvdbId, 70919);
+      expect((found as AddFound).candidate.externalIds.tvdbId, 70919);
       expect(
         [for (final request in server.requests) request.query['term']?.single],
         ['tmdb:777', 'Redacted 299'],
@@ -109,11 +116,48 @@ void main() {
         _entry('Not In Sonarr', 2020),
       );
 
+      expect((found as AddMissing).failure, isA<NotFound>());
+    });
+
+    test('Add does not take a lone result that is another show', () async {
+      final server = _Old(
+        known: {
+          'tmdb:777': [70919],
+        },
+      );
+      final harness = Harness(server: server);
+
+      final found = await findForAdd(
+        harness.lookup,
+        _entry('Nothing Like It', 2020),
+      );
+
+      expect(found, isA<AddMissing>());
       expect(
-        (found as Err<AddCandidate, ServiceFailure>).error,
-        isA<NotFound>(),
+        [for (final request in server.requests) request.query['term']?.single],
+        ['tmdb:777', 'Nothing Like It'],
       );
     });
+
+    test(
+      'Add hands several matches of one title and year to the user',
+      () async {
+        final server = _Old(
+          known: {
+            'Redacted 299': [70919],
+          },
+          twice: true,
+        );
+        final harness = Harness(server: server);
+
+        final found = await findForAdd(
+          harness.lookup,
+          _entry('Redacted 299', 2001),
+        );
+
+        expect((found as AddAmbiguous).term, 'Redacted 299');
+      },
+    );
 
     test('the library filter holds a show by its title and year', () async {
       final harness = Harness(server: _Old());

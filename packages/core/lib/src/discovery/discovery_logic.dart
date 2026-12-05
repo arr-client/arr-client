@@ -14,8 +14,15 @@ List<DiscoverySeed> pickSeeds(
 
 final _notWord = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
 
+final _trailingYear = RegExp(r'\s*\((?:19|20)\d{2}\)\s*$');
+
 String normalizedTitle(String title) {
-  final spaced = title.toLowerCase().replaceAll(_notWord, ' ').trim();
+  final spaced = title
+      .replaceAll(_trailingYear, '')
+      .toLowerCase()
+      .replaceAll('&', ' and ')
+      .replaceAll(_notWord, ' ')
+      .trim();
   final bare = spaced.startsWith('the ') ? spaced.substring(4) : spaced;
   return bare.replaceAll(' ', '');
 }

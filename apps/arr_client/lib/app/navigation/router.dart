@@ -161,7 +161,8 @@ GoRouter createRouter(ModuleRegistry modules) {
       ),
       GoRoute(
         path: searchLocation,
-        builder: (context, state) => const SearchScreen(),
+        builder: (context, state) =>
+            SearchScreen(initialTerm: state.uri.queryParameters['term']),
       ),
       GoRoute(
         path: addLocation,

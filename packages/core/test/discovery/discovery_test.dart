@@ -109,43 +109,50 @@ void main() {
 
     setUp(() => lookup = _Lookup());
 
-    test(
-      'takes the one result of a TMDB lookup that carries no TMDB id',
-      () async {
-        lookup.answers['tmdb:50'] = [_candidate('Show (Sonarr name)', tvdb: 5)];
-
-        final found = await findForAdd(lookup, entry);
-
-        expect(
-          (found as Ok<AddCandidate, ServiceFailure>).value.externalIds.tvdbId,
-          5,
-        );
-        expect(lookup.terms, ['tmdb:50']);
-      },
-    );
-
-    test(
-      'does not take one result that is another show by its TMDB id',
-      () async {
-        lookup.answers['tmdb:50'] = [_candidate('Other', tmdb: 99, tvdb: 5)];
-
-        final found = await findForAdd(lookup, entry);
-
-        expect(found, isA<Err<AddCandidate, ServiceFailure>>());
-        expect(lookup.terms, ['tmdb:50', 'The Show']);
-      },
-    );
-
-    test('does not take one of several results of a TMDB lookup', () async {
-      lookup.answers['tmdb:50'] = [
-        _candidate('A', tvdb: 1),
-        _candidate('B', tvdb: 2),
-      ];
+    test('takes a result by its TMDB id', () async {
+      lookup.answers['tmdb:50'] = [_candidate('Other name', tmdb: 50, tvdb: 5)];
 
       final found = await findForAdd(lookup, entry);
 
-      expect(found, isA<Err<AddCandidate, ServiceFailure>>());
+      expect((found as AddFound).candidate.externalIds.tvdbId, 5);
+      expect(lookup.terms, ['tmdb:50']);
     });
+
+    test('does not take a lone result whose title does not match', () async {
+      lookup.answers['tmdb:50'] = [_candidate('Something Else', tvdb: 5)];
+
+      final found = await findForAdd(lookup, entry);
+
+      expect(found, isA<AddMissing>());
+      expect(lookup.terms, ['tmdb:50', 'The Show']);
+    });
+
+    test('takes a lone result whose title and year match', () async {
+      lookup.answers['tmdb:50'] = [_candidate('Show', tvdb: 5)];
+
+      final found = await findForAdd(lookup, entry);
+
+      expect((found as AddFound).candidate.externalIds.tvdbId, 5);
+    });
+
+    test(
+      'does not take a lone result that is another show by its id',
+      () async {
+        lookup.answers['tmdb:50'] = [
+          _candidate('Show', tmdb: 99, tvdb: 5, year: 1990),
+        ];
+        final dated = DiscoveryEntry(
+          tmdbId: 50,
+          mediaType: DiscoveryMediaType.series,
+          title: 'The Show',
+          year: 2024,
+        );
+
+        final found = await findForAdd(lookup, dated);
+
+        expect(found, isA<AddMissing>());
+      },
+    );
 
     test('falls back to a search by title and year', () async {
       lookup.answers['The Show'] = [
@@ -161,11 +168,39 @@ void main() {
 
       final found = await findForAdd(lookup, dated);
 
-      expect(
-        (found as Ok<AddCandidate, ServiceFailure>).value.externalIds.tvdbId,
-        2,
-      );
+      expect((found as AddFound).candidate.externalIds.tvdbId, 2);
       expect(lookup.terms, ['tmdb:50', 'The Show']);
+    });
+
+    test(
+      'never picks between several results of the same title and year',
+      () async {
+        lookup.answers['The Show'] = [
+          _candidate('Show', tvdb: 1, year: 2024),
+          _candidate('The Show', tvdb: 2, year: 2024),
+        ];
+        final dated = DiscoveryEntry(
+          tmdbId: 50,
+          mediaType: DiscoveryMediaType.series,
+          title: 'The Show',
+          year: 2024,
+        );
+
+        final found = await findForAdd(lookup, dated);
+
+        expect((found as AddAmbiguous).term, 'The Show');
+      },
+    );
+
+    test('an id match wins over several title matches', () async {
+      lookup.answers['The Show'] = [
+        _candidate('Show', tvdb: 1, year: 2024),
+        _candidate('Show', tvdb: 2, tmdb: 50, year: 2024),
+      ];
+
+      final found = await findForAdd(lookup, entry);
+
+      expect((found as AddFound).candidate.externalIds.tvdbId, 2);
     });
 
     test('asks by TVDB id first when it is known', () async {
@@ -185,10 +220,7 @@ void main() {
     test('says plainly that nothing was found', () async {
       final found = await findForAdd(lookup, entry);
 
-      expect(
-        (found as Err<AddCandidate, ServiceFailure>).error,
-        isA<NotFound>(),
-      );
+      expect((found as AddMissing).failure, isA<NotFound>());
     });
   });
 
@@ -224,6 +256,9 @@ void main() {
       expect(normalizedTitle('The Office (US)'), normalizedTitle('office us'));
       expect(normalizedTitle("Marvel's  Daredevil"), 'marvelsdaredevil');
       expect(normalizedTitle('...'), '');
+      expect(normalizedTitle('Tom & Jerry'), normalizedTitle('Tom and Jerry'));
+      expect(normalizedTitle('Fargo (2014)'), normalizedTitle('Fargo'));
+      expect(normalizedTitle('1923'), '1923');
     });
 
     test('match on year only when both are known', () {

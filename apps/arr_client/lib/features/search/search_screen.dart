@@ -21,7 +21,9 @@ import 'search_state.dart';
 import 'search_tile.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
-  const SearchScreen({super.key});
+  const SearchScreen({this.initialTerm, super.key});
+
+  final String? initialTerm;
 
   @override
   ConsumerState<SearchScreen> createState() => _SearchScreenState();
@@ -30,6 +32,18 @@ class SearchScreen extends ConsumerStatefulWidget {
 class _SearchScreenState extends ConsumerState<SearchScreen> {
   final _field = TextEditingController();
   final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    final term = widget.initialTerm;
+    if (term != null && term.trim().isNotEmpty) {
+      _field.text = term;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(searchProvider.notifier).submit(term);
+      });
+    }
+  }
 
   @override
   void dispose() {

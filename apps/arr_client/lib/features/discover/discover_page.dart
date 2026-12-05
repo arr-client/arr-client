@@ -318,19 +318,22 @@ class _EntryState extends ConsumerState<_Entry> {
     if (!mounted) return;
     setState(() => _adding = false);
     switch (found) {
-      case Ok(:final value):
+      case AddFound(:final candidate):
         await router.push<void>(
           addLocation,
-          extra: AddRequest(value, artworkInstanceId: widget.instanceId),
+          extra: AddRequest(candidate, artworkInstanceId: widget.instanceId),
         );
         if (mounted) ref.invalidate(discoverLibraryProvider(widget.instanceId));
-      case Err(:final error):
+      case AddAmbiguous(:final term):
+        await router.push<void>(searchTermLocation(term));
+        if (mounted) ref.invalidate(discoverLibraryProvider(widget.instanceId));
+      case AddMissing(:final failure):
         messenger.showSnackBar(
           SnackBar(
             content: Text(
-              error is NotFound
+              failure is NotFound
                   ? strings.discoverLookupNotFound(widget.entry.title)
-                  : failureMessage(context, error),
+                  : failureMessage(context, failure),
             ),
           ),
         );
