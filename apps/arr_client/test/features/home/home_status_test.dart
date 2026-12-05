@@ -90,6 +90,41 @@ void main() {
     await home.stop(tester);
   });
 
+  // Hand-made records: Radarr 7.0.3.10918 sends the key as the message.
+  testWidgets('words a problem the server sent as a key', (tester) async {
+    final home = await HomeHarness.start(tester, now: noon);
+    home.server('Films').issues = [
+      const HealthIssue(
+        source: 'DownloadClientStatusCheck',
+        level: HealthLevel.error,
+        message: 'DownloadClientStatusCheckAllClientMessage',
+      ),
+      const HealthIssue(
+        source: 'SomeFutureCheck',
+        level: HealthLevel.warning,
+        message: 'SomeFutureCheckMessage',
+      ),
+      _issue(HealthLevel.notice, 'All indexers are unavailable'),
+    ];
+
+    await home.pump(tester);
+
+    expect(
+      find.text('DownloadClientStatusCheckAllClientMessage'),
+      findsNothing,
+    );
+    expect(
+      find.text('All download clients are unavailable due to failures.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('The server reports a problem (SomeFutureCheck)'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('SomeFutureCheckMessage'), findsOneWidget);
+    expect(find.text('All indexers are unavailable'), findsOneWidget);
+  });
+
   testWidgets('says that nothing is wrong only when all have said so', (
     tester,
   ) async {
