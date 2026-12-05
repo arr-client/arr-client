@@ -1,5 +1,3 @@
-/// User story 1, "Connect my services" (spec.md), in the running app on a
-/// device, against servers that the test runs on the device itself.
 library;
 
 import 'package:arr_client/features/onboarding/certificate/certificate_widgets.dart';
@@ -28,7 +26,6 @@ void main() {
         queue: [halfDoneDownload('Example.Movie.2020')],
       ).call,
     );
-    // Newer than any version that was tested.
     final sonarr = await app.serve(
       fakeSonarr(apiKey: key, version: '99.0.0.1').call,
     );
@@ -39,7 +36,6 @@ void main() {
     final movies = find.widgetWithText(Tab, strings.tabMovies);
     final series = find.widgetWithText(Tab, strings.tabSeries);
 
-    // A first launch: a profile is there, and nothing is offered yet.
     await app.waitFor(find.text(strings.noServicesYet));
     expect(app.activeProfile('Default'), findsOneWidget);
     expect(library, findsNothing);
@@ -47,7 +43,6 @@ void main() {
     expect(discover, findsNothing);
     expect(find.byTooltip(strings.search), findsNothing);
 
-    // A movie server brings the movie areas, and only those.
     await app.addService(
       'Radarr',
       address: radarr.address,
@@ -63,14 +58,10 @@ void main() {
     expect(movies, findsOneWidget);
     expect(series, findsNothing);
 
-    // Without a download client, the queue has the progress of the library
-    // service, and nothing about a client.
     await app.goTo(strings.navActivity);
     await app.waitFor(find.textContaining('50%'));
     expect(find.textContaining('qBittorrent'), findsNothing);
 
-    // A series server brings series. A version newer than tested connects, and
-    // says so.
     await app.openServices();
     await app.openAddForm('Sonarr');
     await app.fillForm(address: sonarr.address, apiKey: key);
@@ -82,7 +73,6 @@ void main() {
     await app.waitFor(series);
     expect(movies, findsOneWidget);
 
-    // A download client brings no area of its own.
     await app.openServices();
     await app.addService(
       'qBittorrent',
@@ -94,8 +84,6 @@ void main() {
     expect(activity, findsOneWidget);
     expect(discover, findsNothing);
 
-    // A disabled service contributes nothing and gets no request, also after
-    // the app is opened again; its settings are kept.
     await app.serviceAction('Sonarr', strings.serviceDisable);
     await app.waitFor(find.text(strings.serviceDisabled));
     final sent = sonarr.requests.length;
@@ -109,7 +97,6 @@ void main() {
     expect(find.text(sonarr.address), findsOneWidget);
     expect(sonarr.requests, hasLength(sent));
 
-    // Removing the movie server takes its areas away.
     await app.serviceAction('Radarr', strings.serviceRemove);
     await app.tap(app.button(strings.removeService));
     await app.waitUntilGone(find.byTooltip(strings.serviceOptions('Radarr')));
@@ -125,7 +112,6 @@ void main() {
       fakeRadarr(apiKey: key).call,
       certificate: selfSigned,
     );
-    // A port that nothing listens on.
     final closed = await app.serve((_) => const Reply(500));
     final nothing = closed.address;
     await closed.close();
@@ -135,7 +121,6 @@ void main() {
 
     final titles = <String>[];
     final messages = <String>[];
-    // Tests [address] and expects the failure [title].
     Future<void> expectFailure(String address, String title) async {
       await app.fillForm(address: address);
       await app.testConnection(title);
@@ -156,8 +141,6 @@ void main() {
       expect(app.button(strings.formSaveAnyway), findsOneWidget);
     }
 
-    // The same address with another answer. The address is entered anew, which
-    // discards the previous result.
     Future<void> expectAnswer(Reply reply, String title) async {
       answer = (_) => reply;
       await app.fillForm(address: '');
@@ -173,7 +156,6 @@ void main() {
       untrusted.address,
       strings.testCertificateUntrustedTitle,
     );
-    // Nothing is sent to a server whose certificate is not trusted.
     expect(untrusted.requests, isEmpty);
     await expectAnswer(const Reply(401), strings.testApiKeyRejectedTitle);
     await expectAnswer(
@@ -197,7 +179,6 @@ void main() {
       strings.testVersionTitle,
     );
 
-    // Permission: the app explains before the system would ask.
     await app.fillForm(address: 'http://$deniedHost:7878');
     await app.tap(app.button(strings.formTest));
     await app.waitFor(find.text(strings.localNetworkExplanation));
@@ -250,7 +231,6 @@ void main() {
     await app.waitFor(find.textContaining(strings.statusApiKeyStopped));
     expect(server.requests, hasLength(sent));
 
-    // Editing the key tries again.
     await app.editService('Radarr');
     await app.fillForm(apiKey: key);
     await app.testConnection(strings.testPassed('Radarr', radarrVersion));
@@ -278,20 +258,17 @@ void main() {
     await app.waitFor(fingerprint(selfSigned));
     await app.tap(find.text(strings.certificateChecked));
     await app.tap(app.button(strings.certificateTrust));
-    // Accepting tests again.
     await app.waitFor(find.text(strings.testPassed('Radarr', radarrVersion)));
     await app.closeForm(strings.formAdd);
     await app.goTo(strings.navLibrary);
     await app.waitFor(find.text('Example Movie'));
 
-    // The server comes back with another certificate.
     await server.present(otherSelfSigned);
     final sent = server.requests.length;
     await app.restart();
     await app.openServices();
     await app.waitFor(find.text(strings.testCertificateChangedTitle));
 
-    // Keeping the accepted one leaves it refused.
     await app.tap(app.button(strings.testReviewCertificate));
     await app.testConnection(strings.testCertificateChangedTitle);
     await app.tap(app.button(strings.testReviewCertificate));
@@ -301,7 +278,6 @@ void main() {
     await app.waitFor(find.text(strings.testCertificateChangedTitle));
     expect(server.requests, hasLength(sent));
 
-    // Accepting the new one connects again.
     await app.tap(app.button(strings.testReviewCertificate));
     await app.tap(find.text(strings.certificateChangeChecked));
     await app.tap(app.button(strings.certificateReplace));
@@ -337,12 +313,10 @@ void main() {
     await app.openServices();
     await app.tap(find.byTooltip(strings.manageProfiles));
 
-    // The only profile cannot be deleted.
     await app.tap(find.byTooltip(strings.profileOptions('Default')));
     await app.waitFor(find.text(strings.profileCopy));
     expect(find.text(strings.profileDelete), findsNothing);
 
-    // A copy, with the address and the key.
     await app.tap(find.text(strings.profileCopy));
     await app.enterInto(
       find.descendant(
@@ -355,11 +329,9 @@ void main() {
     await app.waitFor(find.byTooltip(strings.profileOptions('Away')));
     await app.back();
 
-    // Switching is from Home. The copy works as it is.
     await app.switchProfile('Away');
     await expectLibrary('Home Movie', not: 'Away Movie');
 
-    // Another address and key in the copy.
     await app.openServices();
     await app.editService('Radarr');
     await app.fillForm(address: away.address, apiKey: otherKey);
@@ -369,21 +341,18 @@ void main() {
     await expectLibrary('Away Movie', not: 'Home Movie');
     expect(home.requests, hasLength(sentHome));
 
-    // The first profile keeps its own.
     await app.switchProfile('Default');
     await expectLibrary('Home Movie', not: 'Away Movie');
     await app.openServices();
     expect(find.text(home.address), findsOneWidget);
     expect(find.text(away.address), findsNothing);
 
-    // Which profile is active, and what each holds, is kept.
     await app.restart();
     await app.waitFor(app.activeProfile('Default'));
     await app.switchProfile('Away');
     await expectLibrary('Away Movie', not: 'Home Movie');
     await app.switchProfile('Default');
 
-    // Rename.
     await app.openServices();
     await app.tap(find.byTooltip(strings.manageProfiles));
     await app.profileAction('Away', strings.profileRename);
@@ -397,7 +366,6 @@ void main() {
     await app.tap(app.button(strings.save));
     await app.waitFor(find.byTooltip(strings.profileOptions('Travel')));
 
-    // Deleting asks first, naming the profile, and erases its stored key.
     Future<bool> stores(String secret) async =>
         (await app.secrets.values()).any((value) => value.contains(secret));
     expect(await stores(otherKey), isTrue);

@@ -1,7 +1,3 @@
-// Radarr's manual import against recorded answers (spec story 4): the movie a
-// file is matched to, what is sent back of it, and the refusal of a file without
-// a movie. See activity_support.dart.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -11,17 +7,13 @@ import 'library_support.dart';
 const _webdl = Quality(id: 3, name: 'WEBDL-1080p');
 const _german = Language(id: 4, name: 'German');
 
-/// The recorded candidates of the download of two files.
 Future<List<ManualImportCandidate>> _matched(Activity activity) =>
     succeed(activity.queue.importCandidates(waiting(matchedDownload)));
 
-/// The recorded file the server cannot match.
 Future<ManualImportCandidate> _unmatched(Activity activity) async =>
     (await succeed(activity.queue.importCandidates(waiting(unmatchedDownload))))
         .single;
 
-/// [candidate] with the user's corrections; [movie] replaces its match, which
-/// may be with none.
 ManualImportCandidate _corrected(
   ManualImportCandidate candidate, {
   ItemRef? Function()? movie,
@@ -39,13 +31,11 @@ ManualImportCandidate _corrected(
   selected: true,
 );
 
-/// The corrections the recorded reprocessing was made with.
 List<ManualImportCandidate> _corrections(List<ManualImportCandidate> read) => [
   _corrected(read.first, quality: _webdl, languages: const [_german]),
   read.last,
 ];
 
-/// What both writes send of the candidate that was read from [record].
 Map<String, Object?> _entry(Map<String, Object?> record) => {
   'path': record['path'],
   'downloadId': record['downloadId'],
@@ -56,7 +46,6 @@ Map<String, Object?> _entry(Map<String, Object?> record) => {
   'movieId': 1,
 };
 
-/// The entries of [_corrections].
 List<Map<String, Object?>> _correctedEntries() {
   final wire = records(fixture('manualimport'));
   final defined = records(fixture('qualitydefinition'))
@@ -150,7 +139,6 @@ void main() {
       for (final definition in records(fixture('qualitydefinition')))
         (definition['quality']! as Map)['id'],
     ]);
-    // 'Any' and 'Original' are below 0.
     expect(choices.languages.map((language) => language.id), [
       for (final language in records(fixture('language')))
         if (language['id']! as int >= 0) language['id'],
@@ -275,7 +263,6 @@ void main() {
     });
   });
 
-  // The server throws for these, so none of them may reach it.
   group('a candidate without a movie', () {
     final lists =
         <String, Future<List<ManualImportCandidate>> Function(Activity)>{

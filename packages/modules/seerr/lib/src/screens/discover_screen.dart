@@ -13,11 +13,7 @@ import 'labels.dart';
 import 'seerr_source.dart';
 import 'title_parts.dart';
 
-/// Browsing and searching one instance's titles: spec story 9.
-///
-/// It must be below a Riverpod `ProviderScope`.
 class DiscoverScreen extends ConsumerStatefulWidget {
-  /// Creates the screen of [source], for the instance called [name].
   const DiscoverScreen({
     required this.source,
     required this.name,
@@ -25,13 +21,10 @@ class DiscoverScreen extends ConsumerStatefulWidget {
     super.key,
   });
 
-  /// Where it reads from.
   final SeerrSource source;
 
-  /// The instance's name.
   final String name;
 
-  /// Whether the user may request anything, and so has a quota to see.
   final bool offersQuota;
 
   @override
@@ -79,7 +72,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       appBar: AppBar(
         title: Text(widget.name),
         actions: [
-          // Pulling down does this too, which a screen reader cannot.
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: strings.refresh,
@@ -114,7 +106,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                   child: TextField(
                     controller: _term,
                     onSubmitted: (_) => _submit(),
-                    // Emptied, the lists come back.
                     onChanged: (term) {
                       if (term.isEmpty) _search();
                     },
@@ -160,17 +151,11 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // With little height, as in landscape with the keyboard up,
-                // the header scrolls and leaves room for the list.
                 ConstrainedBox(
                   constraints: BoxConstraints(
                     maxHeight: constraints.maxHeight / 2,
                   ),
-                  child: SingleChildScrollView(
-                    // The list is the screen's primary scroll view.
-                    primary: false,
-                    child: header,
-                  ),
+                  child: SingleChildScrollView(primary: false, child: header),
                 ),
                 Expanded(
                   child: RefreshIndicator(
@@ -203,13 +188,11 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
           ? ViewError(failure)
           : const ViewLoading(),
       onRetry: () => unawaited(_controller.refresh()),
-      // A page can hold no title and still have others after it.
       isEmpty: (state) => state.items!.isEmpty && !state.hasMore,
       emptyMessage: state.query.term.isEmpty
           ? strings.browseEmpty
           : strings.searchNone,
       builder: (context, state, {required isStale}) => LayoutBuilder(
-        // Kept over a visit to a title; another list starts at the top.
         key: PageStorageKey(state.listing),
         builder: (context, constraints) {
           final titles = state.items!;
@@ -265,8 +248,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
 DiscoveryRef _refOf(DiscoveryTitle title) =>
     DiscoveryRef(mediaType: title.mediaType, tmdbId: title.tmdbId);
 
-/// A title in a list. A list says nothing of requests, so a row that is shown
-/// has its title read.
 class _TitleRow extends ConsumerStatefulWidget {
   const _TitleRow({
     required this.source,
@@ -276,10 +257,8 @@ class _TitleRow extends ConsumerStatefulWidget {
 
   final SeerrSource source;
 
-  /// As listed.
   final DiscoveryTitle title;
 
-  /// What has been read of it since.
   final TitleRead? read;
 
   @override
@@ -302,9 +281,7 @@ class _TitleRowState extends ConsumerState<_TitleRow> {
     _start();
   }
 
-  // Not while the tree is being built.
   void _start() => scheduleMicrotask(() {
-    // Only a title the server has a record of can have been requested.
     if (mounted && widget.title.mediaId != null) {
       _controller.readOnce(_refOf(widget.title));
     }
@@ -325,7 +302,6 @@ class _TitleRowState extends ConsumerState<_TitleRow> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // What is read and what is tapped are one thing.
         MergeSemantics(
           child: InkWell(
             onTap: () => unawaited(
@@ -390,7 +366,6 @@ class _TitleRowState extends ConsumerState<_TitleRow> {
             ),
           ),
         ),
-        // Outside what opens the title, as it does something else.
         if (read?.failure case final failure?)
           Padding(
             padding: const EdgeInsetsDirectional.only(

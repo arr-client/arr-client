@@ -1,5 +1,3 @@
-// Searching for series to add.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sonarr/sonarr_module.dart';
@@ -9,13 +7,11 @@ import 'support.dart';
 
 const _term = FakeSonarr.searchTerm;
 
-// Results of the recorded search, by TVDB id.
 const _notHeld = 79257;
 const _held = 318408;
 const _noTmdbId = 83779;
 const _bare = 460222;
 
-// As long as the recorded server's: the SHA-256 of the cover's source.
 const _hash =
     'd7a26be71c9e0a1a0310f189680b9e8f941d7c023158b81453f1a588bdf0d6d3';
 
@@ -27,7 +23,6 @@ Future<Map<int, AddCandidate>> _search(Harness harness) async => {
 Map<String, Object?> _raw(Harness harness, int tvdbId) =>
     harness.server.lookupResults.singleWhere((r) => r['tvdbId'] == tvdbId);
 
-/// The only image of a result whose record has [image] alone.
 Future<List<MediaImage>> _imagesOf(Map<String, Object?> image) async {
   final harness = Harness();
   _raw(harness, _notHeld)['images'] = [image];
@@ -73,7 +68,6 @@ void main() {
       expect(harness.server.requests.single.query['term'], [term]);
     });
 
-    // The server has nothing to search for, and the allow-list refuses it.
     for (final term in ['', '   ']) {
       test('finds nothing for "$term" without asking', () async {
         final harness = Harness();
@@ -157,7 +151,6 @@ void main() {
   });
 
   group('artwork', () {
-    // No listed request reads the server's proxy of a cover.
     for (final base in ['', '/sonarr']) {
       test('of a series not held is read from its source, '
           'under "$base"', () async {

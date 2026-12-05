@@ -1,13 +1,3 @@
-// What the Seerr contract tests share.
-//
-// The files under test/fixtures/<version>/ are the answers of throwaway
-// servers holding made-up users, requests and issues about public domain and
-// long published titles: ghcr.io/seerr-team/seerr:v3.5.2,
-// fallenbagel/jellyseerr:2.7.3 and sctx/overseerr:1.35.0. Lists from TMDB were
-// trimmed to a few entries. All went through tool/sanitize_fixture.dart.
-// Headers are not recorded in files; the cookies used here have the recorded
-// shape with made-up values.
-
 import 'dart:convert';
 import 'dart:io';
 
@@ -18,7 +8,6 @@ import 'package:seerr/seerr_module.dart';
 
 import '../allow_list.dart';
 
-/// A product at the version its fixtures were recorded from.
 enum Product {
   seerr('Seerr', '3.5.2'),
   jellyseerr('Jellyseerr', '2.7.3'),
@@ -26,12 +15,10 @@ enum Product {
 
   const Product(this.label, this.version);
 
-  /// The name a probe reports.
   final String label;
   final String version;
 }
 
-/// The permission bits of server/lib/permissions.ts, the same in all three.
 abstract final class Bits {
   static const admin = 2;
   static const manageUsers = 8;
@@ -50,15 +37,12 @@ abstract final class Bits {
   static const createIssues = 4194304;
 }
 
-/// A recorded body.
 String fixture(String name, [Product product = Product.seerr]) =>
     File('test/fixtures/${product.version}/$name.json').readAsStringSync();
 
-/// A recorded JSON object.
 Map<String, Object?> recorded(String name, [Product product = Product.seerr]) =>
     jsonDecode(fixture(name, product)) as Map<String, Object?>;
 
-/// The `results` of a recorded page.
 List<Map<String, Object?>> results(
   String name, [
   Product product = Product.seerr,
@@ -71,8 +55,6 @@ typedef Answer = Result<ServiceResponse, HttpError>;
 
 const jsonType = 'application/json; charset=utf-8';
 
-/// What the servers answer to a request that wants a session or a permission
-/// it has not got, and to a wrong API key.
 const noPermission =
     '{"status":403,"error":"You do not have permission to access this '
     'endpoint"}';
@@ -93,7 +75,6 @@ ServiceResponse response(
   },
 );
 
-/// [body] with [status], as the core client reports it.
 Answer answered(
   int status,
   String body, {
@@ -125,10 +106,8 @@ Answer json(Object? value, {int status = 200}) =>
 
 Answer ok(String body) => answered(200, body);
 
-/// A failure with no response.
 Answer unsent(ServiceFailure failure) => Err(HttpError(failure));
 
-/// The header [name] of [request], whatever its case.
 String? header(ServiceRequest request, String name) {
   for (final MapEntry(:key, :value) in request.headers.entries) {
     if (key.toLowerCase() == name.toLowerCase()) return value;
@@ -136,7 +115,6 @@ String? header(ServiceRequest request, String name) {
   return null;
 }
 
-/// The cookies in a `Cookie` header.
 Map<String, String> cookiesOf(String? header) => {
   for (final pair in (header ?? '').split(';'))
     if (pair.contains('='))
@@ -145,46 +123,36 @@ Map<String, String> cookiesOf(String? header) => {
           .trim(),
 };
 
-// The recorded attributes. The cookies are marked Secure whatever the
-// transport (research R18).
 const csrfSecret = 'zqCsrfSecret';
 const csrfToken = 'zqCsrfToken-123_abc';
 const secretCookie =
     '_csrf=$csrfSecret; Path=/; HttpOnly; Secure; SameSite=Strict';
 const tokenCookie = 'XSRF-TOKEN=$csrfToken; Path=/; Secure; SameSite=Strict';
 
-/// A server that answers by method and path. [on] wins over what a healthy
-/// server of [product] answers.
 class FakeSeerr implements ServiceHttpClient {
   FakeSeerr({this.product = Product.seerr, this.csrf = false});
 
-  /// Answers every request alike.
   factory FakeSeerr.always(Answer answer) = _Always;
 
   final Product product;
 
-  /// CSRF protection is on.
   bool csrf;
 
-  /// By `'GET api/v1/...'`.
   final on = <String, Answer>{};
 
   final requests = <ServiceRequest>[];
 
-  /// Everything that is not a read.
   List<ServiceRequest> get writes => [
     for (final request in requests)
       if (request.method != HttpMethod.get) request,
   ];
 
-  /// The reads of [path].
   List<ServiceRequest> reads(String path) => [
     for (final request in requests)
       if (request.method == HttpMethod.get && request.path == 'api/v1/$path')
         request,
   ];
 
-  /// Answers [route] with [answer] from now on.
   void set(String route, Answer answer) => on[route] = answer;
 
   @override
@@ -236,7 +204,6 @@ class _Always extends FakeSeerr {
   Answer decide(ServiceRequest request) => answer;
 }
 
-/// `settings/public` of [product] with the given switches.
 Map<String, Object?> publicSettings({
   Product product = Product.seerr,
   bool movie4k = false,
@@ -278,7 +245,6 @@ Instance instance({
   url: Uri.parse(url),
   authKind: authKind,
   detectedVersion: version ?? product?.version,
-  // What the registry hands a module after a probe.
   lastProbe: product == null
       ? null
       : ProbeSnapshot(
@@ -293,7 +259,6 @@ Instance instance({
   updatedAt: DateTime.utc(2026),
 );
 
-/// A context whose every request is checked against the allow-list.
 InstanceContext context(
   ServiceHttpClient http, {
   Instance? of,
@@ -308,7 +273,6 @@ InstanceContext context(
   session: session,
 );
 
-/// The context of an instance probed as [http]'s product.
 InstanceContext contextOf(
   FakeSeerr http, {
   String? version,
@@ -326,7 +290,6 @@ RequestProvider requests(
   String url = 'http://server.test/seerr',
 }) => SeerrModule().capability<RequestProvider>(contextOf(http, url: url))!;
 
-/// A title to act on.
 DiscoveryTitle title({
   int tmdbId = 19,
   int? mediaId = 11,
@@ -340,7 +303,6 @@ DiscoveryTitle title({
   availability4k: Availability.unknown,
 );
 
-/// The body sent as JSON.
 Map<String, Object?> sent(ServiceRequest request) =>
     jsonDecode(jsonEncode((request.body! as JsonBody).value))
         as Map<String, Object?>;

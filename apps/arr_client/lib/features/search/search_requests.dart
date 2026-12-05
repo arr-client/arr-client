@@ -1,5 +1,3 @@
-/// How the requests for the titles found stand. A search says only whether a
-/// title is there; its requests are read from the title's own record.
 library;
 
 import 'dart:async';
@@ -12,12 +10,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/providers.dart';
 import 'search_notifier.dart';
 
-/// One title of one request service. The service is the provider itself, which
-/// an edited instance has another of, so that nothing read before the edit is
-/// shown after it.
 typedef RequestKey = (DiscoveryProvider service, DiscoveryRef title);
 
-/// What has been read of a title.
 final class RequestRead {
   const RequestRead({
     this.title,
@@ -26,39 +20,29 @@ final class RequestRead {
     this.sending = false,
   });
 
-  /// As last read; null before a read has succeeded.
   final DiscoveryTitle? title;
 
-  /// Whether a read is under way.
   final bool reading;
 
-  /// Whether the newest read failed.
   final bool failed;
 
-  /// Whether a request for the title is on its way.
   final bool sending;
 }
 
-/// The titles read for the search on screen.
 final searchRequestsProvider =
     NotifierProvider.autoDispose<SearchRequests, Map<RequestKey, RequestRead>>(
       SearchRequests.new,
     );
 
-/// Reads titles one by one, as they are shown, and again once a request for
-/// one has been answered. Only the newest read of a title is believed.
 class SearchRequests extends Notifier<Map<RequestKey, RequestRead>> {
   final _newest = <RequestKey, int>{};
   var _reads = 0;
   final _followed = <DiscoveryProvider, StreamSubscription<RequestSend>>{};
 
-  /// The variants of each title whose request is on its way.
   final _sending = <RequestKey, Set<bool>>{};
 
   @override
   Map<RequestKey, RequestRead> build() {
-    // Another search reads anew. Listened to rather than watched, so that what
-    // is on its way is still heard of.
     ref.listen(searchProvider.select((search) => search.term), (_, _) {
       _newest.clear();
       state = {
@@ -69,7 +53,6 @@ class SearchRequests extends Notifier<Map<RequestKey, RequestRead>> {
     return const {};
   }
 
-  /// Hears of the requests sent for the titles of [service].
   void follow(DiscoveryProvider service, RequestProvider requests) {
     if (!ref.mounted) return;
     _followed[service] ??= requests.sends.listen(
@@ -77,7 +60,6 @@ class SearchRequests extends Notifier<Map<RequestKey, RequestRead>> {
     );
   }
 
-  /// A request has left or been answered.
   void _sent(DiscoveryProvider service, RequestSend send) {
     if (!ref.mounted) return;
     final key = (service, send.title);
@@ -107,12 +89,10 @@ class SearchRequests extends Notifier<Map<RequestKey, RequestRead>> {
     _followed.clear();
   }
 
-  /// Reads [key] unless that has been done or is under way.
   void readOnce(RequestKey key) {
     if (ref.mounted && !_newest.containsKey(key)) unawaited(read(key));
   }
 
-  /// Reads [key] again; what was read before stays meanwhile.
   Future<void> read(RequestKey key) async {
     if (!ref.mounted) return;
     final number = _newest[key] = ++_reads;
@@ -148,7 +128,6 @@ class SearchRequests extends Notifier<Map<RequestKey, RequestRead>> {
     try {
       return await service.detail(title);
     } catch (error) {
-      // The type only: the text of an error may quote an address or a secret.
       if (ref.mounted) {
         ref
             .read(appServicesProvider)
@@ -163,8 +142,6 @@ class SearchRequests extends Notifier<Map<RequestKey, RequestRead>> {
   }
 }
 
-/// Opens [location], a screen of the request service of [key], and reads the
-/// title again on the way back: it may have been requested there.
 Future<void> openRequestScreen(
   BuildContext context,
   SearchRequests requests,

@@ -3,10 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/generated/bazarr_localizations.dart';
 import 'requests.dart';
 
-/// What is known of the change last asked for the title shown, with a way to
-/// look again once the server has answered or failed to.
 class RequestNote extends StatelessWidget {
-  /// Creates a [RequestNote].
   const RequestNote({
     required this.state,
     required this.name,
@@ -16,19 +13,14 @@ class RequestNote extends StatelessWidget {
     super.key,
   });
 
-  /// How the request stands.
   final RequestState state;
 
-  /// The instance's name.
   final String name;
 
-  /// What the button says.
   final String actionLabel;
 
-  /// The button's icon.
   final IconData actionIcon;
 
-  /// Goes to see how things stand.
   final VoidCallback onAction;
 
   @override

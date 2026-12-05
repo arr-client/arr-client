@@ -1,17 +1,13 @@
-/// Recognising a qBittorrent server and its version.
 library;
 
 import 'package:core/core.dart';
 
 import '../api/qbittorrent_api.dart';
 
-// As in "v5.3.1", "v4.4.3.1" and "v5.0.0rc1". Few enough digits per part for
-// `int.parse`.
 final _versionPattern = RegExp(
   r'^v(\d{1,9}(?:\.\d{1,9}){1,3})((?:alpha|beta|rc)\d*)?$',
 );
 
-/// Reads the version, which only a qBittorrent server answers in this form.
 ServiceResult<ProbeResult> probeQbittorrent(
   InstanceContext context, {
   required String product,
@@ -44,7 +40,6 @@ ServiceResult<ProbeResult> probeQbittorrent(
   );
 }
 
-/// Compares dotted versions part by part as numbers; a missing part is zero.
 int _compareVersions(String a, String b) {
   final left = a.split('.').map(int.parse).toList();
   final right = b.split('.').map(int.parse).toList();

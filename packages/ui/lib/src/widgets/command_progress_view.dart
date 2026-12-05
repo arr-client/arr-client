@@ -5,7 +5,6 @@ import '../commands/command_progress.dart';
 import '../l10n/generated/ui_localizations.dart';
 import 'failure_message.dart';
 
-/// What to say once the server has accepted the task [action].
 String commandAcceptedMessage(UiLocalizations strings, CommandAction action) =>
     switch (action) {
       CommandAction.search => strings.searchStarted,
@@ -13,20 +12,15 @@ String commandAcceptedMessage(UiLocalizations strings, CommandAction action) =>
       CommandAction.rescan => strings.rescanStarted,
     };
 
-/// How one server task is doing, with the server's message or the reason it can
-/// no longer be read. Changes are announced to screen readers.
 class CommandProgressView extends StatelessWidget {
-  /// Creates a [CommandProgressView].
   const CommandProgressView({
     required this.action,
     required this.progress,
     super.key,
   });
 
-  /// Which task.
   final CommandAction action;
 
-  /// Where it is.
   final CommandProgress progress;
 
   @override

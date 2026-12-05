@@ -1,7 +1,3 @@
-/// A qBittorrent 5.3.1 as far as reading its torrents goes. It takes an API
-/// key, so that nothing but reads is ever sent to it: what it received is in
-/// [FakeServer.requests], and [QbittorrentRequests.writes] says which of those
-/// were not reads.
 library;
 
 import 'fake_server.dart';
@@ -11,10 +7,8 @@ class FakeQbittorrent {
 
   final String apiKey;
 
-  /// The records of `torrents/info`, in the order they were added.
   final torrents = <Map<String, Object?>>[];
 
-  /// Adds a torrent, by [hash]; [more] adds to or replaces its fields.
   Map<String, Object?> torrent(
     String hash, {
     double progress = 0.5,
@@ -49,17 +43,13 @@ class FakeQbittorrent {
 }
 
 extension QbittorrentRequests on FakeServer {
-  /// The requests that were not reads, which qBittorrent must never get from
-  /// the app: any method but GET.
   List<String> get writes => [
     for (final request in requests)
       if (request.method != 'GET') '${request.method} ${request.path}',
   ];
 
-  /// The paths read, without repeats.
   Set<String> get paths => {for (final request in requests) request.path};
 
-  /// How many times the torrents were read.
   int get torrentReads => requests
       .where((request) => request.path == '/api/v2/torrents/info')
       .length;

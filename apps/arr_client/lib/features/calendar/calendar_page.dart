@@ -9,12 +9,6 @@ import 'calendar_data.dart';
 import 'calendar_tiles.dart';
 import 'service_answer.dart';
 
-/// The scrolling body of a view over one read: the choice of services, a notice
-/// for each that failed, then the view's own rows. With nothing at all to show
-/// yet it says that it is loading.
-///
-/// A view that steps through days or months keeps this widget and changes only
-/// its [provider], so that its [leading] controls stay and keep the focus.
 class CalendarPage<T> extends ConsumerWidget {
   const CalendarPage({
     required this.provider,
@@ -27,14 +21,11 @@ class CalendarPage<T> extends ConsumerWidget {
 
   final NotifierProvider<CalendarReadNotifier<T>, ServiceAnswers<T>?> provider;
 
-  /// The instances the user has filtered out.
   final Set<String> hidden;
   final ValueChanged<Set<String>> onHiddenChanged;
 
-  /// Rows above the data, shown whatever its state.
   final List<Widget> leading;
 
-  /// The view's rows, from the answers of the services shown.
   final List<Widget> Function(CalendarContent<T> content) builder;
 
   @override
@@ -85,7 +76,6 @@ class CalendarPage<T> extends ConsumerWidget {
                     .reload(instanceId: answer.instanceId),
               ),
             ),
-        // While some have yet to answer, what the others gave is shown.
         if (shown.every((answer) => answer.loading && answer.value == null))
           loading
         else ...[
@@ -93,7 +83,6 @@ class CalendarPage<T> extends ConsumerWidget {
             LinearProgressIndicator(
               semanticsLabel: UiLocalizations.of(context).loading,
             ),
-          // With nothing read, "nothing" would not be true.
           if (shown.any((answer) => answer.value != null)) ...builder(content),
         ],
       ],
@@ -113,25 +102,19 @@ class CalendarPage<T> extends ConsumerWidget {
   }
 }
 
-/// What the shown services have given.
 final class CalendarContent<T> {
   const CalendarContent(this.answers, {required this.several});
 
   final ServiceAnswers<T> answers;
 
-  /// Whether there is more than one service, so rows name theirs.
   final bool several;
 
-  /// Whether a read is under way.
   bool get isReading => answers.any((answer) => answer.loading);
 
-  /// Whether every service shown has given something and none failed since: only
-  /// then does an empty day mean that there is nothing.
   bool get isComplete =>
       answers.every((answer) => answer.value != null && answer.failure == null);
 }
 
-/// One chip for each service.
 class _Filter extends StatelessWidget {
   const _Filter({
     required this.services,
@@ -139,7 +122,6 @@ class _Filter extends StatelessWidget {
     required this.onChanged,
   });
 
-  /// Instance ids and names.
   final List<(String, String)> services;
   final Set<String> hidden;
   final ValueChanged<Set<String>> onChanged;

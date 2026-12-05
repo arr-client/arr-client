@@ -1,30 +1,16 @@
-// "Downloaded today" and "recently added" of Sonarr (spec story 6 scenario 5,
-// FR-024, FR-026). Grouping, order and the bounds of a day are the shared
-// Servarr calendar's, tested in packages/servarr; here is what Sonarr is asked
-// and what its records become, season packs included: each episode of a pack is
-// an item of its own, which opens that episode.
-//
-// The days are built from the device's zone and hold in any; run them with
-// several values of TZ.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'overview_support.dart';
 import 'support.dart';
 
-/// The recorded imports as listed, newest first, each episode once: the upgraded
-/// one, the two of one file, then the three of a season pack. Imports of one
-/// second go by their ids.
 const _episodes = [81, 44, 43, 42, 41, 40];
 
-/// The local day of the recordings, which were made within one quarter minute.
 final DateTime _recordedDay = () {
   final local = DateTime.utc(2026, 11, 26, 14, 33).toLocal();
   return DateTime(local.year, local.month, local.day);
 }();
 
-/// A recorded import, the one with [id], changed.
 Map<String, Object?> _import(
   int id, {
   DateTime? at,
@@ -41,7 +27,6 @@ FakeOverview _serving(List<Map<String, Object?>> imports) => FakeOverview()
   ..imports.clear()
   ..imports.addAll(imports);
 
-/// The two reads of imports.
 final _reads =
     <String, ServiceResult<List<ImportedItem>> Function(CalendarProvider)>{
       'imported on a day': (calendar) => calendar.importedOn(_recordedDay),
@@ -173,7 +158,6 @@ void main() {
         expect(listed.single.itemRef, episodeRef(81));
       });
 
-      // An import has no state, so a queue that fails must not hide it.
       test('does not depend on the queue', () async {
         final server = FakeOverview()..breaks('queue');
 
@@ -205,7 +189,6 @@ void main() {
   }
 
   test('every episode of a long season pack is listed', () async {
-    // More than one page of any list, all of one download.
     final server = _serving([
       for (var id = 1; id <= 60; id++)
         {
@@ -226,7 +209,6 @@ void main() {
   group('downloaded today', () {
     const second = Duration(seconds: 1);
 
-    // Days on which clocks change in some zones, and an ordinary one.
     for (final day in [
       DateTime(2026, 3, 8),
       DateTime(2026, 3, 29),
@@ -250,7 +232,6 @@ void main() {
             _import(2, at: at, newId: id, episodeId: id),
         ]);
 
-        // The time of day asked with does not matter.
         final listed = await ok(
           Harness(server: server).calendar
               .importedOn(DateTime(day.year, day.month, day.day, 23, 30)),

@@ -1,5 +1,3 @@
-// Series: the library reads, their states and their cache.
-
 import 'dart:convert';
 
 import 'package:core/core.dart';
@@ -13,7 +11,6 @@ Future<Map<int, Series>> _list(Harness harness) async => {
     item.ref.remoteId: item as Series,
 };
 
-/// Series 4 with these statistics and flag, and no queue.
 Future<ItemState> _stateWith({
   required int episodeCount,
   required int episodeFileCount,
@@ -44,7 +41,6 @@ Future<ItemState> _stateWith({
 MediaImage _image(Series series, MediaImageType type) =>
     series.images.singleWhere((image) => image.type == type);
 
-/// Whether the allow-list lets the artwork loader ask for [instancePath].
 bool _permitted(String instancePath) {
   final uri = Uri.parse(instancePath);
   return allowList.permits(
@@ -196,8 +192,6 @@ void main() {
       );
     });
 
-    // The server's URL base is already part of the instance's address, and
-    // Sonarr 5 names the cache buster `h`.
     test('under a URL base, with the query of Sonarr 5', () async {
       final harness = Harness();
       byId(harness.server.series, 1)['images'] = [
@@ -217,8 +211,6 @@ void main() {
       expect(_permitted(poster.instancePath!), isTrue);
     });
 
-    // `Uri.tryParse` throws for the first, and gives a URI whose port throws
-    // for the second.
     for (final address in [
       'https://[v1.é]/1.jpg',
       'https://art.example.test:99999999999999999999/1.jpg',
@@ -259,17 +251,13 @@ void main() {
     );
   });
 
-  // data-model.md LibraryItem.state and ItemState.resolve.
   group('state', () {
     test('of the recorded library and queue', () async {
       final series = await _list(Harness());
 
       expect(series.map((id, s) => MapEntry(id, s.state)), {
-        // Episodes of it are in the queue.
         1: ItemState.downloading,
-        // Not monitored, no files.
         2: ItemState.unmonitored,
-        // Ended and monitored, but no episode is: all of them have aired.
         3: ItemState.unmonitored,
         4: ItemState.missing,
       });
@@ -317,8 +305,6 @@ void main() {
       );
     });
 
-    // Issue 183: episodeCount counts the monitored aired episodes, so 0 does
-    // not mean that nothing has aired.
     group('of a series that wants nothing', () {
       test('is unmonitored when its episodes aired, none monitored', () async {
         for (final status in ['ended', 'continuing']) {
@@ -354,7 +340,6 @@ void main() {
       );
 
       test('is unreleased with only a monitored upcoming episode', () async {
-        // Real Sonarr 4.0.20: one future episode monitored, status continuing.
         for (final status in ['continuing', 'upcoming']) {
           expect(
             await _stateWith(
@@ -374,7 +359,6 @@ void main() {
       test(
         'is unreleased with aired episodes unmonitored, one to air',
         () async {
-          // The back catalogue unmonitored, the new episodes monitored.
           expect(
             await _stateWith(
               episodeCount: 0,
@@ -512,7 +496,6 @@ void main() {
       });
 
       test('is downloaded on files alone, the rest unmonitored', () async {
-        // The server counts an episode with a file even if unmonitored.
         expect(
           await _stateWith(
             episodeCount: 3,
@@ -543,13 +526,6 @@ void main() {
   });
 
   group('a finished download that is not imported', () {
-    // The queue record of the 4.0.20.3014 fixture is real: completed,
-    // importPending, with the warning (trackedDownloadStatus warning) that
-    // Sonarr gives when it finds nothing to import. The other cases are
-    // HAND-EDITED copies of it: a state, or the status set to ok for a plain
-    // importPending (the wait every completed download has). 5.0.0.3041's real
-    // importBlocked record is tested in versions_test. Series 1 has files, so
-    // it reads partial by them.
     for (final (name, state, status, attention) in [
       ('importPending with a warning (real record)', null, null, true),
       ('importPending without a warning (hand-edited)', null, 'ok', false),
@@ -595,8 +571,6 @@ void main() {
       final finished = harness.server.queue.singleWhere(
         (item) => item['trackedDownloadState'] == 'importPending',
       );
-      // HAND-EDITED: the importPending record, blocked, for a series with no
-      // files.
       finished['seriesId'] = 4;
       finished['trackedDownloadState'] = 'importBlocked';
       harness.server.queue
@@ -709,11 +683,9 @@ void main() {
     });
   });
 
-  // A queued item would otherwise be shown, and cached, as missing.
   group('a queue that cannot be read', () {
     for (final (name, status, failure) in [
       ('fails', 401, isA<AuthFailed>()),
-      // NotFound would say that the item asked for is gone.
       (
         'is not there',
         404,
@@ -775,7 +747,6 @@ void main() {
       final fetched = await _list(first);
       final after = DateTime.now().toUtc();
 
-      // A later launch: another module and adapter over the same cache.
       final later = Harness(cache: first.cache);
       later.server.goOffline();
       final cached = (await ok(later.library.cachedList()))!;

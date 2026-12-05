@@ -1,4 +1,3 @@
-/// The state of the screens, kept while a screen that reads it is open.
 library;
 
 import 'package:core/core.dart';
@@ -8,39 +7,28 @@ import 'package:ui/ui.dart';
 import 'cached_item_controller.dart';
 import 'readarr_sources.dart';
 
-/// One item of one instance.
 typedef ItemKey = (ReadarrSources, ItemRef);
 
-/// An author.
 final authorProvider = NotifierProvider.autoDispose
     .family<AuthorController, ViewState<Author>, ItemKey>(AuthorController.new);
 
-/// The books of an author.
 final booksProvider = NotifierProvider.autoDispose
     .family<BooksController, ViewState<List<Book>>, ItemKey>(
       BooksController.new,
     );
 
-/// A book, with its editions.
 final bookProvider = NotifierProvider.autoDispose
     .family<BookController, ViewState<Book>, ItemKey>(BookController.new);
 
-/// The files of a book.
 final filesProvider = NotifierProvider.autoDispose
     .family<FilesController, ViewState<List<MediaFile>>, ItemKey>(
       FilesController.new,
     );
 
-/// The books of one instance whose [bookProvider] is alive: those of the
-/// screens open, also beneath others. A change to an author has them read
-/// again.
 final openBooksProvider = Provider.family<Set<ItemRef>, ReadarrSources>(
   (ref, sources) => {},
 );
 
-/// The server's quality profiles, metadata profiles and tags, by whose ids an
-/// author names them: those saved first, then those the server gives. Empty
-/// where there are neither: the screen then leaves the names out.
 final optionsProvider = StreamProvider.autoDispose
     .family<List<ServerOption>, ReadarrSources>((ref, sources) async* {
       final saved = switch (await sources.library.cachedOptions()) {
@@ -56,7 +44,6 @@ final optionsProvider = StreamProvider.autoDispose
       }
     });
 
-/// The newest events of an author or book.
 final historyProvider = FutureProvider.autoDispose
     .family<Result<ResultPage<HistoryEvent>, ServiceFailure>, ItemKey>(
       (ref, key) => key.$1.history.history(target: MediaTarget(key.$2)),
@@ -80,12 +67,9 @@ ServiceResult<Cached<T>?> _cachedItem<T extends LibraryItem>(
   Err(:final error) => Err(error),
 };
 
-/// Holds one author.
 final class AuthorController extends CachedItemController<Author> {
-  /// For the author [key].
   AuthorController(this.key);
 
-  /// The author.
   final ItemKey key;
 
   @override
@@ -103,12 +87,9 @@ final class AuthorController extends CachedItemController<Author> {
       gone == key.$2 ? const ViewError(NotFound()) : null;
 }
 
-/// Holds the books of one author.
 final class BooksController extends CachedItemController<List<Book>> {
-  /// For the author [key].
   BooksController(this.key);
 
-  /// The author.
   final ItemKey key;
 
   @override
@@ -145,12 +126,9 @@ final class BooksController extends CachedItemController<List<Book>> {
   }
 }
 
-/// Holds one book.
 final class BookController extends CachedItemController<Book> {
-  /// For the book [key].
   BookController(this.key);
 
-  /// The book.
   final ItemKey key;
 
   @override
@@ -169,7 +147,6 @@ final class BookController extends CachedItemController<Book> {
   @override
   Stream<ItemRef> get removals => key.$1.removals;
 
-  // A book goes with its author.
   @override
   ViewState<Book>? without(ViewState<Book> shown, ItemRef gone) {
     final author = shown is ViewData<Book> ? shown.value.parent : null;
@@ -179,13 +156,9 @@ final class BookController extends CachedItemController<Book> {
   }
 }
 
-/// Holds the files of one book, which are not cached: only what the server has
-/// listed since the screen was opened is shown.
 final class FilesController extends CachedItemController<List<MediaFile>> {
-  /// For the book [key].
   FilesController(this.key);
 
-  /// The book.
   final ItemKey key;
 
   @override

@@ -1,6 +1,3 @@
-// Deleting a series and an episode file (story 5, scenario 6). Both destroy
-// data, so each request is exactly what the user chose.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -18,7 +15,6 @@ ServiceResult<void> _delete(
   addImportExclusion: addImportExclusion,
 );
 
-/// A harness whose cache holds the library and the episodes of series 1.
 Future<ManageHarness> _loaded() async {
   final harness = ManageHarness();
   await ok(harness.library.list());
@@ -27,7 +23,6 @@ Future<ManageHarness> _loaded() async {
   return harness;
 }
 
-/// The episode file of series 1, with the harness's requests cleared.
 Future<MediaFile> _file(ManageHarness harness) async {
   final file = (await ok(harness.library.files(seriesRef(1)))).single;
   harness.sonarr.requests.clear();
@@ -50,7 +45,6 @@ void main() {
             ),
           );
 
-          // One request: no file is deleted on its own first.
           final request = harness.sonarr.requests.single;
           expect(request.method, HttpMethod.delete);
           expect(request.path, 'api/v3/series/1');
@@ -78,7 +72,6 @@ void main() {
       'announces the item the add page holds, for it to be asked again',
       () async {
         final harness = ManageHarness();
-        // The server has series 1 as added: this is what `find` says it holds.
         harness.sonarr.tvdbLookup.single['id'] = 1;
         final held = (await ok(
           harness.lookup.find(
@@ -102,7 +95,6 @@ void main() {
       },
     );
 
-    // An episode's id would name some other series.
     for (final (name, ref) in [
       ('an episode', episodeRef(1)),
       ('a movie', movie.item),
@@ -170,7 +162,6 @@ void main() {
 
     for (final MapEntry(key: cause, value: (answer, expected)) in {
       ...writeFailures,
-      // As recorded for a file already deleted.
       'a file that is gone': (
         FakeSonarr.body(
           '{"message":"EpisodeFile with ID 2 does not exist"}',

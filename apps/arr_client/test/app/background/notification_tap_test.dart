@@ -1,5 +1,3 @@
-/// What a tapped notification opens (contracts/navigation.md, External entry
-/// points).
 library;
 
 import 'package:arr_client/app/background/notification_target.dart';
@@ -32,7 +30,6 @@ void main() {
       expect(payloadLocation(location), location);
     });
 
-    // Any app can start this one with a payload of its own.
     test('that names anything else is not', () {
       for (final payload in [
         '',
@@ -162,7 +159,6 @@ void main() {
     await tap(tester, NotificationPlace.queue);
     expect(isSelected(tester, 'Queue'), isTrue);
 
-    // Chosen again after the user has chosen another.
     await tester.tap(find.widgetWithText(Tab, 'History'));
     await tester.pumpAndSettle();
     await tap(tester, NotificationPlace.queue);

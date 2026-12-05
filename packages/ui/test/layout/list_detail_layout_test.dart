@@ -10,8 +10,6 @@ import '../widgets/app.dart';
 const _phone = Size(400, 800);
 const _tablet = Size(900, 700);
 
-/// A list of two items, with a selection of its own, that opens each beside
-/// itself where there is room and as a page otherwise.
 class _List extends StatefulWidget {
   const _List();
 
@@ -59,10 +57,8 @@ class _ListState extends State<_List> {
   }
 }
 
-/// Whether [_List] was last told that a detail is beside it.
 bool? _split;
 
-/// What [_Detail] screens were last told about being covered.
 final _current = <int, bool>{};
 
 class _Detail extends StatelessWidget {
@@ -97,10 +93,8 @@ void _size(WidgetTester tester, Size size) {
   addTearDown(tester.view.reset);
 }
 
-/// What has the keyboard's focus.
 Element? _focus() => FocusManager.instance.primaryFocus?.context as Element?;
 
-/// What the system was last told about who handles back.
 List<bool> _recordBackHandling(WidgetTester tester) {
   final told = <bool>[];
   tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -118,7 +112,6 @@ List<bool> _recordBackHandling(WidgetTester tester) {
       null,
     ),
   );
-  // Only an app on screen tells it.
   tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
   return told;
 }
@@ -197,7 +190,6 @@ void main() {
       tester.getTopLeft(find.text('Detail 1')).dx,
       greaterThan(tester.getTopRight(find.text('Item 1')).dx),
     );
-    // A screen reader reaches both.
     expect(find.semantics.byLabel('Item 2'), findsOne);
     expect(find.semantics.byLabel('Detail 1'), findsOne);
 
@@ -246,7 +238,6 @@ void main() {
     tester.view.physicalSize = _phone;
     await tester.pumpAndSettle();
 
-    // The detail takes the list's place.
     expect(find.text('Detail 1'), findsOneWidget);
     expect(find.text('xyz'), findsOneWidget);
     expect(find.text('Item 1'), findsNothing);
@@ -311,13 +302,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(_current[1], isFalse);
 
-    // A predictive back gesture pops the page, not what it covers.
     await _backGesture(tester);
 
     expect(find.text('Detail 2'), findsNothing);
     expect(find.text('Detail 1'), findsOneWidget);
     expect(_current[1], isTrue);
-    // The next back is still the app's to handle.
     expect(told.last, isTrue);
 
     await _back(tester);
@@ -344,7 +333,6 @@ void main() {
       reached.add(_focus()!);
     }
 
-    // The filter, the button and both items.
     expect(reached, hasLength(4));
   });
 
@@ -397,7 +385,6 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
 
-    // Chosen by keyboard, which closes it.
     expect(find.text('Entry'), findsNothing);
     expect(find.text('Detail 1'), findsOneWidget);
   });
@@ -460,7 +447,6 @@ void main() {
     await _pump(tester, size: const Size(519, 400));
     expect(find.text('Nothing chosen'), findsNothing);
 
-    // Larger text needs more.
     await _pump(tester, size: const Size(700, 400), textScale: 2);
     expect(find.text('Nothing chosen'), findsNothing);
     await _pump(tester, size: const Size(800, 400), textScale: 2);

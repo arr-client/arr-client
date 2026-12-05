@@ -1,5 +1,3 @@
-/// Request status and the request action in the app-wide search (spec stories
-/// 3 and 9).
 library;
 
 import 'dart:async';
@@ -21,7 +19,6 @@ const _all = {
   ServicePermission.request4kSeries,
 };
 
-/// A request service's title; the server has a record of it if [mediaId].
 DiscoveryTitle _title({
   int tmdb = 1,
   int? mediaId,
@@ -41,28 +38,19 @@ DiscoveryTitle _title({
   requestStatus4k: status4k,
 );
 
-/// What one request service holds.
 class _Wishes {
-  /// What a search finds.
   var found = _title();
 
-  /// What the title's own record says.
   var own = _title();
 
-  /// How a read of the record goes instead.
   ServiceFailure? failure;
 
-  /// A read of the record started now waits for this, and then answers with
-  /// what [own] and [failure] were when it started.
   Completer<void>? gate;
 
-  /// A search waits for this.
   Completer<void>? searchGate;
 
-  /// The requests sent, as the request screen would send them.
   final sends = StreamController<RequestSend>.broadcast();
 
-  /// The records read.
   final reads = <DiscoveryRef>[];
 
   void close() => unawaited(sends.close());
@@ -111,7 +99,6 @@ class _Requests implements RequestProvider {
   @override
   Stream<RequestSend> get sends => wishes.sends.stream;
 
-  // Home, below the search, lists the requests.
   @override
   ServiceResult<ResultPage<MediaRequest>> list({
     int page = 1,
@@ -159,8 +146,6 @@ class _Module extends FakeModule {
   }
 }
 
-/// A running app with the request services [names] and, if [library], a movie
-/// server that finds the same title.
 class _App {
   _App._(this.app, this.servers, this.films, this.filmsId);
 
@@ -263,14 +248,12 @@ void main() {
     expect(find.text('Request approved'), findsOneWidget);
     expect(find.text('4K: Not available'), findsOneWidget);
     expect(find.text('4K: Request declined'), findsOneWidget);
-    // Asked for already in the one variant, declined in the other.
     expect(_request, findsNothing);
     expect(_request4k, findsOneWidget);
     expect(app.wishes.reads, [
       const DiscoveryRef(mediaType: DiscoveryMediaType.movie, tmdbId: 1),
     ]);
 
-    // The result itself still leads to adding it.
     await tester.tap(find.text('Alien'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(AppBar, 'Add'), findsOneWidget);
@@ -292,7 +275,6 @@ void main() {
     );
     await app.back(tester);
 
-    // Read again on the way back.
     expect(find.text('4K: Request waiting for approval'), findsOneWidget);
     expect(find.text('4K: Request declined'), findsNothing);
     await app.stop(tester);
@@ -307,7 +289,6 @@ void main() {
     expect(app.wishes.reads, isEmpty);
     expect(find.text('Not available'), findsOneWidget);
     expect(_request4k, findsOneWidget);
-    // The result itself leads to the service's screen of the title.
     expect(_details, findsNothing);
 
     await tester.tap(_request);
@@ -347,7 +328,6 @@ void main() {
     (<ServicePermission>{}, false, false),
     ({ServicePermission.requestMovies}, true, false),
     ({ServicePermission.request4kMovies}, false, true),
-    // Those for series say nothing about a movie.
     (
       {ServicePermission.requestSeries, ServicePermission.request4kSeries},
       false,
@@ -361,7 +341,6 @@ void main() {
       expect(find.text('Not available'), findsOneWidget);
       expect(_request, standard ? findsOneWidget : findsNothing);
       expect(_request4k, in4k ? findsOneWidget : findsNothing);
-      // Nothing is said of a 4K variant that neither exists nor is on offer.
       expect(
         find.text('4K: Not available'),
         in4k ? findsOneWidget : findsNothing,
@@ -462,7 +441,6 @@ void main() {
     app.wishes
       ..gate = gate
       ..failure = const Unreachable();
-    // The progress bar does not settle while the read waits.
     app.app.services.navigator.router!.pop();
     await step(tester);
     await step(tester);
@@ -487,8 +465,6 @@ void main() {
     await typeAndWait(tester, 'alien');
     await step(tester);
 
-    // The way to the title's screen and back reads again while the first read
-    // still waits.
     await tester.tap(find.text('Alien'));
     await step(tester);
     await step(tester);
@@ -536,7 +512,6 @@ void main() {
     const ref = DiscoveryRef(mediaType: DiscoveryMediaType.movie, tmdbId: 1);
     app.wishes.sends.add((title: ref, is4k: false, sending: true));
 
-    // The server does not know of it yet. The progress bar does not settle.
     app.app.services.navigator.router!.pop();
     await step(tester);
     await step(tester);
@@ -610,7 +585,6 @@ void main() {
     expect(find.text('Wishes'), findsOneWidget);
     expect(find.text('More wishes'), findsOneWidget);
     expect(_request, findsNWidgets(2));
-    // The result leads to the first; the second has a button of its own.
     expect(_details, findsNothing);
 
     await tester.tap(_request.last);
@@ -641,7 +615,6 @@ void main() {
 
     expect(tester.takeException(), isNull);
     await expectAccessibleThroughout(tester);
-    // The buttons are targets of their own, not part of the result's.
     expect(find.bySemanticsLabel('Request'), findsOneWidget);
     expect(find.bySemanticsLabel('Request in 4K'), findsOneWidget);
     semantics.dispose();

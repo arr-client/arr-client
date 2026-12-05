@@ -1,8 +1,3 @@
-/// The requests the shared client may make for what is tested here.
-///
-/// `servarr` may not import a module, so this repeats, no wider, the entries of
-/// the Radarr and Sonarr allow-lists (`packages/modules/*/test/allow_list.dart`)
-/// that the client's requests use. The modules' lists stay the authority.
 library;
 
 import 'package:core/core.dart';
@@ -21,7 +16,6 @@ const _queueRemoval = {
 
 const _ids = BodyRule.jsonObject({'ids': _nonEmpty});
 
-/// What activity and manual import add (T069).
 final _activity = [
   for (final path in ['language', 'qualitydefinition'])
     AllowedRequest.read('api/v3/$path'),
@@ -35,7 +29,6 @@ final _activity = [
       'sortDirection': _any,
     },
   ),
-  // Narrower than the modules: without a download the server lists a folder.
   AllowedRequest.read(
     'api/v3/manualimport',
     query: {'downloadId': _nonEmpty, 'filterExistingFiles': _flag},
@@ -70,7 +63,6 @@ final _activity = [
   ),
 ];
 
-/// `POST command` with one command name and its targets.
 AllowedRequest _command(String name, List<String> targets) =>
     AllowedRequest.write(
       HttpMethod.post,
@@ -81,7 +73,6 @@ AllowedRequest _command(String name, List<String> targets) =>
       }),
     );
 
-/// What releases, commands and edits add (T085).
 final _manage = [
   AllowedRequest.read('api/v3/release', query: {'movieId': _nonEmpty}),
   AllowedRequest.read('api/v3/release', query: {'episodeId': _nonEmpty}),
@@ -89,9 +80,6 @@ final _manage = [
     'api/v3/release',
     query: {'seriesId': _nonEmpty, 'seasonNumber': _nonEmpty},
   ),
-  // A grab names the release; for one the server could not match, also what
-  // was searched for. Any further field could make it download as something
-  // else.
   for (final target in const <List<String>>[
     [],
     ['movieId'],
@@ -135,7 +123,6 @@ final _manage = [
   ),
 ];
 
-/// The list for a service whose include-unknown flag is [includeUnknown].
 AllowList allowList(String includeUnknown) => AllowList([
   for (final path in [
     'system/status',

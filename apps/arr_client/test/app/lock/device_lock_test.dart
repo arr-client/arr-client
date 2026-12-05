@@ -1,4 +1,3 @@
-/// [SystemDeviceLock] in the running app, over a stand-in for local_auth.
 library;
 
 import 'dart:async';
@@ -12,20 +11,13 @@ import 'package:material_ui/material_ui.dart';
 import '../navigation_test.dart' show open, usePhone;
 import '../support.dart';
 
-/// local_auth_android 2 with the PIN screen as a separate activity: the app
-/// leaves the screen while it is asked. A request that persists across
-/// backgrounding is made again as the app comes back, whether or not the answer
-/// is still to come, which puts another PIN screen over the app once that
-/// answer has arrived.
 class _Android9 extends LocalAuthPlatform {
   _Android9(this.tester);
 
   final WidgetTester tester;
 
-  /// How many PIN screens were opened.
   var screens = 0;
 
-  /// Whether one is over the app.
   var covering = false;
 
   Completer<bool>? _answer;
@@ -41,7 +33,6 @@ class _Android9 extends LocalAuthPlatform {
     return (_answer = Completer()).future;
   }
 
-  /// The PIN screen of what was asked comes up over the app.
   Future<void> comesUp() async {
     expect(_answer, isNotNull, reason: 'nothing was asked');
     await _cover();
@@ -53,7 +44,6 @@ class _Android9 extends LocalAuthPlatform {
     await leaveApp(tester);
   }
 
-  /// The user enters the PIN: the app comes back, and the answer follows.
   Future<void> enterPin() async {
     expect(covering, isTrue);
     covering = false;
@@ -62,7 +52,6 @@ class _Android9 extends LocalAuthPlatform {
     _answer = null;
     answer.complete(true);
     await tester.pumpAndSettle();
-    // The request made again on the way back, before the answer.
     if (_persists) await _cover();
   }
 }
@@ -114,8 +103,6 @@ void main() {
     final before = LocalAuthPlatform.instance;
     LocalAuthPlatform.instance = android;
     addTearDown(() => LocalAuthPlatform.instance = before);
-    // The window: Android 11 or later, every absence is known, and shorter
-    // than any delay but "Immediately".
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemDeviceLock.channel,
       (call) async => switch (call.method) {
@@ -134,7 +121,6 @@ void main() {
     await app.pump(tester);
     await _toAppLock(tester);
 
-    // Turning it on.
     await tester.tap(find.text('App lock'));
     await tester.pump();
     await android.comesUp();
@@ -148,7 +134,6 @@ void main() {
     );
     expect(find.widgetWithText(AppBar, 'Settings'), findsOneWidget);
 
-    // Left and opened again, with the delay "Immediately".
     await leaveApp(tester);
     await returnToApp(tester);
     expect(find.text('arr-client is locked'), findsOneWidget);

@@ -11,20 +11,15 @@ import 'calendar_tiles.dart';
 import 'marker_state.dart';
 import 'merge.dart';
 
-/// One row of the guide: what the releases of a week belong to, and which of
-/// them fall on each day of the week.
 class GuideRow {
   GuideRow(this.name, this.service);
 
   final String name;
   final String service;
 
-  /// By the day's index in the week.
   final days = <int, List<DatedRelease>>{};
 }
 
-/// The rows of the guide for the week from [from]: one for each show, or for
-/// each item that stands alone, in order of name.
 List<GuideRow> guideRows(
   Map<DateTime, List<DatedRelease>> byDay,
   DateTime from,
@@ -48,9 +43,6 @@ List<GuideRow> guideRows(
   });
 }
 
-/// A TV guide of a week: a row for each show and a column for each day. Its
-/// header of days stays at the top while the rows scroll, and the names stay
-/// at the side while the days scroll.
 class WeekGrid extends StatefulWidget {
   const WeekGrid({
     required this.from,
@@ -60,7 +52,6 @@ class WeekGrid extends StatefulWidget {
     super.key,
   });
 
-  /// The first day of the week.
   final DateTime from;
   final DateTime today;
   final List<GuideRow> rows;
@@ -94,8 +85,6 @@ class _WeekGridState extends State<WeekGrid> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final available = constraints.maxWidth;
-        // Names take what they need, but not so much at large text that no day
-        // fits beside them.
         final double nameWidth = math.min<double>(
           math.max(104.0, 104.0 * scale),
           available * 0.4,
@@ -121,8 +110,6 @@ class _WeekGridState extends State<WeekGrid> {
           scroll: _horizontal,
           showService: widget.showService,
         );
-        // A few rows are as tall as they are. Many scroll under the header,
-        // which stays, in a window of no more than most of a screen.
         final scrolls = widget.rows.length > _fewRows;
         final body = scrolls
             ? Expanded(
@@ -162,8 +149,6 @@ class _WeekGridState extends State<WeekGrid> {
   }
 }
 
-/// Holds [child] at the leading edge of what is shown while the grid scrolls
-/// sideways, over the cells that pass under it.
 class _Sticky extends StatelessWidget {
   const _Sticky({required this.scroll, required this.child});
 
@@ -242,8 +227,6 @@ class _Header extends StatelessWidget {
                       width: dayWidth,
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        // The marker of now: a bar over today's column, which
-                        // its word and its bold type back up.
                         border: day == today
                             ? Border(
                                 top: BorderSide(
@@ -373,8 +356,6 @@ class _GuideRowView extends StatelessWidget {
   }
 }
 
-/// One release in the guide: its number and title and its state, which opens
-/// the item.
 class GuideCell extends ConsumerWidget {
   const GuideCell({required this.release, super.key});
 
@@ -444,8 +425,6 @@ class GuideCell extends ConsumerWidget {
   }
 }
 
-/// What a cell says of its release beyond the name of its row: an episode's
-/// number and title, or the kind of date of a film.
 String guideCellTitle(AppLocalizations strings, CalendarEvent event) {
   final group = event.groupTitle;
   if (group != null && event.title.startsWith('$group - ')) {

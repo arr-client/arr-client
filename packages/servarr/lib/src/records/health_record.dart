@@ -2,7 +2,6 @@ import 'package:core/core.dart';
 
 import '../json_reading.dart';
 
-/// An entry of `GET health`.
 HealthIssue healthIssue(JsonObject record) => HealthIssue(
   source: requireString(record, 'source'),
   level: HealthLevel.values.asNameMap()[record['type']] ?? HealthLevel.unknown,

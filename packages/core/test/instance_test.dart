@@ -1,113 +1,15 @@
-/// Profile and instance validation and credential rules (data-model.md).
-///
-/// The API these tests expect, all in `lib/src/instances/` and exported by
-/// `package:core/core.dart`, next to the plain types already there:
-///
-/// ```dart
-/// final class Profile { String id; String name; int sortOrder; }
-///
-/// // What the add and edit form saves: the whole editable state.
-/// final class InstanceDraft {
-///   const InstanceDraft({
-///     required String name,
-///     required String serviceType,
-///     required Uri url,
-///     required AuthKind authKind,
-///     String? acceptedCertPin, // newly accepted for `url`, see below
-///     bool removeCertPin = false, // the user stops trusting the stored one
-///     String? customCa, // stored as given; null removes it
-///     ProbeSnapshot? probe, // of a successful test of this draft, else null
-///     bool authRejected = false, // its test refused the token or login
-///     bool enabled = true,
-///     List<InstanceLink> links = const [],
-///   });
-/// }
-///
-/// enum RuleViolation {
-///   nameLength, nameTaken, lastProfile, unknownServiceType,
-///   serviceTypeChanged, url, customCaTooLarge, headerName,
-///   basicAuthWithApiKey, link,
-/// }
-///
-/// final class ProfileRepository {
-///   ProfileRepository({
-///     required AppDatabase database,
-///     required SecretStore secrets,
-///     required DiagnosticLog log,
-///     required PreferencesRepository preferences,
-///     required Iterable<ServiceModule> modules, // the registry
-///     DateTime Function() now = DateTime.now,
-///   });
-///
-///   Future<void> ensureDefaultProfile(); // also if none is active
-///   Future<List<Profile>> profiles(); // by sortOrder
-///   Future<Result<Profile, RuleViolation>> createProfile(String name);
-///   Future<Result<void, RuleViolation>> renameProfile(String id, String name);
-///   Future<Result<Profile, RuleViolation>> copyProfile(
-///     String id, {required String name});
-///   Future<Result<void, RuleViolation>> deleteProfile(String id);
-///
-///   Future<List<Instance>> instances(String profileId); // by sortOrder
-///   Future<Instance?> instance(String id);
-///   // Both from one transaction, for sending requests.
-///   Future<({Instance instance, Credential? credential})?>
-///     instanceWithCredential(String id);
-///   Future<Result<Instance, RuleViolation>> addInstance(
-///     String profileId, InstanceDraft draft,
-///     {Credential credential = const Credential()});
-///   Future<Result<Instance, RuleViolation>> updateInstance(
-///     String id, InstanceDraft draft,
-///     {Credential? credential}); // null keeps the stored one
-///   Future<void> deleteInstance(String id);
-///
-///   Future<Credential?> credential(String instanceId);
-///   Future<void> markAuthFailed(String instanceId);
-///   Future<void> retryAuth(String instanceId);
-/// }
-/// ```
-///
-/// Rules the signatures do not show:
-///
-/// - A refused operation returns [Err] and changes nothing. A failed secret
-///   write throws, and leaves no new profile, instance or secret behind.
-/// - `acceptedCertPin`: if given, it is stored. If null, the stored pin is kept
-///   unless the scheme, host or port of the url changes, or `removeCertPin`.
-/// - `probe`: if given, it sets `lastProbe` and `detectedVersion` (its
-///   version). If null and the url changes, `lastProbe` is kept and
-///   `detectedVersion` cleared.
-/// - `authFailed` is cleared by `retryAuth`, or by an update whose credential
-///   differs from the stored one in what the user enters (not the session
-///   cookie). Nothing else clears it.
-/// - `authRejected` saves the instance with `authFailed` set, also when the
-///   update changes the credential.
-/// - An update never takes the session cookie of the given credential. It drops
-///   the stored one when the origin, authKind or what the user enters changes.
-/// - Basic auth is refused with `AuthKind.apiKey` where the module sends its
-///   API key in `Authorization`. Rules never test a module id: links go from a
-///   `subtitles` module to at most one `movies` and one `series` instance.
-/// - Deleting the active profile makes another one active.
-/// - Credentials given to or read by the repository are registered with the log
-///   before the secret store or the caller gets them, also if refused.
-/// - A secret read or write that fails throws and changes nothing, but new
-///   credentials can be saved over ones that cannot be read. A failed secret
-///   delete is logged, does not stop the deletion of records, and is retried by
-///   `ensureDefaultProfile`.
-/// - Secrets are erased only after the deletion of their records is saved, and
-///   after a failed change they are put back before any other change runs.
 library;
 
 import 'dart:async';
 import 'dart:io';
 
 import 'package:core/core.dart';
-// To seed and inspect rows that other repositories own.
 import 'package:core/src/storage/database.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart' show IconData;
 import 'package:flutter_test/flutter_test.dart';
 
-/// Only what validation may ask a registered module.
 class _Module implements ServiceModule {
   _Module(this.id, ModuleCategory category, {ApiKeyHeader? apiKeyHeader})
     : descriptor = ModuleDescriptor(
@@ -145,7 +47,6 @@ final _modules = <ServiceModule>[
 class _SecretStore implements SecretStore {
   final values = <String, String>{};
 
-  /// Each runs before its operation; may throw to make it fail.
   FutureOr<void> Function(String key)? beforeRead;
   FutureOr<void> Function(String key)? beforeWrite;
   void Function(String key)? beforeDelete;
@@ -169,7 +70,6 @@ class _SecretStore implements SecretStore {
   }
 }
 
-// None of these looks like a secret to the log unless it was registered.
 const _credential = Credential(
   apiKey: 'zq-alpha-111',
   username: 'zq-bravo-222',
@@ -252,7 +152,6 @@ Map<String, Object?>? _fields(Credential? credential) => credential == null
         'customHeaders': credential.customHeaders,
       };
 
-/// What [log] shows when something logs the secrets of [_credential].
 String _logged(DiagnosticLog log) {
   log.clear();
   log.log(LogLevel.info, 'saw ${_secretValues.join(' and ')}');
@@ -297,7 +196,6 @@ void main() {
     secrets = _SecretStore();
     log = DiagnosticLog();
     preferences = PreferencesRepository(database);
-    // Local, so that storing it as it is would show.
     now = DateTime(2026, 1, 2, 3, 4, 5);
     repository = open(database);
     await repository.ensureDefaultProfile();
@@ -335,7 +233,6 @@ void main() {
   Future<String?> activeProfile() async =>
       (await preferences.read()).activeProfileId;
 
-  /// Every value of every row of every table.
   Future<String> databaseText() async {
     final tables = await database
         .customSelect("SELECT name FROM sqlite_master WHERE type = 'table'")
@@ -352,7 +249,6 @@ void main() {
     return text.toString();
   }
 
-  /// Gives [instance] a row in every table that belongs to an instance.
   Future<void> addData(Instance instance) async {
     await database
         .into(database.notificationSubscriptions)
@@ -726,7 +622,6 @@ void main() {
     Future<InstanceAccess> access(Instance instance) async =>
         (await repository.instanceWithCredential(instance.id))!;
 
-    /// A saved instance that was probed and then found too old.
     Future<Instance> blocked() async {
       final instance = await add(_draft(probe: _probe));
       await repository.recordUnsupportedVersion(
@@ -878,7 +773,6 @@ void main() {
       expect((await stored(instance)).certPin, isNull);
     });
 
-    // The way from an accepted certificate to a private authority.
     test('gives way to an authority at the same address', () async {
       final instance = await add(_draft(acceptedCertPin: pin));
 
@@ -921,7 +815,6 @@ void main() {
     });
 
     test('may not be larger, counted in bytes', () async {
-      // The second is 65,536 characters but one byte more.
       for (final ca in ['a' * 65537, '${'a' * 65535}é']) {
         expect(
           _refusal(await repository.addInstance(home.id, _draft(customCa: ca))),
@@ -1398,7 +1291,6 @@ void main() {
 
     test('to write keeps the record and the old credential', () async {
       final rows = await databaseText();
-      // Fails once, having removed the old value as the store may.
       secrets.beforeWrite = (key) {
         secrets.beforeWrite = null;
         secrets.values.remove(key);
@@ -1466,7 +1358,6 @@ void main() {
       _done(await repository.deleteProfile(away.id));
 
       expect(await profileNames(), ['Default']);
-      // Each secret is tried, whatever the earlier ones did.
       expect(tried, hasLength(2));
     });
 
@@ -1492,7 +1383,6 @@ void main() {
         row.secretKey,
     ];
 
-    /// Makes the database refuse to delete from [table].
     Future<void> refuseDelete(String table) => database.customStatement(
       'CREATE TRIGGER refuse BEFORE DELETE ON $table '
       "BEGIN SELECT RAISE(ABORT, 'refused'); END",
@@ -1531,7 +1421,6 @@ void main() {
       await repository.deleteInstance(movies.id);
       expect(await pending(), ['cred/${movies.id}']);
 
-      // A launch at which the store still fails.
       await open(database).ensureDefaultProfile();
       expect(secrets.values, hasLength(2));
       expect(await pending(), ['cred/${movies.id}']);
@@ -1560,7 +1449,6 @@ void main() {
     });
 
     test('never takes the secret of an instance that exists', () async {
-      // As if an instance had been restored with the id of a deleted one.
       await database
           .into(database.pendingSecretDeletions)
           .insert(
@@ -1618,7 +1506,6 @@ void main() {
         "BEGIN SELECT RAISE(ABORT, 'refused'); END",
       );
       var writes = 0;
-      // The second write puts the old session back; make that slow.
       secrets.beforeWrite = (_) => ++writes == 2 ? pause() : null;
 
       final failing = expectLater(
@@ -1818,7 +1705,6 @@ void main() {
         await CacheRepository(database).scope(other.id).read(MediaKind.movie),
         isNotNull,
       );
-      // Its id is gone from every table, the columns of stored views included.
       final text = await databaseText();
       expect(text, isNot(contains(movies.id)));
       expect(text, contains(other.id));
@@ -1991,7 +1877,6 @@ void main() {
       expect(read.detectedVersion, '5.1.0');
       expect(read.lastProbe!.capabilities, _probe.capabilities);
       expect(read.authFailed, isFalse);
-      // Rejected credentials stay rejected in the copy.
       expect(copies['Series']!.authFailed, isTrue);
     });
 

@@ -1,13 +1,9 @@
-// Sonarr's wanted lists. Paging is the shared Servarr client's, tested in
-// packages/servarr; here is what Sonarr is asked and what its records become.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'overview_support.dart';
 import 'support.dart';
 
-/// One of the two lists: where it is read and what was recorded in it.
 typedef _List = ({
   String name,
   String path,
@@ -29,7 +25,6 @@ final _lists = <_List>[
     name: 'cutoff unmet',
     path: 'wanted/cutoff',
     ids: [40, 41, 42, 43, 44],
-    // An episode with its file, whatever its quality.
     state: ItemState.downloaded,
     read: (wanted, page) => wanted.cutoffUnmet(page: page),
   ),
@@ -56,15 +51,12 @@ void main() {
         expect(request.query['includeSeries'], ['true']);
         expect(request.query['monitored'], ['true']);
         expect(request.query['page'], ['1']);
-        // Latest aired first, as in Sonarr's web UI and the recordings.
         expect(request.query['sortKey'], ['episodes.airDateUtc']);
         expect(request.query['sortDirection'], ['descending']);
-        // Only a list of episodes with files has files to ask for.
         expect(
           request.query['includeEpisodeFile'],
           list.state == ItemState.downloaded ? ['true'] : null,
         );
-        // Besides it, only the queue is needed, for the state.
         expect(server.requests.map((r) => r.path).toSet(), {
           'api/v3/${list.path}',
           'api/v3/queue',
@@ -81,7 +73,6 @@ void main() {
         expect(page.items.last.state, list.state);
       });
 
-      // As for the library: a queued episode would otherwise show as missing.
       for (final path in ['queue', list.path]) {
         test('fails when $path cannot be read', () async {
           final server = FakeOverview()..breaks(path);
@@ -103,7 +94,6 @@ void main() {
         );
       });
 
-      // One page is not the library.
       test('does not write to the cache', () async {
         final harness = Harness(server: FakeOverview());
 
@@ -138,7 +128,6 @@ void main() {
 
         final episode = (await read(server)).items.first as Episode;
 
-        // The series is the parent's title, not part of the episode's.
         expect(episode.title, 'Signals');
         expect(episode.parentTitle, 'Slow Horses');
         expect(episode.parent, seriesRef(record['seriesId']! as int));

@@ -1,6 +1,3 @@
-/// Deleting an item (spec story 5, scenario 6). It destroys data for good: both
-/// choices start off, the item is named as the server has it now, and the
-/// deletion is sent once, whatever the answer.
 library;
 
 import 'dart:async';
@@ -32,13 +29,10 @@ class DeleteDialog extends ConsumerStatefulWidget {
 }
 
 class _DeleteDialogState extends ConsumerState<DeleteDialog> {
-  /// The item to be deleted, as the server has it; null until read.
   LibraryItem? _item;
 
-  /// Why it could not be read.
   ServiceFailure? _readFailure;
 
-  /// Why the deletion did not succeed. It is not offered again here.
   ServiceFailure? _deleteFailure;
 
   var _deleteFiles = false;
@@ -70,7 +64,6 @@ class _DeleteDialogState extends ConsumerState<DeleteDialog> {
   Future<void> _delete(LibraryItem item) async {
     if (_sending) return;
     setState(() => _sending = true);
-    // Taken before the wait, after which the dialog may be gone.
     final strings = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
@@ -89,7 +82,6 @@ class _DeleteDialogState extends ConsumerState<DeleteDialog> {
       ),
     );
     if (result case Ok() || Err(error: NotFound() || OutcomeUnknown())) {
-      // The library lists what holds an album or book, not the item itself.
       reloadLibrary(container, widget.library.itemKind, widget.item.instanceId);
     }
 
@@ -103,13 +95,10 @@ class _DeleteDialogState extends ConsumerState<DeleteDialog> {
     if (!messenger.mounted) return;
     switch (result) {
       case Ok():
-        // The screen of the item closes after this, and a message of that
-        // screen would go with it.
         showLastingSnackBar(
           messenger,
           SnackBar(content: Text(strings.deleteAccepted(name, title))),
         );
-      // The dialog says it while it is there.
       case Err(:final error) when !mounted:
         messenger.showSnackBar(
           SnackBar(
@@ -155,7 +144,6 @@ class _DeleteDialogState extends ConsumerState<DeleteDialog> {
     );
 
     return PopScope(
-      // The dialog stays with what it is sending.
       canPop: !_sending,
       child: AlertDialog(
         scrollable: true,

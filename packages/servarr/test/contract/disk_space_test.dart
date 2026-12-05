@@ -1,6 +1,3 @@
-// `HealthProvider`: health (its mapping is in health_test.dart) and disk space.
-// Prowlarr reports health only (`providesDiskSpace: false`).
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:servarr/servarr.dart';

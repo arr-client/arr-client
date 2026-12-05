@@ -1,4 +1,3 @@
-# Path based labels for pull requests
 "service: sonarr":
   - changed-files:
       - any-glob-to-any-file: "packages/modules/sonarr/**"

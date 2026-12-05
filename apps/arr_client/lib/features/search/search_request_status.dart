@@ -1,4 +1,3 @@
-/// What a request service says of one result, and the ways to it.
 library;
 
 import 'dart:async';
@@ -11,8 +10,6 @@ import 'package:ui/ui.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import 'search_requests.dart';
 
-/// One request service's part of a result: whether each variant is there, how
-/// its requests stand and, where the identity may, the way to request it.
 class SearchRequestStatus extends ConsumerStatefulWidget {
   const SearchRequestStatus({
     required this.instance,
@@ -23,20 +20,14 @@ class SearchRequestStatus extends ConsumerStatefulWidget {
     super.key,
   });
 
-  /// The request service.
   final ActiveInstance instance;
 
-  /// Its titles.
   final DiscoveryProvider discovery;
 
-  /// The title as the search found it.
   final DiscoveryTitle found;
 
-  /// Whether to say which service this is, where there are several.
   final bool showsName;
 
-  /// Whether to offer the service's screen of the title, where the result
-  /// itself leads elsewhere.
   final bool offersDetails;
 
   @override
@@ -65,7 +56,6 @@ class _SearchRequestStatusState extends ConsumerState<SearchRequestStatus> {
     _start();
   }
 
-  // Not while the tree is being built.
   void _start() => scheduleMicrotask(_follow);
 
   void _follow() {
@@ -75,7 +65,6 @@ class _SearchRequestStatusState extends ConsumerState<SearchRequestStatus> {
         case final requests?) {
       notifier.follow(widget.discovery, requests);
     }
-    // Only a title the server has a record of can have been requested.
     if (widget.found.mediaId != null) notifier.readOnce(_key);
   }
 
@@ -99,8 +88,6 @@ class _SearchRequestStatusState extends ConsumerState<SearchRequestStatus> {
     final has4k = title.shows4k(permissions);
     final requests = widget.instance.capability(CapabilityKind.request);
 
-    // Nothing is offered before it is known how a title's requests stand, and
-    // nothing can be pressed while what is shown may be out of date.
     final known = read?.title != null || widget.found.mediaId == null;
     final failed = read?.failed ?? false;
     final reading = (read?.reading ?? false) || (read == null && !known);
@@ -188,7 +175,6 @@ class _SearchRequestStatusState extends ConsumerState<SearchRequestStatus> {
   }
 }
 
-/// An icon with the words it stands beside, which say the same.
 class _Line extends StatelessWidget {
   const _Line(this.icon, this.text);
 
@@ -239,7 +225,6 @@ IconData _availabilityIcon(Availability availability) => switch (availability) {
   Availability.deleted => Icons.delete_outline,
 };
 
-/// Null where there is no request, or its status is one the app does not know.
 String? _requestLabel(AppLocalizations strings, RequestStatus? status) =>
     switch (status) {
       RequestStatus.pending => strings.searchRequestPending,

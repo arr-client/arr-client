@@ -1,9 +1,3 @@
-// Interactive search for an album or an artist, and grab (story 8, scenario 4,
-// as story 5).
-//
-// A release the server could not match has `downloadAllowed` false. Lidarr then
-// takes `albumId` or `artistId` in the grab, as what to download it as.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 

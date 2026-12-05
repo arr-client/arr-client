@@ -11,8 +11,6 @@ import 'blocklist_removal.dart';
 import 'feed_list.dart';
 import 'server_changes.dart';
 
-/// The blocked releases of every instance that has a blocklist, newest first,
-/// each with why it was blocked, and their removal.
 class BlocklistScreen extends ConsumerStatefulWidget {
   const BlocklistScreen({super.key});
 
@@ -21,7 +19,6 @@ class BlocklistScreen extends ConsumerStatefulWidget {
 }
 
 class _BlocklistScreenState extends ConsumerState<BlocklistScreen> {
-  /// Null while not selecting.
   Set<BlocklistKey>? _selected;
 
   bool? _visible;
@@ -38,7 +35,6 @@ class _BlocklistScreenState extends ConsumerState<BlocklistScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // As on the History tab: read again on the way back to it.
     final visible = TickerMode.valuesOf(context).enabled;
     if (visible && _visible == false) {
       scheduleMicrotask(() {
@@ -65,7 +61,6 @@ class _BlocklistScreenState extends ConsumerState<BlocklistScreen> {
           ChangeKind.unblock,
           row.item.id,
         );
-    // What is no longer there is no longer selected.
     final present = {for (final row in feed.rows) _key(row)};
     final selected = feed.rows.isEmpty
         ? null
@@ -77,7 +72,6 @@ class _BlocklistScreenState extends ConsumerState<BlocklistScreen> {
           (row) => !selected.contains(_key(row)) || canRemove(row),
         );
 
-    // This state's context, which stays when the rows go.
     void remove(Set<BlocklistKey> keys) => unawaited(
       removeBlocklistEntries(context, ref, keys, onSent: () => _select(null)),
     );
@@ -113,7 +107,6 @@ class _BlocklistScreenState extends ConsumerState<BlocklistScreen> {
       },
     );
 
-    // Back leaves the selection before it leaves the screen.
     return PopScope(
       canPop: selected == null,
       onPopInvokedWithResult: (didPop, _) {
@@ -123,7 +116,6 @@ class _BlocklistScreenState extends ConsumerState<BlocklistScreen> {
         appBar: AppBar(
           title: Text(strings.moreBlocklist),
           actions: [
-            // Pulling down does this too, which a screen reader cannot.
             IconButton(
               icon: const Icon(Icons.refresh),
               tooltip: strings.blocklistRefresh,
@@ -150,13 +142,11 @@ class _SelectionBar extends StatelessWidget {
     required this.onRemove,
   });
 
-  /// How many are selected; null while not selecting.
   final int? count;
 
   final VoidCallback onSelect;
   final VoidCallback onCancel;
 
-  /// Null while the selection cannot be removed.
   final VoidCallback? onRemove;
 
   @override
@@ -207,15 +197,12 @@ class _EntryTile extends StatelessWidget {
 
   final BlocklistEntry entry;
 
-  /// Set where several instances are shown.
   final String? instanceName;
 
-  /// Null while not selecting.
   final bool? selected;
 
   final VoidCallback onToggle;
 
-  /// Null while the entry cannot be removed.
   final VoidCallback? onRemove;
 
   @override

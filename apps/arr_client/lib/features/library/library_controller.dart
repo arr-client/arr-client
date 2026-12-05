@@ -11,29 +11,18 @@ import 'library_query.dart';
 import 'library_source.dart';
 import 'library_state.dart';
 
-/// The library of one kind, such as the movies, of the active profile.
-///
-/// It stays for as long as the app does, so that coming back to the tab shows
-/// what was there. [LibraryController.refresh] asks the servers again.
 final libraryProvider =
     NotifierProvider.family<LibraryController, LibraryState, MediaKind>(
       LibraryController.new,
     );
 
-/// Shows what is cached first, then what each instance answers, one instance
-/// not waiting for another, and keeps the view the user chose. An item found to
-/// be gone from its server, on whatever screen, leaves the list at once, and
-/// one that a screen read again and found changed shows what it is now.
 class LibraryController extends Notifier<LibraryState> {
   LibraryController(this.kind);
 
-  /// The kind of the top-level items.
   final MediaKind kind;
 
-  /// How old an answer may be before coming back to the library asks again.
   static const maxAge = Duration(minutes: 5);
 
-  /// The clock that ages are measured with.
   @visibleForTesting
   DateTime Function() now = DateTime.now;
 
@@ -41,10 +30,8 @@ class LibraryController extends Notifier<LibraryState> {
   String? _profileId;
   LibraryView? _view;
 
-  /// By instance id, in the profile's order.
   var _sources = <String, _Instance>{};
 
-  // What was last worked out, and what it was worked out from.
   List<Object?> _sortedFrom = const [];
   List<LibraryEntry> _sorted = const [];
   List<Object?> _filteredFrom = const [];
@@ -63,20 +50,16 @@ class LibraryController extends Notifier<LibraryState> {
     ref.onDispose(removals.cancel);
     final changes = _services.cache.changes.listen(_change);
     ref.onDispose(changes.cancel);
-    // Not during build, which must not set the state.
     scheduleMicrotask(() {
       if (ref.mounted) _apply(ref.read(scopeProvider));
     });
     return const LibraryState();
   }
 
-  /// Asks every instance again. Completes when all have answered.
   Future<void> refresh() => Future.wait([
     for (final instance in _sources.values.toList()) _load(instance),
   ]);
 
-  /// Asks again those that answered, or failed to, [maxAge] ago or longer, so
-  /// that old states are not taken for current ones.
   Future<void> refreshIfOld() => Future.wait([
     for (final instance in _sources.values.toList())
       if (instance.answeredAt case final at?
@@ -84,16 +67,12 @@ class LibraryController extends Notifier<LibraryState> {
         _load(instance),
   ]);
 
-  /// Asks one instance again.
   Future<void> retry(String instanceId) async {
-    // Also finds out whether it can be reached again.
     _services.prober.probe(instanceId);
     final instance = _sources[instanceId];
     if (instance != null) await _load(instance);
   }
 
-  /// Asks one instance again after a change to it. A read under way may have
-  /// been answered before the change, so another follows it.
   Future<void> reload(String instanceId) async {
     final instance = _sources[instanceId];
     if (instance == null) return;
@@ -103,7 +82,6 @@ class LibraryController extends Notifier<LibraryState> {
     }
   }
 
-  /// Shows [view] and remembers it for the profile.
   void setView(LibraryView view) {
     if (view == _view) return;
     _view = view;
@@ -138,7 +116,6 @@ class LibraryController extends Notifier<LibraryState> {
     );
   }
 
-  /// Removes every filter, the text included. The scope stays.
   void clearFilters() => setFilters(const LibraryFilters());
 
   void setSort(LibrarySort sort) {
@@ -167,7 +144,6 @@ class LibraryController extends Notifier<LibraryState> {
     );
   }
 
-  /// Narrows the view to one instance, or with null shows all.
   void setScope(String? instanceId) {
     final view = _view;
     if (view == null) return;
@@ -202,7 +178,6 @@ class LibraryController extends Notifier<LibraryState> {
       if (provider.itemKind != kind) continue;
       final id = active.instance.id;
       var instance = _sources[id];
-      // An edited instance has another client: what it was is not shown.
       if (instance == null ||
           !identical(
             instance.source.active.context.http,
@@ -213,7 +188,6 @@ class LibraryController extends Notifier<LibraryState> {
       } else {
         final before = instance.source.active.connection;
         instance.source = instance.source.copyWith(active: active);
-        // Reachable again after a failed load.
         if (active.connection is ConnectionOnline &&
             before is! ConnectionOnline &&
             instance.source.failure != null) {
@@ -260,7 +234,6 @@ class LibraryController extends Notifier<LibraryState> {
   void _remove(ItemRef gone) {
     final instance = _sources[gone.instanceId];
     if (instance == null || gone.kind != kind) return;
-    // A list asked for before may still hold it.
     instance.removed.add(gone);
     final entries = instance.source.entries;
     if (entries == null || !entries.any((entry) => entry.item.ref == gone)) {
@@ -277,8 +250,6 @@ class LibraryController extends Notifier<LibraryState> {
     );
   }
 
-  /// Shows an item as the cache has it now, in its place: one row, not the
-  /// whole list. An item the list does not have yet is added.
   void _change(ItemRef changed) {
     if (changed.kind != kind) return;
     final instance = _sources[changed.instanceId];
@@ -294,7 +265,6 @@ class LibraryController extends Notifier<LibraryState> {
       _ => null,
     };
     final entries = instance.source.entries;
-    // Not loaded yet: the load shows it.
     if (item == null || entries == null) return;
     final row = LibraryEntry(item);
     final index = entries.indexWhere((entry) => entry.item.ref == changed);
@@ -322,8 +292,6 @@ class LibraryController extends Notifier<LibraryState> {
     if (instance.source.entries == null) {
       final cached = await _read(provider.cachedList);
       if (!_isCurrent(instance)) return;
-      // A cache that cannot be read is as one that is empty: the server is
-      // asked next and says what is wrong.
       if (cached case Ok(value: final cached?)) {
         _update(
           instance,
@@ -347,7 +315,6 @@ class LibraryController extends Notifier<LibraryState> {
           failure: () => null,
           isLoading: false,
         ),
-        // What was there stays, now as saved data.
         Err(:final error) => instance.source.copyWith(
           fetchedAt: () =>
               instance.source.fetchedAt ??
@@ -378,8 +345,6 @@ class LibraryController extends Notifier<LibraryState> {
     }
   }
 
-  /// Drops the saved filter ids that the servers no longer have. Saved options
-  /// do not say what a server has now.
   void _dropUnresolved() {
     final filters = _view?.filters;
     if (filters == null) return;
@@ -390,8 +355,6 @@ class LibraryController extends Notifier<LibraryState> {
     if (resolved != filters) setFilters(resolved);
   }
 
-  /// What [read] returns; a module that throws has answered what cannot be
-  /// understood, so that it does not hold up the others.
   Future<Result<T, ServiceFailure>> _read<T>(
     ServiceResult<T> Function() read,
   ) async {
@@ -406,7 +369,6 @@ class LibraryController extends Notifier<LibraryState> {
     }
   }
 
-  /// Whether what [instance] answers is still to be shown.
   bool _isCurrent(_Instance instance) =>
       ref.mounted &&
       instance.source.active.isCurrent &&
@@ -430,8 +392,6 @@ class LibraryController extends Notifier<LibraryState> {
     );
     final shown = all.shown;
 
-    // Sorting and filtering thousands of items is done only when what they
-    // depend on has changed, not for a connection or an option.
     final sort = view?.sort ?? const LibrarySort();
     final sortedFrom = [sort, for (final source in shown) source.entries];
     if (!_same(sortedFrom, _sortedFrom)) {
@@ -460,18 +420,15 @@ class LibraryController extends Notifier<LibraryState> {
   static bool _same(List<Object?> a, List<Object?> b) {
     if (a.length != b.length) return false;
     for (var i = 0; i < a.length; i++) {
-      // Lists compare by identity, which is what is wanted here.
       if (a[i] != b[i]) return false;
     }
     return true;
   }
 
-  // The type only: the text of an error may quote an address or a secret.
   void _warn(String message, Object error) =>
       _services.log.log(LogLevel.warning, '$message (${error.runtimeType})');
 }
 
-/// One instance's part, and what is under way for it.
 final class _Instance {
   _Instance(this.provider, this.source);
 
@@ -479,15 +436,11 @@ final class _Instance {
   LibrarySource source;
   Future<void>? loading;
 
-  /// When the server last supplied the items, in this run.
   DateTime? loadedAt;
 
-  /// When the last read of the items ended, well or not.
   DateTime? answeredAt;
 
-  /// Whether the server has supplied the options, in this run.
   var optionsAnswered = false;
 
-  /// The items found to be gone since the last read of the items began.
   final removed = <ItemRef>{};
 }

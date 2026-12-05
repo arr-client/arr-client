@@ -16,16 +16,11 @@ import 'seerr_source.dart';
 import 'title_controller.dart';
 import 'title_parts.dart';
 
-/// One title: whether it is there, how its requests stand and, where the user
-/// may, the way to request it.
 class TitleScreen extends ConsumerWidget {
-  /// Creates the screen of the title [wanted].
   const TitleScreen({required this.source, required this.wanted, super.key});
 
-  /// The instance's.
   final SeerrSource source;
 
-  /// The title.
   final DiscoveryRef wanted;
 
   @override
@@ -44,7 +39,6 @@ class TitleScreen extends ConsumerWidget {
           ViewLoading() || ViewError() => '',
         }),
         actions: [
-          // Pulling down does this too, which a screen reader cannot.
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: SeerrLocalizations.of(context).refresh,
@@ -73,21 +67,7 @@ class TitleScreen extends ConsumerWidget {
   }
 }
 
-/// Whether the way to request a variant is shown, and whether it leads
-/// anywhere yet.
-enum _Offer {
-  /// Not offered.
-  none,
-
-  /// A series whose seasons are being read.
-  checking,
-
-  /// A series with no season left to request.
-  noSeasons,
-
-  /// Offered.
-  open,
-}
+enum _Offer { none, checking, noSeasons, open }
 
 class _Title extends ConsumerWidget {
   const _Title({
@@ -102,7 +82,6 @@ class _Title extends ConsumerWidget {
   final bool isStale;
   final VoidCallback onRetry;
 
-  // For a series the seasons decide, which are read only where it is on offer.
   _Offer _offer(WidgetRef ref, {required bool is4k}) {
     final title = page.title;
     final user = page.user;
@@ -117,7 +96,6 @@ class _Title extends ConsumerWidget {
     return switch (seasons.value) {
       Ok(:final value) when !value.seasons.any((season) => season.isOpen) =>
         _Offer.noSeasons,
-      // The request screen says why the seasons could not be read.
       _ => _Offer.open,
     };
   }
@@ -166,7 +144,6 @@ class _Title extends ConsumerWidget {
           ],
           ..._variant(context, offer, is4k: false),
           if (offer4k != null) ..._variant(context, offer4k, is4k: true),
-          // An issue is filed against the server's own record of the title.
           if (user != null && mayReport(user) && title.mediaId != null) ...[
             const SizedBox(height: 24),
             Align(
@@ -232,7 +209,6 @@ class _Title extends ConsumerWidget {
         const SizedBox(height: 8),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          // One primary action: the standard variant, where there is a choice.
           child: is4k
               ? OutlinedButton(onPressed: request, child: label)
               : FilledButton(onPressed: request, child: label),

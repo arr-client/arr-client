@@ -1,9 +1,3 @@
-/// The client of a saved instance. A credential goes only to the address it was
-/// saved with (constitution III, FR-070), also while it is being edited. The
-/// instance and its credential are stored apart, so reading them one after the
-/// other can pair a new credential with an old address or the reverse. The API
-/// is described in client_test.dart. The two tests of saved certificate trust
-/// need T024.
 library;
 
 import 'dart:async';
@@ -36,16 +30,12 @@ class _Module implements ServiceModule {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// Can hold up one read, to let a change happen in the middle of a send.
 class _SecretStore implements SecretStore {
   final values = <String, String>{};
   Completer<void>? _held;
   final _release = Completer<void>();
   var _readBeforeHolding = false;
 
-  /// Holds up the next read until [release]. It returns what was stored when it
-  /// began if [readBeforeHolding], else what is stored when released. The
-  /// future completes when that read has begun.
   Future<void> holdNextRead({required bool readBeforeHolding}) {
     _readBeforeHolding = readBeforeHolding;
     return (_held = Completer<void>()).future;
@@ -121,7 +111,6 @@ void main() {
     Err(:final error) => fail('refused: $error'),
   };
 
-  /// Moves the instance to the new server with the new key.
   Future<void> move(String id) async {
     final result = await repository.updateInstance(
       id,
@@ -202,7 +191,6 @@ void main() {
     });
   }
 
-  // Nothing the user decided is changed because the server moved on.
   test('keeps the saved pin when a valid certificate is presented', () async {
     final server = await TlsServer.start(TestCertificate.leaf.serverContext());
     final pin = TestCertificate.selfSigned.sha256;
@@ -247,12 +235,10 @@ void main() {
       final held = secrets.holdNextRead(readBeforeHolding: readBeforeHolding);
       final sending = client.send(get());
       await held;
-      // The edit may have to wait for the read, so it is not awaited yet.
       final editing = move(instance.id);
       await Future.any([editing, pause()]);
       secrets.release();
       await editing;
-      // Reaching either server is acceptable, and so is giving up.
       await sending;
       await pause();
 

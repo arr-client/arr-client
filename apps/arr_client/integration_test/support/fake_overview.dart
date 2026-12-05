@@ -1,8 +1,3 @@
-/// A Radarr or a Sonarr as far as Home, the calendar and the wanted lists go:
-/// what is coming up, what was imported, what its health and disks say and what
-/// it is still looking for. The queue, the history and the commands are those of
-/// [FakeActivity], which it wraps; it keeps what it is sent in
-/// [FakeActivity.changes].
 library;
 
 import 'fake_activity.dart';
@@ -20,19 +15,14 @@ class FakeOverview {
 
   bool get movies => activity.movies;
 
-  /// The records of `calendar`, as the service writes them.
   final calendar = <Map<String, Object?>>[];
 
-  /// The records of `health` and `diskspace`.
   final health = <Map<String, Object?>>[];
   final disks = <Map<String, Object?>>[];
 
-  /// The records of the two wanted lists.
   final missing = <Map<String, Object?>>[];
   final cutoff = <Map<String, Object?>>[];
 
-  /// A movie released on [day] (its date, as the server writes it: midnight
-  /// UTC), or an episode airing at [airs].
   void release(int id, String title, {DateTime? day, DateTime? airs}) {
     calendar.add({
       'id': id,
@@ -52,7 +42,6 @@ class FakeOverview {
     });
   }
 
-  /// An import of [title], by the movie or the episode [itemId].
   void imported(int id, String title, DateTime at, {int itemId = 1}) =>
       activity.event(
         id,
@@ -76,8 +65,6 @@ class FakeOverview {
         },
       );
 
-  /// A thing the service reports as wrong; [kind] is `error`, `warning` or
-  /// `notice`.
   void problem(String kind, String message, {String? help}) => health.add({
     'source': 'Check$kind',
     'type': kind,
@@ -88,8 +75,6 @@ class FakeOverview {
   void disk(String path, {required int free, required int total}) =>
       disks.add({'path': path, 'freeSpace': free, 'totalSpace': total});
 
-  /// A wanted movie, or episode, with the id [id]; [list] is [missing] or
-  /// [cutoff].
   void want(List<Map<String, Object?>> list, int id, String title) {
     list.add({
       'id': id,
@@ -115,7 +100,6 @@ class FakeOverview {
         request.headers['x-api-key'] == activity.apiKey) {
       switch (request.path) {
         case '/api/v3/calendar':
-          // The records with a date in the window asked for.
           final start = DateTime.parse(request.query['start']!.single);
           final end = DateTime.parse(request.query['end']!.single);
           bool inWindow(Map<String, Object?> record) {
@@ -153,7 +137,6 @@ class FakeOverview {
     return activity.call(request);
   }
 
-  /// The query of the latest request for [path] below `/api/v3/`.
   Map<String, List<String>> lastQuery(FakeServer server, String path) => server
       .requests
       .lastWhere((request) => request.path == '/api/v3/$path')

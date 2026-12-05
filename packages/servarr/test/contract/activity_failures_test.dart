@@ -1,6 +1,3 @@
-// The failures of the activity reads and writes. A write is sent once, whatever
-// happens, and an unknown outcome is reported as such (constitution; FR-073).
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:servarr/servarr.dart';
@@ -106,7 +103,6 @@ void main() {
 
           expect(await failure(read(radarr.client(server))), expected);
 
-          // No path is asked for twice.
           final paths = server.requests.map((request) => request.path);
           expect(paths.toSet(), hasLength(paths.length));
         });

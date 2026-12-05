@@ -1,4 +1,3 @@
-/// What the combined queue screens read, and the changes they send.
 library;
 
 import 'dart:async';
@@ -12,18 +11,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import 'waiting_release.dart';
 
-/// How long after an answer a queue is asked for again (research R11).
 const queuePollInterval = Duration(seconds: 4);
 
-/// The longest pause between reads of a queue that keeps failing.
 const queueMaxPollInterval = Duration(seconds: 30);
 
-/// The combined queue of the active profile.
 final queueProvider = NotifierProvider<QueueController, QueueState>(
   QueueController.new,
 );
 
-/// What is known of the queue of one instance.
 final class InstanceQueue {
   const InstanceQueue({
     required this.instance,
@@ -34,37 +29,24 @@ final class InstanceQueue {
     this.busy = const {},
   });
 
-  /// Whose queue it is.
   final ActiveInstance instance;
 
-  /// The entries as last read; null if no read has succeeded.
   final List<QueueItem>? items;
 
-  /// When [items] was read.
   final DateTime? fetchedAt;
 
-  /// Why the last read failed; null if it succeeded or there was none.
   final ServiceFailure? failure;
 
-  /// Whether reading stopped for a while, so that [items] may be old.
   final bool outdated;
 
-  /// The entries a change is being sent for, or was sent for and has not been
-  /// read since.
   final Set<int> busy;
 
-  /// Whether [items] may no longer be what the server has. Nothing may be
-  /// changed on the strength of it.
   bool get isStale => failure != null || outdated;
 
-  /// The entry with [id], if [items] has it.
   QueueItem? item(int id) => items?.where((item) => item.id == id).firstOrNull;
 
-  /// Whether a change may be offered for [id].
   bool canChange(int id) => !isStale && !busy.contains(id);
 
-  /// The entries of [items] that what is done to [item] is done to as well,
-  /// itself included (see [queueGroup]).
   List<QueueItem> goingWith(QueueItem item) {
     final group = queueGroup(item);
     return [
@@ -74,7 +56,6 @@ final class InstanceQueue {
   }
 }
 
-/// The queues of the instances that have one, in the instances' order.
 final class QueueState {
   const QueueState(this.queues);
 
@@ -85,22 +66,13 @@ final class QueueState {
       .firstOrNull;
 }
 
-/// Reads the queues while a screen that shows them is visible and the app is in
-/// the foreground, and at no other time. A screen that shows one instance's has
-/// only that one read.
-///
-/// Each instance is read on its own, so that one that fails or is slow does not
-/// hold up the others, and has at most one read under way. An instance whose
-/// sign-in was rejected is not read until the user has it try again.
 final class QueueController extends Notifier<QueueState> {
   final _feeds = <String, _Feed>{};
   var _order = <String>[];
   final _retrying = <String>{};
 
-  /// The screens that show every queue.
   var _watchers = 0;
 
-  /// The screens that show one instance's, by the instance's id.
   final _watchersOf = <String, int>{};
   var _foreground = true;
   var _disposed = false;
@@ -132,8 +104,6 @@ final class QueueController extends Notifier<QueueState> {
     return _snapshot();
   }
 
-  /// Says that a screen showing the queue has become visible: every queue, or
-  /// [instanceId]'s only. Call the returned function once it no longer is.
   void Function() watch([String? instanceId]) {
     void count(int change) {
       if (instanceId == null) {
@@ -148,7 +118,6 @@ final class QueueController extends Notifier<QueueState> {
     }
 
     count(1);
-    // Not at once: this is called while widgets are being built.
     scheduleMicrotask(_apply);
     var released = false;
     return () {
@@ -159,7 +128,6 @@ final class QueueController extends Notifier<QueueState> {
     };
   }
 
-  /// Reads every queue now, or [instanceId]'s only.
   Future<void> refresh([String? instanceId]) async {
     if (_disposed) return;
     _reconcile(ref.read(appServicesProvider).registry.scope);
@@ -169,8 +137,6 @@ final class QueueController extends Notifier<QueueState> {
     ]);
   }
 
-  /// Reads [instanceId]'s queue at the user's request. After a rejected sign-in
-  /// this also has it try again, which nothing else here does.
   Future<void> retry(String instanceId) async {
     final feed = _feeds[instanceId];
     if (feed == null ||
@@ -184,7 +150,6 @@ final class QueueController extends Notifier<QueueState> {
       await services.profiles.retryAuth(instanceId);
       await services.registry.refresh();
       if (_disposed) return;
-      // This starts the read where the instance is now another or was latched.
       _reconcile(services.registry.scope);
       _publish();
       final now = _feeds[instanceId];
@@ -203,8 +168,6 @@ final class QueueController extends Notifier<QueueState> {
     }
   }
 
-  /// Removes [ids] from the queue of [instance]. [affected] is every entry that
-  /// goes with them. Sent once.
   ServiceResult<void> remove(
     ActiveInstance instance,
     List<int> ids,
@@ -219,8 +182,6 @@ final class QueueController extends Notifier<QueueState> {
     },
   );
 
-  /// Grabs the delayed entry [id] of [instance] at once. [affected] is every
-  /// entry that is grabbed with it. Sent once.
   ServiceResult<void> grabNow(
     ActiveInstance instance,
     int id, {
@@ -233,7 +194,6 @@ final class QueueController extends Notifier<QueueState> {
     ServiceResult<void> Function(QueueProvider provider) send,
   ) async {
     final provider = instance.capability(CapabilityKind.queue);
-    // Nothing is sent for what has been edited, removed or switched away from.
     if (!instance.isCurrent || provider == null) {
       return const Err(Unreachable());
     }
@@ -244,7 +204,6 @@ final class QueueController extends Notifier<QueueState> {
     try {
       return await send(provider);
     } catch (error) {
-      // The type only: the text of an error may quote an address or a secret.
       log.log(LogLevel.error, 'A queue change failed (${error.runtimeType})');
       return const Err(OutcomeUnknown());
     } finally {
@@ -252,7 +211,6 @@ final class QueueController extends Notifier<QueueState> {
         feed
           ..writing.removeAll(ids)
           ..settling.addAll(ids)
-          // A read begun before now may not show the change.
           ..generation += 1
           ..failures = 0;
         _publish();
@@ -262,18 +220,15 @@ final class QueueController extends Notifier<QueueState> {
   }
 
   static bool _isForeground(AppLifecycleState? state) => switch (state) {
-    // Inactive is still on screen, as beside another app in split screen.
     null || AppLifecycleState.resumed || AppLifecycleState.inactive => true,
     AppLifecycleState.hidden ||
     AppLifecycleState.paused ||
     AppLifecycleState.detached => false,
   };
 
-  /// Whether the screens and the app now call for reading [instanceId]'s queue.
   bool _wanted(String instanceId) =>
       _foreground && (_watchers > 0 || (_watchersOf[instanceId] ?? 0) > 0);
 
-  /// Starts or stops reading, as the screens and the app now call for.
   void _apply() {
     if (_disposed) return;
     final changed = [
@@ -292,7 +247,6 @@ final class QueueController extends Notifier<QueueState> {
     if (started.isNotEmpty) {
       _reconcile(ref.read(appServicesProvider).registry.scope);
       for (final feed in started) {
-        // Not one that the reconciling has replaced and read.
         if (identical(_feeds[feed.id], feed)) {
           unawaited(_read(feed..failures = 0));
         }
@@ -301,8 +255,6 @@ final class QueueController extends Notifier<QueueState> {
     _publish();
   }
 
-  /// Keeps what was read of the instances that are still the same, forgets the
-  /// rest and takes up new ones.
   void _reconcile(ProfileScope? scope) {
     final providers = scope?.providers(CapabilityKind.queue) ?? const [];
     _order = [for (final (active, _) in providers) active.instance.id];
@@ -314,7 +266,6 @@ final class QueueController extends Notifier<QueueState> {
     for (final (active, _) in providers) {
       final id = active.instance.id;
       var feed = _feeds[id];
-      // An edited instance has another client, and starts over.
       if (feed != null &&
           !identical(feed.instance.context.http, active.context.http)) {
         feed.timer?.cancel();
@@ -336,12 +287,10 @@ final class QueueController extends Notifier<QueueState> {
     }
   }
 
-  /// Reads the queue of [feed], or joins the read under way.
   Future<void> _read(_Feed feed) =>
       feed.reading ??= _readNow(feed).whenComplete(() => feed.reading = null);
 
   Future<void> _readNow(_Feed feed) async {
-    // So that [_Feed.reading] is set before anything can finish.
     await null;
     while (!_disposed && identical(_feeds[feed.id], feed)) {
       feed.timer?.cancel();
@@ -363,9 +312,7 @@ final class QueueController extends Notifier<QueueState> {
         result = answer.parts.firstOrNull?.result;
       }
       if (_disposed || !identical(_feeds[feed.id], feed)) return;
-      // No longer current; the change of scope takes care of it.
       if (result == null) return;
-      // A change was sent meanwhile: this answer may be from before it.
       if (generation != feed.generation) continue;
       switch (result) {
         case Ok(:final value):
@@ -374,7 +321,6 @@ final class QueueController extends Notifier<QueueState> {
             ..fetchedAt = DateTime.now()
             ..failure = null
             ..failures = 0
-            // Reading may have stopped while this was under way.
             ..outdated = !feed.polled && feed.outdated;
         case Err(:final error):
           feed
@@ -413,16 +359,12 @@ final class _Feed {
   ServiceFailure? failure;
   var outdated = false;
 
-  /// Whether it is being read again and again.
   var polled = false;
 
-  /// Failed reads in a row.
   var failures = 0;
 
-  /// Counts the reads sent.
   var reads = 0;
 
-  /// Counts the changes sent.
   var generation = 0;
 
   final writing = <int>{};

@@ -1,6 +1,3 @@
-// Signing in with a local or a media server account, as recorded (research
-// R16).
-
 import 'package:core/core.dart';
 import 'package:core/testing/allow_list.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,8 +55,6 @@ void main() {
         });
       });
 
-      // Signing in is a POST, which a protected server refuses without a
-      // token.
       test('sends the CSRF token, and keeps only the session', () async {
         final http = _server(authKind, _accepted(authKind), csrf: true);
 
@@ -71,7 +66,6 @@ void main() {
         expect(cookiesOf(session).keys, ['connect.sid']);
       });
 
-      // Not a rejection: the password must not be latched for it.
       test('reports a refused token as writes refused', () async {
         final http = _server(authKind, answered(403, csrfRefusal));
 
@@ -88,7 +82,6 @@ void main() {
         );
       });
 
-      // As when this way of signing in is switched off.
       test('passes on a failure that is no rejection', () async {
         final http = _server(
           authKind,
@@ -116,7 +109,6 @@ void main() {
     expect(failureOf(await _login(_jellyfin, http)), isA<AuthFailed>());
   });
 
-  // A media server user who was never imported, with new sign-ins off.
   test('takes a refused media server account for a rejection', () async {
     final http = _server(
       _jellyfin,
@@ -126,7 +118,6 @@ void main() {
     expect(failureOf(await _login(_jellyfin, http)), isA<AuthFailed>());
   });
 
-  // Overseerr has no such sign-in; the password was not looked at.
   test('does not latch where there is no media server sign-in', () async {
     final failure = failureOf(await _login(_jellyfin, FakeSeerr()));
 
@@ -137,14 +128,11 @@ void main() {
     bool expired(int status, String body) =>
         SeerrModule().sessionHandler!.isSessionExpired(response(status, body));
 
-    // A session the server does not know, and none at all.
     test('is what an unknown or missing session gets', () {
       expect(expired(403, fixture('auth_me_rejected')), isTrue);
       expect(expired(401, fixture('auth_me_anonymous')), isTrue);
     });
 
-    // Deleting a request or resolving an issue that is not one's own is a 401.
-    // Unless the session handler claims it, the core latches the instance.
     test('covers the 401 of a refused delete', () {
       expect(expired(401, fixture('delete_refused')), isTrue);
     });

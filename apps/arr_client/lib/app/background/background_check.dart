@@ -6,12 +6,6 @@ import '../composition.dart';
 import 'device_notifications.dart';
 import 'notice_wording.dart';
 
-/// One background check: what is new in the active profile's instances since
-/// the last one is shown as notifications. [start] makes services for an
-/// isolate without a screen, which are closed again.
-///
-/// While the app may not show notifications, nothing is opened or read, so that
-/// what happens meanwhile is still new once it may.
 Future<void> runBackgroundCheck({
   required DeviceNotifications notifications,
   required Future<AppServices> Function() start,
@@ -37,8 +31,6 @@ Future<void> runBackgroundCheck({
   }
 }
 
-/// Does not throw: one that fails must not keep the others from being shown,
-/// as the engine will not report them again.
 Future<void> _show(
   Notice notice,
   ProfileScope scope,
@@ -51,7 +43,6 @@ Future<void> _show(
     if (instance == null) return;
     await notifications.show(await wordNotice(notice, instance, strings));
   } catch (error) {
-    // The type only: the text of an error may quote an address or a secret.
     log.log(
       LogLevel.warning,
       'A notification could not be shown (${error.runtimeType})',

@@ -1,5 +1,3 @@
-/// One instance row that cannot be read must not take the others with it: the
-/// app reads them all as it starts, and the user goes on editing the others.
 library;
 
 import 'dart:io';
@@ -54,7 +52,6 @@ void main() {
     modules: modules,
   );
 
-  /// A file of what is saved now.
   Future<SetupFile> exported() async {
     final bytes = await backup().export();
     final file = await backup().read(
@@ -149,7 +146,6 @@ void main() {
 
         expect(await storedIds(), unorderedEquals([first, bad, last]));
         expect(secrets.values, contains('cred/$bad'));
-        // Said once, and without what the row holds.
         expect(log.entries.single.message, contains(bad));
         expect(log.export(), isNot(contains('server.invalid')));
       });
@@ -215,7 +211,6 @@ void main() {
         final saved = await profiles.savedInstances(copy);
         expect(saved.instances.map((one) => one.name), ['first', 'last']);
         expect(saved.unreadable, isEmpty);
-        // The originals and their copies, each with its credential.
         expect(await storedIds(), hasLength(5));
         expect(secrets.values, hasLength(5));
         expect(await readableIds(), [first, last]);
@@ -256,8 +251,6 @@ void main() {
     });
   }
 
-  // Every column but the two that say which row it is and whose. The first
-  // test below fails when the table has one that is not here.
   const columns = [
     'name',
     'service_type',
@@ -275,11 +268,9 @@ void main() {
     'updated_at',
   ];
 
-  /// Bytes that are no text.
   const noText = "CAST(x'4180' AS TEXT)";
 
   Future<void> spoil(String id, String column, String value) async {
-    // A damaged file need not keep to what the table allows.
     await database.customStatement('PRAGMA ignore_check_constraints = ON');
     await database.customStatement(
       'UPDATE instances SET $column = $value WHERE id = ?',
@@ -318,8 +309,6 @@ void main() {
       );
     });
 
-    // Also a value of the wrong type, which reading the whole row would not
-    // survive: what is done beside it must not read it.
     for (final value in [noText, "'x'", "x'01'"]) {
       group('with $column set to $value', () {
         late String good;
@@ -328,7 +317,6 @@ void main() {
 
         setUp(() async {
           good = await add('good');
-          // Imports back what was there before the damaged one.
           file = await exported();
           bad = await add('bad');
           await database.customStatement(
@@ -388,8 +376,6 @@ void main() {
     }
   }
 
-  // As the app opens it, where what is thrown while a row is fetched arrives
-  // wrapped.
   test('a database in another isolate tells the same', () async {
     final directory = temporaryDirectory();
     await open(
@@ -413,7 +399,6 @@ void main() {
         BackupProblem.unreadableRecord,
       ),
     );
-    // One that would replace it cannot be compared with it; another can.
     expect(
       await backup().preview(all),
       isA<Err<ImportPreview, BackupProblem>>().having(

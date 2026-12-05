@@ -100,7 +100,6 @@ void main() {
       '127.0.0.1',
       '::1',
       'fec0::1',
-      // Private, but local only when a route says so.
       'fd12:3456::1',
       '2001:db8::1',
       '::ffff:8.8.8.8',

@@ -16,14 +16,9 @@ import 'requests_section.dart';
 import 'services_section.dart';
 import 'upcoming_section.dart';
 
-/// Home of a profile that has instances: a list of sections
-/// (contracts/navigation.md). Each is a sliver that watches what it shows, and
-/// is there only if a service provides it, so that one loads, fails and is
-/// retried without waiting for another.
 class HomeOverview extends ConsumerWidget {
   const HomeOverview({required this.instances, super.key});
 
-  /// All of the active profile, in their order.
   final List<Instance> instances;
 
   @override

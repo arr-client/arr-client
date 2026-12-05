@@ -1,4 +1,3 @@
-/// What an import of a file would do to what is saved now.
 library;
 
 import 'dart:convert';
@@ -15,11 +14,8 @@ import 'instance_import.dart';
 import 'preference_change.dart';
 import 'profile_import.dart';
 
-/// Where an instance is and what it is called, which is read even of one whose
-/// other values cannot be.
 typedef LocalName = ({String id, String profileId, String name});
 
-/// An [ImportPreview] with what it was made from.
 final class ImportPlan implements ImportPreview {
   ImportPlan._({
     required this.content,
@@ -31,13 +27,6 @@ final class ImportPlan implements ImportPreview {
     required this._localState,
   });
 
-  /// Plans the import of [content]. [localProfiles] and [localNames] are what
-  /// is saved, [replaced] the rows of the instances that the file names, by id,
-  /// and [signedIn] those of them that have saved sign-in details, which only
-  /// a preview to be shown needs.
-  ///
-  /// Null if the file would move an instance to another profile or change its
-  /// service, which the app never does.
   static ImportPlan? of(
     BackupContent content, {
     required List<Profile> localProfiles,
@@ -58,7 +47,6 @@ final class ImportPlan implements ImportPreview {
     final fileProfiles = {for (final profile in content.profiles) profile.id};
     final fileInstances = {for (final one in content.instances) one.id};
     final current = {for (final profile in localProfiles) profile.id: profile};
-    // The empty profile of a fresh install makes way for the file's.
     final removed =
         localProfiles.length == 1 &&
             localNames.isEmpty &&
@@ -90,7 +78,6 @@ final class ImportPlan implements ImportPreview {
         ),
     ];
 
-    // Instance names are unique within a profile.
     final kept = <String, List<String>>{};
     final localName = <String, String>{};
     for (final local in localNames) {
@@ -168,7 +155,6 @@ final class ImportPlan implements ImportPreview {
       preferenceChanges: List.unmodifiable(changes),
       removedProfileId: removed,
       replaced: replaced,
-      // Of what is saved, all that the preview or the user's decision rests on.
       localState: jsonEncode([
         removed,
         for (final profile in profiles)
@@ -191,10 +177,8 @@ final class ImportPlan implements ImportPreview {
     );
   }
 
-  /// The file.
   final BackupContent content;
 
-  /// The rows the file replaces, as read for this plan, by instance id.
   final Map<String, InstanceRow> replaced;
 
   final String _localState;
@@ -211,6 +195,5 @@ final class ImportPlan implements ImportPreview {
   @override
   final String? removedProfileId;
 
-  /// Whether [other], made from the same file, would do the same.
   bool matches(ImportPlan other) => other._localState == _localState;
 }

@@ -1,4 +1,3 @@
-/// Searching for series and adding them.
 library;
 
 import 'package:core/core.dart';
@@ -8,9 +7,7 @@ import '../models/json_fields.dart';
 import '../models/media_record.dart';
 import 'monitor_options.dart';
 
-/// New series.
 final class SonarrLookupAdapter implements LookupProvider {
-  /// Searches and adds with [_api].
   SonarrLookupAdapter(this._api);
 
   final SonarrApi _api;
@@ -20,7 +17,6 @@ final class SonarrLookupAdapter implements LookupProvider {
 
   @override
   ServiceResult<List<AddCandidate>> lookup(String term) async {
-    // There is nothing to search for.
     if (term.trim().isEmpty) return const Ok([]);
     switch (await _api.lookup(term)) {
       case Err(:final error):
@@ -29,7 +25,6 @@ final class SonarrLookupAdapter implements LookupProvider {
         try {
           return Ok(value.map(_candidate).toList());
         } on FormatException {
-          // The exception may quote a record, so it goes no further.
           return const Err(MalformedResponse());
         }
     }
@@ -47,12 +42,6 @@ final class SonarrLookupAdapter implements LookupProvider {
     return _addOptions();
   }
 
-  /// Posts the record this instance's search gave, or the one it gives now for
-  /// the TVDB id, with the choices set in it.
-  ///
-  /// A series the instance has is a [Conflict]. A root folder it no longer has
-  /// is [Validation], and nothing is sent. Without a choice of season folders
-  /// they are used, as by default in Sonarr's own form.
   @override
   ServiceResult<ItemRef> add(AddCandidate candidate, AddChoices choices) {
     _requireSeries(candidate.kind);
@@ -67,7 +56,6 @@ final class SonarrLookupAdapter implements LookupProvider {
         try {
           return Ok(_candidate(value));
         } on FormatException {
-          // The exception may quote the record, so it goes no further.
           return const Err(MalformedResponse());
         }
     }
@@ -92,7 +80,6 @@ final class SonarrLookupAdapter implements LookupProvider {
       case Err(:final error):
         return Err(error);
     }
-    // Only a series the server has carries an id.
     if (optionalPositive(record, 'id') != null) return const Err(Conflict());
 
     final String rootFolder;
@@ -103,17 +90,14 @@ final class SonarrLookupAdapter implements LookupProvider {
         return Err(error);
     }
 
-    // A copy: the candidate may be added to another instance too.
     final series = <String, Object?>{
       ...record,
       'rootFolderPath': rootFolder,
       'qualityProfileId': choices.qualityProfileId,
       if (choices.seriesType case final type? when type != SeriesType.unknown)
         'seriesType': type.name,
-      // Never left as found: a search result says false.
       'seasonFolder': choices.seasonFolder ?? true,
       'tags': choices.tagIds.toList(),
-      // As Sonarr's form does; the option decides which episodes are monitored.
       'monitored': true,
       'addOptions': <String, Object?>{
         'monitor': choices.monitorOptionId,
@@ -127,14 +111,12 @@ final class SonarrLookupAdapter implements LookupProvider {
     };
   }
 
-  /// The lookup result of this instance for [candidate].
   ServiceResult<JsonObject> _record(AddCandidate candidate) async {
     final own = candidate.sourceByInstance[_api.instanceId];
     if (own != null) return Ok(own);
     return _lookupAgain(candidate);
   }
 
-  /// What the instance gives now for the TVDB id of [candidate].
   ServiceResult<JsonObject> _lookupAgain(AddCandidate candidate) async {
     final tvdbId = candidate.externalIds.tvdbId;
     if (tvdbId == null) return const Err(NotFound());
@@ -149,7 +131,6 @@ final class SonarrLookupAdapter implements LookupProvider {
     }
   }
 
-  /// The path of the root folder [id], read now: the choice may be an old one.
   ServiceResult<String> _rootFolderPath(int id) async {
     switch (await _api.rootFolders()) {
       case Err(:final error):
@@ -162,12 +143,10 @@ final class SonarrLookupAdapter implements LookupProvider {
             null => const Err(MalformedResponse()),
           };
         }
-        // Nothing was sent, so the server has no message for it.
         return const Err(Validation([]));
     }
   }
 
-  /// A record of `GET series/lookup`.
   AddCandidate _candidate(JsonObject record) {
     final id = optionalPositive(record, 'id');
     return AddCandidate(

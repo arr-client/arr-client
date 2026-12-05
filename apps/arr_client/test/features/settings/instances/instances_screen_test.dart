@@ -1,4 +1,3 @@
-/// The list of services (spec story 1).
 library;
 
 import 'package:core/core.dart';
@@ -16,7 +15,6 @@ void usePhone(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
-/// A running app showing the list, with the services [names] in it.
 Future<(TestApp, List<String>)> openList(
   WidgetTester tester, [
   List<String> names = const [],
@@ -46,19 +44,16 @@ Future<List<String>> savedNames(TestApp app) async => [
   for (final instance in await saved(app)) instance.name,
 ];
 
-/// The names in the order they are shown.
 List<String> shown(WidgetTester tester) => [
   for (final tile in tester.widgetList<ListTile>(find.byType(ListTile)))
     (tile.title! as Text).data!,
 ];
 
-/// Damages the stored row of [id] so that it cannot be read.
 Future<void> damage(TestApp app, String id) async {
   await app.services.database.customStatement(
     "UPDATE instances SET auth_kind = 'x' WHERE id = ?",
     [id],
   );
-  // Written past drift, which therefore tells nobody.
   app.services.database.markTablesUpdated(app.services.database.allTables);
   await app.services.registry.refresh();
 }
@@ -73,7 +68,6 @@ void main() {
 
     expect(shown(tester), ['Films', 'Shows']);
     expect(find.textContaining('cannot be read'), findsOneWidget);
-    // The others can still be changed.
     await choose(tester, 'Films', 'Disable');
     expect(await savedNames(app), ['Films']);
     expect((await saved(app)).single.enabled, isFalse);
@@ -84,7 +78,6 @@ void main() {
     expect(find.text('Disable'), findsNothing);
     await tester.tap(find.text('Remove'));
     await tester.pumpAndSettle();
-    // Nothing goes before the user has said so.
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(app.secrets.values, contains('cred/${ids.last}'));
@@ -136,7 +129,6 @@ void main() {
     await tester.tap(find.text('Add service'));
     await tester.pumpAndSettle();
 
-    // The picker of the onboarding feature.
     expect(find.widgetWithText(AppBar, 'Add service'), findsOneWidget);
     expect(find.text('movies'), findsOneWidget);
     await app.stop(tester);
@@ -216,7 +208,6 @@ void main() {
     expect((await saved(app)).single.enabled, isFalse);
     expect(app.services.registry.scope!.instance(ids.single), isNull);
     expect(await app.services.profiles.credential(ids.single), isNotNull);
-    // Nothing offers movies any more.
     expect(find.text('Library'), findsNothing);
 
     await choose(tester, 'Films', 'Enable');
@@ -277,7 +268,6 @@ void main() {
   ) async {
     final (app, ids) = await openList(tester, ['A', 'B', 'C']);
 
-    // C goes while the menu of B offers to move below it.
     await tester.tap(find.byTooltip('Options for B'));
     await tester.pumpAndSettle();
     await app.services.profiles.deleteInstance(ids[2]);
@@ -288,7 +278,6 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(shown(tester), ['A', 'B']);
 
-    // A goes while the menu of B offers to move above it.
     await tester.tap(find.byTooltip('Options for B'));
     await tester.pumpAndSettle();
     await app.services.profiles.deleteInstance(ids[0]);
@@ -382,7 +371,6 @@ void main() {
     usePhone(tester);
     final app = await TestApp.start(tester);
     final other = FakeModule('other', offers: {CapabilityKind.library});
-    // Saved by a version that had the module.
     final profiles = ProfileRepository(
       database: app.services.database,
       secrets: MemorySecrets(),
@@ -443,7 +431,6 @@ void main() {
       'B',
       'A service with the longest name it may',
     ]);
-    // The second row starts below the first, which wraps its address.
     expect(tester.takeException(), isNull);
     await tester.scrollUntilVisible(
       find.textContaining('longest name'),

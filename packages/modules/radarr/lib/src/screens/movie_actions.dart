@@ -1,5 +1,3 @@
-/// What the user can do on the movie screen (spec story 5): the controls, and
-/// what each says about how it went. Nothing is sent a second time.
 library;
 
 import 'dart:async';
@@ -13,9 +11,7 @@ import '../l10n/generated/radarr_localizations.dart';
 import 'movie_actions_controller.dart';
 import 'movie_detail_controller.dart';
 
-/// The monitoring switch, the searches and how the started tasks are doing.
 class MovieActions extends ConsumerWidget {
-  /// Creates the actions on [movie].
   const MovieActions({
     required this.source,
     required this.movie,
@@ -23,13 +19,10 @@ class MovieActions extends ConsumerWidget {
     super.key,
   });
 
-  /// Whose movie.
   final MovieDetailSource source;
 
-  /// The movie as shown.
   final Movie movie;
 
-  /// Whether the movie may be out of date, so that nothing is changed.
   final bool isStale;
 
   @override
@@ -115,7 +108,6 @@ class MovieActions extends ConsumerWidget {
   }
 }
 
-/// Starts [action] on the movie of [source] and says whether it was accepted.
 Future<void> startMovieCommand(
   BuildContext context,
   WidgetRef ref,
@@ -135,8 +127,6 @@ Future<void> startMovieCommand(
   );
 }
 
-/// Opens a flow of the app and, once it is closed, reads the movie again, as
-/// the flow may have changed or deleted it.
 Future<void> openMovieFlow(
   WidgetRef ref,
   MovieDetailSource source,
@@ -147,9 +137,6 @@ Future<void> openMovieFlow(
   await controller.reload();
 }
 
-/// Opens the delete flow and, once it is closed, leaves the screen if the item
-/// was deleted, or else reads it again, as the flow may have changed it.
-/// Reading a deleted item again would only find it gone.
 Future<void> openMovieDeleteFlow(
   BuildContext context,
   WidgetRef ref,
@@ -161,8 +148,6 @@ Future<void> openMovieDeleteFlow(
   await ref.read(movieActionsProvider(source).notifier).reload();
 }
 
-/// Asks for confirmation naming [file], then deletes it from the instance that
-/// listed it.
 Future<void> deleteMovieFile(
   BuildContext context,
   WidgetRef ref,
@@ -180,7 +165,6 @@ Future<void> deleteMovieFile(
   );
   if (!confirmed || !context.mounted) return;
 
-  // The screen may have been read again while the dialog was open.
   final detail = ref.read(movieDetailProvider(source));
   final stillListed = switch ((detail.movie, detail.files)) {
     (ViewData(staleness: null), ViewData(:final value, staleness: null)) =>
@@ -197,21 +181,14 @@ Future<void> deleteMovieFile(
     context,
     action: () => controller.deleteFile(file),
     acceptedMessage: strings.movieFileDeleted,
-    // The controller reads the movie again itself, and holds the button back
-    // until it has.
     onRefresh: () {},
-    // The file is gone: the path names it. The controller reads again for
-    // that too; this says that [NotFound] is not about something else.
     onGone: () {},
   );
 }
 
-/// What the menu of the movie screen offers.
 enum _MenuEntry { edit, refresh, rescan, delete }
 
-/// The less frequent actions on a movie, in the app bar.
 class MovieMenu extends ConsumerWidget {
-  /// Creates the menu of [movie].
   const MovieMenu({
     required this.source,
     required this.movie,
@@ -219,13 +196,10 @@ class MovieMenu extends ConsumerWidget {
     super.key,
   });
 
-  /// Whose movie.
   final MovieDetailSource source;
 
-  /// The movie as shown.
   final Movie movie;
 
-  /// Whether the movie may be out of date, so that nothing is changed.
   final bool isStale;
 
   @override

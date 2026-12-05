@@ -1,12 +1,3 @@
-// `GET history/since` and `POST history/failed/{id}`.
-//
-// `eventsSince` sends the time in UTC as `date` and maps the records as
-// `history` does. The server answers oldest first; the result is newest first,
-// and by id where the dates are the same. The client neither filters nor pages:
-// which events are after the time is the server's to say. (The recorded servers
-// compare to the fraction of a second but report whole seconds: asked since
-// the reported time of an event, they leave that whole second out.)
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -59,7 +50,6 @@ void main() {
           HistoryEventType.renamed,
           HistoryEventType.grabbed,
           HistoryEventType.failed,
-          // downloadIgnored
           HistoryEventType.ignored,
           HistoryEventType.failed,
           HistoryEventType.imported,

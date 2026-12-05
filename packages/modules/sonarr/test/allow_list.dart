@@ -1,8 +1,3 @@
-/// Every request the Sonarr module may make (FR-019), from
-/// specs/001-arr-companion-app/contracts/upstream-apis.md, with paths and
-/// parameter names as in Sonarr's v3 API. Adapter tests run through it.
-///
-/// Anything not here is refused, every configuration write included.
 library;
 
 import 'package:core/core.dart';
@@ -11,7 +6,6 @@ import 'package:core/testing/allow_list.dart';
 const _any = ParamRule.any();
 const _nonEmpty = ParamRule.nonEmpty();
 const _flag = ParamRule.only({'true', 'false'}, required: false);
-// For a flag whose server default is not what leaving it out should mean.
 const _statedFlag = ParamRule.only({'true', 'false'});
 
 const _paging = {
@@ -22,7 +16,6 @@ const _paging = {
 };
 
 const _queueRemoval = {
-  // The server removes from the download client unless told not to.
   'removeFromClient': _statedFlag,
   'blocklist': _statedFlag,
   'skipRedownload': _flag,
@@ -30,8 +23,6 @@ const _queueRemoval = {
 
 const _ids = BodyRule.jsonObject({'ids': _nonEmpty});
 
-/// `POST command` with one command name. The server runs any command it knows,
-/// and some act on the whole library when [targets] are left out.
 AllowedRequest _command(String name, List<String> targets) =>
     AllowedRequest.write(
       HttpMethod.post,
@@ -42,9 +33,7 @@ AllowedRequest _command(String name, List<String> targets) =>
       }),
     );
 
-/// The Sonarr allow-list.
 final allowList = AllowList([
-  // Common to the Servarr family.
   for (final path in [
     'system/status',
     'health',
@@ -114,7 +103,6 @@ final allowList = AllowList([
     'api/v3/queue',
     query: {
       ..._paging,
-      // The default hides downloads the server cannot match.
       'includeUnknownSeriesItems': const ParamRule.only({'true'}),
       'includeSeries': _flag,
       'includeEpisode': _flag,
@@ -125,7 +113,6 @@ final allowList = AllowList([
       'status': _any,
     },
   ),
-  // Has no include-unknown flag: it returns unmatched downloads too.
   AllowedRequest.read(
     'api/v3/queue/details',
     query: {
@@ -139,8 +126,6 @@ final allowList = AllowList([
     'api/v3/blocklist',
     query: {..._paging, 'seriesIds': _any, 'protocols': _any},
   ),
-  // An episode or a season: without either the server answers with its RSS
-  // feeds instead.
   AllowedRequest.read('api/v3/release', query: {'episodeId': _nonEmpty}),
   AllowedRequest.read(
     'api/v3/release',
@@ -157,14 +142,11 @@ final allowList = AllowList([
       'filterExistingFiles': _flag,
     },
   ),
-  // The cache buster of the image addresses the server returns: `lastWrite` in
-  // Sonarr 4, `h` in Sonarr 5.
   AllowedRequest.read(
     'api/v3/mediacover/{seriesId}/**',
     query: {'h': _any, 'lastWrite': _any},
   ),
 
-  // Library, lookup and item history.
   AllowedRequest.read(
     'api/v3/series',
     query: {'tvdbId': _any, 'includeSeasonImages': _flag},
@@ -201,7 +183,6 @@ final allowList = AllowList([
     },
   ),
 
-  // Queue, history, releases and blocklist.
   AllowedRequest.write(
     HttpMethod.delete,
     'api/v3/queue/{id}',
@@ -215,9 +196,6 @@ final allowList = AllowList([
   ),
   AllowedRequest.write(HttpMethod.post, 'api/v3/queue/grab/{id}'),
   AllowedRequest.write(HttpMethod.post, 'api/v3/history/failed/{id}'),
-  // A grab names the release; for one the server could not match, also what
-  // was searched for. Any further field could make it download as something
-  // else.
   for (final target in const <List<String>>[
     [],
     ['episodeId'],
@@ -235,21 +213,18 @@ final allowList = AllowList([
   AllowedRequest.write(HttpMethod.delete, 'api/v3/blocklist/{id}'),
   AllowedRequest.write(HttpMethod.delete, 'api/v3/blocklist/bulk', body: _ids),
 
-  // Commands and manual import.
   _command('EpisodeSearch', ['episodeIds']),
   _command('SeasonSearch', ['seriesId', 'seasonNumber']),
   _command('SeriesSearch', ['seriesId']),
   _command('RefreshSeries', ['seriesIds']),
   _command('RescanSeries', ['seriesId']),
   _command('ManualImport', ['files']),
-  // Takes a list of candidates.
   AllowedRequest.write(
     HttpMethod.post,
     'api/v3/manualimport',
     body: const BodyRule.json(),
   ),
 
-  // Add, edit and delete. Seasons are monitored by an edit of the series.
   AllowedRequest.write(
     HttpMethod.post,
     'api/v3/series',
@@ -263,7 +238,6 @@ final allowList = AllowList([
   AllowedRequest.write(
     HttpMethod.delete,
     'api/v3/series/{id}',
-    // Both stated: what is deleted never rests on a server default.
     query: {'deleteFiles': _statedFlag, 'addImportListExclusion': _statedFlag},
   ),
   AllowedRequest.write(
@@ -272,7 +246,6 @@ final allowList = AllowList([
     body: const BodyRule.jsonObject({'seriesIds': _nonEmpty}),
   ),
 
-  // Monitoring, monitoring option and file delete.
   AllowedRequest.write(
     HttpMethod.put,
     'api/v3/episode/monitor',

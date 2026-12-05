@@ -1,6 +1,3 @@
-// Interactive search and grab (story 5, scenarios 3 and 4). The shared client's
-// tests cover how a release is read; these cover what Sonarr is asked.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sonarr/sonarr_module.dart';
@@ -8,10 +5,8 @@ import 'package:sonarr/sonarr_module.dart';
 import 'manage_support.dart';
 import 'support.dart';
 
-/// Whether the server says [release] can be grabbed as it is.
 bool _allowed(Release release) => release.rawJson['downloadAllowed'] == true;
 
-/// Each kind of recorded release.
 final _kinds = <String, bool Function(Release)>{
   'an accepted release': (release) =>
       _allowed(release) && release.rejections.isEmpty,
@@ -20,7 +15,6 @@ final _kinds = <String, bool Function(Release)>{
   'an unmatched release': (release) => !_allowed(release),
 };
 
-/// The first release of [kind] that a search of [target] finds.
 Future<Release> _found(
   ReleaseProvider provider,
   MediaTarget target,
@@ -83,7 +77,6 @@ void main() {
       expect(request.path, 'api/v3/release');
       expect(request.query, query);
       expect(request.body, isNull);
-      // The server asks its indexers while the request is open.
       expect(request.timeout, const Duration(minutes: 2));
       expect(
         releases.map((release) => release.guid),
@@ -96,8 +89,6 @@ void main() {
     });
   }
 
-  // Without both ids of a season, or one of an episode, Sonarr answers with
-  // its RSS feeds.
   for (final (name, target) in [
     ('a whole series', series()),
     ('a movie', movie),
@@ -127,10 +118,6 @@ void main() {
     });
   }
 
-  // As Sonarr's web UI grabs. A release the server could not match to the
-  // series has `downloadAllowed` false, and is only found again if the grab
-  // says what was searched for; without that the server answers 404. Any other
-  // release, rejected ones too, is grabbed by its indexer and guid alone.
   for (final (search, target, searched) in [
     ('an episode', episode(), {'episodeId': 31}),
     ('a season', season(1), {'seriesId': 1, 'seasonNumber': 1}),
@@ -182,7 +169,6 @@ void main() {
 
   for (final MapEntry(key: cause, value: (answer, expected)) in {
     ...writeFailures,
-    // The server holds a search's releases for a limited time.
     'a release it no longer holds': (
       FakeSonarr.body(
         '{"message":"Couldn\'t find requested release in cache, try '

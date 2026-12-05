@@ -1,5 +1,3 @@
-/// User story 10, "Subtitles" (spec.md), in the running app on a device,
-/// against servers that the test runs on the device itself.
 library;
 
 import 'package:arr_client/app/slots/subtitles_slot.dart';
@@ -18,8 +16,6 @@ const key = 'zq-key-0123456789';
 const radarrVersion = '5.20.0.1000';
 const sonarrVersion = '4.0.9.2000';
 
-// Unlike one another, so that one taken for another is noticed. fakeRadarr
-// numbers its movies from 1.
 const movieId = 2;
 const seriesId = 5;
 const episodeId = 12;
@@ -66,7 +62,6 @@ void main() {
     );
     await app.openSubtitles();
 
-    // Wanted movies and episodes, with the languages they lack.
     final movieRow = find.widgetWithText(ListTile, FakeBazarr.movieTitle);
     final episodeRow = find.widgetWithText(
       ListTile,
@@ -85,7 +80,6 @@ void main() {
       findsOneWidget,
     );
 
-    // The history of both.
     await app.tap(find.widgetWithText(Tab, words.historyTab));
     await app.waitFor(find.textContaining('English subtitles downloaded.'));
     expect(
@@ -97,10 +91,8 @@ void main() {
     await app.tap(find.widgetWithText(ChoiceChip, words.episodes));
     await app.waitFor(find.textContaining('English subtitles synchronized.'));
     expect(episodeRow, findsOneWidget);
-    // Looking changes nothing.
     expect(bazarr.writes, isEmpty);
 
-    // A wanted movie: an automatic search of one of its languages.
     await app.tap(find.widgetWithText(Tab, words.wantedTab));
     await app.tap(find.widgetWithText(ChoiceChip, words.movies));
     await app.tap(movieRow);
@@ -117,12 +109,9 @@ void main() {
     await app.waitUntilGone(labelled(words.automaticSearchFor('es')));
     expect(find.text('es\n/media/downloaded.es.srt'), findsOneWidget);
 
-    // A manual search: what each result is, and a download of it.
     await app.tap(app.button(words.manualSearch));
     await app.expectCandidate(words, language: 'fr');
     await app.tap(labelled(words.downloadFrom('fr', FakeBazarr.provider)));
-    // The result says the download was asked for as soon as it is pressed; the
-    // note, only once the server has answered.
     await app.waitFor(find.text(words.sentNote('Bazarr')));
     expect(find.text(words.downloadAsked), findsOneWidget);
     expectWrite(
@@ -144,7 +133,6 @@ void main() {
     expect(find.text('fr\n/media/downloaded.fr.srt'), findsOneWidget);
     await app.back();
 
-    // The same for a wanted episode.
     await app.tap(find.widgetWithText(ChoiceChip, words.episodes));
     await app.tap(episodeRow);
     final german = words.languageHi('de');
@@ -185,7 +173,6 @@ void main() {
     await app.waitFor(find.text(words.nothingMissing));
   });
 
-  // No movie or series service is there to be linked.
   appTest('synchronizes and deletes files found by browsing, after asking', (
     app,
   ) async {
@@ -201,7 +188,6 @@ void main() {
     await app.openSubtitles();
     await app.tap(find.widgetWithText(Tab, words.browseTab));
 
-    // A movie's file.
     await app.tap(
       find.widgetWithText(
         ListTile,
@@ -219,7 +205,6 @@ void main() {
     );
     await app.back();
 
-    // An episode's file, by way of its series.
     await app.tap(find.widgetWithText(ChoiceChip, words.series));
     await app.tap(
       find.widgetWithText(
@@ -280,9 +265,6 @@ void main() {
       await app.waitFor(find.widgetWithText(AppBar, FakeBazarr.movieTitle));
     }
 
-    // Nothing is linked: the same title, and not a word of it to Bazarr, which
-    // has only been asked what it is. The history comes after the place of the
-    // subtitles.
     await openMovie();
     await app.scrollTo(find.text(radarrStrings.movieNoHistory));
     expect(slot, findsOneWidget);
@@ -293,7 +275,6 @@ void main() {
     );
     await app.back();
 
-    // The user links both.
     await app.openServices();
     await app.serviceAction('Bazarr', strings.serviceLinks);
     for (final address in [radarr.address, sonarr.address]) {
@@ -312,8 +293,6 @@ void main() {
     }
     await app.back();
 
-    // The movie: what it lacks and has, and a deletion by way of the slot,
-    // which reads again on return.
     await openMovie();
     await app.scrollTo(heading);
     await app.waitFor(find.text(strings.subtitleSlotMissing('es, fr')));
@@ -343,7 +322,6 @@ void main() {
     );
     await app.back();
 
-    // The series: how many are missing, and the way to its episodes.
     await app.tap(find.widgetWithText(Tab, strings.tabSeries));
     await app.tap(find.text(FakeBazarr.seriesTitle));
     await app.waitFor(find.widgetWithText(AppBar, FakeBazarr.seriesTitle));
@@ -356,7 +334,6 @@ void main() {
     );
     await app.back();
 
-    // The episode: its subtitles, and an automatic search by way of the slot.
     await app.scrollTo(find.text('Season 1'));
     await app.tap(find.text('Season 1'));
     await app.tap(find.text('3. ${FakeBazarr.episodeTitle}'));
@@ -384,12 +361,10 @@ void main() {
   });
 }
 
-/// The text of a button that is read out as [label].
 Finder labelled(String label) => find.byWidgetPredicate(
   (widget) => widget is Text && widget.semanticsLabel == label,
 );
 
-/// The change that Bazarr was last asked for, which is its [count]th.
 void expectWrite(
   FakeBazarr bazarr,
   int count,
@@ -405,7 +380,6 @@ void expectWrite(
 }
 
 extension on AppHarness {
-  /// To the subtitles of the service "Bazarr", from More.
   Future<void> openSubtitles() async {
     await goTo(strings.navMore);
     await goTo(strings.navMore);
@@ -413,7 +387,6 @@ extension on AppHarness {
     await tap(find.widgetWithText(ListTile, 'Bazarr'));
   }
 
-  /// Waits for the one result of a manual search, in [language].
   Future<void> expectCandidate(
     BazarrLocalizations words, {
     required String language,
@@ -429,15 +402,12 @@ extension on AppHarness {
     }
   }
 
-  /// Presses [label] in the confirmation that is open.
   Future<void> confirm(String label) async {
     final dialog = find.byType(AlertDialog);
     await tap(find.descendant(of: dialog, matching: button(label)));
     await waitUntilGone(dialog);
   }
 
-  /// On the screen of a movie or episode: synchronizes and then deletes the
-  /// English file at [path], each only once confirmed.
   Future<void> syncAndDelete(
     BazarrLocalizations words,
     FakeBazarr bazarr, {
@@ -458,7 +428,6 @@ extension on AppHarness {
       (words.deleteFile(path), words.deleteTitle, words.deleteButton),
     ]) {
       final sent = bazarr.writes.length;
-      // The confirmation names the file, and declining it sends nothing.
       await tap(labelled(action));
       await waitFor(find.text(title));
       expect(
@@ -500,7 +469,6 @@ extension on AppHarness {
     );
   }
 
-  /// Scrolls the page down until [finder] is there.
   Future<void> scrollTo(Finder finder) async {
     final page = find
         .byWidgetPredicate(
@@ -515,7 +483,6 @@ extension on AppHarness {
   }
 }
 
-/// A Radarr that also answers for the screen of the movie [movieId].
 FakeServarr radarrWithDetails() {
   final radarr = fakeRadarr(
     apiKey: key,
@@ -531,7 +498,6 @@ FakeServarr radarrWithDetails() {
   return radarr;
 }
 
-/// A Sonarr with one series of one episode, and what their screens read.
 FakeServarr sonarrWithDetails() {
   const statistics = {
     'episodeCount': 1,
@@ -553,7 +519,6 @@ FakeServarr sonarrWithDetails() {
     ..answers.addAll({
       'series': [series],
       'series/$seriesId': series,
-      // Asked for by its series and by its own id; it is the only one.
       'episode': [
         {
           'id': episodeId,

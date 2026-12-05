@@ -3,13 +3,7 @@ import 'package:core/core.dart';
 import '../json_reading.dart';
 import '../servarr_client.dart';
 
-/// The wanted lists of a service of the Servarr family: monitored items only,
-/// a server page at a time and in the server's order.
 final class ServarrWanted implements WantedProvider {
-  /// The wanted lists of one service.
-  ///
-  /// [item] reads one record and throws [FormatException] for one it cannot
-  /// understand. [query] holds the service's own parameters.
   ServarrWanted(this._client, {required this._item, required this._query});
 
   static const _pageSize = 50;

@@ -1,4 +1,3 @@
-/// The words for what a file is matched to.
 library;
 
 import 'package:core/core.dart';
@@ -8,8 +7,6 @@ import 'package:ui/ui.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import 'manual_import_controller.dart';
 
-/// A movie, series, artist, album, author or book, with its year where the
-/// server gives one, and an album's type.
 String importItemLabel(AppLocalizations strings, LibraryItem item) {
   final titled = switch (item.year) {
     final year? when year > 0 => strings.manualImportTitleYear(
@@ -27,7 +24,6 @@ String importItemLabel(AppLocalizations strings, LibraryItem item) {
   };
 }
 
-/// A track, with its disc where [discs] says the release has several.
 String importTrackLabel(
   AppLocalizations strings,
   ImportTrack track, {
@@ -37,7 +33,6 @@ String importTrackLabel(
   return discs ? strings.manualImportDiscTrack(track.discNumber, named) : named;
 }
 
-/// The album or book of [candidate], as far as it can be named.
 String importChildLabel(
   AppLocalizations strings,
   ManualImportState state,
@@ -54,7 +49,6 @@ String importChildLabel(
   };
 }
 
-/// The tracks of [candidate], one to a line, saying which have a file.
 String importTracksLabel(
   AppLocalizations strings,
   ManualImportState state,
@@ -78,7 +72,6 @@ String importTracksLabel(
   ].join('\n');
 }
 
-/// The release the server chose for [candidate]: what tells it from others.
 String importReleaseLabel(
   AppLocalizations strings,
   ManualImportState state,
@@ -96,8 +89,6 @@ String importReleaseLabel(
   ].join(' · ');
 }
 
-/// That the release of [candidate] is not the one its album is monitored for;
-/// null if it is, or is not known.
 String? importReleaseNote(
   AppLocalizations strings,
   ManualImportState state,
@@ -106,8 +97,6 @@ String? importReleaseNote(
     ? null
     : strings.manualImportReleaseNotMonitored;
 
-/// What the book of [candidate] loses; null if it is known to have no file, or
-/// is not known.
 String? importBookFilesNote(
   AppLocalizations strings,
   ManualImportState state,
@@ -118,8 +107,6 @@ String? importBookFilesNote(
   _ => null,
 };
 
-/// An episode as a file is matched to it; an anime episode also by its absolute
-/// number, a daily one by its air date.
 String importEpisodeLabel(
   BuildContext context,
   AppLocalizations strings,
@@ -140,7 +127,6 @@ String importSeasonLabel(AppLocalizations strings, int number) => number == 0
     ? strings.manualImportSpecials
     : strings.manualImportSeason(number);
 
-/// What [candidate] is matched to, as far as it can be named.
 String importMatchLabel(
   AppLocalizations strings,
   ManualImportState state,
@@ -154,7 +140,6 @@ String importMatchLabel(
       : importItemLabel(strings, item);
 }
 
-/// The episodes of [candidate], one to a line.
 String importEpisodesLabel(
   BuildContext context,
   AppLocalizations strings,

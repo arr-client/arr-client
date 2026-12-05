@@ -1,5 +1,3 @@
-/// The pages behind `AppNavigator.openEdit` and `openDelete`: a sheet and a
-/// dialog over whatever asked for them.
 library;
 
 import 'package:core/core.dart';
@@ -12,7 +10,6 @@ import '../../../src/l10n/generated/app_localizations.dart';
 import 'delete_dialog.dart';
 import 'edit_sheet.dart';
 
-/// The route of the edit sheet.
 GoRoute editItemRoute() => GoRoute(
   path: '/instances/:instanceId/${InstanceFlow.edit.name}',
   pageBuilder: (context, state) => _SheetPage(
@@ -25,7 +22,6 @@ GoRoute editItemRoute() => GoRoute(
   ),
 );
 
-/// The route of the delete dialog.
 GoRoute deleteItemRoute() => GoRoute(
   path: '/instances/:instanceId/${InstanceFlow.delete.name}',
   pageBuilder: (context, state) => _DialogPage(
@@ -34,8 +30,6 @@ GoRoute deleteItemRoute() => GoRoute(
       state,
       (instance, library, item) =>
           DeleteDialog(instance: instance, library: library, item: item),
-      // An album or book can be deleted on its own, but has nothing to edit
-      // beyond whether it is monitored.
       also: (library, kind) => switch (library.itemKind) {
         MediaKind.artist => kind == MediaKind.album,
         MediaKind.author => kind == MediaKind.book,
@@ -45,9 +39,6 @@ GoRoute deleteItemRoute() => GoRoute(
   ),
 );
 
-/// What [builder] makes of the item that [state] names, where it names one of
-/// those the instance's library holds at its top level, or one that [also]
-/// takes. Nothing else can be edited or deleted here.
 Widget _item(
   GoRouterState state,
   Widget Function(ActiveInstance, LibraryProvider, ItemRef) builder, {
@@ -63,7 +54,6 @@ Widget _item(
           library != null &&
           (library.itemKind == item.kind ||
               (also?.call(library, item.kind) ?? false))) {
-        // Another item at the same path starts over.
         return KeyedSubtree(
           key: ValueKey(item),
           child: builder(active, library, item),
@@ -94,7 +84,6 @@ class _SheetPage extends Page<void> {
     settings: this,
     isScrollControlled: true,
     useSafeArea: true,
-    // A drag would close it while a change is being sent.
     enableDrag: false,
     barrierLabel: MaterialLocalizations.of(context).scrimLabel,
     builder: (context) => child,

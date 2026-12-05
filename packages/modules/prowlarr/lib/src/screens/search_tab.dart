@@ -11,13 +11,9 @@ import 'prowlarr_source.dart';
 import 'search_controller.dart';
 import 'search_filter_sheet.dart';
 
-/// The order of the results shown.
 typedef ResultOrder = ({ReleaseSort sort, bool ascending});
 
-/// The free-text search: the box, the order and filters, and the results.
 class SearchTab extends ConsumerWidget {
-  /// Creates a [SearchTab]. Its notifiers belong to the screen, so that they
-  /// are kept while another tab is shown.
   const SearchTab({
     required this.source,
     required this.term,
@@ -27,19 +23,14 @@ class SearchTab extends ConsumerWidget {
     super.key,
   });
 
-  /// What is searched.
   final ProwlarrSource source;
 
-  /// The search box's text.
   final TextEditingController term;
 
-  /// What the next search is narrowed to.
   final ValueNotifier<SearchFilters> filters;
 
-  /// How the results are ordered.
   final ValueNotifier<ResultOrder> order;
 
-  /// Grabs a result.
   final void Function(Release release) onGrab;
 
   void _search(WidgetRef ref) {
@@ -56,7 +47,6 @@ class SearchTab extends ConsumerWidget {
     final before = filters.value;
     final controller = ref.read(searchProvider(source).notifier);
     await showSearchFilters(context, source: source, filters: filters);
-    // The results shown are always those of the filters chosen.
     if (!context.mounted || filters.value == before) return;
     final query = ref.read(searchProvider(source)).query;
     if (query != null) {
@@ -170,7 +160,6 @@ class SearchTab extends ConsumerWidget {
       state: results != null && fetchedAt != null
           ? ViewData(
               results,
-              // Nothing is grabbed from results that are being replaced.
               staleness: search.searching || failure != null
                   ? Staleness(fetchedAt: fetchedAt, failure: failure)
                   : null,
@@ -180,8 +169,6 @@ class SearchTab extends ConsumerWidget {
       isEmpty: (results) => results.isEmpty,
       emptyMessage: strings.searchNone,
       builder: (context, results, {required isStale}) => _Results(
-        // Kept over a change of tab. Another query's results have another
-        // key, so they start at the top.
         key: PageStorageKey(search.listing),
         source: source,
         results: results,
@@ -205,7 +192,6 @@ class _Results extends ConsumerWidget {
   final List<Release> results;
   final ValueNotifier<ResultOrder> order;
 
-  /// Null while nothing may be grabbed.
   final void Function(Release release)? onGrab;
 
   @override
@@ -227,7 +213,6 @@ class _Results extends ConsumerWidget {
               vertical: 8,
             ),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            // The count comes first.
             itemCount: shown.length + 1,
             separatorBuilder: (context, index) =>
                 index == 0 ? const SizedBox.shrink() : const Divider(height: 1),

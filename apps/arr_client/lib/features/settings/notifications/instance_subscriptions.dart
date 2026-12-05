@@ -1,4 +1,3 @@
-/// The switches of one service (spec story 12, scenario 1; FR-060).
 library;
 
 import 'dart:async';
@@ -12,8 +11,6 @@ import '../../../app/providers.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import 'notification_providers.dart';
 
-/// The name of [instance] and a switch for each of [types]. Turning one on also
-/// asks for the permission to show notifications.
 class InstanceSubscriptions extends ConsumerWidget {
   const InstanceSubscriptions({
     required this.instance,
@@ -25,10 +22,8 @@ class InstanceSubscriptions extends ConsumerWidget {
 
   final ActiveInstance instance;
 
-  /// In the order shown.
   final List<NotificationEventType> types;
 
-  /// Those the user has turned on.
   final Set<NotificationEventType> enabled;
 
   final EdgeInsetsGeometry padding;
@@ -81,7 +76,6 @@ class InstanceSubscriptions extends ConsumerWidget {
     final failed = AppLocalizations.of(context).changeFailed;
     final services = ref.read(appServicesProvider);
     final messenger = ScaffoldMessenger.of(context);
-    // Taken now: the row may be gone by the time the question is answered.
     final container = ProviderScope.containerOf(context, listen: false);
     final engine = services.notifications.engine;
     try {
@@ -89,14 +83,11 @@ class InstanceSubscriptions extends ConsumerWidget {
         await engine.unsubscribe(instance.instance.id, type);
         return;
       }
-      // Subscribing asks the server where to start from, which the question to
-      // the user does not wait for.
       await Future.wait([
         engine.subscribe(instance, type),
         _askPermission(services.notifications, services.log, container),
       ]);
     } catch (error) {
-      // The type only, as everywhere in the log.
       services.log.log(
         LogLevel.warning,
         'A notification setting could not be saved (${error.runtimeType})',
@@ -107,7 +98,6 @@ class InstanceSubscriptions extends ConsumerWidget {
     }
   }
 
-  /// Does not throw: the subscription stands whatever the answer.
   Future<void> _askPermission(
     NotificationService notifications,
     Logger log,
@@ -116,7 +106,6 @@ class InstanceSubscriptions extends ConsumerWidget {
     try {
       await notifications.requestPermission();
     } catch (error) {
-      // Such as while the question of another switch is still open.
       log.log(
         LogLevel.warning,
         'The permission could not be asked for (${error.runtimeType})',

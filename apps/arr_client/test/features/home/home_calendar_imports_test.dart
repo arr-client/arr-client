@@ -1,5 +1,3 @@
-/// What is coming up, was downloaded today and was added lately, on Home (spec
-/// story 6). CI runs this in zones east and west of UTC as well.
 library;
 
 import 'dart:async';
@@ -20,7 +18,6 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await step(tester);
 }
 
-/// Leaves Home for another destination and comes back.
 Future<void> _leaveAndReturn(WidgetTester tester) async {
   await go(tester, 'More');
   await go(tester, 'Home');
@@ -161,7 +158,6 @@ void main() {
     expect(rowsOf(tester, 'Coming up'), ['Next film']);
     expect(rowsOf(tester, 'Downloaded today'), ['A film']);
     expect(rowsOf(tester, 'Recently added'), ['A film']);
-    // One for each of: upcoming, today, recent, health and disk.
     final retries = find.bySemanticsLabel('Retry Shows');
     expect(find.widgetWithText(TextButton, 'Retry'), findsNWidgets(5));
     expect(find.bySemanticsLabel('Retry Films'), findsNothing);
@@ -171,7 +167,6 @@ void main() {
     await _tap(tester, retries.at(1));
 
     expect(rowsOf(tester, 'Downloaded today'), ['An episode', 'A film']);
-    // The others wait to be retried themselves.
     expect(rowsOf(tester, 'Recently added'), ['A film']);
     expect(home.server('Shows').healthReads, healthReads);
     expect(find.widgetWithText(TextButton, 'Retry'), findsNWidgets(4));
@@ -229,7 +224,6 @@ void main() {
         await _tap(tester, find.text(link));
       }
 
-      // What Home had is there while it is read again.
       expect(find.text('Early film'), findsOneWidget);
       expect(find.text('Late film'), findsNothing);
       gate.complete();
@@ -276,7 +270,6 @@ void main() {
     await _leaveAndReturn(tester);
     expect(films.importReads, 2);
 
-    // Back from a page above it, too.
     await _tap(tester, find.text('Open calendar'));
     home.now = home.now.add(homeReturnInterval);
     await _tap(tester, find.byType(BackButton));
@@ -296,7 +289,6 @@ void main() {
     await step(tester);
     expect(films.importReads, 1, reason: 'nothing left the queue');
 
-    // A queue that cannot be read says nothing of what left it.
     films.queue.failure = const Unreachable();
     await tester.pump(poll);
     await step(tester);
@@ -361,8 +353,6 @@ void main() {
     final newest = [for (var i = 8; i >= 4; i--) 'Import $i', 'An early film'];
     expect(rowsOf(tester, 'Downloaded today'), newest);
     expect(rowsOf(tester, 'Recently added'), newest);
-    // Of what is coming up and of today; how much there is of what was added
-    // lately is not known.
     expect(find.text('3 more not shown'), findsNWidgets(2));
     expect(find.text('See all 9 downloads from today'), findsOneWidget);
     await home.stop(tester);

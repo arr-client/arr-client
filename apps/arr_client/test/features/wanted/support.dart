@@ -1,4 +1,3 @@
-/// The wanted screen over fake services whose lists the test sets.
 library;
 
 import 'dart:async';
@@ -16,35 +15,25 @@ import 'package:ui/ui.dart';
 
 import '../../app/support.dart';
 
-/// What one instance's server has, and what it was sent.
 class FakeServer {
-  /// The missing list, page by page.
   var missing = <List<LibraryItem>>[[]];
 
-  /// The cutoff unmet list, page by page.
   var cutoff = <List<LibraryItem>>[[]];
 
-  /// Every read fails with this while set.
   ServiceFailure? failure;
 
-  /// The read of this page fails.
   int? failingPage;
 
-  /// Reads wait for this while set.
   Completer<void>? held;
 
-  /// The pages of the missing list that were read.
   final reads = <int>[];
 
-  /// The remote ids of each search sent.
   final searches = <List<int>>[];
 
-  /// How a search is answered.
   Result<Command, ServiceFailure> answer = const Ok(
     Command(id: 1, name: 'Search', status: CommandStatus.queued),
   );
 
-  /// Searches wait for this while set.
   Completer<void>? sending;
 }
 
@@ -108,7 +97,6 @@ class _WantedModule extends FakeModule {
         offers: {CapabilityKind.wanted, if (commands) CapabilityKind.command},
       );
 
-  /// By instance name.
   final servers = <String, FakeServer>{};
 
   @override
@@ -123,14 +111,12 @@ class _WantedModule extends FakeModule {
   }
 }
 
-/// The wanted screen of an app with one instance for each of [names].
 class WantedHarness {
   WantedHarness._(this.app, this._module, this.ids);
 
   final TestApp app;
   final _WantedModule _module;
 
-  /// Instance ids by name.
   final Map<String, String> ids;
 
   FakeServer server(String name) =>
@@ -152,7 +138,6 @@ class WantedHarness {
     return WantedHarness._(app, module, ids);
   }
 
-  /// As an item's own screen has it done once the server no longer has it.
   Future<void> removed(String name, MediaKind kind, int id) =>
       app.services.cache.scope(ids[name]!).remove(kind, id);
 
@@ -237,7 +222,6 @@ class WantedHarness {
   Future<void> stop(WidgetTester tester) => app.stop(tester);
 }
 
-/// Lets reads and transitions finish while a progress bar keeps moving.
 Future<void> step(WidgetTester tester) async {
   await tester.pump();
   for (var i = 0; i < 10; i++) {

@@ -1,8 +1,3 @@
-// Sonarr's mapping of manual import: which series and episodes a file is
-// matched to, what is sent back, and what is never sent. activity_support.dart
-// states the mapping. Which other fields of a record are sent, and how a
-// corrected quality is, is the shared Servarr client's.
-
 import 'dart:convert';
 
 import 'package:core/core.dart';
@@ -14,13 +9,11 @@ import 'support.dart';
 const _german = Language(id: 4, name: 'German');
 const _bluray = Quality(id: 7, name: 'Bluray-1080p');
 
-/// The queue entry of [download], as the module reads it.
 Future<QueueItem> _item(ActivityHarness harness, String download) async {
   final queue = await ok(harness.queue.queue());
   return queue.firstWhere((item) => item.downloadId == download);
 }
 
-/// The candidates of [download], after which no request is remembered.
 Future<List<ManualImportCandidate>> _candidates(
   ActivityHarness harness,
   String download,
@@ -36,8 +29,6 @@ Future<ManualImportCandidate> _one(
   String download,
 ) async => (await _candidates(harness, download)).single;
 
-/// [candidate] as the user left it. A null [matchedRef] keeps the series
-/// unless [noSeries].
 ManualImportCandidate _corrected(
   ManualImportCandidate candidate, {
   ItemRef? matchedRef,
@@ -58,7 +49,6 @@ ManualImportCandidate _corrected(
   selected: true,
 );
 
-/// The files of the one import command.
 List<Map<String, Object?>> _files(ActivityHarness harness) {
   final request = harness.activity.writes.single;
   expect(request.path, 'api/v3/command');
@@ -68,7 +58,6 @@ List<Map<String, Object?>> _files(ActivityHarness harness) {
   return (body['files']! as List<Object?>).cast<Map<String, Object?>>();
 }
 
-/// The entries of the one reprocessing.
 List<Map<String, Object?>> _reprocessed(ActivityHarness harness) {
   final request = harness.activity.writes.single;
   expect(request.path, 'api/v3/manualimport');
@@ -148,7 +137,6 @@ void main() {
     test('may have a series and no episodes', () async {
       final harness = ActivityHarness();
       final item = await _item(harness, noEpisodesDownload);
-      // The queue knows the series of this one too, but no episode.
       expect(item.parent, seriesRef(1));
       expect(item.itemRef, isNull);
 
@@ -258,7 +246,6 @@ void main() {
       );
     });
 
-    // The answer names the series by `seriesId` alone.
     test('gives what the server now says of each file', () async {
       final harness = ActivityHarness();
 
@@ -286,7 +273,6 @@ void main() {
 
       await ok(harness.queue.importFiles(after));
 
-      // The quality is now the record's own, so no definition is read.
       expect(harness.asked, [line(HttpMethod.post, 'command')]);
       final first = _files(harness).first;
       expect(first['seriesId'], 1);
@@ -383,7 +369,6 @@ void main() {
     });
   });
 
-  // The server throws on these, or reports success and imports nothing.
   group('a file without a series or episodes', () {
     final incomplete =
         <String, Future<ManualImportCandidate> Function(ActivityHarness)>{
@@ -431,7 +416,6 @@ void main() {
         });
       }
 
-      // A complete file, with a corrected quality, goes with none of them.
       test('$call writes nothing when one of several is so', () async {
         final harness = ActivityHarness();
         final complete = _corrected(

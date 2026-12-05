@@ -1,6 +1,3 @@
-// The movie screen (spec story 2), opened as the app opens it and fed by the
-// module's own adapters over a Radarr that answers from recordings.
-
 import 'dart:async';
 
 import 'package:core/core.dart';
@@ -12,7 +9,6 @@ import 'package:ui/ui.dart';
 
 import '../contract/library_support.dart';
 
-/// Notes which histories were asked for.
 class _Navigator extends Fake implements AppNavigator {
   final histories = <ItemRef>[];
 
@@ -25,7 +21,6 @@ class _NoArtwork implements ArtworkLoader {
   ImageProvider<Object>? image(MediaImage image) => null;
 }
 
-/// Holds back every answer until [open] completes.
 class _SlowRadarr extends FakeRadarr {
   final open = Completer<void>();
 
@@ -38,7 +33,6 @@ class _SlowRadarr extends FakeRadarr {
   }
 }
 
-/// Movie 1 of the recordings, with the values sanitizing took away.
 Map<String, Object?> _movie() => {
   ...fixture('movie_1')! as Map<String, Object?>,
   'title': 'The Long Voyage Home and Other Stories',
@@ -64,7 +58,6 @@ FakeRadarr _server([FakeRadarr? server]) => (server ?? FakeRadarr())
   ..answers['api/v3/movie/1'] = jsonAnswer(_movie())
   ..answers['api/v3/credit'] = jsonAnswer(_credits);
 
-/// Has every picture, while allowed.
 class _Pictures implements ArtworkLoader {
   var allowed = true;
 
@@ -136,7 +129,6 @@ void main() {
     }
   }
 
-  /// Fetches the movie once, so that it is saved.
   Future<void> save(Harness harness) =>
       succeed(harness.library.item(movieRef(1)));
 
@@ -164,7 +156,6 @@ void main() {
       'A crew far from port.',
       'Drama, Adventure',
       'Harbour Pictures',
-      // A calendar day, in whatever zone the device is.
       'Thursday, April 10, 2008',
       'Tuesday, July 1, 2008',
       '/media/movies/voyage',
@@ -325,7 +316,6 @@ void main() {
       'History',
     ]) {
       expect(
-        // The title is in the app bar too, which comes first.
         tester.getSemantics(find.text(heading).last),
         isSemantics(label: heading, isHeader: true),
         reason: heading,
@@ -341,7 +331,6 @@ void main() {
 
     await pump(tester, harness);
 
-    // The allow-list lets no write through, and none is tried.
     expect(harness.server.requests.map((request) => request.method).toSet(), {
       HttpMethod.get,
     });
@@ -383,7 +372,6 @@ void main() {
     await pump(
       tester,
       Harness(_server()),
-      // A pull is measured against the height of the screen.
       size: const Size(400, 800),
       wrap: (child) => DetailSlotScope(
         builder: (context, slot) => const SizedBox.shrink(),
@@ -421,7 +409,6 @@ void main() {
 
     expect(find.text('The Long Voyage Home and Other Stories'), findsWidgets);
     expect(find.textContaining('Saved data'), findsOneWidget);
-    // The saved record names its file.
     expect(find.text('Bluray-1080p'), findsOneWidget);
 
     slow.open.complete();
@@ -441,11 +428,9 @@ void main() {
     await pump(tester, harness);
 
     expect(find.textContaining('Saved data'), findsOneWidget);
-    // The notice, the quality profile and the history each give the reason.
     expect(find.textContaining('did not answer'), findsNWidgets(3));
     expect(find.text('A crew far from port.'), findsOneWidget);
     expect(find.text('Bluray-1080p'), findsOneWidget);
-    // Cast, history and the profile's name are not kept for offline use.
     expect(find.text('Not saved for offline viewing'), findsOneWidget);
     expect(find.text('History could not be loaded.'), findsOneWidget);
     expect(find.text('Retry quality profile'), findsOneWidget);
@@ -610,7 +595,6 @@ void main() {
       await expectLater(tester, meetsGuideline(textContrastGuideline));
 
       harness.server.down = null;
-      // At this size the notice scrolls too.
       await tester.ensureVisible(find.text('Retry'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Retry'));

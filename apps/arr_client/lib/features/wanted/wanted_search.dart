@@ -1,7 +1,3 @@
-/// Searching for wanted items: confirmation, sending and saying how it went.
-///
-/// A search may start downloads. Every command names its items, so that none
-/// can mean a whole library, and none is ever sent a second time.
 library;
 
 import 'dart:async';
@@ -17,19 +13,14 @@ import '../../src/l10n/generated/app_localizations.dart';
 import 'wanted_controller.dart';
 import 'wanted_tile.dart';
 
-/// The instances a search is being sent to.
 final wantedSearchesProvider = NotifierProvider<WantedSearches, Set<String>>(
   WantedSearches.new,
 );
 
-/// Sends searches, one at a time for each instance. It outlives the screen, so
-/// that a search under way cannot be sent again from a screen opened anew.
 class WantedSearches extends Notifier<Set<String>> {
   @override
   Set<String> build() => const {};
 
-  /// Sends one search for [items] of [instance]. Null, with nothing sent, if
-  /// one is already under way for it.
   Future<Result<Command, ServiceFailure>>? send(
     ActiveInstance instance,
     List<LibraryItem> items,
@@ -47,8 +38,6 @@ class WantedSearches extends Notifier<Set<String>> {
     final log = ref.read(appServicesProvider).log;
     try {
       final commands = instance.capability(CapabilityKind.command);
-      // Nothing is sent for what has been edited, removed or switched away
-      // from.
       if (!instance.isCurrent || commands == null) {
         return const Err(Unreachable());
       }
@@ -56,7 +45,6 @@ class WantedSearches extends Notifier<Set<String>> {
         for (final item in items) MediaTarget(item.ref),
       ]);
     } catch (error) {
-      // The type only: the text of an error may quote an address or a secret.
       log.log(LogLevel.error, 'A search failed (${error.runtimeType})');
       return const Err(OutcomeUnknown());
     } finally {
@@ -65,7 +53,6 @@ class WantedSearches extends Notifier<Set<String>> {
   }
 }
 
-/// Which of [items] [instance] can search for.
 List<LibraryItem> searchable(
   ActiveInstance instance,
   Iterable<LibraryItem> items,
@@ -78,14 +65,8 @@ List<LibraryItem> searchable(
   ];
 }
 
-/// The items to search for on one instance.
 typedef SearchBatch = ({ActiveInstance instance, List<LibraryItem> items});
 
-/// Searches for [batches], once confirmed where they are more than one item.
-/// [onSent] is called when they are about to be sent. [onRefresh] reads an
-/// instance's list again.
-///
-/// [context] must outlive the items' rows.
 Future<void> searchWanted(
   BuildContext context,
   WidgetRef ref,
@@ -119,8 +100,6 @@ Future<void> searchWanted(
   }
 }
 
-/// Searches for everything on one list of [instance]: reads the whole of it,
-/// asks with the number of items, then names each of them in one command.
 Future<void> searchAllWanted(
   BuildContext context,
   WidgetRef ref,
@@ -137,12 +116,10 @@ Future<void> searchAllWanted(
     }
   }
 
-  // From before the first page: one may go while the others are read.
   final removals = _Removals(ref.read(appServicesProvider));
   try {
     final result = await showDialog<Result<WantedPages, ServiceFailure>>(
       context: context,
-      // A tap beside it must not look like an answer.
       barrierDismissible: false,
       builder: (context) => _ReadingAll(instance: instance, kind: kind),
     );
@@ -150,7 +127,6 @@ Future<void> searchAllWanted(
     if (!context.mounted) return;
     final List<LibraryItem> items;
     switch (result) {
-      // The user gave up.
       case null:
         return;
       case Err(:final error):
@@ -187,8 +163,6 @@ Future<void> searchAllWanted(
   }
 }
 
-/// The items found to be gone while a search is being prepared, which must
-/// then not be named.
 class _Removals {
   _Removals(AppServices services) {
     _subscription = services.cache.removals.listen(_gone.add);
@@ -202,7 +176,6 @@ class _Removals {
       if (!isGone(item, _gone)) item,
   ];
 
-  /// A batch with nothing left stays, so that it is said.
   List<SearchBatch> without(List<SearchBatch> batches) => [
     for (final (:instance, :items) in batches)
       (instance: instance, items: left(items)),
@@ -211,7 +184,6 @@ class _Removals {
   void close() => unawaited(_subscription.cancel());
 }
 
-/// What a search leads to, and which of the items the user may not expect.
 String _consequence(AppLocalizations strings, List<LibraryItem> items) {
   int count(ItemState state) =>
       items.where((item) => item.state == state).length;
@@ -221,16 +193,12 @@ String _consequence(AppLocalizations strings, List<LibraryItem> items) {
     if (unreleased > 0) strings.wantedIncludesUnreleased(unreleased),
     if (downloading > 0) strings.wantedIncludesDownloading(downloading),
   ];
-  // What is out of the ordinary first, and close together: large text can put
-  // the rest of a dialog out of sight.
   return [
     if (warnings.isNotEmpty) warnings.join('\n'),
     strings.wantedSearchConsequence,
   ].join('\n\n');
 }
 
-/// Sends one search for each of [batches] and says in one message how every
-/// one of them went, as a later message would replace an earlier one.
 Future<void> _send(
   BuildContext context,
   WidgetRef ref,
@@ -240,7 +208,6 @@ Future<void> _send(
   final strings = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final searches = ref.read(wantedSearchesProvider.notifier);
-  // A null result is of a search that was not sent.
   final sent = <(SearchBatch, Future<Result<Command, ServiceFailure>?>)>[];
   for (final batch in batches) {
     if (!batch.instance.isCurrent || batch.items.isEmpty) {
@@ -248,7 +215,6 @@ Future<void> _send(
     } else if (searches.send(batch.instance, batch.items) case final result?) {
       sent.add((batch, result));
     }
-    // Otherwise another search of it got in first, which says how it went.
   }
   if (sent.isEmpty) return;
 
@@ -290,7 +256,6 @@ Future<void> _send(
       for (final (batch, result) in sent) {
         answers.add((batch, await result));
       }
-      // Any one not accepted makes the message stay until it is dismissed.
       return answers.every((answer) => answer.$2 is Ok)
           ? const Ok(null)
           : const Err(Conflict());
@@ -308,8 +273,6 @@ Future<void> _send(
   }
 }
 
-/// Reads a whole list, saying how far it is. Closes with what it read, or with
-/// nothing if the user gives up or the instance is no longer the same.
 class _ReadingAll extends ConsumerStatefulWidget {
   const _ReadingAll({required this.instance, required this.kind});
 
@@ -333,7 +296,6 @@ class _ReadingAllState extends ConsumerState<_ReadingAll> {
     final instance = widget.instance;
     final provider = instance.capability(CapabilityKind.wanted);
     final log = ref.read(appServicesProvider).log;
-    // There is no dialog to close until it has been built.
     await null;
     final result = instance.instance.authFailed
         ? Err<WantedPages, ServiceFailure>(instance.instance.authFailure)
@@ -348,7 +310,6 @@ class _ReadingAllState extends ConsumerState<_ReadingAll> {
               if (mounted) setState(() => _found = found);
             },
           );
-    // Not if it is already closing: that would close what is below it.
     if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
       Navigator.pop(context, result);
     }

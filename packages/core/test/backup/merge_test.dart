@@ -1,4 +1,3 @@
-/// Names, preferences and the fresh install (contracts/backup-format.md).
 library;
 
 import 'package:core/core.dart';
@@ -6,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
 
-/// [base] with a number after it, however it is set off.
 Matcher _numbered(String base) =>
     matches(RegExp('^${RegExp.escape(base)}\\W*\\d+\\W*\$'));
 
@@ -131,7 +129,6 @@ void main() {
       final preview = await device.preview(file());
 
       expect(preview.removedProfileId, device.home);
-      // The restored "Default" keeps its name.
       expect(preview.profiles.map((p) => p.name), ['Default', 'Away']);
 
       ok(await device.backup.apply(preview));
@@ -274,7 +271,6 @@ void main() {
 
     for (final (what, long) in [
       ('letters', 'abcdefghij' * 4),
-      // Forty characters of two UTF-16 code units each.
       ('emoji', '\u{1F3AC}' * 40),
     ]) {
       test('of 40 $what is shortened to make room', () async {
@@ -302,7 +298,6 @@ void main() {
           expect(name, isNot(long));
           expect(name.runes.length, lessThanOrEqualTo(40));
           expect(name, matches(RegExp(r'\d')));
-          // Shortened no more than needed, and between characters.
           expect(name.runes.take(30), long.runes.take(30));
           expect(
             name.runes.where((rune) => rune >= 0xD800 && rune <= 0xDFFF),

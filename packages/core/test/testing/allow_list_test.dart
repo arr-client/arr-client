@@ -66,7 +66,6 @@ final _list = AllowList([
     'api/v3/manualimport',
     body: const BodyRule.json(),
   ),
-  // A service that chooses the operation by parameter.
   AllowedRequest.read(
     'api',
     query: {
@@ -445,7 +444,6 @@ void main() {
     setUp(() {
       inner = _FakeClient();
       reported = [];
-      // Its own zone, so that the violations expected here do not fail us.
       runZonedGuarded(
         () => client = AllowListClient(_list, inner),
         (error, stackTrace) => reported.add(error),

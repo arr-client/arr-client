@@ -32,10 +32,8 @@ PACKAGE = "io.github.arrclient.app"
 
 
 def forms(secret):
-    """The ways a secret would show: as it is, URL or basic-auth safe, hex and UTF-16."""
     raw = secret.encode()
     found = {raw, raw.hex().encode(), secret.encode("utf-16-le")}
-    # Base64 of the secret at each of the three alignments, without the unstable ends.
     for skip in range(3):
         encoded = base64.b64encode(b"\0" * skip + raw).rstrip(b"=")
         found.add(encoded[4 if skip else 0 : -2])
@@ -46,11 +44,7 @@ def secrets_in(data, secrets):
     return sorted(name for name, secret in secrets.items() if any(f in data for f in forms(secret)))
 
 
-# Traffic.
-
-
 def packets(path):
-    """(time, IP packet) of a capture with link type NFLOG."""
     data = pathlib.Path(path).read_bytes()
     order = "<" if data[:4] in (b"\xd4\xc3\xb2\xa1", b"\x4d\x3c\xb2\xa1") else ">"
     link = struct.unpack(order + "I", data[20:24])[0]
@@ -63,17 +57,15 @@ def packets(path):
         at += 16 + length
         tlv = 4
         while tlv + 4 <= len(frame):
-            # The attribute headers are in the byte order of the device.
             size, kind = struct.unpack("<HH", frame[tlv : tlv + 4])
             if size < 4:
                 break
-            if kind == 9:  # NFULA_PAYLOAD
+            if kind == 9:
                 yield seconds, frame[tlv + 4 : tlv + size]
             tlv += (size + 3) & ~3
 
 
 def decode(ip):
-    """(protocol, destination, destination port, source port, TCP sequence, payload)."""
     if ip[0] >> 4 == 4:
         header, protocol, destination = (ip[0] & 15) * 4, ip[9], ip[16:20]
     else:
@@ -90,7 +82,6 @@ def decode(ip):
 
 
 def server_name(stream):
-    """The server name of a TLS ClientHello, or None."""
     if len(stream) < 44 or stream[0] != 0x16 or stream[5] != 1:
         return None
     try:
@@ -146,12 +137,6 @@ def traffic(path, secrets, since):
     return destinations
 
 
-# Device.
-#
-# An audit that could not look must not pass: every adb call has to succeed, and each part has to
-# show that it had something to look at.
-
-
 def adb(serial, *args):
     result = subprocess.run(["adb", "-s", serial, *args], capture_output=True, timeout=600)
     if result.returncode:
@@ -169,7 +154,6 @@ def fail(reason):
 
 
 def files_under(serial, directories):
-    """Every file under those of `directories` that exist."""
     command = "".join(
         f"if [ -d {d} ]; then find {d} -type f || exit 1; fi; " for d in map(shlex.quote, directories)
     )
@@ -192,7 +176,6 @@ def device(serial, secrets, out):
     if not shell(serial, f"pm path {PACKAGE}").startswith("package:"):
         fail(f"{PACKAGE} is not installed")
 
-    # adbd logs the commands it is given, so what ui.py types would be found there.
     log = b"\n".join(
         line
         for line in adb(serial, "logcat", "-d", "-b", "all").split(b"\n")
@@ -226,10 +209,6 @@ def device(serial, secrets, out):
 
 
 def backups(serial, report):
-    """A backup, as the system would make one, kept on the device by its test transport: once as a
-    cloud backup and once as a device-to-device transfer, which have rules of their own. With
-    everything excluded the agent has nothing to send, and the transport says it rejected the
-    package. True if anything of the app was stored."""
     transport = "com.android.localtransport/.LocalTransport"
     stored = "/data/data/com.android.localtransport"
     leaked = False
@@ -257,7 +236,6 @@ def backups(serial, report):
             if "Backup finished with result: Success" not in result or not outcome:
                 fail(f"the {mode} did not run")
             outcome = outcome.group(1).strip()
-            # What the transport holds of the system's own record shows that data reaches it.
             held = files_under(serial, [f"{stored}/files"])
             if not held:
                 fail(f"the local transport holds nothing at all after the {mode}")

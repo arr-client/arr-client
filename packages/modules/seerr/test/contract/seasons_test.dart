@@ -1,12 +1,9 @@
-// The seasons a series can be requested with (spec story 9, scenario 3).
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seerr/src/adapters/seasons.dart';
 
 import 'support.dart';
 
-/// The recorded series: specials and two seasons, both asked for.
 FakeSeerr _server({
   Map<String, Object?>? media,
   Map<String, Object?> settings = const {},

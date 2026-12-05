@@ -1,4 +1,3 @@
-/// Loads artwork and keeps it on disk (research R10).
 library;
 
 import 'dart:async';
@@ -22,20 +21,7 @@ import 'artwork_image.dart';
 import 'artwork_loader.dart';
 import 'artwork_store.dart';
 
-/// The artwork of every instance. The app has one, and takes each instance's
-/// [ArtworkLoader] from it.
-///
-/// Each instance has its own directory and its own size limit. Neither file
-/// names nor their record hold an address.
 final class ArtworkCache {
-  /// Keeps artwork under `artwork/` in [directory], which should be one that
-  /// the system may empty and does not back up.
-  ///
-  /// [loadRemote] is asked whenever artwork of a public host is wanted
-  /// (`Preferences.loadThirdPartyArtwork`): while it says no, none is fetched,
-  /// and what was saved of it is not read. [maximumBytes] limits what is kept
-  /// of one instance, and [freshFor] how long a file is used before it is read
-  /// again.
   ArtworkCache({
     required this._directory,
     required this._loadRemote,
@@ -51,18 +37,13 @@ final class ArtworkCache {
   final _remote = RemoteClient();
   final _stores = <String, Future<ArtworkStore>>{};
 
-  // The last clearing: a store is not opened while its directory is deleted.
   Future<void> _clearing = Future.value();
 
   var _closed = false;
 
-  /// The loader of the instance [instanceId], whose own artwork is read with
-  /// [client].
   ArtworkLoader loaderFor(String instanceId, ServiceHttpClient client) =>
       _Loader(this, instanceId, client);
 
-  /// Deletes what is kept of [instanceId], or without one of every instance,
-  /// from disk and from Flutter's memory cache. Loads under way fail.
   Future<void> clear({String? instanceId}) {
     final open = _take(instanceId);
     final cleared = _clearing.then((_) async {
@@ -72,17 +53,14 @@ final class ArtworkCache {
           ? root
           : Directory('${root.path}/${_digest(instanceId)}');
       if (await target.exists()) await target.delete(recursive: true);
-      // Only now, so that nothing is read back from disk into it.
       PaintingBinding.instance.imageCache
         ..clear()
         ..clearLiveImages();
     });
-    // A failure is the caller's, and must not stop later loads.
     _clearing = cleared.then((_) {}, onError: (Object _) {});
     return cleared;
   }
 
-  /// Writes what is pending and drops every connection. Later loads fail.
   Future<void> close() async {
     _closed = true;
     _remote.close();
@@ -100,7 +78,6 @@ final class ArtworkCache {
       try {
         store = await opening;
       } catch (_) {
-        // It never opened, and whoever asked for it has the error.
         continue;
       }
       await store.retire();
@@ -126,7 +103,6 @@ final class ArtworkCache {
         freshFor: _freshFor,
       );
     } catch (_) {
-      // So that the next load tries again.
       unawaited(_stores.remove(instanceId));
       rethrow;
     }
@@ -159,8 +135,6 @@ final class _Loader implements ArtworkLoader {
     );
   }
 
-  /// [allowed] is asked before anything is read, the saved file included: an
-  /// image may have been made before it was switched off.
   ArtworkImage _provider(
     String name,
     ArtworkSource source, {
@@ -186,7 +160,6 @@ final class _Loader implements ArtworkLoader {
       };
 
   Future<Uint8List> _fromRemote(Uri url) async {
-    // It may have been switched off since the image was made.
     if (!_cache._loadRemote()) {
       throw const ArtworkException(_switchedOff);
     }
@@ -200,7 +173,6 @@ final class _Loader implements ArtworkLoader {
       status = response.statusCode;
       bytes = response.bytes;
     } catch (error) {
-      // The type only: the text may quote the address.
       throw ArtworkException('${error.runtimeType}');
     }
     if (status != HttpStatus.ok) {
@@ -215,14 +187,10 @@ final class _Loader implements ArtworkLoader {
 
 const _switchedOff = 'remote artwork is switched off';
 
-/// [bytes] if they begin as a picture does. Anything else, such as the page of a
-/// captive portal, must not be stored, nor replace a picture that is.
 Uint8List _picture(Uint8List bytes) => _isPicture(bytes)
     ? bytes
     : throw const ArtworkException('the answer is not a picture');
 
-/// Whether [bytes] start like a JPEG, PNG, GIF, BMP or WebP file. The content
-/// type is not asked, as it need not say what the content is.
 bool _isPicture(Uint8List bytes) {
   bool has(String magic, [int at = 0]) =>
       bytes.length >= at + magic.length &&
@@ -237,9 +205,6 @@ bool _isPicture(Uint8List bytes) {
 
 String _digest(String text) => sha256.convert(utf8.encode(text)).toString();
 
-/// The request of a `MediaImage.instancePath`, a path under the instance's
-/// address with perhaps a query, as a server writes it, so percent-encoded.
-/// Null if it is not that.
 ServiceRequest? _instanceRequest(String instancePath) {
   final reference = instancePath.split('#').first;
   final mark = reference.indexOf('?');
@@ -250,7 +215,6 @@ ServiceRequest? _instanceRequest(String instancePath) {
     final segments = [
       for (final segment in path.split('/')) Uri.decodeComponent(segment),
     ];
-    // An encoded slash would become a separator.
     if (segments.any((segment) => segment.contains('/'))) return null;
     final query = <String, List<String>>{};
     for (final pair
@@ -265,11 +229,8 @@ ServiceRequest? _instanceRequest(String instancePath) {
     }
     return ServiceRequest(HttpMethod.get, segments.join('/'), query: query);
   } on ArgumentError {
-    // A broken escape, or a path that ServiceRequest refuses as it could leave
-    // the instance's address.
     return null;
   } on FormatException {
-    // Escapes that are not UTF-8.
     return null;
   }
 }

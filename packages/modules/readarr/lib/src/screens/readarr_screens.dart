@@ -7,11 +7,9 @@ import 'author_detail.dart';
 import 'book_detail.dart';
 import 'readarr_sources.dart';
 
-/// The module's screens, which read what [sourcesOf] gives for an instance.
 List<ModuleScreen> readarrScreens(
   ReadarrSources Function(InstanceContext instance) sourcesOf,
 ) {
-  // [build] gives null for parameters that are not what the path promises.
   ModuleScreen screen(
     String path,
     Widget? Function(ReadarrSources sources, int? Function(String name) number)

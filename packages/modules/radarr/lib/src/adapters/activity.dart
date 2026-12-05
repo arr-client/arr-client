@@ -3,9 +3,7 @@ import 'package:servarr/servarr.dart';
 
 import '../api/radarr_api.dart';
 
-/// The overall history, the history of single movies and the blocklist.
 final class RadarrHistoryAdapter implements HistoryProvider {
-  /// Reads and writes through [_api].
   RadarrHistoryAdapter(this._api);
 
   final RadarrApi _api;
@@ -17,7 +15,6 @@ final class RadarrHistoryAdapter implements HistoryProvider {
     bool withEpisodes = false,
   }) async {
     if (target == null) return _api.shared.history(page: page);
-    // The server gives a movie's history whole, as the first page.
     if (page != 1) {
       return Ok(ResultPage(items: const [], page: page, hasMore: false));
     }
@@ -46,12 +43,7 @@ final class RadarrHistoryAdapter implements HistoryProvider {
       _api.shared.unblock(entryIds);
 }
 
-/// The download queue and manual import.
-///
-/// Radarr fails on a file without a movie, so [reprocess] and [importFiles]
-/// write nothing and give [Validation] if any candidate has no `matchedRef`.
 final class RadarrQueueAdapter implements QueueProvider {
-  /// Reads and writes through [_api].
   RadarrQueueAdapter(this._api);
 
   final RadarrApi _api;
@@ -78,7 +70,6 @@ final class RadarrQueueAdapter implements QueueProvider {
   @override
   ServiceResult<ImportChoices> importChoices() => _api.shared.importChoices();
 
-  /// Movies have no tracks.
   @override
   ServiceResult<ImportRelease?> importRelease(
     ManualImportCandidate candidate,
@@ -108,7 +99,6 @@ final class RadarrQueueAdapter implements QueueProvider {
   ServarrImportMapping get _importMapping => (
     match: (record) => (
       item: switch (record['movie']) {
-        // The ref the queue would give a record of this movie.
         {'id': final int id} => _api.shared.refs({'movieId': id}).item,
         _ => null,
       },

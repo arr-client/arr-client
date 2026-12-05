@@ -1,7 +1,3 @@
-/// The payload of a setup export, read and checked in itself. What depends on
-/// what is saved on the device is checked when an import is planned.
-///
-/// The file is not trusted, and nothing here quotes it in an error or a log.
 library;
 
 import 'dart:convert';
@@ -24,13 +20,10 @@ import '../preferences/library_layout.dart';
 import '../preferences/library_view.dart';
 import '../preferences/preferences_json.dart';
 
-/// The event types of data-model.md NotificationSubscription.
 final subscriptionEventTypes = {
   for (final type in NotificationEventType.values) type.name,
 };
 
-/// The libraries a view is saved for, each named by the kind of its top-level
-/// items.
 const viewLibraries = {
   MediaKind.movie,
   MediaKind.series,
@@ -38,11 +31,8 @@ const viewLibraries = {
   MediaKind.author,
 };
 
-/// A profile of a file.
 typedef BackupProfile = ({String id, String name, int sortOrder});
 
-/// An instance of a file. [credential] is null if the file gives none, also if
-/// it gives an empty one.
 typedef BackupInstance = ({
   String id,
   String profileId,
@@ -59,7 +49,6 @@ typedef BackupInstance = ({
   Credential? credential,
 });
 
-/// The preferences of a file. A null setting is one the file does not name.
 typedef BackupPreferences = ({
   AppThemeMode? themeMode,
   bool? trueBlack,
@@ -67,14 +56,12 @@ typedef BackupPreferences = ({
   bool? loadThirdPartyArtwork,
 });
 
-/// A subscription of a file.
 typedef BackupSubscription = ({
   String instanceId,
   String eventType,
   bool enabled,
 });
 
-/// A payload that keeps the rules.
 final class BackupContent {
   BackupContent._({
     required this.profiles,
@@ -85,28 +72,19 @@ final class BackupContent {
     required this.subscriptions,
   });
 
-  /// In the order of the file.
   final List<BackupProfile> profiles;
 
-  /// In the order of the file.
   final List<BackupInstance> instances;
 
-  /// The app-wide settings.
   final BackupPreferences preferences;
 
-  /// The saved library views.
   final Map<(String profileId, MediaKind library), LibraryView> views;
 
-  /// The last add choices, by instance id.
   final Map<String, AddChoices> addChoices;
 
-  /// The notification subscriptions.
   final List<BackupSubscription> subscriptions;
 }
 
-/// Reads [json] as a payload, or returns null if any of it breaks the schema or
-/// a rule of manual entry. [withCredentials] says that the file was encrypted;
-/// no other may carry a credential.
 BackupContent? readBackupContent(
   Object? json, {
   required bool withCredentials,
@@ -119,11 +97,9 @@ BackupContent? readBackupContent(
   }
 }
 
-/// Reads a date as the format writes it, or null.
 DateTime? readBackupDate(Object? value) {
   if (value is! String) return null;
   final date = DateTime.tryParse(value)?.toUtc();
-  // Others cannot be stored and read back.
   return date == null || date.year < 1 || date.year > 9999 ? null : date;
 }
 
@@ -143,7 +119,6 @@ final _uuid = RegExp(
   r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
 );
 
-// As the app stores the SHA-256 of a certificate.
 final _fingerprint = RegExp(r'^[0-9a-f]{64}$');
 
 final class _Reader {
@@ -152,7 +127,6 @@ final class _Reader {
   final Map<String, ModuleDescriptor> _modules;
   final bool _withCredentials;
 
-  /// Authorities already read, as instances often share one.
   final _authorities = <String, String>{};
 
   BackupContent content(Object? json) {
@@ -210,7 +184,6 @@ final class _Reader {
     final serviceType = _as<String>(json['serviceType']);
     final module = _modules[serviceType] ?? _refuse();
     final url = _address(_as<String>(json['url']));
-    // The form offers no others.
     final authKind =
         AuthKind.values.asNameMap()[_as<String>(json['authKind'])] ?? _refuse();
     if (!module.authKinds.contains(authKind)) _refuse();
@@ -252,14 +225,11 @@ final class _Reader {
 
   int _position(Object? value) {
     final position = _as<int>(value);
-    // Bounded, so that there is always a position after it.
     return position >= 0 && position <= 0x7fffffff ? position : _refuse();
   }
 
   DateTime _date(Object? value) => readBackupDate(value) ?? _refuse();
 
-  /// The certificates alone, as the app stores an authority that is imported
-  /// by hand.
   String? _authority(String? given) {
     if (given == null) return null;
     if (!fitsCustomCa(given)) _refuse();
@@ -286,7 +256,6 @@ final class _Reader {
     if (_modules[instance.serviceType]!.category != ModuleCategory.subtitles) {
       _refuse();
     }
-    // At most one of each category.
     final linked = <ModuleCategory>{};
     for (final link in instance.links) {
       final target = instances[link.instanceId] ?? _refuse();
@@ -299,9 +268,6 @@ final class _Reader {
     }
   }
 
-  /// Read strictly, unlike `decodeCredential`: what is not understood must not
-  /// be dropped unnoticed. A session cookie, or anything else unknown, is
-  /// ignored.
   Credential? _credential(
     Object? value,
     ModuleDescriptor module,
@@ -374,7 +340,6 @@ final class _Reader {
           filters: filtersFromJson(_object(json['filters'])),
           instanceScope: _as<String?>(json['instanceScope']),
         );
-        // As when a view is read: only instances of its profile resolve.
         views[(profileId, library)] = view.mapInstances(
           (id) => instances[id]?.profileId == profileId ? id : null,
         );

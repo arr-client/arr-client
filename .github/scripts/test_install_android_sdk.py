@@ -17,7 +17,6 @@ class InstallAndroidSdkTest(unittest.TestCase):
         self.home = pathlib.Path(directory.name)
 
     def fake_run(self, results):
-        """Each call leaves a partial download behind, then returns the next status (the last repeats)."""
         calls = []
 
         def run(command, timeout):
@@ -71,7 +70,7 @@ class InstallAndroidSdkTest(unittest.TestCase):
 
         def run(command, timeout):
             calls.append((command[2], timeout))
-            now[0] += timeout  # every attempt hangs until it is killed
+            now[0] += timeout
             return None
 
         def sleep(seconds):
@@ -109,7 +108,6 @@ class InstallAndroidSdkTest(unittest.TestCase):
         self.assertIn("installed already", out)
 
     def test_never_removes_a_complete_package_when_a_later_attempt_fails(self):
-        # The package becomes complete, yet sdkmanager fails (for instance fetching the manifest).
         calls = []
 
         def run(command, timeout):

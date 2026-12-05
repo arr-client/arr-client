@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:core/core.dart';
-// The tests also write rows that only another version of the app would.
 import 'package:core/src/storage/database.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
@@ -322,7 +321,6 @@ void main() {
     test('drop options a server no longer has, keeping unknown servers', () {
       final filters = _view.filters.withoutUnresolved({
         'movies': const [
-          // A quality profile with the id of the tag does not resolve it.
           ServerOption(
             kind: ServerOptionKind.qualityProfile,
             id: 1,

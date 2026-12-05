@@ -1,14 +1,9 @@
-// Monitoring, edits and bulk edits of movies (story 5, scenarios 1, 5, 7 and 8).
-// An edit reads the movie and writes the whole of it back, so that what the user
-// did not change stays as the server has it (research R13).
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'library_support.dart';
 import 'manage_support.dart';
 
-/// The recorded movie with what no version of the app can know about.
 Map<String, Object?> _movie() => manageObject('manage_movie')
   ..['someFutureFlag'] = true
   ..['someFutureObject'] = {
@@ -18,10 +13,8 @@ Map<String, Object?> _movie() => manageObject('manage_movie')
       {'deep': 'kept'},
     ],
   }
-  // Left out is not the same to every server as null.
   ..['someFutureNull'] = null;
 
-/// A Radarr that has [movie] and takes a write of it, as recorded: with 202.
 ManageHarness _harness([Map<String, Object?>? movie]) {
   final harness = ManageHarness();
   harness.radarr.routes['GET movie/1'] = replyJson(movie ?? _movie());
@@ -32,8 +25,6 @@ ManageHarness _harness([Map<String, Object?>? movie]) {
   return harness;
 }
 
-/// Asserts that the movie was read and then written back with [changed] and
-/// nothing else.
 void _expectWritten(
   ManageHarness harness,
   Map<String, Object?> changed, [
@@ -42,12 +33,10 @@ void _expectWritten(
   expect(harness.sent, ['GET movie/1', 'PUT movie/1']);
   final [read, write] = harness.server.requests;
   expect(read.query, isEmpty);
-  // `moveFiles` among others is never asked for.
   expect(write.query, isEmpty);
   expect(sentBody(write), {...movie ?? _movie(), ...changed});
 }
 
-/// Each way to change one movie.
 final _changes = <String, ServiceResult<void> Function(ManageHarness, ItemRef)>{
   'monitoring': (harness, ref) =>
       harness.library.setMonitored(MediaTarget(ref), false),
@@ -61,14 +50,12 @@ ServiceResult<void> _bulk(
   List<ItemRef>? refs,
 ]) => harness.library.bulkEdit(refs ?? [movieRef(2), movieRef(3)], changes);
 
-/// A Radarr whose editor answers, as recorded, with the movies.
 ManageHarness _editor() {
   final harness = ManageHarness();
   harness.radarr.routes['PUT movie/editor'] = replyJson([_movie()]);
   return harness;
 }
 
-/// What a bulk edit of movies 2 and 3 sends.
 Future<Object?> _edited(BulkEdit changes) async {
   final harness = _editor();
   await succeed(_bulk(harness, changes));
@@ -160,7 +147,6 @@ void main() {
     }
 
     test('applies to the movie as the server has it now', () async {
-      // The app showed, and cached, an earlier state.
       final now = _movie()
         ..['monitored'] = false
         ..['tags'] = [1, 2]
@@ -269,7 +255,6 @@ void main() {
       );
     });
 
-    // The body is all there is: no file, folder or exclusion is touched.
     test('changes only what was asked', () async {
       expect(await _edited(const BulkEdit(monitored: true)), {
         'movieIds': [2, 3],

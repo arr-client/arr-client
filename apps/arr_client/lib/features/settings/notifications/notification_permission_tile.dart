@@ -1,5 +1,3 @@
-/// The permission state of the notification settings (spec story 12,
-/// scenario 4).
 library;
 
 import 'dart:async';
@@ -12,9 +10,6 @@ import '../../../app/providers.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import 'notification_providers.dart';
 
-/// Says whether notifications are allowed and, unless they are, offers the
-/// system's settings. While some are turned on, as an import can bring them, it
-/// also offers to ask for the permission.
 class NotificationPermissionTile extends ConsumerWidget {
   const NotificationPermissionTile({
     required this.switches,
@@ -23,10 +18,8 @@ class NotificationPermissionTile extends ConsumerWidget {
     super.key,
   });
 
-  /// Whether the screen lists any switch.
   final bool switches;
 
-  /// Whether any notification of the active profile is turned on.
   final bool subscribed;
 
   final EdgeInsetsGeometry padding;
@@ -35,7 +28,6 @@ class NotificationPermissionTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
     return switch (ref.watch(notificationsAllowedProvider)) {
-      // First, as the value read before is still there after a failed read.
       AsyncValue(hasError: true) => _notShown(
         context,
         ref,
@@ -55,10 +47,8 @@ class NotificationPermissionTile extends ConsumerWidget {
             : switches
             ? strings.notificationsNotAllowedAbout
             : strings.notificationsCannotShow,
-        // Until one is turned on there is nothing to ask for.
         canAsk: subscribed,
       ),
-      // Nothing is claimed before it is known.
       _ => const SizedBox.shrink(),
     };
   }
@@ -105,11 +95,9 @@ class NotificationPermissionTile extends ConsumerWidget {
     final refused = AppLocalizations.of(context).notificationsStillNotAllowed;
     final services = ref.read(appServicesProvider);
     final messenger = ScaffoldMessenger.of(context);
-    // Taken now: the screen may be gone by the time the question is answered.
     final container = ProviderScope.containerOf(context, listen: false);
     try {
       final allowed = await services.notifications.requestPermission();
-      // The system may no longer show the question, so say what happened.
       if (!allowed && messenger.mounted) {
         messenger.showSnackBar(SnackBar(content: Text(refused)));
       }
@@ -129,7 +117,6 @@ class NotificationPermissionTile extends ConsumerWidget {
     try {
       await services.notifications.openSettings();
     } catch (error) {
-      // The type only, as everywhere in the log.
       services.log.log(
         LogLevel.warning,
         'The system settings could not be opened (${error.runtimeType})',

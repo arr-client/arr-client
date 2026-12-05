@@ -1,10 +1,3 @@
-/// A Lidarr and a Readarr, which answer what the app asks of them for music and
-/// books, keep what it changes and remember every change it sent.
-///
-/// Both have the same shape. A *parent* is an artist or an author, a *child*
-/// one of its albums or books. Parent 1 has children 1 to 3, of which child 1
-/// has a file and child 3 is released today; parent 2 has children 4 to 7,
-/// which are in the queue.
 library;
 
 import 'dart:convert';
@@ -12,8 +5,6 @@ import 'dart:convert';
 import 'fake_server.dart';
 import 'fake_services.dart';
 
-/// A change the server received: its method and path below `/api/v1/`, its
-/// query and its body.
 typedef Write = ({
   String line,
   Map<String, String> query,
@@ -72,7 +63,6 @@ class FakeCollection {
   String parentName(int id) => parentNames[id - 1];
   String childName(int id) => childNames[id - 1];
 
-  /// What the lists that name an album or book among others call it.
   String fullName(int id) => '${parentName(_parentOf(id))} - ${childName(id)}';
 
   static int _parentOf(int child) => child <= 3 ? 1 : 2;
@@ -84,10 +74,8 @@ class FakeCollection {
   final history = <Map<String, Object?>>[];
   final blocklist = <Map<String, Object?>>[];
 
-  /// Every change received, oldest first.
   final writes = <Write>[];
 
-  /// If set, the next change is refused with this message and not made.
   String? refuseNext;
 
   var _command = 0;
@@ -99,8 +87,6 @@ class FakeCollection {
   Map<String, Object?> childRecord(int id) =>
       children.singleWhere((record) => record['id'] == id);
 
-  /// A further import, of child [ofChild] of parent 1, at [date]. The server
-  /// gives it before those it had.
   void imported(int ofChild, DateTime date) => history.insert(0, {
     'id': 100 + ofChild,
     parentId: 1,
@@ -114,7 +100,6 @@ class FakeCollection {
   void _seed() {
     final now = DateTime.now();
     String two(int number) => '$number'.padLeft(2, '0');
-    // The day where the device is, as the calendar takes a release date.
     final today = '${now.year}-${two(now.month)}-${two(now.day)}T00:00:00Z';
 
     for (var id = 1; id <= parentNames.length; id++) {
@@ -130,7 +115,6 @@ class FakeCollection {
         'metadataProfileId': 1,
         'tags': [1],
         'images': [_image('poster', '/MediaCover/$id/poster.jpg')],
-        // A field the app knows nothing about, which an edit must keep.
         'discogsNote': 'kept',
         'statistics': _statistics(
           wanted: id == 1 ? 3 : 4,
@@ -159,7 +143,6 @@ class FakeCollection {
         if (!music && id <= 2) 'seriesTitle': 'Tidewater #$id',
         'images': [_image('cover', '$folder/$id/cover.jpg')],
         'statistics': music
-            // The first album has one of its two tracks.
             ? _statistics(
                 wanted: 2,
                 present: id == 1 ? 1 : 0,
@@ -263,8 +246,6 @@ class FakeCollection {
       queued(4, 'Delayed.Release', ofChild: 7, status: 'delay'),
     ]);
 
-    // Imported just now, and today also where that was before midnight: then
-    // just after it, so that it stays newer than an import at midnight.
     var imported = now.subtract(const Duration(minutes: 1));
     final first = DateTime(
       now.year,
@@ -361,7 +342,6 @@ class FakeCollection {
       },
   ];
 
-  // What a search finds, none of which the server has.
   List<Map<String, Object?>> _newParents() => [
     for (final (id, name) in [(1, 'Night Parade'), (2, 'Night Signal')])
       {
@@ -402,7 +382,6 @@ class FakeCollection {
     writes.add((
       line: '${request.method} $path',
       query: query,
-      // Only the reprocessing of files sends a list.
       body: switch (body) {
         final Map<String, Object?> map => map,
         final List<Object?> list => {'files': list},
@@ -424,7 +403,6 @@ class FakeCollection {
     bool of(Map<String, Object?> record) =>
         (number(parentId) == null || record[parentId] == number(parentId)) &&
         (number(childId) == null || record[childId] == number(childId));
-    // Events and queue entries with the item they name, as both are asked.
     Map<String, Object?> named(Map<String, Object?> record) => {
       ...record,
       parent: _embedded(record[parentId]! as int),
@@ -602,8 +580,6 @@ class FakeCollection {
     },
   ];
 
-  /// The files of the stuck download: one matched to child 1, which has a
-  /// file, one the server could not match, and one to leave.
   List<Map<String, Object?>> _importFiles() {
     final extension = music ? 'flac' : 'epub';
     Map<String, Object?> file(
@@ -637,8 +613,6 @@ class FakeCollection {
     ];
   }
 
-  /// What the server says of a file it matched to [ofChild]; [track] is which
-  /// of an album's two.
   Map<String, Object?> _matched(int ofChild, int track) => {
     child: {'id': ofChild, 'title': childName(ofChild)},
     if (music) ...{
@@ -650,7 +624,6 @@ class FakeCollection {
       'foreignEditionId': 'edition-$ofChild',
   };
 
-  /// As the server evaluates corrected files again.
   List<Map<String, Object?>> _reprocess(List<Object?> sent) => [
     for (final file in sent.cast<Map<String, Object?>>())
       {
@@ -660,7 +633,6 @@ class FakeCollection {
         parent: _embedded(file[parentId]! as int),
         if (file[childId] case final int ofChild) ...{
           ..._matched(ofChild, 2),
-          // The tracks sent stay; without any the server picks one.
           if (file['trackIds'] case final List<Object?> ids when ids.isNotEmpty)
             'tracks': [
               for (final id in ids) {'id': id},
@@ -750,7 +722,6 @@ class FakeCollection {
   }
 }
 
-/// A picture of one pixel, for every cover.
 final _picture = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGA'
   'WjR9awAAAABJRU5ErkJggg==',

@@ -1,6 +1,4 @@
 name: CI
-# Runs on pull requests and on the merge queue, which tests each one on top of the latest main before
-# merging it. Nothing here runs on main itself; cache.yml saves the caches there.
 on:
   pull_request:
   merge_group:
@@ -8,7 +6,6 @@ permissions:
   contents: read
 concurrency:
   group: ci-${{ github.ref }}
-  # A newer push replaces a pull request's run.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   repo-checks:
@@ -19,10 +16,10 @@ jobs:
           persist-credentials: false
       - name: Check repository files
         run: python3 .github/scripts/check_repo.py
+      - name: Check that code has no comments
+        run: python3 .github/scripts/check_comments.py
       - name: Test the CI and release scripts
         run: python3 -m unittest discover -s .github/scripts -p "test_*.py"
-  # In two shards that run side by side. "app" also holds the checks that run once for the whole
-  # repository. Together they test every directory under apps/ and packages/.
   analyze-test:
     runs-on: ubuntu-latest
     strategy:
@@ -32,7 +29,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          # On a pull request, the merge commit and its parents, to list what changed.
           fetch-depth: 2
           persist-credentials: false
       - id: changes
@@ -66,17 +62,12 @@ jobs:
             packages) dirs=(packages/* packages/modules/*) ;;
           esac
           for dir in "${dirs[@]}"; do
-            # The app shard has it, so that the two take about as long.
             if [ "$SHARD" = packages ] && [ "$dir" = packages/core ]; then continue; fi
-            # flutter test fails on a test directory that holds no tests.
             if [ -n "$(find "$dir/test" -name '*_test.dart' -print -quit 2>/dev/null)" ]; then
               echo "$dir"
-              # By default flutter test leaves some of the runner's cores idle.
               (cd "$dir" && flutter test --concurrency="$(nproc)")
             fi
           done
-      # The runner is in UTC, where a local day and a UTC day are the same: a mix-up of the two in
-      # the calendar or in what was downloaded today only fails in a zone away from it.
       - if: steps.changes.outputs.code == 'true'
         name: Test calendar days, imports and episode dates east and west of UTC
         env:
@@ -93,17 +84,14 @@ jobs:
             if [ -z "$files" ]; then continue; fi
             for zone in Pacific/Auckland America/New_York Pacific/Pago_Pago; do
               echo "$dir in $zone"
-              # shellcheck disable=SC2086 # One argument for each file; none has a space.
+              # shellcheck disable=SC2086
               (cd "$dir" && TZ="$zone" flutter test --concurrency="$(nproc)" $files)
             done
             ran=1
           done
-          # Renamed tests must not leave this step passing with nothing run.
           test "$ran" = 1
-  # The debug and the release build run side by side.
   apk:
     runs-on: ubuntu-latest
-    # The builds take about five minutes; a hung download must not hold the runner for six hours.
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -125,29 +113,21 @@ jobs:
         name: Fetch dependencies and generate code
         run: |
           mkdir -p ~/.gradle
-          # Reuse task outputs between runs, and leave no daemon writing while the cache is saved.
           printf 'org.gradle.caching=true\norg.gradle.daemon=false\n' >> ~/.gradle/gradle.properties
           flutter pub get
           bash .github/scripts/codegen.sh --no-test-helpers
-      # Gradle would download the NDK while it configures, and a corrupt download fails the build.
       - if: steps.changes.outputs.code == 'true'
         name: Install the NDK, retrying a bad download
-        # The script gives up by itself after ten minutes in all, with its own message.
         timeout-minutes: 15
         run: python3 .github/scripts/install_android_sdk.py --flutter-ndk
       - if: steps.changes.outputs.code == 'true' && matrix.mode == 'debug'
         run: cd apps/arr_client && flutter build apk --debug
-      # Only a release build compiles Dart ahead of time, which can fail on code that a debug
-      # build and the tests accept. Built as release.yml builds, but unsigned.
       - if: steps.changes.outputs.code == 'true' && matrix.mode == 'release'
         name: Check that the release build compiles
         run: cd apps/arr_client && flutter build apk --release --split-per-abi
-      # Reads what the build hooks of the build above did.
       - if: steps.changes.outputs.code == 'true'
         name: Check that SQLite was compiled from source, not downloaded
         run: dart run tool/check_sqlite_source.dart --built=android
-  # The required check. It must run even when a job it needs failed or was cancelled: GitHub counts
-  # a skipped required check as passed.
   flutter:
     needs: [analyze-test, apk]
     if: always()
@@ -161,24 +141,14 @@ jobs:
           echo "analyze-test: $ANALYZE_TEST, apk: $APK"
           test "$ANALYZE_TEST" = success
           test "$APK" = success
-  # The app on an emulator, against fake servers that the tests run on the emulator itself.
-  # It needs no other job, and waiting for one would only make a pull request slower.
-  # In shards that run side by side, each with its own emulator; integration_shard.py divides the
-  # test files among them by the weights in integration_weights.json, so that they take about as
-  # long. A shard without a file fails, so use no more shards than there are files.
   integration-test:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4]
-    # A hung emulator must not hold the runner for the default six hours.
     timeout-minutes: 30
     steps:
-      # The tests of a shard must end, or be reported as not run, before the limit above ends the
-      # job without a word: integration_shard.py takes this epoch second as its deadline, three
-      # minutes before the limit. That leaves time to kill a hung test and stop the app (adb is
-      # given 10 s for it), after a host action that waited on adb for up to a minute.
       - run: echo "INTEGRATION_DEADLINE=$(( $(date +%s) + 27 * 60 ))" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -193,20 +163,13 @@ jobs:
       - if: steps.changes.outputs.code == 'true'
         run: |
           mkdir -p ~/.gradle
-          # Reuse the task outputs in the cache that main saves.
           printf 'org.gradle.caching=true\n' >> ~/.gradle/gradle.properties
           flutter pub get
           bash .github/scripts/codegen.sh
-      # The NDK that the build needs, and the emulator and system image that the action below needs
-      # (it finds them installed), with a retry: a corrupt download fails the job otherwise.
-      # Keep the image the same as the action's api-level and arch.
       - if: steps.changes.outputs.code == 'true'
         name: Install the NDK, emulator and system image, retrying a bad download
-        # All the packages together: the script gives up by itself after ten minutes, with its own
-        # message. That time comes out of the job's 30 minutes, with the shards' own deadline.
         timeout-minutes: 15
         run: python3 .github/scripts/install_android_sdk.py --flutter-ndk emulator 'system-images;android-35;default;x86_64'
-      # The long first build is done before the emulator runs beside it.
       - if: steps.changes.outputs.code == 'true'
         run: cd apps/arr_client && flutter build apk --debug --target-platform android-x64
       - if: steps.changes.outputs.code == 'true'
@@ -220,13 +183,8 @@ jobs:
         with:
           api-level: 35
           arch: x86_64
-          # A phone's screen; the default one is far smaller.
           profile: pixel_6
-          # The job's position in the matrix and the matrix's size, so that changing the list
-          # above cannot leave a shard out.
           script: python3 .github/scripts/integration_shard.py ${{ strategy.job-index }} ${{ strategy.job-total }}
-  # One check name for all the shards, however many there are. As for "flutter", it must run even
-  # when a shard failed or was cancelled.
   integration:
     needs: integration-test
     if: always()

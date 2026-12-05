@@ -1,4 +1,3 @@
-/// Records of authors, books and editions.
 library;
 
 import 'package:core/core.dart';
@@ -6,8 +5,6 @@ import 'package:core/core.dart';
 import 'json_fields.dart';
 import 'media_record.dart';
 
-/// The state of an author (data-model.md LibraryItem.state). What it wants is
-/// what the server counts in `bookCount`.
 ItemState authorState(JsonObject record, {required bool downloading}) {
   final statistics = objectIn(record, 'statistics');
   final wanted = optionalNumber(statistics, 'bookCount') ?? 0;
@@ -21,9 +18,6 @@ ItemState authorState(JsonObject record, {required bool downloading}) {
   );
 }
 
-/// The state of a book at [now], which holds its own files: any of them is the
-/// book. Without a release date it is released if the server counts it as
-/// wanted.
 ItemState bookState(
   JsonObject record, {
   required bool downloading,
@@ -43,11 +37,9 @@ ItemState bookState(
   );
 }
 
-/// The name of the author a record of a book embeds.
 String? embeddedAuthorName(JsonObject book) =>
     optionalText(objectIn(book, 'author'), 'authorName');
 
-/// A record of `GET author`.
 Author readAuthor(JsonObject record, ItemRef ref, ItemState state) {
   final title = requireText(record, 'authorName');
   return Author(
@@ -70,8 +62,6 @@ Author readAuthor(JsonObject record, ItemRef ref, ItemState state) {
   );
 }
 
-/// A record of `GET book`, which has editions only where they were put in it.
-/// Books have no sort title of their own.
 Book readBook(
   JsonObject record, {
   required ItemRef ref,
@@ -102,7 +92,6 @@ Book readBook(
   );
 }
 
-/// A record of `GET edition`.
 Edition _edition(JsonObject record) => Edition(
   title: optionalText(record, 'title') ?? '',
   monitored: record['monitored'] == true,

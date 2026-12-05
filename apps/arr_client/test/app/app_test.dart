@@ -12,8 +12,6 @@ import 'support.dart';
 
 const deviceColor = Color(0xFFB3261E);
 
-/// Answers the plugin as an Android 12 device would, with every one of the 65
-/// palette entries (5 palettes of 13 tones) set to [deviceColor].
 void useDevicePalette(WidgetTester tester) {
   final palette = Int32List.fromList(List.filled(65, deviceColor.toARGB32()));
   tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -103,8 +101,6 @@ void main() {
       ),
       findsOneWidget,
     );
-    // Behind the back of the database's change notifications, as another
-    // isolate would write.
     await app.services.database.customStatement(
       'UPDATE instances SET enabled = 0',
     );
@@ -148,7 +144,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.widgetWithText(AppBar, 'Default'), findsOneWidget);
-    // The bootstrap closes what it started when it is taken down.
     await tester.pumpWidget(const SizedBox.shrink());
     await settle(tester);
     expect(app, isNotNull);

@@ -1,22 +1,3 @@
-/// Certificate trust (T024: research R4, FR-005, constitution III). All of it
-/// is reached through [InstanceHttpClient]; the tests need nothing else of
-/// trust.dart. The API is described in client_test.dart.
-///
-/// - Without `certPin` and `customCa`, the system's roots decide.
-/// - `customCa` (PEM) is trusted in addition, for that client only, with the
-///   usual checks of chain, host name and dates.
-/// - `certPin` is the SHA-256 of the DER form of the leaf certificate, 64
-///   lower-case hex digits. That certificate is accepted whatever its chain,
-///   host name and dates. Any other is accepted only if it would be without the
-///   pin. The system's roots are covered by system_roots_test.dart.
-/// - A refused certificate gets no application byte: [CertificateChanged] when
-///   a pin is set, else [CertificateUntrusted], each describing the leaf. This
-///   holds for writes too, which are then not [OutcomeUnknown].
-/// - [CertificateInfo.subject] and `issuer` contain the common names, in any
-///   format.
-///
-/// The servers record what they decrypt, so "nothing was sent" is observed at
-/// the socket. The certificates are described in certificates.dart.
 library;
 
 import 'dart:io';
@@ -27,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'certificates.dart';
 import 'support.dart';
 
-/// Sends and expects the certificate to be refused with nothing sent.
 Future<F> _refused<F extends ServiceFailure>(
   TlsServer server, {
   String? certPin,
@@ -46,7 +26,6 @@ Future<F> _refused<F extends ServiceFailure>(
   return expectFailure<F>(result);
 }
 
-/// Sends and expects the request, with its credential, to arrive.
 Future<void> _accepted(
   TlsServer server, {
   String? certPin,
@@ -191,7 +170,6 @@ void main() {
       );
     });
 
-    // A resumed TLS session would not be checked again.
     test('refuses again on the next send', () async {
       final server = await _serving(TestCertificate.selfSigned);
       for (final certPin in [TestCertificate.selfSignedOther.sha256, null]) {
@@ -231,7 +209,6 @@ void main() {
       expectOk(await client.send(get()));
       final sent = server.bytes.length;
 
-      // The server keeps the first connection open.
       settings = settingsFor(
         server.url(),
         certPin: TestCertificate.selfSignedOther.sha256,
@@ -310,7 +287,6 @@ void main() {
       expect(server.bytes, hasLength(sent));
     });
 
-    // Not even to a server that the system's roots might accept.
     for (final (name, authority) in [
       ('empty', ''),
       ('not a certificate', 'not a certificate'),

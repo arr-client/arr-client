@@ -1,4 +1,3 @@
-/// The app-wide search (spec story 3).
 library;
 
 import 'dart:async';
@@ -14,7 +13,6 @@ import 'package:ui/testing/accessibility.dart';
 import '../../app/navigation_test.dart' show usePhone;
 import '../../app/support.dart';
 
-/// One question a fake service was asked, to be answered by the test.
 class Question {
   Question(this.term);
 
@@ -22,7 +20,6 @@ class Question {
   final _answer = Completer<Result<Object, ServiceFailure>>();
 }
 
-/// What the fake services of one instance were asked.
 class Server {
   final asked = <Question>[];
 
@@ -91,8 +88,6 @@ class _Discovery implements DiscoveryProvider {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// A service that is searched. Each instance answers from the [Server] of its
-/// name.
 class SearchModule extends FakeModule {
   SearchModule(super.id, this.servers, {super.itemKind, bool discovery = false})
     : super(
@@ -120,7 +115,6 @@ const _musicAndBooks = [
   MediaKind.book,
 ];
 
-/// Servers by instance name, a running app and its search screen.
 class Search {
   Search._(this.app, this.servers, this.modules);
 
@@ -128,7 +122,6 @@ class Search {
   final Map<String, Server> servers;
   final Map<String, SearchModule> modules;
 
-  /// The id of each instance by name.
   final ids = <String, String>{};
 
   static Future<Search> start(
@@ -196,7 +189,6 @@ class Search {
   Future<void> stop(WidgetTester tester) => app.stop(tester);
 }
 
-/// The progress bar never settles while a service has yet to answer.
 Future<void> step(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
@@ -328,7 +320,6 @@ void main() {
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
     final first = tester.getTopLeft(find.text('Aliens'));
 
-    // The instance listed first answers last, with another title on top.
     search['Films'].answer([
       search.movie('Films', 'Alien', 1),
       search.movie('Films', 'Aliens', 2, inLibrary: true),
@@ -427,7 +418,6 @@ void main() {
     await tester.tap(find.byTooltip('Retry'));
     await step(tester);
 
-    // Only those that failed are asked again.
     expect(search['Films'].asked, hasLength(1));
     expect(search['Films 4K'].terms, ['alien', 'alien']);
     expect(search['Shows'].terms, ['alien', 'alien']);
@@ -453,7 +443,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Nothing found for "zzz".'), findsOneWidget);
-    // One type needs no tabs.
     expect(find.byType(TabBar), findsNothing);
     await search.stop(tester);
   });
@@ -508,7 +497,6 @@ void main() {
 
     await tester.tap(find.text('Prometheus'));
     await tester.pumpAndSettle();
-    // The request service's own screen of the title.
     expect(find.text('Wishes item 3 null'), findsOneWidget);
     search.app.services.navigator.router!.pop();
     await tester.pumpAndSettle();
@@ -546,7 +534,6 @@ void main() {
     await settle(tester);
 
     expect(find.byType(Image), findsNothing);
-    // The cache of the first picture has a timer.
     await tester.pump(const Duration(seconds: 11));
     await search.stop(tester);
   });
@@ -575,7 +562,6 @@ void main() {
 
     expect(find.byType(Image), findsNothing);
     expect(find.byIcon(Icons.movie_outlined), findsOneWidget);
-    // The cache of the first picture has a timer.
     await tester.pump(const Duration(seconds: 11));
     await search.stop(tester);
   });
@@ -627,7 +613,6 @@ void main() {
     await settle(tester);
 
     expect(search['Cabin'].terms, ['alien']);
-    // What the old profile still answers is not shown.
     search['Films'].answer([search.movie('Films', 'Alien', 1)]);
     search['Cabin'].answer([search.movie('Cabin', 'Aliens', 2)]);
     await tester.pumpAndSettle();
@@ -668,7 +653,6 @@ void main() {
     search['Films 4K'].fail();
     search['Shows'].fail();
     await tester.pumpAndSettle();
-    // With the keyboard open.
     tester.view.viewInsets = const FakeViewPadding(bottom: 260);
     await tester.pumpAndSettle();
 

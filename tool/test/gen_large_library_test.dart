@@ -5,33 +5,106 @@ import 'package:test/test.dart';
 
 import '../gen_large_library.dart';
 
-// Property names of the upstream schemas, from `openapi.json` of Radarr
-// (src/Radarr.Api.V3) and Sonarr (src/Sonarr.Api.V3). Only those the generator
-// may use are listed.
 const _movieFields = {
-  'id', 'title', 'originalTitle', 'originalLanguage', 'alternateTitles', //
-  'secondaryYearSourceId', 'sortTitle', 'sizeOnDisk', 'status', 'overview',
-  'inCinemas', 'physicalRelease', 'digitalRelease', 'releaseDate', 'images',
-  'year', 'youTubeTrailerId', 'studio', 'path', 'qualityProfileId', 'hasFile',
-  'movieFileId', 'monitored', 'minimumAvailability', 'isAvailable',
-  'folderName', 'runtime', 'cleanTitle', 'imdbId', 'tmdbId', 'titleSlug',
-  'rootFolderPath', 'certification', 'genres', 'keywords', 'tags', 'added',
-  'ratings', 'popularity', 'movieFile', 'statistics',
+  'id',
+  'title',
+  'originalTitle',
+  'originalLanguage',
+  'alternateTitles',
+  'secondaryYearSourceId',
+  'sortTitle',
+  'sizeOnDisk',
+  'status',
+  'overview',
+  'inCinemas',
+  'physicalRelease',
+  'digitalRelease',
+  'releaseDate',
+  'images',
+  'year',
+  'youTubeTrailerId',
+  'studio',
+  'path',
+  'qualityProfileId',
+  'hasFile',
+  'movieFileId',
+  'monitored',
+  'minimumAvailability',
+  'isAvailable',
+  'folderName',
+  'runtime',
+  'cleanTitle',
+  'imdbId',
+  'tmdbId',
+  'titleSlug',
+  'rootFolderPath',
+  'certification',
+  'genres',
+  'keywords',
+  'tags',
+  'added',
+  'ratings',
+  'popularity',
+  'movieFile',
+  'statistics',
 };
 const _seriesFields = {
-  'id', 'title', 'alternateTitles', 'sortTitle', 'status', 'ended', //
-  'overview', 'nextAiring', 'previousAiring', 'network', 'airTime', 'images',
-  'originalLanguage', 'seasons', 'year', 'path', 'qualityProfileId',
-  'seasonFolder', 'monitored', 'monitorNewItems', 'useSceneNumbering',
-  'runtime', 'tvdbId', 'tvRageId', 'tvMazeId', 'tmdbId', 'firstAired',
-  'lastAired', 'seriesType', 'cleanTitle', 'imdbId', 'titleSlug',
-  'rootFolderPath', 'certification', 'genres', 'tags', 'added', 'ratings',
+  'id',
+  'title',
+  'alternateTitles',
+  'sortTitle',
+  'status',
+  'ended',
+  'overview',
+  'nextAiring',
+  'previousAiring',
+  'network',
+  'airTime',
+  'images',
+  'originalLanguage',
+  'seasons',
+  'year',
+  'path',
+  'qualityProfileId',
+  'seasonFolder',
+  'monitored',
+  'monitorNewItems',
+  'useSceneNumbering',
+  'runtime',
+  'tvdbId',
+  'tvRageId',
+  'tvMazeId',
+  'tmdbId',
+  'firstAired',
+  'lastAired',
+  'seriesType',
+  'cleanTitle',
+  'imdbId',
+  'titleSlug',
+  'rootFolderPath',
+  'certification',
+  'genres',
+  'tags',
+  'added',
+  'ratings',
   'statistics',
 };
 const _episodeFields = {
-  'id', 'seriesId', 'tvdbId', 'episodeFileId', 'seasonNumber', //
-  'episodeNumber', 'absoluteEpisodeNumber', 'title', 'airDate', 'airDateUtc',
-  'runtime', 'overview', 'hasFile', 'monitored', 'unverifiedSceneNumbering',
+  'id',
+  'seriesId',
+  'tvdbId',
+  'episodeFileId',
+  'seasonNumber',
+  'episodeNumber',
+  'absoluteEpisodeNumber',
+  'title',
+  'airDate',
+  'airDateUtc',
+  'runtime',
+  'overview',
+  'hasFile',
+  'monitored',
+  'unverifiedSceneNumbering',
 };
 
 void main() {
@@ -111,7 +184,6 @@ void main() {
       expect(statistics['episodeFileCount'], files);
       expect(statistics['seasonCount'], seasons.length);
 
-      // Episodes are in air order. Dates before 2027 count as past.
       List<Object?> airDates(Iterable<Map<String, Object>> from) => [
         for (final e in from) e['airDateUtc'],
       ];
@@ -168,7 +240,6 @@ void main() {
   });
 
   test('gives pinned values, so a change of data is noticed', () {
-    // Same numbers on any machine and SDK; update them only on purpose.
     expect(
       [movies.first['title'], movies.first['added']],
       ['Jagged Anchor (Fake 00001)', '2025-07-16T17:40:00Z'],

@@ -1,4 +1,3 @@
-/// How the test went, above the buttons of the form.
 library;
 
 import 'package:core/core.dart';
@@ -18,10 +17,8 @@ class TestResult extends StatelessWidget {
 
   final TestStatus status;
 
-  /// The name of the service that was expected.
   final String service;
 
-  /// Shows the certificate of a failed test.
   final VoidCallback? onReviewCertificate;
 
   @override
@@ -76,7 +73,6 @@ class TestResult extends StatelessWidget {
   }
 }
 
-/// An icon, so that the outcome does not rest on colour, and text.
 class _Panel extends StatelessWidget {
   const _Panel({
     required this.icon,

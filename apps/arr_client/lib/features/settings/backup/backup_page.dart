@@ -1,10 +1,8 @@
-/// The frame of the export and import screens.
 library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
-/// A scrolling page with the screen margin, no wider than a column of text.
 class BackupPage extends StatelessWidget {
   const BackupPage({required this.title, required this.children, super.key});
 
@@ -33,7 +31,6 @@ class BackupPage extends StatelessWidget {
   );
 }
 
-/// Progress of something that takes a moment, with what it is.
 class BackupProgress extends StatelessWidget {
   const BackupProgress(this.message, {super.key});
 

@@ -8,14 +8,6 @@ import 'notice_wording.dart';
 import 'notification_target.dart';
 import 'periodic_check.dart';
 
-/// The notifications of the running app: the permission, the subscriptions
-/// through [engine], what a tap opens, and what the engine and the scheduler
-/// have to be told of changes. The app has one.
-///
-/// The background check is scheduled while [NotificationEngine.watchAnyToCheck]
-/// says there is something to check, also at every launch, as the system may
-/// have dropped it. An instance that comes into use, by a switch of profile or
-/// by being enabled, starts from its current state.
 final class NotificationService {
   NotificationService({
     required this._device,
@@ -30,22 +22,18 @@ final class NotificationService {
   final InstanceRegistry _registry;
   final Logger _log;
 
-  /// What subscribing and unsubscribing go through.
   final NotificationEngine engine;
 
   StreamSubscription<ProfileScope?>? _scopes;
   StreamSubscription<bool>? _any;
 
-  /// The scope last seen; a switch has none in between.
   ProfileScope? _seen;
 
-  /// One change of the schedule at a time, so that the last one holds.
   Future<void> _scheduling = Future.value();
 
   void Function(String location)? _open;
   var _launchRead = false;
 
-  /// Follows later changes. Call once, after the registry has started.
   void start() {
     _seen = _registry.scope;
     _scopes = _registry.changes.listen(_onScope);
@@ -56,19 +44,12 @@ final class NotificationService {
     );
   }
 
-  /// Whether the user lets the app show notifications.
   Future<bool> allowed() => _device.allowed();
 
-  /// Asks for that, which only a subscription should lead to: they are off until
-  /// then.
   Future<bool> requestPermission() => _device.requestPermission();
 
-  /// The system's notification settings of the app.
   Future<void> openSettings() => _device.openSettings();
 
-  /// Tells [open] the location of every notification tapped from now on, and of
-  /// the one that started the app. Also makes the channels, so that the
-  /// system's settings list them.
   Future<void> openTaps(void Function(String location) open) async {
     _open = open;
     try {
@@ -84,7 +65,6 @@ final class NotificationService {
     }
   }
 
-  /// Opens nothing more.
   void closeTaps() => _open = null;
 
   Future<void> close() async {
@@ -102,7 +82,6 @@ final class NotificationService {
     if (scope == null) return;
     final before = _seen;
     _seen = scope;
-    // The first scope of a launch goes on from where the last one was.
     if (before == null) return;
     final same = before.profileId == scope.profileId;
     final fresh = [
@@ -132,7 +111,6 @@ final class NotificationService {
     }
   }
 
-  // The type only: the text of an error may quote an address or a secret.
   void _warn(String message, Object error) =>
       _log.log(LogLevel.warning, '$message (${error.runtimeType})');
 }

@@ -1,6 +1,3 @@
-# HTTPS with a self-signed certificate in front of the services. The nginx image fills in the
-# ${...} values. Upstreams are variables so that nginx starts, and keeps serving the others, when a
-# service is stopped (it answers 502 for that one).
 resolver ${NGINX_LOCAL_RESOLVERS} valid=5s;
 
 server {
@@ -15,7 +12,6 @@ server {
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto https;
 
-    # Sub-paths: the prefix is removed before the request is forwarded.
     location /sonarr/ {
         set $upstream http://sonarr:8989;
         rewrite ^/sonarr(/.*)$ $1 break;
@@ -54,7 +50,6 @@ server {
     location /qbittorrent/ {
         set $upstream http://qbittorrent:${QBITTORRENT_PORT};
         rewrite ^/qbittorrent(/.*)$ $1 break;
-        # qBittorrent checks the port in Host against its own.
         proxy_set_header Host localhost:${QBITTORRENT_PORT};
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_pass $upstream;

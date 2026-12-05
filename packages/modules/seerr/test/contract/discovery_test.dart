@@ -1,6 +1,3 @@
-// Browsing, searching and titles against recorded answers (spec story 9,
-// scenario 2; data-model DiscoveryTitle).
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -22,7 +19,6 @@ const _lists = {
 
 const _film = DiscoveryRef(mediaType: DiscoveryMediaType.movie, tmdbId: 10331);
 
-/// The movies and series of a recorded page.
 List<Map<String, Object?>> _titles(
   String name, [
   Product product = Product.seerr,
@@ -98,8 +94,6 @@ void main() {
   });
 
   group('search', () {
-    // A search and the trending list also name people and collections
-    // (server/models/Search.ts). These two are made up.
     test('keeps movies and series only', () async {
       final http = FakeSeerr()
         ..set(
@@ -155,8 +149,6 @@ void main() {
       });
     }
 
-    // The client encodes it; a term encoded here would be encoded twice. What
-    // goes over the wire is checked in session_test.dart.
     test('hands the term to the client as typed', () async {
       const term = "a+b & c=d !'()* #1? 100% /é:";
       final http = FakeSeerr()..set('GET api/v1/search', ok(fixture('search')));
@@ -217,7 +209,6 @@ void main() {
       expect(found.requestStatus4k, isNull);
     });
 
-    // Only a title's own page carries its requests.
     for (final product in Product.values) {
       test('of a requested movie on ${product.label}', () async {
         final found = await movie(
@@ -248,12 +239,10 @@ void main() {
       expect(found.mediaType, DiscoveryMediaType.series);
       expect(found.title, wire['name']);
       expect(found.year, _year(wire['firstAirDate']));
-      // Matches the series against library search results.
       expect(found.tvdbId, 75760);
       expect(found.requestStatus, RequestStatus.pending);
     });
 
-    // A failed 4K request leaves the standard variant untouched.
     test('keeps the variants apart', () async {
       final found = await movie(server('movie/653', 'movie_4k'), 653);
 
@@ -275,7 +264,6 @@ void main() {
             ...wire,
             'mediaInfo': {
               ...media,
-              // In no particular order.
               'requests': [
                 {...request, 'id': 31, 'status': 1},
                 {...request, 'id': 30, 'status': 3},
@@ -302,17 +290,15 @@ void main() {
     });
   });
 
-  // The same numbers from 6 on mean different things (data-model
-  // DiscoveryTitle).
   group('availability numbers', () {
     const unknown = Availability.unknown;
     const common = [
-      unknown, // 0
-      unknown, // 1
+      unknown,
+      unknown,
       Availability.pending,
       Availability.processing,
       Availability.partial,
-      Availability.available, // 5
+      Availability.available,
     ];
     const blocklisted = Availability.blocklisted;
     const deleted = Availability.deleted;
@@ -321,9 +307,7 @@ void main() {
       (Product.seerr, '3.5.2'): current,
       (Product.seerr, '3.0.0'): current,
       (Product.jellyseerr, '2.7.3'): current,
-      // 7 does not exist yet.
       (Product.jellyseerr, '2.0.0'): [...common, blocklisted],
-      // Overseerr has no blocklist.
       (Product.overseerr, '1.35.0'): [...common, deleted, unknown, unknown],
       (Product.overseerr, '1.34.0'): [...common, unknown, unknown],
     };
@@ -369,7 +353,6 @@ void main() {
       });
     }
 
-    // A deleted title can be asked for again; a blocklisted one cannot.
     test('leaves a title Overseerr deleted requestable', () async {
       final wire = recorded('movie_requested', Product.overseerr);
       final http = FakeSeerr(product: Product.overseerr)

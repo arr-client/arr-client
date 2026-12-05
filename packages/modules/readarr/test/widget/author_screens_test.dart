@@ -1,6 +1,3 @@
-// The author and book screens (T121): what they show, over the module's own
-// adapters and the recorded server.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,10 +7,8 @@ import 'support.dart';
 
 const _author = 'The Author';
 
-/// The file of book 8.
 const filePath = '/redacted/40.epub';
 
-/// A server whose author and books have names to tell them apart.
 FakeReadarr named() {
   final server = FakeReadarr();
   byId(server.authors, 1)['authorName'] = _author;
@@ -29,7 +24,6 @@ FakeReadarr named() {
   }
   server.books.removeWhere((book) => !const {8, 9, 10}.contains(book['id']));
   final editions = server.editions[8]!;
-  // The monitored one last, as the server may list it.
   server.editions[8] = [
     {...editions[1], 'title': 'Hardback'},
     {...editions[0], 'title': 'Digital', 'format': 'Kindle Edition'},
@@ -83,7 +77,7 @@ void main() {
     _tall(tester);
     await screens.open(tester, _route(screens, authorRef(1)));
 
-    expect(find.text(_author), findsNWidgets(2)); // App bar and header.
+    expect(find.text(_author), findsNWidgets(2));
     expect(find.text('Monitored'), findsOneWidget);
     expect(screens.slots.map((slot) => (slot.name, slot.item)).toSet(), {
       (DetailSlotName.downloadProgress, authorRef(1)),
@@ -124,7 +118,6 @@ void main() {
     expect(find.textContaining('Kindle Edition'), findsOneWidget);
     expect(find.textContaining('188 pages'), findsOneWidget);
     expect(find.text('ISBN 9780543895141'), findsOneWidget);
-    // The author screen beneath builds its own again.
     expect(
       {
         for (final slot in screens.slots)
@@ -158,7 +151,6 @@ void main() {
 
     expect(find.textContaining('Saved data from'), findsOneWidget);
     expect(find.text('Digital'), findsOneWidget);
-    // Files are not saved.
     expect(find.text('Retry files'), findsOneWidget);
     expect(find.byTooltip('Delete the file 40.epub'), findsNothing);
     expect(
@@ -258,7 +250,6 @@ void main() {
     _tall(tester);
     await screens.open(tester, _route(screens, bookRef(8)));
 
-    // As another screen's read does.
     await screens.harness.cache.remove(MediaKind.author, 1);
     await tester.pumpAndSettle();
 
@@ -294,7 +285,6 @@ void main() {
       _route(screens, bookRef(8)),
     ]) {
       await screens.open(tester, route, textScale: 2);
-      // Everything is laid out on the way down: an overflow fails the test.
       final scrollable = find.byType(Scrollable).last;
       for (var page = 0; page < 30; page++) {
         await tester.drag(scrollable, const Offset(0, -400));

@@ -9,8 +9,6 @@ import 'change_instance.dart';
 
 typedef _Problem = String Function(AppLocalizations strings);
 
-/// Asks for a new name of [instance] and saves it. Stays open, saying why, while
-/// the name is refused.
 Future<void> showRenameInstanceDialog(
   BuildContext context,
   WidgetRef ref,
@@ -54,7 +52,6 @@ class _RenameDialog extends StatefulWidget {
 
   final String name;
 
-  /// Null once the name is saved, and otherwise why it was not.
   final Future<_Problem?> Function(String name) save;
 
   @override
@@ -83,7 +80,6 @@ class _RenameDialogState extends State<_RenameDialog> {
     if (name == widget.name) return Navigator.pop(context);
     setState(() => _saving = true);
     final problem = await widget.save(name);
-    // Cancelled meanwhile.
     if (!mounted || !(ModalRoute.isCurrentOf(context) ?? false)) return;
     if (problem == null) return Navigator.pop(context);
     setState(() {
@@ -107,7 +103,6 @@ class _RenameDialogState extends State<_RenameDialog> {
           errorText: _problem?.call(strings),
           errorMaxLines: 3,
         ),
-        // Without this the keyboard closes while the name may be refused.
         onEditingComplete: _submit,
       ),
       actions: [

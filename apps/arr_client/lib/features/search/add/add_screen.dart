@@ -1,4 +1,3 @@
-/// What a search result is, before it is added (spec story 3).
 library;
 
 import 'dart:async';
@@ -17,7 +16,6 @@ import 'add_sheet.dart';
 import 'add_state.dart';
 import 'open_item.dart';
 
-/// The title's details, the instances that have it and the way to add it.
 class AddScreen extends ConsumerWidget {
   const AddScreen({required this.request, super.key});
 
@@ -31,7 +29,6 @@ class AddScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final candidate = request.candidate;
     final scope = ref.watch(scopeProvider);
-    // Watched here, so that what the sheet learns lasts as long as the screen.
     final state = ref.watch(addProvider(request));
     final artwork = switch (request.artworkInstanceId) {
       final id? => scope?.instance(id)?.context.artwork,
@@ -39,21 +36,16 @@ class AddScreen extends ConsumerWidget {
     };
     final targets = addTargets(scope, candidate.kind);
 
-    // What has the title, as the search found it and as asked since.
     final held = <(ActiveInstance, ItemRef)>[
       for (final active in scope?.instances ?? const <ActiveInstance>[])
         if (switch (state.targets[active.instance.id]) {
               TargetHeld(:final ref) => ref,
-              // Asked since, and not there.
               TargetReady() => null,
               _ => heldRef(candidate, active.instance.id),
             }
             case final item?)
           (active, item),
     ];
-    // Adding is refused only where the instance has just said that it has the
-    // title, or has yet to answer about what the search said. One that cannot
-    // be asked is left to the sheet, which says so.
     final canTake = targets.any((target) {
       final id = target.$1.instance.id;
       return switch (state.targets[id]) {
@@ -77,8 +69,6 @@ class AddScreen extends ConsumerWidget {
                 semanticsLabel: UiLocalizations.of(context).loading,
               ),
             )
-          // Without the button below, the end of the page would otherwise lie
-          // behind the system's navigation bar.
           : SafeArea(
               child: LayoutBuilder(
                 builder: (context, constraints) => ListView(
@@ -110,7 +100,6 @@ class AddScreen extends ConsumerWidget {
                               ),
                               if (candidate.parentTitle case final parent?)
                                 Text(parent, style: quiet),
-                              // A year is a name, not a quantity: no grouping.
                               if (candidate.year case final year?)
                                 Text('$year', style: quiet),
                             ],
@@ -166,13 +155,11 @@ class AddScreen extends ConsumerWidget {
   }
 }
 
-/// One instance that has the title, with the way to it.
 class _Holder extends StatelessWidget {
   const _Holder({required this.name, required this.location});
 
   final String name;
 
-  /// Null where there is nowhere to go.
   final String? location;
 
   @override

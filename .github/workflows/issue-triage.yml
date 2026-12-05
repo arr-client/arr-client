@@ -14,7 +14,6 @@ jobs:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
           script: |
-            // Issue text is untrusted: it is only compared against a fixed table.
             const services = new Map(Object.entries({
               'Sonarr': 'sonarr', 'Radarr': 'radarr', 'Lidarr': 'lidarr',
               'Readarr / Bookshelf': 'readarr', 'Prowlarr': 'prowlarr', 'Bazarr': 'bazarr',
@@ -22,7 +21,6 @@ jobs:
             }));
             const match = (context.payload.issue.body || '').match(/^### Service[ \t]*\r?\n\s*(.+)/m);
             const key = match && services.get(match[1].trim());
-            // Only issue forms have a Service field; leave hand-applied labels on other issues.
             if (!match) return;
             const target = { ...context.repo, issue_number: context.issue.number };
             for (const { name } of context.payload.issue.labels) {

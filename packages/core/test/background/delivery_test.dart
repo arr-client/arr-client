@@ -1,6 +1,3 @@
-/// Baselines, unreachable servers, summaries, profiles and what is stored with
-/// an instance (spec story 12, data-model.md NotificationSubscription and
-/// EventMarker).
 library;
 
 import 'package:core/core.dart';
@@ -14,8 +11,6 @@ import 'support.dart';
 const _imported = NotificationEventType.imported;
 const _health = NotificationEventType.healthIssue;
 
-/// Once [armed], fails every read of the preferences made after a marker has
-/// been written, as a database another connection keeps locked would.
 class _LockedAfterMarking extends QueryInterceptor {
   var armed = false;
   var _marked = false;
@@ -64,7 +59,6 @@ void main() {
 
   var downloads = 0;
 
-  /// One of each condition, and an event of each kind.
   void happen(String tag) {
     server
       ..imported('import $tag')
@@ -219,7 +213,6 @@ void main() {
       expect(await check(), unorderedEquals(noticesOf('new')));
     });
 
-    // As after an import of a backup, which stores no markers.
     test('is taken for a stored subscription without a marker', () async {
       happen('old');
       await world.database
@@ -394,8 +387,6 @@ void main() {
     expect(described(notices), ['imported One']);
   });
 
-  // data-model.md: only instances of the active profile are checked, so only
-  // they give the scheduler a reason to run.
   test('says whether there is anything to check, as that changes', () async {
     final seen = <bool>[];
     final watch = world.engine.watchAnyToCheck().listen(seen.add);
@@ -424,7 +415,6 @@ void main() {
     await becomes(true);
     await world.profiles.deleteInstance(id);
     await becomes(false);
-    // Each answer is a change.
     expect(seen, [for (var i = 0; i < seen.length; i++) i.isOdd]);
   });
 
@@ -575,7 +565,6 @@ void main() {
       server.reads.clear();
       await start();
       final second = world.check();
-      // Both have read the marker before either has an answer.
       while (server.reads.length < 2) {
         await pumpEventQueue();
       }
@@ -597,7 +586,6 @@ void main() {
       );
     });
 
-    // As the app does from its own isolate, which this check does not hear of.
     test('a switch saved by another isolate drops what it finds', () async {
       final away = await world.profile('Away');
       await start();

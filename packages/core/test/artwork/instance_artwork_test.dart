@@ -1,4 +1,3 @@
-/// An instance's own artwork goes through its client (research R10).
 library;
 
 import 'package:core/core.dart';
@@ -102,7 +101,6 @@ void main() {
       ),
     );
 
-    // Answered `{}`, which is no picture.
     await expectLater(
       widthOf(loader.image(instanceImage('poster'))),
       throwsA(anything),
@@ -125,7 +123,6 @@ void main() {
         settingsFor(server.url(), certPin: certificate.sha256),
       );
 
-      // Answered `{}`, which is no picture.
       await expectLater(
         widthOf(loader.image(instanceImage('poster'))),
         throwsA(anything),
@@ -136,7 +133,6 @@ void main() {
   }
 
   test('is read from a server with the pinned certificate', () async {
-    // A body of ASCII, as the server writes its answer as latin-1.
     final server = await TlsServer.start(
       TestCertificate.selfSigned.serverContext(),
     );
@@ -144,7 +140,6 @@ void main() {
       settingsFor(server.url(), certPin: TestCertificate.selfSigned.sha256),
     );
 
-    // Answered `{}`, which is no picture.
     await expectLater(
       widthOf(loader.image(instanceImage('poster'))),
       throwsA(anything),

@@ -15,19 +15,15 @@ import 'sonarr_actions_controller.dart';
 import 'sonarr_controllers.dart';
 import 'sonarr_sources.dart';
 
-/// An episode, its file and what happened to it.
 class EpisodeScreen extends ConsumerWidget {
-  /// Creates an [EpisodeScreen] of the episode [episodeId].
   const EpisodeScreen({
     required this.sources,
     required this.episodeId,
     super.key,
   });
 
-  /// The instance's.
   final SonarrSources sources;
 
-  /// The episode.
   final int episodeId;
 
   @override
@@ -92,7 +88,6 @@ class _EpisodeBody extends ConsumerWidget {
       sonarrActionsProvider((sources, target))
           .select((state) => state.deletingFile),
     );
-    // The screen's own context, which outlives the rows of the list.
     final screen = context;
 
     return DetailScroll(
@@ -125,7 +120,6 @@ class _EpisodeBody extends ConsumerWidget {
               ),
             ),
             Text(episodeLabel(context, strings, episode)),
-            // A daily episode's day is in its label, as the network has it.
             if (episode.airDateUtc case final aired?
                 when episode.seriesType != SeriesType.daily ||
                     episode.airDay == null)
@@ -185,7 +179,6 @@ class _EpisodeBody extends ConsumerWidget {
                 ),
                 icon: const Icon(Icons.delete_outline),
                 label: Text(strings.deleteFile),
-                // Only a file the instance has just listed can be deleted.
                 onPressed: isStale || deleting
                     ? null
                     : () => unawaited(

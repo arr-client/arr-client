@@ -16,19 +16,15 @@ import 'sonarr_actions.dart';
 import 'sonarr_controllers.dart';
 import 'sonarr_sources.dart';
 
-/// A series: what it is, how far each season is, and what happened to it.
 class SeriesDetailScreen extends ConsumerWidget {
-  /// Creates a [SeriesDetailScreen] of the series [seriesId].
   const SeriesDetailScreen({
     required this.sources,
     required this.seriesId,
     super.key,
   });
 
-  /// The instance's.
   final SonarrSources sources;
 
-  /// The series.
   final int seriesId;
 
   @override
@@ -36,8 +32,6 @@ class SeriesDetailScreen extends ConsumerWidget {
     final item = sources.series(seriesId);
     final key = (sources, item);
     final state = ref.watch(seriesProvider(key));
-    // Read from here, so that the seasons open at once and their episodes are
-    // saved for offline use.
     ref.listen(episodesProvider(key), (_, _) {});
     Future<void> refresh() async {
       DetailSlotScope.refresh(context, item);
@@ -59,7 +53,6 @@ class SeriesDetailScreen extends ConsumerWidget {
           ViewLoading() || ViewError() => '',
         },
         onRefresh: refresh,
-        // Not for a series that is not there.
         menu: switch (state) {
           ViewData(:final staleness) when staleness?.failure is! NotFound =>
             SeriesMenu(
@@ -105,7 +98,6 @@ class _SeriesBody extends ConsumerWidget {
       },
       ViewLoading() || ViewError() => const <ItemRef, Episode>{},
     };
-    // As the server's own pages list them: the newest first, specials last.
     final seasons = [...series.seasons]
       ..sort((a, b) => b.number.compareTo(a.number));
     final overview = series.overview;
@@ -163,7 +155,6 @@ class _SeriesBody extends ConsumerWidget {
     );
   }
 
-  /// What the server gives; the rest is left out.
   List<(String, String)> _facts(
     SonarrLocalizations strings,
     List<ServerOption> options,
@@ -186,7 +177,6 @@ class _SeriesBody extends ConsumerWidget {
     String score(Rating rating) {
       final value = oneDecimal.format(rating.value);
       return [
-        // Sonarr does not say whose score it is.
         if (rating.source.isEmpty)
           value
         else
@@ -214,8 +204,6 @@ class _SeriesBody extends ConsumerWidget {
   }
 }
 
-/// The artwork, title and where the series stands. Monitoring is shown by its
-/// switch.
 class _Header extends StatelessWidget {
   const _Header({required this.sources, required this.series});
 
@@ -264,7 +252,6 @@ class _Header extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        // Beside the poster there must be room for the words.
         final beside =
             width - 128 >= MediaQuery.textScalerOf(context).scale(160);
         return Column(

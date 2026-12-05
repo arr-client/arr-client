@@ -9,15 +9,9 @@ import '../routes.dart';
 import 'records.dart';
 import 'server.dart';
 
-/// How many requests or issues a page holds.
 const _pageSize = 20;
 
-/// The requests and issues of one instance of Seerr, Overseerr or Jellyseerr.
-///
-/// What the identity may do is in [session]; the server decides again with each
-/// change.
 final class SeerrRequestAdapter implements RequestProvider {
-  /// The adapters of one connection share [sends].
   SeerrRequestAdapter(
     InstanceContext context, {
     StreamController<RequestSend>? sends,
@@ -34,7 +28,6 @@ final class SeerrRequestAdapter implements RequestProvider {
   @override
   Stream<RequestSend> get sends => _sends.stream;
 
-  /// The quota is left out if it cannot be read.
   @override
   ServiceResult<SessionUser> session() async {
     final me = await readRecord(
@@ -47,7 +40,6 @@ final class SeerrRequestAdapter implements RequestProvider {
       case Err(:final error):
         return Err(error);
       case Ok(value: (:final user, :final bits)):
-        // Says whether there is a 4K server at all.
         final Map<String, Object?> settings;
         switch (await _api.readObject('settings/public')) {
           case Err(:final error):
@@ -89,7 +81,6 @@ final class SeerrRequestAdapter implements RequestProvider {
         Quota(movies: _usage(object['movie']), series: _usage(object['tv'])),
   );
 
-  // Unlimited is a missing or zero limit.
   static QuotaUsage _usage(Object? value) {
     final usage = asObject(value);
     final limit = usage['limit'];
@@ -101,9 +92,6 @@ final class SeerrRequestAdapter implements RequestProvider {
     );
   }
 
-  /// A series needs at least one season: without any, nothing is sent and the
-  /// result is [Validation]. Why the server refused, such as a used up quota,
-  /// is in the messages of a [Validation] too.
   @override
   ServiceResult<MediaRequest> request(
     DiscoveryTitle title, {
@@ -132,7 +120,6 @@ final class SeerrRequestAdapter implements RequestProvider {
       'request',
       body: {
         'mediaType': wireName(title.mediaType),
-        // The TMDB id, whatever the name says.
         'mediaId': title.tmdbId,
         'is4k': is4k,
         if (isSeries) 'seasons': seasons,
@@ -147,7 +134,6 @@ final class SeerrRequestAdapter implements RequestProvider {
               : error.failure,
         );
       case Ok(:final value):
-        // A success status that made nothing: no season was left to request.
         if (value.statusCode == 202) {
           return Err(Validation([?_messageOf(value)]));
         }
@@ -161,7 +147,6 @@ final class SeerrRequestAdapter implements RequestProvider {
     return message is String ? message : null;
   }
 
-  /// With [ownOnly], who is signed in is read first.
   @override
   ServiceResult<ResultPage<MediaRequest>> list({
     int page = 1,
@@ -216,13 +201,10 @@ final class SeerrRequestAdapter implements RequestProvider {
   ServiceResult<void> retry(int requestId) =>
       _change(HttpMethod.post, 'request/$requestId/retry');
 
-  /// The server refuses what the identity may not delete; whom to offer it is
-  /// [MediaRequest.canBeDeletedBy].
   @override
   ServiceResult<void> delete(int requestId) =>
       _change(HttpMethod.delete, 'request/$requestId');
 
-  /// A write whose answer is of no interest.
   ServiceResult<void> _change(
     HttpMethod method,
     String path, {
@@ -232,8 +214,6 @@ final class SeerrRequestAdapter implements RequestProvider {
     Ok() => const Ok(null),
   };
 
-  /// Each title is read for its name; where that fails, the issue has an empty
-  /// one. Comments come with [issueDetail] only.
   @override
   ServiceResult<ResultPage<Issue>> issues({int page = 1}) async {
     final answer = await readRecord(
@@ -248,7 +228,6 @@ final class SeerrRequestAdapter implements RequestProvider {
       ),
       query: {
         ..._paging(page),
-        // Resolved ones too.
         'filter': ['all'],
       },
     );
@@ -256,7 +235,6 @@ final class SeerrRequestAdapter implements RequestProvider {
       case Err(:final error):
         return Err(error);
       case Ok(value: (:final results, :final hasMore)):
-        // Each title once, all together.
         final refs = {for (final issue in results) issue.ref}.toList();
         final names = Map.fromIterables(
           refs,
@@ -305,8 +283,6 @@ final class SeerrRequestAdapter implements RequestProvider {
     }
   }
 
-  /// Without a [DiscoveryTitle.mediaId] or a message, nothing is sent and the
-  /// result is [Validation].
   @override
   ServiceResult<Issue> reportIssue(
     DiscoveryTitle title,
@@ -328,7 +304,6 @@ final class SeerrRequestAdapter implements RequestProvider {
           IssueType.other => 4,
         },
         'message': message,
-        // The server's media record, not the TMDB id.
         'mediaId': mediaId,
       },
     );
@@ -341,7 +316,6 @@ final class SeerrRequestAdapter implements RequestProvider {
     };
   }
 
-  /// A blank [message] sends nothing and fails with [Validation].
   @override
   ServiceResult<void> comment(int issueId, String message) async {
     if (message.trim().isEmpty) return const Err(Validation([]));
@@ -352,7 +326,6 @@ final class SeerrRequestAdapter implements RequestProvider {
     );
   }
 
-  /// [IssueStatus.unknown] cannot be set.
   @override
   ServiceResult<void> setIssueStatus(int issueId, IssueStatus status) async {
     final segment = switch (status) {

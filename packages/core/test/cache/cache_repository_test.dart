@@ -227,7 +227,6 @@ void main() {
         (await cache.read(MediaKind.episode, parentRemoteId: 20))!.fetchedAt,
         _first,
       );
-      // One parent is not everything.
       expect(await cache.read(MediaKind.episode), isNull);
       expect(await cache.read(MediaKind.episode, parentRemoteId: 30), isNull);
     });
@@ -236,7 +235,6 @@ void main() {
       await cache.replace(MediaKind.book, [
         _entry(1, kind: MediaKind.book, parentRemoteId: 10),
       ], parentRemoteId: 10);
-      // An author without books.
       await cache.put(_entry(30, kind: MediaKind.author));
       now = _second;
       await cache.replace(MediaKind.book, [

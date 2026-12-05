@@ -1,5 +1,3 @@
-/// The app's services over a database in memory, with modules that need no
-/// server.
 library;
 
 import 'dart:async';
@@ -24,10 +22,8 @@ import 'fake_library.dart';
 class MemorySecrets implements SecretStore {
   final values = <String, String>{};
 
-  /// A delete under way waits for this.
   Completer<void>? deleting;
 
-  /// What deleting throws, if anything.
   Exception? deleteFailure;
 
   @override
@@ -44,11 +40,9 @@ class MemorySecrets implements SecretStore {
   }
 }
 
-/// Keeps what would have gone to the share sheet.
 class FakeSharer implements TextSharer {
   final shared = <String>[];
 
-  /// What sharing throws, if anything.
   Exception? failure;
 
   @override
@@ -58,27 +52,21 @@ class FakeSharer implements TextSharer {
   }
 }
 
-/// A device whose answers a test gives.
 class FakeDeviceLock implements DeviceLock {
-  /// The words of every authentication asked for.
   final asked = <LockPrompt>[];
 
-  /// What the next authentication answers; null waits for [answer].
   LockAnswer? next;
 
   Completer<LockAnswer>? _asking;
 
-  /// How long the app was away, whenever asked.
   Duration? away = Duration.zero;
 
-  /// Whether the window is protected, as at the start of the app.
   var protected = true;
 
   var uncovered = 0;
   var left = 0;
   var restarted = 0;
 
-  /// The Android version's API level, which app lock needs to be 30 or more.
   var apiLevel = 36;
 
   void answer(LockAnswer answer) => _asking!.complete(answer);
@@ -109,21 +97,15 @@ class FakeDeviceLock implements DeviceLock {
   Future<void> leave() async => left++;
 }
 
-/// Setup files kept in memory instead of where the user puts them.
 class FakeDocuments implements SetupDocuments {
-  /// What was saved, by name.
   final saved = <String, Uint8List>{};
 
-  /// What the user chooses next; null is nothing.
   Uint8List? chosen;
 
-  /// Whether the user chooses a place to save to.
   var accepts = true;
 
-  /// What either throws, if anything.
   Exception? failure;
 
-  /// A save under way waits for this.
   Completer<void>? saving;
 
   @override
@@ -134,7 +116,6 @@ class FakeDocuments implements SetupDocuments {
     return accepts;
   }
 
-  /// An open under way waits for this, as while the user chooses.
   Completer<void>? opening;
 
   @override
@@ -218,7 +199,6 @@ class _Subtitles implements SubtitleProvider {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// A service whose probe always finds [offers].
 class FakeModule implements ServiceModule {
   FakeModule(
     this.id, {
@@ -238,22 +218,16 @@ class FakeModule implements ServiceModule {
   final Set<ServicePermission> permissions;
   final ModuleCategory category;
 
-  /// The library of an instance; without it an empty one.
   final LibraryProvider Function(InstanceContext context)? library;
 
-  /// How a probe goes instead of succeeding.
   ServiceFailure? failure;
 
-  /// Whether a probe finds a version newer than tested.
   var newerThanTested = false;
 
-  /// A probe under way waits for this.
   Completer<void>? gate;
 
-  /// How many probes were started.
   var probes = 0;
 
-  /// What a saved instance of this service was last found to offer.
   ProbeSnapshot get snapshot => ProbeSnapshot(
     product: id,
     version: '1',
@@ -350,7 +324,6 @@ final downloads = FakeModule(
   offers: {CapabilityKind.downloadProgress},
 );
 
-/// A running app without a device.
 class TestApp {
   TestApp._(
     this.services,
@@ -378,7 +351,6 @@ class TestApp {
     DeviceNotifications notifications = const NoNotifications(),
     PeriodicCheck periodicCheck = const NoPeriodicCheck(),
     FakeDeviceLock? deviceLock,
-    // Used by the app instead of [deviceLock].
     DeviceLock? device,
     QueryExecutor? database,
   }) async {
@@ -411,7 +383,6 @@ class TestApp {
         name,
       )) as Ok<Profile, RuleViolation>).value.id;
 
-  /// Saves an instance already probed, in the active profile unless told.
   Future<String> add(
     FakeModule module,
     String name, {
@@ -434,7 +405,6 @@ class TestApp {
     return (added as Ok<Instance, RuleViolation>).value.id;
   }
 
-  /// The app's root widget.
   Widget get widget => ArrClientApp(services: services);
 
   Future<void> pump(WidgetTester tester) async {
@@ -442,7 +412,6 @@ class TestApp {
     await tester.pumpAndSettle();
   }
 
-  /// Takes the app down and stops its services.
   Future<void> stop(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox.shrink());
     var closed = false;
@@ -452,8 +421,6 @@ class TestApp {
   }
 }
 
-/// Runs both the test's clock, on which the database closes its queries, and
-/// the real one: cancelling some streams completes only there.
 Future<void> settle(WidgetTester tester, {bool Function()? until}) async {
   for (var i = 0; i < 20 && !(until?.call() ?? false); i++) {
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));

@@ -1,5 +1,3 @@
-/// The calendar over fake services whose releases and imports the test sets,
-/// on a clock the test sets.
 library;
 
 import 'dart:async';
@@ -19,20 +17,15 @@ import 'package:ui/ui.dart';
 
 import '../../app/support.dart';
 
-/// What one instance's server has.
 class FakeServer {
   final releases = <CalendarEvent>[];
 
-  /// By the local midnight of the day.
   final imports = <DateTime, List<ImportedItem>>{};
 
-  /// Every read fails with this while set.
   ServiceFailure? failure;
 
-  /// Reads wait for this while set.
   Completer<void>? held;
 
-  /// Whether the module has a screen for an item.
   var hasDetails = false;
 
   final ranges = <(DateTime, DateTime)>[];
@@ -81,7 +74,6 @@ class _Details implements LibraryProvider {
   @override
   ModuleRoute detailRoute(ItemRef ref) => server.hasDetails
       ? ModuleRoute(instanceId: instanceId, path: 'items/${ref.remoteId}')
-      // As the real modules until their screens exist.
       : throw UnimplementedError();
 
   @override
@@ -95,7 +87,6 @@ class _CalendarModule extends FakeModule {
         offers: {CapabilityKind.calendar, CapabilityKind.library},
       );
 
-  /// By instance name.
   final servers = <String, FakeServer>{};
 
   @override
@@ -110,17 +101,14 @@ class _CalendarModule extends FakeModule {
   }
 }
 
-/// The calendar of an app with one instance for each of [names].
 class CalendarHarness {
   CalendarHarness._(this.app, this._module, this.ids, this.now);
 
   final TestApp app;
   final _CalendarModule _module;
 
-  /// Instance ids by name.
   final Map<String, String> ids;
 
-  /// What the clock says.
   DateTime now;
 
   FakeServer server(String name) =>
@@ -142,7 +130,6 @@ class CalendarHarness {
     return CalendarHarness._(app, module, ids, now);
   }
 
-  /// A release of [name]'s item [id].
   void release(
     String name,
     String title,
@@ -163,7 +150,6 @@ class CalendarHarness {
     ),
   );
 
-  /// An import of [name] at [at], listed under the local day of [at].
   void imported(String name, String title, DateTime at, {int? id = 1}) {
     final local = at.toLocal();
     (server(name).imports[DateTime(local.year, local.month, local.day)] ??= [])
@@ -185,12 +171,9 @@ class CalendarHarness {
 
   Future<void> pump(
     WidgetTester tester, {
-    // Null opens the view that the profile left the calendar on.
     CalendarTab? tab = CalendarTab.agenda,
     double textScale = 1,
     bool settle = true,
-    // The first day of the week of the locale, 0 for Sunday; the default is
-    // that of English.
     int? firstWeekday,
   }) async {
     final router = GoRouter(
@@ -238,7 +221,6 @@ class CalendarHarness {
         ),
       ),
     );
-    // A progress indicator never settles: then only let the reads answer.
     if (settle) {
       await tester.pumpAndSettle();
     } else {
@@ -251,8 +233,6 @@ class CalendarHarness {
   Future<void> stop(WidgetTester tester) => app.stop(tester);
 }
 
-/// Material's words for English, with another first day of the week, as in
-/// Arabic locales that start on Saturday. A delegate that comes first wins.
 class _FirstWeekday extends LocalizationsDelegate<MaterialLocalizations> {
   const _FirstWeekday(this.index);
 

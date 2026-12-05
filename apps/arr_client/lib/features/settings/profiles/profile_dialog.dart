@@ -6,18 +6,11 @@ import 'package:ui/ui.dart';
 
 import '../../../src/l10n/generated/app_localizations.dart';
 
-/// Saves what the dialog holds. [copyOf] is the id of the profile to copy, or
-/// null.
 typedef SaveProfile = Future<Result<void, RuleViolation>> Function(
   String name,
   String? copyOf,
 );
 
-/// Asks for the name of a profile and saves it with [save]. Stays open, saying
-/// why, while that is refused or fails.
-///
-/// With [sources], it also asks what to start from: nothing, or a copy of one of
-/// them; [copyOf] is chosen at first.
 Future<void> showProfileDialog(
   BuildContext context, {
   required String title,
@@ -40,7 +33,6 @@ Future<void> showProfileDialog(
   ),
 );
 
-/// The choice of an empty profile; no profile has this id.
 const _empty = '';
 
 class _ProfileDialog extends StatefulWidget {
@@ -86,7 +78,6 @@ class _ProfileDialogState extends State<_ProfileDialog> {
   Future<void> _submit() async {
     if (_saving) return;
     final name = _name.text.trim();
-    // A rename to the same name.
     if (widget.name.isNotEmpty && name == widget.name) {
       return Navigator.pop(context);
     }
@@ -105,7 +96,6 @@ class _ProfileDialogState extends State<_ProfileDialog> {
         };
       }
     } catch (error) {
-      // The type only: the text of an error may quote an address or a secret.
       widget.log.log(
         LogLevel.warning,
         'A profile could not be saved (${error.runtimeType})',
@@ -123,7 +113,6 @@ class _ProfileDialogState extends State<_ProfileDialog> {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    // Not left while saving, so that the outcome is always seen.
     return PopScope(
       canPop: !_saving,
       child: AlertDialog(
@@ -142,7 +131,6 @@ class _ProfileDialogState extends State<_ProfileDialog> {
                 errorText: _problem?.call(strings),
                 errorMaxLines: 3,
               ),
-              // Without this the keyboard closes while the name may be refused.
               onEditingComplete: () => unawaited(_submit()),
             ),
             if (widget.sources.isNotEmpty) ...[
@@ -150,7 +138,6 @@ class _ProfileDialogState extends State<_ProfileDialog> {
               DropdownButtonFormField<String>(
                 initialValue: _source,
                 isExpanded: true,
-                // Grows with large text and long names.
                 itemHeight: null,
                 decoration: InputDecoration(
                   labelText: strings.profileStartWith,

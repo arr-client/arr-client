@@ -1,5 +1,3 @@
-// The app changes nothing in a download client (FR-019, FR-031, spec story 7).
-
 import 'package:core/core.dart';
 import 'package:core/testing/allow_list.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,7 +31,6 @@ void main() {
   });
 
   test('refuses everything that changes the client', () {
-    // qBittorrent also takes some of these as a GET with a query.
     final writes = [
       'app/deleteAPIKey',
       'app/rotateAPIKey',
@@ -65,7 +62,6 @@ void main() {
       ],
       _request(HttpMethod.post, 'torrents/info'),
       _request(HttpMethod.delete, 'torrents/info'),
-      // Configuration, which the app does not read either.
       _request(HttpMethod.get, 'app/preferences'),
       _request(
         HttpMethod.get,
@@ -74,7 +70,6 @@ void main() {
           'hashes': ['abc'],
         },
       ),
-      // A password does not go into an address.
       _request(
         HttpMethod.get,
         'auth/login',

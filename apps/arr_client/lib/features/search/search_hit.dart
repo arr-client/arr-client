@@ -1,10 +1,7 @@
-/// One title as the search shows it, and how the answers of several sources are
-/// put together (spec story 3).
 library;
 
 import 'package:core/core.dart';
 
-/// A title found by one or more sources.
 final class SearchHit {
   const SearchHit._({
     required this.kind,
@@ -20,7 +17,6 @@ final class SearchHit {
     required this.discovered,
   });
 
-  /// What a `LookupProvider` of [instanceId] found.
   factory SearchHit.fromLookup(String instanceId, AddCandidate candidate) =>
       SearchHit._(
         kind: candidate.kind,
@@ -36,7 +32,6 @@ final class SearchHit {
         discovered: const {},
       );
 
-  /// What the request service [instanceId] found.
   factory SearchHit.fromDiscovery(String instanceId, DiscoveryTitle found) =>
       SearchHit._(
         kind: switch (found.mediaType) {
@@ -63,19 +58,14 @@ final class SearchHit {
   final String? overview;
   final List<MediaImage> images;
 
-  /// The instance whose loader reads [images]; null without any.
   final String? artworkInstanceId;
 
-  /// One for each instance that has the title.
   final List<ItemRef> existingRefs;
 
-  /// The lookup record of each instance whose search found it.
   final Map<String, JsonObject> sourceByInstance;
 
-  /// What each request service that found it says.
   final Map<String, DiscoveryTitle> discovered;
 
-  /// Whether a library service found it, so that it can be added.
   bool get canAdd => sourceByInstance.isNotEmpty;
 
   AddCandidate get candidate => AddCandidate(
@@ -90,8 +80,6 @@ final class SearchHit {
     sourceByInstance: sourceByInstance,
   );
 
-  /// Whether [other] is the same title by a shared identifier. Titles and years
-  /// are never compared: without a shared identifier two results stay apart.
   bool isSameTitle(SearchHit other) {
     if (kind != other.kind) return false;
     final mine = externalIds;
@@ -99,16 +87,12 @@ final class SearchHit {
     bool shared(Object? a, Object? b) => a != null && a == b;
     return switch (kind) {
       MediaKind.movie => shared(mine.tmdbId, theirs.tmdbId),
-      // TVDB is what a series server knows a series by: two TVDB ids are two
-      // series, whatever else they share.
       MediaKind.series =>
         mine.tvdbId != null && theirs.tvdbId != null
             ? mine.tvdbId == theirs.tvdbId
             : shared(mine.tmdbId, theirs.tmdbId),
       MediaKind.artist ||
       MediaKind.album => shared(mine.musicBrainzId, theirs.musicBrainzId),
-      // A book or author id means something only to the metadata source it came
-      // from, which two servers need not share.
       MediaKind.author ||
       MediaKind.book ||
       MediaKind.episode ||
@@ -116,9 +100,6 @@ final class SearchHit {
     };
   }
 
-  /// This title with what [other] knows of it. What is already shown stays;
-  /// [other] only fills gaps. Artwork an instance serves itself also replaces
-  /// artwork of other hosts only, which the user may have switched off.
   SearchHit mergedWith(SearchHit other) {
     final mine = externalIds;
     final theirs = other.externalIds;
@@ -154,8 +135,6 @@ final class SearchHit {
   }
 }
 
-/// [shown] with [arrived] merged in. No hit of [shown] moves or goes away: one
-/// that matches is updated where it is, and the others follow at the end.
 List<SearchHit> mergeHits(List<SearchHit> shown, Iterable<SearchHit> arrived) {
   final hits = [...shown];
   for (final hit in arrived) {

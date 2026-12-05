@@ -1,12 +1,3 @@
-/// User story 8, "Music and books" (spec.md), in the running app on a device,
-/// against a Lidarr and a Readarr that the test runs on the device itself.
-///
-/// Scenario 4 is "as in stories 4 to 6": the queue, manual import, history and
-/// blocklist; the actions on artists, authors, albums and books; the calendar
-/// and the wanted lists. Each is driven for music and for books.
-///
-/// The services are saved without going through their forms, which
-/// `connect_test.dart` covers.
 library;
 
 import 'package:arr_client/features/library/library_tiles.dart';
@@ -23,11 +14,9 @@ import 'support/harness.dart';
 
 const key = 'zq-key-0123456789';
 
-/// The names the services are saved under, which no tab or button has.
 const musicName = 'Records';
 const booksName = 'Shelf';
 
-/// The English strings of the modules and of what they share.
 late LidarrLocalizations lidarr;
 late ReadarrLocalizations readarr;
 final shared = lookupUiLocalizations(const Locale('en'));
@@ -38,7 +27,6 @@ void main() {
     readarr = await ReadarrLocalizations.delegate.load(const Locale('en'));
   });
 
-  // Scenario 1.
   appTest('browses artists, their albums by type and the tracks with their '
       'files', (app) async {
     final music = FakeCollection.music(apiKey: key);
@@ -71,7 +59,6 @@ void main() {
     ]) {
       await app.reveal(find.text(fact).first);
     }
-    // Each album below the heading of its type.
     for (final (type, album, state) in [
       (lidarr.typeAlbum, 'Cedar Songs', shared.statePartial),
       (lidarr.typeEp, 'Dusk Signals', shared.stateMissing),
@@ -96,7 +83,6 @@ void main() {
     await app.tap(find.text('Cedar Songs'));
     await app.waitFor(find.text('An overview of Cedar Songs.'));
     await app.waitForPoster(find.byType(CustomScrollView).hitTestable());
-    // The type and the day of the release.
     expect(
       find.textContaining('${lidarr.oneAlbum}${lidarr.separator}'),
       findsOneWidget,
@@ -121,7 +107,6 @@ void main() {
     expect(music.writes, isEmpty);
   });
 
-  // Scenario 2.
   appTest('browses authors, books, their series, editions and files', (
     app,
   ) async {
@@ -183,7 +168,6 @@ void main() {
     }
     await app.back();
 
-    // One without a file says so.
     await app.tap(find.text('Distant Shore'));
     await app.waitFor(find.text('An overview of Distant Shore.'));
     expect(find.text(shared.stateMissing), findsOneWidget);
@@ -192,7 +176,6 @@ void main() {
     expect(books.writes, isEmpty);
   });
 
-  // Scenario 3.
   appTest('searches and adds artists, albums, authors and books with the '
       'profiles, folder and monitoring chosen', (app) async {
     final music = FakeCollection.music(apiKey: key);
@@ -227,7 +210,6 @@ void main() {
       );
       await app.tap(parentTab);
 
-      // The first one, with everything changed and a search asked for.
       await app.openAdd('Night Parade');
       final search = find.widgetWithText(SwitchListTile, strings.addSearchNow);
       expect(app.switchValue(search), isFalse);
@@ -263,7 +245,6 @@ void main() {
       );
       await app.back();
 
-      // The next one has the choices of the last, but the search is off again.
       await app.openAdd('Night Signal');
       expect(app.switchValue(search), isFalse);
       for (final choice in [
@@ -282,7 +263,6 @@ void main() {
       );
       await app.back();
 
-      // An album or book, whose artist or author comes with it.
       await app.tap(
         find.widgetWithText(Tab, strings.searchTabCount(tabs.$2, 1)),
       );
@@ -296,7 +276,6 @@ void main() {
         findsOneWidget,
       );
       await app.choose(strings.addMetadataProfile, 'Standard Metadata');
-      // The last add was without a search, which is remembered for these.
       expect(app.switchValue(search), isFalse);
       await app.tap(search);
       if (fake.music) {
@@ -328,7 +307,6 @@ void main() {
     app.expectNoMoreWrites(books);
   });
 
-  // Scenario 4: story 4 without manual import.
   for (final music in [true, false]) {
     final what = music ? 'music' : 'books';
 
@@ -348,7 +326,6 @@ void main() {
       );
       await app.goTo(strings.navActivity);
 
-      // Progress, time, quality, client and state, read again while shown.
       final active = find.widgetWithText(ListTile, 'Active.Download');
       await app.waitFor(active);
       for (final fact in [
@@ -367,7 +344,6 @@ void main() {
       fake.queue.first['sizeleft'] = 500000000;
       await app.waitFor(within(active, find.textContaining('75%')));
 
-      // The reasons in full.
       await app.tap(find.text('Stuck.Download'));
       for (final reason in [
         'No files found are eligible for import in /fake/downloads',
@@ -378,13 +354,11 @@ void main() {
       }
       await app.back();
 
-      // A delayed one, grabbed at once.
       await app.reveal(app.button(strings.queueGrabNow));
       await app.tap(app.button(strings.queueGrabNow));
       await app.expectWrite(fake, 'POST queue/grab/4');
       await app.waitUntilGone(app.button(strings.queueGrabNow));
 
-      // Removed from the client and blocked, with a replacement searched for.
       await app.reveal(find.text('Failing.Download'));
       await app.tap(find.text('Failing.Download'));
       await app.waitFor(
@@ -398,7 +372,6 @@ void main() {
       expect(find.text(strings.queueSearchReplacement), findsNothing);
       await app.tap(find.text(strings.queueBlocklist));
       expect(choice(strings.queueSearchReplacement).value, isTrue);
-      // Nothing is sent before it is confirmed.
       app.expectNoMoreWrites(fake);
       await app.confirm(strings.queueRemoveConfirm(1));
       await app.expectWrite(
@@ -413,8 +386,6 @@ void main() {
       await app.waitFor(find.text(strings.queueEntryGone));
       await app.back();
 
-      // Several at once, with the same choices: now the downloads stay in the
-      // client, and no replacement is searched for.
       await app.reveal(app.button(strings.queueSelect), up: true);
       await app.tap(app.button(strings.queueSelect));
       for (final title in ['Active.Download', 'Delayed.Release']) {
@@ -441,7 +412,6 @@ void main() {
       );
       await app.waitUntilGone(find.text('Active.Download'));
 
-      // The history, newest first.
       await app.openTab(strings.tabHistory);
       final events = [
         ('Cedar.Imported', strings.historyImported),
@@ -478,7 +448,6 @@ void main() {
       await app.confirm(strings.historyMarkFailed);
       await app.expectWrite(fake, 'POST history/failed/2');
 
-      // The history of one album or book.
       await app.goTo(strings.navLibrary);
       await app.openTab(music ? strings.tabMusic : strings.tabBooks);
       await app.tap(app.libraryTile(fake.parentName(1)));
@@ -504,7 +473,6 @@ void main() {
       await app.back();
       await app.back();
 
-      // The blocklist: why, and removal of one and of several.
       await app.goTo(strings.navMore);
       await app.tap(find.widgetWithText(ListTile, strings.moreBlocklist));
       for (final title in ['Blocked.One', 'Blocked.Two', 'Blocked.Three']) {
@@ -557,7 +525,6 @@ void main() {
       await app.tap(find.text('Stuck.Download'));
       await app.tap(app.button(strings.manualImportOpen));
 
-      // Said before anything can be sent.
       await app.waitFor(
         find.text(
           music
@@ -576,7 +543,6 @@ void main() {
         findsNothing,
       );
 
-      // The server's match, with what it would delete.
       await app.reveal(of('matched', find.text(fake.parentName(1))));
       await app.reveal(
         of('matched', find.textContaining(fake.childName(1))).first,
@@ -595,7 +561,6 @@ void main() {
       );
       expectNoLanguages();
 
-      // Another quality, which the server checks.
       await app.reveal(fact('matched', strings.manualImportQuality));
       await app.tap(fact('matched', strings.manualImportQuality));
       await app.tap(find.text(fake.betterQuality));
@@ -608,8 +573,6 @@ void main() {
       await app.waitFor(of('matched', find.text(fake.betterQuality)));
       expectNoLanguages();
 
-      // The one the server rejected, which is given an artist or author and an
-      // album or book.
       await app.reveal(of('unmatched', find.text('Unknown ${fake.parent}')));
       final unmatched = of(
         'unmatched',
@@ -645,7 +608,6 @@ void main() {
       }
       expectNoLanguages();
 
-      // One of three: the others may go with the download.
       final box = find.widgetWithText(CheckboxListTile, 'matched.$extension');
       await app.reveal(box, up: true);
       await app.tap(box);
@@ -722,7 +684,6 @@ void main() {
       });
       final files = sent.body!['files']! as List<Object?>;
       expect(files, hasLength(2));
-      // No language is corrected, asked for or sent.
       for (final file in files.cast<Map<String, Object?>>()) {
         expect(file, isNot(contains('languages')));
       }
@@ -737,7 +698,6 @@ void main() {
       app.expectNoMoreWrites(fake);
     });
 
-    // Scenario 4: story 5.
     appTest('manages $what: monitoring, searches, releases, editing and '
         'deleting', (app) async {
       final fake = music
@@ -764,7 +724,6 @@ void main() {
       await app.tap(app.libraryTile(parent));
       await app.waitFor(find.text('An overview of $parent.'));
 
-      // Monitoring, which returns when the server refuses it.
       final monitor = find.byType(SwitchListTile);
       await app.tap(monitor);
       await app.expectWrite(
@@ -788,11 +747,9 @@ void main() {
         () => !app.switchValue(monitor),
         reason: 'monitoring still off',
       );
-      // A failure stays until closed, and later messages wait behind it.
       await app.tap(find.byTooltip('Close'));
       await app.waitUntilGone(find.textContaining('Not allowed here'));
 
-      // Search, refresh and rescan, followed to their end.
       await app.tap(automatic);
       await app.expectWrite(
         fake,
@@ -833,7 +790,6 @@ void main() {
       );
       await app.waitFor(find.text(shared.taskSucceeded(shared.taskRescan)));
 
-      // Editing keeps what was changed elsewhere meanwhile.
       await app.tap(more);
       await app.tap(find.text(music ? lidarr.editArtist : readarr.editAuthor));
       await app.waitFor(find.text(strings.editTitle(parent)));
@@ -856,7 +812,6 @@ void main() {
       await app.waitFor(find.text(strings.editAccepted(name, parent)));
       await app.waitFor(find.text('Extended Metadata'));
 
-      // A monitoring option.
       await app.tap(more);
       await app.tap(find.text(music ? lidarr.editArtist : readarr.editAuthor));
       await app.choose(
@@ -878,7 +833,6 @@ void main() {
       await app.tap(find.byTooltip('Close'));
       await app.waitUntilGone(find.text(strings.editTitle(parent)));
 
-      // The album or book: monitoring, search and refresh, but no rescan.
       await app.reveal(find.widgetWithText(ListTile, child));
       await app.tap(find.widgetWithText(ListTile, child));
       await app.waitFor(find.text('An overview of $child.'));
@@ -919,7 +873,6 @@ void main() {
         body: {'name': music ? 'RefreshAlbum' : 'RefreshBook', fake.childId: 1},
       );
 
-      // Interactive search: the releases, sorted and filtered.
       await app.tap(
         app.button(
           music ? lidarr.interactiveSearch : readarr.interactiveSearch,
@@ -948,7 +901,6 @@ void main() {
       double top(Finder finder) => app.tester.getTopLeft(finder).dy;
       await app.reveal(good, up: true);
       await app.tap(find.byTooltip(shared.releaseSortTooltip));
-      // The words of the entry take no taps themselves.
       await app.tap(
         find.ancestor(
           of: find.text(shared.releaseSortSize),
@@ -957,7 +909,6 @@ void main() {
           ),
         ),
       );
-      // The largest first.
       await app.waitUntil(
         () => top(poor) < top(good),
         reason: 'the releases by size',
@@ -968,7 +919,6 @@ void main() {
       await app.enterInto(find.byType(TextField), '');
       await app.waitFor(good);
 
-      // A rejected one takes a confirmation that repeats why.
       final grab = within(poor, app.button(shared.releaseGrab));
       await app.reveal(grab);
       await app.tap(grab);
@@ -987,7 +937,6 @@ void main() {
       );
       await app.back();
 
-      // A file of it.
       final deleteFile = music
           ? lidarr.deleteFileOf('Opening')
           : readarr.deleteFileOf('Copper Almanac.epub');
@@ -998,7 +947,6 @@ void main() {
       await app.expectWrite(fake, 'DELETE ${fake.fileResource}/1');
       await app.waitUntilGone(find.byTooltip(deleteFile));
 
-      // Deleting: the item is named and both choices start off.
       bool chosen(String label) => app.tester
           .widget<CheckboxListTile>(
             find.widgetWithText(CheckboxListTile, label),
@@ -1015,7 +963,6 @@ void main() {
         expect(chosen(strings.deleteExclude), isFalse);
       }
 
-      // The files are kept.
       await openDelete(music ? lidarr.deleteAlbum : readarr.deleteBook, child);
       await app.tap(find.text(strings.deleteExclude));
       app.expectNoMoreWrites(fake);
@@ -1025,11 +972,9 @@ void main() {
         'DELETE ${fake.child}/1',
         query: {'deleteFiles': 'false', 'addImportListExclusion': 'true'},
       );
-      // The screen of the deleted item closes by itself, to its parent's.
       await app.waitUntilGone(find.widgetWithText(ListTile, child));
       await app.back();
 
-      // Several artists or authors at once.
       await app.tap(find.byTooltip(strings.selectionStart));
       await app.tap(app.libraryTile(parent));
       await app.tap(app.libraryTile(fake.parentName(2)));
@@ -1058,7 +1003,6 @@ void main() {
         expect(bulk.body!['${fake.parent}Ids'], unorderedEquals([1, 2]));
       }
 
-      // A refusal lists what was not changed, which stays selected.
       fake.refuseNext = 'Nothing may change now';
       await editBoth();
       await app.waitFor(find.text(strings.bulkFailedTitle(2)));
@@ -1095,13 +1039,10 @@ void main() {
     });
   }
 
-  // Scenario 4: story 6.
   appTest('shows music and books in the calendar and what was downloaded, and '
       'searches what is wanted', (app) async {
     final music = FakeCollection.music(apiKey: key);
     final books = FakeCollection.books(apiKey: key);
-    // Beside the import of child 1 a moment ago: one at the first instant of
-    // today, and one in the last second of yesterday.
     final now = DateTime.now();
     final midnight = DateTime(now.year, now.month, now.day);
     for (final fake in [music, books]) {
@@ -1120,7 +1061,6 @@ void main() {
     await app.tap(find.widgetWithText(ListTile, strings.moreCalendar));
     await app.waitFor(album);
     await app.waitFor(book);
-    // One service at a time.
     final filter = find.widgetWithText(FilterChip, booksName);
     await app.tap(filter);
     await app.waitUntilGone(book);
@@ -1133,7 +1073,6 @@ void main() {
     await app.reveal(album);
     await app.reveal(book);
 
-    // What was imported today, newest first, each with its time and quality.
     await app.openTab(strings.calendarTabDownloaded);
     Finder download(FakeCollection fake, int id) =>
         find.widgetWithText(ListTile, fake.fullName(id));
@@ -1160,8 +1099,6 @@ void main() {
 
     await app.waitFor(find.text(strings.calendarDownloadedToday));
     await expectDownloads([1, 2]);
-    // Of both services together, those of a moment ago are above those of
-    // midnight, though the servers give them in the other order.
     double top(FakeCollection fake, int id) =>
         app.tester.getTopLeft(download(fake, id)).dy;
     for (final newer in [music, books]) {
@@ -1170,7 +1107,6 @@ void main() {
       }
     }
 
-    // The day before.
     await app.tap(find.byTooltip(strings.calendarPreviousDay));
     await app.waitFor(find.text(strings.calendarDownloadedYesterday));
     await expectDownloads([3]);
@@ -1178,7 +1114,6 @@ void main() {
     await app.waitFor(find.text(strings.calendarDownloadedToday));
     await expectDownloads([1, 2]);
 
-    // Each opens its item.
     for (final fake in [music, books]) {
       await app.tap(download(fake, 1));
       await app.waitFor(find.text('An overview of ${fake.childName(1)}.'));
@@ -1196,13 +1131,11 @@ void main() {
         'name': command,
         '${fake.child}Ids': ids,
       };
-      // One.
       final one = find.byTooltip(strings.wantedSearchItem(fake.fullName(2)));
       await app.reveal(one);
       await app.tap(one);
       await app.expectWrite(fake, 'POST command', body: search([2]));
 
-      // Several, after saying how many.
       await app.reveal(app.button(strings.wantedSelect), up: true);
       await app.tap(app.button(strings.wantedSelect));
       for (final id in [2, 3]) {
@@ -1217,7 +1150,6 @@ void main() {
       await app.confirm(strings.wantedSearchConfirm(2));
       await app.expectWrite(fake, 'POST command', body: search([2, 3]));
 
-      // All of one service. The buttons look alike; each is named for it.
       final own = find.byWidgetPredicate(
         (widget) =>
             widget is Text &&
@@ -1235,7 +1167,6 @@ void main() {
       );
     }
 
-    // Below the cutoff.
     await app.openTab(strings.wantedTabCutoff);
     for (final (fake, command) in [
       (music, 'AlbumSearch'),
@@ -1257,15 +1188,12 @@ void main() {
   });
 }
 
-/// [what] inside [outer].
 Finder within(Finder outer, Finder what) =>
     find.descendant(of: outer, matching: what);
 
-/// Expects [server] to have been asked for each of [paths].
 void expectAsked(FakeServer server, List<String> paths) =>
     expect(server.requests.map((request) => request.path), containsAll(paths));
 
-/// Expects the files sent in [body] to have one at [path] with [fields].
 void expectFile(
   Map<String, Object?>? body,
   String path,
@@ -1279,18 +1207,15 @@ void expectFile(
   }
 }
 
-/// The id of the quality of the file [index] sent in [body].
 Object? qualityOf(Map<String, Object?>? body, int index) =>
     switch ((body!['files']! as List<Object?>)[index]) {
       {'quality': {'quality': {'id': final Object id}}} => id,
       _ => null,
     };
 
-/// How many changes of each server the test has looked at.
 final _seen = Expando<int>();
 
 extension on AppHarness {
-  /// The poster or row of [title] in the library.
   Finder libraryTile(String title) => find.ancestor(
     of: find.text(title),
     matching: find.byWidgetPredicate(
@@ -1301,7 +1226,6 @@ extension on AppHarness {
   bool switchValue(Finder finder) =>
       tester.widget<SwitchListTile>(finder).value;
 
-  /// Chooses [item] in the choice labelled [label].
   Future<void> choose(String label, String item) async {
     await tap(
       find.descendant(
@@ -1309,11 +1233,9 @@ extension on AppHarness {
         matching: find.byWidgetPredicate((widget) => widget is DropdownButton),
       ),
     );
-    // In the menu, which is over the one the button shows.
     await tap(find.text(item).last);
   }
 
-  /// From the search results, the add sheet of [title].
   Future<void> openAdd(String title) async {
     await tap(find.text(title));
     await tap(button(strings.addItem));
@@ -1324,7 +1246,6 @@ extension on AppHarness {
   Future<void> sendAdd(String service) =>
       tap(button(strings.addToService(service)));
 
-  /// Presses the button [label] of the dialog on top, scrolled to its end.
   Future<void> confirm(String label) async {
     final dialog = find.byType(AlertDialog);
     await waitFor(dialog);
@@ -1340,8 +1261,6 @@ extension on AppHarness {
     await tap(find.descendant(of: dialog, matching: button(label)));
   }
 
-  /// Waits for the next change [fake] receives, which is [line] with [query]
-  /// and, among its fields, those of [body].
   Future<Write> expectWrite(
     FakeCollection fake,
     String line, {
@@ -1365,7 +1284,6 @@ extension on AppHarness {
     return sent;
   }
 
-  /// Expects nothing to have been sent that was not looked at.
   void expectNoMoreWrites(FakeCollection fake) => expect(
     fake.writes.skip(_seen[fake] ?? 0).map((write) => write.line),
     isEmpty,

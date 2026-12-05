@@ -1,7 +1,3 @@
-// The search, grab and indexer status screen (spec story 11), as the app builds
-// it from the module's route, over the recorded server. The allow-list refuses
-// any write Prowlarr is not meant to get.
-
 import 'dart:async';
 
 import 'package:core/core.dart';
@@ -16,8 +12,6 @@ import '../contract/support.dart';
 
 const _key = 'zqSECRETkey';
 
-/// The recorded results, each with its own title and with keys where the server
-/// has them.
 List<Map<String, Object?>> _results() => [
   for (final (index, record) in records(fixture('search')).indexed)
     {
@@ -32,7 +26,6 @@ List<Map<String, Object?>> _results() => [
     },
 ];
 
-/// Holds a request in [held] until its completer is.
 class _Server extends FakeProwlarr {
   final held = <String, Completer<void>>{};
 
@@ -100,7 +93,6 @@ List<String> _titles(WidgetTester tester) => [
     row.release.title,
 ];
 
-/// Everything written on the screen, for readers of both kinds.
 String _shown(WidgetTester tester) => [
   for (final widget in tester.allWidgets)
     if (widget case Text(:final data, :final semanticsLabel))
@@ -123,7 +115,6 @@ void main() {
     expect(find.textContaining('Age: '), findsNWidgets(3));
     expect(find.textContaining('Indexer: '), findsNWidgets(3));
     expect(find.textContaining('Seeders: '), findsNWidgets(2));
-    // Prowlarr does not score.
     expect(find.textContaining('Score'), findsNothing);
   });
 
@@ -184,7 +175,6 @@ void main() {
     expect(query['categories'], hasLength(1));
     expect(find.byTooltip('Filters, 2 on'), findsOneWidget);
 
-    // The badge's number is not the button's name.
     final semantics = tester.ensureSemantics();
     final button = tester.getSemantics(find.byTooltip('Filters, 2 on'));
     expect(button.tooltip, 'Filters, 2 on');
@@ -256,7 +246,6 @@ void main() {
 
       expect(find.textContaining(message), findsOneWidget);
       expect(_shown(tester), isNot(contains(_key)));
-      // It may be tried again.
       expect(_grabOf('Alpha'), findsOneWidget);
     });
   }
@@ -378,7 +367,6 @@ void main() {
       everyElement(HttpMethod.get),
     );
 
-    // A refresh that fails keeps what was read, and says so.
     harness.server.down = failedAnswer(const Unreachable());
     await tester.tap(find.text('Refresh'));
     await tester.pumpAndSettle();
@@ -400,7 +388,6 @@ void main() {
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     expect(find.byType(FilterChip), findsNothing);
-    // The bar scrolls, and the second tab starts partly off it.
     await tester.ensureVisible(find.widgetWithText(Tab, 'Indexers'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(Tab, 'Indexers'));

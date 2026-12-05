@@ -1,5 +1,3 @@
-/// Sonarr's library. Its writes are in manage.dart, and the queue and the
-/// history in activity.dart.
 library;
 
 import 'dart:convert';
@@ -15,14 +13,7 @@ import '../sonarr_routes.dart';
 import 'manage.dart';
 import 'monitor_options.dart';
 
-/// Series and their episodes.
-///
-/// The state of an item depends on the download queue, so [list], [item] and
-/// [children] read it too. If that read fails they fail and leave the cache as
-/// it was: a queued episode would otherwise be shown, and cached, as missing.
-/// An item the server no longer has is removed from the cache.
 final class SonarrLibraryAdapter implements LibraryProvider {
-  /// Reads with [_api] into [_cache], and writes with it.
   SonarrLibraryAdapter(this._api, this._cache);
 
   final SonarrApi _api;
@@ -77,7 +68,6 @@ final class SonarrLibraryAdapter implements LibraryProvider {
     _ => throw _notOfSonarr(ref),
   };
 
-  /// The episodes of a series.
   @override
   ServiceResult<List<LibraryItem>> children(ItemRef parent) async {
     if (parent.kind != MediaKind.series) throw _notOfSonarr(parent);
@@ -89,8 +79,6 @@ final class SonarrLibraryAdapter implements LibraryProvider {
       case Err(:final error):
         return Err(error);
     }
-    // After the episodes: a series that is gone gets an empty list of them,
-    // and only this read says that it is gone.
     final JsonObject series;
     switch (await _api.series(id)) {
       case Ok(:final value):
@@ -108,11 +96,6 @@ final class SonarrLibraryAdapter implements LibraryProvider {
     return _reading(() => _keepEpisodes(parent, series, records, queue));
   }
 
-  /// Reads the episodes in [records] and caches them with their series.
-  ///
-  /// Not a closure inside [children]: written that way, the AOT compiler of
-  /// Dart 3.14.0 crashes (`linearscan.cc: unreachable code`) and no release
-  /// build can be made.
   Future<List<LibraryItem>> _keepEpisodes(
     ItemRef parent,
     JsonObject series,
@@ -121,7 +104,6 @@ final class SonarrLibraryAdapter implements LibraryProvider {
   ) async {
     final effects = QueueEffect.byId(queue, (item) => item.itemRef?.remoteId);
     final now = DateTime.now().toUtc();
-    // Kept with its episodes, whose cached records do not name it.
     final (read, seriesEntry) = _series(
       series,
       queue: QueueEffect.ofAll(queue.where((item) => item.parent == parent)),
@@ -172,7 +154,6 @@ final class SonarrLibraryAdapter implements LibraryProvider {
         item = _cachedSeries(entry);
       } else {
         final record = _decode(entry);
-        // One read on its own has its series embedded.
         final series = record['series'] is JsonObject
             ? asObject(record['series'])
             : await _cachedSeriesRecord(entry.parentRemoteId);
@@ -242,7 +223,6 @@ final class SonarrLibraryAdapter implements LibraryProvider {
   ServiceResult<Cached<List<ServerOption>>?> cachedOptions() async =>
       Ok(await _cache.readOptions());
 
-  /// Sonarr provides no cast.
   @override
   ServiceResult<List<Credit>> credits(ItemRef ref) async => const Ok([]);
 
@@ -336,14 +316,11 @@ final class SonarrLibraryAdapter implements LibraryProvider {
     });
   }
 
-  /// The queue, for the states of items.
   ServiceResult<List<QueueItem>> _queue() async => switch (await _api.queue()) {
-    // NotFound would say that the item asked for is gone.
     Err(error: NotFound()) => const Err(ServerError(statusCode: 404)),
     final result => result,
   };
 
-  /// A series and what the cache keeps of it.
   (Series, CacheEntry) _series(
     JsonObject record, {
     required QueueEffect queue,
@@ -358,7 +335,6 @@ final class SonarrLibraryAdapter implements LibraryProvider {
     return (series, _entry(series, record, now: now));
   }
 
-  /// An episode and what the cache keeps of it.
   (Episode, CacheEntry) _episode(
     JsonObject record, {
     required ItemRef series,
@@ -397,7 +373,6 @@ final class SonarrLibraryAdapter implements LibraryProvider {
     fetchedAt: now,
   );
 
-  // The state is the one found when fetched: the queue is not cached.
   Series _cachedSeries(CacheEntry entry) =>
       readSeries(_decode(entry), _api.seriesRef(entry.remoteId), entry.state);
 
@@ -417,7 +392,6 @@ final class SonarrLibraryAdapter implements LibraryProvider {
     state: entry.state,
   );
 
-  /// The cached series [seriesId], as received; null if it is not cached.
   Future<JsonObject?> _cachedSeriesRecord(int? seriesId) async {
     if (seriesId == null) return null;
     final entry = await _cache.entry(MediaKind.series, seriesId);
@@ -426,7 +400,6 @@ final class SonarrLibraryAdapter implements LibraryProvider {
 
   JsonObject _decode(CacheEntry entry) => asObject(jsonDecode(entry.rawJson));
 
-  /// A failed read of [ref], which leaves the cache if it no longer exists.
   Future<Result<T, ServiceFailure>> _gone<T>(
     ItemRef ref,
     ServiceFailure failure,
@@ -439,12 +412,10 @@ final class SonarrLibraryAdapter implements LibraryProvider {
 ArgumentError _notOfSonarr(ItemRef ref) =>
     ArgumentError.value(ref.kind, 'kind', 'not an item of this read');
 
-/// What [read] makes of records, which may be of a shape it cannot understand.
 Future<Result<T, ServiceFailure>> _reading<T>(Future<T> Function() read) async {
   try {
     return Ok(await read());
   } on FormatException {
-    // The exception may quote a record, so it goes no further.
     return const Err(MalformedResponse());
   }
 }

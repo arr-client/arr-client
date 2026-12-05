@@ -1,69 +1,3 @@
-/// The per-instance HTTP client: authentication, headers and request encoding
-/// over plain HTTP (research R4, data-model.md Instance and Credential).
-///
-/// The network tests are written before the code (T022). The API they expect,
-/// exported by `package:core/core.dart`:
-///
-/// ```dart
-/// // lib/src/network/connection_settings.dart
-/// final class ConnectionSettings {
-///   const ConnectionSettings({
-///     required Uri url, // the instance's address, maybe with a sub-path
-///     required AuthKind authKind,
-///     Credential credential = const Credential(),
-///     String? certPin,
-///     String? customCa,
-///   });
-/// }
-///
-/// // lib/src/network/client.dart (T023; trust.dart, T024, is used by it)
-/// final class InstanceHttpClient implements ServiceHttpClient {
-///   // Settings of the caller's choosing: the add and edit form's unsaved ones.
-///   InstanceHttpClient({
-///     required Future<ConnectionSettings?> Function() settings,
-///     required ApiKeyHeader? apiKeyHeader, // the module descriptor's
-///     required DiagnosticLog log,
-///     required LocalNetworkPermission localNetwork,
-///     Duration timeout = const Duration(seconds: 30), // of one attempt
-///   });
-///
-///   // The settings of a saved instance.
-///   InstanceHttpClient.saved({
-///     required ProfileRepository profiles,
-///     required String instanceId,
-///     required ApiKeyHeader? apiKeyHeader,
-///     required DiagnosticLog log,
-///     required LocalNetworkPermission localNetwork,
-///     Duration timeout = const Duration(seconds: 30),
-///   });
-///
-///   void close();
-/// }
-/// ```
-///
-/// What the signatures do not show:
-///
-/// - The settings are loaded for every `send`, and are the only source of that
-///   send's address, credential and trust. Nothing read for an earlier send is
-///   used, including a pooled connection made under other trust.
-/// - [InstanceHttpClient.saved] loads them with
-///   `ProfileRepository.instanceWithCredential`, never by reading the instance
-///   and the credential separately (settings_test.dart). No stored credential
-///   is an empty one.
-/// - If there are no settings (null, or no such instance), loading them throws,
-///   or a header value cannot be sent, `send` returns an [Err] of any failure
-///   and sends nothing.
-/// - The API key is sent only with [AuthKind.apiKey], in `apiKeyHeader`. The
-///   session cookie is sent whatever the kind, joined with `; ` to a `Cookie`
-///   of the request. Basic authentication and custom headers are always sent.
-///   `username` and `password` are not sent: signing in is T028's.
-/// - Neither `Origin` nor `Referer` is sent.
-/// - The client never prompts for the local network permission, and never
-///   sets `Instance.authFailed` (T028).
-///
-/// Redirects are in redirect_test.dart, retries in retry_test.dart, failure
-/// classification in failure_test.dart, redaction in redaction_test.dart and
-/// certificates (T024) in trust_test.dart.
 library;
 
 import 'dart:convert';
@@ -155,7 +89,6 @@ void main() {
     final proxy = await RawServer.start();
     final server = await TestServer.start();
 
-    // What the environment variables would make `HttpClient` do by default.
     await HttpOverrides.runZoned(() async {
       final client = clientFor(
         settingsFor(server.url()),
@@ -168,7 +101,6 @@ void main() {
     expect(server.requests, hasLength(1));
   });
 
-  // A pin says which certificate to expect, and there is none.
   for (final (name, customCa) in [
     ('', null),
     (' and an authority', 'a certificate'),
@@ -187,8 +119,6 @@ void main() {
     });
   }
 
-  // An authority only adds trust, so plain HTTP loses nothing without it. An
-  // instance keeps it when its address is changed to http.
   test('a certificate authority is ignored over plain HTTP', () async {
     final server = await TestServer.start();
     final client = clientFor(settingsFor(server.url(), customCa: 'not read'));
@@ -200,7 +130,6 @@ void main() {
 
   test('the path and query are percent-encoded per RFC 3986', () async {
     final server = await TestServer.start();
-    // A trailing slash of the address does not double.
     final client = clientFor(settingsFor(server.url('/sub/')));
 
     expectOk(

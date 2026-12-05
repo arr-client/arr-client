@@ -1,4 +1,3 @@
-/// The requests Home lists, and the titles they are for.
 library;
 
 import 'dart:async';
@@ -11,19 +10,8 @@ import '../../app/providers.dart';
 import '../calendar/service_answer.dart';
 import '../calendar/service_read_notifier.dart';
 
-/// Which requests a section of Home lists (contracts/navigation.md).
-enum HomeRequests {
-  /// Those waiting for approval, from the services where the identity manages
-  /// requests.
-  pending,
+enum HomeRequests { pending, own }
 
-  /// The identity's own, from the other services where it may request.
-  own,
-}
-
-/// The newest requests of every service that [HomeRequests] applies to, by
-/// what its identity may do as of the last probe. One page of each is read,
-/// and a service's again once a request sent to it has been answered.
 final homeRequestsProvider = NotifierProvider.autoDispose
     .family<
       ServiceReadNotifier<RequestProvider, MediaRequest>,
@@ -76,21 +64,16 @@ class _Requests extends ServiceReadNotifier<RequestProvider, MediaRequest> {
   }
 }
 
-/// One title that a section names.
 typedef HomeTitleKey = ({
   HomeRequests which,
   String instanceId,
   DiscoveryRef title,
 });
 
-/// The title of a request, which names none itself; null where it cannot be
-/// read. A title that could not be read is asked for again when the section's
-/// requests are.
 final homeRequestTitleProvider = FutureProvider.autoDispose
     .family<DiscoveryTitle?, HomeTitleKey>(_readTitle);
 
 Future<DiscoveryTitle?> _readTitle(Ref ref, HomeTitleKey key) async {
-  // Read anew after an edit of the instance.
   ref.watch(
     scopeProvider.select(
       (scope) =>
@@ -113,7 +96,6 @@ Future<DiscoveryTitle?> _readTitle(Ref ref, HomeTitleKey key) async {
   try {
     if (await discovery.detail(key.title) case Ok(:final value)) return value;
   } catch (error) {
-    // The type only: the text of an error may quote an address or a secret.
     if (ref.mounted) {
       ref
           .read(appServicesProvider)

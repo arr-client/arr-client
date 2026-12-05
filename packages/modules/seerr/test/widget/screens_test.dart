@@ -1,7 +1,3 @@
-// The discover, title, request and quota screens (spec story 9), as the app
-// builds them from the module's routes, over recorded answers. The allow-list
-// refuses any request Seerr is not meant to get.
-
 import 'dart:async';
 
 import 'package:core/core.dart';
@@ -22,11 +18,9 @@ import '../allow_list.dart';
 import '../contract/support.dart';
 import 'support.dart';
 
-/// A movie nobody has asked for.
 const _movie = 'seerr/titles/movie/19';
 const _series = 'seerr/titles/series/1100';
 
-/// A member who may request movies and series, but nothing in 4K.
 const _member = 'auth_me_member';
 
 Map<String, Object?> _results(List<(int, String, int?)> titles) => {
@@ -76,7 +70,6 @@ HeldServer _server({String me = _member}) => HeldServer()
   )
   ..set('POST api/v1/request', answered(201, fixture('request_created_movie')));
 
-/// Metropolis with a request for each variant named, by the server's numbers.
 Answer _requested({int? standard, int? in4k}) => json(
   _movieTitle(
     status: 2,
@@ -87,21 +80,16 @@ Answer _requested({int? standard, int? in4k}) => json(
   ),
 );
 
-/// Lets what is not held happen. A progress bar never settles.
 Future<void> _advance(WidgetTester tester) async {
   for (var frame = 0; frame < 5; frame++) {
     await tester.pump(const Duration(milliseconds: 300));
   }
 }
 
-/// A list that holds Metropolis as a title the server has a record of.
 HeldServer _known() => _server()
   ..set('GET api/v1/discover/trending', json(_results([(19, 'Metropolis', 2)])))
   ..set('GET api/v1/movie/19', _requested(standard: 1));
 
-/// Opens the list and then fetches it anew with Metropolis as a title the server
-/// has a record of: a read of it that is held leaves a progress bar, which
-/// never settles.
 Future<void> _openThenFetch(WidgetTester tester, FakeSeerr server) async {
   final trending = server.on['GET api/v1/discover/trending']!;
   server.set('GET api/v1/discover/trending', json(_results([])));
@@ -111,8 +99,6 @@ Future<void> _openThenFetch(WidgetTester tester, FakeSeerr server) async {
   await _advance(tester);
 }
 
-/// Sends a request for a variant of Metropolis from its request screen, and
-/// goes back to the list before the answer, which waits for what is returned.
 Future<Completer<void>> _sendAndLeave(
   WidgetTester tester,
   HeldServer server,
@@ -152,7 +138,6 @@ void main() {
       expect(find.text(_pending), findsOneWidget);
       expect(find.text('4K: Request approved'), findsOneWidget);
       expect(server.reads('movie/19'), hasLength(1));
-      // Nobody can have requested a title the server has no record of.
       expect(server.reads('movie/20'), isEmpty);
     });
 
@@ -208,7 +193,6 @@ void main() {
         scrollable: find.byType(Scrollable).last,
       );
       await settle(tester);
-      // Once for the list, whether or not the read succeeded.
       expect(server.reads('movie/100'), hasLength(1));
     });
 
@@ -228,7 +212,6 @@ void main() {
       expect(find.text(_pending), findsOneWidget);
       expect(find.textContaining(_unread), findsNothing);
       expect(server.reads('movie/19'), hasLength(2));
-      // Retrying did not open the title.
       expect(find.byType(BackButton), findsNothing);
       expect(find.byType(TextField), findsOneWidget);
     });
@@ -345,7 +328,6 @@ void main() {
     testWidgets('is read again once a request has been answered', (
       tester,
     ) async {
-      // No record of the title yet, so the list does not read it.
       final server = _server()..held['POST api/v1/request'] = Completer<void>();
       final router = await openSeerr(tester, server);
       unawaited(router.push('/instances/i1/$_movie/request?is4k=false'));
@@ -353,7 +335,6 @@ void main() {
       await tester.tap(filledButton('Request movie'));
       await tester.pump();
 
-      // Left before the answer: the list says the request is on its way.
       await tester.pageBack();
       await _advance(tester);
       expect(find.bySemanticsLabel(RegExp('Sending request')), findsOneWidget);
@@ -471,8 +452,6 @@ void main() {
       expect(find.text(_pending), findsOneWidget);
     });
 
-    // The app's own screens pause what they watch while covered; what the
-    // controllers listen to must be heard of all the same.
     test(
       'is not overwritten by an older read of a covered title page',
       () async {
@@ -535,7 +514,6 @@ void main() {
       expect(find.text('Movie · 1968'), findsNWidgets(2));
       expect(find.text('Not available'), findsOneWidget);
       expect(find.text('Available'), findsOneWidget);
-      // Nothing is said of 4K where the server says nothing.
       expect(find.textContaining('4K'), findsNothing);
     });
 
@@ -579,7 +557,6 @@ void main() {
       await tapOn(tester, find.text('Show more'));
 
       expect(server.reads('discover/trending').last.query['page'], ['2']);
-      // The title on both pages is listed once.
       expect(find.text('Nosferatu'), findsOneWidget);
       expect(find.text('Later'), findsOneWidget);
       expect(find.text('Show more'), findsNothing);
@@ -634,7 +611,6 @@ void main() {
           ),
         );
       await openSeerr(tester, server);
-      // A list says nothing of requests.
       expect(find.text('Request waiting for approval'), findsNothing);
       await tapOn(tester, find.text('Metropolis'));
 
@@ -750,7 +726,6 @@ void main() {
         'is4k': false,
       });
       expect(find.text('Requested Metropolis.'), findsOneWidget);
-      // Back on the title.
       expect(find.text('Request movie'), findsNothing);
       expect(find.text('Request waiting for approval'), findsOneWidget);
     });
@@ -970,7 +945,6 @@ void main() {
   ) async {
     final server = _server();
     await openSeerr(tester, server, textScale: 2);
-    // With a notice above the list, too.
     server.set('GET api/v1/discover/trending', unsent(const Unreachable()));
     await tapOn(tester, find.byTooltip('Refresh'));
 

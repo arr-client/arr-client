@@ -1,8 +1,3 @@
-// The download queue and its actions (story 8, scenario 4, as story 4).
-//
-// Readarr has a tracked state of its own, `importFailed`, for a download it
-// could not import.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -60,7 +55,6 @@ void main() {
     expect(item.needsManualImport, isTrue);
     expect(item.messages, isNotEmpty);
     expect(item.progress, 1);
-    // No author matches it.
     expect(item.itemRef, isNull);
     expect(item.parent, isNull);
   });

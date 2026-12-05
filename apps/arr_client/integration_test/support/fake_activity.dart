@@ -1,10 +1,3 @@
-/// A Radarr and a Sonarr as far as Activity goes: their queue, manual import,
-/// history and blocklist, and what the pages of a movie, a series and an
-/// episode read. Each keeps what it is sent and remembers every change.
-///
-/// Nothing is in the queue, the history or the blocklist until a test puts it
-/// there, with [FakeActivity.download], [FakeActivity.event] and
-/// [FakeActivity.block].
 library;
 
 import 'dart:convert';
@@ -12,8 +5,6 @@ import 'dart:convert';
 import 'fake_server.dart';
 import 'fake_services.dart';
 
-/// A change the server received: its method and path below `/api/v3/`, its
-/// query and its body.
 typedef Change = ({String line, Map<String, String> query, Object? body});
 
 class FakeActivity {
@@ -23,37 +14,30 @@ class FakeActivity {
 
   final String apiKey;
 
-  /// Whether it is the Radarr; otherwise the Sonarr.
   final bool movies;
 
   String get product => movies ? 'Radarr' : 'Sonarr';
   String get type => product.toLowerCase();
   String get version => movies ? '5.20.0.1000' : '4.0.9.2000';
 
-  /// In the order they were added, as are the history and the blocklist.
   final queue = <Map<String, Object?>>[];
   final history = <Map<String, Object?>>[];
   final blocklist = <Map<String, Object?>>[];
 
-  /// The files a manual import of any download offers.
   final importFiles = <Map<String, Object?>>[];
 
-  /// Every change received, oldest first.
   final changes = <Change>[];
 
-  /// The movies, or the series, by id from 1.
   List<(String, int)> get titles => movies
       ? const [('Amber Anchor', 2001), ('Brisk Badger', 2002)]
       : const [('Harbor Lights', 2010), ('Iron Orchard', 2012)];
 
-  /// The episodes of series 1, by id from 1.
   static const episodeTitles = ['First Light', 'Second Light', 'Third Light'];
 
   static Map<String, Object?> quality(int id, String name) => {
     'quality': {'id': id, 'name': name},
   };
 
-  /// A quality as `qualitydefinition` has it, which a correction sends whole.
   static Map<String, Object?> definition(int id, String name, int lines) => {
     'id': id,
     'name': name,
@@ -64,7 +48,6 @@ class FakeActivity {
   static const english = {'id': 1, 'name': 'English'};
   static const german = {'id': 4, 'name': 'German'};
 
-  /// Puts a download in the queue; [more] adds to or replaces its fields.
   Map<String, Object?> download(
     int id,
     String title, {
@@ -89,14 +72,12 @@ class FakeActivity {
     return record;
   }
 
-  /// Puts a release that is held back in the queue: nothing is downloaded.
   void delayed(int id, String title) => download(
     id,
     title,
     more: {'status': 'delay', 'downloadId': null, 'sizeleft': 2000000000},
   );
 
-  /// Puts an event in the history, of movie 1 or of episode 1.
   void event(
     int id,
     String eventType,
@@ -114,7 +95,6 @@ class FakeActivity {
     ...more,
   });
 
-  /// Puts a release on the blocklist.
   void block(int id, String title, DateTime date, String reason) =>
       blocklist.add({
         'id': id,
@@ -188,7 +168,6 @@ class FakeActivity {
     bool ofEpisode(Map<String, Object?> record) =>
         query['episodeId'] == null ||
         '${record['episodeId']}' == query['episodeId'];
-    // Newest first only where asked, as the services sort.
     List<Map<String, Object?>> sorted(List<Map<String, Object?>> records) =>
         query['sortKey'] == 'date' && query['sortDirection'] == 'descending'
         ? ([...records]..sort(
@@ -228,7 +207,6 @@ class FakeActivity {
       case 'queue/details':
         return Reply.json(queue);
       case 'history':
-        // 3 is how the imports alone are asked for.
         final events = history.where(
           (record) =>
               ofEpisode(record) &&
@@ -236,7 +214,6 @@ class FakeActivity {
                   record['eventType'] == 'downloadFolderImported'),
         );
         return Reply.json(page(sorted(events.toList())));
-      // An item's history, which the services do not page or sort for the app.
       case 'history/movie' when movies:
       case 'history/series' when !movies:
         return Reply.json(history);
@@ -277,8 +254,6 @@ class FakeActivity {
     return const Reply(404);
   }
 
-  /// The server's answer to files it is asked to evaluate again: what was
-  /// sent, matched, and with nothing left to reject.
   Map<String, Object?> _reprocessed(Map<String, Object?> sent) => {
     'id': ?sent['id'],
     'path': sent['path'],

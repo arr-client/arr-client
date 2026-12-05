@@ -1,13 +1,9 @@
-// The Bazarr descriptor and probe against recorded answers (FR-007, spec
-// stories 1 and 10).
-
 import 'package:bazarr/bazarr_module.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
 
-// As tool/devstack/proxy/login.conf serves it.
 const _loginPage = '''
 <!DOCTYPE html>
 <html lang="en">
@@ -31,7 +27,6 @@ Result<ServiceResponse, HttpError> _statusWith(Map<String, Object?> changes) =>
       },
     });
 
-/// A server that gives [answer] to everything.
 Harness _serving(Result<ServiceResponse, HttpError> answer) =>
     Harness()..server.down = answer;
 
@@ -87,7 +82,6 @@ void main() {
           reason: kind.name,
         );
       }
-      // Building them asks nothing, so that screens open offline.
       expect(harness.server.requests, isEmpty);
     });
   });
@@ -101,7 +95,6 @@ void main() {
       final request = harness.server.requests.single;
       expect(request.method, HttpMethod.get);
       expect(request.path, 'api/system/status');
-      // The key goes in a header, which the core client adds.
       expect(request.query, isEmpty);
       expect(request.body, isNull);
     });
@@ -119,7 +112,6 @@ void main() {
       });
     }
 
-    // Without Sonarr and Radarr, or while they do not answer.
     test('does not need a connected library', () async {
       final result = await _success(
         _statusWith({'sonarr_version': '', 'radarr_version': 'unknown'}),
@@ -152,7 +144,6 @@ void main() {
       });
     }
 
-    // 10.0.0 sorts before 1.6 as text.
     for (final version in ['1.6.3', '1.7.0', '2.0.0', '10.0.0']) {
       test('accepts $version with the newer-than-tested notice', () async {
         final result = await _success(_statusWith({'bazarr_version': version}));
@@ -162,7 +153,6 @@ void main() {
       });
     }
 
-    // A source install without its version file says "unknown".
     for (final version in <Object?>['unknown', '', 3, null]) {
       test('cannot understand the version "$version"', () async {
         expect(
@@ -175,7 +165,6 @@ void main() {
 
   group('wrong service', () {
     test('recognises a server without the interface', () async {
-      // Sonarr and Radarr answer this to their own key.
       expect(
         await _failure(failedAnswer(const NotFound(), status: 404)),
         isA<WrongService>(),
@@ -248,7 +237,6 @@ void main() {
       );
     });
 
-    // What a wrong URL base gets from Bazarr itself.
     test('keeps the classification of the client', () async {
       expect(
         await _failure(

@@ -23,30 +23,16 @@ import 'event_marker.dart';
 import 'notice.dart';
 import 'notification_event_type.dart';
 
-/// Finds what to notify of, from capabilities only (data-model.md
-/// NotificationSubscription and EventMarker).
-///
-/// It keeps nothing in memory between calls: the background isolate has its own
-/// database connection and may be new at every check.
-///
-/// A marker says what has been seen of one event type of one instance. Without
-/// one, the next successful read takes the current state as seen and notifies
-/// nothing. A read that fails does not move it past what was missed.
 class NotificationEngine {
-  /// Creates a [NotificationEngine].
   NotificationEngine({required this._database, required this._log});
 
   final AppDatabase _database;
   final Logger _log;
 
-  /// More events of one instance than this in one check become a summary.
   static const _mostNotices = 5;
 
-  /// A server leaves out the whole second it is asked since, so this is taken
-  /// off the date of the cursor, and what was seen already is told by its id.
   static const _sinceMargin = Duration(seconds: 1);
 
-  /// The event types [instance] can notify of, by what it offers.
   Set<NotificationEventType> offered(ActiveInstance instance) {
     final kinds = instance.capabilities;
     final requests = kinds.contains(CapabilityKind.request);
@@ -67,7 +53,6 @@ class NotificationEngine {
     };
   }
 
-  /// The events the user has enabled for an instance.
   Future<Set<NotificationEventType>> subscribed(String instanceId) async {
     final rows =
         await (_database.select(_database.notificationSubscriptions)..where(
@@ -82,9 +67,6 @@ class NotificationEngine {
     };
   }
 
-  /// The events the user has enabled, by instance id; an instance without any
-  /// is left out. Now and after every change that is made through this
-  /// database.
   Stream<Map<String, Set<NotificationEventType>>> watchSubscriptions() {
     final query = _database.select(_database.notificationSubscriptions)
       ..where((row) => row.enabled.equals(true));
@@ -100,17 +82,12 @@ class NotificationEngine {
     });
   }
 
-  /// Whether there is anything to check: an event is enabled for an enabled
-  /// instance of the active profile. Now and after every change that is made
-  /// through this database.
   Stream<bool> watchAnyToCheck() {
     final subscriptions = _database.notificationSubscriptions;
     final instances = _database.instances;
     final preferences = _database.appPreferences;
     final query =
         _database.select(subscriptions).join([
-            // Only matched, never read: one bad value of an instance would
-            // otherwise fail the query.
             innerJoin(
               instances,
               instances.id.equalsExp(subscriptions.instanceId),
@@ -129,8 +106,6 @@ class NotificationEngine {
     return query.watch().map((rows) => rows.isNotEmpty).distinct();
   }
 
-  /// Enables [type] for [instance] and takes its baseline, without notifying.
-  /// If the instance does not answer, the first successful check takes it.
   Future<void> subscribe(
     ActiveInstance instance,
     NotificationEventType type,
@@ -139,31 +114,18 @@ class NotificationEngine {
     await _baseline(instance, type, _Requests(this, instance));
   }
 
-  /// Disables [type] for an instance.
   Future<void> unsubscribe(String instanceId, NotificationEventType type) =>
       _setEnabled(instanceId, type, enabled: false);
 
-  /// Starts [instances] again from their current state, without notifying: call
-  /// with a profile's instances when it is activated, and with an instance when
-  /// it is re-enabled. One that does not answer starts at its first successful
-  /// check.
   Future<void> initialise(Iterable<ActiveInstance> instances) async {
     final all = instances.toList();
     final ids = [for (final instance in all) instance.instance.id];
-    // All before anything is read, so that no check meanwhile goes on from an
-    // old marker.
     await (_database.delete(
       _database.eventMarkers,
     )..where((row) => row.instanceId.isIn(ids))).go();
     await Future.wait([for (final instance in all) _initialiseOne(instance)]);
   }
 
-  /// Checks the instances of [scope] and returns what is new since the last
-  /// check, each event once. More than five events of one instance are one
-  /// [SummaryNotice].
-  ///
-  /// Gives nothing if the profile of [scope] is no longer the active one when
-  /// it is done, also where another isolate has switched.
   Future<List<Notice>> check(ProfileScope scope) async {
     final found = await Future.wait([
       for (final instance in scope.instances) _check(scope, instance),
@@ -172,9 +134,6 @@ class NotificationEngine {
     return [for (final notices in found) ...notices];
   }
 
-  /// [_isActive] once the markers have moved: what was found is lost if this
-  /// throws. A transaction waits for the other connection to finish writing,
-  /// and if the database still cannot be read, [scope] has to do.
   Future<bool> _isStillActive(ProfileScope scope) async {
     try {
       return await _database.transaction(() => _isActive(scope));
@@ -202,7 +161,6 @@ class NotificationEngine {
     _Requests requests,
   ) async {
     try {
-      // A check may have taken it meanwhile, and what is new since is its.
       if (await _marker(instance.instance.id, type) != null) return;
       final step = await _step(instance, type, null, requests);
       if (step != null) await _store(instance, type, null, step.marker);
@@ -211,9 +169,6 @@ class NotificationEngine {
     }
   }
 
-  /// The types are read at the same time, so that a server that does not
-  /// answer holds up the check, and with it the other instances' notices, no
-  /// longer than its slowest type.
   Future<List<Notice>> _check(
     ProfileScope scope,
     ActiveInstance instance,
@@ -235,8 +190,6 @@ class NotificationEngine {
         : notices;
   }
 
-  /// Does not throw: one type that fails must not lose what the others found,
-  /// as their markers have moved.
   Future<List<Notice>> _checkType(
     ProfileScope scope,
     ActiveInstance instance,
@@ -256,8 +209,6 @@ class NotificationEngine {
     return const [];
   }
 
-  /// What reading [type] now finds against [marker], and the marker to store.
-  /// Null if the instance does not offer it or could not be read.
   Future<_Step?> _step(
     ActiveInstance instance,
     NotificationEventType type,
@@ -299,8 +250,6 @@ class NotificationEngine {
     );
   }
 
-  /// Queue entries and history failures, which share their keys so that one
-  /// failure is notified once.
   Future<_Step?> _downloads(
     ActiveInstance instance,
     EventMarkerRow? marker,
@@ -310,14 +259,11 @@ class NotificationEngine {
     if (queue == null && history == null) return null;
     final cursor = decodeCursor(marker?.lastSeenCursor);
 
-    // The queue first: a download that has left it by now has its failure in
-    // the history, which is read after.
     final items = queue == null ? <QueueItem>[] : await _read(queue.queue);
     final events = history == null
         ? <HistoryEvent>[]
         : await _events(history, marker, cursor);
     final complete = items != null && events != null;
-    // A baseline needs both; a check goes on with either.
     if (marker == null ? !complete : items == null && events == null) {
       return null;
     }
@@ -345,7 +291,6 @@ class NotificationEngine {
         ),
       );
     }
-    // At a baseline the history only gives the cursor.
     if (marker != null) {
       for (final event in events ?? const <HistoryEvent>[]) {
         if (event.eventType != HistoryEventType.failed) continue;
@@ -372,9 +317,6 @@ class NotificationEngine {
         NotificationEventType.downloadProblem,
         cursor: advanceCursor(cursor, events ?? const []),
         openKeys: {
-          // A condition has cleared only if both reads say so. So a key from
-          // the history alone is kept until the next check, where the queue
-          // may still show it.
           if (!complete) ...before,
           for (final MapEntry(:key, :value) in found.entries) key: value.$1,
         },
@@ -400,7 +342,6 @@ class NotificationEngine {
         HealthLevel.notice || HealthLevel.unknown => null,
       };
       if (severity == null) continue;
-      // With its length, no source and message read as another pair.
       final key = '${issue.source.length}:${issue.source}${issue.message}';
       if (!severity.risesFrom(found[key]?.$1)) continue;
       found[key] = (
@@ -459,8 +400,6 @@ class NotificationEngine {
     final list = await requests.list;
     if (list == null) return null;
     final before = _snapshot(marker);
-    // The snapshot holds everyone's requests, so that signing in as another
-    // user does not make that user's old ones news.
     final changed = [
       if (marker != null)
         for (final request in list)
@@ -470,7 +409,6 @@ class NotificationEngine {
     var own = const <({MediaRequest request, RequestChange change})>[];
     if (changed.isNotEmpty) {
       final user = await _read(provider.session);
-      // The marker stays, so that they are told apart later.
       if (user == null) return null;
       own = [
         for (final news in changed)
@@ -495,20 +433,11 @@ class NotificationEngine {
     );
   }
 
-  /// What is new about a request since [before]: that it has become approved,
-  /// declined or completed, or what it asked for available or partly so. Null
-  /// if nothing is.
   static RequestChange? _change(RequestState? before, MediaRequest now) {
     final decided = now.status != before?.status;
-    // Whatever else has happened, a refusal must be told.
     if (decided && now.status == RequestStatus.declined) {
       return RequestChange.declined;
     }
-    // The availability is that of the whole title. Of a request not seen before
-    // it is not known to have changed: more seasons can be asked of a series
-    // that is partly there. So it counts for one only where the request has
-    // been completed, or where the title is wholly there and the request was
-    // approved.
     final arrived = before == null
         ? now.status == RequestStatus.completed ||
               now.status == RequestStatus.approved &&
@@ -517,8 +446,6 @@ class NotificationEngine {
     if (arrived && now.availability == Availability.available) {
       return RequestChange.available;
     }
-    // The seasons asked for are there, though the series is only partly so,
-    // and may have been before. Not if all of it was there already.
     if (decided &&
         now.status == RequestStatus.completed &&
         now.availability == Availability.partial &&
@@ -535,7 +462,6 @@ class NotificationEngine {
         : null;
   }
 
-  /// The notices of the conditions that are new or worse than [before].
   static List<Notice> _risen(
     Map<String, (ConditionSeverity, Notice)> found,
     Map<String, ConditionSeverity> before,
@@ -550,8 +476,6 @@ class NotificationEngine {
   static Map<int, RequestState> _snapshot(EventMarkerRow? marker) =>
       marker == null ? const {} : decodeSnapshot(marker.requestSnapshot);
 
-  /// The events after [cursor], oldest first; without a [marker], only the
-  /// newest, for the cursor to start from. Null if they could not be read.
   Future<List<HistoryEvent>?> _events(
     HistoryProvider history,
     EventMarkerRow? marker,
@@ -566,8 +490,6 @@ class NotificationEngine {
     } else if (marker == null) {
       events = (await _read(history.history))?.items.toList();
     } else {
-      // There was no history at the baseline: all there is now is new. One
-      // added while the pages are read moves another onto the next page.
       final all = await _allPages((page) => history.history(page: page));
       events = all == null
           ? null
@@ -576,7 +498,6 @@ class NotificationEngine {
     return events?..sort((a, b) => a.id.compareTo(b.id));
   }
 
-  /// The items of every page, or null if one could not be read.
   Future<List<T>?> _allPages<T>(
     ServiceResult<ResultPage<T>> Function(int page) read,
   ) async {
@@ -589,7 +510,6 @@ class NotificationEngine {
     }
   }
 
-  /// What [read] gives, or null if it fails or throws.
   Future<T?> _read<T>(ServiceResult<T> Function() read) async {
     try {
       return switch (await read()) {
@@ -616,7 +536,6 @@ class NotificationEngine {
             enabled: Value(enabled),
           ),
         );
-    // A marker of before says nothing about what has been seen since.
     await (_database.delete(_database.eventMarkers)..where(
           (row) =>
               row.instanceId.equals(instanceId) &
@@ -636,13 +555,6 @@ class NotificationEngine {
           ))
           .getSingleOrNull();
 
-  /// Stores [next] if what was read still applies, and says whether it did.
-  ///
-  /// The subscription must still be enabled, which it is not once the instance
-  /// is deleted, and the marker still [expected], so that of two reads at the
-  /// same time only one notifies. In a check of [scope], the instance must also
-  /// still be in use in the active profile; what another isolate has changed is
-  /// seen only in the database.
   Future<bool> _store(
     ActiveInstance instance,
     NotificationEventType type,
@@ -683,8 +595,6 @@ class NotificationEngine {
     requestSnapshot: encodeSnapshot(snapshot),
   );
 
-  /// Requests no longer listed are kept: a paged read can miss one when the
-  /// list changes under it, and it would be new again at the next check.
   static EventMarkerRow _snapshotMarker(
     ActiveInstance instance,
     NotificationEventType type,
@@ -700,11 +610,6 @@ class NotificationEngine {
     },
   );
 
-  /// What to store of a request now in the state [now]. A server can report
-  /// less of a title again, as a series with a new episode is only partly there
-  /// until that has come. So that nothing is told twice of a completed request,
-  /// its availability does not go back: from available at all, or from partly
-  /// available once it has been seen completed.
   static RequestState _toKeep(RequestState? before, RequestState now) {
     int there(Availability availability) => switch (availability) {
       Availability.available => 2,
@@ -720,7 +625,6 @@ class NotificationEngine {
         : now;
   }
 
-  // The type only: the text of an error may quote an address or a secret.
   void _report(Object error, StackTrace stackTrace) => _log.log(
     LogLevel.error,
     'A background check failed (${error.runtimeType})',
@@ -728,7 +632,6 @@ class NotificationEngine {
   );
 }
 
-/// The marker to store after a read, and what the read found.
 final class _Step {
   _Step(this.marker, this.notices);
 
@@ -736,16 +639,12 @@ final class _Step {
   final List<Notice> notices;
 }
 
-/// The whole request list of one instance, read once however many event types
-/// need it.
 final class _Requests {
   _Requests(this._engine, this._instance);
 
   final NotificationEngine _engine;
   final ActiveInstance _instance;
 
-  /// Each request once, or null if the instance does not offer them or a page
-  /// could not be read.
   late final Future<List<MediaRequest>?> list = _read();
 
   Future<List<MediaRequest>?> _read() async {

@@ -1,5 +1,3 @@
-/// [ServiceRequest.timeout]: a read the server takes long to answer says how
-/// long to wait for it. A write keeps the client's own limit.
 library;
 
 import 'dart:io';
@@ -15,11 +13,9 @@ const _long = Duration(seconds: 5);
 ServiceRequest _read([Duration? timeout]) =>
     ServiceRequest(HttpMethod.get, 'api', timeout: timeout);
 
-/// A server that answers after [delay].
 Future<TestServer> _slow(Duration delay) =>
     TestServer.start((_, response) async {
       await Future<void>.delayed(delay);
-      // The client may be gone by then.
       await reply(response).catchError((Object _) {});
     });
 
@@ -57,7 +53,6 @@ void main() {
   });
 
   test('a read may take longer than the limit of a whole attempt', () async {
-    // The whole attempt is otherwise limited to ten times the client's.
     final server = await _slow(const Duration(milliseconds: 1500));
     final client = _client(server.url(), const Duration(milliseconds: 100));
 

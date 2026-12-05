@@ -1,4 +1,3 @@
-/// The first step of adding: which service it is.
 library;
 
 import 'dart:async';
@@ -12,7 +11,6 @@ import '../../app/navigation/locations.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 
-/// Lists the registered modules. Closes with the id of the instance added.
 class ServicePickerScreen extends ConsumerWidget {
   const ServicePickerScreen({super.key});
 

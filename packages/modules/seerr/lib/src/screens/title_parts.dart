@@ -1,4 +1,3 @@
-/// What the screens show of a title.
 library;
 
 import 'package:core/core.dart';
@@ -8,9 +7,7 @@ import 'package:ui/ui.dart';
 import '../l10n/generated/seerr_localizations.dart';
 import 'labels.dart';
 
-/// The poster of [title] at [width].
 class TitlePoster extends StatelessWidget {
-  /// Creates a [TitlePoster].
   const TitlePoster({
     required this.title,
     required this.artwork,
@@ -18,13 +15,10 @@ class TitlePoster extends StatelessWidget {
     super.key,
   });
 
-  /// Whose poster.
   final DiscoveryTitle title;
 
-  /// Loads it.
   final ArtworkLoader artwork;
 
-  /// Its width; it is half again as high.
   final double width;
 
   @override
@@ -40,21 +34,16 @@ class TitlePoster extends StatelessWidget {
   );
 }
 
-/// What kind of title it is and from when.
 String titleFacts(SeerrLocalizations strings, DiscoveryTitle title) => [
   mediaTypeLabel(strings, title.mediaType),
   if (title.year case final year?) '$year',
 ].join(' · ');
 
-/// An icon with the words it stands beside, which say the same.
 class IconLine extends StatelessWidget {
-  /// Creates an [IconLine].
   const IconLine(this.icon, this.text, {super.key});
 
-  /// The icon.
   final IconData icon;
 
-  /// The localized text.
   final String text;
 
   @override

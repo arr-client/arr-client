@@ -1,27 +1,8 @@
-// Removes keys, hosts, paths and user data from recorded service responses (research R15).
-//
-//   dart run tool/sanitize_fixture.dart <raw> <sanitized> [<raw> <sanitized> ...]
-//
-// Pass related recordings (say a queue and a torrent list) in one run, so that equal values get
-// equal placeholders and download ids still match torrent hashes. Keep raw recordings outside the
-// repository.
-//
-// It is an allow-list: a string survives only if fixture_allow_list.dart knows it to be harmless;
-// every other string is replaced, whatever its field is called. If a contract test needs a value
-// that was replaced, add it there for review. Do not edit the fixture by copying the value back.
-//
-// It cannot judge these, so read every fixture before committing it:
-// - numbers and booleans are kept unless a field name marks them as private;
-// - object keys that look like field names are kept, even in a map keyed by user or host names;
-// - public catalogue ids (tmdbId, imdbId and so on) are kept and show what a library holds.
-// Record from the dev stack (tool/devstack/), never from a server somebody really uses.
-
 import 'dart:convert';
 import 'dart:io';
 
 import 'fixture_allow_list.dart';
 
-/// Thrown for input that cannot be sanitized. The message never quotes the input.
 class UnsanitizableInput implements Exception {
   const UnsanitizableInput(this.message);
 
@@ -31,14 +12,11 @@ class UnsanitizableInput implements Exception {
   String toString() => message;
 }
 
-/// Sanitizes recordings. Placeholders are consistent for the lifetime of one instance.
 class FixtureSanitizer {
   final _placeholders = <String, String>{};
   final _hashes = <String, String>{};
   final _keys = <String, String>{};
 
-  /// Returns the sanitized form of one response body: JSON, or one of the few plain text or empty
-  /// bodies the services send. Anything else (HTML, header dumps, logs) throws [UnsanitizableInput].
   String sanitize(String body) {
     final text = body.trim();
     if (isSafePlainText(text)) return text.isEmpty ? '' : '$text\n';
@@ -46,7 +24,6 @@ class FixtureSanitizer {
     try {
       json = jsonDecode(text);
     } on FormatException {
-      // The exception quotes its source, so it is not passed on.
       throw const UnsanitizableInput(
         'Not JSON and not a known plain text response.',
       );
@@ -54,19 +31,16 @@ class FixtureSanitizer {
     return '${const JsonEncoder.withIndent('  ').convert(sanitizeJson(json))}\n';
   }
 
-  /// Sanitizes a decoded JSON value.
   Object? sanitizeJson(Object? json) => _value(json, '', private: false);
 
   Object? _value(Object? value, String field, {required bool private}) {
     return switch (value) {
       null || bool() => value,
-      // 1e999 decodes to infinity, which cannot be written back.
       num() when !value.isFinite => throw const UnsanitizableInput(
         'A number is out of range.',
       ),
       num() => private ? 0 : value,
       String() => private ? _privateString(value) : _string(value, field),
-      // Items of a list are judged by the name of the list.
       List<Object?>() => [
         for (final item in value) _value(item, field, private: private),
       ],
@@ -79,7 +53,6 @@ class FixtureSanitizer {
     Map<String, Object?> object, {
     required bool private,
   }) {
-    // {"name": "port", "value": 8080}: the name is data, so any such value is private.
     final isSetting = object.keys.map(_normalize).any(_settingNames.contains);
     final result = <String, Object?>{};
     for (final MapEntry(:key, :value) in object.entries) {
@@ -115,7 +88,6 @@ class FixtureSanitizer {
     );
   }
 
-  /// Same length and letter case, and the same fake for either case of one hash.
   String _fakeHash(String value) {
     final fake = _hashes.putIfAbsent(
       value.toLowerCase(),
@@ -125,8 +97,6 @@ class FixtureSanitizer {
   }
 }
 
-/// A stand-in with the same general shape. Nothing from [value] is copied into it, except a file
-/// extension from a fixed list.
 String _placeholder(String value, int n) {
   final match = _extension.firstMatch(value);
   final extension = match == null ? '' : '.${match[1]!.toLowerCase()}';
@@ -170,7 +140,6 @@ final _identifier = RegExp(r'^[A-Za-z_][A-Za-z0-9_]{0,39}$');
 final _seasonNumber = RegExp(r'^\d{1,3}$');
 final _digit = RegExp(r'\d');
 final _notAlphanumeric = RegExp('[^a-z0-9]');
-// Splits camelCase, PascalCase, snake_case and kebab-case.
 final _word = RegExp('[A-Z]+(?![a-z])|[A-Z]?[a-z]+');
 
 const _settingNames = {'name', 'key', 'label'};
@@ -184,7 +153,6 @@ const _hashFields = {
   'downloadid',
 };
 
-// Everything under a field so named is replaced, numbers included.
 const _privateFragments = [
   'password',
   'passwd',
@@ -202,7 +170,6 @@ const _privateFragments = [
   'webhook',
 ];
 
-// Matched against whole words, so that "port" does not catch "importMode".
 const _privateWords = {
   'address',
   'auth',
@@ -232,7 +199,6 @@ const _privateWords = {
   'xsrf',
 };
 
-/// Reads every input before writing anything, so a refused input leaves no output behind.
 Future<int> run(List<String> arguments, StringSink errors) async {
   if (arguments.isEmpty || arguments.length.isOdd) {
     errors.writeln(

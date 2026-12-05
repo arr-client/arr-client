@@ -1,29 +1,3 @@
-// A Lidarr and a cache to run the module's adapters against. The tests go
-// through `LidarrModule().capability<T>`, so they fix what the module does and
-// not how it is divided up.
-//
-// The fixtures were recorded from a throwaway Lidarr 3.1.6.5079 in the dev
-// stack's image, with qBittorrent as its download client, a made-up Torznab
-// indexer and silent audio files, and passed tool/sanitize_fixture.dart. Before
-// that, long lists that nothing reads were cut down: links, genres, the other
-// releases of an album, some tracks, files, albums and import events. So counts
-// do not add up to the statistics.
-//
-// The server held two artists. Artist 1, monitored, has three albums: album 1
-// with three of its tracks imported by hand, album 2 complete in a quality
-// below the profile's cutoff, and album 3 without files. Artist 2 is not
-// monitored and was made by adding one of its albums, album 4. The queue was
-// recorded before the manual import of album 1, with a download that could not
-// be imported and one that no artist matches.
-//
-// Titles, names, paths and MusicBrainz ids are placeholders, the same one for
-// equal values. What the tests need beyond the recordings they change here.
-//
-// The server answers as the recorded one did: embedded artists and albums only
-// where asked for (albums of `album` always name their artist), an empty list
-// for the albums and tracks of an artist or album it does not have, and 404 for
-// such an artist, album, command or file list.
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -39,26 +13,21 @@ import '../allow_list.dart';
 
 const instanceId = 'i1';
 
-/// The version the fixtures were recorded from.
 const recordedVersion = '3.1.6.5079';
 
 Object? _decode(String name) => jsonDecode(
   File('test/fixtures/$recordedVersion/$name.json').readAsStringSync(),
 );
 
-/// A fresh copy of a recorded list.
 List<Map<String, Object?>> records(String name) =>
     (_decode(name)! as List<Object?>).cast<Map<String, Object?>>();
 
-/// A fresh copy of a recorded object.
 Map<String, Object?> record(String name) =>
     _decode(name)! as Map<String, Object?>;
 
-/// A fresh copy of the records of a recorded page.
 List<Map<String, Object?>> pageRecords(String name) =>
     (record(name)['records']! as List<Object?>).cast<Map<String, Object?>>();
 
-/// The one of [list] with [id].
 Map<String, Object?> byId(List<Map<String, Object?>> list, int id) =>
     list.singleWhere((record) => record['id'] == id);
 
@@ -77,19 +46,16 @@ MediaTarget album([int id = 1]) => MediaTarget(albumRef(id));
 
 MediaTarget track([int id = 1]) => MediaTarget(trackRef(id));
 
-/// A target that is not Lidarr's.
 const movie = MediaTarget(
   ItemRef(instanceId: instanceId, kind: MediaKind.movie, remoteId: 1),
 );
 
-/// Artist 1 of some other instance, whose id names another artist here.
 const elsewhere = ItemRef(
   instanceId: 'i2',
   kind: MediaKind.artist,
   remoteId: 1,
 );
 
-/// The messages the core's client takes from a refusal.
 List<String> _messages(String body) {
   final Object? json;
   try {
@@ -118,7 +84,6 @@ Result<ServiceResponse, HttpError> _answer(
     },
     bytes: Uint8List.fromList(utf8.encode(body)),
   );
-  // As the core's client classifies them.
   final failure = switch (status) {
     >= 200 && < 300 when contentType.startsWith('text/html') =>
       const ProxyInterception(),
@@ -136,7 +101,6 @@ Result<ServiceResponse, HttpError> _answer(
       : Err(HttpError(failure, response: response));
 }
 
-/// The recorded answer to each command.
 const commandFixtures = {
   'AlbumSearch': 'manage_command_search_album',
   'ArtistSearch': 'manage_command_search_artist',
@@ -146,9 +110,6 @@ const commandFixtures = {
   'ManualImport': 'activity_command_manualimport',
 };
 
-/// Answers reads from the recorded lists, which a test may change, and takes
-/// the module's writes without changing them. As with the core's client,
-/// nothing is sent twice.
 class FakeLidarr implements ServiceHttpClient {
   final artists = records('artist');
   final albums = [...records('album_artist_1'), ...records('album_artist_2')];
@@ -159,10 +120,8 @@ class FakeLidarr implements ServiceHttpClient {
   ];
   final queue = pageRecords('activity_queue');
 
-  /// Newest first.
   final history = pageRecords('activity_history');
 
-  /// What `history/since` has, in the server's order.
   final historySince = records('activity_history_since');
   final blocklist = pageRecords('activity_blocklist');
   final calendar = records('overview_calendar');
@@ -179,43 +138,33 @@ class FakeLidarr implements ServiceHttpClient {
     'activity_manualimport_reprocess',
   );
 
-  /// What a search for [searchTerm] finds.
   final artistLookup = records('artist_lookup');
   final albumLookup = records('album_lookup');
   static const searchTerm = 'portishead';
 
-  /// What `lidarr:<MusicBrainz id>` can find, beside the searches.
   final artistsById = [
     ...records('artist_lookup_existing'),
     ...records('artist_lookup_new'),
   ];
   final albumsById = records('album_lookup_new');
 
-  /// What `GET command/{id}` answers.
   Map<String, Object?> command = record('manage_command_status');
 
-  /// The id given to an artist or album that is added.
   static const addedId = 42;
 
   final requests = <ServiceRequest>[];
 
-  /// If set, every request gets this.
   Result<ServiceResponse, HttpError>? always;
 
-  /// If set, every write gets this.
   Result<ServiceResponse, HttpError>? writeAnswer;
 
-  /// Answers for single paths of reads, below `api/v1/`.
   final overrides = <String, Result<ServiceResponse, HttpError>>{};
 
-  /// No answer from the address, from now on.
   void goOffline() => always = const Err(HttpError(Unreachable()));
 
-  /// The requests that were not reads.
   Iterable<ServiceRequest> get writes =>
       requests.where((request) => request.method != HttpMethod.get);
 
-  /// An answer with [body] as it is; [write] if it answers one.
   static Result<ServiceResponse, HttpError> body(
     String body, {
     int status = 200,
@@ -266,7 +215,6 @@ class FakeLidarr implements ServiceHttpClient {
       case (HttpMethod.post, 'release'):
         return ok(jsonEncode(sentBody(request)));
       case (HttpMethod.post, 'manualimport'):
-        // Only the files that were sent.
         final paths = {
           for (final file in sentBody(request)! as List<Object?>)
             (file! as Map<String, Object?>)['path'],
@@ -326,10 +274,8 @@ class FakeLidarr implements ServiceHttpClient {
       final value? => int.parse(value),
       null => null,
     };
-    // A list may be repeated or comma separated.
     Set<int>? numbers(String name) =>
         query[name]?.expand((value) => value.split(',')).map(int.parse).toSet();
-    // Embedded objects are sent only when asked for.
     List<Map<String, Object?>> asked(Iterable<Map<String, Object?>> list) => [
       for (final record in list)
         {
@@ -511,8 +457,6 @@ class FakeLidarr implements ServiceHttpClient {
     if (term == searchTerm) return _json(searched);
     return _json(
       [
-        // First what was recorded for an id: the searches are from before the
-        // server had artist 1, and would not name it.
         for (final item in [...byForeignId, ...searched])
           if (term == 'lidarr:${item['foreign${kind}Id']}') item,
       ].take(1).toList(),
@@ -540,7 +484,6 @@ class FakeLidarr implements ServiceHttpClient {
   }
 }
 
-/// The number Lidarr's `EntityHistoryEventType` gives the word of a record.
 int eventNumber(Object? word) => const [
   'unknown',
   'grabbed',
@@ -555,7 +498,6 @@ int eventNumber(Object? word) => const [
   'downloadIgnored',
 ].indexOf(word! as String);
 
-/// Behaves as the core's cache of one instance does.
 class FakeCache implements CacheScope {
   final _entries = <(MediaKind, int), CacheEntry>{};
   final _fetches = <(MediaKind, int?), DateTime>{};
@@ -699,8 +641,6 @@ class _FakeLogger implements Logger {
   }) {}
 }
 
-/// The Lidarr module's capabilities against [server], through the allow-list.
-/// Create inside a test or `setUp`.
 class Harness {
   Harness({FakeLidarr? server, ArtworkLoader? artwork, AppNavigator? navigator})
     : server = server ?? FakeLidarr() {
@@ -726,7 +666,6 @@ class Harness {
   final FakeLidarr server;
   final cache = FakeCache();
 
-  /// What the module is given for the instance.
   late final InstanceContext context;
 
   LibraryProvider get library => _capability<LibraryProvider>();
@@ -747,7 +686,6 @@ class Harness {
 
   ReleaseProvider get releases => _capability<ReleaseProvider>();
 
-  /// The requests, each as its method and path.
   List<String> get asked => [
     for (final request in server.requests)
       '${request.method.name} ${request.path}',
@@ -760,32 +698,25 @@ class Harness {
   }
 }
 
-/// How a request appears in [Harness.asked].
 String line(HttpMethod method, String path) => '${method.name} api/v1/$path';
 
-/// The body of [request] as the server would receive it.
 Object? sentBody(ServiceRequest request) =>
     jsonDecode(jsonEncode((request.body! as JsonBody).value));
 
-/// The value of a result that must have succeeded.
 Future<T> ok<T>(ServiceResult<T> result) async => switch (await result) {
   Ok(:final value) => value,
   Err(:final error) => fail('failed with ${error.runtimeType}'),
 };
 
-/// The failure of a result that must not have succeeded.
 Future<ServiceFailure> failureOf<T>(ServiceResult<T> result) async =>
     switch (await result) {
       Ok() => fail('succeeded'),
       Err(:final error) => error,
     };
 
-/// Asserts that [call] is a programming error. Nothing may have been sent,
-/// which the caller checks.
 Future<void> expectProgrammingError(Future<Object?> Function() call) =>
     expectLater(Future.sync(call), throwsArgumentError);
 
-/// The failures a write can meet.
 final writeFailures = <String, (Result<ServiceResponse, HttpError>, Type)>{
   'an unreachable server': (const Err(HttpError(Unreachable())), Unreachable),
   'a rejected key': (FakeLidarr.body('', status: 401), AuthFailed),

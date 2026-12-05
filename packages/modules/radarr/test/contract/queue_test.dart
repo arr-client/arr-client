@@ -1,7 +1,3 @@
-// The QueueProvider read against recorded answers. Reading, paging and mapping
-// the records is shared Servarr behaviour and is tested there; here is what
-// Radarr binds: its movies and its include-unknown flag.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:radarr/radarr_module.dart';
@@ -32,7 +28,6 @@ void main() {
     expect(items.map((item) => item.id), wire.map((record) => record['id']));
     expect(items.map((item) => item.itemRef), [
       movieRef(2),
-      // The download that matches no movie.
       null,
       movieRef(6),
       movieRef(3),

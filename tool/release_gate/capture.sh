@@ -1,11 +1,4 @@
 #!/usr/bin/env bash
-# Captures the app's own outgoing packets on the device, for `audit.py traffic`
-# (docs/release-checks.md). Needs a root adb (`adb root`, on a google_apis image).
-#
-#   capture.sh SERIAL start       after installing the app, before opening it
-#   capture.sh SERIAL pull FILE   copies the capture so far
-#
-# DNS lookups are not in it: Android's resolver makes them, not the app.
 set -euo pipefail
 
 serial=$1
@@ -25,7 +18,6 @@ start)
         rule="OUTPUT -m owner --uid-owner $uid -j NFLOG --nflog-group 81"
         adb -s "$serial" shell "$tables -C $rule 2>/dev/null || $tables -I $rule"
     done
-    # An earlier capture must not be taken for this one.
     adb -s "$serial" shell "pkill tcpdump; rm -f /data/local/tmp/app.pcap"
     adb -s "$serial" shell "logcat -G 16M; logcat -c"
     adb -s "$serial" shell \

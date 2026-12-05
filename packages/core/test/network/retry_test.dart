@@ -1,7 +1,3 @@
-/// A write is never sent twice (FR-073, module contract rule 5): not after a
-/// lost answer, a timeout or an error status. What may or may not have been
-/// done is [OutcomeUnknown]. A read may be retried once. The API is described
-/// in client_test.dart.
 library;
 
 import 'dart:io';
@@ -14,7 +10,6 @@ import 'support.dart';
 
 const _timeout = Duration(milliseconds: 500);
 
-/// What can happen to a request that reached the server.
 final _losses = <String, void Function(Socket socket)>{
   'the connection closes without an answer': (socket) => socket.destroy(),
   'the answer stops in its headers': (socket) {
@@ -29,7 +24,6 @@ final _losses = <String, void Function(Socket socket)>{
   },
 };
 
-/// Closes with a reset instead of an orderly end: `SO_LINGER` of no time.
 void _reset(Socket socket) {
   final (level, option) = Platform.isMacOS ? (0xffff, 0x80) : (1, 13);
   final linger = Int32List.fromList([1, 0]).buffer.asUint8List();
@@ -91,7 +85,6 @@ void main() {
       expect(server.requests, hasLength(2));
     });
 
-    // A gateway cannot say whether the server behind it did the work.
     for (final (status, matcher) in [
       (401, isA<AuthFailed>()),
       (500, isA<ServerError>()),

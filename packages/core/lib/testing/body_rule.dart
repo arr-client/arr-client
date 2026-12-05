@@ -3,30 +3,20 @@ import 'dart:convert';
 import '../src/network/request_body.dart';
 import 'param_rule.dart';
 
-/// What the body of a permitted request may be.
 sealed class BodyRule {
   const BodyRule();
 
-  /// No body.
   const factory BodyRule.none() = _NoBody;
 
-  /// Any JSON.
   const factory BodyRule.json() = _AnyJson;
 
-  /// A JSON object whose fields named in [fields] satisfy their rules. Other
-  /// fields are free, since an edit sends back the whole resource, but none may
-  /// differ from a named one only in case: servers may ignore case. With
-  /// [closed] there may be no other field, for a request in which a further one
-  /// would ask for something else.
   const factory BodyRule.jsonObject(
     Map<String, ParamRule> fields, {
     bool closed,
   }) = _JsonObject;
 
-  /// A form with no field outside [fields].
   const factory BodyRule.form(Map<String, ParamRule> fields) = _Form;
 
-  /// Whether [body] is permitted.
   bool permits(RequestBody? body);
 }
 
@@ -69,7 +59,6 @@ final class _JsonObject extends BodyRule {
             final String value => field.value.permits([value]),
             final num value => field.value.permits(['$value']),
             final bool value => field.value.permits(['$value']),
-            // Null, a list or an object is not one of a set of values.
             final other =>
               field.value.values == null &&
                   (!field.value.nonEmpty || _holdsSomething(other)),
@@ -87,8 +76,6 @@ final class _JsonObject extends BodyRule {
     _ => false,
   };
 
-  // What would be sent, which a `toJson` method decides. Null if it cannot be,
-  // so that the request is refused and reported like any other.
   static Object? _asSent(Object? value) {
     try {
       return jsonDecode(jsonEncode(value));

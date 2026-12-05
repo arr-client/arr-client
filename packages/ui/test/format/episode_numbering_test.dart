@@ -58,7 +58,6 @@ void main() {
       'Tuesday, December 1, 2026 · S01E13',
     );
     expect(label(_episode(type: SeriesType.daily)), 'S01E13');
-    // Only the number of the series' own type counts.
     expect(
       label(_episode(absolute: 1, airDay: DateTime.utc(2026, 12, 1))),
       'S01E13',
@@ -110,7 +109,6 @@ void main() {
       ),
       'Absolute episodes 1-3',
     );
-    // Hand-made: a special of season 0 with its episode.
     expect(
       releaseNumberingText(
         context,

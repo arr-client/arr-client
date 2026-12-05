@@ -1,4 +1,3 @@
-/// How the registry hands out an instance's session, and takes it back.
 library;
 
 import 'dart:async';
@@ -21,14 +20,7 @@ import '../network/service_request.dart';
 import '../network/service_response.dart';
 import '../session/instance_session.dart';
 
-/// The one [InstanceSession] of an instance as it is saved now.
-///
-/// It is closed once it is released and nothing holds it. A write holds it, as
-/// closing drops every connection and would leave the write's outcome unknown.
 final class SessionLink {
-  /// [version] tells apart what the instance was saved as. [signsIn] if a read
-  /// may have to sign in first. [onClosed] is called when the session has been
-  /// closed.
   SessionLink(
     this.session, {
     required this.version,
@@ -36,32 +28,24 @@ final class SessionLink {
     required this.onClosed,
   });
 
-  /// The session.
   final InstanceSession session;
 
-  /// What the instance was saved as when the session was made.
   final String version;
 
-  /// Whether reads hold the session too: cutting off a sign-in would lose a
-  /// rejection that has to stop further attempts.
   final bool signsIn;
 
-  /// Called when the session has been closed.
   final void Function(SessionLink link) onClosed;
 
   var _holds = 0;
   var _released = false;
 
-  /// Uses again a released session that something has kept open.
   void take() => _released = false;
 
-  /// Closes the session, now or when nothing holds it any more.
   void release() {
     _released = true;
     _closeIfIdle();
   }
 
-  /// Keeps the session open until [use] has ended.
   Future<T> hold<T>(Future<T> Function() use) async {
     _holds++;
     try {
@@ -79,17 +63,9 @@ final class SessionLink {
   }
 }
 
-/// What a module gets to send with, for as long as its instance is in use.
-///
-/// Once retired, nothing new is sent, and a read under way fails at once with
-/// [Unreachable], so that no late answer arrives; it is not sent after a
-/// sign-in it was waiting for either. A write or sign-in under way is neither
-/// cancelled nor repeated, and its outcome is reported.
 final class InstanceLease implements ServiceHttpClient, SessionAuthenticator {
-  /// Creates a lease of [link].
   InstanceLease(this.link);
 
-  /// The session leased.
   final SessionLink link;
 
   final _reads = <Completer<Result<ServiceResponse, HttpError>>>{};
@@ -100,13 +76,10 @@ final class InstanceLease implements ServiceHttpClient, SessionAuthenticator {
     HttpError(Unreachable()),
   );
 
-  /// Whether the lease is in use.
   bool get isCurrent => !_retired;
 
-  /// Whether it was retired because the instance was edited or removed.
   bool get isOutdated => _outdated;
 
-  /// Ends the lease. [outdated] if the instance was edited or removed.
   void retire({required bool outdated}) {
     if (_retired) return;
     _retired = true;
@@ -129,7 +102,6 @@ final class InstanceLease implements ServiceHttpClient, SessionAuthenticator {
     Future<Result<ServiceResponse, HttpError>> ask() =>
         link.session.send(request, abandoned: () => _retired);
     final sent = link.signsIn ? link.hold(ask) : ask();
-    // Neither completes it if retiring has done so.
     unawaited(
       sent.then(
         (result) {
@@ -149,10 +121,7 @@ final class InstanceLease implements ServiceHttpClient, SessionAuthenticator {
       : link.hold(link.session.login);
 }
 
-/// The cache of a leased instance. Once the instance has been edited or
-/// removed, what a module still has from before is not stored.
 final class LeasedCache implements CacheScope {
-  /// The cache [_cache] as long as [_lease] is not outdated.
   LeasedCache(this._cache, this._lease);
 
   final CacheScope _cache;

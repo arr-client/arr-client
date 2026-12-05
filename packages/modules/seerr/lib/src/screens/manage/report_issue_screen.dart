@@ -15,19 +15,15 @@ import 'manage_parts.dart';
 import 'manage_rules.dart';
 import 'send_change.dart';
 
-/// Reporting a problem with one title.
 class ReportIssueScreen extends ConsumerStatefulWidget {
-  /// Creates the screen that reports a problem with [wanted].
   const ReportIssueScreen({
     required this.source,
     required this.wanted,
     super.key,
   });
 
-  /// The instance's.
   final SeerrSource source;
 
-  /// The title.
   final DiscoveryRef wanted;
 
   @override
@@ -67,7 +63,6 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
         confirmLabel: strings.sendAgain,
         destructive: false,
       );
-      // An edit of the instance takes the screen from under the dialog.
       if (!confirmed || !mounted) return;
     }
     final source = widget.source;
@@ -89,7 +84,6 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
       unknown: strings.reportOutcomeUnknown(title.title),
       refused: (reason) => strings.reportRefused(title.title, reason),
     );
-    // Back to the title.
     if (result is Ok && mounted && (route?.isCurrent ?? false)) {
       await Navigator.maybePop(context);
     }
@@ -143,7 +137,6 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
             )
           else if (user == null || !mayReport(user))
             Text(strings.reportRefusedAccount)
-          // The server files an issue against its own record of the title.
           else if (title.mediaId == null)
             Text(strings.reportUnknownTitle)
           else ...[

@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../allow_list.dart';
 
-// What a write may touch: the library and its activity, never configuration.
 const _writable = {
   'blocklist',
   'command',
@@ -80,9 +79,7 @@ void main() {
       _send(HttpMethod.post, 'system/restart'),
       for (final name in ['ApplicationUpdate', 'Backup', 'RssSync'])
         _send(HttpMethod.post, 'command', body: {'name': name}),
-      // Without its series it would refresh the whole library.
       _send(HttpMethod.post, 'command', body: {'name': 'RefreshSeries'}),
-      // Empty targets, which the server reads as the whole library or its feeds.
       for (final body in <Map<String, Object?>>[
         {'name': 'EpisodeSearch', 'episodeIds': <int>[]},
         {'name': 'SeasonSearch', 'seriesId': null, 'seasonNumber': 1},
@@ -111,9 +108,7 @@ void main() {
         },
         body: {'ids': <int>[]},
       ),
-      // Hides unmatched downloads.
       _send(HttpMethod.get, 'queue'),
-      // A delete states both of its flags.
       _send(HttpMethod.delete, 'series/1'),
       for (final flag in ['deleteFiles', 'addImportListExclusion'])
         _send(
@@ -123,7 +118,6 @@ void main() {
             flag: ['false'],
           },
         ),
-      // Radarr's name for the exclusion, which Sonarr ignores.
       _send(
         HttpMethod.delete,
         'series/1',
@@ -132,7 +126,6 @@ void main() {
           'addImportExclusion': ['true'],
         },
       ),
-      // Several at once.
       _send(
         HttpMethod.delete,
         'series/editor',
@@ -147,7 +140,6 @@ void main() {
           'episodeFileIds': [1],
         },
       ),
-      // Would move the files of the series.
       _send(
         HttpMethod.put,
         'series/1',

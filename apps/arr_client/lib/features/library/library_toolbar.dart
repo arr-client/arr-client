@@ -5,12 +5,8 @@ import 'package:ui/ui.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import 'library_query.dart';
 
-/// The least width of the filter box beside all the buttons.
 const _leastFieldWidth = 140.0;
 
-/// The filter box and the buttons for the order, the filters and the layout.
-/// In a list beside a detail where the buttons would leave the box no room,
-/// they are one menu.
 class LibraryToolbar extends StatelessWidget {
   const LibraryToolbar({
     required this.view,
@@ -26,10 +22,8 @@ class LibraryToolbar extends StatelessWidget {
 
   final LibraryView view;
 
-  /// The filter box's text.
   final TextEditingController text;
 
-  /// How many filters, besides the text, narrow the library.
   final int activeFilters;
 
   final ValueChanged<String> onText;
@@ -37,7 +31,6 @@ class LibraryToolbar extends StatelessWidget {
   final VoidCallback onFilters;
   final ValueChanged<LibraryLayout> onLayout;
 
-  /// Starts selecting items; null while there is none to select.
   final VoidCallback? onSelect;
 
   @override
@@ -48,8 +41,6 @@ class LibraryToolbar extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final margin = screenMargin(constraints.maxWidth);
-        // With all four buttons, also while there is nothing to select, so
-        // that the toolbar does not change as one types.
         final compact =
             beside &&
             constraints.maxWidth - margin - (margin - 8) - 4 - 4 * 48 <
@@ -125,7 +116,6 @@ class LibraryToolbar extends StatelessWidget {
   }
 }
 
-/// A menu of the fields and the two directions.
 class _SortButton extends StatelessWidget {
   const _SortButton({required this.sort, required this.onSort});
 
@@ -142,8 +132,6 @@ class _SortButton extends StatelessWidget {
   );
 }
 
-/// The fields and the two directions, as menu entries whose values are a
-/// [LibrarySort].
 List<PopupMenuEntry<T>> _sortEntries<T>(
   AppLocalizations strings,
   LibrarySort sort,
@@ -178,10 +166,8 @@ List<PopupMenuEntry<T>> _sortEntries<T>(
   ];
 }
 
-/// What the menu of a narrow toolbar does besides ordering.
 enum _Action { select, filters, layout }
 
-/// Everything the toolbar's buttons do, in one menu.
 class _MenuButton extends StatelessWidget {
   const _MenuButton({required this.toolbar});
 
@@ -226,7 +212,6 @@ class _MenuButton extends StatelessWidget {
           child: Text(grid ? strings.libraryShowList : strings.libraryShowGrid),
         ),
         const PopupMenuDivider(),
-        // Says what the checked entries below are about.
         PopupMenuItem(enabled: false, child: Text(strings.librarySort)),
         ..._sortEntries<Object>(strings, toolbar.view.sort),
       ],

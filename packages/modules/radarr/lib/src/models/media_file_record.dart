@@ -2,7 +2,6 @@ import 'package:core/core.dart';
 
 import 'json_fields.dart';
 
-/// A movie file, as `moviefile` lists it and a movie embeds it.
 MediaFile readMediaFile(JsonObject record) {
   final info = switch (record['mediaInfo']) {
     final JsonObject info => info,

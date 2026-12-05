@@ -1,13 +1,7 @@
-/// Certificates of the fake HTTPS servers, for 127.0.0.1. Test material only:
-/// copies of packages/core/test/network/certs, whose keys are public and trusted
-/// by nothing. A test on a device cannot read the repository's files.
 library;
 
-/// A certificate and its key, in PEM, and its SHA-256 fingerprint as the app
-/// stores it.
 typedef TestCertificate = ({String chain, String key, String sha256});
 
-/// A self-signed certificate (self_signed.pem).
 const TestCertificate selfSigned = (
   sha256: 'bfdcef9e5018ee2c03c2ee622ed9deea2e37e5a058ea2d17360842fcd7ab61e7',
   chain: '''
@@ -32,7 +26,6 @@ AwEHoUQDQgAEX+tsDLsqzW7CznRyBtiJJ7+OFqttT2cl0bwMYRXyV7oDKtu1Ca/z
 ''',
 );
 
-/// Another one, as after a server was reinstalled (self_signed_other.pem).
 const TestCertificate otherSelfSigned = (
   sha256: '7818468aa9633e86d39a16622cf821fcaf2778814bcddd005a9caede48097ea5',
   chain: '''

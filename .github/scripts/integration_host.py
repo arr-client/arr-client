@@ -1,13 +1,3 @@
-"""Runs one integration test and does for it what it cannot do from inside the app.
-
-Usage: integration_host.py FILE [FLUTTER TEST OPTIONS], with FILE relative to apps/arr_client.
-
-A test asks by printing `HOST-ACTION NUMBER ACTION [ARGUMENT]` (integration_test/support/host.dart).
-The system's own screens and the notification shade are then driven with adb, which takes the device
-that ANDROID_SERIAL names, or the only one. An action that cannot be done fails the run. When the device does not answer in time, the run is
-stopped at once, not left to hang, and is reported as an infrastructure failure (see classify), so
-that integration_shard.py may reset the device and run the file again.
-"""
 import os
 import pathlib
 import re
@@ -26,21 +16,14 @@ DENY_BUTTONS = (":id/permission_deny_button", ":id/permission_deny_and_dont_ask_
 REQUEST = re.compile(r"HOST-ACTION (\d+) (\S+)(?: (.*\S))?\s*$")
 WAIT_SECONDS = 30
 STOP_SECONDS = 10
-# After flutter has installed the app, a test begins within seconds (3 to 5 s in CI). A run that has
-# printed no test progress this long after the install did not start the app, or never connected to
-# it: it is stopped, as a failure of the infrastructure, instead of waiting for the file's whole timeout
-# (several minutes, for a hang that a reset of the device ends).
 STARTUP_SECONDS = 90
 INSTALLED = re.compile(r"^Installing \S+\.apk")
 LAUNCHER = re.compile(r"launcher", re.IGNORECASE)
 BOOT_SECONDS = 120
 DOWN_SECONDS = 30
-# The longest a reset can take: the uninstall and the reboot, the waits for the old boot to end and
-# the new one to complete (each with a last poll that may take STOP_SECONDS), and five settings.
 RESET_SECONDS = 2 * STOP_SECONDS + (DOWN_SECONDS + STOP_SECONDS) + (BOOT_SECONDS + STOP_SECONDS) + 5 * STOP_SECONDS
 
 
-# What a file that did not pass says when the emulator or the tools around it failed, not the app.
 INFRA_SIGNATURES = [
     re.compile(pattern, re.IGNORECASE)
     for pattern in (
@@ -51,8 +34,6 @@ INFRA_SIGNATURES = [
         r"(?:Dart VM|VM) [Ss]ervice.*(?:timed out|did not|never|unable to connect|failed to connect)",
     )
 ]
-# A test that fails prints `NN:NN +P -F: name`; a file that does not load, `-F: loading FILE [E]`. Only
-# the first is the app's or the test's own failure. An exception in the test framework is too.
 TEST_PROGRESS = re.compile(r"^\s*\d\d:\d\d \+\d+(?: [~-]\d+)*: (?!loading )")
 TEST_FAILURE = re.compile(r"^\s*\d\d:\d\d \+\d+(?: ~\d+)? -\d+: (?!loading |Some tests failed)|EXCEPTION CAUGHT BY")
 
@@ -62,23 +43,18 @@ class HostError(Exception):
 
 
 class InfraError(HostError):
-    """The device or adb gave no usable answer (adb failed or hung, the screen cannot be read): not
-    what the test asked of the app."""
+    pass
 
 
 class WaitError(HostError):
-    """A screen that the app should have shown did not appear: the app or the test is not in the state
-    that the action assumed. That can be a bug, so it is not infrastructure."""
+    pass
 
 
 class AppHang(WaitError):
-    """The system says the app itself does not respond: a hang of the app, a real bug."""
+    pass
 
 
 class Reason(str):
-    """Why a file failed, and of what kind: "infrastructure", or "ui" for a wait in vain on a screen
-    that the app should show, which is reported as a possible bug in the app or the test."""
-
     kind = "infrastructure"
 
     def __new__(cls, text, kind="infrastructure"):
@@ -101,9 +77,8 @@ def adb(*args, timeout=60):
     return done.stdout
 
 
-# The screens of the system, whose text is safe in a public log; the app's own text never is.
 SYSTEM_PACKAGES = (
-    "android",  # The system's own dialogs, as one that says an app does not respond.
+    "android",
     "com.android.settings",
     "com.google.android.permissioncontroller",
     "com.android.permissioncontroller",
@@ -122,21 +97,17 @@ class Device:
         self.hangs = {}
 
     def wait_for(self, what, found):
-        """What found() gives, as soon as it is neither None nor False."""
         end = self.clock() + WAIT_SECONDS
         while True:
             result = found()
-            # Not `if result`: an element without children, as a button is, counts as false.
             if result is not None and result is not False:
                 return result
             if self.clock() > end:
                 message = f"waited {WAIT_SECONDS} s for {what}; {self.describe()}"
-                # A screen that cannot be read says nothing of the app.
                 raise (WaitError if self.readable else InfraError)(message)
             self.sleep(0.5)
 
     def describe(self):
-        """What the device shows, for the message of an action that waited in vain."""
         try:
             top = self.top_activity().strip() or "none"
         except (HostError, subprocess.TimeoutExpired) as error:
@@ -150,8 +121,6 @@ class Device:
         return ""
 
     def report_hang(self, dialog):
-        """Says which app the system's dialog is about, once for each distinct dialog; a repeat is
-        only counted (and said at the 2nd, 4th, 8th... time), so that the log is not full of it."""
         text = dialog.strip()[:150]
         count = self.hangs[text] = self.hangs.get(text, 0) + 1
         if count == 1:
@@ -162,7 +131,6 @@ class Device:
             print(f"The same dialog again, {count} times in all: {text!r}. Tapping Wait.", flush=True)
 
     def nodes(self):
-        """The elements on screen; none while the system cannot say."""
         text = self.adb("exec-out", "uiautomator", "dump", "/dev/tty")
         start, end = text.find("<?xml"), text.rfind("</hierarchy>")
         if start < 0 or end < 0:
@@ -172,12 +140,9 @@ class Device:
             return []
         self.readable = True
         nodes = list(xml.etree.ElementTree.fromstring(text[start : end + len("</hierarchy>")]).iter("node"))
-        # The system's "isn't responding" dialog covers the screen that an action waits for, and ends
-        # only when it is answered. The app is slow on a busy emulator, not wrong: let it go on.
         for node in nodes:
             if node.get("resource-id") == "android:id/aerr_wait":
                 dialog = " ".join(n.get("text", "") for n in nodes if n.get("package") == "android")
-                # The app's own hang is a bug to report, not to wait out.
                 if LABEL in dialog or PACKAGE in dialog:
                     raise AppHang(f"the system says {LABEL} is not responding: {dialog[:150]!r}")
                 self.report_hang(dialog)
@@ -186,7 +151,6 @@ class Device:
                 self.sleep(1)
                 return []
         packages = sorted({node.get("package", "?") for node in nodes})
-        # The text only of the system's own screens: the app's is its users' data.
         texts = [node.get("text") for node in nodes if node.get("text") and node.get("package") in SYSTEM_PACKAGES][:15]
         self.screen = f"{len(nodes)} nodes of {', '.join(packages) or 'none'}; system texts {texts}"
         return nodes
@@ -196,7 +160,6 @@ class Device:
         self.adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
 
     def bring_app_to_front(self):
-        """Starts the app's launcher intent, which brings its task forward as the launcher does."""
         self.adb("shell", "monkey", "-p", PACKAGE, "-c", "android.intent.category.LAUNCHER", "1", timeout=STOP_SECONDS)
 
     def back_to_the_app(self):
@@ -207,9 +170,6 @@ class Device:
             top = self.top_activity()
             if PACKAGE + "/" in top:
                 return True
-            # The home screen on top: the app's task is behind it (the system brings the home screen
-            # forward when the launcher restarts, which a busy emulator makes it do), and BACK does
-            # nothing more there. The app is running still; show it, as the user would by its icon.
             if LAUNCHER.search(top):
                 if not brought:
                     brought = True
@@ -218,9 +178,6 @@ class Device:
                 self.bring_app_to_front()
                 self.sleep(1)
                 return False
-            # A dialog of the system that says another app does not respond takes the BACK key, so
-            # that it never reaches the settings: answer it first (nodes does). An unreadable screen
-            # is no matter here, but the app's own hang is.
             try:
                 self.answered = False
                 self.nodes()
@@ -237,10 +194,6 @@ class Device:
         self.wait_for("the app to be on top again", returned)
 
     def refuse_permission(self, _):
-        """Answers "Don't allow". Once the user has refused, the question offers "Deny & don't ask
-        again" in its place, under another id: either refuses. The question and its button are waited
-        for together, for the question is not always the activity on top when it is first looked at."""
-
         def deny():
             if "GrantPermissions" not in self.top_activity():
                 return None
@@ -253,7 +206,6 @@ class Device:
         self.wait_for("the question to close", lambda: "GrantPermissions" not in self.top_activity())
 
     def system_settings(self):
-        """The switch for all of the app's notifications, on the app's page of the system settings."""
         self.wait_for("the system settings", lambda: "com.android.settings/" in self.top_activity())
 
         def switch():
@@ -276,12 +228,7 @@ class Device:
         self.adb("shell", "pm", "grant", PACKAGE, PERMISSION)
 
     def reset_permissions(self):
-        """Puts the runtime permissions of every app, the app's among them, back to what a first
-        install has: not granted, and not asked for. What an earlier run or file on this device left
-        (a refusal, which changes what the system's question looks like, or a grant) is gone."""
         self.adb("shell", "pm", "reset-permissions", timeout=STOP_SECONDS)
-        # Look at the effect, so that a reset that did nothing is seen in the log. It is no failure:
-        # the app may not be installed yet, which is the first-ask state too.
         try:
             package = self.adb("shell", "dumpsys", "package", PACKAGE, timeout=STOP_SECONDS)
         except (HostError, subprocess.TimeoutExpired) as error:
@@ -302,10 +249,6 @@ class Device:
         def shown():
             return next((node for node in self.nodes() if node.get("text") == text), None)
 
-        # The shade slides open, and the system moves the notifications about as it regroups them
-        # (the test has just taken the others away): a tap at where the notification was a moment
-        # ago lands on another one, or on a group that opens the app without its payload. Tap it only
-        # when two readings in a row put it in the same place.
         last = None
 
         def steady():
@@ -320,8 +263,6 @@ class Device:
         except HostError as error:
             seen = [node.get("text") for node in self.nodes() if node.get("text")]
             self.adb("shell", "cmd", "statusbar", "collapse")
-            # The same class, so that the kind of failure (infrastructure, or a screen that did not show)
-            # is kept for the stop and the classification.
             raise type(error)(f"{error}; on screen: {seen}") from error
         self.wait_for("the shade to close", lambda: shown() is None)
 
@@ -333,9 +274,6 @@ class Device:
     }
 
     def stop_app(self):
-        """Stops the app, so that the next test starts it afresh; a failure to is no matter."""
-        # A short limit: this runs when a test hung, after the shard's deadline, and a hung adb must
-        # not take a minute more of the margin that the deadline leaves before the job's limit.
         try:
             self.adb("shell", "am", "force-stop", PACKAGE, timeout=STOP_SECONDS)
         except (HostError, subprocess.TimeoutExpired):
@@ -348,9 +286,6 @@ class Device:
             return False
 
     def reset(self):
-        """Gives the next file a device that works: the app removed, so that it asks for its
-        permission afresh, and the system restarted, which ends a stuck screen or graphics state.
-        Raises HostError if the device does not come back."""
         for command, wait in (
             (("uninstall", PACKAGE), STOP_SECONDS),
             (("reboot",), STOP_SECONDS),
@@ -358,9 +293,7 @@ class Device:
             try:
                 self.adb(*command, timeout=wait)
             except (HostError, subprocess.TimeoutExpired):
-                pass  # An app that is not installed fails to uninstall; a reboot may cut adb short.
-        # The device is still up for a moment after the command, with boot_completed still 1: wait
-        # until it is down (adb fails or the property is not 1) before waiting for it to be up.
+                pass
         end = self.clock() + DOWN_SECONDS
         while self.booted():
             if self.clock() > end:
@@ -373,7 +306,6 @@ class Device:
             if self.clock() > end:
                 raise HostError(f"the device did not boot again in {BOOT_SECONDS} s")
             self.sleep(2)
-        # What a fresh boot of the action leaves: no animations, and the screen awake and unlocked.
         for setting in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
             self.adb("shell", "settings", "put", "global", setting, "0", timeout=STOP_SECONDS)
         self.adb("shell", "input", "keyevent", "KEYCODE_WAKEUP", timeout=STOP_SECONDS)
@@ -386,23 +318,11 @@ class Device:
 
 
 def test_command(*args):
-    """`flutter test` with args, on the device that ANDROID_SERIAL names, if it does."""
     serial = os.environ.get("ANDROID_SERIAL")
-    # A reporter that passes on a test's output as it comes. The one chosen on GitHub's runners
-    # holds it until the test has ended, which the test waits out for what it asked.
     return ["flutter", "test", "--reporter", "expanded", *(["-d", serial] if serial else []), *args]
 
 
 def classify(lines, failed_run, infra_action=None, timed_out=False, start_hung=False):
-    """Why a file that did not pass failed for the infrastructure, or None if it did for itself.
-
-    lines is the output of the run. A test that reported its own failure (or an exception of the
-    test framework) is never infrastructure, whatever else the output says. Otherwise the reason is:
-    the host failure (a Reason: of the infrastructure if adb or the screen dump failed, of kind "ui"
-    for a screen that the app should have shown and did not), a signature of INFRA_SIGNATURES in the
-    output (the output of flutter test only: the emulator's own noise at boot is not in it), or a
-    hang before any test began (nothing but the loading of the file in minutes: the app or the Dart
-    service never connected)."""
     if not failed_run:
         return None
     if any(TEST_FAILURE.search(line) for line in lines):
@@ -421,13 +341,8 @@ def classify(lines, failed_run, infra_action=None, timed_out=False, start_hung=F
 
 
 def run_file(command, cwd, device=None, timeout=None, startup=None):
-    """(status, reason): the status that run gives, and why the run failed for the infrastructure
-    (see classify) or None. A run that has shown no test STARTUP_SECONDS (or startup) after the
-    install of the app is stopped, for it did not start."""
     startup = STARTUP_SECONDS if startup is None else startup
     device = device or Device()
-    # A known permission state at the start of every file, and so again on a retry. Before the test
-    # starts the app, so that no process of it is ended by the change.
     reset_permissions = getattr(device, "reset_permissions", None)
     if reset_permissions:
         try:
@@ -442,8 +357,6 @@ def run_file(command, cwd, device=None, timeout=None, startup=None):
     start_timer = None
     done = set()
     lines = []
-    # Its own process group, so that the flutter tool, the Dart processes and what they started can
-    # be killed together and none is left on the runner.
     with subprocess.Popen(
         command,
         cwd=cwd,
@@ -480,7 +393,6 @@ def run_file(command, cwd, device=None, timeout=None, startup=None):
                 elif start_timer is not None and TEST_PROGRESS.search(line):
                     start_timer.cancel()
                 request = REQUEST.search(line)
-                # A reporter may repeat a test's output, as when it sums up a failure.
                 if not request or request.group(1, 2, 3) in done:
                     continue
                 done.add(request.group(1, 2, 3))
@@ -490,14 +402,13 @@ def run_file(command, cwd, device=None, timeout=None, startup=None):
                     failed = True
                     print(f"Host action {request.group(2)} failed: {error}", flush=True)
                     if isinstance(error, (InfraError, WaitError, subprocess.TimeoutExpired)):
-                        # The test waits for what the action was to do, and hangs until its timeout.
                         kind = "ui" if isinstance(error, WaitError) else "infrastructure"
                         infra_action = Reason(f"host action {request.group(2)} failed: {error}", kind)
                         print(f"The action got no answer ({kind}): the test is stopped.", flush=True)
                         kill(aborted)
                         break
         except BaseException:
-            kill()  # Not even an interrupt leaves the test running.
+            kill()
             raise
         finally:
             if timer:
@@ -506,7 +417,6 @@ def run_file(command, cwd, device=None, timeout=None, startup=None):
                 start_timer.cancel()
         if aborted.is_set():
             process.wait()
-    # A test that ends just as the timer fires is reported as timed out, though it may have passed.
     if timed_out.is_set():
         print(f"Timed out after {timeout:g} s: {' '.join(command[-1:])} was killed.", flush=True)
     if start_hung.is_set() and not timed_out.is_set():
@@ -522,8 +432,6 @@ def run_file(command, cwd, device=None, timeout=None, startup=None):
 
 
 def run(command, cwd, device=None, timeout=None):
-    """The exit status of the test that command runs, or 1 if an action failed or it ran longer than
-    timeout seconds. Then the command and all it started are killed, and the app is stopped."""
     return run_file(command, cwd, device, timeout)[0]
 
 

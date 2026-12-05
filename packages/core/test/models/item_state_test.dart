@@ -1,7 +1,6 @@
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Every combination of [count] facts.
 Iterable<List<bool>> _combinations(int count) sync* {
   for (var bits = 0; bits < 1 << count; bits++) {
     yield [for (var i = 0; i < count; i++) bits & (1 << i) != 0];
@@ -54,7 +53,6 @@ void main() {
   });
 
   group('a container', () {
-    // [wanted] is the server's count; [files] is how many of those have one.
     ItemState series({
       required int wanted,
       required int files,
@@ -103,8 +101,6 @@ void main() {
     });
 
     test('that wants nothing but has released parts is for the caller', () {
-      // A caller that knows parts were released, though none is wanted, gives
-      // the facts of an item that is not monitored (Sonarr, issue 183).
       expect(
         ItemState.resolve(
           downloading: false,

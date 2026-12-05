@@ -15,15 +15,11 @@ import 'lidarr_actions_controller.dart';
 import 'lidarr_controllers.dart';
 import 'lidarr_sources.dart';
 
-/// An album, its tracks and their files, and what happened to it.
 class AlbumScreen extends ConsumerWidget {
-  /// Creates an [AlbumScreen] of the album [albumId].
   const AlbumScreen({required this.sources, required this.albumId, super.key});
 
-  /// The instance's.
   final LidarrSources sources;
 
-  /// The album.
   final int albumId;
 
   @override
@@ -32,8 +28,6 @@ class AlbumScreen extends ConsumerWidget {
     final key = (sources, item);
     final state = ref.watch(albumProvider(key));
     final tracks = ref.watch(tracksProvider(key));
-    // The tracks and their files come from a read of their own: where that is
-    // out of date, the screen says so, with why.
     final shown = switch ((state, tracks)) {
       (
         ViewData(:final value, staleness: final own),
@@ -61,7 +55,6 @@ class AlbumScreen extends ConsumerWidget {
           ViewLoading() || ViewError() => '',
         },
         onRefresh: refresh,
-        // Not for an album that is not there.
         menu: switch (shown) {
           ViewData(:final staleness) when staleness?.failure is! NotFound =>
             LidarrMenu(
@@ -115,7 +108,6 @@ class _AlbumBody extends ConsumerWidget {
       lidarrActionsProvider((sources, target))
           .select((state) => state.deletingFile),
     );
-    // The screen's own context, which outlives the rows of the list.
     final screen = context;
 
     return DetailScroll(
@@ -154,7 +146,6 @@ class _AlbumBody extends ConsumerWidget {
         ..._tracks(
           context,
           strings,
-          // Only a file the instance has just listed can be deleted.
           onDelete: isStale || deleting
               ? null
               : (track, file) => unawaited(
@@ -174,8 +165,6 @@ class _AlbumBody extends ConsumerWidget {
     );
   }
 
-  /// The tracks in their order, under a heading for each disc where there are
-  /// several.
   List<Widget> _tracks(
     BuildContext context,
     LidarrLocalizations strings, {
@@ -218,7 +207,6 @@ class _AlbumBody extends ConsumerWidget {
     }
   }
 
-  // Built as it scrolls into view: a compilation may hold hundreds.
   Widget _rows(
     List<Track> tracks,
     void Function(Track track, MediaFile file)? onDelete,
@@ -229,8 +217,6 @@ class _AlbumBody extends ConsumerWidget {
   );
 }
 
-/// The cover, title and where the album stands. Monitoring is shown by its
-/// switch.
 class _Header extends StatelessWidget {
   const _Header({required this.sources, required this.album});
 
@@ -243,7 +229,6 @@ class _Header extends StatelessWidget {
     final theme = Theme.of(context);
     final facts = [
       if (album.albumType case final type?) albumTypeName(strings, type),
-      // A day of the calendar, which no time zone may move.
       if (album.releaseDate case final date?)
         formatDay(context, DateTime(date.year, date.month, date.day)),
     ];
@@ -281,7 +266,6 @@ class _TrackRow extends StatelessWidget {
 
   final Track track;
 
-  /// Null while files cannot be deleted.
   final void Function(Track track, MediaFile file)? onDelete;
 
   @override

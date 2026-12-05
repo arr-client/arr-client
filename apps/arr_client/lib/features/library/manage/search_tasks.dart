@@ -1,6 +1,3 @@
-/// The automatic searches started for selected items, and how they go. Each
-/// search is sent once; only its state is asked for again. They outlive the
-/// screen that started them.
 library;
 
 import 'dart:async';
@@ -12,13 +9,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import 'manage_calls.dart';
 
-/// How long between two reads of running commands (research R11).
 const commandPollInterval = Duration(seconds: 2);
 
-/// How many reads in a row may fail before a command is no longer followed.
 const _readAttempts = 3;
 
-/// The search for one item.
 final class SearchPart {
   const SearchPart({
     required this.item,
@@ -32,24 +26,18 @@ final class SearchPart {
 
   final ItemRef item;
 
-  /// The item's name, as it was when the search was asked for.
   final String title;
 
-  /// The command as the server last described it; null until it accepted one.
   final Command? command;
 
-  /// Why it was not accepted, or why it could not be read.
   final ServiceFailure? failure;
 
-  /// Whether an accepted command is no longer followed.
   final bool lost;
 
-  /// Whether nothing was sent, as the instance had changed by then.
   final bool notSent;
 
   final int failedReads;
 
-  /// What can be said about the search.
   CommandOutcome get outcome {
     if (lost) return CommandOutcome.unknown;
     if (notSent) return CommandOutcome.failed;
@@ -78,7 +66,6 @@ final class SearchPart {
   );
 }
 
-/// One request of the user to search for several items of one instance.
 final class SearchTask {
   const SearchTask({
     required this.id,
@@ -114,8 +101,6 @@ class SearchTasks extends Notifier<List<SearchTask>> {
     return const [];
   }
 
-  /// Says that a screen showing the searches is visible. Their state is read
-  /// only until the returned function is called.
   void Function() watch() {
     _watchers++;
     _schedule();
@@ -130,8 +115,6 @@ class SearchTasks extends Notifier<List<SearchTask>> {
     };
   }
 
-  /// Searches for each of [items] on [instance], one command each, as not every
-  /// service takes several items in one.
   Future<void> start(
     ActiveInstance instance,
     CommandProvider commands,
@@ -175,7 +158,6 @@ class SearchTasks extends Notifier<List<SearchTask>> {
     }
   }
 
-  /// Forgets a task.
   void dismiss(int id) => state = [
     for (final task in state)
       if (task.id != id) task,
@@ -212,7 +194,6 @@ class SearchTasks extends Notifier<List<SearchTask>> {
   }
 
   Future<void> _poll() async {
-    // Nothing is asked while the app is out of sight.
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     if (lifecycle != null && lifecycle != AppLifecycleState.resumed) {
       return _schedule();
@@ -225,7 +206,6 @@ class SearchTasks extends Notifier<List<SearchTask>> {
           final command = part.command;
           if (command == null || !_isRunning(part)) continue;
           final commands = task.instance.capability(CapabilityKind.command);
-          // An edited or removed instance is not asked.
           if (!task.instance.isCurrent || commands == null) {
             _put(task.id, i, (part) => part._with(lost: true));
             continue;

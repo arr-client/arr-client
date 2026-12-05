@@ -1,4 +1,3 @@
-/// Profiles and the Home switcher (spec story 1, scenarios 4, 5 and 10).
 library;
 
 import 'dart:async';
@@ -10,17 +9,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/navigation_test.dart' show bar, open, usePhone;
 import '../../app/support.dart';
 
-/// Does not answer for instances whose name starts with `Lan`, until they are
-/// [back], nor for those whose name starts with `Locked`.
 class _FlakyModule extends FakeModule {
   _FlakyModule() : super('flaky', offers: {CapabilityKind.library});
 
   var back = false;
 
-  /// While set, probes wait for it.
   Completer<void>? hold;
 
-  /// The names of the instances probed, one for each probe.
   final probed = <String>[];
 
   @override
@@ -34,7 +29,6 @@ class _FlakyModule extends FakeModule {
   }
 }
 
-/// A new one for each test.
 late _FlakyModule _flaky;
 
 Future<List<String>> _names(TestApp app) async => [
@@ -51,10 +45,8 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-/// Opens the screen of profiles from the switcher on Home.
 Future<void> _manage(WidgetTester tester) async {
   await _tap(tester, find.byTooltip('Switch profile'));
-  // The menu scrolls when the text is large.
   await tester.ensureVisible(find.text('Manage profiles'));
   await tester.pumpAndSettle();
   await _tap(tester, find.text('Manage profiles'));
@@ -70,7 +62,6 @@ Future<void> _name(WidgetTester tester, String name, String confirm) async {
   await _tap(tester, find.widgetWithText(FilledButton, confirm));
 }
 
-/// The active mark of the list of profiles.
 Finder _activeTile(String name) => find.ancestor(
   of: find.text('Active'),
   matching: find.widgetWithText(ListTile, name),
@@ -88,7 +79,6 @@ void main() {
 
   setUp(() => _flaky = _FlakyModule());
 
-  /// An unreachable instance in the active profile and another profile.
   Future<String> startUnreachable(WidgetTester tester) async {
     usePhone(tester);
     app = await TestApp.start(tester, modules: [movies, _flaky]);
@@ -226,7 +216,6 @@ void main() {
 
     expect(await _names(app), ['Default']);
     expect(await app.services.profiles.credential(cabin), isNull);
-    // The last one cannot be deleted.
     await _tap(tester, find.byTooltip('Options for Default'));
     expect(find.text('Rename'), findsOneWidget);
     expect(find.text('Delete'), findsNothing);
@@ -344,7 +333,6 @@ void main() {
     await app.pump(tester);
     expect(find.textContaining('Cannot reach'), findsNothing);
 
-    // A rejected key is not mended by another address.
     final away = await app.addProfile('Away');
     await app.add(_flaky, 'Locked', profileId: away);
     await tester.pumpAndSettle();
@@ -359,7 +347,6 @@ void main() {
     await startUnreachable(tester);
 
     await _tap(tester, find.text('Try again'));
-    // Still gone: one probe, and the offer stays.
     expect(_flaky.probed, ['Lan films']);
     expect(find.textContaining('Cannot reach'), findsOneWidget);
 

@@ -1,4 +1,3 @@
-/// The profiles (spec story 1): create, copy, rename, delete and switch.
 library;
 
 import 'dart:async';
@@ -13,7 +12,6 @@ import '../../../src/l10n/generated/app_localizations.dart';
 import 'profile_dialog.dart';
 import 'switch_profile.dart';
 
-/// Lists the profiles and marks the active one.
 class ProfilesScreen extends ConsumerWidget {
   const ProfilesScreen({super.key});
 
@@ -25,7 +23,6 @@ class ProfilesScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(strings.profilesTitle)),
       floatingActionButton: switch (saved) {
         AsyncData(:final value) => FloatingActionButton.extended(
-          // The shell keeps other pages alive, whose buttons would share a tag.
           heroTag: null,
           onPressed: () => unawaited(_create(context, ref, value.all)),
           icon: const Icon(Icons.add),
@@ -35,7 +32,6 @@ class ProfilesScreen extends ConsumerWidget {
       },
       body: switch (saved) {
         AsyncData(:final value) => ListView(
-          // So that the last row can be scrolled above the button.
           padding: const EdgeInsets.only(bottom: 88),
           children: [
             for (final profile in value.all)
@@ -61,8 +57,6 @@ class ProfilesScreen extends ConsumerWidget {
   }
 }
 
-/// Asks for a new profile, empty or a copy of one of [profiles]. Neither makes
-/// the new profile active.
 Future<void> _create(
   BuildContext context,
   WidgetRef ref,
@@ -102,7 +96,6 @@ class _ProfileTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
     return ListTile(
-      // The subtitle says it too, so that it is not shape alone.
       leading: Icon(
         _isActive ? Icons.radio_button_checked : Icons.radio_button_unchecked,
       ),
@@ -123,7 +116,6 @@ class _ProfileTile extends ConsumerWidget {
             child: Text(strings.profileRename),
           ),
           PopupMenuItem(value: _Action.copy, child: Text(strings.profileCopy)),
-          // The last profile stays.
           if (profiles.all.length > 1)
             PopupMenuItem(
               value: _Action.delete,
@@ -163,9 +155,7 @@ class _ProfileTile extends ConsumerWidget {
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final strings = AppLocalizations.of(context);
     final services = ref.read(appServicesProvider);
-    // Taken now: the tile is gone once the profile is.
     final messenger = ScaffoldMessenger.of(context);
-    // The repository makes the first remaining profile active.
     final next = _isActive
         ? profiles.all.where((other) => other.id != profile.id).firstOrNull
         : null;
@@ -182,12 +172,9 @@ class _ProfileTile extends ConsumerWidget {
     if (!confirmed) return;
     String? problem;
     try {
-      // Erases the secrets and the cache. The instance registry follows what is
-      // saved.
       final result = await services.profiles.deleteProfile(profile.id);
       if (result is Err) problem = strings.lastProfile;
     } catch (error) {
-      // The type only: the text of an error may quote an address or a secret.
       services.log.log(
         LogLevel.warning,
         'A profile could not be deleted (${error.runtimeType})',

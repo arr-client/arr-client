@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
 
-/// How an item's state looks: a word and an icon, with colour only helping.
 extension StateAppearance on ItemState {
   String label(AppLocalizations strings) => switch (this) {
     ItemState.downloading => strings.libraryStateDownloading,

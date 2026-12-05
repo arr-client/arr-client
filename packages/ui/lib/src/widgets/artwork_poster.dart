@@ -7,10 +7,7 @@ import 'artwork_image_of.dart';
 import 'artwork_placeholder.dart';
 import 'sized_failures.dart';
 
-/// The poster or cover of a title, or a placeholder where there is none to
-/// load. It fills the space it is given and is decoded at about that size.
 class ArtworkPoster extends StatelessWidget {
-  /// Creates an [ArtworkPoster].
   const ArtworkPoster({
     required this.kind,
     required this.images,
@@ -21,25 +18,18 @@ class ArtworkPoster extends StatelessWidget {
     super.key,
   });
 
-  /// What the title is, which chooses the placeholder's icon.
   final MediaKind kind;
 
-  /// The title's artwork, of which the poster or else the cover is shown.
   final List<MediaImage> images;
 
-  /// Loads [images]: that of the instance they are from. Without it the
-  /// placeholder is shown.
   final ArtworkLoader? artwork;
 
-  /// About how wide it is shown, in logical pixels.
   final double width;
 
   final String? title;
 
   final bool full;
 
-  /// Decoded widths come in steps, so that a small change of layout does not
-  /// decode everything again.
   static const _step = 64;
 
   @override

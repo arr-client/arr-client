@@ -1,5 +1,3 @@
-/// The channel that `SetupDocuments.kt` answers: its method names, arguments
-/// and answers.
 library;
 
 import 'package:arr_client/features/settings/backup/setup_documents.dart';
@@ -18,7 +16,6 @@ void main() {
   setUp(() {
     calls = [];
     messenger.setMockMethodCallHandler(
-      // By name, as Kotlin does.
       const MethodChannel('io.github.arrclient.app/documents'),
       (call) async {
         calls.add(call);

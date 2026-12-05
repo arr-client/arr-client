@@ -14,19 +14,15 @@ import 'lidarr_actions.dart';
 import 'lidarr_controllers.dart';
 import 'lidarr_sources.dart';
 
-/// An artist: who it is, its albums by type, and what happened to it.
 class ArtistScreen extends ConsumerWidget {
-  /// Creates an [ArtistScreen] of the artist [artistId].
   const ArtistScreen({
     required this.sources,
     required this.artistId,
     super.key,
   });
 
-  /// The instance's.
   final LidarrSources sources;
 
-  /// The artist.
   final int artistId;
 
   @override
@@ -35,8 +31,6 @@ class ArtistScreen extends ConsumerWidget {
     final key = (sources, item);
     final state = ref.watch(artistProvider(key));
     final albums = ref.watch(albumsProvider(key));
-    // The albums come from a read of their own: where that is out of date, the
-    // screen says so, with why.
     final shown = switch ((state, albums)) {
       (
         ViewData(:final value, staleness: final own),
@@ -65,7 +59,6 @@ class ArtistScreen extends ConsumerWidget {
           ViewLoading() || ViewError() => '',
         },
         onRefresh: refresh,
-        // Not for an artist that is not there.
         menu: switch (shown) {
           ViewData(:final staleness) when staleness?.failure is! NotFound =>
             LidarrMenu(
@@ -160,7 +153,6 @@ class _ArtistBody extends ConsumerWidget {
     );
   }
 
-  /// The albums under a heading for each type, newest first.
   List<Widget> _albums(BuildContext context, LidarrLocalizations strings) {
     Widget part(List<Widget> children) =>
         SliverList.list(children: [SectionTitle(strings.albums), ...children]);
@@ -197,7 +189,6 @@ class _ArtistBody extends ConsumerWidget {
     }
   }
 
-  // Built as it scrolls into view: an artist may have hundreds.
   Widget _rows(List<Album> albums) => SliverList.builder(
     itemCount: albums.length,
     itemBuilder: (context, index) =>
@@ -208,14 +199,12 @@ class _ArtistBody extends ConsumerWidget {
     final byDate = switch ((a.releaseDate, b.releaseDate)) {
       (final first?, final second?) => second.compareTo(first),
       (null, null) => 0,
-      // Without a date it is usually not released yet.
       (null, _) => -1,
       (_, null) => 1,
     };
     return byDate != 0 ? byDate : a.sortTitle.compareTo(b.sortTitle);
   }
 
-  /// What the server gives; the rest is left out.
   List<(String, String)> _facts(
     LidarrLocalizations strings,
     List<ServerOption> options,
@@ -245,8 +234,6 @@ class _ArtistBody extends ConsumerWidget {
   }
 }
 
-/// The artwork, name and where the artist stands. Monitoring is shown by its
-/// switch.
 class _Header extends StatelessWidget {
   const _Header({required this.sources, required this.artist});
 
@@ -328,7 +315,6 @@ class _AlbumRow extends StatelessWidget {
     subtitle: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // A year is a name, not a quantity: no grouping.
         if (album.year case final year?) Text('$year'),
         ItemStateLine(album.state),
         if (!album.monitored && album.state != ItemState.unmonitored)

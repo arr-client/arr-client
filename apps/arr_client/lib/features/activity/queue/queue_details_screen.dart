@@ -19,7 +19,6 @@ import 'queue_controller.dart';
 import 'queue_labels.dart';
 import 'queue_watch.dart';
 
-/// One entry of an instance's queue, with the server's reasons in full.
 class QueueDetailsScreen extends StatelessWidget {
   const QueueDetailsScreen({
     required this.instanceId,
@@ -29,7 +28,6 @@ class QueueDetailsScreen extends StatelessWidget {
 
   final String instanceId;
 
-  /// Null if the route did not name a number, so no entry matches.
   final int? queueId;
 
   @override
@@ -96,7 +94,6 @@ class _DetailsState extends ConsumerState<_Details> {
           );
         }
         final enabled = queue.canChange(item.id);
-        // This state's context, which stays when the entry goes.
         return _Entry(
           queue: queue,
           item: item,
@@ -135,7 +132,6 @@ class _Entry extends ConsumerWidget {
     final theme = Theme.of(context);
     final progress = ref.watch(clientProgressProvider);
     final matched = progress.match(item);
-    // Where it is in the library, if the server knows what it is.
     final location = switch (item.itemRef ?? item.parent) {
       final target? => itemLocation(
         queue.instance,

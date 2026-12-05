@@ -1,4 +1,3 @@
-/// The form that adds or edits a service: address and token, test, then save.
 library;
 
 import 'dart:async';
@@ -24,8 +23,6 @@ import 'form_fields.dart';
 import 'instance_form_controller.dart';
 import 'test_result.dart';
 
-/// Adds an instance of [serviceType] to the active profile, or edits the
-/// instance [instanceId] of any profile. Closes with the saved instance's id.
 class InstanceFormScreen extends ConsumerWidget {
   const InstanceFormScreen.add({required String this.serviceType, super.key})
     : instanceId = null;
@@ -67,7 +64,6 @@ class _InstanceForm extends ConsumerStatefulWidget {
   ConsumerState<_InstanceForm> createState() => _InstanceFormState();
 }
 
-/// The controllers of one custom header.
 class _Header {
   _Header([String name = '', String value = ''])
     : name = TextEditingController(text: name),
@@ -84,10 +80,8 @@ class _Header {
   }
 }
 
-// What `dart:io` will send: visible ASCII, spaces and tabs.
 final _sendable = RegExp(r'^[\t\x20-\x7e]*$');
 
-/// Whether at most one character was typed, deleted or replaced.
 bool _oneCharacterApart(String a, String b) {
   final shorter = a.length < b.length ? a.length : b.length;
   var start = 0;
@@ -122,10 +116,8 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
 
   var _submitted = false;
 
-  /// The `https://` in the address field was put there by the app.
   var _httpsAdded = false;
 
-  /// The address field before the latest change to it.
   var _addressBefore = '';
   String? _nameError;
 
@@ -180,19 +172,15 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
   bool get _hasBasicAuth =>
       _basicUser.text.isNotEmpty || _basicPassword.text.isNotEmpty;
 
-  /// What was tested is no longer what the form holds.
   void _changed([String? _]) {
     _controller.invalidate();
-    // Notes depend on what is filled in.
     setState(() {});
   }
 
-  /// What the form holds, or null after showing what is wrong with it.
   ConnectionInput? _read() {
     setState(() => _submitted = true);
     final invalid = _form.currentState!.validateGranularly();
     if (invalid.isNotEmpty) {
-      // A field of the closed part must be seen.
       final hidden =
           !_advanced &&
           (_headers.any((header) => !header.isEmpty) || _hasBasicAuth);
@@ -204,7 +192,6 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
     if (address is! Ok<Uri, AddressProblem>) return null;
     final url = address.value;
     if (!namesScheme(_address.text)) _httpsAdded = true;
-    // So that the user sees what is used, such as the added `https://`.
     _address.text = _addressBefore = url.toString();
 
     final signsIn =
@@ -231,7 +218,6 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
     );
   }
 
-  /// Scrolls [target] into view once it is laid out.
   void _reveal(BuildContext? Function() target) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final context = target();
@@ -279,8 +265,6 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
     return goOn ?? false;
   }
 
-  /// A certificate that nothing vouches for is a changed one, not a new one,
-  /// while the accepted one it differs from is not yet let go of.
   TestStatus _asSeen(TestStatus status) {
     if (status case TestFailed(
       :final input,
@@ -305,7 +289,6 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
     );
     if (trust == null || !mounted) return;
     if (trust.certPin case final pin?) {
-      // Kept, and it is what was just tested with.
       if (pin == input.certPin) return;
       _trust.accept(input.url, pin);
     } else {
@@ -315,7 +298,6 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
     await _test();
   }
 
-  /// The address typed, if it can be read.
   Uri? get _url => switch (parseAddress(_address.text)) {
     Ok(:final value) => value,
     Err() => null,
@@ -333,8 +315,6 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
     _changed();
   }
 
-  /// Whether to keep [pin], which an untried authority was to replace; null to
-  /// not save.
   Future<bool?> _confirmKeeping(String pin) {
     final strings = AppLocalizations.of(context);
     return showDialog<bool>(
@@ -408,7 +388,6 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
       );
       final removed = await _wasRemoved(services);
       if (!mounted) return;
-      // Still wanted on the screen that follows, when the form closes.
       showLastingSnackBar(
         messenger,
         SnackBar(
@@ -421,7 +400,6 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
     if (!mounted) return;
     switch (result) {
       case Ok(:final value):
-        // Said on the screen that follows.
         showLastingSnackBar(
           messenger,
           SnackBar(
@@ -437,7 +415,6 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
         setState(() => _nameError = strings.formNameTaken);
       case Err(error: RuleViolation.nameLength):
         setState(() => _nameError = strings.formNameLength);
-      // The fields are checked against the other rules before saving.
       case Err():
         messenger.showSnackBar(SnackBar(content: Text(strings.saveFailed)));
     }
@@ -446,7 +423,6 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
   void _close([String? savedId]) =>
       context.canPop() ? context.pop(savedId) : context.go('/');
 
-  /// Whether the instance being edited has gone meanwhile.
   Future<bool> _wasRemoved(AppServices services) async {
     final id = _instance?.id;
     if (id == null) return false;
@@ -468,7 +444,6 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
     };
   }
 
-  /// For what has to be filled in and sent in a header.
   String? _checkRequired(String? text, String missing) {
     final value = text?.trim() ?? '';
     if (value.isEmpty) return missing;
@@ -512,7 +487,6 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
     });
 
     return PopScope(
-      // The save under way reports to this screen.
       canPop: !state.isSaving,
       child: Scaffold(
         appBar: AppBar(
@@ -592,9 +566,6 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
       keyboardType: TextInputType.url,
       validator: _checkAddress,
       onChanged: (text) {
-        // The scheme stays the app's while the rest is edited by single
-        // characters. Anything larger, such as a paste, may be a new address
-        // whose https:// the user chose.
         if (!text.startsWith('https://') ||
             !_oneCharacterApart(_addressBefore, text)) {
           _httpsAdded = false;
@@ -679,7 +650,6 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
         final length = (text ?? '').trim().runes.length;
         return length < 1 || length > 40 ? strings.formNameLength : null;
       },
-      // The name is not part of what is tested.
       onChanged: (_) {
         if (_nameError != null) setState(() => _nameError = null);
       },
@@ -713,7 +683,6 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
         onTap: () => setState(() => _advanced = !_advanced),
       ),
     ),
-    // Kept while closed, so that it is checked and sent all the same.
     Visibility(
       visible: _advanced,
       maintainState: true,
@@ -745,7 +714,6 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
               if (_hasBasicAuth && excludesBasicAuth(descriptor, _authKind)) {
                 return strings.formBasicAuthExcluded;
               }
-              // The first colon ends the user name.
               return _basicUser.text.contains(':')
                   ? strings.formBasicUserColon
                   : null;
@@ -793,7 +761,6 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
                       label: Text(strings.formRemoveHeader),
                       onPressed: () {
                         _headers.remove(header);
-                        // After the fields that use them are gone.
                         WidgetsBinding.instance.addPostFrameCallback(
                           (_) => header.dispose(),
                         );
@@ -817,8 +784,6 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
     ),
   ];
 
-  /// One primary button: test, then save. Saving without a passed test is
-  /// offered after a failed one, and always when editing.
   List<Widget> _buttons(AppLocalizations strings, InstanceFormState state) {
     final save = state.isSaving ? null : () => unawaited(_save());
     final test = state.isSaving ? null : () => unawaited(_test());

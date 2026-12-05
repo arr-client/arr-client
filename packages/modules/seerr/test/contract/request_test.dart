@@ -1,6 +1,3 @@
-// Making and managing requests against recorded answers (spec story 9,
-// scenarios 3 and 4).
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seerr/seerr_module.dart';
@@ -49,7 +46,6 @@ void _expectMatches(MediaRequest request, Map<String, Object?> wire) {
   expect(request.is4k, is4k);
   expect(request.requestedBy.id, user['id']);
   expect(request.requestedBy.name, user['displayName']);
-  // The answer to a new movie request has no `seasons` at all.
   expect(request.seasons, [
     for (final season in wire['seasons'] as List<Object?>? ?? const [])
       (season! as Map<String, Object?>)['seasonNumber'],
@@ -61,7 +57,6 @@ void main() {
     FakeSeerr server(String name) =>
         FakeSeerr()..set('POST api/v1/request', answered(201, fixture(name)));
 
-    // `mediaId` on the wire is the TMDB id, not the server's media record.
     test('asks for a movie by its TMDB id', () async {
       final http = server('request_created_movie');
 
@@ -97,7 +92,6 @@ void main() {
       expect(made.seasons, [1, 2]);
     });
 
-    // The server fails on a series without them.
     test('sends nothing for a series without a season', () async {
       final http = server('request_created_tv');
 
@@ -126,7 +120,6 @@ void main() {
       );
     });
 
-    // The reason is only in the server's message.
     for (final name in [
       'request_over_quota',
       'request_no_4k',
@@ -140,7 +133,6 @@ void main() {
       });
     }
 
-    // A success status that made nothing.
     test('does not take "no seasons available" for a request', () async {
       expect(
         await refused(
@@ -162,8 +154,6 @@ void main() {
     const ref = DiscoveryRef(mediaType: DiscoveryMediaType.movie, tmdbId: 19);
 
     test('tells of a request as it leaves and once answered', () async {
-      // As the app and the module's screens do: two providers of one
-      // connection.
       final module = SeerrModule();
       final context = contextOf(FakeSeerr());
       final listened = module.capability<RequestProvider>(context)!;
@@ -357,7 +347,6 @@ void main() {
       });
     }
 
-    // Seerr only; its predecessors answer 200.
     test('reports a request that is no longer pending', () async {
       final http = FakeSeerr()
         ..set(
@@ -368,7 +357,6 @@ void main() {
       expect(failureOf<void>(await requests(http).approve(9)), isA<Conflict>());
     });
 
-    // A 401 about one request, not about the identity.
     test('reports a refused delete as forbidden', () async {
       final http = FakeSeerr()
         ..set(

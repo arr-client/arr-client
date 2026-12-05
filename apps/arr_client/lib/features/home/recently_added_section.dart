@@ -12,8 +12,6 @@ import '../calendar/today.dart';
 import 'home_data.dart';
 import 'home_section.dart';
 
-/// The latest imports of every service with a calendar, whichever day they were
-/// made, newest first under their days.
 class RecentlyAddedSection extends ConsumerWidget {
   const RecentlyAddedSection({super.key});
 
@@ -23,8 +21,6 @@ class RecentlyAddedSection extends ConsumerWidget {
     final today = ref.watch(todayProvider);
     final answers = ref.watch(recentlyAddedProvider);
     if (answers == null || answers.isEmpty) return const SliverToBoxAdapter();
-    // How many are left out is not said: only one page of the history is read,
-    // so the number would not be how many there are.
     final (capped, _) = capEachService<ImportedItem>(
       answers,
       (answer) => [

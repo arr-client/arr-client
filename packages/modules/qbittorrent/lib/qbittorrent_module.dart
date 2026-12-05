@@ -1,5 +1,3 @@
-/// qBittorrent service module for arr-client. It signs in and reads, and
-/// changes nothing (FR-031).
 library;
 
 import 'package:core/core.dart';
@@ -10,7 +8,6 @@ import 'src/adapters/progress.dart';
 import 'src/api/session_handler.dart';
 import 'src/l10n/texts.dart';
 
-// The app adds the delegate to its own, for the texts the module supplies.
 export 'src/l10n/generated/qbittorrent_localizations.dart'
     show QbittorrentLocalizations;
 
@@ -18,12 +15,9 @@ const _product = 'qBittorrent';
 
 const _descriptor = ModuleDescriptor(
   displayName: _product,
-  // Material's `download_outlined`; widgets.dart has no named icons.
   icon: IconData(0xeff2, fontFamily: 'MaterialIcons'),
   category: ModuleCategory.downloadClient,
-  // API keys exist from 5.2.
   authKinds: [AuthKind.apiKey, AuthKind.userPassword],
-  // A wrong key gets 403, not 401.
   apiKeyHeader: ApiKeyHeader(
     'Authorization',
     prefix: 'Bearer ',
@@ -31,7 +25,6 @@ const _descriptor = ModuleDescriptor(
   ),
   defaultPort: 8080,
   minimumVersion: '4.4',
-  // The version of the dev stack and of the recorded fixtures.
   testedVersion: '5.3.1',
   authNotes: [
     AuthNote(
@@ -47,7 +40,6 @@ const _descriptor = ModuleDescriptor(
   ],
 );
 
-/// The qBittorrent service.
 final class QbittorrentModule implements ServiceModule {
   @override
   String get id => 'qbittorrent';
@@ -66,7 +58,6 @@ final class QbittorrentModule implements ServiceModule {
     testedVersion: _descriptor.testedVersion,
   );
 
-  // Every supported version, and every identity, may read the torrents.
   @override
   Set<CapabilityKind> capabilitiesFor(
     ProbeResult probe,

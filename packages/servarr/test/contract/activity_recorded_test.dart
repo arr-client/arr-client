@@ -1,7 +1,3 @@
-// Queue states and history events that the activity recording produced, for
-// what the first reads (queue_test.dart, history_test.dart) had only written by
-// hand.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -87,7 +83,6 @@ void main() {
       });
 
       test('a status message without messages', () async {
-        // The first of three has a title alone.
         bool test(Map<String, Object?> record) =>
             (record['statusMessages'] as List<Object?>?)?.length == 3;
         final entries =
@@ -105,8 +100,6 @@ void main() {
         ]);
       });
 
-      // Asked for page 99 of 10 entries, 3 a page, the server answered with
-      // page 3, as `page` of support.dart does.
       test('past its end answers an earlier page', () {
         final recorded = service.object('queue_past_end');
 

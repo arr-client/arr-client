@@ -46,7 +46,6 @@ class Walk:
         time.sleep(3)
 
     def tap(self, label, index=0):
-        """Taps, scrolling down to reach it."""
         for _ in range(8):
             if self.device.find(label, timeout=3):
                 self.device.tap(label, index)
@@ -62,13 +61,11 @@ class Walk:
             lines = talkback.read(self.device, 60)
             (self.out / f"{name}.speech.txt").write_text("\n".join(lines) + "\n")
         finally:
-            # Left on, it would be in the way of the taps that follow.
             talkback.disable(self.device)
         time.sleep(1)
 
     def screen(self, name, scrolls=4):
         time.sleep(2)
-        # Whatever else is on screen would be saved as this screen of the app.
         self.device.app_nodes()
         if self.speech:
             self.listen(name)
@@ -89,8 +86,6 @@ class Walk:
         (self.out / f"{name}.txt").write_text("\n".join(lines) + "\n")
         self.findings[name] = problems
         print(name, "ok" if not problems else problems, flush=True)
-
-    # The flows, by story.
 
     def home(self):
         self.launch()

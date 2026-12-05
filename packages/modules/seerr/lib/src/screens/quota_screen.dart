@@ -10,12 +10,9 @@ import 'labels.dart';
 import 'quota_controller.dart';
 import 'seerr_source.dart';
 
-/// What the user may still request.
 class QuotaScreen extends ConsumerWidget {
-  /// Creates the screen of [source].
   const QuotaScreen({required this.source, super.key});
 
-  /// The instance's.
   final SeerrSource source;
 
   @override

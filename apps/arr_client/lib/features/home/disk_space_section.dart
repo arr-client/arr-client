@@ -10,7 +10,6 @@ import '../../src/l10n/generated/app_localizations.dart';
 import 'home_data.dart';
 import 'home_section.dart';
 
-/// The free space of the disks of each server that reports them.
 class DiskSpaceSection extends ConsumerWidget {
   const DiskSpaceSection({super.key});
 
@@ -49,7 +48,6 @@ class _DiskTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    // A server that does not know the size gives 0: no bar is drawn then.
     final used = disk.total > 0
         ? ((disk.total - disk.free) / disk.total).clamp(0.0, 1.0)
         : null;

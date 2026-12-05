@@ -17,7 +17,6 @@ void main() {
 
     expect(UiLocalizations.of(context).cancel, 'Cancel');
     expect(UiLocalizations.of(context).retry, 'Retry');
-    // Not DefaultMaterialLocalizations, which only knows English.
     expect(
       MaterialLocalizations.of(context),
       isA<GlobalMaterialLocalizations>(),

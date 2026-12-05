@@ -18,16 +18,11 @@ import 'manage_parts.dart';
 import 'manage_rules.dart';
 import 'send_change.dart';
 
-/// One issue with its conversation and, where the user may, the way to add to
-/// it and to resolve or reopen it.
 class IssueScreen extends ConsumerStatefulWidget {
-  /// Creates the screen of the issue [id].
   const IssueScreen({required this.source, required this.id, super.key});
 
-  /// The instance's.
   final SeerrSource source;
 
-  /// The issue.
   final int id;
 
   @override
@@ -64,7 +59,6 @@ class _IssueScreenState extends ConsumerState<IssueScreen> {
         confirmLabel: strings.sendAgain,
         destructive: false,
       );
-      // An edit of the instance takes the screen from under the dialog.
       if (!confirmed || !mounted) return;
     }
     final source = widget.source;
@@ -85,7 +79,6 @@ class _IssueScreenState extends ConsumerState<IssueScreen> {
       unknown: strings.commentOutcomeUnknown,
       refused: strings.commentRefused,
     );
-    // What was typed meanwhile stays.
     if (result is Ok && mounted && _message.text.trim() == text) {
       _message.clear();
     }
@@ -124,7 +117,6 @@ class _IssueScreenState extends ConsumerState<IssueScreen> {
       appBar: AppBar(
         title: Text(strings.issueScreenTitle),
         actions: [
-          // Pulling down does this too, which a screen reader cannot.
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: strings.refresh,
@@ -175,8 +167,6 @@ class _IssueScreenState extends ConsumerState<IssueScreen> {
         marks[_change(ChangeKind.issueStatus)] == SendMark.sending;
     final mayChange = mayChangeIssue(issue, user);
     final reporter = serverText(issue.createdBy.name);
-    // What the button turns the issue into; a status the app does not know
-    // gets no button.
     final turned = switch (issue.status) {
       IssueStatus.open => (IssueStatus.resolved, strings.resolveIssue),
       IssueStatus.resolved => (IssueStatus.open, strings.reopenIssue),

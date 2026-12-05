@@ -7,10 +7,7 @@ import 'failure_message.dart';
 import 'screen_margin.dart';
 import 'view_state.dart';
 
-/// Marks the data below it as saved data: its age, and either why it could not
-/// be refreshed, with a retry, or that a refresh is under way.
 class StaleNotice extends StatefulWidget {
-  /// Creates a [StaleNotice].
   const StaleNotice({
     required this.staleness,
     required this.onRetry,
@@ -18,14 +15,10 @@ class StaleNotice extends StatefulWidget {
     super.key,
   });
 
-  /// How old the data is and why.
   final Staleness staleness;
 
-  /// Loads again.
   final VoidCallback onRetry;
 
-  /// Whose data it is, such as an instance's name, on a screen that shows
-  /// several.
   final String? source;
 
   @override
@@ -38,7 +31,6 @@ class _StaleNoticeState extends State<StaleNotice> {
   @override
   void initState() {
     super.initState();
-    // Keeps the shown age true while the screen stays open.
     _ageTimer = Timer.periodic(
       const Duration(minutes: 1),
       (_) => setState(() {}),
@@ -86,7 +78,6 @@ class _StaleNoticeState extends State<StaleNotice> {
                     Text(_age(l10n), style: theme.textTheme.titleSmall),
                     if (failure != null) ...[
                       const SizedBox(height: 4),
-                      // Only this is announced: the age changes every minute.
                       Semantics(
                         liveRegion: true,
                         child: Text(failureMessage(context, failure)),

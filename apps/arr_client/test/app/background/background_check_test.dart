@@ -1,5 +1,3 @@
-/// The check as WorkManager's isolate runs it: with services of its own over
-/// the same stored data as the app's (spec story 12, research R12).
 library;
 
 import 'dart:io';
@@ -18,7 +16,6 @@ import 'support.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  // The app and the check each open the database, as on a device.
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   late Directory directory;
@@ -90,7 +87,6 @@ void main() {
     app = await services();
     addTearDown(() => app.close());
     id = await add('Films');
-    // The app's own probe of it, so that it is not counted below.
     await until(
       () => app.registry.scope?.instance(id)?.connection is ConnectionOnline,
     );
@@ -108,13 +104,11 @@ void main() {
     expect(reports.reads, reads);
     expect(notifications.shown, isEmpty);
 
-    // And what happened meanwhile is still new.
     notifications.isAllowed = true;
     await check();
     expect(notifications.shown.map((shown) => shown.body), ['A.Film']);
   });
 
-  // Hand-made record: Radarr 7.0.3.10918 sends the key as the message.
   test('words a health problem sent as a key as a sentence', () async {
     await subscribe(NotificationEventType.healthIssue);
     reports.issues.addAll(const [
@@ -208,7 +202,6 @@ void main() {
     await subscribe(NotificationEventType.imported);
     await until(() => scheduler.isScheduled);
 
-    // Again at the next launch, as the system may have dropped it.
     await app.close();
     scheduler.calls.clear();
     app = await services();
@@ -243,7 +236,6 @@ void main() {
     final reads = reports.reads;
     await setEnabled(true);
     await until(() => reports.reads > reads);
-    // Only the reading is observed; the marker is stored after it.
     await Future<void>.delayed(const Duration(milliseconds: 100));
 
     await check();

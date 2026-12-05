@@ -1,4 +1,3 @@
-/// What is imported is probed without being asked (research R5).
 library;
 
 import 'package:core/core.dart';
@@ -59,7 +58,6 @@ void main() {
     await world.registry.refresh();
   }
 
-  /// The API keys the probes were sent with.
   List<String?> probes() => [
     for (final request in server.server.requests)
       if (request.target == '/status') request.headers['x-api-key'],

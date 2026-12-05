@@ -1,11 +1,7 @@
-/// A Bazarr 1.6 with one movie and one series of one episode, in the shapes of
-/// the module's recorded fixtures. What it is asked to change, it changes at
-/// once, so that the next read shows it.
 library;
 
 import 'fake_server.dart';
 
-/// One subtitle language of a title; with a [path], the file that has it.
 class FakeSubtitle {
   const FakeSubtitle(
     this.code, {
@@ -27,7 +23,6 @@ class FakeSubtitle {
   };
 }
 
-/// What a movie or episode lacks and has.
 class FakeSubtitled {
   FakeSubtitled({required this.missing, required this.files});
 
@@ -35,7 +30,6 @@ class FakeSubtitled {
   final List<FakeSubtitle> files;
 }
 
-/// A request that changes something: what it asked, of what.
 typedef FakeWrite = ({
   String method,
   String path,
@@ -58,12 +52,10 @@ class FakeBazarr {
   static const seriesTitle = 'Example Series';
   static const episodeTitle = 'Pilot';
 
-  /// The provider that every manual search finds subtitles at.
   static const provider = 'examplesubs';
 
   final String apiKey;
 
-  /// The ids Radarr and Sonarr have for the movie, series and episode.
   final int radarrId;
   final int seriesId;
   final int episodeId;
@@ -71,13 +63,11 @@ class FakeBazarr {
   final FakeSubtitled movie;
   final FakeSubtitled episode;
 
-  /// Every change asked for, oldest first.
   final writes = <FakeWrite>[];
 
   Reply call(ReceivedRequest request) {
     if (request.headers['x-api-key'] != apiKey) return const Reply(401);
     const base = '/api/';
-    // As Bazarr answers a path it does not have.
     const webPage = Reply.webPage('<html><body>Bazarr</body></html>');
     if (!request.path.startsWith(base)) return webPage;
     final path = request.path.substring(base.length);
@@ -101,7 +91,6 @@ class FakeBazarr {
       'data': data,
       'total': data.length,
     };
-    // An id the server does not know gets an empty list.
     Map<String, Object?> only(String name, int id, Object? record) =>
         list([if (query[name] == null || query[name] == '$id') record]);
 
@@ -208,7 +197,6 @@ class FakeBazarr {
     ],
   };
 
-  /// False for a change that the server cannot make.
   bool _write(
     String method,
     String path,
@@ -228,7 +216,6 @@ class FakeBazarr {
         form['forced'] == (one.forced ? 'True' : 'False') &&
         form['hi'] == (one.hi ? 'True' : 'False');
 
-    // The language the title lacked is there now, as a file.
     bool add(FakeSubtitled title, String code) {
       final found = title.missing.where((one) => asked(one, code)).firstOrNull;
       if (found == null) return false;
@@ -264,7 +251,6 @@ class FakeBazarr {
         );
         return true;
       case ('PATCH', ['subtitles']):
-        // The timing of a file changes, which no read shows.
         return query['action'] == 'sync';
       default:
         return false;

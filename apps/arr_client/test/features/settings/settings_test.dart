@@ -1,5 +1,3 @@
-/// Settings: theme, diagnostic log, about and licenses (spec story 13,
-/// scenarios 4 and 5).
 library;
 
 import 'dart:convert';
@@ -37,13 +35,11 @@ Future<TestApp> _settings(WidgetTester tester) async {
   return app;
 }
 
-/// Opens an entry of Settings, which may be out of sight, and not yet built.
 Future<void> _entry(WidgetTester tester, String name) async {
   await tester.scrollUntilVisible(
     find.text(name),
     100,
     scrollable: find.byType(Scrollable).last,
-    // At 200% text the list is longer than the default of 50 steps reaches.
     maxScrolls: 100,
   );
   await tester.ensureVisible(find.text(name));
@@ -54,7 +50,6 @@ Future<void> _entry(WidgetTester tester, String name) async {
 ThemeMode? _themeMode(WidgetTester tester) =>
     tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode;
 
-/// The theme in use on the open screen.
 ThemeData _theme(WidgetTester tester) =>
     Theme.of(tester.element(find.byType(Scaffold).last));
 
@@ -63,13 +58,11 @@ Finder _switch(String name) => find.widgetWithText(SwitchListTile, name);
 bool _isOn(WidgetTester tester, String name) =>
     tester.widget<SwitchListTile>(_switch(name)).value;
 
-/// Stands for a device with dynamic colour (Android 12 and later).
 void _offerDynamicColor() {
   final messenger =
       TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(
     DynamicColorPlugin.channel,
-    // Five palettes of thirteen tones, all of one orange.
     (call) async => call.method == DynamicColorPlugin.methodName
         ? Int32List.fromList(List.filled(5 * 13, 0xFFB35C00))
         : null,
@@ -93,7 +86,6 @@ class _Browser extends UrlLauncherPlatform with MockPlatformInterfaceMixin {
   }
 }
 
-/// All the text on screen.
 String _onScreen(WidgetTester tester) =>
     [for (final text in tester.widgetList<Text>(find.byType(Text))) text.data]
         .join('\n');
@@ -176,7 +168,6 @@ void main() {
     expect(tile.value, isFalse);
     expect(tile.onChanged, isNull);
     expect(find.text('Not available on this device'), findsOneWidget);
-    // What was saved stays, to apply where there are colours.
     expect((await app.services.preferences.read()).dynamicColor, isTrue);
     await app.stop(tester);
   });
@@ -253,7 +244,6 @@ void main() {
     Future<bool> stored() async =>
         (await app.services.preferences.read()).loadThirdPartyArtwork;
 
-    // Below the theme choices, so brought on screen to be tapped.
     await tester.scrollUntilVisible(
       tile,
       100,
@@ -266,7 +256,6 @@ void main() {
     for (final host in ['image.tmdb.org', 'artworks.thetvdb.com']) {
       expect(find.textContaining(host), findsOneWidget);
     }
-    // One node: the name, what it means and its state.
     final node = tester.getSemantics(tile);
     expect(node.label, contains('Artwork from public sites'));
     expect(node.label, contains('image.tmdb.org'));
@@ -291,7 +280,6 @@ void main() {
     tester,
   ) async {
     final app = await _settings(tester);
-    // Saving the instance registers its credential with the log.
     await app.add(movies, 'Films');
     app.services.log.log(
       LogLevel.error,
@@ -307,7 +295,6 @@ void main() {
     expect(shown, contains('Share log sends the entries below'));
     expect(app.sharer.shared, isEmpty, reason: 'only the user shares');
 
-    // Logged after the log was read, so neither shown nor shared.
     app.services.log.log(LogLevel.info, 'a later entry');
     await _tap(tester, find.text('Share log'));
 
@@ -390,7 +377,6 @@ void main() {
     expect(find.text('arr-client'), findsOneWidget);
     expect(find.textContaining('no warranty'), findsOneWidget);
 
-    // Back goes to where the licenses were opened from.
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('Source code'), findsOneWidget);
@@ -456,7 +442,6 @@ void main() {
     expect(sections['arr-client']?.trimRight(), license.trimRight());
   });
 
-  // The Android build compares the list with the release APK's classpath.
   test('every listed Android library has a bundled notice', () async {
     final bundled = _sections(await _bundledNotices());
     final list = File('android/release_dependencies.txt').readAsLinesSync();
@@ -468,7 +453,6 @@ void main() {
 
     expect(names, contains('Tink'));
     expect(bundled.keys, containsAll(names));
-    // Bundled inside the artifacts of others.
     expect(
       bundled.keys,
       containsAll([
@@ -480,15 +464,12 @@ void main() {
   });
 }
 
-/// What the license page of a build is made from.
 Future<String> _bundledNotices() async {
   TestWidgetsFlutterBinding.ensureInitialized();
-  // The test binding shows no licenses, so this reads what a build bundles.
   final bundled = await rootBundle.load('NOTICES.Z');
   return utf8.decode(gzip.decode(Uint8List.sublistView(bundled)));
 }
 
-/// The license text of each name, split the way Flutter splits it.
 Map<String, String> _sections(String notices) {
   final sections = <String, String>{};
   for (final section in notices.split('\n${'-' * 80}\n')) {

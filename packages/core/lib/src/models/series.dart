@@ -1,8 +1,6 @@
 part of 'library_item.dart';
 
-/// A series.
 final class Series extends LibraryItem {
-  /// Creates a [Series].
   const Series({
     required super.ref,
     required super.title,
@@ -30,30 +28,21 @@ final class Series extends LibraryItem {
     this.seasons = const [],
   });
 
-  /// How episodes are numbered.
   final SeriesType seriesType;
 
-  /// Whether episodes go into season folders.
   final bool seasonFolder;
 
-  /// Network.
   final String? network;
 
-  /// Where the series is in its run.
   final SeriesStatus status;
 
-  /// Usual episode length.
   final Duration? runtime;
 
-  /// Genres.
   final List<String> genres;
 
-  /// Age rating.
   final String? certification;
 
-  /// Scores.
   final List<Rating> ratings;
 
-  /// Seasons.
   final List<Season> seasons;
 }

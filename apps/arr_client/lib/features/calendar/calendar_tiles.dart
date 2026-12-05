@@ -1,4 +1,3 @@
-/// The rows and notices the calendar's views share.
 library;
 
 import 'dart:async';
@@ -16,7 +15,6 @@ import '../artwork/row_thumbnail.dart';
 import 'merge.dart';
 import 'service_answer.dart';
 
-/// One release: its title, when, what kind of date it is and the item's state.
 class ReleaseTile extends ConsumerWidget {
   const ReleaseTile({
     required this.release,
@@ -26,7 +24,6 @@ class ReleaseTile extends ConsumerWidget {
 
   final DatedRelease release;
 
-  /// Whether to name the service, which matters only where there are several.
   final bool showService;
 
   @override
@@ -34,7 +31,6 @@ class ReleaseTile extends ConsumerWidget {
     final strings = AppLocalizations.of(context);
     final event = release.event;
     final details = [
-      // The other dates are whole days.
       if (event.dateKind == CalendarDateKind.airDate)
         formatTime(context, event.date),
       ?releaseKindLabel(strings, event.dateKind),
@@ -68,7 +64,6 @@ class ReleaseTile extends ConsumerWidget {
   }
 }
 
-/// One import: its title, when it arrived and in what quality.
 class ImportTile extends ConsumerWidget {
   const ImportTile({required this.entry, required this.showService, super.key});
 
@@ -119,7 +114,6 @@ class ImportTile extends ConsumerWidget {
   }
 }
 
-/// Opens the item's screen, which its module owns.
 void openItem(BuildContext context, WidgetRef ref, ItemRef item, String title) {
   final library = ref
       .read(scopeProvider)
@@ -127,7 +121,6 @@ void openItem(BuildContext context, WidgetRef ref, ItemRef item, String title) {
       ?.capability(CapabilityKind.library);
   if (library == null) return;
   String location;
-  // A module without detail screens yet throws; the page says so.
   try {
     location = library.detailRoute(item).location;
   } on UnimplementedError {
@@ -136,7 +129,6 @@ void openItem(BuildContext context, WidgetRef ref, ItemRef item, String title) {
   unawaited(context.push<void>(location));
 }
 
-/// A heading above the rows of a day.
 class DayHeading extends StatelessWidget {
   const DayHeading(this.text, {super.key});
 
@@ -155,7 +147,6 @@ class DayHeading extends StatelessWidget {
   }
 }
 
-/// A quiet line of text, such as that a day has nothing.
 class CalendarNote extends StatelessWidget {
   const CalendarNote(this.text, {super.key});
 
@@ -179,12 +170,9 @@ class CalendarNote extends StatelessWidget {
   }
 }
 
-/// Says that one service could not be read, and offers to try it again. What
-/// the others gave stays below it, as does what this one gave before.
 class ServiceNotice<T> extends StatelessWidget {
   const ServiceNotice({required this.answer, required this.onRetry, super.key});
 
-  /// One whose last read failed.
   final ServiceAnswer<T> answer;
   final VoidCallback onRetry;
 
@@ -251,7 +239,6 @@ IconData _mediaIcon(MediaKind kind) => switch (kind) {
   MediaKind.author || MediaKind.book => Icons.book_outlined,
 };
 
-/// The words for what a release date marks; null where it says nothing.
 String? releaseKindLabel(AppLocalizations strings, CalendarDateKind kind) =>
     switch (kind) {
       CalendarDateKind.inCinemas => strings.calendarInCinemas,

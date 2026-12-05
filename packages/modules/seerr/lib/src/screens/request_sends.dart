@@ -1,6 +1,3 @@
-/// The requests sent while the app runs. A request can have something
-/// downloaded, so one is never sent twice by itself, also when its screen is
-/// left and opened again.
 library;
 
 import 'package:core/core.dart';
@@ -12,30 +9,17 @@ import 'seasons_controller.dart';
 import 'seerr_source.dart';
 import 'title_news.dart';
 
-/// One variant of one title of one instance.
 typedef SendKey = ({String instanceId, DiscoveryRef title, bool is4k});
 
-/// What is known of a request sent.
-enum SendMark {
-  /// It is on its way.
-  sending,
+enum SendMark { sending, unknown }
 
-  /// It may or may not have arrived.
-  unknown,
-}
-
-/// The marks of the variants that have one. It outlives the screens.
 final requestSendsProvider =
     NotifierProvider<RequestSends, Map<SendKey, SendMark>>(RequestSends.new);
 
-/// Sends requests, each once.
 final class RequestSends extends Notifier<Map<SendKey, SendMark>> {
   @override
   Map<SendKey, SendMark> build() => const {};
 
-  /// Asks for [title]. Null, with nothing sent, while a request for the same
-  /// variant is on its way; found before anything is awaited, so that a second
-  /// call cannot overtake the first.
   Future<Result<MediaRequest, ServiceFailure>>? send(
     SeerrSource source,
     DiscoveryTitle title, {
@@ -65,7 +49,6 @@ final class RequestSends extends Notifier<Map<SendKey, SendMark>> {
       otherwise: const OutcomeUnknown(),
     );
     if (!ref.mounted) return result;
-    // Whatever the answer, what the screens show may be out of date.
     ref.read(titleChangesProvider((source, key.title)).notifier).changed();
     ref
         .read(listChangesProvider((source, SeerrList.requests)).notifier)
@@ -76,7 +59,6 @@ final class RequestSends extends Notifier<Map<SendKey, SendMark>> {
     _mark(key, switch (result) {
       Ok() => null,
       Err(error: OutcomeUnknown()) => SendMark.unknown,
-      // A refusal says nothing about an earlier request.
       Err() => before,
     });
     return result;

@@ -1,4 +1,3 @@
-/// What an export holds (contracts/backup-format.md).
 library;
 
 import 'dart:convert';
@@ -11,7 +10,6 @@ import '../network/support.dart'
     show credential, secretValues, sessionCookie, apiKey;
 import 'support.dart';
 
-/// Every key of every object in [json].
 Set<String> _keys(Object? json) => switch (json) {
   final Map<String, Object?> map => {
     ...map.keys,
@@ -82,7 +80,6 @@ void main() {
       ],
     );
     await device.add('Elsewhere', profileId: away, serviceType: 'sonarr');
-    // What must not leave the device.
     final used = (await device.profiles.instanceWithCredential(movies.id))!;
     await device.profiles.recordProbe(
       used,
@@ -103,7 +100,6 @@ void main() {
     await device.preferences.setThemeMode(AppThemeMode.dark);
   });
 
-  /// What must hold of the payload, plain or decrypted.
   void expectSchema(Map<String, Object?> body) {
     expect(body.keys, {
       'profiles',
@@ -276,7 +272,6 @@ void main() {
         'basicPassword': credential.basicPassword,
         'customHeaders': credential.customHeaders,
       });
-      // One without a credential has none, or an empty one.
       expect(
         instances.singleWhere((i) => i['id'] == subtitles.id)['credential'],
         anyOf(isNull, isEmpty),
@@ -322,7 +317,6 @@ void main() {
     for (final (name, short) in [
       ('empty', ''),
       ('of 9 characters', 'abcdefghi'),
-      // Ten UTF-16 code units are not ten characters.
       ('of 5 emoji', '\u{1F511}' * 5),
     ]) {
       test('is refused when $name', () async {
@@ -346,7 +340,6 @@ void main() {
   });
 
   test('is never a file that an import would refuse as too large', () async {
-    // Each authority is just under its own limit of 64 KiB.
     final large = ca * (60 * 1024 ~/ ca.length);
     for (var i = 0; i < 20; i++) {
       await device.add('Large $i', customCa: large);

@@ -1,4 +1,3 @@
-/// The state of the add and edit form.
 library;
 
 import 'package:core/core.dart';
@@ -8,16 +7,12 @@ import '../../app/composition.dart';
 import '../../app/providers.dart';
 import 'connection_tester.dart';
 
-/// What a form is about: a new instance of [serviceType], or the saved
-/// instance [instanceId].
 typedef FormTarget = ({String? serviceType, String? instanceId});
 
-/// What the form starts from.
 sealed class FormSeed {
   const FormSeed();
 }
 
-/// A form that can be filled in.
 final class FormReady extends FormSeed {
   const FormReady({
     required this.module,
@@ -30,34 +25,27 @@ final class FormReady extends FormSeed {
 
   final ServiceModule module;
 
-  /// The profile the instance is, or will be, in.
   final String profileId;
 
   final String suggestedName;
 
-  /// The instance being edited; null when adding.
   final Instance? instance;
 
-  /// The stored credential of [instance].
   final Credential? credential;
 
-  /// The secure storage failed; what is entered replaces what is there.
   final bool credentialUnreadable;
 }
 
-/// The instance to edit does not exist.
 final class FormInstanceRemoved extends FormSeed {
   const FormInstanceRemoved();
 }
 
-/// The app has no module for the service.
 final class FormUnsupported extends FormSeed {
   const FormUnsupported(this.name);
 
   final String name;
 }
 
-/// Read once, so that a saved change does not overwrite what is being typed.
 final formSeedProvider = FutureProvider.autoDispose
     .family<FormSeed, FormTarget>((ref, target) async {
       final services = ref.watch(appServicesProvider);
@@ -102,7 +90,6 @@ final formSeedProvider = FutureProvider.autoDispose
       );
     });
 
-/// [base], or [base] with the first number that none of [names] has.
 String _freeName(String base, List<String> names) {
   final taken = {for (final name in names) name.toLowerCase()};
   var name = base;
@@ -112,12 +99,10 @@ String _freeName(String base, List<String> names) {
   return name;
 }
 
-/// How the test of what is in the form went.
 sealed class TestStatus {
   const TestStatus();
 }
 
-/// Not tested, or changed since.
 final class NotTested extends TestStatus {
   const NotTested();
 }
@@ -129,7 +114,6 @@ final class Testing extends TestStatus {
 final class TestPassed extends TestStatus {
   const TestPassed(this.input, this.probe);
 
-  /// What was tested.
   final ConnectionInput input;
   final ProbeResult probe;
 }
@@ -137,7 +121,6 @@ final class TestPassed extends TestStatus {
 final class TestFailed extends TestStatus {
   const TestFailed(this.input, this.failure);
 
-  /// What was tested.
   final ConnectionInput input;
   final ServiceFailure failure;
 }
@@ -157,7 +140,6 @@ final instanceFormProvider = NotifierProvider.autoDispose
       InstanceFormController.new,
     );
 
-/// Tests and saves what the form holds.
 class InstanceFormController extends Notifier<InstanceFormState> {
   InstanceFormController(this.target);
 
@@ -171,7 +153,6 @@ class InstanceFormController extends Notifier<InstanceFormState> {
     return const InstanceFormState();
   }
 
-  /// Forgets the test, because what it tested has changed.
   void invalidate() {
     _running?.cancel();
     _running = null;
@@ -197,7 +178,6 @@ class InstanceFormController extends Notifier<InstanceFormState> {
     );
     state = const InstanceFormState(test: Testing());
     final answer = await run.run(explain);
-    // Changed, replaced or left meanwhile.
     if (!ref.mounted || !identical(_running, run)) return;
     _running = null;
     state = InstanceFormState(
@@ -211,8 +191,6 @@ class InstanceFormController extends Notifier<InstanceFormState> {
     }
   }
 
-  /// A rejection of exactly what is saved stops automatic attempts with it.
-  /// Does nothing if the form differs from what is saved.
   Future<void> _latchIfSaved(
     AppServices services,
     FormReady seed,
@@ -242,13 +220,6 @@ class InstanceFormController extends Notifier<InstanceFormState> {
     }
   }
 
-  /// Saves [input] under [name]. What the last test found goes with it: a
-  /// passed one its probe, a rejected sign-in the latch that keeps the app
-  /// from sending it again by itself. The caller must [invalidate] when what
-  /// was tested changes. [removeCertPin] says that the user gave up the stored
-  /// certificate, [keptCertPin] that one stays which the test was made without.
-  ///
-  /// Throws what the storage throws.
   Future<Result<Instance, RuleViolation>> save(
     FormReady seed,
     String name,
@@ -268,8 +239,6 @@ class InstanceFormController extends Notifier<InstanceFormState> {
         serviceType: seed.module.id,
         url: input.url,
         authKind: input.authKind,
-        // Null keeps the stored one, unless it is removed or the origin
-        // changed.
         acceptedCertPin: input.certPin ?? keptCertPin,
         removeCertPin: removeCertPin,
         customCa: input.customCa,
@@ -292,7 +261,6 @@ class InstanceFormController extends Notifier<InstanceFormState> {
               credential: input.credential,
             );
       if (result is Ok) {
-        // The user tested what was refused before, and it works now.
         if (old != null && tested is TestPassed) {
           await services.profiles.retryAuth(old.id);
         }

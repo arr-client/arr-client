@@ -1,4 +1,3 @@
-/// The composition root with the modules the app ships.
 library;
 
 import 'dart:async';
@@ -23,7 +22,6 @@ import 'package:sonarr/sonarr_module.dart';
 
 import 'support.dart';
 
-/// Answers `system/status` as the product named by the first part of the path.
 Future<HttpServer> serveStatus() async {
   final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
   addTearDown(() => server.close(force: true));
@@ -32,7 +30,6 @@ Future<HttpServer> serveStatus() async {
       'radarr' => ('Radarr', '6.0.0.1'),
       'sonarr' => ('Sonarr', '4.0.20.3014'),
       'lidarr' => ('Lidarr', '3.1.6.5079'),
-      // Bookshelf names itself so too.
       _ => ('Readarr', '0.4.21.182'),
     };
     request.response
@@ -66,7 +63,6 @@ void main() {
     );
     final context = tester.element(find.byType(Scaffold));
 
-    // Labels and hints that a module supplies throw without its delegate.
     expect(RadarrLocalizations.of(context).monitorNone, isNotEmpty);
     expect(SonarrLocalizations.of(context).monitorAll, isNotEmpty);
     expect(LidarrLocalizations.of(context).monitorAll, isNotEmpty);
@@ -83,7 +79,6 @@ void main() {
 
   test('probes saved instances and offers what they have', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    // The binding answers every request itself; these must reach the server.
     HttpOverrides.global = null;
     final server = await serveStatus();
     final services = await AppServices.start(
@@ -111,7 +106,6 @@ void main() {
       }
     });
     addTearDown(changes.cancel);
-    // As an instance saved after a failed test: nothing known of it yet.
     for (final type in ['radarr', 'sonarr', 'lidarr', 'readarr']) {
       final added = await services.profiles.addInstance(
         profile,

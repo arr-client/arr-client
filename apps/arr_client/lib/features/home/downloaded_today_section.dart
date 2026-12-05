@@ -14,8 +14,6 @@ import '../calendar/merge.dart';
 import '../calendar/today.dart';
 import 'home_section.dart';
 
-/// What every service with a calendar imported since local midnight, newest
-/// first (spec story 6, scenario 5), with the way to earlier days.
 class DownloadedTodaySection extends ConsumerWidget {
   const DownloadedTodaySection({super.key});
 

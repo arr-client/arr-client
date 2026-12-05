@@ -33,7 +33,6 @@ import 'instance_route.dart';
 import 'locations.dart';
 import 'shell.dart';
 
-/// The routes of the app, with the screens of [modules].
 GoRouter createRouter(ModuleRegistry modules) {
   StatefulShellBranch branch(
     AppDestination destination,
@@ -49,7 +48,6 @@ GoRouter createRouter(ModuleRegistry modules) {
     ],
   );
 
-  // Everything instance-scoped explains itself when its instance cannot be used.
   GoRoute scoped(
     String path,
     Widget Function(BuildContext, ActiveInstance, GoRouterState) builder, {
@@ -67,7 +65,6 @@ GoRouter createRouter(ModuleRegistry modules) {
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
-        // In the order of [AppDestination], which the shell relies on.
         branches: [
           branch(AppDestination.home, const HomeScreen()),
           branch(AppDestination.library, const LibraryScreen()),
@@ -141,7 +138,6 @@ GoRouter createRouter(ModuleRegistry modules) {
         path: searchLocation,
         builder: (context, state) => const SearchScreen(),
       ),
-      // Works from the `extra`, an [AddRequest].
       GoRoute(
         path: addLocation,
         builder: (context, state) {
@@ -180,7 +176,6 @@ GoRouter createRouter(ModuleRegistry modules) {
         path: instanceLinksPath,
         builder: (context, state) {
           final id = state.pathParameters['instanceId'] ?? '';
-          // Another service's page at the same path starts over.
           return InstanceLinksScreen(key: ValueKey(id), instanceId: id);
         },
       ),
@@ -220,7 +215,6 @@ GoRouter createRouter(ModuleRegistry modules) {
       scoped(
         '/queue/:queueId/import',
         (context, active, state) => ManualImportScreen(
-          // Another entry's import at the same path starts over.
           key: ValueKey(state.pathParameters['queueId']),
           instance: active,
           queueId: int.tryParse(state.pathParameters['queueId'] ?? ''),
@@ -233,7 +227,6 @@ GoRouter createRouter(ModuleRegistry modules) {
           state.uri.queryParameters,
         )) {
           final target? => ReleasesScreen(
-            // Another target at the same path starts over.
             key: ValueKey(target),
             instance: active,
             target: target,
@@ -253,7 +246,6 @@ GoRouter createRouter(ModuleRegistry modules) {
           state.uri.queryParameters,
         )) {
           final item? => ItemHistoryScreen(
-            // Another item at the same path starts over.
             key: ValueKey(item),
             instance: active,
             item: item,
@@ -273,8 +265,6 @@ GoRouter createRouter(ModuleRegistry modules) {
         path: profilesLocation,
         builder: (context, state) => const ProfilesScreen(),
       ),
-      // Any other path under an instance: the instance may be gone, or else
-      // there is no such page.
       for (final path in ['', '/:rest(.*)'])
         scoped(
           path,

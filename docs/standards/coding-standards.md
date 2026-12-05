@@ -7,10 +7,30 @@ review. To change a standard, open a pull request that edits this file.
 
 - Follow [Effective Dart](https://dart.dev/effective-dart).
 - `dart format` with default settings (CI).
-- `flutter analyze` is clean, with the rules in `analysis_options.yaml` (CI). An `// ignore:` needs a
-  comment saying why.
+- `flutter analyze` is clean, with the rules in `analysis_options.yaml` (CI). An `// ignore:` is justified
+  in the pull request description.
 - No `dynamic` outside JSON decoding. No `!` where a null check or pattern match will do.
 - Sound null safety; prefer `final`; models are immutable.
+
+## No comments in code
+
+Code has no comments. Names and tests carry the meaning: if a line needs explaining, rename it,
+extract it or pin it down with a test. The reason for a change goes in the pull request description;
+a decision that is costly to reverse goes in [decisions](../decisions.md).
+
+- This covers Dart, Kotlin and Gradle, Python (including docstrings), shell, YAML (including the
+  scripts in `run:` and `script:` blocks), `.properties`, nginx `.conf`, Nix and ignore files. It
+  does not cover Markdown, JSON, ARB (the `@key` entries are data), XML, or the vendored `.specify/`,
+  `.claude/` and `third_party/`.
+- Directives that tools read are allowed, with no prose after them: Dart `// ignore:`,
+  `// ignore_for_file:`, `// dart format off` and `on`, `// coverage:ignore-*` and `// @dart=`;
+  Python `# noqa`, `# type:`, `# pragma:` and a coding line; `#!` lines; `# shellcheck`;
+  `# yaml-language-server` and `# yamllint`; and the version after a pinned action
+  (`uses: owner/repo@<sha> # v7`), which Dependabot reads to update the pin.
+- A Python module docstring that the script prints as its usage (`__doc__`) stays.
+- TODO and FIXME are not comments to leave behind: open an issue.
+- CI runs `python3 .github/scripts/check_comments.py` and names each file and line. To remove them,
+  run `python3 tool/strip_comments.py PATH...` (or `--all`): it is safe to run again after a rebase.
 
 ## Naming and layout
 
@@ -59,6 +79,6 @@ See also the [UI standard](ui.md).
 
 ## Documentation and commits
 
-- Public APIs of `core`, `ui` and `servarr` have doc comments.
+- Public APIs of `core`, `ui` and `servarr` are named so that they need no doc comments.
 - Pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/).
 - A decision that is costly to reverse is recorded in `docs/decisions.md`.

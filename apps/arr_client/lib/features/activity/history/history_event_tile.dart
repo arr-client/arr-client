@@ -5,9 +5,6 @@ import 'package:ui/ui.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import '../../artwork/row_thumbnail.dart';
 
-/// Which episode of its series [episode] is.
-///
-/// An anime episode also by its absolute number, a daily one by its air date.
 String historyEpisodeLabel(
   BuildContext context,
   AppLocalizations strings,
@@ -20,9 +17,6 @@ String historyEpisodeLabel(
       : strings.historyEpisodeCode(episode.seasonNumber, episode.episodeNumber),
 );
 
-/// Which episode of its series [episode] is, for an event whose record embeds
-/// it, as the rows of the download queue say it: `S01E13`, with an anime's
-/// absolute number after it and a daily series' day before it.
 String historyEventEpisodeLabel(
   BuildContext context,
   AppLocalizations strings,
@@ -35,8 +29,6 @@ String historyEventEpisodeLabel(
   return queueEpisodeNumbering(context, episode, code) ?? code;
 }
 
-/// One event of a history: what happened, to which release, when, and what the
-/// server says about it. A grab that is [markable] can be marked as failed.
 class HistoryEventTile extends StatelessWidget {
   const HistoryEventTile(
     this.event, {
@@ -49,15 +41,12 @@ class HistoryEventTile extends StatelessWidget {
 
   final HistoryEvent event;
 
-  /// The episode the event is about, in the history of a whole series.
   final Episode? episode;
 
-  /// Set where several instances are shown.
   final String? instanceName;
 
   final bool markable;
 
-  /// Null while the event cannot be marked.
   final VoidCallback? onMarkFailed;
 
   @override
@@ -87,8 +76,6 @@ class HistoryEventTile extends StatelessWidget {
       ),
       HistoryEventType.other => (strings.historyOther, Icons.history),
     };
-    // Only the values the user has a name for; the rest are the server's
-    // internals.
     String? detail(String key) => serverText(event.details[key]);
     final details = [
       if (detail('message') case final value?) strings.historyMessage(value),
@@ -101,8 +88,6 @@ class HistoryEventTile extends StatelessWidget {
         strings.historyReleaseGroup(value),
     ];
 
-    // The episode of a series' history is the library's; in the overall
-    // history it is the one the record embeds.
     final episodeLabel = switch ((episode, event.episode)) {
       (final episode?, _) => historyEpisodeLabel(context, strings, episode),
       (_, final embedded?) => historyEventEpisodeLabel(
@@ -174,8 +159,6 @@ class HistoryEventTile extends StatelessWidget {
         : StateAccent(state: state, child: tile);
     if (!markable || event.eventType != HistoryEventType.grabbed) return marked;
 
-    // What a screen reader says of the button, which is not read as a part of
-    // the event.
     final target = [
       serverText(event.sourceTitle) ?? strings.historyUntitled,
       ?episodeLabel,

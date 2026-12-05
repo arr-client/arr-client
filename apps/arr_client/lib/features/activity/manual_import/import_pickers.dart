@@ -1,5 +1,3 @@
-/// The dialogs that correct what a file is. Each returns null if closed without
-/// a choice.
 library;
 
 import 'package:core/core.dart';
@@ -9,8 +7,6 @@ import 'package:ui/ui.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import 'import_labels.dart';
 
-/// Asks for a movie, series, artist, album, author or book. [empty] is said
-/// where [items] has none.
 Future<ItemRef?> pickImportItem(
   BuildContext context, {
   required String title,
@@ -23,7 +19,6 @@ Future<ItemRef?> pickImportItem(
       _ItemPicker(title: title, items: items, current: current, empty: empty),
 );
 
-/// Asks for at least one of [tracks], which are in their order.
 Future<List<int>?> pickImportTracks(
   BuildContext context, {
   required List<ImportTrack> tracks,
@@ -33,7 +28,6 @@ Future<List<int>?> pickImportTracks(
   builder: (_) => _TrackPicker(tracks: tracks, current: current),
 );
 
-/// Asks for episodes of one season of [episodes].
 Future<List<int>?> pickImportEpisodes(
   BuildContext context, {
   required List<Episode> episodes,
@@ -63,7 +57,6 @@ Future<Quality?> pickImportQuality(
   ),
 );
 
-/// Asks for at least one language.
 Future<List<Language>?> pickImportLanguages(
   BuildContext context, {
   required List<Language> languages,
@@ -131,7 +124,6 @@ class _LanguagePickerState extends State<_LanguagePicker> {
   }
 }
 
-/// A whole-screen dialog with a title and a way out.
 class _PickerPage extends StatelessWidget {
   const _PickerPage({required this.title, required this.body, this.action});
 
@@ -191,7 +183,6 @@ class _ItemPickerState extends State<_ItemPicker> {
     ];
     return _PickerPage(
       title: widget.title,
-      // The field scrolls with the titles, so that large text leaves room.
       body: ListView.builder(
         itemCount: shown.length + 1,
         itemBuilder: (context, index) {
@@ -238,7 +229,6 @@ class _ItemPickerState extends State<_ItemPicker> {
 class _EpisodePicker extends StatefulWidget {
   const _EpisodePicker({required this.episodes, required this.current});
 
-  /// In the order of seasons and numbers.
   final List<Episode> episodes;
   final List<int> current;
 
@@ -252,7 +242,6 @@ class _EpisodePickerState extends State<_EpisodePicker> {
       if (widget.current.contains(episode.ref.remoteId)) episode.ref.remoteId,
   };
 
-  /// The server drops the episodes of a file that has two seasons' of them.
   void _toggle(Episode episode, bool chosen) => setState(() {
     if (!chosen) {
       _chosen.remove(episode.ref.remoteId);

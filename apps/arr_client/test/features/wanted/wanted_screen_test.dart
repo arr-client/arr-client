@@ -52,7 +52,6 @@ void main() {
     final server = wanted.server('Films')
       ..missing = [
         [wanted.movie('Films', 1)],
-        // The list moved between the pages.
         [wanted.movie('Films', 1), wanted.movie('Films', 2)],
       ];
     await wanted.pump(tester);
@@ -65,7 +64,6 @@ void main() {
     expect(find.text('Show more'), findsNothing);
     expect(server.reads, [1, 2]);
 
-    // Reading again keeps both pages.
     await tester.tap(find.byTooltip('Refresh'));
     await tester.pumpAndSettle();
     expect(server.reads, [1, 2, 1, 2]);
@@ -108,7 +106,6 @@ void main() {
 
     await tester.tap(_searchButton('Film 7'));
     await step(tester);
-    // No second search while the first waits for its answer.
     await tester.tap(_searchButton('Film 8'));
     await step(tester);
     expect(server.searches, [
@@ -211,7 +208,6 @@ void main() {
       _searchButton('The Show Tuesday, December 1, 2026 · S01E136'),
       findsOneWidget,
     );
-    // The day is said once: the instant's day, in the viewer's zone, may differ.
     expect(find.textContaining('Aired '), findsNothing);
     await wanted.stop(tester);
   });
@@ -222,7 +218,6 @@ void main() {
       final wanted = await WantedHarness.start(tester, names: ['Shows']);
       wanted.server('Shows').missing = [
         [
-          // Which a standard series has no use for.
           wanted.episode(
             'Shows',
             3,
@@ -354,13 +349,11 @@ void main() {
       ];
     await wanted.pump(tester);
 
-    // At the confirmation.
     await tester.tap(_searchAll);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
 
-    // While the list is still being read.
     final held = server.held = Completer<void>();
     await tester.tap(_searchAll);
     await step(tester);
@@ -415,7 +408,6 @@ void main() {
     );
     await tester.pump(const Duration(minutes: 1));
     expect(server.searches, hasLength(1));
-    // The list is read again.
     expect(server.reads.length, greaterThan(reads));
     await wanted.stop(tester);
   });
@@ -471,7 +463,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('3 items on Films'), findsOneWidget);
-    // What is out of the ordinary comes first.
     expect(
       find.textContaining(
         RegExp(r'^1 not released yet\.\n1 already downloading\.\n\n'),

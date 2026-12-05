@@ -71,25 +71,21 @@ void main() {
 
   test('refuses what is not listed', () {
     final unlisted = [
-      // Configuration, which holds the keys of the connected services.
       _send(HttpMethod.get, 'system/settings'),
       _send(HttpMethod.post, 'system/settings', form: {}),
       _send(HttpMethod.get, 'system/logs'),
       _send(HttpMethod.post, 'system/tasks', form: {'taskid': 'backup'}),
       _send(HttpMethod.post, 'system', query: {'action': 'restart'}),
-      // Languages profiles of titles, and actions on whole titles.
       for (final path in ['series', 'movies']) ...[
         _send(HttpMethod.post, path, form: {'profileid': '1'}),
         _send(HttpMethod.patch, path, form: {'action': 'search-wanted'}),
       ],
-      // Uploads, and the blacklist.
       for (final path in ['episodes', 'movies']) ...[
         _send(HttpMethod.post, '$path/subtitles', form: _language),
         _send(HttpMethod.post, '$path/blacklist', form: {}),
         _send(HttpMethod.delete, '$path/blacklist', form: {}),
       ],
       _send(HttpMethod.post, 'providers', form: {'action': 'reset'}),
-      // The same path does much more than synchronizing.
       for (final action in ['translate', 'extract', 'remove_HI'])
         _send(
           HttpMethod.patch,
@@ -104,7 +100,6 @@ void main() {
         query: {'action': 'sync'},
         form: {..._sync, 'action': 'translate'},
       ),
-      // A write that does not name its target.
       _send(HttpMethod.delete, 'movies/subtitles', form: _file),
       _send(
         HttpMethod.delete,
@@ -119,13 +114,11 @@ void main() {
         query: _movie,
         form: {..._file, 'path': ''},
       ),
-      // Paths stay out of addresses, which servers and proxies log.
       _send(
         HttpMethod.delete,
         'movies/subtitles',
         query: {..._movie, ..._file},
       ),
-      // The key goes in a header.
       _send(HttpMethod.get, 'system/status', query: {'apikey': 'k'}),
     ];
     for (final request in unlisted) {

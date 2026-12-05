@@ -1,28 +1,20 @@
-/// Ordering and narrowing a library. Pure, so that it can be tested and kept
-/// out of `build`.
 library;
 
 import 'package:core/core.dart';
 
 import 'library_entry.dart';
 
-/// What a library can be ordered by. Names are persisted as `LibrarySort.field`.
 enum LibrarySortField {
   title,
   added,
   year,
   size;
 
-  /// The field saved as [name]; [title] for one this version does not know.
   static LibrarySortField of(String name) => values.asNameMap()[name] ?? title;
 
-  /// The direction a newly chosen field starts in: names from A, and the
-  /// newest and largest first.
   bool get ascendingFirst => this == title;
 }
 
-/// [entries] in the order of [sort]. Items without the value come last in both
-/// directions; equal values are ordered by title, then as given.
 List<LibraryEntry> sortEntries(List<LibraryEntry> entries, LibrarySort sort) {
   final field = LibrarySortField.of(sort.field);
   final sign = sort.ascending ? 1 : -1;
@@ -49,7 +41,6 @@ List<LibraryEntry> sortEntries(List<LibraryEntry> entries, LibrarySort sort) {
     return sign * Comparable.compare(left, right);
   }
 
-  // `List.sort` is not stable, so the place as given breaks the last ties.
   final order = List<int>.generate(entries.length, (index) => index)
     ..sort((a, b) {
       var result = values(entries[a], entries[b]);
@@ -61,12 +52,6 @@ List<LibraryEntry> sortEntries(List<LibraryEntry> entries, LibrarySort sort) {
   return [for (final index in order) entries[index]];
 }
 
-/// Those of [entries] that [filters] let through, in their order.
-///
-/// Within one filter any of the chosen values will do; different filters all
-/// have to hold. A quality profile or tag belongs to its instance, and one of
-/// an instance that is not in [shownInstances] is not applied: it could only
-/// hide everything, and its choice is not on screen.
 List<LibraryEntry> filterEntries(
   List<LibraryEntry> entries,
   LibraryFilters filters,

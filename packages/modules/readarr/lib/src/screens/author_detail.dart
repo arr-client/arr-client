@@ -13,19 +13,15 @@ import 'readarr_actions.dart';
 import 'readarr_controllers.dart';
 import 'readarr_sources.dart';
 
-/// An author: who it is, the books, and what happened to them.
 class AuthorScreen extends ConsumerWidget {
-  /// Creates an [AuthorScreen] of the author [authorId].
   const AuthorScreen({
     required this.sources,
     required this.authorId,
     super.key,
   });
 
-  /// The instance's.
   final ReadarrSources sources;
 
-  /// The author.
   final int authorId;
 
   @override
@@ -34,8 +30,6 @@ class AuthorScreen extends ConsumerWidget {
     final key = (sources, item);
     final state = ref.watch(authorProvider(key));
     final books = ref.watch(booksProvider(key));
-    // The books come from a read of their own: where that is out of date, the
-    // screen says so, with why.
     final shown = switch ((state, books)) {
       (
         ViewData(:final value, staleness: final own),
@@ -64,7 +58,6 @@ class AuthorScreen extends ConsumerWidget {
           ViewLoading() || ViewError() => '',
         },
         onRefresh: refresh,
-        // Not for an author that is not there.
         menu: switch (shown) {
           ViewData(:final staleness) when staleness?.failure is! NotFound =>
             ReadarrMenu(
@@ -161,7 +154,6 @@ class _AuthorBody extends ConsumerWidget {
     );
   }
 
-  /// The books, latest first.
   Widget _books(BuildContext context, ReadarrLocalizations strings) {
     Widget part(List<Widget> children) => SliverList.list(children: children);
 
@@ -177,7 +169,6 @@ class _AuthorBody extends ConsumerWidget {
         return part([Text(strings.noBooks)]);
       case ViewData(:final value):
         final sorted = [...value]..sort(_latestFirst);
-        // Built as it scrolls into view: an author may have hundreds.
         return SliverList.builder(
           itemCount: sorted.length,
           itemBuilder: (context, index) =>
@@ -186,13 +177,11 @@ class _AuthorBody extends ConsumerWidget {
     }
   }
 
-  // Without a year the server does not know when it came out: those are last.
   static int _latestFirst(Book a, Book b) {
     final byYear = (b.year ?? 0).compareTo(a.year ?? 0);
     return byYear != 0 ? byYear : a.sortTitle.compareTo(b.sortTitle);
   }
 
-  /// What the server gives; the rest is left out.
   List<(String, String)> _facts(
     ReadarrLocalizations strings,
     List<ServerOption> options,
@@ -222,8 +211,6 @@ class _AuthorBody extends ConsumerWidget {
   }
 }
 
-/// The picture, name and where the author stands. Monitoring is shown by its
-/// switch.
 class _Header extends StatelessWidget {
   const _Header({required this.sources, required this.author});
 
@@ -283,9 +270,7 @@ class _BookRow extends StatelessWidget {
     subtitle: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // As the server writes it, with the place in the series.
         if (book.seriesTitle case final series?) Text(series),
-        // A year is a name, not a quantity: no grouping.
         if (book.year case final year?) Text('$year'),
         ItemStateLine(book.state),
         if (!book.monitored && book.state != ItemState.unmonitored)

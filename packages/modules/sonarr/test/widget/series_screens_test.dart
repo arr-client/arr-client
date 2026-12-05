@@ -1,5 +1,3 @@
-// The series, season and episode screens (T057).
-
 import 'dart:convert';
 
 import 'package:core/core.dart';
@@ -12,7 +10,6 @@ import 'package:sonarr/src/screens/sonarr_sources.dart';
 import '../contract/support.dart';
 import 'support.dart';
 
-/// What the recorded server calls series 1.
 const _title = 'redacted-1';
 
 ModuleRoute _route(Screens screens, ItemRef ref) =>
@@ -29,7 +26,6 @@ void _smallPhone(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
-/// Has every picture, while allowed.
 class _Pictures implements ArtworkLoader {
   var allowed = true;
 
@@ -115,7 +111,7 @@ void main() {
     final screens = Screens();
     await screens.open(tester, _route(screens, seriesRef(1)));
 
-    expect(find.text(_title), findsNWidgets(2)); // App bar and header.
+    expect(find.text(_title), findsNWidgets(2));
     expect(find.text('1962 · Ended'), findsOneWidget);
     expect(find.text('Monitored'), findsOneWidget);
     expect(screens.slots.map((slot) => (slot.name, slot.item)).toSet(), {
@@ -124,7 +120,6 @@ void main() {
     });
 
     await scrollTo(tester, find.text('Rating'));
-    // Sonarr does not say whose score it is.
     expect(find.text('7.3 · 12,680 votes'), findsOneWidget);
     await scrollTo(tester, find.text('Quality profile'));
     final profile = screens.server.qualityProfiles.singleWhere(
@@ -134,7 +129,6 @@ void main() {
 
     await scrollTo(tester, find.text('3 of 36 episodes'));
     expect(find.text('Season 1'), findsOneWidget);
-    // Specials come after the numbered seasons.
     await scrollTo(tester, find.text('Specials'));
     expect(
       tester.getTopLeft(find.text('Specials')).dy,
@@ -160,9 +154,7 @@ void main() {
     expect(find.text('1. redacted-58'), findsOneWidget);
     expect(find.textContaining('HDTV-720p'), findsWidgets);
     expect(find.text('Missing'), findsWidgets);
-    // Another season's.
     expect(find.text('1. redacted-88'), findsNothing);
-    // The series screen had read the episodes already.
     expect(
       screens.server.requests.where((r) => r.path == 'api/v3/episode'),
       hasLength(1),
@@ -213,8 +205,6 @@ void main() {
   }
 
   group('numbering by series type', () {
-    // Recorded series 4 is an anime: its episodes 1, 2 and 3 of season 1 are
-    // 2, 3 and 7 by absolute number, aired on 1998-04-03, 04-10 and 04-17.
     ModuleRoute anime(String path) =>
         ModuleRoute(instanceId: instanceId, path: 'sonarr/series/4/$path');
 
@@ -225,7 +215,6 @@ void main() {
       expect(find.text('Season 1, episode 1 · absolute 2'), findsOneWidget);
       expect(find.text('Season 1, episode 2 · absolute 3'), findsOneWidget);
       expect(find.text('Season 1, episode 3 · absolute 7'), findsOneWidget);
-      // The air date stays, in the viewer's zone, so a day either side of it.
       expect(
         find.textContaining(RegExp(r'^\w+, April \d+, 1998$')),
         findsNWidgets(3),
@@ -239,7 +228,6 @@ void main() {
         screens.harness.library.detailRoute(episodeRef(794)),
       );
 
-      // The title of the screen, and below it.
       expect(find.text('Season 1, episode 3 · absolute 7'), findsNWidgets(2));
     });
 
@@ -247,7 +235,6 @@ void main() {
       tester,
     ) async {
       final screens = Screens();
-      // A read of one episode has its series embedded.
       final record = byId(screens.server.episodes[4]!, 789);
       record['series'] = {
         ...record['series']! as Map<String, Object?>,
@@ -277,7 +264,6 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('absolute'), findsNothing);
-      // Said once: the day is not repeated as the air date.
       expect(find.text('Friday, April 3, 1998'), findsNothing);
     });
 
@@ -323,7 +309,6 @@ void main() {
     tester,
   ) async {
     final screens = Screens();
-    // As the calendar opens it.
     await screens.open(tester, _route(screens, episodeRef(13)));
 
     await tester.tap(find.widgetWithText(ListTile, _title));
@@ -353,7 +338,6 @@ void main() {
     expect(find.textContaining('did not answer'), findsWidgets);
     expect(find.text(_title), findsNWidgets(2));
 
-    // The episodes were saved too.
     await screens.open(tester, _season(1));
     expect(find.text('1. redacted-58'), findsOneWidget);
     expect(find.textContaining('Saved data from'), findsOneWidget);
@@ -406,7 +390,6 @@ void main() {
     final screens = Screens();
     await screens.open(tester, _season(1));
 
-    // As another screen's read does.
     await screens.harness.cache.remove(MediaKind.series, 1);
     await tester.pumpAndSettle();
 
@@ -517,7 +500,6 @@ void main() {
       _route(screens, episodeRef(13)),
     ]) {
       await screens.open(tester, route, textScale: 2);
-      // Everything is laid out on the way down: an overflow fails the test.
       final scrollable = find.byType(Scrollable).last;
       for (var page = 0; page < 30; page++) {
         await tester.drag(scrollable, const Offset(0, -400));

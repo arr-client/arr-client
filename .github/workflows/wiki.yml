@@ -1,6 +1,4 @@
 name: Publish wiki
-# The wiki is edited through pull requests to docs/wiki/.
-# GitHub creates the wiki repository only after a first page is saved in the web UI.
 on:
   push:
     branches: [main]

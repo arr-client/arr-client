@@ -4,8 +4,6 @@ import '../json_reading.dart';
 import '../records/protocol_record.dart';
 import '../records/quality_record.dart';
 
-/// A record of `GET release`, found by searching for [target]. Without its guid
-/// and indexer it cannot be grabbed, so it is not understood.
 Release releaseRecord(JsonObject record, Map<String, int> target) => Release(
   guid: requireString(record, 'guid'),
   indexerId: requireInt(record, 'indexerId'),
@@ -34,8 +32,6 @@ Release releaseRecord(JsonObject record, Map<String, int> target) => Release(
   numbering: _numbering(record),
 );
 
-/// The numbers a release parsed to; only where it has absolute ones, which is
-/// what a Sonarr release of an anime series is named by.
 ReleaseNumbering? _numbering(JsonObject record) {
   List<int> numbers(String field) => [
     if (record[field] case final List<Object?> values)
@@ -45,9 +41,6 @@ ReleaseNumbering? _numbering(JsonObject record) {
   if (absolute.isEmpty) return null;
   final episodes = numbers('episodeNumbers');
   final fullSeason = record['fullSeason'] == true;
-  // Season 0 is Specials, but Sonarr also sends 0 for a release it parsed to
-  // no season at all, as one named by its absolute number only. It is a
-  // season only where the release names episodes of it or all of it.
   final named = episodes.isNotEmpty || fullSeason || record['special'] == true;
   return ReleaseNumbering(
     absoluteEpisodeNumbers: absolute,

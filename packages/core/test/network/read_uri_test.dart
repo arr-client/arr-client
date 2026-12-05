@@ -1,4 +1,3 @@
-/// Reading text from outside the app as a URI.
 library;
 
 import 'package:core/core.dart';
@@ -21,14 +20,11 @@ void main() {
       ':',
       'http://nas:port',
       'https://[',
-      // `Uri.tryParse` throws a RangeError for these.
       'https://[v1.é]',
       'https://[v1.é]/path',
       '//[vf.é]',
-      // It gives a URI for this one, whose port throws.
       'https://nas:99999999999999999999',
       '//nas:99999999999999999999/path',
-      // And this one it refuses itself, as it has to be normalised.
       'HTTPS://nas:99999999999999999999',
     ]) {
       expect(tryReadUri(text), isNull, reason: text);

@@ -8,11 +8,9 @@ import 'season_detail.dart';
 import 'series_detail.dart';
 import 'sonarr_sources.dart';
 
-/// The module's screens, which read what [sourcesOf] gives for an instance.
 List<ModuleScreen> sonarrScreens(
   SonarrSources Function(InstanceContext instance) sourcesOf,
 ) {
-  // [build] gives null for parameters that are not what the path promises.
   ModuleScreen screen(
     String path,
     Widget? Function(SonarrSources sources, int? Function(String name) number)

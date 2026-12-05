@@ -1,8 +1,3 @@
-// Changing several items at once through the editor, `PUT movie/editor` and
-// `series/editor` (research R13; story 5, scenario 7). Only what changes is
-// sent, so the server keeps the rest of each item. Radarr 7.0.3 answers with
-// 200 and Sonarr 4.0.20 with 202, both with the items.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:servarr/servarr.dart';
@@ -30,7 +25,6 @@ ServiceResult<void> _edit(
   changes: changes,
 );
 
-/// Each change the user can make, and what it sends beside the ids.
 final _changes = <String, (BulkEdit, Map<String, Object?>)>{
   'monitoring on': (const BulkEdit(monitored: true), {'monitored': true}),
   'monitoring off': (const BulkEdit(monitored: false), {'monitored': false}),
@@ -59,7 +53,6 @@ final _changes = <String, (BulkEdit, Map<String, Object?>)>{
       'applyTags': 'replace',
     },
   ),
-  // As recorded: it takes every tag off.
   'tags replaced by none': (
     const BulkEdit(tagIds: {}, tagChange: TagChange.replace),
     {'tags': <int>[], 'applyTags': 'replace'},
@@ -73,7 +66,6 @@ final _changes = <String, (BulkEdit, Map<String, Object?>)>{
       'applyTags': 'add',
     },
   ),
-  // `tagChange` says nothing without tags.
   'monitoring with a tag change and no tags': (
     const BulkEdit(monitored: true, tagChange: TagChange.replace),
     {'monitored': true},
@@ -84,7 +76,6 @@ final _changes = <String, (BulkEdit, Map<String, Object?>)>{
   ),
 };
 
-/// Changes that change nothing.
 const _empty = {
   'no change': BulkEdit(),
   'no tag to add': BulkEdit(tagIds: {}),
@@ -102,7 +93,6 @@ void main() {
 
           await value(_edit(service, service.client(server), changes));
 
-          // The items are not read: the editor changes only what it is given.
           final request = server.requests.single;
           expect(request.method, HttpMethod.put);
           expect(request.path, 'api/v3/${_path(service)}');
@@ -159,12 +149,10 @@ void main() {
 
       final failures = <String, (Answer, Type)>{
         ...writeFailures,
-        // As recorded; no item of the request was changed.
         'an item that is gone': (
           refusal(500, 'Expected query to return 2 rows but returned 1'),
           ServerError,
         ),
-        // As recorded.
         'a quality profile that does not exist': (
           Reply.json([
             {

@@ -6,10 +6,7 @@ import 'package:ui/ui.dart';
 import '../l10n/generated/bazarr_localizations.dart';
 import 'list_controllers.dart';
 
-/// A list read a page at a time, in each of its states, with a refresh and a
-/// button for the next page.
 class PagedList<T> extends StatelessWidget {
-  /// Creates a [PagedList].
   const PagedList({
     required this.state,
     required this.controller,
@@ -19,19 +16,14 @@ class PagedList<T> extends StatelessWidget {
     super.key,
   });
 
-  /// What was read.
   final ViewState<Pages<T>> state;
 
-  /// Reads it.
   final PagedController<T> controller;
 
-  /// Shown when the server lists nothing.
   final String emptyMessage;
 
-  /// Builds one item.
   final Widget Function(T item) row;
 
-  /// What the place in the list is kept under.
   final Object storageKey;
 
   @override
@@ -53,12 +45,10 @@ class PagedList<T> extends StatelessWidget {
               horizontal: screenMargin(constraints.maxWidth),
               vertical: 8,
             ),
-            // The refresh button comes first and the next page last.
             itemCount: pages.items.length + 2,
             separatorBuilder: (context, index) => const Divider(height: 1),
             itemBuilder: (context, index) {
               if (index == 0) {
-                // Pulling down does this too, which a screen reader cannot.
                 return Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: TextButton.icon(

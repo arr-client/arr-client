@@ -1,11 +1,3 @@
-// The history reads: one page of `GET history`, newest first, and the history
-// of one item.
-//
-// `eventType` words of the family map to `HistoryEventType`; `details` holds the
-// text values of `data` under the server's keys, but none that may hold a secret:
-// a grab records the indexer's addresses, which carry its API key. Events since a
-// time and mark-failed come with later tasks.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,7 +9,6 @@ FakeServer _server(List<Object?> records, {int? limit}) => FakeServer(
       : const Reply(404, ''),
 );
 
-/// The recorded record with [id].
 Map<String, Object?> _recorded(Service service, int id) =>
     service.records('history').singleWhere((record) => record['id'] == id);
 
@@ -123,7 +114,6 @@ void main() {
       });
 
       test('leaves out a detail without a value', () async {
-        // The import by hand has `"downloadClient": null`.
         final event = await _one(service, _recorded(service, 3));
 
         expect(event.eventType, HistoryEventType.imported);
@@ -139,20 +129,17 @@ void main() {
       });
 
       test('keeps no address or secret among the details', () async {
-        // All made up.
         const key = 'not-a-real-key';
         final event = await _one(service, {
           'data': {
             'indexer': 'Example Indexer',
             'releaseGroup': 'GRP',
-            // Addresses, whatever they are called.
             'link': 'http://indexer.invalid/download/$key/file.torrent',
             'source': 'magnet:?xt=urn:btih:0000&tr=$key',
             'redirect': 'indexer.invalid/get?u=https%3A%2F%2Fx.invalid%2F$key',
             'message': 'Failed to get https://indexer.invalid/$key/1',
             'query': '/api?apikey=$key',
             'note': 'apikey=$key',
-            // Names for secrets and addresses, whatever they hold.
             'downloadUrl': key,
             'nzbInfoUrl': key,
             'guid': key,
@@ -162,7 +149,6 @@ void main() {
             'password': key,
             'Cookie': key,
             'Authorization': key,
-            // A value that is only a key in shape.
             'other': '0123456789abcdef0123456789abcdef',
           },
         });
@@ -301,7 +287,6 @@ void main() {
     });
 
     group('${service.name} history paging', () {
-      // Three events, two a page.
       for (final (number, ids, more) in [
         (1, 2, true),
         (2, 1, false),

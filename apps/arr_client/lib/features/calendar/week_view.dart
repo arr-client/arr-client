@@ -12,7 +12,6 @@ import 'merge.dart';
 import 'today.dart';
 import 'week_grid.dart';
 
-/// A week as a guide: what comes out on each day, for each show.
 class WeekView extends StatelessWidget {
   const WeekView({
     required this.today,
@@ -25,7 +24,6 @@ class WeekView extends StatelessWidget {
 
   final DateTime today;
 
-  /// A day of the week shown.
   final DateTime selected;
   final ValueChanged<DateTime> onSelected;
 
@@ -40,7 +38,6 @@ class WeekView extends StatelessWidget {
     final range = weekRange(selected, firstWeekday);
     final last = addDays(range.to, -1);
 
-    // To today where the week has it, otherwise to the week's first day.
     void show(DateTime day) {
       final week = weekRange(day, firstWeekday);
       onSelected(

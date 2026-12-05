@@ -1,4 +1,3 @@
-/// The downloads on a detail screen (spec story 7, the item's details).
 library;
 
 import 'dart:async';
@@ -15,8 +14,6 @@ const interval = Duration(seconds: 4);
 
 const title = 'In the queue';
 
-/// A service whose detail screens are nothing but the slot, as a module places
-/// it.
 class DetailModule extends QueueModule {
   @override
   List<ModuleScreen> routes() => [
@@ -49,8 +46,6 @@ void main() {
   late FakeQueue films;
   late FakeProgress client;
 
-  /// The app with the queues of "Films" and "Others", and the download client
-  /// "Seedbox" unless told, on a screen that reads neither.
   Future<void> start(
     WidgetTester tester, {
     bool withClient = true,
@@ -66,7 +61,6 @@ void main() {
     await app.add(module, 'Others');
     if (withClient) await app.add(clients, 'Seedbox');
     await app.pump(tester);
-    // Home shows the queues itself.
     await go(tester, 'More');
     films.reads = 0;
     module.of('Others').reads = 0;
@@ -281,7 +275,6 @@ void main() {
     await step(tester);
     expect((films.reads, client.reads), (2, 2));
 
-    // Covered by another page.
     unawaited(app.services.navigator.router!.push<void>('/profiles'));
     await step(tester);
     await tester.pump(interval * 3);

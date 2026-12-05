@@ -1,12 +1,3 @@
-// History, events since, mark as failed and the blocklist (story 8, scenario 4,
-// as story 4).
-//
-// Lidarr records a `trackFileImported` for each imported file and a
-// `downloadImported` for the whole download. The first is the import event, so
-// that one download is not reported twice; this does not say what the second
-// maps to. History and queue records name an album; a blocklist record names a
-// list of albums.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -158,7 +149,6 @@ void main() {
       expect(harness.asked, [line(HttpMethod.get, 'history/since')]);
       final query = harness.server.requests.single.query;
       expect(DateTime.parse(query['date']!.single), since);
-      // Every kind: failures are notified too.
       expect(query.containsKey('eventType'), isFalse);
       final expected = records('activity_history_since')
           .where((r) => !DateTime.parse(r['date']! as String).isBefore(since))

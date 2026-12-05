@@ -1,14 +1,9 @@
-// Editing a series and several at once (story 5, scenarios 5, 7 and 8; research
-// R13). The shared client's tests cover the merge; these cover what Sonarr is
-// asked.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'manage_support.dart';
 import 'support.dart';
 
-/// The recorded series 1 with what no version of the app can know about.
 Map<String, Object?> _series() => record('manage_series')
   ..['someFutureObject'] = {
     'list': [1, null, 'kept'],
@@ -17,7 +12,6 @@ Map<String, Object?> _series() => record('manage_series')
 
 ManageHarness _harness() => ManageHarness()..sonarr.item = _series();
 
-/// Each field of Sonarr's edit form, and what it writes.
 const _fields = <String, (ItemEdit, Map<String, Object?>)>{
   'monitoring': (ItemEdit(monitored: false), {'monitored': false}),
   'the quality profile': (
@@ -38,7 +32,6 @@ const _fields = <String, (ItemEdit, Map<String, Object?>)>{
   'season folders': (ItemEdit(seasonFolder: false), {'seasonFolder': false}),
 };
 
-/// Bulk changes, and what each sends beside the ids.
 const _bulk = <String, (BulkEdit, Map<String, Object?>)>{
   'monitoring': (BulkEdit(monitored: false), {'monitored': false}),
   'the quality profile': (
@@ -78,7 +71,6 @@ void main() {
           line(HttpMethod.get, 'series/1'),
           line(HttpMethod.put, 'series/1'),
         ]);
-        // Never `moveFiles`.
         for (final request in harness.sonarr.requests) {
           expect(request.query, isEmpty);
         }
@@ -92,7 +84,6 @@ void main() {
     test('applies to the series as the server has it now', () async {
       final harness = _harness();
       await ok(harness.library.item(seriesRef(1)));
-      // Changed elsewhere since it was displayed.
       harness.sonarr.item
         ..['monitored'] = false
         ..['tags'] = [2];
@@ -235,7 +226,6 @@ void main() {
       });
     }
 
-    // An episode's id would name some other series.
     for (final (name, other) in [
       ('an episode', episodeRef(4)),
       ('a movie', movie.item),
@@ -257,7 +247,6 @@ void main() {
 
     for (final MapEntry(key: cause, value: (answer, expected)) in {
       ...writeFailures,
-      // As recorded; no series of the request was changed.
       'a series that is gone': (
         FakeSonarr.body(
           '{"message":"Expected query to return 2 rows but returned 1"}',

@@ -1,7 +1,4 @@
 #!/bin/sh
-# Run by the nginx image before it starts. The certificate lives in a volume, so its fingerprint
-# stays the same until `down -v` (or until the files are removed), which is how to test a changed
-# certificate. The key never leaves the volume.
 set -eu
 
 if [ ! -f /certs/server.crt ]; then

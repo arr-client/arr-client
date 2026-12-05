@@ -5,12 +5,9 @@ import 'package:ui/ui.dart';
 
 import '../l10n/generated/radarr_localizations.dart';
 
-/// The title of a part of the movie screen.
 class SectionHeading extends StatelessWidget {
-  /// Creates a [SectionHeading].
   const SectionHeading(this.text, {super.key});
 
-  /// The localized title.
   final String text;
 
   @override
@@ -24,10 +21,7 @@ class SectionHeading extends StatelessWidget {
   );
 }
 
-/// What is known about a movie besides its overview. What the server does not
-/// give is left out; the quality profile says when its name could not be read.
 class MovieFacts extends StatelessWidget {
-  /// Creates [MovieFacts].
   const MovieFacts({
     required this.movie,
     required this.options,
@@ -35,13 +29,10 @@ class MovieFacts extends StatelessWidget {
     super.key,
   });
 
-  /// The movie.
   final Movie movie;
 
-  /// The server's options, which name the quality profile.
   final ViewState<List<ServerOption>> options;
 
-  /// Reads the options again.
   final VoidCallback onRetry;
 
   @override
@@ -63,9 +54,6 @@ class MovieFacts extends StatelessWidget {
       ViewError(:final failure) when movie.qualityProfileId != null => failure,
       _ => null,
     };
-    // A release date is a calendar day, which the server writes as midnight
-    // UTC. It is passed on as that day of the device's zone, so that it cannot
-    // become the day before.
     String? day(DateTime? date) => date == null
         ? null
         : formatDay(context, DateTime(date.year, date.month, date.day));
@@ -121,15 +109,11 @@ class MovieFacts extends StatelessWidget {
   }
 }
 
-/// The files of a movie, with what is in them.
 class MovieFiles extends StatelessWidget {
-  /// Creates [MovieFiles].
   const MovieFiles({required this.files, required this.onDelete, super.key});
 
-  /// The files; a movie has one at most.
   final List<MediaFile> files;
 
-  /// Asks to delete a file. Null while no file can be deleted.
   final ValueChanged<MediaFile>? onDelete;
 
   @override
@@ -173,9 +157,7 @@ class MovieFiles extends StatelessWidget {
   }
 }
 
-/// The cast and the crew. Nothing where the server provides none.
 class MovieCredits extends StatelessWidget {
-  /// Creates [MovieCredits].
   const MovieCredits({
     required this.state,
     required this.offline,
@@ -183,13 +165,10 @@ class MovieCredits extends StatelessWidget {
     super.key,
   });
 
-  /// The credits, in the server's order.
   final ViewState<List<Credit>> state;
 
-  /// Whether the screen already says that the server cannot be loaded.
   final bool offline;
 
-  /// Loads again.
   final VoidCallback onRetry;
 
   @override
@@ -213,7 +192,6 @@ class MovieCredits extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Also the heading of the loading and failure states.
         if (cast.isNotEmpty || others.isEmpty)
           SectionHeading(strings.movieCast),
         _SectionStatus(state: state, offline: offline, onRetry: onRetry),
@@ -248,12 +226,9 @@ class MovieCredits extends StatelessWidget {
   }
 }
 
-/// How many events the screen shows before the rest are asked for.
 const _shownEvents = 5;
 
-/// The newest events of a movie, with a way to all of them.
 class MovieHistory extends StatelessWidget {
-  /// Creates [MovieHistory].
   const MovieHistory({
     required this.state,
     required this.onRetry,
@@ -261,13 +236,10 @@ class MovieHistory extends StatelessWidget {
     super.key,
   });
 
-  /// The first page of the events, newest first.
   final ViewState<ResultPage<HistoryEvent>> state;
 
-  /// Reads the history again.
   final VoidCallback onRetry;
 
-  /// Opens the whole history.
   final VoidCallback onShowAll;
 
   @override
@@ -334,7 +306,6 @@ class MovieHistory extends StatelessWidget {
   }
 }
 
-/// That a part is loading, or why it could not be.
 class _SectionStatus extends StatelessWidget {
   const _SectionStatus({
     required this.state,
@@ -358,7 +329,6 @@ class _SectionStatus extends StatelessWidget {
       return LinearProgressIndicator(semanticsLabel: ui.loading);
     }
     if (failure == null) return const SizedBox.shrink();
-    // The notice at the top gives the reason and the retry once for all.
     if (offline) {
       return state is ViewError
           ? Text(RadarrLocalizations.of(context).movieNotSaved)
@@ -374,7 +344,6 @@ class _SectionStatus extends StatelessWidget {
   }
 }
 
-/// The first [shown] of [children], and a button for the rest.
 class _Expandable extends StatefulWidget {
   const _Expandable({
     required this.shown,
@@ -394,7 +363,6 @@ class _ExpandableState extends State<_Expandable>
     with AutomaticKeepAliveClientMixin {
   var _all = false;
 
-  // The list would otherwise forget the choice once scrolled away.
   @override
   bool get wantKeepAlive => _all;
 
@@ -422,7 +390,6 @@ class _ExpandableState extends State<_Expandable>
   }
 }
 
-/// A line of a list: a name and what goes with it.
 class _Entry extends StatelessWidget {
   const _Entry({required this.title, required this.subtitle});
 
@@ -453,7 +420,6 @@ class _Entry extends StatelessWidget {
   }
 }
 
-/// A score and who gave it. The sources are names, so they are not translated.
 String _rating(RadarrLocalizations strings, Rating rating) {
   final (name, percent) = switch (rating.source) {
     'imdb' => ('IMDb', false),
@@ -463,7 +429,6 @@ String _rating(RadarrLocalizations strings, Rating rating) {
     'rottenTomatoes' => ('Rotten Tomatoes', true),
     final other => (other, false),
   };
-  // These two score out of a hundred, in whole numbers.
   final whole =
       rating.source == 'metacritic' || rating.source == 'rottenTomatoes';
   final number = NumberFormat.decimalPatternDigits(
@@ -478,7 +443,6 @@ String _rating(RadarrLocalizations strings, Rating rating) {
   ].join(strings.movieSeparator);
 }
 
-/// What a history event was.
 (String, IconData) movieEventLook(
   RadarrLocalizations strings,
   HistoryEventType type,

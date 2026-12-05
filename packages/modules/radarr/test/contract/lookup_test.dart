@@ -1,5 +1,3 @@
-// LookupProvider.lookup against recorded answers (spec story 3).
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:radarr/radarr_module.dart';
@@ -8,8 +6,6 @@ import '../allow_list.dart';
 import 'library_support.dart';
 import 'lookup_support.dart';
 
-// The shapes sanitizing took away: a title outside the library has a proxy
-// address that no listed read serves, with the public one beside it.
 const _proxied =
     '/MediaCoverProxy/'
     '575804ada86e356966a7ec8691cee1d37a6742a8aee910f63dd2c87bd06d63cd'
@@ -19,7 +15,6 @@ const _public = 'https://image.tmdb.org/t/p/original/poster.jpg';
 Future<List<AddCandidate>> _lookup(LookupHarness harness, String term) =>
     succeed(harness.lookup.lookup(term));
 
-/// The one result of lookup_new, with [changes] applied.
 Future<AddCandidate> _changed(
   Map<String, Object?> changes, {
   Set<String> without = const {},
@@ -32,7 +27,6 @@ Future<AddCandidate> _changed(
   return (await _lookup(harness, 'x')).single;
 }
 
-/// [path] of an image must be a read the allow-list has.
 bool _permitted(String path) {
   final uri = Uri.parse(path);
   return allowList.permits(
@@ -68,7 +62,6 @@ void main() {
       final request = harness.radarr.requests.single;
       expect(request.method, HttpMethod.get);
       expect(request.path, lookupPath);
-      // Encoding it is the client's work.
       expect(request.query, {
         'term': [term],
       });
@@ -119,7 +112,6 @@ void main() {
     test('leaves out what the server does not know', () async {
       final results = await _lookup(LookupHarness(), 'big buck bunny');
 
-      // Recorded with year 0, no pictures and no IMDb id.
       final unknown = results.last;
       expect(unknown.year, isNull);
       expect(unknown.images, isEmpty);
@@ -213,7 +205,6 @@ void main() {
       }
     });
 
-    // The proxy address is behind no listed read.
     for (final (name, url) in [
       ('at the root', _proxied),
       ('under a URL base', '/radarr$_proxied'),

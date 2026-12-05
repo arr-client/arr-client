@@ -1,6 +1,3 @@
-// Wanted subtitles (FR-050, spec story 10 scenario 1), against recorded
-// answers.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -64,7 +61,6 @@ void main() {
     });
   }
 
-  // The profile asks for hearing-impaired German and forced Italian.
   test('keeps forced and hearing impaired apart', () async {
     final page = await succeed(
       Harness().subtitles.wanted(SubtitleMediaType.movie),

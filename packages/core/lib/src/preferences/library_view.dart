@@ -3,9 +3,7 @@ import 'library_filters.dart';
 import 'library_layout.dart';
 import 'library_sort.dart';
 
-/// How the user left one library of one profile.
 final class LibraryView {
-  /// Creates a [LibraryView].
   const LibraryView({
     this.layout = LibraryLayout.grid,
     this.sort = const LibrarySort(),
@@ -13,21 +11,14 @@ final class LibraryView {
     this.instanceScope,
   });
 
-  /// Grid or list.
   final LibraryLayout layout;
 
-  /// The order.
   final LibrarySort sort;
 
-  /// What is hidden.
   final LibraryFilters filters;
 
-  /// The one instance shown, or null for all.
   final String? instanceScope;
 
-  /// This view with every instance id replaced by what [replace] returns for
-  /// it. Where it returns null, the scope becomes all instances and the filter
-  /// ids of that instance are dropped.
   LibraryView mapInstances(String? Function(String instanceId) replace) {
     Set<InstanceOptionId> mapped(Set<InstanceOptionId> ids) => {
       for (final id in ids)

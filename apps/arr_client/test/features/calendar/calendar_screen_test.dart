@@ -1,5 +1,3 @@
-/// The agenda, the month and the filter (spec story 6, scenarios 1 and 4).
-/// CI runs this in zones east and west of UTC as well.
 library;
 
 import 'dart:async';
@@ -14,10 +12,8 @@ import 'package:ui/ui.dart';
 
 import 'support.dart';
 
-// A Thursday.
 final noon = DateTime(2026, 11, 26, 12);
 
-/// The titles of the rows, from the top.
 List<String> titles(WidgetTester tester) => [
   for (final tile in tester.widgetList<ListTile>(find.byType(ListTile)))
     (tile.title! as Text).data!,
@@ -27,7 +23,6 @@ double top(WidgetTester tester, String text) =>
     tester.getTopLeft(find.text(text)).dy;
 
 Future<void> tab(WidgetTester tester, String name) async {
-  // The bar scrolls where its tabs do not all fit.
   await tester.ensureVisible(find.widgetWithText(Tab, name));
   await tester.pumpAndSettle();
   await tester.tap(find.widgetWithText(Tab, name));
@@ -39,8 +34,6 @@ void main() {
     tester,
   ) async {
     final calendar = await CalendarHarness.start(tester, now: noon);
-    // Instants in UTC, as episodes are: either side of the local midnight, so
-    // that for any zone away from UTC one of them is another day in UTC.
     calendar
       ..release(
         'Shows',
@@ -55,7 +48,6 @@ void main() {
         kind: CalendarDateKind.airDate,
         id: 2,
       )
-      // Local midnights, as movie releases are.
       ..release('Films', 'Film of today', DateTime(2026, 11, 26))
       ..release('Films', 'Film of tomorrow', DateTime(2026, 11, 27), id: 2);
 
@@ -74,7 +66,6 @@ void main() {
     expect(top(tester, tomorrow), lessThan(top(tester, 'Film of tomorrow')));
     expect(find.textContaining('11:30 PM · Airs · Shows'), findsOneWidget);
     expect(find.textContaining('12:30 AM · Airs · Shows'), findsOneWidget);
-    // A day-long date has no time.
     expect(find.text('Digital release · Films'), findsNWidgets(2));
     expect(find.text('Missing'), findsNWidgets(4));
     await calendar.stop(tester);
@@ -89,7 +80,6 @@ void main() {
       ..release('Films', 'First film', date)
       ..release('Films', 'Second film', date, id: 2)
       ..release('Shows', 'Episode', date);
-    // The first service answers last.
     final held = Completer<void>();
     calendar.server('Films').held = held;
 
@@ -129,7 +119,6 @@ void main() {
       DateTime(2026, 12, 26),
     ));
 
-    // What is listed stays while the later days are read.
     final held = Completer<void>();
     calendar.server('Films').held = held;
     await tester.tap(find.text('Show later days'));
@@ -157,7 +146,6 @@ void main() {
 
     expect(find.text('Episode'), findsOneWidget);
     expect(find.textContaining('did not answer'), findsOneWidget);
-    // Not a claim that there is nothing today.
     expect(
       find.text('No releases from the services that answered.'),
       findsOneWidget,
@@ -172,7 +160,6 @@ void main() {
 
     expect(titles(tester), ['Film', 'Episode']);
     expect(find.text('Retry'), findsNothing);
-    // Only the one that failed is asked again.
     expect(calendar.server('Shows').ranges, hasLength(shows));
     await calendar.stop(tester);
   });
@@ -201,7 +188,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Film'), findsOneWidget);
-    // Its age, which unlike a time of day also says how many days ago.
     expect(find.byType(StaleNotice), findsOneWidget);
     expect(find.textContaining('Saved data from'), findsOneWidget);
     await calendar.stop(tester);
@@ -288,8 +274,6 @@ void main() {
     await calendar.pump(tester, tab: CalendarTab.month);
 
     expect(find.text('November 2026'), findsOneWidget);
-    // The whole weeks of the grid, the first of a Sunday and the last of a
-    // Saturday.
     expect(calendar.server('Films').ranges.last, (
       DateTime(2026, 11),
       DateTime(2026, 12, 6),
@@ -323,8 +307,6 @@ void main() {
     await calendar.stop(tester);
   });
 
-  // Screen reader and keyboard focus stay on a control only while its element
-  // does.
   for (final (view, button, shows) in [
     (CalendarTab.month, 'Previous month', 'October 2026'),
     (CalendarTab.month, 'Next month', 'December 2026'),
@@ -342,7 +324,6 @@ void main() {
       await tester.pump();
 
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      // Also while the new days are being read.
       await tester.pump();
       expect(find.text(shows), findsOneWidget);
       expect(tester.element(icon), same(element));
@@ -355,8 +336,6 @@ void main() {
     });
   }
 
-  // The indicator of a pull outlasts the read it started when the view moves
-  // on, or when the services change.
   for (final (view, move) in [
     (CalendarTab.downloaded, 'Previous day'),
     (CalendarTab.month, 'Next month'),

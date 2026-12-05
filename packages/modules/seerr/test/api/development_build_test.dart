@@ -1,5 +1,3 @@
-// A build of the development branch, which has no version number.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seerr/seerr_module.dart';

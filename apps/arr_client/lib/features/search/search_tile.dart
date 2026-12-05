@@ -4,8 +4,6 @@ import '../../src/l10n/generated/app_localizations.dart';
 import 'search_hit.dart';
 import 'search_poster.dart';
 
-/// One result: poster, title, year, overview and the instances that have it,
-/// and below them what [requests] adds.
 class SearchTile extends StatelessWidget {
   const SearchTile({
     required this.hit,
@@ -18,17 +16,12 @@ class SearchTile extends StatelessWidget {
 
   final SearchHit hit;
 
-  /// The names of the instances that have the title.
   final List<String> libraries;
 
-  /// The screen margin.
   final double margin;
 
-  /// Null where there is nowhere to go.
   final VoidCallback? onTap;
 
-  /// What the request services say, one for each that found the title. Their
-  /// buttons are targets of their own, outside the result's.
   final List<Widget> requests;
 
   @override
@@ -38,11 +31,7 @@ class SearchTile extends StatelessWidget {
     final quiet = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    final details = [
-      ?hit.parentTitle,
-      // A year is a name, not a quantity: no digit grouping.
-      if (hit.year case final year?) '$year',
-    ];
+    final details = [?hit.parentTitle, if (hit.year case final year?) '$year'];
     final result = MergeSemantics(
       child: Semantics(
         button: onTap != null,
@@ -68,8 +57,6 @@ class SearchTile extends StatelessWidget {
                       if (details.isNotEmpty)
                         Text(details.join(', '), style: quiet),
                       if (hit.overview case final overview?)
-                        // One line gives way to the mark, so that a mark that
-                        // arrives later does not move the rows below.
                         Text(
                           overview,
                           style: quiet,
@@ -103,15 +90,12 @@ class SearchTile extends StatelessWidget {
         ),
       ),
     );
-    // A column also without requests: those that arrive later are added below,
-    // and the result is not built anew, which would lose the focus on it.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         result,
         if (requests.isNotEmpty)
           Padding(
-            // Under the text, beside the poster.
             padding: EdgeInsetsDirectional.only(
               start: margin + searchPosterSize.width + 16,
               end: margin,

@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// All values are made up. Several contain characters that change when encoded.
 const _apiKey = 'seed-api-key value/+1';
 const _username = 'seed-user-name';
 const _password = 'seed pass&word="x",}';
@@ -147,7 +146,6 @@ void main() {
   });
 
   group('registering late', () {
-    // Each entry was stored before its secret was known.
     for (final (name, secret, message) in [
       ('the value itself', _custom, 'got $_custom'),
       ('a value a rule had partly rewritten', 'Seed0ne?&3', 'got Seed0ne?&3'),
@@ -192,7 +190,6 @@ void main() {
   });
 
   group('unregistered secrets are recognised', () {
-    // Each line holds `s3cretZ` where a secret would be.
     final lines = <String>[
       'GET http://host.test/api?apikey=s3cretZ',
       'GET https://host.test:8989/sonarr/api?x=1&anything=s3cretZ failed',
@@ -239,7 +236,6 @@ void main() {
       'Invalid HTTP header field value: "s3cretZ\\n"',
       'Invalid argument (password): "s3cretZ"',
       'Invalid argument (apiKey): Must not be empty: "s3cretZ"',
-      // An exception named for a secret may quote it in its message.
       'TokenException: invalid token s3cretZ',
       'SecretStoreException: could not store s3cretZ',
     ];
@@ -272,7 +268,6 @@ void main() {
       expect(recorded, isNot(contains('s3cretZ')));
     });
 
-    // Registered values that are also part of what a rule looks for.
     for (final (registered, line) in [
       ('pass', 'password=s3cretZ'),
       ('https', 'https://me:s3cretZ@host.test/api'),

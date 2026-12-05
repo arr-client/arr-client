@@ -1,14 +1,8 @@
-// The download queue and its actions (story 8, scenario 4, as story 4).
-//
-// Lidarr names a protocol by its class, as `TorrentDownloadProtocol`, and has a
-// tracked state of its own, `importFailed`, for a download it could not import.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
 
-/// The recorded record whose tracked state or artist is as [test] says.
 Map<String, Object?> _recorded(bool Function(Map<String, Object?>) test) =>
     pageRecords('activity_queue').singleWhere(test);
 

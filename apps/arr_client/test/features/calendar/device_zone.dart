@@ -1,5 +1,3 @@
-/// Changes the time zone of the running process, as travelling changes the
-/// device's while the app is open. Only for Linux and macOS, where tests run.
 library;
 
 import 'dart:convert';
@@ -45,7 +43,6 @@ Pointer<Uint8> _text(String value) {
   return pointer;
 }
 
-/// Sets the zone to the one named [zone], or back to the system's if null.
 void setDeviceZone(String? zone) {
   final name = _text('TZ');
   if (zone == null) {
@@ -59,5 +56,4 @@ void setDeviceZone(String? zone) {
   _tzset();
 }
 
-/// The zone the process was started in, for [setDeviceZone].
 final String? startZone = Platform.environment['TZ'];

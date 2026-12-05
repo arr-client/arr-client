@@ -1,14 +1,3 @@
-// The Readarr connection test (FR-007) and what a probed server offers, for
-// Readarr and its fork Bookshelf, which both say they are `Readarr`.
-//
-// The status bodies were recorded from Readarr 0.4.18.2805 and Bookshelf
-// 0.4.21.182 and passed tool/sanitize_fixture.dart; the other versions and
-// products are the first with the field changed. The rejected host and proxy
-// pages are those ASP.NET Core and the dev stack's login proxy answer with.
-//
-// Readarr is retired upstream, so 0.4 is the last of it and later versions are
-// Bookshelf's.
-
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -23,8 +12,6 @@ import 'support.dart';
 const _json = 'application/json; charset=utf-8';
 const _html = 'text/html';
 
-// ASP.NET Core's host filtering, which answers before Readarr sees the request
-// when `AllowedHosts` does not name the host.
 const _rejectedHost =
     '<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"'
     '"http://www.w3.org/TR/html4/strict.dtd">\r\n'
@@ -35,7 +22,6 @@ const _rejectedHost =
     '<hr><p>HTTP Error 400. The request hostname is invalid.</p>\r\n'
     '</BODY></HTML>';
 
-// The page of the dev stack's login proxy, tool/devstack/proxy/login.conf.
 const _loginPage = '''
 <!DOCTYPE html>
 <html lang="en">
@@ -73,7 +59,6 @@ Result<ServiceResponse, HttpError> _err(
   ServiceResponse? response,
 ]) => Err(HttpError(failure, response: response));
 
-/// Answers every request with the same result and records what was asked.
 class _FakeHttp implements ServiceHttpClient {
   _FakeHttp(this.result);
 
@@ -103,7 +88,6 @@ class _FakeLogger implements Logger {
   }) {}
 }
 
-/// Probes [server] through the allow-list.
 Future<Result<ProbeResult, ServiceFailure>> _probe(_FakeHttp server) =>
     ReadarrModule().probe(
       InstanceContext(
@@ -151,7 +135,6 @@ void main() {
     expect(descriptor.apiKeyHeader?.prefix, '');
     expect(descriptor.defaultPort, 8787);
     expect(descriptor.minimumVersion, startsWith('0.4'));
-    // The later of the two recorded, so that neither is called untested.
     expect(descriptor.testedVersion, bookshelfVersion);
     expect(module.sessionHandler, isNull);
   });
@@ -223,7 +206,6 @@ void main() {
       expect(await _failure(answer), isA<WrongService>());
     });
 
-    // The product is judged before the version.
     test('another product with a newer version', () async {
       final answer = _statusWith({
         'appName': 'Radarr',
@@ -233,7 +215,6 @@ void main() {
       expect(await _failure(answer), isA<WrongService>());
     });
 
-    // What a service without a v1 API answers.
     test('no status resource', () async {
       final answer = _err(const NotFound(), _response(404, ''));
 
@@ -284,7 +265,6 @@ void main() {
   });
 
   group('host rejected', () {
-    // The core's own reading of a 400 is not settled, so none may matter.
     for (final (name, failure) in <(String, ServiceFailure)>[
       ('a validation failure', const Validation([])),
       ('a server error', const ServerError(statusCode: 400)),
@@ -325,7 +305,6 @@ void main() {
       );
     });
 
-    // The first release of the minimum, and one between the two recorded.
     for (final version in ['0.4.0.0', '0.4.20.130']) {
       test('$version is accepted', () async {
         final found = await _found(_statusWith({'version': version}));
@@ -335,7 +314,6 @@ void main() {
       });
     }
 
-    // 10 sorts before 4 as text.
     for (final version in ['0.4.21.183', '0.5.0.1', '10.0.0.1']) {
       test('$version is accepted as newer than tested', () async {
         final found = await _found(_statusWith({'version': version}));

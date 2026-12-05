@@ -92,7 +92,6 @@ void main() {
     expect(background(), isNull);
   });
 
-  /// Whether all of [text] shows without any scrolling.
   void expectInSight(WidgetTester tester, String text) {
     final found = find.text(text);
     final shown = tester.getRect(
@@ -130,8 +129,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  // A caller with many names gives a count as the target and the names as
-  // options.
   testWidgets('keeps the consequence in sight above a long list of names', (
     tester,
   ) async {
@@ -176,7 +173,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
 
-    // Part of the way is not enough.
     final scroll = find.byType(SingleChildScrollView).first;
     await tester.drag(scroll, const Offset(0, -100));
     await tester.pumpAndSettle();
@@ -186,7 +182,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(canConfirm(tester), isTrue);
 
-    // Going back up to look again does not disable it.
     await tester.drag(scroll, const Offset(0, 5000));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete movie'));
@@ -222,18 +217,15 @@ void main() {
       )
       .position;
 
-  /// The view the consequence scrolls in.
   Rect view(WidgetTester tester) =>
       tester.getRect(find.byType(SingleChildScrollView).first);
 
-  /// Scrolls until [below] of the consequence is still under the view.
   Future<void> scrollShortOfEnd(WidgetTester tester, double below) async {
     final hidden = tester.getRect(find.text(long)).bottom - view(tester).bottom;
     position(tester).jumpTo(position(tester).pixels + hidden - below);
     await tester.pumpAndSettle();
   }
 
-  /// Scrolls so that the end of the consequence is in the middle of the view.
   Future<void> scrollToEnd(WidgetTester tester) async {
     final past =
         view(tester).center.dy - tester.getRect(find.text(long)).bottom;
@@ -255,7 +247,6 @@ void main() {
     await scrollShortOfEnd(tester, 150);
     expect(canConfirm(tester), isFalse);
 
-    // Wider, the consequence is shorter: all of it is now above the view.
     tester.view.physicalSize = const Size(640, 360);
     await tester.pumpAndSettle();
 
@@ -266,8 +257,6 @@ void main() {
     expect(canConfirm(tester), isTrue);
   });
 
-  /// The text size set on the device, which a test changes while the dialog is
-  /// open.
   void setDeviceText(WidgetTester tester, double scale) {
     tester.platformDispatcher.textScaleFactorTestValue = scale;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -332,8 +321,6 @@ void main() {
     expect(canConfirm(tester), isTrue);
   });
 
-  // A change of layout is told after its frame. Other things often ask for the
-  // next one, so the test tells of a change while nothing else is going on.
   testWidgets('asks for a frame to look in when told of a change', (
     tester,
   ) async {
@@ -342,8 +329,6 @@ void main() {
     expect(canConfirm(tester), isFalse);
     expect(tester.binding.hasScheduledFrame, isFalse);
 
-    // Sent from just under the dialog's listener, past all within the dialog
-    // that would ask for a frame of its own.
     final dialog = tester.element(find.byType(AlertDialog));
     ScrollMetricsNotification(
       metrics: position(tester),

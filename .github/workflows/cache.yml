@@ -1,13 +1,10 @@
 name: Save caches
-# Pull requests and the merge queue can only read caches saved from main. This tests nothing: it
-# saves whichever cache a change on main has made out of date, and otherwise does nothing.
 on:
   push:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
-# One at a time, so that two merges do not build the same cache together.
 concurrency:
   group: save-caches
 jobs:
@@ -29,23 +26,18 @@ jobs:
           stale=true
           if [ "$HITS" = "true true true" ]; then stale=false; fi
           echo "stale=$stale" >> "$GITHUB_OUTPUT"
-      # Start a new Gradle cache with an empty build cache, so that it holds only what this build
-      # uses and does not grow with every save.
       - if: steps.stale.outputs.stale == 'true' && steps.setup.outputs.gradle-hit != 'true'
         run: rm -rf ~/.gradle/caches/build-cache-1
       - if: steps.stale.outputs.stale == 'true'
         name: Fetch dependencies and generate code
         run: |
           mkdir -p ~/.gradle
-          # Reuse task outputs between runs, and leave no daemon writing while the cache is saved.
           printf 'org.gradle.caching=true\norg.gradle.daemon=false\n' >> ~/.gradle/gradle.properties
           flutter pub get
           bash .github/scripts/codegen.sh --no-test-helpers
       - if: steps.stale.outputs.stale == 'true'
         name: Build release, for the caches
         run: cd apps/arr_client && flutter build apk --release --split-per-abi
-      # The cache about to be saved has no transforms, and pull requests build debug from it too.
-      # This puts what a debug build needs into the build cache.
       - if: steps.stale.outputs.stale == 'true' && steps.setup.outputs.gradle-hit != 'true'
         name: Build debug as well, for the Gradle cache
         run: cd apps/arr_client && flutter build apk --debug
@@ -59,9 +51,6 @@ jobs:
         with:
           path: ${{ steps.setup.outputs.pub-path }}
           key: ${{ steps.setup.outputs.pub-key }}
-      # The wrapper needs only the unpacked distribution, not the archive it came from. Transforms
-      # are a large part of the cache, and a build without them is no slower: Gradle makes them
-      # again, or takes them from the build cache.
       - if: steps.setup.outputs.gradle-hit != 'true'
         run: |
           find ~/.gradle/wrapper/dists -name '*.zip' -delete

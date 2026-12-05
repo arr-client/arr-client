@@ -1,6 +1,3 @@
-// The Seerr descriptor and probe against recorded answers (FR-007, FR-040,
-// spec stories 1 and 9).
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seerr/seerr_module.dart';
@@ -57,8 +54,6 @@ void main() {
       expect(module.descriptor.apiKeyHeader?.prefix, isEmpty);
     });
 
-    // A 403 also refuses a good key: no quota left, a blocklisted title, a
-    // missing CSRF token.
     test('does not take every 403 for a rejected key', () {
       expect(SeerrModule().descriptor.apiKeyHeader?.rejectionStatus, isNull);
     });
@@ -89,7 +84,6 @@ void main() {
         valueOf(await _probe(http, authKind: authKind));
 
         expect(http.writes, isEmpty);
-        // The status is public: it is no test of the credential.
         expect(http.reads('status'), isNotEmpty);
         expect(http.reads('auth/me'), isNotEmpty);
       });
@@ -123,7 +117,6 @@ void main() {
   });
 
   group('version', () {
-    // The minimum of each product, told apart by the major version.
     final accepted = {
       '3.0.0': 'Seerr',
       '3.4.1': 'Seerr',
@@ -141,8 +134,6 @@ void main() {
       });
     }
 
-    // 1.9.2 is the last Jellyseerr 1.x, which the Overseerr minimum must not
-    // admit: compared part by part, 9 is below 34.
     for (final version in ['1.33.2', '1.9.2', '0.9.0']) {
       test('refuses $version as too old', () async {
         expect(
@@ -198,7 +189,6 @@ void main() {
   });
 
   group('authentication', () {
-    // auth/me needs no permission, so its 403 is of the account.
     for (final authKind in [
       AuthKind.userPassword,
       AuthKind.mediaServerAccount,
@@ -218,8 +208,6 @@ void main() {
       });
     }
 
-    // The core tells a rejected key from other refusals (session_test.dart), so
-    // one it left as forbidden, such as a firewall's page, is not of the key.
     test('does not take a firewall\'s page for a rejected API key', () async {
       final http = FakeSeerr()
         ..set(
@@ -234,7 +222,6 @@ void main() {
       expect(failureOf(await _probe(http)), isA<Forbidden>());
     });
 
-    // Without a key or cookie the answer is a 401.
     test('reports a request taken for anonymous', () async {
       final http = FakeSeerr()
         ..set(
@@ -245,7 +232,6 @@ void main() {
       expect(failureOf(await _probe(http)), isA<AuthFailed>());
     });
 
-    // What a session reports when the login was rejected or is latched.
     test('passes on a rejected login', () async {
       expect(await _failure(unsent(const AuthFailed())), isA<AuthFailed>());
     });

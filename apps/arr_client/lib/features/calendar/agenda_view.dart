@@ -9,8 +9,6 @@ import 'calendar_tiles.dart';
 import 'merge.dart';
 import 'today.dart';
 
-/// What is coming up, day by day from today. Today is always listed, and later
-/// days only when they have releases.
 class AgendaView extends StatelessWidget {
   const AgendaView({
     required this.today,
@@ -23,10 +21,8 @@ class AgendaView extends StatelessWidget {
 
   final DateTime today;
 
-  /// How many days, today included, are listed.
   final int days;
 
-  /// Asks for later days.
   final VoidCallback onMore;
 
   final Set<String> hidden;
@@ -66,7 +62,6 @@ class AgendaView extends StatelessWidget {
                     : strings.calendarNothingKnown,
               ),
           ],
-          // Not while later days are still being read.
           if (content.isComplete && !content.isReading && listed.length == 1)
             CalendarNote(strings.calendarNothingLater(days - 1)),
           Padding(

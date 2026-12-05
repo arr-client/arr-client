@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Recreates the certificates of the network tests (OpenSSL 3.4 or newer).
-# They are test material only: the keys are public and trusted by nothing.
-# After running it, put the printed fingerprints into ../certificates.dart.
 set -euo pipefail
 cd "$(dirname "$0")"
 work=$(mktemp -d)
@@ -12,7 +9,7 @@ to=21250101000000Z
 
 key() { openssl ecparam -name prime256v1 -genkey -noout -out "$1"; }
 
-ca() { # file name, common name
+ca() {
   key "$work/$1.key"
   openssl req -x509 -new -key "$work/$1.key" -subj "/CN=$2" \
     -not_before $from -not_after $to -out "$1.pem" \
@@ -20,7 +17,7 @@ ca() { # file name, common name
     -addext 'keyUsage=critical,keyCertSign,cRLSign'
 }
 
-leaf() { # file name, subjectAltName, notBefore, notAfter; signed by ca
+leaf() {
   key "$1.key"
   openssl req -new -key "$1.key" -subj "/CN=$1" -out "$work/$1.csr"
   printf '%s\n' 'basicConstraints=CA:FALSE' 'extendedKeyUsage=serverAuth' \
@@ -30,7 +27,7 @@ leaf() { # file name, subjectAltName, notBefore, notAfter; signed by ca
     -not_before "$3" -not_after "$4" -out "$1.pem"
 }
 
-self_signed() { # file name, subjectAltName, notBefore, notAfter
+self_signed() {
   key "$1.key"
   openssl req -x509 -new -key "$1.key" -subj "/CN=$1" \
     -not_before "$3" -not_after "$4" -out "$1.pem" \
@@ -47,12 +44,9 @@ leaf leaf_wrong_host DNS:other.test $from $to
 leaf leaf_expired $local_names 20200101000000Z 20210101000000Z
 self_signed self_signed $local_names $from $to
 self_signed self_signed_other $local_names $from $to
-# Expired and for another host: only a pin can accept it.
 self_signed self_signed_stale DNS:other.test 20200101000000Z 20210101000000Z
 
-# Faults of a chain, and others that a user may accept. An authority of its own,
-# whose intermediates sign the leaves, each wrong in one way or not at all.
-intermediate() { # file name, key and subject, basicConstraints, notBefore, notAfter
+intermediate() {
   [ -f "$work/$2.key" ] || key "$work/$2.key"
   openssl req -new -key "$work/$2.key" -subj "/CN=arr-client test $2" \
     -out "$work/$1.csr"
@@ -62,7 +56,7 @@ intermediate() { # file name, key and subject, basicConstraints, notBefore, notA
     -extfile "$work/$1.ext" -not_before "$4" -not_after "$5" -out "$1.pem"
 }
 
-issued() { # file name, intermediate's file name and key, notBefore, notAfter
+issued() {
   key "$1.key"
   openssl req -new -key "$1.key" -subj "/CN=$1" -out "$work/$1.csr"
   printf '%s\n' 'basicConstraints=CA:FALSE' 'extendedKeyUsage=serverAuth' \
@@ -76,7 +70,6 @@ ca chain_ca 'arr-client chain test CA'
 intermediate int int 'CA:TRUE' $from $to
 intermediate int_expired expired 'CA:TRUE' 20200101000000Z 20210101000000Z
 intermediate int_not_ca not_ca 'CA:FALSE' $from $to
-# The name of int and another key, so that a signature of int does not verify.
 key "$work/impostor.key"
 openssl req -x509 -new -key "$work/impostor.key" -subj '/CN=arr-client test int' \
   -not_before $from -not_after $to -out int_impostor.pem \

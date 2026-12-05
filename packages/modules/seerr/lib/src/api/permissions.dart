@@ -1,5 +1,3 @@
-/// The permission bits of the servers' `server/lib/permissions.ts`, the same in
-/// all three (research R16).
 library;
 
 import 'package:core/core.dart';
@@ -16,15 +14,11 @@ const _manageIssues = 1048576;
 const _viewIssues = 2097152;
 const _createIssues = 4194304;
 
-/// What a user with [bits] may do. 4K is offered only where the server has a
-/// 4K server set up, as its `settings/public` says with [movie4k] and
-/// [series4k].
 Set<ServicePermission> permissionsOf(
   int bits, {
   required bool movie4k,
   required bool series4k,
 }) {
-  // An administrator may do everything.
   bool has(int any) => bits & (any | _admin) != 0;
   return {
     if (has(_request | _requestMovie)) ServicePermission.requestMovies,

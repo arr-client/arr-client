@@ -1,9 +1,3 @@
-// Radarr's wanted lists (spec story 6 scenario 2, FR-023): monitored movies,
-// a server page at a time, sorted by title.
-//
-// The order is asked for, since Radarr's own is by title descending.
-// `movieMetadata.sortTitle` is the title key Radarr's API sorts movies by.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -43,7 +37,6 @@ void main() {
           'overview_wanted_cutoff',
           _cutoff,
           [6, 1],
-          // It has a file, if not one good enough.
           ItemState.downloaded,
         ),
       ]) {
@@ -76,11 +69,9 @@ void main() {
           expect(request.body, isNull);
           expect(request.query['page'], ['${page ?? 1}']);
           expect(int.parse(request.query['pageSize']!.single), greaterThan(0));
-          // The server's default is monitored only.
           expect(request.query['monitored'] ?? ['true'], ['true']);
           expect(request.query['sortKey'], ['movieMetadata.sortTitle']);
           expect(request.query['sortDirection'], ['ascending']);
-          // Besides it, only the queue is needed, for the state.
           expect(
             harness.server.requests.map((r) => r.path).toSet(),
             everyElement(anyOf('api/v3/$path', 'api/v3/queue')),
@@ -182,7 +173,6 @@ void main() {
         expect(result.hasMore, isFalse);
       });
 
-      // One page is not the library.
       test('does not replace the cached library', () async {
         final harness = serving();
 
@@ -199,7 +189,6 @@ void main() {
         expect(harness.asked(path).length, lessThanOrEqualTo(1));
       });
 
-      // As for the library: a queued movie would otherwise show as missing.
       test('fails when the queue cannot be read', () async {
         final harness = serving()
           ..server.answers['api/v3/queue'] = failedAnswer(

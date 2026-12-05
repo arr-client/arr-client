@@ -12,15 +12,9 @@ import 'movie_detail_controller.dart';
 import 'movie_detail_header.dart';
 import 'movie_detail_sections.dart';
 
-/// Everything about one movie: spec story 2, scenario 3.
-///
-/// It must be below a Riverpod `ProviderScope`. The app fills the `subtitles`
-/// and `downloadProgress` slots.
 class MovieDetailScreen extends ConsumerWidget {
-  /// Creates the screen of [source].
   const MovieDetailScreen({required this.source, super.key});
 
-  /// Which movie, and where it comes from.
   final MovieDetailSource source;
 
   @override
@@ -34,7 +28,6 @@ class MovieDetailScreen extends ConsumerWidget {
       return ref.read(provider.notifier).refresh();
     }
 
-    // Kept while the screen is, so that the tasks and what covers them are.
     ref.listen(movieActionsProvider(source), (_, _) {});
 
     return RouteCurrentListener(
@@ -48,13 +41,11 @@ class MovieDetailScreen extends ConsumerWidget {
             ViewLoading() || ViewError() => '',
           }),
           actions: [
-            // Pulling down does this too, which a screen reader cannot.
             IconButton(
               icon: const Icon(Icons.refresh),
               tooltip: strings.movieRefresh,
               onPressed: () => unawaited(refresh()),
             ),
-            // Not for a movie that is not there.
             if (state.movie case ViewData(:final value, :final staleness)
                 when staleness?.failure is! NotFound)
               MovieMenu(
@@ -105,7 +96,6 @@ class _Content extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = RadarrLocalizations.of(context);
-    // Whether the notice above already says that the server cannot be loaded.
     final offline = switch (state.movie) {
       ViewData(:final staleness?) => staleness.failure != null,
       _ => false,
@@ -113,9 +103,7 @@ class _Content extends ConsumerWidget {
     final deleting = ref.watch(
       movieActionsProvider(source).select((state) => state.deletingFile),
     );
-    // The screen's own context, which outlives the rows of the list.
     final screen = context;
-    // Only a file the instance has just listed can be deleted.
     final listed = switch (state.files) {
       ViewData(:final value, staleness: null) => value,
       _ => null,
@@ -128,7 +116,6 @@ class _Content extends ConsumerWidget {
           child: child,
         );
         return ListView(
-          // So that a pull to refresh works when it all fits.
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.only(bottom: 32),
           children: [
@@ -173,8 +160,6 @@ class _Content extends ConsumerWidget {
             inset(SectionHeading(strings.movieFileHeading)),
             inset(
               MovieFiles(
-                // The movie's own record names its file, also while the list of
-                // files is not there.
                 files: listed ?? [?movie.file],
                 onDelete: listed == null || isStale || deleting
                     ? null

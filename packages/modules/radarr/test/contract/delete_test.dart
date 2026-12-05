@@ -1,14 +1,9 @@
-// Deleting a movie or its file (story 5, scenario 6). Both destroy something, so
-// each is one request that says exactly what the user chose, sent once.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'library_support.dart';
 import 'manage_support.dart';
 
-/// A Radarr that has the movies 1 and 2 and the file 1, all cached, and
-/// answers a delete as recorded: with 200 and nothing.
 Future<ManageHarness> _harness() async {
   final harness = ManageHarness();
   for (final path in ['movie/1', 'moviefile/1']) {
@@ -48,7 +43,6 @@ ServiceResult<void> _delete(
   addImportExclusion: addImportExclusion,
 );
 
-/// The recorded movie's file.
 MediaFile _file() {
   final wire =
       manageObject('manage_movie')['movieFile']! as Map<String, Object?>;
@@ -107,7 +101,6 @@ void main() {
           same(failure),
         );
         expect(harness.sent, ['DELETE movie/1']);
-        // A movie already gone may leave the cache or stay.
         if (failure is! NotFound) expect(_cached(harness), [1, 2]);
       });
     }
@@ -135,7 +128,6 @@ void main() {
           harness.library.setMonitored(MediaTarget(movieRef(1)), false),
     };
 
-    // What is not routed is answered with a 404.
     for (final MapEntry(key: name, value: write) in writes.entries) {
       test('by $name leaves the cache', () async {
         final harness = await _harness();
@@ -158,7 +150,6 @@ void main() {
       expect(asked(request), 'DELETE moviefile/1');
       expect(request.query, isEmpty);
       expect(request.body, isNull);
-      // The movie stays.
       expect(_cached(harness), [1, 2]);
     });
 

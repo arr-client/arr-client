@@ -7,13 +7,6 @@ import '../../../src/l10n/generated/app_localizations.dart';
 import 'history_event_tile.dart';
 import 'server_changes.dart';
 
-/// Asks whether the grab [event] of [instance] should be marked as failed and,
-/// once confirmed, says so to the server, once.
-///
-/// [loaded] are the events of that instance on screen. [nameInstance] is set
-/// where several instances are shown. [context] must outlive the event's row,
-/// as that can go at any time. Whoever shows the history reads it again after
-/// the answer, whatever it was.
 Future<void> markEventFailed(
   BuildContext context,
   WidgetRef ref,
@@ -28,7 +21,6 @@ Future<void> markEventFailed(
   final name = instance.instance.name;
   final download = event.downloadId;
   final shared = download != null && download.isNotEmpty;
-  // What is shown of the same download cannot be marked meanwhile.
   final affected = {
     event.id,
     if (shared)
@@ -48,8 +40,6 @@ Future<void> markEventFailed(
     ].join('\n'),
     consequence: [
       strings.historyMarkFailedConsequence,
-      // The server marks every grab of the download: those can be several
-      // episodes, albums or books. A movie's is one.
       if (shared)
         if (event.itemRef?.kind
             case final kind? &&
@@ -70,9 +60,7 @@ Future<void> markEventFailed(
     action: () => changes.markFailed(instance, event.id, affected: affected),
     acceptedMessage: strings.historyMarkFailedAccepted(name),
     describeFailure: (message) => strings.queueFailureOn(name, message),
-    // Every answer has the history read again.
     onRefresh: () {},
-    // The path names the entry, so [NotFound] says it is gone.
     onGone: () {},
   );
 }

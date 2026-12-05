@@ -1,14 +1,9 @@
-// Starting a search, refresh or rescan, `POST command` (story 5, scenario 2).
-// Each service names its commands and their targets; the client sends what it
-// is given and reads the command to follow with `commandStatus`.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'manage_support.dart';
 import 'support.dart';
 
-/// Each command of the allow-lists, its target as recorded, and its recording.
 final _commands = [
   (
     radarr,
@@ -68,7 +63,6 @@ final _commands = [
   ),
 ];
 
-/// The answer to an accepted command has status 201.
 Reply _accepted(Object? body) => Reply.json(body, status: 201);
 
 void main() {
@@ -147,12 +141,10 @@ void main() {
   group('a command that fails to start', () {
     final failures = <String, (Answer, Type)>{
       ...writeFailures,
-      // As recorded.
       'a name the server does not know': (
         refusal(500, 'Sequence contains no matching element'),
         ServerError,
       ),
-      // The server accepted these, so the command may well be running.
       'an answer that breaks off': (const Reply(201, '{"id":'), OutcomeUnknown),
       'an answer without a command': (const Reply(201, '{}'), OutcomeUnknown),
     };

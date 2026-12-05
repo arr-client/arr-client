@@ -1,20 +1,3 @@
-/// How the client classifies every failure it can tell apart (FR-007,
-/// SC-008, module contract rule 4). The API is described in client_test.dart.
-///
-/// Every [ServiceFailure] is covered:
-///
-/// - here: [Unreachable], [DnsFailure], [AuthFailed], [Forbidden],
-///   [ProxyInterception], [HostRejected], [PermissionDenied], [NotFound],
-///   [Conflict], [Validation], [ServerError], [MalformedResponse];
-/// - redirect_test.dart: [Redirected]; retry_test.dart: [OutcomeUnknown];
-///   trust_test.dart: [CertificateUntrusted], [CertificateChanged];
-/// - [WrongService], [UnsupportedVersion] and [WritesRefused] need knowledge of
-///   the service, so a module makes them from [HttpError.response]. The client
-///   never does, and must pass the response on.
-///
-/// [HttpError.response] is the server's answer, and null if none arrived.
-/// A 2xx answer of type `text/html` is a web page; no service sends one as
-/// data. Statuses 502 and 504 to a write are in retry_test.dart.
 library;
 
 import 'dart:async';
@@ -26,8 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
 
-/// Sent by ASP.NET Core's host filtering, which the Servarr services run on, as
-/// recorded from Radarr 7.0.3.10918 and Sonarr 4.0.20.3014.
 const _invalidHostname =
     '<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"'
     '"http://www.w3.org/TR/html4/strict.dtd">\r\n'
@@ -42,7 +23,6 @@ const _page = '<html><body><form>Sign in</form></body></html>';
 
 const _timeout = Duration(milliseconds: 500);
 
-/// The error for one answer, after checking that the answer comes with it.
 Future<HttpError> _answered(
   int status, {
   String body = '{}',
@@ -61,7 +41,6 @@ Future<HttpError> _answered(
   return error;
 }
 
-/// An address on which nothing listens.
 Future<Uri> _closedPort() async {
   final socket = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
   final port = socket.port;
@@ -69,8 +48,6 @@ Future<Uri> _closedPort() async {
   return Uri.parse('http://127.0.0.1:$port');
 }
 
-// A label over 63 characters cannot be asked of any name server, so this fails
-// without traffic.
 final _unknownHost = Uri.parse('http://${'a' * 64}.invalid');
 
 Matcher _connectionFailed(bool failed) => isA<Unreachable>().having(
@@ -192,7 +169,6 @@ void main() {
       expect(message, '${'\u{1F600}' * 200}...');
     });
 
-    // Spaces fall together, so what is left of the body shows at once.
     for (final k in [8, 20, 31]) {
       test('hides a key that straddles the input of $k characters', () async {
         const key = '0123456789abcdef0123456789abcdef';
@@ -224,7 +200,6 @@ void main() {
       expect(message, endsWith('...'));
     });
 
-    // Long runs overflow the stack of the regular expression engine.
     for (final (name, unit) in const [
       ('spaces', ' '),
       ('control characters', '\u0001'),
@@ -255,7 +230,6 @@ void main() {
     }
   });
 
-  // The status says more than the web page that comes with it.
   for (final status in [401, 403, 404, 502]) {
     test('status $status with a web page', () async {
       final error = await _answered(
@@ -341,7 +315,6 @@ void main() {
     });
   }
 
-  // No TLS connection, so nothing was sent, whatever the method.
   for (final method in [HttpMethod.get, HttpMethod.post]) {
     test('${method.name} to a server that speaks no TLS', () async {
       final server = await TestServer.start();
@@ -418,7 +391,6 @@ void main() {
     });
   }
 
-  // A denied permission looks like a timeout (research R6).
   for (final method in [HttpMethod.get, HttpMethod.post]) {
     test('${method.name} timing out without permission', () async {
       final server = await RawServer.start();
@@ -446,7 +418,6 @@ void main() {
     expectFailure<Unreachable>(await client.send(get()));
   });
 
-  // Each piece arrives within the limit of a step, but the answer never ends.
   for (final (method, matcher) in [
     (HttpMethod.get, isA<Unreachable>()),
     (HttpMethod.post, isA<OutcomeUnknown>()),
@@ -467,7 +438,6 @@ void main() {
       });
       final client = clientFor(
         settingsFor(server.url()),
-        // Not asked: an answer is arriving.
         permission: FakePermission(LocalNetworkPermissionState.denied),
         timeout: const Duration(milliseconds: 200),
       );
@@ -495,7 +465,6 @@ void main() {
       expectError(await client.send(get()));
     });
 
-    // As a user might paste them.
     for (final (name, bad) in const [
       ('API key', Credential(apiKey: '$apiKey\nX-Other: 1')),
       ('custom header', Credential(customHeaders: {'X-Id': '$customValue\r'})),

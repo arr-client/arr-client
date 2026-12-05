@@ -1,18 +1,9 @@
-// The queue's writes: `DELETE queue/{id}`, `DELETE queue/bulk` and
-// `POST queue/grab/{id}`.
-//
-// `removeFromClient` and `blocklist` are always stated, as the server removes
-// from the download client unless told not to. `skipRedownload` is the opposite
-// of `searchReplacement` and is sent only with `blocklist=true`, where alone it
-// matters.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'activity_support.dart';
 import 'support.dart';
 
-/// Each choice the user has, and the query that states it.
 const _choices = [
   (
     RemoveOptions(removeFromClient: true, blocklist: false),
@@ -63,7 +54,6 @@ void main() {
     group('${service.name} queue removal', () {
       for (final (options, query) in _choices) {
         test('removes one with ${_name(options)}', () async {
-          // A single removal answers with no body.
           final server = only('queue/7', const Reply(200, ''));
 
           await value(service.client(server).remove(7, options));
@@ -106,7 +96,6 @@ void main() {
       });
 
       test('reports an entry that is gone', () async {
-        // As recorded.
         final server = only(
           'queue/7',
           Reply.json({'message': 'NotFound'}, status: 404),
@@ -141,8 +130,6 @@ void main() {
       });
 
       test('reports a release the server could not download', () async {
-        // As recorded where the indexer no longer had it; the server's message
-        // goes no further.
         final server = only(
           'queue/grab/7',
           Reply.json({'message': 'Downloading torrent failed'}, status: 500),

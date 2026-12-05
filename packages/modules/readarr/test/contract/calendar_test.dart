@@ -1,10 +1,3 @@
-// The calendar of book releases, and what was imported (story 8, scenario 4, as
-// story 6).
-//
-// Readarr's import event is `bookFileImported`, number 3 of its
-// `EntityHistoryEventType`. The shared calendar takes the word the services for
-// movies and series have by default.
-
 import 'dart:convert';
 
 import 'package:core/core.dart';
@@ -20,7 +13,6 @@ Future<Map<ItemRef, CalendarEvent>> _events(Harness harness) async => {
     event.itemRef: event,
 };
 
-/// The latest recorded import of [book].
 Map<String, Object?> _latestImport(int book) =>
     pageRecords('overview_history_imports')
         .firstWhere((record) => record['bookId'] == book);
@@ -66,8 +58,6 @@ void main() {
       expect(event.title, contains(_name(raw, 'author', 'authorName')));
     });
 
-    // A day, not an instant: converted from midnight UTC it would be the day
-    // before anywhere west of UTC, where CI also runs this.
     test('keeps a release on the day written, in any time zone', () async {
       final harness = Harness();
       byId(harness.server.calendar, 8)['releaseDate'] = '1906-03-05T00:00:00Z';
@@ -79,7 +69,6 @@ void main() {
 
     test('keeps only the releases of the range', () async {
       final events = await ok(
-        // Local days, as the app asks for them.
         Harness().calendar.events(DateTime(1904), DateTime(1908)),
       );
 
@@ -163,8 +152,6 @@ void main() {
       expect(query['eventType'], ['3']);
       expect(query['includeAuthor'], ['true']);
       expect(query['includeBook'], ['true']);
-      // The other recorded imports are minutes away, and may fall on the day
-      // before somewhere.
       expect(items.map((item) => item.itemRef), contains(bookRef(29)));
       expect(
         items.map((item) => item.itemRef).toSet(),
@@ -179,13 +166,11 @@ void main() {
       );
     });
 
-    // The event of a whole download is not a second import.
     test('ignores events that are no import of a file', () async {
       final harness = Harness();
       final others = [
         {..._latestImport(29), 'eventType': 'downloadImported'},
       ];
-      // Answered whatever was asked for.
       harness.server.overrides['history/since'] = FakeReadarr.body(
         jsonEncode(others),
       );

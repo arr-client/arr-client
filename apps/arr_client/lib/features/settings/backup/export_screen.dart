@@ -1,4 +1,3 @@
-/// Exporting the setup (spec story 13, scenario 1).
 library;
 
 import 'dart:async';
@@ -15,15 +14,12 @@ import 'backup_page.dart';
 import 'backup_text.dart';
 import 'passphrase_field.dart';
 
-/// The name offered for an export made on [date].
 String setupFileName(DateTime date) {
   String two(int value) => '$value'.padLeft(2, '0');
   return 'arr-client-${date.year}-${two(date.month)}-${two(date.day)}'
       '.arrclient.json';
 }
 
-/// Asks whether to include sign-in details, and saves the file where the user
-/// chooses.
 class ExportScreen extends ConsumerStatefulWidget {
   const ExportScreen({super.key});
 
@@ -52,7 +48,6 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
     String? passphrase;
     if (_withCredentials) {
       passphrase = _passphrase.text;
-      // Counted in code points, as the format does.
       final short = passphrase.runes.length < 10;
       final differs = _repeated.text != passphrase;
       setState(() {
@@ -81,8 +76,6 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
     });
   }
 
-  /// What went wrong, if anything did. Leaves the screen once the file is
-  /// saved.
   Future<String?> _write(AppLocalizations strings, String? passphrase) async {
     final services = ref.read(appServicesProvider);
     final documents = ref.read(appServicesProvider).documents;
@@ -93,7 +86,6 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
         case Err(:final error):
           return exportProblemText(strings, error);
         case Ok(:final value):
-          // Not over another screen, if the user has left this one.
           if (!mounted) return null;
           final saved = await documents.save(
             setupFileName(DateTime.now()),
@@ -109,7 +101,6 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
           return null;
       }
     } catch (error) {
-      // The type only: the error may name the user's file.
       services.log.log(
         LogLevel.warning,
         'The setup could not be exported (${error.runtimeType})',

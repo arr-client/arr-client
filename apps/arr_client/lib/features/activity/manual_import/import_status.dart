@@ -7,8 +7,6 @@ import 'package:ui/ui.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import 'manual_import_controller.dart';
 
-/// What there is to say above the files: how a sent import stands, and what
-/// could not be loaded.
 class ImportStatus extends StatelessWidget {
   const ImportStatus({
     required this.instanceName,
@@ -93,7 +91,6 @@ class ImportStatus extends StatelessWidget {
               strings.manualImportOutcomeUnknown(instanceName),
             ]),
           },
-        // Not while the whole read has failed: the stale notice says why.
         if (!state.isStale) ...[
           if (state.itemsFailure case final failure?)
             loadFailure(strings.manualImportItemsFailed, failure),

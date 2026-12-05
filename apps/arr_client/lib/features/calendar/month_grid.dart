@@ -6,9 +6,6 @@ import 'calendar_range.dart';
 import 'day_stats.dart';
 import 'marker_state.dart';
 
-/// The days of a month in whole weeks, starting on the locale's first day, with
-/// the days of the months either side that fill the first and last week dimmed.
-/// A day with releases shows how many there are in each state.
 class MonthGrid extends StatelessWidget {
   const MonthGrid({
     required this.month,
@@ -19,12 +16,10 @@ class MonthGrid extends StatelessWidget {
     super.key,
   });
 
-  /// Its first day.
   final DateTime month;
   final DateTime today;
   final DateTime selected;
 
-  /// What each local day has.
   final Map<DateTime, DayStats> stats;
   final ValueChanged<DateTime> onSelected;
 
@@ -32,14 +27,11 @@ class MonthGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final material = MaterialLocalizations.of(context);
     final style = Theme.of(context).textTheme.labelMedium;
-    // 0 is Sunday.
     final firstWeekday = material.firstDayOfWeekIndex;
     final range = monthGridRange(month, firstWeekday);
     final weeks = (range.to.difference(range.from).inHours / 24 / 7).round();
     return LayoutBuilder(
       builder: (context, constraints) {
-        // A day is a target of 48 dp each way. Where seven of them do not fit
-        // the grid scrolls sideways rather than make its days smaller.
         final scrolls = constraints.maxWidth < _minWidth;
         final grid = Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -73,7 +65,6 @@ class MonthGrid extends StatelessWidget {
           TableRow(
             children: [
               for (var i = 0; i < 7; i++)
-                // Each day's own label says which day it is.
                 ExcludeSemantics(
                   child: Text(
                     material.narrowWeekdays[(firstWeekday + i) % 7],
@@ -85,8 +76,6 @@ class MonthGrid extends StatelessWidget {
           ),
           for (var week = 0; week < weeks; week++)
             TableRow(
-              // Cells of a week are as tall as the tallest, which grows
-              // with the text.
               children: [
                 for (var i = 0; i < 7; i++)
                   _Day(
@@ -142,8 +131,6 @@ class _Day extends StatelessWidget {
     final isToday = day == today;
     final isSelected = day == selected;
     final counts = dayStats.describe(strings);
-    // Today is outlined and the selection filled, so neither relies on a colour
-    // alone.
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(8),
       side: isToday
@@ -181,8 +168,6 @@ class _Day extends StatelessWidget {
                 constraints: const BoxConstraints(minHeight: 56),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
-                  // Large text shrinks rather than breaks a number in two,
-                  // and the markers wrap to more lines rather than clip.
                   child: Column(
                     children: [
                       FittedBox(
@@ -208,8 +193,6 @@ class _Day extends StatelessWidget {
   }
 }
 
-/// The states of a day's releases, each by its shape, its colour and its count,
-/// so that no colour stands alone.
 class DayMarkers extends StatelessWidget {
   const DayMarkers({required this.stats, super.key});
 

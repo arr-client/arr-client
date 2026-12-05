@@ -10,11 +10,7 @@ import '../module/service_result.dart';
 import 'active_instance.dart';
 import 'aggregate.dart';
 
-/// The active profile's enabled instances at one time. All content, searches
-/// and actions come from here. The `InstanceRegistry` makes a new one when
-/// anything about them changes.
 final class ProfileScope {
-  /// Made by the registry. [isCurrent] answers [ProfileScope.isCurrent].
   ProfileScope({
     required this.profileId,
     required this.instances,
@@ -22,30 +18,22 @@ final class ProfileScope {
     required this._log,
   });
 
-  /// The active profile.
   final String profileId;
 
-  /// In the user's order.
   final List<ActiveInstance> instances;
 
   final bool Function() _isCurrent;
   final Logger _log;
 
-  /// False once another profile is active.
   bool get isCurrent => _isCurrent();
 
-  /// The instance with [id], or null if it is not among [instances].
   ActiveInstance? instance(String id) =>
       instances.where((active) => active.instance.id == id).firstOrNull;
 
-  /// What any of the instances offers; this decides what the app shows.
   Set<CapabilityKind> get capabilities => {
     for (final active in instances) ...active.capabilities,
   };
 
-  /// The instances that offer [kind], each with its implementation. One whose
-  /// module cannot build it is left out, so that it does not take down what
-  /// the others show.
   List<(ActiveInstance, T)> providers<T extends Capability>(
     CapabilityKind<T> kind,
   ) {
@@ -62,14 +50,6 @@ final class ProfileScope {
     return found;
   }
 
-  /// Asks every instance that offers [kind], and that [where] accepts, at the
-  /// same time, so that one that fails or is slow does not hold up the others.
-  ///
-  /// The stream gives an [Aggregate] with all parts pending, then one as each
-  /// answer arrives, and closes after the last. A capability or [read] that
-  /// throws is that instance's [MalformedResponse]. An instance that stops
-  /// being current is left out, and once the profile does, nothing more is
-  /// given.
   Stream<Aggregate<R>> aggregate<T extends Capability, R>(
     CapabilityKind<T> kind,
     ServiceResult<R> Function(T provider) read, {
@@ -109,7 +89,6 @@ final class ProfileScope {
         result = const Err(MalformedResponse());
       }
       parts[index] = InstanceResult(parts[index].instance, result);
-      // Dropped by the controller if the listener has cancelled.
       emit();
       if (--pending == 0) unawaited(controller.close());
     }
@@ -121,11 +100,9 @@ final class ProfileScope {
         unawaited(ask(index, provider));
       }
     };
-    // Checked as each is delivered, which can be after it was added.
     return controller.stream.where((_) => isCurrent);
   }
 
-  // The type only: the text of an error may quote an address or a secret.
   void _report(Object error, StackTrace stackTrace) => _log.log(
     LogLevel.error,
     'A module failed to read (${error.runtimeType})',

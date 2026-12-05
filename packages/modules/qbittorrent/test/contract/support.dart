@@ -1,11 +1,3 @@
-// What the qBittorrent contract tests share.
-//
-// The files under test/fixtures/<version>/ are the answers of throwaway
-// qBittorrent servers holding made-up torrents: 5.3.1 is the dev stack's image,
-// 4.4.5 and 5.1.4 are qbittorrentofficial/qbittorrent-nox. All went through
-// tool/sanitize_fixture.dart. Headers are not recorded in files; the ones used
-// here have the recorded shape with made-up session values.
-
 import 'dart:convert';
 import 'dart:io';
 
@@ -15,14 +7,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../allow_list.dart';
 
-/// One version of each login behaviour, and the minimum.
 const versions = ['4.4.5', '5.1.4', '5.3.1'];
 
-/// A recorded body, without the line end the sanitizer adds.
 String fixture(String version, String name) =>
     File('test/fixtures/$version/$name').readAsStringSync().trimRight();
 
-/// A recorded torrent list.
 List<Map<String, Object?>> torrents(
   String version, [
   String name = 'torrents_info.json',
@@ -31,7 +20,6 @@ List<Map<String, Object?>> torrents(
     entry! as Map<String, Object?>,
 ];
 
-/// The `Set-Cookie` values of an accepted login, by version.
 const setCookies = {
   '4.4.5': 'SID=zqSession445; HttpOnly; path=/; SameSite=Strict',
   '5.1.4': 'SID=zqSession514; HttpOnly; SameSite=Strict; path=/',
@@ -40,7 +28,6 @@ const setCookies = {
       'expires=Thu, 26-Nov-2026 14:42:45 GMT; path=/',
 };
 
-// As tool/devstack/proxy/login.conf serves it.
 const loginPage = '''
 <!DOCTYPE html>
 <html lang="en">
@@ -79,7 +66,6 @@ Answer ok(String body, {String? type = textType}) =>
 
 Answer json(Object? value) => ok(jsonEncode(value), type: 'application/json');
 
-/// A failure as the core client reports it.
 Answer error(
   ServiceFailure failure, {
   int? status,
@@ -92,14 +78,11 @@ Answer error(
   ),
 );
 
-/// A server of one version: the reads it answers, by path.
 class FakeHttp implements ServiceHttpClient {
   FakeHttp(this.answer);
 
-  /// Answers every request alike.
   FakeHttp.always(Answer answer) : this((_) => answer);
 
-  /// What a healthy server of [version] answers.
   FakeHttp.server(String version, {String? appVersion, Answer? torrentList})
     : this(
         (request) => switch (request.path) {
@@ -145,7 +128,6 @@ class _SilentLogger implements Logger {
   }) {}
 }
 
-/// A context whose every request is checked against the allow-list.
 InstanceContext context(
   ServiceHttpClient http, {
   AuthKind authKind = AuthKind.userPassword,
@@ -172,7 +154,6 @@ InstanceContext context(
   session: session,
 );
 
-/// qBittorrent refuses requests that carry these through a rewriting proxy.
 void expectNoOrigin(ServiceRequest request) {
   final names = {for (final name in request.headers.keys) name.toLowerCase()};
   expect(names, isNot(contains('origin')), reason: request.path);
@@ -190,13 +171,10 @@ ServiceFailure failureOf<T>(Result<T, ServiceFailure> result) =>
       Err(:final error) => error,
     };
 
-/// A refusal that says what else may have caused it (upstream-apis.md).
 final Matcher isAuthFailedWithHint = isA<AuthFailed>().having(
   (failure) => failure.hint,
   'hint',
   isNotNull,
 );
 
-/// What a bare 401 may be reported as: a rejected host name looks the same as
-/// rejected credentials.
 final Matcher isUnauthorized = anyOf(isA<HostRejected>(), isAuthFailedWithHint);

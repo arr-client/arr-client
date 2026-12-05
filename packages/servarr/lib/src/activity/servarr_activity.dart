@@ -2,22 +2,12 @@ part of '../servarr_client.dart';
 
 const _blocklistPageSize = 50;
 
-/// The actions on the queue, the history and the blocklist, and manual import.
-///
-/// A write is sent once. What a successful one answers is not read, but for
-/// [reprocess] and [importFiles].
-///
-/// A mixin, so that these are members of [ServarrClient]: callers need no
-/// further import to see them.
 mixin _ServarrActivity {
-  /// The client these are members of.
   ServarrClient get _client;
 
-  /// Removes the queue entry [queueId].
   ServiceResult<void> remove(int queueId, RemoveOptions options) =>
       _write(HttpMethod.delete, 'queue/$queueId', query: _removal(options));
 
-  /// Removes the queue entries [queueIds] at once.
   ServiceResult<void> removeMany(
     List<int> queueIds,
     RemoveOptions options,
@@ -31,18 +21,12 @@ mixin _ServarrActivity {
     );
   }
 
-  /// Grabs the delayed queue entry [queueId] at once.
   ServiceResult<void> grabNow(int queueId) =>
       _write(HttpMethod.post, 'queue/grab/$queueId');
 
-  /// Marks the grab of the history event [eventId] as failed.
   ServiceResult<void> markFailed(int eventId) =>
       _write(HttpMethod.post, 'history/failed/$eventId');
 
-  /// The events the server has after [since], newest first.
-  ///
-  /// The server compares fractions of a second but reports whole ones, so
-  /// asking since a reported time leaves out that whole second.
   ServiceResult<List<HistoryEvent>> eventsSince(DateTime since) =>
       _client.itemHistory(
         'history/since',
@@ -51,7 +35,6 @@ mixin _ServarrActivity {
         },
       );
 
-  /// One page of the blocked releases, newest first. Pages start at 1.
   ServiceResult<ResultPage<BlocklistEntry>> blocklist({int page = 1}) =>
       _client.read(
         'blocklist',
@@ -74,7 +57,6 @@ mixin _ServarrActivity {
         },
       );
 
-  /// Removes [entryIds] from the blocklist.
   ServiceResult<void> unblock(List<int> entryIds) async => switch (entryIds) {
     [] => const Ok(null),
     [final id] => await _write(HttpMethod.delete, 'blocklist/$id'),
@@ -85,14 +67,11 @@ mixin _ServarrActivity {
     ),
   };
 
-  /// The files of [item]'s download that await import. An entry without a
-  /// download has none.
   ServiceResult<List<ManualImportCandidate>> importCandidates(
     QueueItem item, {
     required ServarrImportMapping mapping,
   }) async {
     final downloadId = item.downloadId;
-    // Without a download the server would list a folder instead.
     if (downloadId == null || downloadId.isEmpty) return const Ok([]);
     return _client.read(
       'manualimport',
@@ -106,8 +85,6 @@ mixin _ServarrActivity {
     );
   }
 
-  /// The qualities and languages a candidate can be corrected to, the latter
-  /// only where the service has them. Fails if either cannot be read.
   ServiceResult<ImportChoices> importChoices() async {
     switch (await _client.read(
       'qualitydefinition',
@@ -124,7 +101,6 @@ mixin _ServarrActivity {
           (json) => ImportChoices(
             qualities: qualities,
             languages: [
-              // Below 0 are 'Any' and 'Original', which no file is in.
               for (final language in asObjects(json).map(readLanguage))
                 if (language.id >= 0) language,
             ],
@@ -133,10 +109,6 @@ mixin _ServarrActivity {
     }
   }
 
-  /// Has the server evaluate [candidates], as corrected, again.
-  ///
-  /// Lidarr adds to its answer the files its album already has, marked as
-  /// additional. Those were not asked about and are left out.
   ServiceResult<List<ManualImportCandidate>> reprocess(
     List<ManualImportCandidate> candidates, {
     required ServarrImportMapping mapping,
@@ -173,13 +145,6 @@ mixin _ServarrActivity {
     );
   }
 
-  /// Imports every one of [candidates], whether marked as selected or not, and
-  /// gives the command to follow with [ServarrClient.commandStatus].
-  ///
-  /// With no candidates nothing is sent and the result is [Validation]. Where
-  /// a quality was corrected, here or in [reprocess], its definition is read
-  /// first: if that fails, or the server does not have the quality
-  /// ([NotFound]), nothing is written.
   ServiceResult<Command> importFiles(
     List<ManualImportCandidate> candidates, {
     required ServarrImportMapping mapping,
@@ -207,7 +172,6 @@ mixin _ServarrActivity {
     );
   }
 
-  /// The [importEntry] of each of [candidates].
   ServiceResult<List<JsonObject>> _entries(
     List<ManualImportCandidate> candidates,
     ServarrImportMapping mapping,
@@ -241,7 +205,6 @@ mixin _ServarrActivity {
     ]);
   }
 
-  /// A write whose answer is not read.
   ServiceResult<void> _write(
     HttpMethod method,
     String path, {
@@ -260,7 +223,6 @@ mixin _ServarrActivity {
     };
   }
 
-  // `removeFromClient` is stated, as the server removes unless told not to.
   Map<String, List<String>> _removal(RemoveOptions options) => {
     'removeFromClient': ['${options.removeFromClient}'],
     'blocklist': ['${options.blocklist}'],

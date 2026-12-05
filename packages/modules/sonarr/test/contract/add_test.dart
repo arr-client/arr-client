@@ -1,5 +1,3 @@
-// The choices for adding a series, and adding it.
-
 import 'dart:convert';
 
 import 'package:core/core.dart';
@@ -7,12 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
 
-// Results of the recorded search, by TVDB id.
 const _notHeld = 79257;
 const _other = 83779;
 
-/// What `addOptions.monitor` may be offered as: the choices of Sonarr's own
-/// form for adding.
 const _offerable = {
   'all',
   'future',
@@ -52,14 +47,12 @@ AddChoices _choices(
   tagIds: tagIds,
 );
 
-/// The recorded search's result [tvdbId]. Forgets the requests made for it.
 Future<AddCandidate> _found(Harness harness, [int tvdbId = _notHeld]) async {
   final candidates = await ok(harness.lookup.lookup(FakeSonarr.searchTerm));
   harness.server.requests.clear();
   return candidates.singleWhere((c) => c.externalIds.tvdbId == tvdbId);
 }
 
-/// [candidate] as another instance's search would have given it.
 AddCandidate _fromElsewhere(AddCandidate candidate, {int? tvdbId = _notHeld}) =>
     AddCandidate(
       kind: candidate.kind,
@@ -78,7 +71,6 @@ AddCandidate _fromElsewhere(AddCandidate candidate, {int? tvdbId = _notHeld}) =>
       },
     );
 
-/// What was posted, as the server received it.
 Map<String, Object?> _posted(Harness harness) {
   final request = harness.server.writes.single;
   expect(request.method, HttpMethod.post);
@@ -208,7 +200,6 @@ void main() {
         posted['addOptions'],
         containsPair('searchForMissingEpisodes', true),
       );
-      // Everything else, what the app does not know included.
       const chosen = {
         'rootFolderPath',
         'qualityProfileId',
@@ -234,7 +225,6 @@ void main() {
         containsPair('searchForMissingEpisodes', false),
       );
       expect(_addOptions(harness)['searchForCutoffUnmetEpisodes'], isNot(true));
-      // The search is part of the add, not a command of its own.
       expect(harness.server.writes, hasLength(1));
     });
 
@@ -312,7 +302,6 @@ void main() {
       expect(_posted(harness)['tags'], isEmpty);
     });
 
-    // The search's own record says false.
     test('without a choice of season folders, uses them', () async {
       final harness = Harness();
       final candidate = await _found(harness);
@@ -457,7 +446,6 @@ void main() {
   });
 
   group('add of a series the instance has by now', () {
-    // Added by someone else after the search.
     test('is a conflict', () async {
       final harness = Harness();
       final candidate = await _found(harness);
@@ -632,7 +620,6 @@ void main() {
       });
     }
 
-    // Accepted, so it may well be there; which series it is cannot be told.
     for (final body in ['', '{"id":', '{}', '{"id": 0}']) {
       test('when it is accepted with the answer "$body"', () async {
         final harness = Harness();

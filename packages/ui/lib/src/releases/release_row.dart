@@ -7,23 +7,9 @@ import '../format/format_duration.dart';
 import '../l10n/generated/ui_localizations.dart';
 import 'release_text.dart';
 
-/// How the grab of a release stands.
-enum GrabMark {
-  /// Sent and not answered.
-  sending,
+enum GrabMark { sending, accepted, unknown }
 
-  /// The server accepted it.
-  accepted,
-
-  /// It may or may not have reached the server.
-  unknown,
-}
-
-/// One release: what it is, why the server would not grab it, and its grab.
-///
-/// The addresses and the guid of a release can hold keys: they are never shown.
 class ReleaseRow extends StatelessWidget {
-  /// Creates a [ReleaseRow].
   const ReleaseRow({
     required this.release,
     required this.mark,
@@ -33,19 +19,14 @@ class ReleaseRow extends StatelessWidget {
     super.key,
   });
 
-  /// The release.
   final Release release;
 
-  /// How a grab of it stands; null if none was sent.
   final GrabMark? mark;
 
-  /// Said, localized, while [mark] is [GrabMark.unknown]: where to look for it.
   final String unknownNote;
 
-  /// Null while nothing may be grabbed.
   final VoidCallback? onGrab;
 
-  /// False for a service that does not score releases.
   final bool showScore;
 
   @override
@@ -56,7 +37,6 @@ class ReleaseRow extends StatelessWidget {
     final title = releaseTitle(context, release);
     final age = release.ageHours;
     final languages = releaseLanguageNames(release);
-    // What the server does not say is left out.
     final facts = [
       if (releaseIndexerName(release) case final name?)
         strings.releaseIndexer(name),
@@ -139,7 +119,6 @@ class ReleaseRow extends StatelessWidget {
                 strings.releaseGrabSending,
                 const SizedBox.square(
                   dimension: 16,
-                  // The text beside it says it.
                   child: ExcludeSemantics(
                     child: CircularProgressIndicator(strokeWidth: 2),
                   ),
@@ -164,7 +143,6 @@ class ReleaseRow extends StatelessWidget {
   }
 }
 
-/// What stands in place of the grab button, as high as it is.
 class _Status extends StatelessWidget {
   const _Status(this.text, this.leading);
 

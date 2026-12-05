@@ -3,9 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/generated/ui_localizations.dart';
 import 'release_sort.dart';
 
-/// A menu of the fields releases can be ordered by, and the two directions.
 class ReleaseSortButton extends StatelessWidget {
-  /// Creates a [ReleaseSortButton].
   const ReleaseSortButton({
     required this.choices,
     required this.sort,
@@ -14,16 +12,12 @@ class ReleaseSortButton extends StatelessWidget {
     super.key,
   });
 
-  /// The fields offered, in their order.
   final List<ReleaseSort> choices;
 
-  /// The field chosen.
   final ReleaseSort sort;
 
-  /// The direction chosen.
   final bool ascending;
 
-  /// Called with what the user chose.
   final void Function(ReleaseSort sort, bool ascending) onChanged;
 
   @override
@@ -48,7 +42,6 @@ class ReleaseSortButton extends StatelessWidget {
               ReleaseSort.indexer => strings.releaseSortIndexer,
             }),
           ),
-        // The server's ranking has one direction.
         if (sort != ReleaseSort.server) ...[
           const PopupMenuDivider(),
           for (final direction in const [true, false])

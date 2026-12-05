@@ -1,6 +1,3 @@
-/// Sonarr's queue, history, blocklist and manual import. All of it is the
-/// shared Servarr client's but the history of one item and how a file is
-/// matched to a series and its episodes.
 library;
 
 import 'package:core/core.dart';
@@ -10,9 +7,7 @@ import '../api/sonarr_api.dart';
 import '../models/json_fields.dart';
 import '../models/media_record.dart';
 
-/// The download queue and manual import.
 final class SonarrQueueAdapter implements QueueProvider {
-  /// Reads and writes with [_api].
   SonarrQueueAdapter(this._api);
 
   final SonarrApi _api;
@@ -39,7 +34,6 @@ final class SonarrQueueAdapter implements QueueProvider {
   @override
   ServiceResult<ImportChoices> importChoices() => _api.shared.importChoices();
 
-  /// Series have no tracks.
   @override
   ServiceResult<ImportRelease?> importRelease(
     ManualImportCandidate candidate,
@@ -49,8 +43,6 @@ final class SonarrQueueAdapter implements QueueProvider {
   bool canImport(List<ManualImportCandidate> candidates) =>
       candidates.isNotEmpty && candidates.every(_isMatched);
 
-  /// A candidate without a series or without episodes is [Validation], and
-  /// then nothing is written.
   @override
   ServiceResult<List<ManualImportCandidate>> reprocess(
     List<ManualImportCandidate> candidates,
@@ -59,7 +51,6 @@ final class SonarrQueueAdapter implements QueueProvider {
     return _api.shared.reprocess(candidates, mapping: _mapping);
   }
 
-  /// Refuses the candidates [reprocess] does.
   @override
   ServiceResult<Command> importFiles(
     List<ManualImportCandidate> candidates,
@@ -68,15 +59,12 @@ final class SonarrQueueAdapter implements QueueProvider {
     return _api.shared.importFiles(candidates, mapping: _mapping);
   }
 
-  // The server throws for a file without a series. Without episodes it reports
-  // success and imports nothing.
   bool _isMatched(ManualImportCandidate candidate) =>
       candidate.matchedRef != null && candidate.episodeIds.isNotEmpty;
 
   ServarrImportMapping get _mapping => (match: _match, ids: _ids);
 
   ServarrMatch _match(JsonObject record) {
-    // The answer to a reprocessing has `seriesId` and no `series`.
     final seriesId = switch (record['series']) {
       final JsonObject series => optionalPositive(series, 'id'),
       _ => optionalPositive(record, 'seriesId'),
@@ -91,8 +79,6 @@ final class SonarrQueueAdapter implements QueueProvider {
     );
   }
 
-  // The season is the record's, which need not be that of the episodes chosen.
-  // The server does not read it where it is given episodes.
   JsonObject _ids(ManualImportCandidate candidate) => {
     'seriesId': ?candidate.matchedRef?.remoteId,
     'seasonNumber': ?candidate.rawJson['seasonNumber'],
@@ -100,10 +86,7 @@ final class SonarrQueueAdapter implements QueueProvider {
   };
 }
 
-/// The history, overall or of a series, a season or an episode, and the
-/// blocklist.
 final class SonarrHistoryAdapter implements HistoryProvider {
-  /// Reads and writes with [_api].
   SonarrHistoryAdapter(this._api);
 
   final SonarrApi _api;
@@ -124,7 +107,6 @@ final class SonarrHistoryAdapter implements HistoryProvider {
       case MediaKind.episode:
         return _api.episodeHistory(ref.remoteId, page: page);
       case MediaKind.series:
-        // Sonarr gives the history of a series whole, as the first page.
         if (page != 1) {
           return Ok(ResultPage(items: const [], page: page, hasMore: false));
         }

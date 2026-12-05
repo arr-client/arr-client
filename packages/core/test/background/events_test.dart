@@ -1,5 +1,3 @@
-/// What each event type notifies of, once (spec story 12, data-model.md
-/// EventMarker).
 library;
 
 import 'package:core/core.dart';
@@ -401,7 +399,6 @@ void main() {
             (request.id, change),
       ];
 
-      /// Request 1, for more of a series that is partly there.
       void more(RequestStatus status) => requests.request(
         1,
         by: me,
@@ -484,8 +481,6 @@ void main() {
           availability: Availability.available,
         );
 
-        // The new one that is completed already was reported as partly
-        // available before completion had a notice of its own.
         expect(
           await changes(),
           unorderedEquals([
@@ -499,7 +494,6 @@ void main() {
       for (final (status, availability) in [
         (RequestStatus.pending, Availability.partial),
         (RequestStatus.approved, Availability.partial),
-        // Completed and partly there at once: not told as partly available.
         (RequestStatus.pending, Availability.unknown),
         (RequestStatus.approved, Availability.processing),
       ]) {
@@ -520,7 +514,6 @@ void main() {
         });
       }
 
-      /// Request 1, completed, with its series so far there.
       void completed(Availability availability) => requests.request(
         1,
         by: me,
@@ -583,7 +576,6 @@ void main() {
         completed(Availability.partial);
         expect(await changes(), isEmpty);
 
-        // The whole series is still news.
         completed(Availability.available);
         expect(await changes(), [(1, RequestChange.available)]);
       });
@@ -659,7 +651,6 @@ void main() {
         await subscribe();
         requests.request(1, by: me, status: RequestStatus.approved);
         requests.failing.add(sessionRead);
-        // An engine may keep the user's id, and then needs no session.
         final meanwhile = await check();
 
         requests.comeUp();

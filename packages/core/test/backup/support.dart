@@ -1,16 +1,8 @@
-/// Devices to export from and import into, and setup files written by hand.
-///
-/// The files are built and opened with `package:cryptography` directly, so
-/// that the app's code is not its own judge, with the choices that
-/// contracts/backup-format.md states. `golden_v1.arrclient.json` was written
-/// by `golden_v1.py`, with argon2-cffi and Python's cryptography, not with the
-/// packages used here.
 library;
 
 import 'dart:convert';
 
 import 'package:core/core.dart';
-// To seed and inspect rows that other repositories own.
 import 'package:core/src/storage/database.dart';
 import 'package:cryptography/cryptography.dart';
 import 'package:drift/drift.dart';
@@ -23,7 +15,6 @@ const associatedData = 'arr-client-setup:1';
 const exportTime = '2026-11-26T00:00:00Z';
 const maximumFileBytes = 1024 * 1024;
 
-/// A certificate fingerprint as the app stores one.
 final pin = 'ab' * 32;
 final otherPin = 'cd' * 32;
 
@@ -50,7 +41,6 @@ class _Module implements ServiceModule {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// `bearer` sends its API key in `Authorization`, so it excludes basic auth.
 final modules = <ServiceModule>[
   _Module('radarr', ModuleCategory.movies),
   _Module('sonarr', ModuleCategory.series),
@@ -58,7 +48,6 @@ final modules = <ServiceModule>[
   _Module('bearer', ModuleCategory.movies, header: 'Authorization'),
 ];
 
-/// Secure storage in memory that can be made to fail.
 class Secrets implements SecretStore {
   final values = <String, String>{};
 
@@ -90,7 +79,6 @@ T ok<T, E>(Result<T, E> result) => switch (result) {
   Err(:final error) => throw TestFailure('Refused: $error'),
 };
 
-/// One installation of the app.
 class Device {
   Device._();
 
@@ -115,10 +103,8 @@ class Device {
     now: () => DateTime.parse(exportTime),
   );
 
-  /// The profile made at first launch, "Default".
   late final String home;
 
-  /// As after the first launch.
   static Future<Device> fresh() async {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     final device = Device._();
@@ -211,15 +197,12 @@ class Device {
         ),
       );
 
-  /// Reads, previews and confirms.
   Future<ImportPreview> import(List<int> file, [String? passphrase]) async {
     final shown = await preview(file, passphrase);
     ok(await backup.apply(shown));
     return shown;
   }
 
-  /// Why [file] cannot be imported, whether reading or previewing it says so.
-  /// Null if neither does.
   Future<BackupProblem?> refusal(List<int> file, [String? passphrase]) async {
     switch (await backup.read(file, passphrase: passphrase)) {
       case Err(:final error):
@@ -232,7 +215,6 @@ class Device {
     }
   }
 
-  /// Everything saved, to tell that nothing changed.
   Future<String> snapshot() async {
     final text = StringBuffer();
     for (final table in database.allTables) {
@@ -246,8 +228,6 @@ class Device {
     return text.toString();
   }
 }
-
-// Setup files by hand.
 
 String uuid(int n) => '00000000-0000-4000-8000-${'$n'.padLeft(12, '0')}';
 
@@ -285,7 +265,6 @@ Map<String, Object?> instanceJson(
   'credential': ?credential,
 };
 
-/// The preferences of a new installation.
 const defaultPreferences = <String, Object?>{
   'themeMode': 'system',
   'trueBlack': false,
@@ -323,7 +302,6 @@ List<int> bytesOf(Object? json) => utf8.encode(jsonEncode(json));
 Map<String, Object?> jsonOf(List<int> file) =>
     jsonDecode(utf8.decode(file)) as Map<String, Object?>;
 
-/// A file without credentials.
 List<int> plainFile(Map<String, Object?> payload) =>
     bytesOf(envelope(payload, encrypted: false));
 
@@ -339,8 +317,6 @@ Future<SecretKey> _key(
   hashLength: 32,
 ).deriveKeyFromPassword(password: passphrase, nonce: salt);
 
-/// An encrypted file of [payload]. The key derivation is cheap unless asked, as
-/// the contract sets only upper limits.
 Future<List<int>> encryptedFile(
   Object? payload, {
   String phrase = passphrase,
@@ -379,7 +355,6 @@ Future<List<int>> encryptedFile(
   );
 }
 
-/// The payload of an encrypted file, opened as the contract says.
 Future<Map<String, Object?>> decrypt(
   List<int> file, [
   String phrase = passphrase,

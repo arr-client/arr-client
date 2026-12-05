@@ -1,4 +1,3 @@
-/// The notification settings (spec story 12, scenarios 1, 4 and 5).
 library;
 
 import 'dart:async';
@@ -58,7 +57,6 @@ Future<void> _show(WidgetTester tester) async {
   await _tap(tester, find.text('Notifications'));
 }
 
-/// Shows the screen on a tall one, so that all of its list is built.
 Future<void> _showAll(WidgetTester tester) async {
   usePhone(tester, const Size(400, 2000));
   await _show(tester);
@@ -72,7 +70,6 @@ bool _isOn(WidgetTester tester, String title) =>
 Future<Set<NotificationEventType>> _subscribed(String id) =>
     _app.services.notifications.engine.subscribed(id);
 
-/// As when the user comes back from the system's settings.
 Future<void> _resume(WidgetTester tester) async {
   tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
   tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
@@ -139,7 +136,6 @@ void main() {
     expect(find.text(_allowed), findsOneWidget);
     expect(find.text(_refused), findsNothing);
     expect(_check.isScheduled, isTrue);
-    // What was there already is where it starts from.
     expect(_reports.reads, greaterThan(0));
     expect(
       await _app.services.notifications.engine.check(
@@ -184,7 +180,6 @@ void main() {
     await _app.stop(tester);
   });
 
-  // An import saves subscriptions without anything asking the user.
   testWidgets('subscriptions not yet allowed can be allowed', (tester) async {
     await _start(tester);
     final id = await _app.add(_module, 'Films');
@@ -204,7 +199,6 @@ void main() {
     expect(_check.isScheduled, isTrue);
     expect(_device.requests, 0, reason: 'only the user asks');
 
-    // As when the system no longer shows the question.
     await _tap(tester, find.text(_allowButton));
     expect(_device.requests, 1);
     expect(find.textContaining('still not allowed'), findsOneWidget);
@@ -284,7 +278,6 @@ void main() {
     }
     expect(find.textContaining('turned off are not checked'), findsOneWidget);
 
-    // Changed elsewhere, as by an import.
     await _app.services.notifications.engine.subscribe(
       _app.services.registry.scope!.instance(films)!,
       NotificationEventType.imported,
@@ -352,7 +345,6 @@ void main() {
   ) async {
     await _start(tester);
     final id = await _app.add(_module, 'Films');
-    // The service offers no requests.
     await _app.services.notifications.engine.subscribe(
       _app.services.registry.scope!.instance(id)!,
       NotificationEventType.pendingRequest,
@@ -423,7 +415,6 @@ void main() {
     expect(find.text(_allowed), findsOneWidget);
     expect(find.text(unknown), findsNothing);
 
-    // What was read before is not kept up when it can no longer be.
     _device.allowedFailure = Exception('no answer');
     await _resume(tester);
     expect(find.text(unknown), findsOneWidget);
@@ -461,7 +452,6 @@ void main() {
     final before = _reports.reads;
 
     await _tap(tester, _switch(_imported));
-    // The server is being asked, and the switch does not wait for it.
     expect(_reports.reads, before + 1);
     expect(_isOn(tester, _imported), isTrue);
     await _tap(tester, _switch(_imported));
@@ -495,7 +485,6 @@ void main() {
     await _app.pump(tester);
     await open(tester, 'More');
     await _tap(tester, find.text('Settings'));
-    // Below the theme choices, out of sight at this text size and not built.
     await tester.scrollUntilVisible(
       find.text('Notifications'),
       200,
@@ -512,7 +501,6 @@ void main() {
     );
     await tester.ensureVisible(_switch(_health));
     await tester.pumpAndSettle();
-    // One node: the name and its state.
     expect(
       tester.getSemantics(_switch(_health)),
       isSemantics(hasToggledState: true, isToggled: false, hasTapAction: true),

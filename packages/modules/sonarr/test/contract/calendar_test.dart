@@ -1,23 +1,12 @@
-// Sonarr's calendar. The window and the order are the shared Servarr calendar's,
-// tested in packages/servarr; here is what Sonarr is asked and what its records
-// become.
-//
-// An episode airs at the instant `airDateUtc`. `airDate` is the day in the
-// network's zone, which may not be the day in the device's, so it is not used.
-// The tests build their days from the device's zone and hold in any; run them
-// with several values of TZ, as CI's UTC cannot tell local time from UTC.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'overview_support.dart';
 import 'support.dart';
 
-// A window that holds every recorded episode.
 final _from = DateTime.utc(2026);
 final _to = DateTime.utc(2100);
 
-/// A recorded episode without a file, changed to [changes].
 Map<String, Object?> _episode(Map<String, Object?> changes, {int id = 82}) => {
   ...byId(records('overview_calendar'), 82),
   'id': id,
@@ -34,7 +23,6 @@ Future<List<CalendarEvent>> _events(
   DateTime? to,
 }) => ok(Harness(server: server).calendar.events(from ?? _from, to ?? _to));
 
-/// The local day [instant] falls on.
 DateTime _dayOf(DateTime instant) {
   final local = instant.toLocal();
   return DateTime(local.year, local.month, local.day);
@@ -51,7 +39,6 @@ void main() {
 
     final request = server.asked('calendar').single;
     expect(request.method, HttpMethod.get);
-    // Besides it, only the queue is needed, for the state.
     expect(server.requests.map((r) => r.path).toSet(), {
       'api/v3/calendar',
       'api/v3/queue',
@@ -90,7 +77,6 @@ void main() {
     final events = await _events(_serving([record]));
 
     expect(events.single.title, titled('Slow Horses', 'S06E02', 'Signals'));
-    // The row of the guide: the series, not the episode.
     expect(events.single.groupTitle, 'Slow Horses');
   });
 
@@ -194,12 +180,10 @@ void main() {
   });
 
   group("in the device's time zone", () {
-    // Times of day in UTC that fall on another local day somewhere.
     for (final time in ['00:00', '04:00', '11:30', '18:15', '23:59']) {
       test('an episode at $time UTC is on its local day', () async {
         final aired = DateTime.parse('2026-09-16T$time:00Z');
         final server = _serving([
-          // A network day that is far from the instant is not followed.
           _episode({
             'airDate': '2026-01-01',
             'airDateUtc': aired.toIso8601String(),
@@ -221,7 +205,6 @@ void main() {
       });
     }
 
-    // Days on which clocks change in some zones, and the turn of a year.
     for (final day in [
       DateTime(2026, 3, 8),
       DateTime(2026, 3, 29),
@@ -257,7 +240,6 @@ void main() {
   });
 
   test('an episode without a time is not an event', () async {
-    // It has a network day only.
     final record = _episode({})..remove('airDateUtc');
 
     expect(await _events(_serving([record])), isEmpty);
@@ -296,7 +278,6 @@ void main() {
     });
   }
 
-  // As for the library: a queued episode would otherwise show as missing.
   for (final path in ['queue', 'calendar']) {
     test('fails when the $path cannot be read', () async {
       final server = FakeOverview()..breaks(path);

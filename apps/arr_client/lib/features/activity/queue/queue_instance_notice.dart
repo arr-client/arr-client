@@ -4,8 +4,6 @@ import 'package:ui/ui.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import 'queue_controller.dart';
 
-/// What there is to say about one instance's queue besides its entries: that
-/// it is being read, could not be read, or is old.
 class QueueInstanceNotice extends StatelessWidget {
   const QueueInstanceNotice({
     required this.queue,
@@ -13,7 +11,6 @@ class QueueInstanceNotice extends StatelessWidget {
     super.key,
   });
 
-  /// One that has no entries yet, or stale ones.
   final InstanceQueue queue;
 
   final VoidCallback onRetry;

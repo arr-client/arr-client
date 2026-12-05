@@ -21,16 +21,13 @@ import 'manage/search_progress.dart';
 import 'manage/selection_actions.dart';
 import 'manage/selection_bar.dart';
 
-/// The least width of a poster at the normal text size.
 const _posterWidth = 104.0;
 
 const _gridSpacing = 8.0;
 
-/// The library of one kind: its toolbar, and the items as a grid or a list.
 class LibraryViewBody extends ConsumerStatefulWidget {
   const LibraryViewBody({required this.kind, super.key});
 
-  /// The kind of the top-level items shown.
   final MediaKind kind;
 
   @override
@@ -42,13 +39,10 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
   final _scroll = ScrollController();
   late final AppLifecycleListener _lifecycle;
 
-  /// Whether the library is on screen, not behind another tab or page.
   var _onScreen = false;
 
-  /// The items selected, all of one instance; null while not selecting.
   Set<ItemRef>? _selected;
 
-  /// Whether a change of the selection is being sent.
   var _sending = false;
 
   @override
@@ -62,9 +56,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     ref.listenManual(libraryProvider(widget.kind), (previous, next) {
       final view = next.view;
       if (view == null) return;
-      // Loaded, or cleared elsewhere; what is typed already matches.
       if (_text.text != view.filters.text) _text.text = view.filters.text;
-      // Another order or other items: from the top.
       final before = previous?.view;
       if (before != null && before != view && _scroll.hasClients) {
         _scroll.jumpTo(0);
@@ -75,14 +67,12 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Tickers are off behind another destination or page.
     final onScreen = TickerMode.valuesOf(context).enabled;
     if (onScreen && !_onScreen) _refreshIfOld();
     _onScreen = onScreen;
   }
 
   void _refreshIfOld() {
-    // Not during build, which must not set the state.
     scheduleMicrotask(() {
       if (mounted) unawaited(_controller.refreshIfOld());
     });
@@ -118,16 +108,11 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     );
   }
 
-  /// With several instances the screen is there as soon as the view is read:
-  /// the choice between them must stay while the one chosen is still loading,
-  /// and each says for itself how it is doing. A library of one instance has
-  /// nothing but its loading or its failure until it has items.
   static ViewState<LibraryState> _viewState(LibraryState state) {
     if (state.view == null || state.sources.isEmpty) return const ViewLoading();
     if (state.sources.length > 1) return ViewData(state);
     final source = state.sources.single;
     if (source.entries != null) return ViewData(state);
-    // A retry under way shows as loading.
     final failure = source.isLoading ? null : source.failure;
     return failure == null ? const ViewLoading() : ViewError(failure);
   }
@@ -135,20 +120,15 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
   Widget _content(LibraryState state, ListDetail? panes) {
     final view = state.view!;
     final strings = AppLocalizations.of(context);
-    // Fresh data being asked for again says so only here; saved data has its
-    // notice.
     final refreshing = state.shown.any(
       (source) => source.isLoading && source.fetchedAt == null,
     );
-    // What is no longer shown is no longer selected.
     final selected = _selected?.intersection({
       for (final entry in state.visible) entry.item.ref,
     });
     final column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // In the toolbar's place, so that the filters cannot hide what is
-        // selected.
         if (selected != null)
           _selectionBar(state, selected)
         else
@@ -163,7 +143,6 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
             onLayout: _controller.setLayout,
             onSelect: state.visible.isEmpty ? null : () => _select({}),
           ),
-        // Takes its height either way, so that nothing moves.
         SizedBox(
           height: 4,
           child: refreshing
@@ -173,19 +152,15 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
               : null,
         ),
         Expanded(
-          // A share of what the toolbar leaves, so that it cannot overflow.
           child: LayoutBuilder(
             builder: (context, constraints) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Above the items, not among them: in sight however far they
-                // are scrolled.
                 ConstrainedBox(
                   constraints: BoxConstraints(
                     maxHeight: constraints.maxHeight / 2,
                   ),
                   child: SingleChildScrollView(
-                    // The items are the screen's primary scroll view.
                     primary: false,
                     child: SearchProgress(
                       kind: widget.kind,
@@ -228,7 +203,6 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
         ),
       ],
     );
-    // Back leaves the selection before it leaves the screen.
     return ListBack(
       active: selected != null,
       onBack: () => _select(null),
@@ -245,7 +219,6 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
       for (final entry in state.visible)
         if (selected.contains(entry.item.ref)) entry.item,
     ];
-    // Nothing is changed on the strength of saved data.
     final stale =
         source != null && (source.fetchedAt != null || source.failure != null);
     final actionable = source != null && !stale && !_sending;
@@ -284,7 +257,6 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                 onSending: () {
                   if (mounted) setState(() => _sending = true);
                 },
-                // Kept where it failed, to be looked at and tried again.
                 onSent: (accepted) {
                   if (!mounted) return;
                   setState(() {
@@ -298,7 +270,6 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     );
   }
 
-  /// The choice between all instances and one.
   Widget _scopes(LibraryState state) {
     final strings = AppLocalizations.of(context);
     final scope = state.scopeId;
@@ -330,7 +301,6 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
   Widget _items(LibraryState state, Set<ItemRef>? selected, ListDetail? panes) {
     final entries = state.visible;
     if (entries.isEmpty) {
-      // Items there are, and the filters hide them all.
       if (state.total > 0) {
         final strings = AppLocalizations.of(context);
         return SliverFillRemaining(
@@ -345,8 +315,6 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
           ),
         );
       }
-      // Empty only if the servers just said so; otherwise the notices above
-      // tell what there is to know.
       if (state.shown.any(
         (source) =>
             source.entries == null ||
@@ -374,10 +342,8 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
       for (final source in state.shown)
         source.id: source.active.context.artwork,
     };
-    // Places by item, so that a tile keeps its poster when others come or go.
     Key keyOf(LibraryEntry entry) => ValueKey(entry.item.ref);
 
-    // The first one chosen decides the instance.
     final lockedTo = selected == null || selected.isEmpty
         ? null
         : selected.first.instanceId;
@@ -419,8 +385,6 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
       builder: (context, constraints) {
         final margin = screenMargin(constraints.crossAxisExtent);
         final available = constraints.crossAxisExtent - 2 * margin;
-        // Larger text needs wider posters, but two stay side by side: one
-        // alone would fill the screen.
         final scale = (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(
           1.0,
           1.5,
@@ -467,13 +431,11 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
   static PaneId _paneId(LibraryEntry entry) =>
       (instanceId: entry.instanceId, item: entry.item.ref);
 
-  /// Opens the item's screen, which its module owns.
   void _open(LibraryState state, LibraryEntry entry, ListDetail? panes) {
     final active = state.source(entry.instanceId)?.active;
     final library = active?.capability(CapabilityKind.library);
     if (library == null) return;
     String location;
-    // A module without detail screens yet throws; the page says so.
     try {
       location = library.detailRoute(entry.item.ref).location;
     } on UnimplementedError {

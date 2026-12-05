@@ -1,13 +1,8 @@
-// Sonarr's mapping of its queue. Paging and the rest of the read are the shared
-// Servarr client's. How the queue marks library items is in library_test.dart
-// and episode_test.dart.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
 
-// The recorded entries.
 const _unmatched = 371094;
 const _packFirst = 1759242772;
 const _packSecond = 97818252;
@@ -21,7 +16,6 @@ Future<Map<int, QueueItem>> _queue(Harness harness) async => {
     item.id: item,
 };
 
-/// The completed entry after [changes].
 Future<QueueItem> _entryWith(Map<String, Object?> changes) async {
   final harness = Harness();
   byId(harness.server.queue, _completed).addAll(changes);

@@ -4,18 +4,8 @@ import 'dart:typed_data';
 import 'package:core/core.dart';
 import 'package:platform_local_network/platform_local_network.dart';
 
-/// Resolves a host name, throwing [SocketException] when it cannot.
 typedef HostLookup = Future<List<InternetAddress>> Function(String host);
 
-/// [LocalNetworkPermission] for Android (research R6).
-///
-/// The permission applies from Android 17, with Wi-Fi or Ethernet connected,
-/// to a host whose name ends in `.local` or any of whose addresses is on the
-/// local network and not carried by a VPN. A name that cannot be resolved needs
-/// no permission, so that the connection reports the DNS failure.
-///
-/// Without the permission a connection typically times out, so call [status]
-/// after a timeout, before treating the host as unreachable or falling back.
 final class DeviceLocalNetworkPermission implements LocalNetworkPermission {
   DeviceLocalNetworkPermission({
     this._platform = const LocalNetworkPlatform(),
@@ -25,7 +15,6 @@ final class DeviceLocalNetworkPermission implements LocalNetworkPermission {
   final LocalNetworkPlatform _platform;
   final HostLookup _lookup;
 
-  /// [host] is a name or an address without a port; IPv6 may be in brackets.
   @override
   Future<LocalNetworkPermissionState> status(String host) async {
     final snapshot = await _platform.snapshot();
@@ -40,8 +29,6 @@ final class DeviceLocalNetworkPermission implements LocalNetworkPermission {
         : LocalNetworkPermissionState.denied;
   }
 
-  /// Answers [LocalNetworkPermissionState.denied] without a prompt in the
-  /// background, and when the system no longer shows one after refusals.
   @override
   Future<LocalNetworkPermissionState> request(String host) async {
     final current = await status(host);
@@ -60,13 +47,10 @@ final class DeviceLocalNetworkPermission implements LocalNetworkPermission {
     if (name.startsWith('[') && name.endsWith(']')) {
       name = name.substring(1, name.length - 1);
     }
-    // The zone of a link-local address does not change what it is. In a name,
-    // `%` is an escape and stays.
     if (name.contains(':')) name = name.split('%').first;
     if (name.endsWith('.')) name = name.substring(0, name.length - 1);
 
     final literal = InternetAddress.tryParse(name);
-    // Resolving such a name is itself local network traffic.
     if (literal == null && name.endsWith('.local')) return true;
 
     final List<InternetAddress> addresses;
@@ -81,7 +65,6 @@ final class DeviceLocalNetworkPermission implements LocalNetworkPermission {
     });
   }
 
-  /// The IPv4 address inside an IPv4-mapped IPv6 address, otherwise [bytes].
   static Uint8List _unmapped(Uint8List bytes) =>
       bytes.length == 16 && _samePrefix(bytes, _mappedIpv4, 96)
       ? bytes.sublist(12)
@@ -89,25 +72,21 @@ final class DeviceLocalNetworkPermission implements LocalNetworkPermission {
 
   static final _mappedIpv4 = InternetAddress('::ffff:0.0.0.0').rawAddress;
 
-  /// The ranges of Android's local network definition.
   static final _localRanges = [
     for (final (address, prefixLength) in const [
-      ('10.0.0.0', 8), // private
-      ('172.16.0.0', 12), // private
-      ('192.168.0.0', 16), // private
-      ('169.254.0.0', 16), // link-local
-      ('100.64.0.0', 10), // carrier-grade NAT
-      ('224.0.0.0', 4), // multicast
-      ('255.255.255.255', 32), // broadcast
-      ('fe80::', 10), // link-local
-      ('ff00::', 8), // multicast
+      ('10.0.0.0', 8),
+      ('172.16.0.0', 12),
+      ('192.168.0.0', 16),
+      ('169.254.0.0', 16),
+      ('100.64.0.0', 10),
+      ('224.0.0.0', 4),
+      ('255.255.255.255', 32),
+      ('fe80::', 10),
+      ('ff00::', 8),
     ])
       NetworkRoute(InternetAddress(address).rawAddress, prefixLength),
   ];
 
-  /// IPv6 has no private ranges in Android's definition: besides link-local and
-  /// multicast, what a local network routes more narrowly than by its default
-  /// route is local, whether directly connected or in a further subnet.
   static bool _isLocalAddress(Uint8List bytes, List<NetworkRoute> lanRoutes) =>
       _localRanges.any((range) => _covers(range, bytes)) ||
       bytes.length == 16 &&
@@ -115,7 +94,6 @@ final class DeviceLocalNetworkPermission implements LocalNetworkPermission {
             (route) => route.prefixLength > 0 && _covers(route, bytes),
           );
 
-  /// The most specific VPN route decides, as it does for the system.
   static bool _viaVpn(Uint8List bytes, List<NetworkRoute> vpnRoutes) {
     NetworkRoute? best;
     for (final route in vpnRoutes) {
@@ -131,7 +109,6 @@ final class DeviceLocalNetworkPermission implements LocalNetworkPermission {
       route.address.length == bytes.length &&
       _samePrefix(bytes, route.address, route.prefixLength);
 
-  /// Whether the first [bits] bits of two addresses of one family are equal.
   static bool _samePrefix(Uint8List a, Uint8List b, int bits) {
     for (var i = 0; i * 8 < bits; i++) {
       final left = bits - i * 8;

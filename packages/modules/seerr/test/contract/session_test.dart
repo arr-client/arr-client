@@ -1,8 +1,3 @@
-// The module inside the core's InstanceSession (T028), against a server on the
-// loopback interface that answers as the servers were recorded to: what is
-// really sent, how the cookies come back over HTTP, and when an instance is
-// latched.
-
 import 'dart:convert';
 import 'dart:io';
 
@@ -29,7 +24,6 @@ typedef _Received = ({
   String body,
 });
 
-/// A Seerr with one account and one API key.
 class _Server {
   _Server._(this._server, {required this.csrf});
 
@@ -134,7 +128,6 @@ class _Server {
       ('GET', '/api/v1/auth/me') => (200, fixture('auth_me_member')),
       ('GET', '/api/v1/search') => (200, fixture('search')),
       ('POST', '/api/v1/request') => (201, fixture('request_created_movie')),
-      // Someone else's request.
       ('DELETE', '/api/v1/request/9') => (401, fixture('delete_refused')),
       ('POST', '/api/v1/request/9/approve') => (403, noPermission),
       _ => (404, '{"message":"not found"}'),
@@ -142,7 +135,6 @@ class _Server {
   }
 }
 
-/// Checks the login too, which the session sends past the context's client.
 class _CheckedHandler implements SessionHandler {
   _CheckedHandler(this._inner);
 
@@ -186,7 +178,6 @@ class _NoPermissionNeeded implements LocalNetworkPermission {
   Future<LocalNetworkPermissionState> request(String host) => status(host);
 }
 
-/// A saved instance of [server] and the module working in its session.
 class _Setup {
   _Setup._(
     this.module,
@@ -280,7 +271,6 @@ void main() {
           expect(write.path, '/api/v1/request');
           final cookies = cookiesOf(write.headers['cookie']);
           expect(cookies['connect.sid'], 'zqSession1');
-          // Returned over HTTP although marked Secure.
           expect(cookies['_csrf'], csrf ? csrfSecret : isNull);
           expect(write.headers['x-xsrf-token'], csrf ? csrfToken : isNull);
           expect(write.headers, isNot(contains('x-api-key')));
@@ -363,7 +353,6 @@ void main() {
     expect(failureOf(await setup.probe()), isA<AuthFailed>());
   });
 
-  // Seerr refuses reserved characters in a query value with 400.
   test('percent-encodes a search term completely', () async {
     final setup = await _Setup.start(
       authKind: AuthKind.apiKey,

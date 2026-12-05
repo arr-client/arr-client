@@ -1,18 +1,3 @@
-/// Enforces the dependency rule of specs/001-arr-companion-app/plan.md:
-///
-///     app -> modules, core, ui, platform_local_network
-///     module -> core, ui, servarr (Servarr family only)
-///     servarr -> core
-///     ui -> core
-///     core, platform_local_network, workspace root -> none of ours
-///
-/// Both what each pubspec.yaml declares and what its Dart files import are
-/// checked: a pub workspace shares one package configuration, so an undeclared
-/// import of another workspace package still compiles. What could hide such an
-/// import from the check is rejected too: a symlink under apps/ or packages/,
-/// an import of a file the check does not read, and a file that does not parse.
-///
-/// Run from the repository root: `dart run tool/check_dependencies.dart`
 library;
 
 import 'dart:io';
@@ -34,7 +19,6 @@ enum _Role { workspace, app, core, ui, servarr, platform, module }
 class _Package {
   _Package(this.path, this.name, this.role, this.pubspec);
 
-  /// Relative to the repository root, empty for the root itself.
   final String path;
   final String name;
   final _Role role;
@@ -72,7 +56,6 @@ _Role? _roleOf(String path) {
   };
 }
 
-/// Returns one message per violation found in the repository at [root].
 List<String> checkDependencies(Directory root) {
   final errors = <String>[];
   final rootUri = root.absolute.uri.normalizePath();
@@ -100,8 +83,6 @@ List<String> checkDependencies(Directory root) {
     }
   }
 
-  // A package left out of the workspace list would otherwise go unchecked, and
-  // a link can bring another package's files in under an allowed path.
   for (final top in ['apps', 'packages']) {
     final directory = Directory.fromUri(rootUri.resolve('$top/'));
     for (final entity in _entries(directory)) {
@@ -147,7 +128,6 @@ List<String> checkDependencies(Directory root) {
       }
     }
 
-    // The root package owns only what lies outside the member directories.
     final outside = package.role == _Role.workspace
         ? [base.resolve('apps/'), base.resolve('packages/')]
         : const <Uri>[];
@@ -169,7 +149,6 @@ List<String> checkDependencies(Directory root) {
         }
         if (uri.scheme == 'dart') continue;
 
-        // The file the directive names, and the package that must hold it.
         final Uri owner;
         final Uri imported;
         if (uri.scheme == 'package') {
@@ -188,7 +167,6 @@ List<String> checkDependencies(Directory root) {
             ],
           );
         } else {
-          // A relative path can reach another package without naming it.
           final resolved = uri.hasScheme ? null : file.uri.resolveUri(uri);
           if (resolved == null ||
               !'$resolved'.startsWith('$base') ||
@@ -215,9 +193,6 @@ YamlMap? _readPubspec(Uri uri) {
   return yaml is YamlMap ? yaml : null;
 }
 
-/// Files and links under [directory], without what is in hidden directories,
-/// in the directories whose paths are in [skip] or in a package's build output.
-/// Links are not followed.
 Iterable<FileSystemEntity> _entries(
   Directory directory, {
   Set<String> skip = const {},
@@ -236,17 +211,12 @@ Iterable<FileSystemEntity> _entries(
   }
 }
 
-/// Whether the directory [name] inside [parent] is left unread. Only the
-/// `build` directory beside a pubspec.yaml is output; elsewhere it is source.
 bool _isSkipped(Uri parent, String name) =>
     name.startsWith('.') ||
     (name == 'build' &&
         File.fromUri(parent.resolve('pubspec.yaml')).existsSync());
 
-/// Whether [file], inside the package at [base], is one the check reads: a Dart
-/// file outside every skipped directory.
 bool _isRead(Uri base, Uri file) {
-  // The last segment of a directory URI is empty.
   final segments = file.pathSegments
       .skip(base.pathSegments.length - 1)
       .toList();
@@ -264,11 +234,6 @@ String _relative(Uri root, Uri uri) {
   return path.endsWith('/') ? path.substring(0, path.length - 1) : path;
 }
 
-/// The URIs named by the `import`, `export` and `part` directives of [source],
-/// including every branch of a conditional import, with string escapes decoded.
-///
-/// `parsed` is false when [source] has syntax errors or a URI is not a plain
-/// string, so that a directive may be missing from `uris`.
 ({List<String> uris, bool parsed}) readDirectives(String source) {
   final result = parseString(content: source, throwIfDiagnostics: false);
   final literals = <StringLiteral>[

@@ -4,10 +4,7 @@ import '../json_reading.dart';
 import '../records/disk_space_record.dart';
 import '../servarr_client.dart';
 
-/// The health and disk space of a service of the Servarr family.
 final class ServarrHealth implements HealthProvider {
-  /// The health of one service. [providesDiskSpace] is false for a service
-  /// that reports health only, such as Prowlarr.
   ServarrHealth(this._client, {this.providesDiskSpace = true});
 
   final ServarrClient _client;

@@ -1,6 +1,3 @@
-// The history of one movie against recorded answers (spec story 2). The overall
-// history and the history actions are not covered here.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 

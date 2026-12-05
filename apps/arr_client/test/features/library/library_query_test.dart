@@ -1,4 +1,3 @@
-/// Ordering and filtering the library (spec story 2, scenario 2).
 library;
 
 import 'package:arr_client/features/library/library_entry.dart';

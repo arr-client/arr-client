@@ -1,4 +1,3 @@
-/// Files made to break the reader or to keep it busy.
 library;
 
 import 'package:core/core.dart';
@@ -10,11 +9,8 @@ import 'support.dart';
 void main() {
   group('an address that cannot be parsed refuses the file', () {
     for (final url in [
-      // A port too large for an integer throws while parsing, or only when it
-      // is read.
       'http://a:123456789012345678901234',
       'https://:99999999999999999999',
-      // A RangeError.
       'https://[v1.é  ]',
       'http://[',
       'http://a:70000',
@@ -35,7 +31,6 @@ void main() {
   });
 
   group('numbering names', () {
-    /// That [names] are all different, ignoring case, and short enough.
     void expectUnique(List<String> names) {
       expect({
         for (final name in names) name.toLowerCase(),
@@ -43,7 +38,6 @@ void main() {
       expect(names.every((name) => name.runes.length <= 40), isTrue);
     }
 
-    // Takes minutes if each name tries the numbers one by one from the start.
     for (final shared in [32, 35, 36]) {
       test('of many that share $shared characters does not take long', () {
         final records = [

@@ -1,6 +1,3 @@
-/// What the list of services says about one of them (spec story 1): how it was
-/// last reached, a rejected sign-in, a server version that is blocked or newer
-/// than tested, and what the user can do about it.
 library;
 
 import 'dart:async';
@@ -16,8 +13,6 @@ import '../../../app/providers.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import '../../onboarding/failure_text.dart';
 
-/// The status of [instance], an enabled one of the active profile with the
-/// module [module].
 class InstanceStatus extends ConsumerStatefulWidget {
   const InstanceStatus({
     required this.instance,
@@ -33,7 +28,6 @@ class InstanceStatus extends ConsumerStatefulWidget {
 }
 
 class _InstanceStatusState extends ConsumerState<InstanceStatus> {
-  /// The latch is being lifted.
   var _retrying = false;
 
   Instance get _instance => widget.instance;
@@ -43,19 +37,15 @@ class _InstanceStatusState extends ConsumerState<InstanceStatus> {
       (_instance.authKind == AuthKind.userPassword ||
           _instance.authKind == AuthKind.mediaServerAccount);
 
-  /// Has a latched instance try once more; the prober does so when it sees the
-  /// latch gone.
   Future<void> _retryAuth() async {
     if (_retrying) return;
     setState(() => _retrying = true);
-    // Taken now: the row may be gone by the time this fails.
     final services = ref.read(appServicesProvider);
     final messenger = ScaffoldMessenger.of(context);
     final failed = AppLocalizations.of(context).changeFailed;
     try {
       await services.profiles.retryAuth(_instance.id);
     } catch (error) {
-      // The type only: the text of an error may quote an address or a secret.
       services.log.log(
         LogLevel.warning,
         'A sign-in could not be retried (${error.runtimeType})',
@@ -72,15 +62,12 @@ class _InstanceStatusState extends ConsumerState<InstanceStatus> {
 
   @override
   Widget build(BuildContext context) {
-    // Null until the registry has the instance.
     final connection = ref.watch(
       scopeProvider.select(
         (scope) => scope?.instance(_instance.id)?.connection,
       ),
     );
     final newer = _instance.lastProbe?.newerThanTested ?? false;
-    // Not of a version that the address has since been changed from, nor of one
-    // that has since been found too old.
     final version = _instance.unsupportedVersion == null
         ? _instance.detectedVersion
         : null;
@@ -103,8 +90,6 @@ class _InstanceStatusState extends ConsumerState<InstanceStatus> {
   Widget _latched(BuildContext context, InstanceConnection? connection) {
     final strings = AppLocalizations.of(context);
     final apiKey = _instance.authKind == AuthKind.apiKey;
-    // What may have caused it, if not the credentials: known only from a check
-    // since the app started.
     final hint = switch (connection) {
       ConnectionOffline(failure: AuthFailed(:final hint)) => hint,
       _ => null,
@@ -160,7 +145,6 @@ class _InstanceStatusState extends ConsumerState<InstanceStatus> {
         icon: Icons.sync,
         title: strings.testRunning,
       ),
-      // The block says it all.
       ConnectionOnline() ||
       ConnectionUnknown() ||
       null when blocked != null => null,
@@ -179,7 +163,6 @@ class _InstanceStatusState extends ConsumerState<InstanceStatus> {
       ConnectionOffline(:final failure) => _offline(
         context,
         failure,
-        // The block has the button already.
         retry: blocked == null ? retry : null,
       ),
       ConnectionUnknown() || null => _Line(
@@ -205,8 +188,6 @@ class _InstanceStatusState extends ConsumerState<InstanceStatus> {
     );
     final isCertificate =
         failure is CertificateUntrusted || failure is CertificateChanged;
-    // Where a sign-in may have been sent, the next one waits. Whether one was
-    // is not known: one sent and not answered is Unreachable too.
     final held =
         _signsIn &&
         !isCertificate &&
@@ -219,7 +200,6 @@ class _InstanceStatusState extends ConsumerState<InstanceStatus> {
       title: text.title,
       message: [text.message, if (held) strings.statusSignInWait].join('\n'),
       actions: [
-        // The form reviews the certificate once it has tested the address.
         if (isCertificate)
           TextButton(
             onPressed: () =>
@@ -232,8 +212,6 @@ class _InstanceStatusState extends ConsumerState<InstanceStatus> {
   }
 }
 
-/// One thing to say: an icon, so that it does not rest on colour, text and what
-/// can be done.
 class _Line extends StatelessWidget {
   const _Line({
     required this.icon,

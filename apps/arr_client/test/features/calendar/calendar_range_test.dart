@@ -1,5 +1,3 @@
-/// Which days a month and a week show, and the numbers of a day. In zones east
-/// and west of UTC, where a day is not what 24 hours from UTC midnight gives.
 @TestOn('linux || mac-os')
 library;
 
@@ -14,8 +12,6 @@ import 'device_zone.dart';
 const _sunday = 0;
 const _monday = 1;
 
-/// The dates, as (year, month, day), of the days from up to, but not including,
-/// to, counted as dates.
 List<(int, int, int)> _dates(({DateTime from, DateTime to}) range) {
   final days = <(int, int, int)>[];
   for (var d = range.from; d.isBefore(range.to);) {
@@ -38,8 +34,6 @@ void main() {
 
   group('the grid of a month', () {
     for (final (name, month, first, from, to, length) in [
-      // A month of 30 days that starts on a Sunday: a first row without days of
-      // the month before.
       (
         'starting on the first day',
         DateTime(2026, 11),
@@ -48,7 +42,6 @@ void main() {
         DateTime(2026, 12, 6),
         35,
       ),
-      // The same month where the week starts on Monday.
       (
         'starting a day after the first',
         DateTime(2026, 11),
@@ -57,7 +50,6 @@ void main() {
         DateTime(2026, 12, 7),
         42,
       ),
-      // 28 days from a Monday to a Sunday: exactly four weeks.
       (
         'of 28 days in four weeks',
         DateTime(2027, 2),
@@ -82,7 +74,6 @@ void main() {
         DateTime(2026, 5, 3),
         35,
       ),
-      // 31 days that run into a sixth week.
       (
         'of 31 days in six weeks',
         DateTime(2026, 8),
@@ -109,8 +100,6 @@ void main() {
       });
     }
 
-    // Local midnights counted as dates, where the clocks change within the
-    // month and where the zone is a day away from UTC.
     for (final zone in [
       'America/New_York',
       'Pacific/Auckland',
@@ -131,16 +120,12 @@ void main() {
           expect(range.to.hour, 0, reason: '$month');
           expect(range.from.weekday, DateTime.sunday);
           expect(range.to.weekday, DateTime.sunday);
-          // A change of the clocks makes a week 167 or 169 hours.
           expect(_dates(range).length % 7, 0);
         }
       });
     }
   });
 
-  // The integration test asks the server for these windows, worked out there
-  // with the same function: here they are given as dates, so that a fault in
-  // it cannot make both agree. The server's request adds a day either side.
   group('the window asked of the server for December 2026', () {
     test('with weeks that start on Sunday', () {
       final range = monthGridRange(DateTime(2026, 12), _sunday);
@@ -166,7 +151,6 @@ void main() {
       final monday = weekRange(DateTime(2026, 11, 26), _monday);
       expect(monday.from, DateTime(2026, 11, 23));
       expect(monday.to, DateTime(2026, 11, 30));
-      // The first day itself, and the last.
       expect(
         weekRange(DateTime(2026, 11, 22), _sunday).from,
         DateTime(2026, 11, 22),
@@ -179,7 +163,6 @@ void main() {
 
     test('are seven dates over a change of the clocks', () {
       setDeviceZone('America/New_York');
-      // The clocks go back on 1 November 2026.
       final week = weekRange(DateTime(2026, 11, 1), _sunday);
       expect(week.from, DateTime(2026, 11));
       expect(week.to, DateTime(2026, 11, 8));
@@ -188,7 +171,6 @@ void main() {
       expect(before.to.difference(before.from).inHours, 168);
       expect(week.to.difference(week.from).inHours, 169);
       expect(_dates(before), hasLength(7));
-      // And forwards, in March.
       final spring = weekRange(DateTime(2026, 3, 8), _sunday);
       expect(spring.to.difference(spring.from).inHours, 167);
       expect(_dates(spring), hasLength(7));

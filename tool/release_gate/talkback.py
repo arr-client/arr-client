@@ -23,11 +23,10 @@ PREFERENCES = (
     "/data/user_de/0/com.google.android.marvin.talkback/shared_prefs/"
     "com.google.android.marvin.talkback_preferences.xml"
 )
-TOUCHSCREEN = "/dev/input/event2"  # virtio_input_multi_touch_1: the first display
+TOUCHSCREEN = "/dev/input/event2"
 
 
 def gesture(device, points):
-    """One finger through `points`, each a fraction of the screen's width and height."""
     events = ["3 47 0", "3 57 1", "1 330 1"]
     for x, y in points:
         events += [f"3 53 {int(x * 32767)}", f"3 54 {int(y * 32767)}", "3 58 512", "0 0 0"]
@@ -40,14 +39,12 @@ def swipe_right(device):
 
 
 def spoken(device):
-    """What TalkBack composed for the items that took its focus since the log was cleared."""
     log = device.shell("logcat -d -v raw")
     said = re.findall(r"TYPE_VIEW_ACCESSIBILITY_FOCUSED:\s+ttsOutput=(.*?)\s+queueMode=", log, re.DOTALL)
     return [text.strip() for text in said if text.strip()]
 
 
 def read(device, count):
-    """One line per swipe, until the screen's items come round again."""
     lines = []
     first = ""
     silent = 0
@@ -61,8 +58,6 @@ def read(device, count):
             time.sleep(0.5)
             said = spoken(device)
         text = " | ".join(s.replace("\n", " ~ ") for s in said)
-        # Going round, TalkBack stops for one swipe and then starts again from the top. A title may
-        # well come twice on a screen, so only a repeat after such a stop ends the reading.
         silent = 0 if text else silent + 1
         stopped = stopped or not text
         if silent == 3 or (stopped and text and text == first):
@@ -85,7 +80,6 @@ def enable(device):
         raise SystemExit("adb is not root (`adb root`): TalkBack's log cannot be turned on")
     device.shell('settings put secure enabled_accessibility_services ""')
     device.shell("am force-stop com.google.android.marvin.talkback")
-    # TalkBack writes its preferences at its first start; before that there is nothing to edit.
     logging = "map" in device.shell(f"cat {PREFERENCES}", check=False)
     if logging:
         if "pref_log_level" not in device.shell(f"cat {PREFERENCES}"):

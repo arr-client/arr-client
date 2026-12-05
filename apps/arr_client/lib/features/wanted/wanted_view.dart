@@ -12,9 +12,6 @@ import 'wanted_controller.dart';
 import 'wanted_search.dart';
 import 'wanted_tile.dart';
 
-/// One wanted list: a part for each service, in the user's order, each in its
-/// server's own order. The orders differ (movies by title, episodes latest
-/// aired first) and the lists arrive a page at a time, so they are not mixed.
 class WantedView extends ConsumerStatefulWidget {
   const WantedView({required this.kind, super.key});
 
@@ -26,17 +23,13 @@ class WantedView extends ConsumerStatefulWidget {
 
 class _WantedViewState extends ConsumerState<WantedView>
     with AutomaticKeepAliveClientMixin {
-  /// Null while not selecting.
   Set<ItemRef>? _selected;
 
-  // So that the pages read and the selection last while the other tab shows.
   @override
   bool get wantKeepAlive => true;
 
   TabController? _tabs;
 
-  /// Whether this is the tab on screen. The other one stays alive, and must
-  /// then leave Back alone.
   bool get _shown => _tabs?.index == widget.kind.index;
 
   @override
@@ -95,7 +88,6 @@ class _WantedViewState extends ConsumerState<WantedView>
       );
     }
 
-    // What each instance can be asked to search for, of what is listed.
     final batches = <SearchBatch>[
       for (final list in lists)
         if (scope?.instance(list.instanceId) case final instance?)
@@ -108,7 +100,6 @@ class _WantedViewState extends ConsumerState<WantedView>
       for (final batch in batches)
         for (final item in batch.items) item.ref,
     };
-    // What is no longer listed is no longer selected.
     final selected = offered.isEmpty ? null : _selected?.intersection(offered);
     final chosen = <SearchBatch>[
       for (final (:instance, :items) in batches)
@@ -246,11 +237,9 @@ class _WantedViewState extends ConsumerState<WantedView>
       }
     }
 
-    // Back leaves the selection before it leaves the screen.
     return PopScope(
       canPop: selected == null || !_shown,
       onPopInvokedWithResult: (didPop, _) {
-        // Every tab alive is told of a Back that did not pop.
         if (!didPop && _shown) _select(null);
       },
       child: RefreshIndicator(
@@ -276,13 +265,11 @@ class _SelectionBar extends StatelessWidget {
     required this.onSearch,
   });
 
-  /// How many are selected; null while not selecting.
   final int? count;
 
   final VoidCallback onSelect;
   final VoidCallback onCancel;
 
-  /// Null while the selection cannot be searched for.
   final VoidCallback? onSearch;
 
   @override
@@ -321,7 +308,6 @@ class _SelectionBar extends StatelessWidget {
   }
 }
 
-/// The name of a service above its items, with the search for all of them.
 class _ServiceHeader extends StatelessWidget {
   const _ServiceHeader({
     required this.name,
@@ -339,7 +325,6 @@ class _ServiceHeader extends StatelessWidget {
     final margin = screenMargin(MediaQuery.sizeOf(context).width);
     return Padding(
       padding: EdgeInsets.fromLTRB(margin, 16, margin, 4),
-      // The button goes below the name where there is no room beside it.
       child: SizedBox(
         width: double.infinity,
         child: Wrap(
@@ -366,7 +351,6 @@ class _ServiceHeader extends StatelessWidget {
   }
 }
 
-/// That a service gave nothing, and why.
 class _Failed extends StatelessWidget {
   const _Failed({
     required this.name,

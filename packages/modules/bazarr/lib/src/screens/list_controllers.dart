@@ -1,4 +1,3 @@
-/// The server-paged lists of the subtitle screen: wanted, history and titles.
 library;
 
 import 'dart:async';
@@ -10,14 +9,10 @@ import 'package:ui/ui.dart';
 
 import 'bazarr_source.dart';
 
-/// One kind of list of an instance: of movies, or of episodes. The titles of
-/// [SubtitleMediaType.episode] are the series.
 typedef ListKey = ({BazarrSource source, SubtitleMediaType type});
 
-/// The pages read of a list.
 @immutable
 final class Pages<T> {
-  /// Creates [Pages].
   const Pages({
     required this.items,
     required this.pages,
@@ -26,19 +21,14 @@ final class Pages<T> {
     this.moreFailure,
   });
 
-  /// In the server's order.
   final List<T> items;
 
-  /// How many pages [items] are.
   final int pages;
 
-  /// Whether the server has more.
   final bool hasMore;
 
-  /// Whether the next page is being read.
   final bool loadingMore;
 
-  /// Why the next page could not be read.
   final ServiceFailure? moreFailure;
 
   Pages<T> _with({bool loadingMore = false, ServiceFailure? moreFailure}) =>
@@ -51,27 +41,20 @@ final class Pages<T> {
       );
 }
 
-/// Reads a list a page at a time, as the user asks for more. What was read
-/// stays, with its age, while it is read again and if that fails.
 abstract class PagedController<T> extends Notifier<ViewState<Pages<T>>> {
   DateTime _fetchedAt = DateTime.now();
   var _reads = 0;
 
-  /// Asks for page [number], from 1.
   ServiceResult<ResultPage<T>> fetch(int number);
 
-  /// What makes an item the same one, as a list can change between pages,
-  /// which then repeat items. Null keeps every item.
   Object? identify(T item) => null;
 
   @override
   ViewState<Pages<T>> build() {
-    // Not at once: there is no state to change until this returns.
     unawaited(Future.microtask(() => _read(1)));
     return const ViewLoading();
   }
 
-  /// Reads again the pages already read.
   Future<void> reload() {
     var upTo = 1;
     switch (state) {
@@ -114,7 +97,6 @@ abstract class PagedController<T> extends Notifier<ViewState<Pages<T>>> {
     state = ViewData(read);
   }
 
-  /// Reads the next page.
   Future<void> loadMore() async {
     final current = state;
     if (current is! ViewData<Pages<T>> || current.staleness != null) return;
@@ -140,24 +122,19 @@ abstract class PagedController<T> extends Notifier<ViewState<Pages<T>>> {
     return Pages(
       items: List.unmodifiable([...read.items, ...fresh]),
       pages: read.pages + 1,
-      // A page with nothing new ends the reading whatever the server says.
       hasMore: page.hasMore && fresh.isNotEmpty,
     );
   }
 }
 
-/// What lacks subtitles.
 final wantedProvider = NotifierProvider.autoDispose
     .family<WantedController, ViewState<Pages<SubtitleWant>>, ListKey>(
       WantedController.new,
     );
 
-/// Reads the wanted list.
 final class WantedController extends PagedController<SubtitleWant> {
-  /// For [key].
   WantedController(this.key);
 
-  /// Which list.
   final ListKey key;
 
   @override
@@ -169,18 +146,14 @@ final class WantedController extends PagedController<SubtitleWant> {
   Object identify(SubtitleWant item) => item.media;
 }
 
-/// What the server did, newest first.
 final historyProvider = NotifierProvider.autoDispose
     .family<HistoryController, ViewState<Pages<SubtitleHistoryEvent>>, ListKey>(
       HistoryController.new,
     );
 
-/// Reads the history.
 final class HistoryController extends PagedController<SubtitleHistoryEvent> {
-  /// For [key].
   HistoryController(this.key);
 
-  /// Which list.
   final ListKey key;
 
   @override
@@ -189,18 +162,14 @@ final class HistoryController extends PagedController<SubtitleHistoryEvent> {
       .guard(() => key.source.provider.history(key.type, page: number));
 }
 
-/// The movies or series known to the server.
 final titlesProvider = NotifierProvider.autoDispose
     .family<TitlesController, ViewState<Pages<SubtitleTitle>>, ListKey>(
       TitlesController.new,
     );
 
-/// Reads the movies or series.
 final class TitlesController extends PagedController<SubtitleTitle> {
-  /// For [key].
   TitlesController(this.key);
 
-  /// Which list.
   final ListKey key;
 
   @override

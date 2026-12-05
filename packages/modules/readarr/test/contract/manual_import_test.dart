@@ -1,19 +1,3 @@
-// Manual import of books: files are matched to an author, a book and one of its
-// editions, and there is no language correction (story 8, scenario 4).
-//
-// `activity_manualimport` is what Readarr said of a download it could match to
-// nothing. `activity_manualimport_reprocess` is its answer for the same file
-// once author 1 and book 29 were chosen. `activity_manualimport_matched` is a
-// download it matched by itself.
-//
-// What the module sends, as the web UI does:
-//   reprocess  POST manualimport [{id, path, authorId, bookId,
-//              foreignEditionId?, quality, downloadId, ...}]
-//   import     POST command {name: ManualImport, importMode, files: [{path,
-//              authorId, bookId, foreignEditionId, quality, downloadId, ...}]}
-// The server chooses the edition of a book: it is sent back only for the book
-// it was given for.
-
 import 'dart:convert';
 
 import 'package:core/core.dart';
@@ -24,7 +8,6 @@ import 'support.dart';
 final _downloadId =
     records('activity_manualimport').single['downloadId']! as String;
 
-/// The edition the server chose for book 29.
 final _editionId =
     records('activity_manualimport_reprocess').single['foreignEditionId']!
         as String;
@@ -41,7 +24,6 @@ QueueItem _item([String? downloadId]) => QueueItem(
   downloadId: downloadId,
 );
 
-/// [candidate] as the user corrected it.
 ManualImportCandidate _corrected(
   ManualImportCandidate candidate, {
   ItemRef? author,
@@ -61,7 +43,6 @@ ManualImportCandidate _corrected(
 Future<ManualImportCandidate> _candidate(Harness harness) async =>
     (await ok(harness.queue.importCandidates(_item(_downloadId)))).single;
 
-/// The candidate after the server took the chosen author and book.
 Future<ManualImportCandidate> _reprocessed(Harness harness) async {
   final candidate = await _candidate(harness);
   final answer = await ok(harness.queue.reprocess([_corrected(candidate)]));
@@ -185,7 +166,6 @@ void main() {
       expect(_sentCandidate(harness)['foreignEditionId'], _editionId);
     });
 
-    // An edition of the book chosen before is not one of this book.
     test('drops the edition when another book is chosen', () async {
       final harness = Harness();
       final candidate = await _reprocessed(harness);
@@ -197,8 +177,6 @@ void main() {
       expect(sent['foreignEditionId'], isNull);
     });
 
-    // The server leaves out what it has no value for, so the record would
-    // otherwise keep the edition of the book chosen before.
     test('keeps no edition of the book before where none is given', () async {
       final harness = Harness();
       final candidate = await _reprocessed(harness);
@@ -224,7 +202,6 @@ void main() {
       expect(harness.server.requests, isEmpty);
     });
 
-    // Readarr may add to its answer the files the chosen book already has.
     test('leaves out the files it adds of the book', () async {
       final harness = Harness();
       final reprocessed = records('activity_manualimport_reprocess').single;
@@ -282,7 +259,6 @@ void main() {
       final body = sentBody(write)! as Map<String, Object?>;
       expect(body['name'], 'ManualImport');
       expect(body['importMode'], 'auto');
-      // Never on its own: it deletes the files the book has.
       expect(body['replaceExistingFiles'], isNot(true));
       final file = _sentFiles(harness).single;
       expect(file['path'], candidate.path);
@@ -329,7 +305,6 @@ void main() {
       );
     });
 
-    // The book is monitored for one edition only.
     test('of two editions of one book is refused, nothing written', () async {
       final harness = Harness();
       final candidate = await _reprocessed(harness);
@@ -375,7 +350,6 @@ void main() {
           return _corrected(c, bookId: null);
         },
       ),
-      // Only the server can choose the edition: it takes a reprocessing.
       (
         'without an edition of its book',
         (ManualImportCandidate c) {

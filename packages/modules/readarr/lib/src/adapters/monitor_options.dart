@@ -2,8 +2,6 @@ import 'package:core/core.dart';
 
 import '../l10n/generated/readarr_localizations.dart';
 
-/// What Readarr's own web UI offers to monitor, for an author being added
-/// (`addOptions.monitor`) and for one the server has (`bookshelf`).
 final readarrMonitorOptions = List<MonitorOption>.unmodifiable([
   _option('all', (strings) => strings.monitorAll),
   _option('future', (strings) => strings.monitorFuture),

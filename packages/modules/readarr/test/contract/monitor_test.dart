@@ -1,9 +1,3 @@
-// Monitoring of authors and books, and applying a monitoring option (story 8,
-// as story 5; research R13 for the author).
-//
-// The options are `MonitorTypes` as the web UI offers them, applied by
-// `POST bookshelf`, which is Readarr's name for it and not the fork's.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -58,7 +52,6 @@ void main() {
       });
     }
 
-    // What the server says of an id it has no book for.
     test('a book that is gone is not found and leaves the cache', () async {
       final harness = Harness();
       await ok(harness.library.children(authorRef(1)));
@@ -103,7 +96,6 @@ void main() {
   });
 
   group('monitoring option', () {
-    // What the server says of an id it has no author for.
     test('of an author that is gone is not found', () async {
       final harness = Harness();
       await ok(harness.library.list());
@@ -156,7 +148,6 @@ void main() {
 
     for (final MapEntry(key: cause, value: (answer, expected))
         in writeFailures.entries) {
-      // A server error is how a missing author reads too.
       if (expected == ServerError) continue;
       test('$cause is reported and sent once', () async {
         final harness = Harness()..server.writeAnswer = answer;

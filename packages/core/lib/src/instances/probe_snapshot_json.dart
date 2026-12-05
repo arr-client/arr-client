@@ -1,4 +1,3 @@
-/// The `lastProbe` column. Reading ignores unknown names.
 library;
 
 import 'dart:convert';
@@ -7,7 +6,6 @@ import '../models/service_permission.dart';
 import '../module/capability_kind.dart';
 import 'probe_snapshot.dart';
 
-/// Writes the column.
 String encodeProbeSnapshot(ProbeSnapshot probe) => jsonEncode({
   'product': probe.product,
   'version': probe.version,
@@ -16,13 +14,11 @@ String encodeProbeSnapshot(ProbeSnapshot probe) => jsonEncode({
   'newerThanTested': probe.newerThanTested,
 });
 
-/// Reads the column. Null if it is not a probe.
 ProbeSnapshot? decodeProbeSnapshot(String text) {
   final Object? stored;
   try {
     stored = jsonDecode(text);
   } on FormatException {
-    // Not a probe either; the next one replaces it.
     return null;
   }
   if (stored case <String, Object?>{

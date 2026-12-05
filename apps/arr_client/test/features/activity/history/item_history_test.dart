@@ -8,15 +8,12 @@ import 'package:ui/testing/accessibility.dart';
 
 import '../../../app/support.dart';
 
-/// The episodes of a series, as saved and as the server has them.
 class FakeEpisodes implements LibraryProvider {
   var saved = <Episode>[];
   var onServer = <Episode>[];
 
-  /// Fails the read from the server while set.
   ServiceFailure? failure;
 
-  /// How often the server was asked.
   var reads = 0;
 
   @override
@@ -38,21 +35,15 @@ class FakeEpisodes implements LibraryProvider {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// A history that answers by page and records what it was asked.
 class FakeHistory implements HistoryProvider {
-  /// The events of each page, from 1.
   var pages = <List<HistoryEvent>>[[]];
 
-  /// Fails every read while set.
   ServiceFailure? failure;
 
-  /// Holds back every read while set.
   Completer<void>? gate;
 
-  /// What was asked.
   final reads = <(MediaTarget?, int)>[];
 
-  /// What was marked as failed.
   final marked = <int>[];
 
   @override
@@ -68,7 +59,6 @@ class FakeHistory implements HistoryProvider {
     bool withEpisodes = false,
   }) async {
     reads.add((target, page));
-    // As things were when asked.
     final failure = this.failure;
     final pages = this.pages;
     await gate?.future;
@@ -123,7 +113,6 @@ HistoryEvent event(
   details: details,
 );
 
-/// Lets transitions and answers finish, also while a progress bar moves.
 Future<void> step(WidgetTester tester) async {
   await tester.pump();
   for (var i = 0; i < 10; i++) {
@@ -162,7 +151,6 @@ void main() {
         .navigator
         .openHistory((item ?? movie)())
         .ignore();
-    // Not pumpAndSettle, which would not end while a progress bar moves.
     await step(tester);
   }
 
@@ -231,8 +219,6 @@ void main() {
         .openHistory(ref(MediaKind.series, 3))
         .ignore();
 
-    /// A season pack and a special: the server records an event for each
-    /// episode.
     Future<void> arrange(
       WidgetTester tester, {
       required void Function() episodes,
@@ -293,7 +279,6 @@ void main() {
         find.text('Tuesday, December 1, 2026 · Season 31, episode 136'),
         findsOneWidget,
       );
-      // A standard series has no use for the number.
       expect(find.text('Season 1, episode 5'), findsOneWidget);
       await app.stop(tester);
     });

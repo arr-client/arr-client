@@ -1,11 +1,3 @@
-// The movie screen at the largest text, on a narrow and a normal phone, in
-// both themes (FR-075, SC-011), over the recorded 7.0.3.10918 server.
-//
-// The module has one screen of its own, the movie, with its menu. The lists
-// (library, queue, history, wanted, calendar) are the app's, and are checked
-// there. What this cannot say: the order TalkBack reads in, and where its focus
-// goes after a menu closes. Those need a person with TalkBack.
-
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,7 +13,6 @@ class _NoArtwork implements ArtworkLoader {
   ImageProvider<Object>? image(MediaImage image) => null;
 }
 
-/// Movie 1 of the recordings, with the values sanitizing took away.
 Map<String, Object?> _movie([String? title]) => {
   ...fixture('movie_1')! as Map<String, Object?>,
   'title': title ?? 'The Long Voyage Home and Other Stories',
@@ -47,8 +38,6 @@ FakeRadarr _server([String? title]) => FakeRadarr()
   ..answers['api/v3/movie/1'] = jsonAnswer(_movie(title))
   ..answers['api/v3/credit'] = jsonAnswer(_credits);
 
-/// Checks the screen in front at every scroll position. The themes are looped
-/// by the tests, which give the app one theme each.
 Future<void> _screen(WidgetTester tester) =>
     expectAccessibleThroughout(tester, bothThemes: false);
 
@@ -214,8 +203,6 @@ void main() {
   }
 }
 
-/// Titles a screen has to hold: a long one of 90 characters with spaces, a
-/// long word, and Japanese, Arabic (right to left) and Cyrillic.
 const _longTitles = [
   (
     'ninety characters',

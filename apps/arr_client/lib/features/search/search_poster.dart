@@ -7,7 +7,6 @@ import 'search_hit.dart';
 
 const searchPosterSize = Size(80, 120);
 
-/// The poster of a result, or a placeholder where there is none to load.
 class SearchPoster extends ConsumerWidget {
   const SearchPoster({required this.hit, super.key});
 

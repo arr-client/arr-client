@@ -1,6 +1,3 @@
-// Sending a result to a download client (story 11 scenario 2): the server's
-// acceptance or refusal.
-
 import 'dart:convert';
 
 import 'package:core/core.dart';
@@ -8,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
 
-/// A server and a release it found, with nothing sent since.
 Future<(Harness, Release)> _found([int index = 0]) async {
   final harness = Harness();
   final release = (await succeed(harness.indexers.search('a')))[index];
@@ -35,7 +31,6 @@ void main() {
   });
 
   for (final (failure, status, recording) in const [
-    // The server forgets what it found after 30 minutes.
     (NotFound(), 404, 'grab_expired'),
     (Conflict(), 409, 'grab_indexer_failed'),
     (ServerError(statusCode: 500), 500, 'grab_no_client'),
@@ -68,7 +63,6 @@ void main() {
     });
   }
 
-  // The server accepted the request, so it may well be downloading.
   for (final body in ['{"guid":', '[]', '']) {
     test('cannot tell the outcome of the answer "$body"', () async {
       final (harness, release) = await _found();

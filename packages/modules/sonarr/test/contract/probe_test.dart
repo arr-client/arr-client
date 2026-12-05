@@ -1,9 +1,3 @@
-// The Sonarr connection test (FR-007).
-//
-// The status, 401 and rejected host answers are those of Sonarr 4.0.20.3014 in
-// the dev stack's image. The status body passed tool/sanitize_fixture.dart; the
-// other versions and products are that recording with the field changed.
-
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -18,8 +12,6 @@ import '../allow_list.dart';
 const _json = 'application/json; charset=utf-8';
 const _html = 'text/html';
 
-// ASP.NET Core's host filtering, which answers before Sonarr sees the request
-// when `AllowedHosts` does not name the host.
 const _rejectedHost =
     '<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"'
     '"http://www.w3.org/TR/html4/strict.dtd">\r\n'
@@ -30,7 +22,6 @@ const _rejectedHost =
     '<hr><p>HTTP Error 400. The request hostname is invalid.</p>\r\n'
     '</BODY></HTML>';
 
-// The page of the dev stack's login proxy, tool/devstack/proxy/login.conf.
 const _loginPage = '''
 <!DOCTYPE html>
 <html lang="en">
@@ -72,7 +63,6 @@ Result<ServiceResponse, HttpError> _err(
   ServiceResponse? response,
 ]) => Err(HttpError(failure, response: response));
 
-/// Answers every request with the same result and records what was asked.
 class _FakeHttp implements ServiceHttpClient {
   _FakeHttp(this.result);
 
@@ -104,7 +94,6 @@ class _FakeLogger implements Logger {
   }) {}
 }
 
-/// Probes [server] through the allow-list.
 Future<Result<ProbeResult, ServiceFailure>> _probe(_FakeHttp server) =>
     SonarrModule().probe(
       InstanceContext(
@@ -192,14 +181,12 @@ void main() {
       expect(await _failure(answer), isA<WrongService>());
     });
 
-    // The product is judged before the version.
     test('another product with a version below the minimum', () async {
       final answer = _statusWith({'appName': 'Lidarr', 'version': '2.0.0.0'});
 
       expect(await _failure(answer), isA<WrongService>());
     });
 
-    // What a service without a v3 API answers.
     test('no status resource', () async {
       final answer = _err(const NotFound(), _response(404, ''));
 
@@ -219,7 +206,6 @@ void main() {
 
   group('authentication', () {
     test('a rejected key is reported and not tried again', () async {
-      // Sonarr sends no body and no version header with it.
       final http = _FakeHttp(_err(const AuthFailed(), _response(401, '')));
 
       final result = await _probe(http);
@@ -265,7 +251,6 @@ void main() {
   });
 
   group('host rejected', () {
-    // The core's own reading of a 400 is not settled, so none may matter.
     for (final (name, failure) in <(String, ServiceFailure)>[
       ('a validation failure', const Validation([])),
       ('a server error', const ServerError(statusCode: 400)),
@@ -294,7 +279,6 @@ void main() {
   });
 
   group('version', () {
-    // Sonarr 3 answers this path with the same fields.
     test('older than supported is refused, naming the version', () async {
       final answer = _statusWith({'version': '3.0.9.1549'});
 
@@ -322,8 +306,6 @@ void main() {
       expect(found.newerThanTested, isFalse);
     });
 
-    // The tested line is the dev stack's 4.0. 5 is the v5 beta through the v3
-    // API; 10 sorts before 4 as text.
     for (final version in ['4.1.0.0', '5.0.0.100', '10.0.0.1']) {
       test('$version is accepted as newer than tested', () async {
         final found = await _found(_statusWith({'version': version}));

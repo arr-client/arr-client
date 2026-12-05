@@ -1,6 +1,3 @@
-// Wanted: one server page of `GET wanted/missing` or `wanted/cutoff`, monitored
-// items only, in the server's order, each mapped by the module.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -45,7 +42,6 @@ void main() {
           expect(request.path, 'api/v3/$path');
           expect(request.query['page'], ['1']);
           expect(int.parse(request.query['pageSize']!.single), greaterThan(0));
-          // The server's default is monitored only.
           expect(request.query['monitored'] ?? ['true'], ['true']);
           for (final MapEntry(:key, :value) in service.itemQuery.entries) {
             expect(request.query[key], value);
@@ -73,7 +69,6 @@ void main() {
 
           final result = await value(read(service, server, null));
 
-          // Sonarr was recorded with 34 missing episodes and three a page.
           expect(result.hasMore, service == sonarr && name == 'missing');
         });
 

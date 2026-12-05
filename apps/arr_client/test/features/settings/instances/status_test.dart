@@ -1,4 +1,3 @@
-/// What the list of services says about each (spec story 1).
 library;
 
 import 'dart:async';
@@ -10,13 +9,11 @@ import 'package:ui/testing/accessibility.dart';
 
 import '../../../app/support.dart';
 
-/// Never asked: the fake probe sends nothing.
 class _SignIn implements SessionHandler {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// A service of its own for each test, whose probe the test steers.
 FakeModule films() => FakeModule('movies', offers: movies.offers);
 
 Future<TestApp> start(WidgetTester tester, FakeModule module) {
@@ -27,7 +24,6 @@ Future<TestApp> start(WidgetTester tester, FakeModule module) {
   return TestApp.start(tester, modules: [module]);
 }
 
-/// Shows the list of services.
 Future<void> openList(WidgetTester tester, TestApp app) async {
   await app.pump(tester);
   await tester.tap(find.text('More'));
@@ -54,7 +50,6 @@ void main() {
   testWidgets('says that a service has not been checked', (tester) async {
     final module = films();
     final app = await start(tester, module);
-    // So that nothing checks it.
     unawaited(app.services.prober.close());
     await app.add(module, 'Films');
     await openList(tester, app);
@@ -93,7 +88,6 @@ void main() {
 
     expect(find.text('No answer'), findsOneWidget);
     expect(find.textContaining('Nothing usable answered'), findsOneWidget);
-    // Only a service that signs in waits before it does so again.
     expect(find.textContaining('for a minute'), findsNothing);
     expect(find.text('Review certificate'), findsNothing);
     expect(module.probes, 1);
@@ -188,7 +182,6 @@ void main() {
     await openList(tester, app);
 
     expect(find.text('Server error'), findsOneWidget);
-    // Said as a condition: the app does not know that a sign-in was sent.
     expect(
       find.textContaining('If a sign-in was just sent and failed'),
       findsOneWidget,
@@ -238,10 +231,8 @@ void main() {
       findsOneWidget,
     );
     expect((await saved(app, id)).unsupportedVersion, '0.9');
-    // It offers nothing.
     expect(find.text('Library'), findsNothing);
 
-    // Still said when the server cannot be reached.
     module.failure = const Unreachable();
     await retry(tester);
     expect(find.text('Server version not supported'), findsOneWidget);

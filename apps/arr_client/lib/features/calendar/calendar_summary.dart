@@ -7,15 +7,11 @@ import '../../src/l10n/generated/app_localizations.dart';
 import 'day_stats.dart';
 import 'marker_state.dart';
 
-/// The releases in view by state, in words and with a shape for each state, and
-/// for a month a chart of each day.
 class CalendarSummary extends StatelessWidget {
   const CalendarSummary({required this.total, this.days, super.key});
 
-  /// All the days in view.
   final DayStats total;
 
-  /// The stats of each day of a month, in order, to chart; null for none.
   final List<DayStats>? days;
 
   @override
@@ -64,8 +60,6 @@ class CalendarSummary extends StatelessWidget {
   }
 }
 
-/// A bar for each day: as tall as its releases, with the part that is
-/// downloaded filled and the rest an outline.
 class _Chart extends StatelessWidget {
   const _Chart({required this.days});
 
@@ -160,8 +154,6 @@ class _Chart extends StatelessWidget {
   }
 }
 
-/// A word with its shape before it, which goes on to the next line rather than
-/// past the edge where there is no room.
 class _Legend extends StatelessWidget {
   const _Legend({
     required this.icon,

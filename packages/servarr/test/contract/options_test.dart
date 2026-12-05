@@ -1,5 +1,3 @@
-// Server options: quality profiles, root folders and tags, read only.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -55,7 +53,6 @@ void main() {
             service == radarr ? 655278714880 : 655361568768,
           ),
         ]);
-        // The server lists these two by descending id.
         final tags = service.list('tag');
         expect(_of(options, ServerOptionKind.tag), [
           (2, tags[0]['label'], null),
@@ -64,7 +61,6 @@ void main() {
       });
 
       test('accepts a root folder without free space', () async {
-        // The server leaves out what it cannot measure.
         final folder = service.list('rootfolder').single..remove('freeSpace');
         final server = FakeServer.paths({
           ..._bodies(service),

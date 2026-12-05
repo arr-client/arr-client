@@ -1,8 +1,3 @@
-// What the overall history is asked for to name the episode of each event, as
-// the Activity screen lists it. The records are those recorded from Sonarr
-// 4.0.20.3014 (overview_history_since) and embed `episode` and `series` only
-// when asked for, as the servers do. The background check keeps its lean read.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 

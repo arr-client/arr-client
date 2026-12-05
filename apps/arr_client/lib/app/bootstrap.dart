@@ -8,11 +8,9 @@ import 'app.dart';
 import 'composition.dart';
 import 'localization.dart';
 
-/// Shows that the app is starting, then the app, or that it could not start.
 class Bootstrap extends StatefulWidget {
   const Bootstrap({required this.start, super.key});
 
-  /// Makes the services; called again if the user retries.
   final Future<AppServices> Function() start;
 
   @override
@@ -38,7 +36,6 @@ class _BootstrapState extends State<Bootstrap> {
       }
       setState(() => _services = services);
     } catch (error) {
-      // There is no diagnostic log yet. The type only, as in the log.
       debugPrint('arr-client could not start (${error.runtimeType})');
       if (mounted) setState(() => _failed = true);
     }

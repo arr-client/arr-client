@@ -1,9 +1,3 @@
-// Editing authors and books without losing what the app does not know of
-// (research R13), and editing several authors at once.
-//
-// The server writes a book's editions with it and fails without them (500), so
-// they are read and sent back as they are, as its web UI does.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -102,7 +96,6 @@ void main() {
       expect(harness.server.writes, isEmpty);
     });
 
-    // Its profiles and tags are the author's.
     test('has nothing to write for the fields of an author', () async {
       final harness = Harness();
 

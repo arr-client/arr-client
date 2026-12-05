@@ -1,4 +1,3 @@
-/// The lists of requests and of issues of one instance, and one issue.
 library;
 
 import 'dart:async';
@@ -12,8 +11,6 @@ import 'listing_controller.dart';
 import 'manage_changes.dart';
 import 'manage_rules.dart';
 
-/// The requests of one instance, while a screen shows them. The server lists
-/// those that the user may see.
 final requestListProvider = NotifierProvider.autoDispose
     .family<
       RequestListController,
@@ -21,9 +18,7 @@ final requestListProvider = NotifierProvider.autoDispose
       SeerrSource
     >(RequestListController.new);
 
-/// Reads the requests, and the titles that they are for.
 final class RequestListController extends ListingController<MediaRequest> {
-  /// For [source].
   RequestListController(super.source);
 
   @override
@@ -40,15 +35,12 @@ final class RequestListController extends ListingController<MediaRequest> {
   DiscoveryRef titleOf(MediaRequest item) => item.titleRef;
 }
 
-/// The issues of one instance, while a screen shows them.
 final issueListProvider = NotifierProvider.autoDispose
     .family<IssueListController, ViewState<Listing<Issue>>, SeerrSource>(
       IssueListController.new,
     );
 
-/// Reads the issues, for who may see them.
 final class IssueListController extends ListingController<Issue> {
-  /// For [source].
   IssueListController(super.source);
 
   @override
@@ -65,34 +57,24 @@ final class IssueListController extends ListingController<Issue> {
   int identify(Issue item) => item.id;
 }
 
-/// One issue of one instance.
 typedef IssueKey = (SeerrSource, int);
 
-/// One issue as last read, and who is looking at it.
 final class IssuePage {
-  /// Creates an [IssuePage].
   const IssuePage({required this.user, this.issue});
 
-  /// What the user may do.
   final SessionUser user;
 
-  /// Null where the user may not see issues, and then it was not read.
   final Issue? issue;
 }
 
-/// One issue, while a screen shows it.
 final issueProvider = NotifierProvider.autoDispose
     .family<IssueController, ViewState<IssuePage>, IssueKey>(
       IssueController.new,
     );
 
-/// Reads an issue when first asked for, on refresh and after each change sent.
-/// What was read stays, with its age, if a later read fails.
 final class IssueController extends Notifier<ViewState<IssuePage>> {
-  /// For [key].
   IssueController(this.key);
 
-  /// The issue.
   final IssueKey key;
 
   DateTime _fetchedAt = DateTime.now();
@@ -104,12 +86,10 @@ final class IssueController extends Notifier<ViewState<IssuePage>> {
       listChangesProvider((key.$1, SeerrList.issues)),
       (_, _) => unawaited(reload()),
     );
-    // Not at once: there is no state to change until this returns.
     unawaited(Future.microtask(reload));
     return const ViewLoading();
   }
 
-  /// Reads again.
   Future<void> reload() {
     if (!ref.mounted) return Future.value();
     switch (state) {

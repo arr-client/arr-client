@@ -1,5 +1,3 @@
-/// A certificate that is neither the accepted one nor valid (FR-005): it may be
-/// a renewal or someone in between, and only the user can tell which.
 library;
 
 import 'package:core/core.dart';
@@ -9,8 +7,6 @@ import '../../../src/l10n/generated/app_localizations.dart';
 import 'certificate_widgets.dart';
 import 'trust_decision.dart';
 
-/// Shows that [certificate] differs from the accepted one, with both
-/// fingerprints. Keeping the accepted one is the primary choice.
 class CertificateChangedScreen extends StatelessWidget {
   const CertificateChangedScreen({
     required this.url,
@@ -23,10 +19,8 @@ class CertificateChangedScreen extends StatelessWidget {
   final Uri url;
   final CertificateInfo certificate;
 
-  /// The fingerprint that was accepted.
   final String? pinned;
 
-  /// An imported authority did not vouch for this certificate.
   final bool hasCustomCa;
 
   @override

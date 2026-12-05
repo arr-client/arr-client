@@ -7,7 +7,6 @@ import '../api/radarr_api.dart';
 import '../l10n/generated/radarr_localizations.dart';
 import '../models/movie_record.dart';
 
-// The values of `addOptions.monitor`.
 const _monitorNone = 'none';
 const _monitorOptions = [
   MonitorOption(id: 'movieOnly', label: _movieOnlyLabel),
@@ -24,12 +23,9 @@ String _movieAndCollectionLabel(BuildContext context) =>
 String _noneLabel(BuildContext context) =>
     RadarrLocalizations.of(context).monitorNone;
 
-// The rule Radarr names when it refuses a movie it already has.
 const _existsCode = 'MovieExistsValidator';
 
-/// Searching for movies and adding them to one Radarr instance.
 final class RadarrLookupAdapter implements LookupProvider {
-  /// Reads and adds through [_api], on the instance [_instanceId].
   RadarrLookupAdapter(this._api, this._instanceId);
 
   final RadarrApi _api;
@@ -51,7 +47,6 @@ final class RadarrLookupAdapter implements LookupProvider {
               readCandidate(record, instanceId: _instanceId),
           ]);
         } on FormatException {
-          // The exception may quote the record, so it goes no further.
           return const Err(MalformedResponse());
         }
     }
@@ -67,7 +62,6 @@ final class RadarrLookupAdapter implements LookupProvider {
         try {
           return Ok(readCandidate(value, instanceId: _instanceId));
         } on FormatException {
-          // The exception may quote the record, so it goes no further.
           return const Err(MalformedResponse());
         }
     }
@@ -102,14 +96,11 @@ final class RadarrLookupAdapter implements LookupProvider {
       case Err(:final error):
         return Err(error);
     }
-    // A copy: the candidate may be added to another instance too.
     final movie = <String, Object?>{
       ...record,
       'rootFolderPath': rootFolder,
       'qualityProfileId': choices.qualityProfileId,
       'tags': choices.tagIds.toList(),
-      // Always sent: a search result says `tba`, the unset value, which Radarr
-      // counts as available at once. Without a choice, Radarr's own default.
       'minimumAvailability': switch (choices.minimumAvailability) {
         null || MinimumAvailability.unknown => MinimumAvailability.released,
         final chosen => chosen,
@@ -128,14 +119,11 @@ final class RadarrLookupAdapter implements LookupProvider {
     };
   }
 
-  /// What to post for [candidate]: this instance's own result, or else the one
-  /// it gives now for the TMDB id. Another server's record is never posted.
   ServiceResult<JsonObject> _record(AddCandidate candidate) async {
     if (candidate.sourceByInstance[_instanceId] case final own?) return Ok(own);
     return _lookupAgain(candidate);
   }
 
-  /// What the instance gives now for the TMDB id of [candidate].
   ServiceResult<JsonObject> _lookupAgain(AddCandidate candidate) async {
     final tmdbId = candidate.externalIds.tmdbId;
     if (tmdbId == null) return const Err(NotFound());
@@ -150,8 +138,6 @@ final class RadarrLookupAdapter implements LookupProvider {
     }
   }
 
-  /// The path of the root folder [id]. The server may have dropped it since the
-  /// user chose it, which is [Validation].
   ServiceResult<String> _rootFolderPath(int id) async {
     switch (await _api.rootFolders()) {
       case Err(:final error):
@@ -168,14 +154,11 @@ final class RadarrLookupAdapter implements LookupProvider {
     }
   }
 
-  /// The movie the server says it made. It accepted the add, so an answer that
-  /// does not name one leaves the outcome unknown.
   Result<ItemRef, ServiceFailure> _added(ServiceResponse response) {
     Object? movie;
     try {
       movie = jsonDecode(response.text);
     } on FormatException {
-      // The exception quotes the body, so it goes no further.
       movie = null;
     }
     final id = movie is JsonObject ? libraryId(movie) : null;
@@ -185,7 +168,6 @@ final class RadarrLookupAdapter implements LookupProvider {
     );
   }
 
-  /// Whether the server refused the add because it has the movie.
   static bool _alreadyExists(HttpError error) {
     final response = error.response;
     if (error.failure is! Validation || response == null) return false;

@@ -1,4 +1,3 @@
-/// A registry over a database in memory, with modules that read a test server.
 library;
 
 import 'dart:async';
@@ -12,7 +11,6 @@ import 'package:flutter_test/flutter_test.dart';
 import '../artwork/support.dart';
 import '../network/support.dart';
 
-/// Reports the body of `GET health` as one problem.
 class FakeHealth implements HealthProvider {
   FakeHealth(this.context);
 
@@ -38,7 +36,6 @@ class FakeHealth implements HealthProvider {
   ServiceResult<List<DiskSpace>> diskSpace() async => const Ok([]);
 }
 
-/// Signs in with `POST login`; whatever comes back but `no` is the session.
 class FakeSessionHandler implements SessionHandler {
   @override
   ServiceResult<String> login({
@@ -67,20 +64,15 @@ class FakeModule implements ServiceModule {
 
   final ModuleCategory category;
 
-  /// How many capabilities have been built.
   var built = 0;
 
-  /// Makes building a capability throw for the instance of this name.
   String? brokenFor;
 
-  /// Makes every probe throw.
   var probeThrows = false;
 
-  /// Makes every probe find the version too old, or newer than tested.
   var tooOld = false;
   var newer = false;
 
-  /// Reports the body of `GET status` as the version.
   @override
   ServiceResult<ProbeResult> probe(InstanceContext context) async {
     if (probeThrows) throw StateError('broken');
@@ -158,7 +150,6 @@ const healthy = ProbeSnapshot(
   capabilities: {CapabilityKind.health},
 );
 
-/// A server that holds back the answer to every path in [held] until released.
 class GatedServer {
   GatedServer._(this.body);
 
@@ -166,7 +157,6 @@ class GatedServer {
   final String body;
   final held = <String, Completer<void>>{};
 
-  /// Paths answered with another status than 200.
   final statuses = <String, int>{};
   final _arrived = <String, Completer<void>>{};
 
@@ -183,7 +173,6 @@ class GatedServer {
 
   Uri get url => server.url();
 
-  /// What arrived.
   List<String> get calls => [
     for (final received in server.requests)
       '${received.method} ${received.target}',
@@ -193,7 +182,6 @@ class GatedServer {
 
   void release(String path) => held[path]!.complete();
 
-  /// Completes when a request for [path] has arrived.
   Future<void> arrival(String path) =>
       _arrived.putIfAbsent(path, Completer.new).future;
 
@@ -209,9 +197,7 @@ class GatedServer {
         body: body,
         contentType: 'text/plain',
       );
-    } on Exception {
-      // The client has gone.
-    }
+    } on Exception catch (_) {}
   }
 }
 
@@ -232,14 +218,12 @@ class World {
     secrets: secrets,
     log: log,
     preferences: preferences,
-    // `gone` stands for a module that a later build no longer has.
     modules: [radarr, client, FakeModule('gone')],
   );
   late final cache = CacheRepository(database);
   late final artwork = cacheIn(directory);
   late final InstanceRegistry registry;
 
-  /// The profile made at first launch.
   late final String home;
 
   static Future<World> start() async {
@@ -287,7 +271,6 @@ class World {
     probe: probe,
   );
 
-  /// Adds an instance and waits for the registry to have it.
   Future<String> add(
     String name,
     Uri url, {
@@ -330,7 +313,6 @@ class World {
   ActiveInstance active(String id) => registry.scope!.instance(id)!;
 }
 
-/// Matches a send that failed with [F].
 Matcher failsWith<F extends ServiceFailure>() =>
     isA<Err<ServiceResponse, HttpError>>().having(
       (result) => result.error.failure,

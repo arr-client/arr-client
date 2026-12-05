@@ -1,5 +1,3 @@
-// The names of what happened, in the history of an author or a book.
-
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

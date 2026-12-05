@@ -23,7 +23,6 @@ void main() {
     expect(parsed('192.168.1.10:7878'), 'https://192.168.1.10:7878');
     expect(parsed('localhost:7878/radarr'), 'https://localhost:7878/radarr');
     expect(parsed('radarr.local'), 'https://radarr.local');
-    // The default port of https is not written out; another one is kept.
     expect(parsed('nas:443'), 'https://nas');
     expect(parsed('nas:80'), 'https://nas:80');
   });
@@ -33,8 +32,6 @@ void main() {
     expect(parsed('https://nas/radarr//'), 'https://nas/radarr');
   });
 
-  // Without this the host would be "http" or "https", over plain http, and
-  // the key would go to whatever has that name.
   test('refuses a mistyped scheme instead of reading it as a host', () {
     for (final text in [
       'https:/nas:7878',
@@ -58,8 +55,6 @@ void main() {
     expect(parsed('https'), 'https://https');
   });
 
-  // `Uri.tryParse` throws for the first ones, and gives a URI whose port throws
-  // for the others.
   test('refuses an address that cannot be read, without throwing', () {
     for (final text in [
       '[v1.é]',

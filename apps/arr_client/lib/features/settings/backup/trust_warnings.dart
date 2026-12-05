@@ -1,6 +1,3 @@
-/// The certificate trust an import would add, ahead of all else in the preview:
-/// whoever holds a trusted certificate can pose as the server and be sent the
-/// sign-in details.
 library;
 
 import 'dart:convert';
@@ -13,11 +10,8 @@ import '../../../src/l10n/generated/app_localizations.dart';
 import '../../onboarding/certificate/certificate_widgets.dart';
 import 'trust_change.dart';
 
-/// A name chosen by whoever wrote the file, as harmless text.
 String fileName(String name) => serverText(name) ?? '';
 
-/// [instance] as a list names it: with the name it is saved under now, if the
-/// import gives it another.
 String listedName(AppLocalizations strings, InstanceImport instance) {
   final name = fileName(instance.name);
   return switch (instance.previousName) {
@@ -29,8 +23,6 @@ String listedName(AppLocalizations strings, InstanceImport instance) {
   };
 }
 
-/// The instances of [preview] that add trust, those first whose saved sign-in
-/// details stay.
 List<InstanceImport> trustingInstances(ImportPreview preview) {
   int rank(InstanceImport instance) => switch (instance.signIn) {
     SignInFate.kept => 0,
@@ -47,13 +39,11 @@ List<InstanceImport> trustingInstances(ImportPreview preview) {
   ];
 }
 
-/// The certificates of the authority [pem].
 class AuthorityCertificates extends StatelessWidget {
   const AuthorityCertificates(this.pem, {required this.label, super.key});
 
   final String pem;
 
-  /// Over each fingerprint.
   final String label;
 
   @override
@@ -76,13 +66,11 @@ class AuthorityCertificates extends StatelessWidget {
   }
 }
 
-/// What trust an import adds for [instance], and who gets its sign-in details.
 class TrustWarning extends StatelessWidget {
   const TrustWarning(this.instance, {required this.profile, super.key});
 
   final InstanceImport instance;
 
-  /// The name of its profile.
   final String profile;
 
   @override

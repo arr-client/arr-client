@@ -11,8 +11,6 @@ import 'history_event_tile.dart';
 import 'mark_failed.dart';
 import 'server_changes.dart';
 
-/// The History tab of Activity: what happened on every instance that keeps a
-/// history, newest first.
 class HistoryTab extends ConsumerStatefulWidget {
   const HistoryTab({super.key});
 
@@ -26,8 +24,6 @@ class _HistoryTabState extends ConsumerState<HistoryTab> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // A destination that is not selected keeps its screens, with their tickers
-    // off. What was read before it was left is read again on the way back.
     final visible = TickerMode.valuesOf(context).enabled;
     if (visible && _visible == false) {
       scheduleMicrotask(() {
@@ -57,7 +53,6 @@ class _HistoryTabState extends ConsumerState<HistoryTab> {
         retry: strings.historyRetryOlder,
       ),
       head: [
-        // Pulling down does this too, which a screen reader cannot.
         Align(
           alignment: AlignmentDirectional.centerEnd,
           child: IconButton(
@@ -81,7 +76,6 @@ class _HistoryTabState extends ConsumerState<HistoryTab> {
           instanceName: several ? instance.instance.name : null,
           markable: true,
           onMarkFailed: canMark
-              // This state's context, which stays when the row goes.
               ? () => unawaited(
                   markEventFailed(
                     context,

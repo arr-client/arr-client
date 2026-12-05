@@ -1,5 +1,3 @@
-// The values data-model.md lists. A change here is a change to the data model.
-// `unknown` also appears where an enum takes wire values the app does not know.
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 

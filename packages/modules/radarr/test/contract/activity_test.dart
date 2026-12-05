@@ -1,14 +1,9 @@
-// The queue actions, the history and the blocklist against recorded answers
-// (spec story 4). Paging and mapping the records is shared Servarr behaviour and
-// is tested there; here is what Radarr binds.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'activity_support.dart';
 import 'library_support.dart';
 
-/// Every write that is not a manual import.
 final _writes = <String, ServiceResult<void> Function(Activity)>{
   'remove': (activity) => activity.queue.remove(
     7,
@@ -24,7 +19,6 @@ final _writes = <String, ServiceResult<void> Function(Activity)>{
   'unblock several': (activity) => activity.history.unblock(const [2, 1]),
 };
 
-/// The one request of [activity], which must be a [method] of [path].
 ServiceRequest _only(Activity activity, HttpMethod method, String path) {
   final request = activity.server.requests.single;
   expect(request.method, method);
@@ -61,7 +55,6 @@ void main() {
       ),
       (
         'leaves the download in the client',
-        // `searchReplacement` only matters with a blocklist.
         RemoveOptions(
           removeFromClient: false,
           blocklist: false,
@@ -167,7 +160,6 @@ void main() {
       );
     });
 
-    // What the core client makes of the statuses a server gives it.
     for (final (failure, status) in const [
       (NotFound(), 404),
       (Forbidden(), 403),
@@ -268,7 +260,6 @@ void main() {
     });
 
     test('gives the events since then newest first', () async {
-      // Radarr sends them oldest first.
       final wire = records(fixture('history_since'));
 
       final events = await succeed(

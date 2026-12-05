@@ -8,20 +8,15 @@ import 'package:ui/testing/accessibility.dart';
 
 import '../../../app/support.dart';
 
-/// Releases that a test sets, and a record of what was asked.
 class FakeReleases implements ReleaseProvider {
   var found = <Release>[];
 
-  /// Fails every search while set.
   ServiceFailure? failure;
 
-  /// Holds back every search while set.
   Completer<void>? gate;
 
-  /// Fails every grab while set.
   ServiceFailure? grabFailure;
 
-  /// Holds back every grab while set.
   Completer<void>? grabGate;
 
   final searches = <MediaTarget>[];
@@ -30,7 +25,6 @@ class FakeReleases implements ReleaseProvider {
   @override
   ServiceResult<List<Release>> releases(MediaTarget target) async {
     searches.add(target);
-    // As things were when asked.
     final failure = this.failure;
     final found = this.found;
     await gate?.future;
@@ -94,7 +88,6 @@ Release release(
   numbering: numbering,
 );
 
-/// Lets transitions and answers finish, also while a progress bar moves.
 Future<void> step(WidgetTester tester) async {
   await tester.pump();
   for (var i = 0; i < 10; i++) {
@@ -118,7 +111,6 @@ void main() {
         .navigator
         .openReleases(target())
         .ignore();
-    // Not pumpAndSettle, which would not end while a progress bar moves.
     await step(tester);
   }
 
@@ -192,7 +184,6 @@ void main() {
     await step(tester);
     expect(find.widgetWithText(AppBar, 'Releases'), findsNothing);
 
-    // The answer to the search that was left is dropped.
     gate.complete();
     await step(tester);
     expect(find.text('Release 1'), findsNothing);
@@ -292,7 +283,6 @@ void main() {
     expect(module.fake.grabs.single, same(wanted));
     expect(find.text('Sending the grab'), findsOneWidget);
     expect(grabButton('Release 1'), findsNothing);
-    // Nothing is claimed before the server answers.
     expect(find.textContaining('accepted'), findsNothing);
 
     gate.complete();
@@ -327,11 +317,9 @@ void main() {
     await step(tester);
     gate.complete();
     await step(tester);
-    // Said although the screen was left.
     expect(find.text('Cellar accepted the grab of Release 1.'), findsOneWidget);
     expect(module.fake.grabs, hasLength(1));
 
-    // A new search offers it again.
     await search(tester);
     expect(grabButton('Release 1'), findsOneWidget);
     await app.stop(tester);
@@ -402,7 +390,6 @@ void main() {
     expect(module.fake.grabs, hasLength(1));
     expect(module.fake.searches, hasLength(1));
 
-    // Still known after another search.
     await tester.tap(find.byTooltip('Search again'));
     await step(tester);
     await grab(tester, 'Release 1');
@@ -411,7 +398,6 @@ void main() {
     await step(tester);
     expect(module.fake.grabs, hasLength(1));
 
-    // A definite failure leaves the earlier outcome unknown.
     module.fake.grabFailure = const Unreachable();
     await grab(tester, 'Release 1');
     await tester.tap(find.text('Grab anyway'));
@@ -472,7 +458,6 @@ void main() {
     expect(shownTitles(tester, titles), ['Charlie', 'Bravo', 'Alpha']);
     await choose('Ascending');
     expect(shownTitles(tester, titles), ['Bravo', 'Alpha', 'Charlie']);
-    // Without a value last, whichever the direction.
     await choose('Seeders');
     expect(shownTitles(tester, titles), ['Alpha', 'Charlie', 'Bravo']);
     await choose('Ascending');
@@ -564,7 +549,6 @@ void main() {
       tester.widget<TextButton>(grabButton('Release 1')).onPressed,
       isNull,
     );
-    // One search at a time.
     final again = find.widgetWithIcon(IconButton, Icons.refresh);
     expect(tester.widget<IconButton>(again).onPressed, isNull);
 

@@ -1,14 +1,7 @@
-/// Which days a month or a week shows. Days are local midnights, and are
-/// counted as dates, not as 24 hours, so that a change of the clocks does not
-/// shift them.
 library;
 
 import 'today.dart';
 
-/// The days a month grid shows: whole weeks from the first day of the week
-/// that holds the first of [month] up to, but not including, the day after the
-/// week that holds its last. [firstWeekday] is as in
-/// `MaterialLocalizations.firstDayOfWeekIndex`: 0 is Sunday.
 ({DateTime from, DateTime to}) monthGridRange(
   DateTime month,
   int firstWeekday,
@@ -23,7 +16,6 @@ import 'today.dart';
   );
 }
 
-/// The week that holds [day], from its first day up to the next week's.
 ({DateTime from, DateTime to}) weekRange(DateTime day, int firstWeekday) {
   final lead = (day.weekday % 7 - firstWeekday + 7) % 7;
   final from = DateTime(day.year, day.month, day.day - lead);

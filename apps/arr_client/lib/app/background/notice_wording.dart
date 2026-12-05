@@ -1,4 +1,3 @@
-/// The notifications that stand for the engine's notices.
 library;
 
 import 'dart:convert';
@@ -12,14 +11,11 @@ import 'device_notifications.dart';
 import 'notification_channel_id.dart';
 import 'notification_target.dart';
 
-/// The app's strings in the first of [locales] it has, for where there is no
-/// widget to take them from.
 AppLocalizations notificationStrings(List<Locale> locales) =>
     lookupAppLocalizations(
       basicLocaleListResolution(locales, AppLocalizations.supportedLocales),
     );
 
-/// The channels as the system's settings name them.
 List<ChannelText> channelTexts(AppLocalizations strings) => [
   for (final id in NotificationChannelId.values)
     (
@@ -49,14 +45,11 @@ String _channelName(AppLocalizations strings, NotificationChannelId id) =>
       NotificationChannelId.summary => strings.channelSummary,
     };
 
-/// How long the title of a requested film or series is waited for.
 const _titleWait = Duration(seconds: 10);
 
-/// What of a notification depends on the kind of notice.
 typedef _Words = ({
   NotificationChannelId channel,
 
-  /// Tells it from the others of its channel and instance.
   Object key,
   String title,
   String body,
@@ -64,8 +57,6 @@ typedef _Words = ({
   ItemRef? item,
 });
 
-/// The notification for [notice] about [instance]. A request names its title
-/// only by number, so that is asked of the instance.
 Future<ShownNotification> wordNotice(
   Notice notice,
   ActiveInstance instance,
@@ -173,17 +164,13 @@ Future<String> _requestTitle(
     if (answer case Ok(:final value) when value.title.isNotEmpty) {
       return value.title;
     }
-  } catch (_) {
-    // The notification matters more than the name.
-  }
+  } catch (_) {}
   return switch (request.titleRef.mediaType) {
     DiscoveryMediaType.movie => strings.notificationAMovie,
     DiscoveryMediaType.series => strings.notificationASeries,
   };
 }
 
-/// The same for the same [parts] in every isolate and launch, which
-/// `Object.hash` is not (FNV-1a, kept to the 31 bits an Android id has).
 int _notificationId(List<Object> parts) {
   var hash = 0x811c9dc5;
   for (final byte in utf8.encode(jsonEncode(parts))) {

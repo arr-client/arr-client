@@ -1,6 +1,3 @@
-/// Editing one item (spec story 5, scenarios 5 and 8). Only what the user has
-/// changed from what the server last said is sent, and the module applies it on
-/// top of what the server has then. Nothing is sent twice.
 library;
 
 import 'dart:async';
@@ -35,13 +32,11 @@ class EditSheet extends ConsumerStatefulWidget {
 }
 
 class _EditSheetState extends ConsumerState<EditSheet> {
-  /// The item and the server's options, as last read.
   LibraryItem? _item;
   List<ServerOption>? _options;
   ServiceFailure? _readFailure;
   var _reading = false;
 
-  // What the user has chosen; null where untouched.
   bool? _monitored;
   int? _qualityProfileId;
   int? _metadataProfileId;
@@ -84,7 +79,6 @@ class _EditSheetState extends ConsumerState<EditSheet> {
     });
   }
 
-  /// What differs from the item as last read.
   ItemEdit _changes(LibraryItem item) {
     T? changed<T>(T? chosen, T? current) => chosen == current ? null : chosen;
     final tags = _tagIds;
@@ -118,8 +112,6 @@ class _EditSheetState extends ConsumerState<EditSheet> {
       edit.seasonFolder == null &&
       edit.minimumAvailability == null;
 
-  /// Sends one change and, where the server may have taken it, has the library
-  /// read again.
   Future<Result<void, ServiceFailure>> _send(
     ServiceResult<void> Function() change,
   ) async {
@@ -149,7 +141,6 @@ class _EditSheetState extends ConsumerState<EditSheet> {
   Future<void> _save(LibraryItem item) async {
     if (_sending) return;
     final changes = _changes(item);
-    // Taken before the wait, after which the sheet may be gone.
     final strings = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
@@ -158,13 +149,11 @@ class _EditSheetState extends ConsumerState<EditSheet> {
     final title = itemName(item);
 
     final result = await _send(() => widget.library.edit(widget.item, changes));
-    // The sheet says how it failed while it is there.
     if (mounted) {
       switch (result) {
         case Ok():
           if (route?.isCurrent ?? false) navigator.pop();
         case Err(error: OutcomeUnknown()):
-          // Shows what the server now has.
           await _read();
           return;
         case Err():
@@ -200,7 +189,6 @@ class _EditSheetState extends ConsumerState<EditSheet> {
         _monitorOptionId = null;
       });
     }
-    // It may have changed what is monitored.
     if (result case Ok() || Err(error: OutcomeUnknown())) await _read();
   }
 
@@ -212,11 +200,9 @@ class _EditSheetState extends ConsumerState<EditSheet> {
     final readFailure = _readFailure;
     final saveFailure = _saveFailure;
     final gone = readFailure is NotFound || saveFailure is NotFound;
-    // Nothing is changed on the strength of what may be out of date.
     final enabled = !_sending && !_reading && readFailure == null;
 
     return PopScope(
-      // The sheet stays with what it is sending.
       canPop: !_sending,
       child: Padding(
         padding: EdgeInsets.only(
@@ -307,7 +293,6 @@ class _EditSheetState extends ConsumerState<EditSheet> {
     final metadata = of(ServerOptionKind.metadataProfile);
     final tags = of(ServerOptionKind.tag);
     final chosenTags = _tagIds ?? item.tagIds;
-    // The item's own are kept although the server no longer lists them.
     final tagIds = {...tags.keys, ...item.tagIds};
 
     Widget choice<T extends Object>({
@@ -319,7 +304,6 @@ class _EditSheetState extends ConsumerState<EditSheet> {
       padding: const EdgeInsets.only(bottom: 16),
       child: AddChoice<T>(
         label: label,
-        // A value the server does not offer shows as none chosen.
         value: items.containsKey(value) ? value : null,
         items: items,
         onChanged: enabled ? (value) => setState(() => set(value)) : null,
@@ -383,7 +367,6 @@ class _EditSheetState extends ConsumerState<EditSheet> {
           value: _minimumAvailability ?? item.minimumAvailability,
           items: {
             for (final value in [
-              // Shown where the movie has it, though no longer offered.
               if (item.minimumAvailability == MinimumAvailability.tba)
                 MinimumAvailability.tba,
               ...minimumAvailabilityChoices,
@@ -423,7 +406,6 @@ class _EditSheetState extends ConsumerState<EditSheet> {
     ];
   }
 
-  /// Applying a monitoring option is a change of its own, with its own button.
   List<Widget> _monitorOptions(BuildContext context, {required bool enabled}) {
     final strings = AppLocalizations.of(context);
     final chosen = _monitorOptionId;

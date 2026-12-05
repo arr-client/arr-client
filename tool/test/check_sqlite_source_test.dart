@@ -26,7 +26,6 @@ void main() {
       ..writeAsStringSync(content);
   }
 
-  /// What the hook runner leaves behind for one target.
   void writeRun(String name, String os, List<String> dependencies) {
     write(
       '.dart_tool/hooks_runner/sqlite3/$name/input.json',

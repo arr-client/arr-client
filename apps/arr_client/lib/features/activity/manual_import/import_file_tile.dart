@@ -11,8 +11,6 @@ import 'import_labels.dart';
 import 'import_pickers.dart';
 import 'manual_import_controller.dart';
 
-/// One file: whether it is imported, what the server takes it for, and the
-/// ways to correct that.
 class ImportFileTile extends StatelessWidget {
   const ImportFileTile({
     required this.file,
@@ -40,7 +38,6 @@ class ImportFileTile extends StatelessWidget {
     final choices = state.choices;
     final hasMatch = match != null && state.item(match) != null;
 
-    // Why it cannot be selected.
     final missing = ready
         ? null
         : match == null
@@ -164,7 +161,6 @@ class ImportFileTile extends StatelessWidget {
             note: importBookFilesNote(strings, state, candidate),
           ),
         if (kind == ImportKind.music)
-          // Only the server chooses it.
           fact(
             strings.manualImportRelease,
             importReleaseLabel(strings, state, candidate),
@@ -198,7 +194,6 @@ class ImportFileTile extends StatelessWidget {
                   await controller.correct(file.path, quality: chosen);
                 },
         ),
-        // Not every service lets the language be corrected.
         if (candidate.languages.isNotEmpty ||
             (choices?.languages.isNotEmpty ?? false))
           fact(
@@ -273,9 +268,6 @@ class ImportFileTile extends StatelessWidget {
     );
   }
 
-  // Each choice is a method, not a closure in [build]: the AOT compiler of
-  // Dart 3.14.0 can crash on async closures.
-
   Future<void> _chooseItem(
     BuildContext context,
     List<LibraryItem> items,
@@ -310,8 +302,6 @@ class ImportFileTile extends StatelessWidget {
     await controller.correct(file.path, episodeIds: chosen);
   }
 
-  /// An album or a book. Choosing the same one again has the server check it
-  /// again, where it has not.
   Future<void> _chooseChild(
     BuildContext context,
     List<LibraryItem> children,
@@ -334,7 +324,6 @@ class ImportFileTile extends StatelessWidget {
     );
     if (chosen == null || !context.mounted) return;
     final id = chosen.remoteId;
-    // Unchanged, and the server has said what it needs of it.
     final checked = music
         ? candidate.albumReleaseId != null
         : state.canImport([candidate]);

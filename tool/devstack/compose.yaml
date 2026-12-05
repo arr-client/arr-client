@@ -1,37 +1,3 @@
-# Throwaway servers for manual verification and fixture capture (research R15).
-#
-#   docker compose -f tool/devstack/compose.yaml up -d
-#   tool/devstack/keys.sh                                      # keys, logins, fingerprint
-#   docker compose -f tool/devstack/compose.yaml down          # stop, keep data
-#   docker compose -f tool/devstack/compose.yaml down -v       # stop and delete everything
-#
-# Add `--profile best-effort` (after `-f ...`, on `down` too) for Bookshelf, Overseerr and
-# Jellyseerr.
-#
-# Add `--profile qbittorrent-4` for a second qBittorrent, version 4.4.5, beside the default one
-# (the supported minimum is 4.4, and Sonarr 4.0.0 cannot sign in to 5.x). See README.md.
-#
-# Every port is bound to 127.0.0.1. An Android emulator reaches it as 10.0.2.2; for a physical
-# device use `adb reverse tcp:PORT tcp:PORT`. If a port is taken, set the matching variable, for
-# example QBITTORRENT_PORT=18080, and keep it set for later compose and keys.sh commands.
-#
-#   Sonarr 8989      Radarr 7878       Lidarr 8686       Readarr 8787     Prowlarr 9696
-#   Bazarr 6767      Seerr 5055        qBittorrent 8080  Jellyfin 8096
-#   Bookshelf 8788   Overseerr 5056    Jellyseerr 5057
-#   qBittorrent 4.4.5 8082 (profile qbittorrent-4 only)
-#   8443  HTTPS with a self-signed certificate: `/` is Radarr, and /sonarr/, /radarr/, /lidarr/,
-#         /readarr/, /prowlarr/, /bazarr/, /seerr/ and /qbittorrent/ reach each service
-#   8081  answers every request with an HTML login page
-#
-# Setup done by hand in each web UI, only as far as a test needs it:
-#   - Root folders: /data/movies, /data/tv, /data/music, /data/books.
-#   - Seerr, Overseerr and Jellyseerr answer only public requests until set up, and setup needs a
-#     media server (Overseerr: Plex only). Others: do Jellyfin's wizard, use http://jellyfin:8096.
-#     Inside the stack, services reach each other by name (http://radarr:7878).
-#
-# The stack adds no indexers and downloads no media, so queue items, imports and release search
-# results do not appear by themselves.
-
 name: arr-client-devstack
 
 x-linuxserver: &linuxserver
@@ -40,7 +6,6 @@ x-linuxserver: &linuxserver
   TZ: Etc/UTC
 
 services:
-  # Makes the shared media folders writable for the services' user. Runs once and exits.
   media-init:
     image: docker.io/library/nginx:1.31.10
     entrypoint:
@@ -76,7 +41,6 @@ services:
       - lidarr-config:/config
       - media:/data
 
-  # Upstream is retired; this is the last linuxserver.io build of 0.4.
   readarr:
     image: lscr.io/linuxserver/readarr:develop-0.4.18.2805-ls157
     environment: *linuxserver
@@ -109,7 +73,6 @@ services:
     volumes:
       - seerr-config:/app/config
 
-  # Not a service the app supports: Seerr needs a media server to finish its setup.
   jellyfin:
     image: docker.io/jellyfin/jellyfin:10.11.11
     ports: ["127.0.0.1:${JELLYFIN_PORT:-8096}:8096"]
@@ -122,18 +85,12 @@ services:
     image: lscr.io/linuxserver/qbittorrent:5.3.1_v2.1.3-ls490
     environment:
       <<: *linuxserver
-      # qBittorrent rejects a Host header whose port differs from the one it listens on, so the
-      # port inside the container follows the published one.
       WEBUI_PORT: "${QBITTORRENT_PORT:-8080}"
     ports: ["127.0.0.1:${QBITTORRENT_PORT:-8080}:${QBITTORRENT_PORT:-8080}"]
     volumes:
       - qbittorrent-config:/config
       - media:/data
 
-  # The supported minimum, kept apart from the current version above. Only with
-  # `--profile qbittorrent-4`. It shares the media folder, so a file in /data/downloads is seen by
-  # both. Its web UI user is admin, and until you change it the password is adminadmin (a
-  # published default of this version; it is bound to 127.0.0.1 only).
   qbittorrent-4:
     image: lscr.io/linuxserver/qbittorrent:4.4.5-r3-ls230
     profiles: [qbittorrent-4]

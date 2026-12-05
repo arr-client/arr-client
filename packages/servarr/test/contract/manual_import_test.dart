@@ -1,52 +1,3 @@
-// Manual import: `GET manualimport`, the correction choices, the reprocessing of
-// corrected candidates and the import itself.
-//
-// Candidates are read with `downloadId` and `filterExistingFiles=true`. An entry
-// without a download id has none, and nothing is asked: without one the server
-// lists a folder instead.
-//
-// Mapping of a record to `ManualImportCandidate`:
-//   path, downloadId     as sent
-//   size                 as sent
-//   matchedRef, episodeIds  from `mapping.match`
-//   quality              quality.quality id and name
-//   languages            id and name of each
-//   rejections           reason of each
-//   rawJson              the record
-//
-// Choices: the `quality` of each of `qualitydefinition`, and of `language` those
-// with an id of 0 or more ('Any' and 'Original' are not languages of a file).
-//
-// What is sent for a candidate, here "its entry":
-//   path, downloadId        from the candidate
-//   quality                 the record's `quality` as it is, or when the id of
-//                           the candidate's differs, the whole `quality`
-//                           object of that id in `qualitydefinition` with the
-//                           record's `revision`
-//   languages               id and name of each of the candidate's
-//   releaseGroup, indexerFlags, releaseType
-//                           from rawJson, those it has
-//   and the fields of `mapping.ids`
-// and nothing else of the record, but that
-//   `POST manualimport` (a list) has also `id`, from rawJson;
-//   `POST command` has also `folderName`, from rawJson, if it has one.
-//
-// The command is `{name: ManualImport, importMode: auto, files: [...]}` and is
-// answered with the command, which `commandStatus` follows. Every candidate
-// passed is imported; choosing is the caller's.
-//
-// The server takes source, resolution and modifier from what is sent, not from
-// the id, so a corrected quality is never sent as its id and name only. Where a
-// candidate's quality differs, `qualitydefinition` is read before the write; if
-// that fails, its failure is returned, and an id it does not have is NotFound.
-// Either way nothing is written. Without a correction it is not read.
-//
-// The answer of `POST manualimport` has no size and no folder name, and names
-// the match as `mapping.match` reads it. Each of its records becomes the
-// candidate of the same path: path, size, downloadId and selected as they were;
-// the match, quality, languages and rejections from the answer; rawJson the old
-// record with the answer's fields over it.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:servarr/servarr.dart';
@@ -63,11 +14,9 @@ Future<List<ManualImportCandidate>> _candidates(
       .importCandidates(waiting(), mapping: mapping(service)),
 );
 
-/// The recorded candidates of a download of two files.
 Future<List<ManualImportCandidate>> _recorded(Service service) =>
     _candidates(service, service.list('manualimport'));
 
-/// [candidate] with the user's corrections.
 ManualImportCandidate _corrected(
   ManualImportCandidate candidate, {
   ItemRef? matchedRef,
@@ -88,12 +37,10 @@ ManualImportCandidate _corrected(
   selected: selected ?? candidate.selected,
 );
 
-/// A quality the first recorded file of the service does not have.
 Quality _otherQuality(Service service) => service == radarr
     ? const Quality(id: 3, name: 'WEBDL-1080p')
     : const Quality(id: 7, name: 'Bluray-1080p');
 
-/// The corrections the recorded reprocessing was made with.
 List<ManualImportCandidate> _corrections(
   Service service,
   List<ManualImportCandidate> candidates,
@@ -108,8 +55,6 @@ List<ManualImportCandidate> _corrections(
   candidates.last,
 ];
 
-/// The entry of [candidate] as both writes have it, for the record it was read
-/// from.
 Map<String, Object?> _entry(Service service, JsonObject record) => {
   'path': record['path'],
   'downloadId': record['downloadId'],
@@ -130,14 +75,11 @@ Map<String, Object?> _entry(Service service, JsonObject record) => {
   },
 };
 
-/// The whole quality object the server defines for [id].
 Object? _defined(Service service, int id) => service
     .list('qualitydefinition')
     .map((definition) => definition['quality']! as JsonObject)
     .singleWhere((quality) => quality['id'] == id);
 
-/// Answers [path] with [reply] and `qualitydefinition` with [definitions], by
-/// default as recorded.
 FakeServer _writeServer(
   Service service,
   String path,
@@ -152,7 +94,6 @@ FakeServer _writeServer(
   },
 );
 
-/// The write of [server], before which only the definitions were read.
 ServiceRequest _write(FakeServer server, String path) {
   expect(
     server.requests.map(
@@ -169,7 +110,6 @@ ServiceRequest _write(FakeServer server, String path) {
   return server.requests.last;
 }
 
-/// The entries of [_corrections].
 List<Map<String, Object?>> _correctedEntries(Service service) {
   final records = service.list('manualimport');
   final revision = (records.first['quality']! as JsonObject)['revision'];
@@ -423,7 +363,6 @@ void main() {
         expect(first.episodeIds, service == radarr ? isEmpty : [20]);
         expect(first.quality?.id, _otherQuality(service).id);
         expect(first.quality?.name, _otherQuality(service).name);
-        // Sent whole, the quality keeps its source and resolution.
         expect(
           (first.rawJson['quality']! as JsonObject)['quality'],
           _defined(service, _otherQuality(service).id),
@@ -434,7 +373,6 @@ void main() {
             (rejection! as JsonObject)['reason'],
         ]);
         expect(first.rejections, hasLength(1));
-        // What the import needs and the answer leaves out is still there.
         expect(first.rawJson['folderName'], before.first.rawJson['folderName']);
         expect(first.rawJson['quality'], answer.first['quality']);
         expect(after.last.selected, isFalse);
@@ -598,7 +536,6 @@ void main() {
 
         final request = _write(fake, 'command');
         expect(request.query, isEmpty);
-        // The second candidate is not marked selected and is imported too.
         expect(candidates.last.selected, isFalse);
         expect(_sent(request), {
           'name': 'ManualImport',
@@ -643,7 +580,6 @@ void main() {
           command.status,
           service == radarr ? CommandStatus.queued : CommandStatus.started,
         );
-        // `unknown` until the command has ended.
         expect(command.result, CommandResult.unknown);
         expect(command.outcome, CommandOutcome.pending);
       });

@@ -1,26 +1,3 @@
-/// Generates a large, obviously fake library for the performance checks of
-/// SC-003 and SC-004:
-///
-///     dart run tool/gen_large_library.dart [output directory]
-///
-/// The default output directory is `build/large_library`, which git ignores:
-///
-///     movie.json         Radarr `GET /api/v3/movie`: 10,000 movies
-///     series.json        Sonarr `GET /api/v3/series`: 1,000 series
-///     episode/<id>.json  Sonarr `GET /api/v3/episode?seriesId=<id>`:
-///                        100,000 episodes in all
-///
-/// Field names follow `MovieResource`, `SeriesResource` and `EpisodeResource`
-/// in the services' `openapi.json`. Like the services, it leaves out fields that
-/// have no value.
-///
-/// Every value is computed from the record's id, with no clock and no
-/// `Random`, so each run gives the same bytes. Dates before 2027 count as past
-/// and dates from 2090 as future.
-///
-/// This file imports only the SDK, so a test can also import it and build the
-/// records in memory. `.github/scripts/codegen.sh` copies it into the app for
-/// the integration tests, which may not import a file outside the app.
 library;
 
 import 'dart:convert';
@@ -29,7 +6,6 @@ import 'dart:io';
 const movieCount = 10000;
 const seriesCount = 1000;
 
-/// Episodes of ten consecutive series; they average 100.
 const _episodeCounts = [8, 10, 12, 24, 36, 50, 80, 130, 250, 400];
 const _episodesPerSeason = 20;
 
@@ -44,7 +20,6 @@ Future<void> main(List<String> args) async {
   stdout.writeln('Wrote the fake library to ${output.path}');
 }
 
-/// Writes the files listed at the top of this file into [output].
 Future<void> writeLibrary(
   Directory output, {
   int movies = movieCount,
@@ -62,27 +37,22 @@ Future<void> writeLibrary(
   }
 }
 
-/// Movies with ids 1 to [count].
 List<Map<String, Object>> generateMovies({int count = movieCount}) => [
   for (var id = 1; id <= count; id++) _movie(id),
 ];
 
-/// Series with ids 1 to [count], with statistics that match their episodes.
 List<Map<String, Object>> generateSeries({int count = seriesCount}) => [
   for (var id = 1; id <= count; id++) _series(id),
 ];
 
-/// The episodes of one series, in season and episode order.
 List<Map<String, Object>> generateEpisodes(int seriesId) {
   final count = _episodeCounts[(seriesId - 1) % _episodeCounts.length];
   final status = _seriesStatus(seriesId);
   final type = _seriesType(seriesId);
   final monitored = _seriesMonitored(seriesId);
-  // The latest possible start still ends a 20 season series before 2027.
   final start = status == 'upcoming'
       ? DateTime.utc(2090, 1, 1, 20)
       : DateTime.utc(1970 + _pick(seriesId, 20, 30), 1, 1, 20);
-  // A continuing series has its last three episodes still to come.
   final aired = switch (status) {
     'upcoming' => 0,
     'continuing' => count - 3,
@@ -248,7 +218,6 @@ Map<String, Object> _series(int id) {
     for (final e in episodes)
       if (_isPast(e)) e['airDateUtc']! as String,
   ];
-  // Sonarr takes the next and previous airing from monitored episodes only.
   final previous = [
     for (final e in episodes)
       if (e['monitored']! as bool && _isPast(e)) e['airDateUtc']! as String,
@@ -323,8 +292,6 @@ Map<String, Object> _series(int id) {
   };
 }
 
-/// The counts Sonarr reports for a season or a series. `episodeCount` holds the
-/// episodes that have a file, or are monitored and have aired.
 Map<String, Object> _statistics(List<Map<String, Object>> episodes) {
   var files = 0;
   var counted = 0;
@@ -366,7 +333,6 @@ bool _seriesMonitored(int id) => _pick(id, 42, 10) < 8;
 
 int _seriesRuntime(int id) => const [25, 45, 60][_pick(id, 43, 3)];
 
-/// A stable 32 bit hash. `Random` may change between SDK releases.
 int _mix(int id, int salt) {
   var x = (id * 0x9E3779B1 + salt * 0x85EBCA6B) & 0xFFFFFFFF;
   x = ((x ^ (x >> 16)) * 0x45D9F3B) & 0xFFFFFFFF;
@@ -377,19 +343,57 @@ int _mix(int id, int salt) {
 int _pick(int id, int salt, int choices) => _mix(id, salt) % choices;
 
 const _adjectives = [
-  'Amber', 'Brisk', 'Crimson', 'Distant', 'Electric', 'Frozen', 'Gilded', //
-  'Hollow', 'Ivory', 'Jagged', 'Kindred', 'Lunar', 'Mellow', 'Nimble',
-  'Obsidian', 'Paper', 'Quiet', 'Rusty', 'Silver', 'Tangled', 'Umber',
-  'Velvet', 'Wandering', 'Yellow',
+  'Amber',
+  'Brisk',
+  'Crimson',
+  'Distant',
+  'Electric',
+  'Frozen',
+  'Gilded',
+  'Hollow',
+  'Ivory',
+  'Jagged',
+  'Kindred',
+  'Lunar',
+  'Mellow',
+  'Nimble',
+  'Obsidian',
+  'Paper',
+  'Quiet',
+  'Rusty',
+  'Silver',
+  'Tangled',
+  'Umber',
+  'Velvet',
+  'Wandering',
+  'Yellow',
 ];
 const _nouns = [
-  'Anchor', 'Badger', 'Compass', 'Dynamo', 'Ember', 'Falcon', 'Garden', //
-  'Harbor', 'Island', 'Juniper', 'Kettle', 'Lantern', 'Meadow', 'Nebula',
-  'Orchard', 'Pelican', 'Quarry', 'River', 'Signal', 'Teapot', 'Voyage',
-  'Walrus', 'Zeppelin',
+  'Anchor',
+  'Badger',
+  'Compass',
+  'Dynamo',
+  'Ember',
+  'Falcon',
+  'Garden',
+  'Harbor',
+  'Island',
+  'Juniper',
+  'Kettle',
+  'Lantern',
+  'Meadow',
+  'Nebula',
+  'Orchard',
+  'Pelican',
+  'Quarry',
+  'River',
+  'Signal',
+  'Teapot',
+  'Voyage',
+  'Walrus',
+  'Zeppelin',
 ];
 
-/// Varied first letters, so sorting and searching have something to do.
 String _name(int id, int salt) =>
     '${_adjectives[_pick(id, salt, _adjectives.length)]} '
     '${_nouns[_pick(id, salt + 100, _nouns.length)]}';
@@ -405,15 +409,24 @@ List<Map<String, String>> _images(int id) => [
     {
       'coverType': type,
       'url': '/MediaCover/$id/$type.jpg',
-      // .invalid never resolves, so a check run makes no outside requests.
       'remoteUrl': 'https://images.example.invalid/$id/$type.jpg',
     },
 ];
 
 List<String> _genres(int id) {
   const genres = [
-    'Action', 'Adventure', 'Animation', 'Comedy', 'Crime', 'Documentary', //
-    'Drama', 'Fantasy', 'Horror', 'Mystery', 'Romance', 'Thriller',
+    'Action',
+    'Adventure',
+    'Animation',
+    'Comedy',
+    'Crime',
+    'Documentary',
+    'Drama',
+    'Fantasy',
+    'Horror',
+    'Mystery',
+    'Romance',
+    'Thriller',
   ];
   final first = _pick(id, 60, genres.length);
   return [genres[first], if (id.isEven) genres[(first + 5) % genres.length]];
@@ -431,5 +444,4 @@ String _clean(String title) =>
 String _padded(int value, [int width = 5]) =>
     value.toString().padLeft(width, '0');
 
-/// The services write times without fractions of a second.
 String _utc(DateTime time) => time.toIso8601String().replaceFirst('.000', '');

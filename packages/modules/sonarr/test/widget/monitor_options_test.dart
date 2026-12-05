@@ -1,5 +1,3 @@
-// The names of what can be monitored.
-
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

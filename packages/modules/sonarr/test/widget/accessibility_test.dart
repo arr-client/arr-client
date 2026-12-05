@@ -1,9 +1,3 @@
-// The module's screens at the largest text, on a narrow and a normal phone,
-// in both themes (FR-075, SC-011), over the recorded 4.0.20.3014 server.
-//
-// What this cannot say: the order TalkBack reads in, and where its focus goes
-// after a dialog closes. Those need a person with TalkBack.
-
 import 'dart:convert';
 import 'dart:io';
 
@@ -24,8 +18,6 @@ const _specials = ModuleRoute(
   path: 'sonarr/series/1/seasons/0',
 );
 
-/// Checks the screen in front at every scroll position. The themes are looped
-/// by the tests, which give the app one theme each.
 Future<void> _screen(WidgetTester tester, {int pages = 80}) =>
     expectAccessibleThroughout(tester, bothThemes: false, pages: pages);
 
@@ -43,7 +35,6 @@ void main() {
 
         setUp(() => screens = Screens()..theme = theme);
 
-        /// A test with semantics, which are let go of at its end.
         void check(String name, Future<void> Function(WidgetTester) body) =>
             testWidgets(name, (tester) async {
               final semantics = tester.ensureSemantics();
@@ -179,7 +170,6 @@ void main() {
         final screens = Screens(server: _sonarr5())..theme = theme;
         final library = screens.harness.library;
 
-        // The anime, and the standard one with a file (partly downloaded).
         for (final (series, title) in [
           (1, 'redacted-265'),
           (5, 'redacted-4'),
@@ -189,7 +179,6 @@ void main() {
             library.detailRoute(seriesRef(series)),
             textScale: largestTextScale,
           );
-          // It is the recorded 5.0 series that is shown.
           expect(find.text(title, skipOffstage: false), findsWidgets);
           if (series == 1) {
             await scrollTo(tester, find.text('Anime'));
@@ -205,11 +194,9 @@ void main() {
             ),
             textScale: largestTextScale,
           );
-          // An anime's episodes have a line more, their absolute number.
           await _screen(tester, pages: 100);
           await screens.back(tester);
         }
-        // An episode with a file, one without, and one of the anime.
         for (final episode in [4842, 4843, 1]) {
           await screens.open(
             tester,
@@ -225,8 +212,6 @@ void main() {
   }
 }
 
-/// Titles a screen has to hold: a long one of 90 characters with spaces, a
-/// long word, and Japanese, Arabic (right to left) and Cyrillic.
 const _longTitles = [
   (
     'ninety characters',
@@ -255,9 +240,6 @@ Object? _fixture5(String name) =>
 List<Map<String, Object?>> _list5(String name) =>
     (_fixture5(name)! as List<Object?>).cast<Map<String, Object?>>();
 
-/// The recorded server over what Sonarr 5.0.0.3041 answered: five series (an
-/// anime, a daily show, three standard ones, one with a file), their episodes
-/// and files.
 FakeSonarr _sonarr5() {
   final server = FakeSonarr();
   server.series

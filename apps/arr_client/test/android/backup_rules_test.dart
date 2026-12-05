@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 const _main = 'android/app/src/main';
 
-/// Every place Android takes an app's files from for backup or transfer.
 const _domains = [
   'root',
   'file',

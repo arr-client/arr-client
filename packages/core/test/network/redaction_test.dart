@@ -1,11 +1,3 @@
-/// Nothing secret leaves the client through a failure or the diagnostic log
-/// (constitution III, FR-065, coding standards). The API is described in
-/// client_test.dart.
-///
-/// The client registers the credential of each send with the log before it
-/// uses it. A [ServiceFailure] carries no secret, header or URL, even when the
-/// server puts one in its messages. [HttpError.response] is the server's
-/// answer as it is, for the module, and is not covered.
 library;
 
 import 'dart:convert';
@@ -26,7 +18,6 @@ final _request = ServiceRequest(
   },
 );
 
-/// The texts a failure can show.
 String _texts(ServiceFailure failure) => switch (failure) {
   Redirected(:final host) => '$failure $host',
   Validation(:final messages) => '$failure ${messages.join(' ')}',
@@ -40,7 +31,6 @@ void _expectClean(String text) {
   expect(text, isNot(contains(basicHeader.split(' ').last)));
 }
 
-/// Sends [_request], which must fail, and checks the failure and the log.
 Future<void> _check(Uri url, {Credential credential = credential}) async {
   final log = DiagnosticLog();
   final client = clientFor(
@@ -136,7 +126,6 @@ void main() {
     await _check(url);
   });
 
-  // dart:io quotes the value of a header it rejects.
   for (final (name, bad) in const [
     ('API key', Credential(apiKey: '$apiKey\n')),
     ('custom header', Credential(customHeaders: {'X-Id': '$customValue\r'})),

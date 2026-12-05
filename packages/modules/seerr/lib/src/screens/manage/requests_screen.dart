@@ -19,27 +19,18 @@ import 'manage_parts.dart';
 import 'manage_rules.dart';
 import 'send_change.dart';
 
-/// The requests of one instance, each with what the user may do about it: spec
-/// story 9, scenario 4.
-///
-/// It must be below a Riverpod `ProviderScope`.
 class RequestsScreen extends ConsumerStatefulWidget {
-  /// Creates the screen of [source].
   const RequestsScreen({required this.source, super.key});
 
-  /// The instance's.
   final SeerrSource source;
 
   @override
   ConsumerState<RequestsScreen> createState() => _RequestsScreenState();
 }
 
-/// What can be done about a request.
 enum _Change { approve, decline, retry, delete }
 
 class _RequestsScreenState extends ConsumerState<RequestsScreen> {
-  // Here and not in a row: the list is read again while a confirmation is
-  // open, and a row that moves is built anew.
   Future<void> _change(
     MediaRequest request,
     String name,
@@ -47,14 +38,12 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
   ) async {
     final strings = SeerrLocalizations.of(context);
     final source = widget.source;
-    // What cannot be taken back is confirmed first.
     if (change == _Change.decline || change == _Change.delete) {
       final delete = change == _Change.delete;
       final requester = serverText(request.requestedBy.name);
       final confirmed = await showConfirmDialog(
         context,
         title: delete ? strings.deleteTitle : strings.declineTitle,
-        // One title can have several requests, also of one user.
         target: [
           name,
           if (request.is4k) strings.variant4k,
@@ -66,13 +55,11 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
             : strings.declineConsequence,
         confirmLabel: delete ? strings.deleteRequest : strings.declineRequest,
       );
-      // An edit of the instance takes the screen from under the dialog.
       if (!confirmed || !mounted) return;
     }
 
     final requests = source.requests;
     final id = request.id;
-    // Null while another change of this request is on its way.
     final sending = ref.read(manageSendsProvider.notifier).send<void>(
       source,
       ChangeKind.request,
@@ -122,7 +109,6 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
   }
 }
 
-// The seasons that [request] asks for, in words; null for none.
 String? _seasonsOf(SeerrLocalizations strings, MediaRequest request) {
   if (request.seasons.isEmpty) return null;
   final seasons = [...request.seasons]..sort();
@@ -148,7 +134,6 @@ class _RequestRow extends ConsumerWidget {
   final MediaRequest request;
   final bool isStale;
 
-  /// Asks for a change of the request, whose title is [name].
   final Future<void> Function(MediaRequest request, String name, _Change change)
   onChange;
 
@@ -157,7 +142,6 @@ class _RequestRow extends ConsumerWidget {
     final strings = SeerrLocalizations.of(context);
     final theme = Theme.of(context);
     final title = listing.titles[request.titleRef];
-    // Names the title, also where it could not be read.
     final name =
         title?.title ??
         strings.unnamedTitle(
@@ -198,7 +182,6 @@ class _RequestRow extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // What is read and what is tapped are one thing.
           MergeSemantics(
             child: InkWell(
               onTap: () => unawaited(

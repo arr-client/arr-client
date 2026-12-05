@@ -1,5 +1,3 @@
-// The module's screens over the recorded server, routed as the app routes them.
-
 import 'dart:async';
 
 import 'package:core/core.dart';
@@ -17,17 +15,13 @@ class _NoArtwork implements ArtworkLoader {
   ImageProvider<Object>? image(MediaImage image) => null;
 }
 
-/// Records what the screens ask the app to open.
 class RecordingNavigator extends Fake implements AppNavigator {
   final histories = <ItemRef>[];
 
-  /// The other flows asked for; each stays open until [closed] completes.
   final opened = <(String, Object)>[];
 
-  /// What the delete flow answers once it is closed.
   var deleted = false;
 
-  // Made when first used, so that it completes in the test's own zone.
   late final closed = Completer<void>();
 
   @override
@@ -51,7 +45,6 @@ class RecordingNavigator extends Fake implements AppNavigator {
   }
 }
 
-/// The app around the module's screens.
 class Screens {
   Screens({FakeSonarr? server, ArtworkLoader? artwork})
     : navigator = RecordingNavigator() {
@@ -65,25 +58,20 @@ class Screens {
   final RecordingNavigator navigator;
   late final Harness harness;
 
-  /// The slots the screens have declared.
   final slots = <DetailSlot>{};
 
-  /// The items whose slots were told of a refresh, in order.
   final refreshed = <ItemRef>[];
 
   final _module = SonarrModule();
   GoRouter? _router;
   bool? _pushed;
 
-  /// The theme of the app, set before the first screen is shown.
   ThemeData theme = ArrTheme.light();
 
   FakeSonarr get server => harness.server;
 
-  /// What the app's preference for artwork of public hosts says.
   final artworkAllowed = ValueNotifier(true);
 
-  /// Shows the screen of [route], above an empty first page.
   Future<void> open(
     WidgetTester tester,
     ModuleRoute route, {
@@ -94,17 +82,13 @@ class Screens {
     if (settle) await tester.pumpAndSettle();
   }
 
-  /// What the first page shows instead of an empty one, if set.
   WidgetBuilder? root;
 
-  /// Shows the screen of [route] as the first route, as a link opens it, with
-  /// nothing to go back to.
   Future<void> openFirst(WidgetTester tester, ModuleRoute route) async {
     await show(tester, route.location, first: true);
     await tester.pumpAndSettle();
   }
 
-  /// Shows [root] as the first page, with no screen above it.
   Future<void> openRoot(WidgetTester tester, WidgetBuilder root) async {
     this.root = root;
     await show(tester, '/', first: true);
@@ -150,7 +134,6 @@ class Screens {
             ],
             supportedLocales: SonarrLocalizations.supportedLocales,
             routerConfig: router,
-            // As the app clears what a screen said when it is left.
             builder: (context, child) => ScreenMessages(
               changes: router!.routerDelegate,
               screen: () {
@@ -188,14 +171,12 @@ class Screens {
     await tester.pump();
   }
 
-  /// Leaves the screen shown.
   Future<void> back(WidgetTester tester) async {
     _router!.pop();
     await tester.pumpAndSettle();
   }
 }
 
-/// Brings [finder] into view on the screen in front.
 Future<void> scrollTo(WidgetTester tester, Finder finder) async {
   await tester.scrollUntilVisible(
     finder,

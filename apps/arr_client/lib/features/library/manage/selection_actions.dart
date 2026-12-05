@@ -1,4 +1,3 @@
-/// What can be done to the items selected in the library, all of one instance.
 library;
 
 import 'dart:async';
@@ -16,11 +15,6 @@ import 'manage_calls.dart';
 import 'manage_widgets.dart';
 import 'search_tasks.dart';
 
-/// Asks what to change about [items] of [source] and, once confirmed, changes
-/// them in one request, sent once.
-///
-/// [onSending] is called when it is sent and then [onSent] with whether the
-/// server accepted it. A failure is shown with the titles it concerns.
 Future<void> editSelection(
   BuildContext context,
   WidgetRef ref,
@@ -31,7 +25,6 @@ Future<void> editSelection(
 }) async {
   final instance = source.active;
   final library = instance.capability(CapabilityKind.library);
-  // One instance's only, whatever the caller selected.
   final own = [
     for (final item in items)
       if (item.ref.instanceId == instance.instance.id) item,
@@ -39,7 +32,6 @@ Future<void> editSelection(
   if (library == null || own.isEmpty) return;
   final name = instance.instance.name;
   final titles = [for (final item in own) itemName(item)];
-  // Taken before the waits, after which the screen may be gone.
   final strings = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
@@ -93,7 +85,6 @@ Future<void> editSelection(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // The server answers for all of them at once.
               Problem(
                 strings.titleProblem(name, failureMessage(context, error)),
               ),
@@ -112,9 +103,6 @@ Future<void> editSelection(
   }
 }
 
-/// Names [items] of [instance] and, once confirmed, has it search for them.
-/// Calls [onStarted] when the searches have been asked for; the library shows
-/// their progress.
 Future<void> searchSelection(
   BuildContext context,
   WidgetRef ref,
@@ -137,7 +125,6 @@ Future<void> searchSelection(
   final confirmed = await showConfirmDialog(
     context,
     title: strings.bulkSearchConfirmTitle(own.length),
-    // One is named; several are counted, and listed after what happens.
     target: own.length == 1
         ? titles.single
         : strings.bulkListed(own.length, instance.instance.name),

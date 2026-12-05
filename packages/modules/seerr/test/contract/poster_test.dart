@@ -1,6 +1,3 @@
-// Posters: the instance's image proxy in both of its forms, or the public host
-// (research R10).
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -37,7 +34,6 @@ Future<DiscoveryTitle> _found(
 }
 
 void main() {
-  // Seerr and later Jellyseerr name the source in the path.
   const named = 'imageproxy/tmdb/t/p/';
   const plain = 'imageproxy/t/p/';
   final forms = <(Product, String), String>{
@@ -58,7 +54,6 @@ void main() {
 
       final poster = found.poster!;
       expect(poster.type, MediaImageType.poster);
-      // One segment for the size.
       expect(
         poster.instancePath,
         matches('^${RegExp.escape(prefix)}[^/]+${RegExp.escape(_file)}\$'),

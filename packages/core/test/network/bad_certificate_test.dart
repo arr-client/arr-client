@@ -1,5 +1,3 @@
-/// Every kind of bad certificate is refused with nothing sent, shows its leaf,
-/// and once that is accepted is used by everything (FR-005, research R4).
 library;
 
 import 'dart:io';
@@ -10,8 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'certificates.dart';
 import 'support.dart';
 
-/// One fault: what the server presents, the chain it sends after it, the
-/// authority that the instance has imported, and the name it is reached by.
 typedef _Case = ({
   String name,
   TestCertificate leaf,
@@ -28,8 +24,6 @@ _Case _case(
   String host = '127.0.0.1',
 }) => (name: name, leaf: leaf, chain: chain, authority: authority, host: host);
 
-// Where an authority is given it vouches for the root, so that the fault named
-// is the only one.
 final _cases = [
   _case('self-signed', TestCertificate.selfSigned),
   _case('of an unknown authority', TestCertificate.leaf),
@@ -91,7 +85,6 @@ ConnectionSettings _settings(TlsServer server, _Case bad, {String? certPin}) =>
     );
 
 void main() {
-  // The control: the chain of these tests passes where nothing is wrong.
   test('a chain in order needs no acceptance', () async {
     final server = await TlsServer.start(
       TestCertificate.leafChain.serverContext(

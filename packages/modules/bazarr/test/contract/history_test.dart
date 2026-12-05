@@ -1,13 +1,8 @@
-// Subtitle history (FR-050, spec story 10 scenario 1; data-model.md
-// SubtitleHistoryEvent), against recorded answers.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
 
-/// The server gives no machine-readable time: its relative text and its local
-/// date and time are shown as they are. What happened is told in its words.
 void _expectEvent(SubtitleHistoryEvent event, Map<String, Object?> record) {
   expect(event.whenText, contains(record['timestamp']! as String));
   expect(event.whenText, contains(record['parsed_timestamp']! as String));
@@ -79,7 +74,6 @@ void main() {
     });
   }
 
-  // A deletion has neither provider nor score.
   test('shows an event without a provider or a score', () async {
     final index = records('movies_history')
         .indexWhere((record) => record['action'] == 0);
@@ -92,7 +86,6 @@ void main() {
     expect(page.items[index].score, isNull);
   });
 
-  // What the server sends for an entry stored without a language.
   test('shows an event whose language is all null', () async {
     final record = records('movies_history').first
       ..['language'] = {

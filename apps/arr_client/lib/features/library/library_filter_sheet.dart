@@ -9,19 +9,16 @@ import 'library_source.dart';
 import 'library_state.dart';
 import 'state_appearance.dart';
 
-/// Opens the filters of the library of [kind]. Each choice applies at once.
 Future<void> showLibraryFilters(BuildContext context, MediaKind kind) =>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      // Over the bottom bar too, for the room.
       useRootNavigator: true,
       useSafeArea: true,
       showDragHandle: true,
       builder: (context) => _FilterSheet(kind),
     );
 
-/// How many filters, besides the text, narrow what is shown.
 int activeFilterCount(LibraryState state) {
   final filters = state.view?.filters;
   if (filters == null) return 0;
@@ -44,7 +41,6 @@ class _FilterSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(libraryProvider(kind));
     final view = state.view;
-    // The profile is being switched under the sheet.
     if (view == null) return const SizedBox.shrink();
     final controller = ref.read(libraryProvider(kind).notifier);
     final filters = view.filters;
@@ -77,8 +73,6 @@ class _FilterSheet extends ConsumerWidget {
       ),
     );
 
-    /// The chips of one kind of server option, by instance where several are
-    /// shown. A chosen id whose name is not known can still be taken off.
     List<Widget> options({
       required String title,
       required ServerOptionKind optionKind,
@@ -233,9 +227,6 @@ class _FilterSheet extends ConsumerWidget {
   }
 }
 
-/// Whether the filter offers [state] for items of [kind]: not what cannot
-/// occur. Only what holds several files can have some of them, and only Sonarr
-/// reports a finished download that needs attention.
 @visibleForTesting
 bool filterOffers(MediaKind kind, ItemState state) => switch (state) {
   ItemState.partial => kind != MediaKind.movie,

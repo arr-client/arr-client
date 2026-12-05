@@ -1,5 +1,3 @@
-/// List and detail beside each other on a wide screen
-/// (contracts/navigation.md, spec story 13, scenario 4).
 library;
 
 import 'package:arr_client/app/background/notification_target.dart';
@@ -20,7 +18,6 @@ import 'support.dart';
 const _phone = Size(400, 800);
 const _tablet = Size(1000, 700);
 
-/// A film as the library lists it.
 Movie _film(String instanceId, int id) => Movie(
   ref: ItemRef(instanceId: instanceId, kind: MediaKind.movie, remoteId: id),
   title: 'Film $id',
@@ -29,11 +26,9 @@ Movie _film(String instanceId, int id) => Movie(
   state: ItemState.downloaded,
 );
 
-/// A service whose instances have a queue and, each its own, a library.
 class _Module extends QueueModule {
   _Module() : super(library: FakeLibrary());
 
-  /// By the instance's name.
   final libraries = <String, FakeLibrary>{};
 
   FakeLibrary libraryOf(String name) =>
@@ -51,7 +46,6 @@ late FakeNotifications _notifications;
 late _Module _module;
 late String _id;
 
-/// Saves a service called [name] with two films.
 Future<String> _add(String name) async {
   final id = await _app.add(_module, name);
   _module.libraryOf(name)
@@ -64,7 +58,6 @@ Future<String> _add(String name) async {
   return id;
 }
 
-/// Starts an app with one service that has two films and one queue entry.
 Future<void> _start(WidgetTester tester, [Size size = _tablet]) async {
   usePhone(tester, size);
   _notifications = FakeNotifications();
@@ -79,7 +72,6 @@ Future<void> _start(WidgetTester tester, [Size size = _tablet]) async {
   await _app.pump(tester);
 }
 
-/// What the screen of film [id] shows.
 Finder _screenOf(int id) => find.text('Films item $id list');
 
 Future<void> _choose(WidgetTester tester, String destination) async {
@@ -107,7 +99,6 @@ Future<void> _resize(WidgetTester tester, Size size) async {
   await step(tester);
 }
 
-/// Whether the keyboard's focus is on or inside one of what [finder] finds.
 bool _focused(Finder finder) {
   final focused = FocusManager.instance.primaryFocus?.context as Element?;
   if (focused == null) return false;
@@ -120,7 +111,6 @@ bool _focused(Finder finder) {
   return inside;
 }
 
-/// The names of [places] that the focus reaches by pressing Tab.
 Future<Set<String>> _tabThrough(
   WidgetTester tester,
   Map<String, Finder> places,
@@ -136,7 +126,6 @@ Future<Set<String>> _tabThrough(
   return reached;
 }
 
-/// What the system was last told about who handles back.
 List<bool> _recordBackHandling(WidgetTester tester) {
   final told = <bool>[];
   tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -196,7 +185,6 @@ void main() {
 
     expect(_screenOf(1), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
-    // Widened, the page stays what it was.
     await _resize(tester, _tablet);
     expect(_screenOf(1), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
@@ -250,7 +238,6 @@ void main() {
     expect(find.byType(NavigationRail), findsNothing);
     await _back(tester);
     expect(_screenOf(1), findsOneWidget);
-    // The system must still hand the next back to the app.
     expect(told.last, isTrue);
     await _back(tester);
     expect(_screenOf(1), findsNothing);
@@ -284,7 +271,6 @@ void main() {
     await _choose(tester, 'Library');
     await _tap(tester, find.text('Film 1'));
 
-    // The list beside the film is narrow: its buttons are in a menu.
     await _tap(tester, find.byTooltip('View options'));
     await _tap(tester, find.text('Filters'));
     expect(find.byType(BottomSheet), findsOneWidget);
@@ -331,7 +317,6 @@ void main() {
 
   testWidgets('a film of a removed service is closed', (tester) async {
     await _start(tester);
-    // Another service keeps the library there.
     await _add('Others');
     await step(tester);
     await _choose(tester, 'Library');
@@ -382,7 +367,6 @@ void main() {
     await _app.stop(tester);
   });
 
-  // 640 dp with the test font leaves the list what 600 dp does on a device.
   for (final width in [640.0, 800.0]) {
     testWidgets('the filter box has room to type in at $width dp', (
       tester,
@@ -486,12 +470,10 @@ void main() {
     await _app.stop(tester);
   });
 
-  // The test font makes the rail wider than on a device.
   for (final size in [const Size(640, 800), const Size(800, 360)]) {
     testWidgets('list and detail fit in a window of $size', (tester) async {
       await _start(tester, size);
       await _choose(tester, 'Library');
-      // In a low window the titles are below the posters, out of sight.
       await _tap(tester, find.byType(LibraryGridTile).first);
       expect(_screenOf(1), findsOneWidget);
       expect(find.byType(LibraryGridTile), findsNWidgets(2));

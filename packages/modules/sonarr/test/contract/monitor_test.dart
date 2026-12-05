@@ -1,14 +1,9 @@
-// Monitoring of a series, a season and an episode, and the season pass (story 5,
-// scenarios 1 and 5). Sonarr monitors or unmonitors the episodes of a season
-// when the series is written with the season changed.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'manage_support.dart';
 import 'support.dart';
 
-/// The recorded series 1 with what no version of the app can know about.
 Map<String, Object?> _series() {
   final series = record('manage_series')
     ..['someFutureObject'] = {
@@ -26,7 +21,6 @@ List<Map<String, Object?>> _seasons(Map<String, Object?> series) =>
 
 ManageHarness _harness() => ManageHarness()..sonarr.item = _series();
 
-/// The monitoring options of Sonarr's own form, as `seasonpass` takes them.
 const _options = [
   'all',
   'future',
@@ -41,7 +35,6 @@ const _options = [
   'none',
 ];
 
-/// Asserts that the series was read and then written whole, with no query.
 Object? _written(ManageHarness harness) {
   expect(harness.asked, [
     line(HttpMethod.get, 'series/1'),
@@ -63,7 +56,6 @@ void main() {
 
       await ok(harness.library.setMonitored(series(), monitored));
 
-      // The seasons go back as they were.
       expect(_written(harness), _series()..['monitored'] = monitored);
     });
 
@@ -127,7 +119,6 @@ void main() {
     });
   }
 
-  // A rejected toggle returns, with the reason (scenario 1).
   for (final MapEntry(key: cause, value: (answer, expected))
       in writeFailures.entries) {
     for (final (name, target) in [
@@ -207,7 +198,6 @@ void main() {
 
         await ok(harness.library.applyMonitorOption(seriesRef(1), option));
 
-        // Nothing is read: the server works out what to monitor.
         final request = harness.sonarr.requests.single;
         expect(request.method, HttpMethod.post);
         expect(request.path, 'api/v3/seasonpass');

@@ -1,16 +1,9 @@
-/// A Seerr 3.5.2 with a few titles, in the shapes of the module's recorded
-/// fixtures. It has an administrator with an API key and a member with a local
-/// account. A wrong sign-in, a missing session, and a change that the identity
-/// may not make are refused with the status and message of the real server;
-/// duplicates, quotas, the blocklist and CSRF tokens are not enforced. What it
-/// is asked to change, it changes at once, so that the next read shows it.
 library;
 
 import 'dart:convert';
 
 import 'fake_server.dart';
 
-/// The numbers of `mediaInfo.status`.
 abstract final class MediaStatus {
   static const unknown = 1;
   static const pending = 2;
@@ -19,7 +12,6 @@ abstract final class MediaStatus {
   static const available = 5;
 }
 
-/// The numbers of a request's status.
 abstract final class RequestState {
   static const pending = 1;
   static const approved = 2;
@@ -28,7 +20,6 @@ abstract final class RequestState {
   static const completed = 5;
 }
 
-/// A movie, or with `series` a series, whose id is [tmdbId].
 class FakeTitle {
   FakeTitle(
     this.tmdbId,
@@ -51,17 +42,14 @@ class FakeTitle {
   int status;
   int status4k;
 
-  /// Only the server's record of a title has it.
   final int? tvdbId;
 
   final List<int> seasons;
 
-  /// Whether the server has a record of the title, and so a `mediaInfo`.
   bool known;
 
   String get mediaType => series ? 'tv' : 'movie';
 
-  /// The id of the server's record, which is not the TMDB id.
   int get mediaId => tmdbId + 5000;
 }
 
@@ -93,7 +81,6 @@ class FakeIssue {
   final int type;
   bool resolved = false;
 
-  /// Who said what, oldest first.
   final List<(FakeUser, String)> comments;
 }
 
@@ -107,7 +94,6 @@ class FakeUser {
   bool get isAdmin => permissions & 2 != 0;
 }
 
-/// A request that changes something: who asked what, of what.
 typedef FakeSeerrWrite = ({
   FakeUser by,
   String write,
@@ -126,22 +112,18 @@ class FakeSeerr {
   static const password = 'zq-password-123';
   static const _session = 'zq-member-session';
 
-  /// May do everything, signed in with the API key.
   static const admin = FakeUser(1, 'Admin', 2);
 
-  /// May request movies and series, not in 4K, and report and see issues.
   static const member = FakeUser(2, 'Member', 32 | 2097152 | 4194304);
 
   final String apiKey;
   final List<FakeTitle> titles;
 
-  /// What each `discover/...` list holds, by its path, as TMDB ids.
   final Map<String, List<int>> lists;
 
   final requests = <FakeRequest>[];
   final issues = <FakeIssue>[];
 
-  /// Every change asked for, oldest first, also those refused.
   final writes = <FakeSeerrWrite>[];
 
   var _nextRequest = 100;
@@ -151,7 +133,6 @@ class FakeSeerr {
     (title) => title.tmdbId == tmdbId && title.series == series,
   );
 
-  /// A request that is there from the start.
   FakeRequest seed(
     FakeTitle title,
     FakeUser by, {
@@ -230,7 +211,6 @@ class FakeSeerr {
         : cookie.contains('connect.sid=$_session')
         ? member
         : null;
-    // A wrong key, and a session the server does not know.
     if (user == null) return Reply.json(_noPermission, status: 403);
 
     if (!get) {
@@ -285,7 +265,6 @@ class FakeSeerr {
             '${series ? 'series' : 'movie'} requests.',
           );
         }
-        // An administrator's request needs no approval.
         final created = FakeRequest(
           _nextRequest++,
           wanted,
@@ -303,7 +282,6 @@ class FakeSeerr {
         return Reply.json(_request(created), status: 201);
       case ('DELETE', ['request', final id]):
         final entry = _requestOf(id);
-        // Not a 403: the server answers 401 for what is not one's to delete.
         if (!user.isAdmin &&
             (entry.by.id != user.id || entry.status != RequestState.pending)) {
           return _refusal(
@@ -359,7 +337,6 @@ class FakeSeerr {
     }
   }
 
-  // Where the requested variant of the title stands now.
   void _mark(FakeRequest request, int status) {
     if (request.is4k) {
       request.title.status4k = status;
@@ -410,7 +387,6 @@ class FakeSeerr {
     'posterPath': null,
   };
 
-  // A list says nothing of a title's requests.
   Reply _page(List<FakeTitle> found) => Reply.json({
     'page': 1,
     'totalPages': 1,

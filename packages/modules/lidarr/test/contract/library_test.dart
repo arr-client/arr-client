@@ -1,6 +1,3 @@
-// Browsing the music library (story 8, scenario 1): artists, their albums by
-// type, and tracks with file state, with details and artwork.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -22,7 +19,6 @@ Future<Map<int, Track>> _tracks(Harness harness, int album) async => {
     item.ref.remoteId: item as Track,
 };
 
-/// Whether the allow-list lets the artwork loader ask for [instancePath].
 bool _permitted(String instancePath) {
   final uri = Uri.parse(instancePath);
   return allowList.permits(
@@ -30,7 +26,6 @@ bool _permitted(String instancePath) {
   );
 }
 
-/// The address of an image of [raw] below the instance, as the server gave it.
 String _coverQuery(Map<String, Object?> raw, String type) {
   final image = (raw['images']! as List<Object?>)
       .cast<Map<String, Object?>>()
@@ -86,7 +81,6 @@ void main() {
       });
     });
 
-    // Artist 1 wants more tracks than it has; artist 2 wants none.
     test('derives the state from the statistics and the queue', () async {
       final queued = await _list(Harness());
       final idle = await _list(Harness()..server.queue.clear());
@@ -128,8 +122,6 @@ void main() {
       }
     });
 
-    // `Uri.tryParse` throws for the first, and gives a URI whose port throws
-    // for the second.
     for (final address in [
       'https://[v1.é]/poster.jpg',
       'https://images.test:99999999999999999999/poster.jpg',
@@ -184,7 +176,6 @@ void main() {
       final idle = await _albums(Harness()..server.queue.clear());
       final other = await _albums(Harness()..server.queue.clear(), 2);
 
-      // The queue has downloads of albums 1 and 3.
       expect(queued[1]!.state, ItemState.downloading);
       expect(queued[2]!.state, ItemState.downloaded);
       expect(queued[3]!.state, ItemState.downloading);
@@ -195,7 +186,6 @@ void main() {
 
     test('one not released yet is unreleased', () async {
       final harness = Harness()..server.queue.clear();
-      // The server does not count the tracks of one as wanted.
       final raw = byId(harness.server.albums, 3);
       raw['releaseDate'] = '2999-01-01T00:00:00Z';
       raw['statistics'] = {
@@ -222,7 +212,6 @@ void main() {
       expect(_permitted(cover.instancePath!), isTrue);
     });
 
-    // An empty list of albums does not say that the artist is gone.
     test('of an artist the server does not have are not found', () async {
       final harness = Harness();
 
@@ -258,7 +247,6 @@ void main() {
       expect(found.parentTitle, byId(harness.server.albums, 2)['title']);
     });
 
-    // A track has no flag of its own.
     test(
       'without a file take whether they are wanted from the album',
       () async {
@@ -485,7 +473,6 @@ void main() {
       library.detailRoute(albumRef(2)).location,
       '/instances/i1/lidarr/albums/2',
     );
-    // A track is shown on its album's screen only.
     expect(() => library.detailRoute(trackRef(1)), throwsArgumentError);
   });
 }

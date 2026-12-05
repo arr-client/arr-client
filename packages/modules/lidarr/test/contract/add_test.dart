@@ -1,10 +1,3 @@
-// Adding an artist or an album with quality and metadata profile, root folder
-// and monitoring choice (story 8, scenario 3).
-//
-// What Lidarr's own web UI posts: the record of the lookup with the choices set
-// in it. An album brings its artist along: one the server does not have is made
-// with the choices, one it has is left as it is. The refusals were recorded.
-
 import 'dart:convert';
 
 import 'package:core/core.dart';
@@ -26,7 +19,6 @@ AddChoices _choices({
   tagIds: tags,
 );
 
-/// The candidate this instance's lookup makes of [source].
 AddCandidate _candidate(MediaKind kind, Map<String, Object?> source) =>
     AddCandidate(
       kind: kind,
@@ -43,10 +35,8 @@ AddCandidate _candidate(MediaKind kind, Map<String, Object?> source) =>
 
 Map<String, Object?> _newArtist() => records('artist_lookup_new').single;
 
-/// An album of an artist the server does not have.
 Map<String, Object?> _newAlbum() => records('album_lookup_new').single;
 
-/// A server that has neither the artist nor the album of [_newAlbum].
 Harness _withoutIt() {
   final album = _newAlbum();
   return Harness()
@@ -143,7 +133,6 @@ void main() {
       expect(harness.server.writes, isEmpty);
     });
 
-    // Added since it was searched for.
     test('refused as already added is a conflict', () async {
       final harness = Harness();
       final source = _newArtist();
@@ -226,7 +215,6 @@ void main() {
       expect(sent['metadataProfileId'], 2);
       expect(sent['tags'], [1]);
       expect(sent['monitored'], isTrue);
-      // The server would otherwise search for the whole artist.
       expect(sent['addOptions'], {
         'monitor': 'none',
         'searchForMissingAlbums': false,
@@ -270,7 +258,6 @@ void main() {
     test('refused as already added is a conflict', () async {
       final harness = Harness();
 
-      // Album 4 is the recorded one.
       expect(
         await failureOf(
           harness.lookup.add(

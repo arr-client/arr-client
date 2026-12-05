@@ -1,17 +1,8 @@
-// Searching, refreshing and rescanning (story 8, scenario 4, as story 5). Some
-// of these commands act on the whole library without their target.
-//
-// Readarr refreshes one author or one book by `authorId` or `bookId`. It has no
-// command to rescan one author: its disk scan takes folders, so the author is
-// read for its folder. Left to its defaults that scan also adds every author it
-// finds.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
 
-/// Each command that needs no read first, and what it sends.
 final _commands =
     <String, (ServiceResult<Command> Function(CommandProvider), Object)>{
       'a search for a book': (
@@ -158,7 +149,6 @@ void main() {
 
   for (final MapEntry(key: cause, value: (answer, expected)) in {
     ...writeFailures,
-    // The server accepted it, so the command may well be running.
     'an answer that breaks off': (
       FakeReadarr.body('{"id":', status: 201),
       OutcomeUnknown,

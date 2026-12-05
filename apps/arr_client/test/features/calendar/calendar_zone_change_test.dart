@@ -1,6 +1,3 @@
-/// A change of the device's time zone while the calendar is open: a chosen day
-/// stays the same date. In a file of its own, as it changes the zone of the
-/// whole process.
 @TestOn('linux || mac-os')
 library;
 
@@ -12,8 +9,6 @@ import 'calendar_screen_test.dart' show titles;
 import 'device_zone.dart';
 import 'support.dart';
 
-// West to east and back, far enough that a local midnight of one is another day
-// or another time of day in the other.
 const _moves = [
   ('America/New_York', 'Pacific/Auckland'),
   ('Pacific/Auckland', 'America/New_York'),
@@ -45,11 +40,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(titles(tester), ['Film']);
 
-      // As an instant, noon is on another day after the move in neither
-      // direction that matters here: the date is set anew.
       setDeviceZone(to);
       calendar.now = DateTime(2026, 11, 26, 12);
-      // The server's adapter makes its dates in the zone of the read.
       calendar.server('Films').releases.clear();
       calendar.release('Films', 'Film', DateTime(2026, 11, 30));
       await resume(tester);

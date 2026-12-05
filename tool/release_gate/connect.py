@@ -27,13 +27,11 @@ def expect(device, label, timeout=40):
 def enter(device, field, text):
     device.tap(field)
     device.type(text)
-    # Closes the keyboard, which would cover what is tapped next.
     device.back()
 
 
 def finish(device, product):
     expect(device, f"Connected to {product}")
-    # The button, where the title of the page does not say the same.
     device.tap("Add service")
     time.sleep(3)
     if any(n.cls == "EditText" for n in device.app_nodes()):
@@ -68,7 +66,6 @@ def main():
     enter(device, "Address", f"http://10.0.2.2:{args.radarr_port}")
     enter(device, "API key", keys["radarr"])
     device.tap("Test connection")
-    # From Android 17 the system asks about the local network, after the app explains.
     if device.find("Allow local network access", 5):
         print("ok: local network explanation", flush=True)
         device.tap("Continue")

@@ -8,15 +8,11 @@ import 'package:ui/ui.dart';
 
 import '../l10n/generated/radarr_localizations.dart';
 
-/// The wide picture above a movie; nothing where there is none to load.
 class MovieBackdrop extends StatelessWidget {
-  /// Creates a [MovieBackdrop].
   const MovieBackdrop({required this.movie, required this.artwork, super.key});
 
-  /// Whose picture.
   final Movie movie;
 
-  /// Loads it.
   final ArtworkLoader artwork;
 
   static const _maxHeight = 240.0;
@@ -40,9 +36,7 @@ class MovieBackdrop extends StatelessWidget {
   }
 }
 
-/// A movie's poster, title and state. Monitoring is shown by its switch.
 class MovieHeader extends StatelessWidget {
-  /// Creates a [MovieHeader].
   const MovieHeader({
     required this.movie,
     required this.instanceName,
@@ -50,19 +44,14 @@ class MovieHeader extends StatelessWidget {
     super.key,
   });
 
-  /// The movie.
   final Movie movie;
 
-  /// The instance that holds it, which tells two copies apart.
   final String instanceName;
 
-  /// Loads the poster.
   final ArtworkLoader artwork;
 
   static const _posterWidth = 112.0;
 
-  /// The least width, at the usual text size, for the poster to sit beside the
-  /// text.
   static const _besideFrom = 300.0;
 
   @override
@@ -74,7 +63,6 @@ class MovieHeader extends StatelessWidget {
     final details = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Its own node, or the lines below would be read as part of the heading.
         Semantics(
           container: true,
           header: true,
@@ -96,7 +84,6 @@ class MovieHeader extends StatelessWidget {
 
     final placeholder = ColoredBox(
       color: colors.surfaceContainerHighest,
-      // Decoration: the title next to a poster says what it is.
       child: ExcludeSemantics(
         child: Center(
           child: Icon(Icons.movie_outlined, color: colors.onSurfaceVariant),
@@ -139,8 +126,6 @@ class MovieHeader extends StatelessWidget {
   }
 }
 
-/// A picture, decoded at about the size it is shown, over [placeholder] until
-/// it has loaded and where it cannot.
 class _Picture extends StatelessWidget {
   const _Picture({
     required this.source,
@@ -169,7 +154,6 @@ class _Picture extends StatelessWidget {
       frameBuilder: (context, child, frame, wasSynchronouslyLoaded) =>
           frame == null && !wasSynchronouslyLoaded ? placeholder : child,
       errorBuilder: (context, error, stackTrace) {
-        // So that it is tried again when next shown.
         unawaited(image.evict());
         return placeholder;
       },

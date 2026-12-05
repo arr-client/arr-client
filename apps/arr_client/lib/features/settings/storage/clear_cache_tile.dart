@@ -1,4 +1,3 @@
-/// Clearing the cached data (spec story 2, scenario 8; FR-061).
 library;
 
 import 'dart:async';
@@ -10,7 +9,6 @@ import 'package:ui/ui.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import 'cache_clear_controller.dart';
 
-/// The entry of Settings that removes the cached data, once confirmed.
 class ClearCacheTile extends ConsumerWidget {
   const ClearCacheTile({required this.contentPadding, super.key});
 
@@ -40,7 +38,6 @@ class ClearCacheTile extends ConsumerWidget {
 
   Future<void> _clear(BuildContext context, WidgetRef ref) async {
     final strings = AppLocalizations.of(context);
-    // Taken now: Settings may be left while the data is being removed.
     final messenger = ScaffoldMessenger.of(context);
     final controller = ref.read(cacheClearProvider.notifier);
     final confirmed = await showConfirmDialog(

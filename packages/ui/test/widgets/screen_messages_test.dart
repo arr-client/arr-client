@@ -5,8 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
-/// Tells [screen] whenever the navigator shows another page, as the router does
-/// in the app.
 class _Leaving extends NavigatorObserver {
   _Leaving(this.screen);
   final ValueNotifier<int> screen;
@@ -41,7 +39,6 @@ void main() {
     home: home,
   );
 
-  /// A page that sends a change when its button is pressed.
   Widget page() => Scaffold(
     appBar: AppBar(title: const Text('Series')),
     body: Builder(
@@ -57,7 +54,6 @@ void main() {
             ),
             child: const Text('Monitor'),
           ),
-          // For which NotFound need not mean that the item is gone.
           TextButton(
             onPressed: () => runAction<void>(
               context,
@@ -164,7 +160,6 @@ void main() {
     server.complete(gone);
     await tester.pumpAndSettle();
 
-    // It is about the page the user has left, not the one they are on.
     expect(find.byType(SnackBar), findsNothing);
     expect(find.text('Open'), findsOneWidget);
   });
@@ -231,7 +226,6 @@ void main() {
     await tester.pumpWidget(app(page()));
 
     screen.value++;
-    // Before the next frame.
     server = Completer();
     await tester.tap(find.text('Monitor'));
     server.complete(gone);
@@ -251,7 +245,6 @@ void main() {
           valueListenable: rebuild,
           builder: (context, _, _) => Builder(
             builder: (context) {
-              // As a change of profile is told, by the build of a screen.
               if (rebuild.value > 0 && !told) {
                 told = true;
                 screen.value++;
@@ -262,7 +255,6 @@ void main() {
         ),
       ),
     );
-    // A kept message is shown again by the clear, which changes the messenger.
     server = Completer();
     await tester.tap(find.text('Monitor'));
     await tester.pump();

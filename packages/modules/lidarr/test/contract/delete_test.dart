@@ -1,12 +1,8 @@
-// Deleting artists, albums and track files. What is deleted never rests on a
-// server default, and the exclusion is `addImportListExclusion`.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
 
-/// A harness with artist 1, its albums and the tracks of album 2 cached.
 Future<Harness> _cached() async {
   final harness = Harness();
   await ok(harness.library.list());

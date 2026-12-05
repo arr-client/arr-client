@@ -1,4 +1,3 @@
-/// Capability-driven navigation (contracts/navigation.md, spec story 1).
 library;
 
 import 'package:arr_client/features/search/search_screen.dart';
@@ -15,7 +14,6 @@ void usePhone(WidgetTester tester, [Size size = const Size(400, 800)]) {
   addTearDown(tester.view.reset);
 }
 
-/// The labels of the bottom bar.
 List<String> bar(WidgetTester tester) => [
   for (final destination
       in tester
@@ -123,7 +121,6 @@ void main() {
     await app.pump(tester);
 
     expect(bar(tester), ['Home', 'More']);
-    // It has an instance, so this is not onboarding.
     expect(find.textContaining('No services yet'), findsNothing);
     await app.stop(tester);
   });
@@ -240,7 +237,6 @@ void main() {
           ServicePermission.viewIssues,
         },
       );
-      // Its identity may do nothing, so neither tab lists it.
       final other = FakeModule('other', offers: {CapabilityKind.request});
       final app = await TestApp.start(tester, modules: [requests, other]);
       await app.add(requests, 'Requests server');
@@ -295,7 +291,6 @@ void main() {
     expect(find.byType(NavigationBar), findsNothing);
     final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
     expect(rail.destinations, hasLength(4));
-    // Still where it was.
     expect(rail.selectedIndex, 1);
     expect(tabs(tester), ['Movies']);
     await app.stop(tester);
@@ -318,11 +313,9 @@ void main() {
       ..viewPadding = const FakeViewPadding(left: 48);
     await tester.pumpAndSettle();
 
-    // The rail keeps clear of the inset, and the content starts beside it.
     expect(tester.getTopLeft(rail).dx, 48);
     expect(tester.getTopLeft(entry).dx - tester.getTopRight(rail).dx, gap);
 
-    // Without a rail the screens keep clear of it themselves.
     tester.view.physicalSize = const Size(400, 800);
     await tester.pumpAndSettle();
     final screen = tester.element(find.byType(ListView));
@@ -330,8 +323,6 @@ void main() {
     await app.stop(tester);
   });
 
-  // The shell's Scaffold takes what is at the bottom out of what it gives its
-  // body; the screens must not meet it a second time.
   for (final (size, keyboard) in [
     (const Size(400, 800), 300.0),
     (const Size(800, 400), 200.0),
@@ -352,14 +343,12 @@ void main() {
       double bottomPadding() =>
           MediaQuery.paddingOf(tester.element(list)).bottom;
 
-      // The bar covers the system's inset; without one the screen must.
       expect(bottomPadding(), wide ? 48 : 0);
       expect(
         tester.getBottomLeft(list).dy,
         wide ? size.height : tester.getTopLeft(find.byType(NavigationBar)).dy,
       );
 
-      // As the system reports an open keyboard.
       tester.view
         ..padding = FakeViewPadding.zero
         ..viewInsets = FakeViewPadding(bottom: keyboard);

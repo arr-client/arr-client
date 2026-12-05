@@ -4,8 +4,6 @@ import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
 
-/// Says which services could not be searched, below the results so that its
-/// arrival moves none of them.
 class SearchFailures extends StatelessWidget {
   const SearchFailures({
     required this.failures,
@@ -14,10 +12,8 @@ class SearchFailures extends StatelessWidget {
     super.key,
   });
 
-  /// The name of each failed service and why it failed.
   final List<(String, ServiceFailure)> failures;
 
-  /// The screen margin.
   final double margin;
 
   final VoidCallback onRetry;
@@ -46,7 +42,6 @@ class SearchFailures extends StatelessWidget {
                   ),
                 ),
               ),
-              // Beside the list, so that it stays in view however long that is.
               IconButton(
                 icon: const Icon(Icons.refresh),
                 tooltip: UiLocalizations.of(context).retry,

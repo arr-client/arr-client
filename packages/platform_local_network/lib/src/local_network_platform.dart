@@ -3,18 +3,11 @@ import 'package:flutter/services.dart';
 import 'local_network_snapshot.dart';
 import 'network_route.dart';
 
-/// The Android side of the local network permission.
-///
-/// It works in any isolate whose Flutter engine registers plugins, background
-/// ones included. Android only: elsewhere its calls throw
-/// [MissingPluginException].
 class LocalNetworkPlatform {
-  /// Creates a [LocalNetworkPlatform].
   const LocalNetworkPlatform();
 
   static const _channel = MethodChannel('io.github.arrclient/local_network');
 
-  /// Reads the permission and the networks. Never prompts.
   Future<LocalNetworkSnapshot> snapshot() async {
     final values = (await _channel.invokeMapMethod<String, Object?>(
       'snapshot',
@@ -32,9 +25,6 @@ class LocalNetworkPlatform {
     );
   }
 
-  /// Shows the system prompt and answers whether the permission is then held.
-  ///
-  /// In an isolate without an activity, as in the background, nothing is shown.
   Future<bool> requestPermission() async =>
       (await _channel.invokeMethod<bool>('requestPermission'))!;
 

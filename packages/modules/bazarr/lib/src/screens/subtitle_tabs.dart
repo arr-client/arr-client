@@ -1,4 +1,3 @@
-/// The wanted, history and browse tabs of the subtitle screen.
 library;
 
 import 'dart:async';
@@ -16,27 +15,13 @@ import 'labels.dart';
 import 'list_controllers.dart';
 import 'paged_list.dart';
 
-/// What a tab lists.
-enum SubtitleTab {
-  /// What lacks subtitles.
-  wanted,
+enum SubtitleTab { wanted, history, browse }
 
-  /// What the server did.
-  history,
-
-  /// The movies and series.
-  browse,
-}
-
-/// One tab: a choice of movies or episodes, and their list.
 class SubtitleTabView extends ConsumerStatefulWidget {
-  /// Creates the view of [tab].
   const SubtitleTabView({required this.source, required this.tab, super.key});
 
-  /// What is read.
   final BazarrSource source;
 
-  /// Which list.
   final SubtitleTab tab;
 
   @override
@@ -47,7 +32,6 @@ class _SubtitleTabViewState extends ConsumerState<SubtitleTabView>
     with AutomaticKeepAliveClientMixin {
   var _type = SubtitleMediaType.movie;
 
-  // So that the pages read are kept while another tab is shown.
   @override
   bool get wantKeepAlive => true;
 

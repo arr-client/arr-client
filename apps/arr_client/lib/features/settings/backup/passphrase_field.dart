@@ -1,12 +1,9 @@
-/// A field for the passphrase of an export file.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../src/l10n/generated/app_localizations.dart';
 
-/// Hidden unless the user asks to see it. The keyboard is told not to learn,
-/// suggest or correct what is typed.
 class PassphraseField extends StatefulWidget {
   const PassphraseField({
     required this.controller,

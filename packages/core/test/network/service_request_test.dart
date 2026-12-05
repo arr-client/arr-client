@@ -17,7 +17,6 @@ void main() {
     }
   });
 
-  // Each could send credentials elsewhere, or smuggle a query into the path.
   group('rejects', () {
     for (final path in [
       '/api',

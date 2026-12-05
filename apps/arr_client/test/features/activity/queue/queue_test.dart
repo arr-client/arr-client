@@ -1,4 +1,3 @@
-/// The combined queue (spec story 4, scenarios 1 to 3).
 library;
 
 import 'dart:async';
@@ -20,7 +19,6 @@ void main() {
   late TestApp app;
   late FakeQueue films;
 
-  /// The app with one instance, "Films", and more if named, not yet on screen.
   Future<void> start(
     WidgetTester tester, {
     List<String> others = const [],
@@ -35,7 +33,6 @@ void main() {
     }
   }
 
-  /// Shows the queue.
   Future<void> open(WidgetTester tester) async {
     await app.pump(tester);
     await go(tester, 'Activity');
@@ -49,7 +46,6 @@ void main() {
   bool enabled(WidgetTester tester, String label) =>
       tester.widget<ButtonStyleButton>(button(label)).enabled;
 
-  /// Opens the details of [title] and presses its remove button.
   Future<void> askToRemove(WidgetTester tester, String title) async {
     await tester.tap(find.text(title));
     await step(tester);
@@ -138,10 +134,8 @@ void main() {
 
     expect(find.text('S01E13 · absolute 1'), findsOneWidget);
     expect(find.text('Tuesday, December 1, 2026 · S31E136'), findsOneWidget);
-    // Nothing is added for a standard series, or an entry with no episode.
     expect(find.textContaining('S01E02'), findsNothing);
     expect(find.text('[Group] Anime - 01'), findsOneWidget);
-    // The screen is what asks for the episodes.
     expect(module.of('Shows').askedWithEpisodes, everyElement(isTrue));
     await app.stop(tester);
   });
@@ -178,7 +172,6 @@ void main() {
     await start(tester);
     films.items = [entry(1, 'A film')];
     await app.pump(tester);
-    // Home shows the queue too, and is not what this is about.
     await go(tester, 'More');
     final before = films.reads;
     await tester.pump(interval * 3);
@@ -259,7 +252,6 @@ void main() {
     await tester.pump(interval * 5);
     expect(films.reads, reads);
 
-    // What was read before is marked until it has been read again.
     films.readGate = Completer();
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
@@ -334,7 +326,6 @@ void main() {
     films.items = [entry(1, 'A film')];
     final shows = module.of('Shows')..readGate = Completer();
 
-    // Home waits for the queue too, with a bar that never settles.
     await tester.pumpWidget(ArrClientApp(services: app.services));
     await step(tester);
     await go(tester, 'Activity');
@@ -393,7 +384,6 @@ void main() {
     expect(find.text('The first reason'), findsOneWidget);
     expect(find.text('The second reason'), findsOneWidget);
     expect(find.textContaining('waiting for a manual import'), findsOneWidget);
-    // Without a library this app can import for, it is not offered.
     expect(find.textContaining('web interface of'), findsOneWidget);
     expect(find.text('Import files'), findsNothing);
     expect(find.text('Torrent'), findsOneWidget);
@@ -533,7 +523,6 @@ void main() {
     films.items = [entry(1, 'A film')];
     final shows = module.of('Shows')
       ..items = [
-        // One download, three entries.
         entry(1, 'Season pack', downloadId: 'pack'),
         entry(2, 'Season pack', downloadId: 'pack'),
         entry(3, 'Season pack', downloadId: 'pack'),
@@ -727,7 +716,6 @@ void main() {
       'remove 1 client=false blocklist=false search=false',
     ]);
 
-    // The other episode's entry is busy too.
     app.services.navigator.router!.pop();
     await step(tester);
     for (final grab in tester.widgetList<TextButton>(button('Grab now'))) {
@@ -745,7 +733,6 @@ void main() {
     films.items = [
       waiting(1),
       waiting(2),
-      // The same title for another series is another release.
       waiting(3, series: 2),
       entry(4, 'A film'),
     ];
@@ -868,7 +855,6 @@ void main() {
     films.items = [entry(1, 'A film', status: QueueStatus.delayed)];
     await open(tester);
 
-    // A read that began before the grab and still holds the old entry.
     final old = films.readGate = Completer();
     await tester.pump(interval);
     final reads = films.reads;

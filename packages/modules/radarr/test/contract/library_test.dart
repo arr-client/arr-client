@@ -1,5 +1,3 @@
-// LibraryProvider reads of movies against recorded answers (spec story 2).
-
 import 'dart:convert';
 
 import 'package:core/core.dart';
@@ -12,7 +10,6 @@ import 'library_support.dart';
 Future<Movie> _item(Harness harness, int id) async =>
     await succeed(harness.library.item(movieRef(id))) as Movie;
 
-/// Movie 1 as listed, with [changes] applied, read back through the module.
 Future<Movie> _changed(Map<String, Object?> changes) async {
   final harness = Harness();
   harness.server.movies = [
@@ -21,7 +18,6 @@ Future<Movie> _changed(Map<String, Object?> changes) async {
   return byId(await succeed(harness.library.list()))[1]!;
 }
 
-/// [path] of an image must be a read the allow-list has.
 bool _permitted(String path) {
   final uri = Uri.parse(path);
   return allowList.permits(
@@ -42,7 +38,6 @@ void main() {
     final library = Harness().library;
 
     expect(library.itemKind, MediaKind.movie);
-    // The contract: monitoring of a movie is a toggle only.
     expect(library.monitorOptions, isEmpty);
   });
 
@@ -130,7 +125,6 @@ void main() {
     test('maps the release dates', () async {
       final movies = byId(await succeed(Harness().library.list()));
 
-      // 3 has all three, 5 only the cinema date.
       for (final id in [1, 3, 5, 6]) {
         final wire = recorded('movie', id);
         _expectDate(movies[id]!.inCinemas, wire['inCinemas']);
@@ -155,7 +149,6 @@ void main() {
       );
       expect(ratings['imdb']!.value, 7.8);
       expect(ratings['imdb']!.votes, 153670);
-      // A whole number on the wire.
       expect(ratings['metacritic']!.value, 89);
     });
 
@@ -222,7 +215,6 @@ void main() {
       expect(file.quality?.id, 7);
       expect(file.quality?.name, 'Bluray-1080p');
       expect(file.languages.map((l) => (l.id, l.name)), [(1, 'English')]);
-      // The contract leaves the text open.
       expect(file.video, contains('x264'));
       expect(file.audio, contains('AC3'));
     });
@@ -298,8 +290,6 @@ void main() {
       );
     });
 
-    // `Uri.tryParse` throws for the first, and gives a URI whose port throws
-    // for the second.
     for (final address in [
       'https://[v1.é]/poster.jpg',
       'https://images.test:99999999999999999999/poster.jpg',
@@ -328,7 +318,6 @@ void main() {
     });
   });
 
-  // Queued movies are in queue_state_test.dart.
   group('state with an empty queue', () {
     test('follows file, monitoring and availability', () async {
       final movies = byId(await succeed(Harness().library.list()));
@@ -337,7 +326,6 @@ void main() {
         {for (final MapEntry(:key, :value) in movies.entries) key: value.state},
         {
           1: ItemState.downloaded,
-          // Not monitored, but it has its file.
           2: ItemState.downloaded,
           3: ItemState.missing,
           4: ItemState.unmonitored,
@@ -360,7 +348,6 @@ void main() {
     });
 
     test('takes availability from the server', () async {
-      // Radarr can hold a released movie back by its availability delay.
       final movie = await _changed({
         'hasFile': false,
         'movieFile': null,
@@ -479,7 +466,6 @@ void main() {
       expect(entry.qualityProfileId, 4);
       expect(entry.tagIds, [1]);
       _expectDate(entry.addedAt, wire['added']);
-      // As received, unknown fields included.
       expect(jsonDecode(entry.rawJson), wire);
     });
 
@@ -545,7 +531,6 @@ void main() {
       expect(cached.value.title, recorded('movie', 1)['title']);
       expect(cached.fetchedAt.isAfter(before), isTrue);
       expect(cached.fetchedAt.isAfter(DateTime.now()), isFalse);
-      // One movie is not the library.
       expect(await succeed(harness.library.cachedList()), isNull);
     });
 

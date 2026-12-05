@@ -1,5 +1,3 @@
-/// The module registry, active-profile scoping, switching (research R5) and
-/// persisted probe results.
 library;
 
 import 'dart:async';
@@ -120,7 +118,6 @@ void main() {
     test('offers what the last probe found, without a request', () async {
       final id = await world.add('First', server.url);
 
-      // As at an offline launch.
       final later = world.newRegistry();
       await later.start();
 
@@ -209,7 +206,6 @@ void main() {
 
       final switched = registry().switchTo(away);
 
-      // Before the server has answered.
       expect(await read, failsWith<Unreachable>());
       await switched;
     });
@@ -255,7 +251,6 @@ void main() {
 
       expect(read, succeeds);
       expect(await write, succeeds);
-      // The write has not closed the session that is in use again.
       expect(await world.active(id).context.http.send(get('b')), succeeds);
     });
 
@@ -305,7 +300,6 @@ void main() {
 
       expect(scope.isCurrent, isFalse);
       expect(registry().scope!.profileId, away);
-      // Its instance is gone: what a module still holds is not stored.
       await context.cache.replace(MediaKind.movie, []);
       expect(await context.cache.read(MediaKind.movie), isNull);
       await context.cache.replaceOptions([]);
@@ -350,7 +344,6 @@ void main() {
     Future<bool> latched(String id) async =>
         (await world.profiles.instance(id))!.authFailed;
 
-    /// Long enough for a request that should not be made to arrive.
     Future<void> settle() =>
         Future<void>.delayed(const Duration(milliseconds: 200));
 
@@ -377,7 +370,6 @@ void main() {
         expect(await read, failsWith<Unreachable>());
         server.release('login');
 
-        // The sign-in itself finishes.
         await _until(() async => await cookie(id) != null);
         await settle();
         expect(server.calls, ['POST /login']);
@@ -474,7 +466,6 @@ void main() {
       server.release('login');
 
       expect(await renewed, failsWith<ServerError>());
-      // Nor after another rename, or away and back.
       await save(id, draft('Again', server.url));
       await registry().switchTo(away);
       await registry().switchTo(world.home);
@@ -510,8 +501,6 @@ void main() {
 
       await save(id, draft('Client', corrected.url));
 
-      // The first sign-in is still unanswered, and would time out after ten
-      // seconds.
       final read = world.active(id).context.http.send(get('b'));
       expect(await read.timeout(const Duration(seconds: 5)), succeeds);
       expect(corrected.calls, ['POST /login', 'GET /b']);
@@ -632,7 +621,6 @@ void main() {
       expect(world.active(id).connection, isA<ConnectionUnknown>());
 
       await world.edit(id, 'Renamed', server.url);
-      // A late answer for what was there before.
       registry().setConnection(before, const ConnectionOnline());
       expect(world.active(id).connection, isA<ConnectionUnknown>());
     });
@@ -705,7 +693,6 @@ void main() {
   });
 }
 
-/// Waits for something that happens after the registry has answered.
 Future<void> _until(FutureOr<bool> Function() done) async {
   final waited = Stopwatch()..start();
   while (!await done()) {

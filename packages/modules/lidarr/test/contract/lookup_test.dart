@@ -1,9 +1,3 @@
-// Searching for artists and albums, finding one again and the choices for
-// adding it (story 8, scenario 3).
-//
-// The searches were recorded before and after artist 1 was added: `artist_lookup`
-// and `album_lookup` before, so they name no library item.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -77,7 +71,6 @@ void main() {
       expect(found.sourceByInstance, {instanceId: raw});
     });
 
-    // The proxied address is behind the web UI's sign-in.
     test('shows the public cover of what the library does not have', () async {
       final found = await ok(Harness().lookup.lookup(FakeLidarr.searchTerm));
 

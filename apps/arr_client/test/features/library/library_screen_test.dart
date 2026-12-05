@@ -1,4 +1,3 @@
-/// The library screen (spec story 2; FR-010, FR-074, FR-075).
 library;
 
 import 'dart:async';
@@ -18,7 +17,6 @@ import '../../app/fake_library.dart';
 import '../../app/navigation_test.dart' show open, usePhone;
 import '../../app/support.dart';
 
-/// The libraries by instance name, which a test fills before adding them.
 final servers = <String, FakeLibrary>{};
 
 final films = FakeModule(
@@ -55,8 +53,6 @@ Movie movie(
   tagIds: tags,
 );
 
-/// Adds an instance whose library is [library] and returns its id. Its items
-/// are given that id, as an adapter would.
 Future<String> addServer(
   TestApp app,
   String name,
@@ -98,13 +94,11 @@ Future<void> openLibrary(WidgetTester tester, TestApp app) async {
   await open(tester, 'Library');
 }
 
-/// Pumps without waiting for animations, which never end while loading.
 Future<void> pumpSome(WidgetTester tester) async {
   await settle(tester);
   await tester.pump(const Duration(milliseconds: 500));
 }
 
-/// The titles of the tiles, in reading order.
 List<String> shown(WidgetTester tester, List<String> candidates) {
   final found =
       [
@@ -179,7 +173,6 @@ void main() {
     await app.services.preferences.setLoadThirdPartyArtwork(true);
     await pumpSome(tester);
     expect(find.byType(Image), findsOneWidget);
-    // The cache of the first picture has a timer.
     await tester.pump(const Duration(seconds: 11));
     await app.stop(tester);
   });
@@ -214,7 +207,6 @@ void main() {
       expect(find.text(state), findsOneWidget);
     }
     expect(find.bySemanticsLabel('Alpha, 2001, Downloaded'), findsOneWidget);
-    // One instance needs no label.
     expect(find.text('Films'), findsNothing);
     semantics.dispose();
     await app.stop(tester);
@@ -264,7 +256,6 @@ void main() {
 
     expect(find.text('Visible'), findsOneWidget);
     expect(find.textContaining('did not answer'), findsOneWidget);
-    // The notice names it, beside its choice among the services.
     expect(find.text('Attic'), findsNWidgets(2));
 
     broken.failure = null;
@@ -330,7 +321,6 @@ void main() {
 
     expectScopedAndLoading();
 
-    // The saved scope is the same after a restart.
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(ArrClientApp(services: app.services));
     await pumpSome(tester);
@@ -397,7 +387,6 @@ void main() {
     await resume();
     expect(library.listed, 3);
 
-    // Not while the library is out of sight.
     await open(tester, 'More');
     later = LibraryController.maxAge * 4;
     await resume();
@@ -432,7 +421,6 @@ void main() {
     final id = await addServer(app, 'Films', library);
     await openLibrary(tester, app);
 
-    // As the item's own screen has it done.
     await app.services.cache.scope(id).remove(MediaKind.movie, 2);
     await tester.pumpAndSettle();
 
@@ -459,7 +447,6 @@ void main() {
     await tester.tap(find.text('Second'));
     await tester.pumpAndSettle();
     expect(find.textContaining('item 2'), findsOneWidget);
-    // As the screen has it done once it has read the item again.
     library.items = [
       movie('First', id: 1, instance: id),
       movie('Second', id: 2, instance: id, state: ItemState.missing),
@@ -527,7 +514,6 @@ void main() {
       }
       await pumpSome(tester);
 
-      // One publish for each change, and none besides.
       expect(publishes, 100);
       expect(library.listed, 1);
       await app.stop(tester);
@@ -574,7 +560,6 @@ void main() {
           ..optionsFailure = const Unreachable();
     final id = await addServer(app, 'Films', library);
     final profile = await app.activeProfile;
-    // One the saved options do not have: only the server can say it is gone.
     final view = LibraryView(
       filters: LibraryFilters(qualityProfiles: {InstanceOptionId(id, 7)}),
     );
@@ -665,7 +650,6 @@ void main() {
     await openLibrary(tester, app);
 
     expect(find.text('Heat'), findsNWidgets(2));
-    // On the tile and on the choice of services.
     expect(find.text('HD'), findsNWidgets(2));
     expect(find.text('4K'), findsNWidgets(2));
 
@@ -703,7 +687,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Nothing matches these filters.'), findsOneWidget);
 
-    // The app is started again.
     await tester.pumpWidget(const SizedBox.shrink());
     await openLibrary(tester, app);
     expect(find.widgetWithText(TextField, 'zzz'), findsOneWidget);
@@ -789,7 +772,6 @@ void main() {
     await closeSheet(tester);
 
     expect(find.byTooltip('Filters, 2 on'), findsOneWidget);
-    // The badge's number is not the button's name.
     final semantics = tester.ensureSemantics();
     final button = tester.getSemantics(find.byTooltip('Filters, 2 on'));
     expect(button.tooltip, 'Filters, 2 on');
@@ -852,7 +834,6 @@ void main() {
     await openLibrary(tester, app);
     await openFilters(tester);
 
-    // The choice can still be seen and taken off.
     expect(find.text('Unavailable profile 7'), findsOneWidget);
     expect(find.textContaining('could not be loaded'), findsOneWidget);
     expect(
@@ -952,8 +933,6 @@ void main() {
 
   testWidgets('builds only what is on screen of 10,000 movies', (tester) async {
     final app = await start(tester);
-    // As many as tool/gen_large_library.dart makes, which a test of the app
-    // may not import.
     final items = [
       for (var id = 1; id <= 10000; id++)
         movie('Film ${'$id'.padLeft(5, '0')}', id: id, year: 1950 + id % 76),
@@ -1031,7 +1010,6 @@ void main() {
         reason: '$kind',
       );
     }
-    // The rest are offered as before.
     expect(filterOffers(MediaKind.movie, ItemState.partial), isFalse);
     expect(filterOffers(MediaKind.series, ItemState.partial), isTrue);
     expect(filterOffers(MediaKind.movie, ItemState.missing), isTrue);

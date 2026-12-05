@@ -12,10 +12,6 @@ import 'home_freshness.dart';
 import 'home_section.dart';
 import 'requests_data.dart';
 
-/// The requests waiting for the user's approval, or the user's own newest ones
-/// (spec story 9). Each service's are listed together, newest first, as
-/// requests carry no time to merge them by. Changing them is left to the
-/// service's own screens, which the rows and the buttons below lead to.
 class RequestsSection extends ConsumerWidget {
   const RequestsSection({required this.which, super.key});
 
@@ -28,13 +24,11 @@ class RequestsSection extends ConsumerWidget {
     final answers = ref.watch(provider);
     if (answers == null || answers.isEmpty) return const SliverToBoxAdapter();
     final scope = ref.watch(scopeProvider);
-    // How many are left out is not said: only one page is read.
     final (capped, _) = capEachService<MediaRequest>(
       answers,
       (answer) => answer.value!,
     );
 
-    // Read again on the way back: a request may have been changed there.
     void open(String instanceId, String location) {
       HomeFreshness.readRequestsOnReturn(context, which, instanceId);
       unawaited(context.push<void>(location));
@@ -48,7 +42,6 @@ class RequestsSection extends ConsumerWidget {
     final rows = <Widget>[];
     for (final answer in capped) {
       for (final request in answer.value ?? const <MediaRequest>[]) {
-        // Watched here, so that a row scrolled away does not forget it.
         final title = ref
             .watch(
               homeRequestTitleProvider((
@@ -61,8 +54,6 @@ class RequestsSection extends ConsumerWidget {
         final discovery = scope
             ?.instance(answer.instanceId)
             ?.capability(CapabilityKind.discovery);
-        // A pending request is decided on the list. The user's own leads to
-        // its title, where that was read.
         final route =
             which == HomeRequests.own && title != null && discovery != null
             ? discovery.detailRoute(title)
@@ -114,7 +105,6 @@ class RequestsSection extends ConsumerWidget {
   }
 }
 
-/// One request: what it asks for and, for the user's own, how it stands.
 class _RequestTile extends StatelessWidget {
   const _RequestTile({
     required this.which,
@@ -128,10 +118,8 @@ class _RequestTile extends StatelessWidget {
   final HomeRequests which;
   final MediaRequest request;
 
-  /// Null while it is read, and where it cannot be.
   final DiscoveryTitle? title;
 
-  /// Whose it is, where there is more than one.
   final String? service;
 
   final VoidCallback? onTap;
@@ -144,7 +132,6 @@ class _RequestTile extends StatelessWidget {
     final seasons = [...request.seasons]..sort();
     final requester = serverText(request.requestedBy.name);
     final details = [
-      // A year is a name, not a quantity: no digit grouping.
       if (title?.year case final year?) '$year',
       if (request.is4k) strings.homeRequest4k,
       if (seasons.isNotEmpty)
@@ -185,8 +172,6 @@ class _RequestTile extends StatelessWidget {
   }
 }
 
-/// Where the request is and, once approved, how far what it asked for has got.
-/// Null where neither says anything the app knows.
 String? _standing(AppLocalizations strings, MediaRequest request) {
   final status = switch (request.status) {
     RequestStatus.pending => strings.homeRequestPending,

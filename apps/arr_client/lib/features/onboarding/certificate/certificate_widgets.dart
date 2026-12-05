@@ -1,4 +1,3 @@
-/// What the certificate screens are made of.
 library;
 
 import 'dart:async';
@@ -9,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../src/l10n/generated/app_localizations.dart';
 
-/// A scrolling page with the screen margin.
 class CertificatePage extends StatelessWidget {
   const CertificatePage({
     required this.title,
@@ -45,8 +43,6 @@ class CertificatePage extends StatelessWidget {
   );
 }
 
-/// Something to heed, marked by an icon as well as by colour. A [danger] one
-/// takes the theme's error colours.
 class CertificateWarning extends StatelessWidget {
   const CertificateWarning(this.text, {this.danger = false, super.key});
 
@@ -83,14 +79,11 @@ class CertificateWarning extends StatelessWidget {
   }
 }
 
-/// A fingerprint as `openssl x509 -fingerprint` writes it, to compare by eye.
 String formatFingerprint(String sha256) => [
   for (var at = 0; at < sha256.length; at += 2)
     sha256.substring(at, at + 2 > sha256.length ? sha256.length : at + 2),
 ].join(':').toUpperCase();
 
-/// The SHA-256 fingerprint under [label], in groups that wrap, with a button
-/// that copies it.
 class Fingerprint extends StatelessWidget {
   const Fingerprint({
     required this.label,
@@ -103,7 +96,6 @@ class Fingerprint extends StatelessWidget {
   final String sha256;
   final bool copy;
 
-  // Four bytes to a group.
   static const _group = 12;
 
   @override
@@ -155,13 +147,10 @@ class Fingerprint extends StatelessWidget {
   }
 }
 
-// Control, direction and other characters that could disguise a name.
 final _unprintable = RegExp(r'[\p{C}\p{Zl}\p{Zp}]', unicode: true);
 
 final _attribute = RegExp(r'/(?=(?:CN|C|L|ST|O|OU)=)');
 
-/// A name of a certificate, one attribute to a line, or null if it has none.
-/// Whoever made the certificate chose it, so it is shown as harmless text.
 String? certificateName(String? name) {
   final lines = [
     for (final part in (name ?? '').split(_attribute))
@@ -174,9 +163,6 @@ String? certificateName(String? name) {
       : text;
 }
 
-/// What can be told from [certificate] itself about why it is not trusted for
-/// [host]. TLS does not say what it found, so nothing else is claimed. Its dates
-/// are warned of by [CertificateDetails].
 class CertificateFaults extends StatelessWidget {
   const CertificateFaults(this.certificate, {required this.host, super.key});
 
@@ -212,8 +198,6 @@ class CertificateFaults extends StatelessWidget {
   }
 }
 
-/// Whom a certificate names, who signed it, when it is valid, and a warning if
-/// that is not now. What the certificate does not say is left out.
 class CertificateDetails extends StatelessWidget {
   const CertificateDetails(this.certificate, {super.key});
 
@@ -225,7 +209,6 @@ class CertificateDetails extends StatelessWidget {
     final theme = Theme.of(context);
     final dates = MaterialLocalizations.of(context);
     String? date(DateTime? value) =>
-        // With the year, which is what matters of a certificate's dates.
         value == null ? null : dates.formatShortDate(value.toLocal());
     final now = DateTime.now();
     final expired = certificate.notAfter?.isBefore(now) ?? false;

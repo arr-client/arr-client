@@ -1,6 +1,3 @@
-// The artist and album screens (T118): what they show, over the module's own
-// adapters and the recorded server.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,7 +7,6 @@ import 'support.dart';
 
 const _artist = 'The Artist';
 
-/// A server whose artist and albums have names to tell them apart.
 FakeLidarr named() {
   final server = FakeLidarr();
   byId(server.artists, 1)['artistName'] = _artist;
@@ -51,7 +47,7 @@ void main() {
     byId(server.albums, 3)['albumType'] = 'EP';
     await screens.open(tester, _route(screens, artistRef(1)));
 
-    expect(find.text(_artist), findsNWidgets(2)); // App bar and header.
+    expect(find.text(_artist), findsNWidgets(2));
     expect(find.text('Monitored'), findsOneWidget);
     expect(screens.slots.map((slot) => (slot.name, slot.item)).toSet(), {
       (DetailSlotName.downloadProgress, artistRef(1)),
@@ -77,7 +73,6 @@ void main() {
     await screens.open(tester, _route(screens, artistRef(1)));
 
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
-    // Third is of 2008, First of 1997.
     expect(top('Third'), lessThan(top('First')));
     expect(top('First'), lessThan(top('Mixtape')));
   });
@@ -92,7 +87,6 @@ void main() {
     await tester.tap(find.text('First'));
     await tester.pumpAndSettle();
 
-    // The one album is not named as the group is.
     expect(find.textContaining(RegExp('^Album · ')), findsOneWidget);
     expect(find.textContaining('Albums · '), findsNothing);
     expect(find.text('1. Song 1'), findsOneWidget);
@@ -108,7 +102,6 @@ void main() {
     expect(find.byTooltip('Delete the file of Song 1'), findsOneWidget);
     expect(find.byTooltip('Delete the file of Song 4'), findsNothing);
     expect(find.text('Missing'), findsNWidgets(2));
-    // The artist screen beneath builds its own again.
     expect(
       {
         for (final slot in screens.slots)
@@ -128,7 +121,6 @@ void main() {
     _tall(tester);
     await screens.open(tester, _route(screens, albumRef(1)));
 
-    // The album's header, and its two tracks without a file.
     expect(find.text('Downloading'), findsNWidgets(3));
     expect(find.text('Downloaded'), findsNWidgets(3));
   });
@@ -241,7 +233,6 @@ void main() {
     _tall(tester);
     await screens.open(tester, _route(screens, albumRef(1)));
 
-    // As another screen's read does.
     await screens.harness.cache.remove(MediaKind.artist, 1);
     await tester.pumpAndSettle();
 
@@ -277,7 +268,6 @@ void main() {
       _route(screens, albumRef(1)),
     ]) {
       await screens.open(tester, route, textScale: 2);
-      // Everything is laid out on the way down: an overflow fails the test.
       final scrollable = find.byType(Scrollable).last;
       for (var page = 0; page < 30; page++) {
         await tester.drag(scrollable, const Offset(0, -400));

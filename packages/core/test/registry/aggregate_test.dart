@@ -1,4 +1,3 @@
-/// Reading from every instance at once, each failing on its own (FR-074).
 library;
 
 import 'dart:async';
@@ -48,7 +47,6 @@ void main() {
     expect(messages(events.current), isEmpty);
     expect(events.current.isComplete, isFalse);
 
-    // The slow one has not answered.
     expect(await events.moveNext(), isTrue);
     expect(messages(events.current), ['fast']);
     expect(events.current.isComplete, isFalse);
@@ -127,7 +125,6 @@ void main() {
     final before = events.length;
 
     await world.registry.switchTo(away);
-    // Closes without waiting for the server.
     await done.future;
 
     expect(events, hasLength(before));

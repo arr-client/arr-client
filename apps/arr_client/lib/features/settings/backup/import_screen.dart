@@ -1,5 +1,3 @@
-/// Importing a chosen file: its passphrase if it has one, the preview, and the
-/// confirmation (spec story 13, scenario 2).
 library;
 
 import 'dart:async';
@@ -20,12 +18,10 @@ import 'passphrase_field.dart';
 import 'trust_change.dart';
 import 'trust_warnings.dart';
 
-/// Where the import of one file stands.
 sealed class _Stage {
   const _Stage();
 }
 
-/// Reading, which for an encrypted file takes a while.
 final class _Reading extends _Stage {
   const _Reading();
 }
@@ -33,7 +29,6 @@ final class _Reading extends _Stage {
 final class _Locked extends _Stage {
   const _Locked({this.wrong = false});
 
-  /// Whether a passphrase was tried.
   final bool wrong;
 }
 
@@ -50,12 +45,9 @@ final class _Previewing extends _Stage {
   final ImportPreview preview;
   final Map<String, String> localProfiles;
 
-  /// Why the user is shown the preview again.
   final String? notice;
 }
 
-/// Shows what importing [bytes] would do, and imports once confirmed. Nothing
-/// changes before that.
 class ImportScreen extends ConsumerStatefulWidget {
   const ImportScreen({required this.bytes, super.key});
 
@@ -73,7 +65,6 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   @override
   void initState() {
     super.initState();
-    // After the first frame: the strings are needed.
     WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_read()));
   }
 
@@ -112,13 +103,11 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     }
   }
 
-  /// Shows what importing [file] into what is saved now would do.
   Future<void> _preview(SetupFile file, {String? notice}) async {
     if (!mounted) return;
     final strings = AppLocalizations.of(context);
     final services = ref.read(appServicesProvider);
     try {
-      // Before the preview, which an import checks against what is saved.
       final local = {
         for (final profile in await services.profiles.profiles())
           profile.id: profile.name,
@@ -133,7 +122,6 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     }
   }
 
-  // The type only: the error may quote the file.
   void _failed(DiagnosticLog log, Object error) => log.log(
     LogLevel.warning,
     'A setup could not be imported (${error.runtimeType})',
@@ -173,21 +161,17 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     if (confirmed && mounted) await _apply(shown);
   }
 
-  /// Imports what was previewed, and says how it ended even if the screen was
-  /// left meanwhile, which the bottom bar and the rail can do.
   Future<void> _apply(_Previewing shown) async {
     final strings = AppLocalizations.of(context);
     final services = ref.read(appServicesProvider);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     final route = ModalRoute.of(context)!;
-    // Not removed, nor on a tab other than the one shown.
     bool inSight() =>
         mounted && route.isActive && TickerMode.valuesOf(context).enabled;
     void say(String message, {bool lasting = false}) {
       if (messenger.mounted) {
         final snackBar = SnackBar(content: Text(message));
-        // Importing closes the screen, and its message is for the next one.
         if (lasting) {
           showLastingSnackBar(messenger, snackBar);
           return;
@@ -200,7 +184,6 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     try {
       switch (await services.backup.apply(shown.preview)) {
         case Ok():
-          // This screen, whatever is above it by now.
           if (route.isActive) {
             route.isCurrent ? navigator.pop() : navigator.removeRoute(route);
           }
@@ -233,7 +216,6 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     return PopScope(
-      // The import goes on regardless; the user is told how it ends.
       canPop: !_importing,
       child: BackupPage(
         title: strings.importTitle,

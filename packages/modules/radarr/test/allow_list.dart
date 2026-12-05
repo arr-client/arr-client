@@ -1,8 +1,3 @@
-/// Every request the Radarr module may make (FR-019), from
-/// specs/001-arr-companion-app/contracts/upstream-apis.md, with paths and
-/// parameter names as in Radarr's v3 API. Adapter tests run through it.
-///
-/// Anything not here is refused, every configuration write included.
 library;
 
 import 'package:core/core.dart';
@@ -11,7 +6,6 @@ import 'package:core/testing/allow_list.dart';
 const _any = ParamRule.any();
 const _nonEmpty = ParamRule.nonEmpty();
 const _flag = ParamRule.only({'true', 'false'}, required: false);
-// For a flag whose server default is not what leaving it out should mean.
 const _statedFlag = ParamRule.only({'true', 'false'});
 
 const _paging = {
@@ -22,7 +16,6 @@ const _paging = {
 };
 
 const _queueRemoval = {
-  // The server removes from the download client unless told not to.
   'removeFromClient': _statedFlag,
   'blocklist': _statedFlag,
   'skipRedownload': _flag,
@@ -30,8 +23,6 @@ const _queueRemoval = {
 
 const _ids = BodyRule.jsonObject({'ids': _nonEmpty});
 
-/// `POST command` with one command name. The server runs any command it knows,
-/// and some act on the whole library when [target] is left out.
 AllowedRequest _command(String name, String target) => AllowedRequest.write(
   HttpMethod.post,
   'api/v3/command',
@@ -41,9 +32,7 @@ AllowedRequest _command(String name, String target) => AllowedRequest.write(
   }),
 );
 
-/// The Radarr allow-list.
 final allowList = AllowList([
-  // Common to the Servarr family.
   for (final path in [
     'system/status',
     'health',
@@ -84,7 +73,6 @@ final allowList = AllowList([
     'api/v3/queue',
     query: {
       ..._paging,
-      // The default hides downloads the server cannot match.
       'includeUnknownMovieItems': const ParamRule.only({'true'}),
       'includeMovie': _flag,
       'movieIds': _any,
@@ -94,7 +82,6 @@ final allowList = AllowList([
       'status': _any,
     },
   ),
-  // Has no include-unknown flag: it returns unmatched downloads too.
   AllowedRequest.read(
     'api/v3/queue/details',
     query: {'movieId': _any, 'includeMovie': _flag},
@@ -103,7 +90,6 @@ final allowList = AllowList([
     'api/v3/blocklist',
     query: {..._paging, 'movieIds': _any, 'protocols': _any},
   ),
-  // Without a movie the server answers with its RSS feeds instead.
   AllowedRequest.read('api/v3/release', query: {'movieId': _nonEmpty}),
   AllowedRequest.read('api/v3/command/{id}'),
   AllowedRequest.read(
@@ -115,14 +101,11 @@ final allowList = AllowList([
       'filterExistingFiles': _flag,
     },
   ),
-  // The cache buster of the image addresses the server returns: `lastWrite` up
-  // to Radarr 6.0, `h` in later releases.
   AllowedRequest.read(
     'api/v3/mediacover/{movieId}/**',
     query: {'h': _any, 'lastWrite': _any},
   ),
 
-  // Library, lookup and item history.
   AllowedRequest.read('api/v3/movie', query: {'tmdbId': _any}),
   AllowedRequest.read('api/v3/movie/{id}'),
   AllowedRequest.read(
@@ -136,7 +119,6 @@ final allowList = AllowList([
     query: {'movieId': _nonEmpty, 'eventType': _any, 'includeMovie': _flag},
   ),
 
-  // Queue, history, releases and blocklist.
   AllowedRequest.write(
     HttpMethod.delete,
     'api/v3/queue/{id}',
@@ -150,9 +132,6 @@ final allowList = AllowList([
   ),
   AllowedRequest.write(HttpMethod.post, 'api/v3/queue/grab/{id}'),
   AllowedRequest.write(HttpMethod.post, 'api/v3/history/failed/{id}'),
-  // A grab names the release; for one the server could not match, also what
-  // was searched for. Any further field could make it download as something
-  // else.
   for (final target in const <List<String>>[
     [],
     ['movieId'],
@@ -169,19 +148,16 @@ final allowList = AllowList([
   AllowedRequest.write(HttpMethod.delete, 'api/v3/blocklist/{id}'),
   AllowedRequest.write(HttpMethod.delete, 'api/v3/blocklist/bulk', body: _ids),
 
-  // Commands and manual import.
   _command('MoviesSearch', 'movieIds'),
   _command('RefreshMovie', 'movieIds'),
   _command('RescanMovie', 'movieId'),
   _command('ManualImport', 'files'),
-  // Takes a list of candidates.
   AllowedRequest.write(
     HttpMethod.post,
     'api/v3/manualimport',
     body: const BodyRule.json(),
   ),
 
-  // Add, edit, delete and file delete. Monitoring is an edit of the movie.
   AllowedRequest.write(
     HttpMethod.post,
     'api/v3/movie',
@@ -195,7 +171,6 @@ final allowList = AllowList([
   AllowedRequest.write(
     HttpMethod.delete,
     'api/v3/movie/{id}',
-    // Stated, so that what happens to the files is never left to a default.
     query: {'deleteFiles': _statedFlag, 'addImportExclusion': _statedFlag},
   ),
   AllowedRequest.write(

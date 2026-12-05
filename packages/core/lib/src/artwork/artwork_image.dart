@@ -7,12 +7,7 @@ import 'package:flutter/painting.dart';
 import 'artwork_file_service.dart';
 import 'artwork_store.dart';
 
-/// One piece of an instance's artwork, read through its store.
-///
-/// Equal only to an image of the same cache, instance and artwork, so that
-/// Flutter's memory cache cannot give one instance the picture of another.
 final class ArtworkImage extends ImageProvider<ArtworkImage> {
-  /// Creates an [ArtworkImage] of the artwork [key] of [instanceId].
   const ArtworkImage({
     required this._owner,
     required this.instanceId,
@@ -23,10 +18,8 @@ final class ArtworkImage extends ImageProvider<ArtworkImage> {
 
   final Object _owner;
 
-  /// Whose artwork this is.
   final String instanceId;
 
-  /// Which artwork this is: a digest, so that it can be printed.
   final String key;
 
   final Future<ArtworkStore> Function() _store;
@@ -54,12 +47,10 @@ final class ArtworkImage extends ImageProvider<ArtworkImage> {
       try {
         return await decode(await ui.ImmutableBuffer.fromUint8List(bytes));
       } catch (_) {
-        // Not a picture: it must not be kept as if it were.
         await store.remove(key);
         rethrow;
       }
     } catch (_) {
-      // So that it is tried again the next time it is shown.
       scheduleMicrotask(() => PaintingBinding.instance.imageCache.evict(this));
       rethrow;
     }

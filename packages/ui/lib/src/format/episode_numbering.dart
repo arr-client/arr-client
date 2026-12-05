@@ -1,4 +1,3 @@
-/// How an episode is named by its place in its series.
 library;
 
 import 'package:core/core.dart';
@@ -7,11 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/generated/ui_localizations.dart';
 import 'date_format.dart';
 
-/// [code], where [episode] stands by season and episode, with what its series
-/// names it by: for a series of type anime its absolute number after the code,
-/// for a daily series the day it aired before it. Any other episode is [code].
-///
-/// [context] must be below the app's localizations.
 String episodeNumbering(BuildContext context, Episode episode, String code) =>
     numberingOf(
       context,
@@ -21,12 +15,6 @@ String episodeNumbering(BuildContext context, Episode episode, String code) =>
       airDay: episode.airDay,
     );
 
-/// [code] with what the series names its episodes by, for an episode that is
-/// not an [Episode], such as that of a queue entry. Null where that adds
-/// nothing, which is for any series but an anime with an absolute number or a
-/// daily one with a day.
-///
-/// [context] must be below the app's localizations.
 String? queueEpisodeNumbering(
   BuildContext context,
   QueueEpisode episode,
@@ -42,7 +30,6 @@ String? queueEpisodeNumbering(
   return text == code ? null : text;
 }
 
-/// The one rule of both, for what it is given.
 String numberingOf(
   BuildContext context,
   String code, {
@@ -64,10 +51,6 @@ String numberingOf(
   };
 }
 
-/// What a release parsed to, for a line of its row; null where it parsed to no
-/// absolute numbers.
-///
-/// [context] must be below the app's localizations.
 String? releaseNumberingText(BuildContext context, Release release) {
   final numbering = release.numbering;
   if (numbering == null) return null;
@@ -98,7 +81,6 @@ String? releaseNumberingText(BuildContext context, Release release) {
   return strings.releaseNumbering(parts.join(', '));
 }
 
-/// [numbers] with runs written as ranges: `101-104, 107`.
 String numberRanges(List<int> numbers) {
   final sorted = {...numbers}.toList()..sort();
   final parts = <String>[];

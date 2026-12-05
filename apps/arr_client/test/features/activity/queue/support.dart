@@ -1,4 +1,3 @@
-/// Services with a queue that the test answers for.
 library;
 
 import 'dart:async';
@@ -10,29 +9,21 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/fake_library.dart';
 import '../../../app/support.dart';
 
-/// A queue that answers what the test says and records what it was asked.
 class FakeQueue implements QueueProvider {
   var items = <QueueItem>[];
 
-  /// Fails every read while set.
   ServiceFailure? failure;
 
-  /// Holds back every read while set.
   Completer<void>? readGate;
 
-  /// Holds back every change while set.
   Completer<void>? writeGate;
 
-  /// What every change answers.
   Result<void, ServiceFailure> answer = const Ok(null);
 
-  /// How often the queue was read.
   var reads = 0;
 
-  /// How each read was asked: with the episodes of the entries or not.
   final askedWithEpisodes = <bool>[];
 
-  /// What was sent, in order.
   final writes = <String>[];
 
   @override
@@ -71,9 +62,7 @@ class FakeQueue implements QueueProvider {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// A service with a queue for each of its instances.
 class QueueModule extends FakeModule {
-  /// With a [library], the service has one.
   QueueModule({FakeLibrary? library})
     : _library = library,
       super(
@@ -87,7 +76,6 @@ class QueueModule extends FakeModule {
 
   final FakeLibrary? _library;
 
-  /// By the instance's name.
   final queues = <String, FakeQueue>{};
 
   FakeQueue of(String name) => queues.putIfAbsent(name, FakeQueue.new);
@@ -103,9 +91,7 @@ class QueueModule extends FakeModule {
   }
 }
 
-/// A download client that answers what the test says. It can only be read.
 class FakeProgress implements DownloadProgressProvider {
-  /// Set by the module once the instance is known.
   var instanceId = '';
   var torrents = <DownloadProgress>[];
   ServiceFailure? failure;
@@ -134,12 +120,10 @@ class FakeProgress implements DownloadProgressProvider {
   }
 }
 
-/// A download client for each of its instances.
 class ProgressModule extends FakeModule {
   ProgressModule()
     : super('qBittorrent', offers: {CapabilityKind.downloadProgress});
 
-  /// By the instance's name.
   final clients = <String, FakeProgress>{};
 
   FakeProgress of(String name) => clients.putIfAbsent(name, FakeProgress.new);
@@ -220,8 +204,6 @@ void useScreen(WidgetTester tester, [Size size = const Size(400, 800)]) {
   addTearDown(tester.view.reset);
 }
 
-/// Lets transitions and answers finish, without reaching the next poll. Unlike
-/// `pumpAndSettle` it ends while a progress bar keeps moving.
 Future<void> step(WidgetTester tester) async {
   await tester.pump();
   for (var i = 0; i < 10; i++) {
@@ -229,7 +211,6 @@ Future<void> step(WidgetTester tester) async {
   }
 }
 
-/// Chooses a destination of the bottom bar.
 Future<void> go(WidgetTester tester, String destination) async {
   await tester.tap(
     find.descendant(

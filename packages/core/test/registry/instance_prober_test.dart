@@ -1,4 +1,3 @@
-/// Automatic probing (research R5).
 library;
 
 import 'dart:async';
@@ -60,7 +59,6 @@ void main() {
   Future<void> reaches<C extends InstanceConnection>(String id) =>
       _until(() => registry().scope?.instance(id)?.connection is C);
 
-  /// Adds an instance that has not been probed.
   Future<String> add(
     String name,
     Uri url, {
@@ -69,7 +67,6 @@ void main() {
   }) =>
       world.add(name, url, profileId: profileId, enabled: enabled, probe: null);
 
-  /// Adds an instance that signs in, with a rejected login if [server] says no.
   Future<String> addClient(Uri url) async {
     final added = await world.profiles.addInstance(
       world.home,
@@ -107,7 +104,6 @@ void main() {
       await registry().close();
       expect(server.calls, isEmpty);
 
-      // The prober may be started before the registry.
       final later = world.newRegistry();
       probing(later);
       await later.start();
@@ -188,7 +184,6 @@ void main() {
 
       final id = await world.add('First', server.url);
       await reaches<ConnectionOffline>(id);
-      // Reads are retried by the client; the probe itself is not.
       final sent = server.calls.length;
       await world.preferences.setTrueBlack(true);
       await registry().refresh();
@@ -299,7 +294,6 @@ void main() {
       await pause();
       expect(server.calls, ['GET /status']);
 
-      // And once only for each retry.
       await world.profiles.retryAuth(id);
       await _until(() => server.calls.length == 2);
       await _until(() => world.active(id).instance.authFailed);
@@ -445,7 +439,6 @@ void main() {
   });
 }
 
-/// Waits for something that happens on its own.
 Future<void> _until(bool Function() done) async {
   final waited = Stopwatch()..start();
   while (!done()) {

@@ -1,5 +1,3 @@
-// The wanted lists of albums (story 8, scenario 4, as story 6).
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 

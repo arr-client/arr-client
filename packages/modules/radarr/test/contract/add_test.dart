@@ -1,12 +1,9 @@
-// LookupProvider.addOptions and add against recorded answers (spec story 3).
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'library_support.dart';
 import 'lookup_support.dart';
 
-/// What the choices decide in the posted movie.
 const _chosen = {
   'qualityProfileId',
   'rootFolderPath',
@@ -31,14 +28,12 @@ AddChoices _choices({
   tagIds: tagIds,
 );
 
-/// The search result a user would pick, from this instance.
 Future<AddCandidate> _candidate(LookupHarness harness) async {
   final found = (await succeed(harness.lookup.lookup('bunny'))).single;
   harness.radarr.requests.clear();
   return found;
 }
 
-/// A result that only the instance `i2` produced.
 AddCandidate _fromElsewhere({
   ExternalIds externalIds = const ExternalIds(tmdbId: bunnyTmdbId),
 }) => AddCandidate(
@@ -59,7 +54,6 @@ AddCandidate _fromElsewhere({
   },
 );
 
-/// Adds and returns what was posted.
 Future<Map<String, Object?>> _posted(
   LookupHarness harness,
   AddChoices choices,
@@ -124,7 +118,6 @@ void main() {
       expect(of(ServerOptionKind.metadataProfile), isEmpty);
     });
 
-    // The values Radarr 7.0.3 accepted as `addOptions.monitor`.
     test("offers Radarr's monitoring choices", () async {
       final result = await options(LookupHarness());
 
@@ -157,7 +150,6 @@ void main() {
       expect(write.method, HttpMethod.post);
       expect(write.path, addPath);
       expect(write.query, isEmpty);
-      // It has the record already.
       expect(harness.radarr.terms, isEmpty);
     });
 
@@ -178,7 +170,6 @@ void main() {
       for (final MapEntry(:key, :value) in source.entries) {
         if (!_chosen.contains(key)) expect(body[key], value, reason: key);
       }
-      // The candidate may be added to another instance after this one.
       expect(candidate.sourceByInstance[instanceId], source);
     });
 
@@ -245,8 +236,6 @@ void main() {
       });
     }
 
-    // A search result outside the library says `tba`, the unset value, which
-    // Radarr counts as available at once. Its own default is `released`.
     for (final availability in [null, MinimumAvailability.unknown]) {
       test('sends released for minimum availability '
           '${availability?.name}', () async {
@@ -328,7 +317,6 @@ void main() {
       for (final MapEntry(:key, :value) in own.entries) {
         if (!_chosen.contains(key)) expect(body[key], value, reason: key);
       }
-      // Nothing of the other server's record goes to this one.
       for (final field in ['id', 'path', 'onlyOnTheOtherServer']) {
         expect(body, isNot(contains(field)), reason: field);
       }
@@ -381,8 +369,6 @@ void main() {
   });
 
   group('add refused', () {
-    /// Adds to a server that answers [answer], and gives the failure. The
-    /// movie must have been posted exactly once.
     Future<ServiceFailure> refusal(
       Result<ServiceResponse, HttpError> answer,
     ) async {
@@ -431,7 +417,6 @@ void main() {
       expect((failure as Validation).messages, isNotEmpty);
     });
 
-    // A folder in use by another movie does not mean that this one exists.
     test('because its folder is taken is not a conflict', () async {
       final answer = rejected([
         {
@@ -454,7 +439,6 @@ void main() {
       });
     }
 
-    // Never sent again, whatever the failure.
     for (final failure in const [
       OutcomeUnknown(),
       Unreachable(),
@@ -469,7 +453,6 @@ void main() {
       });
     }
 
-    // The server accepted it, but did not say which item it made.
     for (final body in ['', 'no', '[]', '{}', '{"id": 0}']) {
       test('is not a success when the answer is "$body"', () async {
         expect(

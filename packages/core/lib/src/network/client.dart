@@ -1,4 +1,3 @@
-/// The HTTP client of one instance (research R4).
 library;
 
 import 'dart:async';
@@ -31,36 +30,13 @@ import 'service_request.dart';
 import 'service_response.dart';
 import 'trust.dart';
 
-/// How many redirects of a read are followed.
 const _maximumRedirects = 5;
 
 const _redirectStatuses = {301, 302, 303, 307, 308};
 
-/// How many times the limit of one step a whole attempt may take. Only an answer
-/// that keeps arriving in small pieces gets this far, and a large library over a
-/// slow link is not to be cut off.
 const _attemptSteps = 10;
 
-/// Sends the requests of one instance to its address, with its credential.
-///
-/// Redirects are followed only for a read and only within the origin. A read
-/// whose connection is lost is tried once more; a write is sent at most once.
-/// No proxy is used, so that a credential cannot reach one that the environment
-/// names.
-///
-/// Nothing is written to an https connection before its certificate has been
-/// accepted: it must be valid for the host under the system's roots and
-/// `customCa`, or be the one `certPin` names. A pin says that a certificate is
-/// expected, so a send with one to an http address fails and sends nothing. An
-/// authority only adds trust, and is ignored there.
 final class InstanceHttpClient implements ServiceHttpClient {
-  /// A client of settings of the caller's choosing, loaded for every send.
-  ///
-  /// [timeout] limits each step of one attempt: connecting, sending, waiting
-  /// for the answer and each pause while receiving it. A whole attempt is
-  /// limited to ten times that. A read with a [ServiceRequest.timeout] waits
-  /// that long for the answer and at each pause instead, and its attempt is
-  /// limited to that if it is longer than the whole limit.
   InstanceHttpClient({
     required this._settings,
     required this._apiKeyHeader,
@@ -69,8 +45,6 @@ final class InstanceHttpClient implements ServiceHttpClient {
     this._timeout = const Duration(seconds: 30),
   });
 
-  /// A client of a saved instance. Its address and credential are read together
-  /// for every send.
   InstanceHttpClient.saved({
     required ProfileRepository profiles,
     required String instanceId,
@@ -98,13 +72,10 @@ final class InstanceHttpClient implements ServiceHttpClient {
 
   final Duration _timeout;
 
-  // One for each pin and authority, as each pools its connections, and one made
-  // under some trust must never be used under another.
   final _clients = <(String?, String?), Dio>{};
 
   var _closed = false;
 
-  /// Drops every connection. Later sends fail.
   void close() {
     _closed = true;
     for (final client in _clients.values) {
@@ -120,7 +91,6 @@ final class InstanceHttpClient implements ServiceHttpClient {
     try {
       settings = await _settings();
     } catch (error) {
-      // The type only: the text of a storage error may quote what it read.
       return _unsent(
         request,
         const Unreachable(),
@@ -133,13 +103,10 @@ final class InstanceHttpClient implements ServiceHttpClient {
     return sendWith(settings, request);
   }
 
-  /// [send] with the settings given, which are not loaded. For a caller that
-  /// has to know which settings an answer is for.
   Future<Result<ServiceResponse, HttpError>> sendWith(
     ConnectionSettings settings,
     ServiceRequest request,
   ) async {
-    // Before anything uses it, or can log it.
     _log.addCredential(settings.credential);
 
     if (_closed) {
@@ -151,7 +118,6 @@ final class InstanceHttpClient implements ServiceHttpClient {
         url.userInfo.isNotEmpty) {
       return _unsent(request, const Unreachable(), 'the address is not usable');
     }
-    // Fails closed: there is no certificate to check against the pin.
     if (!url.isScheme('https') && settings.certPin != null) {
       return _unsent(
         request,
@@ -189,7 +155,6 @@ final class InstanceHttpClient implements ServiceHttpClient {
         : result;
   }
 
-  /// [result] with the verdict of [check] on the key, where it is in doubt.
   Future<Result<ServiceResponse, HttpError>> _checkKey(
     ApiKeyCheck check,
     ConnectionSettings settings,
@@ -205,7 +170,6 @@ final class InstanceHttpClient implements ServiceHttpClient {
         )
         when response.statusCode == 401 || check.refuses(response)) {
       var rejected = true;
-      // The answer to the check itself needs no second one.
       if (request.method != HttpMethod.get || request.path != check.path) {
         final answer = await sendWith(
           settings,
@@ -229,10 +193,8 @@ final class InstanceHttpClient implements ServiceHttpClient {
     return result;
   }
 
-  /// The client of the trust that [settings] ask for.
   Dio _clientFor(ConnectionSettings settings) {
     final certPin = settings.certPin;
-    // http has no certificate: the authority is then not even read.
     final customCa = settings.url.isScheme('https') ? settings.customCa : null;
     return _clients[(certPin, customCa)] ??= _newDio(
       _timeout,
@@ -240,7 +202,6 @@ final class InstanceHttpClient implements ServiceHttpClient {
     );
   }
 
-  /// Sends, following redirects and retrying as the rules allow.
   Future<Result<ServiceResponse, HttpError>> _exchange(
     Dio client,
     ServiceRequest request,
@@ -265,7 +226,6 @@ final class InstanceHttpClient implements ServiceHttpClient {
           wait: isRead ? request.timeout : null,
         );
       } on DioException catch (error) {
-        // Nothing was sent, so this holds for a write too.
         if (error.error case CertificateRefusal(:final failure)) {
           return _failed(request, failure, cause: 'nothing sent');
         }
@@ -280,7 +240,6 @@ final class InstanceHttpClient implements ServiceHttpClient {
             fault,
             uri.host,
             isRead: isRead,
-            // An earlier attempt or hop got through to the server.
             first: !retried && redirects == 0,
           ),
           cause: '${fault.name}, ${error.error.runtimeType}',
@@ -302,12 +261,10 @@ final class InstanceHttpClient implements ServiceHttpClient {
         final host = target.host.isEmpty ? null : target.host;
         return _failed(request, Redirected(host: host), response: response);
       }
-      // Sending a write on would send it a second time.
       if (!isRead || redirects == _maximumRedirects) {
         return _failed(request, const Redirected(), response: response);
       }
       redirects++;
-      // User information would replace the basic authentication.
       uri = target.replace(userInfo: '').removeFragment();
     }
   }
@@ -331,11 +288,9 @@ final class InstanceHttpClient implements ServiceHttpClient {
         uri,
         data: body,
         cancelToken: cancel,
-        // A copy, as dio adds to it.
         options: Options(
           method: method.name.toUpperCase(),
           headers: {...headers},
-          // Null leaves the client's own.
           receiveTimeout: wait,
         ),
       );
@@ -349,7 +304,6 @@ final class InstanceHttpClient implements ServiceHttpClient {
     }
   }
 
-  /// The headers of [request], or null if one of them cannot be sent.
   Map<String, String>? _headers(
     ServiceRequest request,
     ConnectionSettings settings,
@@ -393,8 +347,6 @@ final class InstanceHttpClient implements ServiceHttpClient {
     return valid ? headers : null;
   }
 
-  /// Why a response is not a success, or null if it is one. Redirects are
-  /// dealt with before.
   ServiceFailure? _failureOfResponse(
     ServiceResponse response,
     ConnectionSettings settings, {
@@ -405,7 +357,6 @@ final class InstanceHttpClient implements ServiceHttpClient {
             status == _apiKeyHeader?.rejectionStatus =>
       AuthFailed(authKind: settings.authKind),
     >= 200 && < 300 => _isWebPage(response) ? const ProxyInterception() : null,
-    // ASP.NET Core's host filtering, which the Servarr services run on.
     400 when response.text.contains('Invalid Hostname') => const HostRejected(),
     400 || 422 => Validation(_messages(response, settings.credential)),
     401 => AuthFailed(authKind: settings.authKind),
@@ -413,7 +364,6 @@ final class InstanceHttpClient implements ServiceHttpClient {
     404 => const NotFound(),
     409 => const Conflict(),
     421 => const HostRejected(),
-    // A gateway cannot say whether the server behind it did the work.
     502 || 504 when !isRead => const OutcomeUnknown(),
     final status => ServerError(
       statusCode: status,
@@ -427,7 +377,6 @@ final class InstanceHttpClient implements ServiceHttpClient {
     required bool isRead,
     required bool first,
   }) async {
-    // A denied permission looks like a timeout (research R6).
     if ((fault == _Fault.connectTimeout || fault == _Fault.timeout) &&
         await _isDenied(host)) {
       return const PermissionDenied();
@@ -436,7 +385,6 @@ final class InstanceHttpClient implements ServiceHttpClient {
       _Fault.dns => const DnsFailure(),
       _Fault.notConnected ||
       _Fault.connectTimeout => Unreachable(connectionFailed: first),
-      // From here on the request may have arrived.
       _ when !isRead => const OutcomeUnknown(),
       _Fault.timeout || _Fault.overdue || _Fault.lost => const Unreachable(),
       _Fault.malformed => const MalformedResponse(),
@@ -462,7 +410,6 @@ final class InstanceHttpClient implements ServiceHttpClient {
     String reason,
   ) => _failed(request, failure, cause: 'nothing sent, $reason');
 
-  /// Records a failure, without address, headers or the text of any error.
   Result<ServiceResponse, HttpError> _failed(
     ServiceRequest request,
     ServiceFailure failure, {
@@ -481,33 +428,22 @@ final class InstanceHttpClient implements ServiceHttpClient {
   }
 }
 
-/// Where an attempt that got no complete answer stopped.
 enum _Fault {
-  /// The name was not resolved.
   dns,
 
-  /// No connection, so nothing was sent.
   notConnected,
 
-  /// No connection in time, so nothing was sent.
   connectTimeout,
 
-  /// Connected, then no answer in time.
   timeout,
 
-  /// The whole attempt took too long. Not a [timeout], as an answer that keeps
-  /// arriving is no sign of a missing permission, and the read is not repeated.
   overdue,
 
-  /// Connected, then the connection ended.
   lost,
 
-  /// An answer that is not HTTP or cannot be decoded.
   malformed,
 }
 
-// dio reports a SocketException as a connection error only when it comes from
-// opening the connection, before anything is written.
 _Fault _faultOf(DioException exception) => switch (exception) {
   DioException(type: DioExceptionType.connectionTimeout) =>
     _Fault.connectTimeout,
@@ -515,7 +451,6 @@ _Fault _faultOf(DioException exception) => switch (exception) {
     type: DioExceptionType.sendTimeout || DioExceptionType.receiveTimeout,
   ) =>
     _Fault.timeout,
-  // Only the deadline of an attempt cancels.
   DioException(type: DioExceptionType.cancel) => _Fault.overdue,
   DioException(
     type: DioExceptionType.connectionError,
@@ -531,9 +466,6 @@ _Fault _faultOf(DioException exception) => switch (exception) {
   _ => _Fault.lost,
 };
 
-// The messages of `dart:io`'s HTTP parser about an answer that is not HTTP. Any
-// other HttpException is a connection that failed, and may carry the operating
-// system's own text, such as "Connection reset by peer".
 final _unreadable = RegExp(
   '^(Invalid |Failed to parse HTTP|Illegal value |Chunk size overflows|'
   'Content-Length |The Content-Length header occurred more than once)|'
@@ -547,7 +479,6 @@ Dio _newDio(Duration timeout, HttpClient httpClient) =>
           sendTimeout: timeout,
           receiveTimeout: timeout,
           responseType: ResponseType.bytes,
-          // Followed here, by the rules above.
           followRedirects: false,
           validateStatus: (_) => true,
         ),
@@ -555,16 +486,13 @@ Dio _newDio(Duration timeout, HttpClient httpClient) =>
       ..httpClientAdapter = IOHttpClientAdapter(
         createHttpClient: () => httpClient,
       )
-      // Content types are set with the other headers.
       ..interceptors.removeImplyContentTypeInterceptor();
 
-/// RFC 3986 percent encoding of everything but the unreserved characters.
 String _encode(String text) => Uri.encodeComponent(text).replaceAllMapped(
   RegExp("[!'()*]"),
   (m) => '%${m[0]!.codeUnitAt(0).toRadixString(16).toUpperCase()}',
 );
 
-/// The address of [request] under the instance's address [url].
 Uri _address(Uri url, ServiceRequest request) {
   final base = url.path.replaceFirst(RegExp(r'/+$'), '');
   final path = request.path.split('/').map(_encode).join('/');
@@ -589,13 +517,10 @@ Uint8List? _encodeBody(RequestBody? body) => switch (body) {
   ),
 };
 
-/// Whether [value] has only visible ASCII, spaces and tabs. A line break would
-/// add headers, and `dart:io` quotes a value it rejects in its error.
 bool _isSendable(String value) => value.codeUnits.every(
   (unit) => unit == 0x09 || (unit >= 0x20 && unit < 0x7f),
 );
 
-/// The address a redirect names, or null if it names none that can be read.
 Uri? _target(Uri from, ServiceResponse response) {
   final location = response.headers['location']?.firstOrNull;
   if (location == null) return null;
@@ -613,7 +538,6 @@ final _url = RegExp(
   caseSensitive: false,
 );
 
-/// The server's own messages about the values sent, without secrets and URLs.
 List<String> _messages(ServiceResponse response, Credential credential) {
   final Object? json;
   try {
@@ -625,7 +549,6 @@ List<String> _messages(ServiceResponse response, Credential credential) {
   String clean(String message) =>
       redactor.redact(message).replaceAll(_url, SecretRedactor.marker);
   return [
-    // Servarr's list of failed rules.
     if (json is List<Object?>)
       for (final entry in json)
         if (entry case {'errorMessage': final String message}) clean(message),
@@ -635,10 +558,6 @@ List<String> _messages(ServiceResponse response, Credential credential) {
 
 const _messageLimit = 200;
 
-/// Characters that show nothing or change how the text around them is shown:
-/// format characters (bidi controls, zero width, tags), private use,
-/// unassigned and variation selectors. They go before anything is looked for,
-/// so a secret split by one is found.
 final _invisible = RegExp(
   r'[\p{Cf}\p{Cs}\p{Co}\p{Cn}\u180b-\u180d\ufe00-\ufe0f\u{e0100}-\u{e01ef}]',
   unicode: true,
@@ -648,23 +567,15 @@ final _marks = RegExp(r'(\p{M}{3})\p{M}+', unicode: true);
 final _markup = RegExp(r'<[^>]*>?');
 final _controls = RegExp(r'[\p{Cc}\p{Zl}\p{Zp}]+', unicode: true);
 
-/// What the server said about its own failure, or null if it said nothing
-/// that is fit to show: a JSON string, or `message`, `error` or `detail` of a
-/// JSON object, or a plain text body. A web page gives none. The text is
-/// untrusted, so it is cleaned of markup, control characters, secrets and
-/// URLs, and cut short.
 String? _serverMessage(ServiceResponse response, Credential credential) {
   try {
     return _cleanServerMessage(response, credential);
-    // A message is a nicety: nothing in a body may make the request throw.
     // ignore: avoid_catches_without_on_clauses
   } catch (_) {
     return null;
   }
 }
 
-/// The most a message body may be. A real message is short, and a longer body
-/// gives none, so hostile text costs nothing.
 const _messageBodyLimit = 4096;
 
 String? _cleanServerMessage(ServiceResponse response, Credential credential) {
@@ -677,7 +588,6 @@ String? _cleanServerMessage(ServiceResponse response, Credential credential) {
   try {
     json = jsonDecode(body);
   } on FormatException {
-    // Plain text, unless it looks like markup.
     if (body.trimLeft().startsWith('<')) return null;
     json = body;
   }
@@ -691,14 +601,10 @@ String? _cleanServerMessage(ServiceResponse response, Credential credential) {
   if (raw == null) return null;
   final redactor = SecretRedactor()..addCredential(credential);
   final clean = redactor
-      // The whole text is redacted before it is cut, so that a secret cut at
-      // the limit cannot leave a prefix that no rule recognises. The body is
-      // already read and parsed whole, so this costs no more than that.
       .redact(raw.replaceAll(_invisible, ''))
       .replaceAll(_url, SecretRedactor.marker)
       .replaceAll(_markup, ' ')
       .replaceAll(_controls, ' ')
-      // More than three marks on one character only pile up on the screen.
       .replaceAllMapped(_marks, (match) => match[1]!)
       .replaceAll(RegExp(r'\s+'), ' ')
       .trim();

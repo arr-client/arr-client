@@ -13,8 +13,6 @@ import 'merge.dart';
 import 'on_shown.dart';
 import 'today.dart';
 
-/// What was imported on one local day, newest first, with a way back to
-/// earlier days.
 class DownloadedView extends ConsumerWidget {
   const DownloadedView({
     required this.today,
@@ -27,7 +25,6 @@ class DownloadedView extends ConsumerWidget {
 
   final DateTime today;
 
-  /// The day listed, today or earlier.
   final DateTime day;
   final ValueChanged<DateTime> onDay;
 
@@ -96,11 +93,8 @@ class DownloadedView extends ConsumerWidget {
       ),
     );
 
-    // What was read before may be old, as when Home has had it since the app
-    // started: it is shown while it is read again.
     void readAgain({required bool first}) {
       final provider = importedOnProvider(day);
-      // One not there yet reads by itself.
       if (!ref.read(provider.exists)) return;
       scheduleMicrotask(() {
         if (context.mounted) unawaited(ref.read(provider.notifier).reload());

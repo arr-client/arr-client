@@ -6,7 +6,6 @@ import '../../../src/l10n/generated/app_localizations.dart';
 import 'client_progress_lines.dart';
 import 'queue_labels.dart';
 
-/// What a row of the queue says below the title.
 class QueueEntrySummary extends StatelessWidget {
   const QueueEntrySummary({
     required this.item,
@@ -17,10 +16,8 @@ class QueueEntrySummary extends StatelessWidget {
 
   final QueueItem item;
 
-  /// Whose it is, where more than one queue is shown.
   final String? instanceName;
 
-  /// What the download client says, where it has the download.
   final ClientProgressLines? clientProgress;
 
   @override
@@ -39,8 +36,6 @@ class QueueEntrySummary extends StatelessWidget {
       ?queueTimeLabel(context, item),
     ];
     final source = [?item.quality?.name, ?item.downloadClient, ?instanceName];
-    // An anime episode by its absolute number, a daily one by its day: what a
-    // release is named by, which the title of the entry may not say.
     final numbering = switch (item.episode) {
       final episode? => queueEpisodeNumbering(
         context,
@@ -74,9 +69,6 @@ class QueueEntrySummary extends StatelessWidget {
             Text(message, maxLines: 2, overflow: TextOverflow.ellipsis),
         if (!waiting) ...[
           const SizedBox(height: 8),
-          // The text below says the figure. Heard as well, the bar would give
-          // the whole row its role, and a row that opens is then announced as
-          // a progress bar instead of a button.
           ExcludeSemantics(
             child: LinearProgressIndicator(value: item.progress),
           ),
