@@ -4,6 +4,8 @@ on:
   merge_group:
 permissions:
   contents: read
+  pull-requests: read
+  statuses: read
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -188,3 +190,22 @@ jobs:
         run: |
           echo "integration-test: $RESULT"
           test "$RESULT" = success
+  attest:
+    needs: [repo-checks, flutter, integration]
+    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && needs.repo-checks.result == 'success' && needs.flutter.result == 'success' && needs.integration.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: changes
+        uses: ./.github/actions/changes
+      - if: steps.changes.outputs.code == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 .github/scripts/tree_attest.py attest
