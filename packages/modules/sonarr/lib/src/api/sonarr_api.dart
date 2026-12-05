@@ -181,6 +181,18 @@ final class SonarrApi {
   ServiceResult<List<JsonObject>> episodeFiles(int seriesId) =>
       _get('episodefile', asObjects, query: _ofSeries(seriesId));
 
+  ServiceResult<List<JsonObject>> renamePreview(
+    int seriesId, {
+    int? seasonNumber,
+  }) => _get(
+    'rename',
+    asObjects,
+    query: {
+      ..._ofSeries(seriesId),
+      if (seasonNumber != null) 'seasonNumber': ['$seasonNumber'],
+    },
+  );
+
   ServiceResult<List<QueueItem>> queue() =>
       _shared.queue(details: _queueDetails);
 

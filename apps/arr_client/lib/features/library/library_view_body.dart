@@ -10,13 +10,16 @@ import '../../app/navigation/destination_panes.dart';
 import '../../app/navigation/locations.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
+import '../activity/queue/queue_watch.dart';
 import '../server_commands/server_commands_page.dart';
 import 'library_controller.dart';
 import 'library_display_data.dart';
 import 'library_display_sheet.dart';
+import 'library_downloads.dart';
 import 'library_entry.dart';
 import 'library_facts.dart';
 import 'library_filter_sheet.dart';
+import 'library_legend_sheet.dart';
 import 'library_notices.dart';
 import 'library_overview_tile.dart';
 import 'library_query.dart';
@@ -165,6 +168,9 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                   )
                 : null,
             onSelect: state.visible.isEmpty ? null : () => _select({}),
+            onLegend: _series
+                ? () => unawaited(showLibraryLegend(context, widget.kind))
+                : null,
             onServerCommands: commandServices == null
                 ? null
                 : () => unawaited(openServerCommands(context, commandServices)),
@@ -238,7 +244,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     return ListBack(
       active: selected != null,
       onBack: () => _select(null),
-      child: column,
+      child: _series ? QueueWatch(child: column) : column,
     );
   }
 
@@ -414,6 +420,9 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
       _ => null,
     };
 
+    final downloads = _series
+        ? ref.watch(seriesDownloadsProvider)
+        : const SeriesDownloads();
     final view = state.view!;
     final layout = _series || view.layout != LibraryLayout.overview
         ? view.layout
@@ -471,6 +480,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
             display: display,
             names: namesFor(entry),
             news: newsOf(entry),
+            downloading: downloads.of(entry.item.ref),
             instanceName: showsInstance ? names[entry.instanceId] : null,
             onTap: tap(entry),
             onLongPress: longPress(entry),
@@ -497,6 +507,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
             entry: entry,
             artwork: artwork[entry.instanceId]!,
             news: newsOf(entry),
+            downloading: downloads.of(entry.item.ref),
             fact: fact(entry),
             factLabel: factLabel(entry),
             display: display,
@@ -549,6 +560,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                 artwork: artwork[entry.instanceId]!,
                 width: width,
                 news: newsOf(entry),
+                downloading: downloads.of(entry.item.ref),
                 fact: fact(entry),
                 factLabel: factLabel(entry),
                 showsFact: showsFact,

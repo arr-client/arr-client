@@ -1,0 +1,33 @@
+{
+  "name": "RenameFiles",
+  "commandName": "Rename Files",
+  "message": "redacted-7",
+  "body": {
+    "seriesId": 1,
+    "files": [
+      1,
+      2
+    ],
+    "sendUpdatesToClient": true,
+    "requiresDiskAccess": true,
+    "updateScheduledTask": true,
+    "isLongRunning": false,
+    "completionMessage": "redacted-7",
+    "isExclusive": false,
+    "name": "RenameFiles",
+    "trigger": "manual",
+    "suppressMessages": false
+  },
+  "priority": "normal",
+  "status": "completed",
+  "result": "successful",
+  "queued": "2026-12-05T21:05:07Z",
+  "started": "2026-12-05T21:05:07Z",
+  "ended": "2026-12-05T21:05:07Z",
+  "duration": "00:00:00.0326799",
+  "trigger": "manual",
+  "stateChangeTime": "2026-12-05T21:05:07Z",
+  "sendUpdatesToClient": true,
+  "updateScheduledTask": true,
+  "id": 5
+}

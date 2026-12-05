@@ -11,6 +11,7 @@ import 'package:ui/ui.dart';
 import '../l10n/generated/sonarr_localizations.dart';
 import '../sonarr_routes.dart';
 import 'labels.dart';
+import 'rename_page.dart';
 import 'sonarr_actions_controller.dart';
 import 'sonarr_controllers.dart';
 import 'sonarr_sources.dart';
@@ -233,7 +234,7 @@ Future<void> deleteEpisodeFile(
   );
 }
 
-enum _MenuEntry { edit, files, refresh, rescan, delete }
+enum _MenuEntry { edit, files, rename, refresh, rescan, delete }
 
 class SeriesMenu extends ConsumerWidget {
   const SeriesMenu({
@@ -275,6 +276,11 @@ class SeriesMenu extends ConsumerWidget {
       onSelected: (entry) => unawaited(switch (entry) {
         _MenuEntry.edit => openFlow(ref, key, () => navigator.openEdit(series)),
         _MenuEntry.files => context.push<void>(filesRoute(series).location),
+        _MenuEntry.rename => openFlow(
+          ref,
+          key,
+          () => openRenamePreview(context, sources, series),
+        ),
         _MenuEntry.refresh => startCommand(
           context,
           ref,
@@ -297,6 +303,7 @@ class SeriesMenu extends ConsumerWidget {
       itemBuilder: (context) => [
         item(_MenuEntry.edit, strings.editSeries),
         item(_MenuEntry.files, strings.manageFiles),
+        item(_MenuEntry.rename, strings.renameFilesEntry),
         if (sources.commands.supports(CommandAction.refresh, target))
           item(
             _MenuEntry.refresh,

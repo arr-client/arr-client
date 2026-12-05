@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
+import '../home/dashboard/dashboard_logic.dart' show percentOf;
 import 'library_tiles.dart';
+import 'state_appearance.dart';
 
 final class DetailLine {
   const DetailLine({
@@ -131,17 +133,84 @@ List<DetailLine> detailLines(
   return lines;
 }
 
-ProgressFact? progressOf(LibraryItem item) => switch (item) {
-  Series(:final episodeFileCount, :final episodeCount) => ProgressFact(
-    files: episodeFileCount,
-    episodes: episodeCount,
-  ),
-  _ => null,
-};
+final class TileProgress {
+  const TileProgress({
+    required this.files,
+    required this.episodes,
+    required this.downloading,
+    required this.state,
+  });
 
-String progressSpoken(BuildContext context, ProgressFact fact) =>
-    AppLocalizations.of(context)
-        .libraryFactProgress(fact.percent, fact.files, fact.episodes);
+  final int files;
+  final int episodes;
+  final int downloading;
+  final ItemState state;
+
+  int get percent => progressPercent(files, episodes);
+}
+
+int progressPercent(int files, int episodes) =>
+    episodes <= 0 ? 100 : percentOf(files, episodes);
+
+ItemState progressStateOf({
+  required int files,
+  required int episodes,
+  required int downloading,
+  required bool monitored,
+}) {
+  if (downloading > 0) return ItemState.downloading;
+  if (files >= episodes) return ItemState.downloaded;
+  return monitored ? ItemState.missing : ItemState.unmonitored;
+}
+
+TileProgress? progressOf(LibraryItem item, [int downloading = 0]) =>
+    switch (item) {
+      Series(:final episodeFileCount, :final episodeCount, :final monitored) =>
+        TileProgress(
+          files: episodeFileCount,
+          episodes: episodeCount,
+          downloading: downloading,
+          state: progressStateOf(
+            files: episodeFileCount,
+            episodes: episodeCount,
+            downloading: downloading,
+            monitored: monitored,
+          ),
+        ),
+      _ => null,
+    };
+
+String progressSpoken(BuildContext context, TileProgress progress) {
+  final strings = AppLocalizations.of(context);
+  return progress.downloading > 0
+      ? strings.libraryFactProgressDownloading(
+          progress.percent,
+          progress.files,
+          progress.episodes,
+          progress.downloading,
+        )
+      : strings.libraryFactProgress(
+          progress.percent,
+          progress.files,
+          progress.episodes,
+        );
+}
+
+String progressShort(BuildContext context, TileProgress progress) {
+  final strings = AppLocalizations.of(context);
+  return progress.downloading > 0
+      ? strings.libraryFactProgressShortDownloading(
+          progress.percent,
+          progress.files,
+          progress.episodes,
+          progress.downloading,
+        )
+      : strings.libraryFactProgressShort(
+          progress.percent,
+          progress.files,
+          progress.episodes,
+        );
+}
 
 class DetailRow extends StatelessWidget {
   const DetailRow({
@@ -187,22 +256,15 @@ double progressHeight(BuildContext context, {int lines = 1}) =>
     lines * tileLine(context, Theme.of(context).textTheme.bodySmall!);
 
 class ProgressDetail extends StatelessWidget {
-  const ProgressDetail({
-    required this.state,
-    required this.fact,
-    this.lines = 1,
-    super.key,
-  });
+  const ProgressDetail({required this.fact, this.lines = 1, super.key});
 
-  final ItemState state;
-  final ProgressFact fact;
+  final TileProgress fact;
   final int lines;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final strings = AppLocalizations.of(context);
-    final tone = state.tone(context);
+    final tone = fact.state.tone(context);
     return ExcludeSemantics(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -219,11 +281,7 @@ class ProgressDetail extends StatelessWidget {
           ),
           const SizedBox(height: progressGap),
           Text(
-            strings.libraryFactProgressShort(
-              fact.percent,
-              fact.files,
-              fact.episodes,
-            ),
+            progressShort(context, fact),
             maxLines: lines,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodySmall?.copyWith(
@@ -231,6 +289,72 @@ class ProgressDetail extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class PosterProgress extends StatelessWidget {
+  const PosterProgress({required this.fact, super.key});
+
+  final TileProgress fact;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final strings = AppLocalizations.of(context);
+    final tone = fact.state.tone(context);
+    return ExcludeSemantics(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface.withValues(alpha: 0.92),
+          borderRadius: const BorderRadius.vertical(bottom: Radius.circular(8)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(4, 3, 4, 3),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(progressBarHeight / 2),
+                child: LinearProgressIndicator(
+                  value: fact.percent / 100,
+                  minHeight: progressBarHeight,
+                  color: tone.accent,
+                  backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                ),
+              ),
+              const SizedBox(height: progressGap),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 4,
+                children: [
+                  Icon(
+                    fact.state.icon,
+                    size: tileIconSize(context),
+                    color: tone.accent,
+                  ),
+                  Text(
+                    fact.downloading > 0
+                        ? strings.libraryProgressBadgeDownloading(
+                            fact.files,
+                            fact.downloading,
+                            fact.episodes,
+                          )
+                        : strings.libraryProgressBadge(
+                            fact.files,
+                            fact.episodes,
+                          ),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
