@@ -52,7 +52,7 @@ List<ImportedItem> newForYou(
   return [for (final (_, item) in indexed.take(limit)) item];
 }
 
-CalendarStatus _statusOf(CalendarEvent event, DateTime now) =>
+CalendarStatus calendarStatusOf(CalendarEvent event, DateTime now) =>
     event.status(now) ??
     switch (event.state) {
       ItemState.downloaded => CalendarStatus.downloaded,
@@ -96,7 +96,7 @@ final class WeekStats {
       final index = days.indexOf(dayOf(event.date));
       if (index < 0) continue;
       aired[index]++;
-      switch (_statusOf(event, now)) {
+      switch (calendarStatusOf(event, now)) {
         case CalendarStatus.downloaded:
           downloaded[index]++;
         case CalendarStatus.missing:

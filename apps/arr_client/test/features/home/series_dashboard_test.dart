@@ -243,6 +243,17 @@ void main() {
     await home.stop(tester);
   });
 
+  testWidgets('opens the statistics of the service', (tester) async {
+    final home = await _open(tester);
+
+    await tester.tap(find.text('Statistics'));
+    await tester.pumpAndSettle();
+
+    expect(location(tester), '/services/${home.ids['Shows']}/statistics');
+    expect(find.text('Statistics'), findsOneWidget);
+    await home.stop(tester);
+  });
+
   testWidgets('keeps the other shortcuts, and not the ones it replaces', (
     tester,
   ) async {

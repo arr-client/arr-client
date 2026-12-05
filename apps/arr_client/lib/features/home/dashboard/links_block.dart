@@ -1,5 +1,7 @@
 library;
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,6 +56,14 @@ class _Links extends ConsumerWidget {
               label: Text(strings.dashboardDownloadingLink(count)),
               onPressed: () =>
                   context.go(activityLocation(ActivityTab.queue.name)),
+            ),
+            FilledButton.tonalIcon(
+              style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+              icon: const Icon(Icons.insert_chart_outlined),
+              label: Text(strings.statsTitle),
+              onPressed: () => unawaited(
+                context.push<void>(instanceStatisticsLocation(instanceId)),
+              ),
             ),
           ],
         ),

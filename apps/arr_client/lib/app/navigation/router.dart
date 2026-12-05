@@ -23,6 +23,7 @@ import '../../features/settings/instances/links.dart';
 import '../../features/settings/licenses_screen.dart';
 import '../../features/settings/notifications/notification_settings_screen.dart';
 import '../../features/settings/profiles/profiles_screen.dart';
+import '../../features/statistics/statistics_screen.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../background/notification_open_page.dart';
 import '../background/notification_target.dart';
@@ -184,6 +185,13 @@ GoRouter createRouter(ModuleRegistry modules) {
         builder: (context, state) => InstanceFormScreen.edit(
           instanceId: state.pathParameters['instanceId'] ?? '',
         ),
+      ),
+      GoRoute(
+        path: instanceStatisticsPath,
+        builder: (context, state) {
+          final id = state.pathParameters['instanceId'] ?? '';
+          return StatisticsScreen(key: ValueKey(id), instanceId: id);
+        },
       ),
       GoRoute(
         path: instanceLinksPath,

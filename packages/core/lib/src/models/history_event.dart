@@ -29,4 +29,9 @@ final class HistoryEvent {
   final String sourceTitle;
 
   final Map<String, String> details;
+
+  int? get fileSize => switch (int.tryParse(details['size'] ?? '')) {
+    final size? when size > 0 => size,
+    _ => null,
+  };
 }
