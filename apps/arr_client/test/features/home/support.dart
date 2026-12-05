@@ -90,7 +90,8 @@ class _Health implements HealthProvider {
 }
 
 class _HomeModule extends FakeModule {
-  _HomeModule(Set<CapabilityKind> offers, super.id) : super(offers: offers);
+  _HomeModule(Set<CapabilityKind> offers, ModuleCategory category)
+    : super('home', offers: offers, category: category);
 
   final servers = <String, FakeServer>{};
 
@@ -125,7 +126,7 @@ class HomeHarness {
     required DateTime now,
     List<String> names = const ['Films', 'Shows'],
     Size size = const Size(400, 4000),
-    String service = 'home',
+    ModuleCategory category = ModuleCategory.movies,
     Set<CapabilityKind> offers = const {
       CapabilityKind.calendar,
       CapabilityKind.health,
@@ -136,7 +137,7 @@ class HomeHarness {
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final module = _HomeModule(offers, service);
+    final module = _HomeModule(offers, category);
     final app = await TestApp.start(tester, modules: [module]);
     final ids = {for (final name in names) name: await app.add(module, name)};
     return HomeHarness._(app, module, ids, now);

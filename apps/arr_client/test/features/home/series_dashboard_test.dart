@@ -27,7 +27,7 @@ Future<HomeHarness> _open(
     now: noon,
     names: const ['Shows'],
     size: size,
-    service: 'sonarr',
+    category: ModuleCategory.series,
     offers: _offers,
   );
   seed?.call(home);

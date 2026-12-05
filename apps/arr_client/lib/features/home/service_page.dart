@@ -12,7 +12,7 @@ import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../settings/instances/status.dart';
 import 'active_downloads_section.dart';
-import 'dashboard/sonarr_dashboard.dart';
+import 'dashboard/series_dashboard.dart';
 import 'downloaded_today_section.dart';
 import 'health_section.dart';
 import 'home_freshness.dart';
@@ -47,9 +47,11 @@ class ServicePage extends ConsumerWidget {
     final descriptor = active.module.descriptor;
     final offered = active.capabilities;
     final theme = Theme.of(context);
-    final dashboard = instance.serviceType == sonarrServiceType;
+    final dashboard =
+        descriptor.category == ModuleCategory.series &&
+        offered.contains(CapabilityKind.calendar);
     Future<void> refresh() => dashboard
-        ? refreshSonarrPage(context, ref, instanceId)
+        ? refreshSeriesPage(context, ref, instanceId)
         : refreshHome(ref);
 
     final shortcuts = <(IconData, String, VoidCallback)>[
@@ -174,7 +176,7 @@ class ServicePage extends ConsumerWidget {
                               ),
                             ),
                           ),
-                          if (dashboard) ...sonarrDashboard(instanceId),
+                          if (dashboard) ...seriesDashboard(instanceId),
                           HealthSection(instanceId: instanceId),
                           SliverToBoxAdapter(
                             child: Column(

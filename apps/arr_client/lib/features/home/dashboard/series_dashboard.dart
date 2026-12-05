@@ -12,9 +12,7 @@ import 'new_for_you_block.dart';
 import 'now_and_next_block.dart';
 import 'week_block.dart';
 
-const sonarrServiceType = 'sonarr';
-
-List<Widget> sonarrDashboard(String instanceId) => [
+List<Widget> seriesDashboard(String instanceId) => [
   NowAndNextBlock(instanceId: instanceId),
   DownloadingBlock(instanceId: instanceId),
   NewForYouBlock(instanceId: instanceId),
@@ -22,7 +20,7 @@ List<Widget> sonarrDashboard(String instanceId) => [
   LinksBlock(instanceId: instanceId),
 ];
 
-Future<void> refreshSonarrPage(
+Future<void> refreshSeriesPage(
   BuildContext context,
   WidgetRef ref,
   String instanceId,
