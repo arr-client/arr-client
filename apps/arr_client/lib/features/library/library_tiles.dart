@@ -91,12 +91,14 @@ class MarkedPoster extends StatelessWidget {
     required this.selected,
     required this.poster,
     this.news,
+    this.progress,
     super.key,
   });
 
   final bool? selected;
   final Widget poster;
   final SeriesNews? news;
+  final TileProgress? progress;
 
   @override
   Widget build(BuildContext context) {
@@ -106,6 +108,11 @@ class MarkedPoster extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         poster,
+        if (progress case final progress?)
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: PosterProgress(fact: progress),
+          ),
         if (selected != null)
           Align(
             alignment: AlignmentDirectional.topStart,
@@ -174,7 +181,9 @@ class TileStateLine extends StatelessWidget {
   }
 }
 
-const _gridDefaults = LibraryDisplay(shown: {LibraryDetail.title});
+const _gridDefaults = LibraryDisplay(
+  shown: {LibraryDetail.title, LibraryDetail.progress},
+);
 
 const _listDefaults = LibraryDisplay();
 
@@ -209,6 +218,7 @@ class LibraryGridTile extends StatelessWidget {
     this.selected,
     this.instanceName,
     this.news,
+    this.downloading = 0,
     this.showsFact = false,
     this.current = false,
     this.display = _gridDefaults,
@@ -221,6 +231,8 @@ class LibraryGridTile extends StatelessWidget {
   final double width;
 
   final SeriesNews? news;
+
+  final int downloading;
 
   final bool showsFact;
 
@@ -277,9 +289,6 @@ class LibraryGridTile extends StatelessWidget {
             ? _factLines(context) * tileLine(context, text.bodySmall!)
             : 0) +
         slots * _detailSlot(context) +
-        (display.shows(LibraryDetail.progress)
-            ? progressHeight(context, lines: tileStateLines(context))
-            : 0) +
         (showsInstance ? tileLine(context, text.labelSmall!) : 0);
   }
 
@@ -295,7 +304,7 @@ class LibraryGridTile extends StatelessWidget {
       among: _gridCaptionDetails,
     );
     final progress = display.shows(LibraryDetail.progress)
-        ? progressOf(item)
+        ? progressOf(item, downloading)
         : null;
     final searching = onSearch != null && selected == null;
     final tile = TileFrame(
@@ -322,6 +331,7 @@ class LibraryGridTile extends StatelessWidget {
             child: MarkedPoster(
               selected: selected,
               news: news,
+              progress: progress,
               poster: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: ArtworkPoster(
@@ -381,20 +391,6 @@ class LibraryGridTile extends StatelessWidget {
                           )
                           .firstOrNull,
                     ),
-                if (display.shows(LibraryDetail.progress))
-                  SizedBox(
-                    height: progressHeight(
-                      context,
-                      lines: tileStateLines(context),
-                    ),
-                    child: progress == null
-                        ? null
-                        : ProgressDetail(
-                            state: item.state,
-                            fact: progress,
-                            lines: tileStateLines(context),
-                          ),
-                  ),
                 if (instanceName case final name?)
                   Text(
                     name,
@@ -436,6 +432,7 @@ class LibraryListTile extends StatelessWidget {
     this.selected,
     this.instanceName,
     this.news,
+    this.downloading = 0,
     this.current = false,
     this.display = _listDefaults,
     this.names = const LibraryNames(),
@@ -450,6 +447,8 @@ class LibraryListTile extends StatelessWidget {
   final String? factLabel;
 
   final SeriesNews? news;
+
+  final int downloading;
 
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
@@ -498,7 +497,7 @@ class LibraryListTile extends StatelessWidget {
       among: _listCaptionDetails,
     );
     final progress = display.shows(LibraryDetail.progress)
-        ? progressOf(item)
+        ? progressOf(item, downloading)
         : null;
     final searching = onSearch != null && selected == null;
     final details = [
@@ -583,7 +582,6 @@ class LibraryListTile extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
                         child: ProgressDetail(
-                          state: item.state,
                           fact: progress,
                           lines: tileStateLines(context),
                         ),

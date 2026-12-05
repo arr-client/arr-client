@@ -21,6 +21,7 @@ class LibraryToolbar extends StatelessWidget {
     this.layouts = const [LibraryLayout.grid, LibraryLayout.list],
     this.onDisplay,
     this.onSelect,
+    this.onLegend,
     super.key,
   });
 
@@ -42,6 +43,8 @@ class LibraryToolbar extends StatelessWidget {
   final VoidCallback? onDisplay;
 
   final VoidCallback? onSelect;
+
+  final VoidCallback? onLegend;
 
   @override
   Widget build(BuildContext context) {
@@ -117,6 +120,7 @@ class LibraryToolbar extends StatelessWidget {
                     layouts: layouts,
                     onLayout: onLayout,
                     onDisplay: onDisplay,
+                    onLegend: onLegend,
                   )
                 else
                   IconButton(
@@ -161,12 +165,14 @@ class _LayoutButton extends StatelessWidget {
     required this.layouts,
     required this.onLayout,
     required this.onDisplay,
+    required this.onLegend,
   });
 
   final LibraryLayout layout;
   final List<LibraryLayout> layouts;
   final ValueChanged<LibraryLayout> onLayout;
   final VoidCallback? onDisplay;
+  final VoidCallback? onLegend;
 
   @override
   Widget build(BuildContext context) {
@@ -180,6 +186,8 @@ class _LayoutButton extends StatelessWidget {
             onLayout(choice);
           case _Action.display:
             onDisplay?.call();
+          case _Action.legend:
+            onLegend?.call();
         }
       },
       itemBuilder: (context) => [
@@ -196,6 +204,11 @@ class _LayoutButton extends StatelessWidget {
             child: Text(strings.libraryDisplayOptions),
           ),
         ],
+        if (onLegend != null)
+          PopupMenuItem<Object>(
+            value: _Action.legend,
+            child: Text(strings.libraryLegend),
+          ),
       ],
     );
   }
@@ -252,7 +265,7 @@ List<PopupMenuEntry<T>> _sortEntries<T>(
   ];
 }
 
-enum _Action { select, filters, layout, display }
+enum _Action { select, filters, layout, display, legend }
 
 class _MenuButton extends StatelessWidget {
   const _MenuButton({required this.toolbar});
@@ -277,6 +290,8 @@ class _MenuButton extends StatelessWidget {
             toolbar.onLayout(grid ? LibraryLayout.list : LibraryLayout.grid);
           case _Action.display:
             toolbar.onDisplay?.call();
+          case _Action.legend:
+            toolbar.onLegend?.call();
           case final LibraryLayout layout:
             toolbar.onLayout(layout);
           case final LibrarySort sort:
@@ -315,6 +330,11 @@ class _MenuButton extends StatelessWidget {
           PopupMenuItem(
             value: _Action.display,
             child: Text(strings.libraryDisplayOptions),
+          ),
+        if (toolbar.onLegend != null)
+          PopupMenuItem(
+            value: _Action.legend,
+            child: Text(strings.libraryLegend),
           ),
         const PopupMenuDivider(),
         PopupMenuItem(enabled: false, child: Text(strings.librarySort)),
