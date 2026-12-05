@@ -127,11 +127,11 @@ void main() {
     await app.tap(app.button('Episodes'));
     await app.waitFor(find.text('1. First Light'));
     expect(find.text('2. Second Light'), findsOneWidget);
-    expect(find.text('Friday, January 1, 2010'), findsOneWidget);
-    expect(find.text('Saturday, January 2, 2010'), findsOneWidget);
-    expect(find.text('Downloaded'), findsOneWidget);
+    expect(find.textContaining('Friday, January 1, 2010 ('), findsOneWidget);
+    expect(find.textContaining('Saturday, January 2, 2010 ('), findsOneWidget);
+    expect(find.text('Downloaded as WEBDL-720p'), findsOneWidget);
     expect(find.text('Missing'), findsOneWidget);
-    expect(find.text('WEBDL-720p · 667.6 MiB'), findsOneWidget);
+    expect(find.text('667.6 MiB'), findsOneWidget);
     await app.tap(find.text('1. First Light'));
     await app.waitFor(find.text('First Light'));
     expect(

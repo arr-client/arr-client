@@ -17,10 +17,7 @@ enum EpisodeColumn {
 
   static Set<EpisodeColumn> decode(String text) {
     final names = EpisodeColumn.values.asNameMap();
-    return {
-      for (final name in text.split(','))
-        if (names[name] case final column?) column,
-    };
+    return {for (final name in text.split(',')) ?names[name]};
   }
 
   static String encode(Set<EpisodeColumn> columns) => [

@@ -138,7 +138,7 @@ class _EpisodeRowState extends ConsumerState<EpisodeRow> {
             (episode.seriesType != SeriesType.daily || episode.airDay == null)
         ? strings.airedRelative(
             formatDay(context, aired),
-            relativeText(strings, aired, now),
+            relativeText(strings, aired, DateTime.now()),
           )
         : null;
     final facts = _facts(context, strings, episode);
