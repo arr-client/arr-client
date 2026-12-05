@@ -126,6 +126,7 @@ final class LidarrQueueAdapter implements QueueProvider {
     return (
       item: artistId == null ? null : _api.artistRef(artistId),
       episodeIds: const [],
+      images: const [],
     );
   }
 

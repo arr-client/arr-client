@@ -3,8 +3,11 @@ import 'package:core/core.dart';
 /// What a manual import record is matched to.
 ///
 /// `item` is the movie, series, artist or author, and null where the server
-/// cannot match the file. `episodeIds` is empty but for a series.
-typedef ServarrMatch = ({ItemRef? item, List<int> episodeIds});
+typedef ServarrMatch = ({
+  ItemRef? item,
+  List<int> episodeIds,
+  List<MediaImage> images,
+});
 
 /// What is a service's own in a manual import.
 ///

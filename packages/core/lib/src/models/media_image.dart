@@ -13,4 +13,18 @@ final class MediaImage {
 
   /// Loaded without credentials.
   final Uri? remoteUrl;
+
+  static final _poster = RegExp(r'^(.*/mediacover/\d+/poster)\.jpg(\?.*)?$');
+
+  MediaImage? sizedFor(double pixels) {
+    final match = type == MediaImageType.poster
+        ? _poster.firstMatch(instancePath ?? '')
+        : null;
+    if (match == null || pixels > 640) return null;
+    final size = pixels <= 320 ? 250 : 500;
+    return MediaImage(
+      type: type,
+      instancePath: '${match[1]}-$size.jpg${match[2] ?? ''}',
+    );
+  }
 }

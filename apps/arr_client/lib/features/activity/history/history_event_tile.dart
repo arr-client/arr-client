@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../../src/l10n/generated/app_localizations.dart';
+import '../../artwork/row_thumbnail.dart';
 
 /// Which episode of its series [episode] is.
 ///
@@ -121,6 +122,19 @@ class HistoryEventTile extends StatelessWidget {
     final tone = state == null
         ? null
         : ItemStateColors.ofContext(context).of(state);
+    final thumbnail = switch ((episode, event.episode, event.itemRef)) {
+      (final episode?, _, _) => EpisodeThumbnail(
+        instanceId: episode.ref.instanceId,
+        images: episode.images,
+        title: episode.parentTitle ?? event.sourceTitle,
+      ),
+      (_, final embedded?, final ref?) => EpisodeThumbnail(
+        instanceId: ref.instanceId,
+        images: embedded.images,
+        title: event.sourceTitle,
+      ),
+      _ => null,
+    };
     final tile = MergeSemantics(
       child: ListTile(
         contentPadding: tone == null
@@ -128,8 +142,16 @@ class HistoryEventTile extends StatelessWidget {
             : const EdgeInsetsDirectional.only(start: 12),
         tileColor: tone?.container,
         titleAlignment: ListTileTitleAlignment.top,
-        leading: Icon(icon, color: tone?.accent),
-        title: Text(label),
+        leading: thumbnail ?? Icon(icon, color: tone?.accent),
+        title: thumbnail == null
+            ? Text(label)
+            : Row(
+                children: [
+                  Icon(icon, size: 18, color: tone?.accent),
+                  const SizedBox(width: 6),
+                  Flexible(child: Text(label)),
+                ],
+              ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

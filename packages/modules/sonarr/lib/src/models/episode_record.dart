@@ -48,7 +48,10 @@ Episode readEpisode(
     monitored: record['monitored'] == true,
     state: state,
     overview: optionalText(record, 'overview'),
-    images: readImages(record['images']),
+    images: [
+      ...readImages(record['images']),
+      ...embeddedSeriesImages(record['series']),
+    ],
     path: file?.path,
     sizeOnDisk: file?.size ?? 0,
     parent: series,

@@ -371,7 +371,10 @@ void main() {
     await app.waitForPoster(app.tile('Amber Anchor'));
     final again = radarr.requests.skip(sent).map((request) => request.path);
     expect(again, contains('/api/v3/movie'));
-    expect(again, contains('/api/v3/mediacover/1/poster.jpg'));
+    expect(
+      again.any((path) => path.startsWith('/api/v3/mediacover/1/poster')),
+      isTrue,
+    );
   });
 
   // SC-003.

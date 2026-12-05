@@ -13,10 +13,16 @@ import 'package:servarr/servarr.dart';
 import '../api/sonarr_api.dart';
 import '../models/episode_record.dart';
 import '../models/json_fields.dart';
+import '../models/media_record.dart';
 import '../models/series_record.dart';
 
 const _includeSeries = {
   'includeSeries': ['true'],
+};
+
+const _includeEpisodeImages = {
+  ..._includeSeries,
+  'includeEpisodeImages': ['true'],
 };
 
 /// Upcoming episodes and the episodes imported.
@@ -51,8 +57,9 @@ final class SonarrCalendarAdapter implements CalendarProvider {
       ServarrCalendar(
         _api.shared,
         calendarEvents: (record) => _events(record, effects: effects),
-        calendarQuery: _includeSeries,
+        calendarQuery: _includeEpisodeImages,
         importTitle: _importTitle,
+        importImages: _importImages,
         historyQuery: const {
           ..._includeSeries,
           'includeEpisode': ['true'],
@@ -80,6 +87,7 @@ final class SonarrCalendarAdapter implements CalendarProvider {
           queue: effects[id] ?? QueueEffect.none,
           now: DateTime.now().toUtc(),
         ),
+        images: _episodeImages(record),
       ),
     ];
   }
@@ -218,3 +226,14 @@ String _title(JsonObject owner, JsonObject episode) {
     ?optionalText(episode, 'title'),
   ].join(' - ');
 }
+
+List<MediaImage> _episodeImages(JsonObject record) => [
+  ...readImages(record['images']),
+  ...embeddedSeriesImages(record['series']),
+];
+
+List<MediaImage> _importImages(JsonObject record) => [
+  if (record['episode'] case final JsonObject episode)
+    ...readImages(episode['images']),
+  ...embeddedSeriesImages(record['series']),
+];

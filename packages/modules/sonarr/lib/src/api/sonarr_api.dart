@@ -5,6 +5,7 @@ import 'package:servarr/servarr.dart';
 
 import '../models/episode_record.dart';
 import '../models/json_fields.dart';
+import '../models/media_record.dart';
 import '../models/series_record.dart';
 
 const _apiPath = 'api/v3';
@@ -426,5 +427,9 @@ QueueEpisode? _embeddedEpisode(JsonObject record) {
     },
     absoluteEpisodeNumber: optionalPositive(episode, 'absoluteEpisodeNumber'),
     airDay: episodeAirDay(episode),
+    images: [
+      ...readImages(episode['images']),
+      ...embeddedSeriesImages(record['series']),
+    ],
   );
 }

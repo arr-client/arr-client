@@ -116,8 +116,12 @@ class SeasonScreen extends ConsumerWidget {
                 // Built as it scrolls into view: a season may hold hundreds.
                 SliverList.builder(
                   itemCount: episodes.length,
-                  itemBuilder: (context, index) =>
-                      _EpisodeRow(episode: episodes[index]),
+                  itemBuilder: (context, index) => _EpisodeRow(
+                    episode: episodes[index],
+                    artwork: sources.artwork,
+                    seriesImages: known?.images ?? const [],
+                    seriesTitle: title ?? '',
+                  ),
                 ),
               ],
             );
@@ -129,9 +133,18 @@ class SeasonScreen extends ConsumerWidget {
 }
 
 class _EpisodeRow extends StatelessWidget {
-  const _EpisodeRow({required this.episode});
+  const _EpisodeRow({
+    required this.episode,
+    required this.artwork,
+    required this.seriesImages,
+    required this.seriesTitle,
+  });
 
   final Episode episode;
+  final ArtworkLoader artwork;
+
+  final List<MediaImage> seriesImages;
+  final String seriesTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -145,6 +158,14 @@ class _EpisodeRow extends StatelessWidget {
       child: ListTile(
         contentPadding: const EdgeInsetsDirectional.only(start: 12, end: 16),
         tileColor: StateAccent.tint(context, episode.state),
+        leading: ArtworkThumbnail(
+          images: [...episode.images, ...seriesImages],
+          artwork: artwork,
+          title: seriesTitle,
+          width: MediaQuery.textScalerOf(context).scale(14) > 14 * 1.3
+              ? 40
+              : 80,
+        ),
         title: Text(
           strings.numberedEpisode(
             episode.episodeNumber,

@@ -88,6 +88,7 @@ ManualImportCandidate correctedCandidate(
     bookId: bookId ?? (otherItem ? null : candidate.bookId),
     trackIds: trackIds ?? (otherAlbum ? const [] : candidate.trackIds),
     matchedRef: matchedRef ?? candidate.matchedRef,
+    images: otherItem ? const [] : candidate.images,
     episodeIds: episodeIds ?? (otherItem ? const [] : candidate.episodeIds),
     quality: quality ?? candidate.quality,
     languages: languages ?? candidate.languages,

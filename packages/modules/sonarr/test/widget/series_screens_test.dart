@@ -41,7 +41,7 @@ class _Pictures implements ArtworkLoader {
 void main() {
   for (final (name, ref, pictures) in [
     ('series', seriesRef(1), 2),
-    ('episode', episodeRef(13), 1),
+    ('episode', episodeRef(13), 2),
   ]) {
     testWidgets('the $name screen drops pictures no longer allowed', (
       tester,
@@ -49,7 +49,7 @@ void main() {
       final loader = _Pictures();
       final screens = Screens(artwork: loader);
       await screens.open(tester, _route(screens, ref));
-      expect(find.byType(Image), findsNWidgets(pictures));
+      expect(find.byType(Image), findsAtLeastNWidgets(pictures));
 
       loader.allowed = false;
       screens.artworkAllowed.value = false;

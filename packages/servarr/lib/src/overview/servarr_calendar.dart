@@ -15,7 +15,6 @@ final class ServarrCalendar implements CalendarProvider {
   /// [importTitle] the title to show for one history record; both throw
   /// [FormatException] for a record they cannot understand. [calendarQuery]
   /// and [historyQuery] are the service's own parameters, such as those that
-  /// make its records name their item. [importEvent] is the word its history has
   /// for an import, where it is not that of the services for movies and series.
   ///
   /// [startOfDay] gives the first instant of a day, and takes days past the
@@ -27,6 +26,7 @@ final class ServarrCalendar implements CalendarProvider {
     required this._calendarQuery,
     required this._importTitle,
     required this._historyQuery,
+    this._importImages,
     this._importEvent = downloadFolderImported,
     this._startOfDay = _localMidnight,
   });
@@ -47,6 +47,7 @@ final class ServarrCalendar implements CalendarProvider {
   final Map<String, List<String>> _calendarQuery;
   final String Function(JsonObject record) _importTitle;
   final Map<String, List<String>> _historyQuery;
+  final List<MediaImage> Function(JsonObject record)? _importImages;
   final String _importEvent;
   final DateTime Function(int year, int month, int day) _startOfDay;
 
@@ -131,6 +132,7 @@ final class ServarrCalendar implements CalendarProvider {
     records,
     itemRef: (record) => _client.refs(record).item,
     title: _importTitle,
+    images: _importImages,
     eventWord: _importEvent,
     within: within,
   );

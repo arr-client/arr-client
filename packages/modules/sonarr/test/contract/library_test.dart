@@ -187,11 +187,11 @@ void main() {
       );
     });
 
-    test('other artwork is of another type', () async {
+    test('a logo is of its own type', () async {
       final series = (await _list(Harness()))[4]!;
 
       expect(
-        _image(series, MediaImageType.other).instancePath,
+        _image(series, MediaImageType.clearlogo).instancePath,
         startsWith('api/v3/mediacover/4/clearlogo.png?'),
       );
     });

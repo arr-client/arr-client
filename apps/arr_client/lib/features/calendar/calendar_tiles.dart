@@ -12,6 +12,7 @@ import 'package:ui/ui.dart';
 import '../../app/navigation/locations.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
+import '../artwork/row_thumbnail.dart';
 import 'merge.dart';
 import 'service_answer.dart';
 
@@ -43,7 +44,13 @@ class ReleaseTile extends ConsumerWidget {
       state: event.state,
       child: ListTile(
         tileColor: StateAccent.tint(context, event.state),
-        leading: Icon(_mediaIcon(event.itemRef.kind)),
+        leading: event.itemRef.kind == MediaKind.episode
+            ? EpisodeThumbnail(
+                instanceId: event.itemRef.instanceId,
+                images: event.images,
+                title: event.title,
+              )
+            : Icon(_mediaIcon(event.itemRef.kind)),
         title: Text(event.title),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,11 +83,17 @@ class ImportTile extends ConsumerWidget {
       state: ItemState.downloaded,
       child: ListTile(
         tileColor: StateAccent.tint(context, ItemState.downloaded),
-        leading: Icon(
-          itemRef == null
-              ? Icons.insert_drive_file_outlined
-              : _mediaIcon(itemRef.kind),
-        ),
+        leading: itemRef != null && itemRef.kind == MediaKind.episode
+            ? EpisodeThumbnail(
+                instanceId: itemRef.instanceId,
+                images: item.images,
+                title: item.title,
+              )
+            : Icon(
+                itemRef == null
+                    ? Icons.insert_drive_file_outlined
+                    : _mediaIcon(itemRef.kind),
+              ),
         title: Text(item.title),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -231,7 +244,7 @@ class ServiceNotice<T> extends StatelessWidget {
 
 IconData _mediaIcon(MediaKind kind) => switch (kind) {
   MediaKind.movie => Icons.movie_outlined,
-  MediaKind.series || MediaKind.episode => Icons.tv_outlined,
+  MediaKind.series || MediaKind.episode => Icons.theaters_outlined,
   MediaKind.artist ||
   MediaKind.album ||
   MediaKind.track => Icons.album_outlined,
