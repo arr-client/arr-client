@@ -54,6 +54,10 @@ void main() {
     );
     expect(message(const UnsupportedVersion(version: '3.2')), contains('3.2'));
     expect(
+      message(const Conflict(['Series is being moved'])),
+      endsWith(':\nSeries is being moved'),
+    );
+    expect(
       message(const Validation(['Path is taken', 'Tag is unknown'])),
       endsWith(':\nPath is taken\nTag is unknown'),
     );

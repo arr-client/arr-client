@@ -108,6 +108,7 @@ export 'src/models/media_kind.dart';
 export 'src/models/media_request.dart';
 export 'src/models/media_target.dart';
 export 'src/models/minimum_availability.dart';
+export 'src/models/monitor_new_items.dart';
 export 'src/models/monitor_option.dart';
 export 'src/models/quality.dart';
 export 'src/models/queue_details.dart';

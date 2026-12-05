@@ -79,6 +79,21 @@ void main() {
     });
   }
 
+  test('a conflict carries the message of the server', () async {
+    final error = await _answered(
+      409,
+      body: '{"message":"Series is being moved"}',
+      contentType: 'application/json',
+    );
+
+    expect(error.failure, isA<Conflict>());
+    expect((error.failure as Conflict).messages, ['Series is being moved']);
+  });
+
+  test('a conflict without a message carries none', () async {
+    expect(((await _answered(409)).failure as Conflict).messages, isEmpty);
+  });
+
   group('what the server says of its failure', () {
     Future<String?> said(
       String body, {

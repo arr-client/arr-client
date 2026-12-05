@@ -362,7 +362,7 @@ final class InstanceHttpClient implements ServiceHttpClient {
     401 => AuthFailed(authKind: settings.authKind),
     403 => const Forbidden(),
     404 => const NotFound(),
-    409 => const Conflict(),
+    409 => Conflict(_messages(response, settings.credential)),
     421 => const HostRejected(),
     502 || 504 when !isRead => const OutcomeUnknown(),
     final status => ServerError(

@@ -5,6 +5,7 @@ import 'item_state.dart';
 import 'media_file.dart';
 import 'media_image.dart';
 import 'minimum_availability.dart';
+import 'monitor_new_items.dart';
 import 'rating.dart';
 import 'season.dart';
 import 'series_ids.dart';

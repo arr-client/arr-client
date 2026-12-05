@@ -80,7 +80,9 @@ final class NotFound extends ServiceFailure {
 }
 
 final class Conflict extends ServiceFailure {
-  const Conflict();
+  const Conflict([this.messages = const []]);
+
+  final List<String> messages;
 }
 
 final class Validation extends ServiceFailure {

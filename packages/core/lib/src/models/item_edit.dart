@@ -1,4 +1,5 @@
 import 'minimum_availability.dart';
+import 'monitor_new_items.dart';
 import 'series_type.dart';
 
 final class ItemEdit {
@@ -10,6 +11,7 @@ final class ItemEdit {
     this.seriesType,
     this.seasonFolder,
     this.minimumAvailability,
+    this.monitorNewItems,
   });
 
   final bool? monitored;
@@ -25,4 +27,6 @@ final class ItemEdit {
   final bool? seasonFolder;
 
   final MinimumAvailability? minimumAvailability;
+
+  final MonitorNewItems? monitorNewItems;
 }
