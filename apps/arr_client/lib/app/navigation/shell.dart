@@ -1,8 +1,10 @@
+import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
+import '../../features/activity/queue/queue_view_controller.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../providers.dart';
 import 'destinations.dart';
@@ -54,6 +56,7 @@ class AppShell extends ConsumerWidget {
     }
 
     final strings = AppLocalizations.of(context);
+    final alerts = ref.watch(queueAlertsProvider);
     return NavigationFrame(
       selectedIndex: selected,
       onSelected: select,
@@ -63,6 +66,15 @@ class AppShell extends ConsumerWidget {
             icon: destinationIcon(destination),
             selectedIcon: _selectedIcon(destination),
             label: destinationLabel(strings, destination),
+            badge: destination == AppDestination.activity && alerts.count > 0
+                ? FrameBadge(
+                    count: alerts.count,
+                    state: alerts.errors > 0
+                        ? ItemState.missing
+                        : ItemState.needsAttention,
+                    label: strings.navActivityAlerts(alerts.count),
+                  )
+                : null,
           ),
       ],
       body: shell,

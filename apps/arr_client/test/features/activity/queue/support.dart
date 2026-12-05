@@ -62,8 +62,10 @@ class FakeQueue implements QueueProvider {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class ControlledQueue extends FakeQueue implements QueueControls {}
+
 class QueueModule extends FakeModule {
-  QueueModule({FakeLibrary? library})
+  QueueModule({FakeLibrary? library, this.controlled = false})
     : _library = library,
       super(
         'films',
@@ -76,9 +78,14 @@ class QueueModule extends FakeModule {
 
   final FakeLibrary? _library;
 
+  final bool controlled;
+
   final queues = <String, FakeQueue>{};
 
-  FakeQueue of(String name) => queues.putIfAbsent(name, FakeQueue.new);
+  FakeQueue of(String name) => queues.putIfAbsent(
+    name,
+    () => controlled ? ControlledQueue() : FakeQueue(),
+  );
 
   @override
   T? capability<T extends Capability>(InstanceContext context) {
@@ -170,6 +177,11 @@ QueueItem entry(
   ItemRef? parent,
   ItemRef? itemRef,
   QueueEpisode? episode,
+  DownloadProtocol protocol = DownloadProtocol.torrent,
+  String quality = 'WEBDL-1080p',
+  double? progress,
+  int size = 0,
+  QueueDetails? details,
 }) {
   final delayed = status == QueueStatus.delayed;
   return QueueItem(
@@ -179,21 +191,23 @@ QueueItem entry(
     trackedState: trackedState,
     severity: severity,
     messages: messages,
-    progress: delayed ? 0 : 0.5,
+    progress: delayed ? 0 : progress ?? 0.5,
     sizeLeft: delayed ? 0 : 1536 * 1024 * 1024,
-    protocol: DownloadProtocol.torrent,
+    protocol: protocol,
     downloadId: delayed
         ? null
         : downloadId == 'own'
         ? 'download-$id'
         : downloadId,
     eta: eta,
-    quality: const Quality(id: 3, name: 'WEBDL-1080p'),
+    quality: Quality(id: 3, name: quality),
     downloadClient: delayed ? null : 'Torrents',
     needsManualImport: needsManualImport,
     parent: parent,
     itemRef: itemRef,
     episode: episode,
+    size: size,
+    details: details,
   );
 }
 

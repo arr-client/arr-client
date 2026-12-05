@@ -1,14 +1,31 @@
+import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/item_state_colors.dart';
 import 'shell_current.dart';
 
 const railBreakpoint = 600.0;
+
+class FrameBadge {
+  const FrameBadge({
+    required this.count,
+    required this.state,
+    required this.label,
+  });
+
+  final int count;
+
+  final ItemState state;
+
+  final String label;
+}
 
 class FrameDestination {
   const FrameDestination({
     required this.icon,
     required this.selectedIcon,
     required this.label,
+    this.badge,
   });
 
   final IconData icon;
@@ -16,6 +33,24 @@ class FrameDestination {
   final IconData selectedIcon;
 
   final String label;
+
+  final FrameBadge? badge;
+
+  Widget iconWidget(BuildContext context, IconData data) {
+    final icon = Icon(data);
+    final badge = this.badge;
+    if (badge == null || badge.count <= 0) return icon;
+    final tone = ItemStateColors.ofContext(context).of(badge.state);
+    return Semantics(
+      label: badge.label,
+      child: Badge(
+        label: ExcludeSemantics(child: Text('${badge.count}')),
+        backgroundColor: tone.container,
+        textColor: tone.onContainer,
+        child: icon,
+      ),
+    );
+  }
 }
 
 class NavigationFrame extends StatelessWidget {
@@ -53,8 +88,11 @@ class NavigationFrame extends StatelessWidget {
                 destinations: [
                   for (final destination in destinations)
                     NavigationRailDestination(
-                      icon: Icon(destination.icon),
-                      selectedIcon: Icon(destination.selectedIcon),
+                      icon: destination.iconWidget(context, destination.icon),
+                      selectedIcon: destination.iconWidget(
+                        context,
+                        destination.selectedIcon,
+                      ),
                       label: Text(destination.label),
                     ),
                 ],
@@ -81,8 +119,11 @@ class NavigationFrame extends StatelessWidget {
               destinations: [
                 for (final destination in destinations)
                   NavigationDestination(
-                    icon: Icon(destination.icon),
-                    selectedIcon: Icon(destination.selectedIcon),
+                    icon: destination.iconWidget(context, destination.icon),
+                    selectedIcon: destination.iconWidget(
+                      context,
+                      destination.selectedIcon,
+                    ),
                     label: destination.label,
                   ),
               ],

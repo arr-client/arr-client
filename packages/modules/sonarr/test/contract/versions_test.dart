@@ -496,6 +496,93 @@ void main() {
         },
       );
 
+      test('the queue: the columns of the queue, as the server says', () async {
+        final raw = server.pageRows('queue');
+
+        final queue = await ok(harness.queue.queue());
+
+        expect(queue.length, raw.length);
+        for (final (item, record) in [
+          for (var i = 0; i < raw.length; i++) (queue[i], raw[i]),
+        ]) {
+          final details = item.details!;
+          expect(details.indexer, record['indexer']);
+          expect(details.customFormatScore, record['customFormatScore']);
+          expect(details.outputPath, record['outputPath']);
+          expect(item.size, record['size']);
+          expect(
+            details.added,
+            record['added'] == null
+                ? isNull
+                : DateTime.parse(record['added']! as String),
+          );
+          expect(
+            details.estimatedCompletion,
+            record['estimatedCompletionTime'] == null
+                ? isNull
+                : DateTime.parse(record['estimatedCompletionTime']! as String),
+          );
+          expect(details.languages, [
+            for (final language in record['languages']! as List<Object?>)
+              if ((language! as Map<String, Object?>)['name'] != 'Unknown')
+                (language as Map<String, Object?>)['name'],
+          ]);
+        }
+        expect(
+          queue.any((item) => item.details?.estimatedCompletion != null),
+          isTrue,
+        );
+      });
+
+      test('the queue: sorted and filtered as the screen does', () async {
+        final queue = await ok(harness.queue.queue());
+
+        List<int> ids(QueueView view) => [
+          for (final item in view.apply(queue, (item) => item)) item.id,
+        ];
+
+        for (final sort in QueueSort.values) {
+          for (final ascending in [true, false]) {
+            final once = ids(QueueView(sort: sort, ascending: ascending));
+            expect(
+              once,
+              unorderedEquals([for (final item in queue) item.id]),
+              reason: '$sort ascending $ascending',
+            );
+          }
+        }
+        expect(
+          ids(
+            const QueueView(
+              filter: QueueFilter(protocols: {DownloadProtocol.usenet}),
+            ),
+          ),
+          isEmpty,
+        );
+        expect(
+          ids(
+            const QueueView(
+              filter: QueueFilter(protocols: {DownloadProtocol.torrent}),
+            ),
+          ),
+          hasLength(queue.length),
+        );
+        expect(
+          ids(
+            const QueueView(
+              filter: QueueFilter(statuses: {QueueStatusFilter.importPending}),
+            ),
+          ),
+          [
+            for (final item in queue)
+              if (item.trackedState == TrackedState.importPending ||
+                  item.trackedState == TrackedState.importBlocked)
+                item.id,
+          ],
+        );
+        expect(QueueAlerts.of(queue).count, greaterThan(0));
+      });
+
       test('the history, the events since a time and the blocklist', () async {
         final events = await ok(harness.history.history());
         final rawEvents = server.pageRows('history');

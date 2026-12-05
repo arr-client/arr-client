@@ -7,7 +7,7 @@ import '../api/sonarr_api.dart';
 import '../models/json_fields.dart';
 import '../models/media_record.dart';
 
-final class SonarrQueueAdapter implements QueueProvider {
+final class SonarrQueueAdapter implements QueueControls {
   SonarrQueueAdapter(this._api);
 
   final SonarrApi _api;

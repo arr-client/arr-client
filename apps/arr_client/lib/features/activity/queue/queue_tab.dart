@@ -15,9 +15,11 @@ import 'client_progress_notice.dart';
 import 'client_progress_watch.dart';
 import 'queue_actions.dart';
 import 'queue_controller.dart';
+import 'queue_controls.dart';
 import 'queue_entry_summary.dart';
 import 'queue_instance_notice.dart';
 import 'queue_labels.dart';
+import 'queue_view_controller.dart';
 import 'queue_watch.dart';
 
 class QueueTab extends StatelessWidget {
@@ -64,10 +66,15 @@ class _QueueListState extends ConsumerState<_QueueList> {
       );
     }
 
-    final rows = <(InstanceQueue, QueueItem)>[
+    final all = <(InstanceQueue, QueueItem)>[
       for (final queue in queues)
         for (final item in queue.items ?? const <QueueItem>[]) (queue, item),
     ];
+    final view = ref.watch(queueViewProvider);
+    final controlled = queues.any(
+      (queue) => queueControls(queue.instance) != null,
+    );
+    final rows = controlled ? view.apply(all, (row) => row.$2) : all;
     final notices = [
       for (final queue in queues)
         if (queue.items == null || queue.isStale) queue,
@@ -84,6 +91,12 @@ class _QueueListState extends ConsumerState<_QueueList> {
         );
 
     final head = <Widget>[
+      if (controlled && all.isNotEmpty) QueueControlsBar(view: view),
+      if (controlled && all.isNotEmpty && rows.isEmpty)
+        _NoMatches(
+          onClear: () =>
+              ref.read(queueViewProvider.notifier).filter(const QueueFilter()),
+        ),
       if (rows.isNotEmpty)
         _SelectionBar(
           count: selected?.length,
@@ -125,7 +138,7 @@ class _QueueListState extends ConsumerState<_QueueList> {
     ];
 
     final Widget list;
-    if (rows.isEmpty && notices.isEmpty) {
+    if (all.isEmpty && notices.isEmpty) {
       list = StateMessage(
         icon: Icons.inbox_outlined,
         message: strings.queueEmpty,
@@ -185,6 +198,34 @@ class _QueueListState extends ConsumerState<_QueueList> {
 
   static QueueKey _key(InstanceQueue queue, QueueItem item) =>
       (instanceId: queue.instance.instance.id, id: item.id);
+}
+
+class _NoMatches extends StatelessWidget {
+  const _NoMatches({required this.onClear});
+
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final margin = screenMargin(MediaQuery.sizeOf(context).width);
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: margin, vertical: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(liveRegion: true, child: Text(strings.queueNoMatches)),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              onPressed: onClear,
+              child: Text(strings.queueClearFilters),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _SelectionBar extends StatelessWidget {

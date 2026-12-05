@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../models/add_choices.dart';
 import '../models/media_kind.dart';
+import '../models/queue_view.dart';
 import '../module/capabilities/wanted_provider.dart';
 import '../storage/database.dart';
 import 'app_lock.dart';
@@ -15,6 +16,7 @@ import 'preferences_json.dart';
 
 class PreferencesRepository {
   static const _wantedLibrary = 'wanted';
+  static const _queueLibrary = 'queue';
 
   PreferencesRepository(this._database);
 
@@ -112,6 +114,41 @@ class PreferencesRepository {
               ascending: query.ascending,
             ),
             filters: LibraryFilters(monitored: query.monitored),
+          ),
+        ),
+      );
+
+  Future<({QueueSort sort, bool ascending})> queueSort(String profileId) async {
+    final row =
+        await (_database.select(_database.viewPreferences)..where(
+              (row) =>
+                  row.profileId.equals(profileId) &
+                  row.library.equals(_queueLibrary),
+            ))
+            .getSingleOrNull();
+    const fallback = QueueView();
+    if (row == null) {
+      return (sort: fallback.sort, ascending: fallback.ascending);
+    }
+    final view = _view(row);
+    return (
+      sort: QueueSort.values.asNameMap()[view.sort.field] ?? fallback.sort,
+      ascending: view.sort.ascending,
+    );
+  }
+
+  Future<void> saveQueueSort(
+    String profileId,
+    QueueSort sort, {
+    required bool ascending,
+  }) => _database
+      .into(_database.viewPreferences)
+      .insertOnConflictUpdate(
+        _row(
+          profileId,
+          _queueLibrary,
+          LibraryView(
+            sort: LibrarySort(field: sort.name, ascending: ascending),
           ),
         ),
       );

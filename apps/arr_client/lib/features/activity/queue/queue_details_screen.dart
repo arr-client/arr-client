@@ -261,6 +261,33 @@ class _Entry extends ConsumerWidget {
             fact(strings.queueDownloadClient, client),
           if (queueProtocolLabel(strings, item.protocol) case final protocol?)
             fact(strings.queueProtocol, protocol),
+          if (item.details case final details?) ...[
+            if (details.seriesTitle case final series?)
+              fact(strings.queueSeries, series),
+            if (details.indexer case final indexer?)
+              fact(strings.queueIndexer, indexer),
+            if (details.languages.isNotEmpty)
+              fact(strings.queueLanguages, details.languages.join(', ')),
+            if (details.customFormatScore case final score?)
+              fact(strings.queueCustomFormatScore, '$score'),
+            if (item.size > 0)
+              fact(strings.queueSize, formatBytes(context, item.size)),
+            if (details.added case final added?)
+              fact(strings.queueAdded, queueMoment(context, added)),
+            if (details.estimatedCompletion case final due?)
+              fact(strings.queueEstimatedCompletion, queueMoment(context, due)),
+            if (details.outputPath case final path?)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: OutlinedButton(
+                    onPressed: () => unawaited(_showOutputPath(context, path)),
+                    child: Text(strings.queueOutputPath),
+                  ),
+                ),
+              ),
+          ],
           if (shared > 0) ...[
             const SizedBox(height: 16),
             Text(
@@ -295,3 +322,46 @@ class _Entry extends ConsumerWidget {
     );
   }
 }
+
+Future<void> _showOutputPath(BuildContext context, String path) =>
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (context) {
+        final strings = AppLocalizations.of(context);
+        final theme = Theme.of(context);
+        return SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            16,
+            0,
+            16,
+            16 + MediaQuery.viewPaddingOf(context).bottom,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  strings.queueOutputPath,
+                  style: theme.textTheme.titleLarge,
+                ),
+              ),
+              const SizedBox(height: 12),
+              SelectableText(path),
+              const SizedBox(height: 16),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: FilledButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(strings.queueClose),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );

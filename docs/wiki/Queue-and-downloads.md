@@ -45,4 +45,21 @@ arrived, check the history before you import again.
 
 v0.1.0-beta.1 says only that a file may be replaced. Do not rely on its dialog.
 
+## Sort and filter the queue (Sonarr)
+
+With a Sonarr in the profile, the queue has a **Sort** button and a **Filters** button. Sort by
+added, progress, time left, title, size or series, either way; the order is kept for the profile.
+Filters are by status (downloading, paused, queued, waiting to import, failed, warning), protocol,
+quality, language and series, and they apply together. The Filters button says how many kinds are in
+use. **Include unknown series items** hides the downloads Sonarr cannot match to a series when off.
+Filters are not kept when you leave the app.
+
+A Sonarr row also shows the protocol, indexer and languages, and when the entry was added and when
+it is expected to finish. The entry page adds the series, custom format score, size and the output
+path.
+
+The **Activity** entry of the navigation shows a badge with the number of queue entries that have a
+warning or an error: orange for warnings, red when any entry has an error. The count is as fresh as
+the last time the queue was read, which happens on Home and Activity.
+
 Next: [History and blocklist](History-and-blocklist).

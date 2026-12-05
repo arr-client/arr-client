@@ -539,4 +539,76 @@ void main() {
       );
     });
   });
+
+  group('the queue order', () {
+    openInMemory();
+
+    test('is newest added first until another is chosen', () async {
+      await addProfile('home');
+
+      expect(await repository.queueSort('home'), (
+        sort: QueueSort.added,
+        ascending: false,
+      ));
+    });
+
+    test('is left for each profile and copied with its views', () async {
+      await addProfile('home');
+      await addProfile('work');
+      await addProfile('copy');
+      await repository.saveQueueSort('home', QueueSort.size, ascending: true);
+      await repository.saveQueueSort(
+        'work',
+        QueueSort.series,
+        ascending: false,
+      );
+
+      await repository.copyViews(
+        fromProfileId: 'home',
+        toProfileId: 'copy',
+        instanceIds: const {},
+      );
+
+      expect(await repository.queueSort('home'), (
+        sort: QueueSort.size,
+        ascending: true,
+      ));
+      expect(await repository.queueSort('work'), (
+        sort: QueueSort.series,
+        ascending: false,
+      ));
+      expect(await repository.queueSort('copy'), (
+        sort: QueueSort.size,
+        ascending: true,
+      ));
+    });
+
+    test('uses the default for an order that is not known any more', () async {
+      await addProfile('home');
+      await repository.saveQueueSort('home', QueueSort.size, ascending: true);
+      await (database.update(database.viewPreferences)
+            ..where((row) => row.profileId.equals('home')))
+          .write(const ViewPreferencesCompanion(sort: Value('{"field":"x"}')));
+
+      expect((await repository.queueSort('home')).sort, QueueSort.added);
+    });
+
+    test('does not disturb the wanted view or the libraries', () async {
+      await addProfile('home');
+      await repository.saveWantedQuery(
+        'home',
+        const WantedQuery(sort: WantedSort.series),
+      );
+      await repository.saveQueueSort('home', QueueSort.title, ascending: true);
+
+      expect(
+        await repository.wantedQuery('home'),
+        const WantedQuery(sort: WantedSort.series),
+      );
+      expect(
+        await repository.view('home', MediaKind.series),
+        const LibraryView(),
+      );
+    });
+  });
 }

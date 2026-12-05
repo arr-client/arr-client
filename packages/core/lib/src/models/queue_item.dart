@@ -1,6 +1,7 @@
 import 'download_protocol.dart';
 import 'item_ref.dart';
 import 'quality.dart';
+import 'queue_details.dart';
 import 'queue_episode.dart';
 import 'queue_severity.dart';
 import 'queue_status.dart';
@@ -25,6 +26,8 @@ final class QueueItem {
     this.messages = const [],
     this.needsManualImport = false,
     this.episode,
+    this.size = 0,
+    this.details,
   }) : assert(progress >= 0 && progress <= 1, 'progress is from 0 to 1');
 
   static double progressFrom({required num size, required num sizeLeft}) {
@@ -66,4 +69,8 @@ final class QueueItem {
   final bool needsManualImport;
 
   final QueueEpisode? episode;
+
+  final int size;
+
+  final QueueDetails? details;
 }
