@@ -29,6 +29,8 @@ final class AddDraft {
     required this.seriesType,
     required this.seasonFolder,
     required this.minimumAvailability,
+    required this.monitorNewItemsId,
+    required this.searchForCutoffUnmet,
     required this.needsMetadataProfile,
     this.gone = const {},
   });
@@ -62,6 +64,11 @@ final class AddDraft {
         : minimumAvailabilityChoices.contains(remembered?.minimumAvailability)
         ? remembered?.minimumAvailability
         : MinimumAvailability.released,
+    monitorNewItemsId: kind == MediaKind.series
+        ? remembered?.monitorNewItemsId
+        : null,
+    searchForCutoffUnmet:
+        kind == MediaKind.series && (remembered?.searchForCutoffUnmet ?? false),
     needsMetadataProfile: false,
   ).fitting(options);
 
@@ -79,6 +86,10 @@ final class AddDraft {
   final bool? seasonFolder;
 
   final MinimumAvailability? minimumAvailability;
+
+  final String? monitorNewItemsId;
+
+  final bool searchForCutoffUnmet;
 
   final bool needsMetadataProfile;
 
@@ -100,6 +111,8 @@ final class AddDraft {
       seriesType: seriesType,
       seasonFolder: seasonFolder,
       minimumAvailability: minimumAvailability,
+      monitorNewItemsId: monitorNewItemsId,
+      searchForCutoffUnmet: searchForCutoffUnmet,
     );
   }
 
@@ -114,6 +127,9 @@ final class AddDraft {
     }
 
     final monitors = [for (final option in options.monitorOptions) option.id];
+    final newItems = [
+      for (final option in options.monitorNewItemsOptions) option.id,
+    ];
     final tags = {
       for (final tag in optionsOf(options, ServerOptionKind.tag)) tag.id,
     };
@@ -130,6 +146,11 @@ final class AddDraft {
       monitorOptionId: monitors.contains(monitorOptionId)
           ? monitorOptionId
           : monitors.firstOrNull,
+      monitorNewItemsId: kind != MediaKind.series || newItems.isEmpty
+          ? null
+          : newItems.contains(monitorNewItemsId)
+          ? monitorNewItemsId
+          : newItems.first,
       tagIds: tagIds.intersection(tags),
       needsMetadataProfile: optionsOf(
         options,
@@ -144,6 +165,9 @@ final class AddDraft {
   AddDraft withMetadataProfile(int id) => _with(metadataProfileId: id);
   AddDraft withMonitorOption(String id) => _with(monitorOptionId: id);
   AddDraft withSearchNow(bool value) => _with(searchNow: value);
+  AddDraft withMonitorNewItems(String id) => _with(monitorNewItemsId: id);
+  AddDraft withSearchForCutoffUnmet(bool value) =>
+      _with(searchForCutoffUnmet: value);
   AddDraft withSeriesType(SeriesType type) => _with(seriesType: type);
   AddDraft withSeasonFolder(bool value) => _with(seasonFolder: value);
   AddDraft withMinimumAvailability(MinimumAvailability value) =>
@@ -161,6 +185,8 @@ final class AddDraft {
     SeriesType? seriesType,
     bool? seasonFolder,
     MinimumAvailability? minimumAvailability,
+    String? monitorNewItemsId,
+    bool? searchForCutoffUnmet,
   }) => _copy(
     rootFolderId: rootFolderId ?? this.rootFolderId,
     qualityProfileId: qualityProfileId ?? this.qualityProfileId,
@@ -171,6 +197,8 @@ final class AddDraft {
     seriesType: seriesType ?? this.seriesType,
     seasonFolder: seasonFolder ?? this.seasonFolder,
     minimumAvailability: minimumAvailability ?? this.minimumAvailability,
+    monitorNewItemsId: monitorNewItemsId ?? this.monitorNewItemsId,
+    searchForCutoffUnmet: searchForCutoffUnmet ?? this.searchForCutoffUnmet,
     needsMetadataProfile: needsMetadataProfile,
     gone: gone.difference({
       if (rootFolderId != null) ServerOptionKind.rootFolder,
@@ -187,7 +215,9 @@ final class AddDraft {
     required Set<int> tagIds,
     required bool needsMetadataProfile,
     required Set<ServerOptionKind> gone,
+    required String? monitorNewItemsId,
     bool? searchNow,
+    bool? searchForCutoffUnmet,
     SeriesType? seriesType,
     bool? seasonFolder,
     MinimumAvailability? minimumAvailability,
@@ -202,6 +232,8 @@ final class AddDraft {
     seriesType: seriesType ?? this.seriesType,
     seasonFolder: seasonFolder ?? this.seasonFolder,
     minimumAvailability: minimumAvailability ?? this.minimumAvailability,
+    monitorNewItemsId: monitorNewItemsId,
+    searchForCutoffUnmet: searchForCutoffUnmet ?? this.searchForCutoffUnmet,
     needsMetadataProfile: needsMetadataProfile,
     gone: gone,
   );

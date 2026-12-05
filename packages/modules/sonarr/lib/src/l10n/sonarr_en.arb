@@ -44,6 +44,66 @@
   "@monitorNone": {
     "description": "Choice of what to monitor in a series, being added or already there: no episodes."
   },
+  "monitorAllDescription": "Monitor all episodes except specials",
+  "@monitorAllDescription": {
+    "description": "What a choice of what to monitor does, shown under its name when adding a series."
+  },
+  "monitorFutureDescription": "Monitor episodes that have not aired yet",
+  "@monitorFutureDescription": {
+    "description": "What a choice of what to monitor does, shown under its name when adding a series."
+  },
+  "monitorMissingDescription": "Monitor episodes that have no file, and those not aired yet",
+  "@monitorMissingDescription": {
+    "description": "What a choice of what to monitor does, shown under its name when adding a series."
+  },
+  "monitorExistingDescription": "Monitor episodes that have a file, and those not aired yet",
+  "@monitorExistingDescription": {
+    "description": "What a choice of what to monitor does, shown under its name when adding a series."
+  },
+  "monitorRecentDescription": "Monitor episodes aired in the last 90 days, and those not aired yet",
+  "@monitorRecentDescription": {
+    "description": "What a choice of what to monitor does, shown under its name when adding a series."
+  },
+  "monitorPilotDescription": "Monitor only the first episode of the first season",
+  "@monitorPilotDescription": {
+    "description": "What a choice of what to monitor does, shown under its name when adding a series."
+  },
+  "monitorFirstSeasonDescription": "Monitor all episodes of the first season, and none of the other seasons",
+  "@monitorFirstSeasonDescription": {
+    "description": "What a choice of what to monitor does, shown under its name when adding a series."
+  },
+  "monitorLastSeasonDescription": "Monitor all episodes of the last season, and none of the other seasons",
+  "@monitorLastSeasonDescription": {
+    "description": "What a choice of what to monitor does, shown under its name when adding a series."
+  },
+  "monitorSpecialsDescription": "Monitor the special episodes, and leave the others as they are",
+  "@monitorSpecialsDescription": {
+    "description": "What a choice of what to monitor does, shown under its name when adding a series."
+  },
+  "unmonitorSpecialsDescription": "Stop monitoring the special episodes, and leave the others as they are",
+  "@unmonitorSpecialsDescription": {
+    "description": "What a choice of what to monitor does, shown under its name when adding a series."
+  },
+  "monitorNoneDescription": "Monitor no episodes",
+  "@monitorNoneDescription": {
+    "description": "What a choice of what to monitor does, shown under its name when adding a series."
+  },
+  "monitorNewItemsAll": "All seasons",
+  "@monitorNewItemsAll": {
+    "description": "Choice of what to do with seasons announced after a series is added: monitor them."
+  },
+  "monitorNewItemsAllDescription": "Monitor every new season as soon as it is announced",
+  "@monitorNewItemsAllDescription": {
+    "description": "What the choice to monitor new seasons does."
+  },
+  "monitorNewItemsNone": "No new seasons",
+  "@monitorNewItemsNone": {
+    "description": "Choice of what to do with seasons announced after a series is added: leave them unmonitored."
+  },
+  "monitorNewItemsNoneDescription": "Do not monitor new seasons; they are left for you to choose",
+  "@monitorNewItemsNoneDescription": {
+    "description": "What the choice to leave new seasons unmonitored does."
+  },
   "refresh": "Refresh",
   "@refresh": {
     "description": "Button that reads the screen from the server again."

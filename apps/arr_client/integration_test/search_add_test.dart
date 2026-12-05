@@ -292,7 +292,7 @@ void main() {
       strings.addSeriesType: strings.addSeriesTypeStandard,
     });
     expect(app.switchValue(strings.addSeasonFolders), isTrue);
-    expect(app.switchValue(strings.addSearchNow), isFalse);
+    expect(app.switchValue(strings.addSearchMissingEpisodes), isFalse);
     app.expectTags(const {});
     expect(find.text(strings.addMinimumAvailability), findsNothing);
     var expected = seriesBody(shows, one);
@@ -306,7 +306,7 @@ void main() {
     await app.choose(strings.addMonitor, sonarrWords.monitorFirstSeason);
     await app.choose(strings.addSeriesType, strings.addSeriesTypeAnime);
     await app.toggle(strings.addSeasonFolders, to: false);
-    await app.toggle(strings.addSearchNow, to: true);
+    await app.toggle(strings.addSearchMissingEpisodes, to: true);
     await app.tap(find.widgetWithText(FilterChip, 'family'));
     await app.tap(find.widgetWithText(FilterChip, 'kids'));
     Map<String, Object?> changed(FakeEntry entry) => seriesBody(
@@ -332,7 +332,7 @@ void main() {
         strings.addSeriesType: strings.addSeriesTypeAnime,
       });
       expect(app.switchValue(strings.addSeasonFolders), isFalse);
-      expect(app.switchValue(strings.addSearchNow), isTrue);
+      expect(app.switchValue(strings.addSearchMissingEpisodes), isTrue);
       app.expectTags(const {'family', 'kids'});
     }
 
@@ -350,7 +350,7 @@ void main() {
     await app.choose(strings.addMonitor, sonarrWords.monitorNone);
     await app.choose(strings.addSeriesType, strings.addSeriesTypeDaily);
     await app.toggle(strings.addSeasonFolders, to: true);
-    await app.toggle(strings.addSearchNow, to: false);
+    await app.toggle(strings.addSearchMissingEpisodes, to: false);
     await app.tap(find.widgetWithText(FilterChip, 'family'));
     await app.tap(find.widgetWithText(FilterChip, 'kids'));
     expected = seriesBody(
@@ -598,6 +598,7 @@ Map<String, Object?> seriesBody(
   'qualityProfileId': quality,
   'seriesType': type,
   'seasonFolder': seasonFolder,
+  'monitorNewItems': 'all',
   'tags': unorderedEquals(tags),
   'monitored': true,
   'addOptions': {
@@ -676,7 +677,7 @@ extension on AppHarness {
   Future<void> openSheet(FakeEntry entry) async {
     await tap(button(strings.addItem));
     await waitFor(find.text(strings.addSheetTitle(entry.name)));
-    await waitFor(_switch(strings.addSearchNow));
+    await waitFor(find.byType(SwitchListTile));
   }
 
   Future<void> send(

@@ -61,13 +61,17 @@ final class SonarrLookupAdapter implements LookupProvider {
     }
   }
 
-  ServiceResult<AddOptions> _addOptions() async => switch (await _api
-      .options()) {
-    Ok(:final value) => Ok(
-      AddOptions(serverOptions: value, monitorOptions: sonarrMonitorOptions),
-    ),
-    Err(:final error) => Err(error),
-  };
+  ServiceResult<AddOptions> _addOptions() async =>
+      switch (await _api.options()) {
+        Ok(:final value) => Ok(
+          AddOptions(
+            serverOptions: value,
+            monitorOptions: sonarrMonitorOptions,
+            monitorNewItemsOptions: sonarrMonitorNewItemsOptions,
+          ),
+        ),
+        Err(:final error) => Err(error),
+      };
 
   ServiceResult<ItemRef> _add(
     AddCandidate candidate,
@@ -98,11 +102,12 @@ final class SonarrLookupAdapter implements LookupProvider {
         'seriesType': type.name,
       'seasonFolder': choices.seasonFolder ?? true,
       'tags': choices.tagIds.toList(),
+      'monitorNewItems': ?choices.monitorNewItemsId,
       'monitored': true,
       'addOptions': <String, Object?>{
         'monitor': choices.monitorOptionId,
         'searchForMissingEpisodes': choices.searchNow,
-        'searchForCutoffUnmetEpisodes': false,
+        'searchForCutoffUnmetEpisodes': choices.searchForCutoffUnmet,
       },
     };
     return switch (await _api.addSeries(series)) {
@@ -162,6 +167,49 @@ final class SonarrLookupAdapter implements LookupProvider {
       images: readImages(record['images']),
       existingRefs: [if (id != null) _api.seriesRef(id)],
       sourceByInstance: {_api.instanceId: record},
+      facts: _facts(record),
+    );
+  }
+
+  CandidateFacts _facts(JsonObject record) {
+    final tvdbId = optionalPositive(record, 'tvdbId');
+    final seasons = switch (record['seasons']) {
+      final List<Object?> list => list.whereType<Map<String, Object?>>().where(
+        (season) => switch (season['seasonNumber']) {
+          final int number => number > 0,
+          _ => false,
+        },
+      ),
+      _ => null,
+    };
+    final statistics = record['statistics'];
+    final counted = statistics is Map<String, Object?>
+        ? optionalPositive(statistics, 'seasonCount')
+        : null;
+    final ratings = record['ratings'];
+    final rating = ratings is Map<String, Object?>
+        ? optionalNumber(ratings, 'value')
+        : null;
+    return CandidateFacts(
+      network: optionalText(record, 'network'),
+      seasonCount: counted ?? seasons?.length,
+      genres: switch (record['genres']) {
+        final List<Object?> list => [
+          for (final genre in list)
+            if (genre is String && genre.trim().isNotEmpty) genre,
+        ],
+        _ => const [],
+      },
+      status:
+          SeriesStatus.values.asNameMap()[record['status']] ??
+          SeriesStatus.unknown,
+      rating: rating != null && rating > 0 ? rating.toDouble() : null,
+      infoUrl: tvdbId == null
+          ? null
+          : Uri.https('www.thetvdb.com', '/', {
+              'tvdbid': '$tvdbId',
+              'tab': 'series',
+            }),
     );
   }
 }

@@ -103,9 +103,23 @@ class _Lookup implements LookupProvider {
       AddOptions(
         serverOptions: server.options,
         monitorOptions: [
-          MonitorOption(id: 'first', label: (_) => 'Monitor first'),
+          MonitorOption(
+            id: 'first',
+            label: (_) => 'Monitor first',
+            description: (_) => 'Monitors the first one',
+          ),
           MonitorOption(id: 'second', label: (_) => 'Monitor second'),
         ],
+        monitorNewItemsOptions: kind == MediaKind.series
+            ? [
+                MonitorOption(
+                  id: 'all',
+                  label: (_) => 'All seasons',
+                  description: (_) => 'Every new season is monitored',
+                ),
+                MonitorOption(id: 'none', label: (_) => 'No new seasons'),
+              ]
+            : const [],
       ),
     );
   }
@@ -476,6 +490,113 @@ void main() {
     expect(choices.seasonFolder, isFalse);
     expect(choices.searchNow, isFalse);
     expect(choices.minimumAvailability, isNull);
+    await add.stop(tester);
+  });
+
+  testWidgets('a series has the two searches and the new seasons', (
+    tester,
+  ) async {
+    final add = await _Add.start(tester, films: [], shows: ['Shows']);
+    await add.open(
+      tester,
+      add.candidate(searched: ['Shows'], kind: MediaKind.series),
+    );
+    await _openSheet(tester);
+
+    expect(find.text('Search for it now'), findsNothing);
+    expect(find.text('Search for missing episodes'), findsOneWidget);
+    expect(find.text('Search for cutoff unmet episodes'), findsOneWidget);
+    expect(find.text('Monitors the first one'), findsOneWidget);
+    expect(find.text('Every new season is monitored'), findsOneWidget);
+    await _tap(tester, find.text('Search for missing episodes'));
+    await _tap(tester, find.text('Search for cutoff unmet episodes'));
+    await _choose(tester, 'All seasons', 'No new seasons');
+    await _send(tester, 'Shows');
+
+    final (_, choices) = add['Shows'].added.single;
+    expect(choices.searchNow, isTrue);
+    expect(choices.searchForCutoffUnmet, isTrue);
+    expect(choices.monitorNewItemsId, 'none');
+    final remembered = await add.remembered(tester, 'Shows');
+    expect(remembered?.searchForCutoffUnmet, isTrue);
+    expect(remembered?.monitorNewItemsId, 'none');
+    await add.stop(tester);
+  });
+
+  testWidgets('a movie has neither new seasons nor a cutoff search', (
+    tester,
+  ) async {
+    final add = await _Add.start(tester);
+    await add.open(tester);
+    await _openSheet(tester);
+
+    expect(find.text('Monitor new seasons'), findsNothing);
+    expect(find.text('Search for cutoff unmet episodes'), findsNothing);
+    expect(find.text('Search for it now'), findsOneWidget);
+    await _send(tester, 'Films');
+
+    final (_, choices) = add['Films'].added.single;
+    expect(choices.monitorNewItemsId, isNull);
+    expect(choices.searchForCutoffUnmet, isFalse);
+    await add.stop(tester);
+  });
+
+  testWidgets('the details of a series say what tells it from another', (
+    tester,
+  ) async {
+    final add = await _Add.start(tester, films: [], shows: ['Shows']);
+    final found = add.candidate(searched: ['Shows'], kind: MediaKind.series);
+    await add.open(
+      tester,
+      AddCandidate(
+        kind: found.kind,
+        title: found.title,
+        year: found.year,
+        externalIds: found.externalIds,
+        sourceByInstance: found.sourceByInstance,
+        facts: CandidateFacts(
+          network: 'HBO',
+          seasonCount: 3,
+          genres: const ['Sci-fi'],
+          status: SeriesStatus.upcoming,
+          rating: 7.5,
+          infoUrl: Uri.parse('https://www.thetvdb.com/?tvdbid=2&tab=series'),
+        ),
+      ),
+    );
+
+    expect(find.text('1979, HBO'), findsOneWidget);
+    expect(find.text('3 seasons, Sci-fi'), findsOneWidget);
+    expect(find.text('Upcoming'), findsOneWidget);
+    expect(find.text('Rating 7.5'), findsOneWidget);
+    expect(find.text('Open on TheTVDB'), findsOneWidget);
+    await add.stop(tester);
+  });
+
+  testWidgets('the series sheet works at 200% text on a small phone', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final add = await _Add.start(
+      tester,
+      films: [],
+      shows: ['Shows'],
+      size: const Size(320, 640),
+    );
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await add.open(
+      tester,
+      add.candidate(searched: ['Shows'], kind: MediaKind.series),
+    );
+    await _openSheet(tester);
+
+    await tester.ensureVisible(find.text('Search for cutoff unmet episodes'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await expectAccessibleThroughout(tester);
+    expect(find.bySemanticsLabel(RegExp('Monitor new seasons')), findsWidgets);
+    semantics.dispose();
     await add.stop(tester);
   });
 

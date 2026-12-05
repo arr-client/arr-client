@@ -137,7 +137,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   child: state.term.isEmpty
                       ? StateMessage(
                           icon: Icons.search,
-                          message: strings.searchStart,
+                          message: kinds.contains(MediaKind.series)
+                              ? strings.searchStartSeriesIds
+                              : kinds.contains(MediaKind.movie)
+                              ? strings.searchStartMovieIds
+                              : strings.searchStart,
                         )
                       : TabBarView(
                           children: [
@@ -228,6 +232,8 @@ class _Results extends ConsumerWidget {
         icon: Icons.search_off,
         message: failed
             ? strings.searchNothingFromRest(state.term)
+            : kind == MediaKind.series
+            ? strings.searchNothingTvdb(state.term)
             : strings.searchNothing(state.term),
         announce: true,
       );

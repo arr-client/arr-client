@@ -46,6 +46,75 @@ void main() {
   });
 
   group('lookup', () {
+    for (final (term, tvdbId) in [
+      ('tvdb:$_notHeld', _notHeld),
+      ('imdb:tt0795176', _notHeld),
+      ('tmdb:1044', _notHeld),
+    ]) {
+      test('finds a series by "$term"', () async {
+        final harness = Harness();
+
+        final found = await ok(harness.lookup.lookup(term));
+
+        expect(found.map((c) => c.externalIds.tvdbId), [tvdbId]);
+        expect(harness.server.requests.single.query, {
+          'term': [term],
+        });
+      });
+    }
+
+    test('says what tells a series from another of its name', () async {
+      final harness = Harness();
+
+      final found = (await _search(harness))[_notHeld]!;
+
+      final raw = _raw(harness, _notHeld);
+      expect(found.facts.network, raw['network']);
+      expect(found.facts.genres, raw['genres']);
+      expect(found.facts.status, SeriesStatus.ended);
+      expect(
+        found.facts.rating,
+        (raw['ratings']! as Map<String, Object?>)['value'],
+      );
+      expect(found.facts.seasonCount, 1);
+      expect(
+        found.facts.infoUrl,
+        Uri.parse('https://www.thetvdb.com/?tvdbid=$_notHeld&tab=series'),
+      );
+    });
+
+    test('says Upcoming of a series that has not started', () async {
+      final harness = Harness();
+      _raw(harness, _notHeld)['status'] = 'upcoming';
+
+      final found = (await _search(harness))[_notHeld]!;
+
+      expect(found.facts.status, SeriesStatus.upcoming);
+    });
+
+    test('has no rating, network or genre for what is not known', () async {
+      final harness = Harness();
+      _raw(harness, _notHeld)
+        ..['ratings'] = {'votes': 0, 'value': 0}
+        ..remove('network')
+        ..['genres'] = <Object?>['', 3]
+        ..['statistics'] = <String, Object?>{'seasonCount': 0}
+        ..['seasons'] = [
+          {'seasonNumber': 0, 'monitored': false},
+          {'seasonNumber': 1, 'monitored': true},
+          {'seasonNumber': 2, 'monitored': true},
+        ]
+        ..remove('status');
+
+      final found = (await _search(harness))[_notHeld]!;
+
+      expect(found.facts.rating, isNull);
+      expect(found.facts.network, isNull);
+      expect(found.facts.genres, isEmpty);
+      expect(found.facts.status, SeriesStatus.unknown);
+      expect(found.facts.seasonCount, 2);
+    });
+
     test('asks the server once for the term', () async {
       final harness = Harness();
 

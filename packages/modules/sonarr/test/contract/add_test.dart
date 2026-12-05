@@ -127,6 +127,18 @@ void main() {
       expect(_offerable, containsAll(ids));
     });
 
+    test('what to do with new seasons, and what each choice does', () async {
+      final options = await ok(Harness().lookup.addOptions(MediaKind.series));
+
+      expect(options.monitorNewItemsOptions.map((o) => o.id), ['all', 'none']);
+      for (final option in [
+        ...options.monitorOptions,
+        ...options.monitorNewItemsOptions,
+      ]) {
+        expect(option.description, isNotNull, reason: option.id);
+      }
+    });
+
     test('are read only', () async {
       final harness = Harness();
 
@@ -213,6 +225,50 @@ void main() {
       for (final MapEntry(:key, :value) in source.entries) {
         if (!chosen.contains(key)) expect(posted[key], value, reason: key);
       }
+    });
+
+    test(
+      'sends what to do with new seasons and the cutoff unmet search',
+      () async {
+        final harness = Harness();
+
+        await ok(
+          harness.lookup.add(
+            await _found(harness),
+            const AddChoices(
+              rootFolderId: 1,
+              qualityProfileId: 1,
+              monitorOptionId: 'all',
+              searchNow: true,
+              monitorNewItemsId: 'none',
+              searchForCutoffUnmet: true,
+            ),
+          ),
+        );
+
+        final posted = _posted(harness);
+        expect(posted['monitorNewItems'], 'none');
+        expect(
+          posted['addOptions'],
+          containsPair('searchForCutoffUnmetEpisodes', true),
+        );
+        expect(
+          posted['addOptions'],
+          containsPair('searchForMissingEpisodes', true),
+        );
+      },
+    );
+
+    test('without a choice of new seasons keeps that of the record', () async {
+      final harness = Harness();
+      final found = await _found(harness);
+
+      await ok(harness.lookup.add(found, _choices(harness)));
+
+      expect(
+        _posted(harness)['monitorNewItems'],
+        found.sourceByInstance[instanceId]!['monitorNewItems'],
+      );
     });
 
     test('searches only when asked to', () async {

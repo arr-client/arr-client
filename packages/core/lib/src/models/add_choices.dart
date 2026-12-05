@@ -11,6 +11,8 @@ final class AddChoices {
     this.seriesType,
     this.seasonFolder,
     this.minimumAvailability,
+    this.monitorNewItemsId,
+    this.searchForCutoffUnmet = false,
     this.tagIds = const {},
   });
 
@@ -31,4 +33,8 @@ final class AddChoices {
   final bool? seasonFolder;
 
   final MinimumAvailability? minimumAvailability;
+
+  final String? monitorNewItemsId;
+
+  final bool searchForCutoffUnmet;
 }
