@@ -25,7 +25,10 @@ import '../../features/settings/licenses_screen.dart';
 import '../../features/settings/notifications/notification_settings_screen.dart';
 import '../../features/settings/profiles/profiles_screen.dart';
 import '../../features/statistics/statistics_screen.dart';
+import '../../features/status/events_screen.dart';
 import '../../features/status/status_screen.dart';
+import '../../features/status/tasks_screen.dart';
+import '../../features/status/updates_screen.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../background/notification_open_page.dart';
 import '../background/notification_target.dart';
@@ -210,6 +213,27 @@ GoRouter createRouter(ModuleRegistry modules) {
         builder: (context, state) {
           final id = state.pathParameters['instanceId'] ?? '';
           return StatusScreen(key: ValueKey(id), instanceId: id);
+        },
+      ),
+      GoRoute(
+        path: instanceTasksPath,
+        builder: (context, state) {
+          final id = state.pathParameters['instanceId'] ?? '';
+          return TasksScreen(key: ValueKey(id), instanceId: id);
+        },
+      ),
+      GoRoute(
+        path: instanceUpdatesPath,
+        builder: (context, state) {
+          final id = state.pathParameters['instanceId'] ?? '';
+          return UpdatesScreen(key: ValueKey(id), instanceId: id);
+        },
+      ),
+      GoRoute(
+        path: instanceEventsPath,
+        builder: (context, state) {
+          final id = state.pathParameters['instanceId'] ?? '';
+          return EventsScreen(key: ValueKey(id), instanceId: id);
         },
       ),
       GoRoute(

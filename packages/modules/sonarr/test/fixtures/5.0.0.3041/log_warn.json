@@ -1,0 +1,18 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "time",
+  "sortDirection": "descending",
+  "totalRecords": 1,
+  "records": [
+    {
+      "time": "2026-12-05T16:55:21Z",
+      "exception": "Sonarr.Core.Datastore.ModelNotFoundException: Series with ID 999 does not exist\n   at Sonarr.Core.Tv.SeriesService.GetSeries(Int32 seriesId)\n   at Sonarr.Core.Messaging.Commands.CommandExecutor.ExecuteCommands()",
+      "exceptionType": "Sonarr.Core.Datastore.ModelNotFoundException",
+      "level": "error",
+      "logger": "CommandExecutor",
+      "message": "Error occurred while executing task RefreshSeries: Series with ID 999 does not exist",
+      "id": 10
+    }
+  ]
+}

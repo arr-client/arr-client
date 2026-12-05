@@ -55,6 +55,27 @@ final class SonarrApi {
 
   ServiceResult<List<JsonObject>> commands() => _get('command', asObjects);
 
+  ServiceResult<List<JsonObject>> scheduledTasks() =>
+      _get('system/task', asObjects);
+
+  ServiceResult<List<JsonObject>> updates() => _get('update', asObjects);
+
+  ServiceResult<JsonObject> log({
+    required String? level,
+    required int page,
+    required int pageSize,
+  }) => _get(
+    'log',
+    asObject,
+    query: {
+      'page': ['$page'],
+      'pageSize': ['$pageSize'],
+      'sortKey': ['time'],
+      'sortDirection': ['descending'],
+      if (level != null) 'level': [level],
+    },
+  );
+
   ServiceResult<int> addSeries(JsonObject series) async {
     final request = ServiceRequest(
       HttpMethod.post,
