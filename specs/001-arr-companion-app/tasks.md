@@ -136,6 +136,7 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 - [x] T103 [US6] Implement agenda and month calendar with filters, device time zone and the downloaded-today view with earlier days in `apps/arr_client/lib/features/calendar/`
 - [x] T104 [US6] Implement wanted lists with single, selected and all search in `apps/arr_client/lib/features/wanted/`
 - [x] T105 [US6] Add US6 integration test, asserting every Home section and including one unreachable instance, in `apps/arr_client/integration_test/overview_test.dart`
+- [x] T169 [US6] Show the six Sonarr statuses with a legend, the premiere, finale, special and numbering markers and the calendar options in `apps/arr_client/lib/features/calendar/`, with the slot and marker reading in `packages/modules/sonarr/lib/src/models/episode_slot_record.dart` (#270)
 
 ## Phase 9: US7 Real download progress (P2)
 

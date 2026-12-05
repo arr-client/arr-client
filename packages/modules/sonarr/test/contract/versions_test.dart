@@ -185,6 +185,55 @@ void main() {
         harness = Harness(server: server);
       });
 
+      test(
+        'the calendar carries the slot of each episode, as recorded',
+        () async {
+          final raw = server.list('calendar');
+
+          final events = await ok(
+            harness.calendar.events(DateTime.utc(2026), DateTime.utc(2100)),
+          );
+
+          expect(events, hasLength(raw.length));
+          for (final event in events) {
+            final record = raw.singleWhere(
+              (record) => record['id'] == event.itemRef.remoteId,
+            );
+            final slot = event.slot!;
+            expect(slot.hasFile, record['hasFile']);
+            expect(slot.monitored, record['monitored']);
+            expect(slot.runtime, Duration(minutes: record['runtime']! as int));
+            expect(slot.daily, isTrue);
+            expect(slot.markers, isEmpty);
+            expect(
+              event.status(DateTime.parse(record['airDateUtc']! as String)),
+              CalendarStatus.unaired,
+            );
+            expect(
+              event.status(
+                DateTime.parse(record['airDateUtc']! as String)
+                    .add(const Duration(minutes: 5)),
+              ),
+              CalendarStatus.onAir,
+            );
+          }
+        },
+      );
+
+      test('the calendar is read for the files, and is a read', () async {
+        await ok(
+          harness.calendar.events(DateTime.utc(2026), DateTime.utc(2100)),
+        );
+
+        final request = server.requests.singleWhere(
+          (request) => request.path == 'api/v3/calendar',
+        );
+        expect(request.query['includeSeries'], ['true']);
+        expect(request.query['includeEpisodeFile'], ['true']);
+        expect(request.query.containsKey('unmonitored'), isFalse);
+        expect(server.writes, isEmpty);
+      });
+
       test('the connection test reads the status', () async {
         final probe = await ok(SonarrModule().probe(harness.context));
 

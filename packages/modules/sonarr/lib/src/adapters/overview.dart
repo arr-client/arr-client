@@ -5,6 +5,7 @@ import 'package:servarr/servarr.dart';
 
 import '../api/sonarr_api.dart';
 import '../models/episode_record.dart';
+import '../models/episode_slot_record.dart';
 import '../models/json_fields.dart';
 import '../models/media_record.dart';
 import '../models/series_record.dart';
@@ -18,17 +19,27 @@ const _includeEpisodeImages = {
   'includeEpisodeImages': ['true'],
 };
 
+const _calendarQuery = {
+  ..._includeEpisodeImages,
+  'includeEpisodeFile': ['true'],
+};
+
 final class SonarrCalendarAdapter implements CalendarProvider {
   SonarrCalendarAdapter(this._api);
 
   final SonarrApi _api;
 
   @override
-  ServiceResult<List<CalendarEvent>> events(DateTime from, DateTime to) async =>
-      switch (await _queued(_api)) {
-        Ok(:final value) => _calendar(effects: value).events(from, to),
-        Err(:final error) => Err(error),
-      };
+  ServiceResult<List<CalendarEvent>> events(
+    DateTime from,
+    DateTime to, {
+    bool unmonitored = false,
+  }) async => switch (await _queued(_api)) {
+    Ok(:final value) => _calendar(
+      effects: value,
+    ).events(from, to, unmonitored: unmonitored),
+    Err(:final error) => Err(error),
+  };
 
   @override
   ServiceResult<List<ImportedItem>> recentlyAdded() =>
@@ -42,7 +53,7 @@ final class SonarrCalendarAdapter implements CalendarProvider {
       ServarrCalendar(
         _api.shared,
         calendarEvents: (record) => _events(record, effects: effects),
-        calendarQuery: _includeEpisodeImages,
+        calendarQuery: _calendarQuery,
         importTitle: _importTitle,
         importImages: _importImages,
         historyQuery: const {
@@ -71,6 +82,7 @@ final class SonarrCalendarAdapter implements CalendarProvider {
           now: DateTime.now().toUtc(),
         ),
         images: _episodeImages(record),
+        slot: readEpisodeSlot(record, queue: effects[id] ?? QueueEffect.none),
       ),
     ];
   }

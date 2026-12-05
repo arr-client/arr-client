@@ -32,6 +32,7 @@ class ItemStateColors extends ThemeExtension<ItemStateColors> {
     required this.needsAttention,
     required this.unreleased,
     required this.unmonitored,
+    required this.onAir,
   });
 
   static const light = ItemStateColors(
@@ -69,6 +70,11 @@ class ItemStateColors extends ThemeExtension<ItemStateColors> {
       container: Color(0xFFE3E3E3),
       onContainer: Color(0xFF1B1B1B),
       accent: Color(0xFF5F6368),
+    ),
+    onAir: StateTone(
+      container: Color(0xFFFFF0A0),
+      onContainer: Color(0xFF221B00),
+      accent: Color(0xFF6B5500),
     ),
   );
 
@@ -108,6 +114,11 @@ class ItemStateColors extends ThemeExtension<ItemStateColors> {
       onContainer: Color(0xFFE3E3E3),
       accent: Color(0xFFA8ABAF),
     ),
+    onAir: StateTone(
+      container: Color(0xFF4A4000),
+      onContainer: Color(0xFFFFF0A0),
+      accent: Color(0xFFFFD23F),
+    ),
   );
 
   final StateTone missing;
@@ -123,6 +134,8 @@ class ItemStateColors extends ThemeExtension<ItemStateColors> {
   final StateTone unreleased;
 
   final StateTone unmonitored;
+
+  final StateTone onAir;
 
   StateTone of(ItemState state) => switch (state) {
     ItemState.missing => missing,
@@ -151,6 +164,7 @@ class ItemStateColors extends ThemeExtension<ItemStateColors> {
       needsAttention: StateTone.lerp(needsAttention, other.needsAttention, t),
       unreleased: StateTone.lerp(unreleased, other.unreleased, t),
       unmonitored: StateTone.lerp(unmonitored, other.unmonitored, t),
+      onAir: StateTone.lerp(onAir, other.onAir, t),
     );
   }
 }

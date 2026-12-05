@@ -7,9 +7,11 @@ import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
 import '../library/state_appearance.dart';
+import 'calendar_look.dart';
 import 'calendar_tiles.dart';
 import 'marker_state.dart';
 import 'merge.dart';
+import 'today.dart';
 
 class GuideRow {
   GuideRow(this.name, this.service);
@@ -18,6 +20,16 @@ class GuideRow {
   final String service;
 
   final days = <int, List<DatedRelease>>{};
+
+  bool get isDaily {
+    final all = [for (final cell in days.values) ...cell];
+    return days.length > 1 &&
+        all.every((release) => release.event.slot?.daily ?? false);
+  }
+
+  List<DatedRelease> get every => [
+    for (final index in days.keys.toList()..sort()) ...days[index]!,
+  ];
 }
 
 List<GuideRow> guideRows(
@@ -49,6 +61,7 @@ class WeekGrid extends StatefulWidget {
     required this.today,
     required this.rows,
     required this.showService,
+    this.collapse = false,
     super.key,
   });
 
@@ -56,6 +69,7 @@ class WeekGrid extends StatefulWidget {
   final DateTime today;
   final List<GuideRow> rows;
   final bool showService;
+  final bool collapse;
 
   @override
   State<WeekGrid> createState() => _WeekGridState();
@@ -102,6 +116,8 @@ class _WeekGridState extends State<WeekGrid> {
           scroll: _horizontal,
         );
         Widget row(int index) => _GuideRowView(
+          key: ValueKey((widget.rows[index].service, widget.rows[index].name)),
+          collapse: widget.collapse,
           row: widget.rows[index],
           days: days,
           today: widget.today,
@@ -272,8 +288,9 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _GuideRowView extends StatelessWidget {
+class _GuideRowView extends StatefulWidget {
   const _GuideRowView({
+    required this.collapse,
     required this.row,
     required this.days,
     required this.today,
@@ -281,8 +298,10 @@ class _GuideRowView extends StatelessWidget {
     required this.dayWidth,
     required this.scroll,
     required this.showService,
+    super.key,
   });
 
+  final bool collapse;
   final GuideRow row;
   final List<DateTime> days;
   final DateTime today;
@@ -292,23 +311,62 @@ class _GuideRowView extends StatelessWidget {
   final bool showService;
 
   @override
+  State<_GuideRowView> createState() => _GuideRowViewState();
+}
+
+class _GuideRowViewState extends State<_GuideRowView> {
+  var _expanded = false;
+
+  @override
   Widget build(BuildContext context) {
+    final row = widget.row;
+    final days = widget.days;
+    final today = widget.today;
+    final nameWidth = widget.nameWidth;
+    final dayWidth = widget.dayWidth;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    Widget name() => Container(
-      width: nameWidth,
-      color: colors.surface,
-      padding: const EdgeInsets.all(8),
-      alignment: AlignmentDirectional.centerStart,
-      child: Column(
+    final strings = AppLocalizations.of(context);
+    final daily = row.isDaily;
+    final together = daily && !_expanded;
+    Widget name() {
+      final label = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(row.name, style: theme.textTheme.titleSmall),
-          if (showService) Text(row.service, style: theme.textTheme.labelSmall),
+          if (widget.showService)
+            Text(row.service, style: theme.textTheme.labelSmall),
         ],
-      ),
-    );
+      );
+      return Container(
+        width: nameWidth,
+        color: colors.surface,
+        alignment: AlignmentDirectional.centerStart,
+        child: daily
+            ? Semantics(
+                button: true,
+                onTapHint: _expanded
+                    ? strings.calendarCollapsedHide
+                    : strings.calendarCollapsedShow,
+                child: InkWell(
+                  onTap: () => setState(() => _expanded = !_expanded),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: label,
+                      ),
+                    ),
+                  ),
+                ),
+              )
+            : Padding(padding: const EdgeInsets.all(8), child: label),
+      );
+    }
+
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: colors.outlineVariant)),
@@ -326,20 +384,32 @@ class _GuideRowView extends StatelessWidget {
                   maintainAnimation: true,
                   child: ExcludeSemantics(child: name()),
                 ),
-                for (var i = 0; i < days.length; i++)
-                  Container(
-                    width: dayWidth,
-                    color: days[i] == today
-                        ? colors.primaryContainer.withValues(alpha: 0.35)
-                        : null,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final release in row.days[i] ?? <DatedRelease>[])
-                          GuideCell(release: release),
-                      ],
+                if (together)
+                  SizedBox(
+                    width: dayWidth * days.length,
+                    child: DailyCell(
+                      releases: row.every,
+                      onTap: () => setState(() => _expanded = true),
                     ),
-                  ),
+                  )
+                else
+                  for (var i = 0; i < days.length; i++)
+                    Container(
+                      width: dayWidth,
+                      color: days[i] == today
+                          ? colors.primaryContainer.withValues(alpha: 0.35)
+                          : null,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final release
+                              in widget.collapse
+                                  ? collapsedReleases(row.days[i] ?? [])
+                                  : row.days[i] ?? <DatedRelease>[])
+                            GuideCell(release: release),
+                        ],
+                      ),
+                    ),
               ],
             ),
             PositionedDirectional(
@@ -347,7 +417,7 @@ class _GuideRowView extends StatelessWidget {
               top: 0,
               bottom: 0,
               width: nameWidth,
-              child: _Sticky(scroll: scroll, child: name()),
+              child: _Sticky(scroll: widget.scroll, child: name()),
             ),
           ],
         ),
@@ -366,17 +436,41 @@ class GuideCell extends ConsumerWidget {
     final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final event = release.event;
-    final marker = MarkerState.of(event.state);
-    final color = marker.color(theme);
+    final now = ref.watch(nowProvider);
     final scaler = MediaQuery.textScalerOf(context);
+    final collapsed = release.members.length > 1;
+    final counts = statusCounts(release.members, now);
+    final CalendarStatus? status = collapsed && counts.isNotEmpty
+        ? counts.keys.first
+        : event.status(now);
+    final MarkerState marker = MarkerState.ofEvent(event, now);
+    final color = status?.tone(context).accent ?? marker.color(theme);
+    final icon = status?.icon ?? marker.icon;
+    final word = collapsed
+        ? [
+            for (final MapEntry(:key, :value) in counts.entries)
+              strings.calendarStatusCount(value, key.label(strings)),
+          ].join(', ')
+        : status?.label(strings) ?? event.state.label(strings);
     final detail = [
-      if (event.dateKind == CalendarDateKind.airDate)
+      if (!collapsed && event.dateKind == CalendarDateKind.airDate)
         formatTime(context, event.date),
-      event.state.label(strings),
+      word,
     ].join(' · ');
+    final markers = orderedMarkers({
+      for (final member in release.members) ...?member.slot?.markers,
+    });
+    final title = collapsed
+        ? strings.calendarEpisodeCount(release.members.length)
+        : guideCellTitle(strings, event);
+    final markerWords = [for (final m in markers) m.label(strings)];
     return Semantics(
       button: true,
-      label: '${event.title}, $detail',
+      label: [
+        '$title, $detail',
+        if (markerWords.isNotEmpty)
+          strings.calendarMarkersLabel(markerWords.join(', ')),
+      ].join('. '),
       excludeSemantics: true,
       onTap: () => openItem(context, ref, event.itemRef, event.title),
       child: InkWell(
@@ -394,20 +488,13 @@ class GuideCell extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    guideCellTitle(strings, event),
-                    style: theme.textTheme.bodySmall,
-                  ),
+                  Text(title, style: theme.textTheme.bodySmall),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
-                        child: Icon(
-                          marker.icon,
-                          size: scaler.scale(12),
-                          color: color,
-                        ),
+                        child: Icon(icon, size: scaler.scale(12), color: color),
                       ),
                       const SizedBox(width: 2),
                       Expanded(
@@ -415,8 +502,106 @@ class GuideCell extends ConsumerWidget {
                       ),
                     ],
                   ),
+                  for (final marker in markers)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Icon(
+                            marker.icon,
+                            size: scaler.scale(12),
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(width: 2),
+                        Expanded(
+                          child: Text(
+                            marker.label(strings),
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                 ],
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class DailyCell extends ConsumerWidget {
+  const DailyCell({required this.releases, required this.onTap, super.key});
+
+  final List<DatedRelease> releases;
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final now = ref.watch(nowProvider);
+    final counts = statusCounts([for (final r in releases) r.event], now);
+    final total = counts.values.fold(0, (sum, count) => sum + count);
+    final title = strings.calendarDailyCell(total);
+    final words = [
+      for (final MapEntry(:key, :value) in counts.entries)
+        strings.calendarStatusCount(value, key.label(strings)),
+    ].join(', ');
+    return Semantics(
+      button: true,
+      label: '$title, $words',
+      onTapHint: strings.calendarCollapsedShow,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(title, style: theme.textTheme.bodySmall),
+                const SizedBox(height: 4),
+                ExcludeSemantics(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: SizedBox(
+                      height: 8,
+                      child: Row(
+                        children: [
+                          for (final MapEntry(:key, :value) in counts.entries)
+                            Expanded(
+                              flex: value,
+                              child: ColoredBox(
+                                color: key.tone(context).accent,
+                                child: const SizedBox.expand(),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 4,
+                  runSpacing: 4,
+                  children: [
+                    for (final MapEntry(:key, :value) in counts.entries)
+                      StatusChip(key, count: value),
+                  ],
+                ),
+              ],
             ),
           ),
         ),

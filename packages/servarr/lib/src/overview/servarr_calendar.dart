@@ -35,29 +35,32 @@ final class ServarrCalendar implements CalendarProvider {
       DateTime(year, month, day);
 
   @override
-  ServiceResult<List<CalendarEvent>> events(DateTime from, DateTime to) =>
-      _client.read(
-        'calendar',
-        (json) {
-          final events = [
-            for (final record in asObjects(json))
-              for (final event in _calendarEvents(record))
-                if (!event.date.isBefore(from) && event.date.isBefore(to))
-                  event,
-          ];
-          final ordered = events.indexed.toList()
-            ..sort((a, b) {
-              final byDate = a.$2.date.compareTo(b.$2.date);
-              return byDate != 0 ? byDate : a.$1.compareTo(b.$1);
-            });
-          return [for (final (_, event) in ordered) event];
-        },
-        query: {
-          ..._calendarQuery,
-          'start': [_wireDate(from.subtract(_calendarMargin))],
-          'end': [_wireDate(to.add(_calendarMargin))],
-        },
-      );
+  ServiceResult<List<CalendarEvent>> events(
+    DateTime from,
+    DateTime to, {
+    bool unmonitored = false,
+  }) => _client.read(
+    'calendar',
+    (json) {
+      final events = [
+        for (final record in asObjects(json))
+          for (final event in _calendarEvents(record))
+            if (!event.date.isBefore(from) && event.date.isBefore(to)) event,
+      ];
+      final ordered = events.indexed.toList()
+        ..sort((a, b) {
+          final byDate = a.$2.date.compareTo(b.$2.date);
+          return byDate != 0 ? byDate : a.$1.compareTo(b.$1);
+        });
+      return [for (final (_, event) in ordered) event];
+    },
+    query: {
+      ..._calendarQuery,
+      if (unmonitored) 'unmonitored': ['true'],
+      'start': [_wireDate(from.subtract(_calendarMargin))],
+      'end': [_wireDate(to.add(_calendarMargin))],
+    },
+  );
 
   @override
   ServiceResult<List<ImportedItem>> recentlyAdded() => _client.read(

@@ -11,11 +11,11 @@ final class DayStats {
 
   static const empty = DayStats._({});
 
-  factory DayStats.of(Iterable<CalendarEvent> releases) {
+  factory DayStats.of(Iterable<CalendarEvent> releases, {DateTime? now}) {
     final counts = <MarkerState, int>{};
     for (final release in releases) {
       counts.update(
-        MarkerState.of(release.state),
+        MarkerState.ofEvent(release, now),
         (count) => count + 1,
         ifAbsent: () => 1,
       );
@@ -46,9 +46,12 @@ final class DayStats {
   }
 }
 
-Map<DateTime, DayStats> statsByDay(Map<DateTime, List<DatedRelease>> byDay) => {
+Map<DateTime, DayStats> statsByDay(
+  Map<DateTime, List<DatedRelease>> byDay, {
+  DateTime? now,
+}) => {
   for (final MapEntry(:key, :value) in byDay.entries)
-    key: DayStats.of([for (final release in value) release.event]),
+    key: DayStats.of([for (final release in value) release.event], now: now),
 };
 
 DayStats statsOfRange(

@@ -36,7 +36,7 @@ class AgendaView extends StatelessWidget {
       hidden: hidden,
       onHiddenChanged: onHiddenChanged,
       builder: (content) {
-        final byDay = releasesByDay(content.answers);
+        final byDay = releasesByDay(content.answers, options: content.options);
         final tomorrow = addDays(today, 1);
         String heading(DateTime day) {
           final date = formatDay(context, day);
@@ -53,7 +53,7 @@ class AgendaView extends StatelessWidget {
           for (final day in listed) ...[
             DayHeading(heading(day)),
             if (byDay[day] case final releases?)
-              for (final release in releases)
+              for (final release in content.listed(releases))
                 ReleaseTile(release: release, showService: content.several)
             else
               CalendarNote(

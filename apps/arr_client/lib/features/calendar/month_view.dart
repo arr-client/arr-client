@@ -83,8 +83,8 @@ class MonthView extends StatelessWidget {
       onHiddenChanged: onHiddenChanged,
       leading: [header],
       builder: (content) {
-        final byDay = releasesByDay(content.answers);
-        final stats = statsByDay(byDay);
+        final byDay = releasesByDay(content.answers, options: content.options);
+        final stats = statsByDay(byDay, now: content.now);
         final grid = MonthGrid(
           month: first,
           today: today,
@@ -104,7 +104,7 @@ class MonthView extends StatelessWidget {
           children: [
             DayHeading(formatDay(context, selected)),
             if (byDay[selected] case final releases?)
-              for (final release in releases)
+              for (final release in content.listed(releases))
                 ReleaseTile(release: release, showService: content.several)
             else
               CalendarNote(

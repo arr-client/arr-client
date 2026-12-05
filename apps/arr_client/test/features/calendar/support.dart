@@ -29,7 +29,13 @@ class FakeServer {
   var hasDetails = false;
 
   final ranges = <(DateTime, DateTime)>[];
+
+  final unmonitoredAsked = <bool>[];
   final days = <DateTime>[];
+
+  final options = <ServerOption>[];
+
+  var kind = MediaKind.movie;
 }
 
 class _Calendar implements CalendarProvider {
@@ -44,8 +50,13 @@ class _Calendar implements CalendarProvider {
   }
 
   @override
-  ServiceResult<List<CalendarEvent>> events(DateTime from, DateTime to) {
+  ServiceResult<List<CalendarEvent>> events(
+    DateTime from,
+    DateTime to, {
+    bool unmonitored = false,
+  }) {
     server.ranges.add((from, to));
+    server.unmonitoredAsked.add(unmonitored);
     return _answer([
       for (final event in server.releases)
         if (!event.date.isBefore(from) && event.date.isBefore(to)) event,
@@ -69,7 +80,10 @@ class _Details implements LibraryProvider {
   final String instanceId;
 
   @override
-  MediaKind get itemKind => MediaKind.movie;
+  MediaKind get itemKind => server.kind;
+
+  @override
+  ServiceResult<List<ServerOption>> options() async => Ok(server.options);
 
   @override
   ModuleRoute detailRoute(ItemRef ref) => server.hasDetails
@@ -139,6 +153,7 @@ class CalendarHarness {
     ItemState state = ItemState.missing,
     String? group,
     MediaKind mediaKind = MediaKind.movie,
+    EpisodeSlot? slot,
   }) => server(name).releases.add(
     CalendarEvent(
       itemRef: ItemRef(instanceId: ids[name]!, kind: mediaKind, remoteId: id),
@@ -147,6 +162,7 @@ class CalendarHarness {
       date: date,
       dateKind: kind,
       state: state,
+      slot: slot,
     ),
   );
 
@@ -175,6 +191,7 @@ class CalendarHarness {
     double textScale = 1,
     bool settle = true,
     int? firstWeekday,
+    bool trueBlack = false,
   }) async {
     final router = GoRouter(
       routes: [
@@ -206,7 +223,7 @@ class CalendarHarness {
         retry: (_, _) => null,
         child: MaterialApp.router(
           theme: ArrTheme.light(),
-          darkTheme: ArrTheme.dark(),
+          darkTheme: ArrTheme.dark(trueBlack: trueBlack),
           localizationsDelegates: [
             if (firstWeekday != null) _FirstWeekday(firstWeekday),
             ...appLocalizationsDelegates,

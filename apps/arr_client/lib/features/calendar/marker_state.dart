@@ -2,6 +2,7 @@ library;
 
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
 
@@ -11,6 +12,8 @@ enum MarkerState {
   downloading,
 
   downloaded,
+
+  onAir,
 
   unaired,
 
@@ -24,10 +27,24 @@ enum MarkerState {
     ItemState.partial || ItemState.unmonitored => other,
   };
 
+  static MarkerState ofEvent(CalendarEvent event, DateTime? now) {
+    final status = now == null ? null : event.status(now);
+    return switch (status) {
+      null => of(event.state),
+      CalendarStatus.downloaded => downloaded,
+      CalendarStatus.downloading => downloading,
+      CalendarStatus.onAir => onAir,
+      CalendarStatus.missing => missing,
+      CalendarStatus.unaired => unaired,
+      CalendarStatus.unmonitored => other,
+    };
+  }
+
   IconData get icon => switch (this) {
     missing => Icons.error_outline,
     downloading => Icons.downloading,
     downloaded => Icons.check_circle,
+    onAir => Icons.live_tv,
     unaired => Icons.schedule,
     other => Icons.remove_circle_outline,
   };
@@ -36,18 +53,20 @@ enum MarkerState {
     missing => strings.calendarStatMissing(count),
     downloading => strings.calendarStatDownloading(count),
     downloaded => strings.calendarStatDownloaded(count),
+    onAir => strings.calendarStatOnAir(count),
     unaired => strings.calendarStatUnaired(count),
     other => strings.calendarStatOther(count),
   };
 
   Color color(ThemeData theme) {
-    final dark = theme.brightness == Brightness.dark;
+    final colors = theme.extension<ItemStateColors>() ?? ItemStateColors.light;
     return switch (this) {
-      missing => dark ? const Color(0xFFEF9A9A) : const Color(0xFFC62828),
-      downloaded => dark ? const Color(0xFFA5D6A7) : const Color(0xFF2E7D32),
-      downloading => dark ? const Color(0xFFCE93D8) : const Color(0xFF7B1FA2),
-      unaired => dark ? const Color(0xFF90CAF9) : const Color(0xFF1565C0),
-      other => theme.colorScheme.onSurfaceVariant,
+      missing => colors.missing.accent,
+      downloaded => colors.downloaded.accent,
+      downloading => colors.downloading.accent,
+      onAir => colors.onAir.accent,
+      unaired => colors.unreleased.accent,
+      other => colors.unmonitored.accent,
     };
   }
 }

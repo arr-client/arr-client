@@ -460,6 +460,110 @@ void main() {
     });
   });
 
+  group('calendar options', () {
+    openInMemory();
+
+    final chosen = CalendarOptions(
+      showUnmonitored: true,
+      collapse: true,
+      showEpisodeInformation: false,
+      premieresOnly: true,
+      tags: {
+        const InstanceOptionId('shows', 3),
+        const InstanceOptionId('anime', 9),
+      },
+    );
+
+    test('are the defaults of Sonarr until changed', () async {
+      await addProfile('home');
+
+      final options = await repository.calendarOptions('home');
+
+      expect(options, const CalendarOptions());
+      expect(options.showUnmonitored, isFalse);
+      expect(options.collapse, isFalse);
+      expect(options.showEpisodeInformation, isTrue);
+      expect(options.premieresOnly, isFalse);
+      expect(options.tags, isEmpty);
+    });
+
+    test('are kept for each profile and go with it', () async {
+      await addProfile('home');
+      await addProfile('work');
+
+      await repository.saveCalendarOptions('home', chosen);
+      await repository.saveCalendarOptions(
+        'work',
+        const CalendarOptions(collapse: true),
+      );
+
+      expect(await repository.calendarOptions('home'), chosen);
+      expect(
+        await repository.calendarOptions('work'),
+        const CalendarOptions(collapse: true),
+      );
+      await (database.delete(
+        database.profiles,
+      )..where((row) => row.id.equals('home'))).go();
+      expect(await repository.calendarOptions('home'), const CalendarOptions());
+      expect(
+        await repository.calendarOptions('work'),
+        isNot(const CalendarOptions()),
+      );
+    });
+
+    test('are not a view of any library', () async {
+      await addProfile('home');
+      await repository.saveCalendarOptions('home', chosen);
+
+      expect(
+        await repository.view('home', MediaKind.series),
+        const LibraryView(),
+      );
+      expect(await repository.wantedQuery('home'), const WantedQuery());
+    });
+
+    test('are copied with the views, with the instances of the copy', () async {
+      await addProfile('home');
+      await addProfile('copy');
+      await repository.saveCalendarOptions('home', chosen);
+
+      await repository.copyViews(
+        fromProfileId: 'home',
+        toProfileId: 'copy',
+        instanceIds: const {'shows': 'shows-2'},
+      );
+
+      expect(
+        await repository.calendarOptions('copy'),
+        chosen.copyWith(tags: {const InstanceOptionId('shows-2', 3)}),
+      );
+      expect(await repository.calendarOptions('home'), chosen);
+    });
+
+    test('lose the tags of an instance that is removed', () async {
+      await addProfile('home');
+      await repository.saveCalendarOptions('home', chosen);
+
+      await repository.removeInstanceFromViews('anime');
+
+      expect(
+        await repository.calendarOptions('home'),
+        chosen.copyWith(tags: {const InstanceOptionId('shows', 3)}),
+      );
+    });
+
+    test('read what is stored when it is damaged', () async {
+      await addProfile('home');
+      await repository.saveCalendarOptions('home', chosen);
+      await (database.update(database.viewPreferences)).write(
+        const ViewPreferencesCompanion(filters: Value('{"collapse":"yes"}')),
+      );
+
+      expect(await repository.calendarOptions('home'), const CalendarOptions());
+    });
+  });
+
   group('wanted lists', () {
     openInMemory();
 

@@ -17,11 +17,14 @@ final class ReadarrCalendarAdapter implements CalendarProvider {
   final ReadarrApi _api;
 
   @override
-  ServiceResult<List<CalendarEvent>> events(DateTime from, DateTime to) async =>
-      switch (await _queued(_api)) {
-        Ok(:final value) => _calendar(downloading: value).events(from, to),
-        Err(:final error) => Err(error),
-      };
+  ServiceResult<List<CalendarEvent>> events(
+    DateTime from,
+    DateTime to, {
+    bool unmonitored = false,
+  }) async => switch (await _queued(_api)) {
+    Ok(:final value) => _calendar(downloading: value).events(from, to),
+    Err(:final error) => Err(error),
+  };
 
   @override
   ServiceResult<List<ImportedItem>> recentlyAdded() =>

@@ -1,11 +1,15 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 
 import '../models/add_choices.dart';
+import '../models/calendar_options.dart';
 import '../models/media_kind.dart';
 import '../module/capabilities/wanted_provider.dart';
 import '../storage/database.dart';
 import 'app_lock.dart';
 import 'app_theme_mode.dart';
+import 'instance_option_id.dart';
 import 'library_filters.dart';
 import 'library_layout.dart';
 import 'library_sort.dart';
@@ -15,6 +19,8 @@ import 'preferences_json.dart';
 
 class PreferencesRepository {
   static const _wantedLibrary = 'wanted';
+
+  static const _calendarOptionsLibrary = 'calendar-options';
 
   PreferencesRepository(this._database);
 
@@ -129,10 +135,65 @@ class PreferencesRepository {
         CalendarViewsCompanion.insert(profileId: profileId, view: view),
       );
 
+  Future<CalendarOptions> calendarOptions(String profileId) async {
+    final row =
+        await (_database.select(_database.viewPreferences)..where(
+              (row) =>
+                  row.profileId.equals(profileId) &
+                  row.library.equals(_calendarOptionsLibrary),
+            ))
+            .getSingleOrNull();
+    if (row == null) return const CalendarOptions();
+    return CalendarOptions.fromJson(decodeObject(row.filters));
+  }
+
+  Future<void> saveCalendarOptions(String profileId, CalendarOptions options) =>
+      _database
+          .into(_database.viewPreferences)
+          .insertOnConflictUpdate(_calendarOptionsRow(profileId, options));
+
+  ViewPreferencesCompanion _calendarOptionsRow(
+    String profileId,
+    CalendarOptions options,
+  ) => ViewPreferencesCompanion(
+    profileId: Value(profileId),
+    library: const Value(_calendarOptionsLibrary),
+    layout: Value(LibraryLayout.grid.name),
+    sort: Value(encodeSort(const LibrarySort())),
+    filters: Value(jsonEncode(options.toJson())),
+    instanceScope: const Value(null),
+  );
+
+  CalendarOptions _mapCalendarOptions(
+    CalendarOptions options,
+    String? Function(String instanceId) replace,
+  ) => options.copyWith(
+    tags: {
+      for (final id in options.tags)
+        if (replace(id.instanceId) case final instanceId?)
+          InstanceOptionId(instanceId, id.optionId),
+    },
+  );
+
   Future<void> removeInstanceFromViews(String instanceId) =>
       _database.transaction(() async {
         final rows = await _database.select(_database.viewPreferences).get();
         for (final row in rows) {
+          if (row.library == _calendarOptionsLibrary) {
+            final options = CalendarOptions.fromJson(decodeObject(row.filters));
+            final without = _mapCalendarOptions(
+              options,
+              (id) => id == instanceId ? null : id,
+            );
+            if (without != options) {
+              await _database
+                  .into(_database.viewPreferences)
+                  .insertOnConflictUpdate(
+                    _calendarOptionsRow(row.profileId, without),
+                  );
+            }
+            continue;
+          }
           final view = _view(row);
           final without = view.mapInstances(
             (id) => id == instanceId ? null : id,
@@ -153,6 +214,18 @@ class PreferencesRepository {
       _database.viewPreferences,
     )..where((row) => row.profileId.equals(fromProfileId))).get();
     for (final row in rows) {
+      if (row.library == _calendarOptionsLibrary) {
+        final options = CalendarOptions.fromJson(decodeObject(row.filters));
+        await _database
+            .into(_database.viewPreferences)
+            .insertOnConflictUpdate(
+              _calendarOptionsRow(
+                toProfileId,
+                _mapCalendarOptions(options, (id) => instanceIds[id]),
+              ),
+            );
+        continue;
+      }
       final copy = _view(row).mapInstances((id) => instanceIds[id]);
       await _database
           .into(_database.viewPreferences)

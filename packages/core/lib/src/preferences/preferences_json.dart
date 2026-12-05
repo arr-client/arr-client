@@ -125,6 +125,8 @@ AddChoices? addChoicesFromJson(Map<String, Object?> json) {
   return null;
 }
 
+Map<String, Object?> decodeObject(String text) => _object(text);
+
 Map<String, Object?> _object(String text) =>
     switch (jsonDecode(text) as Object?) {
       final Map<String, Object?> object => object,

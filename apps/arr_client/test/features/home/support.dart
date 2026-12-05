@@ -45,7 +45,11 @@ class _Calendar implements CalendarProvider {
   final FakeServer server;
 
   @override
-  ServiceResult<List<CalendarEvent>> events(DateTime from, DateTime to) {
+  ServiceResult<List<CalendarEvent>> events(
+    DateTime from,
+    DateTime to, {
+    bool unmonitored = false,
+  }) {
     server.eventReads++;
     return server.answer([
       for (final event in server.releases)

@@ -135,6 +135,7 @@ void main() {
     expect(sonarr.lastQuery(sonarrServer, 'calendar'), {
       'includeSeries': ['true'],
       'includeEpisodeImages': ['true'],
+      'includeEpisodeFile': ['true'],
       'start': [window.start],
       'end': [window.end],
     });

@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import 'agenda_view.dart';
 import 'calendar_data.dart';
+import 'calendar_sheets.dart';
 import 'downloaded_view.dart';
 import 'month_view.dart';
 import 'today.dart';
@@ -106,6 +107,16 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
       appBar: AppBar(
         title: Text(strings.moreCalendar),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.legend_toggle),
+            tooltip: strings.calendarLegend,
+            onPressed: () => unawaited(showCalendarLegend(context)),
+          ),
+          IconButton(
+            icon: const Icon(Icons.tune),
+            tooltip: strings.calendarOptions,
+            onPressed: () => unawaited(showCalendarOptions(context)),
+          ),
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: strings.calendarRefresh,
