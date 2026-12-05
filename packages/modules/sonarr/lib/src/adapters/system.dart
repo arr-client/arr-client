@@ -212,6 +212,10 @@ ServerUpdate _update(JsonObject record) {
     version: requireText(record, 'version'),
     installed: _flag(record, 'installed'),
     latest: _flag(record, 'latest'),
+    installable: switch (record['installable']) {
+      final bool value => value,
+      _ => null,
+    },
     branch: optionalText(record, 'branch'),
     releasedAt: _realTime(record, 'releaseDate'),
     installedOn: _realTime(record, 'installedOn'),
@@ -230,7 +234,8 @@ ServerLogLevel _level(JsonObject record) =>
 ServerLogPage _logPage(JsonObject page, int asked) {
   final records = switch (page['records']) {
     final List<Object?> items => items,
-    _ => throw const FormatException('No records'),
+    null => const <Object?>[],
+    _ => throw const FormatException('Records are not a list'),
   };
   return ServerLogPage(
     page: asked,

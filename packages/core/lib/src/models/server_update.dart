@@ -3,6 +3,7 @@ final class ServerUpdate {
     required this.version,
     required this.installed,
     required this.latest,
+    this.installable,
     this.branch,
     this.releasedAt,
     this.installedOn,
@@ -15,6 +16,8 @@ final class ServerUpdate {
   final bool installed;
 
   final bool latest;
+
+  final bool? installable;
 
   final String? branch;
 
@@ -37,6 +40,6 @@ UpdateAvailability updateAvailability(List<ServerUpdate> updates) {
     if (update.latest) latest = update;
   }
   if (latest == null) return UpdateAvailability.unknown;
-  if (latest.installed) return UpdateAvailability.upToDate;
-  return UpdateAvailability.available;
+  final newer = latest.installable ?? !latest.installed;
+  return newer ? UpdateAvailability.available : UpdateAvailability.upToDate;
 }

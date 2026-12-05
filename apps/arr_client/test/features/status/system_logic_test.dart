@@ -225,6 +225,23 @@ void main() {
       );
     });
 
+    test('follows installable: a newer running build is up to date', () {
+      expect(
+        updateAvailability([
+          update('3', latest: true, installable: false),
+          update('2'),
+        ]),
+        UpdateAvailability.upToDate,
+      );
+      expect(
+        updateAvailability([
+          update('3', latest: true, installable: true),
+          update('2', installed: true),
+        ]),
+        UpdateAvailability.available,
+      );
+    });
+
     test('not known without a latest, or without any version', () {
       expect(
         updateAvailability([update('2', installed: true)]),

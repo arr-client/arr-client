@@ -181,22 +181,19 @@ void main() {
         }
       });
 
-      test(
-        'an update is available only when the latest is not installed',
-        () async {
-          final updates = await ok(
-            _reports(Harness(server: _Server(version))).updates(),
-          );
+      test('an update is available only when the server says the latest is installable', () async {
+        final updates = await ok(
+          _reports(Harness(server: _Server(version))).updates(),
+        );
 
-          final latest = updates.singleWhere((update) => update.latest);
-          expect(
-            updateAvailability(updates),
-            latest.installed
-                ? UpdateAvailability.upToDate
-                : UpdateAvailability.available,
-          );
-        },
-      );
+        final latest = updates.singleWhere((update) => update.latest);
+        expect(
+          updateAvailability(updates),
+          latest.installed
+              ? UpdateAvailability.upToDate
+              : UpdateAvailability.available,
+        );
+      });
 
       test(
         'the first events request asks for one page, newest first',
@@ -293,14 +290,72 @@ void main() {
         );
       });
 
-      test('a page without records is malformed', () async {
-        final server = _Server(version)..alter = (stem) => {'page': 1};
+      test('a page whose records are not a list is malformed', () async {
+        final server = _Server(version)
+          ..alter = (stem) => {'page': 1, 'records': 'none'};
 
         expect(
           await failureOf(_reports(Harness(server: server)).events()),
           isA<MalformedResponse>(),
         );
       });
+
+      test(
+        'a page with no records, or null records, is an empty list',
+        () async {
+          for (final body in [
+            {'page': 1, 'pageSize': 50, 'totalRecords': 0},
+            {'page': 1, 'pageSize': 50, 'totalRecords': 0, 'records': null},
+            {
+              'page': 1,
+              'pageSize': 50,
+              'totalRecords': 0,
+              'records': <Object>[],
+            },
+          ]) {
+            final server = _Server(version)..alter = (stem) => body;
+
+            final page = await ok(_reports(Harness(server: server)).events());
+
+            expect(page.entries, isEmpty);
+            expect(page.total, 0);
+          }
+        },
+      );
+
+      test(
+        'a latest version that is not installable is not an update',
+        () async {
+          final server = _Server(version)
+            ..alter = (stem) => [
+              for (final record in _list(version, stem))
+                {...record, 'installed': false, 'installable': false},
+            ];
+
+          final updates = await ok(_reports(Harness(server: server)).updates());
+
+          expect(updateAvailability(updates), UpdateAvailability.upToDate);
+        },
+      );
+
+      test(
+        'without installable, a latest that is not installed is an update',
+        () async {
+          final server = _Server(version)
+            ..alter = (stem) => [
+              for (final record in _list(version, stem))
+                {...record, 'installed': false}..remove('installable'),
+            ];
+
+          final updates = await ok(_reports(Harness(server: server)).updates());
+
+          expect(
+            updates.map((update) => update.installable),
+            everyElement(isNull),
+          );
+          expect(updateAvailability(updates), UpdateAvailability.available);
+        },
+      );
 
       test('a task without a name is malformed', () async {
         final server = _Server(version)

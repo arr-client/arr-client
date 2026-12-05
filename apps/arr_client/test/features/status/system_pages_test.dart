@@ -276,6 +276,30 @@ void main() {
       await harness.stop(tester);
     });
 
+    testWidgets('a running build newer than the feed head is up to date', (
+      tester,
+    ) async {
+      final harness = await _start(
+        tester,
+        _updates,
+        seed: (harness) {
+          seedSystem(harness);
+          harness.server.updates = [
+            ServerUpdate(
+              version: '4.0.21.3100',
+              installed: false,
+              latest: true,
+              installable: false,
+            ),
+          ];
+        },
+      );
+
+      expect(find.text('Up to date'), findsOneWidget);
+      expect(find.text('Update available'), findsNothing);
+      await harness.stop(tester);
+    });
+
     testWidgets('says the state is not known when no version is the latest', (
       tester,
     ) async {
