@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
-import '../library/state_appearance.dart';
 import 'wanted_controller.dart';
 
 /// What names [item] among all others: an episode also by its series and
@@ -78,28 +77,36 @@ class WantedTile extends StatelessWidget {
     final title = Text(_title(strings, item));
     final subtitle = _Details(item: item, kind: kind);
     if (selected case final selected?) {
-      return CheckboxListTile(
-        controlAffinity: ListTileControlAffinity.leading,
-        value: selected,
-        onChanged: canSearch ? (_) => onToggle() : null,
-        title: title,
-        subtitle: subtitle,
+      return StateAccent(
+        state: item.state,
+        child: CheckboxListTile(
+          tileColor: StateAccent.tint(context, item.state),
+          controlAffinity: ListTileControlAffinity.leading,
+          value: selected,
+          onChanged: canSearch ? (_) => onToggle() : null,
+          title: title,
+          subtitle: subtitle,
+        ),
       );
     }
-    return ListTile(
-      title: title,
-      subtitle: subtitle,
-      onTap: onOpen,
-      onLongPress: canSearch ? onToggle : null,
-      trailing: canSearch
-          ? IconButton(
-              icon: const Icon(Icons.search),
-              tooltip: strings.wantedSearchItem(
-                wantedItemName(context, strings, item),
-              ),
-              onPressed: onSearch,
-            )
-          : null,
+    return StateAccent(
+      state: item.state,
+      child: ListTile(
+        tileColor: StateAccent.tint(context, item.state),
+        title: title,
+        subtitle: subtitle,
+        onTap: onOpen,
+        onLongPress: canSearch ? onToggle : null,
+        trailing: canSearch
+            ? IconButton(
+                icon: const Icon(Icons.search),
+                tooltip: strings.wantedSearchItem(
+                  wantedItemName(context, strings, item),
+                ),
+                onPressed: onSearch,
+              )
+            : null,
+      ),
     );
   }
 }
@@ -134,31 +141,14 @@ class _Details extends StatelessWidget {
       ],
       if (kind == WantedKind.cutoffUnmet) ?quality,
     ];
-    // What every item of the list is goes without saying.
-    final expected = switch (kind) {
-      WantedKind.missing => ItemState.missing,
-      WantedKind.cutoffUnmet => ItemState.downloaded,
-    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final line in lines) Text(line),
-        if (item.state != expected)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Icon(
-                  item.state.icon,
-                  // As large as the text beside it.
-                  size: MediaQuery.textScalerOf(context).scale(16),
-                ),
-              ),
-              const SizedBox(width: 4),
-              Expanded(child: Text(item.state.label(strings))),
-            ],
-          ),
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: ItemStateLine(item.state),
+        ),
       ],
     );
   }

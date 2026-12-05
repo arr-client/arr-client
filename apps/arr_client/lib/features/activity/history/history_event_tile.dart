@@ -111,11 +111,26 @@ class HistoryEventTile extends StatelessWidget {
       ),
       _ => null,
     };
+    // Imported is green, grabbed purple, failed red, ignored grey; the rest
+    // carry no state.
+    final state = switch (event.eventType) {
+      HistoryEventType.imported => ItemState.downloaded,
+      HistoryEventType.grabbed => ItemState.downloading,
+      HistoryEventType.failed => ItemState.missing,
+      HistoryEventType.ignored => ItemState.unmonitored,
+      _ => null,
+    };
+    final tone = state == null
+        ? null
+        : ItemStateColors.ofContext(context).of(state);
     final tile = MergeSemantics(
       child: ListTile(
-        contentPadding: EdgeInsets.zero,
+        contentPadding: tone == null
+            ? EdgeInsets.zero
+            : const EdgeInsetsDirectional.only(start: 12),
+        tileColor: tone?.container,
         titleAlignment: ListTileTitleAlignment.top,
-        leading: Icon(icon),
+        leading: Icon(icon, color: tone?.accent),
         title: Text(label),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,7 +149,10 @@ class HistoryEventTile extends StatelessWidget {
         ),
       ),
     );
-    if (!markable || event.eventType != HistoryEventType.grabbed) return tile;
+    final marked = state == null
+        ? tile
+        : StateAccent(state: state, child: tile);
+    if (!markable || event.eventType != HistoryEventType.grabbed) return marked;
 
     // What a screen reader says of the button, which is not read as a part of
     // the event.
@@ -146,7 +164,7 @@ class HistoryEventTile extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        tile,
+        marked,
         Align(
           alignment: AlignmentDirectional.centerEnd,
           child: TextButton(

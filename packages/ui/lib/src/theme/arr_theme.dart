@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'item_state_colors.dart';
+
 /// Colour the schemes are generated from when dynamic colour is not used.
 const Color _seedColor = Color(0xFF006A6A);
 
@@ -16,6 +18,7 @@ abstract final class ArrTheme {
     assert(dynamicScheme?.brightness != Brightness.dark);
     return ThemeData(
       colorScheme: dynamicScheme ?? ColorScheme.fromSeed(seedColor: _seedColor),
+      extensions: const [ItemStateColors.light],
     );
   }
 
@@ -32,6 +35,7 @@ abstract final class ArrTheme {
           brightness: Brightness.dark,
         );
     return ThemeData(
+      extensions: const [ItemStateColors.dark],
       colorScheme: trueBlack
           ? scheme.copyWith(
               surface: _black,

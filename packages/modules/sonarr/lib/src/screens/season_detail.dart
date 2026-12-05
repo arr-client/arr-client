@@ -134,38 +134,42 @@ class _EpisodeRow extends StatelessWidget {
     final code = episodeCode(strings, episode);
     // What the series is named by; the same as the code for any other.
     final numbering = episodeLabel(context, strings, episode);
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(
-        strings.numberedEpisode(
-          episode.episodeNumber,
-          episodeTitle(strings, episode),
+    return StateAccent(
+      state: episode.state,
+      child: ListTile(
+        contentPadding: const EdgeInsetsDirectional.only(start: 12, end: 16),
+        tileColor: StateAccent.tint(context, episode.state),
+        title: Text(
+          strings.numberedEpisode(
+            episode.episodeNumber,
+            episodeTitle(strings, episode),
+          ),
         ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (numbering != code) Text(numbering),
+            // A daily episode's day is in its numbering.
+            if (episode.airDateUtc case final aired?
+                when episode.seriesType != SeriesType.daily ||
+                    episode.airDay == null)
+              Text(formatDay(context, aired)),
+            ItemStateLine(episode.state),
+            if (!episode.monitored && episode.state != ItemState.unmonitored)
+              const MonitoredLine(monitored: false),
+            if (file != null)
+              Text(
+                [
+                  ?file.quality?.name,
+                  if (file.size > 0) formatBytes(context, file.size),
+                ].join(strings.separator),
+              ),
+          ],
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () =>
+            unawaited(context.push<void>(itemRoute(episode.ref).location)),
       ),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (numbering != code) Text(numbering),
-          // A daily episode's day is in its numbering.
-          if (episode.airDateUtc case final aired?
-              when episode.seriesType != SeriesType.daily ||
-                  episode.airDay == null)
-            Text(formatDay(context, aired)),
-          ItemStateLine(episode.state),
-          if (!episode.monitored && episode.state != ItemState.unmonitored)
-            const MonitoredLine(monitored: false),
-          if (file != null)
-            Text(
-              [
-                ?file.quality?.name,
-                if (file.size > 0) formatBytes(context, file.size),
-              ].join(strings.separator),
-            ),
-        ],
-      ),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: () =>
-          unawaited(context.push<void>(itemRoute(episode.ref).location)),
     );
   }
 }

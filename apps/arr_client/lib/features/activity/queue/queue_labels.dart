@@ -40,6 +40,24 @@ String queueStateLabel(AppLocalizations strings, QueueItem item) =>
       },
     };
 
+/// The item state whose colour a queue entry wears: downloading (purple), or
+/// needs attention where the entry is blocked, has failed or carries a warning.
+ItemState queueItemState(QueueItem item) {
+  final trouble =
+      item.severity != QueueSeverity.ok ||
+      const {
+        QueueStatus.warning,
+        QueueStatus.failed,
+        QueueStatus.downloadClientUnavailable,
+      }.contains(item.status) ||
+      const {
+        TrackedState.importBlocked,
+        TrackedState.failedPending,
+        TrackedState.failed,
+      }.contains(item.trackedState);
+  return trouble ? ItemState.needsAttention : ItemState.downloading;
+}
+
 /// The state of a download in the download client.
 String clientStateLabel(AppLocalizations strings, DownloadState state) =>
     switch (state) {

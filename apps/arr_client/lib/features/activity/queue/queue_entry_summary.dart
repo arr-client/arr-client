@@ -27,7 +27,8 @@ class QueueEntrySummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final (icon, color) = queueSeverityIcon(theme.colorScheme, item.severity);
+    final (icon, _) = queueSeverityIcon(theme.colorScheme, item.severity);
+    final color = queueItemState(item).tone(context).accent;
     final severity = queueSeverityLabel(strings, item.severity);
     final waiting = isWaitingRelease(item);
     final percent = queuePercent(context, item.progress);

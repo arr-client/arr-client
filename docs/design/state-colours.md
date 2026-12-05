@@ -1,0 +1,46 @@
+# Item state colours
+
+One source of truth: `ItemStateColors` (a `ThemeExtension` set by `ArrTheme`,
+`packages/ui/lib/src/theme/item_state_colors.dart`). Every surface asks
+`state.tone(context)` or wraps a row in `StateAccent`; none picks its own colour.
+
+The colour only helps. Every surface also shows the state's icon and word
+(`ItemStateLine`), and the row's semantics label says the word.
+
+The tones are fixed, not taken from the dynamic colour scheme, so that red,
+purple and green always mean missing, downloading and downloaded.
+
+Each state has a `container` (the tint behind a row or chip), an `onContainer`
+(text) and an `accent` (edge bar and icon). Ratios are WCAG contrast; the test
+`packages/ui/test/theme/item_state_colors_test.dart` requires onContainer, accent,
+and the theme's default text (`onSurface`, `onSurfaceVariant`) to reach 4.5:1 on
+the container, and the accent 3:1 on the page, in both themes.
+
+| State | Colour | Icon | Light container / on / accent | Dark container / on / accent | Ratios on / accent (light, dark) |
+|---|---|---|---|---|---|
+| Missing | red | `error_outline` | `#FFDAD6` / `#410002` / `#BA1A1A` | `#5C1A17` / `#FFDAD6` / `#FFB4AB` | 13.3 / 5.0, 10.1 / 7.7 |
+| Downloading | purple | `downloading` | `#EADDFF` / `#21005D` / `#6750A4` | `#3F2A6B` / `#EADDFF` / `#CFBCFF` | 13.3 / 5.0, 9.3 / 7.0 |
+| Downloaded | green | `check_circle` | `#C8EFCB` / `#00210B` / `#1B6B2A` | `#0F3D1A` / `#B7F2B8` / `#7FD98A` | 13.6 / 5.2, 9.6 / 7.2 |
+| Partly downloaded | amber | `incomplete_circle` | `#FFE2A6` / `#261A00` / `#7A5900` | `#4A3500` / `#FFDF9E` / `#F2BE4C` | 13.6 / 5.1, 9.1 / 6.8 |
+| Needs attention | orange | `warning_amber` | `#FFDCC2` / `#2E1500` / `#A23F00` | `#5A2A00` / `#FFDCC2` / `#FFB77C` | 13.3 / 5.0, 9.2 / 7.0 |
+| Unreleased | blue-grey | `schedule` | `#D6E4F5` / `#0F1D2A` / `#456179` | `#2A3744` / `#D3E4F8` / `#9FBAD6` | 13.2 / 5.0, 9.4 / 6.1 |
+| Unmonitored | grey | `bookmark_border` | `#E3E3E3` / `#1B1B1B` / `#5F6368` | `#3A3A3A` / `#E3E3E3` / `#A8ABAF` | 13.4 / 4.7, 8.9 / 4.9 |
+
+## Where it is used
+
+- Library list rows and grid cards: tinted background, bar along the start
+  edge, icon and word.
+- Detail headers (`ItemStateLine`): a chip in the state's colours.
+- Sonarr: season rows (state from the server's episode counts), episode rows.
+  An unaired episode is Unreleased (blue-grey), an unmonitored one grey.
+- Wanted list, calendar and Home upcoming rows, and imports: by the item's state
+  (imports are Downloaded).
+- Queue rows and Home active downloads: Downloading (purple), or Needs attention
+  (orange) where the entry is blocked, failed or carries a warning.
+- History events: imported green, grabbed purple, failed red, ignored grey;
+  renamed, deleted and other events carry no state colour.
+
+## Known gaps
+
+- Episode rows show no download progress: the library item carries no queue
+  progress. The queue rows show it.

@@ -4,6 +4,19 @@ import 'package:ui/ui.dart';
 
 import '../l10n/generated/sonarr_localizations.dart';
 
+/// The state a season is shown in, from the server's counts of its episodes.
+/// A season holds no queue information, so it is never downloading.
+ItemState seasonState(Season season) {
+  final wanted = season.episodeCount;
+  return ItemState.resolve(
+    downloading: false,
+    allWantedPresent: wanted > 0 && season.episodeFileCount >= wanted,
+    anyPresent: season.episodeFileCount > 0,
+    monitored: season.monitored,
+    released: wanted > 0,
+  );
+}
+
 /// How many of a season's wanted episodes the server has.
 class SeasonProgress extends StatelessWidget {
   /// Creates a [SeasonProgress].
@@ -35,6 +48,10 @@ class SeasonProgress extends StatelessWidget {
               ),
             ),
           ),
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: ItemStateLine(seasonState(season)),
+        ),
         if (!season.monitored) Text(UiLocalizations.of(context).notMonitored),
       ],
     );

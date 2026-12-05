@@ -295,13 +295,20 @@ class _SeasonRow extends StatelessWidget {
   final Season season;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    title: Text(seasonName(SonarrLocalizations.of(context), season.number)),
-    subtitle: SeasonProgress(season: season),
-    trailing: const Icon(Icons.chevron_right),
-    onTap: () => unawaited(
-      context.push<void>(seasonRoute(series, season.number).location),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final state = seasonState(season);
+    return StateAccent(
+      state: state,
+      child: ListTile(
+        contentPadding: const EdgeInsetsDirectional.only(start: 12, end: 16),
+        tileColor: StateAccent.tint(context, state),
+        title: Text(seasonName(SonarrLocalizations.of(context), season.number)),
+        subtitle: SeasonProgress(season: season),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => unawaited(
+          context.push<void>(seasonRoute(series, season.number).location),
+        ),
+      ),
+    );
+  }
 }

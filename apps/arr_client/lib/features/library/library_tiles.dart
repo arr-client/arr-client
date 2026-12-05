@@ -32,6 +32,7 @@ int _stateLines(BuildContext context) =>
 /// selects it while selecting.
 class _Tile extends StatelessWidget {
   const _Tile({
+    required this.state,
     required this.label,
     required this.onTap,
     required this.onLongPress,
@@ -39,6 +40,9 @@ class _Tile extends StatelessWidget {
     required this.current,
     required this.child,
   });
+
+  /// Colours the tile: a tint and a bar along its start edge.
+  final ItemState state;
 
   final List<String?> label;
   final VoidCallback? onTap;
@@ -65,18 +69,21 @@ class _Tile extends StatelessWidget {
       onTap: onTap,
       onLongPress: onLongPress,
       excludeSemantics: true,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: onTap,
-        onLongPress: onLongPress,
-        child: Ink(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            color: current
-                ? Theme.of(context).colorScheme.secondaryContainer
-                : null,
+      child: StateAccent(
+        state: state,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: onTap,
+          onLongPress: onLongPress,
+          child: Ink(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              color: current
+                  ? Theme.of(context).colorScheme.secondaryContainer
+                  : StateAccent.tint(context, state),
+            ),
+            child: Opacity(opacity: barred ? 0.4 : 1, child: child),
           ),
-          child: Opacity(opacity: barred ? 0.4 : 1, child: child),
         ),
       ),
     );
@@ -135,7 +142,7 @@ class _StateLine extends StatelessWidget {
         Icon(
           state.icon,
           size: _iconSize(context),
-          color: state.color(theme.colorScheme),
+          color: state.tone(context).accent,
         ),
         const SizedBox(width: 4),
         Expanded(
@@ -211,6 +218,7 @@ class LibraryGridTile extends StatelessWidget {
     final theme = Theme.of(context);
     final item = entry.item;
     return _Tile(
+      state: item.state,
       label: [
         item.title,
         if (item.year case final year?) '$year',
@@ -332,6 +340,7 @@ class LibraryListTile extends StatelessWidget {
       ?instanceName,
     ];
     return _Tile(
+      state: item.state,
       label: [
         item.title,
         ...details,
