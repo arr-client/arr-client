@@ -16,6 +16,7 @@ Open a Sonarr service from its tile on Home. Its page shows, from the top:
   downloaded).
 - **Missing episodes** opens the list of what Sonarr wants. **Downloading** opens the queue.
 - **Statistics** opens the statistics screen (below).
+- **Import existing series** adds the series that are already in folders on the server (below).
 - **Status** opens the status screen (below).
 
 Each part reads on its own: if one cannot be read it says so and offers **Retry**, and the others
@@ -78,6 +79,27 @@ server records about the files changes: the files on disk are not renamed, moved
 **Delete selected files** names the files and what follows (the episodes stay in the library and
 may be downloaded again) and asks you to confirm; it cannot be undone. If a request fails, the
 files stay in the list, marked "Last action failed", with the reason, and stay ticked.
+
+## Import existing series
+
+**Import existing series** on the page of a Sonarr lists the folders of a root folder that Sonarr
+has no series for. Only folders the server itself reports are listed; the app never browses the
+file system. Choose the root folder in **Options for every series you add**, with the monitoring,
+series type, season folders, quality profile and tags that every new series gets. **Search for
+missing episodes** is off here whatever you chose when adding one title.
+
+Each folder is looked up by its name and shows the best match with its poster and one state, always
+a word with an icon and a colour: **Matched** (the name is the title), **Check this match** (the
+best guess, not ticked until you tick it), **No match**, **Already in library**, **Could not look up**
+(with **Look up again**), then **Adding**, **Added** or **Not added** with the reason. **Change
+match** opens a search where you can type another name, or `tvdb:` and a number, and choose the
+series. Only ticked folders are added; **Select matched** and **Clear selection** change many at
+once. A series chosen for two folders is added once.
+
+**Add 3 series** asks first, names the count and the service, and says that nothing is moved,
+copied or renamed: each series is added pointing at the folder it was found in. The result of each
+folder is listed; **Retry** adds again only those that were not added. The app does not change the
+path of a series that is already in the library.
 
 ## Statistics
 

@@ -296,7 +296,13 @@ final allowList = AllowList([
   AllowedRequest.write(
     HttpMethod.post,
     'api/v3/series',
-    body: const BodyRule.jsonObject({}),
+    body: const BodyRule.jsonObject({
+      'tvdbId': _nonEmpty,
+      'rootFolderPath': _nonEmpty,
+      'qualityProfileId': _nonEmpty,
+      'addOptions': _nonEmpty,
+      'path': _any,
+    }),
   ),
   AllowedRequest.write(
     HttpMethod.put,

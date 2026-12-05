@@ -120,6 +120,8 @@ class FakeSonarr implements ServiceHttpClient {
 
   static const addedId = 42;
 
+  final addedPaths = <String>{};
+
   Result<ServiceResponse, HttpError>? addAnswer;
 
   final requests = <ServiceRequest>[];
@@ -192,12 +194,25 @@ class FakeSonarr implements ServiceHttpClient {
         },
       ]);
     }
+    final folder = sent['path'];
+    if (folder is String && addedPaths.contains(folder)) {
+      return refuse(records('series_add_path_taken'));
+    }
     final added = {
       ...record('series_add'),
       'tvdbId': sent['tvdbId'],
       'title': sent['title'],
       'id': addedId,
+      'path': ?folder,
     };
+    if (folder is String) {
+      addedPaths.add(folder);
+      for (final root in rootFolders) {
+        (root['unmappedFolders'] as List<Object?>?)?.removeWhere(
+          (f) => f is Map<String, Object?> && f['path'] == folder,
+        );
+      }
+    }
     series.add(added);
     return _answer(201, jsonEncode(added), write: true);
   }
@@ -251,7 +266,15 @@ class FakeSonarr implements ServiceHttpClient {
               : match[2];
           return _json(lookupResults.where((r) => r[field] == wanted).toList());
         }
-        return _json(term == searchTerm ? lookupResults : const <Object>[]);
+        if (term == searchTerm) return _json(lookupResults);
+        final name = term
+            .replaceAll(RegExp(r'\s*\(\d{4}\)$'), '')
+            .toLowerCase();
+        return _json(
+          lookupResults
+              .where((r) => '${r['title']}'.toLowerCase() == name)
+              .toList(),
+        );
       case 'episode':
         final all = episodes.values.expand((list) => list);
         if (numbers('episodeIds') case final ids?) {
