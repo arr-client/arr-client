@@ -222,11 +222,12 @@ void main() {
                           height: LibraryListTile.height(
                             context,
                             showsNews: true,
+                            showsFact: true,
                           ),
                           child: LibraryListTile(
                             entry: entry,
                             artwork: artwork,
-                            fact: 'Next airing 12/8/2026',
+                            fact: 'Dec 8, 2026',
                             news: news,
                             onTap: () {},
                           ),
@@ -247,7 +248,7 @@ void main() {
                               entry: entry,
                               artwork: artwork,
                               width: tile,
-                              fact: 'Next airing 12/8/2026',
+                              fact: 'Dec 8, 2026',
                               showsFact: true,
                               news: news,
                               onTap: () {},

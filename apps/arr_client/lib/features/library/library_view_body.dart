@@ -387,11 +387,12 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     final options = {
       for (final source in state.shown) source.id: namesOf(source.options),
     };
-    String? fact(LibraryEntry entry) => factText(
-      context,
-      field,
-      factOf(entry, field, options[entry.instanceId] ?? const LibraryNames()),
-    );
+    LibraryFact? factFor(LibraryEntry entry) =>
+        factOf(entry, field, options[entry.instanceId] ?? const LibraryNames());
+    String? fact(LibraryEntry entry) =>
+        factText(context, field, factFor(entry));
+    String? factLabel(LibraryEntry entry) =>
+        factText(context, field, factFor(entry), spoken: true);
     final showsFact =
         field != LibrarySortField.title && field != LibrarySortField.year;
     if (view.layout == LibraryLayout.list) {
@@ -399,6 +400,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
         itemExtent: LibraryListTile.height(
           context,
           showsNews: widget.kind == MediaKind.series,
+          showsFact: showsFact && state.ordering != null,
         ),
         itemCount: entries.length,
         itemBuilder: (context, index) {
@@ -409,6 +411,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
             artwork: artwork[entry.instanceId]!,
             news: newsOf(entry),
             fact: fact(entry),
+            factLabel: factLabel(entry),
             instanceName: showsInstance ? names[entry.instanceId] : null,
             onTap: tap(entry),
             onLongPress: longPress(entry),
@@ -455,6 +458,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                 width: width,
                 news: newsOf(entry),
                 fact: fact(entry),
+                factLabel: factLabel(entry),
                 showsFact: showsFact,
                 instanceName: showsInstance ? names[entry.instanceId] : null,
                 onTap: tap(entry),

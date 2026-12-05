@@ -27,6 +27,14 @@ final class LibraryFilters {
 
   final String? quick;
 
+  LibraryFilters withoutQuick() => LibraryFilters(
+    text: text,
+    states: states,
+    monitored: monitored,
+    qualityProfiles: qualityProfiles,
+    tags: tags,
+  );
+
   LibraryFilters withoutUnresolved(Map<String, List<ServerOption>> options) {
     Set<InstanceOptionId> resolved(
       Set<InstanceOptionId> ids,

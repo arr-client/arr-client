@@ -93,7 +93,7 @@ Series readSeries(JsonObject record, ItemRef ref, ItemState state) {
       imdb: SeriesIds.imdbOf(record['imdbId']),
     ),
     alternateTitles: _alternateTitles(record['alternateTitles']),
-    seasonCount: optionalPositive(statistics, 'seasonCount'),
+    seasonCount: optionalNumber(statistics, 'seasonCount')?.toInt(),
     episodeCount: optionalNumber(statistics, 'episodeCount')?.toInt() ?? 0,
     totalEpisodeCount:
         optionalNumber(statistics, 'totalEpisodeCount')?.toInt() ?? 0,

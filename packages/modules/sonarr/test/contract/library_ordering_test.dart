@@ -308,6 +308,29 @@ void main() {
     });
   }
 
+  test('a season count of zero is a number, a missing one is not', () async {
+    final harness = Harness();
+    final ordering = harness.library as LibraryOrdering;
+    harness.server.series[0]['statistics'] = {
+      ...harness.server.series[0]['statistics']! as Map<String, Object?>,
+      'seasonCount': 0,
+    };
+    (harness.server.series[1]['statistics']! as Map<String, Object?>).remove(
+      'seasonCount',
+    );
+
+    final items = await ok(harness.library.list());
+    final first = items.firstWhere((item) => item.ref.remoteId == 1);
+    final second = items.firstWhere((item) => item.ref.remoteId == 2);
+
+    expect(
+      (ordering.fact('seasons', first, const LibraryNames())! as CountFact)
+          .count,
+      0,
+    );
+    expect(ordering.fact('seasons', second, const LibraryNames()), isNull);
+  });
+
   test('the three recorded versions differ in who is still airing', () async {
     final airing = <String, Set<int>>{};
     for (final version in _versions) {

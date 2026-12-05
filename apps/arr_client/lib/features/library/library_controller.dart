@@ -360,10 +360,18 @@ class LibraryController extends Notifier<LibraryState> {
   void _dropUnresolved() {
     final filters = _view?.filters;
     if (filters == null) return;
-    final resolved = filters.withoutUnresolved({
+    var resolved = filters.withoutUnresolved({
       for (final MapEntry(key: id, value: instance) in _sources.entries)
         if (instance.optionsAnswered) id: ?instance.source.options,
     });
+    final quick = resolved.quick;
+    if (quick != null && _sources.isNotEmpty) {
+      final offered = {
+        for (final instance in _sources.values)
+          ...?instance.source.ordering?.quickFilters,
+      };
+      if (!offered.contains(quick)) resolved = resolved.withoutQuick();
+    }
     if (resolved != filters) setFilters(resolved);
   }
 

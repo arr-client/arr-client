@@ -31,8 +31,9 @@ extension LibrarySortLabel on LibrarySortField {
 String? factText(
   BuildContext context,
   LibrarySortField field,
-  LibraryFact? fact,
-) {
+  LibraryFact? fact, {
+  bool spoken = false,
+}) {
   final strings = AppLocalizations.of(context);
   String short(DateTime at) =>
       MaterialLocalizations.of(context).formatShortDate(at.toLocal());
@@ -53,26 +54,30 @@ String? factText(
   return switch ((field, fact)) {
     (LibrarySortField.title || LibrarySortField.year, _) => null,
     (LibrarySortField.nextAiring, DateFact(:final date)) =>
-      strings.libraryFactNextAiring(short(date)),
+      spoken ? strings.libraryFactNextAiring(short(date)) : short(date),
     (LibrarySortField.previousAiring, DateFact(:final date)) =>
-      strings.libraryFactPreviousAiring(short(date)),
-    (LibrarySortField.added, DateFact(:final date)) => strings.libraryFactAdded(
-      short(date),
-    ),
+      spoken ? strings.libraryFactPreviousAiring(short(date)) : short(date),
+    (LibrarySortField.added, DateFact(:final date)) =>
+      spoken ? strings.libraryFactAdded(short(date)) : short(date),
     (_, TextFact(:final text)) => text,
     (LibrarySortField.seasons, CountFact(:final count)) =>
       strings.libraryFactSeasons(count),
     (LibrarySortField.episodeCount, CountFact(:final count)) =>
       strings.libraryFactEpisodes(count),
     (LibrarySortField.latestSeason, CountFact(:final count)) =>
-      strings.libraryFactLatestSeason(count),
+      spoken
+          ? strings.libraryFactLatestSeason(count)
+          : strings.libraryFactSeasonShort(count),
     (_, ProgressFact(:final percent, :final files, :final episodes)) =>
-      strings.libraryFactProgress(percent, files, episodes),
+      spoken
+          ? strings.libraryFactProgress(percent, files, episodes)
+          : strings.libraryFactProgressShort(percent, files, episodes),
     (_, BytesFact(:final bytes)) =>
-      bytes > 0 ? formatBytes(context, bytes) : strings.libraryFactNoFiles,
-    (_, RatingFact(:final value)) => strings.libraryFactRating(
-      value.toStringAsFixed(1),
-    ),
+      bytes > 0 ? formatBytes(context, bytes) : null,
+    (_, RatingFact(:final value)) =>
+      spoken
+          ? strings.libraryFactRating(value.toStringAsFixed(1))
+          : value.toStringAsFixed(1),
     (_, StatusFact(:final monitored, :final continuing)) => [
       monitored ? strings.libraryFactMonitored : strings.libraryFactUnmonitored,
       if (continuing) strings.libraryFactContinuing,

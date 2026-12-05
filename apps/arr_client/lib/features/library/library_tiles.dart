@@ -19,6 +19,12 @@ double _line(BuildContext context, TextStyle style) =>
 double _iconSize(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(14);
 
+int _factLines(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(14) > 14 * 1.3 ? 3 : 2;
+
+int _detailLines(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(14) > 14 * 1.3 ? 4 : 2;
+
 int _stateLines(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(14) > 14 * 1.3 ? 2 : 1;
 
@@ -162,6 +168,7 @@ class LibraryGridTile extends StatelessWidget {
     required this.artwork,
     required this.width,
     required this.fact,
+    this.factLabel,
     required this.onTap,
     this.onLongPress,
     this.selected,
@@ -181,6 +188,8 @@ class LibraryGridTile extends StatelessWidget {
   final bool showsFact;
 
   final String? fact;
+
+  final String? factLabel;
 
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
@@ -216,7 +225,9 @@ class LibraryGridTile extends StatelessWidget {
           _stateLines(context) * _line(context, text.bodySmall!),
           _iconSize(context),
         ) +
-        (showsFact ? _line(context, text.bodySmall!) : 0) +
+        (showsFact
+            ? _factLines(context) * _line(context, text.bodySmall!)
+            : 0) +
         (showsInstance ? _line(context, text.labelSmall!) : 0);
   }
 
@@ -232,7 +243,7 @@ class LibraryGridTile extends StatelessWidget {
         _stateWord(context, item.state, news),
         if (news case SeriesNews(hasNew: true, :final newCount))
           NewMarker.spoken(UiLocalizations.of(context), newCount),
-        fact,
+        factLabel ?? fact,
         instanceName,
       ],
       onTap: onTap,
@@ -282,7 +293,7 @@ class LibraryGridTile extends StatelessWidget {
                 if (fact case final fact?)
                   Text(
                     fact,
-                    maxLines: 1,
+                    maxLines: _factLines(context),
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
@@ -311,6 +322,7 @@ class LibraryListTile extends StatelessWidget {
     required this.entry,
     required this.artwork,
     required this.fact,
+    this.factLabel,
     required this.onTap,
     this.onLongPress,
     this.selected,
@@ -325,6 +337,8 @@ class LibraryListTile extends StatelessWidget {
 
   final String? fact;
 
+  final String? factLabel;
+
   final SeriesNews? news;
 
   final VoidCallback? onTap;
@@ -337,11 +351,16 @@ class LibraryListTile extends StatelessWidget {
 
   static const _posterWidth = 56.0;
 
-  static double height(BuildContext context, {bool showsNews = false}) {
+  static double height(
+    BuildContext context, {
+    bool showsNews = false,
+    bool showsFact = false,
+  }) {
     final text = Theme.of(context).textTheme;
     final lines =
         2 * _line(context, text.bodyLarge!) +
-        _line(context, text.bodySmall!) +
+        (showsFact ? _detailLines(context) : 1) *
+            _line(context, text.bodySmall!) +
         math.max(_line(context, text.bodySmall!), _iconSize(context)) +
         (showsNews ? _markerHeight(context) : 0);
     return math.max(lines, _posterWidth * 1.5) + 16;
@@ -360,7 +379,9 @@ class LibraryListTile extends StatelessWidget {
       state: item.state,
       label: [
         item.title,
-        ...details,
+        if (item.year case final year?) _year(context, year),
+        ?factLabel ?? fact,
+        ?instanceName,
         _stateWord(context, item.state, news),
         if (news case SeriesNews(hasNew: true, :final newCount))
           NewMarker.spoken(UiLocalizations.of(context), newCount),
@@ -409,7 +430,7 @@ class LibraryListTile extends StatelessWidget {
                     if (details.isNotEmpty)
                       Text(
                         details.join(' · '),
-                        maxLines: 1,
+                        maxLines: fact != null ? _detailLines(context) : 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
