@@ -1,0 +1,15 @@
+[
+  {
+    "propertyName": "Path",
+    "errorMessage": "redacted-1",
+    "attemptedValue": "/redacted/300/redacted-1 (2006)",
+    "severity": "error",
+    "errorCode": "SeriesPathValidator",
+    "formattedMessageArguments": [],
+    "formattedMessagePlaceholderValues": {
+      "path": "/redacted/300/redacted-1 (2006)",
+      "propertyName": "Path",
+      "propertyValue": "/redacted/300/redacted-1 (2006)"
+    }
+  }
+]

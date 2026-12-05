@@ -8,9 +8,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/navigation/destinations.dart';
 import '../../../app/navigation/locations.dart';
+import '../../../app/providers.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import '../../activity/queue/queue_controller.dart';
 import '../../activity/queue/queue_watch.dart';
+import '../../import_existing/import_controller.dart';
 
 class LinksBlock extends StatelessWidget {
   const LinksBlock({required this.instanceId, super.key});
@@ -32,6 +34,9 @@ class _Links extends ConsumerWidget {
     final margin =
         ListTileTheme.of(context).contentPadding ??
         const EdgeInsets.symmetric(horizontal: 16);
+    final canImport = ref.watch(
+      scopeProvider.select((scope) => importTarget(scope, instanceId) != null),
+    );
     final count = ref.watch(
       queueProvider.select(
         (state) => state.queue(instanceId)?.items?.length ?? 0,
@@ -73,6 +78,15 @@ class _Links extends ConsumerWidget {
                 context.push<void>(instanceStatusLocation(instanceId)),
               ),
             ),
+            if (canImport)
+              FilledButton.tonalIcon(
+                style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+                icon: const Icon(Icons.playlist_add_outlined),
+                label: Text(strings.seriesImportLink),
+                onPressed: () => unawaited(
+                  context.push<void>(instanceImportLocation(instanceId)),
+                ),
+              ),
           ],
         ),
       ),

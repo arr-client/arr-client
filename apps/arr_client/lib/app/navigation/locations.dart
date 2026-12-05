@@ -95,6 +95,11 @@ const instanceStatusPath = '/services/:instanceId/status';
 String instanceStatusLocation(String instanceId) =>
     Uri(path: '/services/$instanceId/status').toString();
 
+const instanceImportPath = '/services/:instanceId/import';
+
+String instanceImportLocation(String instanceId) =>
+    Uri(path: '/services/$instanceId/import').toString();
+
 String addServiceFormLocation(String serviceType) =>
     '$addInstanceLocation/$serviceType';
 

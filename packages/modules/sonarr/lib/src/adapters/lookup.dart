@@ -7,7 +7,7 @@ import '../models/json_fields.dart';
 import '../models/media_record.dart';
 import 'monitor_options.dart';
 
-final class SonarrLookupAdapter implements LookupProvider {
+final class SonarrLookupAdapter implements ExistingImport {
   SonarrLookupAdapter(this._api);
 
   final SonarrApi _api;
@@ -93,10 +93,96 @@ final class SonarrLookupAdapter implements LookupProvider {
       case Err(:final error):
         return Err(error);
     }
+    return _post(record, rootFolder, choices);
+  }
 
+  @override
+  ServiceResult<List<ImportRoot>> importRoots() async =>
+      switch (await _api.rootFolders()) {
+        Err(:final error) => Err(error),
+        Ok(:final value) => _roots(value),
+      };
+
+  @override
+  ServiceResult<ItemRef> addExisting(
+    AddCandidate candidate,
+    AddChoices choices,
+    UnmappedFolder folder,
+  ) {
+    _requireSeries(candidate.kind);
+    return _addExisting(candidate, choices, folder);
+  }
+
+  ServiceResult<ItemRef> _addExisting(
+    AddCandidate candidate,
+    AddChoices choices,
+    UnmappedFolder folder,
+  ) async {
+    final List<ImportRoot> roots;
+    switch (await importRoots()) {
+      case Ok(:final value):
+        roots = value;
+      case Err(:final error):
+        return Err(error);
+    }
+    final root = roots.where((r) => r.id == choices.rootFolderId).firstOrNull;
+    if (root == null) return const Err(Validation([]));
+    if (!root.folders.any((f) => f.path == folder.path)) {
+      return const Err(Conflict());
+    }
+    final JsonObject record;
+    switch (await _record(candidate)) {
+      case Ok(:final value):
+        record = value;
+      case Err(:final error):
+        return Err(error);
+    }
+    if (optionalPositive(record, 'id') != null) return const Err(Conflict());
+    return _post(record, root.path, choices, path: folder.path);
+  }
+
+  Result<List<ImportRoot>, ServiceFailure> _roots(List<JsonObject> records) {
+    try {
+      return Ok([
+        for (final record in records)
+          ImportRoot(
+            id: requireInt(record, 'id'),
+            path: requireText(record, 'path'),
+            accessible: record['accessible'] != false,
+            freeSpace: switch (record['freeSpace']) {
+              final int value when value >= 0 => value,
+              _ => null,
+            },
+            folders: switch (record['unmappedFolders']) {
+              final List<Object?> list => [
+                for (final folder in list)
+                  if (folder is Map<String, Object?>) _folder(folder),
+              ],
+              _ => const [],
+            },
+          ),
+      ]);
+    } on FormatException {
+      return const Err(MalformedResponse());
+    }
+  }
+
+  UnmappedFolder _folder(JsonObject record) => UnmappedFolder(
+    name: requireText(record, 'name'),
+    path: requireText(record, 'path'),
+    relativePath: optionalText(record, 'relativePath') ?? '',
+  );
+
+  ServiceResult<ItemRef> _post(
+    JsonObject record,
+    String rootFolder,
+    AddChoices choices, {
+    String? path,
+  }) async {
     final series = <String, Object?>{
       ...record,
       'rootFolderPath': rootFolder,
+      'path': ?path,
       'qualityProfileId': choices.qualityProfileId,
       if (choices.seriesType case final type? when type != SeriesType.unknown)
         'seriesType': type.name,

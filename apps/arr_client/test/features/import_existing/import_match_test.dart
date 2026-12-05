@@ -1,0 +1,91 @@
+library;
+
+import 'package:arr_client/features/import_existing/import_match.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support.dart';
+
+void main() {
+  group('folder names', () {
+    test('keep the title and take a trailing year', () {
+      expect(folderTitle('Andor (2022)'), (title: 'Andor', year: 2022));
+      expect(folderTitle('Andor [2022]'), (title: 'Andor', year: 2022));
+      expect(folderTitle('Andor.2022'), (title: 'Andor', year: 2022));
+      expect(folderTitle('Andor'), (title: 'Andor', year: null));
+      expect(folderTitle('  Andor  '), (title: 'Andor', year: null));
+    });
+
+    test('are not only a year', () {
+      expect(folderTitle('1923'), (title: '1923', year: null));
+      expect(folderTitle('2012 (2009)'), (title: '2012', year: 2009));
+    });
+
+    test('compare without case, punctuation or underscores', () {
+      expect(normalisedName('Doctor_Who'), 'doctor who');
+      expect(
+        normalisedName("Marvel's  Agents: of S.H.I.E.L.D."),
+        'marvel s agents of s h i e l d',
+      );
+    });
+  });
+
+  group('the best match', () {
+    test('is nothing when the lookup found nothing', () {
+      expect(bestMatch('Andor', const []), (best: null, kind: null));
+    });
+
+    test('is the one with the folder name, even when it is not first', () {
+      final candidates = [
+        series('Severance Rebooted', tvdbId: 2),
+        series('Severance', tvdbId: 3),
+      ];
+
+      final found = bestMatch('Severance', candidates);
+
+      expect(found.best, candidates[1]);
+      expect(found.kind, MatchKind.exact);
+    });
+
+    test(
+      'keeps the year of the folder apart from a series of the same name',
+      () {
+        final candidates = [
+          series('Doctor Who', tvdbId: 1, year: 1963),
+          series('Doctor Who', tvdbId: 2, year: 2005),
+        ];
+
+        expect(bestMatch('Doctor Who (2005)', candidates).best, candidates[1]);
+        expect(bestMatch('Doctor Who', candidates).best, candidates[0]);
+      },
+    );
+
+    test('takes a title that contains its own year', () {
+      final candidates = [
+        series('Doctor Who (2023)', tvdbId: 1, year: 2024),
+        series('Doctor Who', tvdbId: 2, year: 1963),
+      ];
+
+      final found = bestMatch('Doctor Who (2023)', candidates);
+
+      expect(found.best, candidates[0]);
+      expect(found.kind, MatchKind.exact);
+    });
+
+    test('is the first result, as a guess, when no name is the same', () {
+      final candidates = [
+        series('The Looney Tunes Show', tvdbId: 1),
+        series('The Secret Show', tvdbId: 2),
+      ];
+
+      final found = bestMatch('Nonexistent Show', candidates);
+
+      expect(found.best, candidates.first);
+      expect(found.kind, MatchKind.guess);
+    });
+
+    test('knows a series the library holds', () {
+      expect(inLibrary(series('A', tvdbId: 1, held: true)), isTrue);
+      expect(inLibrary(series('A', tvdbId: 1)), isFalse);
+    });
+  });
+}

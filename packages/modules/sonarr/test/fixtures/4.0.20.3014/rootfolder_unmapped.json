@@ -1,0 +1,25 @@
+[
+  {
+    "path": "/redacted/300",
+    "accessible": true,
+    "freeSpace": 30020403200,
+    "unmappedFolders": [
+      {
+        "name": "redacted-1 (2006)",
+        "path": "/redacted/300/redacted-1 (2006)",
+        "relativePath": "redacted-1 (2006)"
+      },
+      {
+        "name": "redacted-16",
+        "path": "/redacted/300/redacted-16",
+        "relativePath": "redacted-16"
+      },
+      {
+        "name": "redacted-none",
+        "path": "/redacted/300/redacted-none",
+        "relativePath": "redacted-none"
+      }
+    ],
+    "id": 1
+  }
+]
