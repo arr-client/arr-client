@@ -1,5 +1,3 @@
-/// What an import would do, before anything changes (spec story 13,
-/// scenario 2).
 library;
 
 import 'package:core/core.dart';
@@ -11,8 +9,6 @@ import '../../onboarding/certificate/certificate_widgets.dart';
 import 'trust_change.dart';
 import 'trust_warnings.dart';
 
-/// The preview of [file]: certificate trust first, then settings, then each
-/// profile with its services.
 class ImportPreviewView extends StatelessWidget {
   const ImportPreviewView({
     required this.file,
@@ -24,7 +20,6 @@ class ImportPreviewView extends StatelessWidget {
   final SetupFile file;
   final ImportPreview preview;
 
-  /// The names of the profiles saved now, by id.
   final Map<String, String> localProfiles;
 
   @override

@@ -1,27 +1,3 @@
-// What the overview tests share, on top of support.dart.
-//
-// Fixtures (`overview_*.json`): recorded on 2026-11-26 from a throwaway Radarr
-// 7.0.3.10918 and Sonarr 4.0.20.3014 in the dev stack's images, run with
-// TZ=Pacific/Auckland, and passed through tool/sanitize_fixture.dart. A few
-// public titles were added and small made-up files imported by hand, one of them
-// upgraded. The free and total bytes of diskspace were then replaced by made-up
-// numbers, as the recorded ones were those of the recording machine. What a
-// test needs beyond the recordings it changes.
-//
-// Seen on those servers, and why the tests ask what they ask:
-// - `history/since` compares its `date` as text with stored times that have
-//   fractions of a second, while it answers with whole seconds: an event in the
-//   same second as a `date` without a fraction is left out. So the app asks from
-//   before the time it wants and drops what is too early itself.
-// - Radarr reads a `date` with an offset wrongly; with `Z` both services agree.
-// - Paged `history` takes `eventType` as a number only: 3 is the import from a
-//   download folder on both.
-// - `calendar` answers with a movie when any of its three dates is in the range,
-//   and its movie dates are days written as midnight UTC.
-//
-// The mappers below stand in for those of the modules, which have their own
-// tests; they read no more than these tests need.
-
 import 'package:core/core.dart';
 import 'package:core/testing/allow_list.dart';
 import 'package:servarr/servarr.dart';
@@ -38,8 +14,6 @@ const _paging = {
   'sortDirection': _any,
 };
 
-/// The requests of the overview reads. `servarr` may not import a module, so
-/// this repeats, no wider, entries of the Radarr and Sonarr allow-lists.
 AllowList _allowList(Service service) {
   final includes = {for (final name in service.historyQuery.keys) name: _flag};
   final series = {if (service == sonarr) 'includeSeries': _flag};
@@ -73,7 +47,6 @@ AllowList _allowList(Service service) {
 }
 
 extension OverviewService on Service {
-  /// What the module asks for so that history records name their item.
   Map<String, List<String>> get historyQuery => this == radarr
       ? const {
           'includeMovie': ['true'],
@@ -83,7 +56,6 @@ extension OverviewService on Service {
           'includeEpisode': ['true'],
         };
 
-  /// The same for calendar and wanted records.
   Map<String, List<String>> get itemQuery => this == radarr
       ? const {}
       : const {
@@ -97,7 +69,6 @@ extension OverviewService on Service {
     refs: refs,
   );
 
-  /// [startOfDay] stands for the device's time zone; null keeps the default.
   ServarrCalendar calendar(
     FakeServer server, {
     List<CalendarEvent> Function(JsonObject record)? events,
@@ -130,20 +101,17 @@ extension OverviewService on Service {
     query: itemQuery,
   );
 
-  /// The title of an imported item.
   String importTitle(JsonObject record) => this == radarr
       ? _field(record, 'movie', 'title')
       : '${_field(record, 'series', 'title')} - '
             '${_field(record, 'episode', 'title')}';
 
-  /// What an import record is about.
   ItemRef itemOf(int remoteId) => ItemRef(
     instanceId: instanceId,
     kind: this == radarr ? MediaKind.movie : MediaKind.episode,
     remoteId: remoteId,
   );
 
-  /// The recorded import record [id] of `history/since`, to change and serve.
   JsonObject import(int id, {required DateTime date, int? item, int? newId}) {
     final record = list('overview_history_since')
         .singleWhere((record) => record['id'] == id);

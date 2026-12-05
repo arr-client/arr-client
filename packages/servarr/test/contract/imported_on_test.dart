@@ -1,26 +1,14 @@
-// "Downloaded today": `CalendarProvider.importedOn(day)` over
-// `GET history/since` (spec story 6 scenario 5, FR-026).
-//
-// The day is the year, month and day of `day`, in the device's zone: from its
-// local midnight up to the next one, which is 23 or 25 hours on when the clocks
-// change. `startOfDay` gives the first instant of a day and is
-// `DateTime(year, month, day)` unless a test puts another zone in its place; it
-// may be asked for day 32 and the like, as `DateTime` may. Only imports are
-// listed, each item once with its latest import of that day, newest first.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'overview_support.dart';
 import 'support.dart';
 
-/// Answers as `history/since` does: oldest first, whatever the `date`.
 FakeServer _server(List<Object?> records) =>
     FakeServer.paths({'history/since': records});
 
 const _second = Duration(seconds: 1);
 
-/// A zone known by the instants its days begin at, in UTC.
 DateTime Function(int, int, int) _zone(
   Map<(int, int, int), DateTime> midnights,
 ) => (year, month, day) {
@@ -29,7 +17,6 @@ DateTime Function(int, int, int) _zone(
       (throw StateError('No midnight given for $date'));
 };
 
-/// A day in a zone: the day asked for, when it begins and when the next does.
 class _Day {
   const _Day(this.name, this.day, this.start, this.end);
 
@@ -92,7 +79,6 @@ final _days = [
   ),
 ];
 
-/// The day of the recorded imports, as UTC has it.
 final _recordedDay = DateTime(2026, 11, 26);
 
 final _utc = _zone({
@@ -114,8 +100,6 @@ Future<List<ImportedItem>> _importedOn(
 
 void main() {
   for (final service in services) {
-    // The recorded items: movies 1 and 4, episodes 34 and 35. The first was
-    // imported twice, the second import an upgrade.
     final first = service == radarr ? 1 : 34;
     final other = service == radarr ? 4 : 35;
 
@@ -151,7 +135,6 @@ void main() {
           );
 
           final asked = server.requests.single.query['date']!.single;
-          // Radarr misreads an offset.
           expect(asked, endsWith('Z'));
           final since = DateTime.parse(asked);
           expect(since.isAfter(day.start.subtract(_second)), isFalse);
@@ -220,7 +203,6 @@ void main() {
         expect(imported.single.itemRef, service.itemOf(7));
       });
 
-      // Holds in whatever zone the test runs.
       test('uses the local midnights of the device by default', () async {
         final start = DateTime(2026, 11, 26);
         final end = DateTime(2026, 11, 27);
@@ -273,7 +255,6 @@ void main() {
                   ],
           );
           expect(imported.every((item) => item.importedAt.isUtc), isTrue);
-          // The upgrade's quality, not the first one's.
           expect(
             imported.map((item) => (item.quality?.id, item.quality?.name)),
             [(15, 'WEBRip-1080p'), (7, 'Bluray-1080p')],
@@ -297,7 +278,6 @@ void main() {
         expect(imported.first.quality?.name, 'WEBRip-1080p');
       });
 
-      // The server answers with whole seconds; the id orders those of one.
       for (final reversed in [false, true]) {
         final order = reversed ? 'newest' : 'oldest';
         test('takes the later of two in one second, $order first', () async {
@@ -320,7 +300,6 @@ void main() {
         final noon = DateTime.utc(2026, 11, 26, 12);
         final records = [
           service.import(1, date: noon, newId: 1, item: 9),
-          // The same item upgraded the next day.
           service.import(4, date: noon.add(const Duration(days: 1)), item: 9),
         ];
 

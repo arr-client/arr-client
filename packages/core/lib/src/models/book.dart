@@ -1,8 +1,6 @@
 part of 'library_item.dart';
 
-/// A book.
 final class Book extends LibraryItem {
-  /// Creates a [Book].
   const Book({
     required super.ref,
     required super.title,
@@ -24,12 +22,9 @@ final class Book extends LibraryItem {
     this.files = const [],
   });
 
-  /// The book series it is part of.
   final String? seriesTitle;
 
-  /// Known editions.
   final List<Edition> editions;
 
-  /// Files on the server.
   final List<MediaFile> files;
 }

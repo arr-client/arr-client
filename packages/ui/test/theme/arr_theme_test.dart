@@ -4,7 +4,6 @@ import 'package:ui/ui.dart';
 
 const black = Color(0xFF000000);
 
-/// WCAG contrast ratio of two opaque colours.
 double contrast(Color a, Color b) {
   final first = a.computeLuminance() + 0.05;
   final second = b.computeLuminance() + 0.05;
@@ -64,7 +63,6 @@ void main() {
     });
 
     test('keeps dark cards visible when surface is as light as them', () {
-      // The shape dynamic_color builds: surface from an older, lighter tone.
       final scheme = dark.copyWith(surface: dark.surfaceContainerLow);
 
       final colors = ArrTheme.dark(dynamicScheme: scheme).colorScheme;

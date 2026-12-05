@@ -1,4 +1,3 @@
-/// Clearing the cached data (spec story 2, scenario 8; FR-061).
 library;
 
 import 'dart:io';
@@ -19,7 +18,6 @@ final _films = FakeModule(
   library: (context) => _library,
 );
 
-/// A directory of the test's own, as clearing deletes what is in it.
 Directory _cacheDirectory() {
   final directory = Directory.systemTemp.createTempSync('clear_cache_test_');
   addTearDown(() => directory.deleteSync(recursive: true));
@@ -44,7 +42,6 @@ Future<TestApp> _start(
 }
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
-  // An entry far down Settings is not built until scrolled to.
   if (finder.evaluate().isEmpty) {
     await tester.scrollUntilVisible(
       finder,
@@ -65,8 +62,6 @@ Future<void> _openSettings(WidgetTester tester) async {
 
 final _entry = find.widgetWithText(ListTile, 'Clear cached data');
 
-/// Presses the confirm button and waits for [message]. The files are deleted
-/// on the real clock, and until then a progress indicator never settles.
 Future<void> _confirm(WidgetTester tester, String message) async {
   await tester.tap(find.widgetWithText(FilledButton, 'Clear cached data'));
   await settle(tester, until: () => find.text(message).evaluate().isNotEmpty);
@@ -74,7 +69,6 @@ Future<void> _confirm(WidgetTester tester, String message) async {
   expect(find.text(message), findsOneWidget);
 }
 
-/// Saves one movie as the cache of the instance [id].
 Future<void> _save(TestApp app, String id) =>
     app.services.cache.scope(id).replace(MediaKind.movie, [
       CacheEntry(
@@ -248,7 +242,6 @@ void main() {
       app.services.log.entries.last.message,
       'The cached artwork could not be removed (FileSystemException)',
     );
-    // It can be tried again.
     expect(tester.widget<ListTile>(_entry).enabled, isTrue);
     await app.stop(tester);
   });

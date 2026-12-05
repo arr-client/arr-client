@@ -1,7 +1,3 @@
-// The same reads against what Bookshelf answered (spec, Supported Services:
-// best effort). Its version 1 API is Readarr's; what differs is where its
-// metadata comes from and how it reports that source failing.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,7 +6,6 @@ import 'support.dart';
 List<Map<String, Object?>> _recorded(String name) =>
     records(name, bookshelfVersion);
 
-/// A harness whose server holds what Bookshelf listed.
 Harness _bookshelf() {
   final harness = Harness();
   harness.server
@@ -63,8 +58,6 @@ void main() {
     );
   });
 
-  // Bookshelf says when its metadata source fails; Readarr's search does not,
-  // and only finds nothing.
   test('reports a metadata source that fails', () async {
     final harness = Harness();
     harness.server.overrides['search'] = FakeReadarr.body(

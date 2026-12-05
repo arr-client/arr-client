@@ -1,6 +1,3 @@
-// Searching, refreshing and rescanning (story 5, scenario 2). Some of these
-// commands act on the whole library without their target.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sonarr/sonarr_module.dart';
@@ -8,7 +5,6 @@ import 'package:sonarr/sonarr_module.dart';
 import 'manage_support.dart';
 import 'support.dart';
 
-/// Each command the user can start, and what it sends.
 final _commands =
     <String, (ServiceResult<Command> Function(CommandProvider), Object)>{
       'a search for an episode': (
@@ -50,7 +46,6 @@ final _commands =
       ),
     };
 
-/// What cannot be started.
 final _unsupported = <String, ServiceResult<Command> Function(CommandProvider)>{
   'a refresh of a season': (commands) => commands.refresh(season(1)),
   'a refresh of an episode': (commands) => commands.refresh(episode()),
@@ -67,7 +62,6 @@ final _unsupported = <String, ServiceResult<Command> Function(CommandProvider)>{
       commands.rescan(const MediaTarget(elsewhere)),
   'a search for an episode of a season': (commands) =>
       commands.search([MediaTarget(episodeRef(31), seasonNumber: 1)]),
-  // One command names one series or season.
   'a search for two series': (commands) =>
       commands.search([series(), series(2)]),
   'a search for two seasons': (commands) =>
@@ -158,7 +152,6 @@ void main() {
 
   for (final MapEntry(key: cause, value: (answer, expected)) in {
     ...writeFailures,
-    // The server accepted it, so the command may well be running.
     'an answer that breaks off': (
       FakeSonarr.body('{"id":', status: 201),
       OutcomeUnknown,

@@ -1,4 +1,3 @@
-/// Readarr service module for arr-client, also for its fork Bookshelf.
 library;
 
 import 'dart:convert';
@@ -16,35 +15,25 @@ import 'src/api/readarr_api.dart';
 import 'src/screens/readarr_screens.dart';
 import 'src/screens/readarr_sources.dart';
 
-// The app adds the delegate to its own, for the names the module supplies.
 export 'src/l10n/generated/readarr_localizations.dart'
     show ReadarrLocalizations;
 
-// Bookshelf names itself so too.
 const _product = 'Readarr';
 
 const _descriptor = ModuleDescriptor(
   displayName: _product,
-  // Material's `menu_book_outlined`; widgets.dart has no named icons.
   icon: IconData(0xf1c2, fontFamily: 'MaterialIcons'),
   category: ModuleCategory.books,
   authKinds: [AuthKind.apiKey],
   apiKeyHeader: ApiKeyHeader('X-Api-Key'),
   defaultPort: 8787,
-  // Readarr is retired upstream: 0.4 is the last of it.
   minimumVersion: '0.4',
-  // The version of the dev stack's Bookshelf, later than Readarr's last.
   testedVersion: '0.4.21.182',
 );
 
-// Few enough digits per part for `int.parse`.
 final _versionPattern = RegExp(r'^\d{1,9}(\.\d{1,9})*$');
 
-/// The Readarr service.
 final class ReadarrModule implements ServiceModule {
-  // One for each connection to an instance, which is its client: the app may
-  // build the context anew while a screen is open, as after a rename. The
-  // screens' state is kept under it.
   final _sources = Expando<ReadarrSources>();
 
   @override
@@ -53,7 +42,6 @@ final class ReadarrModule implements ServiceModule {
   @override
   ModuleDescriptor get descriptor => _descriptor;
 
-  /// Readarr takes an API key and keeps no session.
   @override
   SessionHandler? get sessionHandler => null;
 
@@ -68,7 +56,6 @@ final class ReadarrModule implements ServiceModule {
     };
   }
 
-  // An API key may use everything, in every supported version.
   @override
   Set<CapabilityKind> capabilitiesFor(
     ProbeResult probe,
@@ -121,14 +108,12 @@ final class ReadarrModule implements ServiceModule {
 
 ServiceFailure _classify(HttpError error) {
   final response = error.response;
-  // ASP.NET Core's host filtering answers before Readarr sees the request.
   if (response != null &&
       response.statusCode == 400 &&
       response.text.contains('Invalid Hostname')) {
     return const HostRejected();
   }
   return switch (error.failure) {
-    // Whatever has no status resource is not Readarr.
     NotFound() => const WrongService(),
     final failure => failure,
   };
@@ -136,7 +121,6 @@ ServiceFailure _classify(HttpError error) {
 
 Result<ProbeResult, ServiceFailure> _readStatus(ServiceResponse response) {
   final text = response.text.trimLeft();
-  // A web page where data was expected, whatever its content type says.
   if (text.startsWith('<')) return const Err(ProxyInterception());
 
   final Object? status;
@@ -146,7 +130,6 @@ Result<ProbeResult, ServiceFailure> _readStatus(ServiceResponse response) {
     return const Err(MalformedResponse());
   }
 
-  // The product is judged first: another one's versions mean nothing here.
   if (status is! Map<String, Object?> || status['appName'] != _product) {
     return const Err(WrongService());
   }
@@ -166,7 +149,6 @@ Result<ProbeResult, ServiceFailure> _readStatus(ServiceResponse response) {
   );
 }
 
-/// Compares dotted versions part by part as numbers; a missing part is zero.
 int _compareVersions(String a, String b) {
   final left = a.split('.').map(int.parse).toList();
   final right = b.split('.').map(int.parse).toList();

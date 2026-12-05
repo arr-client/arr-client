@@ -1,14 +1,9 @@
-// Interactive search, `GET release`, and grab, `POST release` (story 5,
-// scenarios 3 and 4). The server grabs by the indexer's id and the release's
-// guid, which it holds from the search for a limited time.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'manage_support.dart';
 import 'support.dart';
 
-/// The searches each service's allow-list permits, and their recordings.
 final _searches = [
   (radarr, <String, int>{'movieId': 1}, 'manage_releases'),
   (sonarr, <String, int>{'episodeId': 1}, 'manage_releases'),
@@ -19,7 +14,6 @@ final _searches = [
   ),
 ];
 
-/// A release the server could not match, found by searching for [target].
 Release _unmatched(Map<String, int> target) => Release(
   guid: _picked.guid,
   indexerId: _picked.indexerId,
@@ -46,7 +40,6 @@ Future<List<Release>> _releases(
       .releases(target ?? _target(service)),
 );
 
-/// The first recorded release, with [changes] and [without] those fields.
 Future<Release> _release(
   Service service, [
   Map<String, Object?> changes = const {},
@@ -90,7 +83,6 @@ void main() {
           for (final MapEntry(:key, :value) in target.entries) key: ['$value'],
         });
         expect(request.body, isNull);
-        // The server asks its indexers while the request is open.
         expect(request.timeout, const Duration(minutes: 2));
       });
 
@@ -131,8 +123,6 @@ void main() {
         }
       });
 
-      // As the server's controller decides: a release it could not match is
-      // refused unless the grab says what it is for.
       test('grabs every release found, matched or not', () async {
         final found = await _releases(
           service,
@@ -194,7 +184,6 @@ void main() {
           expect(release.seeders, isNull);
           expect(release.leechers, isNull);
         }
-        // No seeders at all is a number, not the lack of one.
         expect(releases.any((release) => release.seeders == 0), isTrue);
       });
 
@@ -208,9 +197,6 @@ void main() {
       });
 
       if (service == sonarr) {
-        // The records here are the first recorded release with its fields
-        // changed by hand: they are not recordings. Real ones are in the
-        // Sonarr module's release_numbering_test.dart.
         group('numbering, hand-made records', () {
           test('is none for a release without absolute numbers', () async {
             expect((await _release(service)).numbering, isNull);
@@ -302,7 +288,6 @@ void main() {
         expect(server.requests, isEmpty);
       });
 
-      // Without both a release cannot be grabbed.
       for (final field in ['guid', 'indexerId']) {
         test('cannot understand a release without $field', () async {
           final record = service.list('manage_releases').first..remove(field);
@@ -320,7 +305,6 @@ void main() {
 
     group('${service.name} grab', () {
       test('names the release by its indexer and guid alone', () async {
-        // The answer as seen: the two fields in an otherwise empty release.
         final server = routes({
           'POST release': Reply.json({'guid': _picked.guid, 'indexerId': 2}),
         });
@@ -339,7 +323,6 @@ void main() {
           service,
           service.fixture('manage_releases'),
         );
-        // Rejected, but matched: `downloadAllowed` is about the match alone.
         final rejected = releases.firstWhere(
           (release) =>
               release.rejections.isNotEmpty &&
@@ -402,7 +385,6 @@ void main() {
         ),
       ]) {
         test('sends $name', () async {
-          // The union of the services' lists permits each of these targets.
           final server = routes({'POST release': Reply.json(found.rawJson)});
 
           await value(service.client(server).grab(found));
@@ -426,7 +408,6 @@ void main() {
         ),
         (
           'a release the server cannot match',
-          // Radarr's message; Sonarr names series and episodes.
           refusal(
             404,
             'Unable to find matching movie, will need to be manually provided',
@@ -438,7 +419,6 @@ void main() {
           refusal(500, "Usenet Download client isn't configured yet"),
           isA<ServerError>(),
         ),
-        // Written from the server's source.
         (
           'an indexer that did not give the release',
           refusal(409, 'Getting release from indexer failed'),
@@ -458,7 +438,6 @@ void main() {
   group('a failed search', () {
     final failures = <String, (Answer, Type)>{
       ...transportFailures,
-      // As recorded for a movie or episode that does not exist.
       'an unknown item': (
         refusal(500, 'Movie with ID 999 does not exist'),
         ServerError,
@@ -480,7 +459,6 @@ void main() {
         );
 
         expect(result.runtimeType, expected);
-        // A read may be retried once (module contract, rule 5).
         expect(server.requests.length, inInclusiveRange(1, 2));
       });
     }
@@ -489,7 +467,6 @@ void main() {
   group('a failed grab', () {
     final failures = <String, (Answer, Type)>{
       ...writeFailures,
-      // The server accepted these, so it may well be downloading.
       'an answer that breaks off': (
         const Reply(200, '{"guid":'),
         OutcomeUnknown,

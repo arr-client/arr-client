@@ -1,4 +1,3 @@
-/// Radarr service module for arr-client.
 library;
 
 import 'dart:convert';
@@ -18,19 +17,15 @@ import 'src/movie_route.dart';
 import 'src/screens/movie_detail.dart';
 import 'src/screens/movie_detail_controller.dart';
 
-// The app adds its delegate to the others, for the names the module supplies.
 export 'src/l10n/generated/radarr_localizations.dart' show RadarrLocalizations;
 
-// Also Radarr's `appName` in `system/status`.
 const _product = 'Radarr';
 
 const _minimumVersion = '5.6';
 const _testedVersion = '7.0.3.10918';
 
-// At most nine digits a number, so that each fits an int.
 final _versionPattern = RegExp(r'^\d{1,9}(\.\d{1,9})*$');
 
-/// The Radarr service.
 final class RadarrModule implements ServiceModule {
   @override
   String get id => 'radarr';
@@ -38,7 +33,6 @@ final class RadarrModule implements ServiceModule {
   @override
   ModuleDescriptor get descriptor => const ModuleDescriptor(
     displayName: _product,
-    // Material's `movie_outlined`; widgets.dart has no named icons.
     icon: IconData(0xf1f5, fontFamily: 'MaterialIcons'),
     category: ModuleCategory.movies,
     authKinds: [AuthKind.apiKey],
@@ -62,7 +56,6 @@ final class RadarrModule implements ServiceModule {
     };
   }
 
-  // An API key may use everything, in every supported version.
   @override
   Set<CapabilityKind> capabilitiesFor(
     ProbeResult probe,
@@ -108,7 +101,6 @@ final class RadarrModule implements ServiceModule {
         RadarrApi(context),
         context.instance.id,
       ),
-      // Nothing here is Radarr's own: health and disk space are the family's.
       const (HealthProvider) => ServarrHealth(RadarrApi(context).shared),
       _ => null,
     };
@@ -127,7 +119,6 @@ Widget _movieDetail(
   Map<String, String> parameters,
 ) {
   final id = int.tryParse(parameters[movieIdParameter] ?? '');
-  // No movie has such an id.
   if (id == null) return ItemGoneView();
   final api = RadarrApi(instance);
   return MovieDetailScreen(
@@ -142,20 +133,17 @@ Widget _movieDetail(
 }
 
 ServiceFailure _classify(HttpError error) {
-  // Radarr refuses a host name outside its allowed hosts with a 400 page.
   if (error.response case final response?
       when response.statusCode == 400 &&
           response.text.contains('Invalid Hostname')) {
     return const HostRejected();
   }
-  // Every supported Radarr has the path, so this is something else.
   if (error.failure is NotFound) return const WrongService();
   return error.failure;
 }
 
 Result<ProbeResult, ServiceFailure> _readStatus(ServiceResponse response) {
   final text = response.text.trimLeft();
-  // A web page where data was expected, whatever its content type says.
   if (text.startsWith('<')) return const Err(ProxyInterception());
 
   final Object? status;
@@ -164,7 +152,6 @@ Result<ProbeResult, ServiceFailure> _readStatus(ServiceResponse response) {
   } on FormatException {
     return const Err(MalformedResponse());
   }
-  // Other services of the family answer the same path.
   if (status is! Map<String, Object?> || status['appName'] != _product) {
     return const Err(WrongService());
   }
@@ -185,7 +172,6 @@ Result<ProbeResult, ServiceFailure> _readStatus(ServiceResponse response) {
   );
 }
 
-/// Compares dotted versions number by number; a missing number is zero.
 int _compareVersions(String a, String b) {
   final left = a.split('.').map(int.parse).toList();
   final right = b.split('.').map(int.parse).toList();

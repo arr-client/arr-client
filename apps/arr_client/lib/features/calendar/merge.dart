@@ -1,9 +1,3 @@
-/// Puts the answers of several services into one list.
-///
-/// Dates are converted to the device's time zone before anything is grouped by
-/// day: some are instants in UTC, others already local midnight. The order
-/// depends only on the dates, the order of the instances and each server's own
-/// order, never on which service answered first.
 library;
 
 import 'package:core/core.dart';
@@ -11,13 +5,10 @@ import 'package:core/core.dart';
 import 'service_answer.dart';
 import 'today.dart';
 
-/// A release and the name of the service that has it.
 typedef DatedRelease = ({CalendarEvent event, String service});
 
-/// An import and the name of the service that made it.
 typedef DatedImport = ({ImportedItem item, String service});
 
-/// The releases of each local day that has any, earliest day first.
 Map<DateTime, List<DatedRelease>> releasesByDay(
   ServiceAnswers<CalendarEvent> answers,
 ) {
@@ -33,7 +24,6 @@ Map<DateTime, List<DatedRelease>> releasesByDay(
   return days;
 }
 
-/// The imports of all services, newest first.
 List<DatedImport> importsNewestFirst(ServiceAnswers<ImportedItem> answers) =>
     _ordered<ImportedItem, DatedImport>(
       answers,
@@ -50,7 +40,6 @@ List<R> _ordered<T, R>(
     for (final answer in answers)
       for (final value in answer.value ?? <T>[]) pair(value, answer.name),
   ];
-  // `List.sort` is not stable, so the position breaks ties.
   final indexed = all.indexed.toList()
     ..sort((a, b) {
       final order = compare(a.$2, b.$2);

@@ -1,6 +1,3 @@
-// Writes to a server with CSRF protection, over HTTP and HTTPS (research R18).
-// The server marks its cookies Secure but does not look at the transport.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -19,7 +16,6 @@ Future<Result<Object?, ServiceFailure>> _done(
   Err(:final error) => Err(error),
 };
 
-/// Every write, with what a server answers to it.
 final _writes = <String, _Write>{
   'request': (
     route: 'POST api/v1/request',
@@ -65,13 +61,11 @@ final _writes = <String, _Write>{
 
 FakeSeerr _server(_Write write, {required bool csrf}) => FakeSeerr(csrf: csrf)
   ..set(write.route, write.answer())
-  // What the module may read to name the title of an issue.
   ..set('GET api/v1/movie/10331', ok(fixture('movie_requested')));
 
 void main() {
   for (final scheme in ['http', 'https']) {
     group('over $scheme', () {
-      // With an API key too: the instance here signs in with one.
       for (final MapEntry(key: name, value: write) in _writes.entries) {
         test('$name sends the token with its cookie', () async {
           final http = _server(write, csrf: true);
@@ -139,7 +133,6 @@ void main() {
 
     http.csrf = true;
     final first = await write.run(provider);
-    // The first may fail, but nothing remembered may keep the next one out.
     if (first is Err) valueOf(await write.run(provider));
 
     expect(header(http.writes.last, 'x-xsrf-token'), csrfToken);

@@ -1,4 +1,3 @@
-/// The words and icons of what the screens show.
 library;
 
 import 'package:core/core.dart';
@@ -6,10 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/readarr_localizations.dart';
 
-/// The name of the file at [path], which the server may write either way.
 String fileName(String path) => path.split(RegExp(r'[/\\]')).last;
 
-/// What a history event was.
 ({String label, IconData icon}) eventLook(
   ReadarrLocalizations strings,
   HistoryEventType type,

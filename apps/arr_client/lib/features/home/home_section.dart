@@ -5,13 +5,8 @@ import '../../src/l10n/generated/app_localizations.dart';
 import '../calendar/calendar_tiles.dart';
 import '../calendar/service_answer.dart';
 
-/// How many rows of each service a section of Home lists before it leaves the
-/// rest to the screen it links to. Counted for each, so that one with much to
-/// show does not hide another.
 const homeRowLimit = 5;
 
-/// [answers] with only the first [homeRowLimit] of what each has given, in the
-/// order of [order], and how many that leaves out.
 (ServiceAnswers<T>, int) capEachService<T>(
   ServiceAnswers<T> answers,
   List<T> Function(ServiceAnswer<T> answer) order,
@@ -36,22 +31,9 @@ const homeRowLimit = 5;
   return (capped, left);
 }
 
-/// The margin of the rows of Home, which its other parts line up with.
 EdgeInsetsGeometry _margin(BuildContext context) =>
     ListTileTheme.of(context).contentPadding ?? EdgeInsets.zero;
 
-/// One titled part of Home, as a sliver. The title is a heading for screen
-/// readers, and every row stays a thing of its own to them.
-///
-/// The rows are one box, not a lazy list: what a section lists is short (see
-/// [homeRowLimit]), and a lazy list estimates the size of the rows it has not
-/// built. The viewport lays out again for a scroll offset correction (a sliver
-/// finding its rows otherwise than estimated) or for the maxScrollExtent
-/// changing between layout passes, and gives up after ten rounds with
-/// "exceeded its maximum number of layout cycles", which CI showed once with
-/// several such lists, built differently, one after the other in one scroll
-/// view (#194). A box has the size it has. This is a hardening against that,
-/// not a proven cause.
 class HomeSection extends StatelessWidget {
   const HomeSection({required this.title, required this.children, super.key});
 
@@ -77,7 +59,6 @@ class HomeSection extends StatelessWidget {
   );
 }
 
-/// A heading within a section, such as a day.
 class HomeSubheading extends StatelessWidget {
   const HomeSubheading(this.text, {super.key});
 
@@ -93,7 +74,6 @@ class HomeSubheading extends StatelessWidget {
   );
 }
 
-/// A quiet line of text, such as that a section has nothing.
 class HomeNote extends StatelessWidget {
   const HomeNote(this.text, {super.key});
 
@@ -114,7 +94,6 @@ class HomeNote extends StatelessWidget {
   }
 }
 
-/// The button below a section that leads to all of it.
 class HomeSectionLink extends StatelessWidget {
   const HomeSectionLink({
     required this.label,
@@ -135,9 +114,6 @@ class HomeSectionLink extends StatelessWidget {
   );
 }
 
-/// What a section says of the services it reads from, above what they gave: a
-/// notice with a retry for each that failed, a bar for each that has not
-/// answered yet, and one while what is shown is read again.
 List<Widget> homeServiceStates<T>(
   BuildContext context,
   ServiceAnswers<T> answers, {
@@ -165,13 +141,9 @@ List<Widget> homeServiceStates<T>(
     ),
 ];
 
-/// What the services of one section have given between them.
 extension HomeAnswers<T> on ServiceAnswers<T> {
-  /// Whether any has given something, without which "nothing" would not be
-  /// true.
   bool get anyRead => any((answer) => answer.value != null);
 
-  /// Whether all have given something and none failed since.
   bool get allRead =>
       every((answer) => answer.value != null && answer.failure == null);
 }

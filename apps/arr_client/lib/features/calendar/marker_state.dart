@@ -1,6 +1,3 @@
-/// How a release of the calendar is marked by its state: one shape, one letter
-/// and one colour for each. The colours are defined here and nowhere else, so
-/// that the shared state colours can replace them in one place.
 library;
 
 import 'package:core/core.dart';
@@ -8,24 +5,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
 
-/// What a marker says about a release, a coarser view of its [ItemState].
 enum MarkerState {
-  /// Wanted, released and absent, or blocked.
   missing,
 
-  /// Downloading.
   downloading,
 
-  /// All wanted files are present.
   downloaded,
 
-  /// Not released yet.
   unaired,
 
-  /// Not monitored or partly present: neither wanted nor done.
   other;
 
-  /// The marker of an item's state.
   static MarkerState of(ItemState state) => switch (state) {
     ItemState.missing || ItemState.needsAttention => missing,
     ItemState.downloading => downloading,
@@ -34,7 +24,6 @@ enum MarkerState {
     ItemState.partial || ItemState.unmonitored => other,
   };
 
-  /// The shape tells the states apart where the colour cannot.
   IconData get icon => switch (this) {
     missing => Icons.error_outline,
     downloading => Icons.downloading,
@@ -43,7 +32,6 @@ enum MarkerState {
     other => Icons.remove_circle_outline,
   };
 
-  /// A word for the state, as the counts of a day are read out.
   String label(AppLocalizations strings, int count) => switch (this) {
     missing => strings.calendarStatMissing(count),
     downloading => strings.calendarStatDownloading(count),
@@ -52,7 +40,6 @@ enum MarkerState {
     other => strings.calendarStatOther(count),
   };
 
-  /// A colour that holds 3:1 against the surfaces of both themes.
   Color color(ThemeData theme) {
     final dark = theme.brightness == Brightness.dark;
     return switch (this) {

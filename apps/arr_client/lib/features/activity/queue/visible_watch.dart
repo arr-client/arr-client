@@ -1,15 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Has something read for as long as [child] is on screen.
-///
-/// A tab or destination that is not selected, and a page covered by another,
-/// have their tickers turned off, which is how this knows. A dialog covers
-/// nothing.
 class VisibleWatch extends ConsumerStatefulWidget {
   const VisibleWatch({required this.watch, required this.child, super.key});
 
-  /// Starts watching, and returns what ends it.
   final void Function() Function(WidgetRef ref) watch;
 
   final Widget child;

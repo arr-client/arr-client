@@ -1,12 +1,9 @@
-/// A [Credential] as the text kept in secure storage. Not for logs, the
-/// database or unencrypted files.
 library;
 
 import 'dart:convert';
 
 import 'credential.dart';
 
-/// Writes a credential. Equal credentials give equal texts.
 String encodeCredential(Credential credential) => jsonEncode({
   'apiKey': ?credential.apiKey,
   'username': ?credential.username,
@@ -21,8 +18,6 @@ String encodeCredential(Credential credential) => jsonEncode({
     },
 });
 
-/// Reads a credential, ignoring what it does not know. Null if [text] is not
-/// one. It does not throw, as the error would quote the secrets.
 Credential? decodeCredential(String text) {
   final Object? json;
   try {

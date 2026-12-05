@@ -1,4 +1,3 @@
-/// What the wanted lists read from the active profile's services.
 library;
 
 import 'dart:async';
@@ -11,23 +10,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 
-/// The two wanted lists, in the order of their tabs.
 enum WantedKind { missing, cutoffUnmet }
 
-/// The pages read of one list: their items, each once and in the server's
-/// order, how many pages that was and whether the server has more.
 typedef WantedPages = ({List<LibraryItem> items, int pages, bool hasMore});
 
 const WantedPages _nothingRead = (items: [], pages: 0, hasMore: true);
 
-/// Whether [item], or what it belongs to, is among [gone].
 bool isGone(LibraryItem item, Set<ItemRef> gone) =>
     gone.contains(item.ref) || gone.contains(item.parent);
 
-/// Reads the pages after [from], up to page [upTo] or, without it, to the end
-/// of the list. [onPage] is told how many items there are so far.
-///
-/// Null once [proceed] says that the answer is no longer wanted.
 Future<Result<WantedPages, ServiceFailure>?> readWantedPages(
   WantedProvider provider,
   WantedKind kind, {
@@ -37,7 +28,6 @@ Future<Result<WantedPages, ServiceFailure>?> readWantedPages(
   int? upTo,
   void Function(int found)? onPage,
 }) async {
-  // By ref: the list can change between pages, which then repeat items.
   final items = {for (final item in from.items) item.ref: item};
   var pages = from.pages;
   var hasMore = from.hasMore;
@@ -50,7 +40,6 @@ Future<Result<WantedPages, ServiceFailure>?> readWantedPages(
         WantedKind.cutoffUnmet => provider.cutoffUnmet(page: pages + 1),
       };
     } catch (error) {
-      // The type only: the text of an error may quote an address or a secret.
       log.log(LogLevel.error, 'A wanted list failed (${error.runtimeType})');
       result = const Err(MalformedResponse());
     }
@@ -64,8 +53,6 @@ Future<Result<WantedPages, ServiceFailure>?> readWantedPages(
           items.putIfAbsent(item.ref, () => item);
         }
         pages++;
-        // A page with nothing new ends the reading whatever the server says,
-        // so that one repeating a page cannot keep it going.
         hasMore = value.hasMore && items.length > before;
         onPage?.call(items.length);
     }
@@ -77,7 +64,6 @@ Future<Result<WantedPages, ServiceFailure>?> readWantedPages(
   ));
 }
 
-/// What one service has given of one list.
 final class WantedList {
   const WantedList({
     required this.instanceId,
@@ -90,34 +76,22 @@ final class WantedList {
 
   final String instanceId;
 
-  /// The instance's name.
   final String name;
 
-  /// Whether a read is under way.
   final bool loading;
 
-  /// What it last gave; null if it never answered.
   final WantedPages? read;
 
-  /// When [read] was last read.
   final DateTime? fetchedAt;
 
-  /// Why the last read failed.
   final ServiceFailure? failure;
 }
 
-/// One list of every service that has wanted lists, in the instances' order;
-/// null while switching profile.
 final wantedProvider = NotifierProvider.autoDispose
     .family<WantedController, List<WantedList>?, WantedKind>(
       WantedController.new,
     );
 
-/// Reads each service on its own, so that one that fails or is slow does not
-/// hold up the others. A list is read a page at a time, as the user asks for
-/// more. What was read stays while it is read again, also if that fails, and
-/// it is read again when the app resumes and when the user asks. An item found
-/// to be gone from its server, on whatever screen, leaves the list at once.
 class WantedController extends Notifier<List<WantedList>?> {
   WantedController(this.kind);
 
@@ -125,18 +99,13 @@ class WantedController extends Notifier<List<WantedList>?> {
 
   var _lists = <WantedList>[];
 
-  /// The latest read of each instance, so that an older one cannot overtake it.
   final _latest = <String, int>{};
   var _reads = 0;
 
-  /// The items of each instance found to be gone since its list was last read
-  /// from the start or further.
   final _removed = <String, Set<ItemRef>>{};
 
   @override
   List<WantedList>? build() {
-    // Only which instances there are, and as what: the scope is also replaced
-    // when no more than a connection changes.
     ref.watch(scopeProvider.select(_servicesKey));
     final lifecycle = AppLifecycleListener(onResume: () => unawaited(reload()));
     final removals = ref
@@ -162,7 +131,6 @@ class WantedController extends Notifier<List<WantedList>?> {
     return List.unmodifiable(_lists);
   }
 
-  /// Reads again the pages already read, of every service or of [instanceId].
   Future<void> reload([String? instanceId]) async {
     await Future.wait([
       for (final list in _lists)
@@ -171,15 +139,12 @@ class WantedController extends Notifier<List<WantedList>?> {
     ]);
   }
 
-  /// Reads the next page of [instanceId].
   Future<void> loadMore(String instanceId) async {
     final list = _list(instanceId);
     if (list == null || list.loading || !(list.read?.hasMore ?? false)) return;
     await _load(instanceId, more: true);
   }
 
-  /// Reads [instanceId] again at the user's request. After a rejected sign-in
-  /// this also has it try again, which nothing else here does.
   Future<void> retry(String instanceId) async {
     final services = ref.read(appServicesProvider);
     final active = services.registry.scope?.instance(instanceId);
@@ -211,7 +176,6 @@ class WantedController extends Notifier<List<WantedList>?> {
   }
 
   void _remove(ItemRef gone) {
-    // A list asked for before may still hold it.
     (_removed[gone.instanceId] ??= {}).add(gone);
     final list = _list(gone.instanceId);
     final read = list?.read;
@@ -241,7 +205,6 @@ class WantedController extends Notifier<List<WantedList>?> {
 
   Future<void> _load(String instanceId, {bool more = false}) async {
     final number = _latest[instanceId] = ++_reads;
-    // There is no state to change until `build` has returned.
     await null;
     bool wanted() => ref.mounted && _latest[instanceId] == number;
     if (!wanted()) return;
@@ -271,8 +234,6 @@ class WantedController extends Notifier<List<WantedList>?> {
             from: more ? before.read! : _nothingRead,
             upTo: more ? loaded + 1 : max(1, loaded),
           );
-    // An edited instance is read anew by `build`.
-    // As it is now: items may have left it while this was under way.
     final now = _list(instanceId);
     if (result == null || !wanted() || now == null) return;
     final gone = _removed[instanceId] ?? const {};
@@ -304,7 +265,6 @@ class WantedController extends Notifier<List<WantedList>?> {
               [
                 active.instance.id,
                 active.instance.name,
-                // Another one after an edit.
                 identityHashCode(active.context.http),
               ],
         ]);

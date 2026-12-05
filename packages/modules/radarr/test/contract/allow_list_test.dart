@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../allow_list.dart';
 
-// What a write may touch: the library and its activity, never configuration.
 const _writable = {
   'blocklist',
   'command',
@@ -86,9 +85,7 @@ void main() {
       _send(HttpMethod.post, 'system/restart'),
       for (final name in ['ApplicationUpdate', 'Backup', 'RssSync'])
         _send(HttpMethod.post, 'command', body: {'name': name}),
-      // Without its movies it would refresh the whole library.
       _send(HttpMethod.post, 'command', body: {'name': 'RefreshMovie'}),
-      // Empty targets, which the server reads as the whole library or its feeds.
       _send(
         HttpMethod.post,
         'command',
@@ -127,7 +124,6 @@ void main() {
         },
         body: {'ids': <int>[]},
       ),
-      // A delete says what happens to the files and to the exclusion.
       _send(HttpMethod.delete, 'movie/1'),
       _send(
         HttpMethod.delete,
@@ -136,7 +132,6 @@ void main() {
           'deleteFiles': ['false'],
         },
       ),
-      // Sonarr's name for the exclusion, which Radarr ignores.
       _send(
         HttpMethod.delete,
         'movie/1',
@@ -145,7 +140,6 @@ void main() {
           'addImportListExclusion': ['true'],
         },
       ),
-      // Would delete several movies at once, which the app does not.
       _send(
         HttpMethod.delete,
         'movie/editor',
@@ -153,7 +147,6 @@ void main() {
           'movieIds': [1],
         },
       ),
-      // Hides unmatched downloads.
       _send(HttpMethod.get, 'queue'),
     ];
     for (final request in unlisted) {

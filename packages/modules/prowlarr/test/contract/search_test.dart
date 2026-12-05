@@ -1,5 +1,3 @@
-// Free-text search with category and indexer filters (story 11 scenario 1).
-
 import 'dart:convert';
 
 import 'package:core/core.dart';
@@ -18,10 +16,8 @@ void main() {
       expect(asked(request), 'GET search');
       expect(request.query.keys, isNot(contains('categories')));
       expect(request.query.keys, isNot(contains('indexerIds')));
-      // The client encodes it.
       expect(request.query['query'], ['big buck bunny & friends']);
       expect(request.body, isNull);
-      // The server asks its indexers while the request is open.
       expect(request.timeout, const Duration(minutes: 2));
     });
 
@@ -42,7 +38,6 @@ void main() {
       expect(query['indexerIds'], unorderedEquals(['1', '2']));
     });
 
-    // The server would answer with its indexers' feeds.
     for (final term in ['', '   ']) {
       test('asks nothing for the blank term "$term"', () async {
         final harness = Harness();
@@ -74,13 +69,10 @@ void main() {
         expect(release.ageHours, record['ageHours']);
         expect(release.seeders, record['seeders']);
         expect(release.leechers, record['leechers']);
-        // Prowlarr judges nothing and matches nothing.
         expect(release.quality, isNull);
         expect(release.rejections, isEmpty);
         expect(release.downloadAllowed, isTrue);
         expect(release.searchTarget, isEmpty);
-        // Unknown fields are kept (module contract rule 6). Addresses are not
-        // asked for here, as they carry keys.
         for (final field in ['sortTitle', 'indexerFlags', 'fileName']) {
           expect(release.rawJson[field], record[field], reason: field);
         }
@@ -90,7 +82,6 @@ void main() {
         DownloadProtocol.torrent,
         DownloadProtocol.usenet,
       ]);
-      // Usenet has no peers.
       expect(found.last.seeders, isNull);
       expect(found.last.leechers, isNull);
     });
@@ -120,7 +111,6 @@ void main() {
   });
 
   group('failures', () {
-    // What the server answers when every indexer asked for is unavailable.
     test('passes on the refusal, asking once', () async {
       const failure = Validation(['unavailable']);
       final harness = Harness()

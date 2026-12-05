@@ -1,5 +1,3 @@
-/// The test of a connection against a server on the loopback interface, with
-/// the real modules.
 library;
 
 import 'dart:io';
@@ -93,7 +91,6 @@ void main() {
     expect(requests.single.$2.value('x-api-key'), key);
   });
 
-  // The certificates of core's network tests.
   const certs = '../../packages/core/test/network/certs';
 
   for (final file in [
@@ -174,7 +171,6 @@ void main() {
     answer = (request) async =>
         json(request, '{"appName":"Radarr","version":"5.6.0.1"}');
 
-    // The failure that the advice to type http:// goes with.
     final result = await ConnectionTest(
       module: RadarrModule(),
       input: ConnectionInput(
@@ -206,7 +202,6 @@ void main() {
         ..add('set-cookie', 'SID=abc123; HttpOnly')
         ..persistentConnection = false;
       request.response.write('Ok.');
-      // Nothing listens for the probe.
       await server.close();
     };
 
@@ -228,7 +223,6 @@ void main() {
   });
 
   test('nor is one in the middle of a sign-in', () async {
-    // Seerr reads its public settings before it sends the sign-in.
     answer = (request) async {
       request.response.persistentConnection = false;
       json(request, '{}');
@@ -291,8 +285,6 @@ void main() {
 
   const account = Credential(username: 'admin', password: 'zq-pass-123456');
 
-  // The sign-in is a POST, whose outcome the core calls unknown here. A test
-  // changes nothing on the server, so it must not say that it may have.
   for (final status in [502, 504]) {
     test('a gateway error $status on sign-in is a server error', () async {
       answer = (request) async => request.response.statusCode = status;

@@ -1,6 +1,3 @@
-/// The certificate screens (T046, FR-005) in the running app: accepting is
-/// deliberate, a changed certificate is told apart and never accepted by
-/// itself, and an authority can take the place of an accepted certificate.
 library;
 
 import 'dart:convert';
@@ -37,7 +34,6 @@ import 'instance_form_test.dart'
 final oldPin = 'ab' * 32;
 final newPin = 'cd' * 32;
 
-/// As the screens write them.
 final oldPrint = formatFingerprint(oldPin);
 final newPrint = formatFingerprint(newPin);
 
@@ -56,12 +52,9 @@ CertificateInfo presented(String sha256) => CertificateInfo(
   subject: '/CN=nas.test',
   issuer: '/CN=nas.test',
   notBefore: DateTime.utc(2025),
-  // Midday, so that it is the same day in any time zone.
   notAfter: DateTime.utc(2125, 1, 1, 12),
 );
 
-/// A server that presents the certificate [sha256], which no authority vouches
-/// for unless [signed].
 void serve(FormModule films, String sha256, {bool signed = false}) {
   films.answer = () async {
     final probe = films.probed.last;
@@ -90,8 +83,6 @@ Future<Instance> addPinned(TestApp app, {String? customCa}) async {
   return (result as Ok<Instance, RuleViolation>).value;
 }
 
-/// The app also probes a saved service by itself: this forgets what it did so
-/// far.
 Future<(TestApp, FormModule, Instance)> editPinned(WidgetTester tester) async {
   final (app, films) = await start(tester);
   final instance = await addPinned(app);
@@ -146,12 +137,10 @@ void main() {
     expect(find.textContaining('$host presented'), findsOneWidget);
     expect(fingerprint(newPrint), findsOneWidget);
     expect(find.text('CN=nas.test'), findsNWidgets(2));
-    // With the year.
     expect(find.text('Jan 1, 2125'), findsOneWidget);
     expect(find.textContaining('no longer presents'), findsNothing);
     expect(enabled(tester, 'Trust this certificate'), isFalse);
 
-    // Leaving trusts nothing and sends nothing.
     await back(tester);
     await press(tester, button('Review certificate'));
     await press(tester, button('Do not trust'));
@@ -165,7 +154,6 @@ void main() {
 
     expect(find.text('Connected to Films 5.1'), findsOneWidget);
     expect([for (final probe in films.probed) probe.certPin], [null, newPin]);
-    // Nothing is stored before the service is saved.
     expect(await saved(app), isEmpty);
     await press(tester, button('Add service'));
     expect((await saved(app)).single.certPin, newPin);
@@ -188,7 +176,6 @@ void main() {
     expect(find.textContaining('intercepting'), findsOneWidget);
     expect(fingerprint(oldPrint), findsOneWidget);
     expect(fingerprint(newPrint), findsOneWidget);
-    // Keeping is the primary choice, accepting needs the statement first.
     expect(
       tester.widget(button('Keep the accepted certificate')),
       isA<FilledButton>(),
@@ -226,7 +213,6 @@ void main() {
     await app.stop(tester);
   });
 
-  // Otherwise the changed certificate would pass for a first one.
   testWidgets('another address and back keeps the accepted certificate', (
     tester,
   ) async {
@@ -315,8 +301,6 @@ void main() {
     await app.stop(tester);
   });
 
-  /// A pinned service whose certificate changed, for which an authority that
-  /// does not vouch for it was imported from the review.
   Future<(TestApp, FormModule, Instance)> importUseless(
     WidgetTester tester,
   ) async {
@@ -345,7 +329,6 @@ void main() {
     expect(fingerprint(newPrint), findsOneWidget);
     expect(enabled(tester, 'Trust the new certificate'), isFalse);
 
-    // Keeping brings the accepted certificate back into the test.
     await press(tester, button('Keep the accepted certificate'));
     expect(films.probed.last.certPin, oldPin);
     await press(tester, button('Save anyway'));
@@ -403,7 +386,6 @@ void main() {
     expect(find.text('Certificate changed'), findsOneWidget);
     await press(tester, button('Review certificate'));
     expect(fingerprint(oldPrint), findsOneWidget);
-    // Leaving decides nothing: it stays a change.
     await back(tester);
     expect(find.text('Certificate changed'), findsOneWidget);
     await press(tester, button('Save anyway'));
@@ -433,7 +415,6 @@ void main() {
     await app.stop(tester);
   });
 
-  // The same in a service that is not saved yet.
   testWidgets('a certificate accepted in the form is remembered too', (
     tester,
   ) async {

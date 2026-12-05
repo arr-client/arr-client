@@ -3,7 +3,6 @@ import 'package:ui/ui.dart';
 
 import '../../../src/l10n/generated/app_localizations.dart';
 
-/// Takes the toolbar's place while items are selected.
 class SelectionBar extends StatelessWidget {
   const SelectionBar({
     required this.count,
@@ -18,19 +17,15 @@ class SelectionBar extends StatelessWidget {
 
   final int count;
 
-  /// Whose items are selected, where the library shows several instances.
   final String? instanceName;
 
-  /// Why something cannot be selected or done.
   final String? note;
 
   final VoidCallback onCancel;
 
-  /// Null while the selection cannot be changed.
   final VoidCallback? onEdit;
   final VoidCallback? onSearch;
 
-  /// Whether the instance offers searches at all.
   final bool showSearch;
 
   @override

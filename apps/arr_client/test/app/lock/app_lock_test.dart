@@ -1,5 +1,3 @@
-/// App lock in the running app (spec story 13, scenario 3;
-/// contracts/navigation.md, External entry points).
 library;
 
 import 'dart:async';
@@ -22,10 +20,8 @@ import '../support.dart';
 
 const _locked = 'arr-client is locked';
 
-/// What the app lock setting is when the app of a test starts.
 const _on = AppLock(enabled: true);
 
-/// An app that has been started before with [setting] saved, and one service.
 Future<TestApp> _restarted(
   WidgetTester tester,
   AppLock setting, {
@@ -71,7 +67,6 @@ Future<TestApp> _restarted(
   return app;
 }
 
-/// The service of [_restarted].
 late String instanceId;
 
 Future<void> _lifecycle(
@@ -99,7 +94,6 @@ Future<void> _comeBack(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Starts the app unlocked, with app lock on.
 Future<TestApp> _unlocked(
   WidgetTester tester, {
   AppLock setting = _on,
@@ -118,7 +112,6 @@ Future<TestApp> _unlocked(
   return app;
 }
 
-/// Nothing of the app is there to see: not even built, or if kept, offstage.
 void _expectHidden() {
   expect(find.byType(NavigationBar), findsNothing);
   expect(find.textContaining('Films'), findsNothing);
@@ -134,7 +127,6 @@ void main() {
     final app = await _restarted(tester, _on, device: device);
 
     await tester.pumpWidget(app.widget);
-    // Every frame from the first, while the services come up.
     for (var frame = 0; frame < 20; frame++) {
       expect(find.byType(Navigator, skipOffstage: false), findsNothing);
       expect(find.byType(Scaffold, skipOffstage: false), findsNothing);
@@ -143,7 +135,6 @@ void main() {
 
     expect(find.text(_locked), findsOneWidget);
     expect(device.protected, isTrue);
-    // Asked once, without being told to.
     expect(device.asked, hasLength(1));
     expect(device.asked.single.title, 'Unlock arr-client');
 
@@ -162,7 +153,6 @@ void main() {
     final app = await _restarted(tester, _on, device: device);
     await app.pump(tester);
 
-    // As the system's dialog closing: not a reason to ask again.
     await _lifecycle(tester, [
       AppLifecycleState.inactive,
       AppLifecycleState.resumed,
@@ -203,7 +193,6 @@ void main() {
     await app.pump(tester);
     expect(device.asked, hasLength(1));
 
-    // As the PIN screen of older Android: the app stops, then it is dismissed.
     await _leave(tester);
     device.answer(LockAnswer.cancelled);
     await _comeBack(tester);
@@ -211,7 +200,6 @@ void main() {
     expect(device.asked, hasLength(1));
     expect(find.text(_locked), findsOneWidget);
 
-    // Left and opened again: asked again.
     await _leave(tester);
     await _comeBack(tester);
     expect(device.asked, hasLength(2));
@@ -230,7 +218,6 @@ void main() {
     final asked = device.asked.length;
 
     await _leave(tester);
-    // From leaving on, before it is decided, nothing is drawn or reachable.
     _expectHidden();
     device.away = const Duration(seconds: 59);
     await _comeBack(tester);
@@ -250,7 +237,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(NavigationBar), findsOneWidget);
 
-    // A time away that is not known counts as long.
     await _leave(tester);
     device.away = null;
     await _comeBack(tester);
@@ -313,11 +299,9 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     await tester.pumpAndSettle();
-    // The unlock button may have taken a key and asked.
     expect(pressed, 0);
     expect(focus.hasFocus, isFalse);
 
-    // Back does not reach it either: the app goes to the background.
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(app.deviceLock.left, 1);
@@ -363,13 +347,10 @@ void main() {
 
     app.deviceLock.answer(LockAnswer.passed);
     await tester.pumpAndSettle();
-    // Still where it was.
     expect(find.widgetWithText(AppBar, 'Settings'), findsOneWidget);
     await app.stop(tester);
   });
 
-  // Whoever takes the gesture hears of it: a locked app must be among them,
-  // and take it before the router does.
   testWidgets('a locked app takes a predictive back gesture itself', (
     tester,
   ) async {
@@ -391,7 +372,6 @@ void main() {
       return SystemChannels.backGesture.codec.decodeEnvelope(reply!);
     }
 
-    // Nothing to go back to: no one takes it.
     expect(await start(), isFalse);
 
     await _leave(tester);
@@ -429,7 +409,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ProfilesScreen, skipOffstage: false), findsNothing);
 
-    // The same push does arrive while unlocked.
     await push();
     expect(find.byType(ProfilesScreen), findsOneWidget);
     await app.stop(tester);
@@ -469,7 +448,6 @@ void main() {
     final app = await _unlocked(tester, notifications: notifications);
 
     await _leave(tester);
-    // Delivered before the app is resumed.
     notifications.tap(
       notificationLocation(
         instanceId,
@@ -483,7 +461,6 @@ void main() {
     );
     await _comeBack(tester);
 
-    // Not even opened out of sight.
     expect(find.textContaining('item 7', skipOffstage: false), findsNothing);
     _expectHidden();
 
@@ -499,7 +476,6 @@ void main() {
   ) async {
     final app = await _unlocked(tester);
     app.documents.chosen = Uint8List.fromList('not a setup'.codeUnits);
-    // The system's picker: the app leaves the screen while it is open.
     final picker = app.documents.opening = Completer();
     await _openBackup(tester);
     await tester.tap(find.text('Import setup'));
@@ -515,7 +491,6 @@ void main() {
     app.deviceLock.answer(LockAnswer.passed);
     await tester.pumpAndSettle();
 
-    // The import screen, with what it makes of the file.
     expect(find.textContaining('not a setup export'), findsOneWidget);
     await app.stop(tester);
   });
@@ -540,7 +515,6 @@ void main() {
     app.deviceLock.answer(LockAnswer.passed);
     await tester.pumpAndSettle();
     expect(app.documents.saved, contains('late.json'));
-    // Where the user was.
     expect(find.text('Export setup'), findsWidgets);
     await app.stop(tester);
   });
@@ -607,7 +581,6 @@ void main() {
       await tap(tester, 'App lock');
       expect(await saved(app), const AppLock(enabled: true));
       expect(device.protected, isTrue);
-      // Turned on, not locked: the user has just authenticated.
       expect(find.text(_locked), findsNothing);
       expect(find.text('Immediately'), findsOneWidget);
 
@@ -630,7 +603,6 @@ void main() {
       final app = await settings(tester);
       app.deviceLock.next = LockAnswer.passed;
       await tap(tester, 'App lock');
-      // Two controls, neither over the other.
       await tester.ensureVisible(find.text('Lock after leaving'));
       await tester.pumpAndSettle();
       final toggle = tester.getSemantics(find.byType(SwitchListTile).last);
@@ -672,7 +644,6 @@ void main() {
       final device = app.deviceLock..next = LockAnswer.passed;
       await tap(tester, 'App lock');
 
-      // Passed on a screen of its own, which stops the app.
       device.next = null;
       await tester.tap(find.text('App lock'));
       await tester.pump();
@@ -706,8 +677,6 @@ void main() {
     });
   });
 
-  // The app was off screen while the system asked, was back before the answer,
-  // and nothing has said yet whether that absence locks it.
   group('a change dismissed after coming back', () {
     Future<TestApp> asked(WidgetTester tester, Duration away) async {
       final app = await _unlocked(
@@ -729,7 +698,6 @@ void main() {
       app.deviceLock.away = away;
       await _leave(tester);
       await _comeBack(tester);
-      // Hidden until the answer decides.
       _expectHidden();
       app.deviceLock.answer(LockAnswer.cancelled);
       await tester.pumpAndSettle();
@@ -797,13 +765,11 @@ void main() {
         await _leave(tester);
         await _comeBack(tester);
 
-        // Not locked, as nothing has decided that, and nothing to see.
         expect(app.services.lock.locked, isFalse);
         expect(app.services.lock.obscured, isTrue);
         expect(find.text(_locked), findsOneWidget);
         expect(find.text('Unlock'), findsNothing);
         _expectHidden();
-        // The device's cover is not left over the button.
         expect(device.uncovered, greaterThan(uncovered));
 
         await tester.tap(find.text('Restart arr-client'));
@@ -824,7 +790,6 @@ void main() {
       await tester.pump();
       await _leave(tester);
       await _comeBack(tester);
-      // Nothing is locked: app lock is not on yet.
       expect(find.byType(NavigationBar), findsOneWidget);
 
       await tester.tap(find.text('App lock'));

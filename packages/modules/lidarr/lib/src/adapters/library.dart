@@ -1,4 +1,3 @@
-/// Lidarr's library.
 library;
 
 import 'dart:convert';
@@ -13,18 +12,7 @@ import '../models/media_record.dart';
 import 'manage.dart';
 import 'monitor_options.dart';
 
-/// Artists, their albums and the albums' tracks, with the writes of
-/// [LidarrLibraryWrites].
-///
-/// The state of an item depends on the download queue, so [list], [item] and
-/// [children] read it too. If that read fails they fail and leave the cache as
-/// it was: a queued album would otherwise be shown, and cached, as missing.
-/// An item the server no longer has is removed from the cache.
-///
-/// A track is read and cached only as a child of its album, with its file: the
-/// record the server gives of the file is kept in the track's, as `trackFile`.
 final class LidarrLibraryAdapter implements LibraryProvider {
-  /// Reads with [_api] into [_cache].
   LidarrLibraryAdapter(this._api, this._cache)
     : _writes = LidarrLibraryWrites(_api, _cache);
 
@@ -80,7 +68,6 @@ final class LidarrLibraryAdapter implements LibraryProvider {
     _ => throw _notOfThisRead(ref),
   };
 
-  /// The albums of an artist, or the tracks of an album.
   @override
   ServiceResult<List<LibraryItem>> children(ItemRef parent) =>
       switch (parent.kind) {
@@ -129,7 +116,6 @@ final class LidarrLibraryAdapter implements LibraryProvider {
       if (kind == MediaKind.album) {
         items = [for (final entry in snapshot.entries) _cachedAlbum(entry)];
       } else {
-        // The cached records of tracks do not name their album.
         final album = await _cache.entry(MediaKind.album, parent.remoteId);
         final title = album == null
             ? null
@@ -164,7 +150,6 @@ final class LidarrLibraryAdapter implements LibraryProvider {
   ServiceResult<Cached<List<ServerOption>>?> cachedOptions() async =>
       Ok(await _cache.readOptions());
 
-  /// Lidarr provides no credits.
   @override
   ServiceResult<List<Credit>> credits(ItemRef ref) async => const Ok([]);
 
@@ -271,8 +256,6 @@ final class LidarrLibraryAdapter implements LibraryProvider {
       case Err(:final error):
         return Err(error);
     }
-    // After the albums: an artist that is gone gets an empty list of them, and
-    // only this read says that it is gone.
     final JsonObject artist;
     switch (await _api.artist(id)) {
       case Ok(:final value):
@@ -290,11 +273,6 @@ final class LidarrLibraryAdapter implements LibraryProvider {
     return _reading(() => _keepAlbums(parent, artist, records, queue));
   }
 
-  /// Reads the albums in [records] and caches them with their artist.
-  ///
-  /// Not a closure inside [_albums]: written that way, the AOT compiler of
-  /// Dart 3.14.0 crashes (`linearscan.cc: unreachable code`) and no release
-  /// build with this module can be made.
   Future<List<LibraryItem>> _keepAlbums(
     ItemRef parent,
     JsonObject artist,
@@ -338,8 +316,6 @@ final class LidarrLibraryAdapter implements LibraryProvider {
       case Err(:final error):
         return Err(error);
     }
-    // After the tracks, as for the albums of an artist. It also says whether
-    // they are wanted.
     final JsonObject album;
     switch (await _api.album(id)) {
       case Ok(:final value):
@@ -354,7 +330,6 @@ final class LidarrLibraryAdapter implements LibraryProvider {
       case Err(:final error):
         return Err(error);
     }
-    // Last, so that a file deleted meanwhile is not shown as a track's.
     final List<JsonObject> files;
     switch (await _api.albumFiles(id)) {
       case Ok(:final value):
@@ -365,11 +340,6 @@ final class LidarrLibraryAdapter implements LibraryProvider {
     return _reading(() => _keepTracks(parent, album, records, files, queue));
   }
 
-  /// Reads the tracks in [records], each with its one of [files], and caches
-  /// them with their album.
-  ///
-  /// Not a closure inside [_tracks], for the reason [_keepAlbums] is none
-  /// inside [_albums].
   Future<List<LibraryItem>> _keepTracks(
     ItemRef parent,
     JsonObject album,
@@ -380,7 +350,6 @@ final class LidarrLibraryAdapter implements LibraryProvider {
     final queued = queue.any((item) => item.itemRef == parent);
     final fileById = {for (final file in files) file['id']: file};
     final now = DateTime.now().toUtc();
-    // Kept with its tracks, whose cached records do not name it.
     final (read, albumEntry) = _album(
       album,
       artistName: embeddedArtistName(album),
@@ -414,14 +383,11 @@ final class LidarrLibraryAdapter implements LibraryProvider {
     return items;
   }
 
-  /// The queue, for the states of items.
   ServiceResult<List<QueueItem>> _queue() async => switch (await _api.queue()) {
-    // NotFound would say that the item asked for is gone.
     Err(error: NotFound()) => const Err(ServerError(statusCode: 404)),
     final result => result,
   };
 
-  /// An artist and what the cache keeps of it.
   (Artist, CacheEntry) _artist(
     JsonObject record, {
     required bool downloading,
@@ -435,7 +401,6 @@ final class LidarrLibraryAdapter implements LibraryProvider {
     return (artist, _entry(artist, record, now: now));
   }
 
-  /// An album and what the cache keeps of it.
   (Album, CacheEntry) _album(
     JsonObject record, {
     required String? artistName,
@@ -471,7 +436,6 @@ final class LidarrLibraryAdapter implements LibraryProvider {
     fetchedAt: now,
   );
 
-  // The state is the one found when fetched: the queue is not cached.
   Artist _cachedArtist(CacheEntry entry) =>
       readArtist(_decode(entry), _api.artistRef(entry.remoteId), entry.state);
 
@@ -488,7 +452,6 @@ final class LidarrLibraryAdapter implements LibraryProvider {
     );
   }
 
-  // Whether it is monitored is its album's, as found when fetched.
   Track _cachedTrack(CacheEntry entry, ItemRef album, String? albumTitle) =>
       readTrack(
         _decode(entry),
@@ -501,7 +464,6 @@ final class LidarrLibraryAdapter implements LibraryProvider {
 
   JsonObject _decode(CacheEntry entry) => asObject(jsonDecode(entry.rawJson));
 
-  /// A failed read of [ref], which leaves the cache if it no longer exists.
   Future<Result<T, ServiceFailure>> _gone<T>(
     ItemRef ref,
     ServiceFailure failure,
@@ -514,12 +476,10 @@ final class LidarrLibraryAdapter implements LibraryProvider {
 ArgumentError _notOfThisRead(ItemRef ref) =>
     ArgumentError.value(ref.kind, 'kind', 'not an item of this read');
 
-/// What [read] makes of records, which may be of a shape it cannot understand.
 Future<Result<T, ServiceFailure>> _reading<T>(Future<T> Function() read) async {
   try {
     return Ok(await read());
   } on FormatException {
-    // The exception may quote a record, so it goes no further.
     return const Err(MalformedResponse());
   }
 }

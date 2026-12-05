@@ -1,11 +1,9 @@
-/// The parts of series and episode records that describe artwork and files.
 library;
 
 import 'package:core/core.dart';
 
 import 'json_fields.dart';
 
-// The web UI's address of a stored cover, which may be under a URL base.
 final _coverPath = RegExp(
   r'^(?:/[^?#]*)?/MediaCover/(\d+)/([\w-]+\.\w+)(\?[^#]*)?$',
 );
@@ -29,8 +27,6 @@ List<MediaImage> embeddedSeriesImages(Object? series) => switch (series) {
 
 const _stored = {'poster', 'banner', 'fanart', 'clearlogo'};
 
-/// A stored cover is read through the API, which takes the key; the address
-/// the server gives is behind the web UI's sign-in.
 MediaImage? _image(JsonObject record, int? embeddedSeriesId) {
   final cover = _coverPath.firstMatch(optionalText(record, 'url') ?? '');
   final remote = tryReadUri(optionalText(record, 'remoteUrl') ?? '');
@@ -54,7 +50,6 @@ MediaImage? _image(JsonObject record, int? embeddedSeriesId) {
   );
 }
 
-/// An episode file.
 MediaFile readFile(JsonObject record) {
   final media = switch (record['mediaInfo']) {
     final JsonObject media => media,
@@ -83,7 +78,6 @@ MediaFile readFile(JsonObject record) {
     ]),
     audio: _words([
       optionalText(media, 'audioCodec'),
-      // As channel layouts are written: 2.0, 5.1.
       switch (optionalNumber(media, 'audioChannels')) {
         final channels? when channels > 0 => '${channels.toDouble()}',
         _ => null,

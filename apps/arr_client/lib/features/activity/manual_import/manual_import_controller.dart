@@ -1,4 +1,3 @@
-/// What the manual import of one download reads and sends.
 library;
 
 import 'dart:async';
@@ -12,37 +11,17 @@ import '../../../app/providers.dart';
 import '../queue/queue_controller.dart';
 import 'import_file.dart';
 
-/// How long after an answer the import's command is asked for again
-/// (research R11).
 const importCommandPollInterval = Duration(seconds: 2);
 
-/// One download of one instance. An edited instance has another client, so
-/// that nothing read or chosen through the old one is sent through the new.
 typedef ManualImportKey = ({String instanceId, Object client, QueueItem item});
 
-/// The manual import of one download, while its screen is open.
 final manualImportProvider = NotifierProvider.autoDispose
     .family<ManualImportController, ManualImportState, ManualImportKey>(
       ManualImportController.new,
     );
 
-/// What the files of an import are matched to.
-enum ImportKind {
-  /// A movie.
-  movie,
+enum ImportKind { movie, series, music, book }
 
-  /// A series and episodes.
-  series,
-
-  /// An artist, an album and tracks.
-  music,
-
-  /// An author and a book.
-  book,
-}
-
-/// What the files of [instance] are matched to. Null if this app cannot import
-/// for it.
 ImportKind? importKind(ActiveInstance instance) =>
     switch (instance.capability(CapabilityKind.library)?.itemKind) {
       MediaKind.movie => ImportKind.movie,
@@ -52,10 +31,8 @@ ImportKind? importKind(ActiveInstance instance) =>
       _ => null,
     };
 
-/// An album and a release of it.
 typedef ImportReleaseKey = (int albumId, int releaseId);
 
-/// The release the server chose for [candidate], if it chose one.
 ImportReleaseKey? importReleaseKey(ManualImportCandidate candidate) =>
     switch ((candidate.albumId, candidate.albumReleaseId)) {
       (final album?, final release?) => (album, release),
@@ -64,7 +41,6 @@ ImportReleaseKey? importReleaseKey(ManualImportCandidate candidate) =>
 
 bool _canImportNothing(List<ManualImportCandidate> candidates) => false;
 
-/// What is known of a download's files and of an import of them.
 final class ManualImportState {
   const ManualImportState({
     this.kind = ImportKind.movie,
@@ -89,94 +65,65 @@ final class ManualImportState {
     this.commandFailure,
   });
 
-  /// What the files are matched to.
   final ImportKind kind;
 
-  /// What the service says of whether candidates can be imported.
   final bool Function(List<ManualImportCandidate> candidates) canImport;
 
-  /// The files as last read, with the user's corrections; null if no read has
-  /// succeeded.
   final List<ImportFile>? files;
 
-  /// When [files] was read.
   final DateTime? fetchedAt;
 
-  /// Why reading the files last failed; null if it succeeded.
   final ServiceFailure? failure;
 
-  /// Whether the files are being read.
   final bool loading;
 
   final ImportChoices? choices;
   final ServiceFailure? choicesFailure;
 
-  /// The movies, series, artists or authors of the library; null until read.
   final List<LibraryItem>? items;
   final ServiceFailure? itemsFailure;
 
-  /// The episodes, albums or books of the series, artists or authors that
-  /// were needed, by their id.
   final Map<int, List<LibraryItem>> children;
   final Map<int, ServiceFailure> childFailures;
 
-  /// The releases that were needed, with their tracks.
   final Map<ImportReleaseKey, ImportRelease> releases;
   final Map<ImportReleaseKey, ServiceFailure> releaseFailures;
 
-  /// How many files each book that was needed has, of any edition, by its id.
   final Map<int, int> bookFiles;
   final Map<int, ServiceFailure> bookFileFailures;
 
-  /// Whether an import is being sent.
   final bool sending;
 
-  /// Whether an import was sent of which it is not known whether the server
-  /// received it.
   final bool outcomeUnknown;
 
-  /// The command of the accepted import, as last read.
   final Command? command;
 
-  /// Why [command] could not be read again.
   final ServiceFailure? commandFailure;
 
-  /// Whether an accepted import has not finished, as far as is known.
   bool get commandRunning => !(command?.isFinished ?? true);
 
-  /// Whether the files shown may no longer be what the server has.
   bool get isStale => failure != null;
 
-  /// Whether a correction or an import may be made.
   bool get canChange => !loading && !isStale && !sending && !commandRunning;
 
-  /// The item that [ref] names, if it was read.
   LibraryItem? item(ItemRef ref) =>
       items?.where((item) => item.ref == ref).firstOrNull;
 
-  /// The episode [id] of [series], if it was read.
   Episode? episode(ItemRef series, int id) => child(series, id) as Episode?;
 
-  /// The episode, album or book [id] of [parent], if it was read.
   LibraryItem? child(ItemRef parent, int id) => children[parent.remoteId]
       ?.where((child) => child.ref.remoteId == id)
       .firstOrNull;
 
-  /// The release of [candidate], if it was read.
   ImportRelease? releaseOf(ManualImportCandidate candidate) =>
       releases[importReleaseKey(candidate)];
 
-  /// The tracks [candidate] can be matched to, if they were read.
   List<ImportTrack>? tracksOf(ManualImportCandidate candidate) =>
       releaseOf(candidate)?.tracks;
 
-  /// The track [id] of [candidate]'s release, if it was read.
   ImportTrack? track(ManualImportCandidate candidate, int id) =>
       tracksOf(candidate)?.where((track) => track.id == id).firstOrNull;
 
-  /// Whether [candidate] says enough to be imported, in words the user has
-  /// seen: its movie; its series and episodes; its artist, album and tracks;
-  /// or its author and book.
   bool isReady(ManualImportCandidate candidate) {
     final match = candidate.matchedRef;
     if (match == null || item(match) == null) return false;
@@ -189,7 +136,6 @@ final class ManualImportState {
         _named(match, candidate.albumId) &&
             candidate.trackIds.isNotEmpty &&
             candidate.trackIds.every((id) => track(candidate, id) != null),
-      // What it would delete is part of what is shown.
       ImportKind.book =>
         _named(match, candidate.bookId) &&
             bookFiles.containsKey(candidate.bookId),
@@ -200,7 +146,6 @@ final class ManualImportState {
   bool _named(ItemRef parent, int? id) =>
       id != null && child(parent, id) != null;
 
-  /// Whether each file marked can be imported, but not all of them together.
   bool get selectionConflicts {
     final selected = [
       for (final file in files ?? const <ImportFile>[])
@@ -211,13 +156,9 @@ final class ManualImportState {
         !canImport(selected);
   }
 
-  /// Whether [file] can be marked together with the others, without being
-  /// looked at on its own.
   bool isReadyUnrejected(ImportFile file) =>
       !file.isRejected && isReady(file.candidate);
 
-  /// The files marked for import, if every one of them can be imported now;
-  /// otherwise none.
   List<ImportFile> get importable {
     final selected = [
       for (final file in files ?? const <ImportFile>[])
@@ -231,8 +172,6 @@ final class ManualImportState {
   }
 }
 
-/// Reads the files of a download, has corrections evaluated and sends an
-/// import. No write is ever sent a second time.
 final class ManualImportController extends Notifier<ManualImportState> {
   ManualImportController(this.key);
 
@@ -264,12 +203,8 @@ final class ManualImportController extends Notifier<ManualImportState> {
   var _foreground = true;
   var _readingCommand = false;
 
-  /// Counts the reads of the files, so that what belongs to an older one is
-  /// dropped.
   var _generation = 0;
 
-  /// Counts the times the children, releases and books' files were forgotten,
-  /// so that a read begun before is dropped.
   var _childEpoch = 0;
 
   @override
@@ -292,16 +227,12 @@ final class ManualImportController extends Notifier<ManualImportState> {
     });
     final active = _active();
     _kind = (active == null ? null : importKind(active)) ?? ImportKind.movie;
-    // Not at once: there is no state to change until this returns.
     scheduleMicrotask(() {
       if (ref.mounted) unawaited(reload());
     });
     return ManualImportState(kind: _kind);
   }
 
-  /// Reads the files, and whatever else is still missing, from the server.
-  /// Corrections and the selection are those of what was read before, and go
-  /// with it.
   Future<void> reload() async {
     if (!ref.mounted) return;
     final generation = ++_generation;
@@ -320,7 +251,6 @@ final class ManualImportController extends Notifier<ManualImportState> {
     _loading = false;
     switch (result) {
       case Ok(:final value):
-        // An import or the server may have changed them.
         _children.clear();
         _childFailures.clear();
         _readingChildren.clear();
@@ -341,8 +271,6 @@ final class ManualImportController extends Notifier<ManualImportState> {
     _readMatches();
   }
 
-  /// Reads again at the user's request what could not be read. After a
-  /// rejected sign-in this also has the instance try again.
   Future<void> retry() async {
     final services = ref.read(appServicesProvider);
     try {
@@ -360,7 +288,6 @@ final class ManualImportController extends Notifier<ManualImportState> {
     }
     if (!ref.mounted) return;
     if (_failure != null || _files == null) return reload();
-    // The files and their corrections stay.
     _childFailures.clear();
     _releaseFailures.clear();
     _bookFileFailures.clear();
@@ -370,14 +297,11 @@ final class ManualImportController extends Notifier<ManualImportState> {
     _readMatches();
   }
 
-  /// Marks the file at [path] for import, or not.
   void select(String path, bool selected) => _change(
     path,
     (file) => file.withSelected(selected && state.isReady(file.candidate)),
   );
 
-  /// Marks every file that can be imported and that the server did not reject,
-  /// or none.
   void selectAll(bool selected) {
     _files = [
       for (final file in _files ?? const <ImportFile>[])
@@ -386,12 +310,6 @@ final class ManualImportController extends Notifier<ManualImportState> {
     _publish();
   }
 
-  /// Applies a correction and, once the file has all the server needs, has the
-  /// server evaluate it. If it cannot, the correction stays.
-  ///
-  /// Chosen tracks are not evaluated, as the server's own web interface does
-  /// not: Lidarr would answer with the tracks it identifies instead. A file
-  /// whose artist, author, album, book or tracks change is no longer selected.
   Future<void> correct(
     String path, {
     ItemRef? matchedRef,
@@ -416,24 +334,19 @@ final class ManualImportController extends Notifier<ManualImportState> {
     );
     final needsEpisodes = _kind == ImportKind.series;
     final albums = _kind == ImportKind.music || _kind == ImportKind.book;
-    // What an album's or book's file deletes follows from its match.
     final rematched = albums && !_sameMatch(before.candidate, candidate);
-    // The server fails on a file without its movie, series or episodes.
     final complete =
         trackIds == null &&
         candidate.matchedRef != null &&
         (!needsEpisodes || candidate.episodeIds.isNotEmpty);
     final generation = _generation;
-    // Kept until the server says otherwise.
     final earlier = before.candidate.rejections.isNotEmpty
         ? before.candidate.rejections
         : before.earlierRejections;
-    // A file that lost its episodes cannot stay selected.
     _change(
       path,
       (file) => ImportFile(
         candidate,
-        // Its episodes may still be on the way.
         selected:
             file.selected &&
             !rematched &&
@@ -490,8 +403,6 @@ final class ManualImportController extends Notifier<ManualImportState> {
   static bool _sameIds(List<int> a, List<int> b) =>
       a.length == b.length && a.toSet().containsAll(b);
 
-  /// Whether the server's [answer] replaced something [sent] named. What it
-  /// only added is no replacement.
   static bool _overruled(
     ManualImportCandidate sent,
     ManualImportCandidate answer,
@@ -501,7 +412,6 @@ final class ManualImportController extends Notifier<ManualImportState> {
       (sent.bookId != null && answer.bookId != sent.bookId) ||
       (sent.trackIds.isNotEmpty && !_sameIds(sent.trackIds, answer.trackIds));
 
-  /// Sends the import of [candidates], once.
   ServiceResult<Command> importFiles(
     List<ManualImportCandidate> candidates,
   ) async {
@@ -516,14 +426,12 @@ final class ManualImportController extends Notifier<ManualImportState> {
       (provider) => provider.importFiles(candidates),
       'A manual import failed',
     );
-    // The queue may be gone with the profile, and then reads nothing.
     unawaited(queue.refresh(key.instanceId));
     if (!ref.mounted) return result;
     _sending = false;
     switch (result) {
       case Ok(:final value):
         _command = value;
-        // So that the same files are not sent again by mistake.
         _files = [
           for (final file in _files ?? const <ImportFile>[])
             file.withSelected(false),
@@ -544,7 +452,6 @@ final class ManualImportController extends Notifier<ManualImportState> {
     return result;
   }
 
-  /// Reads the command again at the user's request, after that failed.
   Future<void> checkCommand() {
     _commandFailure = null;
     _publish();
@@ -562,7 +469,6 @@ final class ManualImportController extends Notifier<ManualImportState> {
     _timer?.cancel();
     final command = _command;
     if (command == null || command.isFinished || _readingCommand) return;
-    // Without a way to follow it, how it ends is not known.
     if (_active()?.capability(CapabilityKind.command) == null) {
       _command = _lost(command);
       _publish();
@@ -579,7 +485,6 @@ final class ManualImportController extends Notifier<ManualImportState> {
       case Ok(:final value):
         _command = value;
         _commandFailure = null;
-      // The server forgets finished commands.
       case Err(error: NotFound()):
         _command = _lost(command);
       case Err(:final error):
@@ -600,7 +505,6 @@ final class ManualImportController extends Notifier<ManualImportState> {
     status: CommandStatus.unknown,
   );
 
-  /// Choices read before stay where reading them again fails.
   Future<void> _readChoices() async {
     _choicesFailure = null;
     final result = await _read(
@@ -639,8 +543,6 @@ final class ManualImportController extends Notifier<ManualImportState> {
     _publish();
   }
 
-  /// Reads the episodes, albums, books, releases and books' files of what the
-  /// files are matched to, where they are not yet known.
   void _readMatches() {
     if (_kind == ImportKind.movie) return;
     for (final file in _files ?? const <ImportFile>[]) {
@@ -680,8 +582,6 @@ final class ManualImportController extends Notifier<ManualImportState> {
     }
   }
 
-  /// A book's files of every edition, all of which an import deletes. The
-  /// statistics of a book count those of its monitored edition only.
   Future<void> _readFilesOf(ItemRef book) async {
     final epoch = _childEpoch;
     final result = await _read(
@@ -741,7 +641,6 @@ final class ManualImportController extends Notifier<ManualImportState> {
     _publish();
   }
 
-  /// Episodes by season and number, albums and books by title.
   static int _inOrder(LibraryItem a, LibraryItem b) {
     if (a is Episode && b is Episode) {
       final bySeason = a.seasonNumber.compareTo(b.seasonNumber);
@@ -752,12 +651,10 @@ final class ManualImportController extends Notifier<ManualImportState> {
     return a.sortTitle.toLowerCase().compareTo(b.sortTitle.toLowerCase());
   }
 
-  /// What the service says of [candidates]; no while it cannot be asked.
   bool _canImport(List<ManualImportCandidate> candidates) =>
       _active()?.capability(CapabilityKind.queue)?.canImport(candidates) ??
       false;
 
-  /// The instance, while it is still the one this was made for.
   ActiveInstance? _active() {
     final active = ref
         .read(appServicesProvider)
@@ -769,7 +666,6 @@ final class ManualImportController extends Notifier<ManualImportState> {
         : null;
   }
 
-  /// One read, or null if there is no answer to show.
   Future<Result<T, ServiceFailure>?> _read<C extends Capability, T>(
     CapabilityKind<C> kind,
     ServiceResult<T> Function(C provider) read,
@@ -786,7 +682,6 @@ final class ManualImportController extends Notifier<ManualImportState> {
       try {
         result = await read(provider);
       } catch (error) {
-        // The type only: the text of an error may quote an address or a secret.
         log.log(LogLevel.error, 'An import read failed (${error.runtimeType})');
         result = Err<T, ServiceFailure>(const MalformedResponse());
       }
@@ -794,14 +689,12 @@ final class ManualImportController extends Notifier<ManualImportState> {
     return ref.mounted && _active() != null ? result : null;
   }
 
-  /// One write, sent once.
   ServiceResult<T> _send<T>(
     ServiceResult<T> Function(QueueProvider queue) send,
     String failed,
   ) async {
     final active = _active();
     final provider = active?.capability(CapabilityKind.queue);
-    // Nothing is sent for what has been edited, removed or switched away from.
     if (active == null || !active.isCurrent || provider == null) {
       return Err<T, ServiceFailure>(const Unreachable());
     }

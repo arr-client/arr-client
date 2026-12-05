@@ -1,4 +1,3 @@
-/// What is kept on disk and in memory, and how it is cleared.
 library;
 
 import 'dart:async';
@@ -20,7 +19,6 @@ void main() {
   InstanceHttpClient client(TestServer server) =>
       clientFor(settingsFor(server.url()));
 
-  /// Drops Flutter's own copies, so that the next load goes to the disk.
   void forgetMemory() => PaintingBinding.instance.imageCache
     ..clear()
     ..clearLiveImages();
@@ -183,7 +181,6 @@ void main() {
   });
 
   test('a picture that cannot be decoded is not kept', () async {
-    // It starts like a PNG and ends there.
     var body = onePixel.sublist(0, 12);
     final server = await TestServer.start(
       (_, response) => picture(response, body),

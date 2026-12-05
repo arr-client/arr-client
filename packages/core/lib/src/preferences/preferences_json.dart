@@ -1,5 +1,3 @@
-/// The JSON of the preference columns. Reading ignores unknown fields and
-/// values, and uses the default for what is missing.
 library;
 
 import 'dart:convert';
@@ -12,19 +10,15 @@ import 'instance_option_id.dart';
 import 'library_filters.dart';
 import 'library_sort.dart';
 
-/// The `sort` column.
 String encodeSort(LibrarySort sort) => jsonEncode(sortToJson(sort));
 
-/// [sort] as a JSON object.
 Map<String, Object?> sortToJson(LibrarySort sort) => {
   'field': sort.field,
   'ascending': sort.ascending,
 };
 
-/// Reads the `sort` column.
 LibrarySort decodeSort(String text) => sortFromJson(_object(text));
 
-/// Reads what [sortToJson] writes.
 LibrarySort sortFromJson(Map<String, Object?> json) => LibrarySort(
   field: switch (json['field']) {
     final String field => field,
@@ -33,11 +27,9 @@ LibrarySort sortFromJson(Map<String, Object?> json) => LibrarySort(
   ascending: json['ascending'] != false,
 );
 
-/// The `filters` column.
 String encodeFilters(LibraryFilters filters) =>
     jsonEncode(filtersToJson(filters));
 
-/// [filters] as a JSON object.
 Map<String, Object?> filtersToJson(LibraryFilters filters) {
   List<Object> ids(Set<InstanceOptionId> ids) => [
     for (final id in ids) [id.instanceId, id.optionId],
@@ -52,10 +44,8 @@ Map<String, Object?> filtersToJson(LibraryFilters filters) {
   };
 }
 
-/// Reads the `filters` column.
 LibraryFilters decodeFilters(String text) => filtersFromJson(_object(text));
 
-/// Reads what [filtersToJson] writes.
 LibraryFilters filtersFromJson(Map<String, Object?> json) {
   final states = ItemState.values.asNameMap();
 
@@ -77,11 +67,9 @@ LibraryFilters filtersFromJson(Map<String, Object?> json) {
   );
 }
 
-/// The `choices` column.
 String encodeAddChoices(AddChoices choices) =>
     jsonEncode(addChoicesToJson(choices));
 
-/// [choices] as a JSON object.
 Map<String, Object?> addChoicesToJson(AddChoices choices) => {
   'rootFolderId': choices.rootFolderId,
   'qualityProfileId': choices.qualityProfileId,
@@ -94,10 +82,8 @@ Map<String, Object?> addChoicesToJson(AddChoices choices) => {
   'minimumAvailability': choices.minimumAvailability?.name,
 };
 
-/// Reads the `choices` column. Null if a required choice is missing.
 AddChoices? decodeAddChoices(String text) => addChoicesFromJson(_object(text));
 
-/// Reads what [addChoicesToJson] writes. Null if a required choice is missing.
 AddChoices? addChoicesFromJson(Map<String, Object?> json) {
   if (json case {
     'rootFolderId': final int rootFolderId,

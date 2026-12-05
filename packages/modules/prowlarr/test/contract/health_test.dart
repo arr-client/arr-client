@@ -1,6 +1,3 @@
-// Prowlarr's health, read only. It reports no disk space
-// (contracts/module-contract.md).
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 

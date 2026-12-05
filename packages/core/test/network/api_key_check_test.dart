@@ -1,6 +1,3 @@
-// ApiKeyCheck: finding out whether a service rejected the key, where its answer
-// alone does not say.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -25,7 +22,6 @@ const _otherRefusal = (status: 403, body: '{"message":"no quota"}');
 const _unauthorized = (status: 401, body: '{"message":"not yours"}');
 const _broken = (status: 500, body: '{}');
 
-/// A server that answers by path, and the requests it got.
 Future<(TestServer, InstanceHttpClient)> _start(
   Map<String, _Answer> answers, {
   AuthKind authKind = AuthKind.apiKey,
@@ -59,7 +55,6 @@ void main() {
         final error = expectError(await client.send(request(method, 'item')));
 
         expect(error.failure, isA<AuthFailed>());
-        // The request's own answer, not the check's.
         expect(error.response!.statusCode, answer.status);
         expect(error.response!.text, answer.body);
         expect(_calls(server), ['$name /item', 'GET /me']);

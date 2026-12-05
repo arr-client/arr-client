@@ -10,22 +10,13 @@ import '../../src/l10n/generated/app_localizations.dart';
 import '../providers.dart';
 import 'detail_refresh.dart';
 
-/// The subtitles of a movie, series or episode, as each subtitle service
-/// linked to its instance has them, with the way to that service's screen of
-/// it (spec story 10, scenario 3).
-///
-/// Without a linked service it is empty and reads nothing: the link is never
-/// guessed.
 class SubtitlesSlot extends ConsumerWidget {
   const SubtitlesSlot({required this.item, this.parent, super.key});
 
   final ItemRef item;
 
-  /// An episode's series.
   final ItemRef? parent;
 
-  /// What a subtitle service calls the item: by the ids of the server it
-  /// serves.
   SubtitleMedia? get _media => switch ((item.kind, parent)) {
     (MediaKind.movie, _) => SubtitleMedia.movie(item.remoteId),
     (MediaKind.series, _) => SubtitleMedia.series(item.remoteId),
@@ -46,8 +37,6 @@ class SubtitlesSlot extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scope = ref.watch(scopeProvider);
     final media = _media;
-    // A link outlives its target being disabled, and an id means nothing
-    // without the instance it is of.
     if (scope == null ||
         media == null ||
         scope.instance(item.instanceId) == null) {
@@ -72,8 +61,6 @@ class SubtitlesSlot extends ConsumerWidget {
         ),
         for (final (active, provider) in linked)
           _Service(
-            // An edit of the instance brings another provider, which has not
-            // been asked yet.
             key: ObjectKey(provider),
             item: item,
             active: active,
@@ -85,9 +72,6 @@ class SubtitlesSlot extends ConsumerWidget {
   }
 }
 
-/// What one subtitle service has. It is asked when this comes on screen, again
-/// each time its page is returned to, as it may have been changed since, and
-/// when the page is refreshed.
 class _Service extends ConsumerStatefulWidget {
   const _Service({
     required this.item,
@@ -113,14 +97,12 @@ class _ServiceState extends ConsumerState<_Service>
   var _reads = 0;
   var _visible = false;
 
-  /// Scrolling it away does not forget what was read.
   @override
   bool get wantKeepAlive => true;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Off for a page covered by another, and a tab not selected.
     final visible = TickerMode.valuesOf(context).enabled;
     if (visible && !_visible) {
       _markOld();
@@ -129,7 +111,6 @@ class _ServiceState extends ConsumerState<_Service>
     _visible = visible;
   }
 
-  /// Shows what is there as being read again. A build must follow.
   void _markOld() {
     _state = switch (_state) {
       ViewData(:final value) => ViewData(
@@ -148,8 +129,6 @@ class _ServiceState extends ConsumerState<_Service>
   Future<void> _read() async {
     final number = ++_reads;
     final answer = await _ask();
-    // Only the newest read is believed, and nothing of an instance that has
-    // been edited, disabled or switched away from.
     if (!mounted || number != _reads || !widget.active.isCurrent) return;
     setState(() => _take(answer));
   }
@@ -161,7 +140,6 @@ class _ServiceState extends ConsumerState<_Service>
         _state = ViewData(value);
       case Err(:final error):
         _state = switch (_state) {
-          // A title that is gone has nothing left to show.
           ViewData(:final value) when error is! NotFound => ViewData(
             value,
             staleness: Staleness(fetchedAt: _fetchedAt, failure: error),
@@ -176,7 +154,6 @@ class _ServiceState extends ConsumerState<_Service>
     try {
       return await widget.provider.forMedia(widget.media);
     } catch (error) {
-      // The type only: the text of an error may quote an address or a secret.
       log.log(
         LogLevel.error,
         'Subtitles could not be read (${error.runtimeType})',
@@ -188,8 +165,6 @@ class _ServiceState extends ConsumerState<_Service>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    // A server may only have queued what was asked of it when the page was
-    // returned to.
     ref.listen(detailRefreshProvider(widget.item), (_, _) => _retry());
     final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
@@ -252,7 +227,6 @@ class _ServiceState extends ConsumerState<_Service>
 
   List<Widget> _title(AppLocalizations strings, SubtitleTitle title) {
     final nothingMissing = Text(strings.subtitleSlotNothingMissing);
-    // A series has a number only, and no files of its own.
     if (widget.media.kind == SubtitleKind.series) {
       return [
         if (title.missingCount == 0)

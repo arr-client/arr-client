@@ -11,17 +11,11 @@ import 'prowlarr_source.dart';
 import 'search_controller.dart';
 import 'search_tab.dart';
 
-/// Indexer search, grab and read-only indexer status: spec story 11.
-///
-/// It must be below a Riverpod `ProviderScope`.
 class IndexerScreen extends ConsumerStatefulWidget {
-  /// Creates the screen of [source], for the instance called [name].
   const IndexerScreen({required this.source, required this.name, super.key});
 
-  /// Where it reads from.
   final ProwlarrSource source;
 
-  /// The instance's name.
   final String name;
 
   @override
@@ -29,7 +23,6 @@ class IndexerScreen extends ConsumerStatefulWidget {
 }
 
 class _IndexerScreenState extends ConsumerState<IndexerScreen> {
-  // Kept while the screen is, over both tabs.
   final _term = TextEditingController();
   final _filters = ValueNotifier(const SearchFilters());
   final ValueNotifier<ResultOrder> _order = ValueNotifier((
@@ -48,7 +41,6 @@ class _IndexerScreenState extends ConsumerState<IndexerScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = ProwlarrLocalizations.of(context);
-    // The results are kept while the other tab is shown.
     ref.listen(searchProvider(widget.source), (_, _) {});
     return DefaultTabController(
       length: 2,
@@ -73,7 +65,6 @@ class _IndexerScreenState extends ConsumerState<IndexerScreen> {
                 term: _term,
                 filters: _filters,
                 order: _order,
-                // The screen's context, which outlives the rows.
                 onGrab: (release) => unawaited(
                   grabResult(context, ref, widget.source, widget.name, release),
                 ),

@@ -1,5 +1,3 @@
-/// The month with its markers, the week as a guide, the choice of view, and the
-/// numbers in view. CI runs this in zones east and west of UTC as well.
 library;
 
 import 'package:arr_client/features/calendar/calendar_screen.dart';
@@ -13,7 +11,6 @@ import 'package:ui/testing/accessibility.dart';
 import 'calendar_screen_test.dart' show noon, tab, titles;
 import 'support.dart';
 
-/// An episode of [show], at the instant it airs in the local day.
 void _episode(
   CalendarHarness calendar,
   String show,
@@ -33,8 +30,6 @@ void _episode(
   mediaKind: MediaKind.episode,
 );
 
-/// The text in view: the guide's names and header, held in place over the
-/// cells, also have an invisible copy before it to size their row.
 Finder _text(String text) => find.text(text).last;
 
 Finder _inGrid(IconData icon) =>
@@ -105,8 +100,6 @@ void main() {
         ),
         findsOneWidget,
       );
-      // One shape for each state, with its count beside it, as colour is not
-      // all that tells them apart.
       expect(_inGrid(Icons.error_outline), findsOneWidget);
       expect(_inGrid(Icons.downloading), findsOneWidget);
       expect(_inGrid(Icons.schedule), findsOneWidget);
@@ -115,7 +108,6 @@ void main() {
         find.descendant(of: find.byType(DayMarkers), matching: find.text('2')),
         findsOneWidget,
       );
-      // The tooltip says it too.
       expect(
         find.byWidgetPredicate(
           (widget) =>
@@ -140,7 +132,6 @@ void main() {
 
         await calendar.pump(tester, tab: CalendarTab.month);
 
-        // November 2026 ends on a Monday: the grid goes on to the Saturday.
         expect(
           find.bySemanticsLabel(
             'Thursday, December 3, 2026, 1 release, 1 missing',
@@ -156,7 +147,6 @@ void main() {
           findsNothing,
         );
 
-        // Tapping one opens it, in its own month.
         await tester.tap(
           find.bySemanticsLabel(
             'Thursday, December 3, 2026, 1 release, 1 missing',
@@ -239,7 +229,6 @@ void main() {
       watch.stop();
       expect(tester.takeException(), isNull);
       expect(find.byType(DayMarkers), findsNWidgets(30));
-      // Generous: a month is built once, from counts.
       expect(watch.elapsed, lessThan(const Duration(seconds: 10)));
       await calendar.stop(tester);
     });
@@ -250,7 +239,6 @@ void main() {
       tester,
     ) async {
       final calendar = await CalendarHarness.start(tester, now: noon);
-      // A week, Sunday the 22nd to Saturday the 28th.
       _episode(calendar, 'Beta', 'S02E01', DateTime(2026, 11, 24), id: 1);
       _episode(
         calendar,
@@ -261,7 +249,6 @@ void main() {
         state: ItemState.downloaded,
       );
       _episode(calendar, 'Alpha', 'S01E02', DateTime(2026, 11, 26), id: 3);
-      // Not of this week.
       _episode(calendar, 'Gamma', 'S01E01', DateTime(2026, 11, 29), id: 4);
 
       await calendar.pump(tester, tab: CalendarTab.week);
@@ -271,27 +258,22 @@ void main() {
         DateTime(2026, 11, 22),
         DateTime(2026, 11, 29),
       ));
-      // In order of name, not of day.
       expect(
         tester.getTopLeft(_text('Alpha')).dy,
         lessThan(tester.getTopLeft(_text('Beta')).dy),
       );
       expect(find.text('Gamma'), findsNothing);
-      // What a cell says is its number and title, not the show again.
       expect(find.text('S02E01 - Title'), findsOneWidget);
       expect(find.text('S01E01 - Title'), findsOneWidget);
       expect(find.text('S01E02 - Title'), findsOneWidget);
-      // Two on a day stay in one cell, under one day.
       expect(
         tester.getTopLeft(find.text('S01E01 - Title')).dx,
         tester.getTopLeft(find.text('S01E02 - Title')).dx,
       );
-      // The days run left to right.
       expect(
         tester.getTopLeft(find.text('S02E01 - Title')).dx,
         lessThan(tester.getTopLeft(find.text('S01E01 - Title')).dx),
       );
-      // The word for the state is there, not only its colour.
       expect(find.textContaining('· Downloaded'), findsOneWidget);
       expect(find.textContaining('· Missing'), findsNWidgets(2));
       await calendar.stop(tester);
@@ -340,7 +322,6 @@ void main() {
 
       await calendar.pump(tester, tab: CalendarTab.week);
 
-      // The two dates of one film are in one row.
       expect(find.text('A film'), findsNWidgets(2));
       expect(find.text('In cinemas'), findsOneWidget);
       expect(find.text('Digital release'), findsOneWidget);
@@ -396,7 +377,6 @@ void main() {
       final dayLeft = tester.getTopLeft(firstDay).dx;
       final headerTop = tester.getTopLeft(header).dy;
 
-      // Sideways: the days move, the names do not.
       await tester.drag(
         find.byType(SingleChildScrollView).first,
         const Offset(-250, 0),
@@ -406,7 +386,6 @@ void main() {
       expect(tester.getTopLeft(header).dx, nameLeft);
       expect(tester.getTopLeft(firstDay).dx, lessThan(dayLeft));
 
-      // Down: the rows move, the days do not.
       final listed = find.descendant(
         of: find.byType(SingleChildScrollView),
         matching: find.byType(ListView),
@@ -426,7 +405,6 @@ void main() {
       final second = await calendar.app.addProfile('Other');
       final preferences = calendar.app.services.preferences;
 
-      // Never chosen: the agenda.
       await calendar.pump(tester, tab: null);
       expect(find.text('No releases today.'), findsOneWidget);
 
@@ -436,16 +414,13 @@ void main() {
       await tab(tester, 'Month');
       expect(await preferences.calendarView(first), 'month');
 
-      // Opened again, on the month.
       await calendar.pump(tester, tab: null);
       expect(find.text('November 2026'), findsOneWidget);
 
-      // A view asked for by a link is not stored over it.
       await calendar.pump(tester, tab: CalendarTab.downloaded);
       expect(find.text('Nothing downloaded yet today.'), findsOneWidget);
       expect(await preferences.calendarView(first), 'month');
 
-      // Another profile has its own.
       await preferences.setActiveProfile(second);
       await calendar.pump(tester, tab: null);
       expect(find.text('November 2026'), findsNothing);
@@ -477,9 +452,6 @@ void main() {
     });
   });
 
-  // The accessibility checks hold the grid, the guide and the numbers to the
-  // same bar in both themes: contrast, the size of targets, and that no icon
-  // stands for a state by colour alone.
   for (final view in [CalendarTab.month, CalendarTab.week]) {
     for (final scale in [1.0, 2.0]) {
       testWidgets('the ${view.name} is accessible at ${scale * 100}% on a '
@@ -536,7 +508,6 @@ void main() {
     _episode(calendar, 'Alpha', 'S01E01', DateTime(2026, 11, 28), id: 2);
     await calendar.pump(tester, tab: CalendarTab.week);
 
-    // Saturday's column reaches the right edge: nothing to scroll sideways.
     expect(tester.getTopLeft(find.text('S01E01 - Title')).dx, greaterThan(900));
     await calendar.stop(tester);
   });
@@ -589,11 +560,8 @@ void main() {
         );
 
         expect(calendar.server('Films').ranges.last, (from, to));
-        // The grid starts on the day of the locale and ends the week after the
-        // month, a day before the next such day.
         expect(find.bySemanticsLabel(RegExp('^$firstLabel')), findsOneWidget);
         expect(find.bySemanticsLabel(RegExp('^$afterLabel')), findsNothing);
-        // Only the month is counted, whatever the grid has either side.
         expect(
           find.bySemanticsLabel('In view: 1 release, 1 missing'),
           findsOneWidget,
@@ -644,8 +612,6 @@ void main() {
       final semantics = tester.ensureSemantics();
       final calendar = await CalendarHarness.start(tester, now: noon);
       calendar
-        // Shown in the grid of November where weeks start on Monday: the 28th
-        // of October and the 3rd of December.
         ..release('Films', 'Before', DateTime(2026, 10, 28))
         ..release('Films', 'Before too', DateTime(2026, 10, 28), id: 2)
         ..release('Films', 'After', DateTime(2026, 12, 3), id: 3)
@@ -692,7 +658,6 @@ void main() {
         now: noon,
         size: const Size(320, 640),
       );
-      // Ten a day, half of them downloaded.
       for (var i = 0; i < 300; i++) {
         calendar.release(
           'Films',
@@ -702,7 +667,6 @@ void main() {
           state: (i ~/ 30).isEven ? ItemState.downloaded : ItemState.missing,
         );
       }
-      // The 5th has ten more, all downloaded.
       for (var i = 0; i < 10; i++) {
         calendar.release(
           'Films',
@@ -736,8 +700,6 @@ void main() {
       final heights = {
         for (final element in filled.evaluate()) element.size!.height.round(),
       };
-      // Of a chart 56 tall, scaled to 20: 5 downloaded on most days, and 15 on the 5th,
-      // which is the tallest bar.
       expect(heights, {14, 42});
       semantics.dispose();
       await calendar.stop(tester);

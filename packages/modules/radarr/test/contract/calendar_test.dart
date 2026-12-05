@@ -1,16 +1,3 @@
-// Radarr's releases (spec story 6, FR-024).
-//
-// A movie has up to three release dates, each its own event. Radarr writes them
-// as midnight UTC, but they are days, not instants: the event's date is local
-// midnight of the day written, `DateTime(year, month, day)`. Passed on as the
-// instant, it would be shown as the day before anywhere west of UTC.
-//
-// An `isUtc` date fails these tests in any zone. A conversion with `toLocal()`
-// only fails where the zone is not UTC, so run them under others too:
-//
-//   TZ=America/New_York flutter test test/contract/calendar_test.dart
-//   TZ=Pacific/Auckland flutter test test/contract/calendar_test.dart
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -29,10 +16,8 @@ Future<List<CalendarEvent>> _events(
   DateTime? to,
 }) => succeed(harness.calendar.events(from ?? _from, to ?? _to));
 
-/// The recorded movie [id].
 Map<String, Object?> _movie(int id) => recorded('overview_calendar', id);
 
-/// Movie 1 with [changes] and no release dates but those in them.
 Map<String, Object?> _undated([Map<String, Object?> changes = const {}]) => {
   ..._movie(1)
     ..remove('inCinemas')
@@ -49,7 +34,6 @@ const _cinema = CalendarDateKind.inCinemas;
 const _digital = CalendarDateKind.digitalRelease;
 const _physical = CalendarDateKind.physicalRelease;
 
-/// Every release in the recording.
 final _recorded = [
   (4, _cinema, DateTime(2008, 4, 10)),
   (4, _digital, DateTime(2008, 4, 10)),
@@ -88,7 +72,6 @@ void main() {
     expect(end, endsWith('Z'));
     expect(DateTime.parse(start).isBefore(from), isTrue);
     expect(DateTime.parse(end).isAfter(to), isTrue);
-    // Besides it, only the queue is needed, for the state.
     expect(
       harness.server.requests.map((r) => r.path).toSet(),
       everyElement(anyOf('api/v3/calendar', 'api/v3/queue')),
@@ -132,7 +115,6 @@ void main() {
     for (final (name, wire, day) in [
       ('a month', '2026-03-01T00:00:00Z', DateTime(2026, 3)),
       ('a year', '2027-01-01T00:00:00Z', DateTime(2027)),
-      // Days on which some zones change their clocks, one at midnight.
       ('spring', '2026-03-29T00:00:00Z', DateTime(2026, 3, 29)),
       ('autumn', '2026-09-06T00:00:00Z', DateTime(2026, 9, 6)),
     ]) {
@@ -164,7 +146,6 @@ void main() {
       expect(await on(DateTime(2021, 9, 16)), isEmpty);
     });
 
-    // `releaseDate` is the server's pick among the three, not a fourth.
     test('is not taken from releaseDate', () async {
       final harness = _harness([
         _undated({'releaseDate': '2021-09-15T00:00:00Z'}),
@@ -261,7 +242,6 @@ void main() {
     expect(harness.asked('calendar').length, lessThanOrEqualTo(1));
   });
 
-  // As for the library: a queued movie would otherwise show as missing.
   test('fails when the queue cannot be read', () async {
     final harness = _harness()
       ..server.answers['api/v3/queue'] = failedAnswer(

@@ -1,4 +1,3 @@
-/// The words and icons of a queue entry.
 library;
 
 import 'package:core/core.dart';
@@ -11,12 +10,9 @@ import 'waiting_release.dart';
 
 export 'waiting_release.dart' show isWaitingRelease;
 
-/// The entry's title, or a stand-in where the server gives none.
 String queueTitle(AppLocalizations strings, QueueItem item) =>
     item.title.isEmpty ? strings.queueUntitled : item.title;
 
-/// The state of the entry: how far the server is with handling it where that
-/// says more than the download's own status.
 String queueStateLabel(AppLocalizations strings, QueueItem item) =>
     switch (item.trackedState) {
       TrackedState.importPending => strings.queueImportPending,
@@ -49,7 +45,6 @@ ItemState queueItemState(QueueItem item) => switch (QueueEffect.of(item)) {
         : ItemState.downloaded,
 };
 
-/// The state of a download in the download client.
 String clientStateLabel(AppLocalizations strings, DownloadState state) =>
     switch (state) {
       DownloadState.queued => strings.clientStateQueued,
@@ -64,7 +59,6 @@ String clientStateLabel(AppLocalizations strings, DownloadState state) =>
       DownloadState.unknown => strings.clientStateUnknown,
     };
 
-/// What to call the severity; null where there is nothing to say.
 String? queueSeverityLabel(AppLocalizations strings, QueueSeverity severity) =>
     switch (severity) {
       QueueSeverity.ok => null,
@@ -73,7 +67,6 @@ String? queueSeverityLabel(AppLocalizations strings, QueueSeverity severity) =>
       QueueSeverity.unknown => strings.queueSeverityUnknown,
     };
 
-/// An icon for [severity], and its colour in [scheme].
 (IconData, Color) queueSeverityIcon(
   ColorScheme scheme,
   QueueSeverity severity,
@@ -84,7 +77,6 @@ String? queueSeverityLabel(AppLocalizations strings, QueueSeverity severity) =>
   QueueSeverity.unknown => (Icons.help_outline, scheme.onSurfaceVariant),
 };
 
-/// How it is downloaded; null if the app does not know.
 String? queueProtocolLabel(
   AppLocalizations strings,
   DownloadProtocol protocol,
@@ -94,14 +86,10 @@ String? queueProtocolLabel(
   DownloadProtocol.unknown => null,
 };
 
-/// [progress], from 0 to 1, as the viewer writes a percentage. It is rounded
-/// down, so that 100% means all of it.
 String queuePercent(BuildContext context, double progress) =>
     NumberFormat.percentPattern(Localizations.localeOf(context).toString())
         .format((progress * 100).floor() / 100);
 
-/// The time the server expects: until the download ends, or until it grabs a
-/// release it holds back. Null where it does not say.
 String? queueTimeLabel(BuildContext context, QueueItem item) {
   final eta = item.eta;
   if (eta == null) return null;

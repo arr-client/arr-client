@@ -1,4 +1,3 @@
-/// The sheet that adds a title to one instance.
 library;
 
 import 'dart:async';
@@ -19,7 +18,6 @@ import 'add_sends.dart';
 import 'add_state.dart';
 import 'open_item.dart';
 
-/// Opens the add sheet of [request].
 Future<void> showAddSheet(BuildContext context, AddRequest request) =>
     showModalBottomSheet<void>(
       context: context,
@@ -42,18 +40,14 @@ class _AddSheetState extends ConsumerState<AddSheet> {
   @override
   void initState() {
     super.initState();
-    // A provider is not changed while the tree is being built.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) ref.read(addProvider(widget.request).notifier).open();
     });
   }
 
-  /// Sends the add, and says how it went: in the sheet while it is open, and
-  /// else in a message.
   Future<void> _submit(String instanceId, String name) async {
     final strings = AppLocalizations.of(context);
     final title = widget.request.candidate.title;
-    // Taken before the wait, after which the sheet may be gone.
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     final route = ModalRoute.of(context);
@@ -139,7 +133,6 @@ class _AddSheetState extends ConsumerState<AddSheet> {
         message: added
             ? strings.addAdded(candidate.title, name)
             : switch (after) {
-                // It may be there because of this add or someone else's.
                 OutcomeUnknown() => strings.addThereNow(name, candidate.title),
                 _ => strings.addAlreadyHas(name, candidate.title),
               },
@@ -149,7 +142,6 @@ class _AddSheetState extends ConsumerState<AddSheet> {
       TargetReady(:final options, :final draft, :final problem) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // A choice that is gone says by itself why nothing was added.
           if (problem != null &&
               !(draft.gone.isNotEmpty && _isUnexplained(problem))) ...[
             _Problem(switch (problem) {
@@ -173,7 +165,6 @@ class _AddSheetState extends ConsumerState<AddSheet> {
                 ServerOptionKind.rootFolder => strings.addRootFolderGone(name),
                 ServerOptionKind.metadataProfile =>
                   strings.addMetadataProfileGone(name),
-                // A tag that is gone is dropped, never asked for again.
                 ServerOptionKind.qualityProfile ||
                 ServerOptionKind.tag => strings.addQualityProfileGone(name),
               }),
@@ -231,7 +222,6 @@ class _AddSheetState extends ConsumerState<AddSheet> {
                             _ => active.instance.name,
                           },
                       },
-                      // The sheet stays with what it is sending.
                       onChanged: sending
                           ? null
                           : ref.read(provider.notifier).select,
@@ -276,12 +266,9 @@ class _AddSheetState extends ConsumerState<AddSheet> {
   }
 }
 
-/// A refusal without a word from the server, which is also how a module says
-/// that it sent nothing because a choice is gone.
 bool _isUnexplained(ServiceFailure failure) =>
     failure is Validation && failure.messages.isEmpty;
 
-/// What to say about an add that failed.
 String _addFailure(BuildContext context, ServiceFailure failure) =>
     _isUnexplained(failure)
     ? AppLocalizations.of(context).addNotAdded
@@ -312,7 +299,6 @@ class _Waiting extends StatelessWidget {
   );
 }
 
-/// What went wrong, marked by an icon as well as colour and announced.
 class _Problem extends StatelessWidget {
   const _Problem(this.message);
 
@@ -329,7 +315,6 @@ class _Problem extends StatelessWidget {
   );
 }
 
-/// The chosen instance has the title: offers to open it.
 class _Held extends StatelessWidget {
   const _Held({
     required this.message,

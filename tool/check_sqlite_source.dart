@@ -1,25 +1,3 @@
-/// Checks that SQLite is compiled from the vendored source and that no prebuilt
-/// library is downloaded (research R17, for F-Droid).
-///
-/// third_party/sqlite/sqlite3.c is the unchanged file of the public-domain
-/// amalgamation of SQLite 3.54.1:
-///
-///     https://sqlite.org/2026/sqlite-amalgamation-3540100.zip
-///     SHA3-256 of the zip, as published on https://sqlite.org/download.html:
-///     92281c86e2957f9b9305890f9ac04204caa7b677cc868dc326d942689df28e30
-///
-/// To update it, replace the file with that of a newer amalgamation, verify the
-/// zip's hash, and change the version, the address and the hashes here.
-///
-/// Run from the repository root. Without arguments only the configuration, the
-/// file and pubspec.lock are checked:
-///
-///     dart run tool/check_sqlite_source.dart
-///
-/// After a build, `--built=<target OS>` also checks what the build hook of
-/// package:sqlite3 did, and fails unless it compiled for that system:
-///
-///     dart run tool/check_sqlite_source.dart --built=android
 library;
 
 import 'dart:convert';
@@ -33,13 +11,8 @@ const _source = 'third_party/sqlite/sqlite3.c';
 const _sourceSha256 =
     '0c657666d819f261cc4007526ad57e1669de9949df7a8ea847aa284a2bf0ee52';
 
-/// Packages that bring their own SQLite binaries, around the build hook.
 const _bundlingPackages = ['sqlite3_flutter_libs', 'sqlcipher_flutter_libs'];
 
-/// Returns one message per problem found in the repository at [root].
-///
-/// If [builtFor] names a target OS, the outputs of the build hook are checked
-/// too, and there must be one for that system.
 List<String> checkSqliteSource(
   Directory root, {
   String? builtFor,
@@ -56,7 +29,6 @@ List<String> checkSqliteSource(
       map,
     _ => const <Object?, Object?>{},
   };
-  // Any other value, or none, makes the hook download or use a system library.
   if (defines['source'] != 'source' || defines['path'] != _source) {
     errors.add(
       'pubspec.yaml: hooks.user_defines.sqlite3 must have "source: source" '
@@ -90,8 +62,6 @@ List<String> checkSqliteSource(
   return errors;
 }
 
-/// What the hook runner recorded: a compiling hook names the source file among
-/// its dependencies, and a downloading one keeps its files in `download-*`.
 List<String> _buildProblems(Uri base, File source, String builtFor) {
   final errors = <String>[];
   final expected = source.resolveSymbolicLinksSync();
@@ -125,7 +95,6 @@ List<String> _buildProblems(Uri base, File source, String builtFor) {
         },
       } =>
         os,
-      // A run that builds no code, such as one for the web.
       _ => null,
     };
     if (os == null) continue;

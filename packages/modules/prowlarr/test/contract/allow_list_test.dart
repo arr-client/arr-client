@@ -62,9 +62,7 @@ void main() {
       _send(HttpMethod.get, 'indexer/1'),
       _send(HttpMethod.get, 'config/host'),
       _send(HttpMethod.get, 'downloadclient'),
-      // The server's log holds the addresses it asked.
       _send(HttpMethod.get, 'log'),
-      // Without a term the server answers with its indexers' feeds.
       _send(HttpMethod.get, 'search'),
       _send(
         HttpMethod.get,
@@ -73,7 +71,6 @@ void main() {
           'query': [' '],
         },
       ),
-      // Several releases at once, which the app does not grab.
       _send(HttpMethod.post, 'search/bulk', body: <Object>[]),
       _send(HttpMethod.post, 'search', body: <String, Object?>{}),
       _send(HttpMethod.post, 'search', body: {'guid': 'g'}),

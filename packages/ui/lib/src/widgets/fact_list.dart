@@ -1,11 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Named values, one under the other. The caller leaves out missing ones.
 class FactList extends StatelessWidget {
-  /// Creates a [FactList].
   const FactList(this.facts, {super.key});
 
-  /// Each localized name and its value.
   final List<(String, String)> facts;
 
   @override

@@ -4,7 +4,6 @@ import 'json_fields.dart';
 import 'media_record.dart';
 import 'series_record.dart';
 
-/// The state of an episode (data-model.md LibraryItem.state) at [now].
 ItemState episodeState(
   JsonObject record, {
   required QueueEffect queue,
@@ -22,13 +21,11 @@ ItemState episodeState(
   );
 }
 
-/// What episodes sort by: their place in the series.
 String episodeSortTitle(JsonObject record) {
   String part(String field) => '${requireInt(record, field)}'.padLeft(6, '0');
   return '${part('seasonNumber')}x${part('episodeNumber')}';
 }
 
-/// A record of `GET episode`.
 Episode readEpisode(
   JsonObject record, {
   required ItemRef ref,
@@ -61,7 +58,6 @@ Episode readEpisode(
     airDateUtc: _airDate(record),
     airDay: episodeAirDay(record),
     absoluteEpisodeNumber: optionalPositive(record, 'absoluteEpisodeNumber'),
-    // What the caller knows of the series, or else what the record embeds.
     seriesType:
         seriesType ??
         switch (record['series']) {
@@ -78,8 +74,6 @@ DateTime? _airDate(JsonObject record) =>
 
 final _day = RegExp(r'^(\d{4})-(\d{2})-(\d{2})');
 
-/// `airDate` of an episode record, the day where the network is. Null where
-/// the server gives none.
 DateTime? episodeAirDay(JsonObject record) {
   final match = _day.firstMatch(optionalText(record, 'airDate') ?? '');
   if (match == null) return null;

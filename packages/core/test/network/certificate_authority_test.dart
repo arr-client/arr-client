@@ -1,5 +1,3 @@
-/// Reading an imported certificate authority (T046, FR-005). The certificates
-/// are described in certificates.dart.
 library;
 
 import 'dart:convert';
@@ -31,8 +29,6 @@ void _refused(String text, CertificateAuthorityProblem problem) {
   }, problem);
 }
 
-/// An authority signed by another, which no file of certs/ is. Its keys and
-/// its root's were thrown away.
 const _intermediate = '''
 -----BEGIN CERTIFICATE-----
 MIIBijCCATCgAwIBAgIBBzAKBggqhkjOPQQDAjAfMR0wGwYDVQQDDBRhcnItY2xp
@@ -59,7 +55,6 @@ void main() {
     expect(certificate.notAfter, DateTime.utc(2125));
   });
 
-  // What a server presents is described by dart:io: both must agree.
   test('describes a certificate as a connection does', () async {
     final server = await TlsServer.start(
       TestCertificate.selfSigned.serverContext(),
@@ -102,7 +97,6 @@ void main() {
     expect('BEGIN'.allMatches(authority.pem), hasLength(2));
   });
 
-  // A paste into a one-line field loses the line breaks.
   test('takes PEM whose line breaks became spaces', () {
     final text = TestCertificate.ca.pem.replaceAll('\n', ' ');
 
@@ -126,7 +120,6 @@ void main() {
     final leaf = TestCertificate.leaf;
 
     _refused(leaf.pem, CertificateAuthorityProblem.notAnAuthority);
-    // As in a server's full chain.
     _refused(
       '${leaf.pem}${TestCertificate.ca.pem}',
       CertificateAuthorityProblem.notAnAuthority,
@@ -144,7 +137,6 @@ void main() {
     expect(certificate.single.issuer, contains('test root'));
   });
 
-  // Trusting one lets exactly its server in, by name and dates.
   test('takes a self-signed certificate', () {
     final certificate = TestCertificate.selfSigned;
 
@@ -171,7 +163,6 @@ void main() {
       '0 not DER either',
       '-----BEGIN CERTIFICATE-----\nMIIB',
       '-----BEGIN CERTIFICATE-----\nbm9uc2Vuc2U=\n-----END CERTIFICATE-----',
-      // A whole one does not excuse a damaged one.
       '$pem-----BEGIN CERTIFICATE-----\nMIIB',
       '$pem${pem.replaceFirst('MII', '???')}',
     ]) {

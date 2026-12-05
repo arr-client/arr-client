@@ -1,4 +1,3 @@
-/// Linking a subtitle service to those it serves (spec FR-051).
 library;
 
 import 'package:arr_client/app/navigation/locations.dart';
@@ -27,7 +26,6 @@ final _subs = FakeModule(
 );
 
 Future<TestApp> start(WidgetTester tester) async {
-  // A phone's width, and tall enough that the list of services need not scroll.
   tester.view
     ..physicalSize = const Size(360, 2400)
     ..devicePixelRatio = 1;
@@ -54,7 +52,6 @@ Future<void> openLinks(WidgetTester tester, String name) async {
   await tester.pumpAndSettle();
 }
 
-/// The radio of the service [id], or of "None" under the heading at [group].
 Finder radio(String id) => find.byKey(ValueKey(id));
 
 Finder none(int group) =>
@@ -67,7 +64,6 @@ Future<void> choose(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-/// What each group has chosen, in the order of the groups.
 List<String?> chosen(WidgetTester tester) => [
   for (final group in tester.widgetList<RadioGroup<String>>(
     find.byType(RadioGroup<String>),
@@ -98,7 +94,6 @@ void main() {
 
   testWidgets('nothing is linked until the user chooses it', (tester) async {
     final app = await start(tester);
-    // One of each: still not guessed.
     await app.add(_films, 'Films');
     await app.add(_shows, 'Series one', enabled: false);
     final subs = await app.add(_subs, 'Subs');
@@ -112,7 +107,6 @@ void main() {
     expect(find.text('Series one'), findsOneWidget);
     expect(find.text('Disabled'), findsOneWidget);
     expect(find.text('Elsewhere'), findsNothing);
-    // The subtitle service is not one of the choices.
     expect(find.widgetWithText(RadioListTile<String>, 'Subs'), findsNothing);
     expect(await linked(app, subs), isEmpty);
     await app.stop(tester);
@@ -135,7 +129,6 @@ void main() {
     await choose(tester, radio(shows));
     expect(await linked(app, subs), {films, shows});
 
-    // Another movie service takes the place of the first.
     await choose(tester, radio(more));
     expect(chosen(tester), [more, shows]);
     expect(await linked(app, subs), {more, shows});
@@ -144,7 +137,6 @@ void main() {
     expect(chosen(tester), ['', shows]);
     expect(await linked(app, subs), {shows});
 
-    // The rest of the instance is as it was.
     final after = (await app.services.profiles.instance(subs))!;
     expect(after.name, before.name);
     expect(after.url, before.url);
@@ -154,7 +146,6 @@ void main() {
       (await app.services.profiles.credential(subs))?.apiKey,
       'zq-key-0123456789',
     );
-    // What reads the links of the running profile has them.
     expect(
       app.services.registry.scope!
           .instance(subs)!
@@ -164,7 +155,6 @@ void main() {
       [(InstanceLinkType.subtitlesFor, shows)],
     );
 
-    // They are there on the next visit.
     await tester.pageBack();
     await tester.pumpAndSettle();
     await openLinks(tester, 'Subs');
@@ -186,7 +176,6 @@ void main() {
       "UPDATE instances SET auth_kind = 'x' WHERE id = ?",
       [bad],
     );
-    // Written past drift, which therefore tells nobody.
     app.services.database.markTablesUpdated(app.services.database.allTables);
     await tester.pumpAndSettle();
 
@@ -198,7 +187,6 @@ void main() {
     await app.stop(tester);
   });
 
-  /// A series service whose probe fails with [failure], and the app with it.
   Future<(TestApp, FakeModule)> startWithBroken(
     WidgetTester tester,
     ServiceFailure failure,
@@ -228,7 +216,6 @@ void main() {
     final stale = await app.add(old, 'Old shows');
     final subs = await app.add(_subs, 'Subs');
     await openServices(tester, app);
-    // The probe on opening found it too old, as the add sheet knows.
     expect(find.text('Server version not supported'), findsOneWidget);
 
     await openLinks(tester, 'Subs');
@@ -237,7 +224,6 @@ void main() {
     expect(find.text('Old shows'), findsNothing);
     expect(radio(stale), findsNothing);
 
-    // One linked before it was found too old stays, said and replaceable.
     await changeInstance(
       app.services.profiles,
       subs,
@@ -263,7 +249,6 @@ void main() {
     await app.add(_shows, 'Shows');
     final unread = await app.add(broken, 'Unread shows');
     final subs = await app.add(_subs, 'Subs');
-    // Saved without a test, and the probe since has not been answered.
     await app.services.database.customStatement(
       'UPDATE instances SET last_probe = NULL WHERE id = ?',
       [unread],
@@ -276,7 +261,6 @@ void main() {
     expect(find.text('Shows'), findsOneWidget);
     expect(find.text('Unread shows'), findsNothing);
 
-    // A link to it stays, said, and can be removed.
     await changeInstance(
       app.services.profiles,
       subs,
@@ -409,7 +393,6 @@ void main() {
     expect(chosen(tester), ['']);
     expect(await linked(app, subs), isEmpty);
 
-    // And the next choice is taken.
     await app.services.database.customStatement('DROP TRIGGER refuse');
     await choose(tester, radio(films));
     expect(await linked(app, subs), {films});
@@ -430,7 +413,6 @@ void main() {
     await tester.tap(radio(shows));
     await tester.pumpAndSettle();
 
-    // The second is not taken, and is seen not to be.
     expect(await linked(app, subs), {films});
     expect(chosen(tester), [films, '']);
     await app.stop(tester);

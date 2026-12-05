@@ -11,7 +11,6 @@ SCRIPT = pathlib.Path(__file__).with_name("check_repo.py")
 
 class CheckRepoWeightsTest(unittest.TestCase):
     def check(self, weights, files=("a_test.dart",)):
-        """The exit status and output of check_repo.py on a repository with these files and weights."""
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         root = pathlib.Path(directory.name)

@@ -1,4 +1,3 @@
-/// The part of a review in which a certificate is accepted.
 library;
 
 import 'dart:async';
@@ -9,9 +8,6 @@ import '../../../src/l10n/generated/app_localizations.dart';
 import '../certificate_review.dart';
 import 'authority_import_screen.dart';
 
-/// Accepting takes two deliberate steps: the user states [statement], then the
-/// button is enabled. The way back that trusts nothing is always open, and is
-/// the primary button if [refusingIsPrimary].
 class TrustDecision extends StatefulWidget {
   const TrustDecision({
     required this.statement,
@@ -25,26 +21,20 @@ class TrustDecision extends StatefulWidget {
     super.key,
   });
 
-  /// What the user states to have done.
   final String statement;
 
-  /// The label of the button that accepts.
   final String accept;
 
-  /// The label of the button that trusts nothing.
   final String refuse;
 
   final Uri url;
 
-  /// The fingerprint that is accepted.
   final String sha256;
 
   final bool refusingIsPrimary;
 
-  /// A certificate is accepted already, which an authority would replace.
   final bool replacesPin;
 
-  /// The accepted fingerprint, which the button that refuses answers with.
   final String? kept;
 
   @override

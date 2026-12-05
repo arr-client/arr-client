@@ -1,4 +1,3 @@
-/// The torrent list as [DownloadProgress] records (data-model.md).
 library;
 
 import 'dart:convert';
@@ -7,10 +6,8 @@ import 'package:core/core.dart';
 
 import '../api/qbittorrent_api.dart';
 
-// What qBittorrent reports where it has no estimate: 100 days.
 const _noEstimate = 8640000;
 
-/// Reads every torrent; matching them is the core's work.
 final class QbittorrentProgressAdapter implements DownloadProgressProvider {
   QbittorrentProgressAdapter(InstanceContext context)
     : _api = QbittorrentApi(context),
@@ -44,7 +41,6 @@ final class QbittorrentProgressAdapter implements DownloadProgressProvider {
     return Ok(torrents);
   }
 
-  /// Null if [entry] is not a torrent.
   DownloadProgress? _torrent(Object? entry) {
     if (entry case {'hash': final String hash, 'progress': final num progress}
         when hash.isNotEmpty) {
@@ -55,7 +51,6 @@ final class QbittorrentProgressAdapter implements DownloadProgressProvider {
       return DownloadProgress(
         instanceId: _instanceId,
         hash: hash,
-        // Empty for a version 2 torrent, and the hash itself for version 1.
         infohashV1:
             v1 is String &&
                 v1.isNotEmpty &&
@@ -64,8 +59,6 @@ final class QbittorrentProgressAdapter implements DownloadProgressProvider {
             : null,
         progress: done,
         downSpeed: speed is int && speed > 0 ? speed : 0,
-        // Once finished, qBittorrent's figure is the time until the seeding
-        // limit, not until the download completes.
         eta: done < 1 && eta is int && eta >= 0 && eta < _noEstimate
             ? Duration(seconds: eta)
             : null,
@@ -76,7 +69,6 @@ final class QbittorrentProgressAdapter implements DownloadProgressProvider {
   }
 }
 
-// 5.0 renamed the "paused" states to "stopped".
 DownloadState _state(Object? state) => switch (state) {
   'downloading' ||
   'forcedDL' ||
@@ -85,7 +77,6 @@ DownloadState _state(Object? state) => switch (state) {
   'stalledDL' => DownloadState.stalled,
   'queuedDL' => DownloadState.queued,
   'pausedDL' || 'stoppedDL' => DownloadState.paused,
-  // The download is complete, whether or not it may upload.
   'queuedUP' || 'pausedUP' || 'stoppedUP' => DownloadState.completed,
   'uploading' || 'forcedUP' || 'stalledUP' => DownloadState.seeding,
   'checkingDL' ||

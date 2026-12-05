@@ -33,7 +33,6 @@ void main() {
     expect(tops, [...tops]..sort());
     expect(find.text('Cellar'), findsNWidgets(2));
     expect(find.text('Attic'), findsOneWidget);
-    // Only a grab can be marked.
     expect(find.text('Mark as failed'), findsNWidgets(2));
     await app.stop(tester);
   });
@@ -52,7 +51,6 @@ void main() {
     final (app, _) = await startWith(tester, module, ['Cellar', 'Attic']);
     await openHistoryTab(tester);
 
-    // Cellar may have events from after it, which are not read yet.
     expect(find.text('Long ago'), findsNothing);
 
     await tester.tap(find.text('Show older events'));
@@ -184,7 +182,6 @@ void main() {
     await app.stop(tester);
   });
 
-  // Lidarr and Readarr mark every album or book of the download.
   for (final (kind, others) in [
     (MediaKind.album, 'the other albums of a discography'),
     (MediaKind.book, 'the other books of a collection'),
@@ -238,7 +235,6 @@ void main() {
 
     await tester.tap(find.text('Mark as failed'));
     await step(tester);
-    // Without a download there is nothing else that goes with it.
     expect(find.textContaining('season pack'), findsNothing);
     await confirm(tester, 'Mark as failed');
     await tester.pump(const Duration(minutes: 1));
@@ -318,7 +314,6 @@ void main() {
     await app.services.profiles.deleteInstance(ids.single);
     await app.services.registry.refresh();
     await step(tester);
-    // The destination has gone, but the dialog is still above it.
     await confirm(tester, 'Mark as failed');
 
     expect(fake.writes, isEmpty);
@@ -369,7 +364,6 @@ void main() {
     expect(find.text('S01E02'), findsOneWidget);
     expect(find.text('[Group] Anime - 01'), findsOneWidget);
     expect(find.text('A.Film.2026'), findsOneWidget);
-    // Only the three rows with an episode have a line of numbering.
     expect(find.textContaining(RegExp(r'S\d\dE\d')), findsNWidgets(3));
     expect(module.of('Cellar').askedWithEpisodes, everyElement(isTrue));
     expect(module.of('Cellar').askedWithEpisodes, isNotEmpty);

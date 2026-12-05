@@ -1,5 +1,3 @@
-/// The add and edit form in the running app, with services that answer without
-/// a server.
 library;
 
 import 'dart:async';
@@ -42,7 +40,6 @@ class SignIn implements SessionHandler {
   bool isSessionExpired(ServiceResponse response) => false;
 }
 
-/// A service whose probe answers what the test sets.
 class FormModule extends FakeModule {
   FormModule({
     this.authKinds = const [AuthKind.apiKey],
@@ -54,7 +51,6 @@ class FormModule extends FakeModule {
   final String header;
   final List<AuthNote> notes;
 
-  /// What the next tests find.
   Future<Answer> Function() answer = () async => works;
 
   final probed = <Instance>[];
@@ -117,7 +113,6 @@ Future<void> enter(WidgetTester tester, String name, String text) async {
   await tester.pump();
 }
 
-/// From Home on a first launch to the form.
 Future<void> openForm(WidgetTester tester) async {
   await press(tester, button('Add service'));
   await press(tester, find.widgetWithText(ListTile, 'Films'));
@@ -173,7 +168,6 @@ void main() {
     expect(instance.authFailed, isFalse);
     final credential = await app.services.profiles.credential(instance.id);
     expect(credential?.apiKey, key);
-    // Back on Home, which no longer asks for a first service.
     expect(find.text('Films added'), findsOneWidget);
     expect(button('Add service'), findsNothing);
     await app.stop(tester);
@@ -221,10 +215,8 @@ void main() {
 
     await press(tester, button('Test connection'));
     expect(hint, findsOneWidget);
-    // The field now holds the https:// that the app added.
     await press(tester, button('Test again'));
     expect(hint, findsOneWidget);
-    // The port, by one character.
     await enter(tester, 'address', 'https://192.168.1.10:7879');
     await press(tester, button('Test connection'));
     expect(hint, findsOneWidget);
@@ -257,12 +249,10 @@ void main() {
     await press(tester, button('Test connection'));
     expect(hint, findsOneWidget);
 
-    // Over the whole field, as a paste does.
     await enter(tester, 'address', 'https://other.test');
     await press(tester, button('Test connection'));
     expect(hint, findsNothing);
 
-    // Typed without a scheme again, then only the host replaced.
     await enter(tester, 'address', 'nas.test');
     await press(tester, button('Test connection'));
     expect(hint, findsOneWidget);
@@ -296,7 +286,6 @@ void main() {
     await press(tester, button('Save anyway'));
 
     expect((await saved(app)).single.authFailed, isTrue);
-    // The test only: the prober leaves a refused key alone.
     expect(films.probed, hasLength(1));
     await app.stop(tester);
   });
@@ -395,7 +384,6 @@ void main() {
     await press(tester, button('Add header'));
     await enter(tester, 'headerName0', 'Host');
     await enter(tester, 'headerValue0', 'zq-header-123456');
-    // Closed, the part is still checked, and opens to show what is wrong.
     await press(tester, find.text('Advanced'));
     await press(tester, button('Test connection'));
     expect(find.text('Not a header name that can be sent'), findsOneWidget);
@@ -569,7 +557,6 @@ void main() {
 
     await tester.ensureVisible(button('Test connection'));
     await tester.tap(button('Test connection'));
-    // The progress bar behind the dialog keeps moving.
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Allow local network access'), findsOneWidget);

@@ -12,12 +12,9 @@ import '../../src/l10n/generated/app_localizations.dart';
 import '../settings/instances/status.dart';
 import 'home_section.dart';
 
-/// The status of each enabled instance of the active profile. A disabled one
-/// contributes nothing to Home (spec story 1, scenario 7).
 class ServicesSection extends ConsumerWidget {
   const ServicesSection({required this.instances, super.key});
 
-  /// All of the active profile, in their order.
   final List<Instance> instances;
 
   @override
@@ -53,14 +50,12 @@ class ServicesSection extends ConsumerWidget {
     Instance instance,
     ServiceModule? module,
   ) => ListTile(
-    // What a row is doing stays with its instance when the order changes.
     key: ValueKey(instance.id),
     leading: Icon(module?.descriptor.icon ?? Icons.help_outline),
     title: Text(instance.name),
     subtitle: module == null
         ? Text(AppLocalizations.of(context).serviceUnsupported)
         : InstanceStatus(instance: instance, module: module),
-    // The form, which a status may ask the user to correct.
     onTap: module == null
         ? null
         : () => unawaited(context.push(editInstanceLocation(instance.id))),

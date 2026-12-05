@@ -9,12 +9,9 @@ import '../l10n/generated/prowlarr_localizations.dart';
 import 'prowlarr_source.dart';
 import 'search_controller.dart';
 
-/// The indexers and what Prowlarr reports of their failures. Read only.
 class IndexersTab extends ConsumerWidget {
-  /// Creates an [IndexersTab].
   const IndexersTab({required this.source, super.key});
 
-  /// Whose indexers.
   final ProwlarrSource source;
 
   @override
@@ -36,7 +33,6 @@ class IndexersTab extends ConsumerWidget {
               horizontal: screenMargin(constraints.maxWidth),
               vertical: 8,
             ),
-            // The note comes first.
             itemCount: indexers.length + 1,
             separatorBuilder: (context, index) => const Divider(height: 1),
             itemBuilder: (context, index) => index == 0
@@ -44,8 +40,6 @@ class IndexersTab extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(strings.indexersNote),
-                      // Pulling down does this too, which a screen reader
-                      // cannot.
                       TextButton.icon(
                         onPressed: () => unawaited(refresh()),
                         icon: const Icon(Icons.refresh),
@@ -61,7 +55,6 @@ class IndexersTab extends ConsumerWidget {
   }
 }
 
-/// One indexer. What the server does not report is left out.
 class _IndexerRow extends StatelessWidget {
   const _IndexerRow(this.indexer);
 

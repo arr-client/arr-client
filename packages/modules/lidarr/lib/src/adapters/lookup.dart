@@ -1,4 +1,3 @@
-/// Searching for artists and albums and adding them.
 library;
 
 import 'package:core/core.dart';
@@ -9,9 +8,7 @@ import '../models/library_record.dart';
 import '../models/media_record.dart';
 import 'monitor_options.dart';
 
-/// New artists and albums.
 final class LidarrLookupAdapter implements LookupProvider {
-  /// Searches and adds with [_api].
   LidarrLookupAdapter(this._api);
 
   final LidarrApi _api;
@@ -19,12 +16,9 @@ final class LidarrLookupAdapter implements LookupProvider {
   @override
   Set<MediaKind> get itemKinds => const {MediaKind.artist, MediaKind.album};
 
-  /// The artists found, then the albums. Fails if either search does.
   @override
   ServiceResult<List<AddCandidate>> lookup(String term) async {
-    // There is nothing to search for.
     if (term.trim().isEmpty) return const Ok([]);
-    // Both at once: each asks the server's metadata source.
     final (artists, albums) = await (
       _search(MediaKind.artist, term),
       _search(MediaKind.album, term),
@@ -43,7 +37,6 @@ final class LidarrLookupAdapter implements LookupProvider {
               for (final record in value) _candidate(kind, record),
             ]);
           } on FormatException {
-            // The exception may quote a record, so it goes no further.
             return const Err(MalformedResponse());
           }
       }
@@ -63,15 +56,6 @@ final class LidarrLookupAdapter implements LookupProvider {
     return _addOptions();
   }
 
-  /// Posts the record this instance's search gave, or the one it gives now for
-  /// the MusicBrainz id, with the choices set in it.
-  ///
-  /// An album brings its artist along. One the instance does not have is made
-  /// with the choices; one it has is sent as found, and of the choices only
-  /// `searchNow` then applies.
-  ///
-  /// An item the instance has is a [Conflict]. A root folder it no longer has
-  /// is [Validation], and nothing is sent.
   @override
   ServiceResult<ItemRef> add(AddCandidate candidate, AddChoices choices) {
     _requireAddable(candidate.kind);
@@ -86,7 +70,6 @@ final class LidarrLookupAdapter implements LookupProvider {
         try {
           return Ok(_candidate(candidate.kind, value));
         } on FormatException {
-          // The exception may quote the record, so it goes no further.
           return const Err(MalformedResponse());
         }
     }
@@ -111,7 +94,6 @@ final class LidarrLookupAdapter implements LookupProvider {
       case Err(:final error):
         return Err(error);
     }
-    // Only an item the server has carries an id.
     if (optionalPositive(record, 'id') != null) return const Err(Conflict());
     return candidate.kind == MediaKind.artist
         ? _addArtist(record, choices)
@@ -142,8 +124,6 @@ final class LidarrLookupAdapter implements LookupProvider {
     var artist = objectIn(record, 'artist');
     if (artist.isEmpty) return const Err(MalformedResponse());
     if (optionalPositive(artist, 'id') == null) {
-      // No search for the artist: the server would search for all of it, where
-      // only this album was asked for.
       switch (await _newArtist(artist, choices, search: false)) {
         case Ok(:final value):
           artist = value;
@@ -151,7 +131,6 @@ final class LidarrLookupAdapter implements LookupProvider {
           return Err(error);
       }
     }
-    // A copy: the candidate may be added to another instance too.
     final album = <String, Object?>{
       ...record,
       'artist': artist,
@@ -164,7 +143,6 @@ final class LidarrLookupAdapter implements LookupProvider {
     };
   }
 
-  /// A copy of [record], an artist the server does not have, as it is posted.
   ServiceResult<JsonObject> _newArtist(
     JsonObject record,
     AddChoices choices, {
@@ -183,7 +161,6 @@ final class LidarrLookupAdapter implements LookupProvider {
       'qualityProfileId': choices.qualityProfileId,
       'metadataProfileId': ?choices.metadataProfileId,
       'tags': choices.tagIds.toList(),
-      // As Lidarr's form does; the option decides which albums are monitored.
       'monitored': true,
       'addOptions': <String, Object?>{
         'monitor': choices.monitorOptionId,
@@ -192,14 +169,12 @@ final class LidarrLookupAdapter implements LookupProvider {
     });
   }
 
-  /// The lookup result of this instance for [candidate].
   ServiceResult<JsonObject> _record(AddCandidate candidate) async {
     final own = candidate.sourceByInstance[_api.instanceId];
     if (own != null) return Ok(own);
     return _lookupAgain(candidate);
   }
 
-  /// What the instance gives now for the MusicBrainz id of [candidate].
   ServiceResult<JsonObject> _lookupAgain(AddCandidate candidate) async {
     final id = candidate.externalIds.musicBrainzId;
     if (id == null) return const Err(NotFound());
@@ -219,7 +194,6 @@ final class LidarrLookupAdapter implements LookupProvider {
       ? _api.lookupArtists(term)
       : _api.lookupAlbums(term);
 
-  /// The path of the root folder [id], read now: the choice may be an old one.
   ServiceResult<String> _rootFolderPath(int id) async {
     switch (await _api.rootFolders()) {
       case Err(:final error):
@@ -232,12 +206,10 @@ final class LidarrLookupAdapter implements LookupProvider {
             null => const Err(MalformedResponse()),
           };
         }
-        // Nothing was sent, so the server has no message for it.
         return const Err(Validation([]));
     }
   }
 
-  /// A record of `GET artist/lookup` or `GET album/lookup`.
   AddCandidate _candidate(MediaKind kind, JsonObject record) {
     final isArtist = kind == MediaKind.artist;
     final id = optionalPositive(record, 'id');
@@ -259,7 +231,6 @@ final class LidarrLookupAdapter implements LookupProvider {
   }
 }
 
-// The MusicBrainz id.
 String _foreignIdField(MediaKind kind) =>
     kind == MediaKind.artist ? 'foreignArtistId' : 'foreignAlbumId';
 

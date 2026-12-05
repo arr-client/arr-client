@@ -7,10 +7,6 @@ import '../../src/l10n/generated/app_localizations.dart';
 import '../providers.dart';
 import '../screens/message_page.dart';
 
-/// A route under `/instances/:instanceId/`. It shows its screen while the
-/// instance is one of the active scope, and otherwise says why it cannot: the
-/// instance was removed or disabled, or belongs to another profile, to which it
-/// offers to switch.
 class InstanceRoute extends ConsumerWidget {
   const InstanceRoute({
     required this.instanceId,
@@ -21,7 +17,6 @@ class InstanceRoute extends ConsumerWidget {
 
   final String instanceId;
 
-  /// The module that owns the screen; null for a screen of the app.
   final String? serviceType;
 
   final Widget Function(BuildContext context, ActiveInstance instance) builder;
@@ -34,7 +29,6 @@ class InstanceRoute extends ConsumerWidget {
       if (serviceType != null && active.instance.serviceType != serviceType) {
         return MessagePage(message: strings.pageUnknown);
       }
-      // An edited instance has another client: its screen starts over.
       return KeyedSubtree(
         key: ObjectKey(active.context.http),
         child: builder(context, active),
@@ -58,7 +52,6 @@ class InstanceRoute extends ConsumerWidget {
           when modules[saved.instance.serviceType] == null =>
         MessagePage(message: strings.instanceUnsupported(saved.instance.name)),
       AsyncError() => MessagePage(message: strings.loadFailed),
-      // Not read yet, or the registry has yet to apply what was saved.
       _ => const LoadingPage(),
     };
   }

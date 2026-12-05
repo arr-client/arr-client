@@ -1,5 +1,3 @@
-/// Grabbing a release: confirmation where it is needed, sending and saying how
-/// it went.
 library;
 
 import 'package:core/core.dart';
@@ -11,11 +9,6 @@ import '../../../src/l10n/generated/app_localizations.dart';
 import 'release_grabs.dart';
 import 'release_view.dart';
 
-/// Has [instance] download [release], once the user has confirmed it where the
-/// release is rejected or unmatched, or an earlier grab of it has an unknown
-/// outcome. The outcome is shown also if the screen has been left.
-///
-/// [context] must outlive the release's row.
 Future<void> grabRelease(
   BuildContext context,
   WidgetRef ref,
@@ -24,7 +17,6 @@ Future<void> grabRelease(
 ) async {
   final strings = AppLocalizations.of(context);
   final grabs = ref.read(releaseGrabsProvider.notifier);
-  // Taken now: an edit of the instance takes the screen from under the dialog.
   final messenger = ScaffoldMessenger.of(context);
   final name = instance.instance.name;
   final title = releaseTitle(context, release);
@@ -69,7 +61,6 @@ Future<void> grabRelease(
     return;
   }
 
-  // Null if another grab of it got in first, which then says how it went.
   final sending = grabs.grab(instance, release);
   if (sending == null) return;
   ServiceFailure? failure;
@@ -83,11 +74,9 @@ Future<void> grabRelease(
     acceptedMessage: strings.releaseGrabAccepted(name, title),
     describeFailure: (message) => switch (failure) {
       OutcomeUnknown() => strings.releaseGrabOutcomeUnknown(title, name),
-      // The server forgets what a search found after a while.
       NotFound() => strings.releaseGrabFailed(title, strings.releaseGrabGone),
       _ => strings.releaseGrabFailed(title, message),
     },
-    // The release's mark says what is known; searching again takes minutes.
     onRefresh: () {},
   );
 }

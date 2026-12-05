@@ -1,4 +1,3 @@
-/// The pre-add details and the add sheet (spec story 3).
 library;
 
 import 'dart:async';
@@ -16,16 +15,13 @@ import '../../app/support.dart';
 
 const _title = 'Alien';
 
-/// What a fake instance was asked, and what it answers.
 class _Server {
   _Server(this.kind);
 
   final MediaKind kind;
 
-  /// What it can be asked to add, where that is more than [kind].
   Set<MediaKind>? kinds;
 
-  /// What the instance has, as `find` reports it.
   int? held;
 
   ServiceFailure? findFailure;
@@ -60,13 +56,10 @@ class _Server {
   var askedOptions = 0;
   final added = <(AddCandidate, AddChoices)>[];
 
-  /// While set, `add` waits for it.
   Completer<void>? gate;
 
-  /// How `add` fails; null while it succeeds.
   ServiceFailure? addFailure;
 
-  /// Run when `add` is called, before it answers.
   void Function()? onAdd;
 }
 
@@ -129,8 +122,6 @@ class _Lookup implements LookupProvider {
   }
 }
 
-/// A library whose delete is what the real ones do: the server forgets the
-/// item and the cache announces it.
 class _Library extends FakeLibrary {
   _Library(this.server, this.cache, {super.itemKind});
 
@@ -227,7 +218,6 @@ class _Add {
 
   _Server operator [](String name) => servers[name]!;
 
-  /// A title that the searches of [searched] gave, and [held] have.
   AddCandidate candidate({
     List<String> searched = const ['Films'],
     List<String> held = const [],
@@ -283,7 +273,6 @@ Finder _button(String text) => find.widgetWithText(FilledButton, text);
 bool _enabled(WidgetTester tester, String text) =>
     tester.widget<FilledButton>(_button(text)).onPressed != null;
 
-/// Scrolls to [finder] in the sheet and taps it.
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
@@ -291,7 +280,6 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-/// Presses Add and lets the answer, and the saving after it, arrive.
 Future<void> _send(WidgetTester tester, String name) async {
   await tester.tap(_button('Add to $name'));
   await settle(tester);
@@ -324,7 +312,6 @@ void main() {
 
     expect(find.text('/data/first (1.0 GiB free)'), findsOneWidget);
     expect(find.text('Released'), findsOneWidget);
-    // The search of this instance gave the title: it is not looked up again.
     expect(add['Films'].found, 0);
 
     await _send(tester, 'Films');
@@ -376,7 +363,6 @@ void main() {
     add.app.services.navigator.router!.pop();
     await tester.pumpAndSettle();
     await add.open(tester);
-    // Sent before: the instance is asked what it has by now.
     await _openSheet(tester);
 
     expect(add['Films'].found, 1);
@@ -437,7 +423,6 @@ void main() {
     await _tap(tester, find.text('Search for it now'));
     await _send(tester, 'Films');
 
-    // Asked again by Retry, and by choosing the service again.
     await _tap(tester, find.text('Retry'));
     await _choose(tester, 'Films', 'Films 4K');
     add['Films'].findFailure = null;
@@ -459,7 +444,6 @@ void main() {
     await _send(tester, 'Films');
     add['Films'].held = 42;
 
-    // Another instance is offered next.
     await _openSheet(tester);
     expect(_button('Add to Films 4K'), findsOneWidget);
     add.app.services.navigator.router!.pop();
@@ -467,7 +451,6 @@ void main() {
     add.app.services.navigator.router!.pop();
     await tester.pumpAndSettle();
 
-    // The search result is as it was, from before the add.
     await add.open(tester);
     expect(find.text('Already added'), findsOneWidget);
     expect(find.text('Open in Films'), findsOneWidget);
@@ -521,7 +504,6 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(afterScan), findsOneWidget);
-    // Without a search there is nothing to say about its start.
     await _tap(tester, find.text('Search for it now'));
     expect(find.text(afterScan), findsNothing);
     await _tap(tester, find.text('Search for it now'));
@@ -556,7 +538,6 @@ void main() {
       if (note != null) expect(find.textContaining(note), findsOneWidget);
       await _send(tester, 'Server');
 
-      // A whole discography or bibliography is not searched for unasked.
       expect(add['Server'].added.single.$2.searchNow, searches);
       await add.stop(tester);
     });
@@ -586,7 +567,6 @@ void main() {
 
       await add.open(tester, add.candidate(searched: ['Server'], kind: whole));
       await _openSheet(tester);
-      // The other choices are still those of last time.
       expect(find.text('HD'), findsOneWidget);
       await _send(tester, 'Server');
 
@@ -647,7 +627,6 @@ void main() {
     expect(find.text('Open in Films'), findsOneWidget);
     await _openSheet(tester);
 
-    // The one that does not have it is chosen, and looks the title up itself.
     expect(add['Films 4K'].found, 1);
     expect(add['Films'].askedOptions, 0);
     await _choose(tester, 'Films 4K', 'Films (already has it)');
@@ -682,7 +661,6 @@ void main() {
     tester,
   ) async {
     final add = await _Add.start(tester);
-    // The three buttons of Android's navigation, over the app.
     tester.view.padding = FakeViewPadding(
       bottom: 48 * tester.view.devicePixelRatio,
     );
@@ -742,7 +720,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(_button('Delete movie'));
     await tester.pumpAndSettle();
-    // The screen of the item, which the add page was left for.
     add.app.services.navigator.router!.pop();
     await tester.pumpAndSettle();
 
@@ -851,19 +828,16 @@ void main() {
     await tester.tap(_button('Add to Films'));
     await tester.pump();
 
-    // Back from the sheet, then from the screen, and in again.
     await tester.binding.handlePopRoute();
     await tester.pump(const Duration(seconds: 1));
     await tester.binding.handlePopRoute();
     await tester.pump(const Duration(seconds: 1));
     await add.open(tester);
     await tester.tap(_button('Add'));
-    // The bar of what is being sent never settles.
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(_enabled(tester, 'Adding to Films'), isFalse);
 
-    // The server has it once the add is answered.
     add['Films'].held = 42;
     gate.complete();
     await settle(tester);
@@ -911,7 +885,6 @@ void main() {
 
     expect(find.text('Films already has Alien.'), findsOneWidget);
     expect(add['Films'].added, hasLength(1));
-    // A refused add is not a choice to remember.
     expect(await add.remembered(tester, 'Films'), isNull);
 
     await _tap(tester, find.widgetWithText(FilledButton, 'Open in Films'));
@@ -949,7 +922,6 @@ void main() {
     expect(find.textContaining('does not list it yet'), findsOneWidget);
     expect(add['Films'].found, 1);
     expect(add['Films'].added, hasLength(1));
-    // Only the user sends it again.
     expect(_enabled(tester, 'Add to Films'), isTrue);
     await add.stop(tester);
   });
@@ -1004,7 +976,6 @@ void main() {
     await _choose(tester, 'Any', 'HD');
     await _send(tester, 'Films');
 
-    // Nothing says that the server rejected anything: nothing was sent to it.
     expect(find.textContaining('rejected'), findsNothing);
     expect(find.textContaining('no longer has the root'), findsOneWidget);
     expect(find.text('/data/second'), findsNothing);
@@ -1046,7 +1017,6 @@ void main() {
 
     await _openSheet(tester);
     expect(tester.takeException(), isNull);
-    // The field is announced once, with its value, not again by its label.
     expect(find.bySemanticsLabel(RegExp('Root folder')), findsOneWidget);
     await tester.ensureVisible(find.text('Search for it now'));
     await tester.pumpAndSettle();

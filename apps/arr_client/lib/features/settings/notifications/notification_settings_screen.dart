@@ -1,5 +1,3 @@
-/// What to be notified of, and whether the system lets the app do it (spec
-/// story 12; FR-060).
 library;
 
 import 'package:core/core.dart';
@@ -14,8 +12,6 @@ import 'instance_subscriptions.dart';
 import 'notification_permission_tile.dart';
 import 'notification_providers.dart';
 
-/// The permission, how delivery works and, for each service of the active
-/// profile, a switch for each event it can report. All are off until turned on.
 class NotificationSettingsScreen extends ConsumerWidget {
   const NotificationSettingsScreen({super.key});
 
@@ -33,7 +29,6 @@ class NotificationSettingsScreen extends ConsumerWidget {
           AsyncData(value: final profile?),
           AsyncData(value: final enabled),
         )
-            // Not while one still shows the profile switched away from.
             when profile.profile.id == scope.profileId =>
           _body(context, ref, scope, profile, enabled),
         (_, AsyncError(), _) || (_, _, AsyncError()) => StateMessage(
@@ -69,7 +64,6 @@ class NotificationSettingsScreen extends ConsumerWidget {
         for (final instance in scope.instances) {
           final id = instance.instance.id;
           final enabled = subscriptions[id] ?? const {};
-          // What is on can be turned off, even if no longer offered.
           final shown = {...engine.offered(instance), ...enabled};
           if (shown.isEmpty) continue;
           services.add(

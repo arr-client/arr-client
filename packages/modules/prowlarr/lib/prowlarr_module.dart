@@ -1,4 +1,3 @@
-/// Prowlarr service module for arr-client.
 library;
 
 import 'dart:convert';
@@ -12,11 +11,9 @@ import 'src/screens/indexer_screen.dart';
 import 'src/screens/prowlarr_source.dart';
 import 'src/search_route.dart';
 
-// The app adds its delegate to the others, for the strings of the screens.
 export 'src/l10n/generated/prowlarr_localizations.dart'
     show ProwlarrLocalizations;
 
-// Also Prowlarr's `appName` in `system/status`.
 const _product = 'Prowlarr';
 
 const _apiPath = 'api/v1';
@@ -24,14 +21,9 @@ const _apiPath = 'api/v1';
 const _minimumVersion = '1.0';
 const _testedVersion = '3.1.0.5799';
 
-// At most nine digits a number, so that each fits an int.
 final _versionPattern = RegExp(r'^\d{1,9}(\.\d{1,9})*$');
 
-/// The Prowlarr service.
 final class ProwlarrModule implements ServiceModule {
-  // One for each connection to an instance, which is its client: the app may
-  // build the context anew while a screen is open, as after a rename. The
-  // screens' state is kept under it.
   final _sources = Expando<ProwlarrSource>();
 
   @override
@@ -40,7 +32,6 @@ final class ProwlarrModule implements ServiceModule {
   @override
   ModuleDescriptor get descriptor => const ModuleDescriptor(
     displayName: _product,
-    // Material's `travel_explore_outlined`; widgets.dart has no named icons.
     icon: IconData(0xf45f, fontFamily: 'MaterialIcons'),
     category: ModuleCategory.indexers,
     authKinds: [AuthKind.apiKey],
@@ -64,7 +55,6 @@ final class ProwlarrModule implements ServiceModule {
     };
   }
 
-  // An API key may use everything, in every supported version.
   @override
   Set<CapabilityKind> capabilitiesFor(
     ProbeResult probe,
@@ -109,8 +99,6 @@ final class ProwlarrModule implements ServiceModule {
   );
 }
 
-// Prowlarr has no queue or history of media, so nothing reads the flag for
-// unknown downloads or the ids of a record.
 ServarrClient _client(InstanceContext context) => ServarrClient(
   context.http,
   apiPath: _apiPath,
@@ -119,20 +107,17 @@ ServarrClient _client(InstanceContext context) => ServarrClient(
 );
 
 ServiceFailure _classify(HttpError error) {
-  // ASP.NET Core's host filtering answers before Prowlarr sees the request.
   if (error.response case final response?
       when response.statusCode == 400 &&
           response.text.contains('Invalid Hostname')) {
     return const HostRejected();
   }
-  // Every supported Prowlarr has the path, so this is something else.
   if (error.failure is NotFound) return const WrongService();
   return error.failure;
 }
 
 Result<ProbeResult, ServiceFailure> _readStatus(ServiceResponse response) {
   final text = response.text.trimLeft();
-  // A web page where data was expected, whatever its content type says.
   if (text.startsWith('<')) return const Err(ProxyInterception());
 
   final Object? status;
@@ -141,8 +126,6 @@ Result<ProbeResult, ServiceFailure> _readStatus(ServiceResponse response) {
   } on FormatException {
     return const Err(MalformedResponse());
   }
-  // Other services of the family answer the same path. The product is judged
-  // first: another one's versions mean nothing here.
   if (status is! Map<String, Object?> || status['appName'] != _product) {
     return const Err(WrongService());
   }
@@ -163,7 +146,6 @@ Result<ProbeResult, ServiceFailure> _readStatus(ServiceResponse response) {
   );
 }
 
-/// Compares dotted versions number by number; a missing number is zero.
 int _compareVersions(String a, String b) {
   final left = a.split('.').map(int.parse).toList();
   final right = b.split('.').map(int.parse).toList();

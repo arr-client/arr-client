@@ -1,5 +1,3 @@
-/// Editing, changing several, searching and deleting (spec story 5; FR-015,
-/// FR-017).
 library;
 
 import 'dart:async';
@@ -18,13 +16,10 @@ import '../../app/support.dart';
 class ManagedLibrary extends FakeLibrary {
   ManagedLibrary({super.items, super.itemKind, super.serverOptions});
 
-  /// Why [item] fails.
   ServiceFailure? itemFailure;
 
-  /// Why every change fails.
   ServiceFailure? writeFailure;
 
-  /// While set, a change waits for it.
   Completer<void>? writeGate;
 
   final edits = <(ItemRef, ItemEdit)>[];
@@ -81,10 +76,8 @@ class FakeCommands implements CommandProvider {
   final searches = <List<MediaTarget>>[];
   var statusReads = 0;
 
-  /// By the searched item's id, why its search is not accepted.
   final refused = <int, ServiceFailure>{};
 
-  /// What a read of a command answers.
   Result<Command, ServiceFailure> Function(int id) status = (id) =>
       Ok(Command(id: id, name: 'search', status: CommandStatus.completed));
 
@@ -164,7 +157,6 @@ Future<void> start(WidgetTester tester, [Size? size]) async {
   app = await TestApp.start(tester, modules: [module]);
 }
 
-/// An instance called [name] with [titles], numbered from [first].
 Future<String> addServer(
   String name,
   List<String> titles, {
@@ -186,8 +178,6 @@ ItemRef refOf(String instanceId, [int id = 1]) =>
 AppNavigator navigatorOf(String instanceId) =>
     app.services.registry.scope!.instance(instanceId)!.context.navigator;
 
-/// Pumps without waiting for animations, which never end while something is
-/// under way.
 Future<void> pumpSome(WidgetTester tester) async {
   await settle(tester);
   await tester.pump(const Duration(milliseconds: 500));
@@ -220,7 +210,6 @@ Future<void> choose(WidgetTester tester, String field, String value) async {
   await tester.pumpAndSettle();
 }
 
-/// Opens the edit sheet of the first movie of Films, and says when it closed.
 Future<(String, bool Function())> openEdit(WidgetTester tester) async {
   final id = await addServer('Films', ['Alpha']);
   await app.pump(tester);
@@ -230,7 +219,6 @@ Future<(String, bool Function())> openEdit(WidgetTester tester) async {
   return (id, () => closed);
 }
 
-/// What the last [openDelete] completed with; null while it is open.
 bool? deleteAnswer;
 
 Future<(String, bool Function())> openDelete(WidgetTester tester) async {
@@ -329,7 +317,6 @@ void main() {
         ..writeFailure = const OutcomeUnknown();
 
       await tap(tester, find.widgetWithText(SwitchListTile, 'Monitored'));
-      // The change did arrive.
       library.writeGate = Completer();
       await tester.tap(button('Save changes'));
       await tester.pump();
@@ -488,7 +475,6 @@ void main() {
 
       expect(libraries['Films']!.deletes, [(refOf(id), false, false)]);
       expect(closed(), isTrue);
-      // So that the screen of the item can close.
       expect(deleteAnswer, isTrue);
       expect(
         find.text('Films accepted the deletion of Alpha (2000).'),
@@ -981,7 +967,6 @@ void main() {
         find.text('Finished. 0 of 1 searches succeeded.').hitTestable(),
         findsOneWidget,
       );
-      // The reason is there too, at most a short scroll of the notice away.
       expect(
         find.textContaining('Title 49 (2039): The server does not allow'),
         findsOneWidget,
@@ -991,8 +976,6 @@ void main() {
     });
 
     testWidgets('names forty titles under what will change', (tester) async {
-      // The test font is about twice as wide as a device's, so this is much
-      // like 200% text there.
       await start(tester, const Size(360, 640));
       await addServer('Films', ['Alpha']);
       await app.pump(tester);

@@ -1,7 +1,3 @@
-// The module inside the core's InstanceSession (T028), against a server on the
-// loopback interface that answers as qBittorrent was recorded to: what is
-// really sent, and that a rejection latches the instance with no retry.
-
 import 'dart:convert';
 import 'dart:io';
 
@@ -27,7 +23,6 @@ typedef _Received = ({
   String body,
 });
 
-/// A qBittorrent of one version with one account and one API key.
 class _Server {
   _Server._(this.version, this._server);
 
@@ -92,7 +87,6 @@ class _Server {
     if (login) {
       final form = Uri.splitQueryString(request.body);
       final right = form['username'] == _user && form['password'] == _password;
-      // 5.2 reads a basic header as its own login before anything else.
       if (_is52 && (!right || basic)) return (401, 'Unauthorized');
       if (!right) return (200, fixture(version, 'login_wrong.txt'));
       final name = _is52 ? 'QBT_SID_8080' : 'SID';
@@ -117,7 +111,6 @@ class _Server {
   }
 }
 
-/// Checks the login too, which the session sends past the context's client.
 class _CheckedHandler implements SessionHandler {
   _CheckedHandler(this._inner);
 
@@ -161,7 +154,6 @@ class _NoPermissionNeeded implements LocalNetworkPermission {
   Future<LocalNetworkPermissionState> request(String host) => status(host);
 }
 
-/// A saved instance of [server] and the module working in its session.
 class _Setup {
   _Setup._(
     this.module,
@@ -234,7 +226,6 @@ InstanceDraft _draft(Uri url, AuthKind authKind) => InstanceDraft(
   authKind: authKind,
 );
 
-/// Nothing the app sends may name where it came from (upstream-apis.md).
 void _expectNoOriginSent(_Server server) {
   expect(server.requests, isNotEmpty);
   for (final request in server.requests) {
@@ -243,8 +234,6 @@ void _expectNoOriginSent(_Server server) {
   }
 }
 
-/// The rejection latched the instance after the [sent] requests, and nothing
-/// follows them.
 Future<void> _expectLatched(_Setup setup, {required int sent}) async {
   expect(await setup.latched(), isTrue);
   expect(setup.server.requests, hasLength(sent));
@@ -334,9 +323,6 @@ void main() {
       _expectNoOriginSent(setup.server);
     });
 
-    // data-model.md Instance.authFailed: set by any rejected token. qBittorrent
-    // rejects one with a 403, which the core client calls Forbidden, so the
-    // core has to be told that this 403 is a rejection.
     test('latches when it is wrong', () async {
       final setup = await _Setup.start(
         '5.3.1',
@@ -349,7 +335,6 @@ void main() {
       await _expectLatched(setup, sent: 1);
     });
 
-    // Both go in the Authorization header.
     test('cannot be saved with basic authentication', () async {
       final setup = await _Setup.start(
         '5.3.1',
@@ -392,7 +377,6 @@ void main() {
       expect(valueOf(await setup.progress()), hasLength(6));
     });
 
-    // The header reached qBittorrent and counts towards a ban.
     test('is not retried when 5.2 refuses it', () async {
       final setup = await _Setup.start('5.3.1', credential: credential);
 

@@ -1,4 +1,3 @@
-/// A list with the detail of one of its items beside it, where there is room.
 library;
 
 import 'dart:async';
@@ -8,44 +7,31 @@ import 'package:material_ui/material_ui.dart';
 import '../widgets/screen_messages.dart';
 import 'shell_current.dart';
 
-/// The least width, at the normal text size, at which list and detail are
-/// side by side. It is what a window of 600 dp leaves beside the rail.
 const listDetailMinWidth = 520.0;
 
 const _minListWidth = 240.0;
 const _maxListWidth = 480.0;
 const _dividerWidth = 1.0;
 
-/// What a detail pane shows.
 class PaneItem {
-  /// Creates a [PaneItem].
   const PaneItem({required this.id, required this.builder});
 
-  /// Which item it is. Compared with `==`: another one starts the pane over.
   final Object id;
 
-  /// Builds the screen of the item.
   final WidgetBuilder builder;
 }
 
-/// What the list of a [ListDetailLayout] can ask of it.
 class ListDetail {
   const ListDetail._(this._state, this.shown, {required this.isSplit});
 
   final _ListDetailLayoutState _state;
 
-  /// The id of the item whose detail is beside the list; null if none is.
   final Object? shown;
 
-  /// Whether a detail is beside the list, which then has only part of the
-  /// width.
   final bool isSplit;
 
-  /// Shows [item] beside the list. False where there is no room for that, and
-  /// the caller opens its screen instead.
   bool show(PaneItem item) => _state._show(item);
 
-  /// The layout whose list [context] is in; null outside one.
   static ListDetail? of(BuildContext context) =>
       switch (context.dependOnInheritedWidgetOfExactType<_ListScope>()) {
         final scope? => ListDetail._(
@@ -57,17 +43,9 @@ class ListDetail {
       };
 }
 
-/// Keeps the system handing back to the app while a detail is open in front.
-///
-/// Whichever navigator changed last says whether the app handles the next back,
-/// and none of the others knows of a detail inside a [ListDetailLayout]: a page
-/// closing above one would leave the next back to leave the app. So this goes
-/// above the app's navigator.
 class ListDetailBackScope extends StatefulWidget {
-  /// Creates a [ListDetailBackScope].
   const ListDetailBackScope({required this.child, super.key});
 
-  /// The app's navigator.
   final Widget child;
 
   @override
@@ -75,7 +53,6 @@ class ListDetailBackScope extends StatefulWidget {
 }
 
 class _ListDetailBackScopeState extends State<ListDetailBackScope> {
-  /// The layouts with a detail open in the destination shown.
   final _open = <Object>{};
 
   @override
@@ -101,16 +78,7 @@ class _BackScope extends InheritedWidget {
   bool updateShouldNotify(_BackScope oldWidget) => false;
 }
 
-/// From [listDetailMinWidth] on, [list] and beside it the detail of the item
-/// it has asked for with [ListDetail.show]; [placeholder] while it has asked
-/// for none. Narrower there is only the list, or, for an item that was beside
-/// it before the width changed, only the detail. Both keep their state when
-/// the width changes.
-///
-/// The detail is on a navigator of its own: its app bar and the system's back
-/// close it. Pages it opens are the app's, above everything.
 class ListDetailLayout extends StatefulWidget {
-  /// Creates a [ListDetailLayout].
   const ListDetailLayout({
     required this.list,
     required this.placeholder,
@@ -119,17 +87,12 @@ class ListDetailLayout extends StatefulWidget {
     super.key,
   });
 
-  /// The list. A back handler of its own is a [ListBack].
   final Widget list;
 
-  /// What stands beside the list while nothing is chosen.
   final Widget placeholder;
 
-  /// Whether the item with this id can still be shown; asked when the layout
-  /// is rebuilt by what is above it.
   final bool Function(Object id)? keeps;
 
-  /// A change closes the detail.
   final Object? resetOn;
 
   @override
@@ -141,17 +104,12 @@ class _ListDetailLayoutState extends State<ListDetailLayout> {
 
   PaneItem? _item;
 
-  /// Whether list and detail are side by side, as last laid out.
   var _split = false;
 
-  /// The parts of the list that take the next back themselves.
   final _holds = <Object>{};
 
-  /// Whether this is in the destination shown, as last seen with nothing
-  /// covering it: what covers it also stops its tickers.
   var _shownDestination = true;
 
-  /// Whether a detail was open there when last built.
   var _handled = false;
 
   Set<Object>? _open;
@@ -195,8 +153,6 @@ class _ListDetailLayoutState extends State<ListDetailLayout> {
     }
   }
 
-  /// What the detail said goes with it: a detail is not a route, so
-  /// `ScreenMessages` is not told of it by the router.
   void _leftDetail({bool afterFrame = false}) {
     void clear() {
       if (!mounted) return;
@@ -205,16 +161,12 @@ class _ListDetailLayoutState extends State<ListDetailLayout> {
     }
 
     if (afterFrame) {
-      // Changing the messenger is not allowed while building.
       WidgetsBinding.instance.addPostFrameCallback((_) => clear());
     } else {
       clear();
     }
   }
 
-  /// Notes for [ListDetailBackScope] whether a back is to be handled here, and
-  /// says so to the system when that starts: on opening, and on coming back to
-  /// the destination.
   void _tellSystem(bool handles) {
     if (handles) {
       _open?.add(this);
@@ -239,7 +191,6 @@ class _ListDetailLayoutState extends State<ListDetailLayout> {
     final ticking = TickerMode.valuesOf(context).enabled;
     if (uncovered) _shownDestination = ticking;
     _tellSystem(item != null && _shownDestination);
-    // Whether the detail is seen: nothing covers it and it is on screen.
     final current = uncovered && ticking;
     return PopScope(
       canPop: item == null,
@@ -256,7 +207,6 @@ class _ListDetailLayoutState extends State<ListDetailLayout> {
 
   Widget _panes(BuildContext context, double width, {required bool current}) {
     final item = _item;
-    // Larger text needs more room before two panes can be read.
     final scale = (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(
       1.0,
       1.5,
@@ -297,7 +247,6 @@ class _ListDetailLayoutState extends State<ListDetailLayout> {
             width: _dividerWidth,
             child: const VerticalDivider(width: _dividerWidth),
           ),
-        // Not built on a narrow screen that never had a detail.
         if (_split || item != null)
           PositionedDirectional(
             key: const ValueKey('detail'),
@@ -317,13 +266,9 @@ class _ListDetailLayoutState extends State<ListDetailLayout> {
   }
 
   Widget _detail(PaneItem? item) =>
-      // This navigator's own changes are not the app's: the PopScope above
-      // speaks for it.
       NotificationListener<NavigationNotification>(
         onNotification: (_) => true,
         child: HeroControllerScope.none(
-          // A navigator takes the focus when it is made, and the placeholder
-          // has nothing for the focus to move on to.
           child: ExcludeFocus(
             excluding: item == null,
             child: Navigator(
@@ -346,8 +291,6 @@ class _ListDetailLayoutState extends State<ListDetailLayout> {
       );
 }
 
-/// One side. Hidden, it keeps its state but is not painted, animated, focused
-/// or read out.
 class _Pane extends StatelessWidget {
   const _Pane({
     required this.hidden,
@@ -369,8 +312,6 @@ class _Pane extends StatelessWidget {
       child: ExcludeFocus(
         excluding: hidden,
         child: FocusTraversalGroup(
-          // So that what a route in one pane keeps from a screen reader is
-          // never the other pane.
           child: Semantics(
             container: true,
             explicitChildNodes: true,
@@ -387,8 +328,6 @@ class _Pane extends StatelessWidget {
   );
 }
 
-/// Without a transition: nothing slides inside a pane, and so no route in it
-/// follows the system's back gesture, which it would also do while covered.
 class _PanePage extends Page<void> {
   const _PanePage({required this.child, required LocalKey super.key});
 
@@ -397,12 +336,9 @@ class _PanePage extends Page<void> {
   @override
   Route<void> createRoute(BuildContext context) => PageRouteBuilder<void>(
     settings: this,
-    // The focus stays where it is, in the list; Tab goes on into the page.
-    // Menus and dialogs opened from the page still take it.
     requestFocus: false,
     transitionDuration: Duration.zero,
     reverseTransitionDuration: Duration.zero,
-    // From the settings, so that a rebuilt page is shown.
     pageBuilder: (context, _, _) =>
         (ModalRoute.settingsOf(context)! as _PanePage).child,
   );
@@ -421,7 +357,6 @@ class _ListScope extends InheritedWidget {
   final bool isSplit;
   final Object? shown;
 
-  /// Whether the detail is in the list's place.
   final bool hidden;
 
   @override
@@ -431,11 +366,7 @@ class _ListScope extends InheritedWidget {
       hidden != oldWidget.hidden;
 }
 
-/// Back in a list: while [active], it calls [onBack] instead of leaving, and
-/// does so before a detail beside the list is closed. A list that a detail has
-/// taken the place of leaves back to the detail.
 class ListBack extends StatefulWidget {
-  /// Creates a [ListBack].
   const ListBack({
     required this.active,
     required this.onBack,
@@ -443,13 +374,10 @@ class ListBack extends StatefulWidget {
     super.key,
   });
 
-  /// Whether there is something to go back from, such as a selection.
   final bool active;
 
-  /// Goes back from it.
   final VoidCallback onBack;
 
-  /// The list.
   final Widget child;
 
   @override
@@ -480,7 +408,6 @@ class _ListBackState extends State<ListBack> {
   @override
   void didUpdateWidget(ListBack oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Only now, after a back that every handler has been told of.
     _hold();
   }
 

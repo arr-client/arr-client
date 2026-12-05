@@ -1,7 +1,3 @@
-// What the Seerr widget tests share: the module's screens as the app builds
-// them from its routes, over recorded answers. The allow-list refuses any
-// request Seerr is not meant to get.
-
 import 'dart:async';
 
 import 'package:core/core.dart';
@@ -16,7 +12,6 @@ import 'package:ui/ui.dart';
 import '../allow_list.dart';
 import '../contract/support.dart';
 
-/// Holds a request in [held] until its completer is.
 class HeldServer extends FakeSeerr {
   final held = <String, Completer<void>>{};
 
@@ -47,7 +42,6 @@ class _Logger implements Logger {
   }) {}
 }
 
-/// As saved after a probe that found [permissions].
 Instance _instance(Set<ServicePermission> permissions) {
   final saved = instance(product: Product.seerr);
   return Instance(
@@ -68,7 +62,6 @@ Instance _instance(Set<ServicePermission> permissions) {
   );
 }
 
-/// Opens the module's screen at [at] as the app builds it.
 Future<GoRouter> openSeerr(
   WidgetTester tester,
   FakeSeerr server, {
@@ -129,24 +122,18 @@ Future<GoRouter> openSeerr(
   return router;
 }
 
-/// Lets the screens settle. A screen that never does, as one that reads without
-/// end, fails soon rather than after the ten minutes of frames allowed by
-/// default, which take long to run.
 Future<void> settle(WidgetTester tester) => tester.pumpAndSettle(
   const Duration(milliseconds: 100),
   EnginePhase.sendSemanticsUpdate,
   const Duration(seconds: 10),
 );
 
-/// Taps [finder] and lets the screens settle.
 Future<void> tapOn(WidgetTester tester, Finder finder) async {
   await tester.tap(finder);
   await settle(tester);
 }
 
-/// The filled button that says [label].
 Finder filledButton(String label) => find.widgetWithText(FilledButton, label);
 
-/// Whether that button can be pressed.
 bool filledEnabled(WidgetTester tester, String label) =>
     tester.widget<FilledButton>(filledButton(label)).onPressed != null;

@@ -1,18 +1,3 @@
-// Manual import of music: files are matched to an artist, an album and tracks,
-// and there is no language correction (story 8, scenario 4).
-//
-// `activity_manualimport` is what Lidarr said of a download it matched to its
-// artist only. `activity_manualimport_reprocess` is its answer once the album
-// and tracks were chosen, which has no `name` and no `audioTags`.
-//
-// What the module sends, as the web UI does:
-//   reprocess  POST manualimport [{id, path, artistId, albumId,
-//              albumReleaseId?, trackIds, quality, downloadId, ...}]
-//   import     POST command {name: ManualImport, importMode, files: [{path,
-//              artistId, albumId, albumReleaseId, trackIds, quality, ...}]}
-// The server chooses the release of an album: it is sent back only for the
-// album it was given for.
-
 import 'dart:convert';
 
 import 'package:core/core.dart';
@@ -35,7 +20,6 @@ QueueItem _item([String? downloadId]) => QueueItem(
   downloadId: downloadId,
 );
 
-/// [candidate] as the user corrected it.
 ManualImportCandidate _corrected(
   ManualImportCandidate candidate, {
   ItemRef? artist,
@@ -57,7 +41,6 @@ ManualImportCandidate _corrected(
 Future<List<ManualImportCandidate>> _candidates(Harness harness) =>
     ok(harness.queue.importCandidates(_item(_downloadId)));
 
-/// The candidates after the server took the chosen album and tracks.
 Future<List<ManualImportCandidate>> _reprocessed(Harness harness) async {
   final candidates = await _candidates(harness);
   final answer = await ok(
@@ -155,7 +138,6 @@ void main() {
       expect(sent['trackIds'], [1]);
       expect(sent['downloadId'], _downloadId);
       expect(sent['quality'], raw['quality']);
-      // 0 in the record: the server has not chosen one.
       expect(sent['albumReleaseId'], isNull);
       expect(sent.containsKey('episodeIds'), isFalse);
     });
@@ -182,7 +164,6 @@ void main() {
       expect(answer.first.rawJson['albumReleaseId'], 1);
     });
 
-    // A release of the album chosen before is not one of this album.
     test('drops the release when another album is chosen', () async {
       final harness = Harness();
       final candidate = (await _reprocessed(harness)).first;
@@ -200,7 +181,6 @@ void main() {
       expect(sent['albumReleaseId'], isNull);
     });
 
-    // Lidarr adds to its answer the files the chosen album already has.
     test('leaves out the files it adds of the album', () async {
       final harness = Harness();
       harness.server.writeAnswer = FakeLidarr.body(
@@ -244,7 +224,6 @@ void main() {
   });
 
   group('tracks', () {
-    /// As `track?albumReleaseId` answers, out of order.
     void answer(Harness harness, List<Map<String, Object?>> tracks) =>
         harness.server.overrides['track'] = FakeLidarr.body(jsonEncode(tracks));
 
@@ -342,7 +321,6 @@ void main() {
       final body = sentBody(write)! as Map<String, Object?>;
       expect(body['name'], 'ManualImport');
       expect(body['importMode'], 'auto');
-      // Never on its own: it deletes the files the album has.
       expect(body['replaceExistingFiles'], isNot(true));
       final files = (body['files']! as List<Object?>)
           .cast<Map<String, Object?>>();
@@ -387,7 +365,6 @@ void main() {
       );
     });
 
-    // The album is monitored for one release only.
     test('of two releases of one album is refused, nothing written', () async {
       final harness = Harness();
       final candidates = await _reprocessed(harness);
@@ -451,7 +428,6 @@ void main() {
         'tracks',
         (ManualImportCandidate c) => _corrected(c, trackIds: const []),
       ),
-      // Only the server can choose the release: it takes a reprocessing.
       (
         'a release of its album',
         (ManualImportCandidate c) =>

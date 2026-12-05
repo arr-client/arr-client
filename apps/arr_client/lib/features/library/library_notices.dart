@@ -6,15 +6,11 @@ import '../../src/l10n/generated/app_localizations.dart';
 import 'library_source.dart';
 import 'library_state.dart';
 
-/// What there is to say about the instances above their items: which of them
-/// failed, how old saved data is, and which are still loading. Each instance
-/// that failed is named on its own, with its own retry.
 class LibraryNotices extends StatelessWidget {
   const LibraryNotices({required this.state, required this.onRetry, super.key});
 
   final LibraryState state;
 
-  /// Loads one instance again.
   final ValueChanged<String> onRetry;
 
   @override
@@ -28,7 +24,6 @@ class LibraryNotices extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // One notice for all saved data that is being refreshed.
         if (refreshing.isNotEmpty)
           StaleNotice(
             key: const ValueKey('refreshing'),
@@ -36,7 +31,6 @@ class LibraryNotices extends StatelessWidget {
                 ? refreshing.single.name
                 : null,
             staleness: Staleness(fetchedAt: _oldest(refreshing)),
-            // Not offered while it is under way.
             onRetry: () {},
           ),
         for (final source in shown)
@@ -69,7 +63,6 @@ class LibraryNotices extends StatelessWidget {
       .reduce((a, b) => a.isBefore(b) ? a : b);
 }
 
-/// An instance that has nothing to show.
 class _FailureNotice extends StatelessWidget {
   const _FailureNotice({
     required this.failure,

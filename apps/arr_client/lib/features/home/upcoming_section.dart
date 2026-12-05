@@ -16,7 +16,6 @@ import '../calendar/today.dart';
 import 'home_data.dart';
 import 'home_section.dart';
 
-/// The next releases of every service with a calendar, from today on.
 class UpcomingSection extends ConsumerWidget {
   const UpcomingSection({super.key});
 
@@ -42,7 +41,6 @@ class UpcomingSection extends ConsumerWidget {
         for (final MapEntry(key: day, value: releases) in releasesByDay([
           answer,
         ]).entries)
-          // A change of time zone can leave an earlier day in what was read.
           if (!day.isBefore(today))
             for (final release in releases) release.event,
       ],

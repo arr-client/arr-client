@@ -4,14 +4,10 @@ import '../api/bazarr_api.dart';
 import '../models/bazarr_records.dart';
 import '../subtitles_route.dart';
 
-/// How many entries a page of a list has.
 const _pageLength = 50;
 
-/// What a search or a download acts on: its kind, the id of the movie or
-/// episode, and the query naming it in a write.
 typedef _Target = ({SubtitleMediaType kind, int id, Map<String, String> query});
 
-/// Null for a series, which the server neither searches nor downloads for.
 _Target? _target(SubtitleMedia media) => switch (media) {
   SubtitleMedia(kind: SubtitleKind.movie, :final radarrId?) => (
     kind: SubtitleMediaType.movie,
@@ -31,25 +27,13 @@ _Target? _target(SubtitleMedia media) => switch (media) {
   _ => null,
 };
 
-/// What gets a request the server has no way to take. Nothing is sent.
 const _unsupported = Validation([]);
 
-/// Subtitles of one instance of Bazarr.
-///
-/// Bazarr 1.6 accepts a search, a download or a synchronization before doing
-/// it: success then means it was queued, and only the server's log tells
-/// whether it worked.
-///
-/// Bazarr 1.5 does the work before answering, and a write waits no longer than
-/// the client's limit. [OutcomeUnknown] from a search, a download or a
-/// synchronization may then mean that the server is still at it.
 final class BazarrSubtitleProvider implements SubtitleProvider {
-  /// The subtitles of the instance [instanceId], through [_api].
   BazarrSubtitleProvider(this._api, this.instanceId);
 
   final BazarrApi _api;
 
-  /// The instance served.
   final String instanceId;
 
   @override
@@ -115,7 +99,6 @@ final class BazarrSubtitleProvider implements SubtitleProvider {
     final found = await _recordsOf(media);
     return switch (found) {
       Err(:final error) => Err(error),
-      // The server answers an id it does not know with an empty list.
       Ok(:final value) => switch (value
           .where((title) => title.media == media)
           .firstOrNull) {
@@ -125,7 +108,6 @@ final class BazarrSubtitleProvider implements SubtitleProvider {
     };
   }
 
-  /// What the server answers when asked for [media] alone.
   ServiceResult<List<SubtitleTitle>> _recordsOf(SubtitleMedia media) async {
     List<SubtitleTitle> movies(Object? json) =>
         dataRecords(json).map(movieTitle).toList();
@@ -145,7 +127,6 @@ final class BazarrSubtitleProvider implements SubtitleProvider {
       ),
       SubtitleMedia(kind: SubtitleKind.episode, :final episodeId?) =>
         _api.episode(episodeId, episodes),
-      // No constructor of [SubtitleMedia] leaves out its id.
       _ => const Err(_unsupported),
     };
   }
@@ -180,8 +161,6 @@ final class BazarrSubtitleProvider implements SubtitleProvider {
     null => const Err(_unsupported),
   };
 
-  /// An episode's file without its series sends nothing and fails with
-  /// [Validation].
   @override
   ServiceResult<void> delete(SubtitleFile file) async =>
       switch ((file.mediaType, file.seriesId)) {

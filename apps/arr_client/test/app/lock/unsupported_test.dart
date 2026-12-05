@@ -1,5 +1,3 @@
-/// App lock is offered from Android 11 (API 30) only: before, the setting is
-/// disabled and the lock can never be active, whatever is saved.
 library;
 
 import 'dart:io';
@@ -112,11 +110,9 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(app.services.lock.obscured, isFalse);
     expect(device.asked, isEmpty);
-    // Nor is the window kept secure, and what was saved is cleared.
     expect(device.protected, isFalse);
     expect((await app.services.preferences.read()).appLock, const AppLock());
 
-    // Leaving and coming back never locks it.
     for (final state in [
       AppLifecycleState.inactive,
       AppLifecycleState.hidden,

@@ -12,8 +12,6 @@ import 'item_history_controller.dart';
 import 'mark_failed.dart';
 import 'server_changes.dart';
 
-/// The whole history of one item, newest first, a page at a time. A grab can be
-/// marked as failed.
 class ItemHistoryScreen extends ConsumerWidget {
   const ItemHistoryScreen({
     required this.instance,
@@ -21,14 +19,12 @@ class ItemHistoryScreen extends ConsumerWidget {
     super.key,
   });
 
-  /// The instance that holds the item.
   final ActiveInstance instance;
 
   final ItemRef item;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Named, as the builders below have contexts of their own.
     final screen = context;
     final strings = AppLocalizations.of(context);
     if (instance.capability(CapabilityKind.history) == null) {
@@ -56,7 +52,6 @@ class ItemHistoryScreen extends ConsumerWidget {
     if (events != null && fetchedAt != null) {
       view = ViewData(
         events,
-        // While it is read again after a failure, the notice shows progress.
         staleness: failure == null
             ? null
             : Staleness(
@@ -74,7 +69,6 @@ class ItemHistoryScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(strings.itemHistory),
         actions: [
-          // Pulling down does this too, which a screen reader cannot.
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: strings.historyRefresh,
@@ -103,7 +97,6 @@ class ItemHistoryScreen extends ConsumerWidget {
               isCurrent: !isStale && !history.refreshing,
               isSending: (event) =>
                   changes.isSending(instance, ChangeKind.markFailed, event.id),
-              // This screen's context, which stays when the row goes.
               onMarkFailed: (event) => unawaited(
                 markEventFailed(
                   screen,
@@ -140,11 +133,8 @@ class _Events extends StatelessWidget {
   final Map<ItemRef, Episode> episodes;
   final ItemHistoryState history;
 
-  /// Whether the events shown are the server's. While they may be replaced,
-  /// nothing older is read and nothing is marked.
   final bool isCurrent;
 
-  /// Whether an event is being marked.
   final bool Function(HistoryEvent event) isSending;
 
   final void Function(HistoryEvent event) onMarkFailed;
@@ -176,7 +166,6 @@ class _Events extends StatelessWidget {
         : null,
   );
 
-  /// What follows the events while the server has older ones.
   Widget _older(BuildContext context) {
     final strings = AppLocalizations.of(context);
     if (history.loadingMore) {

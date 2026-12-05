@@ -1,4 +1,3 @@
-/// Confirming an import, sending it and saying how that went.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -9,7 +8,6 @@ import 'import_file.dart';
 import 'import_labels.dart';
 import 'manual_import_controller.dart';
 
-/// Shows what importing [files] will do and, once confirmed, sends it.
 Future<void> confirmImport(
   BuildContext context, {
   required String instanceName,
@@ -59,14 +57,11 @@ Future<void> confirmImport(
   }
 
   final rejected = files.where((file) => file.isRejected).length;
-  // The server may remove these with the rest of the download.
   final unchosen = (state.files?.length ?? files.length) - files.length;
   final removal = unchosen > 0
       ? strings.manualImportConsequenceUnchosen(unchosen)
       : strings.manualImportConsequenceRemoval;
 
-  // What two files must not both be: a movie, an episode of a series, a track
-  // or a book.
   final taken = <Object>{};
   var same = false;
   for (final file in files) {
@@ -89,9 +84,7 @@ Future<void> confirmImport(
   final confirmed = await showConfirmDialog(
     context,
     title: strings.manualImportConfirmTitle(files.length),
-    // Short, so that what will happen is in sight before any scrolling.
     target: strings.manualImportSummary(files.length, instanceName),
-    // What is deleted comes first, so that it is in sight.
     consequence: [
       ...switch (state.kind) {
         ImportKind.movie => [
@@ -141,7 +134,6 @@ Future<void> confirmImport(
       ],
     ),
     confirmLabel: strings.manualImportAction(files.length),
-    // What is deleted does not fit every screen at every text size.
     readFirst: true,
   );
   if (!confirmed || !context.mounted) return;

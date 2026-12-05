@@ -1,5 +1,3 @@
-/// A registry over a database in memory, with modules whose capabilities read a
-/// server held in memory. Nothing is sent anywhere.
 library;
 
 import 'dart:async';
@@ -14,7 +12,6 @@ import '../artwork/support.dart';
 import '../network/support.dart';
 import '../registry/support.dart' show MemorySecrets;
 
-/// The names of the reads a [FakeServer] answers.
 const eventsSinceRead = 'eventsSince';
 const historyRead = 'history';
 const queueRead = 'queue';
@@ -22,14 +19,9 @@ const healthRead = 'health';
 const requestsRead = 'requests';
 const sessionRead = 'session';
 
-/// The signed-in user of a request service, and somebody else.
 const me = ServiceUser(id: 7, name: 'me');
 const other = ServiceUser(id: 8, name: 'other');
 
-/// What one server holds, and how it answers.
-///
-/// Its clock starts in 2001 and moves only when told, so that a position taken
-/// from the device's clock misses everything.
 class FakeServer {
   FakeServer(this.name);
 
@@ -40,8 +32,6 @@ class FakeServer {
   final events = <HistoryEvent>[];
   final queue = <QueueItem>[];
 
-  /// How each read of the queue was asked: with the episodes of its entries
-  /// or not.
   final queueReadsWithEpisodes = <bool>[];
   final issues = <HealthIssue>[];
   final requests = <int, MediaRequest>{};
@@ -49,16 +39,12 @@ class FakeServer {
   var now = DateTime.utc(2001);
   var _eventId = 0;
 
-  /// How many requests a page of the list holds.
   var requestPageSize = 20;
 
-  /// Reads that fail.
   final failing = <String>{};
 
-  /// Reads that throw.
   final throwing = <String>{};
 
-  /// Every read made.
   final reads = <String>[];
 
   final _held = <String, Completer<void>>{};
@@ -75,7 +61,6 @@ class FakeServer {
 
   void comeUp() => failing.clear();
 
-  /// Holds back the answers to [read] until [release].
   void hold(String read) {
     _held[read] = Completer();
     _arrived[read] = Completer();
@@ -83,10 +68,8 @@ class FakeServer {
 
   void release(String read) => _held.remove(read)!.complete();
 
-  /// Completes when [read], which is held, has been asked for.
   Future<void> arrival(String read) => _arrived[read]!.future;
 
-  /// Adds a history event. Without [sameSecond] it is a second after the last.
   HistoryEvent record(
     HistoryEventType type,
     String title, {
@@ -116,7 +99,6 @@ class FakeServer {
   HistoryEvent failed(String title, {String? downloadId}) =>
       record(HistoryEventType.failed, title, downloadId: downloadId);
 
-  /// Puts an entry in the queue, replacing the one of the same [id].
   void download(
     int id,
     String title,
@@ -139,7 +121,6 @@ class FakeServer {
     );
   }
 
-  /// Replaces the health problems with these.
   void health(List<(String, String, HealthLevel)> now) {
     issues
       ..clear()
@@ -149,7 +130,6 @@ class FakeServer {
       ]);
   }
 
-  /// Adds a request, or changes the one of the same [id].
   void request(
     int id, {
     ServiceUser by = other,
@@ -174,7 +154,6 @@ class FakeServer {
     return Ok(value());
   }
 
-  /// Newest first.
   List<HistoryEvent> get _newestFirst => events.reversed.toList();
 }
 
@@ -190,8 +169,6 @@ class _History implements HistoryProvider {
     bool withEpisodes = false,
   }) => server._answer(historyRead, () => _page(server._newestFirst, page, 20));
 
-  /// As the real servers: asking since a reported time, which is in whole
-  /// seconds, leaves out that whole second.
   @override
   ServiceResult<List<HistoryEvent>> eventsSince(DateTime since) {
     final second = since.millisecondsSinceEpoch ~/ 1000;
@@ -247,7 +224,6 @@ class _Requests implements RequestProvider {
     () => SessionUser(id: me.id, name: me.name, permissions: const {}),
   );
 
-  /// Newest first.
   @override
   ServiceResult<ResultPage<MediaRequest>> list({
     int page = 1,
@@ -328,7 +304,6 @@ class _Navigator implements AppNavigator {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// The app's records, with the steps the app takes around the engine.
 class World {
   World._(QueryInterceptor? interceptor)
     : database = AppDatabase(
@@ -357,10 +332,8 @@ class World {
   );
   late final InstanceRegistry registry;
 
-  /// The profile made at first launch.
   late final String home;
 
-  /// [interceptor] sees every statement run on the database.
   static Future<World> start({QueryInterceptor? interceptor}) async {
     final world = World._(interceptor);
     addTearDown(world.database.close);
@@ -381,7 +354,6 @@ class World {
     return world;
   }
 
-  /// A new one each time, as the background isolate may be new at every check.
   NotificationEngine get engine =>
       NotificationEngine(database: database, log: log);
 
@@ -407,7 +379,6 @@ class World {
     ),
   );
 
-  /// Adds an instance of [server] and returns its id.
   Future<String> add(
     FakeServer server, {
     String serviceType = 'arr',
@@ -436,13 +407,11 @@ class World {
 
   Future<List<Notice>> check() => engine.check(registry.scope!);
 
-  /// Switches profile and initialises its instances, as the app does.
   Future<void> activate(String profileId) async {
     await registry.switchTo(profileId);
     await engine.initialise(registry.scope!.instances);
   }
 
-  /// Disables an instance, or enables it and initialises it, as the app does.
   Future<void> setEnabled(String id, bool enabled) async {
     final instance = (await profiles.instance(id))!;
     final result = await profiles.updateInstance(
@@ -460,7 +429,6 @@ class World {
   }
 }
 
-/// What a notice is about, in few words.
 String describe(Notice notice) => switch (notice) {
   ImportedNotice(:final event) => 'imported ${event.sourceTitle}',
   DownloadProblemNotice(:final title) => 'problem $title',

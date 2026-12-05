@@ -1,10 +1,3 @@
-"""Checks the F-Droid metadata in fastlane/metadata/android against the store's limits.
-
-Title 30 characters, short description 80, full description 4000, a changelog 500 bytes. A changelog
-is named after the version code of the release it describes, as check_version.py computes it from
-the tag: a whole number up to Android's highest, whose last two digits (the beta, or 99 for a final
-release) are not 00.
-"""
 import pathlib
 import re
 
@@ -15,7 +8,6 @@ CHANGELOG_NAME = re.compile(r"[1-9]\d*\.txt\Z")
 
 
 def version_code_problem(name):
-    """Why `name` is not the file name of a changelog, or None."""
     if not CHANGELOG_NAME.match(name):
         return "is not named <versionCode>.txt"
     code = int(name[:-4])
@@ -27,7 +19,6 @@ def version_code_problem(name):
 
 
 def check(root):
-    """The problems of the metadata under `root`, as lines."""
     errors = []
     for language in sorted(pathlib.Path(root, "fastlane/metadata/android").glob("*/")):
         if not language.is_dir():
@@ -57,14 +48,12 @@ def check(root):
 
 
 def missing_changelogs(root, version_code):
-    """The languages of the metadata under `root` that have no changelog for `version_code`."""
     languages = [p for p in pathlib.Path(root, "fastlane/metadata/android").glob("*/") if p.is_dir()]
     return [f"{p.relative_to(root)}/changelogs/{version_code}.txt: missing, add it before tagging"
             for p in sorted(languages) if not (p / "changelogs" / f"{version_code}.txt").is_file()]
 
 
 if __name__ == "__main__":
-    # Before a release: python3 check_fdroid.py <versionCode>. Without languages there is nothing to check.
     import sys
 
     root = pathlib.Path(__file__).resolve().parents[2]

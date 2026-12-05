@@ -1,6 +1,5 @@
 group = "io.github.arrclient.localnetwork"
 
-// Built as part of the app, whose settings file pins the plugin versions.
 plugins {
     id("com.android.library")
 }

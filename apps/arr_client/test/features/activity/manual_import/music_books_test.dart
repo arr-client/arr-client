@@ -1,5 +1,3 @@
-/// Manual import of music and books (spec story 8, scenario 4), which deletes
-/// files the library has.
 library;
 
 import 'dart:async';
@@ -79,8 +77,6 @@ void main() {
         book(module.ref(7, MediaKind.book), 'Novel'),
         book(module.ref(8, MediaKind.book), 'Sequel'),
       ];
-      // The book says nothing of them, as when they are of another edition
-      // than the monitored one.
       module.films.bookFiles[7] = 2;
     }
   }
@@ -144,7 +140,6 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('for good'), findsOneWidget);
-    // Its own warning only, with what goes with a replaced file.
     expect(find.textContaining('Importing deletes files'), findsOneWidget);
     expect(
       find.textContaining('with its lyrics and other extra files'),
@@ -210,7 +205,6 @@ void main() {
     await start(tester, MediaKind.artist);
     queue
       ..files = [song('one.flac')]
-      // As Lidarr: it picks the release and the tracks of the album sent.
       ..evaluate = (sent) => song(
         'one.flac',
         albumId: sent.albumId,
@@ -411,7 +405,6 @@ void main() {
     expect(text, startsWith(deleted));
     expect(text, contains('past any recycle bin'));
     expect(text, contains('only one of them may be imported'));
-    // What is deleted is in sight without scrolling.
     final paragraph = tester.renderObject<RenderParagraph>(
       find.descendant(of: consequence, matching: find.byType(RichText)),
     );
@@ -421,7 +414,6 @@ void main() {
     final top = paragraph.localToGlobal(Offset.zero).dy;
     expect(top, greaterThanOrEqualTo(view.top));
     expect(top + boxes.last.bottom, lessThanOrEqualTo(view.bottom));
-    // So is that the download may go.
     const removal =
         '$deleted\n\nThe server may then remove the whole download from the '
         'download client, with every file in it.';
@@ -492,7 +484,6 @@ void main() {
     await start(tester, MediaKind.author);
     queue
       ..files = [candidate('novel.epub', match: module.ref(1), bookId: 7)]
-      // No edition was given for it.
       ..refuses = (_) => true;
     await open(tester);
 
@@ -673,7 +664,6 @@ void main() {
   ) async {
     await start(tester, MediaKind.author);
     final gate = Completer<void>();
-    // None yet when first asked: taken late, that would hide what is deleted.
     module.films
       ..bookFiles[7] = 0
       ..filesGate = gate;

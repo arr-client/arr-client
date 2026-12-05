@@ -1,4 +1,3 @@
-/// What each notice says and where a tap on it leads.
 library;
 
 import 'dart:io';
@@ -25,7 +24,6 @@ class _Discovery implements DiscoveryProvider {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// Discovery that answers every title with [answer].
 class _Module extends FakeModule {
   _Module(this.answer) : super('seerr', offers: {CapabilityKind.discovery});
 
@@ -51,7 +49,6 @@ const _dune = Ok<DiscoveryTitle, ServiceFailure>(
   ),
 );
 
-/// A saved instance of that service, as the registry has it.
 Future<ActiveInstance> _instance([
   Result<DiscoveryTitle, ServiceFailure> title = _dune,
 ]) async {
@@ -95,7 +92,6 @@ MediaRequest _request({
 );
 
 void main() {
-  // A language the app does not have gives its English.
   final strings = notificationStrings(const [Locale('xx')]);
 
   test('a pending request names the title and who asked', () async {
@@ -125,7 +121,6 @@ void main() {
 
   test("the user's own request says what changed", () async {
     final instance = await _instance();
-    // On a series that is partly there, whatever happened to the request.
     Future<String> title(RequestChange change, RequestStatus status) async {
       final shown = await wordNotice(
         OwnRequestNotice(

@@ -1,9 +1,3 @@
-/// User story 3, "Search for something and add it" (spec.md), in the running app
-/// on a device, against servers that the test runs on the device itself.
-///
-/// The part of scenario 3 about artists and authors, whose immediate search
-/// starts off every time, needs a Lidarr and a Readarr: it belongs to the test
-/// of story 8 (T124).
 library;
 
 import 'package:arr_client/features/search/add/add_screen.dart';
@@ -24,7 +18,6 @@ import 'support/harness.dart';
 
 const key = 'zq-key-0123456789';
 
-/// The English strings of the modules and of what they share.
 late RadarrLocalizations radarrWords;
 late SonarrLocalizations sonarrWords;
 late SeerrLocalizations seerrWords;
@@ -37,7 +30,6 @@ void main() {
     seerrWords = await SeerrLocalizations.delegate.load(const Locale('en'));
   });
 
-  // Scenarios 1 and 2, and the instance of scenario 3.
   appTest(
     'searches movie and series servers at once, marks who has each title, '
     'shows its details and adds it to the chosen instance',
@@ -89,12 +81,10 @@ void main() {
 
       await app.search('harbor');
       await app.waitForResults(movies: 2, series: 3);
-      // One search, of every server.
       for (final MapEntry(key: name, value: server) in servers.entries) {
         expect(FakeCatalogue.searches(server), ['harbor'], reason: name);
       }
 
-      // Grouped by type, each once, and marked with who has it.
       String inLibrary(String names) => strings.searchInLibrary(names);
       expect(tile(lights.name), findsOneWidget);
       expect(inTile(lights.name, inLibrary('Films')), findsOneWidget);
@@ -113,7 +103,6 @@ void main() {
       expect(inTile(patrol.name, inLibrary('Shows, Anime')), findsOneWidget);
       expect(tile(lights.name), findsNothing);
 
-      // Held by every series server: nothing left to add to.
       await app.openResult(patrol);
       await app.waitFor(find.text(strings.addNowhereLeft));
       for (final name in ['Shows', 'Anime']) {
@@ -122,7 +111,6 @@ void main() {
       expect(app.button(strings.addItem), findsNothing);
       await app.back();
 
-      // Held by one series server: added to the other.
       await app.openResult(watch);
       expect(app.button(strings.addOpenIn('Shows')), findsOneWidget);
       expect(app.button(strings.addOpenIn('Anime')), findsNothing);
@@ -135,7 +123,6 @@ void main() {
       await app.send(anime, 'Anime', watch, expected);
       await app.back();
 
-      // A series that none has: the other server than the first is chosen.
       await app.openResult(rail);
       await app.openSheet(rail);
       expect(app.chosen(strings.addTarget, 'Shows'), findsOneWidget);
@@ -148,7 +135,6 @@ void main() {
         find.widgetWithText(Tab, strings.searchTabCount(strings.tabMovies, 2)),
       );
 
-      // The details come first, and nothing is sent.
       await app.openResult(lights);
       expect(find.text('2001'), findsOneWidget);
       expect(find.text(lights.overview), findsOneWidget);
@@ -159,17 +145,14 @@ void main() {
       expect(films.writes, isEmpty);
       expect(copies.writes, isEmpty);
 
-      // Held by one movie server: added to the other.
       await app.openSheet(lights);
       expect(app.chosen(strings.addTarget, 'Films 4K'), findsOneWidget);
       expected = movieBody(copies, lights);
       await app.send(copies, 'Films 4K', lights, expected);
-      // Both have it now.
       await app.waitFor(app.button(strings.addOpenIn('Films 4K')));
       expect(app.button(strings.addItem), findsNothing);
       await app.back();
 
-      // Held by none: either can be chosen, and only that one is sent it.
       await app.openResult(night);
       expect(find.text('2002'), findsOneWidget);
       expect(find.text(night.overview), findsOneWidget);
@@ -187,7 +170,6 @@ void main() {
     },
   );
 
-  // Scenario 3, for movies.
   appTest('sends every choice for a movie and preselects the last ones, also '
       'after a restart', (app) async {
     const entries = [
@@ -202,7 +184,6 @@ void main() {
     final [one, two, three, four] = entries;
     final firstFolder = strings.addFolderFree('/fake/movies', '1.0 GiB');
 
-    // The first time: the first of each list, released, and searched at once.
     await app.openResult(one);
     await app.openSheet(one);
     app.expectChoices({
@@ -214,14 +195,12 @@ void main() {
     });
     expect(app.switchValue(strings.addSearchNow), isTrue);
     app.expectTags(const {});
-    // Nothing of what a series has.
     expect(find.text(strings.addSeriesType), findsNothing);
     expect(find.text(strings.addSeasonFolders), findsNothing);
     var expected = movieBody(films, one);
     await app.send(films, 'Films', one, expected);
     await app.back();
 
-    // Every choice changed.
     await app.openResult(two);
     await app.openSheet(two);
     await app.choose(strings.addRootFolder, '/fake/movies-two');
@@ -256,14 +235,12 @@ void main() {
       app.expectTags(const {'family', 'kids'});
     }
 
-    // The next one has them, and sends them as they are.
     await app.openResult(three);
     await app.openSheet(three);
     expectLast();
     expected = changed(three);
     await app.send(films, 'Films', three, expected);
 
-    // And so has the app when it is opened again.
     await app.restart();
     await app.search('maple');
     await app.openResult(four);
@@ -273,7 +250,6 @@ void main() {
     await app.choose(strings.addMinimumAvailability, strings.addAnnounced);
     await app.toggle(strings.addSearchNow, to: true);
     await app.tap(find.widgetWithText(FilterChip, 'kids'));
-    // Monitoring nothing is a movie that is not monitored.
     expected = movieBody(
       films,
       four,
@@ -287,11 +263,9 @@ void main() {
     await app.send(films, 'Films', four, expected);
     expect(films.writes, hasLength(4));
 
-    // It is on the server.
     await app.openOn('Films', four);
   });
 
-  // Scenario 3, for series.
   appTest('sends every choice for a series and preselects the last ones, also '
       'after a restart', (app) async {
     const entries = [
@@ -306,7 +280,6 @@ void main() {
     final [one, two, three, four] = entries;
     final firstFolder = strings.addFolderFree('/fake/series', '1.0 GiB');
 
-    // The first time: season folders, and no search of a whole series.
     await app.openResult(one);
     expect(find.text('2001'), findsOneWidget);
     expect(find.text(one.overview), findsOneWidget);
@@ -321,13 +294,11 @@ void main() {
     expect(app.switchValue(strings.addSeasonFolders), isTrue);
     expect(app.switchValue(strings.addSearchNow), isFalse);
     app.expectTags(const {});
-    // Nothing of what a movie has.
     expect(find.text(strings.addMinimumAvailability), findsNothing);
     var expected = seriesBody(shows, one);
     await app.send(shows, 'Shows', one, expected);
     await app.back();
 
-    // Every choice changed.
     await app.openResult(two);
     await app.openSheet(two);
     await app.choose(strings.addRootFolder, '/fake/series-two');
@@ -365,14 +336,12 @@ void main() {
       app.expectTags(const {'family', 'kids'});
     }
 
-    // The next one has them, and sends them as they are.
     await app.openResult(three);
     await app.openSheet(three);
     expectLast();
     expected = changed(three);
     await app.send(shows, 'Shows', three, expected);
 
-    // And so has the app when it is opened again.
     await app.restart();
     await app.search('cedar');
     await app.openResult(four);
@@ -395,11 +364,9 @@ void main() {
     await app.send(shows, 'Shows', four, expected);
     expect(shows.writes, hasLength(4));
 
-    // It is on the server.
     await app.openOn('Shows', four);
   });
 
-  // Scenario 4.
   appTest('shows what the other sources found when one fails, says which, and '
       'asks that one again', (app) async {
     const river = FakeEntry('Willow River', year: 2001, tmdbId: 1);
@@ -422,13 +389,11 @@ void main() {
     await app.waitForResults(movies: 1, series: 1);
     expect(tile(river.name), findsOneWidget);
     expect(tile(creek.name), findsNothing);
-    // Why, as well as which.
     expect(find.text(shared.failureServerStatus('500')), findsOneWidget);
     for (final name in ['Films', 'Shows']) {
       expect(find.text(strings.searchFailed(name)), findsNothing);
     }
 
-    // Asked again, only the one that failed.
     final before = {for (final name in servers.keys) name: searched(name)};
     attic.searchFails = false;
     await app.tap(find.byTooltip(shared.retry));
@@ -440,7 +405,6 @@ void main() {
     expect(searched('Films'), before['Films']);
     expect(searched('Shows'), before['Shows']);
 
-    // The only source of a type: the type says that not all were asked.
     shows.searchFails = true;
     await app.enterInto(find.byType(TextField), 'willow g');
     await app.waitFor(find.text(strings.searchFailed('Shows')));
@@ -449,7 +413,6 @@ void main() {
     await app.waitFor(find.text(strings.searchNothingFromRest('willow g')));
   });
 
-  // Scenario 5.
   appTest('says of a title added elsewhere meanwhile that it is there, and '
       'opens it', (app) async {
     const road = FakeEntry('Ember Road', year: 2001, tmdbId: 1);
@@ -467,7 +430,6 @@ void main() {
       if (catalogue.series) await app.showSeries(1);
       await app.openResult(entry);
       await app.openSheet(entry);
-      // Another client adds it while the sheet is open.
       catalogue.hold(entry);
       await app.tap(app.button(strings.addToService(name)));
       await app.waitUntil(
@@ -483,7 +445,6 @@ void main() {
           matching: app.button(strings.addOpenIn(name)),
         ),
       );
-      // The screen of the title, with what the server says of it.
       await app.waitUntilGone(find.byType(BottomSheet));
       await app.waitUntilGone(find.byType(AddScreen));
       await app.waitFor(find.text(entry.overview));
@@ -493,14 +454,11 @@ void main() {
     }
   });
 
-  // Scenario 6. `requests_test.dart` has more of how requests stand.
   appTest('shows a title of a library and the request service once, which can '
       'be added or requested', (app) async {
     const lights = FakeEntry('Harbor Lights', year: 2020, tmdbId: 101);
-    // The same name and year as one of the request service's, but another.
     const night = FakeEntry('Harbor Night', year: 2020, tmdbId: 999);
     const dock = FakeEntry('Harbor Dock', year: 2020, tmdbId: 104);
-    // Shares only the TVDB id.
     const patrol = FakeEntry('Harbor Patrol', year: 2020, tvdbId: 9201);
     final seerr = FakeSeerr(
       apiKey: key,
@@ -520,16 +478,13 @@ void main() {
     await app.addSeerr(await app.serve(seerr.call));
 
     await app.search('harbor');
-    // Lights, the two called Night, Dock and Reef.
     await app.waitForResults(movies: 5, series: 1);
     final request = app.button(strings.searchRequest);
     Finder requestIn(String title) =>
         find.descendant(of: tile(title), matching: request);
 
-    // Once, with both ways.
     await app.waitFor(requestIn(lights.name));
     expect(tile(lights.name), findsOneWidget);
-    // Without a shared identifier, apart.
     expect(tile(night.name), findsNWidgets(2));
     await app.waitFor(requestIn(night.name));
     expect(
@@ -539,16 +494,13 @@ void main() {
       ),
       findsOneWidget,
     );
-    // Only the library's: nothing to request.
     expect(requestIn(dock.name), findsNothing);
-    // Only the request service's: nothing to add.
     await app.tap(inTile('Harbor Reef', 'Harbor Reef'));
     await app.waitFor(app.button(seerrWords.request));
     expect(find.byType(AddScreen), findsNothing);
     expect(app.button(strings.addItem), findsNothing);
     await app.back();
 
-    // The movie, added: to the movie server alone.
     await app.openResult(lights);
     await app.openSheet(lights);
     await app.tap(app.dropdown(strings.addTarget));
@@ -560,7 +512,6 @@ void main() {
     expect(seerr.writes, isEmpty);
     await app.back();
 
-    // A movie, requested: from the request service alone.
     await app.tap(requestIn(night.name));
     await app.tap(app.button(seerrWords.requestMovie));
     await app.waitUntil(
@@ -575,7 +526,6 @@ void main() {
     });
     await app.waitFor(inTile(night.name, strings.searchRequestPending));
 
-    // The series is one too, by its TVDB id: requested, and added.
     await app.showSeries(1);
     await app.waitFor(requestIn(patrol.name));
     expect(tile(patrol.name), findsOneWidget);
@@ -607,13 +557,11 @@ void main() {
   });
 }
 
-/// The result of the search titled [title].
 Finder tile(String title) => find.widgetWithText(SearchTile, title);
 
 Finder inTile(String title, String text) =>
     find.descendant(of: tile(title), matching: find.text(text));
 
-/// What adds [entry] to Radarr: what its search said, with the choices.
 Map<String, Object?> movieBody(
   FakeCatalogue radarr,
   FakeEntry entry, {
@@ -634,7 +582,6 @@ Map<String, Object?> movieBody(
   'addOptions': {'monitor': monitor, 'searchForMovie': search},
 };
 
-/// What adds [entry] to Sonarr: what its search said, with the choices.
 Map<String, Object?> seriesBody(
   FakeCatalogue sonarr,
   FakeEntry entry, {
@@ -661,14 +608,12 @@ Map<String, Object?> seriesBody(
 };
 
 extension on AppHarness {
-  /// Serves each of [catalogues] and adds it under its name, through the form.
   Future<Map<String, FakeServer>> addCatalogues(
     Map<String, FakeCatalogue> catalogues,
   ) async {
     final servers = <String, FakeServer>{};
     for (final MapEntry(key: name, value: catalogue) in catalogues.entries) {
       final server = servers[name] = await serve(catalogue.call);
-      // On a first launch Home offers to add a service.
       if (servers.length > 1) await openServices();
       await addService(
         catalogue.series ? 'Sonarr' : 'Radarr',
@@ -681,7 +626,6 @@ extension on AppHarness {
     return servers;
   }
 
-  /// Adds the Seerr at [server], signed in as its member.
   Future<void> addSeerr(FakeServer server) async {
     await openServices();
     await openAddForm('Seerr');
@@ -692,19 +636,15 @@ extension on AppHarness {
     await closeForm(strings.formAdd);
   }
 
-  /// Opens the app-wide search and types [term].
   Future<void> search(String term) async {
     await goTo(strings.navHome);
     await tap(find.byTooltip(strings.search));
     await enterInto(find.byType(TextField), term);
   }
 
-  /// Waits until every source has answered and the tabs count [movies] and
-  /// [series].
   Future<void> waitForResults({required int movies, required int series}) =>
       waitUntil(
         () =>
-            // The bar that is there while a source has yet to answer.
             find
                 .byWidgetPredicate(
                   (widget) =>
@@ -728,20 +668,17 @@ extension on AppHarness {
     find.widgetWithText(Tab, strings.searchTabCount(strings.tabSeries, count)),
   );
 
-  /// From the results, the screen of [entry].
   Future<void> openResult(FakeEntry entry) async {
     await tap(inTile(entry.name, entry.name));
     await waitFor(find.byType(AddScreen));
   }
 
-  /// Opens the add sheet from the screen of [entry].
   Future<void> openSheet(FakeEntry entry) async {
     await tap(button(strings.addItem));
     await waitFor(find.text(strings.addSheetTitle(entry.name)));
     await waitFor(_switch(strings.addSearchNow));
   }
 
-  /// Sends the add of [entry] to [name], which receives it as [body].
   Future<void> send(
     FakeCatalogue catalogue,
     String name,
@@ -762,7 +699,6 @@ extension on AppHarness {
     await waitFor(find.text(strings.addAdded(entry.name, name)));
   }
 
-  /// From the screen of a title that was added, to the one on [name].
   Future<void> openOn(String name, FakeEntry entry) async {
     await tap(button(strings.addOpenIn(name)));
     await waitUntilGone(find.byType(AddScreen));
@@ -776,7 +712,6 @@ extension on AppHarness {
     matching: find.byWidgetPredicate((widget) => widget is DropdownButton),
   );
 
-  /// [value] where the choice labelled [label] shows what is chosen.
   Finder chosen(String label, String value) =>
       find.descendant(of: _choice(label), matching: find.text(value));
 
@@ -788,7 +723,6 @@ extension on AppHarness {
 
   Future<void> choose(String label, String item) async {
     await tap(dropdown(label));
-    // In the menu, which is over the one the button shows.
     await tap(find.text(item).last);
     await waitFor(chosen(label, item));
   }
@@ -805,7 +739,6 @@ extension on AppHarness {
     expect(switchValue(label), to, reason: label);
   }
 
-  /// Of the two tags, those of [selected] and no other are chosen.
   void expectTags(Set<String> selected) {
     for (final tag in ['family', 'kids']) {
       expect(

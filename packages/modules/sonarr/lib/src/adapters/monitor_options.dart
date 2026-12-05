@@ -2,8 +2,6 @@ import 'package:core/core.dart';
 
 import '../l10n/generated/sonarr_localizations.dart';
 
-/// What Sonarr's own web UI offers to monitor, for a series being added
-/// (`addOptions.monitor`) and for one the server has (`seasonpass`).
 final sonarrMonitorOptions = List<MonitorOption>.unmodifiable([
   _option('all', (strings) => strings.monitorAll),
   _option('future', (strings) => strings.monitorFuture),

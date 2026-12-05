@@ -1,4 +1,3 @@
-/// The part of the add and edit form about what the instance trusts.
 library;
 
 import 'dart:convert';
@@ -10,8 +9,6 @@ import '../../../src/l10n/generated/app_localizations.dart';
 import '../form_fields.dart';
 import 'certificate_widgets.dart';
 
-/// Shows the accepted certificate and the authority of the form, and offers to
-/// import or remove them. An authority can be imported before any test.
 class CertificateTrustSection extends StatelessWidget {
   const CertificateTrustSection({
     required this.pin,
@@ -22,10 +19,8 @@ class CertificateTrustSection extends StatelessWidget {
     super.key,
   });
 
-  /// The accepted fingerprint for the address typed, if any.
   final String? pin;
 
-  /// The authority, PEM.
   final String? customCa;
 
   final VoidCallback onImport;

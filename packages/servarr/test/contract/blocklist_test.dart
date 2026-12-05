@@ -1,16 +1,3 @@
-// The blocklist: one page of `GET blocklist`, newest first, and the removal of
-// entries.
-//
-// Mapping of a record to `BlocklistEntry`:
-//   id, date, sourceTitle  as sent, the date in UTC
-//   itemRef   `refs.item`, else `refs.parent`: a Sonarr entry names its series
-//             and a list of episodes, but no one episode
-//   quality   quality.quality id and name
-//   reason    message
-//
-// One entry is removed with `DELETE blocklist/{id}`, several with
-// `DELETE blocklist/bulk`.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -120,7 +107,6 @@ void main() {
         });
       }
 
-      // Four entries, three a page.
       for (final (number, count, more) in [(1, 3, true), (2, 1, false)]) {
         test('reads page $number only', () async {
           final server = _server(service.records('blocklist'), limit: 3);
@@ -150,8 +136,6 @@ void main() {
 
     group('${service.name} blocklist removal', () {
       test('removes one entry', () async {
-        // A single removal answers with no body, even for an entry that is
-        // already gone.
         final server = only('blocklist/4', const Reply(200, ''));
 
         await value(service.client(server).unblock([4]));

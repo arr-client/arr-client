@@ -5,8 +5,6 @@ import 'package:ui/ui.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import 'queue_labels.dart';
 
-/// A download client's figures for the download of a queue entry, beside the
-/// server's own.
 class ClientProgressLines extends StatelessWidget {
   const ClientProgressLines({
     required this.progress,
@@ -17,18 +15,13 @@ class ClientProgressLines extends StatelessWidget {
 
   final DownloadProgress progress;
 
-  /// What to call the download client.
   final String client;
 
-  /// Whether other queue entries share the download, so that the figures are
-  /// not this entry's alone.
   final bool wholeDownload;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    // In the other states nothing is expected to arrive, and a speed of nothing
-    // says nothing.
     final showSpeed =
         progress.downSpeed > 0 ||
         progress.state == DownloadState.downloading ||

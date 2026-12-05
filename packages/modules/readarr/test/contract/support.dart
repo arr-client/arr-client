@@ -1,36 +1,3 @@
-// A Readarr and a cache to run the module's adapters against. The tests go
-// through `ReadarrModule().capability<T>`, so they fix what the module does and
-// not how it is divided up.
-//
-// Readarr is retired upstream. The fixtures in `fixtures/0.4.18.2805` were
-// recorded from a throwaway of the last linuxserver.io build, the dev stack's,
-// with qBittorrent as its download client, a made-up Torznab indexer and
-// made-up EPUB and MOBI files; its metadata source was set to a public mirror,
-// as the one it ships with no longer resolves. Those in `fixtures/0.4.21.182`
-// are from the dev stack's Bookshelf, the API-compatible fork. All passed
-// tool/sanitize_fixture.dart. Before that, links and genres were emptied and
-// long lists of books, editions, search results and wanted books were cut down.
-// So counts do not add up to the statistics.
-//
-// The server held two authors. Author 1, monitored and tagged, was added with
-// every book monitored: books 8, 18 and 29 have an EPUB file, book 10 a MOBI
-// file below the profile's cutoff, the others none. Author 2 was made by adding
-// one of its books, book 54, and is not monitored. In the queue are a download
-// of book 19, one that is being imported and one that no author matches. Book
-// 19 had one grab marked as failed. `search.json` was recorded before either
-// author was added, `search_existing.json` after.
-//
-// Titles, names, paths and the metadata source's ids are placeholders, the same
-// one for equal values. The sanitizer takes Bookshelf's version for an address,
-// so the tests put it back. What the tests need beyond the recordings they
-// change here.
-//
-// The server answers as the recorded one did: embedded authors and books only
-// where asked for (`book/{id}` always names its author), no editions on a book,
-// 404 for the books or files of an author or book it does not have, an empty
-// list for such a book's editions, and 500 for a book that is written back
-// without its editions.
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -46,30 +13,24 @@ import '../allow_list.dart';
 
 const instanceId = 'i1';
 
-/// The version of Readarr the fixtures were recorded from.
 const recordedVersion = '0.4.18.2805';
 
-/// The version of Bookshelf the other fixtures were recorded from.
 const bookshelfVersion = '0.4.21.182';
 
 Object? _decode(String name, String version) =>
     jsonDecode(File('test/fixtures/$version/$name.json').readAsStringSync());
 
-/// A fresh copy of a recorded list.
 List<Map<String, Object?>> records(
   String name, [
   String version = recordedVersion,
 ]) => (_decode(name, version)! as List<Object?>).cast<Map<String, Object?>>();
 
-/// A fresh copy of a recorded object.
 Map<String, Object?> record(String name, [String version = recordedVersion]) =>
     _decode(name, version)! as Map<String, Object?>;
 
-/// A fresh copy of the records of a recorded page.
 List<Map<String, Object?>> pageRecords(String name) =>
     (record(name)['records']! as List<Object?>).cast<Map<String, Object?>>();
 
-/// The one of [list] with [id].
 Map<String, Object?> byId(List<Map<String, Object?>> list, int id) =>
     list.singleWhere((record) => record['id'] == id);
 
@@ -83,19 +44,16 @@ MediaTarget author([int id = 1]) => MediaTarget(authorRef(id));
 
 MediaTarget book([int id = 8]) => MediaTarget(bookRef(id));
 
-/// A target that is not Readarr's.
 const movie = MediaTarget(
   ItemRef(instanceId: instanceId, kind: MediaKind.movie, remoteId: 1),
 );
 
-/// Author 1 of some other instance, whose id names another author here.
 const elsewhere = ItemRef(
   instanceId: 'i2',
   kind: MediaKind.author,
   remoteId: 1,
 );
 
-/// The authors (`kind` "author") or books ("book") of search results.
 List<Map<String, Object?>> found(
   List<Map<String, Object?>> results,
   String kind,
@@ -104,7 +62,6 @@ List<Map<String, Object?>> found(
     if (result[kind] case final Map<String, Object?> record) record,
 ];
 
-/// The messages the core's client takes from a refusal.
 List<String> _messages(String body) {
   final Object? json;
   try {
@@ -133,7 +90,6 @@ Result<ServiceResponse, HttpError> _answer(
     },
     bytes: Uint8List.fromList(utf8.encode(body)),
   );
-  // As the core's client classifies them.
   final failure = switch (status) {
     >= 200 && < 300 when contentType.startsWith('text/html') =>
       const ProxyInterception(),
@@ -151,7 +107,6 @@ Result<ServiceResponse, HttpError> _answer(
       : Err(HttpError(failure, response: response));
 }
 
-/// The recorded answer to each command.
 const commandFixtures = {
   'BookSearch': 'manage_command_search_book',
   'AuthorSearch': 'manage_command_search_author',
@@ -161,16 +116,11 @@ const commandFixtures = {
   'ManualImport': 'activity_command_manualimport',
 };
 
-/// Answers reads from the recorded lists, which a test may change, and takes
-/// the module's writes without changing them. As with the core's client,
-/// nothing is sent twice.
 class FakeReadarr implements ServiceHttpClient {
   final authors = records('author');
 
-  /// As `book?authorId` lists them: without their author and editions.
   final books = [...records('book_author_1'), ...records('book_author_2')];
 
-  /// The editions by book; a book not named here has none.
   final editions = {
     8: records('edition_book_8'),
     10: records('edition_book_10'),
@@ -178,10 +128,8 @@ class FakeReadarr implements ServiceHttpClient {
   final bookFiles = records('bookfile_author_1');
   final queue = pageRecords('activity_queue');
 
-  /// Newest first.
   final history = pageRecords('activity_history');
 
-  /// What `history/since` has, in the server's order.
   final historySince = records('activity_history_since');
   final blocklist = pageRecords('activity_blocklist');
   final calendar = records('overview_calendar');
@@ -198,39 +146,28 @@ class FakeReadarr implements ServiceHttpClient {
     'activity_manualimport_reprocess',
   );
 
-  /// What a search for [searchTerm] finds: authors and books, neither of them
-  /// in the library.
   List<Map<String, Object?>> search = records('search');
   static const searchTerm = 'frankenstein';
 
-  /// What `author:<id>` and `work:<id>` can find, beside the search.
   List<Map<String, Object?>> searchById = records('search_existing');
 
-  /// What `GET command/{id}` answers.
   Map<String, Object?> command = record('manage_command_status');
 
-  /// The id given to an author or book that is added.
   static const addedId = 99;
 
   final requests = <ServiceRequest>[];
 
-  /// If set, every request gets this.
   Result<ServiceResponse, HttpError>? always;
 
-  /// If set, every write gets this.
   Result<ServiceResponse, HttpError>? writeAnswer;
 
-  /// Answers for single paths of reads, below `api/v1/`.
   final overrides = <String, Result<ServiceResponse, HttpError>>{};
 
-  /// No answer from the address, from now on.
   void goOffline() => always = const Err(HttpError(Unreachable()));
 
-  /// The requests that were not reads.
   Iterable<ServiceRequest> get writes =>
       requests.where((request) => request.method != HttpMethod.get);
 
-  /// An answer with [body] as it is; [write] if it answers one.
   static Result<ServiceResponse, HttpError> body(
     String body, {
     int status = 200,
@@ -274,7 +211,6 @@ class FakeReadarr implements ServiceHttpClient {
         );
       case (HttpMethod.post, 'book'):
         final sent = sentBody(request)! as Map<String, Object?>;
-        // The server has no check of its own: its database refuses.
         if (_holds(books, 'foreignBookId', sent)) {
           return ok(jsonEncode(record('book_add_exists')), 409);
         }
@@ -292,7 +228,6 @@ class FakeReadarr implements ServiceHttpClient {
       case (HttpMethod.post, 'release'):
         return ok(jsonEncode(sentBody(request)));
       case (HttpMethod.post, 'manualimport'):
-        // Only the files that were sent.
         final paths = {
           for (final file in sentBody(request)! as List<Object?>)
             (file! as Map<String, Object?>)['path'],
@@ -355,10 +290,8 @@ class FakeReadarr implements ServiceHttpClient {
       final value? => int.parse(value),
       null => null,
     };
-    // A list may be repeated or comma separated.
     Set<int>? numbers(String name) =>
         query[name]?.expand((value) => value.split(',')).map(int.parse).toSet();
-    // Embedded objects are sent only when asked for.
     List<Map<String, Object?>> asked(Iterable<Map<String, Object?>> list) => [
       for (final record in list)
         {
@@ -525,13 +458,10 @@ class FakeReadarr implements ServiceHttpClient {
     return missing;
   }
 
-  /// A search gives authors and books. `author:<id>` and `work:<id>` name one,
-  /// whose entry is given.
   Result<ServiceResponse, HttpError> _search(String term) {
     if (term == searchTerm) return _json(search);
     return _json(
       [
-        // First what was recorded after the library had it.
         for (final result in [...searchById, ...search])
           if (result case {'author': {'foreignAuthorId': final Object? id}}
               when term == 'author:$id')
@@ -564,8 +494,6 @@ class FakeReadarr implements ServiceHttpClient {
   }
 }
 
-/// The number Readarr's `EntityHistoryEventType` gives the word of a record.
-/// It has no number 2.
 int eventNumber(Object? word) => const {
   'unknown': 0,
   'grabbed': 1,
@@ -579,7 +507,6 @@ int eventNumber(Object? word) => const {
   'downloadIgnored': 10,
 }[word]!;
 
-/// Behaves as the core's cache of one instance does.
 class FakeCache implements CacheScope {
   final _entries = <(MediaKind, int), CacheEntry>{};
   final _fetches = <(MediaKind, int?), DateTime>{};
@@ -720,8 +647,6 @@ class _FakeLogger implements Logger {
   }) {}
 }
 
-/// The Readarr module's capabilities against [server], through the allow-list.
-/// Create inside a test or `setUp`.
 class Harness {
   Harness({
     FakeReadarr? server,
@@ -750,7 +675,6 @@ class Harness {
   final FakeReadarr server;
   final cache = FakeCache();
 
-  /// What the module is given for the instance.
   late final InstanceContext context;
 
   LibraryProvider get library => _capability<LibraryProvider>();
@@ -771,7 +695,6 @@ class Harness {
 
   ReleaseProvider get releases => _capability<ReleaseProvider>();
 
-  /// The requests, each as its method and path.
   List<String> get asked => [
     for (final request in server.requests)
       '${request.method.name} ${request.path}',
@@ -784,32 +707,25 @@ class Harness {
   }
 }
 
-/// How a request appears in [Harness.asked].
 String line(HttpMethod method, String path) => '${method.name} api/v1/$path';
 
-/// The body of [request] as the server would receive it.
 Object? sentBody(ServiceRequest request) =>
     jsonDecode(jsonEncode((request.body! as JsonBody).value));
 
-/// The value of a result that must have succeeded.
 Future<T> ok<T>(ServiceResult<T> result) async => switch (await result) {
   Ok(:final value) => value,
   Err(:final error) => fail('failed with ${error.runtimeType}'),
 };
 
-/// The failure of a result that must not have succeeded.
 Future<ServiceFailure> failureOf<T>(ServiceResult<T> result) async =>
     switch (await result) {
       Ok() => fail('succeeded'),
       Err(:final error) => error,
     };
 
-/// Asserts that [call] is a programming error. Nothing may have been sent,
-/// which the caller checks.
 Future<void> expectProgrammingError(Future<Object?> Function() call) =>
     expectLater(Future.sync(call), throwsArgumentError);
 
-/// The failures a write can meet.
 final writeFailures = <String, (Result<ServiceResponse, HttpError>, Type)>{
   'an unreachable server': (const Err(HttpError(Unreachable())), Unreachable),
   'a rejected key': (FakeReadarr.body('', status: 401), AuthFailed),

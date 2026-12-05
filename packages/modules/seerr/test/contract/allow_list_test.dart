@@ -1,5 +1,3 @@
-// Only the requests of contracts/upstream-apis.md may be made (FR-019).
-
 import 'package:core/core.dart';
 import 'package:core/testing/allow_list.dart';
 import 'package:flutter_test/flutter_test.dart';

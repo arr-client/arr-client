@@ -1,13 +1,8 @@
-// Browsing titles and the subtitle state of one (FR-050, spec story 10
-// scenarios 3 and 4), against recorded answers.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
 
-/// What is listed as files of a record: what has a path. Embedded tracks have
-/// none, and can be neither deleted nor synchronized.
 List<Map<String, Object?>> _external(Map<String, Object?> record) => [
   for (final file
       in (record['subtitles']! as List<Object?>).cast<Map<String, Object?>>())
@@ -62,7 +57,6 @@ void _expectEpisode(SubtitleTitle title, Map<String, Object?> record) {
       episodeId: record['sonarrEpisodeId']! as int,
     ),
   );
-  // Numbered as the server numbers wanted and history entries.
   expect(title.title, contains('${record['season']}x${record['episode']}'));
   expect(title.title, contains(record['title']! as String));
   final missing = wireTags(record['missing_subtitles']);
@@ -172,7 +166,6 @@ void main() {
       fixture('movies_embedded'),
     );
     final wire = records('movies_embedded').single;
-    // One file beside the video, and two tracks inside it.
     expect(wire['subtitles'], hasLength(3));
 
     final title = await succeed(
@@ -208,7 +201,6 @@ void main() {
 
         final [one, three] = harness.server.requests.map(queryOf).toList();
         final length = int.parse(one['length']!);
-        // Without a length the server sends the whole library.
         expect(length, greaterThan(0));
         expect(one['start'], '0');
         expect(three['length'], '$length');

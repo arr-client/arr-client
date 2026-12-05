@@ -1,4 +1,3 @@
-/// Module contract, connections and shared services of arr-client.
 library;
 
 export 'src/artwork/artwork_cache.dart';

@@ -1,6 +1,3 @@
-/// One item of a library, as a poster in the grid or a row of the list. Both
-/// give their height from the text size, so that thousands of them can be laid
-/// out without building them.
 library;
 
 import 'dart:math' as math;
@@ -15,22 +12,17 @@ import 'library_entry.dart';
 import 'library_query.dart';
 import 'state_appearance.dart';
 
-/// The height of one line of [style] at the viewer's text size.
 double _line(BuildContext context, TextStyle style) =>
     (MediaQuery.textScalerOf(context).scale(style.fontSize ?? 14) *
             (style.height ?? 1.5))
         .ceilToDouble();
 
-/// The icon beside the state grows with the text.
 double _iconSize(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(14);
 
-/// In the grid's narrow tiles, large text gives the state a second line.
 int _stateLines(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(14) > 14 * 1.3 ? 2 : 1;
 
-/// Everything the tile says, as one node for a screen reader that opens it, or
-/// selects it while selecting.
 class _Tile extends StatelessWidget {
   const _Tile({
     required this.state,
@@ -48,17 +40,14 @@ class _Tile extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 
-  /// Null while not selecting.
   final bool? selected;
 
-  /// Whether its detail is beside the list.
   final bool current;
 
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    // One that cannot join the selection.
     final barred = selected != null && onTap == null;
     return Semantics(
       button: true,
@@ -90,7 +79,6 @@ class _Tile extends StatelessWidget {
   }
 }
 
-/// [poster] with the mark of whether it is selected, while selecting.
 class _Marked extends StatelessWidget {
   const _Marked({required this.selected, required this.poster});
 
@@ -101,7 +89,6 @@ class _Marked extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final selected = this.selected;
-    // The same tree either way, so that the poster is not loaded again.
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -158,8 +145,6 @@ class _StateLine extends StatelessWidget {
   }
 }
 
-/// A poster with the title and state under it, and the instance's name when
-/// [instanceName] is given.
 class LibraryGridTile extends StatelessWidget {
   const LibraryGridTile({
     required this.entry,
@@ -177,19 +162,14 @@ class LibraryGridTile extends StatelessWidget {
   final ArtworkLoader artwork;
   final double width;
 
-  /// Null where the item cannot join the selection.
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 
-  /// Null while not selecting.
   final bool? selected;
   final String? instanceName;
 
-  /// Whether its detail is beside the list.
   final bool current;
 
-  /// The height of a tile [width] wide: the poster, two lines of title, the
-  /// state and, if shown, the instance.
   static double height(
     BuildContext context,
     double width, {
@@ -248,8 +228,6 @@ class LibraryGridTile extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          // The same height whatever the title, so that the posters of a row
-          // line up; a title of one line leaves the room below.
           SizedBox(
             height: _captionHeight(
               context,
@@ -283,7 +261,6 @@ class LibraryGridTile extends StatelessWidget {
   }
 }
 
-/// A row with a small poster, the title, a line of details and the state.
 class LibraryListTile extends StatelessWidget {
   const LibraryListTile({
     required this.entry,
@@ -300,23 +277,18 @@ class LibraryListTile extends StatelessWidget {
   final LibraryEntry entry;
   final ArtworkLoader artwork;
 
-  /// What the list is ordered by, whose value the row then shows.
   final LibrarySortField sortField;
 
-  /// Null where the item cannot join the selection.
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 
-  /// Null while not selecting.
   final bool? selected;
   final String? instanceName;
 
-  /// Whether its detail is beside the list.
   final bool current;
 
   static const _posterWidth = 56.0;
 
-  /// The height of every row.
   static double height(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final lines =
@@ -330,7 +302,6 @@ class LibraryListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final item = entry.item;
-    // Missing values are left out.
     final details = [
       if (item.year case final year?) _year(context, year),
       if (sortField == LibrarySortField.added)
@@ -409,6 +380,5 @@ class LibraryListTile extends StatelessWidget {
   }
 }
 
-/// The year in the digits of the language, without a thousands separator.
 String _year(BuildContext context, int year) =>
     NumberFormat('0', Localizations.localeOf(context).toString()).format(year);

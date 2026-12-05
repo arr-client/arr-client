@@ -1,4 +1,3 @@
-/// Records, credentials and trust on import (contracts/backup-format.md).
 library;
 
 import 'dart:io';
@@ -19,7 +18,6 @@ void main() {
 
   setUp(() async => device = await Device.fresh());
 
-  /// A file with one profile of its own and [instances] in it.
   List<int> fileOf(List<Map<String, Object?>> instances) => plainFile(
     payload(profiles: [profileJson(1, 'Restored')], instances: instances),
   );
@@ -227,7 +225,6 @@ void main() {
         credential: const Credential(apiKey: apiKey),
       );
       final open = await device.add('Series');
-      // Left behind under the id of an instance that the file adds.
       device.secrets.values['cred/${uuid(4)}'] = '{"apiKey":"$apiKey"}';
       Map<String, Object?> replacing(String id, String name, int n) => {
         ...instanceJson(n, name, profile: 1),
@@ -242,7 +239,6 @@ void main() {
               {'id': device.home, 'name': 'Default', 'sortOrder': 0},
             ],
             instances: [
-              // The names swapped.
               replacing(signedIn.id, 'Series', 2),
               replacing(open.id, 'Films', 3),
               {...instanceJson(4, 'New', profile: 1), 'profileId': device.home},
@@ -365,7 +361,6 @@ void main() {
       'profileId': device.home,
     };
 
-    /// A file that replaces [local], which stays in its profile.
     Map<String, Object?> bodyOf(Map<String, Object?> instance) => payload(
       profiles: [
         {'id': device.home, 'name': 'Default', 'sortOrder': 0},
@@ -385,7 +380,6 @@ void main() {
     Future<Credential> stored() async =>
         (await device.profiles.credential(local.id)) ?? const Credential();
 
-    /// That nothing secret of the instance is left anywhere.
     void expectPurged() {
       final text = device.secrets.values.values.join();
       for (final secret in [
@@ -468,7 +462,6 @@ void main() {
     test('with another credential drops the session', () async {
       await importSealed(replacement(credential: {'username': 'zq-new-user'}));
 
-      // The whole credential is replaced, not merged.
       expect((await stored()).username, 'zq-new-user');
       expect((await stored()).password, isNull);
       expect((await stored()).apiKey, isNull);
@@ -522,7 +515,6 @@ void main() {
         ),
       );
 
-      // Refused, or imported without it.
       if (await device.refusal(file) == null) {
         await device.import(file);
         expectPurged();
@@ -543,9 +535,7 @@ void main() {
 
       try {
         await device.backup.apply(preview);
-      } on StateError {
-        // As ProfileRepository does when the store fails.
-      }
+      } on StateError catch (_) {}
 
       final url = (await saved()).url;
       final secrets = device.secrets.values.values.join();
@@ -557,7 +547,6 @@ void main() {
     });
 
     test('goes by the address saved when confirmed', () async {
-      // At the time of the preview the address stays.
       final preview = await device.preview(plainFile(bodyOf(replacement())));
       ok(
         await device.profiles.updateInstance(
@@ -840,8 +829,6 @@ void main() {
   });
 
   group('notification markers', () {
-    // An instance without a marker is one whose baseline is still to be taken,
-    // so that nothing older than the import notifies.
     test('are left to be taken anew for what is imported', () async {
       final replaced = await device.add('Replaced');
       final kept = await device.add('Kept');
@@ -882,7 +869,6 @@ void main() {
         {'instanceId': uuid(2), 'eventType': 'imported', 'lastSeenCursor': '9'},
       ];
 
-      // Ignored, or refused as outside the schema.
       if (await device.refusal(plainFile(body)) == null) {
         await device.import(plainFile(body));
       }

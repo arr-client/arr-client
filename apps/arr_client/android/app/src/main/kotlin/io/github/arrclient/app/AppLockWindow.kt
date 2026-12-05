@@ -10,20 +10,11 @@ import android.view.WindowManager
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 
-/**
- * The window's part of app lock, for SystemDeviceLock in lib/app/lock/device_lock.dart.
- *
- * While protected, the window is secure, which keeps it out of recent apps and screenshots, and a
- * plain cover is put over it when the activity stops, so that what Flutter drew last is not seen on
- * the way back before Dart has decided whether to show it.
- */
 class AppLockWindow(private val activity: Activity) {
-    // Until Dart has read the setting.
     private var protected = true
     private var started = true
     private var cover: View? = null
 
-    // The first time the activity stopped since Dart last uncovered.
     private var leftAt: Long? = null
 
     fun attach(messenger: BinaryMessenger) {
@@ -35,19 +26,15 @@ class AppLockWindow(private val activity: Activity) {
                         protect(call.arguments == true)
                         result.success(null)
                     }
-                    // Counts the time the device slept, and no one can set this clock.
                     "awayMillis" ->
                         result.success(leftAt?.let { SystemClock.elapsedRealtime() - it })
                     "uncover" -> {
-                        // Not when it stopped again since Dart asked.
                         if (started) {
-                            // Kept while Dart has not decided about the absence.
                             if (call.arguments != true) leftAt = null
                             removeCover()
                         }
                         result.success(null)
                     }
-                    // A new engine, so a new Dart, which starts locked.
                     "restart" -> {
                         result.success(null)
                         activity.recreate()
@@ -61,7 +48,6 @@ class AppLockWindow(private val activity: Activity) {
             }
     }
 
-    /** Call before anything is shown. */
     fun secure() = activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
 
     fun onStart() {
@@ -90,7 +76,6 @@ class AppLockWindow(private val activity: Activity) {
         activity.theme.resolveAttribute(android.R.attr.colorBackground, background, true)
         val view = View(activity)
         view.setBackgroundColor(background.data)
-        // Takes the touches meant for what is under it.
         view.isClickable = true
         view.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         activity.addContentView(

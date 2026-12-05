@@ -6,11 +6,8 @@ import 'package:ui/ui.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import 'activity_feed.dart';
 
-/// The words for reading older ones.
 typedef OlderLabels = ({String show, String failed, String retry});
 
-/// A combined list as one scroll view: [head], what there is to say about
-/// single instances, the rows, and the way to older ones.
 class FeedList<T> extends StatelessWidget {
   const FeedList({
     required this.feed,
@@ -32,7 +29,6 @@ class FeedList<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sources = feed.sources;
-    // Nothing from anyone yet.
     if (sources.every((s) => s.items == null && s.failure == null)) {
       return Center(
         child: CircularProgressIndicator(
@@ -105,7 +101,6 @@ class FeedList<T> extends StatelessWidget {
           else if (feed.next.isNotEmpty)
             Center(
               child: TextButton(
-                // Not while what is shown may be replaced.
                 onPressed: feed.next.any((source) => source.refreshing)
                     ? null
                     : () => unawaited(controller.loadMore()),
@@ -133,11 +128,9 @@ class FeedList<T> extends StatelessWidget {
   }
 }
 
-/// That one instance's list is being read, could not be read, or is old.
 class _SourceNotice<T> extends StatelessWidget {
   const _SourceNotice({required this.source, required this.onRetry, super.key});
 
-  /// One that has nothing yet, or a failure.
   final FeedSource<T> source;
 
   final VoidCallback onRetry;
@@ -155,7 +148,6 @@ class _SourceNotice<T> extends StatelessWidget {
         source: name,
         staleness: Staleness(
           fetchedAt: fetchedAt,
-          // While it is read again, the notice shows progress.
           failure: source.refreshing ? null : failure,
         ),
         onRetry: onRetry,

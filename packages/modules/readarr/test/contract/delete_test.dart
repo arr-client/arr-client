@@ -1,12 +1,8 @@
-// Deleting authors, books and book files. What is deleted never rests on a
-// server default, and the exclusion is `addImportListExclusion`.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
 
-/// A harness with author 1 and its books cached.
 Future<Harness> _cached() async {
   final harness = Harness();
   await ok(harness.library.list());

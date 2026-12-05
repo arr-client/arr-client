@@ -1,10 +1,3 @@
-// Searching for authors and books, finding one again and the choices for adding
-// it (story 8, scenario 3).
-//
-// `search` is the one read that gives a book with its author and editions,
-// which adding it takes; `book/lookup` gives neither. It is what the web UI
-// asks, with `author:<id>` or `work:<id>` for one by the metadata source's id.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -89,7 +82,6 @@ void main() {
       expect(candidate.sourceByInstance, {instanceId: raw});
     });
 
-    // The proxied address is behind the web UI's sign-in.
     test('shows the public cover of what the library does not have', () async {
       final candidates = await ok(
         Harness().lookup.lookup(FakeReadarr.searchTerm),

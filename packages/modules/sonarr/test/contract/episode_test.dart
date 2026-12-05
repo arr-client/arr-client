@@ -1,8 +1,3 @@
-// Episodes and their files.
-//
-// Recorded series 1: episodes 13, 14 and 17 have files; 14 and 16 to 20 are in
-// the queue; 1 and 2 are unmonitored specials, 1 without an air date.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,8 +10,6 @@ Future<Map<int, Episode>> _children(Harness harness) async => {
     item.ref.remoteId: item as Episode,
 };
 
-/// The state of episode 15, which has no file, after [changes] and without a
-/// queue.
 Future<ItemState> _stateWith(Map<String, Object?> changes) async {
   final harness = Harness();
   harness.server.queue.clear();
@@ -103,16 +96,12 @@ void main() {
         1: ItemState.unmonitored,
         2: ItemState.unmonitored,
         13: ItemState.downloaded,
-        // Has a file, and an upgrade in the queue.
         14: ItemState.downloading,
         15: ItemState.missing,
         16: ItemState.downloading,
-        // Completed, importPending with a warning: it waits for the user.
         17: ItemState.needsAttention,
-        // One release of two episodes.
         18: ItemState.downloading,
         19: ItemState.downloading,
-        // Delayed.
         20: ItemState.downloading,
         49: ItemState.missing,
         50: ItemState.missing,
@@ -175,7 +164,6 @@ void main() {
       expect(episode.state, ItemState.downloading);
     });
 
-    // Sonarr answers an unknown episode id with 500, not 404.
     test('deleted on the server is not found', () async {
       final harness = Harness();
       await ok(harness.library.children(seriesRef(1)));
@@ -206,7 +194,6 @@ void main() {
     });
   });
 
-  // Sonarr answers the episodes of an unknown series with an empty list.
   test('children of a deleted series are not found', () async {
     final harness = Harness();
     await ok(harness.library.list());
@@ -334,12 +321,9 @@ void main() {
     });
   });
 
-  // Recorded series 4 is an anime: its episodes 789, 790 and 794 are 1.1, 1.2
-  // and 1.3, and the absolute numbers 2, 3 and 7.
   group('numbering by series type', () {
     test('an anime episode has its absolute number', () async {
       final harness = Harness();
-      // As the list of a series gives them, without the series.
       for (final record in harness.server.episodes[4]!) {
         record.remove('series');
       }

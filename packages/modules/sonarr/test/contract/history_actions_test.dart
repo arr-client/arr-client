@@ -1,19 +1,11 @@
-// The overall history, the events since a time, marking a grab as failed and
-// the blocklist. The history of one item is in item_history_test.dart.
-//
-// A history event names its episode. A blocklist entry names its series: it
-// has `seriesId` and `episodeIds` but no `episodeId`.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'activity_support.dart';
 import 'support.dart';
 
-// The recorded events, newest first.
 const _ids = [43, 42, 41, 8, 7, 6, 5, 4, 3, 2, 1];
 
-/// Enough copies of the recorded events to need more than one page.
 void _fill(ActivityServer server) {
   final recorded = [...server.events];
   for (var round = 1; round < 6; round++) {
@@ -61,7 +53,6 @@ void main() {
       expect(byId[1]!.itemRef, episodeRef(19));
     });
 
-    // A grab records the indexer's addresses, which may carry its key.
     test('keeps no address of a grab', () async {
       final harness = ActivityHarness();
       final data =

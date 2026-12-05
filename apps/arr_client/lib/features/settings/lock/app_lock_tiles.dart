@@ -1,4 +1,3 @@
-/// Turning app lock on and off, and its delay (FR-063).
 library;
 
 import 'dart:async';
@@ -12,7 +11,6 @@ import '../../../app/lock/lock_screen.dart';
 import '../../../app/providers.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 
-/// The delays offered, in seconds.
 const lockDelays = [0, 30, 60, 300, 900];
 
 String _delayText(AppLocalizations strings, int seconds) => switch (seconds) {
@@ -21,9 +19,6 @@ String _delayText(AppLocalizations strings, int seconds) => switch (seconds) {
   _ => strings.lockDelaySeconds(seconds),
 };
 
-/// The switch of Settings for app lock. Every change of app lock asks the user
-/// to authenticate first, so that it is only turned on where it can be passed,
-/// and not turned off by whoever finds the app open.
 class AppLockTile extends ConsumerWidget {
   const AppLockTile({required this.contentPadding, super.key});
 
@@ -33,7 +28,6 @@ class AppLockTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
     final lock = ref.watch(preferencesProvider.select((p) => p.appLock));
-    // Before Android 11 app lock is not offered, and is never on.
     final supported = ref.watch(appServicesProvider).lock.supported;
     return SwitchListTile(
       contentPadding: contentPadding,
@@ -56,7 +50,6 @@ class AppLockTile extends ConsumerWidget {
   }
 }
 
-/// How long the app may be away before it locks; nothing while app lock is off.
 class AppLockDelayTile extends ConsumerWidget {
   const AppLockDelayTile({required this.contentPadding, super.key});
 
@@ -112,7 +105,6 @@ class AppLockDelayTile extends ConsumerWidget {
   }
 }
 
-/// Saves [wanted] once the user has authenticated.
 Future<void> _change(
   BuildContext context,
   WidgetRef ref,
@@ -127,8 +119,6 @@ Future<void> _change(
     }
   }
 
-  // The system's dialog would cover this, so an earlier question is not shown
-  // and may never be answered.
   if (services.lock.asking) {
     say(
       strings.lockStuck,
@@ -149,10 +139,8 @@ Future<void> _change(
     return;
   }
   try {
-    // The app follows what is saved.
     await services.preferences.setAppLock(wanted);
   } catch (error) {
-    // The type only, as everywhere in the log.
     services.log.log(
       LogLevel.warning,
       'App lock could not be saved (${error.runtimeType})',

@@ -1,4 +1,3 @@
-/// The app's settings (spec story 13, scenarios 4 and 5; story 2, scenario 8).
 library;
 
 import 'package:go_router/go_router.dart';

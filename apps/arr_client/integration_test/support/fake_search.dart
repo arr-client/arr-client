@@ -1,7 +1,3 @@
-/// A Radarr or Sonarr that is searched and added to: it knows more titles than
-/// its library has, finds them by name or by id, takes an add once and has the
-/// title from then on. It refuses a title it has as the real servers do. Each
-/// change it is asked for is kept in [FakeCatalogue.writes].
 library;
 
 import 'dart:convert';
@@ -9,8 +5,6 @@ import 'dart:convert';
 import 'fake_server.dart';
 import 'fake_services.dart';
 
-/// A title the server's metadata source knows. Radarr knows it by [tmdbId],
-/// Sonarr by [tvdbId].
 class FakeEntry {
   const FakeEntry(
     this.name, {
@@ -27,7 +21,6 @@ class FakeEntry {
   String get overview => 'The story of $name.';
 }
 
-/// What was posted: the path after `/api/v3/` and the JSON of the body.
 typedef FakeAdd = ({String path, Map<String, Object?> body});
 
 class FakeCatalogue {
@@ -51,7 +44,6 @@ class FakeCatalogue {
 
   static const version = {false: '5.20.0.1000', true: '4.0.9.2000'};
 
-  /// Why Radarr and Sonarr refuse a title they have.
   static const _exists = {
     false: 'MovieExistsValidator',
     true: 'SeriesExistsValidator',
@@ -61,14 +53,11 @@ class FakeCatalogue {
   final List<FakeEntry> entries;
   final FakeServarr _service;
 
-  /// The library: the id of each title the server has, by name.
   final _held = <String, int>{};
   var _nextId = 40;
 
-  /// Every change asked for, oldest first, also those refused.
   final writes = <FakeAdd>[];
 
-  /// While true, a search is answered with a server error.
   bool searchFails = false;
 
   String get _items => series ? 'series' : 'movie';
@@ -88,7 +77,6 @@ class FakeCatalogue {
         {'id': 3, 'label': 'family'},
         {'id': 4, 'label': 'kids'},
       ],
-      // For the screen of a title in the library.
       'moviefile': const <Object?>[],
       'credit': const <Object?>[],
       'history/movie': const <Object?>[],
@@ -99,11 +87,8 @@ class FakeCatalogue {
     held.forEach(hold);
   }
 
-  /// Puts [entry] in the library, as another client would.
   void hold(FakeEntry entry) => _held[entry.name] = _nextId++;
 
-  /// What a search of this server says of [entry]: what the app sends back,
-  /// with the choices set in it, to add it.
   Map<String, Object?> record(FakeEntry entry) => {
     'title': entry.name,
     'sortTitle': entry.name.toLowerCase(),
@@ -114,19 +99,16 @@ class FakeCatalogue {
     'tmdbId': entry.tmdbId,
     if (series) ...{
       'tvdbId': entry.tvdbId,
-      // A search result says false.
       'seasonFolder': false,
       'seriesType': 'standard',
       'seasons': [
         {'seasonNumber': 1, 'monitored': true},
       ],
     } else
-      // The unset value, which a search result has.
       'minimumAvailability': 'tba',
     'id': ?_held[entry.name],
   };
 
-  /// A record of the library.
   Map<String, Object?> _item(FakeEntry entry) => {
     ...record(entry),
     'monitored': true,
@@ -138,14 +120,12 @@ class FakeCatalogue {
     'path': '${series ? '/fake/series' : '/fake/movies'}/${entry.name}',
   };
 
-  /// The terms of the searches received, oldest first.
   static List<String> searches(FakeServer server) => [
     for (final request in server.requests)
       if (request.path.endsWith('/lookup')) request.query['term']!.single,
   ];
 
   Reply call(ReceivedRequest request) {
-    // The key is checked by the service, also of what is answered here.
     final plain = _service(request);
     if (plain.status == 401) return plain;
     final path = request.path.replaceFirst('/api/v3/', '');
@@ -173,7 +153,6 @@ class FakeCatalogue {
     return plain;
   }
 
-  /// By name, or by `tmdb:<id>` or `tvdb:<id>`.
   List<Map<String, Object?>> _find(String term) {
     final byId = RegExp(r'^(tmdb|tvdb):(\d+)$').firstMatch(term);
     return [

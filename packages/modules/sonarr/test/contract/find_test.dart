@@ -1,6 +1,3 @@
-// LookupProvider.find against recorded answers: what one instance has for a
-// candidate (spec story 3).
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -25,11 +25,9 @@ SubtitleMedia? _episode(_Number number) =>
       _ => null,
     };
 
-/// The module's screens, which read what [sourceOf] gives for an instance.
 List<ModuleScreen> bazarrScreens(
   BazarrSource Function(InstanceContext instance) sourceOf,
 ) {
-  // [build] gives null for parameters that are not what the path promises.
   ModuleScreen screen(
     String path,
     Widget? Function(BazarrSource source, String name, _Number number) build,

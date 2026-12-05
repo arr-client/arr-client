@@ -1,10 +1,3 @@
-// The calendar read: `CalendarProvider.events(from, to)` over `GET calendar`.
-//
-// It holds the events dated from `from` up to, but not including, `to`, oldest
-// first. The dates are the ones the module's mapper gives. A movie's dates are
-// days, which the module may place anywhere in that day of the device's zone, so
-// the server is asked for more than the window and the rest is dropped here.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -19,7 +12,6 @@ FakeServer _server(Service service, [List<Object?>? records]) =>
 final _from = DateTime.utc(2021, 9);
 final _to = DateTime.utc(2027);
 
-/// One record dated [date], as each service writes it.
 JsonObject _dated(Service service, int id, String date) {
   final record = service.list('overview_calendar').first
     ..['id'] = id
@@ -43,7 +35,6 @@ void main() {
     group('${service.name} calendar', () {
       test('asks once, for more than the window, in UTC', () async {
         final server = _server(service);
-        // Local times, as the app has them.
         final from = DateTime(2026, 9, 14);
         final to = DateTime(2026, 9, 21);
 
@@ -64,7 +55,6 @@ void main() {
         final end = request.query['end']!.single;
         expect(start, endsWith('Z'));
         expect(end, endsWith('Z'));
-        // Zones reach from 12 hours behind UTC to 14 ahead of it.
         expect(
           DateTime.parse(start)
               .isAfter(from.subtract(const Duration(hours: 14))),
@@ -133,10 +123,7 @@ void main() {
         expect(dates, hasLength(service == radarr ? 7 : 4));
       });
 
-      // A whole season can be released at one moment. `List.sort` keeps the
-      // order of equal elements only in short lists.
       test('keeps the server order of releases of one moment', () async {
-        // The later moment first, so that there is something to sort.
         final records = [
           for (var id = 1; id <= 100; id++)
             _dated(
@@ -208,8 +195,6 @@ void main() {
       });
 
       test('keeps the window by the dates the mapper gives', () async {
-        // As a module might place a day in a zone behind UTC: the server's
-        // midnight is before the window, the day is in it.
         final from = DateTime.utc(2026, 9, 14, 5);
         final server = _server(service, [
           _dated(service, 1, '2026-09-14T00:00:00Z'),

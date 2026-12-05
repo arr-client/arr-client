@@ -20,11 +20,9 @@ const _requestPermissions = {
   ServicePermission.request4kSeries,
 };
 
-/// The module's screens, which read what [sourceOf] gives for an instance.
 List<ModuleScreen> seerrScreens(
   SeerrSource Function(InstanceContext instance) sourceOf,
 ) {
-  // The title that the path names, or null if it names none.
   DiscoveryRef? titleOf(Map<String, String> parameters) {
     final type = DiscoveryMediaType.values.asNameMap()[parameters['mediaType']];
     final id = int.tryParse(parameters['tmdbId'] ?? '');
@@ -51,7 +49,6 @@ List<ModuleScreen> seerrScreens(
     ModuleScreen(
       path: titlePattern,
       builder: (context, instance, parameters) => switch (titleOf(parameters)) {
-        // Another title at the same path starts over.
         final wanted? => TitleScreen(
           key: ValueKey(wanted),
           source: sourceOf(instance),
@@ -94,7 +91,6 @@ List<ModuleScreen> seerrScreens(
       path: issuePattern,
       builder: (context, instance, parameters) =>
           switch (int.tryParse(parameters['issueId'] ?? '')) {
-            // Another issue at the same path starts over.
             final id? => IssueScreen(
               key: ValueKey(id),
               source: sourceOf(instance),

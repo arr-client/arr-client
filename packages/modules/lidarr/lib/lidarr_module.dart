@@ -1,4 +1,3 @@
-/// Lidarr service module for arr-client.
 library;
 
 import 'dart:convert';
@@ -16,32 +15,24 @@ import 'src/api/lidarr_api.dart';
 import 'src/screens/lidarr_screens.dart';
 import 'src/screens/lidarr_sources.dart';
 
-// The app adds the delegate to its own, for the names the module supplies.
 export 'src/l10n/generated/lidarr_localizations.dart' show LidarrLocalizations;
 
 const _product = 'Lidarr';
 
 const _descriptor = ModuleDescriptor(
   displayName: _product,
-  // Material's `music_note_outlined`; widgets.dart has no named icons.
   icon: IconData(0xf1fb, fontFamily: 'MaterialIcons'),
   category: ModuleCategory.music,
   authKinds: [AuthKind.apiKey],
   apiKeyHeader: ApiKeyHeader('X-Api-Key'),
   defaultPort: 8686,
   minimumVersion: '2.0',
-  // The version of the dev stack and of the recorded fixtures.
   testedVersion: '3.1.6.5079',
 );
 
-// Few enough digits per part for `int.parse`.
 final _versionPattern = RegExp(r'^\d{1,9}(\.\d{1,9})*$');
 
-/// The Lidarr service.
 final class LidarrModule implements ServiceModule {
-  // One for each connection to an instance, which is its client: the app may
-  // build the context anew while a screen is open, as after a rename. The
-  // screens' state is kept under it.
   final _sources = Expando<LidarrSources>();
 
   @override
@@ -50,7 +41,6 @@ final class LidarrModule implements ServiceModule {
   @override
   ModuleDescriptor get descriptor => _descriptor;
 
-  /// Lidarr takes an API key and keeps no session.
   @override
   SessionHandler? get sessionHandler => null;
 
@@ -65,7 +55,6 @@ final class LidarrModule implements ServiceModule {
     };
   }
 
-  // An API key may use everything, in every supported version.
   @override
   Set<CapabilityKind> capabilitiesFor(
     ProbeResult probe,
@@ -118,14 +107,12 @@ final class LidarrModule implements ServiceModule {
 
 ServiceFailure _classify(HttpError error) {
   final response = error.response;
-  // ASP.NET Core's host filtering answers before Lidarr sees the request.
   if (response != null &&
       response.statusCode == 400 &&
       response.text.contains('Invalid Hostname')) {
     return const HostRejected();
   }
   return switch (error.failure) {
-    // Whatever has no status resource is not Lidarr.
     NotFound() => const WrongService(),
     final failure => failure,
   };
@@ -133,7 +120,6 @@ ServiceFailure _classify(HttpError error) {
 
 Result<ProbeResult, ServiceFailure> _readStatus(ServiceResponse response) {
   final text = response.text.trimLeft();
-  // A web page where data was expected, whatever its content type says.
   if (text.startsWith('<')) return const Err(ProxyInterception());
 
   final Object? status;
@@ -143,7 +129,6 @@ Result<ProbeResult, ServiceFailure> _readStatus(ServiceResponse response) {
     return const Err(MalformedResponse());
   }
 
-  // The product is judged first: another one's versions mean nothing here.
   if (status is! Map<String, Object?> || status['appName'] != _product) {
     return const Err(WrongService());
   }
@@ -163,7 +148,6 @@ Result<ProbeResult, ServiceFailure> _readStatus(ServiceResponse response) {
   );
 }
 
-/// Compares dotted versions part by part as numbers; a missing part is zero.
 int _compareVersions(String a, String b) {
   final left = a.split('.').map(int.parse).toList();
   final right = b.split('.').map(int.parse).toList();

@@ -1,13 +1,9 @@
-// DownloadProgressProvider against recorded torrent lists (FR-030, spec story 7,
-// data-model.md DownloadProgress).
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qbittorrent/qbittorrent_module.dart';
 
 import 'support.dart';
 
-// The sanitizer numbers the hashes it replaces.
 String _hash(int n) => 'abcdef${'$n'.padLeft(34, '0')}';
 
 Future<Result<List<DownloadProgress>, ServiceFailure>> _progress(
@@ -17,12 +13,9 @@ Future<Result<List<DownloadProgress>, ServiceFailure>> _progress(
     .capability<DownloadProgressProvider>(context(http, authKind: authKind))!
     .progress();
 
-/// A server whose torrent list is [answer].
 FakeHttp _listing(Answer answer) =>
     FakeHttp.server('5.3.1', torrentList: answer);
 
-/// The progress of the first recorded torrent with [changes] to its fields and
-/// without the fields in [without].
 Future<DownloadProgress> _one(
   Map<String, Object?> changes, {
   Set<String> without = const {},
@@ -99,7 +92,6 @@ void main() {
             expect(torrent.instanceId, 'i1');
             expect(torrent.progress, inInclusiveRange(0, 1));
             expect(torrent.downSpeed, 0);
-            // All were recorded with 8640000, which means no estimate.
             expect(torrent.eta, isNull);
             expect(torrent.state, isNot(DownloadState.unknown));
           }
@@ -137,7 +129,6 @@ void main() {
   });
 
   group('hashes', () {
-    // A version 1 torrent has the same value in both fields.
     test('names one hash once', () async {
       final result = valueOf(await _progress(FakeHttp.server('5.3.1')));
       final first = result.first;
@@ -146,8 +137,6 @@ void main() {
       expect(first.infohashV1, isNull);
     });
 
-    // A hybrid torrent is listed under its version 2 hash; a library service
-    // may know it by the version 1 hash.
     final hybrids = {'4.4.5': (6, 7), '5.3.1': (5, 6)};
     for (final MapEntry(key: version, value: (hash, v1)) in hybrids.entries) {
       test('keeps both hashes of a hybrid torrent on $version', () async {
@@ -173,7 +162,6 @@ void main() {
   });
 
   group('figures', () {
-    // The recorded servers had no peers, so these are made up.
     test('reads the progress, speed and time remaining', () async {
       final torrent = await _one({
         'progress': 0.5273,
@@ -201,8 +189,6 @@ void main() {
       expect((await _one({}, without: {'eta'})).eta, isNull);
     });
 
-    // For a finished torrent, qBittorrent's eta is the time until it reaches
-    // its seeding limit.
     test('has no estimate for a finished torrent', () async {
       final torrent = await _one({
         'progress': 1,
@@ -223,7 +209,6 @@ void main() {
   });
 
   group('states', () {
-    // 5.0 renamed the paused states to stopped.
     final states = <String, Object>{
       'downloading': DownloadState.downloading,
       'forcedDL': DownloadState.downloading,
@@ -234,7 +219,6 @@ void main() {
       ),
       'stalledDL': DownloadState.stalled,
       'queuedDL': DownloadState.queued,
-      // Complete, and waiting for its turn to upload.
       'queuedUP': anyOf(DownloadState.queued, DownloadState.completed),
       'pausedDL': DownloadState.paused,
       'stoppedDL': DownloadState.paused,

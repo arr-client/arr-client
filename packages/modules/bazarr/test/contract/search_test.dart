@@ -1,6 +1,3 @@
-// Automatic and manual search (FR-050, spec story 10 scenario 2), against
-// recorded answers.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -119,7 +116,6 @@ void main() {
           final request = harness.server.requests.single;
           expect(asked(request), 'GET providers/$route');
           expect(queryOf(request), query);
-          // The server asks every provider before it answers.
           expect(request.timeout, greaterThan(const Duration(seconds: 30)));
         });
       }
@@ -152,7 +148,6 @@ void main() {
       expect(found.first.score, 87);
     });
 
-    // Bazarr 1.5 has none for a languages profile that never set it.
     for (final (name, change)
         in <(String, void Function(Map<String, Object?>))>[
           ('null', (record) => record['original_format'] = null),
@@ -203,7 +198,6 @@ void main() {
       );
     });
 
-    // Also what throttled providers get.
     test('passes on a server failure', () async {
       const failure = ServerError(statusCode: 500);
       final harness = Harness()

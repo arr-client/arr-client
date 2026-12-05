@@ -1,13 +1,3 @@
-/// User story 6, "See what is coming and what needs attention" (spec.md), in
-/// the running app on a device, against servers that the test runs on the
-/// device itself: every section of Home (upcoming, downloaded today, recently
-/// added, active downloads, health, disk space and the requests of Seerr), with
-/// a library server that cannot be reached among them, then the calendar and
-/// the wanted lists.
-///
-/// The services are saved without going through their forms, which
-/// `connect_test.dart` covers; a change is asserted by what the server
-/// received.
 library;
 
 import 'package:arr_client/features/calendar/calendar_range.dart';
@@ -23,28 +13,22 @@ import 'support/harness.dart';
 
 const key = 'zq-key-0123456789';
 
-/// The names the services are saved under, which no tab or button has.
 const films = 'Reels';
 const shows = 'Box sets';
 const attic = 'Attic';
 
-/// What each import is titled, which no other row of Home has.
 const reelsToday = 'Anchor Landing';
 const reelsYesterday = 'Badger Landing';
 const boxesToday = 'Orchard Landing - S01E01 - Pilot';
 const boxesYesterday = 'Orchard Landing - S01E02 - Pilot';
 
-/// The help page that a server names for a problem.
 const helpPage = 'https://wiki.example.org/radarr/health#indexers';
 
 final shared = lookupUiLocalizations(const Locale('en'));
 
 void main() {
-  // Scenarios 3, 4 and 5, and the sections that the requests add.
   appTest('shows every section of Home, and an unreachable server does not '
       'hide the others', (app) async {
-    // Imports are put at noon of their day, so that no moment of the day
-    // moves one to another.
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final yesterday = DateTime(now.year, now.month, now.day - 1);
@@ -86,7 +70,6 @@ void main() {
       ..problem('error', 'No download client is available')
       ..disk('/fake/shows', free: 100000000000, total: 400000000000);
     sonarr.activity.download(1, 'Harbor.Active');
-    // Down once the app is started again, with what only its answers show.
     final far = FakeOverview.movies(apiKey: key)
       ..release(
         5,
@@ -127,8 +110,6 @@ void main() {
     await app.goTo(strings.navHome);
     final words = app.words;
 
-    // Upcoming: dated releases of both, each with its service, in the
-    // device's time zone.
     final airs = DateTime(now.year, now.month, now.day + 2, 12, 30);
     await app.show(find.text(strings.homeUpcoming));
     await app.show(find.text('Amber Anchor'));
@@ -138,8 +119,6 @@ void main() {
     await app.waitFor(
       find.textContaining('${words.time(airs)} · ${strings.calendarAirs}'),
     );
-    // What it asked for: the next 30 days, a day wider on each side, and not
-    // what is beyond them.
     expect(find.text('Distant Dune'), findsNothing);
     final window = (
       start: today.subtract(const Duration(days: 1)).toUtc().toIso8601String(),
@@ -160,7 +139,6 @@ void main() {
       'end': [window.end],
     });
 
-    // Downloaded today, newest first with time and quality.
     final downloaded = strings.calendarDownloadedToday;
     await app.showTop(find.text(downloaded));
     await app.waitFor(app.inSection(downloaded, find.text(boxesToday)));
@@ -183,7 +161,6 @@ void main() {
       ),
     );
     expect(app.inSection(downloaded, find.text(reelsYesterday)), findsNothing);
-    // Asked for the imports since the second before local midnight.
     expect(radarr.lastQuery(radarrServer, 'history/since'), {
       'includeMovie': ['true'],
       'date': [
@@ -200,7 +177,6 @@ void main() {
       'eventType': ['3'],
     });
 
-    // Recently added: of any day, under theirs.
     final added = strings.homeRecentlyAdded;
     await app.showTop(find.text(added));
     await app.waitFor(app.inSection(added, find.text(reelsYesterday)));
@@ -209,7 +185,6 @@ void main() {
       find.text(strings.homeYesterdayDate(words.day(yesterday))),
     );
 
-    // Active downloads, with the service of each.
     await app.show(find.text(strings.homeActiveDownloads));
     for (final (title, service) in [
       ('Anchor.Active', films),
@@ -224,8 +199,6 @@ void main() {
       );
     }
 
-    // Health, read only, the worst first, with the server's message, and a
-    // help link only where the server gave one.
     await app.showTop(find.text(strings.homeHealth));
     await app.waitFor(find.text('Indexers are unavailable'));
     await app.waitFor(find.text('No download client is available'));
@@ -245,14 +218,12 @@ void main() {
       findsNothing,
     );
 
-    // Disk space of each server that reports it.
     await app.show(find.text(strings.homeDiskSpace));
     await app.show(find.text('/fake/movies'));
     await app.waitFor(find.text(words.disk(50000000000, 200000000000)));
     await app.show(find.text('/fake/shows'));
     await app.waitFor(find.text(words.disk(100000000000, 400000000000)));
 
-    // The requests of Seerr: those to approve, and the user's own.
     await app.show(find.text(strings.homePendingRequests));
     await app.show(find.widgetWithText(ListTile, 'Amber Comet'));
     await app.waitFor(find.textContaining(strings.homeRequestedBy('Member')));
@@ -260,10 +231,7 @@ void main() {
     await app.show(find.widgetWithText(ListTile, 'Dune Lantern'));
     await app.waitFor(find.textContaining(strings.homeRequestPending));
 
-    // The server that cannot be reached says so, and why, in every section
-    // that reads it, with a retry, and none of what the others gave is gone.
     final sections = [
-      // The heading, and what the server gives once it can be reached.
       (strings.homeUpcoming, find.text('Attic Premiere')),
       (strings.calendarDownloadedToday, find.text('Attic Landing')),
       (strings.homeRecentlyAdded, find.text('Attic Landing')),
@@ -280,8 +248,6 @@ void main() {
     }
     expect(find.text('The attic fan is slow'), findsNothing);
 
-    // Services: the status of each, the unreachable one's included, and the
-    // way to its form and to all of them.
     final services = strings.moreServices;
     await app.showTop(find.text(services));
     for (final (name, status) in [
@@ -320,7 +286,6 @@ void main() {
     await app.waitFor(find.byTooltip(strings.manageProfiles));
     await app.goTo(strings.navHome);
 
-    // Back from a title, as the rows lead to it.
     await app.showTop(find.text(downloaded));
     await app.tap(app.inSection(downloaded, find.text(reelsToday)));
     await app.waitFor(find.text('An overview of Amber Anchor.'));
@@ -330,8 +295,6 @@ void main() {
     await app.waitFor(find.text('An overview of Amber Anchor.'));
     await app.back();
 
-    // The server comes back: the retry of each section brings what the server
-    // says there and clears its notice, whatever the others still show.
     await farServer.reopen();
     for (final (index, (heading, arrives)) in sections.indexed) {
       await app.showTop(find.text(heading));
@@ -341,14 +304,8 @@ void main() {
         matching: app.button(shared.retry),
       );
       if (heading == strings.homeActiveDownloads) {
-        // The one section that Home reads again by itself while it is on
-        // screen (the queue), so its notice may go at any moment, also while
-        // the page settles for the tap: one that is there is retried.
         await app.tapIfPresent(retry);
       } else {
-        // Nothing reads the others again before the retry (coming back to Home
-        // read them while the server was closed), so the notice is there and
-        // goes only because its retry was tapped: a broken retry fails here.
         await app.tap(retry);
       }
       await app.waitUntilGone(notice);
@@ -357,7 +314,6 @@ void main() {
         app.inSection(heading, find.text(shared.failureUnreachable)),
         findsNothing,
       );
-      // The sections not retried yet still say so.
       if (index < sections.length - 1) {
         final (next, _) = sections[index + 1];
         if (next == strings.homeActiveDownloads) continue;
@@ -366,7 +322,6 @@ void main() {
       }
     }
 
-    // Areas: a link to each primary destination, which goes there.
     final areas = strings.homeAreas;
     await app.showTop(find.text(areas));
     for (final area in [strings.navLibrary, strings.navDiscover]) {
@@ -381,7 +336,6 @@ void main() {
     expect(find.text(areas), findsNothing);
   });
 
-  // Scenarios 1 and 5.
   appTest('merges the calendar of the services, filters it by service and '
       'lists the downloads of each day', (app) async {
     final now = DateTime.now();
@@ -414,8 +368,6 @@ void main() {
     final words = app.words;
     final episode = find.text('Harbor Lights - S01E02 - Second Light');
 
-    // Agenda: one list, with today first, then each day that has releases, in
-    // the device's time zone.
     await app.waitFor(find.text(strings.calendarTodayDate(words.day(today))));
     await app.waitFor(find.text('Amber Anchor'));
     await app.waitFor(find.text(words.day(airs)));
@@ -434,14 +386,12 @@ void main() {
       lessThan(app.tester.getTopLeft(find.text('Brisk Badger')).dy),
     );
 
-    // Filtered by service, and back.
     await app.tap(find.widgetWithText(FilterChip, shows));
     await app.waitUntilGone(episode);
     expect(find.text('Amber Anchor'), findsOneWidget);
     await app.tap(find.widgetWithText(FilterChip, shows));
     await app.waitFor(episode);
 
-    // Month: the releases of the day that is selected, which is today.
     await app.openTab(strings.calendarTabMonth);
     await app.waitFor(
       find.text(
@@ -452,8 +402,6 @@ void main() {
     );
     await app.waitFor(find.text(words.day(today)));
     await app.waitFor(find.text('Amber Anchor'));
-    // The window the month view asks for, which the server honours: the whole
-    // weeks of its grid.
     final grid = monthGridRange(
       DateTime(today.year, today.month),
       MaterialLocalizations.of(app.tester.element(find.byType(Scaffold).first))
@@ -479,8 +427,6 @@ void main() {
     await app.tap(find.widgetWithText(FilterChip, films));
     await app.waitFor(find.text('Amber Anchor'));
 
-    // Downloaded: what every instance imported today, newest first, and the
-    // way back to earlier days.
     await app.openTab(strings.calendarTabDownloaded);
     await app.waitFor(find.text(strings.calendarDownloadedToday));
     await app.waitFor(find.text(reelsToday));
@@ -522,7 +468,6 @@ void main() {
     expect(find.text(reelsYesterday), findsNothing);
   });
 
-  // Scenario 2.
   appTest('lists what is missing or below its cutoff and searches for one '
       'item, several or all', (app) async {
     final radarr = FakeOverview.movies(apiKey: key);
@@ -551,7 +496,6 @@ void main() {
     await app.goTo(strings.navMore);
     await app.tap(find.widgetWithText(ListTile, strings.moreWanted));
 
-    // Each service's own list, in its own order.
     for (final title in ['Amber Anchor', 'Brisk Badger', 'Cobalt Crane']) {
       await app.waitFor(find.text(title));
     }
@@ -559,7 +503,6 @@ void main() {
     await app.waitFor(find.textContaining('S01E07'));
     expect(find.text('Dune Drift'), findsNothing);
 
-    // One: sent at once, naming it.
     await app.tap(find.byTooltip(strings.wantedSearchItem('Brisk Badger')));
     await app.waitUntil(
       () => radarr.activity.changes.isNotEmpty,
@@ -576,7 +519,6 @@ void main() {
       ),
     );
 
-    // Several: confirmed, with how many and where.
     await app.tap(app.button(strings.wantedSelect));
     await app.tap(find.text('Amber Anchor'));
     await app.tap(find.text('Cobalt Crane'));
@@ -594,7 +536,6 @@ void main() {
       'movieIds': [1, 3],
     });
 
-    // All of one service: the count is asked, and a refusal sends nothing.
     final all = find.widgetWithText(OutlinedButton, strings.wantedSearchAll);
     await app.tap(all.first);
     await app.waitFor(find.text(strings.wantedSearchAllMissingTitle));
@@ -614,7 +555,6 @@ void main() {
       'movieIds': [1, 2, 3],
     });
 
-    // An episode of the other service, searched for alone.
     await app.tap(
       find.byTooltip(strings.wantedSearchItem('Harbor Lights S01E07')),
     );
@@ -627,7 +567,6 @@ void main() {
       'episodeIds': [7],
     });
 
-    // Below the cutoff.
     await app.openTab(strings.wantedTabCutoff);
     await app.waitFor(find.text('Dune Drift'));
     expect(radarr.activity.changes, hasLength(3));
@@ -635,7 +574,6 @@ void main() {
   });
 }
 
-/// Texts as the screens write them.
 final class _Words {
   _Words(this.context);
 
@@ -654,8 +592,6 @@ final class _Words {
 extension on AppHarness {
   _Words get words => _Words(tester.element(find.byType(Scaffold).first));
 
-  /// Saves a Seerr as the member who signs in with an account, which only the
-  /// form does, from a first launch.
   Future<void> addMember(FakeServer server, String name) async {
     await openAddForm('Seerr');
     await fillForm(address: server.address, name: name);
@@ -678,9 +614,7 @@ extension on AppHarness {
     await waitUntilGone(find.byType(AlertDialog));
   }
 
-  /// Scrolls the page on top, from its start, until [finder] is on it.
   Future<void> show(Finder finder) async {
-    // Not that of a snack bar, which scrolls too and is over the page.
     final vertical = find
         .byElementPredicate(
           (element) => switch (element.widget) {
@@ -710,8 +644,6 @@ extension on AppHarness {
     await settle();
   }
 
-  /// As [show], with [finder] at the top of the page, so that what is below it
-  /// is on the page too.
   Future<void> showTop(Finder finder) async {
     await show(finder);
     await Scrollable.ensureVisible(
@@ -721,7 +653,6 @@ extension on AppHarness {
     await settle();
   }
 
-  /// What [finder] finds in the section of Home titled [heading].
   Finder inSection(String heading, Finder finder) => find.descendant(
     of: find.ancestor(
       of: find.text(heading),
@@ -731,7 +662,6 @@ extension on AppHarness {
     skipOffstage: false,
   );
 
-  /// The notice of the instance [instanceId] in the section titled [heading].
   Finder noticeIn(String heading, String instanceId) =>
       inSection(heading, find.byKey(ValueKey(instanceId)));
 }

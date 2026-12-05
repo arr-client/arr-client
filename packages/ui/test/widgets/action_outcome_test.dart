@@ -38,7 +38,6 @@ void main() {
   );
 
   Future<void> start(WidgetTester tester, {double textScale = 1}) async {
-    // Made in the test body: its zone is the one the tester pumps.
     server = Completer();
     await tester.pumpWidget(testApp(button(), textScale: textScale));
     await tester.tap(find.text('Search'));
@@ -152,7 +151,6 @@ void main() {
       expect(find.textContaining(text), findsOneWidget);
       expect(find.byType(SnackBar), findsOneWidget);
       if (result is Ok) {
-        // Not queued: nothing follows it.
         await tester.pump(const Duration(seconds: 5));
         await tester.pumpAndSettle();
         expect(find.byType(SnackBar), findsNothing);

@@ -1,14 +1,9 @@
-// "Recently added": `CalendarProvider.recentlyAdded()`, the latest import events
-// of one page of `GET history`, grouped by item, newest first (FR-024).
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'overview_support.dart';
 import 'support.dart';
 
-/// Pages [records], which are newest first, filtering by `eventType` as the
-/// servers do: 3 is the import.
 FakeServer _server(List<Object?> records) => FakeServer((request) {
   if (request.path != 'api/v3/history') return const Reply(404, '');
   final filtered = request.query['eventType']?.contains('3') ?? false;
@@ -41,8 +36,6 @@ void main() {
         expect(int.parse(request.query['pageSize']!.single), greaterThan(0));
         expect(request.query['sortKey'], ['date']);
         expect(request.query['sortDirection'], ['descending']);
-        // A number: the paged history refuses the word. Without the filter a
-        // page may hold nothing but grabs.
         expect(request.query['eventType'], contains('3'));
         for (final MapEntry(:key, :value) in service.historyQuery.entries) {
           expect(request.query[key], value);
@@ -79,7 +72,6 @@ void main() {
       test('does not list what is not an import', () async {
         final records = service.records('overview_history_imports');
         records.first['eventType'] = 'grabbed';
-        // A server that ignores the filter.
         final server = FakeServer(
           (request) => page(request, records, clamp: false),
         );

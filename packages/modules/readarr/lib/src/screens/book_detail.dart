@@ -15,15 +15,11 @@ import 'readarr_actions_controller.dart';
 import 'readarr_controllers.dart';
 import 'readarr_sources.dart';
 
-/// A book, its files and editions, and what happened to it.
 class BookScreen extends ConsumerWidget {
-  /// Creates a [BookScreen] of the book [bookId].
   const BookScreen({required this.sources, required this.bookId, super.key});
 
-  /// The instance's.
   final ReadarrSources sources;
 
-  /// The book.
   final int bookId;
 
   @override
@@ -32,8 +28,6 @@ class BookScreen extends ConsumerWidget {
     final key = (sources, item);
     final state = ref.watch(bookProvider(key));
     final files = ref.watch(filesProvider(key));
-    // The files come from a read of their own: where that is out of date, the
-    // screen says so, with why.
     final shown = switch ((state, files)) {
       (
         ViewData(:final value, staleness: final own),
@@ -61,7 +55,6 @@ class BookScreen extends ConsumerWidget {
           ViewLoading() || ViewError() => '',
         },
         onRefresh: refresh,
-        // Not for a book that is not there.
         menu: switch (shown) {
           ViewData(:final staleness) when staleness?.failure is! NotFound =>
             ReadarrMenu(
@@ -115,7 +108,6 @@ class _BookBody extends ConsumerWidget {
       readarrActionsProvider((sources, target))
           .select((state) => state.deletingFile),
     );
-    // The screen's own context, which outlives the rows of the list.
     final screen = context;
 
     return DetailScroll(
@@ -155,7 +147,6 @@ class _BookBody extends ConsumerWidget {
         _files(
           context,
           strings,
-          // Only a file the instance has just listed can be deleted.
           onDelete: isStale || deleting
               ? null
               : (file) =>
@@ -169,13 +160,11 @@ class _BookBody extends ConsumerWidget {
             onShowAll: () => unawaited(sources.navigator.openHistory(book.ref)),
           ),
         ),
-        // Last: a well known book has very many.
         ..._editions(strings),
       ],
     );
   }
 
-  /// The files by path, which keeps the parts of an audiobook together.
   Widget _files(
     BuildContext context,
     ReadarrLocalizations strings, {
@@ -195,7 +184,6 @@ class _BookBody extends ConsumerWidget {
         return part([Text(strings.noFiles)]);
       case ViewData(:final value):
         final sorted = [...value]..sort((a, b) => a.path.compareTo(b.path));
-        // Built as it scrolls into view: an audiobook may have hundreds.
         return SliverList.builder(
           itemCount: sorted.length,
           itemBuilder: (context, index) =>
@@ -204,8 +192,6 @@ class _BookBody extends ConsumerWidget {
     }
   }
 
-  /// The monitored edition first. A book saved from a list has no editions:
-  /// nothing is said of them until the book has been read.
   List<Widget> _editions(ReadarrLocalizations strings) {
     if (book.editions.isEmpty && isStale) return const [];
     final sorted = [
@@ -227,8 +213,6 @@ class _BookBody extends ConsumerWidget {
   }
 }
 
-/// The cover, title, series and where the book stands. Monitoring is shown by
-/// its switch.
 class _Header extends StatelessWidget {
   const _Header({required this.sources, required this.book});
 
@@ -274,7 +258,6 @@ class _FileRow extends StatelessWidget {
 
   final MediaFile file;
 
-  /// Null while files cannot be deleted.
   final void Function(MediaFile file)? onDelete;
 
   @override
@@ -312,7 +295,6 @@ class _EditionRow extends StatelessWidget {
     final facts = [
       ?edition.format,
       if (edition.pageCount case final count?) strings.pages(count),
-      // A day of the calendar, which no time zone may move.
       if (date != null)
         formatDay(context, DateTime(date.year, date.month, date.day)),
     ];

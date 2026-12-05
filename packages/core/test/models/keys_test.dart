@@ -1,5 +1,3 @@
-// The keys are built at run time so that equality, not const identity, is
-// tested.
 // ignore_for_file: prefer_const_constructors
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,9 +1,3 @@
-// Browsing the book library (story 8, scenario 2): authors, their books, series
-// membership and edition and file state, with details and artwork.
-//
-// A book's editions are not in its record: `edition` gives them. `book?authorId`
-// does not name the author of a book either.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,7 +14,6 @@ Future<Map<int, Book>> _books(Harness harness, [int author = 1]) async => {
     item.ref.remoteId: item as Book,
 };
 
-/// Whether the allow-list lets the artwork loader ask for [instancePath].
 bool _permitted(String instancePath) {
   final uri = Uri.parse(instancePath);
   return allowList.permits(
@@ -28,7 +21,6 @@ bool _permitted(String instancePath) {
   );
 }
 
-/// The query of the address of the [type] image of [raw].
 String _coverQuery(Map<String, Object?> raw, String type) {
   final image = (raw['images']! as List<Object?>)
       .cast<Map<String, Object?>>()
@@ -84,7 +76,6 @@ void main() {
       });
     });
 
-    // Author 1 wants more books than it has; author 2 wants none.
     test('derives the state from the statistics and the queue', () async {
       final queued = await _list(Harness());
       final idle = await _list(Harness()..server.queue.clear());
@@ -122,8 +113,6 @@ void main() {
       expect(_permitted(poster.instancePath!), isTrue);
     });
 
-    // `Uri.tryParse` throws for the first, and gives a URI whose port throws
-    // for the second.
     for (final address in [
       'https://[v1.é]/poster.jpg',
       'https://images.test:99999999999999999999/poster.jpg',
@@ -166,7 +155,6 @@ void main() {
       expect(found.sizeOnDisk, 201186);
     });
 
-    // The server sends an empty text.
     test('one of no series names none', () async {
       final books = await _books(Harness());
 
@@ -180,7 +168,6 @@ void main() {
       expect(queued[19]!.state, ItemState.downloading);
       expect(idle[19]!.state, ItemState.missing);
       expect(idle[8]!.state, ItemState.downloaded);
-      // A file below the cutoff is a file.
       expect(idle[10]!.state, ItemState.downloaded);
       expect(idle[1]!.state, ItemState.missing);
     });
@@ -215,7 +202,6 @@ void main() {
       expect(_permitted(cover.instancePath!), isTrue);
     });
 
-    // One the server has not downloaded yet has no query.
     test('a cover address without a query is read too', () async {
       final found = (await _books(Harness(), 2))[54]!;
 
@@ -290,7 +276,6 @@ void main() {
       expect(edition.monitored, printed['monitored']);
     });
 
-    // The server sends 0 for a number of pages it does not know.
     test('an edition of unknown length has none', () async {
       final item = await ok(Harness().library.item(bookRef(8))) as Book;
 

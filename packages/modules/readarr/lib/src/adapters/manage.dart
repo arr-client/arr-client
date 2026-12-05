@@ -1,9 +1,3 @@
-/// Managing what Readarr has: monitoring, editing, deleting, commands and
-/// releases. Much of it destroys data.
-///
-/// A write is sent once. A target the server has no such operation for, one of
-/// another instance included, is an [ArgumentError] with nothing sent; it is
-/// never widened, say from a book to its author.
 library;
 
 import 'package:core/core.dart';
@@ -12,18 +6,12 @@ import '../api/readarr_api.dart';
 import '../models/json_fields.dart';
 import 'monitor_options.dart';
 
-/// The writes of the library, which the library adapter passes on.
-///
-/// An author or book the server is found not to have leaves the cache. What a
-/// write changes is otherwise left to the next read.
 final class ReadarrLibraryWrites {
-  /// Writes with [_api], and removes from [_cache] what is gone.
   ReadarrLibraryWrites(this._api, this._cache);
 
   final ReadarrApi _api;
   final CacheScope _cache;
 
-  /// An author is written whole; a book on its own.
   ServiceResult<void> setMonitored(MediaTarget target, bool monitored) {
     final ref = target.item;
     if (ref.instanceId == _api.instanceId && target.seasonNumber == null) {
@@ -47,8 +35,6 @@ final class ReadarrLibraryWrites {
     throw _unsupported(ref);
   }
 
-  /// Has the server monitor the books [optionId], one of
-  /// [readarrMonitorOptions], says.
   ServiceResult<void> applyMonitorOption(ItemRef ref, String optionId) {
     final id = _authorId(ref);
     if (!readarrMonitorOptions.any((option) => option.id == optionId)) {
@@ -57,8 +43,6 @@ final class ReadarrLibraryWrites {
     return _forgettingGone(ref, _api.bookshelf(id, monitor: optionId));
   }
 
-  /// Fields the item does not have are left out. Of a book only whether it is
-  /// monitored can be edited: its profiles and tags are the author's.
   ServiceResult<void> edit(ItemRef ref, ItemEdit changes) {
     if (_isAuthor(ref)) {
       return _forgettingGone(
@@ -79,7 +63,6 @@ final class ReadarrLibraryWrites {
     return _forgettingGone(ref, _editBook(ref.remoteId, monitored));
   }
 
-  /// All of [refs] must be authors: nothing is sent otherwise.
   ServiceResult<void> bulkEdit(List<ItemRef> refs, BulkEdit changes) =>
       _api.shared.bulkEdit(
         'author/editor',
@@ -88,13 +71,11 @@ final class ReadarrLibraryWrites {
         changes: changes,
       );
 
-  /// Deletes an author or a book, which then leaves the cache.
   ServiceResult<void> delete(
     ItemRef ref, {
     required bool deleteFiles,
     required bool addImportExclusion,
   }) {
-    // Refuses what cannot be deleted, before anything is sent.
     final path = _path(ref);
     return _delete(
       ref,
@@ -106,16 +87,11 @@ final class ReadarrLibraryWrites {
     );
   }
 
-  /// Deletes one book file.
   ServiceResult<void> deleteFile(MediaFile file) =>
       _api.deleteBookFile(file.id);
 
-  /// The server writes a book's editions with it and fails without them, and
-  /// the book it answers with has none. So they are read and sent back as they
-  /// are.
   ServiceResult<void> _editBook(int id, bool monitored) async {
     switch (await _api.editions(id)) {
-      // NotFound would say that the book is gone.
       case Err(error: NotFound()):
         return const Err(ServerError(statusCode: 404));
       case Err(:final error):
@@ -136,7 +112,6 @@ final class ReadarrLibraryWrites {
     throw _unsupported(ref);
   }
 
-  /// Where the author or book [ref] is.
   String _path(ItemRef ref) =>
       '${_isAuthor(ref) ? 'author' : 'book'}/${ref.remoteId}';
 
@@ -151,7 +126,6 @@ final class ReadarrLibraryWrites {
     return result;
   }
 
-  /// [write] to [ref], which leaves the cache if it no longer exists.
   ServiceResult<void> _forgettingGone(
     ItemRef ref,
     ServiceResult<void> write,
@@ -164,9 +138,7 @@ final class ReadarrLibraryWrites {
   }
 }
 
-/// Searches and refreshes, and for an author also rescans.
 final class ReadarrCommandAdapter implements CommandProvider {
-  /// Starts and follows commands with [_api].
   ReadarrCommandAdapter(this._api);
 
   final ReadarrApi _api;
@@ -184,15 +156,12 @@ final class ReadarrCommandAdapter implements CommandProvider {
     };
   }
 
-  /// One command searches for any number of books, or for one author. No
-  /// targets are [Validation], and nothing is sent.
   @override
   ServiceResult<Command> search(List<MediaTarget> targets) {
     if (!targets.every((target) => supports(CommandAction.search, target))) {
       throw ArgumentError.value(targets, 'targets', 'cannot be searched');
     }
     if (targets.every((target) => target.item.kind == MediaKind.book)) {
-      // With none, the shared client sends nothing: Validation.
       return _api.shared.startCommand('BookSearch', {
         'bookIds': [for (final target in targets) target.item.remoteId],
       });
@@ -214,9 +183,6 @@ final class ReadarrCommandAdapter implements CommandProvider {
         : _api.shared.startCommand('RefreshBook', {'bookId': id});
   }
 
-  /// Readarr scans folders, so the author is read for its own first. An author
-  /// without one is [MalformedResponse], and no command is sent: without a
-  /// folder the server would scan every root folder.
   @override
   ServiceResult<Command> rescan(MediaTarget target) {
     _require(CommandAction.rescan, target);
@@ -240,7 +206,6 @@ final class ReadarrCommandAdapter implements CommandProvider {
     return _api.shared.startCommand('RescanFolders', {
       'folders': [folder],
       'authorIds': [authorId],
-      // The server would otherwise add every author it finds.
       'addNewAuthors': false,
     });
   }
@@ -250,14 +215,11 @@ final class ReadarrCommandAdapter implements CommandProvider {
   }
 }
 
-/// Interactive search for a book or an author.
 final class ReadarrReleaseAdapter implements ReleaseProvider {
-  /// Searches and grabs with [_api].
   ReadarrReleaseAdapter(this._api);
 
   final ReadarrApi _api;
 
-  /// Without a book or an author the server would answer with its RSS feeds.
   @override
   ServiceResult<List<Release>> releases(MediaTarget target) {
     final ref = target.item;

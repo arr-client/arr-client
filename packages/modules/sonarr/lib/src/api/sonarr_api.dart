@@ -10,16 +10,9 @@ import '../models/series_record.dart';
 
 const _apiPath = 'api/v3';
 
-// How Sonarr says, with status 500, that it does not have the one record named:
-// to `episode?episodeIds=`, and to a delete or a season pass of a series.
 const _noSuchRecord = 'Expected query to return 1 rows but returned 0';
 
-/// Sonarr's requests for one instance.
-///
-/// As in [ServarrClient], a failure of the HTTP client is returned unchanged,
-/// nothing is retried, and an answer of another shape is [MalformedResponse].
 final class SonarrApi {
-  /// The API of the instance of [context].
   SonarrApi(InstanceContext context)
     : instanceId = context.instance.id,
       _http = context.http,
@@ -30,31 +23,23 @@ final class SonarrApi {
         refs: (record) => _refs(context.instance.id, record),
       );
 
-  /// The instance whose items the records are.
   final String instanceId;
 
-  /// The client for what the family shares as it is.
   ServarrClient get shared => _shared;
 
   final ServiceHttpClient _http;
   final ServarrClient _shared;
 
-  /// The key of the series [id].
   ItemRef seriesRef(int id) =>
       ItemRef(instanceId: instanceId, kind: MediaKind.series, remoteId: id);
 
-  /// The key of the episode [id].
   ItemRef episodeRef(int id) =>
       ItemRef(instanceId: instanceId, kind: MediaKind.episode, remoteId: id);
 
-  /// Every series, as received.
   ServiceResult<List<JsonObject>> allSeries() => _get('series', asObjects);
 
-  /// One series, as received.
   ServiceResult<JsonObject> series(int id) => _get('series/$id', asObject);
 
-  /// The series the server's metadata source finds for [term], which may be
-  /// `tvdb:<id>`. One the server has carries its id.
   ServiceResult<List<JsonObject>> lookup(String term) => _get(
     'series/lookup',
     asObjects,
@@ -63,12 +48,9 @@ final class SonarrApi {
     },
   );
 
-  /// The root folders, as received.
   ServiceResult<List<JsonObject>> rootFolders() =>
       _get('rootfolder', asObjects);
 
-  /// Adds [series], sending it once, and gives its id. If the server accepts it
-  /// without saying which series it made, that is [OutcomeUnknown].
   ServiceResult<int> addSeries(JsonObject series) async {
     final request = ServiceRequest(
       HttpMethod.post,
@@ -92,12 +74,6 @@ final class SonarrApi {
     }
   }
 
-  /// The episodes of a series, with files and images. A series the server does
-  /// not have gets an empty list.
-  ///
-  /// Sonarr 4.0.0.748 ignores `includeEpisodeFile`, so when an episode that has
-  /// a file comes without it, the files of the series are read and joined by
-  /// `episodeFileId`. Where the files are embedded, nothing more is read.
   ServiceResult<List<JsonObject>> episodes(int seriesId) async {
     final result = await _get(
       'episode',
@@ -120,13 +96,6 @@ final class SonarrApi {
     return result;
   }
 
-  /// One episode, with its series, file and images. One the server does not
-  /// have is [NotFound].
-  ///
-  /// Sonarr 4.0.0.748 ignores `includeSeries` and `includeEpisodeFile`, so what
-  /// is missing is read, the file by its id and the series by its own, and
-  /// added, the two together. Where both are embedded, nothing more is read. A
-  /// caller that wants the file only passes `withSeries: false`.
   ServiceResult<JsonObject> episode(int id, {bool withSeries = true}) async {
     final result = await _get(
       'episode',
@@ -151,7 +120,6 @@ final class SonarrApi {
         record['series'] is! Map<String, Object?> &&
         record['seriesId'] is int;
     if (!needsFile && !needsSeries) return result;
-    // Independent of each other, so together.
     final fileRead = needsFile
         ? _get(
             'episodefile',
@@ -173,16 +141,11 @@ final class SonarrApi {
     });
   }
 
-  /// The episode files of a series, as received.
   ServiceResult<List<JsonObject>> episodeFiles(int seriesId) =>
       _get('episodefile', asObjects, query: _ofSeries(seriesId));
 
-  /// The whole download queue.
   ServiceResult<List<QueueItem>> queue() => _shared.queue();
 
-  /// The queue with the episode and series of each entry, which name an
-  /// episode of an anime or a daily series. The records are far larger (a
-  /// whole series each), so only what shows the numbering asks for it.
   ServiceResult<List<QueueItem>> queueWithEpisodes() => _shared.queue(
     query: const {
       'includeEpisode': ['true'],
@@ -191,9 +154,6 @@ final class SonarrApi {
     episode: _embeddedEpisode,
   );
 
-  /// One page of the whole history with the episode and series of each event,
-  /// for the screen that lists it. Records are far larger, so the check that
-  /// runs in the background does not use it.
   ServiceResult<ResultPage<HistoryEvent>> historyWithEpisodes({
     required int page,
   }) => _shared.history(
@@ -205,7 +165,6 @@ final class SonarrApi {
     episode: _embeddedEpisode,
   );
 
-  /// The events of a series, or of one of its seasons, newest first.
   ServiceResult<List<HistoryEvent>> seriesHistory(
     int seriesId, {
     int? seasonNumber,
@@ -217,7 +176,6 @@ final class SonarrApi {
     },
   );
 
-  /// One page of the events of an episode, newest first.
   ServiceResult<ResultPage<HistoryEvent>> episodeHistory(
     int episodeId, {
     required int page,
@@ -228,20 +186,16 @@ final class SonarrApi {
     },
   );
 
-  /// Quality profiles, root folders and tags.
   ServiceResult<List<ServerOption>> options() => _shared.options();
 
-  /// Reads the series [id], lets [change] alter it and writes all of it back.
   ServiceResult<void> updateSeries(
     int id,
     void Function(JsonObject series) change,
   ) => _shared.update('series/$id', change);
 
-  /// [updateSeries] with the fields set in [changes].
   ServiceResult<void> editSeries(int id, ItemEdit changes) =>
       _shared.edit('series/$id', changes);
 
-  /// Changes the series [ids] at once.
   ServiceResult<void> editAllSeries(List<int> ids, BulkEdit changes) =>
       _shared.bulkEdit(
         'series/editor',
@@ -250,7 +204,6 @@ final class SonarrApi {
         changes: changes,
       );
 
-  /// Turns monitoring of the episodes [ids] on or off.
   ServiceResult<void> monitorEpisodes(
     List<int> ids, {
     required bool monitored,
@@ -260,8 +213,6 @@ final class SonarrApi {
     body: JsonBody({'episodeIds': ids, 'monitored': monitored}),
   );
 
-  /// Has the series [id] monitored as [monitor] says. A series the server does
-  /// not have is [NotFound].
   ServiceResult<void> seasonPass(int id, {required String monitor}) => _write(
     HttpMethod.post,
     'seasonpass',
@@ -273,15 +224,11 @@ final class SonarrApi {
     }),
     classify: (error) => switch (error.failure) {
       _ when _saysNoSuchRecord(error) => const NotFound(),
-      // The path names no series, so this does not say that it is gone.
       NotFound() => const ServerError(statusCode: 404),
       final failure => failure,
     },
   );
 
-  /// Deletes the series [id]. One the server does not have is [NotFound].
-  ///
-  /// Both flags are always sent: what is deleted never rests on a default.
   ServiceResult<void> deleteSeries(
     int id, {
     required bool deleteFiles,
@@ -297,7 +244,6 @@ final class SonarrApi {
         _saysNoSuchRecord(error) ? const NotFound() : error.failure,
   );
 
-  /// Deletes the episode file [id].
   ServiceResult<void> deleteEpisodeFile(int id) =>
       _write(HttpMethod.delete, 'episodefile/$id');
 
@@ -305,7 +251,6 @@ final class SonarrApi {
     'seriesId': ['$id'],
   };
 
-  /// One write, sent once. What a successful one answers is not read.
   ServiceResult<void> _write(
     HttpMethod method,
     String path, {
@@ -343,21 +288,18 @@ final class SonarrApi {
         try {
           return Ok(decode(jsonDecode(value.text)));
         } on FormatException {
-          // The exception quotes the body, so it goes no further.
           return const Err(MalformedResponse());
         }
     }
   }
 }
 
-/// An episode that has a file, but not the file itself.
 bool _lacksFile(JsonObject record) =>
     record['hasFile'] == true &&
     record['episodeFile'] is! Map<String, Object?> &&
     record['episodeFileId'] is int &&
     (record['episodeFileId']! as int) > 0;
 
-/// [record] with its file among [files], if it is there.
 JsonObject _withFile(JsonObject record, List<JsonObject> files) {
   if (!_lacksFile(record)) return record;
   for (final file in files) {
@@ -375,8 +317,6 @@ bool _saysNoSuchRecord(HttpError error) {
       response.text.contains(_noSuchRecord);
 }
 
-/// Whether a refused add names the validator for a series the server has. Its
-/// other refusals, a folder already in use included, stay as they are.
 bool _saysItExists(HttpError error) {
   final response = error.response;
   if (error.failure is! Validation || response == null) return false;
@@ -395,7 +335,6 @@ bool _saysItExists(HttpError error) {
       );
 }
 
-/// A queue or history record is about an episode of a series.
 ServarrRefs _refs(String instanceId, JsonObject record) {
   ItemRef? ref(MediaKind kind, String field) => switch (record[field]) {
     final int id when id > 0 => ItemRef(
@@ -411,7 +350,6 @@ ServarrRefs _refs(String instanceId, JsonObject record) {
   );
 }
 
-/// The episode of a queue or history record, where the server embeds it.
 QueueEpisode? _embeddedEpisode(JsonObject record) {
   final episode = record['episode'];
   if (episode is! JsonObject) return null;

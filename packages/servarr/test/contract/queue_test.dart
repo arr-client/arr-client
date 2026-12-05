@@ -1,21 +1,3 @@
-// The queue read: every page of `GET queue`, downloads the server cannot match
-// included.
-//
-// Mapping of a record to `QueueItem`:
-//   id, title, downloadId, downloadClient  as sent
-//   itemRef, parent      from `refs`
-//   status               the word; 'delay' is `delayed`
-//   trackedState         trackedDownloadState; `unknown` when left out
-//   severity             trackedDownloadStatus; `ok` when left out
-//   messages             errorMessage, and of each statusMessages entry its
-//                        messages, or its title when it has none
-//   progress, sizeLeft   QueueItem.progressFrom(size, sizeleft), sizeleft
-//   eta                  timeleft, '[d.]hh:mm:ss[.fffffff]'
-//   quality              quality.quality id and name
-//   protocol             'torrent', 'usenet'
-//   needsManualImport    status 'completed' with trackedDownloadStatus
-//                        'warning', as the services' web UI decides it
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -30,17 +12,14 @@ FakeServer _server(List<Object?> records, {int? limit}) => FakeServer(
 Future<List<QueueItem>> _read(Service service, List<Object?> records) =>
     value(service.client(_server(records)).queue());
 
-/// The first recorded download in progress.
 Map<String, Object?> _downloading(Service service) => service
     .records('queue')
     .firstWhere((record) => record['status'] == 'downloading');
 
-/// The recorded release held back by the delay profile.
 Map<String, Object?> _delayed(Service service) => service
     .records('queue')
     .firstWhere((record) => record['status'] == 'delay');
 
-/// The recorded download in progress, with [changes].
 Future<QueueItem> _one(
   Service service, [
   Map<String, Object?> changes = const {},
@@ -52,7 +31,6 @@ Future<QueueItem> _one(
   return (await _read(service, [record])).single;
 }
 
-/// [count] downloads with ids from 1.
 List<Object?> _many(Service service, int count) => [
   for (var id = 1; id <= count; id++) {..._downloading(service), 'id': id},
 ];
@@ -408,8 +386,6 @@ void main() {
 
       test('lists each download once when the queue shrinks', () async {
         var records = _many(service, 3);
-        // The third finishes after the first page was read, so the server
-        // answers the second request with page 1 again.
         final server = FakeServer((request) {
           final reply = page(request, records, limit: 2);
           records = records.sublist(0, 2);
@@ -422,8 +398,6 @@ void main() {
         expect(server.requests, hasLength(2));
       });
 
-      // A server or proxy that ignores the page number, with a total that
-      // would never be reached.
       test('stops when the server repeats a page', () async {
         final records = _many(service, 2);
         final server = FakeServer(

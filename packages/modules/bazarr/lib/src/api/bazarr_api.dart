@@ -1,11 +1,9 @@
-/// The requests the module makes to Bazarr, one method for each.
 library;
 
 import 'dart:convert';
 
 import 'package:core/core.dart';
 
-/// A manual search is answered once every provider has been asked.
 const _searchTimeout = Duration(minutes: 2);
 
 String _plural(SubtitleMediaType kind) => switch (kind) {
@@ -13,29 +11,19 @@ String _plural(SubtitleMediaType kind) => switch (kind) {
   SubtitleMediaType.episode => 'episodes',
 };
 
-// The one spelling `PATCH subtitles` understands; the others accept it too.
 String _flag(bool value) => value ? 'True' : 'False';
 
 Map<String, List<String>> _single(Map<String, String> query) => {
   for (final MapEntry(:key, :value) in query.entries) key: [value],
 };
 
-/// A web page where data was expected, whatever its content type says. Bazarr
-/// answers a path it does not have with its web interface.
 bool isWebPage(String text) => text.trimLeft().startsWith('<');
 
-/// Bazarr's interface, below the instance's address.
-///
-/// A read gives the decoded body to `decode`, which throws [FormatException]
-/// for one it cannot understand. A write is sent once and is not repeated.
 final class BazarrApi {
-  /// The interface reached through [_http].
   const BazarrApi(this._http);
 
   final ServiceHttpClient _http;
 
-  /// `GET series` or `movies`, [length] entries from [start]. Without a length
-  /// the server sends the whole library.
   ServiceResult<T> titles<T>(
     String path,
     T Function(Object? json) decode, {
@@ -43,23 +31,18 @@ final class BazarrApi {
     required int length,
   }) => _read(path, decode, query: {'start': '$start', 'length': '$length'});
 
-  /// `GET series?seriesid[]=`.
   ServiceResult<T> series<T>(int seriesId, T Function(Object? json) decode) =>
       _read('series', decode, query: {'seriesid[]': '$seriesId'});
 
-  /// `GET movies?radarrid[]=`.
   ServiceResult<T> movie<T>(int radarrId, T Function(Object? json) decode) =>
       _read('movies', decode, query: {'radarrid[]': '$radarrId'});
 
-  /// `GET episodes?seriesid[]=`.
   ServiceResult<T> episodes<T>(int seriesId, T Function(Object? json) decode) =>
       _read('episodes', decode, query: {'seriesid[]': '$seriesId'});
 
-  /// `GET episodes?episodeid[]=`.
   ServiceResult<T> episode<T>(int episodeId, T Function(Object? json) decode) =>
       _read('episodes', decode, query: {'episodeid[]': '$episodeId'});
 
-  /// `GET movies/wanted` or `episodes/wanted`.
   ServiceResult<T> wanted<T>(
     SubtitleMediaType kind,
     T Function(Object? json) decode, {
@@ -67,7 +50,6 @@ final class BazarrApi {
     required int length,
   }) => titles('${_plural(kind)}/wanted', decode, start: start, length: length);
 
-  /// `GET movies/history` or `episodes/history`.
   ServiceResult<T> history<T>(
     SubtitleMediaType kind,
     T Function(Object? json) decode, {
@@ -76,8 +58,6 @@ final class BazarrApi {
   }) =>
       titles('${_plural(kind)}/history', decode, start: start, length: length);
 
-  /// `GET providers/movies` or `providers/episodes`: a manual search. [id] is
-  /// the movie's or the episode's.
   ServiceResult<T> providers<T>(
     SubtitleMediaType kind,
     int id,
@@ -94,8 +74,6 @@ final class BazarrApi {
     timeout: _searchTimeout,
   );
 
-  /// `PATCH movies/subtitles` or `episodes/subtitles`: an automatic search.
-  /// [ids] name the movie, or the series and episode.
   ServiceResult<void> search(
     SubtitleMediaType kind,
     Map<String, String> ids,
@@ -107,8 +85,6 @@ final class BazarrApi {
     form: _language(language),
   );
 
-  /// `POST providers/movies` or `providers/episodes`: downloads a candidate of
-  /// a manual search.
   ServiceResult<void> download(
     SubtitleMediaType kind,
     Map<String, String> ids,
@@ -126,7 +102,6 @@ final class BazarrApi {
     },
   );
 
-  /// `DELETE movies/subtitles` or `episodes/subtitles`.
   ServiceResult<void> delete(Map<String, String> ids, SubtitleFile file) =>
       _write(
         HttpMethod.delete,
@@ -135,7 +110,6 @@ final class BazarrApi {
         form: {..._language(file.language), 'path': file.path},
       );
 
-  /// `PATCH subtitles` with the action `sync`, the only one sent.
   ServiceResult<void> sync(SubtitleFile file) => _write(
     HttpMethod.patch,
     'subtitles',
@@ -180,7 +154,6 @@ final class BazarrApi {
         try {
           return Ok(decode(jsonDecode(text)));
         } on FormatException {
-          // The exception quotes the body, so it goes no further.
           return const Err(MalformedResponse());
         }
     }
@@ -204,7 +177,6 @@ final class BazarrApi {
       case Err(:final error):
         return Err(error.failure);
       case Ok(:final value):
-        // 204 with nothing, or `null` from the manual download of 1.5.
         return switch (value.text.trim()) {
           '' || 'null' => const Ok(null),
           final text when isWebPage(text) => const Err(ProxyInterception()),

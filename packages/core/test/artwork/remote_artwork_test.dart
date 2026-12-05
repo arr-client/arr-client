@@ -1,4 +1,3 @@
-/// Artwork of public hosts carries nothing of any instance (constitution III).
 library;
 
 import 'dart:async';
@@ -14,7 +13,6 @@ import '../network/certificates.dart';
 import '../network/support.dart';
 import 'support.dart';
 
-/// All that a request to a public host may carry.
 const _plainHeaders = {
   'host',
   'user-agent',
@@ -25,7 +23,6 @@ const _plainHeaders = {
 void main() {
   setUpImages();
 
-  /// A loader of an instance whose client holds every kind of secret.
   ArtworkLoader loader({bool Function()? loadRemote}) =>
       cacheIn(temporaryDirectory(), loadRemote: loadRemote).loaderFor(
         'radarr-1',
@@ -52,7 +49,6 @@ void main() {
     expectPlain(server.requests.single);
   });
 
-  /// Redirects `/poster` to [location] and answers anything else.
   Future<TestServer> redirecting(String location, [InternetAddress? address]) =>
       TestServer.start(
         (received, response) => received.target == '/poster'
@@ -156,8 +152,6 @@ void main() {
     );
   });
 
-  /// A client for which the IPv6 loopback address is local and the IPv4 one
-  /// public. Servers listen on the IPv4 one unless told otherwise.
   RemoteClient split({int maximumBytes = 1024}) {
     final client = RemoteClient(
       maximumBytes: maximumBytes,
@@ -167,11 +161,6 @@ void main() {
     return client;
   }
 
-  /// A server on the IPv6 loopback address, on a port that is free on the IPv4
-  /// one as well. `localhost` is both, and the IPv4 one counts as public here:
-  /// where something else listened on it, the redirect would be followed. The
-  /// system gives out ports of 32768 and up, so one below that is taken by
-  /// nothing that does not ask for it.
   Future<RawServer> localServer() async {
     final random = Random();
     for (var attempt = 0; ; attempt++) {
@@ -189,13 +178,10 @@ void main() {
     }
   }
 
-  // `localhost` has both loopback addresses: a name with a public and a local
-  // record, of which the one connected to is what counts.
   for (final (from, to) in [
     ('127.0.0.1', '[::1]'),
     ('localhost', '[::1]'),
     ('127.0.0.1', 'localhost'),
-    // The same name, with only the local address listening on the port.
     ('localhost', 'localhost'),
   ]) {
     test('is not led from a public $from to a local $to', () async {
@@ -207,7 +193,6 @@ void main() {
           Uri.parse('http://$from:${server.port}/poster'),
           allowed: () => true,
         ),
-        // The policy refuses it, which a connection that fails does not say.
         throwsA(
           isA<HttpException>().having(
             (e) => e.message,
@@ -246,7 +231,6 @@ void main() {
 
   test('sends nothing when switched off while connecting', () async {
     final server = await RawServer.start();
-    // On when the connection is begun, off once it is there.
     var asked = 0;
 
     await expectLater(
@@ -492,10 +476,8 @@ void main() {
     allowed = false;
 
     expect(artwork.image(poster), isNull);
-    // Nor by an image made while it was on.
     await expectLater(widthOf(made), throwsArtworkException);
 
-    // It is kept: switched on again, nothing is asked for.
     await pause();
     allowed = true;
     expect(await widthOf(artwork.image(poster)), 2);

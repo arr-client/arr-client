@@ -1,5 +1,3 @@
-/// Importing the certificate of a private certificate authority for one
-/// instance (FR-005, research R4).
 library;
 
 import 'dart:async';
@@ -13,9 +11,6 @@ import '../../../src/l10n/generated/app_localizations.dart';
 import 'certificate_file.dart';
 import 'certificate_widgets.dart';
 
-/// Asks for an authority for the instance at [url]. Answers its PEM, or null if
-/// the user does not use one. [replacesPin] says that an accepted certificate
-/// is no longer used then.
 Future<String?> importAuthority(
   BuildContext context, {
   Uri? url,
@@ -27,8 +22,6 @@ Future<String?> importAuthority(
   ),
 );
 
-/// Reads a file or pasted text, shows what it holds, and closes with its PEM
-/// once the user says to use it.
 class AuthorityImportScreen extends ConsumerStatefulWidget {
   const AuthorityImportScreen({this.url, this.replacesPin = false, super.key});
 
@@ -43,7 +36,6 @@ class AuthorityImportScreen extends ConsumerStatefulWidget {
 class _AuthorityImportScreenState extends ConsumerState<AuthorityImportScreen> {
   final _pasted = TextEditingController();
 
-  /// What was read last; null before anything was.
   Result<CertificateAuthority, CertificateAuthorityProblem>? _read;
   var _unreadableFile = false;
   var _choosing = false;
@@ -65,7 +57,6 @@ class _AuthorityImportScreenState extends ConsumerState<AuthorityImportScreen> {
         _read = readCertificateAuthority(bytes);
       });
     } catch (_) {
-      // Said, not logged: the error may name the user's file.
       if (!mounted) return;
       _pasted.clear();
       setState(() {
@@ -132,7 +123,6 @@ class _AuthorityImportScreenState extends ConsumerState<AuthorityImportScreen> {
           maxLines: 6,
           autocorrect: false,
           enableSuggestions: false,
-          // A private key pasted by mistake must not be learnt.
           enableIMEPersonalizedLearning: false,
           decoration: InputDecoration(
             border: const OutlineInputBorder(),

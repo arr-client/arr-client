@@ -1,16 +1,11 @@
-/// The order and filters of the releases shown.
 library;
 
 import 'package:core/core.dart';
 import 'package:ui/ui.dart';
 
-/// Whether the user confirms before [release] is grabbed: the server would not
-/// grab it by itself, or could not match it.
 bool needsConfirmation(Release release) =>
     release.rejections.isNotEmpty || !release.downloadAllowed;
 
-/// How the releases are ordered and which are shown. A set that is empty
-/// filters nothing.
 final class ReleaseView {
   const ReleaseView({
     this.sort = ReleaseSort.server,
@@ -26,7 +21,6 @@ final class ReleaseView {
   final ReleaseSort sort;
   final bool ascending;
 
-  /// Matched against the title and the indexer.
   final String text;
 
   final Set<DownloadProtocol> protocols;
@@ -34,10 +28,8 @@ final class ReleaseView {
   final Set<String> qualities;
   final Set<String> languages;
 
-  /// Hides what [needsConfirmation].
   final bool hideRejected;
 
-  /// How many filters, besides the text, are on.
   int get activeFilters => [
     protocols.isNotEmpty,
     indexers.isNotEmpty,
@@ -66,11 +58,8 @@ final class ReleaseView {
     hideRejected: hideRejected ?? this.hideRejected,
   );
 
-  /// The same order without any filter.
   ReleaseView withoutFilters() => ReleaseView(sort: sort, ascending: ascending);
 
-  /// What of [releases] is shown, in order. Releases without the value ordered
-  /// by come last, and equal ones keep the server's order.
   List<Release> apply(List<Release> releases) {
     final wanted = text.trim().toLowerCase();
     final shown = [

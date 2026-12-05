@@ -1,28 +1,3 @@
-// The module's reads and an edit against what Sonarr 4.0.0.748 (the supported
-// minimum, a stable build of December 2023) and 5.0.0.3041 (a develop build,
-// best effort) answered, so that a difference in their shapes shows here.
-//
-// The recordings are in test/fixtures/<version>/, from throwaway servers of the
-// dev stack's kind (lscr.io/linuxserver/sonarr:4.0.0.748-ls221 and
-// develop-5.0.0.3041-ls213) with qBittorrent 4.4.5 as the download client and a
-// made-up Torznab indexer, and passed tool/sanitize_fixture.dart. Five public
-// series were added (a standard one, an anime, a daily show, one with a season
-// 0, and one more standard one); made-up files were imported by hand into one.
-// A release was pushed for each of two files that qBittorrent holds, so that a
-// queue entry is blocked or pending import; another was grabbed from a search
-// and marked failed, which gives the blocklist. wanted/missing is cut to the
-// first three records, the calendar to eight and the lookup to four.
-//
-// What differs between the versions, and what the module reads of it:
-//   4.0.0.748  no tmdbId or minUpgradeFormatScore (previousAiring is there when an aired episode is monitored); a series
-//              statistics `percentOfEpisodes` that is an integer
-//   5.0.0.3041 more fields on series and lookups (seasonTypes, translations,
-//              language, originalTitle, folders) and sizes in the quality
-//              profile items; the module reads none of them, and an edit must
-//              send them back as they came.
-// The queue here is the one the module asks for (`includeUnknownSeriesItems`),
-// so its records have no series or episode.
-
 import 'dart:convert';
 import 'dart:io';
 
@@ -35,8 +10,6 @@ import 'support.dart';
 
 const _versions = ['4.0.0.748', '5.0.0.3041'];
 
-/// The series with a file (Pioneer One), the anime, and the episode that was
-/// searched for in the recordings.
 const _fileSeries = 5;
 const _animeSeries = 1;
 const _searched = 4843;
@@ -47,23 +20,17 @@ Object? _read(String version, String name) =>
 Result<ServiceResponse, HttpError> _json(Object? json, [int status = 200]) =>
     FakeSonarr.body(jsonEncode(json), status: status);
 
-/// A Sonarr that answers what the recordings hold, and takes an edit.
 class VersionServer extends FakeSonarr {
   VersionServer(this.version);
 
   final String version;
 
-  /// Whether the reads of episode files fail (the others are as recorded).
   bool failFiles = false;
 
-  /// What the reads of episode files answer, if not the recording.
   String? filesBody;
 
-  /// What the reads of one series answer, if not the recording.
   String? seriesBody;
 
-  /// The episode of the series with a file that has one (its id differs by
-  /// version).
   int get withFile =>
       list('episode_5').singleWhere((e) => e['hasFile'] == true)['id']! as int;
 
@@ -80,8 +47,6 @@ class VersionServer extends FakeSonarr {
   Map<String, Object?> seriesById(int id) =>
       list('series').singleWhere((s) => s['id'] == id);
 
-  /// What the server does with includeSeries and includeEpisodeFile: 4.0.0.748
-  /// ignores them (the recording is as it answered), the others embed both.
   Map<String, Object?> _embedded(Map<String, Object?> episode) {
     if (version == '4.0.0.748') return episode;
     return {
@@ -155,8 +120,6 @@ class VersionServer extends FakeSonarr {
       case 'queue':
         return _json(data('queue'));
       case 'history':
-        // Both servers embed the episode and series only when asked for
-        // (history_with_episodes is the same read with both flags).
         final withEpisodes =
             query['includeEpisode']?.single == 'true' &&
             query['includeSeries']?.single == 'true';
@@ -217,7 +180,6 @@ void main() {
 
         expect(probe.product, 'Sonarr');
         expect(probe.version, version);
-        // 4.0.20.3014 is the version the module was written against.
         expect(probe.newerThanTested, version.startsWith('5'));
       });
 
@@ -249,9 +211,6 @@ void main() {
         );
       });
 
-      // Real records. 4.0.0.748 queues three transfers and a finished
-      // importPending entry for the series; 5.0.0.3041 only an importBlocked
-      // one (#206).
       test(
         'the series with a file reads its downloads by what they do',
         () async {
@@ -285,7 +244,6 @@ void main() {
         expect(episodes.where((e) => e.hasFile), hasLength(1));
       });
 
-      // Sonarr 4.0.0.748 ignores includeEpisodeFile on GET episode (issue 196).
       test('the file of an episode is read from the episode list', () async {
         final episodes = (await ok(
           harness.library.children(seriesRef(_fileSeries)),
@@ -315,12 +273,10 @@ void main() {
         final old = version == '4.0.0.748';
 
         await ok(harness.library.children(seriesRef(_fileSeries)));
-        // The series itself, and the files of it where they are not embedded.
         expect(reads('series/'), 1);
         expect(reads('episodefile'), old ? 1 : 0);
 
         await ok(harness.library.item(episodeRef(server.withFile)));
-        // One read of the file and one of the series, only where missing.
         expect(reads('series/'), old ? 2 : 1);
         expect(reads('episodefile'), old ? 2 : 0);
       });
@@ -332,8 +288,6 @@ void main() {
         expect(reads('episodefile'), version == '4.0.0.748' ? 1 : 0);
       });
 
-      // Where the file or the series cannot be read, the screens get the
-      // failure (and their retry), never an episode that says it has no file.
       group('when the file cannot be read', () {
         setUp(() => server.failFiles = true);
 
@@ -375,8 +329,6 @@ void main() {
         });
       });
 
-      // What is not a list of files (an object, or no JSON at all) is a
-      // malformed answer, not an exception nobody catches.
       group('when the files are not a list', () {
         for (final body in ['{"id": 1}', '[1, 2]', 'not json']) {
           group(body, () {
@@ -445,7 +397,6 @@ void main() {
         )).cast<Episode>();
 
         expect(episodes.length, raw.length);
-        // The module reads the absolute number and the type of the series.
         for (final (index, episode) in episodes.indexed) {
           expect(episode.seriesType, SeriesType.anime);
           expect(
@@ -498,11 +449,6 @@ void main() {
           final queue = await ok(harness.queue.queue());
 
           expect(queue.length, raw.length);
-          // These recordings were made before the module asked for the
-          // episode and series of queue entries, so they name none: an entry
-          // of a server that sends none is as it was. 4.0.20.3014's queue
-          // recording has them (queue_test.dart). Neither 4.0.0.748 nor
-          // 5.0.0.3041 has been asked with the includes.
           expect(queue.map((item) => item.episode), everyElement(isNull));
           expect(queue.map((item) => item.id), [for (final r in raw) r['id']]);
           for (final item in queue) {
@@ -535,9 +481,6 @@ void main() {
         expect(blocked.items.single.sourceTitle, isNotEmpty);
       });
 
-      // Real records of two anime grabs (Cowboy Bebop, absolute 5 and 6 of
-      // season 1 episodes 15 and 16) and, for a release holding two episodes,
-      // one record per episode under the one title.
       test('the history with episodes names each event\'s episode', () async {
         final raw = server.pageRows('history_with_episodes');
 
@@ -567,7 +510,6 @@ void main() {
             .where((e) => e.episode!.seriesType == SeriesType.anime)
             .toList();
         expect(anime.map((e) => e.episode!.absoluteEpisodeNumber), [6, 5]);
-        // The pack's two episodes are two events of one release.
         final pack = page.items
             .where((e) => e.episode!.seriesType == SeriesType.standard)
             .toList();
@@ -607,7 +549,6 @@ void main() {
           ),
         );
         expect(events, isNotEmpty);
-        // The show is a daily one: its episodes are named by the day.
         for (final event in events) {
           expect(event.title, matches(RegExp(r' - 20\d\d-\d\d-\d\d - ')));
           expect(event.title, isNot(matches(RegExp(r'S\d+E\d+'))));

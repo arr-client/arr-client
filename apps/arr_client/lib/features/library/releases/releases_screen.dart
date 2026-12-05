@@ -13,8 +13,6 @@ import 'release_search_controller.dart';
 import 'release_toolbar.dart';
 import 'release_view.dart';
 
-/// Interactive search: the releases the indexers have for [target], to sort,
-/// filter and grab.
 class ReleasesScreen extends ConsumerStatefulWidget {
   const ReleasesScreen({
     required this.instance,
@@ -22,7 +20,6 @@ class ReleasesScreen extends ConsumerStatefulWidget {
     super.key,
   });
 
-  /// The instance that holds the target.
   final ActiveInstance instance;
 
   final MediaTarget target;
@@ -32,7 +29,6 @@ class ReleasesScreen extends ConsumerStatefulWidget {
 }
 
 class _ReleasesScreenState extends ConsumerState<ReleasesScreen> {
-  /// Kept while the screen is open, over searches.
   final _view = ValueNotifier(const ReleaseView());
   final _text = TextEditingController();
 
@@ -83,7 +79,6 @@ class _ReleasesScreenState extends ConsumerState<ReleasesScreen> {
       if (releases != null && fetchedAt != null) {
         view = ViewData(
           releases,
-          // Nothing is grabbed from results that are being replaced.
           staleness: search.searching || failure != null
               ? Staleness(
                   fetchedAt: fetchedAt,
@@ -134,7 +129,6 @@ class _ReleasesScreenState extends ConsumerState<ReleasesScreen> {
         );
         return CustomScrollView(
           slivers: [
-            // Scrolls away, which leaves room at large text sizes.
             SliverPadding(
               padding: margin.copyWith(top: 8),
               sliver: SliverToBoxAdapter(
@@ -195,7 +189,6 @@ class _ReleasesScreenState extends ConsumerState<ReleasesScreen> {
                       mark: marks[grabKey(id, release)],
                       unknownNote: strings.releaseGrabUnknown,
                       onGrab: canGrab
-                          // The screen's context, which outlives the row.
                           ? () => unawaited(
                               grabRelease(
                                 this.context,

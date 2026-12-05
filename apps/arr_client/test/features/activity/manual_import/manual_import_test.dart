@@ -1,4 +1,3 @@
-/// Manual import (spec story 4, scenario 4).
 library;
 
 import 'dart:async';
@@ -74,7 +73,6 @@ void main() {
     await step(tester);
   }
 
-  /// Opens the manual import of the queue entry.
   Future<void> open(WidgetTester tester) async {
     await app.pump(tester);
     await go(tester, 'Activity');
@@ -85,12 +83,10 @@ void main() {
   Finder inDialog(String text) =>
       find.descendant(of: find.byType(Dialog), matching: find.text(text));
 
-  /// The checkbox of the file [name].
   CheckboxListTile box(WidgetTester tester, String name) => tester.widget(
     find.ancestor(of: find.text(name), matching: find.byType(CheckboxListTile)),
   );
 
-  /// Selects every ready file and presses the import button.
   Future<void> askToImport(WidgetTester tester, [int count = 1]) async {
     await tap(tester, button('Select all ready'));
     await tap(tester, button('Import $count file${count == 1 ? '' : 's'}'));
@@ -217,8 +213,6 @@ void main() {
       ];
       await open(tester);
 
-      // On the screen, above the files, before anything is chosen: the one
-      // warning of this kind of library.
       final warning = find.text(library.screen);
       expect(warning, findsOneWidget);
       expect(find.textContaining('Importing deletes files'), findsOneWidget);
@@ -229,7 +223,6 @@ void main() {
 
       await askToImport(tester);
 
-      // In the confirmation, before the rest of what will happen.
       expect(
         find.descendant(
           of: find.byType(Dialog),
@@ -659,7 +652,6 @@ void main() {
     await open(tester);
     await expectAccessibleThroughout(tester);
 
-    // The warning comes first: the file is reached by scrolling.
     await tester.scrollUntilVisible(
       find.byType(Checkbox),
       100,
@@ -712,7 +704,6 @@ void main() {
     await app.stop(tester);
   });
 
-  /// Whether the confirmation's import button can be pressed.
   bool canConfirm(WidgetTester tester) => tester
       .widget<FilledButton>(
         find.descendant(
@@ -722,8 +713,6 @@ void main() {
       )
       .enabled;
 
-  /// Whether the confirmation's text, from its start to the end of [until],
-  /// shows without any scrolling.
   void expectInSight(WidgetTester tester, String until) {
     final view = tester.getRect(
       find.descendant(
@@ -792,8 +781,6 @@ void main() {
     });
   }
 
-  // The warnings no longer fit a phone's screen together: what is deleted is
-  // in sight at once, and nothing can be sent before the rest has been.
   testWidgets('shows what will be deleted without scrolling on a phone, and '
       'the rest before it can be confirmed', (tester) async {
     await start(tester, size: const Size(360, 800));
@@ -832,7 +819,6 @@ void main() {
       of: find.byType(AlertDialog),
       matching: find.byType(SingleChildScrollView),
     );
-    // To the end of the warnings, not past the files that follow them.
     final hidden =
         tester.getRect(consequence).bottom - tester.getRect(scroll).bottom;
     await tester.drag(scroll, Offset(0, -(hidden + kDragSlopDefault + 1)));

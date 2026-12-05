@@ -1,5 +1,3 @@
-/// Grabbing a result: confirmation where it is needed, sending and saying how
-/// it went.
 library;
 
 import 'package:core/core.dart';
@@ -11,14 +9,6 @@ import '../l10n/generated/prowlarr_localizations.dart';
 import 'grabs.dart';
 import 'prowlarr_source.dart';
 
-/// Has the instance called [name] download [release], once the user has
-/// confirmed it where an earlier grab of it has an unknown outcome. The outcome
-/// is shown also if the screen has been left.
-///
-/// The server's own words for a refusal are never shown: they can quote
-/// addresses that hold keys.
-///
-/// [context] must outlive the result's row, and go with the instance's screen.
 Future<void> grabResult(
   BuildContext context,
   WidgetRef ref,
@@ -28,7 +18,6 @@ Future<void> grabResult(
 ) async {
   final strings = ProwlarrLocalizations.of(context);
   final grabs = ref.read(grabsProvider.notifier);
-  // Taken now: an edit of the instance takes the screen from under the dialog.
   final messenger = ScaffoldMessenger.of(context);
   final title = releaseTitle(context, release);
   final mark = ref.read(grabsProvider)[grabKey(source.instanceId, release)];
@@ -55,7 +44,6 @@ Future<void> grabResult(
     return;
   }
 
-  // Null if another grab of it got in first, which then says how it went.
   final sending = grabs.grab(source, release);
   if (sending == null) return;
   ServiceFailure? failure;
@@ -69,7 +57,6 @@ Future<void> grabResult(
     acceptedMessage: strings.grabAccepted(name, title),
     describeFailure: (message) => switch (failure) {
       OutcomeUnknown() => strings.grabOutcomeUnknown(title, name),
-      // The server forgets what a search found after a while.
       NotFound() => strings.grabFailed(title, strings.grabExpired),
       Conflict() => strings.grabFailed(title, strings.grabIndexerFailed),
       ServerError(statusCode: 500) => strings.grabFailed(
@@ -79,7 +66,6 @@ Future<void> grabResult(
       Validation() => strings.grabFailed(title, strings.grabRefused),
       _ => strings.grabFailed(title, message),
     },
-    // The result's mark says what is known; searching again takes minutes.
     onRefresh: () {},
   );
 }

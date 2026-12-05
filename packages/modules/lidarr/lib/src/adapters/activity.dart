@@ -1,6 +1,3 @@
-/// Lidarr's queue, history, blocklist and manual import. All of it is the
-/// shared Servarr client's but the history of one item and how a file is
-/// matched to an artist, an album, a release of it and tracks.
 library;
 
 import 'package:core/core.dart';
@@ -9,9 +6,7 @@ import 'package:servarr/servarr.dart';
 import '../api/lidarr_api.dart';
 import '../models/json_fields.dart';
 
-/// The download queue and manual import.
 final class LidarrQueueAdapter implements QueueProvider {
-  /// Reads and writes with [_api].
   LidarrQueueAdapter(this._api);
 
   final LidarrApi _api;
@@ -38,8 +33,6 @@ final class LidarrQueueAdapter implements QueueProvider {
   @override
   ServiceResult<ImportChoices> importChoices() => _api.shared.importChoices();
 
-  /// Asked by album, the server lists the tracks of the album's monitored
-  /// release, and the release it chose for a file may be another.
   @override
   ServiceResult<ImportRelease?> importRelease(
     ManualImportCandidate candidate,
@@ -50,8 +43,6 @@ final class LidarrQueueAdapter implements QueueProvider {
     return _api.release(release, albumId: album);
   }
 
-  /// Files of one album must be of one release, as Lidarr's own web UI
-  /// requires: the album is monitored for one release only.
   @override
   bool canImport(List<ManualImportCandidate> candidates) {
     final releases = <int?, int?>{};
@@ -67,9 +58,6 @@ final class LidarrQueueAdapter implements QueueProvider {
         );
   }
 
-  /// A candidate without an artist is [Validation], and then nothing is
-  /// written. Lidarr identifies the tracks of a file again, so those of the
-  /// answer may not be those sent.
   @override
   ServiceResult<List<ManualImportCandidate>> reprocess(
     List<ManualImportCandidate> candidates,
@@ -80,21 +68,6 @@ final class LidarrQueueAdapter implements QueueProvider {
     return _api.shared.reprocess(candidates, mapping: _mapping);
   }
 
-  /// A candidate without an artist, an album, tracks and a release of that
-  /// album, or candidates [canImport] refuses together, are [Validation], and
-  /// then nothing is written. Only the server
-  /// chooses a release, so a newly chosen album takes a [reprocess] first.
-  ///
-  /// Importing deletes files. `replaceExistingFiles` is never sent, so the
-  /// album's files are not all removed first, but Lidarr still deletes the file
-  /// each matched track already has before it puts the new one there: for good
-  /// where the server has no recycle bin. It also monitors the album for the
-  /// files' release and, where the download client lets it move files and no
-  /// music file is left in the download's folder, deletes that folder, past
-  /// any recycle bin. Once every file sent is imported it counts the whole
-  /// download as imported, and may have the download client remove it with its
-  /// data, files not sent included. A screen that imports with this must warn
-  /// of the deletions before it does.
   @override
   ServiceResult<Command> importFiles(
     List<ManualImportCandidate> candidates,
@@ -109,8 +82,6 @@ final class LidarrQueueAdapter implements QueueProvider {
       candidate.trackIds.isNotEmpty &&
       _releaseId(candidate) != null;
 
-  /// The release the server gave for the artist and album now chosen. One it
-  /// gave for another album is not one of this album. Zero is none.
   int? _releaseId(ManualImportCandidate candidate) {
     final record = candidate.rawJson;
     final isOfMatch =
@@ -130,7 +101,6 @@ final class LidarrQueueAdapter implements QueueProvider {
     );
   }
 
-  // The server throws for a release id of zero, so none is left out.
   JsonObject _ids(ManualImportCandidate candidate) => {
     'artistId': ?candidate.matchedRef?.remoteId,
     'albumId': ?candidate.albumId,
@@ -139,9 +109,7 @@ final class LidarrQueueAdapter implements QueueProvider {
   };
 }
 
-/// The history, overall or of an artist or an album, and the blocklist.
 final class LidarrHistoryAdapter implements HistoryProvider {
-  /// Reads and writes with [_api].
   LidarrHistoryAdapter(this._api);
 
   final LidarrApi _api;
@@ -159,7 +127,6 @@ final class LidarrHistoryAdapter implements HistoryProvider {
         case MediaKind.album:
           return _api.albumHistory(ref.remoteId, page: page);
         case MediaKind.artist:
-          // Lidarr gives the history of an artist whole, as the first page.
           if (page != 1) {
             return Ok(ResultPage(items: const [], page: page, hasMore: false));
           }

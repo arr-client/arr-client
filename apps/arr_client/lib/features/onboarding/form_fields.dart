@@ -1,12 +1,9 @@
-/// The inputs of the add and edit form.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
 
-/// A text field for something typed exactly: no correction, suggestions or
-/// capitals. A [secret] one is hidden until the user asks to see it.
 class EntryField extends StatefulWidget {
   const EntryField({
     required this.controller,
@@ -27,7 +24,6 @@ class EntryField extends StatefulWidget {
   final bool secret;
   final String? helper;
 
-  /// An error from elsewhere than [validator].
   final String? errorText;
   final FormFieldValidator<String>? validator;
   final TextInputType? keyboardType;
@@ -80,7 +76,6 @@ class _EntryFieldState extends State<EntryField> {
   }
 }
 
-/// A heading of a part of the form.
 class FormHeading extends StatelessWidget {
   const FormHeading(this.text, {super.key});
 
@@ -93,7 +88,6 @@ class FormHeading extends StatelessWidget {
   );
 }
 
-/// A remark under the fields it is about.
 class FormNote extends StatelessWidget {
   const FormNote(this.text, {super.key});
 

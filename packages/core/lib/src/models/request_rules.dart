@@ -1,5 +1,3 @@
-/// Whether a variant of a title is offered for request (spec story 9). Every
-/// screen that offers a request asks here, so that they agree.
 library;
 
 import 'availability.dart';
@@ -8,29 +6,9 @@ import 'discovery_title.dart';
 import 'request_status.dart';
 import 'service_permission.dart';
 
-/// Why a variant is not offered for request.
-enum RequestBlock {
-  /// The user may not request it.
-  notPermitted,
+enum RequestBlock { notPermitted, blocklisted, available, requested }
 
-  /// The server blocks it.
-  blocklisted,
-
-  /// It is there already.
-  available,
-
-  /// It has been asked for already.
-  requested,
-}
-
-/// The rules of requesting a title.
 extension RequestRules on DiscoveryTitle {
-  /// Why the chosen variant is not offered to an identity with [permissions],
-  /// or null if it is.
-  ///
-  /// A series that is there or asked for, in part or as a whole, stays on
-  /// offer: it can gain seasons, and which can be requested is known with the
-  /// seasons.
   RequestBlock? requestBlock(
     Set<ServicePermission> permissions, {
     required bool is4k,
@@ -44,7 +22,6 @@ extension RequestRules on DiscoveryTitle {
             availability == Availability.partial)) {
       return RequestBlock.available;
     }
-    // The server takes one request for a movie until it is declined or done.
     if (isMovie &&
         (availability == Availability.pending ||
             availability == Availability.processing ||
@@ -58,8 +35,6 @@ extension RequestRules on DiscoveryTitle {
         : RequestBlock.notPermitted;
   }
 
-  /// Whether anything is to be said about the 4K variant: most servers have
-  /// none.
   bool shows4k(Set<ServicePermission> permissions) =>
       availability4k != Availability.unknown ||
       requestStatus4k != null ||

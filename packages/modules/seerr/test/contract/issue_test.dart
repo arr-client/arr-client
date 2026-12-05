@@ -1,7 +1,3 @@
-// Reporting, reading, commenting and resolving issues (spec story 9, scenario
-// 5). An issue is filed against the server's media record, `mediaInfo.id`
-// (data-model DiscoveryTitle.mediaId).
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -9,7 +5,6 @@ import 'support.dart';
 
 const _film = DiscoveryRef(mediaType: DiscoveryMediaType.movie, tmdbId: 10331);
 
-/// A server of [product] that also answers the title of the recorded issues.
 FakeSeerr _server([Product product = Product.seerr]) =>
     FakeSeerr(product: product)
       ..set('GET api/v1/issue', ok(fixture('issues', product)))
@@ -47,12 +42,10 @@ void main() {
         final query = http.reads('issue').single.query;
         expect(query['skip'], ['0']);
         expect(int.parse(query['take']!.single), greaterThan(0));
-        // Resolved ones too, whatever the server shows unasked.
         expect(query['filter'], ['all']);
         final wire = results('issues', product);
         expect(page.items, hasLength(wire.length));
         _expectMatches(page.items.single, wire.single);
-        // An issue names no title of its own.
         expect(page.items.single.title, _movieTitle(product));
         expect(page.hasMore, isFalse);
         expect(http.writes, isEmpty);
@@ -139,7 +132,6 @@ void main() {
   });
 
   group('report', () {
-    // Seerr answers 201, its predecessors 200.
     FakeSeerr server() =>
         _server()
           ..set('POST api/v1/issue', answered(201, fixture('issue_created')));
@@ -256,7 +248,6 @@ void main() {
       expect(http.writes, isEmpty);
     });
 
-    // A 401 about one issue, not about the identity.
     test('reports a refused change as forbidden', () async {
       final http = _server()
         ..set(

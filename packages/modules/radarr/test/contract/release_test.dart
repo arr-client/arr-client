@@ -1,8 +1,3 @@
-// Interactive search and grab for a movie (story 5, scenarios 3 and 4). The
-// requests, the mapping of the records and the reading of failures are shared
-// Servarr behaviour and are tested in packages/servarr; here is what Radarr
-// binds.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:radarr/radarr_module.dart';
@@ -12,13 +7,10 @@ import 'manage_support.dart';
 
 List<Map<String, Object?>> _recorded() => records(fixture('manage_releases'));
 
-/// A Radarr that finds the recorded releases and takes a grab of [release].
 ManageHarness _harness([Map<String, Object?>? release]) {
   final harness = ManageHarness();
   harness.radarr.routes['GET release'] = replyJson(_recorded());
   if (release != null) {
-    // The answer as seen of a grab: the two fields in an otherwise empty
-    // release.
     harness.radarr.routes['POST release'] = replyJson({
       'guid': release['guid'],
       'indexerId': release['indexerId'],
@@ -27,7 +19,6 @@ ManageHarness _harness([Map<String, Object?>? release]) {
   return harness;
 }
 
-/// The recorded releases, as the module gives them.
 Future<List<Release>> _found(ManageHarness harness) =>
     succeed(harness.releases.releases(MediaTarget(movieRef(1))));
 
@@ -58,7 +49,6 @@ void main() {
         'movieId': ['1'],
       });
       expect(request.body, isNull);
-      // The server asks its indexers while the request is open.
       expect(request.timeout, const Duration(minutes: 2));
     });
 
@@ -80,7 +70,6 @@ void main() {
         expect(release.leechers, record['leechers']);
         expect(release.rejections, record['rejections']);
         expect(release.rejections, isNotEmpty);
-        // Every field is kept; what a grab needs besides may be added.
         for (final MapEntry(:key, :value) in record.entries) {
           expect(release.rawJson[key], value, reason: key);
         }
@@ -113,7 +102,6 @@ void main() {
   });
 
   group('grab', () {
-    // Rejected, but matched to the movie: the server needs nothing more.
     test('names the release by its indexer and guid alone', () async {
       final wire = _recorded()[1];
       expect(wire['downloadAllowed'], isTrue);
@@ -132,13 +120,10 @@ void main() {
       });
     });
 
-    // The server could not match it to a movie, so it takes the grab only with
-    // the movie that was searched for, as its web UI sends it.
     test('names the searched movie for a release that is not allowed '
         'by itself', () async {
       final wire = records(fixture('manage_releases_unmatched')).single;
       expect(wire['downloadAllowed'], isFalse);
-      // Nothing in the record says which movie was searched for.
       expect(wire.keys, isNot(contains('mappedMovieId')));
       expect(wire.keys, isNot(contains('movieId')));
       final harness = ManageHarness();
@@ -154,8 +139,6 @@ void main() {
       final second = await search(2);
       harness.server.requests.clear();
 
-      // Each release goes with its own search, not with the latest one, and
-      // the provider that grabs need not be the one that searched.
       await succeed(harness.releases.grab(first));
       await succeed(harness.releases.grab(second));
 
@@ -185,7 +168,6 @@ void main() {
       });
     }
 
-    // The server accepted the request, so it may well be downloading.
     test('cannot tell the outcome of an answer it cannot read', () async {
       final harness = _harness();
       final release = (await _found(harness)).first;

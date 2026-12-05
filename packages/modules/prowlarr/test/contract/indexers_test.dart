@@ -1,6 +1,3 @@
-// The indexers with their status (story 11 scenario 3), read only, and the
-// categories to filter a search by (scenario 1).
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -48,7 +45,6 @@ void main() {
       expect(found.map((indexer) => indexer.enabled), [true, true]);
       expect(found[0].failureUntil, _moment(status['disabledTill']));
       expect(found[0].lastFailure, _moment(status['mostRecentFailure']));
-      // The server has a status only for what failed.
       expect(found[1].failureUntil, isNull);
       expect(found[1].lastFailure, isNull);
     });

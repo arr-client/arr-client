@@ -1,8 +1,3 @@
-// Editing without data loss (research R13; story 5, scenarios 5 and 8): the
-// record is read, the changed fields are set in it and the whole of it is
-// written back. Whatever the user did not change goes back as the server sent
-// it, a field the app does not know included.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:servarr/servarr.dart';
@@ -15,7 +10,6 @@ String _path(Service service) =>
 
 int _id(Service service) => service.object('manage_item')['id']! as int;
 
-/// The recorded item with what no version of the app can know about.
 JsonObject _record(Service service) => service.object('manage_item')
   ..['someFutureFlag'] = true
   ..['someFutureObject'] = {
@@ -27,18 +21,14 @@ JsonObject _record(Service service) => service.object('manage_item')
     ],
     'empty': <Object?>[],
   }
-  // Left out is not the same to every server as null.
   ..['someFutureNull'] = null
   ..['someFutureText'] = 'Ünïcode "quoted" \\ text';
 
-/// A server that has [record] and accepts a write of it, as recorded: with 202
-/// and the record.
 FakeServer _server(Service service, JsonObject record) => routes({
   'GET ${_path(service)}': Reply.json(record),
   'PUT ${_path(service)}': Reply.json(record, status: 202),
 });
 
-/// What [changes] makes the client write over [record].
 Future<JsonObject> _written(
   Service service,
   ItemEdit changes, [
@@ -49,7 +39,6 @@ Future<JsonObject> _written(
   return sentBody(server.requests.last)! as JsonObject;
 }
 
-/// Asserts that [written] is [record] with [changed] and nothing else.
 void _expectOnly(
   JsonObject written,
   JsonObject record,
@@ -65,7 +54,6 @@ void _expectOnly(
   }
 }
 
-/// Each field of an edit, and what it writes.
 final _fields = <String, (ItemEdit, Map<String, Object?>)>{
   'monitoring': (const ItemEdit(monitored: false), {'monitored': false}),
   'the quality profile': (
@@ -78,7 +66,6 @@ final _fields = <String, (ItemEdit, Map<String, Object?>)>{
       'tags': [2],
     },
   ),
-  // The set is the whole new one.
   'no tags': (const ItemEdit(tagIds: {}), {'tags': <int>[]}),
 };
 
@@ -128,7 +115,6 @@ void main() {
         expect(read.query, isEmpty);
         expect(write.method, HttpMethod.put);
         expect(write.path, 'api/v3/${_path(service)}');
-        // `moveFiles` among others is never asked for.
         expect(write.query, isEmpty);
       });
 
@@ -157,7 +143,6 @@ void main() {
         );
       });
 
-      // Lidarr and Readarr have it; the field is the same across the family.
       test('of the metadata profile keeps every other field', () async {
         final record = _record(service)..['metadataProfileId'] = 1;
 
@@ -169,7 +154,6 @@ void main() {
       });
 
       test('applies to the record as the server has it now', () async {
-        // Changed elsewhere since the app displayed it.
         var record = _record(service);
         final server = FakeServer(
           (request) => Reply.json(
@@ -238,7 +222,6 @@ void main() {
   }
 
   group('Sonarr change of one season', () {
-    /// As a module would turn monitoring of season [number] off.
     void Function(JsonObject) unmonitor(int number) => (record) {
       final seasons = (record['seasons']! as List<Object?>).cast<JsonObject>();
       seasons.firstWhere(
@@ -283,7 +266,6 @@ void main() {
   group('an edit whose read fails', () {
     final failures = <String, (Answer, Type)>{
       ...transportFailures,
-      // As recorded for an item that does not exist.
       'an item that is gone': (const Reply(404, ''), NotFound),
       'JSON that breaks off': (const Reply(200, '{"id":'), MalformedResponse),
       'JSON of another shape': (const Reply(200, '[]'), MalformedResponse),
@@ -309,7 +291,6 @@ void main() {
   group('an edit whose write fails', () {
     final failures = <String, (Answer, Type)>{
       ...writeFailures,
-      // As recorded.
       'a quality profile that does not exist': (
         Reply.json([
           {

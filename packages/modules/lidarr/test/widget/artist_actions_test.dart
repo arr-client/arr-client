@@ -1,6 +1,3 @@
-// What the user can do on the artist and album screens (spec stories 5 and 8),
-// over the module's own adapters and the recorded server.
-
 import 'dart:async';
 
 import 'package:core/core.dart';
@@ -26,10 +23,7 @@ const _delete = 'Delete the file of Song 1';
 
 const _otherDelete = 'Delete the file of Song 2';
 
-/// A server that answers no write until [answer] completes and, once
-/// [holdFiles] is set, no read of the files until [files] does.
 class _SlowLidarr extends FakeLidarr {
-  // Made in the test, so that they complete in the test's own zone.
   final answer = Completer<void>();
   final files = Completer<void>();
   var holdFiles = false;
@@ -63,7 +57,6 @@ void main() {
     await screens.open(tester, route);
   }
 
-  // Progress indicators never settle.
   Future<void> step(WidgetTester tester) async {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -220,7 +213,6 @@ void main() {
     expect(screens.navigator.opened, [('delete', albumRef(1))]);
   });
 
-  // Delete among them: nothing is destroyed on the strength of saved data.
   for (final (screen, route, delete) in [
     ('artist', _artistScreen, 'Delete artist'),
     ('album', _albumScreen, 'Delete album'),
@@ -316,7 +308,6 @@ void main() {
     ) async {
       await ask(tester);
       byId(server.trackFiles, 13)['path'] = '/redacted/other.flac';
-      // As pulling down does, while the dialog is open.
       await tester
           .widget<RefreshIndicator>(
             find.byType(RefreshIndicator, skipOffstage: false),
@@ -334,7 +325,6 @@ void main() {
       tester,
     ) async {
       await ask(tester);
-      // The same file is still shown, but the server did not just list it.
       server.overrides['trackfile'] = FakeLidarr.body('{}', status: 500);
       await tester
           .widget<RefreshIndicator>(
@@ -374,7 +364,6 @@ void main() {
       expect(enabled(_delete), isFalse);
       expect(enabled(_otherDelete), isFalse);
 
-      // The server has answered, but not yet said what is left.
       slow.holdFiles = true;
       slow.answer.complete();
       await step(tester);

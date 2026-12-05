@@ -1,12 +1,9 @@
-/// What the user can expect of notifications (spec story 12, scenarios 1, 3 and
-/// 5).
 library;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../src/l10n/generated/app_localizations.dart';
 
-/// Explains when notifications arrive, and about what.
 class DeliveryExplanation extends StatelessWidget {
   const DeliveryExplanation({
     required this.profileName,
@@ -14,7 +11,6 @@ class DeliveryExplanation extends StatelessWidget {
     super.key,
   });
 
-  /// The active profile's, the only one checked.
   final String profileName;
 
   final EdgeInsetsGeometry padding;

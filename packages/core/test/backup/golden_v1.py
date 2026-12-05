@@ -1,16 +1,3 @@
-"""Writes golden_v1.arrclient.json to standard output.
-
-The file is made with argon2-cffi and Python's cryptography, so that the app's
-packages are not their own judge. Salt and nonce are fixed, which no export of
-the app may do, so that the output is the same each time:
-
-    nix-shell -p 'python3.withPackages (ps: [ ps.argon2-cffi ps.cryptography ])' \
-        --run 'python3 -I golden_v1.py' | diff - golden_v1.arrclient.json
-
-A change of the format needs a new golden file; this one stays, as version 1
-files must go on being read.
-"""
-
 import base64
 import json
 
@@ -66,7 +53,6 @@ key = hash_secret_raw(
     type=Type.ID,
     version=19,
 )
-# The tag is appended to the data.
 data = AESGCM(key).encrypt(NONCE, json.dumps(payload).encode(), b"arr-client-setup:1")
 
 

@@ -1,21 +1,3 @@
-// Matching a queue entry to a download client's torrent: data-model.md
-// DownloadProgress, spec story 7.
-//
-// API for T109, in lib/src/progress/match_progress.dart and exported by
-// core.dart:
-//
-//   DownloadProgress? matchProgress(
-//     QueueItem item,
-//     Iterable<DownloadProgress> torrents,
-//   );
-//
-// `torrents` holds what every qBittorrent instance of the active profile
-// reported, one instance after another in instance order. The caller chooses the
-// instances, orders them and leaves out those that gave no answer.
-//
-// Returns the first of `torrents` whose `hash` or `infohashV1` equals
-// `item.downloadId` ignoring case: the record itself, with its figures as they
-// are. Returns null when none does, and when `downloadId` is null or empty.
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -67,7 +49,6 @@ void main() {
   });
 
   group('ignores case', () {
-    // The queue and the client need not write a hash the same way.
     test('of the download id', () {
       final torrent = _torrent(_hash);
 
@@ -93,7 +74,6 @@ void main() {
   });
 
   group('version 1 hash', () {
-    // A hybrid torrent: the client's hash is not the version 1 hash.
     final hybrid = _torrent(_hash, infohashV1: _v1);
 
     test('matches', () {
@@ -150,7 +130,6 @@ void main() {
     });
 
     test('without a download id', () {
-      // The torrent has no version 1 hash either.
       expect(matchProgress(_queued(null), [_torrent(_hash)]), isNull);
     });
 
@@ -177,8 +156,6 @@ void main() {
     });
 
     test('takes the first client in instance order', () {
-      // Neither the further along nor the more active torrent is preferred,
-      // and instance ids do not decide the order.
       final first = _torrent(
         _hash,
         instanceId: 'qb-z',

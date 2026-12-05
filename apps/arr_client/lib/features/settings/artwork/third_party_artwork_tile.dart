@@ -1,4 +1,3 @@
-/// Whether artwork is loaded from public hosts (SC-007, research R10).
 library;
 
 import 'dart:async';
@@ -10,7 +9,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/providers.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 
-/// The switch of Settings for artwork of public hosts, with what it means.
 class ThirdPartyArtworkTile extends ConsumerWidget {
   const ThirdPartyArtworkTile({required this.contentPadding, super.key});
 
@@ -36,10 +34,8 @@ class ThirdPartyArtworkTile extends ConsumerWidget {
     final services = ref.read(appServicesProvider);
     final messenger = ScaffoldMessenger.of(context);
     try {
-      // The app follows what is saved.
       await services.preferences.setLoadThirdPartyArtwork(value);
     } catch (error) {
-      // The type only, as everywhere in the log.
       services.log.log(
         LogLevel.warning,
         'The artwork setting could not be saved (${error.runtimeType})',

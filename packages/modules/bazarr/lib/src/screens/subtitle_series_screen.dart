@@ -11,12 +11,9 @@ import '../subtitles_route.dart';
 import 'labels.dart';
 import 'read_controllers.dart';
 
-/// The episodes of a series, with what each lacks.
 class SubtitleSeriesScreen extends ConsumerWidget {
-  /// Creates the screen of the series of [target].
   const SubtitleSeriesScreen({required this.target, super.key});
 
-  /// The series.
   final MediaKey target;
 
   @override

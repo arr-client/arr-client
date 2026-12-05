@@ -1,6 +1,3 @@
-// What the signed-in identity may do, and how much it may still request (spec
-// story 9, scenario 1; research R16).
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seerr/seerr_module.dart';
@@ -38,7 +35,6 @@ Future<Set<ServicePermission>> _granted(FakeSeerr http) async =>
 
 void main() {
   group('permission bits', () {
-    // server/lib/permissions.ts, and what its routes ask for.
     final cases = <String, (int, Set<ServicePermission>)>{
       'none': (0, {}),
       'administrator': (Bits.admin, {...ServicePermission.values}),
@@ -48,7 +44,6 @@ void main() {
       '4K': (Bits.request4k, {_movies4k, _series4k}),
       '4K movies': (Bits.request4kMovie, {_movies4k}),
       '4K series': (Bits.request4kTv, {_series4k}),
-      // Approving others does not let one request.
       'manage requests': (Bits.manageRequests, {_manage}),
       'create issues': (Bits.createIssues, {_report, _view}),
       'view issues': (Bits.viewIssues, {_view}),
@@ -80,7 +75,6 @@ void main() {
     }
   });
 
-  // The servers' web interfaces offer 4K only with a 4K server set up.
   group('4K', () {
     test('is not offered for movies without a 4K server', () async {
       final granted = await _granted(_server(Bits.admin, movie4k: false));
@@ -112,7 +106,6 @@ void main() {
 
         expect(user.id, me['id']);
         expect(user.name, me['displayName']);
-        // Recorded as request and create issues.
         expect(user.permissions, {_movies, _series, _report, _view});
         expect(http.writes, isEmpty);
       });
@@ -142,7 +135,6 @@ void main() {
       });
     }
 
-    // Unlimited is a missing or zero limit.
     test('without a limit', () async {
       final http = server(Product.seerr, {
         'movie': {'used': 0, 'restricted': false},

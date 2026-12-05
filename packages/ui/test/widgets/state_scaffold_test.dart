@@ -133,7 +133,6 @@ void main() {
   testWidgets('the age is worded by its size', (tester) async {
     for (final (age, text) in [
       (Duration.zero, 'Saved data from less than a minute ago'),
-      // A clock that was set back.
       (const Duration(hours: -1), 'Saved data from less than a minute ago'),
       (const Duration(minutes: 1), 'Saved data from 1 minute ago'),
       (const Duration(minutes: 59), 'Saved data from 59 minutes ago'),
@@ -229,7 +228,6 @@ void main() {
       expect(find.text(gone), findsOneWidget);
       expect(find.text('Alien'), findsNothing);
       expect(find.text('Retry'), findsNothing);
-      // The first screen has nowhere to go back to.
       expect(find.text('Go back'), findsNothing);
       expect(forgotten, 1);
     });
@@ -321,7 +319,6 @@ void main() {
         testApp(
           scaffold(
             const ViewError(NotFound()),
-            // A new but equal object on each build, as an ItemRef may be.
             itemId: ItemRef(
               instanceId: 'a',
               kind: MediaKind.movie,
@@ -382,7 +379,6 @@ void main() {
       expect(tester.takeException(), isNull);
       await expectAccessibleTargets(tester);
     }
-    // The content keeps room below a tall notice, and the retry can be reached.
     expect(find.text('Search').hitTestable(), findsOneWidget);
     await tester.ensureVisible(find.text('Retry'));
     await tester.pump();

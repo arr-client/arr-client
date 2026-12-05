@@ -10,11 +10,8 @@ import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../settings/profiles/switch_profile.dart';
 
-/// A profile to switch to, or none to manage them. A record, as a menu takes a
-/// null value for a dismissal.
 typedef _Choice = ({String? profileId});
 
-/// The name of the active profile, which opens the choice of another.
 class ProfileSwitcher extends ConsumerWidget {
   const ProfileSwitcher({required this.active, super.key});
 

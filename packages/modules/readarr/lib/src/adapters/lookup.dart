@@ -1,4 +1,3 @@
-/// Searching for authors and books and adding them.
 library;
 
 import 'package:core/core.dart';
@@ -9,9 +8,7 @@ import '../models/library_record.dart';
 import '../models/media_record.dart';
 import 'monitor_options.dart';
 
-/// New authors and books.
 final class ReadarrLookupAdapter implements LookupProvider {
-  /// Searches and adds with [_api].
   ReadarrLookupAdapter(this._api);
 
   final ReadarrApi _api;
@@ -19,10 +16,8 @@ final class ReadarrLookupAdapter implements LookupProvider {
   @override
   Set<MediaKind> get itemKinds => const {MediaKind.author, MediaKind.book};
 
-  /// The authors and books found, in the server's order.
   @override
   ServiceResult<List<AddCandidate>> lookup(String term) async {
-    // There is nothing to search for.
     if (term.trim().isEmpty) return const Ok([]);
     switch (await _api.search(term)) {
       case Err(:final error):
@@ -36,7 +31,6 @@ final class ReadarrLookupAdapter implements LookupProvider {
                   _candidate(kind, record),
           ]);
         } on FormatException {
-          // The exception may quote a record, so it goes no further.
           return const Err(MalformedResponse());
         }
     }
@@ -54,19 +48,6 @@ final class ReadarrLookupAdapter implements LookupProvider {
     return _addOptions();
   }
 
-  /// Posts the record this instance's search gave, or the one it gives now for
-  /// the id of the metadata source, with the choices set in it.
-  ///
-  /// A book brings its editions and its author along. An author the instance
-  /// does not have is made with the choices; one it has is sent as found, and
-  /// of the choices only `searchNow` then applies.
-  ///
-  /// After its first scan of a new author the server applies the author's
-  /// monitor option to the added book too, so `none`, `future`, `existing`,
-  /// `first` or `latest` can leave that book unmonitored.
-  ///
-  /// An item the instance has is a [Conflict]. A root folder it no longer has
-  /// is [Validation], and nothing is sent.
   @override
   ServiceResult<ItemRef> add(AddCandidate candidate, AddChoices choices) {
     _requireAddable(candidate.kind);
@@ -81,7 +62,6 @@ final class ReadarrLookupAdapter implements LookupProvider {
         try {
           return Ok(_candidate(candidate.kind, value));
         } on FormatException {
-          // The exception may quote the record, so it goes no further.
           return const Err(MalformedResponse());
         }
     }
@@ -106,7 +86,6 @@ final class ReadarrLookupAdapter implements LookupProvider {
       case Err(:final error):
         return Err(error);
     }
-    // Only an item the server has carries an id.
     if (optionalPositive(record, 'id') != null) return const Err(Conflict());
     return candidate.kind == MediaKind.author
         ? _addAuthor(record, choices)
@@ -134,8 +113,6 @@ final class ReadarrLookupAdapter implements LookupProvider {
     var author = objectIn(record, 'author');
     if (author.isEmpty) return const Err(MalformedResponse());
     if (optionalPositive(author, 'id') == null) {
-      // No search for the author: the server would search for all of it, where
-      // only this book was asked for.
       switch (await _newAuthor(author, choices, search: false)) {
         case Ok(:final value):
           author = value;
@@ -143,7 +120,6 @@ final class ReadarrLookupAdapter implements LookupProvider {
           return Err(error);
       }
     }
-    // A copy: the candidate may be added to another instance too.
     final book = <String, Object?>{
       ...record,
       'author': author,
@@ -156,7 +132,6 @@ final class ReadarrLookupAdapter implements LookupProvider {
     };
   }
 
-  /// A copy of [record], an author the server does not have, as it is posted.
   ServiceResult<JsonObject> _newAuthor(
     JsonObject record,
     AddChoices choices, {
@@ -175,7 +150,6 @@ final class ReadarrLookupAdapter implements LookupProvider {
       'qualityProfileId': choices.qualityProfileId,
       'metadataProfileId': ?choices.metadataProfileId,
       'tags': choices.tagIds.toList(),
-      // As Readarr's form does; the option decides which books are monitored.
       'monitored': true,
       'addOptions': <String, Object?>{
         'monitor': choices.monitorOptionId,
@@ -184,19 +158,16 @@ final class ReadarrLookupAdapter implements LookupProvider {
     });
   }
 
-  /// The search result of this instance for [candidate].
   ServiceResult<JsonObject> _record(AddCandidate candidate) async {
     final own = candidate.sourceByInstance[_api.instanceId];
     if (own != null) return Ok(own);
     return _lookupAgain(candidate);
   }
 
-  /// What the instance gives now for the metadata source's id of [candidate].
   ServiceResult<JsonObject> _lookupAgain(AddCandidate candidate) async {
     final id = candidate.externalIds.foreignId;
     if (id == null) return const Err(NotFound());
     final kind = candidate.kind;
-    // A book is asked for by its work.
     final prefix = kind == MediaKind.author ? 'author' : 'work';
     switch (await _api.search('$prefix:$id')) {
       case Err(:final error):
@@ -212,7 +183,6 @@ final class ReadarrLookupAdapter implements LookupProvider {
     }
   }
 
-  /// The path of the root folder [id], read now: the choice may be an old one.
   ServiceResult<String> _rootFolderPath(int id) async {
     switch (await _api.rootFolders()) {
       case Err(:final error):
@@ -225,12 +195,10 @@ final class ReadarrLookupAdapter implements LookupProvider {
             null => const Err(MalformedResponse()),
           };
         }
-        // Nothing was sent, so the server has no message for it.
         return const Err(Validation([]));
     }
   }
 
-  /// The author or book of a result of `GET search`.
   AddCandidate _candidate(MediaKind kind, JsonObject record) {
     final isAuthor = kind == MediaKind.author;
     final id = optionalPositive(record, 'id');
@@ -252,11 +220,9 @@ final class ReadarrLookupAdapter implements LookupProvider {
   }
 }
 
-// Where a search result holds an item of [kind].
 String _resultField(MediaKind kind) =>
     kind == MediaKind.author ? 'author' : 'book';
 
-// The id of the metadata source.
 String _foreignIdField(MediaKind kind) =>
     kind == MediaKind.author ? 'foreignAuthorId' : 'foreignBookId';
 

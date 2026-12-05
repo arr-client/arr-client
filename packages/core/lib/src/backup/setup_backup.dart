@@ -35,14 +35,7 @@ const _cipher = 'aes-256-gcm';
 const _maximumFileBytes = 1024 * 1024;
 const _minimumPassphraseLength = 10;
 
-/// Exports and imports the app's setup (contracts/backup-format.md).
-///
-/// Neither the passphrase nor anything of a file is logged, and the credentials
-/// that are read are registered with the [DiagnosticLog].
 class SetupBackup {
-  /// Creates a [SetupBackup]. [profiles] and [preferences] must use the same
-  /// [database], and [profiles] the same [secrets], [log] and [modules]. [now]
-  /// dates the exports and what is imported.
   SetupBackup({
     required this._database,
     required this._profiles,
@@ -61,12 +54,6 @@ class SetupBackup {
   final Map<String, ModuleDescriptor> _modules;
   final DateTime Function() _now;
 
-  /// The setup as the bytes of a file. Without a [passphrase] it holds no
-  /// credentials; with one it holds them and is encrypted. Throws what the
-  /// secret store throws.
-  ///
-  /// Nothing is left out: it is refused as [BackupProblem.unreadableRecord] if
-  /// something saved cannot be read, and the file is one that [read] accepts.
   Future<Result<Uint8List, BackupProblem>> export({String? passphrase}) async {
     if (passphrase != null &&
         passphrase.runes.length < _minimumPassphraseLength) {
@@ -75,8 +62,6 @@ class SetupBackup {
     final withCredentials = passphrase != null;
     final String text;
     try {
-      // One transaction, so that no change comes between the records and their
-      // credentials.
       text = jsonEncode(
         await _database.transaction(() => _payload(withCredentials)),
       );
@@ -87,8 +72,6 @@ class SetupBackup {
     if (clear.length > _maximumFileBytes) {
       return const Err(BackupProblem.tooLarge);
     }
-    // As an import will, so that a backup is not found to be useless only when
-    // it is needed.
     final payload = jsonDecode(text) as Object?;
     if (_content(payload, withCredentials: withCredentials) == null) {
       return const Err(BackupProblem.invalidContent);
@@ -133,7 +116,6 @@ class SetupBackup {
         : Ok(file);
   }
 
-  /// Checks and, if encrypted, decrypts a file. Changes nothing.
   Future<Result<SetupFile, BackupProblem>> read(
     List<int> bytes, {
     String? passphrase,
@@ -174,10 +156,6 @@ class SetupBackup {
         : Ok(_SetupFile(createdAt, encrypted, content));
   }
 
-  /// What importing [file] into what is saved now would do. Changes nothing.
-  /// Throws what the secret store throws: the preview says which replaced
-  /// instances have sign-in details saved, and a rule of manual entry can
-  /// depend on them.
   Future<Result<ImportPreview, BackupProblem>> preview(SetupFile file) {
     final content = switch (file) {
       _SetupFile(:final content) => content,
@@ -188,7 +166,6 @@ class SetupBackup {
         case Err(:final error):
           return Err(error);
         case Ok(value: final plan):
-          // Planning the secrets finds the broken rules, and writes nothing.
           return await _planSecrets(plan) == null
               ? const Err(BackupProblem.invalidContent)
               : Ok(plan);
@@ -196,8 +173,6 @@ class SetupBackup {
     });
   }
 
-  /// Imports what the user confirmed in [preview]. All of it or, if refused or
-  /// if the secret store throws, nothing.
   Future<Result<void, BackupProblem>> apply(ImportPreview preview) {
     if (preview is! ImportPlan) {
       throw ArgumentError.value(preview, 'preview', 'was not made by this');
@@ -215,7 +190,6 @@ class SetupBackup {
       final changes = await _planSecrets(now);
       if (changes == null) return outdated;
 
-      // The records first: a failure there leaves the secrets untouched.
       await _writeProfiles(now);
       await _writeInstances(now, changes);
       await _writePreferences(now);
@@ -233,13 +207,10 @@ class SetupBackup {
     });
   }
 
-  // Export.
-
   Future<Map<String, Object?>> _payload(bool withCredentials) async {
     final profiles = await _profiles.profiles();
     final instances = <Instance>[];
     for (final profile in profiles) {
-      // Not `ProfileRepository.instances`, which leaves out what it cannot read.
       final table = _database.instances;
       final query = _database.selectOnly(table)
         ..addColumns([table.id])
@@ -265,7 +236,6 @@ class SetupBackup {
         final stored = decodeCredential(text);
         if (stored == null) throw const _Unreadable();
         _log.addCredential(stored);
-        // The session stays on the device.
         final entered = jsonDecode(
           encodeCredential(withSession(stored, null)),
         ) as Map<String, Object?>;
@@ -311,7 +281,6 @@ class SetupBackup {
       'preferences': await _exportedPreferences(ids),
       'subscriptions': [
         for (final row in subscriptions)
-          // Of a type this version does not know, nothing can be said.
           if (ids.contains(row.instanceId) &&
               subscriptionEventTypes.contains(row.eventType))
             {
@@ -323,7 +292,6 @@ class SetupBackup {
     };
   }
 
-  /// Without the active profile and app lock, which belong to the device.
   Future<Map<String, Object?>> _exportedPreferences(
     Set<String> instanceIds,
   ) async {
@@ -359,7 +327,6 @@ class SetupBackup {
     };
   }
 
-  /// [read], with what a damaged value throws turned into [_Unreadable].
   Future<T> _readable<T>(Future<T> Function() read) async {
     try {
       return await read();
@@ -369,10 +336,6 @@ class SetupBackup {
     }
   }
 
-  // Reading.
-
-  /// The JSON of UTF-8 [bytes], or null. The error of a failure is dropped, as
-  /// it quotes the input.
   static Object? _json(List<int> bytes) {
     try {
       return jsonDecode(utf8.decode(bytes)) as Object?;
@@ -395,7 +358,6 @@ class SetupBackup {
     return content;
   }
 
-  /// The decrypted bytes of the encrypted [payload].
   static Future<Result<Uint8List, BackupProblem>> _decrypt(
     Map<String, Object?> payload,
     String? passphrase,
@@ -416,7 +378,6 @@ class SetupBackup {
     final iterations = kdf['iterations'];
     final salt = _base64(kdf['salt']);
     final nonce = _base64(payload['nonce']);
-    // Checked before anything is derived with them.
     if (memory is! int ||
         memory < crypto.minimumMemoryKiB ||
         memory > crypto.maximumMemoryKiB ||
@@ -453,14 +414,11 @@ class SetupBackup {
     }
   }
 
-  // Import.
-
   Future<Result<ImportPlan, BackupProblem>> _plan(
     BackupContent content, {
     bool forPreview = false,
   }) async {
     final table = _database.instances;
-    // These columns alone, as one bad value fails a whole read of rows.
     final name = storedBytes(table.name);
     final query = _database.selectOnly(table)
       ..addColumns([table.id, table.profileId, name]);
@@ -481,7 +439,6 @@ class SetupBackup {
         final row = await (_database.select(
           table,
         )..where((row) => row.id.equals(instance.id))).getSingle();
-        // What is compared with the file must be readable.
         Uri.parse(row.url);
         replaced[row.id] = row;
       }
@@ -501,7 +458,6 @@ class SetupBackup {
     return plan == null ? const Err(BackupProblem.invalidContent) : Ok(plan);
   }
 
-  /// Those of [instanceIds] that have sign-in details saved.
   Future<Set<String>> _signedIn(Iterable<String> instanceIds) async {
     final signedIn = <String>{};
     for (final id in instanceIds) {
@@ -509,15 +465,11 @@ class SetupBackup {
       if (text == null) continue;
       final stored = decodeCredential(text);
       if (stored != null) _log.addCredential(stored);
-      // One that cannot be read is counted: it is not known to hold nothing.
       if (stored == null || encodeCredential(stored) != '{}') signedIn.add(id);
     }
     return signedIn;
   }
 
-  /// What the import does to the secret of each instance whose secret it has
-  /// to look at, by instance id. Reads, and writes nothing. Null if a rule of
-  /// manual entry would be broken.
   Future<Map<String, _SecretChange>?> _planSecrets(ImportPlan plan) async {
     final changes = <String, _SecretChange>{};
     for (final instance in plan.content.instances) {
@@ -525,8 +477,6 @@ class SetupBackup {
       final given = instance.credential;
       final row = plan.replaced[instance.id];
       if (row == null) {
-        // One left behind by a deleted instance with this id must not be sent
-        // to the address of the file.
         changes[instance.id] = (
           key: key,
           previous: await _secrets.read(key),
@@ -547,15 +497,12 @@ class SetupBackup {
       String? next = previous;
       var edited = false;
       if (given != null) {
-        // As the edit form saves one: the whole credential, and the session
-        // only if nothing it belongs to changes.
         edited = _entered(given) != _entered(stored ?? const Credential());
         final keepsSession = !newOrigin && !newAuthKind && !edited;
         next = encodeCredential(
           withSession(given, keepsSession ? stored?.sessionCookie : null),
         );
       } else if (newOrigin) {
-        // The user did not type this address.
         next = null;
       } else if (stored != null) {
         final module = _modules[instance.serviceType]!;
@@ -667,8 +614,6 @@ class SetupBackup {
 
       final newOrigin = isOtherOrigin(Uri.parse(row.url), instance.url);
       final newUrl = url != row.url;
-      // Later than before even if the clock is not, as sessions are rebuilt
-      // and probes repeated by it.
       final updatedAt = now.isAfter(row.updatedAt)
           ? now
           : row.updatedAt.toUtc().add(const Duration(milliseconds: 1));
@@ -682,8 +627,6 @@ class SetupBackup {
           authFailed: secrets[instance.id]?.edited ?? false
               ? const Value(false)
               : const Value.absent(),
-          // A file without one does not take a stored one away, unless the
-          // address it was accepted for goes.
           certPin: instance.certPin != null || newOrigin
               ? Value(instance.certPin)
               : const Value.absent(),
@@ -697,7 +640,6 @@ class SetupBackup {
       );
     }
 
-    // After all instances, which the links refer to.
     for (final instance in content.instances) {
       await (_database.delete(
         _database.instanceLinks,
@@ -713,7 +655,6 @@ class SetupBackup {
               ),
             );
       }
-      // Without a marker, a baseline is taken before anything notifies.
       await (_database.delete(
         _database.eventMarkers,
       )..where((row) => row.instanceId.equals(instance.id))).go();
@@ -759,7 +700,6 @@ class SetupBackup {
     }
   }
 
-  /// Puts [indices] in the order of their [position]s, equal ones as they were.
   static void _sortByPosition(
     List<int> indices,
     int Function(int index) position,
@@ -771,7 +711,6 @@ class SetupBackup {
   static int _after(List<int> positions) =>
       positions.fold(0, (next, position) => max(next, position + 1));
 
-  /// What the user entered of [credential], to compare.
   static String _entered(Credential credential) =>
       encodeCredential(withSession(credential, null));
 
@@ -782,15 +721,12 @@ class SetupBackup {
     ]);
   }
 
-  // The type only: what a store puts in its errors is not known.
   void _warn(String message, Object error) =>
       _log.log(LogLevel.warning, '$message (${error.runtimeType})');
 
   static String _key(String instanceId) => 'cred/$instanceId';
 }
 
-/// What an import does to one secret: [next] replaces [previous], and null is
-/// nothing. [edited] says that what the user enters differs.
 typedef _SecretChange = ({
   String key,
   String? previous,
@@ -810,7 +746,6 @@ final class _SetupFile implements SetupFile {
   final BackupContent content;
 }
 
-/// Something saved cannot be read.
 final class _Unreadable implements Exception {
   const _Unreadable();
 }

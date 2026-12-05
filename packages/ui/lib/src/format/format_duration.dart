@@ -2,8 +2,6 @@ import 'package:flutter/widgets.dart';
 
 import '../l10n/generated/ui_localizations.dart';
 
-/// A length of time in its two largest units, such as days and hours. [context]
-/// must be below the app's localizations.
 String formatDuration(BuildContext context, Duration duration) {
   final l10n = UiLocalizations.of(context);
   if (duration.inDays > 0) {

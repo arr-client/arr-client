@@ -13,8 +13,6 @@ import 'merge.dart';
 import 'month_grid.dart';
 import 'today.dart';
 
-/// A month with the number of releases of each day, and the releases of the
-/// selected day below it, or beside it where there is room.
 class MonthView extends StatelessWidget {
   const MonthView({
     required this.today,
@@ -27,7 +25,6 @@ class MonthView extends StatelessWidget {
 
   final DateTime today;
 
-  /// The selected day; the month shown is its month.
   final DateTime selected;
   final ValueChanged<DateTime> onSelected;
 
@@ -40,11 +37,8 @@ class MonthView extends StatelessWidget {
     final material = MaterialLocalizations.of(context);
     final first = DateTime(selected.year, selected.month);
     final next = DateTime(selected.year, selected.month + 1);
-    // The weeks the grid shows, so that its days of the months either side
-    // have their releases too.
     final range = monthGridRange(first, material.firstDayOfWeekIndex);
 
-    // To today where the month has it, otherwise to its first day.
     void show(DateTime month) => onSelected(
       month.year == today.year && month.month == today.month ? today : month,
     );

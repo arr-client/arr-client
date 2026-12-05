@@ -1,14 +1,7 @@
-/// Reading the records only Prowlarr has. What a record cannot do without
-/// throws [FormatException]; anything else of the wrong type counts as left
-/// out.
-///
-/// An indexer's record also holds its settings, credentials included. Nothing
-/// of them is read or kept.
 library;
 
 import 'package:core/core.dart';
 
-/// [json] as a list of objects.
 List<JsonObject> objects(Object? json) => json is List<Object?>
     ? [for (final entry in json) _object(entry)]
     : throw const FormatException('Not a list');
@@ -30,11 +23,8 @@ String _requireString(JsonObject record, String field) =>
 DateTime? _time(Object? value) =>
     value is String ? DateTime.tryParse(value) : null;
 
-/// When an indexer last failed, and until when the server avoids it.
 typedef IndexerFailure = ({DateTime? until, DateTime? last});
 
-/// The entries of `GET indexerstatus`, by indexer. The server has one only for
-/// an indexer that failed.
 Map<int, IndexerFailure> indexerFailures(Object? json) => {
   for (final record in objects(json))
     _requireInt(record, 'indexerId'): (
@@ -43,8 +33,6 @@ Map<int, IndexerFailure> indexerFailures(Object? json) => {
     ),
 };
 
-/// The records of `GET indexer`, in the server's order, each with its failure
-/// out of [failures].
 List<Indexer> indexerRecords(Object? json, Map<int, IndexerFailure> failures) =>
     [
       for (final record in objects(json))
@@ -62,7 +50,6 @@ Indexer _indexer(JsonObject record, IndexerFailure? failure) => Indexer(
   lastFailure: failure?.last,
 );
 
-/// `GET indexer/categories`, each category followed by its subcategories.
 List<IndexerCategory> categoryRecords(Object? json) => [
   for (final record in objects(json)) ...[
     _category(record),

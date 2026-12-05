@@ -14,20 +14,15 @@ import 'request_note.dart';
 import 'requests.dart';
 import 'title_actions.dart';
 
-/// The subtitles of a movie or episode: what it lacks, with the searches, and
-/// its files, with synchronization and deletion.
 class SubtitleTitleScreen extends ConsumerWidget {
-  /// Creates the screen of [target], on the instance called [name].
   const SubtitleTitleScreen({
     required this.target,
     required this.name,
     super.key,
   });
 
-  /// The movie or episode.
   final MediaKey target;
 
-  /// The instance's name.
   final String name;
 
   Future<void> _refresh(WidgetRef ref) {
@@ -74,14 +69,11 @@ class SubtitleTitleScreen extends ConsumerWidget {
             onRetry: () => unawaited(_refresh(ref)),
             itemId: target.media,
             builder: (_, title, {required isStale}) => _body(
-              // The screen's context, which outlives the rows.
               context,
               ref,
               title,
               series,
               request,
-              // Nothing is changed from what may be out of date, or while
-              // another change is under way.
               enabled: !isStale && request != RequestState.sending,
             ),
           ),
@@ -211,7 +203,6 @@ class SubtitleTitleScreen extends ConsumerWidget {
   }
 }
 
-/// A language or file with what can be done with it.
 class _Action extends StatelessWidget {
   const _Action({required this.text, required this.buttons});
 

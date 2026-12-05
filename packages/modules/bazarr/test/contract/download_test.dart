@@ -1,6 +1,3 @@
-// Downloading a candidate of a manual search (FR-050, spec story 10
-// scenario 2), against recorded answers.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -82,7 +79,6 @@ void main() {
     expect(form['hi']!.toLowerCase(), 'true');
   });
 
-  // 1.5 identifies a candidate by the whole of it.
   test('sends a long token back as it is', () async {
     final token = '${'gASV+/=A' * 10}\n' * 200;
     final harness = Harness('1.5.0');
@@ -107,7 +103,6 @@ void main() {
     await accepted(harness.subtitles.download(_movie, _candidate()));
   });
 
-  // Bazarr answers a path it does not have with its web interface.
   test('does not take a web page for acceptance', () async {
     final harness = Harness();
     harness.server.routes['POST providers/movies'] = textAnswer(
@@ -140,7 +135,6 @@ void main() {
     expect(harness.server.requests, isEmpty);
   });
 
-  // A write is sent at most once, whatever happens to it.
   for (final failure in <ServiceFailure>[
     const NotFound(),
     const ServerError(statusCode: 500),

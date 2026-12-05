@@ -5,7 +5,6 @@ import '../routes.dart';
 import 'records.dart';
 import 'server.dart';
 
-/// Browsing and searching one instance of Seerr, Overseerr or Jellyseerr.
 final class SeerrDiscoveryAdapter implements DiscoveryProvider {
   SeerrDiscoveryAdapter(InstanceContext context)
     : _api = SeerrApi(context),
@@ -28,14 +27,12 @@ final class SeerrDiscoveryAdapter implements DiscoveryProvider {
     DiscoveryCategory.upcomingSeries => 'discover/tv/upcoming',
   }, page);
 
-  /// A blank [term] sends nothing and fails with [Validation].
   @override
   ServiceResult<ResultPage<DiscoveryTitle>> search(
     String term, {
     int page = 1,
   }) async {
     if (term.trim().isEmpty) return const Err(Validation([]));
-    // As typed: the client encodes it.
     return _page(
       'search',
       page,
@@ -45,7 +42,6 @@ final class SeerrDiscoveryAdapter implements DiscoveryProvider {
     );
   }
 
-  /// One page of titles. People and collections are left out.
   ServiceResult<ResultPage<DiscoveryTitle>> _page(
     String path,
     int page, {
@@ -112,9 +108,6 @@ final class SeerrDiscoveryAdapter implements DiscoveryProvider {
     }
   }
 
-  /// Whether the instance serves the posters of [titles] itself. Null where
-  /// there are none, or it cannot be learnt: the titles are then shown without
-  /// them rather than not at all, and no public host is asked in its place.
   Future<bool?> _cacheImages(List<JsonObject> titles) async {
     if (titles.every((title) => title['posterPath'] == null)) return null;
     return switch (await _api.readObject('settings/public')) {

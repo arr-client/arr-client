@@ -1,4 +1,3 @@
-/// What Home reads beyond what the calendar and the queue already do.
 library;
 
 import 'package:core/core.dart';
@@ -9,28 +8,23 @@ import '../calendar/service_answer.dart';
 import '../calendar/service_read_notifier.dart';
 import '../calendar/today.dart';
 
-/// How many days, today included, Home looks ahead for releases.
 const upcomingDays = 30;
 
-/// The releases Home lists as coming up, from [today] on.
 DateRange upcomingRange(DateTime today) =>
     (from: today, to: addDays(today, upcomingDays));
 
-/// The latest imports of every service with a calendar.
 final recentlyAddedProvider =
     NotifierProvider.autoDispose<
       CalendarReadNotifier<ImportedItem>,
       ServiceAnswers<ImportedItem>?
     >(_RecentlyAdded.new);
 
-/// The problems every server reports.
 final healthProvider =
     NotifierProvider.autoDispose<
       ServiceReadNotifier<HealthProvider, HealthIssue>,
       ServiceAnswers<HealthIssue>?
     >(_Health.new);
 
-/// The disk space of every server that reports it.
 final diskSpaceProvider =
     NotifierProvider.autoDispose<
       ServiceReadNotifier<HealthProvider, DiskSpace>,

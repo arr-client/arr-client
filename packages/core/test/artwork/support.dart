@@ -1,4 +1,3 @@
-/// Pictures, servers of them and the cache under test.
 library;
 
 import 'dart:async';
@@ -12,7 +11,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../network/support.dart';
 
-/// Grey PNGs one pixel high and one, two or three wide, to tell them apart.
 final onePixel = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNoAAAAggCBd81'
   'ytgAAAABJRU5ErkJggg==',
@@ -26,10 +24,8 @@ final threePixels = base64Decode(
   'L09IQAAAAAElFTkSuQmCC',
 );
 
-/// Lets images be decoded, and servers on loopback be reached, in tests.
 void setUpImages() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  // The binding answers every request with 400 otherwise.
   setUpAll(() => HttpOverrides.global = null);
   setUp(
     () => PaintingBinding.instance.imageCache
@@ -44,18 +40,15 @@ Future<void> picture(HttpResponse response, Uint8List bytes) {
   return response.close();
 }
 
-/// A server that answers every request with [bytes].
 Future<TestServer> pictureServer(Uint8List bytes) =>
     TestServer.start((_, response) => picture(response, bytes));
 
-/// A directory deleted after the test.
 Directory temporaryDirectory() {
   final directory = Directory.systemTemp.createTempSync('artwork_test_');
   addTearDown(() => directory.delete(recursive: true));
   return directory;
 }
 
-/// A cache in [directory], closed after the test.
 ArtworkCache cacheIn(
   Directory directory, {
   bool Function()? loadRemote,
@@ -79,7 +72,6 @@ MediaImage instanceImage(String path, {Uri? remoteUrl}) => MediaImage(
 MediaImage remoteImage(Uri url) =>
     MediaImage(type: MediaImageType.poster, remoteUrl: url);
 
-/// Loads [provider] as a widget would, and returns the picture's width.
 Future<int> widthOf(ImageProvider<Object>? provider) {
   final width = Completer<int>();
   final stream = provider!.resolve(ImageConfiguration.empty);
@@ -101,7 +93,6 @@ Future<int> widthOf(ImageProvider<Object>? provider) {
 
 final throwsArtworkException = throwsA(isA<ArtworkException>());
 
-/// Every file under [directory], by its path below it.
 Map<String, List<int>> filesIn(Directory directory) => {
   for (final file in directory.listSync(recursive: true).whereType<File>())
     file.path.substring(directory.path.length): file.readAsBytesSync(),

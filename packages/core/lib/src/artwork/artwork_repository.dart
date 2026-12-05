@@ -1,24 +1,17 @@
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
-/// The record of the cached files, a JSON file beside them.
-///
-/// Unlike its base it limits their total size, writes less often, and can be
-/// retired so that nothing writes into a directory that is being deleted.
 final class ArtworkRepository extends JsonCacheInfoRepository {
-  /// Records in [file] files of at most [maximumBytes] together.
   ArtworkRepository(super.file, {required this._maximumBytes})
     : super.withFile();
 
   final int _maximumBytes;
   var _retired = false;
 
-  /// Writes what is pending, and nothing afterwards.
   Future<void> retire() async {
     _retired = true;
     await close();
   }
 
-  /// The least recently used files beyond [capacity] files or the size limit.
   @override
   Future<List<CacheObject>> getObjectsOverCapacity(int capacity) async {
     if (_retired) return [];
@@ -38,9 +31,6 @@ final class ArtworkRepository extends JsonCacheInfoRepository {
   Future<List<CacheObject>> getOldObjects(Duration maxAge) async =>
       _retired ? [] : await super.getOldObjects(maxAge);
 
-  /// The cache manager writes an entry again each time it reads it, to note
-  /// when it was used, and each write is the whole record. So a use soon after
-  /// the last noted one is not written.
   @override
   Future<dynamic> updateOrInsert(CacheObject cacheObject) async {
     if (_retired) return null;

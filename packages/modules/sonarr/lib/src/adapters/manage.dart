@@ -1,9 +1,3 @@
-/// Managing what Sonarr has: monitoring, editing, deleting, commands and
-/// releases. Much of it destroys data.
-///
-/// A write is sent once. A target the server has no such operation for, one of
-/// another instance included, is an [ArgumentError] with nothing sent; it is
-/// never widened, say from a season to its series.
 library;
 
 import 'package:core/core.dart';
@@ -12,19 +6,12 @@ import '../api/sonarr_api.dart';
 import '../models/json_fields.dart';
 import 'monitor_options.dart';
 
-/// The writes of the library, which the library adapter passes on.
-///
-/// A series the server is found not to have leaves the cache. What a write
-/// changes is otherwise left to the next read.
 final class SonarrLibraryWrites {
-  /// Writes with [_api], and removes from [_cache] what is gone.
   SonarrLibraryWrites(this._api, this._cache);
 
   final SonarrApi _api;
   final CacheScope _cache;
 
-  /// A series or one season is written as part of the whole series; an episode
-  /// on its own.
   ServiceResult<void> setMonitored(MediaTarget target, bool monitored) {
     final ref = target.item;
     final number = target.seasonNumber;
@@ -51,8 +38,6 @@ final class SonarrLibraryWrites {
     throw _unsupported(ref);
   }
 
-  /// Has the server monitor what [optionId], one of [sonarrMonitorOptions],
-  /// says.
   ServiceResult<void> applyMonitorOption(ItemRef ref, String optionId) {
     final id = _seriesId(ref);
     if (!sonarrMonitorOptions.any((option) => option.id == optionId)) {
@@ -61,7 +46,6 @@ final class SonarrLibraryWrites {
     return _forgettingGone(ref, _api.seasonPass(id, monitor: optionId));
   }
 
-  /// Fields a series does not have are left out.
   ServiceResult<void> edit(ItemRef ref, ItemEdit changes) {
     final id = _seriesId(ref);
     return _forgettingGone(
@@ -79,11 +63,9 @@ final class SonarrLibraryWrites {
     );
   }
 
-  /// All of [refs] must be series: nothing is sent otherwise.
   ServiceResult<void> bulkEdit(List<ItemRef> refs, BulkEdit changes) =>
       _api.editAllSeries(refs.map(_seriesId).toList(), changes);
 
-  /// Deletes a series, which then leaves the cache.
   ServiceResult<void> delete(
     ItemRef ref, {
     required bool deleteFiles,
@@ -100,16 +82,12 @@ final class SonarrLibraryWrites {
     );
   }
 
-  /// Deletes one episode file.
   ServiceResult<void> deleteFile(MediaFile file) =>
       _api.deleteEpisodeFile(file.id);
 
-  /// Sonarr monitors or unmonitors the episodes of a season that the series is
-  /// written with changed.
   void _setSeason(JsonObject series, int number, bool monitored) {
     final season = asObjects(series['seasons']).firstWhere(
       (season) => season['seasonNumber'] == number,
-      // Nothing is written for a season the series does not have.
       orElse: () => throw const FormatException('No such season'),
     );
     season['monitored'] = monitored;
@@ -126,7 +104,6 @@ final class SonarrLibraryWrites {
     return result;
   }
 
-  /// [write] to [ref], which leaves the cache if it no longer exists.
   ServiceResult<void> _forgettingGone(
     ItemRef ref,
     ServiceResult<void> write,
@@ -139,9 +116,7 @@ final class SonarrLibraryWrites {
   }
 }
 
-/// Searches, and for a series also refreshes and rescans.
 final class SonarrCommandAdapter implements CommandProvider {
-  /// Starts and follows commands with [_api].
   SonarrCommandAdapter(this._api);
 
   final SonarrApi _api;
@@ -158,15 +133,12 @@ final class SonarrCommandAdapter implements CommandProvider {
     };
   }
 
-  /// One command searches for any number of episodes, or for one season, or
-  /// for one series. No targets are [Validation], and nothing is sent.
   @override
   ServiceResult<Command> search(List<MediaTarget> targets) {
     if (!targets.every((target) => supports(CommandAction.search, target))) {
       throw ArgumentError.value(targets, 'targets', 'cannot be searched');
     }
     if (targets.every((target) => target.item.kind == MediaKind.episode)) {
-      // With none, the shared client sends nothing: Validation.
       return _api.shared.startCommand('EpisodeSearch', {
         'episodeIds': [for (final target in targets) target.item.remoteId],
       });
@@ -209,15 +181,11 @@ final class SonarrCommandAdapter implements CommandProvider {
   }
 }
 
-/// Interactive search for an episode or a season.
 final class SonarrReleaseAdapter implements ReleaseProvider {
-  /// Searches and grabs with [_api].
   SonarrReleaseAdapter(this._api);
 
   final SonarrApi _api;
 
-  /// Without an episode, or a series and a season, the server would answer with
-  /// its RSS feeds, and there is no search for a whole series.
   @override
   ServiceResult<List<Release>> releases(MediaTarget target) {
     final ref = target.item;

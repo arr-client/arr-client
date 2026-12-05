@@ -1,5 +1,3 @@
-/// Instance-scoped routes and the shared flows (contracts/navigation.md,
-/// contracts/module-contract.md "Navigation intents").
 library;
 
 import 'package:core/core.dart';
@@ -10,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import 'navigation_test.dart' show open, usePhone;
 import 'support.dart';
 
-/// Opens [location] above what is shown, as a screen or a notification would.
 Future<void> push(WidgetTester tester, TestApp app, String location) async {
   app.services.navigator.router!.push<void>(location).ignore();
   await tester.pumpAndSettle();
@@ -74,7 +71,6 @@ void main() {
 
     await push(tester, app, item(other));
     expect(find.text('Cabin belongs to the profile Away.'), findsOneWidget);
-    // Nothing is switched without being asked.
     expect(await app.activeProfile, isNot(away));
 
     await tester.tap(find.text('Switch to Away'));
@@ -94,7 +90,6 @@ void main() {
     await open(tester, 'Library');
     await push(tester, app, '/instances/$other/history');
 
-    // The new profile has no library.
     await tester.tap(find.text('Switch to Away'));
     await tester.pumpAndSettle();
 
@@ -113,7 +108,6 @@ void main() {
         .context
         .navigator;
 
-    // The edit sheet and the delete dialog lie over the screen that asked.
     for (final (flow, title) in <(Future<void> Function(), String)>[
       (() => navigator.openEdit(ref), 'Edit'),
       (() => navigator.openDelete(ref), 'Delete movie?'),
@@ -170,7 +164,6 @@ void main() {
     await tester.tap(find.text('Subs'));
     await tester.pumpAndSettle();
 
-    // The fake has no screen at `subtitles/browse`, which is said plainly.
     expect(find.text('This page does not exist.'), findsOneWidget);
     await app.stop(tester);
   });
@@ -182,7 +175,6 @@ void main() {
       '/nowhere',
       '/instances/$films',
       '/instances/$films/movies/nothing',
-      // Another module's screen for this instance.
       '/instances/$films/series/items/1',
     ]) {
       GoRouter.of(tester.element(find.byType(Scaffold).first)).go(location);

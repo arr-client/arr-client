@@ -7,8 +7,6 @@ import '../../src/l10n/generated/app_localizations.dart';
 import '../providers.dart';
 import 'destinations.dart';
 
-/// How often a destination was chosen while it already was the current one,
-/// which closes what its list has open beside it.
 final reselectedProvider =
     NotifierProvider.family<Reselected, int, AppDestination>(
       (destination) => Reselected(),
@@ -21,12 +19,9 @@ class Reselected extends Notifier<int> {
   void count() => state++;
 }
 
-/// The frame around the primary destinations: a bottom bar or a rail with those
-/// the active profile offers.
 class AppShell extends ConsumerWidget {
   const AppShell({required this.shell, super.key});
 
-  /// Has one branch for each [AppDestination], in their order.
   final StatefulNavigationShell shell;
 
   @override
@@ -34,7 +29,6 @@ class AppShell extends ConsumerWidget {
     final scope = ref.watch(scopeProvider);
     final offered = Navigation.of(scope).destinations;
     final current = AppDestination.values[shell.currentIndex];
-    // While switching profile it is not yet known what stays.
     final shown = [
       for (final destination in AppDestination.values)
         if (offered.contains(destination) ||
@@ -42,9 +36,6 @@ class AppShell extends ConsumerWidget {
           destination,
     ];
 
-    // The current destination has gone: leave it for Home, but not from under
-    // a page that is open above. Asking for the route rebuilds this when that
-    // page is closed.
     final onTop = ModalRoute.isCurrentOf(context) ?? true;
     if (onTop && !shown.contains(current)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -55,7 +46,6 @@ class AppShell extends ConsumerWidget {
 
     void select(int index) {
       final branch = shown[index].index;
-      // Choosing the current one again goes back to its first page.
       final again = branch == shell.currentIndex;
       if (again) {
         ref.read(reselectedProvider(shown[index]).notifier).count();
@@ -89,7 +79,6 @@ class AppShell extends ConsumerWidget {
       };
 }
 
-/// The name of a primary destination.
 String destinationLabel(AppLocalizations strings, AppDestination destination) =>
     switch (destination) {
       AppDestination.home => strings.navHome,
@@ -99,7 +88,6 @@ String destinationLabel(AppLocalizations strings, AppDestination destination) =>
       AppDestination.more => strings.navMore,
     };
 
-/// The icon of a primary destination that is not the current one.
 IconData destinationIcon(AppDestination destination) => switch (destination) {
   AppDestination.home => Icons.home_outlined,
   AppDestination.library => Icons.video_library_outlined,

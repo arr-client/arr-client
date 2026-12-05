@@ -15,9 +15,7 @@ import 'seerr_source.dart';
 import 'title_controller.dart';
 import 'title_parts.dart';
 
-/// Requesting one variant of a title, with the seasons of a series.
 class RequestScreen extends ConsumerStatefulWidget {
-  /// Creates the screen that requests [wanted].
   const RequestScreen({
     required this.source,
     required this.wanted,
@@ -25,13 +23,10 @@ class RequestScreen extends ConsumerStatefulWidget {
     super.key,
   });
 
-  /// The instance's.
   final SeerrSource source;
 
-  /// The title.
   final DiscoveryRef wanted;
 
-  /// Whether the 4K variant is asked for.
   final bool is4k;
 
   @override
@@ -39,7 +34,6 @@ class RequestScreen extends ConsumerStatefulWidget {
 }
 
 class _RequestScreenState extends ConsumerState<RequestScreen> {
-  // The seasons ticked.
   final _chosen = <int>{};
 
   TitleKey get _key => (widget.source, widget.wanted);
@@ -70,11 +64,9 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
         confirmLabel: strings.sendAgain,
         destructive: false,
       );
-      // An edit of the instance takes the screen from under the dialog.
       if (!confirmed || !mounted) return;
     }
 
-    // Null if another one got in first, which then says how it went.
     final sending = sends.send(
       widget.source,
       title,
@@ -95,17 +87,14 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
       describeFailure: (message) => switch (failure) {
         OutcomeUnknown() => strings.requestOutcomeUnknown(title.title),
         Conflict() => strings.requestExists(title.title),
-        // The server's own words say why, such as a used up quota.
         Validation(:final messages) => switch (serverText(messages.join(' '))) {
           final reason? => strings.requestRefused(title.title, reason),
           null => strings.requestNotSent(title.title, message),
         },
         _ => strings.requestNotSent(title.title, message),
       },
-      // What the screens show is read again whatever the answer.
       onRefresh: () {},
     );
-    // Back to where the request shows with its status.
     if (result is Ok && mounted && (route?.isCurrent ?? false)) {
       await Navigator.maybePop(context);
     }
@@ -151,7 +140,6 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
     final offered = user != null && block == null;
     final mark = ref.watch(requestSendsProvider)[_sendKey];
 
-    // Read only for a series that is on offer.
     final seasons = offered && isSeries
         ? ref.watch(seasonsProvider(_seasonsKey))
         : null;
@@ -163,7 +151,6 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
       for (final season in choices?.seasons ?? const <SeasonChoice>[])
         if (season.isOpen) season.number,
     ];
-    // A season that is no longer open is not sent.
     final selected = choices?.mayChoose ?? true
         ? [
             for (final number in open)
@@ -220,7 +207,6 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
               const SizedBox(height: 16),
               Semantics(liveRegion: true, child: Text(strings.sendUnknown)),
             ],
-            // Nothing to send where no season is left.
             if (choices == null || open.isNotEmpty) ...[
               const SizedBox(height: 24),
               FilledButton(
@@ -289,7 +275,6 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
           ),
         ];
       case Ok(value: SeasonChoices(seasons: final all, :final mayChoose)):
-        // What choosing all seasons chooses.
         final together = [
           for (final season in all)
             if (season.isOpen && season.inAll) season.number,

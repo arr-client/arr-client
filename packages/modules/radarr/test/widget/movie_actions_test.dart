@@ -1,7 +1,3 @@
-// What the user can do on the movie screen (spec story 5), over the module's
-// own adapters and a Radarr that answers by method. The allow-list refuses any
-// write Radarr is not meant to get.
-
 import 'dart:async';
 
 import 'package:core/core.dart';
@@ -16,13 +12,10 @@ import '../contract/manage_support.dart';
 
 const _path = '/media/movies/voyage/voyage.mkv';
 
-/// The library's reads, and writes by method and path as given in [routes]. A
-/// request in [held] is answered once its completer is.
 class _Radarr extends FakeRadarr {
   final routes = <String, Result<ServiceResponse, HttpError>>{};
   final held = <String, Completer<void>>{};
 
-  /// Answers that are given once, and then the route's or the recorded ones.
   final once = <String, Result<ServiceResponse, HttpError>>{};
 
   @override
@@ -49,13 +42,10 @@ class _Radarr extends FakeRadarr {
       requests.where((request) => asked(request) == key).length;
 }
 
-/// Notes the flows asked for; each stays open until [closed] completes.
 class _Navigator extends Fake implements AppNavigator {
   final opened = <(String, Object)>[];
-  // Made when first used, so that it completes in the test's own zone.
   late final closed = Completer<void>();
 
-  /// What the delete flow answers once it is closed.
   var deleted = false;
 
   Future<void> _open(String flow, Object of) {
@@ -76,7 +66,6 @@ class _Navigator extends Fake implements AppNavigator {
   }
 }
 
-/// Tells the screen messages that the user has gone to another screen.
 class _Leaving extends NavigatorObserver {
   final changes = ValueNotifier<int>(0);
 
@@ -174,7 +163,6 @@ void main() {
             ...uiLocalizationsDelegates,
           ],
           navigatorObservers: [leaving],
-          // As the app clears what a screen said when it is left.
           builder: (context, child) => ScreenMessages(
             changes: leaving.changes,
             screen: () => leaving.changes.value,
@@ -184,7 +172,6 @@ void main() {
               child: child!,
             ),
           ),
-          // Above a first page, as in the app, so that it can be left.
           initialRoute: pushed ? '/movie' : '/',
           routes: {
             '/': (context) => pushed
@@ -204,7 +191,6 @@ void main() {
     await pump(tester, pushed: pushed);
   }
 
-  // Progress indicators never settle.
   Future<void> step(
     WidgetTester tester, [
     Duration duration = const Duration(milliseconds: 500),
@@ -276,8 +262,6 @@ void main() {
       expect(server.writes, ['PUT movie/1']);
     });
 
-    // The server's own words, as the core client classifies its answers: 400 and
-    // 422 carry the messages, 403 and 5xx have their own text.
     for (final (name, failure, status, text) in [
       (
         'a 422 with several messages',
@@ -309,7 +293,6 @@ void main() {
     testWidgets('writes onto the movie as the server has it now, not as the '
         'screen showed it', (tester) async {
       await open(tester);
-      // Changed elsewhere after the screen was read.
       final now = {
         ..._movie(),
         'tags': [1, 2],
@@ -343,14 +326,10 @@ void main() {
         find.text('This item no longer exists on the server.'),
         findsWidgets,
       );
-      // Nothing was written over the missing movie.
       expect(server.writes, isEmpty);
       expect(find.byType(SwitchListTile), findsNothing);
     });
 
-    // The read the screen makes after the write would forget the movie too, so
-    // it is answered as if the movie were back: only the write's own answer can
-    // then have removed it.
     testWidgets('forgets a movie deleted elsewhere when the write finds it '
         'gone', (tester) async {
       await open(tester);
@@ -378,7 +357,6 @@ void main() {
 
       expect(find.textContaining('may or may not'), findsOneWidget);
       expect(server.writes, ['PUT movie/1']);
-      // One read to build the write, and one for the real state.
       expect(server.count('GET movie/1'), reads + 2);
       expect(toggle(tester).value, isTrue);
     });
@@ -391,7 +369,6 @@ void main() {
       await tester.tap(find.byType(SwitchListTile));
       await step(tester);
 
-      // The write succeeds; the read after it does not.
       server.routes['GET movie/1'] = failedAnswer(const Unreachable());
       answered.complete();
       await tester.pumpAndSettle();
@@ -400,7 +377,6 @@ void main() {
       expect(toggle(tester).value, isFalse);
       expect(toggle(tester).onChanged, isNull);
 
-      // A later read has the last word.
       server.routes.remove('GET movie/1');
       await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
@@ -653,9 +629,6 @@ void main() {
     expect(server.count('GET movie/1'), reads);
   });
 
-  // The user may leave while the server is still answering (#224). A 404 then
-  // is about the screen they left, so it is not said on the one they are on;
-  // any other failure still is.
   group('an answer that arrives after the screen was left', () {
     Future<void> leave(WidgetTester tester) async {
       tester.state<NavigatorState>(find.byType(Navigator)).pop();
@@ -804,7 +777,6 @@ void main() {
       server.answers['api/v3/moviefile'] = jsonAnswer([
         {..._file(), 'id': 99, 'path': '/media/movies/voyage/better.mkv'},
       ]);
-      // The screen behind the dialog is read again.
       final refresh = tester.widget<RefreshIndicator>(
         find.byType(RefreshIndicator, skipOffstage: false),
       );
@@ -896,7 +868,6 @@ void main() {
 
       await show('Delete file');
       await meetsGuidelines();
-      // The message of the search would cover the button.
       ScaffoldMessenger.of(tester.element(find.byType(ListView)))
           .removeCurrentSnackBar();
       await tester.pumpAndSettle();

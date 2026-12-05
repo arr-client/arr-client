@@ -1,9 +1,3 @@
-/// A pin beside the system's own validation (FR-005, research R4).
-///
-/// A test cannot have a certificate that a public authority signed, so the test
-/// authority is added to the default context, which is the one the client uses
-/// for the system's roots. That holds for the whole isolate, which is why these
-/// tests have a file of their own.
 library;
 
 import 'dart:convert';
@@ -15,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'certificates.dart';
 import 'support.dart';
 
-/// An accepted certificate that none of these servers presents.
 final _pin = TestCertificate.selfSigned.sha256;
 
 Future<TlsServer> _serving(TestCertificate certificate) =>
@@ -50,7 +43,6 @@ Future<void> _refused(
   expect(server.bytes, isEmpty);
 }
 
-/// [server] by name, which only some certificates are for.
 Uri _byName(TlsServer server) => Uri.parse('https://localhost:${server.port}');
 
 void main() {

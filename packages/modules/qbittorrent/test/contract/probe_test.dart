@@ -1,6 +1,3 @@
-// The qBittorrent descriptor and probe against recorded answers (FR-007, spec
-// stories 1 and 7).
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qbittorrent/qbittorrent_module.dart';
@@ -12,11 +9,9 @@ Future<Result<ProbeResult, ServiceFailure>> _probe(
   AuthKind authKind = AuthKind.userPassword,
 }) => QbittorrentModule().probe(context(http, authKind: authKind));
 
-/// Probes a server whose version reads as [appVersion].
 Future<Result<ProbeResult, ServiceFailure>> _probeVersion(String appVersion) =>
     _probe(FakeHttp.server('5.3.1', appVersion: appVersion));
 
-/// Why a probe of a server that always gives [answer] fails.
 Future<ServiceFailure> _failure(
   Answer answer, {
   AuthKind authKind = AuthKind.userPassword,
@@ -50,8 +45,6 @@ void main() {
       expect(module.sessionHandler, isNotNull);
     });
 
-    // Spec, Edge Cases: with a key, basic authentication needs the same header;
-    // with a login, 5.2 and later reads that header as its own.
     for (final authKind in [AuthKind.apiKey, AuthKind.userPassword]) {
       test('warns about basic authentication with ${authKind.name}', () {
         expect(
@@ -70,7 +63,6 @@ void main() {
         final result = valueOf(await _probe(FakeHttp.server(version)));
 
         expect(result.product, 'qBittorrent');
-        // Recorded as "v$version".
         expect(result.version, version);
         expect(result.newerThanTested, isFalse);
         expect(result.session, isNull);
@@ -98,7 +90,6 @@ void main() {
   });
 
   group('version', () {
-    // 4.4.3.1 is a real release with four numbers.
     for (final version in [
       '4.4.0',
       '4.4.3.1',
@@ -134,7 +125,6 @@ void main() {
       });
     }
 
-    // 10.0.0 sorts before 5 as text.
     for (final version in ['5.4.0', '6.0.0', '10.0.0']) {
       test('accepts $version with the newer-than-tested notice', () async {
         final result = valueOf(await _probeVersion('v$version'));
@@ -174,8 +164,6 @@ void main() {
   });
 
   group('authentication', () {
-    // The key is wrong or was replaced: 403, which the core client calls
-    // Forbidden. Recorded from 5.3.1.
     test('reports a rejected API key', () async {
       final http = FakeHttp.always(
         error(
@@ -191,8 +179,6 @@ void main() {
       expect(http.requests, hasLength(1));
     });
 
-    // With a login, a 403 on a read that is still there after the session was
-    // renewed is not about the password.
     test('keeps a refusal of a signed-in account', () async {
       final failure = await _failure(
         error(const Forbidden(), status: 403, body: 'Forbidden'),
@@ -201,8 +187,6 @@ void main() {
       expect(failure, isA<Forbidden>());
     });
 
-    // What a session reports when the login was rejected, or when the instance
-    // is already latched.
     test('passes on a rejected login', () async {
       final http = FakeHttp.always(error(const AuthFailed()));
 
@@ -213,8 +197,6 @@ void main() {
     });
   });
 
-  // A bare 401 is a rejected host name, or basic authentication that 5.2 and
-  // later took for its own. The recording is the same on all versions.
   group('401', () {
     for (final version in versions) {
       for (final authKind in [AuthKind.apiKey, AuthKind.userPassword]) {

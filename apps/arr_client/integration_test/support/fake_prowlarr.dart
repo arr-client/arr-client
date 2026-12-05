@@ -1,13 +1,9 @@
-/// A Prowlarr 3.1 with three indexers, in the shapes of the module's recorded
-/// fixtures. It searches what it has, narrowed as it is asked to, and answers a
-/// grab by the release it names.
 library;
 
 import 'dart:convert';
 
 import 'fake_server.dart';
 
-/// One indexer, and what Prowlarr reports of its failures.
 class FakeIndexer {
   FakeIndexer(
     this.id,
@@ -23,13 +19,10 @@ class FakeIndexer {
   final String protocol;
   final bool enabled;
 
-  /// Set only for an indexer that failed, as Prowlarr has a status for no
-  /// other.
   DateTime? disabledTill;
   DateTime? mostRecentFailure;
 }
 
-/// One result of a search.
 class FakeRelease {
   const FakeRelease({
     required this.guid,
@@ -50,18 +43,14 @@ class FakeRelease {
   final double ageHours;
   final List<int> categories;
 
-  /// Null for Usenet, which has no peers.
   final int? seeders;
   final int? leechers;
 
-  /// What a grab of it is answered with.
   final int grabStatus;
 }
 
-/// A search asked for: the whole of its query.
 typedef FakeSearch = Map<String, List<String>>;
 
-/// A request that is not a read: what it was, and its body.
 typedef FakeProwlarrWrite = ({String method, String path, String body});
 
 class FakeProwlarr {
@@ -73,17 +62,13 @@ class FakeProwlarr {
 
   static const version = '3.1.0.5799';
 
-  /// What a refused grab is answered with: words that quote an address with a
-  /// key, as the server's can, and that the app must not show.
   static const refusalMessage = 'failed at http://indexer.invalid/?apikey=k3y';
 
   final String apiKey;
   final List<FakeIndexer> indexers;
 
-  /// In the order the server ranks them.
   final List<FakeRelease> releases;
 
-  /// The categories of `indexer/categories`: a parent and its child.
   static const categories = {
     2000: 'Movies',
     2040: 'Movies/HD',
@@ -91,13 +76,10 @@ class FakeProwlarr {
     5040: 'TV/HD',
   };
 
-  /// Every search asked for, oldest first.
   final searches = <FakeSearch>[];
 
-  /// Every request that is not a read, oldest first.
   final writes = <FakeProwlarrWrite>[];
 
-  /// How many times the indexers, and their status, were read.
   var indexerReads = 0;
   var statusReads = 0;
 

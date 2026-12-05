@@ -1,4 +1,3 @@
-/// Keeps the app out of sight and reach while it is locked.
 library;
 
 import 'dart:async';
@@ -9,15 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import 'app_lock_controller.dart';
 import 'lock_screen.dart';
 
-/// Shows [child], which holds the app's navigator and with it every screen,
-/// dialog and sheet, only while [lock] allows it.
-///
-/// [child] is not built before the first unlock. When locked again it is kept,
-/// so that nothing under way is lost, but it is not painted, cannot be touched
-/// or focused, is left out of the semantics, and back does not reach it.
-///
-/// It must be above the navigator: its back handling has to be registered
-/// before the router's.
 class LockGate extends StatefulWidget {
   const LockGate({required this.lock, required this.child, super.key});
 
@@ -29,7 +19,6 @@ class LockGate extends StatefulWidget {
 }
 
 class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
-  /// Whether [LockGate.child] was ever shown.
   var _shown = false;
 
   @override
@@ -54,13 +43,9 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
     switch (state) {
       case AppLifecycleState.hidden || AppLifecycleState.paused:
         widget.lock.leftScreen();
-        // An app off screen is owed no frames, but this one takes the app out
-        // of what is drawn, touched and read out.
         if (widget.lock.obscured) WidgetsBinding.instance.scheduleForcedFrame();
       case AppLifecycleState.resumed:
         unawaited(_returned());
-      // On screen without the focus, as under the notification shade or the
-      // system's authentication dialog: not away.
       case AppLifecycleState.inactive || AppLifecycleState.detached:
         break;
     }
@@ -76,7 +61,6 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
     _afterFrame();
   }
 
-  /// Once what is allowed now is drawn: uncovers, and asks if it is time.
   void _afterFrame() {
     final binding = WidgetsBinding.instance;
     binding.addPostFrameCallback((_) {
@@ -86,7 +70,6 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
       if (widget.lock.takePrompt()) {
         unawaited(widget.lock.authenticate(lockPrompt(context)));
       }
-      // One frame more, so that the first has reached the screen.
       binding.addPostFrameCallback((_) {
         if (mounted) unawaited(widget.lock.uncover());
       });
@@ -94,8 +77,6 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
     });
     binding.ensureVisualUpdate();
   }
-
-  // Back must not reach what is hidden. Leaving keeps the app as it is.
 
   @override
   Future<bool> didPopRoute() async {
@@ -116,9 +97,6 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
     RouteInformation routeInformation,
   ) async => widget.lock.obscured;
 
-  /// A route that follows predictive back gestures takes one even if
-  /// [handleStartBackGesture] has, and would be popped behind the lock. While
-  /// [obscured], no route follows them.
   ThemeData _theme(BuildContext context, {required bool obscured}) {
     final theme = Theme.of(context);
     return obscured

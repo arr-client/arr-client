@@ -1,12 +1,8 @@
-// Server options and the credits of a movie against recorded answers.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'library_support.dart';
 
-// What sanitizing took the shape from: Radarr 7.0 gives a credit's picture as
-// a proxy address that no listed read serves, with the public one beside it.
 const _proxied =
     '/MediaCoverProxy/5d4f05b25774fadd80cf14d0282204d769bd7e86/headshot.jpg';
 const _public = 'https://image.tmdb.org/t/p/original/headshot.jpg';
@@ -70,7 +66,6 @@ void main() {
             (wire['id'], wire['label'], null),
         ]),
       );
-      // Radarr has no metadata profiles.
       expect(
         options.where((o) => o.kind == ServerOptionKind.metadataProfile),
         isEmpty,
@@ -130,7 +125,6 @@ void main() {
         if (entry['type'] == 'cast') {
           expect(credit.type, CreditType.cast);
           expect(credit.character, entry['character']);
-          // Radarr gives a cast member no job, and the module makes up none.
           expect(credit.role, isNull);
         } else {
           expect(credit.type, CreditType.crew);

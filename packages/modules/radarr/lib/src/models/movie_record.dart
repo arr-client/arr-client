@@ -4,8 +4,6 @@ import 'image_record.dart';
 import 'json_fields.dart';
 import 'media_file_record.dart';
 
-/// The state of the movie in [record]. What the queue does to it is not part
-/// of the record.
 ItemState movieState(JsonObject record, {required QueueEffect queue}) {
   final hasFile = record['hasFile'] == true;
   return ItemState.resolve(
@@ -14,12 +12,10 @@ ItemState movieState(JsonObject record, {required QueueEffect queue}) {
     allWantedPresent: hasFile,
     anyPresent: hasFile,
     monitored: record['monitored'] == true,
-    // The server counts its availability delay in, so the dates are not used.
     released: record['isAvailable'] != false,
   );
 }
 
-/// A record of `GET movie`.
 Movie readMovie(
   JsonObject record, {
   required String instanceId,
@@ -71,8 +67,6 @@ Movie readMovie(
   );
 }
 
-/// A result of `GET movie/lookup`. The record is kept as received, to be
-/// posted back to the instance that gave it.
 AddCandidate readCandidate(JsonObject record, {required String instanceId}) =>
     AddCandidate(
       kind: MediaKind.movie,
@@ -91,16 +85,13 @@ AddCandidate readCandidate(JsonObject record, {required String instanceId}) =>
       sourceByInstance: {instanceId: record},
     );
 
-/// The id of the movie in the library. A lookup result outside it has none.
 int? libraryId(JsonObject record) => _positive(record['id']);
 
-/// Radarr writes zero for a number it does not know.
 int? _positive(Object? value) => value is int && value > 0 ? value : null;
 
 DateTime? _date(JsonObject record, String field) =>
     DateTime.tryParse(optionalText(record, field) ?? '')?.toUtc();
 
-/// `ratings` holds one object for each source.
 List<Rating> _ratings(Object? json) => [
   if (json is JsonObject)
     for (final MapEntry(key: source, value: rating) in json.entries)

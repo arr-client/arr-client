@@ -1,5 +1,3 @@
-/// Sign-in, sessions and the authFailed latch (data-model.md Instance,
-/// module-contract.md).
 library;
 
 import 'dart:async';
@@ -18,12 +16,9 @@ const _user = 'zq-user-111';
 const _password = 'zq-pass-222';
 const _entered = Credential(username: _user, password: _password);
 
-/// Refuses an account as qBittorrent 4.4 does, with a 200.
 class _Handler implements SessionHandler {
-  /// Runs after the answer to the login has arrived.
   Future<void> Function()? answered;
 
-  /// What the login was given.
   final given = <Credential>[];
 
   @override
@@ -47,7 +42,6 @@ class _Handler implements SessionHandler {
     return switch (result) {
       Err(:final error) => Err(error.failure),
       Ok(:final value) when value.text == 'Fails.' => const Err(AuthFailed()),
-      // An acceptance without a session.
       Ok(:final value) when value.text == 'Ok.' => const Ok(''),
       Ok(:final value) => Ok(
         value.headers['set-cookie']!.single.split(';').first,
@@ -59,7 +53,6 @@ class _Handler implements SessionHandler {
   bool isSessionExpired(ServiceResponse response) => response.statusCode == 403;
 }
 
-/// A server with one account, whose sessions the test can end.
 class _Service {
   late final TestServer server;
 
@@ -67,16 +60,12 @@ class _Service {
   final sessions = <String>{};
   var _issued = 0;
 
-  /// Marks this server's sessions apart from another's.
   String name = 'zq-session';
 
-  /// Paths answered with this status whatever the session.
   final fixed = <String, int>{};
 
-  /// Answers logins in place of the account.
   Future<void> Function(HttpResponse response)? answerLogin;
 
-  /// Runs before a request is answered.
   Future<void> Function(Received received)? before;
 
   List<Received> get logins => [
@@ -84,7 +73,6 @@ class _Service {
       if (received.target.endsWith('auth/login')) received,
   ];
 
-  /// What arrived apart from logins.
   List<String> get calls => [
     for (final received in server.requests)
       if (!received.target.endsWith('auth/login'))
@@ -142,11 +130,9 @@ class _Module implements ServiceModule {
 class _Secrets implements SecretStore {
   final values = <String, String>{};
 
-  /// Each runs before its operation; may throw to make it fail.
   FutureOr<void> Function()? beforeRead;
   FutureOr<void> Function()? beforeWrite;
 
-  /// Runs once the value of a write is stored, before the write returns.
   FutureOr<void> Function()? afterWrite;
 
   @override
@@ -287,7 +273,6 @@ void main() {
 
     test('is not repeated while the session holds', () async {
       expectOk(await session().send(_read()));
-      // Another object, as after a restart.
       expectOk(await session().send(_read()));
 
       expect(service.logins, hasLength(1));
@@ -434,7 +419,6 @@ void main() {
     test('does not latch, and is not repeated for the request', () async {
       service.fixed['auth/login'] = 502;
 
-      // The request itself was not sent, so its outcome is not unknown.
       expectFailure<Unreachable>(await session().send(_write()));
 
       expect(await latched(), isFalse);
@@ -453,7 +437,6 @@ void main() {
     const interval = InstanceSession.reloginInterval;
     const second = Duration(seconds: 1);
 
-    // What a request reports, and what a login asked for does.
     for (final (name, answer, reported, asked)
         in <(String, Future<void> Function(HttpResponse), Matcher, Matcher)>[
           (
@@ -534,7 +517,6 @@ void main() {
 
     late InstanceSession client;
 
-    /// One request has failed to sign in, and the server has recovered.
     Future<void> failOnce() async {
       service.fixed['auth/login'] = 500;
       client = session();
@@ -644,7 +626,6 @@ void main() {
       expectOk(await client.send(_read()));
       service.sessions.clear();
       service.fixed['auth/login'] = 502;
-      // The read cannot renew, the write discards the session.
       expectFailure<Unreachable>(await client.send(_read()));
       expectFailure<Forbidden>(await client.send(_write()));
 
@@ -685,7 +666,6 @@ void main() {
     });
 
     test('with an unknown host', () async {
-      // Too long a label to be asked of any name server.
       await triedTwice<DnsFailure>(Uri.parse('http://${'a' * 64}.invalid'));
     });
 
@@ -734,7 +714,6 @@ void main() {
       expect(service.logins, isEmpty);
       expect(await storedCookie(), isNull);
 
-      // The next one signs in first.
       expectOk(await client.send(_write()));
       expect(service.logins, hasLength(1));
       expect(service.calls, hasLength(2));
@@ -773,7 +752,6 @@ void main() {
         await refused('admin');
       }
 
-      // The first request's, and one to find that signing in does not help.
       expect(service.logins, hasLength(2));
       expect(await latched(), isFalse);
     });
@@ -788,13 +766,11 @@ void main() {
     });
 
     test('is tried rarely however long paths take turns', () async {
-      // Half an hour of polling.
       for (var i = 0; i < 360; i++) {
         await refused(i.isEven ? 'admin' : 'users');
         wait(const Duration(seconds: 5));
       }
 
-      // The first, then one for each path in each ten minutes.
       expect(service.logins, hasLength(7));
     });
 
@@ -808,7 +784,6 @@ void main() {
     });
 
     test('signs in once an interval while many paths are tried', () async {
-      // Ten minutes, a path not seen before every five seconds.
       for (var i = 0; i < 120; i++) {
         service.fixed['movie/$i'] = 403;
         await refused('movie/$i');
@@ -876,7 +851,6 @@ void main() {
 
     test('does not delay using a session another has just got', () async {
       await refused('admin');
-      // While the request is on its way, as the other isolate would.
       service.before = (_) async {
         service.before = null;
         service.sessions.clear();
@@ -890,7 +864,6 @@ void main() {
     test('does not delay signing in without a session', () async {
       await refused('admin');
       service.fixed['torrents'] = 403;
-      // A refused write discards the session.
       expectFailure<Forbidden>(await client.send(_write()));
       service.fixed.remove('torrents');
 
@@ -1052,7 +1025,6 @@ void main() {
     setUp(() async {
       _expectSignedIn(await session().login());
       read = (await profiles.credential(instance.id))!;
-      // Renewed after the form read the credential.
       _expectSignedIn(await session().login());
     });
 
@@ -1105,9 +1077,7 @@ void main() {
       final directory = await Directory.systemTemp.createTemp('session');
       addTearDown(() => directory.delete(recursive: true));
       final file = File('${directory.path}/app.sqlite');
-      // Two on purpose.
       driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
-      // Each on a thread of its own, so that one can wait for the other.
       front = AppDatabase(NativeDatabase.createInBackground(file));
       profiles = open(front);
       instance = await add(profiles);
@@ -1168,7 +1138,6 @@ void main() {
     test('waits for an edit, and does not read in the middle of it', () async {
       final written = Completer<void>();
       final finish = Completer<void>();
-      // The new password is stored, the new address is not yet committed.
       secrets.afterWrite = () {
         secrets.afterWrite = null;
         written.complete();

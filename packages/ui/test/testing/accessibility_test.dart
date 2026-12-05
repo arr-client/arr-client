@@ -1,6 +1,3 @@
-// The accessibility checks catch what they are for, including the cases a
-// looser check would let through.
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
@@ -11,11 +8,9 @@ import '../widgets/app.dart';
 Future<void> _pump(WidgetTester tester, Widget body) =>
     tester.pumpWidget(testApp(body));
 
-/// A label and a target are there, but the icon's colour is alone.
 void _expectAlone(WidgetTester tester) =>
     expect(() => expectColourNotAlone(tester), throwsA(isA<TestFailure>()));
 
-/// Runs [check], which must fail the way a test does.
 Future<void> _fails(Future<void> Function() check) async {
   var failed = false;
   try {
@@ -183,7 +178,6 @@ void main() {
     Widget list() => ListView(
       children: [
         const Text('Header'),
-        // Not at the edge of the list, where the guideline looks away.
         Padding(
           padding: const EdgeInsets.all(16),
           child: Semantics(
@@ -210,7 +204,6 @@ void main() {
       await _fails(() => expectAccessible(tester));
       await tester.drag(find.byType(ListView), const Offset(0, -3000));
       await tester.pumpAndSettle();
-      // At the bottom it cannot be seen, and the one check passes.
       await expectAccessible(tester);
       await tester.drag(find.byType(ListView), const Offset(0, 3000));
       await tester.pumpAndSettle();
@@ -285,7 +278,6 @@ void main() {
       useScreenSize(tester, narrowWidth);
       await _pump(tester, ListView(children: [row(20)]));
 
-      // Flutter's own guideline lets it pass.
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await _fails(() => expectAccessibleThroughout(tester));
       semantics.dispose();
@@ -366,7 +358,6 @@ void main() {
         body: Builder(
           builder: (context) => Text(
             'Dark on dark',
-            // Readable on the light theme only.
             style: TextStyle(
               color: Theme.of(context).brightness == Brightness.dark
                   ? const Color(0xFF222222)
@@ -423,8 +414,6 @@ void main() {
   group('text contrast', () {
     const grey = Color(0xFFBBBBBB);
 
-    /// A row of a title and a line under it that merge into one label, as a
-    /// list tile's do; Flutter's guideline measures neither text of it.
     Widget row(Color colour) => Semantics(
       container: true,
       child: MergeSemantics(
@@ -459,7 +448,6 @@ void main() {
 
     testWidgets('large text may be lighter than normal text', (tester) async {
       final semantics = tester.ensureSemantics();
-      // About 3.4 to 1 on white.
       const mid = Color(0xFF858585);
       await _pump(
         tester,

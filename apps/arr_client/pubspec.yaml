@@ -2,7 +2,6 @@ name: arr_client
 description: Mobile companion app for self-hosted media services.
 publish_to: none
 resolution: workspace
-# For local builds only: a release takes its version from the git tag (release.yml).
 version: 0.0.0+1
 
 environment:
@@ -11,49 +10,26 @@ environment:
 dependencies:
   bazarr:
     path: ../../packages/modules/bazarr
-  # Tells which network the device is on (Wi-Fi, mobile data, VPN), which the
-  # local network permission and connection state depend on. BSD-3-Clause; on
-  # Android it adds only AndroidX core and ACCESS_NETWORK_STATE.
   connectivity_plus: ^7.3.2
   core:
     path: ../../packages/core
-  # Opens the file of core's database, in an isolate of its own. MIT.
   drift: ^2.35.4
-  # Reads the Android dynamic colour palette. Apache-2.0.
   dynamic_color: ^2.1.0
-  # The system's document picker, to import a certificate authority. BSD-3-Clause;
-  # its Android side declares only AndroidX annotations, and asks no permission.
   file_selector: ^1.0.4
   flutter:
     sdk: flutter
-  # Local notifications, their permission and taps (research R12). BSD-3-Clause; on
-  # Android it adds AndroidX core and media and Gson, and needs core library desugaring.
-  # No push service.
   flutter_local_notifications: ^23.0.4
-  # Translations of the Flutter widgets; imported by the generated localizations.
   flutter_localizations:
     sdk: flutter
-  # Dependency injection and screen state (docs/standards/patterns.md). MIT.
   flutter_riverpod: ^3.5.0
-  # Implements core's SecretStore: values encrypted with a key that the Android
-  # Keystore protects. BSD-3-Clause; its Android side declares Google Tink
-  # (Apache-2.0), not Play services.
   flutter_secure_storage: ^11.2.0
-  # Routing, with the instance-scoped routes of contracts/navigation.md.
-  # BSD-3-Clause.
   go_router: ^18.1.4
-  # Imported by the generated localizations.
   intl: ^0.20.2
   lidarr:
     path: ../../packages/modules/lidarr
-  # Asks for biometrics or the device's screen lock, for app lock. Both
-  # BSD-3-Clause; on Android they add AndroidX biometric and the USE_BIOMETRIC
-  # permission, no Play services. The second only words the system's dialog.
   local_auth: ^3.0.2
   local_auth_android: ^2.3.1
-  # Material widgets. package:flutter/material.dart is deprecated.
   material_ui: ^1.11.1
-  # Where the database and the artwork cache live. BSD-3-Clause.
   path_provider: ^2.1.6
   platform_local_network:
     path: ../../packages/platform_local_network
@@ -71,29 +47,18 @@ dependencies:
     path: ../../packages/modules/sonarr
   ui:
     path: ../../packages/ui
-  # Opens a server's help page for a health problem in the browser. BSD-3-Clause;
-  # on Android it adds only AndroidX libraries, no permission and no exported
-  # component.
   url_launcher: ^6.3.3
-  # Runs the background check with Android's WorkManager (research R12). MIT; on Android it
-  # adds AndroidX Work, Room and SQLite (the system's), no Play services. The foreground
-  # service it declares is left out in AndroidManifest.xml.
   workmanager: ^0.10.10
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  # Runs the tests of integration_test/ on a device or emulator. Part of the
-  # Flutter SDK (BSD-3-Clause); release builds leave its Android plugin out.
   integration_test:
     sdk: flutter
-  # To stand a fake in for local_auth in tests. BSD-3-Clause.
   local_auth_platform_interface: ^1.1.0
-  # To stand a fake in for url_launcher in tests. Both BSD-3-Clause.
   plugin_platform_interface: ^2.1.8
   url_launcher_platform_interface: ^2.3.2
 
 flutter:
-  # `flutter pub get` runs gen-l10n with l10n.yaml.
   generate: true
   uses-material-design: true

@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../src/l10n/generated/app_localizations.dart';
 
-/// The choices of a removal, each saying what it leads to as it now stands.
 class RemoveChoices extends StatefulWidget {
   const RemoveChoices({
     required this.initial,
@@ -17,10 +16,8 @@ class RemoveChoices extends StatefulWidget {
 
   final ValueChanged<RemoveOptions> onChanged;
 
-  /// Whether any entry has something in a download client.
   final bool hasDownload;
 
-  /// Whether any entry is a release still held back.
   final bool hasWaiting;
 
   @override
@@ -85,7 +82,6 @@ class _RemoveChoicesState extends State<RemoveChoices> {
               : strings.queueBlocklistWaitingOn,
           set: (value) => _blocklist = value,
         ),
-        // The server makes no choice about this for a release it never grabbed.
         if (_blocklist && widget.hasDownload) ...[
           choice(
             value: _search,

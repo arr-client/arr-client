@@ -1,7 +1,3 @@
-// Automatic search, refresh and rescan of movies (story 5, scenario 2). Some of
-// these commands act on the whole library when no movie is named, so every one
-// must name its movies.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:radarr/radarr_module.dart';
@@ -9,7 +5,6 @@ import 'package:radarr/radarr_module.dart';
 import 'library_support.dart';
 import 'manage_support.dart';
 
-/// Each command of one movie: what starts it, what is posted and the recording.
 final _commands =
     <
       String,
@@ -42,7 +37,6 @@ final _commands =
       ),
     };
 
-/// A Radarr that accepts a command and answers with the recording [name].
 ManageHarness _accepting(String name) {
   final harness = ManageHarness();
   harness.radarr.routes['POST command'] = replyJson(
@@ -143,7 +137,6 @@ void main() {
         });
       }
 
-      // The server accepted it, so the command may well be running.
       test('cannot tell the outcome of an answer it cannot read', () async {
         final harness = ManageHarness();
         harness.radarr.routes['POST command'] = reply('{}', status: 201);
@@ -180,7 +173,6 @@ void main() {
     expect(harness.sent, isEmpty);
   });
 
-  // Leaving it out would search less than was asked.
   for (final MapEntry(key: name, value: target) in foreignTargets.entries) {
     test('searches for none of a list with $name', () async {
       final harness = _accepting('manage_command_search');

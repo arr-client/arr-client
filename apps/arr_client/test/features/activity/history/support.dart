@@ -1,4 +1,3 @@
-/// Services with a history and a blocklist that the test answers for.
 library;
 
 import 'dart:async';
@@ -10,37 +9,25 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/support.dart';
 import '../queue/support.dart';
 
-/// A history and a blocklist that answer by page and record what they were
-/// asked.
 class FakeActivity implements HistoryProvider {
-  /// The events of each page, from 1.
   var pages = <List<HistoryEvent>>[[]];
 
-  /// The blocked releases of each page, from 1.
   var blocked = <List<BlocklistEntry>>[[]];
 
-  /// Fails every read while set.
   ServiceFailure? failure;
 
-  /// Holds back every read while set.
   Completer<void>? readGate;
 
-  /// Holds back every change while set.
   Completer<void>? writeGate;
 
-  /// What every change answers.
   Result<void, ServiceFailure> answer = const Ok(null);
 
-  /// The pages of the history that were asked for.
   final reads = <int>[];
 
-  /// Whether each read of the history asked for the episodes.
   final askedWithEpisodes = <bool>[];
 
-  /// The pages of the blocklist that were asked for.
   final blocklistReads = <int>[];
 
-  /// What was sent, in order.
   final writes = <String>[];
 
   @override
@@ -71,7 +58,6 @@ class FakeActivity implements HistoryProvider {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 
   ServiceResult<ResultPage<T>> _page<T>(List<List<T>> pages, int page) async {
-    // As things were when asked.
     final failure = this.failure;
     await readGate?.future;
     if (failure != null) return Err(failure);
@@ -91,12 +77,10 @@ class FakeActivity implements HistoryProvider {
   }
 }
 
-/// A service with a history for each of its instances.
 class ActivityModule extends FakeModule {
   ActivityModule()
     : super('films', offers: {CapabilityKind.queue, CapabilityKind.history});
 
-  /// By the instance's name.
   final activities = <String, FakeActivity>{};
 
   FakeActivity of(String name) =>
@@ -142,7 +126,6 @@ BlocklistEntry blocked(int id, {String? title, int day = 1, String? reason}) =>
       reason: reason,
     );
 
-/// A running app with an instance for each of [names].
 Future<(TestApp, List<String>)> startWith(
   WidgetTester tester,
   ActivityModule module,
@@ -166,7 +149,6 @@ Future<void> openBlocklist(WidgetTester tester) async {
   await step(tester);
 }
 
-/// Presses the button labelled [text] of the dialog on screen.
 Future<void> confirm(WidgetTester tester, String text) async {
   await tester.tap(
     find.descendant(
@@ -177,7 +159,6 @@ Future<void> confirm(WidgetTester tester, String text) async {
   await step(tester);
 }
 
-/// Whether each of the buttons labelled [text] can be pressed, from the top.
 List<bool> enabled(WidgetTester tester, String text) => [
   for (final button in tester.widgetList<TextButton>(
     find.widgetWithText(TextButton, text),

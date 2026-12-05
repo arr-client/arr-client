@@ -9,8 +9,6 @@ import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import 'home_section.dart';
 
-/// Links to the primary destinations that the active profile's services
-/// provide; nothing while there is none, as with only a subtitle service.
 class AreasSection extends ConsumerWidget {
   const AreasSection({super.key});
 
@@ -21,7 +19,6 @@ class AreasSection extends ConsumerWidget {
       for (final destination in Navigation.of(
         ref.watch(scopeProvider),
       ).destinations)
-        // Home is here, and More is there whatever is configured.
         if (destination != AppDestination.home &&
             destination != AppDestination.more)
           destination,

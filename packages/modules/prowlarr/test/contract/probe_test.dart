@@ -1,17 +1,9 @@
-// The Prowlarr probe against recorded answers (FR-007, spec story 1).
-//
-// system_status.json and the rejected-host, 401 and 404 answers below were
-// recorded from a Prowlarr 3.1.0.5799 (see support.dart); the host name was
-// refused after its allowed hosts were set.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prowlarr/prowlarr_module.dart';
 
 import 'support.dart';
 
-// What Prowlarr answers with 400 when its allowed hosts do not include the
-// request's host name.
 const _invalidHostPage =
     '<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"'
     '"http://www.w3.org/TR/html4/strict.dtd">\r\n'
@@ -22,7 +14,6 @@ const _invalidHostPage =
     '<hr><p>HTTP Error 400. The request hostname is invalid.</p>\r\n'
     '</BODY></HTML>';
 
-// As tool/devstack/proxy/login.conf serves it.
 const _loginPage = '''
 <!DOCTYPE html>
 <html lang="en">
@@ -44,7 +35,6 @@ Map<String, Object?> get _status =>
 Result<ServiceResponse, HttpError> _statusWith(Map<String, Object?> changes) =>
     jsonAnswer({..._status, ...changes});
 
-/// A server that gives [answer] to everything.
 Harness _serving(Result<ServiceResponse, HttpError> answer) =>
     Harness()..server.down = answer;
 
@@ -97,7 +87,6 @@ void main() {
           reason: kind.name,
         );
       }
-      // Building them asks nothing, so that screens open offline.
       expect(harness.server.requests, isEmpty);
     });
   });
@@ -111,7 +100,6 @@ void main() {
       final request = harness.server.requests.single;
       expect(request.method, HttpMethod.get);
       expect(request.path, 'api/v1/system/status');
-      // The key goes in a header, which the core client adds.
       expect(request.query, isEmpty);
       expect(request.body, isNull);
     });
@@ -159,12 +147,7 @@ void main() {
       });
     }
 
-    for (final version in [
-      '3.2.0.5900',
-      '4.0.0.6000',
-      // Sorts before 3 as text.
-      '10.0.0.7000',
-    ]) {
+    for (final version in ['3.2.0.5900', '4.0.0.6000', '10.0.0.7000']) {
       test('accepts $version with the newer-than-tested notice', () async {
         final result = await _success(_statusWith({'version': version}));
 
@@ -190,7 +173,6 @@ void main() {
   });
 
   group('wrong service', () {
-    // Lidarr and Readarr serve the same path.
     for (final (name, version) in const [
       ('Lidarr', '3.1.6.5079'),
       ('Readarr', '0.4.18.2805'),
@@ -205,7 +187,6 @@ void main() {
     }
 
     test('recognises a server without the v1 interface', () async {
-      // Sonarr, Radarr and unrelated servers answer 404.
       expect(
         await _failure(failedAnswer(const NotFound(), status: 404)),
         isA<WrongService>(),
@@ -233,7 +214,6 @@ void main() {
 
   group('authentication', () {
     test('reports a rejected key and does not try again', () async {
-      // Prowlarr answers a wrong key with 401 and no body.
       final harness = _serving(failedAnswer(const AuthFailed(), status: 401));
 
       expect(
@@ -272,8 +252,6 @@ void main() {
   });
 
   group('rejected host name', () {
-    // The client calls a 400 `Validation`; the module has to recognise the
-    // page whatever it was called.
     for (final failure in <ServiceFailure>[
       const Validation([]),
       const ServerError(statusCode: 400),

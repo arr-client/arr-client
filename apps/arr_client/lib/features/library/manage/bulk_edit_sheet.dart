@@ -1,5 +1,3 @@
-/// What to change about several items of one instance. It sends nothing: it
-/// answers with the change the user has confirmed.
 library;
 
 import 'package:core/core.dart';
@@ -9,11 +7,6 @@ import 'package:ui/ui.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import '../../search/add/add_form.dart';
 
-/// Asks what to change about the items called [titles], names them again for
-/// the user to confirm, and returns the change; null if the user did not.
-///
-/// [options] are those of the instance called [instanceName]; without them only
-/// monitoring can be changed.
 Future<BulkEdit?> showBulkEditSheet(
   BuildContext context, {
   required String instanceName,
@@ -22,7 +15,6 @@ Future<BulkEdit?> showBulkEditSheet(
 }) => showModalBottomSheet<BulkEdit>(
   context: context,
   isScrollControlled: true,
-  // Over the bottom bar too, for the room.
   useRootNavigator: true,
   useSafeArea: true,
   showDragHandle: true,
@@ -48,16 +40,13 @@ class _BulkEditSheet extends StatefulWidget {
   State<_BulkEditSheet> createState() => _BulkEditSheetState();
 }
 
-/// A choice that may be to change nothing.
 enum _Monitoring { keep, on, off }
 
 class _BulkEditSheetState extends State<_BulkEditSheet> {
   var _monitoring = _Monitoring.keep;
 
-  /// Zero keeps each item's own.
   var _qualityProfileId = 0;
 
-  /// Null keeps each item's tags.
   TagChange? _tagChange;
   final _tagIds = <int>{};
 
@@ -109,7 +98,6 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
     final confirmed = await showConfirmDialog(
       context,
       title: strings.bulkConfirmTitle(count),
-      // One is named; several are counted, and listed after what happens.
       target: count == 1
           ? '${widget.titles.single}\n'
                 '${strings.itemOnService(widget.instanceName)}'

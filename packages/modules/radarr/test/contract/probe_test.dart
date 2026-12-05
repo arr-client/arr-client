@@ -1,11 +1,3 @@
-// The Radarr probe against recorded answers (FR-007, spec story 1).
-//
-// test/fixtures/7.0.3.10918/system_status.json and the rejected-host, 401 and
-// 404 answers below were recorded from the dev stack's Radarr 7.0.3.10918; the
-// JSON went through tool/sanitize_fixture.dart. The core client does not exist
-// in these tests: a fake answers as `ServiceHttpClient` says it does, with
-// success statuses as `Ok` and the rest as a classified `HttpError`.
-
 import 'dart:convert';
 import 'dart:io';
 
@@ -16,8 +8,6 @@ import 'package:radarr/radarr_module.dart';
 
 import '../allow_list.dart';
 
-// What Radarr answers with 400 when its allowed hosts do not include the
-// request's host name (ASP.NET Core host filtering).
 const _invalidHostPage =
     '<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"'
     '"http://www.w3.org/TR/html4/strict.dtd">\r\n'
@@ -28,7 +18,6 @@ const _invalidHostPage =
     '<hr><p>HTTP Error 400. The request hostname is invalid.</p>\r\n'
     '</BODY></HTML>';
 
-// As tool/devstack/proxy/login.conf serves it.
 const _loginPage = '''
 <!DOCTYPE html>
 <html lang="en">
@@ -78,7 +67,6 @@ Result<ServiceResponse, HttpError> _error(
   ),
 );
 
-/// Answers every request with the same result and records what was asked.
 class _FakeHttp implements ServiceHttpClient {
   _FakeHttp(this.answer);
 
@@ -128,7 +116,6 @@ InstanceContext _context(ServiceHttpClient http) => InstanceContext(
   logger: _SilentLogger(),
 );
 
-/// Probes a server that gives [answer], through the Radarr allow-list.
 Future<Result<ProbeResult, ServiceFailure>> _probe(
   Result<ServiceResponse, HttpError> answer,
 ) => RadarrModule().probe(
@@ -182,7 +169,6 @@ void main() {
       final request = http.requests.single;
       expect(request.method, HttpMethod.get);
       expect(request.path, 'api/v3/system/status');
-      // The key goes in a header, which the core client adds.
       expect(request.query, isEmpty);
       expect(request.body, isNull);
     });
@@ -209,12 +195,7 @@ void main() {
   });
 
   group('version', () {
-    for (final version in [
-      '5.6.0.8846',
-      // Newer than 5.6, although it sorts before it as text.
-      '5.10.4.9218',
-      '6.4.4.10685',
-    ]) {
+    for (final version in ['5.6.0.8846', '5.10.4.9218', '6.4.4.10685']) {
       test('accepts $version', () async {
         final result = await _success(_statusWith({'version': version}));
 
@@ -246,13 +227,7 @@ void main() {
       });
     }
 
-    // The tested line is the dev stack's 7.0.
-    for (final version in [
-      '7.1.0.10948',
-      '8.0.0.11000',
-      // Sorts before 7 as text.
-      '10.0.0.12000',
-    ]) {
+    for (final version in ['7.1.0.10948', '8.0.0.11000', '10.0.0.12000']) {
       test('accepts $version with the newer-than-tested notice', () async {
         final result = await _success(_statusWith({'version': version}));
 
@@ -279,8 +254,6 @@ void main() {
 
   group('wrong service', () {
     test('recognises another service of the family', () async {
-      // Sonarr serves the same path; its version is below Radarr's minimum,
-      // which must not decide the answer.
       final failure = await _failure(
         _statusWith({'appName': 'Sonarr', 'version': '4.0.20.3014'}),
       );
@@ -289,7 +262,6 @@ void main() {
     });
 
     test('recognises a server without the v3 interface', () async {
-      // Lidarr, Prowlarr and unrelated servers answer 404.
       final failure = await _failure(_error(const NotFound(), status: 404));
 
       expect(failure, isA<WrongService>());
@@ -317,7 +289,6 @@ void main() {
 
   group('authentication', () {
     test('reports a rejected key and does not try again', () async {
-      // Radarr answers a wrong key with 401 and no body.
       final http = _FakeHttp(_error(const AuthFailed(), status: 401));
 
       final result = await RadarrModule().probe(
@@ -374,8 +345,6 @@ void main() {
   });
 
   group('rejected host name', () {
-    // The contract does not say how the client classifies a 400, so the module
-    // has to recognise Radarr's page whatever it was called.
     for (final failure in <ServiceFailure>[
       const ServerError(statusCode: 400),
       const Validation([]),

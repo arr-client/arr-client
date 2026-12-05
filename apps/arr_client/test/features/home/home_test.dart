@@ -1,5 +1,3 @@
-/// Home: the status of each service and links to what they provide
-/// (contracts/navigation.md).
 library;
 
 import 'package:core/core.dart';
@@ -9,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/navigation_test.dart' show bar, usePhone;
 import '../../app/support.dart';
 
-/// A row of Home.
 Finder _row(String title) => find.widgetWithText(ListTile, title);
 
 Finder _within(String row, String text) =>
@@ -105,7 +102,6 @@ void main() {
     usePhone(tester);
     final app = await TestApp.start(tester);
     final other = FakeModule('other', offers: {CapabilityKind.library});
-    // Saved by a version that had the module.
     final profiles = ProfileRepository(
       database: app.services.database,
       secrets: MemorySecrets(),

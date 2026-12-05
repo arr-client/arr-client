@@ -1,6 +1,3 @@
-// What the user can do on the series, season and episode screens (spec story
-// 5), over the module's own adapters and the recorded server.
-
 import 'dart:async';
 
 import 'package:core/core.dart';
@@ -13,15 +10,11 @@ import '../contract/manage_support.dart';
 import '../contract/support.dart';
 import 'support.dart';
 
-/// A [ManageServer] that holds the answer to a request in [held], named by its
-/// method and path, until the completer completes.
 class _Server extends ManageServer {
   final held = <String, Completer<void>>{};
 
-  /// Whether reading the series fails.
   bool seriesFails = false;
 
-  /// What every write of a file gets, if set.
   Result<ServiceResponse, HttpError>? deleteAnswer;
 
   @override
@@ -45,7 +38,6 @@ class _Server extends ManageServer {
   int count(String name) =>
       requests.where((request) => _name(request) == name).length;
 
-  /// Episode 13, which has a file.
   Map<String, Object?> get episode13 => byId(episodes[1]!, 13);
 }
 
@@ -83,7 +75,6 @@ void main() {
     await screens.open(tester, route);
   }
 
-  // Progress indicators never settle.
   Future<void> step(
     WidgetTester tester, [
     Duration duration = const Duration(milliseconds: 500),
@@ -100,7 +91,6 @@ void main() {
     await step(tester);
   }
 
-  /// The screen's own scroll view: a message of an outcome scrolls too.
   Finder page() => find
       .descendant(
         of: find.byType(CustomScrollView),
@@ -122,7 +112,6 @@ void main() {
     server.writes.singleWhere((request) => request.method == HttpMethod.post),
   );
 
-  /// Has the command [fixture] answered with [status] when it is read.
   void command(String fixture, String status, {String result = 'unknown'}) {
     server.command = {...record(fixture), 'status': status, 'result': result};
   }
@@ -200,7 +189,6 @@ void main() {
       });
       expect(find.text('The episode is no longer monitored'), findsOneWidget);
       expect(toggle(tester).value, isFalse);
-      // The series and its episodes of the season screen.
       expect(server.count('get series/1'), greaterThan(lists));
     });
 
@@ -281,7 +269,6 @@ void main() {
       'cannot be read', (tester) async {
     await open(tester, _season(1));
     await screens.back(tester);
-    // The episodes are answered after the series has failed.
     final episodes = server.held['get episode'] = Completer<void>();
     server.seriesFails = true;
     await screens.open(tester, _season(1), settle: false);
@@ -412,7 +399,6 @@ void main() {
       await tester.pump(const Duration(minutes: 1));
       expect(server.count('get command/7'), 0);
 
-      // The progress bar of the screen beneath never settles.
       Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
       await step(tester);
       await step(tester, const Duration(seconds: 3));
@@ -509,7 +495,6 @@ void main() {
         final episodes = server.count('get episode');
         screens.navigator.closed.complete();
         await tester.pumpAndSettle();
-        // One for the series, and one with its episodes.
         expect(server.count('get series/1'), reads + 2);
         expect(server.count('get episode'), episodes + 1);
         expect(server.written, isEmpty);
@@ -745,7 +730,6 @@ void main() {
         'id': 99,
         'path': '/redacted/better.mkv',
       };
-      // The screen behind the dialog is read again.
       await tester
           .widget<RefreshIndicator>(
             find.byType(RefreshIndicator, skipOffstage: false),
@@ -833,7 +817,6 @@ void main() {
 
       await show('Delete file');
       await meetsGuidelines();
-      // The message of the search would cover the button.
       ScaffoldMessenger.of(tester.element(find.text('Delete file')))
           .removeCurrentSnackBar();
       await tester.pumpAndSettle();

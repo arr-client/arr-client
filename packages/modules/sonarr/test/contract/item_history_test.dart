@@ -1,6 +1,3 @@
-// The history of a series, a season and an episode, and Sonarr's mapping of its
-// events. Paging itself is the shared Servarr client's.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -44,7 +41,6 @@ void main() {
     );
   });
 
-  // The rest of Sonarr's event types, which the recording does not hold.
   for (final (name, type) in [
     ('seriesFolderImported', HistoryEventType.imported),
     ('downloadIgnored', HistoryEventType.ignored),
@@ -126,7 +122,6 @@ void main() {
     expect(page.hasMore, isFalse);
   });
 
-  // Sonarr gives a series' history whole.
   test('a series has no second page', () async {
     final page = await _history(Harness(), _series, page: 2);
 

@@ -1,4 +1,3 @@
-/// Readarr's library.
 library;
 
 import 'dart:convert';
@@ -13,17 +12,7 @@ import '../readarr_routes.dart';
 import 'manage.dart';
 import 'monitor_options.dart';
 
-/// Authors and their books, with the writes of [ReadarrLibraryWrites].
-///
-/// The state of an item depends on the download queue, so [list], [item] and
-/// [children] read it too. If that read fails they fail and leave the cache as
-/// it was: a queued book would otherwise be shown, and cached, as missing.
-/// An item the server no longer has is removed from the cache.
-///
-/// Only [item] reads the editions of a book. The cache keeps them with the
-/// book, also over a later [children], which does not read them.
 final class ReadarrLibraryAdapter implements LibraryProvider {
-  /// Reads with [_api] into [_cache].
   ReadarrLibraryAdapter(this._api, this._cache)
     : _writes = ReadarrLibraryWrites(_api, _cache);
 
@@ -79,7 +68,6 @@ final class ReadarrLibraryAdapter implements LibraryProvider {
     _ => throw _notOfThisRead(ref),
   };
 
-  /// The books of an author.
   @override
   ServiceResult<List<LibraryItem>> children(ItemRef parent) {
     if (parent.kind != MediaKind.author) throw _notOfThisRead(parent);
@@ -148,7 +136,6 @@ final class ReadarrLibraryAdapter implements LibraryProvider {
   ServiceResult<Cached<List<ServerOption>>?> cachedOptions() async =>
       Ok(await _cache.readOptions());
 
-  /// Readarr provides no credits.
   @override
   ServiceResult<List<Credit>> credits(ItemRef ref) async => const Ok([]);
 
@@ -262,7 +249,6 @@ final class ReadarrLibraryAdapter implements LibraryProvider {
       case Err(:final error):
         return _gone(parent, error);
     }
-    // The books do not name their author.
     final JsonObject author;
     switch (await _api.author(id)) {
       case Ok(:final value):
@@ -280,11 +266,6 @@ final class ReadarrLibraryAdapter implements LibraryProvider {
     return _reading(() => _keepBooks(parent, author, records, queue));
   }
 
-  /// Reads the books in [records] and caches them with their author.
-  ///
-  /// Not a closure inside [_books]: written that way, the AOT compiler of
-  /// Dart 3.14.0 crashes (`linearscan.cc: unreachable code`) and no release
-  /// build with this module can be made.
   Future<List<LibraryItem>> _keepBooks(
     ItemRef parent,
     JsonObject author,
@@ -303,7 +284,6 @@ final class ReadarrLibraryAdapter implements LibraryProvider {
     for (final record in records) {
       final bookId = requireInt(record, 'id');
       final (book, entry) = _book(
-        // Editions read before stay with the book.
         {...record, 'editions': ?await _cachedEditions(bookId)},
         authorName: read.title,
         downloading: downloading.contains(bookId),
@@ -321,24 +301,19 @@ final class ReadarrLibraryAdapter implements LibraryProvider {
     return items;
   }
 
-  /// A read beside that of an item: its NotFound would say that the item is
-  /// gone.
   Result<T, ServiceFailure> _notGone<T>(Result<T, ServiceFailure> result) =>
       switch (result) {
         Err(error: NotFound()) => const Err(ServerError(statusCode: 404)),
         _ => result,
       };
 
-  /// The queue, for the states of items.
   ServiceResult<List<QueueItem>> _queue() async => _notGone(await _api.queue());
 
-  /// The editions the cache has of the book [id], if it has any.
   Future<Object?> _cachedEditions(int id) async {
     final entry = await _cache.entry(MediaKind.book, id);
     return entry == null ? null : _decode(entry)['editions'];
   }
 
-  /// An author and what the cache keeps of it.
   (Author, CacheEntry) _author(
     JsonObject record, {
     required bool downloading,
@@ -352,7 +327,6 @@ final class ReadarrLibraryAdapter implements LibraryProvider {
     return (author, _entry(author, record, now: now));
   }
 
-  /// A book and what the cache keeps of it.
   (Book, CacheEntry) _book(
     JsonObject record, {
     required String? authorName,
@@ -388,7 +362,6 @@ final class ReadarrLibraryAdapter implements LibraryProvider {
     fetchedAt: now,
   );
 
-  // The state is the one found when fetched: the queue is not cached.
   Author _cachedAuthor(CacheEntry entry) =>
       readAuthor(_decode(entry), _api.authorRef(entry.remoteId), entry.state);
 
@@ -397,7 +370,6 @@ final class ReadarrLibraryAdapter implements LibraryProvider {
     final authorId = entry.parentRemoteId ?? requireInt(record, 'authorId');
     var authorName = embeddedAuthorName(record);
     if (authorName == null) {
-      // A book of a list does not name its author, who is cached beside it.
       final author = await _cache.entry(MediaKind.author, authorId);
       if (author != null) {
         authorName = optionalText(_decode(author), 'authorName');
@@ -414,7 +386,6 @@ final class ReadarrLibraryAdapter implements LibraryProvider {
 
   JsonObject _decode(CacheEntry entry) => asObject(jsonDecode(entry.rawJson));
 
-  /// A failed read of [ref], which leaves the cache if it no longer exists.
   Future<Result<T, ServiceFailure>> _gone<T>(
     ItemRef ref,
     ServiceFailure failure,
@@ -427,12 +398,10 @@ final class ReadarrLibraryAdapter implements LibraryProvider {
 ArgumentError _notOfThisRead(ItemRef ref) =>
     ArgumentError.value(ref.kind, 'kind', 'not an item of this read');
 
-/// What [read] makes of records, which may be of a shape it cannot understand.
 Future<Result<T, ServiceFailure>> _reading<T>(Future<T> Function() read) async {
   try {
     return Ok(await read());
   } on FormatException {
-    // The exception may quote a record, so it goes no further.
     return const Err(MalformedResponse());
   }
 }

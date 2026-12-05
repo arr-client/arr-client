@@ -1,4 +1,3 @@
-/// A list of requests or issues, with who is looking at it.
 library;
 
 import 'dart:async';
@@ -11,10 +10,8 @@ import 'package:ui/ui.dart';
 import '../seerr_source.dart';
 import 'manage_changes.dart';
 
-/// What was read of a list.
 @immutable
 final class Listing<T> {
-  /// Creates a [Listing].
   const Listing({
     this.user,
     this.userFailure,
@@ -27,35 +24,24 @@ final class Listing<T> {
     this.titles = const {},
   });
 
-  /// What the user may do; null if it could not be read, and then nothing is
-  /// offered.
   final SessionUser? user;
 
-  /// Why [user] is null.
   final ServiceFailure? userFailure;
 
-  /// Whether the user may see the list at all. If not, it was not read.
   final bool permitted;
 
-  /// In the server's order.
   final List<T> items;
 
-  /// How many pages [items] are.
   final int pages;
 
-  /// Whether the server has more.
   final bool hasMore;
 
-  /// Whether the next page is being read.
   final bool loadingMore;
 
-  /// Why the next page could not be read.
   final ServiceFailure? moreFailure;
 
-  /// The titles read for [items], where the items themselves name none.
   final Map<DiscoveryRef, DiscoveryTitle> titles;
 
-  /// This list with what is given changed.
   Listing<T> _with({
     List<T>? items,
     int? pages,
@@ -76,31 +62,19 @@ final class Listing<T> {
   );
 }
 
-/// Reads a list a page at a time, as the user asks for more, and again after
-/// each change sent. What was read stays, with its age, while it is read again
-/// and if that fails. Only the newest read is believed.
 abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
-  /// For [source].
   ListingController(this.source);
 
-  /// Whose list.
   final SeerrSource source;
 
-  /// Which list.
   SeerrList get list;
 
-  /// Asks for page [number], from 1.
   ServiceResult<ResultPage<T>> fetch(int number);
 
-  /// What makes an item the same one: a list can change between pages, which
-  /// then repeat items.
   int identify(T item);
 
-  /// Whether the list is read for [user], who is null if unknown. Null where
-  /// that cannot be said without knowing the user.
   bool? mayList(SessionUser? user) => true;
 
-  /// The title that [item] needs read to be named, if it needs one.
   DiscoveryRef? titleOf(T item) => null;
 
   DateTime _fetchedAt = DateTime.now();
@@ -114,12 +88,10 @@ abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
       listChangesProvider((source, list)),
       (_, _) => unawaited(reload()),
     );
-    // Not at once: there is no state to change until this returns.
     unawaited(Future.microtask(() => _read(1)));
     return const ViewLoading();
   }
 
-  /// Reads again the pages already read.
   Future<void> reload() {
     if (!ref.mounted) return Future.value();
     var upTo = 1;
@@ -188,7 +160,6 @@ abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
     };
   }
 
-  /// Reads the next page.
   Future<void> loadMore() async {
     final current = state;
     if (current is! ViewData<Listing<T>> || current.staleness != null) return;
@@ -215,22 +186,18 @@ abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
     return read._with(
       items: List.unmodifiable([...read.items, ...fresh]),
       pages: read.pages + 1,
-      // A page with nothing new ends the reading whatever the server says.
       hasMore: page.hasMore && fresh.isNotEmpty,
       loadingMore: false,
       moreFailure: null,
     );
   }
 
-  // [listing] with the titles known by now.
   Listing<T> _named(Listing<T> listing) => listing._with(
     loadingMore: listing.loadingMore,
     moreFailure: listing.moreFailure,
     titles: Map.unmodifiable(_titles),
   );
 
-  // Reads the titles that are not known yet, each once. The list does not wait
-  // for them, and one that fails is asked for again with the next read.
   void _readTitles(List<T> items) {
     for (final item in items) {
       final wanted = titleOf(item);

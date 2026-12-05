@@ -1,6 +1,4 @@
 name: Set up Java and Flutter
-# Caches are only restored here. cache.yml alone saves them, on main, with the paths and keys output
-# below, so pull requests and the merge queue read main's caches and store none of their own.
 description: Install Java and the pinned Flutter SDK, restoring the caches saved from main
 inputs:
   gradle:
@@ -30,7 +28,6 @@ runs:
       with:
         distribution: temurin
         java-version: "17"
-    # Installs nothing: it only works out the version, cache paths and cache keys.
     - id: plan
       uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
       with:
@@ -52,16 +49,13 @@ runs:
       if: inputs.gradle == 'true'
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        # The save step in cache.yml must list the same paths.
         path: |
           ~/.gradle/caches
           ~/.gradle/wrapper
-        # "v2": saved without transforms. The older caches are only a fallback until main saves one.
         key: gradle-v2-${{ runner.os }}-${{ hashFiles('.fvmrc', 'pubspec.lock', 'apps/*/android/**/*.gradle*', 'apps/*/android/**/gradle*.properties', 'packages/**/android/**/*.gradle*') }}
         restore-keys: |
           gradle-v2-${{ runner.os }}-
           gradle-${{ runner.os }}-
-    # Uses the SDK restored above, or downloads it on a miss.
     - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
       with:
         channel: stable

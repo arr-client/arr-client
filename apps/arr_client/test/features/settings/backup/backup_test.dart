@@ -1,5 +1,3 @@
-/// Export, import preview and file picking (spec story 13, scenarios 1 and 2;
-/// contracts/backup-format.md).
 library;
 
 import 'dart:async';
@@ -29,7 +27,6 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-/// Waits for what runs on the real clock, such as the key derivation.
 Future<void> _until(WidgetTester tester, Finder finder) async {
   for (var i = 0; i < 6000 && finder.evaluate().isEmpty; i++) {
     await tester.runAsync(
@@ -56,7 +53,6 @@ Future<TestApp> _backup(WidgetTester tester) async {
   return app;
 }
 
-/// All the text of the screen on top, also what is scrolled out of sight.
 String _text(WidgetTester tester) => [
   for (final text in tester.widgetList<Text>(find.byType(Text)))
     text.data ?? '',
@@ -66,17 +62,14 @@ String _text(WidgetTester tester) => [
 
 Finder _button(String label) => find.widgetWithText(FilledButton, label);
 
-/// The button of that name in the dialog on top.
 Finder _confirm(String label) =>
     find.descendant(of: find.byType(AlertDialog), matching: _button(label));
 
-/// Lets the message about what was done go, which covers the bottom.
 Future<void> _dismissMessage(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 10));
   await tester.pumpAndSettle();
 }
 
-/// An id for the file's records that the app did not make.
 String _uuid(int n) => '00000000-0000-4000-8000-${'$n'.padLeft(12, '0')}';
 
 Map<String, Object?> _instance(
@@ -131,8 +124,6 @@ Future<void> _choose(WidgetTester tester, TestApp app, Uint8List file) async {
 Future<Instance> _saved(TestApp app, String id) async =>
     (await app.services.profiles.instance(id))!;
 
-/// Reads and previews as [_real] does, and refuses to import once [gate]
-/// completes.
 class _RefusingBackup implements SetupBackup {
   _RefusingBackup(this._real, this.problem);
 
@@ -163,8 +154,6 @@ class _RefusingBackup implements SetupBackup {
   }
 }
 
-/// Chooses More on the bottom bar, which removes the screens above it, while
-/// something turns that never settles.
 Future<void> _leave(WidgetTester tester) async {
   await tester.tap(
     find.descendant(
@@ -177,7 +166,6 @@ Future<void> _leave(WidgetTester tester) async {
 }
 
 void main() {
-  // A tap that misses must not pass for one that did nothing.
   setUpAll(() => WidgetController.hitTestWarningShouldBeFatal = true);
   tearDownAll(() => WidgetController.hitTestWarningShouldBeFatal = false);
 
@@ -200,7 +188,6 @@ void main() {
       expect(text, contains('Films'));
       expect(text, isNot(contains(_apiKey)));
       expect((jsonDecode(text) as Map)['encrypted'], isFalse);
-      // Back where the export was started.
       expect(find.text('Import setup'), findsOneWidget);
       await app.stop(tester);
     });
@@ -214,7 +201,6 @@ void main() {
       await _tap(tester, find.text('Include sign-in details'));
       final fields = find.byType(TextField);
 
-      // Nine code points of two UTF-16 units each.
       await tester.enterText(fields.first, '\u{1f511}' * 9);
       await tester.enterText(fields.last, '\u{1f511}' * 9);
       await _tap(tester, _button('Export'));
@@ -292,7 +278,6 @@ void main() {
 
         expect(find.widgetWithText(SnackBar, message), findsOneWidget);
         expect(tester.takeException(), isNull);
-        // The page chosen instead is not taken off with it.
         expect(find.text('Settings'), findsOneWidget);
         await app.stop(tester);
       });
@@ -321,7 +306,6 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('New accepted certificate, SHA-256'), findsOneWidget);
-      // Ahead of the rest of the preview.
       expect(
         tester.getTopLeft(find.text('Check certificate trust')).dy,
         lessThan(tester.getTopLeft(find.text('Settings').last).dy),
@@ -470,8 +454,6 @@ void main() {
         tester,
         app,
         _file(profileId: profile, [
-          // The names swapped, and a new certificate for the one that was
-          // "Films".
           _instance(films, 'Shows', profile, certPin: _pin),
           _instance(
             shows,
@@ -482,7 +464,6 @@ void main() {
         ]),
       );
 
-      // In the service's section.
       expect(
         find.descendant(
           of: find.byKey(ValueKey('instance-$films')),
@@ -497,7 +478,6 @@ void main() {
         ),
         findsOneWidget,
       );
-      // In the warning.
       expect(
         find.descendant(
           of: find.byKey(ValueKey('trust-$films')),
@@ -505,7 +485,6 @@ void main() {
         ),
         findsOneWidget,
       );
-      // In the confirmation.
       await _tap(tester, _button('Import'));
       expect(
         find.textContaining(
@@ -530,7 +509,6 @@ void main() {
           tester,
           app,
           _file(profileId: profile, [
-            // The file names the new one first.
             _instance(
               _uuid(2),
               'New',
@@ -594,7 +572,6 @@ void main() {
     });
 
     group('a failure during the import', () {
-      /// Previews a move to another server, whose import erases the saved key.
       Future<(TestApp, String)> moving(WidgetTester tester) async {
         final app = await _backup(tester);
         final id = await app.add(movies, 'Films');
@@ -612,7 +589,6 @@ void main() {
       Future<void> confirm(WidgetTester tester) async {
         await _tap(tester, _button('Import'));
         await tester.tap(_confirm('Import'));
-        // Not settled: the progress turns while the import waits.
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
       }
@@ -640,7 +616,6 @@ void main() {
         await app.stop(tester);
       });
 
-      // The current destination removes the screen; another one hides it.
       for (final destination in ['More', 'Home']) {
         testWidgets('is said after $destination was chosen meanwhile', (
           tester,
@@ -703,7 +678,6 @@ void main() {
           'Your setup changed after the preview. Nothing was imported. Choose '
               'the file again.',
         ),
-        // The real import answers no other, but its type allows it.
         (
           'why',
           BackupProblem.unreadableRecord,

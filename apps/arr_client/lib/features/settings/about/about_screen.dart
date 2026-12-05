@@ -1,4 +1,3 @@
-/// What the app is, which version runs, and where it comes from.
 library;
 
 import 'dart:async';
@@ -12,16 +11,13 @@ import '../../../app/navigation/locations.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import '../../home/open_link.dart';
 
-/// The project's repository.
 final sourceCodeUrl = Uri.https('github.com', '/arr-client/arr-client');
 
-/// Where problems with the app are reported (SUPPORT.md).
 final issuesUrl = Uri.https('github.com', '/arr-client/arr-client/issues');
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({this.version = appBuildName, super.key});
 
-  /// The version the app was built as; left out where the build set none.
   final String? version;
 
   @override
@@ -81,7 +77,6 @@ class AboutScreen extends StatelessWidget {
   }
 }
 
-/// A web page that opens in the browser.
 class _LinkTile extends StatelessWidget {
   const _LinkTile({
     required this.contentPadding,

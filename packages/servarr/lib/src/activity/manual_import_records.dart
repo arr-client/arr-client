@@ -1,5 +1,3 @@
-/// The records of manual import: what the server says of a file, what can be
-/// chosen for it and what is sent back.
 library;
 
 import 'package:core/core.dart';
@@ -8,7 +6,6 @@ import '../json_reading.dart';
 import '../records/quality_record.dart';
 import 'servarr_import_mapping.dart';
 
-/// A record of `GET manualimport`.
 ManualImportCandidate importCandidate(
   JsonObject record,
   ServarrImportMapping mapping,
@@ -32,9 +29,6 @@ ManualImportCandidate importCandidate(
   );
 }
 
-/// [sent] as [record], of the answer to `POST manualimport`, now has it.
-///
-/// The answer has no size and no folder name, so those stay.
 ManualImportCandidate reprocessedCandidate(
   ManualImportCandidate sent,
   JsonObject record,
@@ -60,21 +54,16 @@ ManualImportCandidate reprocessedCandidate(
   );
 }
 
-/// A record of `GET qualitydefinition`.
 Quality definedQuality(JsonObject record) =>
     recordQuality(record) ??
     (throw const FormatException('A quality is missing'));
 
-/// A record of `GET language`.
 Language readLanguage(JsonObject record) =>
     Language(id: requireInt(record, 'id'), name: requireString(record, 'name'));
 
-/// A record of `GET qualitydefinition` as the id of its quality and the whole
-/// `quality` object, which a write has to send.
 MapEntry<int, JsonObject> qualityById(JsonObject record) =>
     MapEntry(definedQuality(record).id, asObject(record['quality']));
 
-/// The id of the quality chosen for [candidate], if it is not the record's.
 int? correctedQualityId(ManualImportCandidate candidate) {
   final chosen = candidate.quality?.id;
   return chosen == recordQuality(candidate.rawJson['quality'])?.id
@@ -82,11 +71,6 @@ int? correctedQualityId(ManualImportCandidate candidate) {
       : chosen;
 }
 
-/// What both `POST manualimport` and the import command say of [candidate]:
-/// its corrections, and of the server's record only what the import needs.
-///
-/// [qualities] must have the [correctedQualityId] of the candidate.
-/// [withLanguages] is false for a service that has none.
 JsonObject importEntry(
   ManualImportCandidate candidate,
   ServarrImportMapping mapping,
@@ -109,9 +93,6 @@ JsonObject importEntry(
   };
 }
 
-/// The record's quality as it is, unless the user chose another: then that one
-/// as the server defines it, with the record's revision. The server takes the
-/// source and resolution from what is sent, not from the id.
 Object? _sentQuality(
   ManualImportCandidate candidate,
   Map<int, JsonObject> qualities,
@@ -125,19 +106,16 @@ Object? _sentQuality(
   };
 }
 
-// Only records of books have one.
 int? _bookId(JsonObject record) => switch (record['book']) {
   {'id': final int id} when id > 0 => id,
   _ => null,
 };
 
-// Only records of music have an album and tracks.
 int? _albumId(JsonObject record) => switch (record['album']) {
   {'id': final int id} when id > 0 => id,
   _ => null,
 };
 
-// 0 where the server has chosen none.
 int? _albumReleaseId(JsonObject record) => switch (record['albumReleaseId']) {
   final int id when id > 0 && _albumId(record) != null => id,
   _ => null,

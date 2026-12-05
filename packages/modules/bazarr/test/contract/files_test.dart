@@ -1,6 +1,3 @@
-// Deleting and synchronizing a subtitle file (FR-050, spec story 10
-// scenario 4), against recorded answers.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,7 +25,6 @@ const _forcedFile = SubtitleFile(
   language: SubtitleLanguage(code: 'it', forced: true),
 );
 
-/// An episode file without the series the server needs for a delete.
 const _orphan = SubtitleFile(
   mediaType: SubtitleMediaType.episode,
   mediaId: 3,
@@ -61,7 +57,6 @@ void main() {
         expect(form['language'], file.language.code);
         expect(form['forced']!.toLowerCase(), '${file.language.forced}');
         expect(form['hi']!.toLowerCase(), '${file.language.hi}');
-        // As the server gave it: the client encodes it.
         expect(form['path'], file.path);
       });
     }
@@ -142,7 +137,6 @@ void main() {
   for (final MapEntry(key: name, value: (route, recording, write))
       in writes.entries) {
     group('a refused $name', () {
-      // Recorded for a file that is not there.
       test('is a server failure', () async {
         const failure = ServerError(statusCode: 500);
         final harness = Harness();

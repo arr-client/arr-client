@@ -1,7 +1,3 @@
-/// User story 9, "Request media", and scenario 6 of story 3, merged search
-/// results (spec.md), in the running app on a device, against servers that the
-/// test runs on the device itself. A member signed in with a local account and
-/// an administrator with the API key are two profiles on one Seerr.
 library;
 
 import 'package:arr_client/features/search/search_request_status.dart';
@@ -23,7 +19,6 @@ const sonarrVersion = '4.0.9.2000';
 const member = FakeSeerr.member;
 const admin = FakeSeerr.admin;
 
-/// The English strings of the Seerr screens.
 late SeerrLocalizations words;
 
 void main() {
@@ -49,14 +44,12 @@ void main() {
     final unwanted = seerr.seed(lantern, member);
     final server = await app.serve(seerr.call);
 
-    // The member: Home lists their own requests, and none to approve.
     await app.addSeerr(server, as: member);
     await app.goTo(strings.navHome);
     await app.waitFor(find.text(strings.homeOwnRequests));
     await app.waitFor(homeRequest(lantern.name));
     expect(find.text(strings.homePendingRequests), findsNothing);
 
-    // A movie, which they may request, but not in 4K.
     await app.openDiscover();
     await app.tap(find.text(comet.name));
     await app.waitFor(app.button(words.request));
@@ -71,13 +64,11 @@ void main() {
       'mediaId': comet.tmdbId,
       'is4k': false,
     });
-    // It appears with its status, and is not offered twice.
     await app.waitFor(find.text(words.requestPending));
     expect(find.text(words.availabilityPending), findsOneWidget);
     expect(app.button(words.request), findsNothing);
     await app.back();
 
-    // A series, for which the seasons are chosen.
     await app.tap(find.text(valley.name));
     await app.tap(app.button(words.request));
     final second = find.widgetWithText(CheckboxListTile, words.seasonNumber(2));
@@ -92,7 +83,6 @@ void main() {
       'seasons': [2],
     });
     await app.waitFor(find.text(words.requestPending));
-    // The season asked for is taken; the other is still open.
     await app.tap(app.button(words.request));
     await app.waitFor(find.textContaining(words.seasonRequested));
     expect(app.tester.widget<CheckboxListTile>(second).onChanged, isNull);
@@ -107,7 +97,6 @@ void main() {
     await app.back();
     await app.back();
 
-    // A movie that is there: nothing is offered, though it is not there in 4K.
     await app.tap(find.text(peak.name));
     await app.waitFor(find.text(words.availabilityAvailable));
     expect(app.button(words.request), findsNothing);
@@ -115,8 +104,6 @@ void main() {
     await app.back();
     await app.back();
 
-    // Of the requests, only their own pending ones can be changed, and only by
-    // deleting them.
     final [_, _, cometRequest, valleyRequest] = seerr.requests;
     await app.openRequests();
     for (final request in [unwanted, cometRequest, valleyRequest]) {
@@ -137,7 +124,6 @@ void main() {
     await app.waitUntilGone(homeRequest(lantern.name));
     await app.waitFor(homeRequest(comet.name, strings.homeRequestPending));
 
-    // The administrator: Home lists what waits for approval.
     await app.useAdmin(server);
     await app.goTo(strings.navHome);
     await app.waitFor(find.text(strings.homePendingRequests));
@@ -149,7 +135,6 @@ void main() {
     expect(homeRequest(harbor.name), findsNothing);
     expect(find.text(strings.homeOwnRequests), findsNothing);
 
-    // 4K is tracked by itself: asked for where the standard one is there.
     await app.openDiscover();
     await app.tap(find.text(peak.name));
     await app.waitFor(app.button(words.request4k));
@@ -163,7 +148,6 @@ void main() {
     });
     await app.waitFor(find.text(words.requestApproved));
     expect(app.button(words.request4k), findsNothing);
-    // The standard variant, above, is as it was; the new status is under 4K.
     double top(String text) => app.tester.getTopLeft(find.text(text)).dy;
     expect(top(words.availabilityAvailable), lessThan(top(words.variant4k)));
     expect(
@@ -174,7 +158,6 @@ void main() {
     await app.back();
     await app.back();
 
-    // Approve, decline, retry and delete.
     await app.openRequests();
     await app.tap(rowButton(app, cometRequest, words.approve));
     await app.expectWrite(
@@ -210,7 +193,6 @@ void main() {
     await app.goTo(strings.navHome);
     await app.waitFor(find.text(strings.homeNothingPending));
 
-    // The member sees what became of theirs.
     await app.switchProfile('Default');
     await app.waitFor(
       homeRequest(
@@ -258,7 +240,6 @@ void main() {
     final server = await app.serve(seerr.call);
     await app.addSeerr(server, as: member);
 
-    // How the requests for those that have one stand, for each variant.
     final requested = {
       pearl: words.requestPending,
       willow: words.requestApproved,
@@ -266,14 +247,11 @@ void main() {
       peaks: words.requestApproved,
     };
 
-    // What a row of the discover screen says of a title.
     Future<void> expectRow(FakeTitle title, List<String> lines) async {
       final row = find.widgetWithText(InkWell, title.name);
       Finder said(String line) =>
           find.descendant(of: row, matching: find.text(line));
       await app.waitFor(row);
-      // A list says nothing of requests: that comes once the row has had the
-      // title's own record read.
       final status = requested[title];
       if (status != null) await app.waitFor(said(status));
       for (final line in [...lines, ?status]) {
@@ -314,7 +292,6 @@ void main() {
       {for (final path in seerr.lists.keys) '/api/v1/$path'},
     );
 
-    // A visit to a title leaves its row saying the same.
     for (final (category, title) in [
       (words.categoryTrending, pearl),
       (words.categoryUpcomingMovies, umber),
@@ -326,7 +303,6 @@ void main() {
       await expectRow(title, shown[title]!);
     }
 
-    // The search of Discover.
     await app.enterInto(
       find.widgetWithText(TextField, words.searchLabel),
       'lumen',
@@ -345,7 +321,6 @@ void main() {
     expect(find.text(falls.name), findsNothing);
     await app.back();
 
-    // The app-wide search reads each title's requests by itself.
     await app.tap(find.byTooltip(strings.search));
     await app.enterInto(find.byType(TextField), 'lumen');
     for (final (title, lines) in [
@@ -400,9 +375,7 @@ void main() {
       ..answers.addAll({
         'movie/lookup': [
           found(lights.name, {'tmdbId': lights.tmdbId}),
-          // In the library, as the id says.
           found(watch.name, {'tmdbId': watch.tmdbId, 'id': 7}),
-          // The same name and year as one of Seerr's, but another movie.
           found(night.name, {'tmdbId': 999}),
         ],
         'rootfolder': [
@@ -412,7 +385,6 @@ void main() {
           {'id': 1, 'name': 'HD'},
         ],
       });
-    // Shares only the TVDB id with Seerr's series.
     final sonarr = fakeSonarr(apiKey: key)
       ..answers.addAll({
         'series/lookup': [
@@ -445,7 +417,6 @@ void main() {
     await app.goTo(strings.navHome);
     await app.tap(find.byTooltip(strings.search));
     await app.enterInto(find.byType(TextField), 'harbor');
-    // Two movies of both, and the two of one name that are not the same.
     await app.waitFor(
       find.widgetWithText(Tab, strings.searchTabCount(strings.tabMovies, 4)),
     );
@@ -454,22 +425,18 @@ void main() {
     final request = app.button(strings.searchRequest);
     final inRadarr = find.text(strings.searchInLibrary('Radarr'));
 
-    // Once, with the request service's part and the way to add it.
     await app.waitFor(inTile(lights.name, request));
     expect(tile(lights.name), findsOneWidget);
     expect(inTile(lights.name, inRadarr), findsNothing);
-    // Once, as what Radarr has, with nothing left to request.
     await app.waitFor(
       inTile(watch.name, find.text(strings.searchAvailabilityAvailable)),
     );
-    // Read through: only then is anything offered.
     await app.waitUntilGone(
       inTile(watch.name, find.byType(LinearProgressIndicator)),
     );
     expect(tile(watch.name), findsOneWidget);
     expect(inTile(watch.name, inRadarr), findsOneWidget);
     expect(inTile(watch.name, request), findsNothing);
-    // Without a shared identifier, apart: one to request, one only to add.
     expect(tile(night.name), findsNWidgets(2));
     expect(
       inTile(night.name, find.byType(SearchRequestStatus)),
@@ -477,12 +444,10 @@ void main() {
     );
     expect(inTile(night.name, request), findsOneWidget);
 
-    // Adding offers the movie server, and no other.
     await app.tap(inTile(lights.name, find.text(lights.name)));
     await app.expectAddTarget(lights.name, 'Radarr', '/fake/movies');
     await app.back();
 
-    // The series is one as well, by its TVDB id.
     await app.tap(
       find.widgetWithText(Tab, strings.searchTabCount(strings.tabSeries, 1)),
     );
@@ -492,7 +457,6 @@ void main() {
     await app.expectAddTarget(patrol.name, 'Sonarr', '/fake/series');
     await app.back();
 
-    // A request from the search, which then shows how it stands.
     await app.tap(
       find.widgetWithText(Tab, strings.searchTabCount(strings.tabMovies, 4)),
     );
@@ -511,7 +475,6 @@ void main() {
       findsOneWidget,
     );
     expect(inTile(lights.name, request), findsNothing);
-    // Nothing was added: the request went to Seerr only.
     expect(
       [...movies.requests, ...series.requests].map((sent) => sent.method),
       everyElement('GET'),
@@ -553,7 +516,6 @@ void main() {
     await app.back();
     await app.back();
 
-    // Another's issue is read, and nothing more.
     await app.openIssues();
     await app.tap(find.text(atoll.name));
     await app.waitFor(find.text('The picture stutters.'));
@@ -561,7 +523,6 @@ void main() {
     expect(find.byType(TextField), findsNothing);
     await app.back();
 
-    // Their own, which they add to.
     await app.tap(find.text(quarry.name));
     await app.waitFor(find.text(problem));
     await app.comment(seerr, member, filed, 'Still so on a second try.');
@@ -569,7 +530,6 @@ void main() {
     await app.back();
     await app.back();
 
-    // The administrator reads it, answers, resolves and reopens.
     await app.useAdmin(server);
     await app.openIssues();
     await app.tap(find.text(quarry.name));
@@ -582,17 +542,14 @@ void main() {
   });
 }
 
-/// The result of the app-wide search titled [title].
 Finder tile(String title) => find.widgetWithText(SearchTile, title);
 
-/// The row of Home for the request of [title], also saying [detail].
 Finder homeRequest(String title, [String? detail]) {
   final row = find.widgetWithText(ListTile, title);
   if (detail == null) return row;
   return find.ancestor(of: find.textContaining(detail), matching: row);
 }
 
-/// The row of the list of requests for [request].
 Finder requestRow(FakeRequest request) => find.byKey(ValueKey<int>(request.id));
 
 Finder rowText(FakeRequest request, String text) =>
@@ -602,9 +559,6 @@ Finder rowButton(AppHarness app, FakeRequest request, String label) =>
     find.descendant(of: requestRow(request), matching: app.button(label));
 
 extension on AppHarness {
-  /// Adds the Seerr at [server] to the active profile, which has no service
-  /// yet, signed in [as] the member with their account or as the
-  /// administrator with the API key.
   Future<void> addSeerr(FakeServer server, {required FakeUser as}) async {
     await openAddForm('Seerr');
     await fillForm(address: server.address);
@@ -621,7 +575,6 @@ extension on AppHarness {
     await closeForm(strings.formAdd);
   }
 
-  /// Switches to a second profile, which signs in as the administrator.
   Future<void> useAdmin(FakeServer server) async {
     await services.profiles.createProfile('Admin');
     await switchProfile('Admin');
@@ -640,8 +593,6 @@ extension on AppHarness {
 
   Future<void> openIssues() => _openDiscoverTab(strings.tabIssues);
 
-  /// Opens the add sheet from the screen of [title], expects it to offer the
-  /// server [name] alone, with its [folder], and closes it.
   Future<void> expectAddTarget(String title, String name, String folder) async {
     await tap(button(strings.addItem));
     final sheet = find.text(strings.addSheetTitle(title));
@@ -654,7 +605,6 @@ extension on AppHarness {
         reason: service,
       );
     }
-    // As the system's back button.
     await tester.binding.handlePopRoute();
     await waitUntilGone(sheet);
   }
@@ -662,7 +612,6 @@ extension on AppHarness {
   bool enabled(String label) =>
       tester.widget<ButtonStyleButton>(button(label)).enabled;
 
-  /// Waits for the next change the server receives, which is [write] of [by].
   Future<void> expectWrite(
     FakeSeerr seerr,
     FakeUser by,
@@ -679,7 +628,6 @@ extension on AppHarness {
     expect(sent.body, body, reason: write);
   }
 
-  /// Resolves the open issue on screen and reopens it.
   Future<void> resolveAndReopen(
     FakeSeerr seerr,
     FakeUser by,
@@ -695,7 +643,6 @@ extension on AppHarness {
     expect(find.text(words.issueOpen), findsOneWidget);
   }
 
-  /// Adds [message] to the issue on screen.
   Future<void> comment(
     FakeSeerr seerr,
     FakeUser by,
@@ -708,7 +655,6 @@ extension on AppHarness {
     await expectWrite(seerr, by, 'POST issue/${issue.id}/comment', {
       'message': message,
     });
-    // The field is emptied, and the comment is among those read again.
     await waitUntil(
       () =>
           tester.widget<TextField>(field).controller!.text.isEmpty &&
@@ -718,5 +664,4 @@ extension on AppHarness {
   }
 }
 
-/// How many changes of each server the test has looked at.
 final _seen = Expando<int>();

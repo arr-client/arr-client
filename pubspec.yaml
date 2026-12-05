@@ -3,7 +3,6 @@ publish_to: none
 
 environment:
   sdk: ^3.14.0
-  # Exact version, matching .fvmrc. CI installs the version read from here.
   flutter: 3.50.1
 
 workspace:
@@ -21,9 +20,6 @@ workspace:
   - packages/servarr
   - packages/ui
 
-# SQLite is compiled from the vendored amalgamation instead of the prebuilt
-# library that package:sqlite3 would download (research R17).
-# tool/check_sqlite_source.dart enforces this.
 hooks:
   user_defines:
     sqlite3:
@@ -31,14 +27,8 @@ hooks:
       path: third_party/sqlite/sqlite3.c
 
 dev_dependencies:
-  # tool/check_dependencies.dart parses Dart directives with it.
   analyzer: ^14.7.0
-  # tool/check_licenses.dart recognises long licence texts by their SHA-256, and
-  # tool/check_sqlite_source.dart verifies the vendored SQLite with it.
   crypto: ^3.0.7
-  # The root analysis_options.yaml includes it.
   flutter_lints: ^6.0.0
-  # Runs the tests of the repository tools in tool/test/.
   test: ^1.31.0
-  # The repository tools read pubspec files and pubspec.lock with it.
   yaml: ^3.1.3

@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Answers every request with the same result and records what was asked.
 class _FakeHttp implements ServiceHttpClient {
   _FakeHttp(this.result);
 
@@ -38,7 +37,6 @@ class _FakeHealth implements HealthProvider {
   ServiceResult<List<DiskSpace>> diskSpace() async => const Ok([]);
 }
 
-/// A module that offers health only.
 class _FakeModule extends Fake implements ServiceModule {
   @override
   ServiceResult<ProbeResult> probe(InstanceContext context) async {
@@ -136,7 +134,6 @@ void main() {
     });
   });
 
-  // Renaming one of these would lose what users have stored.
   group('persisted names', () {
     List<String> names(List<Enum> values) => [for (final v in values) v.name];
 

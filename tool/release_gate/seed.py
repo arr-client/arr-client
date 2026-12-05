@@ -47,7 +47,6 @@ def call(base, key, path, body=None):
 
 
 def push_release(radarr, key, movie):
-    """A release of a torrent that does not exist: a queue item, and a grab in the history."""
     title = f"{movie['title'].replace(' ', '.')}.{movie['year']}.1080p.WEB-DL.x264-GATE"
     title += secrets.token_hex(2).upper()
     pushed = call(
@@ -90,7 +89,6 @@ def main():
         return
     password = "Zq-gate-" + secrets.token_hex(8)
 
-    # qBittorrent: replace the session password it logged with one of our own.
     logs = docker("logs", f"{args.project}_qbittorrent_1")
     temporary = re.findall(
         r"temporary password is provided for this session: *(\w+)", logs.stdout + logs.stderr
@@ -117,7 +115,7 @@ def main():
 
     profile = call(radarr, radarr_key, "qualityprofile")[0]["id"]
     movies = []
-    for tmdb in (10378, 45745):  # Big Buck Bunny, Sintel: freely licensed films.
+    for tmdb in (10378, 45745):
         found = call(radarr, radarr_key, f"movie/lookup/tmdb?tmdbId={tmdb}")
         found.update(
             qualityProfileId=profile,

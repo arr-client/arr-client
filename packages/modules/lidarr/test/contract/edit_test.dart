@@ -1,6 +1,3 @@
-// Editing artists and albums without losing what the app does not know of
-// (research R13), and editing several artists at once.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -80,7 +77,6 @@ void main() {
       });
     });
 
-    // Its profiles and tags are the artist's.
     test('has nothing to write for the fields of an artist', () async {
       final harness = Harness();
 

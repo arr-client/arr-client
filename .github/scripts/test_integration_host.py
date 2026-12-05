@@ -15,8 +15,6 @@ SHADE = '<node text="Imported" bounds="[0,0][100,20]"/><node text="A.Film" bound
 
 
 class FakeAdb:
-    """A device whose screen is what `screen` says; a tap empties it."""
-
     def __init__(self, screen="", top=APP_ON_TOP):
         self.screen = screen
         self.top = top
@@ -41,7 +39,6 @@ class DeviceTest(unittest.TestCase):
     def test_taps_the_middle_of_the_notification_that_shows_the_text(self):
         adb = FakeAdb(SHADE)
         device(adb).perform("tap-notification", "A.Film")
-        # The element has no children, so as a condition it would count as false.
         self.assertIn(("shell", "input", "tap", "50", "50"), adb.calls)
 
     def test_a_failure_while_waiting_for_a_notification_keeps_its_kind(self):
@@ -244,7 +241,7 @@ class DeviceTest(unittest.TestCase):
             with contextlib.redirect_stdout(out):
                 dev.nodes()
         lines = out.getvalue().splitlines()
-        self.assertEqual(len(lines), 2)  # the first, and the second time
+        self.assertEqual(len(lines), 2)
         self.assertIn("Process com.maps.app has stopped responding", lines[0])
         self.assertIn("package or process: com.maps.app", lines[0])
         self.assertNotIn("Secret", out.getvalue())
@@ -295,7 +292,6 @@ class TimeoutTest(unittest.TestCase):
             self.stopped = True
 
     def test_a_hung_test_is_killed_with_all_it_started_and_fails(self):
-        # The program starts a child that outlives it unless the whole group is killed.
         program = (
             "import subprocess, sys, time\n"
             "child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
@@ -349,7 +345,6 @@ class TimeoutTest(unittest.TestCase):
 
 class RunTest(unittest.TestCase):
     def run_printing(self, lines, status=0, fails=()):
-        """The exit status of a run of a program that prints lines, and the actions done."""
         done = []
 
         class Recording:
@@ -369,7 +364,6 @@ class RunTest(unittest.TestCase):
                 "00:01 +0: a test",
                 "HOST-ACTION 1 allow",
                 "HOST-ACTION 2 tap-notification Open the app to see them.",
-                # As a reporter repeats it.
                 "HOST-ACTION 2 tap-notification Open the app to see them.",
             ]
         )
@@ -553,8 +547,6 @@ class RunFileTest(unittest.TestCase):
 
 
 def booting(states, calls=None):
-    """An adb that answers sys.boot_completed from states (an Exception fails the call) and anything else
-    with nothing."""
     states = iter(states)
 
     def adb(*args, timeout=None):
@@ -584,15 +576,12 @@ class ResetTest(unittest.TestCase):
         self.assertIn(("shell", "settings", "put", "global", "animator_duration_scale", "0"), calls)
 
     def test_the_boot_that_is_still_the_old_one_does_not_count(self):
-        # boot_completed stays 1 for a moment after the reboot command: only the 1 after the
-        # device was down is the new boot.
         calls = []
         offline = integration_host.InfraError("device offline")
         reset(booting(["1", "1", offline, "0", "1"], calls))
         polls = [c for c in calls if c[:3] == ("shell", "getprop", "sys.boot_completed")]
         self.assertEqual(len(polls), 5)
         self.assertIn(("shell", "wm", "dismiss-keyguard"), calls)
-        # Nothing was set on the device before the new boot completed.
         self.assertGreater(calls.index(("shell", "wm", "dismiss-keyguard")), calls.index(polls[-1]))
 
     def test_a_device_that_never_goes_down_did_not_reboot(self):

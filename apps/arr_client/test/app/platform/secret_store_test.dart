@@ -3,7 +3,6 @@ import 'package:core/core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// The channel to the plugin's Android side, answered here by [_FakePlugin].
 const _channel = MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
 
 class _FakePlugin {

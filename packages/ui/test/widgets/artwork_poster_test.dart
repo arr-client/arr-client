@@ -1,5 +1,3 @@
-// The poster follows the preference for artwork of public hosts.
-
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -8,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
-/// Has every picture, while allowed.
 class _Pictures implements ArtworkLoader {
   var allowed = true;
 
@@ -22,7 +19,6 @@ void main() {
     tester,
   ) async {
     final loader = _Pictures();
-    // The same widget throughout: only the scope tells it to ask again.
     final poster = ArtworkPoster(
       kind: MediaKind.movie,
       images: const [MediaImage(type: MediaImageType.poster)],
@@ -47,7 +43,6 @@ void main() {
 
     await pump(allowed: true);
     expect(find.byType(Image), findsOneWidget);
-    // The asset does not exist, which the poster takes as any other failure.
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });

@@ -10,50 +10,36 @@ import 'library_view.dart';
 import 'preferences.dart';
 import 'preferences_json.dart';
 
-/// Stores the user's preferences in the database.
-///
-/// The rows of a deleted profile or instance go with it. A view also names
-/// instances inside its columns: those that are not in its profile are left out
-/// when it is read.
 class PreferencesRepository {
-  /// Creates a [PreferencesRepository].
   PreferencesRepository(this._database);
 
   final AppDatabase _database;
 
-  /// The app-wide preferences.
   Future<Preferences> read() async => _preferences(
     await _database.select(_database.appPreferences).getSingleOrNull(),
   );
 
-  /// The app-wide preferences, now and after every change.
   Stream<Preferences> watch() => _database
       .select(_database.appPreferences)
       .watchSingleOrNull()
       .map(_preferences)
       .distinct();
 
-  /// Makes [profileId], which must exist, the active profile.
   Future<void> setActiveProfile(String profileId) =>
       _write(AppPreferencesCompanion(activeProfileId: Value(profileId)));
 
-  /// Sets [Preferences.themeMode].
   Future<void> setThemeMode(AppThemeMode mode) =>
       _write(AppPreferencesCompanion(themeMode: Value(mode.name)));
 
-  /// Sets [Preferences.trueBlack].
   Future<void> setTrueBlack(bool value) =>
       _write(AppPreferencesCompanion(trueBlack: Value(value)));
 
-  /// Sets [Preferences.dynamicColor].
   Future<void> setDynamicColor(bool value) =>
       _write(AppPreferencesCompanion(dynamicColor: Value(value)));
 
-  /// Sets [Preferences.loadThirdPartyArtwork].
   Future<void> setLoadThirdPartyArtwork(bool value) =>
       _write(AppPreferencesCompanion(loadThirdPartyArtwork: Value(value)));
 
-  /// Sets [Preferences.appLock]. The delay must not be negative.
   Future<void> setAppLock(AppLock lock) {
     RangeError.checkNotNegative(lock.delaySeconds, 'delaySeconds');
     return _write(
@@ -64,8 +50,6 @@ class PreferencesRepository {
     );
   }
 
-  /// How [library], named by the kind of its top-level items, was left in a
-  /// profile; the default view if it never was saved.
   Future<LibraryView> view(String profileId, MediaKind library) async {
     final row =
         await (_database.select(_database.viewPreferences)..where(
@@ -76,7 +60,6 @@ class PreferencesRepository {
             .getSingleOrNull();
     if (row == null) return const LibraryView();
 
-    // The ids alone, as one bad value fails a whole read of rows.
     final table = _database.instances;
     final query = _database.selectOnly(table)
       ..addColumns([table.id])
@@ -85,7 +68,6 @@ class PreferencesRepository {
     return _view(row).mapInstances((id) => ids.contains(id) ? id : null);
   }
 
-  /// Stores the view of [library] in a profile, which must exist.
   Future<void> saveView(
     String profileId,
     MediaKind library,
@@ -94,8 +76,6 @@ class PreferencesRepository {
       .into(_database.viewPreferences)
       .insertOnConflictUpdate(_row(profileId, library.name, view));
 
-  /// The name of the view the calendar was left on in a profile, or null if it
-  /// never was.
   Future<String?> calendarView(String profileId) async {
     final row = await (_database.select(
       _database.calendarViews,
@@ -103,14 +83,12 @@ class PreferencesRepository {
     return row?.view;
   }
 
-  /// Remembers the view of the calendar in a profile, which must exist.
   Future<void> saveCalendarView(String profileId, String view) => _database
       .into(_database.calendarViews)
       .insertOnConflictUpdate(
         CalendarViewsCompanion.insert(profileId: profileId, view: view),
       );
 
-  /// Removes a deleted instance from the stored views.
   Future<void> removeInstanceFromViews(String instanceId) =>
       _database.transaction(() async {
         final rows = await _database.select(_database.viewPreferences).get();
@@ -126,8 +104,6 @@ class PreferencesRepository {
         }
       });
 
-  /// Gives a copied profile the views of the original. [instanceIds] maps each
-  /// instance of the original to its copy.
   Future<void> copyViews({
     required String fromProfileId,
     required String toProfileId,
@@ -146,7 +122,6 @@ class PreferencesRepository {
     if (calendar != null) await saveCalendarView(toProfileId, calendar);
   });
 
-  /// What was last chosen when adding to an instance, or null.
   Future<AddChoices?> lastAddChoices(String instanceId) async {
     final row = await (_database.select(
       _database.lastAddChoices,
@@ -154,7 +129,6 @@ class PreferencesRepository {
     return row == null ? null : decodeAddChoices(row.choices);
   }
 
-  /// Remembers what was chosen when adding to an instance, which must exist.
   Future<void> saveLastAddChoices(String instanceId, AddChoices choices) =>
       _database
           .into(_database.lastAddChoices)
@@ -165,7 +139,6 @@ class PreferencesRepository {
             ),
           );
 
-  /// Changes only the columns set in [values], in the one row.
   Future<void> _write(AppPreferencesCompanion values) => _database
       .into(_database.appPreferences)
       .insert(values, onConflict: DoUpdate((_) => values));
@@ -193,7 +166,6 @@ class PreferencesRepository {
     instanceScope: row.instanceScope,
   );
 
-  // All columns are given, so that a null scope replaces a stored one.
   ViewPreferencesCompanion _row(
     String profileId,
     String library,

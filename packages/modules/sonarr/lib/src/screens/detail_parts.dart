@@ -1,4 +1,3 @@
-/// What the module's screens are made of.
 library;
 
 import 'dart:async';
@@ -10,9 +9,7 @@ import 'package:ui/ui.dart';
 import '../l10n/generated/sonarr_localizations.dart';
 import 'labels.dart';
 
-/// The frame of a screen: its title, and a refresh by button or pull.
 class DetailPage extends StatelessWidget {
-  /// Creates a [DetailPage].
   const DetailPage({
     required this.title,
     required this.onRefresh,
@@ -21,16 +18,12 @@ class DetailPage extends StatelessWidget {
     super.key,
   });
 
-  /// The app bar's title.
   final String title;
 
-  /// Reads from the server again.
   final Future<void> Function() onRefresh;
 
-  /// The last action of the app bar, where the screen has more than a refresh.
   final Widget? menu;
 
-  /// A `StateScaffold`.
   final Widget body;
 
   @override
@@ -38,7 +31,6 @@ class DetailPage extends StatelessWidget {
     appBar: AppBar(
       title: Text(title),
       actions: [
-        // Pulling down does this too, which a screen reader cannot.
         IconButton(
           icon: const Icon(Icons.refresh),
           tooltip: SonarrLocalizations.of(context).refresh,
@@ -51,12 +43,9 @@ class DetailPage extends StatelessWidget {
   );
 }
 
-/// A scroll view of [slivers] with the screen's margin.
 class DetailScroll extends StatelessWidget {
-  /// Creates a [DetailScroll].
   const DetailScroll({required this.slivers, super.key});
 
-  /// What it holds.
   final List<Widget> slivers;
 
   @override
@@ -86,12 +75,9 @@ class DetailScroll extends StatelessWidget {
   );
 }
 
-/// The heading of a part of a screen.
 class SectionTitle extends StatelessWidget {
-  /// Creates a [SectionTitle].
   const SectionTitle(this.text, {super.key});
 
-  /// The heading.
   final String text;
 
   @override
@@ -104,11 +90,7 @@ class SectionTitle extends StatelessWidget {
   );
 }
 
-/// A picture of the first of [types] that [images] has, decoded at about the
-/// size it is shown. [placeholder] stands for one that is missing or does not
-/// load; without it a missing picture takes no space.
 class Artwork extends StatelessWidget {
-  /// Creates an [Artwork].
   const Artwork({
     required this.images,
     required this.types,
@@ -119,22 +101,16 @@ class Artwork extends StatelessWidget {
     super.key,
   });
 
-  /// The item's artwork.
   final List<MediaImage> images;
 
-  /// What may be shown, best first.
   final List<MediaImageType> types;
 
-  /// Loads the instance's artwork.
   final ArtworkLoader loader;
 
-  /// How wide it is shown, in logical pixels.
   final double width;
 
-  /// Width over height.
   final double aspectRatio;
 
-  /// The icon of the placeholder.
   final IconData? placeholder;
 
   @override
@@ -152,7 +128,6 @@ class Artwork extends StatelessWidget {
         ? const SizedBox.shrink()
         : ColoredBox(
             color: colors.surfaceContainerHighest,
-            // Decoration: the title next to a poster says what it is.
             child: ExcludeSemantics(
               child: Center(child: Icon(icon, color: colors.onSurfaceVariant)),
             ),
@@ -172,7 +147,6 @@ class Artwork extends StatelessWidget {
         frameBuilder: (context, child, frame, wasSynchronouslyLoaded) =>
             frame == null && !wasSynchronouslyLoaded ? fallback : child,
         errorBuilder: (context, error, stackTrace) {
-          // So that it is tried again when next shown.
           unawaited(image.evict());
           return fallback;
         },
@@ -186,12 +160,9 @@ class Artwork extends StatelessWidget {
   }
 }
 
-/// How many events a screen shows before the rest are asked for.
 const _shownEvents = 5;
 
-/// The newest events of an item, with a way to all of them.
 class HistorySection extends StatelessWidget {
-  /// Creates a [HistorySection].
   const HistorySection({
     required this.history,
     required this.isLoading,
@@ -201,19 +172,14 @@ class HistorySection extends StatelessWidget {
     super.key,
   });
 
-  /// Null before the first answer.
   final Result<ResultPage<HistoryEvent>, ServiceFailure>? history;
 
-  /// Whether the server is being asked.
   final bool isLoading;
 
-  /// Asks again.
   final VoidCallback onRetry;
 
-  /// Opens the whole history.
   final VoidCallback onShowAll;
 
-  /// Where the episode an event is about stands, on a series' screen.
   final String? Function(ItemRef ref)? episodeOf;
 
   @override

@@ -1,9 +1,3 @@
-// Monitoring of artists and albums, and applying a monitoring option
-// (story 8, as story 5; research R13 for the artist).
-//
-// The options are `MonitorTypes` as Lidarr's web UI offers them, applied by
-// `POST albumstudio`. A track follows its album.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -90,7 +84,6 @@ void main() {
   });
 
   group('monitoring option', () {
-    // What the server says of an id it has no artist for.
     test('of an artist that is gone is not found', () async {
       final harness = Harness();
       await ok(harness.library.list());

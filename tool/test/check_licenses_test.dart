@@ -83,7 +83,6 @@ Copyright (c) 2024 Vendor Inc. All rights reserved.
 This software is licensed, not sold. You may not redistribute it.
 ''';
 
-/// The license of a package this repository really depends on.
 String licenseOf(String package) {
   final configFile = File('.dart_tool/package_config.json').absolute;
   final config = jsonDecode(configFile.readAsStringSync()) as Map;
@@ -94,7 +93,6 @@ String licenseOf(String package) {
   return File.fromUri(root.resolve('LICENSE')).readAsStringSync();
 }
 
-/// A workspace on disk shaped like the one pub leaves behind.
 class Workspace {
   Workspace() : root = Directory.systemTemp.createTempSync('licenses') {
     addTearDown(() => root.deleteSync(recursive: true));
@@ -113,7 +111,6 @@ class Workspace {
       ..writeAsStringSync(content);
   }
 
-  /// Adds a fetched and locked package. A null [license] writes none.
   void add(
     String name, {
     String? license = mit,
@@ -127,7 +124,6 @@ class Workspace {
     roots[name] = '../$directory';
   }
 
-  /// Writes the lockfile and package config. JSON is also YAML.
   void save() {
     write('pubspec.lock', jsonEncode({'packages': locked}));
     write(
@@ -165,7 +161,6 @@ void main() {
       expect(identifyLicense(File('LICENSE').readAsStringSync()), 'GPL-3.0');
     });
 
-    // As in file_selector_android.
     test('accepts a part headed by the name of its component', () {
       expect(
         identifyLicense('$bsd3\n---\naFileChooser\n\n${licenseOf('clock')}'),
@@ -334,7 +329,6 @@ void main() {
 
     test('rejects Google Play services in a plugin Gradle file', () {
       final workspace = Workspace()..add('locator');
-      // The string with "/*" must not be read as the start of a comment.
       workspace.write('cache/locator-1.0.0/android/build.gradle', '''
 android { packagingOptions { exclude "**/*.so" } }
 dependencies {
@@ -412,14 +406,11 @@ repositories { maven { url "https://example.org" } }
 
   group('the command', () {
     Future<ProcessResult> run(Workspace workspace) async {
-      // `dart` from the PATH, not Platform.resolvedExecutable: under
-      // `flutter test` that is flutter_tester, which never exits.
       final process = await Process.start('dart', [
         'run',
         'tool/check_licenses.dart',
         workspace.root.path,
       ]);
-      // Runs after a timeout too. Does nothing if the process has exited.
       addTearDown(() async {
         process.kill(ProcessSignal.sigkill);
         await process.exitCode;

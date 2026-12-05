@@ -1,6 +1,3 @@
-// The health read: `type` is the level and `wikiUrl` the help link. Disk space
-// comes with a later task.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -85,8 +82,6 @@ void main() {
         expect(issue.helpUrl, isNull);
       });
 
-      // `Uri.tryParse` throws for the first, and gives a URI whose port throws
-      // for the second.
       for (final link in [
         'https://[v1.é]/wiki',
         'https://wiki.test:99999999999999999999/wiki',

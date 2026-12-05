@@ -13,41 +13,24 @@ import 'cache_scope.dart';
 import 'cache_snapshot.dart';
 import 'cached.dart';
 
-/// The cached library data of all instances, kept in the database.
-///
-/// Entries are deleted with their instance. Those of a series, artist, album or
-/// author also go when it does: when it is removed, or a full fetch no longer
-/// has it.
 final class CacheRepository {
-  /// Creates a [CacheRepository]. [now] dates the full fetches.
   CacheRepository(this._database, {this._now = DateTime.now});
 
   final AppDatabase _database;
   final DateTime Function() _now;
-  // Open for as long as the app runs, as the repository is.
   // ignore: close_sinks
   final _removals = StreamController<ItemRef>.broadcast();
 
-  /// The items removed from any instance's cache, as [CacheScope.removals]
-  /// announces them.
   Stream<ItemRef> get removals => _removals.stream;
 
-  // Open for as long as the app runs, as the repository is.
   // ignore: close_sinks
   final _changes = StreamController<ItemRef>.broadcast();
 
-  /// The items added or changed in any instance's cache, as
-  /// [CacheScope.changes] announces them.
   Stream<ItemRef> get changes => _changes.stream;
 
-  /// The cache of one instance. Entries are returned ordered by sort title.
-  ///
-  /// Writing an entry of another instance, kind or parent than asked for is an
-  /// [ArgumentError], and nothing is stored.
   CacheScope scope(String instanceId) =>
       _InstanceCache(_database, _now, _removals, _changes, instanceId);
 
-  /// Removes everything cached, for all instances.
   Future<void> clear() => _database.transaction(() async {
     await _database.delete(_database.cacheEntries).go();
     await _database.delete(_database.cacheFetches).go();
@@ -55,7 +38,6 @@ final class CacheRepository {
   });
 }
 
-/// What an item of each kind is the parent of.
 const _childKinds = {
   MediaKind.series: MediaKind.episode,
   MediaKind.artist: MediaKind.album,
@@ -63,7 +45,6 @@ const _childKinds = {
   MediaKind.author: MediaKind.book,
 };
 
-/// How many ids go into one statement; SQLite limits its variables.
 const _chunkSize = 500;
 
 final class _InstanceCache implements CacheScope {
@@ -142,7 +123,6 @@ final class _InstanceCache implements CacheScope {
           entries.map(_row).toList(),
         ),
       );
-      // A fetch of everything replaces the earlier fetches by parent.
       if (parentRemoteId == null) {
         await (_database.delete(_fetches)..where(
               (row) =>
@@ -185,7 +165,6 @@ final class _InstanceCache implements CacheScope {
     }
   }
 
-  /// Whether the two say the same, whenever they were fetched.
   static bool _sameItem(CacheEntry a, CacheEntry b) =>
       a.parentRemoteId == b.parentRemoteId &&
       a.sortTitle == b.sortTitle &&
@@ -249,8 +228,6 @@ final class _InstanceCache implements CacheScope {
         ),
       );
 
-  /// Null for what cannot be read, which is as good as never stored. A kind
-  /// this version does not know is left out.
   static List<ServerOption>? _decodeOptions(String json) {
     final Object? decoded;
     try {
@@ -280,9 +257,6 @@ final class _InstanceCache implements CacheScope {
     ];
   }
 
-  /// The parents whose lists a fetch of everything of [kind] answers for: those
-  /// cached and those of [entries]. A parent that appears later was not asked
-  /// about. Empty if the kind has no parent.
   Future<Set<int>> _knownParents(
     MediaKind kind,
     List<CacheEntry> entries,
@@ -330,7 +304,6 @@ final class _InstanceCache implements CacheScope {
     return query.map((row) => row.read(_entries.remoteId)!).get();
   }
 
-  /// Removes entries and everything under them. Call inside a transaction.
   Future<void> _remove(MediaKind kind, List<int> remoteIds) async {
     final childKind = _childKinds[kind];
     for (var start = 0; start < remoteIds.length; start += _chunkSize) {
@@ -380,8 +353,6 @@ final class _InstanceCache implements CacheScope {
     fetchedAt: row.fetchedAt,
   );
 
-  // With its nulls present, so that they overwrite the old values; an upsert
-  // leaves out those of a plain row.
   static CacheEntriesCompanion _row(CacheEntry entry) => CacheEntryRow(
     instanceId: entry.instanceId,
     kind: entry.kind,

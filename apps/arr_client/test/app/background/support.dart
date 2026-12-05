@@ -1,5 +1,3 @@
-/// Notifications and a scheduler that only record, and a server for the engine
-/// to read.
 library;
 
 import 'dart:async';
@@ -13,29 +11,23 @@ import '../support.dart';
 class FakeNotifications implements DeviceNotifications {
   var isAllowed = true;
 
-  /// The payload of the notification that started the app.
   String? launchedBy;
 
   final channels = <ChannelText>[];
   final shown = <ShownNotification>[];
   var initialized = 0;
 
-  /// What the user answers when asked; without it nothing changes.
   bool? answer;
 
-  /// What asking, reading the permission and opening the system settings throw,
-  /// if anything.
   Exception? requestFailure;
   Exception? allowedFailure;
   Exception? settingsFailure;
 
-  /// How often the user was asked, and the system settings opened.
   var requests = 0;
   var settingsOpened = 0;
 
   void Function(String payload)? _onTap;
 
-  /// Taps a notification while the app runs.
   void tap(String payload) => _onTap!(payload);
 
   @override
@@ -77,7 +69,6 @@ class FakeNotifications implements DeviceNotifications {
 }
 
 class FakeCheck implements PeriodicCheck {
-  /// Every call, in order.
   final calls = <String>[];
 
   bool get isScheduled => calls.lastOrNull == 'schedule';
@@ -89,14 +80,12 @@ class FakeCheck implements PeriodicCheck {
   Future<void> cancel() async => calls.add('cancel');
 }
 
-/// What a server reports; the same for every instance.
 class FakeReports {
   final events = <HistoryEvent>[];
   final issues = <HealthIssue>[];
   var reads = 0;
   var _id = 0;
 
-  /// A read of the history waits for this.
   Completer<void>? gate;
 
   void imported(String instanceId, String title, {int item = 7}) {
@@ -170,7 +159,6 @@ class _Health implements HealthProvider {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// A movie service whose history and health are [reports].
 class ReportingModule extends FakeModule {
   ReportingModule(this.reports, {super.library})
     : super(

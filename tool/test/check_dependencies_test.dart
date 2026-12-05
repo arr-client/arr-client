@@ -5,7 +5,6 @@ import 'package:test/test.dart';
 import '../check_dependencies.dart';
 import '../check_dependencies.dart' as script show main;
 
-/// Workspace member path to package name, mirroring the real layout.
 const _members = {
   'apps/arr_client': 'arr_client',
   'packages/core': 'core',
@@ -281,7 +280,6 @@ void main() {
   });
 
   test('this repository follows the rule', () {
-    // Tests run from the repository root, as in CI.
     expect(checkDependencies(Directory.current), isEmpty);
   });
 }

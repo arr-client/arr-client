@@ -1,5 +1,3 @@
-/// Home over fake services whose answers the test sets, on a clock the test
-/// sets.
 library;
 
 import 'dart:async';
@@ -18,7 +16,6 @@ import 'package:ui/ui.dart';
 import '../../app/support.dart';
 import '../activity/queue/support.dart' show FakeQueue, step;
 
-/// What one instance's server has.
 class FakeServer {
   final releases = <CalendarEvent>[];
   final imports = <ImportedItem>[];
@@ -27,13 +24,10 @@ class FakeServer {
   var reportsDisks = true;
   final queue = FakeQueue();
 
-  /// Every read but the queue's fails with this while set.
   ServiceFailure? failure;
 
-  /// Those reads wait for this while set.
   Completer<void>? held;
 
-  /// How often each was read.
   var importReads = 0;
   var eventReads = 0;
   var healthReads = 0;
@@ -94,7 +88,6 @@ class _Health implements HealthProvider {
 class _HomeModule extends FakeModule {
   _HomeModule(Set<CapabilityKind> offers) : super('home', offers: offers);
 
-  /// By instance name.
   final servers = <String, FakeServer>{};
 
   @override
@@ -110,23 +103,19 @@ class _HomeModule extends FakeModule {
   }
 }
 
-/// Home of an app with one instance for each of [names].
 class HomeHarness {
   HomeHarness._(this.app, this._module, this.ids, this.now);
 
   final TestApp app;
   final _HomeModule _module;
 
-  /// Instance ids by name.
   final Map<String, String> ids;
 
-  /// What the clock says.
   DateTime now;
 
   FakeServer server(String name) =>
       _module.servers.putIfAbsent(name, FakeServer.new);
 
-  /// The screen is tall unless told, so that every section is built.
   static Future<HomeHarness> start(
     WidgetTester tester, {
     required DateTime now,
@@ -195,7 +184,6 @@ class HomeHarness {
         ),
       ),
     );
-    // A progress indicator never settles, so only let things answer.
     await settle(tester);
     await step(tester);
   }
@@ -203,7 +191,6 @@ class HomeHarness {
   Future<void> stop(WidgetTester tester) => app.stop(tester);
 }
 
-/// The rows' titles under the heading [section], up to the next heading.
 List<String> rowsOf(WidgetTester tester, String section) {
   double top(Finder finder) => tester.getTopLeft(finder).dy;
   final start = top(find.text(section).first);

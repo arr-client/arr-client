@@ -16,8 +16,6 @@ import '../activity/queue/queue_labels.dart';
 import '../activity/queue/queue_watch.dart';
 import 'home_section.dart';
 
-/// The download queues, read while Home is on screen. Entries with errors and
-/// warnings come first, so that the limit on rows does not hide them.
 class ActiveDownloadsSection extends StatelessWidget {
   const ActiveDownloadsSection({super.key});
 
@@ -34,11 +32,9 @@ class _Downloads extends ConsumerWidget {
     QueueSeverity.ok || QueueSeverity.unknown => 2,
   };
 
-  /// [rows] with errors first, then warnings, otherwise in their order.
   static List<(InstanceQueue, QueueItem)> _worstFirst(
     List<(InstanceQueue, QueueItem)> rows,
   ) {
-    // `List.sort` is not stable, so the position breaks ties.
     final indexed = rows.indexed.toList()
       ..sort((a, b) {
         final order = _rank(a.$2.$2).compareTo(_rank(b.$2.$2));
@@ -56,7 +52,6 @@ class _Downloads extends ConsumerWidget {
       for (final queue in queues)
         for (final item in queue.items ?? const <QueueItem>[]) (queue, item),
     ];
-    // The worst of each queue up to the limit, then the worst of those first.
     final shown = _worstFirst([
       for (final queue in queues)
         ..._worstFirst([

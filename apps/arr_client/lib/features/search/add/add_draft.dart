@@ -1,27 +1,22 @@
 import 'package:core/core.dart';
 
-/// The series types a user can choose.
 const seriesTypeChoices = [
   SeriesType.standard,
   SeriesType.daily,
   SeriesType.anime,
 ];
 
-/// The minimum availabilities a user can choose, as Radarr's own form does.
 const minimumAvailabilityChoices = [
   MinimumAvailability.announced,
   MinimumAvailability.inCinemas,
   MinimumAvailability.released,
 ];
 
-/// The options of one kind that a server offers.
 List<ServerOption> optionsOf(AddOptions options, ServerOptionKind kind) => [
   for (final option in options.serverOptions)
     if (option.kind == kind) option,
 ];
 
-/// What the add form of one instance holds. A required choice is null where
-/// the server offers nothing to choose, or no longer offers what was chosen.
 final class AddDraft {
   const AddDraft._({
     required this.kind,
@@ -38,15 +33,6 @@ final class AddDraft {
     this.gone = const {},
   });
 
-  /// The form for adding a [kind] with [options], with the [remembered]
-  /// choices preselected as far as the server still offers them.
-  ///
-  /// Without a memory the first of each list is taken, and a search is started
-  /// at once except for a series, which could be a great many downloads.
-  ///
-  /// For an artist or author, who could be many more, the search is off every
-  /// time: what is remembered is per instance, so it may have been chosen for a
-  /// single album or book.
   factory AddDraft.from(
     MediaKind kind,
     AddOptions options,
@@ -83,29 +69,21 @@ final class AddDraft {
   final int? rootFolderId;
   final int? qualityProfileId;
 
-  /// Music and books.
   final int? metadataProfileId;
   final String? monitorOptionId;
   final Set<int> tagIds;
   final bool searchNow;
 
-  /// Series.
   final SeriesType? seriesType;
 
-  /// Series.
   final bool? seasonFolder;
 
-  /// Movies.
   final MinimumAvailability? minimumAvailability;
 
-  /// Whether the server has metadata profiles, so that one has to be chosen.
   final bool needsMetadataProfile;
 
-  /// The choices that the server no longer offers: the user has to choose
-  /// again, as no other is taken in their place.
   final Set<ServerOptionKind> gone;
 
-  /// What to send, or null while a required choice is empty.
   AddChoices? get choices {
     final root = rootFolderId;
     final quality = qualityProfileId;
@@ -125,9 +103,6 @@ final class AddDraft {
     );
   }
 
-  /// This draft with only what [options] offers. A root folder or profile that
-  /// is gone is left empty and noted in [gone]; where none was chosen yet the
-  /// first is taken. A tag that is gone is dropped.
   AddDraft fitting(AddOptions options) {
     final missing = <ServerOptionKind>{};
     int? offered(ServerOptionKind kind, int? chosen) {
@@ -197,7 +172,6 @@ final class AddDraft {
     seasonFolder: seasonFolder ?? this.seasonFolder,
     minimumAvailability: minimumAvailability ?? this.minimumAvailability,
     needsMetadataProfile: needsMetadataProfile,
-    // What has just been chosen is no longer missing.
     gone: gone.difference({
       if (rootFolderId != null) ServerOptionKind.rootFolder,
       if (qualityProfileId != null) ServerOptionKind.qualityProfile,
@@ -205,7 +179,6 @@ final class AddDraft {
     }),
   );
 
-  // The required choices are given as they are to be, null included.
   AddDraft _copy({
     required int? rootFolderId,
     required int? qualityProfileId,

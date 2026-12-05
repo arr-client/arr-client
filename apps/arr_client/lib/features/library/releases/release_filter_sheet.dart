@@ -5,7 +5,6 @@ import 'package:ui/ui.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import 'release_view.dart';
 
-/// Opens the filters of [releases]. Each choice applies to [view] at once.
 Future<void> showReleaseFilters(
   BuildContext context, {
   required List<Release> releases,
@@ -42,8 +41,6 @@ class _FilterSheet extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
-    /// The chips of what the releases have, and of what is chosen, which can
-    /// then still be taken off.
     List<Widget> choices<T>({
       required String title,
       required Iterable<T> found,

@@ -1,7 +1,3 @@
-// A movie with a download in the queue is `downloading`, before every other
-// state (data-model.md LibraryItem.state). Reading and paging the queue is
-// shared Servarr behaviour and is tested there.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -18,7 +14,6 @@ void main() {
   test('marks the queued movies of a list as downloading', () async {
     expect(await _states(_queued()), {
       1: ItemState.downloaded,
-      // Not monitored and with a file: the queue still comes first.
       2: ItemState.downloading,
       3: ItemState.downloading,
       4: ItemState.unmonitored,
@@ -66,8 +61,6 @@ void main() {
     );
   });
 
-  // The state cannot be told without the queue, so the read fails and the
-  // cache keeps what it had.
   group('when only the queue cannot be read', () {
     const failure = ServerError(statusCode: 500);
 
@@ -115,10 +108,6 @@ void main() {
     });
   });
 
-  // The recorded queue has transfers only. These are HAND-EDITED copies of its
-  // first record (movie 2: a file, not monitored): Radarr's records carry the
-  // same trackedDownloadState and trackedDownloadStatus as Sonarr's, and a
-  // finished download that waits for the user is not downloading.
   group('a finished download that is not imported', () {
     for (final (name, state, status, attention) in [
       ('importBlocked', 'importBlocked', 'warning', true),
@@ -134,7 +123,6 @@ void main() {
         '$name ${attention ? 'needs attention' : 'changes nothing'}',
         () async {
           final harness = Harness();
-          // Movie 3 has no file, so it would read missing by its files.
           harness.server.queue = [
             {
               ...FakeRadarr.recordedQueue().first,

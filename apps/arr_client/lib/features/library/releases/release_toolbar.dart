@@ -4,7 +4,6 @@ import 'package:ui/ui.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import 'release_view.dart';
 
-/// The filter box and the buttons for the order and the filters.
 class ReleaseToolbar extends StatelessWidget {
   const ReleaseToolbar({
     required this.view,
@@ -16,7 +15,6 @@ class ReleaseToolbar extends StatelessWidget {
 
   final ReleaseView view;
 
-  /// The filter box's text.
   final TextEditingController text;
 
   final ValueChanged<ReleaseView> onChanged;

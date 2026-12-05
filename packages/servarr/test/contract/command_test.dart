@@ -1,12 +1,8 @@
-// The command status read. A result left out is null; the outcome rules are
-// `Command.outcome` of the core (data-model.md Command).
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
 
-/// Reads the fixture's command, with [changes].
 Future<Command> _read(
   Service service, [
   Map<String, Object?> changes = const {},
@@ -55,14 +51,12 @@ void main() {
         expect(command.isFinished, isTrue);
       });
 
-      // The server sends `unknown` as the result until a command completes.
       for (final (word, status, outcome) in [
         ('queued', CommandStatus.queued, CommandOutcome.pending),
         ('started', CommandStatus.started, CommandOutcome.pending),
         ('failed', CommandStatus.failed, CommandOutcome.failed),
         ('aborted', CommandStatus.aborted, CommandOutcome.failed),
         ('cancelled', CommandStatus.cancelled, CommandOutcome.failed),
-        // Was running when the server restarted.
         ('orphaned', CommandStatus.orphaned, CommandOutcome.failed),
         ('someFutureStatus', CommandStatus.unknown, CommandOutcome.unknown),
       ]) {

@@ -1,4 +1,3 @@
-/// Services whose manual import the test answers for.
 library;
 
 import 'dart:async';
@@ -9,11 +8,9 @@ import '../../../app/fake_library.dart';
 import '../../../app/support.dart';
 import '../queue/support.dart';
 
-/// A queue with files to import, which records what is corrected and sent.
 class FakeImportQueue extends FakeQueue {
   var files = <ManualImportCandidate>[];
 
-  /// Fails reading the files while set.
   ServiceFailure? filesFailure;
 
   var choices = const ImportChoices(
@@ -27,21 +24,14 @@ class FakeImportQueue extends FakeQueue {
     ],
   );
 
-  /// The tracks of each release, by its id.
   final tracks = <int, List<ImportTrack>>{};
 
-  /// Fails reading tracks while set.
   ServiceFailure? tracksFailure;
 
-  /// The releases an album is not monitored for, by id.
   final unmonitored = <int>{};
 
-  /// Holds back the answer to a read of a release while set, with what was
-  /// there when it was asked.
   Completer<void>? releaseGate;
 
-  /// What the service refuses to import, one or several together; nothing
-  /// unless set.
   bool Function(List<ManualImportCandidate> candidates)? refuses;
 
   @override
@@ -67,21 +57,16 @@ class FakeImportQueue extends FakeQueue {
   bool canImport(List<ManualImportCandidate> candidates) =>
       !(refuses?.call(candidates) ?? false);
 
-  /// Each candidate the server was asked to evaluate.
   final reprocessed = <ManualImportCandidate>[];
 
-  /// What the server makes of a candidate; as sent unless set.
   ManualImportCandidate Function(ManualImportCandidate sent)? evaluate;
 
   ServiceFailure? reprocessFailure;
 
-  /// Each import sent.
   final imports = <List<ManualImportCandidate>>[];
 
-  /// Why an import fails.
   ServiceFailure? importFailure;
 
-  /// Holds back every import while set.
   Completer<void>? importGate;
 
   var fileReads = 0;
@@ -126,7 +111,6 @@ class FakeImportQueue extends FakeQueue {
   }
 }
 
-/// Answers for the command of an import.
 class FakeCommands implements CommandProvider {
   var status = CommandStatus.completed;
   String? message;
@@ -153,25 +137,19 @@ class FakeCommands implements CommandProvider {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// A library with the episodes of its series.
 class FakeEpisodes extends FakeLibrary {
   FakeEpisodes({super.itemKind, super.items});
 
-  /// By the series' id.
   final episodes = <int, List<LibraryItem>>{};
 
   @override
   ServiceResult<List<LibraryItem>> children(ItemRef parent) async =>
       Ok(episodes[parent.remoteId] ?? const []);
 
-  /// How many files each book has, by its id.
   final bookFiles = <int, int>{};
 
-  /// Fails reading files while set.
   ServiceFailure? filesFailure;
 
-  /// Holds back the answer to a read of files while set, with what was there
-  /// when it was asked.
   Completer<void>? filesGate;
 
   @override
@@ -186,7 +164,6 @@ class FakeEpisodes extends FakeLibrary {
   }
 }
 
-/// A service with a queue, a library and commands, for one instance.
 class ImportModule extends FakeModule {
   ImportModule({this.kind = MediaKind.movie})
     : super(

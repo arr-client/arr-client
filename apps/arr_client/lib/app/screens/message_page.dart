@@ -4,8 +4,6 @@ import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
 
-/// A page that only says something. Opened by a link, with nothing to go back
-/// to, it offers Home.
 class MessagePage extends StatelessWidget {
   const MessagePage({
     required this.message,
@@ -44,7 +42,6 @@ class MessagePage extends StatelessWidget {
   }
 }
 
-/// Stands for a screen that a later version builds.
 class PlaceholderPage extends StatelessWidget {
   const PlaceholderPage({required this.title, super.key});
 
@@ -58,7 +55,6 @@ class PlaceholderPage extends StatelessWidget {
   );
 }
 
-/// Shown while it is read what a route leads to.
 class LoadingPage extends StatelessWidget {
   const LoadingPage({super.key});
 

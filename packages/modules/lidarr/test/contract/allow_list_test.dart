@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../allow_list.dart';
 
-// What a write may touch: the library and its activity, never configuration.
 const _writable = {
   'album',
   'albumstudio',
@@ -91,7 +90,6 @@ void main() {
       _send(HttpMethod.post, 'system/restart'),
       for (final name in ['ApplicationUpdate', 'Backup', 'RssSync'])
         _send(HttpMethod.post, 'command', body: {'name': name}),
-      // Without their targets these act on the whole library.
       for (final body in <Map<String, Object?>>[
         {'name': 'RefreshArtist'},
         {'name': 'RefreshArtist', 'artistIds': <int>[]},
@@ -105,7 +103,6 @@ void main() {
           'artistIds': [1],
           'addNewArtists': false,
         },
-        // Left out, the server adds the artists it finds.
         {
           'name': 'RescanFolders',
           'folders': ['/music/a'],
@@ -114,9 +111,7 @@ void main() {
       ])
         _send(HttpMethod.post, 'command', body: body),
       _send(HttpMethod.get, 'release'),
-      // The default hides the downloads the server cannot match.
       _send(HttpMethod.get, 'queue'),
-      // What is deleted never rests on a server default.
       _send(HttpMethod.delete, 'artist/1'),
       _send(
         HttpMethod.delete,
@@ -125,7 +120,6 @@ void main() {
           'deleteFiles': ['false'],
         },
       ),
-      // A grab that names anything else could download as something else.
       _send(
         HttpMethod.post,
         'release',

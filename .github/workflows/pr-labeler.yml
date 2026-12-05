@@ -1,16 +1,10 @@
 name: PR labeler
-# Uses pull_request, not pull_request_target: GitHub restricts pull_request_target on
-# public repositories by default, which made every run end in startup_failure (#215).
-# Limitation: on pull_request events from forks the token is read-only, so fork PRs are
-# not labelled. Same-repo branch PRs are. actions/labeler reads .github/labeler.yml from
-# the PR merge ref via the API. Never check out or run pull request code here.
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
 permissions:
   contents: read
   pull-requests: write
-# actions/labeler rewrites the whole label set, so runs and jobs must not overlap.
 concurrency:
   group: pr-labeler-${{ github.event.pull_request.number }}
   cancel-in-progress: false
@@ -28,7 +22,6 @@ jobs:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
           script: |
-            // Title and file names are untrusted: they are only compared, never executed.
             const target = { ...context.repo, issue_number: context.issue.number };
             const files = await github.paginate(github.rest.pulls.listFiles, {
               ...context.repo, pull_number: context.issue.number,
@@ -45,12 +38,9 @@ jobs:
             if (fromTitle) wanted.add(fromTitle);
             if (docsOnly) wanted.add('type: docs');
             if (specOnly) wanted.add('type: spec');
-            // Labels this job may remove. Hand-applied feature or bug labels stay
-            // unless the title says otherwise.
             const managed = ['type: spec', 'type: docs'];
             if (fromTitle) managed.push('type: feature', 'type: bug');
 
-            // Read now: the event payload is a snapshot from before earlier queued runs.
             const current = await github.paginate(github.rest.issues.listLabelsOnIssue, target);
             const present = new Set(current.map((l) => l.name));
             for (const name of managed) {

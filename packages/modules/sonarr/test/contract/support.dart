@@ -1,24 +1,3 @@
-// A Sonarr and a cache to run the module's adapters against.
-//
-// The fixtures were recorded from Sonarr 4.0.20.3014 in the dev stack's image,
-// with qBittorrent as its download client, and passed
-// tool/sanitize_fixture.dart. The server had a URL base, which was cut from the
-// cover addresses before that; the episode lists are cut down to a few seasons'
-// first episodes, so they do not add up to the series' statistics. The queue
-// was recorded before an episode file was imported and another deleted, so it
-// still lists the imported one. What the tests need beyond the recordings they
-// change here.
-//
-// The server answers as the recorded one did: embedded objects only when asked
-// for, an empty list for the episodes of a series it does not have, 404 for
-// that series' files and history, and 500 for an episode id it does not have.
-//
-// The lookups and the answers to adding were recorded from another throwaway
-// server of the same image: a search that finds a series it has and some it does
-// not, cut to four results, a lookup by TVDB id, an accepted add and two refused
-// ones. An add is refused for a series it has, a root folder or quality profile
-// it does not have and a monitoring value it does not know.
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -37,20 +16,16 @@ const instanceId = 'i1';
 Object? _decode(String name) =>
     jsonDecode(File('test/fixtures/4.0.20.3014/$name.json').readAsStringSync());
 
-/// A fresh copy of a recorded list.
 List<Map<String, Object?>> records(String name) =>
     (_decode(name)! as List<Object?>).cast<Map<String, Object?>>();
 
-/// A fresh copy of a recorded object.
 Map<String, Object?> record(String name) =>
     _decode(name)! as Map<String, Object?>;
 
-/// A fresh copy of the records of a recorded page.
 List<Map<String, Object?>> pageRecords(String name) =>
     ((_decode(name)! as Map<String, Object?>)['records']! as List<Object?>)
         .cast<Map<String, Object?>>();
 
-/// The one of [list] with [id].
 Map<String, Object?> byId(List<Map<String, Object?>> list, int id) =>
     list.singleWhere((record) => record['id'] == id);
 
@@ -60,7 +35,6 @@ ItemRef seriesRef(int id) =>
 ItemRef episodeRef(int id) =>
     ItemRef(instanceId: instanceId, kind: MediaKind.episode, remoteId: id);
 
-/// What the recorded server takes as `addOptions.monitor`.
 const _monitorTypes = {
   'unknown',
   'all',
@@ -78,7 +52,6 @@ const _monitorTypes = {
   'skip',
 };
 
-/// The messages the core's client takes from a refusal.
 List<String> _messages(String body) {
   final Object? json;
   try {
@@ -107,7 +80,6 @@ Result<ServiceResponse, HttpError> _answer(
     },
     bytes: Uint8List.fromList(utf8.encode(body)),
   );
-  // As the core's client classifies them.
   final failure = switch (status) {
     >= 200 && < 300 when contentType.startsWith('text/html') =>
       const ProxyInterception(),
@@ -125,9 +97,6 @@ Result<ServiceResponse, HttpError> _answer(
       : Err(HttpError(failure, response: response));
 }
 
-/// Answers the reads of the library from [series], [episodes], [queue] and the
-/// other lists, which a test may change, and takes the adding of a series. As
-/// with the core's client, nothing is sent twice.
 class FakeSonarr implements ServiceHttpClient {
   final series = records('series');
   final episodes = <int, List<Map<String, Object?>>>{
@@ -139,41 +108,31 @@ class FakeSonarr implements ServiceHttpClient {
   };
   final queue = pageRecords('queue');
 
-  /// The history of series 1, newest first.
   final history = records('history_series');
   final qualityProfiles = records('qualityprofile');
   final rootFolders = records('rootfolder');
   final tags = records('tag');
 
-  /// What a search for [searchTerm] finds.
   final lookupResults = records('series_lookup');
   static const searchTerm = 'planet earth';
 
-  /// What `tvdb:79257` finds.
   final tvdbLookup = records('series_lookup_tvdb');
 
-  /// The id given to a series that is added.
   static const addedId = 42;
 
-  /// If set, adding gets this, and the library does not change.
   Result<ServiceResponse, HttpError>? addAnswer;
 
   final requests = <ServiceRequest>[];
 
-  /// If set, every request gets this.
   Result<ServiceResponse, HttpError>? always;
 
-  /// Answers for single paths, below `api/v3/`.
   final overrides = <String, Result<ServiceResponse, HttpError>>{};
 
-  /// No answer from the address, from now on.
   void goOffline() => always = const Err(HttpError(Unreachable()));
 
-  /// The requests that were not reads.
   Iterable<ServiceRequest> get writes =>
       requests.where((request) => request.method != HttpMethod.get);
 
-  /// An answer with [body] as it is; [write] if it answers one.
   static Result<ServiceResponse, HttpError> body(
     String body, {
     int status = 200,
@@ -202,7 +161,6 @@ class FakeSonarr implements ServiceHttpClient {
 
   Result<ServiceResponse, HttpError> _add(RequestBody? body) {
     expect(body, isA<JsonBody>());
-    // As the server would receive it.
     final sent = jsonDecode(
       jsonEncode((body! as JsonBody).value),
     ) as Map<String, Object?>;
@@ -253,10 +211,8 @@ class FakeSonarr implements ServiceHttpClient {
       final value? => int.parse(value),
       null => null,
     };
-    // A list may be repeated or comma separated.
     Set<int>? numbers(String name) =>
         query[name]?.expand((value) => value.split(',')).map(int.parse).toSet();
-    // Embedded objects are sent only when asked for.
     List<Map<String, Object?>> only(
       Iterable<Map<String, Object?>> list,
       Map<String, String> flags,
@@ -356,7 +312,6 @@ class FakeSonarr implements ServiceHttpClient {
       case 'history/series':
         if (!hasSeries) return noSuchSeries;
         final season = number('seasonNumber');
-        // The records name an episode, whose season is looked up.
         final ofSeason = {
           for (final e
               in episodes[number('seriesId')] ?? <Map<String, Object?>>[])
@@ -407,7 +362,6 @@ class FakeSonarr implements ServiceHttpClient {
   });
 }
 
-/// Behaves as the core's cache of one instance does.
 class FakeCache implements CacheScope {
   final _entries = <(MediaKind, int), CacheEntry>{};
   final _fetches = <(MediaKind, int?), DateTime>{};
@@ -543,8 +497,6 @@ class _FakeLogger implements Logger {
   }) {}
 }
 
-/// The Sonarr module's capabilities against [server], through the allow-list.
-/// Create inside a test or `setUp`.
 class Harness {
   Harness({
     FakeSonarr? server,
@@ -575,7 +527,6 @@ class Harness {
   final FakeSonarr server;
   final FakeCache cache;
 
-  /// What the module is given for the instance.
   late final InstanceContext context;
 
   LibraryProvider get library => _capability<LibraryProvider>();
@@ -603,13 +554,11 @@ class Harness {
   }
 }
 
-/// The value of a result that must have succeeded.
 Future<T> ok<T>(ServiceResult<T> result) async => switch (await result) {
   Ok(:final value) => value,
   Err(:final error) => fail('failed with ${error.runtimeType}'),
 };
 
-/// The failure of a result that must not have succeeded.
 Future<ServiceFailure> failureOf<T>(ServiceResult<T> result) async =>
     switch (await result) {
       Ok() => fail('succeeded'),

@@ -1,4 +1,3 @@
-/// Bazarr service module for arr-client.
 library;
 
 import 'package:core/core.dart';
@@ -10,14 +9,9 @@ import 'src/api/bazarr_api.dart';
 import 'src/screens/bazarr_screens.dart';
 import 'src/screens/bazarr_source.dart';
 
-// The app adds its delegate to the others, for the strings of the screens.
 export 'src/l10n/generated/bazarr_localizations.dart' show BazarrLocalizations;
 
-/// The Bazarr service.
 final class BazarrModule implements ServiceModule {
-  // One for each connection to an instance, which is its client: the app may
-  // build the context anew while a screen is open, as after a rename. The
-  // screens' state is kept under it.
   final _sources = Expando<BazarrSource>();
 
   @override
@@ -26,7 +20,6 @@ final class BazarrModule implements ServiceModule {
   @override
   ModuleDescriptor get descriptor => const ModuleDescriptor(
     displayName: 'Bazarr',
-    // Material's `subtitles_outlined`; widgets.dart has no named icons.
     icon: IconData(0xf3fd, fontFamily: 'MaterialIcons'),
     category: ModuleCategory.subtitles,
     authKinds: [AuthKind.apiKey],
@@ -43,7 +36,6 @@ final class BazarrModule implements ServiceModule {
   ServiceResult<ProbeResult> probe(InstanceContext context) =>
       probeBazarr(context.http);
 
-  // An API key may use everything, in every supported version.
   @override
   Set<CapabilityKind> capabilitiesFor(
     ProbeResult probe,

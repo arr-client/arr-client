@@ -1,5 +1,3 @@
-/// User story 11, "Search indexers directly" (spec.md), in the running app on a
-/// device, against a Prowlarr that the test runs on the device itself.
 library;
 
 import 'dart:convert';
@@ -15,10 +13,8 @@ import 'support/harness.dart';
 
 const key = 'zq-key-0123456789';
 
-/// The strings that the app shares between its screens.
 final shared = lookupUiLocalizations(const Locale('en'));
 
-// Unlike the guids of a real server, which can hold keys.
 const mike = FakeRelease(
   guid: 'guid-mike',
   indexerId: 1,
@@ -50,8 +46,6 @@ const alpha = FakeRelease(
   categories: [2040],
 );
 
-// What Prowlarr reports of the one that failed: paused far into the future, so
-// that it is paused whenever the test runs.
 final pausedUntil = DateTime.utc(2099, 1, 5, 10, 30);
 final failedAt = DateTime.utc(2026, 11, 26, 21, 34);
 final failedLater = DateTime.utc(2026, 12, 1, 8, 15);
@@ -69,7 +63,6 @@ FakeProwlarr fakeProwlarr() => FakeProwlarr(
     ),
     FakeIndexer(3, 'Gamma Disabled', protocol: 'torrent', enabled: false),
   ],
-  // In the order that the server ranks them.
   releases: [mike, zulu, alpha],
 );
 
@@ -93,22 +86,18 @@ void main() {
     );
     await app.openIndexerSearch();
 
-    // Nothing is searched before the user asks, and a blank term is no ask.
     expect(find.text(words.searchStart), findsOneWidget);
     await app.tap(find.byTooltip(words.searchSubmit));
     await app.enterInto(app.termField(words), '   ');
     await app.tap(find.byTooltip(words.searchSubmit));
     expect(prowlarr.searches, isEmpty);
 
-    // Scenario 1: a search of everything. The term is sent without the blanks
-    // around it, and no filter that was not chosen.
     await app.enterInto(app.termField(words), '  sintel  ');
     await app.tap(find.byTooltip(words.searchSubmit));
     await app.waitFor(find.text(words.searchCount(3)));
     expectSearch(prowlarr, 1, term: 'sintel');
     expect(app.titles(), [mike.title, zulu.title, alpha.title]);
 
-    // Each result shows its title, indexer, size, age and peers.
     app.expectRow(mike, [
       shared.releaseIndexer('Alpha Torrents'),
       shared.releaseTorrent,
@@ -123,7 +112,6 @@ void main() {
       shared.releaseSize('667.6 MiB'),
       shared.releaseAge('1 d 0 h'),
     ]);
-    // Usenet has no peers.
     expect(
       find.descendant(
         of: app.row(zulu),
@@ -147,7 +135,6 @@ void main() {
       shared.releaseLeechers(5),
     ]);
 
-    // Sortable, by each field and in both directions.
     Future<void> expectOrder(
       String field,
       List<FakeRelease> order, {
@@ -176,11 +163,8 @@ void main() {
       zulu,
     ], direction: shared.releaseSortAscending);
     await expectOrder(shared.releaseSortServer, [mike, zulu, alpha]);
-    // Sorting is the app's: nothing more was asked of the server.
     expect(prowlarr.searches, hasLength(1));
 
-    // Filters: only what the user chose is sent. A disabled indexer cannot be
-    // searched, so it is not offered.
     await app.openFilters(words.filters);
     expect(find.text(words.filtersNoneChosen), findsOneWidget);
     expect(app.chip('Alpha Torrents'), findsOneWidget);
@@ -190,14 +174,12 @@ void main() {
       expect(app.chip(name), findsOneWidget);
     }
     await app.tap(app.chip('Movies/HD'));
-    // Nothing is searched until the filters are closed.
     expect(prowlarr.searches, hasLength(1));
     await app.closeFilters(words);
     await app.waitFor(find.text(words.searchCount(2)));
     expectSearch(prowlarr, 2, term: 'sintel', categories: ['2040']);
     expect(app.titles(), [mike.title, alpha.title]);
 
-    // An indexer alone, in place of the category.
     await app.openFilters(words.filtersOn(1));
     await app.tap(app.chip('Movies/HD'));
     await app.tap(app.chip('Beta Usenet'));
@@ -206,7 +188,6 @@ void main() {
     expectSearch(prowlarr, 3, term: 'sintel', indexers: ['2']);
     expect(app.titles(), [zulu.title]);
 
-    // Both, and a category that holds both of an indexer's results.
     await app.openFilters(words.filtersOn(1));
     await app.tap(app.chip('Beta Usenet'));
     await app.tap(app.chip('Alpha Torrents'));
@@ -222,19 +203,16 @@ void main() {
     );
     expect(app.titles(), [mike.title, alpha.title]);
 
-    // Closing the filters unchanged searches nothing.
     await app.openFilters(words.filtersOn(2));
     await app.closeFilters(words);
     expect(prowlarr.searches, hasLength(4));
 
-    // Cleared, the filters are not sent.
     await app.openFilters(words.filtersOn(2));
     await app.tap(app.button(words.filtersClear));
     await app.closeFilters(words);
     await app.waitFor(find.text(words.searchCount(3)));
     expectSearch(prowlarr, 5, term: 'sintel');
 
-    // A search by the keyboard's key, for another term.
     await app.enterInto(app.termField(words), 'big buck bunny & friends');
     await app.tester.testTextInput.receiveAction(TextInputAction.search);
     await app.settle();
@@ -245,13 +223,10 @@ void main() {
     expectSearch(prowlarr, 6, term: 'big buck bunny & friends');
     await app.waitFor(find.text(words.searchCount(3)));
 
-    // Scenario 2: a grab names the result by its guid and indexer alone, and
-    // the server's acceptance is shown.
     expect(prowlarr.writes, isEmpty);
     await app.grab(alpha);
     await app.waitFor(find.text(words.grabAccepted('Prowlarr', alpha.title)));
     expectGrabs(prowlarr, [alpha]);
-    // It is marked, and cannot be sent again.
     expect(
       find.descendant(
         of: app.row(alpha),
@@ -261,8 +236,6 @@ void main() {
     );
     expect(app.grabButton(alpha), findsNothing);
 
-    // Its refusals are shown, in the app's words and not the server's, which
-    // can quote an address that holds a key. Neither is sent again.
     await app.grab(zulu);
     await app.waitFor(
       find.text(words.grabFailed(zulu.title, words.grabIndexerFailed)),
@@ -281,8 +254,6 @@ void main() {
     expect(app.grabButton(mike), findsOneWidget);
     await app.dismissSnackBar();
 
-    // Nothing was written but those three grabs, and the whole of the search
-    // was reads.
     expect(prowlarr.writes, hasLength(3));
     expect(
       server.requests.where((request) => request.method != 'GET'),
@@ -305,14 +276,12 @@ void main() {
 
     final context = app.tester.element(find.byType(Scaffold).last);
 
-    // Scenario 3: each indexer with its status.
     expect(find.text(words.indexersNote), findsOneWidget);
     app.expectIndexer(
       'Alpha Torrents',
       [shared.releaseTorrent, words.indexerOn],
       not: [words.indexerOff, 'Paused', 'Last failure'],
     );
-    // What failed: that it is paused and until when, and when it last failed.
     app.expectIndexer(
       'Beta Usenet',
       [
@@ -335,7 +304,6 @@ void main() {
       not: [words.indexerOn, 'Paused', 'Last failure'],
     );
 
-    // Read only: a change of the server is shown on a refresh, which only reads.
     final indexers = prowlarr.indexerReads;
     final statuses = prowlarr.statusReads;
     prowlarr.indexers.first.mostRecentFailure = failedLater;
@@ -362,7 +330,6 @@ void main() {
       not: ['Paused'],
     );
 
-    // The tab offers nothing to change an indexer by, and asked nothing.
     expect(find.byType(Switch), findsNothing);
     expect(find.byType(Checkbox), findsNothing);
     expect(prowlarr.writes, isEmpty);
@@ -374,8 +341,6 @@ void main() {
   });
 }
 
-/// The search that Prowlarr was asked for, which is its [count]th: its whole
-/// query, so that what was not chosen is seen not to be sent.
 void expectSearch(
   FakeProwlarr prowlarr,
   int count, {
@@ -397,8 +362,6 @@ void expectSearch(
   expect(query['indexerIds']?.toSet(), indexers?.toSet());
 }
 
-/// That the changes Prowlarr was asked for are the grabs of [releases], in
-/// order, each naming its guid and indexer and nothing else.
 void expectGrabs(FakeProwlarr prowlarr, List<FakeRelease> releases) {
   expect(prowlarr.writes, hasLength(releases.length));
   for (final (index, release) in releases.indexed) {
@@ -412,7 +375,6 @@ void expectGrabs(FakeProwlarr prowlarr, List<FakeRelease> releases) {
 }
 
 extension on AppHarness {
-  /// To the search of the service "Prowlarr", from More.
   Future<void> openIndexerSearch() async {
     await goTo(strings.navMore);
     await goTo(strings.navMore);
@@ -423,18 +385,15 @@ extension on AppHarness {
   Finder termField(ProwlarrLocalizations words) =>
       find.widgetWithText(TextField, words.searchTerm);
 
-  /// The titles of the results, in the order shown.
   List<String> titles() => [
     for (final row in tester.widgetList<ReleaseRow>(find.byType(ReleaseRow)))
       row.release.title,
   ];
 
-  /// The row of the result [release].
   Finder row(FakeRelease release) => find.byWidgetPredicate(
     (widget) => widget is ReleaseRow && widget.release.title == release.title,
   );
 
-  /// That the row of [release] says each of [facts].
   void expectRow(FakeRelease release, List<String> facts) {
     expect(row(release), findsOneWidget);
     for (final fact in facts) {
@@ -446,7 +405,6 @@ extension on AppHarness {
     }
   }
 
-  /// The button that grabs [release], read out as it is.
   Finder grabButton(FakeRelease release) {
     final label = shared.releaseGrabOf(release.title);
     return find.byWidgetPredicate(
@@ -454,8 +412,6 @@ extension on AppHarness {
     );
   }
 
-  /// Presses the button that grabs [release], once the results can be grabbed
-  /// from: not while they are being replaced.
   Future<void> grab(FakeRelease release) async {
     final button = find.ancestor(
       of: grabButton(release),
@@ -470,7 +426,6 @@ extension on AppHarness {
     await tap(grabButton(release));
   }
 
-  /// Chooses [field] to sort the results by, and then [direction].
   Future<void> sortBy(String field, {String? direction}) async {
     final tooltip = find.byTooltip(shared.releaseSortTooltip);
     await tap(tooltip);
@@ -481,7 +436,6 @@ extension on AppHarness {
     }
   }
 
-  /// The item of the menu that is open, which is tapped as a whole.
   Finder menuItem(String label) => find.ancestor(
     of: find.text(label),
     matching: find.byWidgetPredicate(
@@ -489,7 +443,6 @@ extension on AppHarness {
     ),
   );
 
-  /// Opens the filters, the button of which is read out as [label].
   Future<void> openFilters(String label) async {
     await tap(find.byTooltip(label));
     await waitFor(find.byType(FilterChip));
@@ -497,13 +450,11 @@ extension on AppHarness {
 
   Finder chip(String name) => find.widgetWithText(FilterChip, name);
 
-  /// Closes the filters, after which the results are those of what was chosen.
   Future<void> closeFilters(ProwlarrLocalizations words) async {
     await tap(button(words.filtersDone));
     await waitUntilGone(find.byType(FilterChip));
   }
 
-  /// Closes the message at the bottom, which a failure keeps until it is.
   Future<void> dismissSnackBar() async {
     final snackBar = find.byType(SnackBar);
     await tap(
@@ -512,13 +463,10 @@ extension on AppHarness {
     await waitUntilGone(snackBar);
   }
 
-  /// The row of the indexer [name], on the tab of the indexers.
   Finder indexerRow(String name) => find
       .ancestor(of: find.text(name), matching: find.byType(MergeSemantics))
       .first;
 
-  /// That the row of the indexer [name] says each of [facts], and none of
-  /// [not].
   void expectIndexer(
     String name,
     List<String> facts, {

@@ -1,4 +1,3 @@
-/// The recent and pending requests on Home (spec story 9).
 library;
 
 import 'dart:async';
@@ -21,17 +20,13 @@ import '../activity/queue/support.dart' show step;
 const _requester = {ServicePermission.requestMovies};
 const _approver = {ServicePermission.manageRequests};
 
-/// What one instance's server has.
 class _Server {
   var requests = <MediaRequest>[];
 
-  /// Titles by TMDB id; a title that is not here cannot be read.
   final titles = <int, String>{};
 
-  /// Reading the list fails with this while set.
   ServiceFailure? failure;
 
-  /// How the list was asked for, each time.
   final reads = <({bool pendingOnly, bool ownOnly})>[];
 
   var titleReads = 0;
@@ -114,7 +109,6 @@ class _Module extends FakeModule {
         category: ModuleCategory.requests,
       );
 
-  /// By instance name.
   final servers = <String, _Server>{};
 
   _Server server(String name) => servers.putIfAbsent(name, _Server.new);
@@ -178,7 +172,6 @@ Future<TestApp> _pump(
     ..physicalSize = size
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  // [also] are modules whose instances the test adds itself.
   final modules = {for (final (module, _) in instances) module, ...also};
   addTearDown(() {
     for (final module in modules) {
@@ -217,7 +210,6 @@ Future<TestApp> _pump(
   return app;
 }
 
-// A progress indicator never settles, so only let things answer.
 Future<void> _answer(WidgetTester tester) async {
   await settle(tester);
   await step(tester);
@@ -225,7 +217,6 @@ Future<void> _answer(WidgetTester tester) async {
 
 Finder _tile(String title) => find.widgetWithText(ListTile, title);
 
-/// What Android sends while the user swipes back (predictive back).
 Future<void> _backGesture(
   WidgetTester tester,
   String method, [
@@ -250,7 +241,6 @@ Future<void> _backGesture(
   await tester.pump();
 }
 
-/// A swipe back that has begun and shows what is underneath.
 Future<void> _swipe(WidgetTester tester) async {
   await _backGesture(tester, 'startBackGesture', 0);
   await _backGesture(tester, 'updateBackGestureProgress', 0.5);
@@ -291,7 +281,6 @@ void main() {
     );
     expect(find.text('2024 · 4K · Seasons Specials, 1, 2'), findsOneWidget);
     expect(find.text('Waiting for approval'), findsOneWidget);
-    // Whose they are goes without saying.
     expect(find.textContaining('Requested by'), findsNothing);
 
     await tester.tap(_tile('Arrival'));
@@ -340,10 +329,8 @@ void main() {
     expect(find.text('2024 · Requested by Sam'), findsNWidgets(5));
     expect(_tile('Title 5'), findsOneWidget);
     expect(_tile('Title 6'), findsNothing);
-    // Only what is listed is read.
     expect(server.titleReads, 5);
 
-    // What was decided there is gone on the way back.
     await tester.tap(_tile('Title 1'));
     await _answer(tester);
     expect(find.text('Requests of Wishes'), findsOneWidget);
@@ -381,13 +368,11 @@ void main() {
     expect(top(find.text('Requests to approve')), lessThan(top(_tile('Dune'))));
     expect(top(_tile('Dune')), lessThan(top(find.text('Your requests'))));
     expect(top(find.text('Your requests')), lessThan(top(_tile('Arrival'))));
-    // Several services are asked for approval, so each is named.
     expect(find.text('2024 · Requested by Sam · Family'), findsOneWidget);
     expect(find.text('See all requests in Family'), findsOneWidget);
     expect(find.text('See all requests in Friends'), findsOneWidget);
     expect(find.text('See all requests'), findsOneWidget);
 
-    // The one that failed is retried by itself.
     expect(find.text('Retry'), findsOneWidget);
     final family = admin.server('Family').reads.length;
     admin.server('Friends').failure = null;
@@ -447,14 +432,12 @@ void main() {
         await _answer(tester);
         now = now.add(away);
         await _swipe(tester);
-        // Home shows underneath, and the user has not left the screen.
         expect(_tile('Arrival'), findsOneWidget);
         await _backGesture(tester, 'cancelBackGesture');
         await _answer(tester);
         expect(find.text('Requests of Wishes'), findsOneWidget);
         expect(server.reads, hasLength(reads));
 
-        // Decided there, which nothing tells Home of.
         server.requests = [];
         await tester.pageBack();
         await _answer(tester);
@@ -507,7 +490,6 @@ void main() {
     final app = await _pump(tester, [(module, 'Wishes')]);
     final reads = server.reads.length;
 
-    // Back before the screen has covered Home.
     await tester.tap(_tile('Arrival'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 20));
@@ -531,7 +513,6 @@ void main() {
     final app = await _pump(tester, [(module, 'Wishes')]);
     expect(find.text('Your requests'), findsOneWidget);
 
-    // As a later probe finds it, with the instance otherwise as it was.
     Future<void> probed(Set<ServicePermission> permissions) async {
       final id = app.services.registry.scope!.instances.single.instance.id;
       final access = await app.services.profiles.instanceWithCredential(id);
@@ -572,7 +553,6 @@ void main() {
     final app = await _pump(tester, [(module, 'Wishes')]);
     expect(_tile('Arrival'), findsOneWidget);
 
-    // As if the instance now pointed at another server.
     server.titles[101] = 'Dune';
     final id = app.services.registry.scope!.instances.single.instance.id;
     await app.services.profiles.updateInstance(
@@ -671,7 +651,6 @@ void main() {
     final app = await _pump(tester, [(module, 'Wishes')]);
 
     expect(_tile('Movie, TMDB 101'), findsOneWidget);
-    // Without the title the list is where it leads.
     await tester.tap(_tile('Movie, TMDB 101'));
     await _answer(tester);
     expect(find.text('Requests of Wishes'), findsOneWidget);
@@ -681,7 +660,6 @@ void main() {
     await _answer(tester);
     expect(_tile('Arrival'), findsOneWidget);
 
-    // One that was read is not read again.
     final reads = server.titleReads;
     final lists = server.reads.length;
     unawaited(

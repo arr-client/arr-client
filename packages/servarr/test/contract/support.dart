@@ -1,13 +1,3 @@
-// What the contract tests share: the two services, their recorded shapes and a
-// server that answers as `ServiceHttpClient` of the core would report it.
-//
-// Fixtures: recorded from a throwaway Radarr 7.0.3.10918 and Sonarr
-// 4.0.20.3014 in the dev stack's images and passed through
-// tool/sanitize_fixture.dart. health, qualityprofile, queue_empty and
-// history_empty are of the fresh servers. The queue and history items were made
-// with qBittorrent as download client and releases pushed to the server; an
-// import was done by hand. What a test needs beyond them it changes.
-
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -22,7 +12,6 @@ import '../allow_list.dart';
 
 const instanceId = 'i1';
 
-/// One service of the family: what its module passes to the shared client.
 class Service {
   const Service({
     required this.name,
@@ -36,7 +25,6 @@ class Service {
   final String includeUnknown;
   final ServarrRefs Function(JsonObject record) refs;
 
-  /// A decoded fixture, fresh on each call so that a test may change it.
   Object? fixture(String file) =>
       jsonDecode(File('test/fixtures/$version/$file.json').readAsStringSync());
 
@@ -45,7 +33,6 @@ class Service {
   List<JsonObject> list(String file) =>
       (fixture(file)! as List<Object?>).cast<JsonObject>();
 
-  /// The records of a paged fixture.
   List<JsonObject> records(String file) =>
       (object(file)['records']! as List<Object?>).cast<JsonObject>();
 
@@ -81,12 +68,10 @@ final sonarr = Service(
 
 final services = [radarr, sonarr];
 
-/// What the fake server sends back.
 sealed class Answer {
   const Answer();
 }
 
-/// An HTTP response.
 class Reply extends Answer {
   const Reply(this.status, this.body, {this.type = 'application/json'});
 
@@ -98,20 +83,15 @@ class Reply extends Answer {
   final String type;
 }
 
-/// No response at all.
 class NoReply extends Answer {
   const NoReply(this.failure);
 
   final ServiceFailure failure;
 }
 
-/// Answers each request from [handle] and classifies the answer as the core
-/// client does: a success status is `Ok` unless it is a web page, anything else
-/// is `Err` with the response. It never retries.
 class FakeServer implements ServiceHttpClient {
   FakeServer(this.handle);
 
-  /// Answers by path below `api/v3/`; any other path is a 404.
   FakeServer.paths(Map<String, Object?> bodies)
     : this((request) {
         final path = request.path.replaceFirst('api/v3/', '');
@@ -120,7 +100,6 @@ class FakeServer implements ServiceHttpClient {
             : Reply.json({'message': 'NotFound'}, status: 404);
       });
 
-  /// The same answer to everything.
   FakeServer.always(Answer answer) : this((_) => answer);
 
   final Answer Function(ServiceRequest request) handle;
@@ -131,7 +110,6 @@ class FakeServer implements ServiceHttpClient {
     ServiceRequest request,
   ) async {
     requests.add(request);
-    // Guards against a client that never stops asking.
     if (requests.length > 100) throw StateError('Too many requests');
     switch (handle(request)) {
       case NoReply(:final failure):
@@ -164,12 +142,6 @@ class FakeServer implements ServiceHttpClient {
 int _number(ServiceRequest request, String name) =>
     int.parse(request.query[name]!.single);
 
-/// A page of [records] as a Servarr `PagingResource`. Past the end the queue
-/// answers with its last page instead (`QueueController`); with [clamp] false
-/// the page is empty, as history answers.
-///
-/// [limit] makes the server send fewer records a page than asked for, so that
-/// a few records already take several pages.
 Reply page(
   ServiceRequest request,
   List<Object?> records, {
@@ -182,7 +154,6 @@ Reply page(
   List<Object?> slice() =>
       records.skip((number - 1) * size).take(size).toList();
   if (clamp && slice().isEmpty && number > 1) {
-    // The server divides whole numbers before rounding up.
     number = max(records.length ~/ size, 1);
   }
   return Reply.json({

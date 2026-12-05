@@ -2,7 +2,6 @@ import 'package:core/core.dart';
 
 import '../json_reading.dart';
 
-/// The answer of `GET command/{id}`.
 Command readCommand(JsonObject record) => Command(
   id: requireInt(record, 'id'),
   name: requireString(record, 'name'),

@@ -1,45 +1,3 @@
-// The module's reads and an edit against what Radarr 5.6.0.8846 (the supported
-// minimum, a stable build) and 7.0.3.10918 (the newest stable build the module
-// was written against) answered, so that a difference in their shapes shows
-// here.
-//
-// The recordings are in test/fixtures/versions/<version>/, from throwaway
-// servers of the dev stack's kind (lscr.io/linuxserver/radarr:5.6.0.8846-ls224
-// and 7.0.3.10918-ls329) with qBittorrent 4.4.5 as the download client and a
-// made-up Torznab indexer, and passed tool/sanitize_fixture.dart. Both were
-// given the same steps: ten public movies were added (the first nine old films
-// and animations, one of them in a collection and one unmonitored, and two
-// that are not released yet), small generated videos were downloaded through
-// qBittorrent and imported (one of them is a file that a quality profile
-// would not take as 1080p, one was imported and then deleted, one was renamed),
-// one grab was marked failed (which blocklists it), one queue entry was
-// removed without blocklisting (the history says "ignored"), one finished
-// download was held back by Radarr as a sample, and one more was left
-// downloading. The indexer takes no part in automatic searches, so the health
-// checks say so. The recordings of lists are cut to a few records.
-//
-// Movies of the recordings:
-//
-//   id  monitored  file  queue
-//    1  yes        yes   -        (renamed once)
-//    2  yes        yes   -
-//    3  yes        no    finished, held back as a sample
-//    4  yes        no    -        (grab marked failed, on the blocklist)
-//    5  yes        no    -        (download ignored)
-//    6  yes        no    downloading, stalled
-//    7  yes        no    -        (imported, then its file deleted)
-//    8  no         no    -        (in a collection)
-//    9  yes        no    -        (not released)
-//    10 yes        no    -        (not released)
-//
-// What differs between the versions, and what the module reads of it:
-//   5.6.0.8846 no `releaseDate`, `keywords`, `lastSearchTime`, trakt ratings or
-//              `statistics.movieFileQualities` on a movie; no
-//              `minUpgradeFormatScore` in a quality profile; no
-//              `audioStreams` or `subtitleStreams` in a file's media info
-//   7.0.3.10918 those fields, none of which the module reads except the
-//              ratings it knows (an edit must send them back as they came)
-
 import 'dart:convert';
 import 'dart:io';
 
@@ -58,8 +16,6 @@ Object? _read(String version, String name) => jsonDecode(
   File('test/fixtures/versions/$version/$name.json').readAsStringSync(),
 );
 
-/// A Radarr that answers what the recordings hold, and takes an add, an edit
-/// and a command.
 class VersionServer extends FakeRadarr {
   VersionServer(this.version);
 
@@ -78,7 +34,6 @@ class VersionServer extends FakeRadarr {
   Map<String, Object?> movieById(int id) =>
       list('movie').singleWhere((m) => m['id'] == id);
 
-  /// The tmdb ids `POST movie` refuses as added.
   late final held = {for (final m in list('movie')) m['tmdbId']! as int};
 
   @override
@@ -196,7 +151,6 @@ class VersionServer extends FakeRadarr {
   }
 }
 
-/// A [Harness] over a [VersionServer], with the capabilities the tests use.
 class VersionHarness extends Harness {
   VersionHarness(VersionServer super.server);
 
@@ -231,7 +185,6 @@ void main() {
 
         expect(probe.product, 'Radarr');
         expect(probe.version, version);
-        // 7.0.3.10918 is the version the module was written against.
         expect(probe.newerThanTested, isFalse);
       });
 
@@ -259,13 +212,10 @@ void main() {
         expect(byId[1]!.state, ItemState.downloaded);
         expect(byId[6]!.state, ItemState.downloading);
         expect(byId[7]!.state, ItemState.missing);
-        // Not released yet.
         expect(byId[9]!.state, ItemState.unreleased);
         expect(byId[8]!.monitored, isFalse);
       });
 
-      // A finished download that Radarr will not import (here a "Sample")
-      // waits in the queue with a warning; nothing is being transferred.
       test(
         'a movie whose finished download is held back needs attention',
         () async {
@@ -293,8 +243,6 @@ void main() {
         );
       });
 
-      // The cache buster of the cover addresses is `lastWrite` up to Radarr
-      // 6.0 and `h` after it; the allow-list holds both.
       test(
         'the covers are read from the instance, as the server says',
         () async {
@@ -368,8 +316,6 @@ void main() {
         final found = await succeed(harness.lookup.lookup('nosferatu'));
         final fresh = found.firstWhere((c) => c.existingRefs.isEmpty);
         final held = found.firstWhere((c) => c.existingRefs.isNotEmpty);
-        // The recording of the added movie is another movie than this one; the
-        // answer is read for its id.
         final choices = AddChoices(
           rootFolderId: 1,
           qualityProfileId: 4,
@@ -607,7 +553,6 @@ void main() {
         expect(movie, contains('keywords'));
         expect(movie['statistics'], contains('movieFileQualities'));
       }
-      // Only on movies that were searched or have a rating source.
       expect(movies('7.0.3.10918'), anyElement(contains('lastSearchTime')));
       expect(
         movies('7.0.3.10918').map((m) => m['ratings']),

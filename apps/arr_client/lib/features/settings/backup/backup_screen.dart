@@ -1,4 +1,3 @@
-/// Export and import of the app's setup (spec story 13; FR-062).
 library;
 
 import 'dart:async';
@@ -13,7 +12,6 @@ import '../../../src/l10n/generated/app_localizations.dart';
 import 'export_screen.dart';
 import 'import_screen.dart';
 
-/// Where the user starts an export, or picks a file to import.
 class BackupScreen extends ConsumerStatefulWidget {
   const BackupScreen({super.key});
 
@@ -48,7 +46,6 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         ),
       );
     } catch (error) {
-      // The type only: the error may name the user's file.
       log.log(
         LogLevel.warning,
         'A setup file could not be read (${error.runtimeType})',

@@ -1,12 +1,8 @@
-/// The certificates in `certs/`, recreated by `certs/generate.sh`.
-///
-/// `leaf*` are signed by [TestCertificate.ca]; `selfSigned*` sign themselves.
 library;
 
 import 'dart:convert';
 import 'dart:io';
 
-/// One certificate file and the SHA-256 of its DER form.
 enum TestCertificate {
   ca('ca', '16e5dc835a6431a2a38a8a20086a12a4141fd52ada0abc0a9be0ee1c94e9add9'),
   otherCa(
@@ -59,13 +55,11 @@ enum TestCertificate {
     'a732535d841014f6f1a721e26f4dbfdf48300f643163a62e008adf906928505a',
   ),
 
-  /// Signed by [intermediate], and in order.
   leafChain(
     'leaf_chain',
     '573323b195e011e86d04126014c48efa7a821ca3425de2ba04d52b4e4d63442c',
   ),
 
-  /// Not valid yet.
   leafFuture(
     'leaf_future',
     '24489c514a786fa10ffaeb6028f128c2c0ce8f2b59f2820597d0146aaec717e5',
@@ -79,7 +73,6 @@ enum TestCertificate {
     '0e22aab14ebe7251a8829cebf007ecaaed6b0987f6539d6a0cc9e3461aca21e3',
   ),
 
-  /// Expired, and for another host.
   selfSignedStale(
     'self_signed_stale',
     '8f60b00af7dd38ed7e2e9b23a7c586453777013e4f17c5f1b516272aa114fade',
@@ -90,13 +83,10 @@ enum TestCertificate {
   final String file;
   final String sha256;
 
-  // Tests run in the package's directory.
   static const _directory = 'test/network/certs';
 
   String get pem => File('$_directory/$file.pem').readAsStringSync();
 
-  /// What a server presenting this certificate needs. With [withCa], it also
-  /// sends the issuing authority; [chain] is sent after the certificate.
   SecurityContext serverContext({
     bool withCa = false,
     List<TestCertificate> chain = const [],

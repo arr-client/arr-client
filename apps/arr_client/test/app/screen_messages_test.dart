@@ -1,4 +1,3 @@
-/// What a screen said goes when the user leaves it (issue 187).
 library;
 
 import 'dart:async';
@@ -15,12 +14,9 @@ import 'fake_library.dart';
 import 'navigation_test.dart' show open, usePhone;
 import 'support.dart';
 
-/// A service whose item screen has one switch, which the server answers with
-/// [answer], once [reply] completes if that is set.
 class _ItemModule extends FakeModule {
   _ItemModule() : super('films', offers: {CapabilityKind.library});
 
-  /// What the server answers to the switch; null accepts it.
   ServiceFailure? answer = const NotFound();
 
   Completer<void>? reply;
@@ -142,8 +138,6 @@ void main() {
     await tester.tap(find.text('Services'));
     await tester.pumpAndSettle();
 
-    // The failure is first, so that the lasting message waits behind it: only
-    // clearing the failure and keeping the other lets this one be seen.
     fail(tester);
     await tester.pump();
     showLastingSnackBar(
@@ -170,8 +164,6 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.pageBack();
-    // Before the next frame: the page has been left, and this is about what
-    // follows.
     fail(tester);
     await tester.pumpAndSettle();
 
@@ -291,7 +283,6 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
 
-      // The first one is still there; what the second said is not.
       expect(find.text('Item screen 1'), findsOneWidget);
       expect(find.byType(SnackBar), findsNothing);
       await app.stop(tester);
@@ -343,7 +334,6 @@ void main() {
       await tester.pumpAndSettle();
       await tester.pageBack();
       await tester.pumpAndSettle();
-      // Left to the screen beneath, which is the one started on.
       expect(find.byType(SnackBar), findsNothing);
       await app.stop(tester);
     });

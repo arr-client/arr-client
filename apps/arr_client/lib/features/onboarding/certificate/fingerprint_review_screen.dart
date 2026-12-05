@@ -1,5 +1,3 @@
-/// A certificate that is not trusted and that nothing was accepted before
-/// (spec story 1, scenario 3).
 library;
 
 import 'package:core/core.dart';
@@ -9,7 +7,6 @@ import '../../../src/l10n/generated/app_localizations.dart';
 import 'certificate_widgets.dart';
 import 'trust_decision.dart';
 
-/// Shows the fingerprint of [certificate], to accept it or not.
 class FingerprintReviewScreen extends StatelessWidget {
   const FingerprintReviewScreen({
     required this.url,
@@ -21,7 +18,6 @@ class FingerprintReviewScreen extends StatelessWidget {
   final Uri url;
   final CertificateInfo certificate;
 
-  /// An imported authority did not vouch for the certificate.
   final bool hasCustomCa;
 
   @override

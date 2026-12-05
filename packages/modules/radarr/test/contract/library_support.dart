@@ -1,23 +1,3 @@
-// A Radarr that answers from recorded responses, and what the library tests
-// need to talk to it through the module.
-//
-// test/fixtures/7.0.3.10918/ was recorded from a throwaway Radarr
-// 7.0.3.10918 and went through tool/sanitize_fixture.dart, so titles, names,
-// paths and remote addresses are placeholders. The qualityprofile and credit
-// recordings were cut down to a few entries first. Tests compare with what the
-// fixture says, and set in code the values that sanitizing took the shape from.
-//
-//   id  monitored  file  available  queued
-//    1  yes        yes   yes        no
-//    2  no         yes   yes        yes
-//    3  yes        no    yes        yes
-//    4  no         no    yes        no
-//    5  yes        no    no         no
-//    6  yes        no    yes        yes
-//    7  yes        no    yes        no
-//
-// The queue also has one download that matches no movie.
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -32,14 +12,12 @@ import '../allow_list.dart';
 
 const instanceId = 'i1';
 
-/// A fresh copy of a recording, free to be changed by the test.
 Object? fixture(String name) =>
     jsonDecode(File('test/fixtures/7.0.3.10918/$name.json').readAsStringSync());
 
 List<Map<String, Object?>> records(Object? list) =>
     (list! as List<Object?>).cast<Map<String, Object?>>().toList();
 
-/// The record with [id] in the recording [name].
 Map<String, Object?> recorded(String name, int id) =>
     records(fixture(name)).singleWhere((record) => record['id'] == id);
 
@@ -58,11 +36,9 @@ ServiceResponse _response(int status, String body, String? type) =>
 Result<ServiceResponse, HttpError> jsonAnswer(Object? value) =>
     Ok(_response(200, jsonEncode(value), 'application/json; charset=utf-8'));
 
-/// A success whose body is [body] as it stands.
 Result<ServiceResponse, HttpError> textAnswer(String body) =>
     Ok(_response(200, body, 'application/json; charset=utf-8'));
 
-/// What the core client returns for a request that did not succeed.
 Result<ServiceResponse, HttpError> failedAnswer(
   ServiceFailure failure, {
   int? status,
@@ -73,22 +49,15 @@ Result<ServiceResponse, HttpError> failedAnswer(
   ),
 );
 
-/// Radarr's reads, as far as the library needs them. A success is [Ok] and
-/// anything else a classified [Err], as `ServiceHttpClient` says.
 class FakeRadarr implements ServiceHttpClient {
-  /// The movies of `GET movie` and `GET movie/{id}`.
   List<Map<String, Object?>> movies = records(fixture('movie'));
 
-  /// The queue; empty unless a test fills it with [recordedQueue].
   List<Map<String, Object?>> queue = [];
 
-  /// Answers every request instead, as when the server cannot be reached.
   Result<ServiceResponse, HttpError>? down;
 
-  /// Answers by path that replace the recorded ones.
   final answers = <String, Result<ServiceResponse, HttpError>>{};
 
-  /// What was asked.
   final requests = <ServiceRequest>[];
 
   static List<Map<String, Object?>> recordedQueue() =>
@@ -114,7 +83,6 @@ class FakeRadarr implements ServiceHttpClient {
     final path = request.path.replaceFirst('api/v3/', '');
     if (path.startsWith('movie/')) {
       final id = int.tryParse(path.substring('movie/'.length));
-      // The single movie was recorded on its own; the others are as listed.
       final single = fixture('movie_1')! as Map<String, Object?>;
       for (final movie in movies) {
         if (movie['id'] == id) return jsonAnswer(id == 1 ? single : movie);
@@ -147,7 +115,6 @@ class FakeRadarr implements ServiceHttpClient {
             if (wanted == null || wanted.contains(entry['movieId'])) entry,
         ];
         final page = int.parse(query['page']?.single ?? '1');
-        // Radarr's own page size when none is asked for.
         final size = int.parse(query['pageSize']?.single ?? '10');
         return jsonAnswer({
           'page': page,
@@ -163,9 +130,7 @@ class FakeRadarr implements ServiceHttpClient {
   }
 }
 
-/// The instance's cache, in memory.
 class FakeCache implements CacheScope {
-  /// When [replace] says the lists were fetched.
   static final listFetchedAt = DateTime.utc(2026, 1, 2, 3, 4, 5);
 
   final entries = <(MediaKind, int), CacheEntry>{};
@@ -265,8 +230,6 @@ class _SilentLogger implements Logger {
   }) {}
 }
 
-/// The module's capabilities for one instance of [server], behind the Radarr
-/// allow-list. Create it inside the test.
 class Harness {
   Harness([FakeRadarr? server]) : server = server ?? FakeRadarr() {
     context = InstanceContext(
@@ -301,21 +264,18 @@ class Harness {
       (throw TestFailure('Radarr has no HistoryProvider'));
 }
 
-/// The value of an operation that must succeed.
 Future<T> succeed<T>(ServiceResult<T> operation) async =>
     switch (await operation) {
       Ok(:final value) => value,
       Err(:final error) => fail('Expected success, got $error'),
     };
 
-/// The failure of an operation that must fail.
 Future<ServiceFailure> failureOf<T>(ServiceResult<T> operation) async =>
     switch (await operation) {
       Ok(:final value) => fail('Expected a failure, got $value'),
       Err(:final error) => error,
     };
 
-/// The movies by id.
 Map<int, Movie> byId(List<LibraryItem> items) => {
   for (final item in items) item.ref.remoteId: item as Movie,
 };

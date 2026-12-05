@@ -1,6 +1,3 @@
-// LookupProvider.find against recorded answers: what one instance has for a
-// candidate (spec story 3).
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -27,7 +24,6 @@ void main() {
     expect(harness.radarr.posted, isEmpty);
     expect(found.externalIds.tmdbId, bunnyTmdbId);
     expect(found.existingRefs, isEmpty);
-    // Its own record alone, which `add` posts without looking up again.
     expect(found.sourceByInstance.keys, ['i1']);
     expect(found.sourceByInstance['i1']!['title'], isNot('As searched'));
   });
@@ -46,9 +42,6 @@ void main() {
     );
   });
 
-  // The add page holds this ref for an instance that has the movie, and asks
-  // again when the cache announces it gone (#227): a delete must announce that
-  // very ref.
   test('is the ref a delete of that movie announces as gone', () async {
     final harness = LookupHarness();
     harness.radarr.held.add(bunnyTmdbId);

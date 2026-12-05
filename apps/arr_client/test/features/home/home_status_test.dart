@@ -1,4 +1,3 @@
-/// Active downloads, health and disk space on Home (spec story 6).
 library;
 
 import 'package:core/core.dart';
@@ -71,7 +70,6 @@ void main() {
     expect(find.text('Error · Shows'), findsOneWidget);
     expect(find.text('Warning · Films'), findsOneWidget);
     expect(find.text('Notice · Films'), findsOneWidget);
-    // Only web pages are opened.
     expect(find.byIcon(Icons.open_in_new), findsOneWidget);
 
     final help = find.byTooltip('Open help for: No download client');
@@ -90,7 +88,6 @@ void main() {
     await home.stop(tester);
   });
 
-  // Hand-made records: Radarr 7.0.3.10918 sends the key as the message.
   testWidgets('words a problem the server sent as a key', (tester) async {
     final home = await HomeHarness.start(tester, now: noon);
     home.server('Films').issues = [
@@ -174,7 +171,6 @@ void main() {
         value: '75%',
       ),
     );
-    // A service without disk space has nothing to say about it.
     expect(find.text('Indexers · '), findsNothing);
     expect(find.text('No disks reported.'), findsNothing);
     await home.stop(tester);
@@ -312,7 +308,6 @@ void main() {
           matching: find.byType(Scrollable),
         )
         .first;
-    // To the end, over everything.
     for (var i = 0; i < 40 && find.text('Go to').evaluate().isEmpty; i++) {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));

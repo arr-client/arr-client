@@ -1,4 +1,3 @@
-"""Checks that hold before and after there is code: links, task list and label names."""
 import json
 import pathlib
 import re
@@ -15,7 +14,7 @@ for doc in docs:
         if re.match(r"[a-z]+:|#", target):
             continue
         if doc.parent == root / "docs" / "wiki":
-            continue  # wiki links are page names
+            continue
         if not (doc.parent / target.split("#")[0]).exists():
             errors.append(f"{doc.relative_to(root)}: broken link {target}")
 
@@ -34,7 +33,6 @@ errors.extend(f"label not defined in labels.json: {name}" for name in sorted(use
 
 errors.extend(check_fdroid.check(root))
 
-# integration_shard.py divides the integration tests by these weights; a file without one still runs.
 weights = json.loads((root / ".github/scripts/integration_weights.json").read_text())
 tests = {p.relative_to(root / "apps/arr_client").as_posix() for p in (root / "apps/arr_client").glob("integration_test/**/*_test.dart")}
 errors.extend(f"integration_weights.json: add a weight (seconds in CI) for {name}" for name in sorted(tests - set(weights)))

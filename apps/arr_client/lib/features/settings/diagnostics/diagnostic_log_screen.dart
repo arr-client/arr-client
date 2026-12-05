@@ -1,4 +1,3 @@
-/// The diagnostic log, as the user reads and shares it (FR-065).
 library;
 
 import 'dart:async';
@@ -11,15 +10,9 @@ import 'package:ui/ui.dart';
 import '../../../app/providers.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 
-/// Shows the entries, which the log has already redacted. What it shows is
-/// what it shares: both come from one reading of the log, renewed only when
-/// the user asks.
 class DiagnosticLogScreen extends ConsumerStatefulWidget {
   const DiagnosticLogScreen({super.key});
 
-  /// The most that is shared, in UTF-16 code units. Android passes shared text
-  /// between apps in a transaction of limited size, which a full log can
-  /// exceed. One entry is always smaller than this.
   static const shareLimit = 100000;
 
   @override
@@ -28,11 +21,8 @@ class DiagnosticLogScreen extends ConsumerStatefulWidget {
 }
 
 class _DiagnosticLogScreenState extends ConsumerState<DiagnosticLogScreen> {
-  /// The newest entries that fit [DiagnosticLogScreen.shareLimit], oldest
-  /// first, as texts.
   var _entries = const <String>[];
 
-  /// Whether older entries did not fit.
   var _cut = false;
 
   @override
@@ -90,8 +80,6 @@ class _DiagnosticLogScreenState extends ConsumerState<DiagnosticLogScreen> {
       floatingActionButton: _entries.isEmpty
           ? null
           : FloatingActionButton.extended(
-              // The shell keeps other pages alive, whose buttons would share a
-              // tag.
               heroTag: null,
               onPressed: () => unawaited(_share()),
               icon: const Icon(Icons.share),
@@ -106,7 +94,6 @@ class _DiagnosticLogScreenState extends ConsumerState<DiagnosticLogScreen> {
               builder: (context, constraints) {
                 final margin = screenMargin(constraints.maxWidth);
                 return ListView.builder(
-                  // So that the last entry can be scrolled above the button.
                   padding: EdgeInsets.fromLTRB(margin, 16, margin, 88),
                   itemCount: _entries.length + 1,
                   itemBuilder: (context, index) => Padding(

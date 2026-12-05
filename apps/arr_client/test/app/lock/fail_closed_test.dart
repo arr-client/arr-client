@@ -1,5 +1,3 @@
-/// That only a pass lets in: whatever else the device answers, throws or does
-/// meanwhile leaves the app locked.
 library;
 
 import 'dart:async';
@@ -16,7 +14,6 @@ import '../support.dart';
 const _prompt = (title: 'Unlock', reason: 'Confirm');
 const _on = AppLock(enabled: true, delaySeconds: 60);
 
-/// What local_auth answers: whatever [answer] returns or throws.
 class _LocalAuth extends LocalAuthPlatform {
   _LocalAuth(this.answer);
 
@@ -30,18 +27,15 @@ class _LocalAuth extends LocalAuthPlatform {
   }) => answer();
 }
 
-/// local_auth answers with [answer].
 void _device(Future<bool> Function() answer) {
   final before = LocalAuthPlatform.instance;
   LocalAuthPlatform.instance = _LocalAuth(answer);
   addTearDown(() => LocalAuthPlatform.instance = before);
 }
 
-/// A device whose time away is known only when the test says.
 class _SlowDevice extends FakeDeviceLock {
   final reading = <Completer<Duration?>>[];
 
-  /// Whether each uncovering kept the time the app was left.
   final kept = <bool>[];
 
   @override
@@ -69,7 +63,6 @@ AppLockController _locked(DeviceLock device) {
   return lock;
 }
 
-/// A lock that has been passed once.
 Future<(AppLockController, _SlowDevice)> _passed() async {
   final device = _SlowDevice()..next = LockAnswer.passed;
   final lock = _locked(device);
@@ -158,7 +151,6 @@ void main() {
     final (lock, device) = await _passed();
     lock.leftScreen();
     final first = lock.returned();
-    // Left and back again before the first reading arrives.
     lock.leftScreen();
     final second = lock.returned();
 
@@ -187,7 +179,6 @@ void main() {
     await lock.uncover();
     expect(device.kept, [false]);
 
-    // Off screen with app lock off, where nothing is ever away.
     lock
       ..configure(const AppLock())
       ..leftScreen();

@@ -1,7 +1,3 @@
-// The screens of requests and issues (spec story 9, scenarios 4 and 5), as the
-// app builds them from the module's routes, over recorded answers. The
-// allow-list refuses any request Seerr is not meant to get.
-
 import 'dart:async';
 
 import 'package:core/core.dart';
@@ -13,18 +9,15 @@ import 'package:ui/ui.dart';
 import '../contract/support.dart';
 import 'support.dart';
 
-// The users of the recordings, and their permission bits.
 const _admin = 1;
 const _member = 2;
 
-/// A user with [id] and [bits].
 Answer _me(int id, int bits) => json({
   ...recorded(id == _admin ? 'auth_me_admin' : 'auth_me_member'),
   'id': id,
   'permissions': bits,
 });
 
-/// A recorded request with [status], asked for by the user [by].
 Map<String, Object?> _request(
   int id, {
   int status = 1,
@@ -59,7 +52,6 @@ Map<String, Object?> _movie(int id, String title) => {
   'mediaInfo': {'id': 4, 'status': 2, 'status4k': 1, 'requests': <Object?>[]},
 };
 
-/// An issue about Metropolis that the user [by] reported.
 Map<String, Object?> _issue({int status = 1, int by = _member}) => {
   ...recorded('issue'),
   'status': status,
@@ -105,14 +97,12 @@ Finder _textButton(String label) => find.widgetWithText(TextButton, label);
 bool _pressable(WidgetTester tester, Finder finder) =>
     tester.widget<ButtonStyleButton>(finder).onPressed != null;
 
-/// Pumps for a while: what shows a change on its way never settles.
 Future<void> _pumpAWhile(WidgetTester tester) async {
   for (var i = 0; i < 10; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
 
-/// Two requests by one user: [_request] 10 for Metropolis, 11 for Nosferatu.
 List<Object?> _two() => [_request(10), _request(11, tmdbId: 20)];
 
 List<String> _writes(FakeSeerr server) => [
@@ -153,13 +143,11 @@ void main() {
     });
 
     final offers = <(int, int), List<String>>{
-      // Who manages requests: pending, approved, declined, failed, completed.
       (_admin, 1): ['Approve', 'Decline', 'Delete'],
       (_admin, 2): ['Delete'],
       (_admin, 3): ['Delete'],
       (_admin, 4): ['Try again', 'Delete'],
       (_admin, 5): ['Delete'],
-      // Anyone else: their own while it is pending.
       (_member, 1): ['Delete'],
       (_member, 2): [],
       (_member, 4): [],
@@ -276,7 +264,6 @@ void main() {
         await tester.tap(_textButton('Delete').at(1));
         await _pumpAWhile(tester);
 
-        // The list is read again under the dialog.
         server.set('GET api/v1/request', _page(meanwhile));
         server.held['POST api/v1/request/10/approve']!.complete();
         await settle(tester);
@@ -322,7 +309,6 @@ void main() {
         ..held['POST api/v1/request/10/approve'] = Completer<void>();
       await open(tester, server);
 
-      // The button has had no frame to turn off.
       await tester.tap(_textButton('Approve'));
       await tester.tap(_textButton('Approve'));
       await _pumpAWhile(tester);
@@ -377,7 +363,6 @@ void main() {
       await settle(tester);
       server.set('GET api/v1/request', _page(_two()));
 
-      // The screen goes back to the list by itself.
       await tapOn(tester, filledButton('Request movie'));
 
       expect(find.text('Nosferatu'), findsOneWidget);
@@ -464,7 +449,6 @@ void main() {
       expect(find.text('Show more'), findsNothing);
       final before = server.reads('request').length;
       await tapOn(tester, find.byTooltip('Refresh'));
-      // Both pages are read again.
       expect(server.reads('request').length, before + 2);
     });
 
@@ -527,8 +511,6 @@ void main() {
       );
     });
 
-    // Who the user is, what they may do, and whether the issue of user 2 is
-    // theirs to change.
     for (final (name, user, bits, offered) in [
       ('who manages issues', 3, Bits.manageIssues, true),
       ('who reported it', _member, Bits.createIssues, true),

@@ -1,5 +1,3 @@
-// Every secret, host and person here is invented. Hosts use reserved names and addresses, and no
-// value has the format of a real provider's token.
 import 'dart:convert';
 import 'dart:io';
 
@@ -8,7 +6,6 @@ import 'package:test/test.dart';
 import '../sanitize_fixture.dart';
 
 const _secrets = [
-  // Keys, tokens, passwords, cookies
   'fakefakefakefakefakefakefake0000',
   'FAKE-token-not-real',
   'hunter2-fake',
@@ -16,17 +13,14 @@ const _secrets = [
   'SID=fake-session-value; path=/',
   'Bearer fake-bearer-value',
   'Basic ZmFrZS11c2VyOmZha2UtcGFzcw==',
-  // The same, encoded
   'ZmFrZS1hcGkta2V5LW5vdC1yZWFs',
   'fake%2Dapi%2Dkey',
   '{"apiKey":"FAKE-nested-json-key"}',
-  // URLs with credentials or query secrets
   'http://fakeuser:fakepass@nas.invalid:8989/sonarr',
   'https://indexer.example/api?apikey=fake-query-key&t=search',
   'magnet:?xt=urn:btih:fake&tr=udp://tracker.example/fakepasskey',
   '//nas.invalid/share',
   '/MediaCover/1/poster.jpg?apikey=fake-cover-key',
-  // Hosts and addresses
   'nas.invalid',
   'fakehostname',
   'my-nas.local:7878',
@@ -36,12 +30,10 @@ const _secrets = [
   '2001:db8::dead:beef',
   'fe80::1%eth0',
   '02:00:5e:10:00:01',
-  // Paths
   '/home/fakeperson/media/Some Film (2001)/film.mkv',
   r'C:\Users\FakePerson\Downloads\film.mkv',
   r'\\FAKENAS\media\film.mkv',
   '~/fakeperson/media',
-  // People
   'fakeperson@mail.example',
   'fakeperson',
   'Fake Person',
@@ -52,7 +44,6 @@ const _secrets = [
 String _sanitize(Object? json) =>
     jsonEncode(FixtureSanitizer().sanitizeJson(json));
 
-/// The strings and keys of [json], at any depth.
 Iterable<String> _strings(Object? json) sync* {
   if (json is String) yield json;
   if (json is List<Object?>) {
@@ -80,23 +71,82 @@ void _expectNoSecrets(Object? input) {
 
 void main() {
   group('secrets do not survive', () {
-    // Field names the sanitizer treats specially, and some it has never heard of.
     const fields = [
-      'apiKey', 'password', 'cookie', 'host', 'path', 'userName', 'email',
-      'status', 'state', 'type', 'source', 'name', 'title', 'message', 'value',
-      'protocol', 'eventType', 'commandName', 'mode', 'result', 'version',
-      'appVersion', 'imdbId', 'code2', 'hash', 'downloadId', 'guid', 'url',
-      'remoteUrl', 'posterPath', 'added', 'timeleft', 'zzz', 'x_y', 'Weird',
-      // A field name does not make its value safe.
-      'tmdbId', 'id', 'quality', 'year',
-      'forced', 'hearing_impaired', 'hi', 'original_format', 'language',
-      'originalLanguage', 'airTime', 'runTime', 'finaleType',
-      'appName', 'errorCode', 'propertyName', 'reason', 'releaseSource',
-      'releaseType', 'indexerFlags', 'certification', 'audioCodec',
-      'videoCodec', 'resolution', 'audioLanguages', 'subtitles', 'matches',
-      'timestamp', 'parsed_timestamp', 'score', 'episode_number', 'sortKey',
-      'size', 'age', 'isbn13', 'privacy', 'secondaryTypes', 'severity',
-      'iso_3166_1', 'iso_639_1',
+      'apiKey',
+      'password',
+      'cookie',
+      'host',
+      'path',
+      'userName',
+      'email',
+      'status',
+      'state',
+      'type',
+      'source',
+      'name',
+      'title',
+      'message',
+      'value',
+      'protocol',
+      'eventType',
+      'commandName',
+      'mode',
+      'result',
+      'version',
+      'appVersion',
+      'imdbId',
+      'code2',
+      'hash',
+      'downloadId',
+      'guid',
+      'url',
+      'remoteUrl',
+      'posterPath',
+      'added',
+      'timeleft',
+      'zzz',
+      'x_y',
+      'Weird',
+      'tmdbId',
+      'id',
+      'quality',
+      'year',
+      'forced',
+      'hearing_impaired',
+      'hi',
+      'original_format',
+      'language',
+      'originalLanguage',
+      'airTime',
+      'runTime',
+      'finaleType',
+      'appName',
+      'errorCode',
+      'propertyName',
+      'reason',
+      'releaseSource',
+      'releaseType',
+      'indexerFlags',
+      'certification',
+      'audioCodec',
+      'videoCodec',
+      'resolution',
+      'audioLanguages',
+      'subtitles',
+      'matches',
+      'timestamp',
+      'parsed_timestamp',
+      'score',
+      'episode_number',
+      'sortKey',
+      'size',
+      'age',
+      'isbn13',
+      'privacy',
+      'secondaryTypes',
+      'severity',
+      'iso_3166_1',
+      'iso_639_1',
     ];
 
     for (final field in fields) {
@@ -125,7 +175,6 @@ void main() {
     });
 
     test('as object keys', () {
-      // Keys shaped like field names are the documented exception.
       final shaped = RegExp(r'^[A-Za-z_]\w*$');
       final keys = _secrets.where((s) => !shaped.hasMatch(s));
       _expectNoSecrets({for (final key in keys) key: 1});
@@ -163,14 +212,11 @@ void main() {
         'h=',
         'h=fakeperson',
         'h=fake-cover-key',
-        // Not 20 characters
         'h=0123456789abcdef012',
         'h=0123456789abcdef01234',
         'h=0123456789abcdef0123456789abcdef',
-        // Not lower-case hex
         'h=0123456789ABCDEF0123',
         'h=0123456789abcdefg123',
-        // Anything more, or another name
         'h=$hash&apikey=fake-cover-key',
         'apikey=fake-cover-key&h=$hash',
         'h=$hash&lastWrite=1',
@@ -335,7 +381,6 @@ void main() {
         ],
       };
       expect(FixtureSanitizer().sanitizeJson(input), input);
-      // Bazarr 1.5 says which format as a number.
       for (final format in ['0', '1']) {
         final old = {'original_format': format};
         expect(FixtureSanitizer().sanitizeJson(old), old);

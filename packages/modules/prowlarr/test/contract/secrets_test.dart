@@ -1,11 +1,3 @@
-// Search results hold the indexers' addresses with their passkeys, and
-// Prowlarr's own API key in its download addresses (see support.dart). None of
-// it may be logged or persisted (FR-065, FR-070), and no key goes into the
-// address of a request, which servers and proxies log.
-//
-// The only places a secret may go are the results kept in memory and the guid
-// in the body of the grab.
-
 import 'dart:async';
 import 'dart:convert';
 
@@ -19,7 +11,6 @@ const _passkey = 'PASSKEY0123456789abcdef';
 const _apiKey = 'APIKEY0123456789abcdef';
 final _secret = RegExp('$_passkey|$_apiKey');
 
-/// The recorded results, with addresses shaped as the server's.
 List<Map<String, Object?>> _results() => [
   for (final (index, record) in records(fixture('search')).indexed)
     {
@@ -35,7 +26,6 @@ List<Map<String, Object?>> _results() => [
     },
 ];
 
-/// Runs [body] and gives all it printed.
 Future<List<String>> _printed(Future<void> Function() body) async {
   final lines = <String>[];
   final before = debugPrint;
@@ -53,17 +43,14 @@ Future<List<String>> _printed(Future<void> Function() body) async {
   return lines;
 }
 
-/// All of a failure that could reach a screen or a log.
 String _described(ServiceFailure failure) => switch (failure) {
   Validation(:final messages) => '$failure $messages',
   _ => '$failure',
 };
 
-/// Nothing was logged, printed or stored that holds a secret.
 void _expectKept(Harness harness, List<String> printed) {
   expect(harness.logger.lines.where(_secret.hasMatch), isEmpty);
   expect(printed.where(_secret.hasMatch), isEmpty);
-  // Results are not cached at all: the cache is a database on the device.
   expect(harness.cache.used, isEmpty);
   for (final request in harness.server.requests) {
     expect('${request.path} ${request.query}', isNot(matches(_secret)));
@@ -75,7 +62,6 @@ void main() {
   test('a search and a grab leave no trace of a key', () async {
     final harness = Harness()
       ..server.routes['GET search'] = jsonAnswer(_results())
-      // The answer repeats the guid.
       ..server.routes['POST search'] = jsonAnswer({
         'guid': _results().first['guid'],
         'indexerId': 1,
@@ -88,8 +74,6 @@ void main() {
     });
 
     _expectKept(harness, printed);
-    // The guid is what the server knows the release by; nothing else goes
-    // back.
     expect(sentBody(harness.server.requests.last), {
       'guid': _results().first['guid'],
       'indexerId': 1,
@@ -121,7 +105,6 @@ void main() {
       });
     }
 
-    // An error page of the server may quote the address that failed.
     for (final (failure, status) in const [
       (NotFound(), 404),
       (Conflict(), 409),
@@ -168,7 +151,6 @@ void main() {
     });
   });
 
-  // An indexer's settings hold its address and credentials.
   test('reading the indexers leaves no trace of their settings', () async {
     final wire = records(fixture('indexer'));
     for (final record in wire) {

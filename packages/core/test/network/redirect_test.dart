@@ -1,8 +1,3 @@
-/// Redirects (research R4, FR-070). The client follows them itself: only for a
-/// read, only to the same scheme, host and port, and a bounded number of
-/// times. Anything else is [Redirected], which for another origin names the
-/// target's host. A write is not sent on to the target of any redirect, as that
-/// would send it a second time. The API is described in client_test.dart.
 library;
 
 import 'dart:convert';
@@ -14,7 +9,6 @@ import 'support.dart';
 
 const _statuses = [301, 302, 303, 307, 308];
 
-/// Redirects `/start` to [location] and answers anything else.
 Future<TestServer> _redirecting(
   String Function(TestServer server) location, {
   int status = 302,
@@ -32,8 +26,6 @@ Future<TestServer> _redirecting(
   return server;
 }
 
-/// Targets that differ from the server's origin in one respect, and the host
-/// each names.
 final _elsewhere = <String, (String Function(int own, int other), String)>{
   'port': ((_, other) => 'http://127.0.0.1:$other/steal', '127.0.0.1'),
   'host name': ((own, _) => 'http://localhost:$own/steal', 'localhost'),
@@ -124,12 +116,9 @@ void main() {
 
     expectFailure<Redirected>(await client.send(get('start')));
 
-    // At most 20 followed, and a read may be retried once.
     expect(server.requests.length, lessThanOrEqualTo(42));
   });
 
-  // Sent as bytes, as `HttpServer` would not send the é. `Uri.tryParse` throws
-  // for the first, and gives a URI whose port throws for the others.
   for (final location in [
     'http://[v1.é]/moved',
     'http://127.0.0.1:99999999999999999999/moved',

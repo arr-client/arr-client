@@ -1,11 +1,3 @@
-/// A Radarr or Sonarr whose library is managed: it makes the changes it is
-/// asked for, so that a later read shows them, keeps every change received in
-/// [FakeManaged.writes] and runs the tasks it is given for as long as
-/// [FakeManaged.task] says.
-///
-/// A Sonarr's every series has the seasons 1 and 2. The first series has the
-/// episodes 101 and 102 in season 1, and 201 in season 2; episode 101 has the
-/// file 21. A Radarr's first movie has the file 11.
 library;
 
 import 'dart:convert';
@@ -13,15 +5,12 @@ import 'dart:convert';
 import 'fake_server.dart';
 import 'fake_services.dart';
 
-/// A change the server received: its method and path below `/api/v3/`, its
-/// query and its body.
 typedef ManageWrite = ({
   String line,
   Map<String, String> query,
   Map<String, Object?>? body,
 });
 
-/// [record] as it is now, which a later change does not touch.
 Map<String, Object?> copyOf(Map<String, Object?> record) =>
     jsonDecode(jsonEncode(record)) as Map<String, Object?>;
 
@@ -41,22 +30,17 @@ class FakeManaged {
   final bool series;
   final FakeServarr _service;
 
-  /// The movies or series, with ids from 1 in the order of their titles.
   final items = <Map<String, Object?>>[];
 
   final episodes = <Map<String, Object?>>[];
   final _files = <Map<String, Object?>>[];
 
-  /// Every change received, oldest first, also those refused.
   final writes = <ManageWrite>[];
 
-  /// If set, the next change is refused with this message and not made.
   String? refuseNext;
 
-  /// What the server says of a task it is asked about.
   Map<String, Object?> task = {'status': 'completed', 'result': 'successful'};
 
-  /// The queries of the release searches received, oldest first.
   final searches = <Map<String, String>>[];
 
   var _command = 0;
@@ -98,7 +82,6 @@ class FakeManaged {
         'qualityProfileId': 1,
         'tags': [3],
         'path': '$folder/$title',
-        // A field the app knows nothing about, which an edit must keep.
         'serverNote': 'kept',
         if (series) ...{
           'status': 'continuing',
@@ -154,11 +137,9 @@ class FakeManaged {
     });
   }
 
-  /// The path of the only file.
   String get filePath => _files.single['path']! as String;
 
   Reply call(ReceivedRequest request) {
-    // The key is checked by the service, also of what is answered here.
     final plain = _service(request);
     if (plain.status == 401) return plain;
     final path = request.path.replaceFirst('/api/v3/', '');
@@ -219,17 +200,13 @@ class FakeManaged {
     return null;
   }
 
-  /// The record [id] as the server gives it now, which a later change does not
-  /// touch: what an edit writes back.
   Map<String, Object?> served(int id) => copyOf(_shown(item(id)));
 
-  /// A record as the server lists it, a movie with its file.
   Map<String, Object?> _shown(Map<String, Object?> record) => {
     ...record,
     if (!series && record['hasFile'] == true) 'movieFile': _files.single,
   };
 
-  /// Torrent, Usenet and one the server could not match, in its ranking.
   static final _releases = <Map<String, Object?>>[
     {
       'guid': 'alpha',
@@ -320,7 +297,6 @@ class FakeManaged {
         record
           ..clear()
           ..addAll(body)
-          // Put there by what serves it.
           ..remove('movieFile');
         return ok();
       case ('DELETE', final deleted) when deleted == '$_items/$id':
@@ -355,7 +331,6 @@ class FakeManaged {
     }
   }
 
-  /// Sonarr monitors the episodes of a season whose monitoring changes.
   void _followSeasons(Map<String, Object?> before, Map<String, Object?> after) {
     Map<Object?, Object?> monitoring(Map<String, Object?> record) => {
       for (final season

@@ -29,7 +29,6 @@ void main() {
       find.text('Reason: Manually marked\u{fffd} as failed'),
       findsOneWidget,
     );
-    // None is made up where the server gives none.
     expect(find.textContaining('Reason:'), findsOneWidget);
     expect(find.text('WEBDL-1080p'), findsNWidgets(2));
     expect(find.textContaining('March 4, 2026'), findsOneWidget);
@@ -160,14 +159,12 @@ void main() {
 
     expect(cellar.writes, ['unblock [1, 2]']);
     expect(attic.writes, ['unblock [1]']);
-    // The failure stays until dismissed; the success waits or passes.
     expect(
       find.textContaining('Attic: The change may or may not have reached'),
       findsOneWidget,
     );
     expect(cellar.blocklistReads, [1, 1]);
     expect(attic.blocklistReads, [1, 1]);
-    // The selection is over.
     expect(find.text('Select'), findsOneWidget);
     await app.stop(tester);
   });

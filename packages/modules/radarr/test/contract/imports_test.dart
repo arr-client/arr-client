@@ -1,17 +1,9 @@
-// What Radarr imported: "Downloaded today" and earlier days (spec story 6
-// scenario 5, FR-026), and "Recently added" (FR-024).
-//
-// The day is the device's local day. These tests build their times from local
-// ones, so they hold in any zone; run them under zones on both sides of UTC to
-// tell a local day from a UTC one.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'library_support.dart';
 import 'overview_support.dart';
 
-/// The recorded imports, oldest first, as `history/since` answers.
 List<Map<String, Object?>> _since() =>
     records(fixture('overview_history_since'));
 
@@ -22,13 +14,9 @@ Harness _harness([List<Map<String, Object?>>? since]) => Harness()
   ..serve('history', fixture('overview_history_imports'))
   ..serve('history/since', since ?? _since());
 
-/// The local day of the recording. Its imports are seconds apart, and no zone's
-/// midnight falls among them.
 final _recordedDay = DateTime.parse(_since().first['date']! as String)
     .toLocal();
 
-/// The recorded imports, each movie once with its latest, newest first: the
-/// movie, the record and the quality.
 const _latest = [
   (4, 6, 7, 'Bluray-1080p'),
   (7, 4, 7, 'Bluray-1080p'),
@@ -81,7 +69,6 @@ void main() {
         anyOf('3', 'downloadFolderImported'),
       );
       final date = request.query['date']!.single;
-      // Radarr reads a date with an offset wrongly.
       expect(date, endsWith('Z'));
       expect(DateTime.parse(date).isAfter(DateTime(2026, 11, 26)), isFalse);
     });
@@ -159,7 +146,6 @@ void main() {
     ('recently added', 'history', _recent, fixture('overview_history_imports')),
   ]) {
     group(name, () {
-      /// Serves [imports] in the shape of this read.
       Harness serving(List<Map<String, Object?>> imports) => Harness()
         ..serve(
           path,
@@ -183,7 +169,6 @@ void main() {
         expect(items.single.title, record['sourceTitle']);
       });
 
-      // An import has no state, so a queue that fails must not hide it.
       test('does not depend on the queue', () async {
         final harness = _harness()
           ..server.answers['api/v3/queue'] = failedAnswer(

@@ -1,4 +1,3 @@
-/// Which episodes the events of a series' history are about.
 library;
 
 import 'dart:async';
@@ -9,25 +8,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import 'item_history_controller.dart';
 
-/// The episodes of the series whose history is open, by their keys. Empty for
-/// any other item, and until they are known.
 final historyEpisodesProvider = NotifierProvider.autoDispose
     .family<HistoryEpisodes, Map<ItemRef, Episode>, ItemHistoryKey>(
       HistoryEpisodes.new,
     );
 
-/// Takes the episodes as last saved, and asks for them again each time the
-/// history is read from the start. A read that fails leaves what is had: the
-/// history is shown without the codes it cannot tell.
 final class HistoryEpisodes extends Notifier<Map<ItemRef, Episode>> {
   HistoryEpisodes(this.key);
 
   final ItemHistoryKey key;
 
-  /// Counts the reads from the server, so that an older answer is dropped.
   var _generation = 0;
 
-  /// Whether the server has answered, which saved episodes must not replace.
   var _answered = false;
 
   @override
@@ -68,12 +60,9 @@ final class HistoryEpisodes extends Notifier<Map<ItemRef, Episode>> {
     state = _byRef(read);
   }
 
-  /// What [read] gives of the instance's library, or null if there is no
-  /// answer to use.
   Future<List<LibraryItem>?> _ask(
     Future<List<LibraryItem>?> Function(LibraryProvider library) read,
   ) async {
-    // Not at once: there is no state to change until [build] returns.
     await null;
     if (!ref.mounted) return null;
     final services = ref.read(appServicesProvider);
@@ -90,7 +79,6 @@ final class HistoryEpisodes extends Notifier<Map<ItemRef, Episode>> {
       final items = await read(library);
       return ref.mounted && active.isCurrent ? items : null;
     } catch (error) {
-      // The type only: the text of an error may quote an address or a secret.
       log.log(LogLevel.error, 'An episode read failed (${error.runtimeType})');
       return null;
     }

@@ -1,5 +1,3 @@
-// What the adapters decide beyond the recorded answers.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seerr/seerr_module.dart';
@@ -8,7 +6,6 @@ import '../contract/support.dart';
 
 const _film = DiscoveryRef(mediaType: DiscoveryMediaType.movie, tmdbId: 10331);
 
-/// A server whose requested movie has [status] and [posterPath].
 FakeSeerr _movie({
   Product product = Product.seerr,
   int status = 2,
@@ -34,7 +31,6 @@ void main() {
     final cases = <Product, Availability>{
       Product.seerr: Availability.deleted,
       Product.jellyseerr: Availability.deleted,
-      // Overseerr never had a 7.
       Product.overseerr: Availability.unknown,
     };
     for (final MapEntry(key: product, value: expected) in cases.entries) {

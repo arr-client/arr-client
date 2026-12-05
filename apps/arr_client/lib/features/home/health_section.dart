@@ -10,9 +10,6 @@ import 'home_data.dart';
 import 'home_section.dart';
 import 'open_link.dart';
 
-/// The problems the servers report, read only: each with the server's message
-/// and, where it gives one, its help page. Errors come first, and all of them
-/// are listed.
 class HealthSection extends ConsumerWidget {
   const HealthSection({super.key});
 
@@ -66,7 +63,6 @@ class _IssueTile extends StatelessWidget {
 
   final HealthIssue issue;
 
-  /// Whose it is, where there is more than one.
   final String? service;
 
   @override

@@ -3,9 +3,6 @@ import 'package:flutter/widgets.dart';
 
 import '../l10n/generated/ui_localizations.dart';
 
-/// What happened and what to do next, in the viewer's language.
-///
-/// [context] must be below the app's localizations.
 String failureMessage(BuildContext context, ServiceFailure failure) {
   final l10n = UiLocalizations.of(context);
   return switch (failure) {

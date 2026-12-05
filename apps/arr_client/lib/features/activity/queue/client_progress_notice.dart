@@ -4,14 +4,10 @@ import 'package:ui/ui.dart';
 
 import '../../../src/l10n/generated/app_localizations.dart';
 
-/// Whether a download client could have [item], so that the lack of its figures
-/// is worth telling.
 bool expectsClientProgress(QueueItem item) =>
     (item.downloadId?.isNotEmpty ?? false) &&
     item.protocol != DownloadProtocol.usenet;
 
-/// Says that a download client could not be read, so that only the servers'
-/// own progress is shown.
 class ClientProgressNotice extends StatelessWidget {
   const ClientProgressNotice({
     required this.client,
@@ -20,7 +16,6 @@ class ClientProgressNotice extends StatelessWidget {
     super.key,
   });
 
-  /// What to call the download client.
   final String client;
 
   final ServiceFailure failure;

@@ -20,7 +20,6 @@ import 'queue_instance_notice.dart';
 import 'queue_labels.dart';
 import 'queue_watch.dart';
 
-/// The Queue tab of Activity: the queues of every instance that has one.
 class QueueTab extends StatelessWidget {
   const QueueTab({super.key});
 
@@ -37,7 +36,6 @@ class _QueueList extends ConsumerStatefulWidget {
 }
 
 class _QueueListState extends ConsumerState<_QueueList> {
-  /// Null while not selecting.
   Set<QueueKey>? _selected;
 
   void _select(Set<QueueKey>? selected) => setState(() => _selected = selected);
@@ -57,7 +55,6 @@ class _QueueListState extends ConsumerState<_QueueList> {
     final progressController = ref.read(clientProgressProvider.notifier);
     final panes = ListDetail.of(context);
 
-    // Nothing from anyone yet.
     if (queues.isNotEmpty &&
         queues.every((q) => q.items == null && q.failure == null)) {
       return Center(
@@ -75,7 +72,6 @@ class _QueueListState extends ConsumerState<_QueueList> {
       for (final queue in queues)
         if (queue.items == null || queue.isStale) queue,
     ];
-    // What is no longer there is no longer selected.
     final present = {for (final (queue, item) in rows) _key(queue, item)};
     final selected = rows.isEmpty ? null : _selected?.intersection(present);
     final canRemove =
@@ -87,8 +83,6 @@ class _QueueListState extends ConsumerState<_QueueList> {
               row.$1.canChange(row.$2.id),
         );
 
-    // The bar, the notices and the rows scroll as one, so that large text
-    // leaves room for all of them.
     final head = <Widget>[
       if (rows.isNotEmpty)
         _SelectionBar(
@@ -117,7 +111,6 @@ class _QueueListState extends ConsumerState<_QueueList> {
           onRetry: () =>
               unawaited(controller.retry(queue.instance.instance.id)),
         ),
-      // Nothing is missed where no entry could be in a download client.
       if (rows.any((row) => expectsClientProgress(row.$2)))
         for (final client in progress.clients)
           if (client.failure case final failure?)
@@ -174,13 +167,11 @@ class _QueueListState extends ConsumerState<_QueueList> {
       );
     }
 
-    // Back leaves the selection before it leaves the screen.
     return ListBack(
       active: selected != null,
       onBack: () => _select(null),
       child: RefreshIndicator(
         onRefresh: () {
-          // A slow download client does not keep the indicator turning.
           unawaited(progressController.refresh());
           return controller.refresh();
         },
@@ -205,14 +196,12 @@ class _SelectionBar extends StatelessWidget {
     required this.onRemove,
   });
 
-  /// How many are selected; null while not selecting.
   final int? count;
 
   final VoidCallback onSelect;
   final VoidCallback onCancel;
   final VoidCallback onRefresh;
 
-  /// Null while the selection cannot be removed.
   final VoidCallback? onRemove;
 
   @override
@@ -275,10 +264,8 @@ class _QueueRow extends StatelessWidget {
   final bool showInstance;
   final ClientProgressLines? clientProgress;
 
-  /// Null while not selecting.
   final bool? selected;
 
-  /// Whether its detail is beside the list.
   final bool current;
 
   final VoidCallback onToggle;

@@ -1,5 +1,3 @@
-/// How results of several sources are put together (spec story 3, scenarios 1
-/// and 6).
 library;
 
 import 'package:arr_client/features/search/search_hit.dart';
@@ -82,13 +80,11 @@ void main() {
     expect(hit.overview, 'In space.');
     expect(hit.candidate.sourceByInstance.keys, unorderedEquals(['a', 'b']));
     expect(hit.existingRefs.map((ref) => ref.instanceId), ['b']);
-    // A path among the images is under the address of the instance it is from.
     expect(hit.images, [poster]);
     expect(hit.artworkInstanceId, 'b');
   });
 
   test('artwork an instance serves wins, whichever answers first', () {
-    // Shown only while artwork of other hosts is allowed.
     final remote = MediaImage(
       type: MediaImageType.poster,
       remoteUrl: Uri.parse('https://images.invalid/alien.jpg'),
@@ -115,7 +111,6 @@ void main() {
       mergeHits([], [found('a', tmdb: 1), found('b', tmdb: 2)]),
       hasLength(2),
     );
-    // The same number in another namespace.
     expect(
       mergeHits([], [
         found('a', tmdb: 1),
@@ -123,7 +118,6 @@ void main() {
       ]),
       hasLength(2),
     );
-    // Servers may take their book ids from different sources.
     expect(
       mergeHits([], [
         found('a', kind: MediaKind.book, foreign: '12'),

@@ -1,4 +1,3 @@
-/// Theme, shared widgets and localization helpers of arr-client.
 library;
 
 export 'src/commands/command_follower.dart';

@@ -1,7 +1,3 @@
-// SeerrApi's writes inside the core's InstanceSession, against a server on the
-// loopback interface that refuses as the servers were recorded to: what is
-// latched, and what a write carries.
-
 import 'dart:io';
 
 import 'package:core/core.dart';
@@ -18,13 +14,10 @@ const _apiKey = 'zqApiKey';
 class _Server {
   late final HttpServer _server;
 
-  /// By `'METHOD /path'`: the status and body in place of the usual answer.
   final answers = <String, (int, String)>{};
 
-  /// The API key it accepts.
   String apiKey = _apiKey;
 
-  /// The sessions it knows.
   final sessions = <String>{};
 
   var csrf = false;

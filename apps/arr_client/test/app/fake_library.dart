@@ -1,4 +1,3 @@
-/// A library whose answers a test sets.
 library;
 
 import 'dart:async';
@@ -16,27 +15,20 @@ class FakeLibrary implements LibraryProvider {
   @override
   final MediaKind itemKind;
 
-  /// What the server has.
   List<LibraryItem> items;
 
-  /// What was cached before; null if never fetched.
   Cached<List<LibraryItem>>? cached;
 
   List<ServerOption> serverOptions;
 
-  /// The options saved before; null if never fetched.
   Cached<List<ServerOption>>? savedOptions;
 
-  /// Why [list] fails; null while it succeeds.
   ServiceFailure? failure;
 
-  /// Why [options] fails.
   ServiceFailure? optionsFailure;
 
-  /// While set, [list] waits for it.
   Completer<void>? gate;
 
-  /// Where an item's screen is; without one the module has none yet.
   ModuleRoute Function(ItemRef ref)? route;
 
   var listed = 0;
@@ -52,7 +44,6 @@ class FakeLibrary implements LibraryProvider {
   @override
   ServiceResult<Cached<List<LibraryItem>>?> cachedList() async => Ok(cached);
 
-  /// What the cache holds of an item: what the server has, as of now.
   @override
   ServiceResult<Cached<LibraryItem>?> cachedItem(ItemRef ref) async => Ok(
     [

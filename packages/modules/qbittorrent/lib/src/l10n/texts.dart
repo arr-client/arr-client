@@ -1,4 +1,3 @@
-/// The module's texts, each a `LocalizedText`.
 library;
 
 import 'package:flutter/widgets.dart';

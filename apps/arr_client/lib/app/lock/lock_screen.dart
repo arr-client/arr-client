@@ -1,5 +1,3 @@
-/// What is shown instead of the app while it is locked. Nothing of the user's
-/// setup or servers is on it.
 library;
 
 import 'dart:async';
@@ -11,13 +9,11 @@ import '../../src/l10n/generated/app_localizations.dart';
 import 'app_lock_controller.dart';
 import 'device_lock.dart';
 
-/// The words of the dialog that unlocks the app.
 LockPrompt lockPrompt(BuildContext context) {
   final strings = AppLocalizations.of(context);
   return (title: strings.lockPromptTitle, reason: strings.lockUnlockReason);
 }
 
-/// What to say about an [answer] that did not pass; null if nothing.
 String? lockProblem(AppLocalizations strings, LockAnswer answer) =>
     switch (answer) {
       LockAnswer.passed || LockAnswer.cancelled => null,
@@ -26,10 +22,6 @@ String? lockProblem(AppLocalizations strings, LockAnswer answer) =>
       LockAnswer.failed => strings.lockFailed,
     };
 
-/// Offers to unlock. While it is not yet decided whether the app is locked, it
-/// is blank. While a question is unanswered with the app on screen, it also
-/// offers to restart the app, as that answer may never come. Its owner rebuilds
-/// it when [lock] changes.
 class LockScreen extends StatelessWidget {
   const LockScreen({required this.lock, super.key});
 
@@ -43,7 +35,6 @@ class LockScreen extends StatelessWidget {
       final answer? => lockProblem(strings, answer),
       null => null,
     };
-    // Not a Scaffold, which would show the snack bars of the screens behind.
     return Material(
       color: theme.colorScheme.surface,
       child: !lock.locked && !lock.waiting

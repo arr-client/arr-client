@@ -22,7 +22,6 @@ class IntegrationShardTest(unittest.TestCase):
             (self.app / file).touch()
 
     def run_shard(self, index, total, failing=(), env=None, weights=None):
-        """The exit status of a shard, and the files it ran."""
         ran = []
         self.commands = []
 
@@ -78,12 +77,9 @@ class IntegrationShardTest(unittest.TestCase):
         for failing in self.tests:
             status, ran = self.run_shard(0, 1, failing=[failing])
             self.assertEqual(status, 1)
-            # The files after the failed one still run, each once.
             self.assertEqual(sorted(ran), sorted(self.tests))
 
     def run_timed(self, weights, deadline, took, total=1):
-        """The status, the output, and the timeout of each file run by shard 0, on a clock that a
-        file moves on by took[file] seconds (a hang takes all its timeout)."""
         now = [0.0]
         timeouts = {}
 
@@ -91,7 +87,7 @@ class IntegrationShardTest(unittest.TestCase):
             file = command[-1]
             timeouts[file] = kwargs["timeout"]
             seconds = took.get(file, 10)
-            if seconds is None:  # hangs
+            if seconds is None:
                 now[0] += kwargs["timeout"]
                 return 1, None
             now[0] += seconds
@@ -121,7 +117,6 @@ class IntegrationShardTest(unittest.TestCase):
         weights = {f: 100 for f in self.tests}
         took = {f: None for f in self.tests}
         status, out, timeouts = self.run_timed(weights, 700, took)
-        # 200 s each: 200, 400, 600, then 100 s are left, then 0.
         self.assertEqual([timeouts[f] for f in self.tests[:4]], [200, 200, 200, 100])
         self.assertEqual(status, 1)
         for file in self.tests[4:]:
@@ -147,8 +142,6 @@ class IntegrationShardTest(unittest.TestCase):
         self.assertEqual(self.commands[0][:-1], [*flutter, "-d", "emulator-5554"])
 
     def run_scripted(self, script, deadline=100000, env=None):
-        """Runs shard 0 of 1 where the nth run of a file gives script[file][n] as (status, reason).
-        The status, the output, the files run in order, and the resets."""
         runs = []
         resets = []
         calls = {}
@@ -220,7 +213,6 @@ class IntegrationShardTest(unittest.TestCase):
         a, b = self.tests[0], self.tests[1]
         status, out, runs, resets = self.run_scripted({a: [(1, "no device"), (1, "no device")]})
         self.assertEqual(status, 1)
-        # Once for the retry, once before the next file; none before the files after that.
         self.assertEqual(resets, [1, 2])
         self.assertEqual(runs[:3], [a, a, b])
 
@@ -280,8 +272,6 @@ class IntegrationShardTest(unittest.TestCase):
         self.assertIn(f"Failed: {a}", out)
 
     def run_stuck(self, deadline):
-        """Shard 0 of 1 in which the first file fails for the infrastructure at 10 s and every reset
-        takes the longest that it can. The status, the output, the runs, the resets, and the clock."""
         a = self.tests[0]
         now = [0.0]
         runs = []
@@ -305,7 +295,6 @@ class IntegrationShardTest(unittest.TestCase):
 
     def test_a_reset_is_not_started_that_could_end_after_the_deadline(self):
         a, b = self.tests[0], self.tests[1]
-        # After a: 10 s. Under MIN_RETRY left: not retried, and no reset for b either.
         deadline = 10 + integration_shard.MIN_RETRY - 1
         status, out, runs, resets, now = self.run_stuck(deadline)
         self.assertEqual(status, 1)
@@ -327,7 +316,6 @@ class IntegrationShardTest(unittest.TestCase):
         self.assertGreaterEqual(
             integration_shard.MIN_RETRY, integration_shard.integration_host.RESET_SECONDS + integration_shard.MIN_RUN
         )
-        # The reset's own waits, as the host script bounds them, are inside the budget.
         host = integration_shard.integration_host
         self.assertGreater(host.RESET_SECONDS, host.DOWN_SECONDS + host.BOOT_SECONDS)
 
@@ -345,7 +333,7 @@ class IntegrationShardTest(unittest.TestCase):
             return (1, "no device") if command[-1] == a else (0, None)
 
         out = io.StringIO()
-        deadline = integration_shard.MIN_RETRY + 200  # enough to retry, not after the reset
+        deadline = integration_shard.MIN_RETRY + 200
         with mock.patch("integration_host.run_file", flutter), contextlib.redirect_stdout(out):
             integration_shard.main(["0", "1"], self.app, {a: 100}, deadline, lambda: now[0], Slow(), {})
         self.assertRegex(out.getvalue(), f"Not retried: {a}, for only \\d+ s are left after the reset")

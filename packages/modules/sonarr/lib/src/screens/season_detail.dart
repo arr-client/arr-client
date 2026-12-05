@@ -15,12 +15,7 @@ import 'sonarr_actions.dart';
 import 'sonarr_controllers.dart';
 import 'sonarr_sources.dart';
 
-/// The episodes of one season.
-///
-/// A season is no item of its own, so it has no detail slots: they are on the
-/// screens of its series and of its episodes.
 class SeasonScreen extends ConsumerWidget {
-  /// Creates a [SeasonScreen] of season [number] of the series [seriesId].
   const SeasonScreen({
     required this.sources,
     required this.seriesId,
@@ -28,13 +23,10 @@ class SeasonScreen extends ConsumerWidget {
     super.key,
   });
 
-  /// The instance's.
   final SonarrSources sources;
 
-  /// The series.
   final int seriesId;
 
-  /// The season; 0 holds specials.
   final int number;
 
   @override
@@ -48,8 +40,6 @@ class SeasonScreen extends ConsumerWidget {
       ViewData(:final value) => value,
       ViewLoading() || ViewError() => null,
     };
-    // The season's switch comes from the series: where that is out of date,
-    // the screen says so, with why.
     final shown = switch ((state, seriesState)) {
       (
         ViewData(:final value, staleness: final own),
@@ -107,13 +97,11 @@ class SeasonScreen extends ConsumerWidget {
                     SonarrActions(
                       sources: sources,
                       target: target,
-                      // Not said while the series is not there.
                       monitored: season?.monitored,
                       isStale: isStale,
                     ),
                   ],
                 ),
-                // Built as it scrolls into view: a season may hold hundreds.
                 SliverList.builder(
                   itemCount: episodes.length,
                   itemBuilder: (context, index) => _EpisodeRow(
@@ -151,7 +139,6 @@ class _EpisodeRow extends StatelessWidget {
     final strings = SonarrLocalizations.of(context);
     final file = episode.file;
     final code = episodeCode(strings, episode);
-    // What the series is named by; the same as the code for any other.
     final numbering = episodeLabel(context, strings, episode);
     return StateAccent(
       state: episode.state,

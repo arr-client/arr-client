@@ -1,9 +1,3 @@
-/// Every request the Readarr module may make (FR-019), from
-/// specs/001-arr-companion-app/contracts/upstream-apis.md, with paths and
-/// parameter names as in the v1 API of Readarr and its fork Bookshelf. Adapter
-/// tests run through it.
-///
-/// Anything not here is refused, every configuration write included.
 library;
 
 import 'package:core/core.dart';
@@ -12,7 +6,6 @@ import 'package:core/testing/allow_list.dart';
 const _any = ParamRule.any();
 const _nonEmpty = ParamRule.nonEmpty();
 const _flag = ParamRule.only({'true', 'false'}, required: false);
-// For a flag whose server default is not what leaving it out should mean.
 const _statedFlag = ParamRule.only({'true', 'false'});
 
 const _paging = {
@@ -22,17 +15,14 @@ const _paging = {
   'sortDirection': _any,
 };
 
-// Records embed these only when asked.
 const _embedded = {'includeAuthor': _flag, 'includeBook': _flag};
 
 const _queueRemoval = {
-  // The server removes from the download client unless told not to.
   'removeFromClient': _statedFlag,
   'blocklist': _statedFlag,
   'skipRedownload': _flag,
 };
 
-// Both stated: what is deleted never rests on a server default.
 const _deletion = {
   'deleteFiles': _statedFlag,
   'addImportListExclusion': _statedFlag,
@@ -40,8 +30,6 @@ const _deletion = {
 
 const _ids = BodyRule.jsonObject({'ids': _nonEmpty});
 
-/// `POST command` with one command name. The server runs any command it knows,
-/// and some act on the whole library when [targets] are left out.
 AllowedRequest _command(
   String name,
   List<String> targets, {
@@ -56,9 +44,7 @@ AllowedRequest _command(
   }),
 );
 
-/// The Readarr allow-list.
 final allowList = AllowList([
-  // Common to the Servarr family.
   for (final path in [
     'system/status',
     'health',
@@ -104,21 +90,17 @@ final allowList = AllowList([
     query: {
       ..._paging,
       ..._embedded,
-      // The default hides downloads the server cannot match.
       'includeUnknownAuthorItems': const ParamRule.only({'true'}),
       'authorIds': _any,
       'protocol': _any,
       'quality': _any,
     },
   ),
-  // Has no include-unknown flag: it returns unmatched downloads too.
   AllowedRequest.read(
     'api/v1/queue/details',
     query: {'authorId': _any, 'bookIds': _any, ..._embedded},
   ),
   AllowedRequest.read('api/v1/blocklist', query: {..._paging}),
-  // A book or an author: without either the server answers with its RSS feeds
-  // instead.
   AllowedRequest.read('api/v1/release', query: {'bookId': _nonEmpty}),
   AllowedRequest.read('api/v1/release', query: {'authorId': _nonEmpty}),
   AllowedRequest.read('api/v1/command/{id}'),
@@ -132,13 +114,11 @@ final allowList = AllowList([
       'replaceExistingFiles': _flag,
     },
   ),
-  // The cache buster of the image addresses the server returns.
   AllowedRequest.read(
     'api/v1/mediacover/{author|book}/{id}/**',
     query: {'lastWrite': _any},
   ),
 
-  // Library, lookup and item history.
   AllowedRequest.read('api/v1/author'),
   AllowedRequest.read('api/v1/author/{id}'),
   AllowedRequest.read(
@@ -151,7 +131,6 @@ final allowList = AllowList([
     },
   ),
   AllowedRequest.read('api/v1/book/{id}'),
-  // The server fails without a book.
   AllowedRequest.read('api/v1/edition', query: {'bookId': _nonEmpty}),
   AllowedRequest.read(
     'api/v1/bookfile',
@@ -171,7 +150,6 @@ final allowList = AllowList([
     },
   ),
 
-  // Queue, history, releases and blocklist.
   AllowedRequest.write(
     HttpMethod.delete,
     'api/v1/queue/{id}',
@@ -185,9 +163,6 @@ final allowList = AllowList([
   ),
   AllowedRequest.write(HttpMethod.post, 'api/v1/queue/grab/{id}'),
   AllowedRequest.write(HttpMethod.post, 'api/v1/history/failed/{id}'),
-  // A grab names the release; for one the server could not match, also what
-  // was searched for. Any further field could make it download as something
-  // else.
   for (final target in const <List<String>>[
     [],
     ['bookId'],
@@ -205,14 +180,10 @@ final allowList = AllowList([
   AllowedRequest.write(HttpMethod.delete, 'api/v1/blocklist/{id}'),
   AllowedRequest.write(HttpMethod.delete, 'api/v1/blocklist/bulk', body: _ids),
 
-  // Commands and manual import.
   _command('BookSearch', ['bookIds']),
   _command('AuthorSearch', ['authorId']),
-  // Without its target either refreshes the whole library.
   _command('RefreshAuthor', ['authorId']),
   _command('RefreshBook', ['bookId']),
-  // Without its folders it scans every root folder, and unless told not to it
-  // adds the authors it finds there.
   _command(
     'RescanFolders',
     ['folders', 'authorIds'],
@@ -221,14 +192,12 @@ final allowList = AllowList([
     },
   ),
   _command('ManualImport', ['files']),
-  // Takes a list of candidates.
   AllowedRequest.write(
     HttpMethod.post,
     'api/v1/manualimport',
     body: const BodyRule.json(),
   ),
 
-  // Add, edit and delete.
   for (final kind in ['author', 'book']) ...[
     AllowedRequest.write(
       HttpMethod.post,
@@ -252,7 +221,6 @@ final allowList = AllowList([
     body: const BodyRule.jsonObject({'authorIds': _nonEmpty}),
   ),
 
-  // Monitoring, monitoring option and file delete.
   AllowedRequest.write(
     HttpMethod.put,
     'api/v1/book/monitor',

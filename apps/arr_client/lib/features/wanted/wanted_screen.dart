@@ -7,8 +7,6 @@ import '../../src/l10n/generated/app_localizations.dart';
 import 'wanted_controller.dart';
 import 'wanted_view.dart';
 
-/// What the active profile's services are still looking for: what is missing
-/// and what is below its quality cutoff, with searches for them.
 class WantedScreen extends ConsumerWidget {
   const WantedScreen({super.key});
 
@@ -21,7 +19,6 @@ class WantedScreen extends ConsumerWidget {
         appBar: AppBar(
           title: Text(strings.moreWanted),
           actions: [
-            // Pulling down does this too, which a screen reader cannot.
             Builder(
               builder: (context) => IconButton(
                 icon: const Icon(Icons.refresh),

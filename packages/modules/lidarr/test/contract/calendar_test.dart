@@ -1,10 +1,3 @@
-// The calendar of album releases, and what was imported (story 8, scenario 4,
-// as story 6).
-//
-// Lidarr's import event is `trackFileImported`, number 3 of its
-// `EntityHistoryEventType`: one for each file, listed here by album. The shared
-// calendar takes the event the other services have by default.
-
 import 'dart:convert';
 
 import 'package:core/core.dart';
@@ -20,7 +13,6 @@ Future<Map<ItemRef, CalendarEvent>> _events(Harness harness) async => {
     event.itemRef: event,
 };
 
-/// The latest recorded import of [album].
 Map<String, Object?> _latestImport(int album) =>
     pageRecords('overview_history_imports')
         .firstWhere((record) => record['albumId'] == album);
@@ -63,8 +55,6 @@ void main() {
       expect(event.title, contains(artist['artistName']! as String));
     });
 
-    // A day, not an instant: converted from midnight UTC it would be the day
-    // before anywhere west of UTC, where CI also runs this.
     test('keeps a release on the day written, in any time zone', () async {
       final harness = Harness();
       byId(harness.server.calendar, 2)['releaseDate'] = '2003-03-05T00:00:00Z';
@@ -76,11 +66,7 @@ void main() {
 
     test('keeps only the releases of the range', () async {
       final events = await ok(
-        Harness().calendar.events(
-          // Local days, as the app asks for them.
-          DateTime(1997, 9, 29),
-          DateTime(2008, 4, 8),
-        ),
+        Harness().calendar.events(DateTime(1997, 9, 29), DateTime(2008, 4, 8)),
       );
 
       expect(events.map((event) => event.itemRef), [albumRef(1)]);
@@ -168,8 +154,6 @@ void main() {
       expect(query['eventType'], ['3']);
       expect(query['includeArtist'], ['true']);
       expect(query['includeAlbum'], ['true']);
-      // The other recorded imports are minutes away, and may fall on the next
-      // day somewhere.
       expect(items.map((item) => item.itemRef), contains(albumRef(2)));
       expect(
         items.map((item) => item.itemRef).toSet(),
@@ -184,13 +168,11 @@ void main() {
       );
     });
 
-    // The event of a whole download is not a second import.
     test('ignores events that are no import of a file', () async {
       final harness = Harness();
       final others = harness.server.historySince
           .where((record) => record['eventType'] == 'downloadImported')
           .toList();
-      // Answered whatever was asked for.
       harness.server.overrides['history/since'] = FakeLidarr.body(
         jsonEncode(others),
       );

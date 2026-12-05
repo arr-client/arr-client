@@ -1,8 +1,6 @@
 part of 'library_item.dart';
 
-/// An episode of a series.
 final class Episode extends LibraryItem {
-  /// Creates an [Episode].
   const Episode({
     required super.ref,
     required super.title,
@@ -29,30 +27,19 @@ final class Episode extends LibraryItem {
     this.file,
   });
 
-  /// The season; 0 holds specials.
   final int seasonNumber;
 
-  /// The number within the season.
   final int episodeNumber;
 
-  /// When it airs or aired, UTC.
   final DateTime? airDateUtc;
 
-  /// The day it airs or aired where the network is, as the server names it, so
-  /// the same day wherever the viewer is. Only the date is meaningful.
   final DateTime? airDay;
 
-  /// The number across the whole series, which a series of type
-  /// [SeriesType.anime] is named by; null where the server gives none.
   final int? absoluteEpisodeNumber;
 
-  /// How the series numbers its episodes; [SeriesType.standard] where the
-  /// record does not say.
   final SeriesType seriesType;
 
-  /// Whether the server has a file.
   final bool hasFile;
 
-  /// The file, where loaded.
   final MediaFile? file;
 }

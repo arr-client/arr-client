@@ -9,8 +9,6 @@ import '../l10n/generated/prowlarr_localizations.dart';
 import 'prowlarr_source.dart';
 import 'search_controller.dart';
 
-/// Opens the filters of the search. Each choice applies to [filters] at once;
-/// the future completes when the sheet is closed.
 Future<void> showSearchFilters(
   BuildContext context, {
   required ProwlarrSource source,
@@ -57,7 +55,6 @@ class _FilterSheet extends ConsumerWidget {
       ),
     );
 
-    // Chips for what there is, by id.
     Widget chips(
       Map<int, String> choices,
       Set<int> chosen,
@@ -101,7 +98,6 @@ class _FilterSheet extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // The categories are many: the buttons stay below what scrolls.
             Flexible(
               child: SingleChildScrollView(
                 padding: EdgeInsets.symmetric(horizontal: margin),
@@ -128,7 +124,6 @@ class _FilterSheet extends ConsumerWidget {
                       ),
                       ViewData(:final value) => chips(
                         {
-                          // One turned off cannot be searched.
                           for (final indexer in value)
                             if (indexer.enabled ||
                                 filters.indexerIds.contains(indexer.id))

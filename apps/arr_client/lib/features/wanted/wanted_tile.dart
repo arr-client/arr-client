@@ -6,8 +6,6 @@ import '../../src/l10n/generated/app_localizations.dart';
 import '../artwork/row_thumbnail.dart';
 import 'wanted_controller.dart';
 
-/// What names [item] among all others: an episode also by its series and
-/// number, an album or book also by its artist or author.
 String wantedItemName(
   BuildContext context,
   AppLocalizations strings,
@@ -27,8 +25,6 @@ String _title(AppLocalizations strings, LibraryItem item) {
   return title.isEmpty ? strings.wantedNoTitle : title;
 }
 
-/// The season and episode, with what the series names the episode by: its
-/// absolute number for anime, its air date for a daily series.
 String _number(
   BuildContext context,
   AppLocalizations strings,
@@ -42,8 +38,6 @@ String _number(
   ),
 );
 
-/// One wanted item. While selecting it is a checkbox; otherwise it opens the
-/// item and has a button that searches for it.
 class WantedTile extends StatelessWidget {
   const WantedTile({
     required this.item,
@@ -59,17 +53,13 @@ class WantedTile extends StatelessWidget {
   final LibraryItem item;
   final WantedKind kind;
 
-  /// Null while not selecting.
   final bool? selected;
 
-  /// Whether the item can be searched for at all.
   final bool canSearch;
 
-  /// Selects or deselects.
   final VoidCallback onToggle;
   final VoidCallback onOpen;
 
-  /// Null while a search cannot be sent now.
   final VoidCallback? onSearch;
 
   @override
@@ -148,7 +138,6 @@ class _Details extends StatelessWidget {
           _number(context, strings, item),
           if (item.title.isNotEmpty) item.title,
         ].join(' · '),
-        // A daily episode's day is in its number, as the network has it.
         if (item.airDateUtc case final aired?
             when item.seriesType != SeriesType.daily || item.airDay == null)
           strings.wantedAired(formatDay(context, aired)),

@@ -1,11 +1,3 @@
-/// User story 4, "Watch and fix downloads in progress" (spec.md), in the
-/// running app on a device, against a Radarr and a Sonarr that the test runs on
-/// the device itself: the queue, removal and "grab now", manual import, history
-/// and blocklist.
-///
-/// A change is asserted by what the server received, and each is followed by a
-/// check that nothing else was sent. The services are saved without going
-/// through their forms, which `connect_test.dart` covers.
 library;
 
 import 'package:arr_client/features/library/library_tiles.dart';
@@ -22,17 +14,14 @@ import 'support/harness.dart';
 
 const key = 'zq-key-0123456789';
 
-/// The names the services are saved under, which no tab or button has.
 const films = 'Reels';
 const shows = 'Box sets';
 
-/// A pause longer than two of the queue's reads.
 const twoReads = Duration(seconds: 10);
 
 final shared = lookupUiLocalizations(const Locale('en'));
 
 void main() {
-  // Scenario 1.
   appTest('shows the downloads of every library server, and reads them again '
       'only while they are shown', (app) async {
     final radarr = FakeActivity.movies(apiKey: key)
@@ -80,7 +69,6 @@ void main() {
       shows,
     ]);
 
-    // Without being asked, while the queue is on screen.
     radarr.queue.single
       ..['sizeleft'] = 500000000
       ..['timeleft'] = '00:04:00'
@@ -93,7 +81,6 @@ void main() {
     ]);
     await app.waitFor(find.text('Harbor.Newer'));
 
-    // Not once another page is shown. One read may still be on its way.
     await app.goTo(strings.navMore);
     await app.idle(const Duration(seconds: 2));
     final before = (reels.server.queueReads, boxes.server.queueReads);
@@ -108,7 +95,6 @@ void main() {
       ..expectNoMoreChanges(sonarr);
   });
 
-  // Scenario 2.
   appTest('shows in full the reasons each server gives for a download', (
     app,
   ) async {
@@ -150,7 +136,6 @@ void main() {
           'trackedDownloadStatus': 'warning',
           'trackedDownloadState': 'importPending',
           'statusMessages': [
-            // Without messages of its own, the title is the reason.
             {'title': titleOnly, 'messages': <String>[]},
             {
               'title': 'Harbor.Stuck',
@@ -187,7 +172,6 @@ void main() {
       ..expectNoMoreChanges(sonarr);
   });
 
-  // Scenario 3: one entry.
   appTest('removes an entry with the choices made, and only once confirmed', (
     app,
   ) async {
@@ -215,7 +199,6 @@ void main() {
       int id,
       Map<String, String> query,
     ) async {
-      // Nothing is sent before it is confirmed.
       app.expectNoMoreChanges(fake);
       await app.confirm(strings.queueRemoveConfirm(1));
       await app.expectChange(fake, 'DELETE queue/$id', query: query);
@@ -223,7 +206,6 @@ void main() {
       await app.back();
     }
 
-    // What is offered at first; cancelling sends nothing.
     await ask('Anchor.One');
     expect(choice(strings.queueRemoveFromClient).value, isTrue);
     expect(choice(strings.queueBlocklist).value, isFalse);
@@ -232,17 +214,14 @@ void main() {
     await app.idle(const Duration(seconds: 1));
     app.expectNoMoreChanges(radarr);
 
-    // Kept as offered. Without a block, nothing is said about a replacement.
     await app.tap(app.button(strings.queueRemoveConfirm(1)));
     await remove(radarr, 1, {'removeFromClient': 'true', 'blocklist': 'false'});
 
-    // Left in the client, blocked, with a replacement searched for.
     await ask('Harbor.One');
     await toggle(strings.queueRemoveFromClient);
     expect(choice(strings.queueRemoveFromClient).value, isFalse);
     await toggle(strings.queueBlocklist);
     expect(choice(strings.queueSearchReplacement).value, isTrue);
-    // The server's own settings may still prevent it.
     expect(find.text(strings.queueSearchReplacementOn), findsOneWidget);
     await remove(sonarr, 1, {
       'removeFromClient': 'false',
@@ -250,7 +229,6 @@ void main() {
       'skipRedownload': 'false',
     });
 
-    // Removed from the client and blocked, without a replacement.
     await ask('Anchor.Two');
     await toggle(strings.queueBlocklist);
     await toggle(strings.queueSearchReplacement);
@@ -261,7 +239,6 @@ void main() {
       'skipRedownload': 'true',
     });
 
-    // A block taken back takes its choice about a replacement with it.
     await ask('Harbor.Two');
     await toggle(strings.queueRemoveFromClient);
     await toggle(strings.queueBlocklist);
@@ -279,7 +256,6 @@ void main() {
       ..expectNoMoreChanges(sonarr);
   }, timeout: const Duration(minutes: 5));
 
-  // Scenario 3: several entries.
   appTest('removes several selected entries, of two servers, with the same '
       'choices', (app) async {
     final radarr = FakeActivity.movies(apiKey: key)
@@ -335,7 +311,6 @@ void main() {
         await app.tap(find.text(toggle));
       }
       if (round == 'first') {
-        // Cancelling sends nothing, and keeps the selection.
         await app.cancel();
         await app.idle(const Duration(seconds: 1));
         app
@@ -360,7 +335,6 @@ void main() {
       }
     }
 
-    // What was never selected is still there.
     await app.show(find.text('Anchor.Stays'));
     await app.show(find.text('Harbor.Stays'));
     app
@@ -368,7 +342,6 @@ void main() {
       ..expectNoMoreChanges(sonarr);
   }, timeout: const Duration(minutes: 5));
 
-  // Scenario 3: "grab now".
   appTest('grabs a delayed release at once, from the queue and from its '
       'details', (app) async {
     final radarr = FakeActivity.movies(apiKey: key)
@@ -391,7 +364,6 @@ void main() {
 
     await app.show(find.text('Harbor.Delayed'));
     await app.show(find.text('Anchor.Active'));
-    // Offered for what is delayed only.
     expect(
       within(
         find.byKey(ValueKey(reels.entry(1))),
@@ -437,7 +409,6 @@ void main() {
       ..expectNoMoreChanges(sonarr);
   });
 
-  // Scenario 4: movies.
   appTest('imports movie files by hand, with the movie, quality and language '
       'corrected', (app) async {
     final radarr = FakeActivity.movies(apiKey: key)
@@ -485,7 +456,6 @@ void main() {
     final anchor = strings.manualImportTitleYear('Amber Anchor', '2001');
     final badger = strings.manualImportTitleYear('Brisk Badger', '2002');
 
-    // The server's matches and rejections.
     await app.show(import.value('feature', strings.manualImportMovie, anchor));
     await app.show(
       import.value('feature', strings.manualImportQuality, 'WEBDL-720p'),
@@ -521,7 +491,6 @@ void main() {
       'movieId': movie,
     };
 
-    // Another movie, which the server checks.
     await import.correct('feature', strings.manualImportMovie);
     await app.tap(within(find.byType(Dialog), find.text(badger)));
     await app.expectChange(
@@ -539,7 +508,6 @@ void main() {
     );
     await app.show(import.value('feature', strings.manualImportMovie, badger));
 
-    // Another quality: as the server defines it, with the file's revision.
     final corrected = {
       'quality': FakeActivity.definition(3, 'WEBDL-1080p', 1080),
       'revision': {'version': 2, 'real': 0},
@@ -563,7 +531,6 @@ void main() {
       import.value('feature', strings.manualImportQuality, 'WEBDL-1080p'),
     );
 
-    // Another language. "Any" is none a file can be in.
     await import.correct('feature', strings.manualImportLanguages);
     await app.waitFor(find.widgetWithText(CheckboxListTile, 'German'));
     expect(find.text('Any'), findsNothing);
@@ -587,7 +554,6 @@ void main() {
       import.value('feature', strings.manualImportLanguages, 'German'),
     );
 
-    // The file the server could not match.
     await import.correct('unknown', strings.manualImportMovie);
     await app.tap(within(find.byType(Dialog), find.text(anchor)));
     await app.expectChange(
@@ -605,7 +571,6 @@ void main() {
     );
     await app.show(import.value('unknown', strings.manualImportMovie, anchor));
 
-    // All three, one of them rejected, which is said; then cancelled.
     for (final name in ['feature', 'unknown', 'sample']) {
       await import.select(name);
     }
@@ -625,7 +590,6 @@ void main() {
     await app.idle(const Duration(seconds: 1));
     app.expectNoMoreChanges(radarr);
 
-    // The two chosen, once the consequences have been read.
     await import.select('sample');
     await import.confirmRead(
       radarr,
@@ -668,7 +632,6 @@ void main() {
     app.expectNoMoreChanges(radarr);
   }, timeout: const Duration(minutes: 5));
 
-  // Scenario 4: episodes.
   appTest('imports episode files by hand, with the series, episodes, quality '
       'and language corrected', (app) async {
     final sonarr = FakeActivity.series(apiKey: key)
@@ -748,7 +711,6 @@ void main() {
       'episodeIds': [episodeId],
     };
 
-    // Another episode, quality and language, each checked by the server.
     await import.correct('matched', strings.manualImportEpisodes);
     await app.tap(find.widgetWithText(CheckboxListTile, episode(1)));
     await app.tap(find.widgetWithText(CheckboxListTile, episode(2)));
@@ -813,7 +775,6 @@ void main() {
       import.value('matched', strings.manualImportLanguages, 'German'),
     );
 
-    // A series alone is nothing the server can check; its episode then is.
     await import.correct('unknown', strings.manualImportSeries);
     await app.tap(within(find.byType(Dialog), find.text(harbor)));
     await app.show(
@@ -894,13 +855,11 @@ void main() {
     app.expectNoMoreChanges(sonarr);
   }, timeout: const Duration(minutes: 5));
 
-  // Scenario 5: overall.
   appTest('lists the history of every server newest first, and marks a grab as '
       'failed', (app) async {
     final radarr = FakeActivity.movies(apiKey: key);
     final sonarr = FakeActivity.series(apiKey: key);
     DateTime day(int number) => DateTime.utc(2026, 1, number, 12);
-    // In no order: the two servers' events fall between each other.
     radarr
       ..event(1, 'movieFileDeleted', 'Anchor.Deleted', day(2))
       ..event(2, 'grabbed', 'Anchor.Grabbed', day(10))
@@ -965,13 +924,11 @@ void main() {
     }
   });
 
-  // Scenario 5: of one item.
   appTest('lists the history of a movie, a series and an episode newest first, '
       'and marks a grab of each as failed', (app) async {
     final radarr = FakeActivity.movies(apiKey: key);
     final sonarr = FakeActivity.series(apiKey: key);
     DateTime day(int number) => DateTime.utc(2026, 1, number, 12);
-    // More than an item's page shows, in no order.
     for (final (fake, name, renamed, deleted) in [
       (radarr, 'Anchor', 'movieFileRenamed', 'movieFileDeleted'),
       (sonarr, 'Harbor', 'episodeFileRenamed', 'episodeFileDeleted'),
@@ -1000,7 +957,6 @@ void main() {
         (ValueKey(id), '$name.$kind', label),
     ];
 
-    /// On the whole history of an item: its events, and a grab marked.
     Future<void> check(FakeActivity fake, String name, int grab) async {
       await app.waitFor(find.text(strings.itemHistory));
       await app.expectEvents(events(name));
@@ -1038,7 +994,6 @@ void main() {
     expect(lastRead(boxes.server, 'history/series').query['seriesId'], ['1']);
     await app.back();
 
-    // One episode of it.
     await app.show(find.text('Season 1'));
     await app.tap(find.text('Season 1'));
     await app.tap(find.text('1. First Light'));
@@ -1052,7 +1007,6 @@ void main() {
       ..expectNoMoreChanges(sonarr);
   }, timeout: const Duration(minutes: 5));
 
-  // Scenario 6.
   appTest('shows why releases are blocked, and removes one or several once '
       'confirmed', (app) async {
     final radarr = FakeActivity.movies(apiKey: key);
@@ -1086,7 +1040,6 @@ void main() {
       }
     }
 
-    // One, after confirmation.
     final one = within(
       row(reels, 1),
       app.button(strings.blocklistRemoveConfirm(1)),
@@ -1104,7 +1057,6 @@ void main() {
     await app.waitUntilGone(find.text('Anchor.Blocked.One'));
     app.expectNoMoreChanges(sonarr);
 
-    // Several, of both servers: each is told of its own.
     await app.show(app.button(strings.queueSelect));
     await app.tap(app.button(strings.queueSelect));
     for (final title in [
@@ -1147,7 +1099,6 @@ void main() {
   });
 }
 
-/// A finished download that the server did not import by itself.
 const _awaitingImport = <String, Object?>{
   'status': 'completed',
   'trackedDownloadStatus': 'warning',
@@ -1164,11 +1115,9 @@ const _awaitingImport = <String, Object?>{
 Finder within(Finder outer, Finder what) =>
     find.descendant(of: outer, matching: what);
 
-/// A saved service.
 typedef _Linked = ({String id, FakeServer server});
 
 extension on _Linked {
-  /// The key of its queue or blocklist entry [id].
   ({String instanceId, int id}) entry(int id) => (instanceId: this.id, id: id);
 }
 
@@ -1177,14 +1126,12 @@ extension on FakeServer {
       requests.where((request) => request.path == '/api/v3/queue').length;
 }
 
-/// The manual import screen, whose files are at [path] of their names.
 class _Import {
   _Import(this.app, this.path);
 
   final AppHarness app;
   final String Function(String name) path;
 
-  /// Opens the import of the download [title] from its queue entry.
   Future<void> open(
     String title, {
     required String warning,
@@ -1209,7 +1156,6 @@ class _Import {
   Finder of(String name, Finder what) =>
       within(find.byKey(ValueKey(path(name))), what);
 
-  /// What the file [name] says under [label].
   Finder value(String name, String label, String value) =>
       of(name, within(find.widgetWithText(ListTile, label), find.text(value)));
 
@@ -1221,7 +1167,6 @@ class _Import {
   Future<void> correct(String name, String label) async {
     final fact = of(name, find.widgetWithText(ListTile, label));
     await app.show(fact);
-    // Not until the server has answered the correction before.
     await app.waitUntil(
       () => app.tester.widget<ListTile>(fact).onTap != null,
       reason: 'to correct the $label of $name',
@@ -1229,7 +1174,6 @@ class _Import {
     await app.tap(fact);
   }
 
-  /// Marks the file [name] for import, or no longer.
   Future<void> select(String name) async {
     await app.show(_box(name));
     final before = box(name).value;
@@ -1244,9 +1188,6 @@ class _Import {
     );
   }
 
-  /// Asks to import [count] files, at a text size at which what the import
-  /// does cannot all be in sight: it is [said], and can only be confirmed once
-  /// read to its end.
   Future<void> confirmRead(
     FakeActivity fake, {
     required int count,
@@ -1274,7 +1215,6 @@ class _Import {
     expect(enabled(), isFalse, reason: 'before reading');
     app.expectNoMoreChanges(fake);
 
-    // Read as a user does, a bit at a time.
     final text = within(dialog, find.byType(Scrollable)).first;
     for (var drags = 0; !enabled() && drags < 40; drags++) {
       await app.tester.drag(text, const Offset(0, -150));
@@ -1287,7 +1227,6 @@ class _Import {
     await app.settle();
   }
 
-  /// The command is followed to its end.
   Future<void> expectFinished(String name, FakeServer server) async {
     await app.show(find.text(strings.manualImportSucceeded(name)));
     expect(
@@ -1297,11 +1236,9 @@ class _Import {
   }
 }
 
-/// How many changes of each server the test has looked at.
 final _seen = Expando<int>();
 
 extension on AppHarness {
-  /// Saves the service [fake] as [name] and has it probed.
   Future<_Linked> link(
     FakeActivity fake,
     String name,
@@ -1311,7 +1248,6 @@ extension on AppHarness {
     server: server,
   );
 
-  /// Serves and saves a Radarr and a Sonarr.
   Future<({_Linked reels, _Linked boxes})> both(
     FakeActivity radarr,
     FakeActivity sonarr,
@@ -1320,7 +1256,6 @@ extension on AppHarness {
     boxes: await link(sonarr, shows, await serve(sonarr.call)),
   );
 
-  /// The poster or row of [title] in the library.
   Finder libraryItem(String title) => find.ancestor(
     of: find.text(title),
     matching: find.byWidgetPredicate(
@@ -1328,7 +1263,6 @@ extension on AppHarness {
     ),
   );
 
-  /// Lets [time] pass, with frames drawn and requests answered.
   Future<void> idle(Duration time) async {
     final end = DateTime.now().add(time);
     while (DateTime.now().isBefore(end)) {
@@ -1336,10 +1270,7 @@ extension on AppHarness {
     }
   }
 
-  /// Scrolls the page on top, from its start, until [finder] is on it; waits
-  /// for it where it is on none of it yet.
   Future<void> show(Finder finder) async {
-    // Not that of a snack bar, which scrolls too and is over the page.
     final vertical = find
         .byElementPredicate(
           (element) => switch (element.widget) {
@@ -1369,8 +1300,6 @@ extension on AppHarness {
     await settle();
   }
 
-  /// Expects the events [newestFirst] (their row, release and what happened),
-  /// each above the next, and a way to mark the grabs only.
   Future<void> expectEvents(List<(Key, String, String)> newestFirst) async {
     Key? above;
     for (final (key, title, label) in newestFirst) {
@@ -1399,7 +1328,6 @@ extension on AppHarness {
     await waitUntilGone(find.byType(AlertDialog));
   }
 
-  /// Presses the button [label] of the dialog on top.
   Future<void> confirm(String label) async {
     final dialog = find.byType(AlertDialog);
     await waitFor(dialog);
@@ -1407,8 +1335,6 @@ extension on AppHarness {
     await waitUntilGone(dialog);
   }
 
-  /// Waits for the next change [fake] receives, which is [line] with exactly
-  /// [query] and [body].
   Future<void> expectChange(
     FakeActivity fake,
     String line, {
@@ -1424,7 +1350,6 @@ extension on AppHarness {
     expect(change.body, body, reason: line);
   }
 
-  /// Expects [fake] to have received no change that was not looked at.
   void expectNoMoreChanges(FakeActivity fake) => expect([
     for (final change in fake.changes.skip(_seen[fake] ?? 0)) change.line,
   ], isEmpty);

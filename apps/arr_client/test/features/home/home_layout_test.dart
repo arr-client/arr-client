@@ -1,4 +1,3 @@
-/// How the sections of Home are laid out in one scroll view.
 library;
 
 import 'package:core/core.dart';
@@ -13,12 +12,6 @@ void main() {
   testWidgets('has no lazy list of rows whose size it would estimate', (
     tester,
   ) async {
-    // What this checks is structure: no lazy list, which estimates the size of
-    // the rows it has not built, so that the viewport has no estimate to
-    // correct between layout passes (the layout cycles of #194, a hardening,
-    // not a proven cause). It fails on the old code only for that. The scroll
-    // sweep below passes on the old code as well: no way was found to make the
-    // viewport give up here, so it only guards against a regression of its own.
     final home = await HomeHarness.start(
       tester,
       now: noon,
@@ -44,8 +37,6 @@ void main() {
         )
         .first;
     final position = tester.state<ScrollableState>(scrollable).position;
-    // The page is as long as it says before any of it is shown, wherever it is
-    // scrolled to.
     final length = position.maxScrollExtent;
     for (var offset = 0.0; offset <= length; offset += 97) {
       position.jumpTo(offset);

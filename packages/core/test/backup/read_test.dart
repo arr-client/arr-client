@@ -1,5 +1,3 @@
-/// What an import refuses before it looks at records: limits, tampering and
-/// wrong passphrases (contracts/backup-format.md).
 library;
 
 import 'dart:convert';
@@ -53,7 +51,6 @@ void main() {
   Future<SetupFile> read(List<int> file, [String? phrase = passphrase]) async =>
       ok(await device.backup.read(file, passphrase: phrase));
 
-  /// [file] with [change] made to its JSON.
   List<int> edited(
     List<int> file,
     void Function(Map<String, Object?> json) change,
@@ -193,7 +190,6 @@ void main() {
       );
     });
 
-    // Were any of the large values used, the test would not end in time.
     for (final (field, value) in <(String, Object?)>[
       ('memoryKiB', 131073),
       ('memoryKiB', 1 << 31),
@@ -235,7 +231,6 @@ void main() {
       });
     }
 
-    // Sealed properly, so that nothing but the length is wrong.
     for (final length in [8, 16]) {
       test('a nonce of $length bytes is refused', () async {
         await expectRefused(
@@ -283,7 +278,6 @@ void main() {
       });
     }
 
-    /// Flips one bit of a base64 field, [at] counted from the end if negative.
     void flip(Map<String, Object?> json, String field, int at) {
       final bytes = base64.decode(json[field]! as String).toList();
       bytes[at < 0 ? bytes.length + at : at] ^= 1;
@@ -338,7 +332,6 @@ void main() {
       });
     }
 
-    // The format and version are authenticated with the data.
     for (final aad in ['', 'arr-client-setup:2', 'other-setup:1']) {
       test('data sealed with the associated data "$aad" is refused', () async {
         await expectRefused(

@@ -1,5 +1,3 @@
-/// The cases the task of T152 did not decide, each as
-/// contracts/backup-format.md now states it.
 library;
 
 import 'dart:io';
@@ -27,7 +25,6 @@ void main() {
     'sortOrder': 0,
   };
 
-  /// [local] as a file would replace it.
   Map<String, Object?> replacing(
     Instance local, {
     String? name,
@@ -175,7 +172,6 @@ void main() {
     });
   });
 
-  // As when erasing the secret of a deleted instance failed.
   group('a new instance whose id has a secret left behind', () {
     List<Map<String, Object?>> added([Map<String, Object?>? credential]) => [
       {
@@ -445,7 +441,6 @@ void main() {
   });
 
   test('updatedAt is later, even if the clock is not', () async {
-    // The backup is dated before the instance was added.
     final local = await device.add('Movies');
 
     await importPlain([replacing(local)]);

@@ -1,6 +1,3 @@
-/// What was downloaded today and on earlier days (spec story 6, scenario 5),
-/// and how the calendar follows the device's day. CI runs this in zones east and
-/// west of UTC as well, where days on which the clocks change are among these.
 library;
 
 import 'package:arr_client/features/calendar/calendar_screen.dart';
@@ -24,7 +21,6 @@ Future<void> resume(WidgetTester tester) async {
 void main() {
   test('days are stepped by the calendar, also when the clocks change', () {
     var day = DateTime(2026);
-    // A whole year, which holds both changes of any zone that has them.
     for (var i = 1; i <= 365; i++) {
       final next = addDays(day, 1);
       final noonAfter = DateTime(2026, 1, 1 + i, 12);
@@ -135,7 +131,6 @@ void main() {
     await calendar.stop(tester);
   });
 
-  // The days on which New York and Auckland change their clocks in 2026.
   for (final date in [
     DateTime(2026, 3, 8),
     DateTime(2026, 4, 5),
@@ -147,7 +142,6 @@ void main() {
       (tester) async {
         final calendar = await CalendarHarness.start(tester, now: date);
         await calendar.pump(tester, tab: CalendarTab.downloaded);
-        // 23, 24 or 25 hours, as the zone has it.
         final next = DateTime(date.year, date.month, date.day + 1);
         final length = next.difference(date);
 
@@ -181,7 +175,6 @@ void main() {
     final calendar = await CalendarHarness.start(tester, now: noon);
     await calendar.pump(tester, tab: CalendarTab.downloaded);
 
-    // The app was suspended: no timer ran.
     calendar.now = DateTime(2026, 11, 29, 7);
     calendar.imported('Shows', 'This morning', DateTime(2026, 11, 29, 6));
     await resume(tester);

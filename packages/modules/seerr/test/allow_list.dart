@@ -1,9 +1,3 @@
-/// Every request the Seerr module may make (FR-019), from
-/// specs/001-arr-companion-app/contracts/upstream-apis.md, for Seerr,
-/// Overseerr and Jellyseerr. Adapter tests run through it.
-///
-/// The reads include the ones made only to be given a CSRF token (research
-/// R18): there is no request of its own for that.
 library;
 
 import 'package:core/core.dart';
@@ -27,9 +21,7 @@ AllowedRequest _write(
 AllowedRequest _auth(String path, {BodyRule body = const BodyRule.none()}) =>
     AllowedRequest.authentication(HttpMethod.post, 'api/v1/$path', body: body);
 
-/// The Seerr allow-list.
 final allowList = AllowList([
-  // Posters, outside the API (research R10).
   AllowedRequest.read('imageproxy/**'),
   _read('auth/me'),
   _read('status'),
@@ -48,8 +40,6 @@ final allowList = AllowList([
   _read('request/count'),
   _read('issue', query: {..._paging, 'filter': _any, 'sort': _any}),
   _read('issue/{id}'),
-  // A request names a title and a variant. Server, profile, folder, user and
-  // quota options are not sent.
   _write(
     'request',
     body: const BodyRule.jsonObject({
@@ -83,7 +73,6 @@ final allowList = AllowList([
       'password': _text,
     }, closed: true),
   ),
-  // No host name: that is how the server is first set up.
   _auth(
     'auth/jellyfin',
     body: const BodyRule.jsonObject({

@@ -1,4 +1,3 @@
-/// The subtitles on a detail screen (spec story 10, scenario 3).
 library;
 
 import 'dart:async';
@@ -20,9 +19,7 @@ import '../support.dart';
 const heading = 'Subtitles';
 const manage = 'Manage in Bazarr';
 
-/// A subtitle service that answers what the test says. It can only be read.
 class FakeSubtitles implements SubtitleProvider {
-  /// Set by the module once the instance is known.
   var instanceId = '';
 
   var missing = const <SubtitleLanguage>[];
@@ -32,7 +29,6 @@ class FakeSubtitles implements SubtitleProvider {
   Error? error;
   Completer<void>? readGate;
 
-  /// What was asked about, in order.
   final reads = <SubtitleMedia>[];
 
   @override
@@ -77,7 +73,6 @@ class FakeSubtitles implements SubtitleProvider {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// A subtitle service for each of its instances.
 class SubtitlesModule extends FakeModule {
   SubtitlesModule()
     : super(
@@ -86,7 +81,6 @@ class SubtitlesModule extends FakeModule {
         category: ModuleCategory.subtitles,
       );
 
-  /// By the instance's name.
   final services = <String, FakeSubtitles>{};
 
   FakeSubtitles of(String name) =>
@@ -118,8 +112,6 @@ class SubtitlesModule extends FakeModule {
   ];
 }
 
-/// A movie and series service whose detail screens are nothing but the slot, as
-/// a module places it.
 class DetailModule extends FakeModule {
   DetailModule() : super('films', offers: {CapabilityKind.library});
 
@@ -168,7 +160,6 @@ class DetailModule extends FakeModule {
                       _ => null,
                     },
                   ),
-                  // So that the slot can be scrolled well out of sight.
                   const SizedBox(height: 3000),
                   const Text('The end'),
                 ],
@@ -187,8 +178,6 @@ void main() {
   late TestApp app;
   late FakeSubtitles bazarr;
 
-  /// The app with "Films", "Others" and the subtitle service "Bazarr", linked
-  /// to "Films" unless told.
   Future<void> start(
     WidgetTester tester, {
     bool link = true,
@@ -467,7 +456,6 @@ void main() {
     bazarr.readGate = Completer<void>();
     await open(tester, MediaKind.movie, 7);
     app.services.navigator.router!.pop();
-    // The page is gone once its transition is over.
     await step(tester);
     await step(tester);
     expect(find.byType(SubtitlesSlot, skipOffstage: false), findsNothing);
@@ -604,7 +592,6 @@ void main() {
     bazarr.missing = const [SubtitleLanguage(code: 'fr')];
     await open(tester, MediaKind.movie, 7);
 
-    // The module gives the edited instance another provider.
     final renamed = subs.of('Renamed')
       ..missing = const [SubtitleLanguage(code: 'de')];
     await _change(tester, app, _idOf(app, 'Bazarr'), name: 'Renamed');
@@ -614,10 +601,6 @@ void main() {
     expect(renamed.reads, hasLength(1));
     await app.stop(tester);
   });
-
-  // The app's routes do not show the screen of a disabled instance, and take a
-  // replaced instance's slot down with the next frame: these two are of the
-  // slot alone.
 
   testWidgets('is empty for an item of a disabled instance, which a link '
       'outlives', (tester) async {
@@ -693,8 +676,6 @@ void main() {
   });
 }
 
-/// The slot of a movie of the instance [instanceId] by itself, over the app's
-/// scope unless given another.
 Future<void> _pumpSlot(
   WidgetTester tester,
   TestApp app,
@@ -742,7 +723,6 @@ String _idOf(TestApp app, String name) => app.services.registry.scope!.instances
     .instance
     .id;
 
-/// Links the subtitle service [name] to the instance [target], or to nothing.
 Future<void> _link(
   WidgetTester tester,
   TestApp app,
@@ -769,7 +749,6 @@ Future<void> _enable(
   String name,
   bool enabled,
 ) {
-  // A disabled instance is not in the scope, where its id is looked up.
   final id = enabled ? _disabled[name]! : (_disabled[name] = _idOf(app, name));
   return _change(tester, app, id, enabled: enabled);
 }

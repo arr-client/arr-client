@@ -12,19 +12,15 @@ import 'request_note.dart';
 import 'requests.dart';
 import 'title_actions.dart';
 
-/// A manual search: what the providers offer, to download from.
 class SubtitleSearchScreen extends ConsumerStatefulWidget {
-  /// Creates the search for [target], on the instance called [name].
   const SubtitleSearchScreen({
     required this.target,
     required this.name,
     super.key,
   });
 
-  /// The movie or episode.
   final MediaKey target;
 
-  /// The instance's name.
   final String name;
 
   @override
@@ -33,8 +29,6 @@ class SubtitleSearchScreen extends ConsumerStatefulWidget {
 }
 
 class _SubtitleSearchScreenState extends ConsumerState<SubtitleSearchScreen> {
-  /// Those whose download was asked for, which is not asked again from these
-  /// results.
   final _asked = <SubtitleCandidate>{};
 
   Future<void> _download(SubtitleCandidate candidate) async {
@@ -46,7 +40,6 @@ class _SubtitleSearchScreenState extends ConsumerState<SubtitleSearchScreen> {
       widget.name,
       candidate,
     );
-    // One that was refused may be tried again.
     if (!taken && mounted) setState(() => _asked.remove(candidate));
   }
 
@@ -108,7 +101,6 @@ class _SubtitleSearchScreenState extends ConsumerState<SubtitleSearchScreen> {
           horizontal: screenMargin(constraints.maxWidth),
           vertical: 8,
         ),
-        // How a request stands comes first.
         itemCount: candidates.length + 1,
         separatorBuilder: (context, index) =>
             index == 0 ? const SizedBox.shrink() : const Divider(height: 1),
@@ -119,7 +111,6 @@ class _SubtitleSearchScreenState extends ConsumerState<SubtitleSearchScreen> {
                 : RequestNote(
                     state: request,
                     name: widget.name,
-                    // A download changes the title, not these results.
                     actionLabel: strings.backToSubtitles,
                     actionIcon: Icons.arrow_back,
                     onAction: () => Navigator.of(context).pop(),
@@ -148,7 +139,6 @@ class _Candidate extends StatelessWidget {
   final bool asked;
   final VoidCallback? onDownload;
 
-  // The server names properties such as `release_group`.
   static String? _properties(List<String> properties) =>
       serverText(properties.join(', ').replaceAll('_', ' '));
 

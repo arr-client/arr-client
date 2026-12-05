@@ -1,5 +1,3 @@
-/// The combined history and the combined blocklist of the active profile: what
-/// they read and how the pages of several instances make one list.
 library;
 
 import 'dart:async';
@@ -10,19 +8,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import 'server_changes.dart';
 
-/// The history of every instance that has one, read while its tab is open.
 final historyFeedProvider =
     NotifierProvider.autoDispose<HistoryFeed, FeedState<HistoryEvent>>(
       HistoryFeed.new,
     );
 
-/// The blocklist of every instance that has one, read while its page is open.
 final blocklistFeedProvider =
     NotifierProvider.autoDispose<BlocklistFeed, FeedState<BlocklistEntry>>(
       BlocklistFeed.new,
     );
 
-/// What is known of one instance's list.
 final class FeedSource<T> {
   const FeedSource({
     required this.instance,
@@ -35,41 +30,29 @@ final class FeedSource<T> {
     this.moreFailure,
   });
 
-  /// Whose list it is.
   final ActiveInstance instance;
 
-  /// The pages read, newest first; null if no read has succeeded.
   final List<T>? items;
 
-  /// When the first page of [items] was read.
   final DateTime? fetchedAt;
 
-  /// Why reading from the start last failed; null if it succeeded.
   final ServiceFailure? failure;
 
-  /// Whether it is being read from the start.
   final bool refreshing;
 
-  /// Whether the server has older ones.
   final bool hasMore;
 
-  /// Whether the next page is being read.
   final bool loadingMore;
 
-  /// Why the next page could not be read.
   final ServiceFailure? moreFailure;
 
   String get id => instance.instance.id;
 
-  /// Whether [items] may no longer be what the server has, so that nothing may
-  /// be changed on the strength of it.
   bool get isStale => failure != null || refreshing;
 }
 
-/// One of an instance's events or entries.
 typedef FeedRow<T> = ({FeedSource<T> source, T item});
 
-/// The lists of the instances, and the one list they make.
 final class FeedState<T> {
   const FeedState({
     required this.sources,
@@ -77,30 +60,21 @@ final class FeedState<T> {
     required this.next,
   });
 
-  /// In the instances' order.
   final List<FeedSource<T>> sources;
 
-  /// Newest first. It stops where an instance has older ones to be read, as
-  /// those belong above what the others have from before then.
   final List<FeedRow<T>> rows;
 
-  /// The instances whose next page continues [rows]; empty if none has one.
   final List<FeedSource<T>> next;
 
   FeedSource<T>? source(String instanceId) =>
       sources.where((source) => source.id == instanceId).firstOrNull;
 }
 
-/// Reads each instance on its own, so that one that fails or is slow does not
-/// hold up the others, and reads one again after a change to it. Nothing is
-/// saved on the device. An instance whose sign-in was rejected is not read until
-/// the user has it try again.
 abstract class ActivityFeed<T> extends Notifier<FeedState<T>> {
   final _feeds = <String, _Feed<T>>{};
   var _order = <String>[];
   final _retrying = <String>{};
 
-  /// One page of [provider]'s list. Pages start at 1.
   ServiceResult<ResultPage<T>> read(HistoryProvider provider, int page);
 
   int idOf(T item);
@@ -131,8 +105,6 @@ abstract class ActivityFeed<T> extends Notifier<FeedState<T>> {
     return _snapshot();
   }
 
-  /// Reads from the newest again, for every instance or [instanceId] only. What
-  /// is shown stays until it answers.
   Future<void> refresh([String? instanceId]) async {
     _reconcile(ref.read(appServicesProvider).registry.scope);
     final reads = [
@@ -143,7 +115,6 @@ abstract class ActivityFeed<T> extends Notifier<FeedState<T>> {
     await Future.wait(reads);
   }
 
-  /// Reads the next page of the instances that continue the list.
   Future<void> loadMore() async {
     await Future.wait([
       for (final source in state.next)
@@ -151,9 +122,6 @@ abstract class ActivityFeed<T> extends Notifier<FeedState<T>> {
     ]);
   }
 
-  /// Reads [instanceId] again at the user's request: its next page where that
-  /// is what failed, otherwise from the start. After a rejected sign-in this
-  /// also has it try again, which nothing else here does.
   Future<void> retry(String instanceId, {bool older = false}) async {
     final feed = _feeds[instanceId];
     if (feed == null || !_retrying.add(instanceId)) return;
@@ -176,13 +144,10 @@ abstract class ActivityFeed<T> extends Notifier<FeedState<T>> {
     _reconcile(services.registry.scope);
     final now = _feeds[instanceId];
     if (now == null) return;
-    // An instance that is now another has been read from the start already.
     if (!identical(now, feed)) return _publish();
     await (older ? _readMore(now) : refresh(instanceId));
   }
 
-  /// Keeps what was read of the instances that are still the same, forgets the
-  /// rest and takes up new ones.
   void _reconcile(ProfileScope? scope) {
     final providers = scope?.providers(CapabilityKind.history) ?? const [];
     _order = [for (final (active, _) in providers) active.instance.id];
@@ -190,14 +155,12 @@ abstract class ActivityFeed<T> extends Notifier<FeedState<T>> {
     for (final (active, _) in providers) {
       final id = active.instance.id;
       final feed = _feeds[id];
-      // An edited instance has another client, and starts over.
       if (feed != null &&
           identical(feed.instance.context.http, active.context.http)) {
         feed.instance = active;
         continue;
       }
       final made = _feeds[id] = _Feed<T>(active);
-      // Not at once: there may be no state to change yet.
       scheduleMicrotask(() {
         if (ref.mounted && made.generation == 0) unawaited(_read(made));
       });
@@ -209,14 +172,12 @@ abstract class ActivityFeed<T> extends Notifier<FeedState<T>> {
       identical(_feeds[feed.id], feed) &&
       generation == feed.generation;
 
-  /// Reads [feed] from the start. An older answer still under way is dropped.
   Future<void> _read(_Feed<T> feed) async {
     final generation = ++feed.generation;
     feed
       ..refreshing = true
       ..loadingMore = false
       ..moreFailure = null;
-    // Not published here: a caller may be in the middle of being told something.
     final result = await _page(feed, 1);
     if (result == null || !_isCurrent(feed, generation)) return;
     feed.refreshing = false;
@@ -264,12 +225,10 @@ abstract class ActivityFeed<T> extends Notifier<FeedState<T>> {
     _publish();
   }
 
-  /// One page, or null if there is no answer to show.
   Future<Result<ResultPage<T>, ServiceFailure>?> _page(
     _Feed<T> feed,
     int page,
   ) async {
-    // So that the caller has finished before anything is changed.
     await null;
     if (!ref.mounted) return null;
     final active = feed.instance;
@@ -281,14 +240,11 @@ abstract class ActivityFeed<T> extends Notifier<FeedState<T>> {
       final result = await read(provider, page);
       return ref.mounted ? result : null;
     } catch (error) {
-      // The type only: the text of an error may quote an address or a secret.
       log.log(LogLevel.error, 'A history read failed (${error.runtimeType})');
       return const Err(MalformedResponse());
     }
   }
 
-  /// Without repeats: what arrives between two reads pushes older ones onto the
-  /// next page. The id orders those of the same moment.
   List<T> _newestFirst(List<T> items) => List.unmodifiable(
     {for (final item in items) idOf(item): item}.values.toList()..sort((a, b) {
       final byDate = dateOf(b).compareTo(dateOf(a));
@@ -328,7 +284,6 @@ abstract class ActivityFeed<T> extends Notifier<FeedState<T>> {
           if (end == null || !dateOf(item).isBefore(end))
             (source: source, item: item),
     ];
-    // Stable for those of the same moment: each instance's are in order.
     final order = List.generate(rows.length, (index) => index)
       ..sort((a, b) {
         final byDate = dateOf(rows[b].item).compareTo(dateOf(rows[a].item));
@@ -386,7 +341,6 @@ final class _Feed<T> {
   var loadingMore = false;
   ServiceFailure? moreFailure;
 
-  /// Counts the reads from the start.
   var generation = 0;
 
   String get id => instance.instance.id;

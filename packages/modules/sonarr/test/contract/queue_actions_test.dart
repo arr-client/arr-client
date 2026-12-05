@@ -1,6 +1,3 @@
-// Removing queue entries and grabbing a delayed one. Reading the queue is in
-// queue_test.dart; manual import is in manual_import_test.dart.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,7 +7,6 @@ import 'support.dart';
 const _entry = 1245736911;
 const _other = 1013386014;
 
-// Each choice, and the flags that say it.
 const _removals = [
   (
     'from the client only',

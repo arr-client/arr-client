@@ -1,5 +1,3 @@
-/// Removing and grabbing: confirmation, sending and saying how it went. Neither
-/// is ever sent a second time.
 library;
 
 import 'package:core/core.dart';
@@ -13,15 +11,8 @@ import 'queue_labels.dart';
 import 'remove_choices.dart';
 import 'waiting_release.dart';
 
-/// An entry of an instance's queue.
 typedef QueueKey = ({String instanceId, int id});
 
-/// Asks how to remove [selected] and, once confirmed, removes them.
-///
-/// Returns once every instance has answered, whatever it said: each answer is
-/// shown. [onSent] is called as soon as the user has confirmed.
-///
-/// [context] must outlive the entries' rows, as they can go at any time.
 Future<void> removeQueueEntries(
   BuildContext context,
   WidgetRef ref,
@@ -31,7 +22,6 @@ Future<void> removeQueueEntries(
   final strings = AppLocalizations.of(context);
   final controller = ref.read(queueProvider.notifier);
   final state = ref.read(queueProvider);
-  // What is confirmed: the entries as they are now.
   final batches = [
     for (final queue in state.queues)
       if ([
@@ -48,7 +38,6 @@ Future<void> removeQueueEntries(
   if (batches.isEmpty) return;
 
   final entries = [for (final batch in batches) ...batch.items];
-  // The entries that go too, though not selected.
   var sharingDownload = 0;
   var sharingRelease = 0;
   for (final batch in batches) {
@@ -81,8 +70,6 @@ Future<void> removeQueueEntries(
     searchReplacement: true,
   );
 
-  // Several titles would push what the removal does out of sight, so they
-  // follow it.
   final several = titles.length > 1;
   final choices = RemoveChoices(
     initial: options,
@@ -131,8 +118,6 @@ Future<void> removeQueueEntries(
     final id = instance.instance.id;
     final name = instance.instance.name;
     final now = ref.read(queueProvider).queue(id);
-    // Gone while the dialog was open. A server refuses a removal that names an
-    // entry it no longer has.
     final present = [
       for (final item in batch.items)
         if (now?.item(item.id) != null) item,
@@ -149,8 +134,6 @@ Future<void> removeQueueEntries(
       );
       continue;
     }
-    // One entry names a waiting release: the server drops all of its entries
-    // with it, and fails on the next one it is then asked for.
     final namedReleases = <Object>{};
     final ids = [
       for (final item in present)
@@ -177,7 +160,6 @@ Future<void> removeQueueEntries(
   await Future.wait(actions);
 }
 
-/// Grabs a delayed entry at once.
 Future<void> grabQueueEntry(
   BuildContext context,
   WidgetRef ref,

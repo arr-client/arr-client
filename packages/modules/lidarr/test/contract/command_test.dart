@@ -1,16 +1,8 @@
-// Searching, refreshing and rescanning (story 8, scenario 4, as story 5). Some
-// of these commands act on the whole library without their target.
-//
-// Lidarr has no command to rescan one artist: its disk scan takes folders, so
-// the artist is read for its folder. Left to its defaults that scan also adds
-// every artist it finds.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
 
-/// Each command that needs no read first, and what it sends.
 final _commands =
     <String, (ServiceResult<Command> Function(CommandProvider), Object)>{
       'a search for an album': (
@@ -162,7 +154,6 @@ void main() {
 
   for (final MapEntry(key: cause, value: (answer, expected)) in {
     ...writeFailures,
-    // The server accepted it, so the command may well be running.
     'an answer that breaks off': (
       FakeLidarr.body('{"id":', status: 201),
       OutcomeUnknown,

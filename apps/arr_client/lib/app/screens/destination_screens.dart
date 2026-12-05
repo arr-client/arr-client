@@ -1,5 +1,3 @@
-/// The primary destinations. What is offered of each follows the profile's
-/// capabilities.
 library;
 
 import 'dart:async';
@@ -29,7 +27,6 @@ import '../navigation/locations.dart';
 import '../providers.dart';
 import 'message_page.dart';
 
-/// Home, which is the onboarding screen while the profile has no instance.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -46,7 +43,6 @@ class HomeScreen extends ConsumerWidget {
           _ => Text(strings.navHome),
         },
         actions: [
-          // Pulling down does this too, which a screen reader cannot.
           if (saved.value?.instances.isNotEmpty ?? false)
             IconButton(
               icon: const Icon(Icons.refresh),
@@ -98,7 +94,6 @@ class LibraryScreen extends ConsumerWidget {
       title: strings.navLibrary,
       actions: [
         if (kinds.isNotEmpty)
-          // Pulling down does this too, which a screen reader cannot.
           Builder(
             builder: (context) => IconButton(
               icon: const Icon(Icons.refresh),
@@ -156,7 +151,6 @@ class DiscoverScreen extends ConsumerWidget {
   }
 }
 
-/// The request services to browse, whose screens are their modules'.
 class _BrowseTab extends ConsumerWidget {
   const _BrowseTab();
 
@@ -179,8 +173,6 @@ class _BrowseTab extends ConsumerWidget {
   }
 }
 
-/// The request services whose requests or issues the identity may be offered;
-/// the lists are their modules' screens.
 class _RequestServicesTab extends ConsumerWidget {
   const _RequestServicesTab({required this.tab});
 
@@ -214,10 +206,8 @@ class _RequestServicesTab extends ConsumerWidget {
 class ActivityScreen extends ConsumerWidget {
   const ActivityScreen({this.tab, this.visit, super.key});
 
-  /// The tab to open on; the first without one.
   final ActivityTab? tab;
 
-  /// Tells one request for [tab] from the next.
   final String? visit;
 
   @override
@@ -276,14 +266,11 @@ class MoreScreen extends ConsumerWidget {
   }
 }
 
-/// A page of More. Subtitles and indexer search are screens of a module, which
-/// are reached through the capability's route.
 class MorePage extends ConsumerWidget {
   const MorePage({required this.entry, this.calendarTab, super.key});
 
   final MoreEntry entry;
 
-  /// The view a calendar opens on; null for the one it was left on.
   final CalendarTab? calendarTab;
 
   @override
@@ -291,7 +278,6 @@ class MorePage extends ConsumerWidget {
     final strings = AppLocalizations.of(context);
     final scope = ref.watch(scopeProvider);
     final title = _moreTitle(strings, entry);
-    // The page can stay open while the profile changes under it.
     if (scope != null && !Navigation.of(scope).moreEntries.contains(entry)) {
       return MessagePage(title: title, message: strings.notOffered);
     }
@@ -354,8 +340,6 @@ String _moreTitle(AppLocalizations strings, MoreEntry entry) => switch (entry) {
   MoreEntry.settings => strings.moreSettings,
 };
 
-/// The search button of Home, Library and Discover, while anything can be
-/// searched.
 List<Widget> _searchActions(BuildContext context, WidgetRef ref) => [
   if (Navigation.of(ref.watch(scopeProvider)).canSearch)
     IconButton(
@@ -377,19 +361,16 @@ class _Tabbed extends StatelessWidget {
 
   final int initialIndex;
 
-  /// A new one starts again at [initialIndex].
   final String? visit;
 
   final String title;
   final List<String> tabs;
 
-  /// One for each of [tabs].
   final List<Widget> views;
   final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
-    // While switching profile there is nothing to choose between.
     if (tabs.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: Text(title)),
@@ -397,7 +378,6 @@ class _Tabbed extends StatelessWidget {
       );
     }
     return DefaultTabController(
-      // Starts over when the profile offers other tabs, or one is asked for.
       key: ValueKey('${tabs.join('\n')}\n$visit'),
       initialIndex: initialIndex,
       length: tabs.length,

@@ -5,7 +5,6 @@ import 'package:ui/ui.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import 'add_draft.dart';
 
-/// The choices of an add, of those the server offers.
 class AddForm extends StatelessWidget {
   const AddForm({
     required this.options,
@@ -18,7 +17,6 @@ class AddForm extends StatelessWidget {
   final AddOptions options;
   final AddDraft draft;
 
-  /// False while the add is being sent.
   final bool enabled;
 
   final ValueChanged<AddDraft> onChanged;
@@ -66,8 +64,6 @@ class AddForm extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // An album or book brings its artist or author along; the choices
-        // below are made for that one, unless the server has it already.
         if (draft.kind == MediaKind.album || draft.kind == MediaKind.book)
           Padding(
             padding: const EdgeInsets.only(bottom: 16),
@@ -146,7 +142,6 @@ class AddForm extends StatelessWidget {
             draft.withSeasonFolder,
           ),
         toggle(strings.addSearchNow, draft.searchNow, draft.withSearchNow),
-        // Lidarr cannot search an album of a new artist at once.
         if (draft.kind == MediaKind.album && draft.searchNow)
           Text(strings.addSearchAfterArtistScan),
         if (tags.isNotEmpty) ...[
@@ -174,8 +169,6 @@ class AddForm extends StatelessWidget {
   }
 }
 
-/// One choice of several, under its label. Long names wrap, also at large text
-/// sizes.
 class AddChoice<T extends Object> extends StatelessWidget {
   const AddChoice({
     required this.label,
@@ -188,25 +181,19 @@ class AddChoice<T extends Object> extends StatelessWidget {
   final String label;
   final T? value;
 
-  /// The name of each value.
   final Map<T, String> items;
 
-  /// Null while nothing can be changed.
   final ValueChanged<T>? onChanged;
 
   @override
   Widget build(BuildContext context) => InputDecorator(
     decoration: InputDecoration(
-      // Read once, with the button (below), not again by itself.
       label: ExcludeSemantics(child: Text(label)),
       border: const OutlineInputBorder(),
-      // The button below is already as tall as a touch target.
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       enabled: onChanged != null,
     ),
     isEmpty: value == null,
-    // The button reads its value only, or nothing while there is none: the
-    // label above it is not part of it, so it is given here.
     child: Semantics(
       label: label,
       child: DropdownButtonHideUnderline(
@@ -219,7 +206,6 @@ class AddChoice<T extends Object> extends StatelessWidget {
             for (final MapEntry(key: item, value: name) in items.entries)
               DropdownMenuItem(
                 value: item,
-                // Room between names that wrap.
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Text(name),

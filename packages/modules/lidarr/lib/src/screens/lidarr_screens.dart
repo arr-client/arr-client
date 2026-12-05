@@ -7,11 +7,9 @@ import 'album_detail.dart';
 import 'artist_detail.dart';
 import 'lidarr_sources.dart';
 
-/// The module's screens, which read what [sourcesOf] gives for an instance.
 List<ModuleScreen> lidarrScreens(
   LidarrSources Function(InstanceContext instance) sourcesOf,
 ) {
-  // [build] gives null for parameters that are not what the path promises.
   ModuleScreen screen(
     String path,
     Widget? Function(LidarrSources sources, int? Function(String name) number)

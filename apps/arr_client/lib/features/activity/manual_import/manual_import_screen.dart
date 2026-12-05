@@ -15,7 +15,6 @@ import 'import_file_tile.dart';
 import 'import_status.dart';
 import 'manual_import_controller.dart';
 
-/// The manual import of the download of one queue entry.
 class ManualImportScreen extends ConsumerStatefulWidget {
   const ManualImportScreen({
     required this.instance,
@@ -23,10 +22,8 @@ class ManualImportScreen extends ConsumerStatefulWidget {
     super.key,
   });
 
-  /// The instance whose queue has the entry.
   final ActiveInstance instance;
 
-  /// Null if the route did not name a number, so no entry matches.
   final int? queueId;
 
   @override
@@ -34,8 +31,6 @@ class ManualImportScreen extends ConsumerStatefulWidget {
 }
 
 class _ManualImportScreenState extends ConsumerState<ManualImportScreen> {
-  /// The entry as first seen. The screen stays with its download even when
-  /// the entry leaves the queue, as it does once imported.
   QueueItem? _item;
 
   @override
@@ -121,8 +116,6 @@ class _Import extends ConsumerWidget {
     if (files != null && fetchedAt != null) {
       view = ViewData(
         files,
-        // While they are read again after a failure, the notice shows
-        // progress.
         staleness: failure == null
             ? null
             : Staleness(
@@ -174,7 +167,6 @@ class _Import extends ConsumerWidget {
                   ],
                 ),
               ),
-              // Said before anything can be sent.
               _DeletionWarning(switch (state.kind) {
                 ImportKind.movie => strings.manualImportWarningMovie(
                   instance.instance.name,
@@ -277,7 +269,6 @@ class _Import extends ConsumerWidget {
   }
 }
 
-/// That importing deletes files, above the files.
 class _DeletionWarning extends StatelessWidget {
   const _DeletionWarning(this.text);
 

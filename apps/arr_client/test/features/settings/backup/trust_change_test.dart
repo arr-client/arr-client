@@ -1,4 +1,3 @@
-/// What an import changes of trust and sign-in (contracts/backup-format.md).
 library;
 
 import 'package:arr_client/features/settings/backup/trust_change.dart';
@@ -36,7 +35,6 @@ void main() {
     expect(_import().signIn, SignInFate.kept);
     expect(_import(hasCredential: true).signIn, SignInFate.fromFile);
     expect(_import(action: ImportAction.add).signIn, SignInFate.none);
-    // Nothing is saved to keep or to remove.
     for (final previous in [null, 'https://other.test/radarr']) {
       final open = _import(stored: false, previousUrl: previous);
       expect(open.signIn, SignInFate.none);
@@ -74,7 +72,6 @@ void main() {
   });
 
   test('trust is dropped as the import drops it', () {
-    // A pin stays while the server does; an authority does not stay.
     final same = _import(previousCertPin: 'a', previousCustomCa: 'b');
     expect(same.dropsPin, isFalse);
     expect(same.dropsAuthority, isTrue);

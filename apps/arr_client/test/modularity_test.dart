@@ -1,10 +1,3 @@
-/// Module isolation (SC-009, contracts/module-contract.md rule 8, constitution
-/// principle II): a service module is registered in one place, and a module
-/// that is added, removed, failing or absent leaves the app, core and the other
-/// modules working.
-///
-/// The module here is defined in this file, and the registry, the router, the
-/// notification engine, search, Home, backup and profile copy are the real ones.
 library;
 
 import 'dart:async';
@@ -82,16 +75,11 @@ class _SampleLookup implements LookupProvider {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// A service that is not one of the app's, with a library, a lookup, a history
-/// and a health report, and screens of its own.
 class SampleModule implements ServiceModule {
-  /// Its history, read by the notification engine.
   final events = <HistoryEvent>[];
 
-  /// Makes every probe throw instead of answering.
   var probeThrows = false;
 
-  /// Makes building any capability throw.
   var capabilityThrows = false;
 
   @override
@@ -119,7 +107,6 @@ class SampleModule implements ServiceModule {
     CapabilityKind.health,
   };
 
-  /// What a saved instance of it was last found to offer.
   static const snapshot = ProbeSnapshot(
     product: 'Sample',
     version: '1',
@@ -161,8 +148,6 @@ class SampleModule implements ServiceModule {
   ];
 }
 
-/// The services of an app whose data is in [directory], so that one can be
-/// started again with other modules over the same data.
 Future<AppServices> _start(
   Directory directory,
   MemorySecrets secrets,
@@ -203,7 +188,6 @@ Future<void> _pump(WidgetTester tester, AppServices services) async {
   await tester.pumpAndSettle();
 }
 
-/// Takes the app down and stops its services.
 Future<void> _down(WidgetTester tester, AppServices services) async {
   await tester.pumpWidget(const SizedBox.shrink());
   var closed = false;
@@ -227,12 +211,10 @@ HistoryEvent _imported(String instanceId, String title) => HistoryEvent(
   itemRef: ItemRef(instanceId: instanceId, kind: MediaKind.movie, remoteId: 7),
 );
 
-/// [source] without its comments.
 String _code(String source) => source
     .replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '')
     .replaceAll(RegExp(r'//.*'), '');
 
-/// Every Dart file under [path] that [keep] accepts, with its text.
 Map<String, String> _sources(String path, bool Function(String) keep) => {
   for (final entity in Directory(path).listSync(recursive: true))
     if (entity is File && entity.path.endsWith('.dart') && keep(entity.path))
@@ -241,7 +223,6 @@ Map<String, String> _sources(String path, bool Function(String) keep) => {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  // A started app and one started later open the same file.
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   late Directory directory;
@@ -256,8 +237,6 @@ void main() {
     sample = SampleModule();
   });
 
-  /// Closes what a test left open, without waiting on it for good. In a widget
-  /// test it must run on the real clock, which the fake one cannot serve.
   Future<void> closeAll() async {
     for (final services in [...open_]) {
       open_.remove(services);
@@ -267,8 +246,6 @@ void main() {
 
   tearDown(closeAll);
 
-  /// A widget test in which a failure, or a hang of the app, ends the test
-  /// with that failure instead of waiting on the services to close.
   void widgetTest(
     String description,
     Future<void> Function(WidgetTester tester) body,
@@ -299,23 +276,14 @@ void main() {
           if (entity is Directory)
             entity.uri.pathSegments.reversed.skip(1).first,
       };
-      // Each module package is registered by the app, and by no more.
       expect(ids, packages);
 
-      // No other file of the app, core or ui names a module in code (comments
-      // are left out): not its package, id, display name or class, as in
-      // `RadarrModule`, which would be a list of services of its own. The
-      // names match case-insensitively. Generated strings are not code of the
-      // app's. (tool/check_dependencies.dart enforces the imports.)
       final names = {
         ...packages,
         ...ids,
         for (final module in serviceModules()) module.descriptor.displayName,
       }.map((name) => RegExp.escape(name.toLowerCase()));
       final named = RegExp('\\b(${names.join('|')})', caseSensitive: false);
-      // One known leak of a name, not a list of services: the Bazarr
-      // subtitle model has a field `radarrId`, as that API calls it. Any
-      // other file that starts naming a module fails here.
       const allowed = {
         '../../packages/core/lib/src/models/subtitle_media.dart',
       };
@@ -441,7 +409,6 @@ void main() {
       };
       await stop(services);
 
-      // Into an app made with the same module and with another database.
       final other = await Directory.systemTemp.createTemp('arr_modularity');
       addTearDown(() => other.delete(recursive: true));
       final target = await _start(other, MemorySecrets(), [sample]);
@@ -482,7 +449,6 @@ void main() {
 
       services = await start([movies]);
 
-      // Nothing of it is used, and the other still is.
       final scope = services.registry.scope!;
       expect(scope.instance(lost), isNull);
       expect(scope.instance(kept), isNotNull);
@@ -491,20 +457,16 @@ void main() {
         containsAll(['movies', _id]),
       );
 
-      // The profile can be copied, with what it holds.
       final copied = await services.profiles.copyProfile(profile, name: 'Copy');
       final copy = (copied as Ok<Profile, RuleViolation>).value;
       final lostCopy = (await services.profiles.instances(copy.id))
           .singleWhere((instance) => instance.serviceType == _id);
 
-      // An export is refused rather than leaving out what the app cannot read
-      // ("nothing is left out", and a file it would then refuse to read back).
       expect(switch (await services.backup.export()) {
         Err(:final error) => error,
         Ok() => null,
       }, BackupProblem.invalidContent);
 
-      // The instances can be removed, and then the export is whole again.
       await services.profiles.deleteInstance(lost);
       await services.profiles.deleteInstance(lostCopy.id);
       expect(

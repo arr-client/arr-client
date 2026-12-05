@@ -1,10 +1,3 @@
-// Interactive search for a book or an author, and grab (story 8, scenario 4, as
-// story 5).
-//
-// A release the server could not match has `downloadAllowed` false. The server
-// then refuses a grab that names no book or author (404), and takes `bookId` or
-// `authorId` as what to download it as.
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 

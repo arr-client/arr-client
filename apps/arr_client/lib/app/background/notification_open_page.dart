@@ -8,9 +8,6 @@ import '../navigation/locations.dart';
 import '../screens/message_page.dart';
 import 'notification_target.dart';
 
-/// Goes on to the screen a tapped notification is about. It is shown only for
-/// an instance in use, so that one removed, disabled or of another profile is
-/// explained first.
 class NotificationOpenPage extends StatefulWidget {
   const NotificationOpenPage({
     required this.instance,
@@ -23,10 +20,8 @@ class NotificationOpenPage extends StatefulWidget {
   final ActiveInstance instance;
   final NotificationPlace place;
 
-  /// The active profile's instances.
   final ProfileScope? scope;
 
-  /// Which item [NotificationPlace.item] means.
   final ItemRef? item;
 
   @override
@@ -49,8 +44,6 @@ class _NotificationOpenPageState extends State<NotificationOpenPage> {
           ? NotificationPlace.requests
           : NotificationPlace.history;
     }
-    // The item's screen and the requests are the module's, and take the place
-    // of this page, so that back returns to what was open.
     final screen = switch (place) {
       NotificationPlace.item => switch (widget.item) {
         final item? => itemLocation(instance, item, ''),
@@ -64,7 +57,6 @@ class _NotificationOpenPageState extends State<NotificationOpenPage> {
       context.pushReplacement(screen);
       return;
     }
-    // The others are destinations of the app, over all instances.
     final tabs = Navigation.of(widget.scope).activityTabs;
     final tab = switch (place) {
       NotificationPlace.queue => ActivityTab.queue,

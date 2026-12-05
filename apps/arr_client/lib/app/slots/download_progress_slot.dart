@@ -18,12 +18,6 @@ import '../../src/l10n/generated/app_localizations.dart';
 import '../navigation/locations.dart';
 import '../providers.dart';
 
-/// The queue entries of a movie, series or episode, each with the server's
-/// progress and the download client's beside it (spec story 7).
-///
-/// Without a download client it is empty and reads nothing. Otherwise it has
-/// the queue of the item's instance read while it is on screen, and the
-/// download clients only while one of them could have an entry.
 class DownloadProgressSlot extends ConsumerWidget {
   const DownloadProgressSlot({required this.item, super.key});
 
@@ -53,12 +47,10 @@ class _Downloads extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final queue = ref.watch(queueProvider).queue(item.instanceId);
-    // A series is what the entries of its episodes belong to.
     final entries = [
       for (final entry in queue?.items ?? const <QueueItem>[])
         if (entry.itemRef == item || entry.parent == item) entry,
     ];
-    // Nothing is known to be on its way.
     if (queue == null || entries.isEmpty) return const SizedBox.shrink();
     final content = _Entries(queue: queue, entries: entries);
     return entries.any(expectsClientProgress)
@@ -80,8 +72,6 @@ class _Entries extends ConsumerWidget {
     final progress = ref.watch(clientProgressProvider);
     final instanceId = queue.instance.instance.id;
 
-    // Entries that would read the same are shown once: a season pack has one
-    // for every episode.
     final alike = <Object, List<QueueItem>>{};
     for (final entry in entries) {
       alike.putIfAbsent(_shown(entry), () => []).add(entry);
@@ -154,7 +144,6 @@ class _Entries extends ConsumerWidget {
     );
   }
 
-  /// All that is shown of [entry].
   static Object _shown(QueueItem entry) => (
     entry.title,
     entry.downloadId?.toLowerCase(),

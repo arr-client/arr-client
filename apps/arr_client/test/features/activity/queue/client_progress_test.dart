@@ -1,4 +1,3 @@
-/// The download client's figures in the queue (spec story 7).
 library;
 
 import 'dart:async';
@@ -20,8 +19,6 @@ void main() {
   late FakeQueue films;
   late FakeProgress client;
 
-  /// The app with the queue of "Films" and the download client "Seedbox", and
-  /// more clients if named, not yet on screen.
   Future<void> start(
     WidgetTester tester, {
     List<String> others = const [],
@@ -137,7 +134,6 @@ void main() {
     await step(tester);
 
     expect(find.text(notice), findsOneWidget);
-    // The old figures are not passed off as live ones.
     expect(find.textContaining('qBittorrent:'), findsNothing);
     expect(find.text('50% · 1.5 GiB left · 5 min remaining'), findsOneWidget);
 
@@ -194,7 +190,6 @@ void main() {
     await tester.pump(interval * 5);
     expect(client.reads, 3);
 
-    // Figures from before are not shown while the new ones are awaited.
     client.readGate = Completer();
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);

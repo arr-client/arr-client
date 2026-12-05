@@ -1,11 +1,3 @@
-// Adding an author or a book with quality and metadata profile, root folder and
-// monitoring choice (story 8, scenario 3).
-//
-// What Readarr's own web UI posts: the record of the search with the choices set
-// in it. A book brings its editions and its author along: an author the server
-// does not have is made with the choices, one it has is left as it is. The
-// refusals were recorded; a book the server has is only refused by its database.
-
 import 'dart:convert';
 
 import 'package:core/core.dart';
@@ -27,7 +19,6 @@ AddChoices _choices({
   tagIds: tags,
 );
 
-/// The candidate this instance's search makes of [source].
 AddCandidate _candidate(MediaKind kind, Map<String, Object?> source) =>
     AddCandidate(
       kind: kind,
@@ -42,10 +33,8 @@ AddCandidate _candidate(MediaKind kind, Map<String, Object?> source) =>
       sourceByInstance: {instanceId: source},
     );
 
-/// An author the server does not have.
 Map<String, Object?> _newAuthor() => found(records('search'), 'author').last;
 
-/// A book of [_newAuthor].
 Map<String, Object?> _newBook() => found(records('search'), 'book').last;
 
 Map<String, Object?> _posted(Harness harness) =>
@@ -135,7 +124,6 @@ void main() {
       expect(harness.server.writes, isEmpty);
     });
 
-    // Added since it was searched for.
     test('refused as already added is a conflict', () async {
       final harness = Harness();
       final source = _newAuthor();
@@ -209,7 +197,6 @@ void main() {
       final body = _posted(harness);
       expect(body['foreignBookId'], source['foreignBookId']);
       expect(body['foreignEditionId'], source['foreignEditionId']);
-      // The server takes the edition marked among them.
       expect(body['editions'], source['editions']);
       expect(body['monitored'], isTrue);
       expect(body['addOptions'], {'searchForNewBook': true});
@@ -220,7 +207,6 @@ void main() {
       expect(sent['metadataProfileId'], 2);
       expect(sent['tags'], [1]);
       expect(sent['monitored'], isTrue);
-      // The server would otherwise search for the whole author.
       expect(sent['addOptions'], {
         'monitor': 'none',
         'searchForMissingBooks': false,
@@ -264,7 +250,6 @@ void main() {
       expect(harness.server.writes, isEmpty);
     });
 
-    // The search was made before the library had it.
     test('refused as already added is a conflict', () async {
       final harness = Harness();
 

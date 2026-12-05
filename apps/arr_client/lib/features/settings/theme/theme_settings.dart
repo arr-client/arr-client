@@ -1,4 +1,3 @@
-/// The theme choices of Settings (FR-064).
 library;
 
 import 'dart:async';
@@ -11,12 +10,9 @@ import '../../../app/dynamic_color_support.dart';
 import '../../../app/providers.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 
-/// Light, dark or the system's choice, true black and dynamic colour. The app
-/// follows what is saved, so each applies at once.
 class ThemeSettings extends ConsumerWidget {
   const ThemeSettings({required this.padding, super.key});
 
-  /// The screen margin.
   final EdgeInsets padding;
 
   @override
@@ -72,8 +68,6 @@ class ThemeSettings extends ConsumerWidget {
             _save(context, ref, () => repository.setTrueBlack(value)),
           ),
         ),
-        // Without colours from the device the switch is off and cannot be
-        // turned, and what was saved is left as it is.
         SwitchListTile(
           contentPadding: padding,
           secondary: const Icon(Icons.palette_outlined),
@@ -103,7 +97,6 @@ class ThemeSettings extends ConsumerWidget {
     try {
       await write();
     } catch (error) {
-      // The type only, as everywhere in the log.
       services.log.log(
         LogLevel.warning,
         'The theme could not be saved (${error.runtimeType})',

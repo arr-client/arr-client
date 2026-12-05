@@ -10,15 +10,9 @@ import '../movie_route.dart';
 import 'manage.dart';
 import 'queued_movies.dart';
 
-/// The movies of one Radarr instance.
-///
-/// A movie's state depends on the download queue, so [list] and [item] read it
-/// too. If that read fails they fail and leave the cache as it was: a queued
-/// movie would otherwise be shown, and cached, as missing.
 final class RadarrLibraryAdapter
     with RadarrLibraryWrites
     implements LibraryProvider {
-  /// Reads through [_api] and caches in the cache of [_context].
   RadarrLibraryAdapter(this._api, this._context);
 
   final RadarrApi _api;
@@ -33,7 +27,6 @@ final class RadarrLibraryAdapter
   @override
   MediaKind get itemKind => MediaKind.movie;
 
-  // Monitoring a movie is a toggle only.
   @override
   List<MonitorOption> get monitorOptions => const [];
 
@@ -96,7 +89,6 @@ final class RadarrLibraryAdapter
     }
   }
 
-  // A movie has no children.
   @override
   ServiceResult<List<LibraryItem>> children(ItemRef parent) async =>
       const Ok([]);
@@ -157,7 +149,6 @@ final class RadarrLibraryAdapter
     path: movieDetailPath(ref.remoteId),
   );
 
-  /// A record from the server, and what the cache keeps of it.
   (Movie, CacheEntry) _fetched(
     JsonObject record,
     Map<int, QueueEffect> queued,
@@ -189,7 +180,6 @@ final class RadarrLibraryAdapter
     );
   }
 
-  /// The movie of [entry], in the state it had when it was fetched.
   Movie _cached(CacheEntry entry) => switch (jsonDecode(entry.rawJson)) {
     final JsonObject record => readMovie(
       record,
@@ -200,13 +190,10 @@ final class RadarrLibraryAdapter
   };
 }
 
-/// What [read] returns, or [MalformedResponse] for a record it cannot
-/// understand.
 Result<T, ServiceFailure> _decode<T>(T Function() read) {
   try {
     return Ok(read());
   } on FormatException {
-    // The exception may quote the record, so it goes no further.
     return const Err(MalformedResponse());
   }
 }

@@ -1,15 +1,3 @@
-/// Which certificates an instance accepts (research R4).
-///
-/// An https connection is opened here and handed to [HttpClient] only once its
-/// certificate has been accepted, so that no byte of a request, and with it no
-/// credential, reaches a server before that.
-///
-/// A certificate is accepted if it passes the usual validation of the chain,
-/// host name and dates, or else if it is the one the user accepted. A pin only
-/// adds a certificate: it never refuses a valid one.
-///
-/// `badCertificateCallback` of [HttpClient] would not do: it may be given an
-/// issuer instead of the leaf, which a pin must not be compared with.
 library;
 
 import 'dart:convert';
@@ -21,27 +9,13 @@ import '../module/service_failure.dart';
 import 'certificate_authority.dart';
 import 'certificate_info.dart';
 
-/// A server's certificate was not accepted. Nothing was written to the
-/// connection, which is closed.
 final class CertificateRefusal implements Exception {
-  /// Creates a [CertificateRefusal].
   const CertificateRefusal(this.failure);
 
-  /// A [CertificateUntrusted] or [CertificateChanged] of the leaf certificate.
   final ServiceFailure failure;
 }
 
-/// A client whose https connections are all checked: a certificate must be
-/// valid for the host under the system's roots and [customCa], or be the one
-/// [certPin] names.
-///
-/// Its connections are pooled, so it must not be used for settings with another
-/// pin or authority. It uses no proxy.
-///
-/// Throws a [TlsException] if [customCa] cannot be read and there is no
-/// [certPin]. With one, such an authority adds nothing.
 HttpClient newHttpClient({String? certPin, String? customCa}) {
-  // Null is the default context, with the system's roots.
   SecurityContext? context;
   if (customCa != null) {
     try {
@@ -53,11 +27,8 @@ HttpClient newHttpClient({String? certPin, String? customCa}) {
   }
   return HttpClient()
     ..idleTimeout = const Duration(seconds: 3)
-    // The default takes a proxy from the environment.
     ..findProxy = ((_) => 'DIRECT')
     ..connectionFactory = (url, proxyHost, proxyPort) {
-      // The line above rules this out. Through a tunnel, TLS would start only
-      // after this function, unchecked.
       if (proxyHost != null) {
         throw const SocketException('Proxies are not supported');
       }
@@ -77,10 +48,6 @@ Future<ConnectionTask<Socket>> _connectSecurely(
     url.host,
     url.port,
     context: context,
-    // Called if the chain, host name or dates do not pass. The handshake is let
-    // through so that the leaf can be read, as this is given whichever
-    // certificate of the chain failed. The socket is destroyed below unless the
-    // certificate is accepted, before anything is written.
     onBadCertificate: (_) {
       chainFailed = true;
       return true;
@@ -101,7 +68,6 @@ Future<ConnectionTask<Socket>> _connectSecurely(
     );
   });
   return ConnectionTask.fromSocket(checked, () {
-    // The task cannot stop a handshake under way: its socket is dropped above.
     cancelled = true;
     task.cancel();
   });

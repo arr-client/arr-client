@@ -1,8 +1,6 @@
 part of 'library_item.dart';
 
-/// An author.
 final class Author extends LibraryItem {
-  /// Creates an [Author].
   const Author({
     required super.ref,
     required super.title,
@@ -23,9 +21,7 @@ final class Author extends LibraryItem {
     this.books = const [],
   });
 
-  /// The author's metadata profile.
   final int? metadataProfileId;
 
-  /// The author's books.
   final List<Book> books;
 }

@@ -1,4 +1,3 @@
-/// The app-wide search (spec story 3, contracts/navigation.md).
 library;
 
 import 'dart:async';
@@ -21,8 +20,6 @@ import 'search_requests.dart';
 import 'search_state.dart';
 import 'search_tile.dart';
 
-/// A field, and the results grouped by type, one tab for each. In tabs, what
-/// arrives for one type moves nothing of another.
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
 
@@ -47,10 +44,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final scope = ref.watch(scopeProvider);
     final state = ref.watch(searchProvider);
     final notifier = ref.read(searchProvider.notifier);
-    // What was read stays while the screen is open, whichever results are in
-    // view.
     ref.listen(searchRequestsProvider, (_, _) {});
-    // While switching profile it is not known what can be searched.
     final kinds = scope == null ? const <MediaKind>[] : searchKinds(scope);
 
     final appBar = AppBar(
@@ -122,7 +116,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     ];
 
     return DefaultTabController(
-      // Starts over when other types can be searched.
       key: ValueKey(kinds.join()),
       length: kinds.length,
       child: Scaffold(
@@ -150,7 +143,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           children: [
                             for (final kind in kinds)
                               _Results(
-                                // Another search starts at the top.
                                 key: PageStorageKey((state.term, kind)),
                                 state: state,
                                 kind: kind,
@@ -162,7 +154,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 ),
                 if (failures.isNotEmpty)
                   ConstrainedBox(
-                    // Leaves room for the results at large text sizes.
                     constraints: BoxConstraints(
                       maxHeight: constraints.maxHeight * 0.4,
                     ),
@@ -181,8 +172,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 }
 
-/// A bar while services have yet to answer. Its height stays, so that nothing
-/// moves when they have; screen readers then hear how many results there are.
 class _Progress extends StatelessWidget {
   const _Progress(this.state);
 
@@ -209,7 +198,6 @@ class _Progress extends StatelessWidget {
   }
 }
 
-/// The results of one type.
 class _Results extends ConsumerWidget {
   const _Results({
     required this.state,
@@ -230,7 +218,6 @@ class _Results extends ConsumerWidget {
     final requests = ref.read(searchRequestsProvider.notifier);
     final hits = state.of(kind);
     if (hits.isEmpty) {
-      // The bar above says that it is searching.
       if (state.pending.values.any((kinds) => kinds.contains(kind))) {
         return const SizedBox.shrink();
       }
@@ -245,7 +232,6 @@ class _Results extends ConsumerWidget {
         announce: true,
       );
     }
-    // In the user's order.
     final services = scope.providers(CapabilityKind.discovery);
     return ListView.builder(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -274,7 +260,6 @@ class _Results extends ConsumerWidget {
                 discovery: discovery,
                 found: title,
                 showsName: services.length > 1,
-                // The result itself leads to the first, unless it can be added.
                 offersDetails: hit.canAdd || at > 0,
               ),
           ],
@@ -283,8 +268,6 @@ class _Results extends ConsumerWidget {
     );
   }
 
-  /// What a library service found goes to the add flow. What only a request
-  /// service knows goes to that service's screen of the title.
   VoidCallback? _open(
     BuildContext context,
     SearchRequests requests,

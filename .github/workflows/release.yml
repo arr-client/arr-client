@@ -1,5 +1,4 @@
 name: Release
-# Push a tag to release: vX.Y.Z, or vX.Y.Z-beta.N for a pre-release. The tag sets the app version.
 on:
   push:
     tags: ["v*.*.*"]
@@ -8,7 +7,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    # A hung download must not hold the runner for six hours.
     timeout-minutes: 30
     environment: release
     steps:
@@ -36,7 +34,6 @@ jobs:
           flutter pub get
           bash .github/scripts/codegen.sh
       - name: Install the NDK, retrying a bad download
-        # The script gives up by itself after ten minutes in all, with its own message.
         timeout-minutes: 15
         run: python3 .github/scripts/install_android_sdk.py --flutter-ndk
       - name: Prepare signing key
@@ -51,7 +48,6 @@ jobs:
           done
           umask 077
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-          # A backslash starts an escape in a .properties file, so each one is doubled.
           printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
             "$RUNNER_TEMP/release.jks" "${STORE_PASSWORD//\\/\\\\}" "${KEY_ALIAS//\\/\\\\}" \
             "${KEY_PASSWORD//\\/\\\\}" \
@@ -66,11 +62,9 @@ jobs:
             --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER"
           cd build/app/outputs/flutter-apk
           sha256sum ./*-release.apk > SHA256SUMS
-      # Nothing after the build needs the key, also when the build failed.
       - name: Remove the signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks" apps/arr_client/android/key.properties
-      # Reads what the build hooks of the build above did.
       - name: Check that SQLite was compiled from source, not downloaded
         run: dart run tool/check_sqlite_source.dart --built=android
       - name: Check that every APK is signed, and not with a debug key
@@ -81,7 +75,6 @@ jobs:
           test "${#apks[@]}" -gt 0 || { echo "::error::No release APKs found."; exit 1; }
           for apk in "${apks[@]}"; do
             certs=$("$apksigner" verify --print-certs "$apk") || { echo "::error::$apk failed signature verification."; exit 1; }
-            # Without this line the next check would pass whatever the certificate is.
             grep -q 'certificate DN:' <<< "$certs" || { echo "::error::No certificate listed for $apk."; exit 1; }
             if grep -q 'CN=Android Debug' <<< "$certs"; then echo "::error::$apk is signed with a debug key."; exit 1; fi
             echo "Signed: $apk"
@@ -95,7 +88,6 @@ jobs:
             apps/arr_client/build/app/outputs/flutter-apk/SHA256SUMS
           if-no-files-found: error
   publish:
-    # Holds the write token and runs no project code.
     needs: build
     runs-on: ubuntu-latest
     permissions:

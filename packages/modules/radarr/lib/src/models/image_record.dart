@@ -2,16 +2,10 @@ import 'package:core/core.dart';
 
 import 'json_fields.dart';
 
-// A cover's `url` is the web UI's path, under the server's URL base. Titles
-// outside the library have `MediaCoverProxy` instead, which no listed read
-// serves.
 final _cover = RegExp(r'/MediaCover/(\d+)/([\w-]+\.\w+)(?:\?(.*))?$');
 
-// The cache busters of the cover read, which differ by Radarr version.
 const _coverParameters = {'h', 'lastWrite'};
 
-/// The `images` of a movie or a credit. One that can be loaded from neither the
-/// instance nor a public address is left out.
 List<MediaImage> readImages(JsonObject record) => [
   for (final image in objectsIn(record, 'images'))
     if ((_instancePath(image), _remoteUrl(image))
@@ -26,7 +20,6 @@ List<MediaImage> readImages(JsonObject record) => [
       ),
 ];
 
-/// The listed `mediacover` read of the image, if the instance has one.
 String? _instancePath(JsonObject image) {
   final match = _cover.firstMatch(optionalText(image, 'url') ?? '');
   if (match == null) return null;

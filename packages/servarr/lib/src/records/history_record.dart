@@ -3,9 +3,6 @@ import 'package:core/core.dart';
 import '../json_reading.dart';
 import '../servarr_refs.dart';
 
-/// A record of `GET history`.
-///
-/// [episode] reads the episode a record embeds, for a service that has them.
 HistoryEvent historyEvent(
   JsonObject record,
   ServarrRefs refs, {
@@ -26,7 +23,6 @@ HistoryEventType _eventType(Object? word) => switch (word) {
   'downloadFolderImported' ||
   'movieFolderImported' ||
   'seriesFolderImported' ||
-  // Not `downloadImported`, which would count a download a second time.
   'trackFileImported' ||
   'bookFileImported' => HistoryEventType.imported,
   'downloadFailed' => HistoryEventType.failed,
@@ -42,12 +38,6 @@ HistoryEventType _eventType(Object? word) => switch (word) {
   _ => HistoryEventType.other,
 };
 
-/// The text values of `data`, without any that may hold a secret.
-///
-/// A grab records the indexer's download address, which carries the user's key
-/// for that indexer in its query or its path. So every value with an address in
-/// it is left out, as is every value under a name for an address or a secret,
-/// and whatever [SecretRedactor] would remove.
 Map<String, String> _details(Object? data) => {
   if (data is JsonObject)
     for (final MapEntry(:key, :value) in data.entries)
@@ -55,7 +45,6 @@ Map<String, String> _details(Object? data) => {
         key: value,
 };
 
-// A release's guid is usually its address at the indexer.
 final _secretName = RegExp(
   'url|guid|magnet|key|token|passw|passphrase|secret|cookie|credential|'
   'authorization|session|headers|torrentpass|'
@@ -65,7 +54,6 @@ final _secretName = RegExp(
 bool _isSecretName(String name) =>
     _secretName.hasMatch(name.toLowerCase().replaceAll(RegExp('[-_]'), ''));
 
-// Also percent-encoded, as inside another address.
 final _address = RegExp('://|%3a%2f%2f|magnet:', caseSensitive: false);
 
 final _redactor = SecretRedactor();

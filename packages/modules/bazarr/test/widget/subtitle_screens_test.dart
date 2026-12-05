@@ -1,7 +1,3 @@
-// The subtitle screens (spec story 10), as the app builds them from the
-// module's routes, over the recorded server. The allow-list refuses any write
-// Bazarr is not meant to get.
-
 import 'dart:async';
 
 import 'package:bazarr/bazarr_module.dart';
@@ -15,7 +11,6 @@ import 'package:ui/ui.dart';
 
 import '../contract/support.dart';
 
-/// Holds a request in [held] until its completer is.
 class _Server extends FakeBazarr {
   final held = <String, Completer<void>>{};
 
@@ -86,13 +81,11 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-/// What was written to the server.
 List<ServiceRequest> _writes(Harness harness) => [
   for (final request in harness.server.requests)
     if (request.method != HttpMethod.get) request,
 ];
 
-/// The first file of movie 1.
 Map<String, Object?> _file() =>
     (records('movies').first['subtitles']! as List<Object?>).first!
         as Map<String, Object?>;
@@ -227,7 +220,6 @@ void main() {
 
     await tester.tap(find.text('Search and download').first);
     await tester.pump();
-    // The progress bar never settles.
     await tester.pageBack();
     await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.text(_titleOf(1)));
