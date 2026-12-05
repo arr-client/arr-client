@@ -142,6 +142,48 @@ void main() {
     });
   });
 
+  group('grabbing a delayed entry', () {
+    test('sends the id the queue gave it, and only that', () async {
+      final activity = Activity();
+      final items = await succeed(activity.queue.queue());
+      final delayed = items.singleWhere(
+        (item) => item.status == QueueStatus.delayed,
+      );
+      activity.server.requests.clear();
+
+      await succeed(activity.queue.grabNow(delayed.id));
+
+      final request = _only(
+        activity,
+        HttpMethod.post,
+        'queue/grab/${delayed.id}',
+      );
+      expect(request.query, isEmpty);
+      expect(request.body, isNull);
+      expect(
+        pageRecords('queue_activity')
+            .singleWhere((record) => record['id'] == delayed.id)['status'],
+        'delay',
+      );
+    });
+
+    // What the core client makes of the statuses a server gives it.
+    for (final (failure, status) in const [
+      (NotFound(), 404),
+      (Forbidden(), 403),
+      (Validation(['Download client is unavailable']), 400),
+      (ServerError(), 500),
+    ]) {
+      test('passes on ${failure.runtimeType} and sends once', () async {
+        final activity = Activity()
+          ..server.down = failedAnswer(failure, status: status);
+
+        expect(await failureOf(activity.queue.grabNow(7)), same(failure));
+        expect(activity.server.requests, hasLength(1));
+      });
+    }
+  });
+
   group('history', () {
     test('asks for the newest events first', () async {
       final activity = Activity();

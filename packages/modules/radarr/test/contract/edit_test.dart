@@ -212,6 +212,23 @@ void main() {
         expect(harness.sent, everyElement('GET movie/1'));
       });
 
+      test('forgets a movie that was deleted elsewhere', () async {
+        final harness = _harness();
+        await harness.cache.put(_entry(1));
+        final removed = <ItemRef>[];
+        harness.cache.removals.listen(removed.add);
+        harness.radarr.routes['GET movie/1'] = failedAnswer(
+          const NotFound(),
+          status: 404,
+        );
+
+        await failureOf(change(harness, movieRef(1)));
+        await pumpEventQueue();
+
+        expect(harness.cache.entries, isEmpty);
+        expect(removed, [movieRef(1)]);
+      });
+
       for (final body in ['{"id":', '[]']) {
         test('writes nothing over a movie it cannot read: $body', () async {
           final harness = _harness();
