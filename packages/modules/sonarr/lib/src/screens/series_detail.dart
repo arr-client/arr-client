@@ -2,16 +2,15 @@ import 'dart:async';
 
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../l10n/generated/sonarr_localizations.dart';
-import '../sonarr_routes.dart';
 import 'detail_parts.dart';
 import 'labels.dart';
-import 'season_progress.dart';
+import 'season_card.dart';
+import 'season_expansion.dart';
 import 'seen_series.dart';
 import 'series_facts.dart';
 import 'series_header_parts.dart';
@@ -114,6 +113,8 @@ class _SeriesBody extends ConsumerWidget {
     final news = seriesNewsOf(series, ref.watch(seenOnOpenProvider(key)));
     final seasons = [...series.seasons]
       ..sort((a, b) => b.number.compareTo(a.number));
+    final numbers = [for (final season in seasons) season.number];
+    final expansion = ref.watch(seasonExpansionProvider(series.ref));
     final overview = series.overview;
     final links = seriesLinks(series.ids);
 
@@ -154,20 +155,64 @@ class _SeriesBody extends ConsumerWidget {
             DetailSlot(DetailSlotName.subtitles, item: series.ref),
             SectionTitle(strings.details),
             ExpandableFacts(_facts(strings, options)),
-            SectionTitle(strings.seasons),
-            if (seasons.isEmpty) Text(strings.noSeasons),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                SectionTitle(strings.seasons),
+                if (seasons.isNotEmpty)
+                  TextButton(
+                    onPressed: () {
+                      final controller = ref.read(
+                        seasonExpansionProvider(series.ref).notifier,
+                      );
+                      if (expansion.allOpen(numbers)) {
+                        controller.collapseAll();
+                      } else {
+                        controller.expandAll(numbers);
+                      }
+                    },
+                    child: Text(
+                      expansion.allOpen(numbers)
+                          ? strings.collapseAllSeasons
+                          : strings.expandAllSeasons,
+                    ),
+                  ),
+              ],
+            ),
+            if (seasons.isEmpty)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: StateChip(
+                  tone: ItemState.needsAttention.tone(context),
+                  icon: ItemState.needsAttention.stateIcon,
+                  text: strings.noSeasons,
+                ),
+              ),
           ],
         ),
         SliverList.builder(
           itemCount: seasons.length,
-          itemBuilder: (context, index) => _SeasonRow(
+          itemBuilder: (context, index) => SeasonCard(
+            sources: sources,
             series: series.ref,
+            seriesTitle: series.title,
+            seriesImages: series.images,
+            seriesMonitored: series.monitored,
             season: seasons[index],
+            isStale: isStale,
             downloading: episodes.values.any(
               (episode) =>
                   episode.seasonNumber == seasons[index].number &&
                   episode.state == ItemState.downloading,
             ),
+            listed: episodes.values.any(
+              (episode) => episode.seasonNumber == seasons[index].number,
+            ),
+            expanded: expansion.isOpen(seasons[index].number, numbers),
+            onToggle: () => ref
+                .read(seasonExpansionProvider(series.ref).notifier)
+                .toggle(seasons[index].number, numbers),
           ),
         ),
         SliverToBoxAdapter(
@@ -371,37 +416,6 @@ class _Header extends StatelessWidget {
           ],
         );
       },
-    );
-  }
-}
-
-class _SeasonRow extends StatelessWidget {
-  const _SeasonRow({
-    required this.series,
-    required this.season,
-    required this.downloading,
-  });
-
-  final bool downloading;
-
-  final ItemRef series;
-  final Season season;
-
-  @override
-  Widget build(BuildContext context) {
-    final state = seasonState(season, downloading: downloading);
-    return StateAccent(
-      state: state,
-      child: ListTile(
-        contentPadding: const EdgeInsetsDirectional.only(start: 12, end: 16),
-        tileColor: StateAccent.tint(context, state),
-        title: Text(seasonName(SonarrLocalizations.of(context), season.number)),
-        subtitle: SeasonProgress(season: season, downloading: downloading),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => unawaited(
-          context.push<void>(seasonRoute(series, season.number).location),
-        ),
-      ),
     );
   }
 }

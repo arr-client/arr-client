@@ -148,6 +148,8 @@ Season _season(JsonObject record) {
     episodeCount: count('episodeCount'),
     episodeFileCount: count('episodeFileCount'),
     totalEpisodeCount: count('totalEpisodeCount'),
+    sizeOnDisk: count('sizeOnDisk'),
+    images: readImages(record['images']),
   );
 }
 

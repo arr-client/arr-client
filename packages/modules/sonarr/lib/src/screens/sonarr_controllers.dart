@@ -46,6 +46,12 @@ final historyProvider = FutureProvider.autoDispose
       (ref, key) => key.$1.history.history(target: MediaTarget(key.$2)),
     );
 
+final seasonHistoryProvider = FutureProvider.autoDispose
+    .family<
+      Result<ResultPage<HistoryEvent>, ServiceFailure>,
+      (SonarrSources, MediaTarget)
+    >((ref, key) => key.$1.history.history(target: key.$2));
+
 Result<T, ServiceFailure> _item<T extends LibraryItem>(
   Result<LibraryItem, ServiceFailure> result,
 ) => switch (result) {

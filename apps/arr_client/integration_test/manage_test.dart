@@ -54,7 +54,7 @@ void main() {
             reason: 'monitoring ${!to}',
           );
           final expected = body(to);
-          await app.tap(find.byType(SwitchListTile));
+          await app.tap(find.byType(SwitchListTile).first);
           await app.expectWrite(fake, line, body: expected);
           expect(has(), to, reason: line);
           await app.waitUntil(
@@ -67,7 +67,7 @@ void main() {
         final expected = body(false);
         final sent = fake.writes.length;
         final answer = server.hold();
-        await app.tap(find.byType(SwitchListTile));
+        await app.tap(find.byType(SwitchListTile).first);
         expect(app.monitored, isFalse, reason: 'shown at once');
         answer.complete();
         await app.waitUntil(() => fake.writes.length > sent, reason: line);
@@ -1063,7 +1063,7 @@ extension on AppHarness {
   }
 
   bool get monitored =>
-      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value;
+      tester.widget<SwitchListTile>(find.byType(SwitchListTile).first).value;
 
   Future<void> choose(String label, String item) async {
     await tap(

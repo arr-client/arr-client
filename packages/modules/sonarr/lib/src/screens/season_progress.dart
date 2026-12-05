@@ -43,6 +43,10 @@ class SeasonProgress extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: ExcludeSemantics(
               child: LinearProgressIndicator(
+                color: seasonState(
+                  season,
+                  downloading: downloading,
+                ).tone(context).accent,
                 value: (season.episodeFileCount / wanted).clamp(0, 1),
               ),
             ),
