@@ -10,6 +10,7 @@ import '../../app/navigation/destination_panes.dart';
 import '../../app/navigation/locations.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
+import '../server_commands/server_commands_page.dart';
 import 'library_controller.dart';
 import 'library_display_data.dart';
 import 'library_display_sheet.dart';
@@ -135,6 +136,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     final refreshing = state.shown.any(
       (source) => source.isLoading && source.fetchedAt == null,
     );
+    final commandServices = _commandServices(state);
     final selected = _selected?.intersection({
       for (final entry in state.visible) entry.item.ref,
     });
@@ -163,6 +165,9 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                   )
                 : null,
             onSelect: state.visible.isEmpty ? null : () => _select({}),
+            onServerCommands: commandServices == null
+                ? null
+                : () => unawaited(openServerCommands(context, commandServices)),
           ),
         if (selected == null && state.ordering != null)
           QuickFilters(
@@ -235,6 +240,16 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
       onBack: () => _select(null),
       child: column,
     );
+  }
+
+  List<({String id, String name})>? _commandServices(LibraryState state) {
+    if (!_series) return null;
+    final services = [
+      for (final source in state.shown)
+        if (source.active.capability(CapabilityKind.command) is LibraryCommands)
+          (id: source.id, name: source.name),
+    ];
+    return services.isEmpty ? null : services;
   }
 
   Widget _selectionBar(LibraryState state, Set<ItemRef> selected) {

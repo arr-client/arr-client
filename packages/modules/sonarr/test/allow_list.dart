@@ -72,6 +72,18 @@ AllowedRequest _command(String name, List<String> targets) =>
       }),
     );
 
+AllowedRequest _wholeLibraryCommand(
+  String name, [
+  Map<String, ParamRule> fields = const {},
+]) => AllowedRequest.write(
+  HttpMethod.post,
+  'api/v3/command',
+  body: BodyRule.jsonObject({
+    'name': ParamRule.only({name}),
+    ...fields,
+  }, closed: true),
+);
+
 final allowList = AllowList([
   for (final path in [
     'system/status',
@@ -285,6 +297,11 @@ final allowList = AllowList([
   _command('SeasonSearch', ['seriesId', 'seasonNumber']),
   _command('SeriesSearch', ['seriesId']),
   _command('RefreshSeries', ['seriesIds']),
+  _wholeLibraryCommand('RefreshSeries'),
+  _wholeLibraryCommand('RssSync'),
+  _wholeLibraryCommand('MissingEpisodeSearch', {
+    'monitored': ParamRule.only({'true'}),
+  }),
   _command('RescanSeries', ['seriesId']),
   _command('ManualImport', ['files']),
   AllowedRequest.write(

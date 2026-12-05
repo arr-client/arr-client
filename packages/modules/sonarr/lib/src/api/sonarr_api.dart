@@ -55,6 +55,18 @@ final class SonarrApi {
 
   ServiceResult<List<JsonObject>> commands() => _get('command', asObjects);
 
+  ServiceResult<int> missingEpisodeCount() => _get(
+    'wanted/missing',
+    (json) => requireInt(asObject(json), 'totalRecords'),
+    query: {
+      'page': ['1'],
+      'pageSize': ['1'],
+      'sortKey': ['episodes.airDateUtc'],
+      'sortDirection': ['descending'],
+      'monitored': ['true'],
+    },
+  );
+
   ServiceResult<List<JsonObject>> scheduledTasks() =>
       _get('system/task', asObjects);
 

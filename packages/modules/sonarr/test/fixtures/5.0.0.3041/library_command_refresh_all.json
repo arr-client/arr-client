@@ -1,0 +1,27 @@
+{
+  "name": "RefreshSeries",
+  "commandName": "Refresh Series",
+  "body": {
+    "seriesIds": [],
+    "isNewSeries": false,
+    "sendUpdatesToClient": true,
+    "updateScheduledTask": true,
+    "isLongRunning": true,
+    "completionMessage": "Completed",
+    "requiresDiskAccess": false,
+    "isExclusive": false,
+    "name": "RefreshSeries",
+    "trigger": "manual",
+    "suppressMessages": false
+  },
+  "priority": "normal",
+  "status": "started",
+  "result": "unknown",
+  "queued": "2026-12-05T19:41:23Z",
+  "started": "2026-12-05T19:41:23Z",
+  "trigger": "manual",
+  "stateChangeTime": "2026-12-05T19:41:23Z",
+  "sendUpdatesToClient": true,
+  "updateScheduledTask": true,
+  "id": 12
+}

@@ -80,6 +80,15 @@ mixin _ServarrManage on _ServarrActivity {
     );
   }
 
+  ServiceResult<Command> startWholeLibraryCommand(
+    String name, [
+    JsonObject fields = const {},
+  ]) => _accepted(
+    'command',
+    (json) => readCommand(asObject(json)),
+    JsonBody({'name': name, ...fields}),
+  );
+
   ServiceResult<void> update(
     String path,
     void Function(JsonObject record) change,
