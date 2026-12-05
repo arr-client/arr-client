@@ -116,6 +116,17 @@ void main() {
       }
     });
 
+    test('carry the artwork of their series', () async {
+      final candidates = await _candidates(ActivityHarness(), pairDownload);
+
+      for (final candidate in candidates) {
+        final poster = candidate.images.firstWhere(
+          (image) => image.type == MediaImageType.poster,
+        );
+        expect(poster.instancePath, 'api/v3/mediacover/1/poster.jpg');
+      }
+    });
+
     test('name every episode of a file', () async {
       final harness = ActivityHarness();
       final raw = records('activity_manualimport').first;

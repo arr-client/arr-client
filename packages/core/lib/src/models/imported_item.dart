@@ -1,4 +1,5 @@
 import 'item_ref.dart';
+import 'media_image.dart';
 import 'quality.dart';
 
 /// What was imported for one item.
@@ -9,6 +10,7 @@ final class ImportedItem {
     required this.importedAt,
     this.itemRef,
     this.quality,
+    this.images = const [],
   });
 
   /// The item imported.
@@ -22,4 +24,6 @@ final class ImportedItem {
 
   /// The imported quality.
   final Quality? quality;
+
+  final List<MediaImage> images;
 }

@@ -12,6 +12,10 @@ enum MediaImageType {
   /// Album or book cover.
   cover,
 
+  clearlogo,
+
+  screenshot,
+
   /// A person's picture.
   headshot,
 

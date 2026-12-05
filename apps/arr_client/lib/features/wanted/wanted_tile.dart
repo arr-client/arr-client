@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
+import '../artwork/row_thumbnail.dart';
 import 'wanted_controller.dart';
 
 /// What names [item] among all others: an episode also by its series and
@@ -76,6 +77,20 @@ class WantedTile extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     final title = Text(_title(strings, item));
     final subtitle = _Details(item: item, kind: kind);
+    final subject = item;
+    final thumbnail = switch (subject) {
+      Episode() => EpisodeThumbnail(
+        instanceId: subject.ref.instanceId,
+        images: subject.images,
+        title: subject.parentTitle ?? subject.title,
+      ),
+      _ when subject.images.isNotEmpty => PosterThumbnail(
+        instanceId: subject.ref.instanceId,
+        kind: subject.ref.kind,
+        images: subject.images,
+      ),
+      _ => null,
+    };
     if (selected case final selected?) {
       return StateAccent(
         state: item.state,
@@ -86,6 +101,7 @@ class WantedTile extends StatelessWidget {
           onChanged: canSearch ? (_) => onToggle() : null,
           title: title,
           subtitle: subtitle,
+          secondary: thumbnail,
         ),
       );
     }
@@ -93,6 +109,7 @@ class WantedTile extends StatelessWidget {
       state: item.state,
       child: ListTile(
         tileColor: StateAccent.tint(context, item.state),
+        leading: thumbnail,
         title: title,
         subtitle: subtitle,
         onTap: onOpen,

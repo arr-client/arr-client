@@ -157,6 +157,7 @@ final class ReadarrQueueAdapter implements QueueProvider {
     return (
       item: authorId == null ? null : _api.authorRef(authorId),
       episodeIds: const [],
+      images: const [],
     );
   }
 

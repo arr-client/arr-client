@@ -103,7 +103,15 @@ class _EpisodeBody extends ConsumerWidget {
             if (series != null)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.tv_outlined),
+                leading: ArtworkThumbnail(
+                  images: [
+                    for (final image in episode.images)
+                      if (image.type != MediaImageType.screenshot) image,
+                  ],
+                  artwork: sources.artwork,
+                  title: episode.parentTitle ?? '',
+                  width: 64,
+                ),
                 title: Text(episode.parentTitle ?? strings.openSeries),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () =>
@@ -148,8 +156,7 @@ class _EpisodeBody extends ConsumerWidget {
               builder: (context, constraints) => Center(
                 child: Artwork(
                   images: episode.images,
-                  // Sonarr's screenshot of an episode has no type of its own.
-                  types: const [MediaImageType.other],
+                  types: const [MediaImageType.screenshot],
                   loader: sources.artwork,
                   width: constraints.maxWidth < 480
                       ? constraints.maxWidth

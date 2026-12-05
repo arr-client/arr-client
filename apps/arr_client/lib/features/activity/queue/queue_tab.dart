@@ -8,6 +8,7 @@ import 'package:ui/ui.dart';
 import '../../../app/navigation/destination_panes.dart';
 import '../../../app/navigation/locations.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
+import '../../artwork/row_thumbnail.dart';
 import 'client_progress_controller.dart';
 import 'client_progress_lines.dart';
 import 'client_progress_notice.dart';
@@ -298,6 +299,15 @@ class _QueueRow extends StatelessWidget {
       instanceName: showInstance ? queue.instance.instance.name : null,
       clientProgress: clientProgress,
     );
+    final episode = item.episode;
+    final itemRef = item.itemRef;
+    final thumbnail = episode == null || itemRef == null
+        ? null
+        : EpisodeThumbnail(
+            instanceId: itemRef.instanceId,
+            images: episode.images,
+            title: queueTitle(strings, item),
+          );
     if (selected case final selected?) {
       return StateAccent(
         state: state,
@@ -308,6 +318,7 @@ class _QueueRow extends StatelessWidget {
           onChanged: (_) => onToggle(),
           title: title,
           subtitle: summary,
+          secondary: thumbnail,
         ),
       );
     }
@@ -317,6 +328,7 @@ class _QueueRow extends StatelessWidget {
         StateAccent(
           state: state,
           child: ListTile(
+            leading: thumbnail,
             title: title,
             subtitle: summary,
             selected: current,

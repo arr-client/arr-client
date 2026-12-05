@@ -1,5 +1,8 @@
 // The poster follows the preference for artwork of public hosts.
 
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -48,4 +51,125 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
+
+  group('sized files', () {
+    final pixel = base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+    );
+    const poster = MediaImage(
+      type: MediaImageType.poster,
+      instancePath: 'api/v3/mediacover/7/poster.jpg?h=abc',
+    );
+
+    Future<void> loaded(WidgetTester tester) async {
+      for (var i = 0; i < 3; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump();
+      }
+    }
+
+    Future<void> show(
+      WidgetTester tester,
+      _Files files, {
+      bool full = false,
+      double width = 56,
+    }) async {
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SizedBox(
+            width: width,
+            height: width * 1.5,
+            child: ArtworkPoster(
+              kind: MediaKind.series,
+              images: const [poster],
+              artwork: files,
+              width: width,
+              title: 'Pioneer One',
+              full: full,
+            ),
+          ),
+        ),
+      );
+      await loaded(tester);
+    }
+
+    test('are named beside the poster, by the width wanted', () {
+      expect(
+        poster.sizedFor(168)!.instancePath,
+        'api/v3/mediacover/7/poster-250.jpg?h=abc',
+      );
+      expect(poster.sizedFor(354)!.instancePath, contains('poster-500.jpg'));
+      expect(poster.sizedFor(900), isNull);
+      expect(
+        const MediaImage(
+          type: MediaImageType.fanart,
+          instancePath: 'api/v3/mediacover/7/fanart.jpg',
+        ).sizedFor(100),
+        isNull,
+      );
+      expect(
+        const MediaImage(type: MediaImageType.poster).sizedFor(100),
+        isNull,
+      );
+    });
+
+    testWidgets('a list asks for the small file only', (tester) async {
+      final files = _Files(pixel);
+      await show(tester, files);
+
+      expect(files.asked, ['api/v3/mediacover/7/poster-250.jpg?h=abc']);
+    });
+
+    testWidgets('where the small file is gone the full one is shown', (
+      tester,
+    ) async {
+      final files = _Files(pixel, missing: {'poster-250'});
+      await show(tester, files);
+
+      expect(files.asked, [
+        'api/v3/mediacover/7/poster-250.jpg?h=abc',
+        'api/v3/mediacover/7/poster.jpg?h=abc',
+      ]);
+      expect(find.text('PO'), findsNothing);
+    });
+
+    testWidgets('a small file that failed is not asked for again', (
+      tester,
+    ) async {
+      final files = _Files(pixel, missing: {'poster-250'});
+      await show(tester, files);
+      files.asked.clear();
+
+      await show(tester, files);
+
+      expect(files.asked, ['api/v3/mediacover/7/poster.jpg?h=abc']);
+    });
+
+    testWidgets('a title\'s page asks for the full file', (tester) async {
+      final files = _Files(pixel);
+      await show(tester, files, full: true, width: 112);
+
+      expect(files.asked, ['api/v3/mediacover/7/poster.jpg?h=abc']);
+    });
+  });
+}
+
+class _Files implements ArtworkLoader {
+  _Files(this.pixel, {this.missing = const {}});
+
+  final Uint8List pixel;
+  final Set<String> missing;
+  final asked = <String>[];
+
+  @override
+  ImageProvider<Object>? image(MediaImage image) {
+    final path = image.instancePath!;
+    asked.add(path);
+    final bad = missing.any(path.contains);
+    return MemoryImage(bad ? Uint8List.fromList([1]) : pixel);
+  }
 }

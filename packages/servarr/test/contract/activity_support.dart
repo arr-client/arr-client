@@ -67,6 +67,7 @@ ServarrImportMapping mapping(Service service) => service == radarr
             _ => null,
           },
           episodeIds: const <int>[],
+          images: const <MediaImage>[],
         ),
         ids: (candidate) => {'movieId': ?candidate.matchedRef?.remoteId},
       )
@@ -82,6 +83,7 @@ ServarrImportMapping mapping(Service service) => service == radarr
               for (final episode in episodes)
                 if (episode case {'id': final int id}) id,
           ],
+          images: const <MediaImage>[],
         ),
         ids: (candidate) => {
           'seriesId': ?candidate.matchedRef?.remoteId,

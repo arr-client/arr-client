@@ -1,3 +1,4 @@
+import 'media_image.dart';
 import 'series_type.dart';
 
 /// The episode a queue entry is for, as far as its numbering goes.
@@ -9,6 +10,7 @@ final class QueueEpisode {
     this.seriesType = SeriesType.standard,
     this.absoluteEpisodeNumber,
     this.airDay,
+    this.images = const [],
   });
 
   /// The season; 0 holds specials.
@@ -25,4 +27,6 @@ final class QueueEpisode {
 
   /// The day it aired where the network is; only the date is meaningful.
   final DateTime? airDay;
+
+  final List<MediaImage> images;
 }

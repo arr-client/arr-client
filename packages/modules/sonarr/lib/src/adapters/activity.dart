@@ -8,6 +8,7 @@ import 'package:servarr/servarr.dart';
 
 import '../api/sonarr_api.dart';
 import '../models/json_fields.dart';
+import '../models/media_record.dart';
 
 /// The download queue and manual import.
 final class SonarrQueueAdapter implements QueueProvider {
@@ -81,6 +82,7 @@ final class SonarrQueueAdapter implements QueueProvider {
       _ => optionalPositive(record, 'seriesId'),
     };
     return (
+      images: embeddedSeriesImages(record['series']),
       item: seriesId == null ? null : _api.seriesRef(seriesId),
       episodeIds: [
         if (record['episodes'] case final Object episodes)

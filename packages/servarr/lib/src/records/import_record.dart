@@ -20,6 +20,7 @@ List<ImportedItem> importedItems(
   List<JsonObject> records, {
   required ItemRef? Function(JsonObject record) itemRef,
   required String Function(JsonObject record) title,
+  List<MediaImage> Function(JsonObject record)? images,
   String eventWord = downloadFolderImported,
   bool Function(DateTime importedAt)? within,
 }) {
@@ -36,6 +37,7 @@ List<ImportedItem> importedItems(
         title: title(record),
         importedAt: importedAt,
         quality: recordQuality(record['quality']),
+        images: images?.call(record) ?? const [],
       ),
     ));
   }

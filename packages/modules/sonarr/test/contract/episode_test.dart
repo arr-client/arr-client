@@ -89,7 +89,7 @@ void main() {
     test('a screenshot is loaded from its remote address', () async {
       final image = (await _children(Harness()))[13]!.images.single;
 
-      expect(image.type, MediaImageType.other);
+      expect(image.type, MediaImageType.screenshot);
       expect(image.instancePath, isNull);
       expect(image.remoteUrl?.host, 'redacted.invalid');
     });

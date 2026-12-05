@@ -246,13 +246,20 @@ class _Header extends StatelessWidget {
         ],
       ],
     );
-    final poster = Artwork(
-      images: series.images,
-      types: const [MediaImageType.poster],
-      loader: sources.artwork,
+    final poster = SizedBox(
       width: 112,
-      aspectRatio: 2 / 3,
-      placeholder: Icons.tv_outlined,
+      height: 168,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: ArtworkPoster(
+          kind: MediaKind.series,
+          images: series.images,
+          artwork: sources.artwork,
+          width: 112,
+          title: series.title,
+          full: true,
+        ),
+      ),
     );
     return LayoutBuilder(
       builder: (context, constraints) {

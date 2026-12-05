@@ -1,6 +1,7 @@
 import 'item_ref.dart';
 import 'json_object.dart';
 import 'language.dart';
+import 'media_image.dart';
 import 'quality.dart';
 
 /// A file awaiting manual import.
@@ -21,6 +22,7 @@ final class ManualImportCandidate {
     this.languages = const [],
     this.rejections = const [],
     this.selected = false,
+    this.images = const [],
   });
 
   /// The file on the server.
@@ -34,6 +36,8 @@ final class ManualImportCandidate {
 
   /// The movie, series, artist or author.
   final ItemRef? matchedRef;
+
+  final List<MediaImage> images;
 
   /// Matched episodes.
   final List<int> episodeIds;

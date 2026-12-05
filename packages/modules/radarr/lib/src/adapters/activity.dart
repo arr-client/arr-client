@@ -113,6 +113,7 @@ final class RadarrQueueAdapter implements QueueProvider {
         _ => null,
       },
       episodeIds: const [],
+      images: const [],
     ),
     ids: (candidate) => {'movieId': ?candidate.matchedRef?.remoteId},
   );

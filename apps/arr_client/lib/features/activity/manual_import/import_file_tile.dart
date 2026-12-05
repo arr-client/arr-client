@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../../src/l10n/generated/app_localizations.dart';
+import '../../artwork/row_thumbnail.dart';
 import 'import_file.dart';
 import 'import_labels.dart';
 import 'import_pickers.dart';
@@ -83,7 +84,9 @@ class ImportFileTile extends StatelessWidget {
       String value,
       Future<void> Function()? correct, {
       String? note,
+      Widget? leading,
     }) => ListTile(
+      leading: leading,
       title: Text(label, style: theme.textTheme.labelMedium),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -130,6 +133,13 @@ class ImportFileTile extends StatelessWidget {
           },
           importMatchLabel(strings, state, candidate),
           !editable || items == null ? null : () => _chooseItem(context, items),
+          leading: kind == ImportKind.series && match != null
+              ? EpisodeThumbnail(
+                  instanceId: match.instanceId,
+                  images: state.item(match)?.images ?? candidate.images,
+                  title: importMatchLabel(strings, state, candidate),
+                )
+              : null,
         ),
         if (kind == ImportKind.series)
           fact(
