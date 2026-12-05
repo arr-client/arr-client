@@ -5,7 +5,8 @@
 /// 200% text, targets of 48 dp, labels, contrast, and meaning that colour
 /// alone would carry, in the light and the dark theme and at every scroll
 /// position of a screen. They do not replace TalkBack on a device (reading
-/// order, focus after a dialog).
+/// order, focus after a dialog). The limits of the text contrast check are
+/// listed at `_expectTextContrast`.
 library;
 
 import 'dart:ui' as ui;
@@ -185,7 +186,83 @@ Future<void> _guidelines(WidgetTester tester) async {
   }
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
   await expectLater(tester, meetsGuideline(textContrastGuideline));
+  await _expectTextContrast(tester);
   expectColourNotAlone(tester);
+}
+
+/// Fails for a text whose colour is too close to what is behind it.
+///
+/// Flutter's [textContrastGuideline] goes by semantics nodes and skips the
+/// ones merged into a parent, as every text of a list tile or a card is, and
+/// looks for a text that says exactly what the node says, which a merged
+/// label never does. A grey text in a row was therefore never measured. This
+/// measures every text on screen that can be hit, from the pixels it is drawn
+/// on, as Android asks: 4.5 to 1, and 3 to 1 for large text (18 or bold 14).
+///
+/// Its limits, all but the last on the strict side unless said:
+///  - Size is the style's, not scaled by the text scale, so text that is large
+///    only after scaling is held to 4.5 to 1. Only [FontWeight.bold] (w700)
+///    counts as bold; w600 and w800 are held to 4.5 to 1.
+///  - A [Text.rich] with mixed sizes or weights is classed by its base style,
+///    one class for the whole text.
+///  - A text covered by another widget, or under an IgnorePointer, cannot be
+///    hit and is not measured (lax). The repo has no IgnorePointer in its lib
+///    code today.
+///  - Every text under a disabled [ListTile] or [ButtonStyleButton] is exempt,
+///    not only its label (lax).
+Future<void> _expectTextContrast(WidgetTester tester) async {
+  for (final (large, ratio) in [(false, 4.5), (true, 3.0)]) {
+    final texts = find
+        .byElementPredicate(
+          (element) =>
+              _isText(element) &&
+              !_isDisabled(element) &&
+              _isLarge(element) == large,
+          description: 'text, ${large ? 'large' : 'normal'}',
+        )
+        .hitTestable();
+    await expectLater(
+      tester,
+      meetsGuideline(
+        CustomMinimumContrastGuideline(finder: texts, minimumRatio: ratio),
+      ),
+    );
+  }
+}
+
+bool _isText(Element element) =>
+    element.widget is Text || element.widget is EditableText;
+
+/// Whether the text is in a control that is switched off, which Android does
+/// not ask contrast of (and which Flutter's own guideline skips too).
+bool _isDisabled(Element element) {
+  var disabled = false;
+  element.visitAncestorElements((ancestor) {
+    final widget = ancestor.widget;
+    if ((widget is ListTile && !widget.enabled) ||
+        (widget is ButtonStyleButton && !widget.enabled)) {
+      disabled = true;
+      return false;
+    }
+    return widget is! Scaffold;
+  });
+  return disabled;
+}
+
+/// Whether the text counts as large to the contrast rule.
+bool _isLarge(Element element) {
+  final widget = element.widget;
+  final TextStyle style;
+  if (widget is Text) {
+    final given = widget.style;
+    final base = DefaultTextStyle.of(element).style;
+    style = given == null || given.inherit ? base.merge(given) : given;
+  } else {
+    style = (widget as EditableText).style;
+  }
+  final size = style.fontSize ?? 12;
+  final bold = style.fontWeight == FontWeight.bold;
+  return size >= 18 || (bold && size >= 14);
 }
 
 /// Fails for a labelled control whose widget is under 48 dp either way.

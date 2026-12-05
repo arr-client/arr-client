@@ -74,6 +74,7 @@ Release release(
   List<String> rejections = const [],
   bool downloadAllowed = true,
   ReleaseNumbering? numbering,
+  List<Language> languages = const [Language(id: 1, name: 'English')],
 }) => Release(
   guid: 'guid-$id',
   indexerId: 1,
@@ -85,7 +86,7 @@ Release release(
   score: score,
   seeders: seeders,
   quality: Quality(id: quality.hashCode, name: quality),
-  languages: const [Language(id: 1, name: 'English')],
+  languages: languages,
   rejections: rejections,
   downloadAllowed: downloadAllowed,
   rawJson: const {},
@@ -614,6 +615,45 @@ void main() {
     await step(tester);
     await tester.tap(find.byTooltip('Filters'));
     await step(tester);
+    await expectAccessibleThroughout(tester);
+    semantics.dispose();
+    await app.stop(tester);
+  });
+
+  testWidgets('holds what Radarr adds to a release at 200% text', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final semantics = tester.ensureSemantics();
+    await open(
+      tester,
+      size: const Size(320, 640),
+      arrange: (fake) => fake.found = [
+        release(
+          1,
+          title: 'Ein.Sehr.Langer.Filmtitel.Director.Cut.2026.2160p.UHD.BluRay',
+          indexer: 'A Tracker With An Extraordinarily Long Indexer Name',
+          quality: 'Bluray-2160p Remux Proper',
+          score: -12500,
+          protocol: DownloadProtocol.usenet,
+          size: 87000000000,
+          age: 20000,
+          languages: const [
+            Language(id: 1, name: 'English'),
+            Language(id: 2, name: 'Deutsch'),
+            Language(id: 3, name: '日本語'),
+            Language(id: 4, name: 'العربية'),
+            Language(id: 5, name: 'Русский'),
+          ],
+          rejections: [
+            'Quality Bluray-2160p Remux Proper is not wanted in profile',
+            'Custom Format score of -12500 is below the minimum of 0',
+          ],
+          downloadAllowed: false,
+        ),
+      ],
+    );
     await expectAccessibleThroughout(tester);
     semantics.dispose();
     await app.stop(tester);
