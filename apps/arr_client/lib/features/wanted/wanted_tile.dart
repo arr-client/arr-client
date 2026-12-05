@@ -60,6 +60,7 @@ class WantedTile extends StatelessWidget {
     required this.onToggle,
     required this.onOpen,
     required this.onSearch,
+    required this.onMonitor,
     super.key,
   });
 
@@ -74,6 +75,8 @@ class WantedTile extends StatelessWidget {
   final VoidCallback onOpen;
 
   final VoidCallback? onSearch;
+
+  final VoidCallback? onMonitor;
 
   @override
   Widget build(BuildContext context) {
@@ -108,24 +111,42 @@ class WantedTile extends StatelessWidget {
         ),
       );
     }
-    return StateAccent(
-      state: item.state,
-      child: ListTile(
-        tileColor: StateAccent.tint(context, item.state),
-        leading: thumbnail,
-        title: title,
-        subtitle: subtitle,
-        onTap: onOpen,
-        onLongPress: canSearch ? onToggle : null,
-        trailing: canSearch
-            ? IconButton(
-                icon: const Icon(Icons.search),
-                tooltip: strings.wantedSearchItem(
-                  wantedItemName(context, strings, item),
-                ),
-                onPressed: onSearch,
-              )
-            : null,
+    final ui = UiLocalizations.of(context);
+    final name = wantedItemName(context, strings, item);
+    final monitored = item.monitored;
+    final search = RowAction(
+      icon: Icons.search,
+      label: ui.rowActionSearch,
+      spoken: strings.wantedSearchItem(name),
+      onInvoke: canSearch ? onSearch : null,
+    );
+    final monitor = RowAction(
+      icon: monitored ? Icons.bookmark_border : Icons.bookmark,
+      label: monitored ? ui.rowActionUnmonitor : ui.rowActionMonitor,
+      spoken: monitored
+          ? strings.wantedUnmonitorItem(name)
+          : strings.wantedMonitorItem(name),
+      onInvoke: item is Episode ? onMonitor : null,
+    );
+    return Semantics(
+      customSemanticsActions: rowSemanticsActions([search, monitor]),
+      child: StateAccent(
+        state: item.state,
+        child: ListTile(
+          tileColor: StateAccent.tint(context, item.state),
+          leading: thumbnail,
+          title: title,
+          subtitle: subtitle,
+          onTap: onOpen,
+          onLongPress: canSearch ? onToggle : null,
+          trailing: canSearch
+              ? IconButton(
+                  icon: const Icon(Icons.search),
+                  tooltip: search.spoken,
+                  onPressed: onSearch,
+                )
+              : null,
+        ),
       ),
     );
   }

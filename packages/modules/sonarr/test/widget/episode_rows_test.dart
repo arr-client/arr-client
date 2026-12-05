@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:core/core.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sonarr/src/screens/episode_row.dart';
@@ -54,6 +57,19 @@ Future<void> _open(
 }) async {
   useScreenSize(tester, width, 6000);
   await screens.open(tester, route, textScale: textScale);
+}
+
+class _SlowServer extends ManageServer {
+  Completer<void>? gate;
+
+  @override
+  Future<Result<ServiceResponse, HttpError>> send(
+    ServiceRequest request,
+  ) async {
+    final answer = await super.send(request);
+    if (request.method != HttpMethod.get) await gate?.future;
+    return answer;
+  }
 }
 
 void main() {
@@ -398,6 +414,179 @@ void main() {
       await tester.tap(blocked, warnIfMissed: false);
       await tester.pumpAndSettle();
       expect(server.writes, isEmpty);
+    });
+  });
+
+  group('the swipe of a row', () {
+    Finder row(int episode) => find.byType(EpisodeRow).at(episode);
+
+    testWidgets('to the right searches, as the button does', (tester) async {
+      await _open(tester, screens);
+
+      await tester.drag(row(1), const Offset(300, 0));
+      await tester.pumpAndSettle();
+
+      expect(server.writes, hasLength(1));
+      expect(server.writes.single.path, 'api/v3/command');
+      expect(sentBody(server.writes.single), {
+        'name': 'EpisodeSearch',
+        'episodeIds': [14],
+      });
+      expect(row(1), findsOneWidget);
+    });
+
+    testWidgets('to the left switches the monitoring, as the button does', (
+      tester,
+    ) async {
+      await _open(tester, screens);
+
+      await tester.drag(row(0), const Offset(-300, 0));
+      await tester.pumpAndSettle();
+
+      expect(server.writes, hasLength(1));
+      expect(server.writes.single.path, 'api/v3/episode/monitor');
+      expect(sentBody(server.writes.single), {
+        'episodeIds': [13],
+        'monitored': false,
+      });
+      expect(find.text('The episode is no longer monitored'), findsOneWidget);
+    });
+
+    testWidgets('does not monitor an episode of an unmonitored series', (
+      tester,
+    ) async {
+      server.item['monitored'] = false;
+      byId(server.series, 1)['monitored'] = false;
+      await _open(tester, screens);
+
+      await tester.drag(row(0), const Offset(-300, 0));
+      await tester.pumpAndSettle();
+
+      expect(server.writes, isEmpty);
+    });
+
+    testWidgets('is offered to a screen reader as two actions', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _open(tester, screens);
+
+      final node = tester.getSemantics(
+        find.descendant(
+          of: row(0),
+          matching: find.bySemanticsLabel(RegExp('^Season 1, episode 1')),
+        ),
+      );
+      final labels = node
+          .getSemanticsData()
+          .customSemanticsActionIds!
+          .map((id) => CustomSemanticsAction.getAction(id)!.label)
+          .toList();
+      expect(labels, [
+        'Search for Season 1, episode 1',
+        'Unmonitor Season 1, episode 1',
+      ]);
+
+      tester.semantics.performAction(
+        find.semantics.byLabel(RegExp('^Season 1, episode 1')),
+        SemanticsAction.customAction,
+        args: CustomSemanticsAction.getIdentifier(
+          const CustomSemanticsAction(label: 'Unmonitor Season 1, episode 1'),
+        ),
+      );
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pumpAndSettle();
+
+      expect(server.writes, hasLength(1));
+      expect(server.writes.single.path, 'api/v3/episode/monitor');
+      semantics.dispose();
+    });
+
+    testWidgets('never takes the row away', (tester) async {
+      await _open(tester, screens);
+      final left = tester.getTopLeft(row(1)).dx;
+      final height = tester.getSize(row(1)).height;
+
+      await tester.drag(row(1), const Offset(300, 0));
+      await tester.pumpAndSettle();
+      await tester.drag(row(1), const Offset(-300, 0));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(EpisodeRow), findsNWidgets(8));
+      expect(tester.getTopLeft(row(1)).dx, left);
+      expect(tester.getSize(row(1)).height, height);
+    });
+
+    testWidgets('sends one search for a second swipe while one is in flight', (
+      tester,
+    ) async {
+      final slow = _SlowServer();
+      screens = Screens(server: slow);
+      await _open(tester, screens);
+      slow.gate = Completer<void>();
+
+      await tester.drag(row(1), const Offset(300, 0));
+      await tester.pumpAndSettle();
+      await tester.drag(row(1), const Offset(300, 0));
+      await tester.pumpAndSettle();
+      await tester.drag(row(1), const Offset(300, 0));
+      await tester.pumpAndSettle();
+      slow.gate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(slow.writes, hasLength(1));
+      expect(sentBody(slow.writes.single), {
+        'name': 'EpisodeSearch',
+        'episodeIds': [14],
+      });
+    });
+
+    testWidgets('sends one write for a second swipe of the monitoring', (
+      tester,
+    ) async {
+      final slow = _SlowServer();
+      screens = Screens(server: slow);
+      await _open(tester, screens);
+      slow.gate = Completer<void>();
+
+      await tester.drag(row(0), const Offset(-300, 0));
+      await tester.pumpAndSettle();
+      await tester.drag(row(0), const Offset(-300, 0));
+      await tester.pumpAndSettle();
+      await tester.drag(row(0), const Offset(-300, 0));
+      await tester.pumpAndSettle();
+      slow.gate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(slow.writes, hasLength(1));
+      expect(slow.writes.single.path, 'api/v3/episode/monitor');
+    });
+
+    testWidgets('searches towards the end of the line in a left to right '
+        'language and monitors towards its start', (tester) async {
+      await _open(tester, screens);
+
+      await tester.drag(row(1), const Offset(300, 0));
+      await tester.pumpAndSettle();
+      expect(server.writes.single.path, 'api/v3/command');
+
+      await tester.drag(row(1), const Offset(-300, 0));
+      await tester.pumpAndSettle();
+      expect(server.writes, hasLength(2));
+      expect(server.writes.last.path, 'api/v3/episode/monitor');
+    });
+
+    testWidgets('is mirrored in a right to left language', (tester) async {
+      screens.direction = TextDirection.rtl;
+      await _open(tester, screens);
+
+      await tester.drag(row(1), const Offset(-300, 0));
+      await tester.pumpAndSettle();
+      expect(server.writes.single.path, 'api/v3/command');
+
+      await tester.drag(row(1), const Offset(300, 0));
+      await tester.pumpAndSettle();
+      expect(server.writes, hasLength(2));
+      expect(server.writes.last.path, 'api/v3/episode/monitor');
     });
   });
 
