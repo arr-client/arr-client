@@ -108,14 +108,13 @@ void main() {
     expect(find.textContaining('2010 · Fake Network'), findsOneWidget);
     expect(find.text('Ended'), findsOneWidget);
     expect(find.textContaining('667.6 MiB on disk'), findsOneWidget);
+    for (final fact in ['Mystery', 'Fake Network', '45 min', 'TV-14']) {
+      await app.reveal(find.textContaining(fact).first);
+    }
     await app.reveal(find.text('Show more details'));
     await app.tap(find.text('Show more details'));
     for (final fact in [
       '8.4 · 12 votes',
-      'Mystery',
-      'Fake Network',
-      '45 min',
-      'TV-14',
       'Standard',
       'HD',
       'family',
