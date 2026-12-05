@@ -442,6 +442,98 @@ void main() {
     await app.stop(tester);
   });
 
+  testWidgets('an item changed on its screen shows so in the list at once', (
+    tester,
+  ) async {
+    final app = await start(tester);
+    final library =
+        FakeLibrary(items: [movie('First', id: 1), movie('Second', id: 2)])
+          ..route = (ref) => ModuleRoute(
+            instanceId: ref.instanceId,
+            path: 'movies/items/${ref.remoteId}',
+          );
+    final id = await addServer(app, 'Films', library);
+    await openLibrary(tester, app);
+    expect(find.text('Missing'), findsNothing);
+
+    await tester.tap(find.text('Second'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('item 2'), findsOneWidget);
+    // As the screen has it done once it has read the item again.
+    library.items = [
+      movie('First', id: 1, instance: id),
+      movie('Second', id: 2, instance: id, state: ItemState.missing),
+    ];
+    await app.services.cache
+        .scope(id)
+        .put(
+          CacheEntry(
+            instanceId: id,
+            kind: MediaKind.movie,
+            remoteId: 2,
+            sortTitle: 'second',
+            state: ItemState.missing,
+            monitored: true,
+            rawJson: '{}',
+            fetchedAt: DateTime.now(),
+          ),
+        );
+    await pumpSome(tester);
+    Navigator.of(tester.element(find.textContaining('item 2'))).pop();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Second'), findsOneWidget);
+    expect(find.text('Missing'), findsOneWidget);
+    expect(find.text('First'), findsOneWidget);
+    expect(library.listed, 1);
+    await app.stop(tester);
+  });
+
+  testWidgets(
+    'a burst of changes to a library of 1500 is published once per change, '
+    'without asking the server',
+    (tester) async {
+      final app = await start(tester);
+      final library = FakeLibrary(
+        items: [for (var i = 1; i <= 1500; i++) movie('Film $i', id: i)],
+      );
+      final id = await addServer(app, 'Films', library);
+      await openLibrary(tester, app);
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp).first),
+      );
+      var publishes = 0;
+      final subscription = container.listen(
+        libraryProvider(MediaKind.movie),
+        (_, _) => publishes++,
+      );
+      addTearDown(subscription.close);
+      for (var i = 1; i <= 100; i++) {
+        await app.services.cache
+            .scope(id)
+            .put(
+              CacheEntry(
+                instanceId: id,
+                kind: MediaKind.movie,
+                remoteId: i,
+                sortTitle: 'film $i',
+                state: ItemState.missing,
+                monitored: true,
+                rawJson: '{"n":$i}',
+                fetchedAt: DateTime.now(),
+              ),
+            );
+      }
+      await pumpSome(tester);
+
+      // One publish for each change, and none besides.
+      expect(publishes, 100);
+      expect(library.listed, 1);
+      await app.stop(tester);
+    },
+  );
+
   testWidgets('a list asked for before an item was found gone does not bring '
       'it back', (tester) async {
     final app = await start(tester);

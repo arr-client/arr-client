@@ -52,6 +52,15 @@ class FakeLibrary implements LibraryProvider {
   @override
   ServiceResult<Cached<List<LibraryItem>>?> cachedList() async => Ok(cached);
 
+  /// What the cache holds of an item: what the server has, as of now.
+  @override
+  ServiceResult<Cached<LibraryItem>?> cachedItem(ItemRef ref) async => Ok(
+    [
+      for (final item in items)
+        if (item.ref == ref) Cached(item, fetchedAt: DateTime.now()),
+    ].firstOrNull,
+  );
+
   @override
   ServiceResult<List<ServerOption>> options() async {
     final failure = optionsFailure;

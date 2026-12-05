@@ -503,6 +503,101 @@ void main() {
     });
   });
 
+  group('changes', () {
+    late List<ItemRef> seen;
+
+    setUp(() {
+      seen = [];
+      final subscription = cache.changes.listen(seen.add);
+      addTearDown(subscription.cancel);
+    });
+
+    const movie = ItemRef(
+      instanceId: 'home',
+      kind: MediaKind.movie,
+      remoteId: 1,
+    );
+
+    test('announce an item that is new or differs, in order', () async {
+      await cache.put(_entry(1));
+      await cache.put(_entry(2));
+      await cache.put(_entry(1, sortTitle: 'other'));
+      await pumpEventQueue();
+
+      expect(seen.map((ref) => ref.remoteId), [1, 2, 1]);
+      expect(seen.first, movie);
+    });
+
+    test('are not announced for what is cached already', () async {
+      await cache.put(_entry(1));
+      await pumpEventQueue();
+      seen.clear();
+
+      await cache.put(_entry(1, fetchedAt: _second));
+      await pumpEventQueue();
+
+      expect(seen, isEmpty);
+    });
+
+    test('are not announced for a full fetch', () async {
+      await cache.replace(MediaKind.movie, [_entry(1), _entry(2)]);
+      await pumpEventQueue();
+
+      expect(seen, isEmpty);
+    });
+
+    test('are not announced for 1500 puts of unchanged data', () async {
+      for (var id = 1; id <= 1500; id++) {
+        await cache.put(_entry(id));
+      }
+      await pumpEventQueue();
+      seen.clear();
+
+      for (var id = 1; id <= 1500; id++) {
+        await cache.put(_entry(id, fetchedAt: _second));
+      }
+      await pumpEventQueue();
+
+      expect(seen, isEmpty);
+    });
+
+    test('are one event for each of 1500 changed puts', () async {
+      await cache.replace(MediaKind.movie, [
+        for (var id = 1; id <= 1500; id++) _entry(id),
+      ]);
+
+      for (var id = 1; id <= 1500; id++) {
+        await cache.put(_entry(id, sortTitle: 'changed $id'));
+      }
+      await pumpEventQueue();
+
+      expect(seen, hasLength(1500));
+    });
+
+    test('of one instance are not heard by another', () async {
+      final other = <ItemRef>[];
+      final subscription = repository.scope('other').changes.listen(other.add);
+      addTearDown(subscription.cancel);
+
+      await cache.put(_entry(1));
+      await pumpEventQueue();
+
+      expect(other, isEmpty);
+    });
+
+    test('are not heard after the listener has cancelled', () async {
+      final late = <ItemRef>[];
+      final subscription = cache.changes.listen(late.add);
+      await subscription.cancel();
+
+      await cache.put(_entry(1));
+      await pumpEventQueue();
+
+      expect(late, isEmpty);
+      expect(seen, hasLength(1));
+    });
+  });
+
   group('options', () {
     const profile = ServerOption(
       kind: ServerOptionKind.qualityProfile,

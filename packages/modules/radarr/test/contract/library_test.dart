@@ -444,6 +444,18 @@ void main() {
   });
 
   group('cache', () {
+    test('announces an item that a read of it stored', () async {
+      final harness = Harness();
+      final changed = <ItemRef>[];
+      final subscription = harness.cache.changes.listen(changed.add);
+      addTearDown(subscription.cancel);
+
+      await succeed(harness.library.item(movieRef(1)));
+      await pumpEventQueue();
+
+      expect(changed, contains(movieRef(1)));
+    });
+
     test('has nothing before a fetch, and asks no server', () async {
       final harness = Harness();
 

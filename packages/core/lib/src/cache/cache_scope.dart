@@ -22,7 +22,8 @@ abstract interface class CacheScope {
     int? parentRemoteId,
   });
 
-  /// Adds or updates one entry.
+  /// Adds or updates one entry. A change to what is cached is announced on
+  /// [changes].
   Future<void> put(CacheEntry entry);
 
   /// For an item the server no longer has. It is announced on [removals],
@@ -32,6 +33,11 @@ abstract interface class CacheScope {
   /// The items of this instance given to [remove], once they have left the
   /// cache, so that what holds them in memory can drop them too.
   Stream<ItemRef> get removals;
+
+  /// The items of this instance that [put] added or changed, once the new
+  /// entry is stored, so that what shows them can show what they are now. A
+  /// [put] of what is cached already announces nothing, nor does [replace].
+  Stream<ItemRef> get changes;
 
   /// The server's options as last stored; null if never.
   Future<Cached<List<ServerOption>>?> readOptions();
