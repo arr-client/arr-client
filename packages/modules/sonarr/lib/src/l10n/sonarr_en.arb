@@ -168,9 +168,105 @@
   "@seasons": {
     "description": "Heading of the list of a series' seasons."
   },
-  "noSeasons": "No seasons",
+  "noSeasons": "No episode information is available",
   "@noSeasons": {
-    "description": "Shown for a series without seasons."
+    "description": "Warning shown for a series for which the server has no seasons."
+  },
+  "expandAllSeasons": "Expand all",
+  "@expandAllSeasons": {
+    "description": "Button that opens every season of the series page."
+  },
+  "collapseAllSeasons": "Collapse all",
+  "@collapseAllSeasons": {
+    "description": "Button that closes every season of the series page."
+  },
+  "seasonActions": "Actions for {season}",
+  "@seasonActions": {
+    "description": "Tooltip of the menu button of a season.",
+    "placeholders": {
+      "season": {
+        "type": "String"
+      }
+    }
+  },
+  "seasonSearch": "Search season",
+  "@seasonSearch": {
+    "description": "Menu entry: have the server search for the monitored episodes of a season."
+  },
+  "seasonEpisodes": "Episodes",
+  "@seasonEpisodes": {
+    "description": "Button that opens the episodes of a season."
+  },
+  "seasonHistory": "Season history",
+  "@seasonHistory": {
+    "description": "Menu entry that shows what happened to the episodes of a season."
+  },
+  "seasonHistoryTitle": "History of {season}",
+  "@seasonHistoryTitle": {
+    "description": "Heading of the sheet that lists the history of a season.",
+    "placeholders": {
+      "season": {
+        "type": "String"
+      }
+    }
+  },
+  "searchSeasonTitle": "Search {season}?",
+  "@searchSeasonTitle": {
+    "description": "Title of the question before the server searches for a season.",
+    "placeholders": {
+      "season": {
+        "type": "String"
+      }
+    }
+  },
+  "searchSeasonConsequence": "{count, plural, one{The server searches its indexers for the 1 monitored episode of this season, and may grab a season pack.} other{The server searches its indexers for the {count} monitored episodes of this season, and may grab a season pack.}}",
+  "@searchSeasonConsequence": {
+    "description": "What a season search covers.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "searchSeasonConfirm": "Search",
+  "@searchSeasonConfirm": {
+    "description": "Button that confirms a season search."
+  },
+  "seasonMonitorNeedsSeries": "The series is not monitored. Monitor the series to change its seasons.",
+  "@seasonMonitorNeedsSeries": {
+    "description": "Why the monitor switch of a season cannot be changed."
+  },
+  "seasonInfoTotal": "Total episodes",
+  "@seasonInfoTotal": {
+    "description": "Label of the number of episodes of a season."
+  },
+  "seasonInfoMonitored": "Monitored episodes",
+  "@seasonInfoMonitored": {
+    "description": "Label of the number of monitored episodes of a season."
+  },
+  "seasonInfoFiles": "Episode files",
+  "@seasonInfoFiles": {
+    "description": "Label of the number of episode files of a season."
+  },
+  "seasonInfoSize": "Size on disk",
+  "@seasonInfoSize": {
+    "description": "Label of the space a season takes on the server."
+  },
+  "seasonHeaderLabel": "{season}, {progress}, {state}",
+  "@seasonHeaderLabel": {
+    "description": "Spoken label of the header of a season.",
+    "placeholders": {
+      "season": {
+        "type": "String"
+      },
+      "progress": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
   },
   "noEpisodes": "No episodes in this season",
   "@noEpisodes": {

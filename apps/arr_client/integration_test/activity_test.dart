@@ -994,8 +994,8 @@ void main() {
     expect(lastRead(boxes.server, 'history/series').query['seriesId'], ['1']);
     await app.back();
 
-    await app.show(find.text('Season 1'));
-    await app.tap(find.text('Season 1'));
+    await app.show(app.button('Episodes'));
+    await app.tap(app.button('Episodes'));
     await app.tap(find.text('1. First Light'));
     await app.waitFor(find.text('First Light'));
     await app.show(app.button(series.showAllHistory));

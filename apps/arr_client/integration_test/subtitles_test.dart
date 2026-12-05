@@ -334,8 +334,8 @@ void main() {
     );
     await app.back();
 
-    await app.scrollTo(find.text('Season 1'));
-    await app.tap(find.text('Season 1'));
+    await app.scrollTo(app.button('Episodes'));
+    await app.tap(app.button('Episodes'));
     await app.tap(find.text('3. ${FakeBazarr.episodeTitle}'));
     await app.scrollTo(heading);
     final german = words.languageHi('de');

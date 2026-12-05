@@ -124,7 +124,7 @@ void main() {
     ]) {
       await app.reveal(find.textContaining(fact).first);
     }
-    await app.tap(find.text('Season 1'));
+    await app.tap(app.button('Episodes'));
     await app.waitFor(find.text('1. First Light'));
     expect(find.text('2. Second Light'), findsOneWidget);
     expect(find.text('Friday, January 1, 2010'), findsOneWidget);
@@ -247,8 +247,8 @@ void main() {
     await app.back();
     await app.openTab(strings.tabSeries);
     await app.tap(app.tile('Harbor Lights'));
-    await app.reveal(find.text('Season 1'));
-    await app.tap(find.text('Season 1'));
+    await app.reveal(app.button('Episodes'));
+    await app.tap(app.button('Episodes'));
     await app.waitFor(find.text('1. First Light'));
     await app.back();
     await app.back();
@@ -293,11 +293,13 @@ void main() {
     await app.tap(app.tile('Harbor Lights'));
     await app.waitFor(unreachable);
     expect(
-      app.tester.widget<SwitchListTile>(find.byType(SwitchListTile)).onChanged,
+      app.tester
+          .widget<SwitchListTile>(find.byType(SwitchListTile).first)
+          .onChanged,
       isNull,
     );
-    await app.reveal(find.text('Season 1'));
-    await app.tap(find.text('Season 1'));
+    await app.reveal(app.button('Episodes'));
+    await app.tap(app.button('Episodes'));
     await app.waitFor(find.text('1. First Light'));
     expect(age, findsOneWidget);
     await app.back();
@@ -449,8 +451,8 @@ void main() {
     final title = record['title']! as String;
     await app.filterText('(fake 00010)');
     await app.tap(app.tile(title));
-    await app.reveal(find.text('Season 20'));
-    await app.tap(find.text('Season 20'));
+    await app.reveal(app.button('Episodes'));
+    await app.tap(app.button('Episodes'));
     await app.waitFor(find.textContaining('(Fake episode 1)'));
     stalls.report('1,000 series: loading, scrolling and opening');
     expect(stalls.longest, lessThan(freezeLimit));
