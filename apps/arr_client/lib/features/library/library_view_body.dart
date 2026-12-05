@@ -11,10 +11,13 @@ import '../../app/navigation/locations.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import 'library_controller.dart';
+import 'library_display_data.dart';
+import 'library_display_sheet.dart';
 import 'library_entry.dart';
 import 'library_facts.dart';
 import 'library_filter_sheet.dart';
 import 'library_notices.dart';
+import 'library_overview_tile.dart';
 import 'library_query.dart';
 import 'library_quick_filters.dart';
 import 'library_state.dart';
@@ -24,7 +27,11 @@ import 'manage/search_progress.dart';
 import 'manage/selection_actions.dart';
 import 'manage/selection_bar.dart';
 
-const _posterWidth = 104.0;
+double _gridPosterWidth(PosterSize size) => switch (size) {
+  PosterSize.small => 80,
+  PosterSize.medium => 104,
+  PosterSize.large => 136,
+};
 
 const _gridSpacing = 8.0;
 
@@ -89,6 +96,8 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     super.dispose();
   }
 
+  bool get _series => widget.kind == MediaKind.series;
+
   LibraryController get _controller =>
       ref.read(libraryProvider(widget.kind).notifier);
 
@@ -145,6 +154,14 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
             onFilters: () =>
                 unawaited(showLibraryFilters(context, widget.kind)),
             onLayout: _controller.setLayout,
+            layouts: _series
+                ? LibraryLayout.values
+                : const [LibraryLayout.grid, LibraryLayout.list],
+            onDisplay: _series
+                ? () => unawaited(
+                    showLibraryDisplay(context, widget.kind, view.layout),
+                  )
+                : null,
             onSelect: state.visible.isEmpty ? null : () => _select({}),
           ),
         if (selected == null && state.ordering != null)
@@ -383,6 +400,38 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     };
 
     final view = state.view!;
+    final layout = _series || view.layout != LibraryLayout.overview
+        ? view.layout
+        : LibraryLayout.grid;
+    final display = _series
+        ? ref.watch(libraryDisplayProvider(widget.kind)).of(layout)
+        : const LibraryDisplay(shown: {LibraryDetail.title});
+    final detailNames = {
+      for (final source in state.shown) source.id: namesOf(source.options),
+    };
+    LibraryNames namesFor(LibraryEntry entry) =>
+        detailNames[entry.instanceId] ?? const LibraryNames();
+    VoidCallback? search(LibraryEntry entry) {
+      if (!_series || !display.shows(LibraryDetail.searchAction)) return null;
+      final source = state.source(entry.instanceId);
+      final commands = source?.active.capability(CapabilityKind.command);
+      if (source == null ||
+          commands == null ||
+          source.fetchedAt != null ||
+          source.failure != null ||
+          !commands.supports(
+            CommandAction.search,
+            MediaTarget(entry.item.ref),
+          )) {
+        return null;
+      }
+      return () => unawaited(
+        searchSelection(context, ref, source.active, [
+          entry.item,
+        ], onStarted: () {}),
+      );
+    }
+
     final field = LibrarySortField.of(view.sort.field);
     final options = {
       for (final source in state.shown) source.id: namesOf(source.options),
@@ -395,12 +444,35 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
         factText(context, field, factFor(entry), spoken: true);
     final showsFact =
         field != LibrarySortField.title && field != LibrarySortField.year;
-    if (view.layout == LibraryLayout.list) {
+    if (layout == LibraryLayout.overview) {
+      return SliverList.builder(
+        itemCount: entries.length,
+        itemBuilder: (context, index) {
+          final entry = entries[index];
+          return LibraryOverviewTile(
+            key: keyOf(entry),
+            entry: entry,
+            artwork: artwork[entry.instanceId]!,
+            display: display,
+            names: namesFor(entry),
+            news: newsOf(entry),
+            instanceName: showsInstance ? names[entry.instanceId] : null,
+            onTap: tap(entry),
+            onLongPress: longPress(entry),
+            onSearch: search(entry),
+            selected: marked(entry),
+            current: open(entry),
+          );
+        },
+      );
+    }
+    if (layout == LibraryLayout.list) {
       return SliverFixedExtentList.builder(
         itemExtent: LibraryListTile.height(
           context,
           showsNews: widget.kind == MediaKind.series,
           showsFact: showsFact && state.ordering != null,
+          display: display,
         ),
         itemCount: entries.length,
         itemBuilder: (context, index) {
@@ -412,6 +484,9 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
             news: newsOf(entry),
             fact: fact(entry),
             factLabel: factLabel(entry),
+            display: display,
+            names: namesFor(entry),
+            onSearch: search(entry),
             instanceName: showsInstance ? names[entry.instanceId] : null,
             onTap: tap(entry),
             onLongPress: longPress(entry),
@@ -431,7 +506,8 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
         );
         final columns = math.max(
           2,
-          (available + _gridSpacing) ~/ (_posterWidth * scale + _gridSpacing),
+          (available + _gridSpacing) ~/
+              (_gridPosterWidth(display.posterSize) * scale + _gridSpacing),
         );
         final width = (available - (columns - 1) * _gridSpacing) / columns;
         return SliverPadding(
@@ -446,6 +522,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                 width,
                 showsInstance: showsInstance,
                 showsFact: showsFact,
+                display: display,
               ),
             ),
             itemCount: entries.length,
@@ -460,6 +537,9 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                 fact: fact(entry),
                 factLabel: factLabel(entry),
                 showsFact: showsFact,
+                display: display,
+                names: namesFor(entry),
+                onSearch: search(entry),
                 instanceName: showsInstance ? names[entry.instanceId] : null,
                 onTap: tap(entry),
                 onLongPress: longPress(entry),

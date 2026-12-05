@@ -7,6 +7,7 @@ import '../../features/activity/history/item_history.dart';
 import '../../features/activity/manual_import/manual_import_screen.dart';
 import '../../features/activity/queue/queue_details_screen.dart';
 import '../../features/calendar/calendar_screen.dart';
+import '../../features/discover/discover_page.dart';
 import '../../features/home/service_page.dart';
 import '../../features/library/manage/manage_pages.dart';
 import '../../features/library/releases/releases_screen.dart';
@@ -79,6 +80,15 @@ GoRouter createRouter(ModuleRegistry modules) {
                   final id = state.pathParameters['instanceId'] ?? '';
                   return ServicePage(key: ValueKey(id), instanceId: id);
                 },
+                routes: [
+                  GoRoute(
+                    path: serviceDiscoverPath,
+                    builder: (context, state) {
+                      final id = state.pathParameters['instanceId'] ?? '';
+                      return DiscoverPage(key: ValueKey(id), instanceId: id);
+                    },
+                  ),
+                ],
               ),
             ],
           ),
@@ -151,7 +161,8 @@ GoRouter createRouter(ModuleRegistry modules) {
       ),
       GoRoute(
         path: searchLocation,
-        builder: (context, state) => const SearchScreen(),
+        builder: (context, state) =>
+            SearchScreen(initialTerm: state.uri.queryParameters['term']),
       ),
       GoRoute(
         path: addLocation,

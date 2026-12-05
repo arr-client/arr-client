@@ -93,6 +93,65 @@ void main() {
     });
   });
 
+  group('related', () {
+    const show = DiscoveryRef(
+      mediaType: DiscoveryMediaType.series,
+      tmdbId: 1100,
+    );
+
+    test('lists the recommendations of a series', () async {
+      final http = FakeSeerr()
+        ..set('GET api/v1/tv/1100/recommendations', ok(fixture('discover_tv')));
+
+      final page = valueOf(await discovery(http).related(show));
+
+      expect(http.reads('tv/1100/recommendations').single.query, {
+        'page': ['1'],
+      });
+      final wire = _titles('discover_tv');
+      expect(page.items, hasLength(wire.length));
+      for (final (index, found) in page.items.indexed) {
+        _expectMatches(found, wire[index]);
+      }
+      expect(http.writes, isEmpty);
+    });
+
+    test('reads a result that names no media type as a series', () async {
+      final bare = [
+        for (final result in results('discover_tv'))
+          {...result}..remove('mediaType'),
+      ];
+      final http = FakeSeerr()
+        ..set(
+          'GET api/v1/tv/1100/recommendations',
+          json({...recorded('discover_tv'), 'results': bare}),
+        );
+
+      final page = valueOf(await discovery(http).related(show, page: 2));
+
+      expect(http.reads('tv/1100/recommendations').single.query, {
+        'page': ['2'],
+      });
+      expect(page.items, hasLength(bare.length));
+      expect(
+        page.items.every(
+          (found) => found.mediaType == DiscoveryMediaType.series,
+        ),
+        isTrue,
+      );
+    });
+
+    test('reports a failure', () async {
+      final http = FakeSeerr()
+        ..set(
+          'GET api/v1/tv/1100/recommendations',
+          answered(404, '{"status":404,"message":"Not found"}'),
+        );
+
+      expect(failureOf(await discovery(http).related(show)), isA<NotFound>());
+    });
+  });
+
   group('search', () {
     test('keeps movies and series only', () async {
       final http = FakeSeerr()

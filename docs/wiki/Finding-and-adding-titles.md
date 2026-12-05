@@ -25,6 +25,17 @@ filters do: All, Monitored, Unmonitored, Continuing, Ended and Missing (series w
 have no file). One chip is on at a time; the filter sheet stays for state, profile and tags. Movies,
 music and books keep the four sorts above.
 
+The Series tab has a **Layout** button with three views: **Grid** (posters, the default), **List**
+and **Overview**. Overview shows each series as a card: the poster beside the title, its state (a
+word, an icon and a colour), a three-line plot and the facts you choose. The same menu opens
+**Display options** for the view you are in: poster size (small, medium, large; not for the list),
+and switches for the title (grid), monitored, network, quality profile, previous airing, date added,
+season count, path, size on disk, tags, a search button and a detailed progress bar (episode files
+over episodes, with the numbers beside it). Each view keeps its own choices, for each profile, and
+**Use the defaults** puts them back. A fact a series has no value for (no network, no tags) is left
+out of its card. The search button asks first, as a search of a selection does, and then follows the
+search to its end. Movies, music and books keep the grid and the list.
+
 To change several titles of one service together, start a selection and use **Edit** (monitoring,
 quality profile, tags) or **Search**. Both show what will change before they send anything.
 

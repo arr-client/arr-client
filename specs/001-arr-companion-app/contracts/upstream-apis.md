@@ -69,8 +69,9 @@ Tags are assigned from existing ones only; tags are never created.
 | **W** Add | `POST series` | `POST movie` | `POST artist`, `POST album` | `POST author`, `POST book` |
 | **W** Edit, delete | `PUT/DELETE series/{id}`, `series/editor` | `PUT/DELETE movie/{id}`, `movie/editor` | `PUT/DELETE artist/{id}`, `artist/editor`, `PUT/DELETE album/{id}` | `PUT/DELETE author/{id}`, `author/editor`, `PUT/DELETE book/{id}`, `book/editor` |
 | **W** Monitor | `PUT episode/monitor` (seasons via `series/{id}`) | via `movie/{id}` | `PUT album/monitor` | `PUT book/monitor` |
+| **W** File edit | `PUT episodefile/bulk` (a list of `{id, quality, languages, releaseGroup}`, only the fields that change; never `path`, `relativePath` or `sceneName`) | none | none | none |
 | **W** Monitoring option | `POST seasonpass` | none (toggle only) | `POST albumstudio` | `POST bookshelf` |
-| **W** File delete | `DELETE episodefile/{id}` | `DELETE moviefile/{id}` | `DELETE trackfile/{id}` | `DELETE bookfile/{id}` |
+| **W** File delete | `DELETE episodefile/{id}`, `DELETE episodefile/bulk` (body `{episodeFileIds}`) | `DELETE moviefile/{id}` | `DELETE trackfile/{id}` | `DELETE bookfile/{id}` |
 
 ## Prowlarr (`/api/v1`)
 

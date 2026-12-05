@@ -866,6 +866,247 @@
   "@closeSheet": {
     "description": "Button that closes a sheet or dialog."
   },
+  "manageFiles": "Manage episode files",
+  "@manageFiles": {
+    "description": "Menu entry and button that open the list of a series' episode files."
+  },
+  "filesTitle": "Episode files",
+  "@filesTitle": {
+    "description": "Title of the list of episode files of a series."
+  },
+  "noFiles": "No episode files",
+  "@noFiles": {
+    "description": "Shown when a series or season has no episode file."
+  },
+  "filesSelected": "{count, plural, =0{No file selected} one{1 file selected} other{{count} files selected}}",
+  "@filesSelected": {
+    "description": "How many files of the list are ticked.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectAllFiles": "Select all",
+  "@selectAllFiles": {
+    "description": "Button that ticks every file of the list."
+  },
+  "selectFile": "Select {file}",
+  "@selectFile": {
+    "description": "Spoken name of the box that ticks one file of the list.",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "clearSelection": "Clear selection",
+  "@clearSelection": {
+    "description": "Button that unticks every file of the list."
+  },
+  "episodes": "Episodes",
+  "@episodes": {
+    "description": "Name of a fact about a file: the episodes it holds."
+  },
+  "releaseGroup": "Release group",
+  "@releaseGroup": {
+    "description": "Name of a fact about a file: the group that released it."
+  },
+  "cutoffMet": "Cutoff met",
+  "@cutoffMet": {
+    "description": "A file is at least as good as the quality the profile wants, so no upgrade is looked for."
+  },
+  "cutoffNotMet": "Cutoff not met",
+  "@cutoffNotMet": {
+    "description": "A file is below the quality the profile wants, so an upgrade is looked for."
+  },
+  "fileFailed": "Last action failed",
+  "@fileFailed": {
+    "description": "Marks a file the last change or deletion did not go through for."
+  },
+  "failedFilesTitle": "{count, plural, one{The last action did not go through for this file} other{The last action did not go through for these {count} files}}",
+  "@failedFilesTitle": {
+    "description": "Heading of the files an action failed for; they stay in the list and are marked.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fileDetails": "File details",
+  "@fileDetails": {
+    "description": "Button that opens the facts of one file."
+  },
+  "fileDetailsOf": "Details of {file}",
+  "@fileDetailsOf": {
+    "description": "Spoken name of the button that opens the facts of one file.",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "customFormats": "Custom formats",
+  "@customFormats": {
+    "description": "Name of a fact about a file."
+  },
+  "customFormatScore": "Custom format score",
+  "@customFormatScore": {
+    "description": "Name of a fact about a file."
+  },
+  "subtitles": "Subtitles",
+  "@subtitles": {
+    "description": "Name of a fact about a file: subtitle languages inside it."
+  },
+  "dateAdded": "Added",
+  "@dateAdded": {
+    "description": "Name of a fact about a file: when the server imported it."
+  },
+  "sceneName": "Scene name",
+  "@sceneName": {
+    "description": "Name of a fact about a file."
+  },
+  "runTime": "Run time",
+  "@runTime": {
+    "description": "Name of a fact about a file."
+  },
+  "pathReadOnly": "Path (cannot be changed here)",
+  "@pathReadOnly": {
+    "description": "Name of the fact that says where a file is stored on the server."
+  },
+  "changeFiles": "Change quality, language or release group",
+  "@changeFiles": {
+    "description": "Button that opens the form for changing the selected files."
+  },
+  "changeFilesTitle": "{count, plural, one{Change 1 file} other{Change {count} files}}",
+  "@changeFilesTitle": {
+    "description": "Title of the form for changing the selected files.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "keepQuality": "Keep current quality",
+  "@keepQuality": {
+    "description": "Choice of the quality field that leaves the quality of every file as it is."
+  },
+  "changeLanguages": "Change languages",
+  "@changeLanguages": {
+    "description": "Switch that lets the form replace the languages of the files."
+  },
+  "noLanguageChosen": "Choose at least one language",
+  "@noLanguageChosen": {
+    "description": "Shown while languages are to be changed and none is chosen."
+  },
+  "releaseGroupHint": "Leave empty to keep the current release group",
+  "@releaseGroupHint": {
+    "description": "Hint of the release group field."
+  },
+  "reviewChanges": "Review changes",
+  "@reviewChanges": {
+    "description": "Button that asks to confirm the changes of the form."
+  },
+  "changesNotLoaded": "The qualities and languages could not be loaded.",
+  "@changesNotLoaded": {
+    "description": "Shown in the form for changing files when the server's lists of qualities and languages cannot be read."
+  },
+  "changeFilesConfirmTitle": "Change these files?",
+  "@changeFilesConfirmTitle": {
+    "description": "Title of the dialog that confirms changing files."
+  },
+  "changeFilesConfirm": "Change files",
+  "@changeFilesConfirm": {
+    "description": "Confirm button of the dialog that confirms changing files."
+  },
+  "changeFilesConsequence": "{count, plural, one{The server sets the {changes} of 1 file.} other{The server sets the {changes} of {count} files.}} Only what the server records about the files changes: the files on disk are not touched, and the cutoff is judged again with the new quality.",
+  "@changeFilesConsequence": {
+    "description": "What changing files does; changes lists what is set.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "changes": {
+        "type": "String"
+      }
+    }
+  },
+  "changeQualityTo": "quality to {quality}",
+  "@changeQualityTo": {
+    "description": "Part of the list of changes in the confirmation.",
+    "placeholders": {
+      "quality": {
+        "type": "String"
+      }
+    }
+  },
+  "changeLanguagesTo": "languages to {languages}",
+  "@changeLanguagesTo": {
+    "description": "Part of the list of changes in the confirmation.",
+    "placeholders": {
+      "languages": {
+        "type": "String"
+      }
+    }
+  },
+  "changeReleaseGroupTo": "release group to {group}",
+  "@changeReleaseGroupTo": {
+    "description": "Part of the list of changes in the confirmation.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "filesChanged": "{count, plural, one{1 file was changed} other{{count} files were changed}}",
+  "@filesChanged": {
+    "description": "The server accepted a change of files.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteSelectedFiles": "Delete selected files",
+  "@deleteSelectedFiles": {
+    "description": "Button that deletes the selected files from the server, and the confirm button of its dialog."
+  },
+  "deleteFilesTitle": "{count, plural, one{Delete 1 file?} other{Delete {count} files?}}",
+  "@deleteFilesTitle": {
+    "description": "Title of the dialog that confirms deleting several episode files.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteFilesConsequence": "{count, plural, one{The server deletes this file from its disk.} other{The server deletes these {count} files from its disk.}} The episodes stay in the library, and if they are monitored the server may download them again. If a file holds other episodes too, they lose it as well. This cannot be undone.",
+  "@deleteFilesConsequence": {
+    "description": "What deleting several files does.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreFiles": "and {count} more",
+  "@moreFiles": {
+    "description": "Ends the list of file names in a dialog when not all are named.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesDeleted": "{count, plural, one{1 file was deleted} other{{count} files were deleted}}",
+  "@filesDeleted": {
+    "description": "The server accepted the deletion of files.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "rowStatusDownloading": "Downloading",
   "@rowStatusDownloading": {
     "description": "Status of an episode that is in the download queue and has no progress yet."

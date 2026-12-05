@@ -341,6 +341,54 @@ void main() {
     expect(list.permits(grab(<String, Object?>{})), isFalse);
   });
 
+  test('a list of JSON objects holds at least one and each obeys the rule', () {
+    final list = AllowList([
+      AllowedRequest.write(
+        HttpMethod.put,
+        'api/v3/episodefile/bulk',
+        body: const BodyRule.jsonObjects({
+          'id': ParamRule.nonEmpty(),
+          'releaseGroup': ParamRule.any(),
+        }, closed: true),
+      ),
+    ]);
+    ServiceRequest bulk(Object? body) => ServiceRequest(
+      HttpMethod.put,
+      'api/v3/episodefile/bulk',
+      body: JsonBody(body),
+    );
+
+    expect(
+      list.permits(
+        bulk([
+          {'id': 1, 'releaseGroup': 'A'},
+          {'id': 2},
+        ]),
+      ),
+      isTrue,
+    );
+    expect(list.permits(bulk(<Object?>[])), isFalse);
+    expect(list.permits(bulk({'id': 1})), isFalse);
+    expect(
+      list.permits(
+        bulk([
+          {'id': 1},
+          {'id': 2, 'path': '/x'},
+        ]),
+      ),
+      isFalse,
+    );
+    expect(
+      list.permits(
+        bulk([
+          {'id': 1},
+          'text',
+        ]),
+      ),
+      isFalse,
+    );
+  });
+
   group('a value that must not be empty', () {
     final list = AllowList([
       AllowedRequest.read(

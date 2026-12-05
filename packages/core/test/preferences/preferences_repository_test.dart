@@ -663,6 +663,102 @@ void main() {
     });
   });
 
+  group('library display options', () {
+    openInMemory();
+
+    const large = LibraryDisplay(
+      posterSize: PosterSize.large,
+      shown: {LibraryDetail.network, LibraryDetail.progress},
+    );
+
+    test('are the defaults of each layout until changed', () async {
+      await addProfile('home');
+
+      final displays = await repository.libraryDisplays(
+        'home',
+        MediaKind.series,
+      );
+
+      expect(displays, const LibraryDisplays());
+      for (final layout in LibraryLayout.values) {
+        expect(displays.of(layout), LibraryDisplay.defaultsFor(layout));
+      }
+    });
+
+    test('are kept for each profile, layout and library', () async {
+      await addProfile('home');
+      await addProfile('work');
+
+      await repository.saveLibraryDisplays(
+        'home',
+        MediaKind.series,
+        const LibraryDisplays().replacing(LibraryLayout.overview, large),
+      );
+
+      final home = await repository.libraryDisplays('home', MediaKind.series);
+      expect(home.of(LibraryLayout.overview), large);
+      expect(
+        home.of(LibraryLayout.grid),
+        LibraryDisplay.defaultsFor(LibraryLayout.grid),
+      );
+      expect(
+        await repository.libraryDisplays('work', MediaKind.series),
+        const LibraryDisplays(),
+      );
+      expect(
+        await repository.libraryDisplays('home', MediaKind.movie),
+        const LibraryDisplays(),
+      );
+    });
+
+    test('are not a view of any library and keep the view', () async {
+      await addProfile('home');
+      await repository.saveView(
+        'home',
+        MediaKind.series,
+        const LibraryView(layout: LibraryLayout.overview),
+      );
+      await repository.saveLibraryDisplays(
+        'home',
+        MediaKind.series,
+        const LibraryDisplays().replacing(LibraryLayout.grid, large),
+      );
+
+      expect(
+        (await repository.view('home', MediaKind.series)).layout,
+        LibraryLayout.overview,
+      );
+      expect(await repository.wantedQuery('home'), const WantedQuery());
+    });
+
+    test('are copied with the views and survive a removed instance', () async {
+      await addProfile('home');
+      await addProfile('copy');
+      await repository.saveLibraryDisplays(
+        'home',
+        MediaKind.series,
+        const LibraryDisplays().replacing(LibraryLayout.list, large),
+      );
+
+      await repository.removeInstanceFromViews('shows');
+      await repository.copyViews(
+        fromProfileId: 'home',
+        toProfileId: 'copy',
+        instanceIds: const {'shows': 'shows-2'},
+      );
+
+      for (final profile in ['home', 'copy']) {
+        expect(
+          (await repository.libraryDisplays(
+            profile,
+            MediaKind.series,
+          )).of(LibraryLayout.list),
+          large,
+        );
+      }
+    });
+  });
+
   group('release order', () {
     openInMemory();
 

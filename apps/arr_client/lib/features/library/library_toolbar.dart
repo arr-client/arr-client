@@ -18,6 +18,8 @@ class LibraryToolbar extends StatelessWidget {
     required this.onSort,
     required this.onFilters,
     required this.onLayout,
+    this.layouts = const [LibraryLayout.grid, LibraryLayout.list],
+    this.onDisplay,
     this.onSelect,
     super.key,
   });
@@ -34,6 +36,10 @@ class LibraryToolbar extends StatelessWidget {
   final ValueChanged<LibrarySort> onSort;
   final VoidCallback onFilters;
   final ValueChanged<LibraryLayout> onLayout;
+
+  final List<LibraryLayout> layouts;
+
+  final VoidCallback? onDisplay;
 
   final VoidCallback? onSelect;
 
@@ -105,21 +111,92 @@ class LibraryToolbar extends StatelessWidget {
                     child: const Icon(Icons.filter_list),
                   ),
                 ),
-                IconButton(
-                  tooltip: grid
-                      ? strings.libraryShowList
-                      : strings.libraryShowGrid,
-                  onPressed: () =>
-                      onLayout(grid ? LibraryLayout.list : LibraryLayout.grid),
-                  icon: Icon(
-                    grid ? Icons.view_list_outlined : Icons.grid_view_outlined,
+                if (layouts.length > 2)
+                  _LayoutButton(
+                    layout: view.layout,
+                    layouts: layouts,
+                    onLayout: onLayout,
+                    onDisplay: onDisplay,
+                  )
+                else
+                  IconButton(
+                    tooltip: grid
+                        ? strings.libraryShowList
+                        : strings.libraryShowGrid,
+                    onPressed: () => onLayout(
+                      grid ? LibraryLayout.list : LibraryLayout.grid,
+                    ),
+                    icon: Icon(
+                      grid
+                          ? Icons.view_list_outlined
+                          : Icons.grid_view_outlined,
+                    ),
                   ),
-                ),
               ],
             ],
           ),
         );
       },
+    );
+  }
+}
+
+extension LibraryLayoutLook on LibraryLayout {
+  String label(AppLocalizations strings) => switch (this) {
+    LibraryLayout.grid => strings.libraryLayoutGrid,
+    LibraryLayout.list => strings.libraryLayoutList,
+    LibraryLayout.overview => strings.libraryLayoutOverview,
+  };
+
+  IconData get icon => switch (this) {
+    LibraryLayout.grid => Icons.grid_view_outlined,
+    LibraryLayout.list => Icons.view_list_outlined,
+    LibraryLayout.overview => Icons.view_agenda_outlined,
+  };
+}
+
+class _LayoutButton extends StatelessWidget {
+  const _LayoutButton({
+    required this.layout,
+    required this.layouts,
+    required this.onLayout,
+    required this.onDisplay,
+  });
+
+  final LibraryLayout layout;
+  final List<LibraryLayout> layouts;
+  final ValueChanged<LibraryLayout> onLayout;
+  final VoidCallback? onDisplay;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    return PopupMenuButton<Object>(
+      tooltip: strings.libraryLayout,
+      icon: Icon(layout.icon),
+      onSelected: (value) {
+        switch (value) {
+          case final LibraryLayout choice:
+            onLayout(choice);
+          case _Action.display:
+            onDisplay?.call();
+        }
+      },
+      itemBuilder: (context) => [
+        for (final choice in layouts)
+          CheckedPopupMenuItem<Object>(
+            value: choice,
+            checked: choice == layout,
+            child: Text(choice.label(strings)),
+          ),
+        if (onDisplay != null) ...[
+          const PopupMenuDivider(),
+          PopupMenuItem<Object>(
+            value: _Action.display,
+            child: Text(strings.libraryDisplayOptions),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -175,7 +252,7 @@ List<PopupMenuEntry<T>> _sortEntries<T>(
   ];
 }
 
-enum _Action { select, filters, layout }
+enum _Action { select, filters, layout, display }
 
 class _MenuButton extends StatelessWidget {
   const _MenuButton({required this.toolbar});
@@ -198,6 +275,10 @@ class _MenuButton extends StatelessWidget {
             toolbar.onFilters();
           case _Action.layout:
             toolbar.onLayout(grid ? LibraryLayout.list : LibraryLayout.grid);
+          case _Action.display:
+            toolbar.onDisplay?.call();
+          case final LibraryLayout layout:
+            toolbar.onLayout(layout);
           case final LibrarySort sort:
             toolbar.onSort(sort);
         }
@@ -216,10 +297,25 @@ class _MenuButton extends StatelessWidget {
                 : strings.libraryFiltersOn(filters),
           ),
         ),
-        PopupMenuItem(
-          value: _Action.layout,
-          child: Text(grid ? strings.libraryShowList : strings.libraryShowGrid),
-        ),
+        if (toolbar.layouts.length > 2)
+          for (final choice in toolbar.layouts)
+            CheckedPopupMenuItem<Object>(
+              value: choice,
+              checked: choice == toolbar.view.layout,
+              child: Text(choice.label(strings)),
+            )
+        else
+          PopupMenuItem(
+            value: _Action.layout,
+            child: Text(
+              grid ? strings.libraryShowList : strings.libraryShowGrid,
+            ),
+          ),
+        if (toolbar.onDisplay != null)
+          PopupMenuItem(
+            value: _Action.display,
+            child: Text(strings.libraryDisplayOptions),
+          ),
         const PopupMenuDivider(),
         PopupMenuItem(enabled: false, child: Text(strings.librarySort)),
         ..._sortEntries<Object>(strings, toolbar.view.sort, toolbar.sortFields),

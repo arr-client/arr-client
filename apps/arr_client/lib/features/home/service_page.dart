@@ -92,6 +92,14 @@ class ServicePage extends ConsumerWidget {
           strings.servicePageSearchAdd,
           () => unawaited(context.push<void>(searchLocation)),
         ),
+      if (dashboard)
+        (
+          Icons.explore_outlined,
+          strings.discoverShows,
+          () => unawaited(
+            context.push<void>(serviceDiscoverLocation(instanceId)),
+          ),
+        ),
       if (offered.contains(CapabilityKind.discovery))
         (
           Icons.explore_outlined,

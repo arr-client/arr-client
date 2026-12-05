@@ -49,6 +49,22 @@ The title carries a marker where Sonarr knows one: **Series premiere**, **Season
 
 Each row has three buttons: a monitor switch, **Search** (automatic) and **Interactive search**. The monitor switch is off and says why while the series is not monitored. Tap the row for the episode.
 
+## Episode files
+
+**Manage episode files** (in the menu of a series, and under a season) lists every file of the
+series or of that season: its path inside the series folder, the episodes it holds, quality,
+languages, release group, size, and whether its quality meets the profile's cutoff ("Cutoff met" or
+"Cutoff not met", each with an icon and a word). Tick files, or use **Select all**. The info button
+of a file opens its facts: the full path (shown only), custom formats and score, video, audio,
+subtitles, when it was added and its scene name.
+
+With files ticked, **Change quality, language or release group** opens a form: leave a field alone
+to keep it. After you review it, one request sets the choices on every ticked file. Only what the
+server records about the files changes: the files on disk are not renamed, moved or touched.
+**Delete selected files** names the files and what follows (the episodes stay in the library and
+may be downloaded again) and asks you to confirm; it cannot be undone. If a request fails, the
+files stay in the list, marked "Last action failed", with the reason, and stay ticked.
+
 ## Statistics
 
 The **Statistics** button opens totals and charts for this Sonarr.

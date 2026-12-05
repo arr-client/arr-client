@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../l10n/generated/sonarr_localizations.dart';
+import '../sonarr_routes.dart';
 import 'detail_parts.dart';
 import 'episode_columns.dart';
 import 'episode_row.dart';
@@ -107,15 +109,31 @@ class SeasonScreen extends ConsumerWidget {
                       monitored: season?.monitored,
                       isStale: isStale,
                     ),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton.icon(
-                        icon: const Icon(Icons.tune),
-                        label: Text(strings.rowOptions),
-                        onPressed: () => unawaited(
-                          showEpisodeColumnsSheet(context, sources),
+                    Wrap(
+                      children: [
+                        TextButton.icon(
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(48, 48),
+                          ),
+                          icon: const Icon(Icons.tune),
+                          label: Text(strings.rowOptions),
+                          onPressed: () => unawaited(
+                            showEpisodeColumnsSheet(context, sources),
+                          ),
                         ),
-                      ),
+                        TextButton.icon(
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(48, 48),
+                          ),
+                          icon: const Icon(Icons.folder_open),
+                          label: Text(strings.manageFiles),
+                          onPressed: () => unawaited(
+                            context.push<void>(
+                              filesRoute(series, season: number).location,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

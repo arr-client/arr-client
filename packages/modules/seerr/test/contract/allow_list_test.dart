@@ -54,6 +54,13 @@ void main() {
       _get('movie/19'),
       _get('tv/1100'),
       _get('tv/1100/season/1'),
+      _get(
+        'tv/1100/recommendations',
+        query: {
+          'page': ['1'],
+        },
+      ),
+      _get('movie/19/recommendations'),
       _get('user/2/quota'),
       _get('request', query: _paging),
       _get('request/count'),

@@ -1,1 +1,1 @@
-enum LibraryLayout { grid, list }
+enum LibraryLayout { grid, list, overview }

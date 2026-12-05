@@ -17,6 +17,11 @@ const servicePagePath = 'service/:instanceId';
 String serviceLocation(String instanceId) =>
     '${destinationLocation(AppDestination.home)}service/${Uri.encodeComponent(instanceId)}';
 
+const serviceDiscoverPath = 'discover';
+
+String serviceDiscoverLocation(String instanceId) =>
+    '${serviceLocation(instanceId)}/$serviceDiscoverPath';
+
 String morePath(MoreEntry entry) => switch (entry) {
   MoreEntry.calendar => 'calendar',
   MoreEntry.wanted => 'wanted',
@@ -62,6 +67,9 @@ String calendarLocation(String tab) =>
     Uri(path: calendarPath, queryParameters: {'tab': tab}).toString();
 
 const searchLocation = '/search';
+
+String searchTermLocation(String term) =>
+    Uri(path: searchLocation, queryParameters: {'term': term}).toString();
 
 const addLocation = '/add';
 
