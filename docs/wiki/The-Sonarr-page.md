@@ -64,7 +64,7 @@ The title carries a marker where Sonarr knows one: **Series premiere**, **Season
 
 **Row details** (above the list) chooses what else each row shows: runtime, languages, audio and video codec, release group, custom formats with their score, file size and the path of the file. The choice is kept for the profile.
 
-Each row has three buttons: a monitor switch, **Search** (automatic) and **Interactive search**. The monitor switch is off and says why while the series is not monitored. Tap the row for the episode.
+Each row has three buttons: a monitor switch, **Search** (automatic) and **Interactive search**. The monitor switch is off and says why while the series is not monitored. Tap the row for the episode. You can also swipe a row of the list of a season: towards the end of the line (right, in a left to right language) searches for it and towards its start turns its monitoring on or off, each as its button does. The buttons stay. In the lists of wanted episodes, where a swipe changes the tab, there is no swipe: press and hold a row to select it, and use **Monitor selected**. In both lists a screen reader offers search and monitoring in its actions menu (monitoring asks first in the wanted lists).
 
 ### The episode page
 

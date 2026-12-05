@@ -248,6 +248,13 @@ class _WantedViewState extends ConsumerState<WantedView>
                         (instance: instance, items: [item]),
                       ], onRefresh: _reload),
                     ),
+              onMonitor: _changing || instance == null
+                  ? null
+                  : () => unawaited(
+                      _monitor([
+                        (instance: instance, items: [item]),
+                      ], !item.monitored),
+                    ),
             ),
           );
         }
