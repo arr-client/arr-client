@@ -26,6 +26,13 @@ DENY_BUTTONS = (":id/permission_deny_button", ":id/permission_deny_and_dont_ask_
 REQUEST = re.compile(r"HOST-ACTION (\d+) (\S+)(?: (.*\S))?\s*$")
 WAIT_SECONDS = 30
 STOP_SECONDS = 10
+# After flutter has installed the app, a test begins within seconds (3 to 5 s in CI). A run that has
+# printed no test progress this long after the install did not start the app, or never connected to
+# it: it is stopped, as a failure of the infrastructure, instead of waiting for the file's whole timeout
+# (several minutes, for a hang that a reset of the device ends).
+STARTUP_SECONDS = 90
+INSTALLED = re.compile(r"^Installing \S+\.apk")
+LAUNCHER = re.compile(r"launcher", re.IGNORECASE)
 BOOT_SECONDS = 120
 DOWN_SECONDS = 30
 # The longest a reset can take: the uninstall and the reboot, the waits for the old boot to end and
@@ -188,10 +195,29 @@ class Device:
         left, top, right, bottom = map(int, re.findall(r"-?\d+", node.get("bounds")))
         self.adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
 
+    def bring_app_to_front(self):
+        """Starts the app's launcher intent, which brings its task forward as the launcher does."""
+        self.adb("shell", "monkey", "-p", PACKAGE, "-c", "android.intent.category.LAUNCHER", "1", timeout=STOP_SECONDS)
+
     def back_to_the_app(self):
+        brought = False
+
         def returned():
-            if PACKAGE + "/" in self.top_activity():
+            nonlocal brought
+            top = self.top_activity()
+            if PACKAGE + "/" in top:
                 return True
+            # The home screen on top: the app's task is behind it (the system brings the home screen
+            # forward when the launcher restarts, which a busy emulator makes it do), and BACK does
+            # nothing more there. The app is running still; show it, as the user would by its icon.
+            if LAUNCHER.search(top):
+                if not brought:
+                    brought = True
+                    print(f"The home screen is on top, not the app: bringing the app forward ({top.strip()[:100]}).", flush=True)
+                    print("::warning::The way back from the system settings ended on the home screen; the app was brought forward.", flush=True)
+                self.bring_app_to_front()
+                self.sleep(1)
+                return False
             # A dialog of the system that says another app does not respond takes the BACK key, so
             # that it never reaches the settings: answer it first (nodes does). An unreadable screen
             # is no matter here, but the app's own hang is.
@@ -276,8 +302,21 @@ class Device:
         def shown():
             return next((node for node in self.nodes() if node.get("text") == text), None)
 
+        # The shade slides open, and the system moves the notifications about as it regroups them
+        # (the test has just taken the others away): a tap at where the notification was a moment
+        # ago lands on another one, or on a group that opens the app without its payload. Tap it only
+        # when two readings in a row put it in the same place.
+        last = None
+
+        def steady():
+            nonlocal last
+            node = shown()
+            bounds = node.get("bounds") if node is not None else None
+            before, last = last, bounds
+            return node if bounds is not None and bounds == before else None
+
         try:
-            self.tap(self.wait_for(f"a notification that shows {text!r}", shown))
+            self.tap(self.wait_for(f"a notification that shows {text!r}, in one place", steady))
         except HostError as error:
             seen = [node.get("text") for node in self.nodes() if node.get("text")]
             self.adb("shell", "cmd", "statusbar", "collapse")
@@ -354,7 +393,7 @@ def test_command(*args):
     return ["flutter", "test", "--reporter", "expanded", *(["-d", serial] if serial else []), *args]
 
 
-def classify(lines, failed_run, infra_action=None, timed_out=False):
+def classify(lines, failed_run, infra_action=None, timed_out=False, start_hung=False):
     """Why a file that did not pass failed for the infrastructure, or None if it did for itself.
 
     lines is the output of the run. A test that reported its own failure (or an exception of the
@@ -374,14 +413,18 @@ def classify(lines, failed_run, infra_action=None, timed_out=False):
         for signature in INFRA_SIGNATURES:
             if signature.search(line):
                 return Reason(f"the output says: {line.strip()[:150]}")
-    if timed_out and not any(TEST_PROGRESS.search(line) for line in lines):
+    if (timed_out or start_hung) and not any(TEST_PROGRESS.search(line) for line in lines):
+        if start_hung:
+            return Reason(f"no test began within {STARTUP_SECONDS} s of the install")
         return Reason("no test began before the timeout")
     return None
 
 
-def run_file(command, cwd, device=None, timeout=None):
+def run_file(command, cwd, device=None, timeout=None, startup=None):
     """(status, reason): the status that run gives, and why the run failed for the infrastructure
-    (see classify) or None."""
+    (see classify) or None. A run that has shown no test STARTUP_SECONDS (or startup) after the
+    install of the app is stopped, for it did not start."""
+    startup = STARTUP_SECONDS if startup is None else startup
     device = device or Device()
     # A known permission state at the start of every file, and so again on a retry. Before the test
     # starts the app, so that no process of it is ended by the change.
@@ -395,6 +438,8 @@ def run_file(command, cwd, device=None, timeout=None):
     infra_action = None
     timed_out = threading.Event()
     aborted = threading.Event()
+    start_hung = threading.Event()
+    start_timer = None
     done = set()
     lines = []
     # Its own process group, so that the flutter tool, the Dart processes and what they started can
@@ -416,6 +461,12 @@ def run_file(command, cwd, device=None, timeout=None):
             except ProcessLookupError:
                 pass
 
+        def watch_start():
+            nonlocal start_timer
+            start_timer = threading.Timer(startup, kill, (start_hung,))
+            start_timer.daemon = True
+            start_timer.start()
+
         timer = threading.Timer(timeout, kill) if timeout else None
         if timer:
             timer.daemon = True
@@ -424,6 +475,10 @@ def run_file(command, cwd, device=None, timeout=None):
             for line in process.stdout:
                 print(line, end="", flush=True)
                 lines.append(line)
+                if start_timer is None and INSTALLED.search(line):
+                    watch_start()
+                elif start_timer is not None and TEST_PROGRESS.search(line):
+                    start_timer.cancel()
                 request = REQUEST.search(line)
                 # A reporter may repeat a test's output, as when it sums up a failure.
                 if not request or request.group(1, 2, 3) in done:
@@ -447,19 +502,23 @@ def run_file(command, cwd, device=None, timeout=None):
         finally:
             if timer:
                 timer.cancel()
+            if start_timer:
+                start_timer.cancel()
         if aborted.is_set():
             process.wait()
     # A test that ends just as the timer fires is reported as timed out, though it may have passed.
     if timed_out.is_set():
         print(f"Timed out after {timeout:g} s: {' '.join(command[-1:])} was killed.", flush=True)
-    if timed_out.is_set() or aborted.is_set():
+    if start_hung.is_set() and not timed_out.is_set():
+        print(f"No test began within {startup:g} s of the install: {' '.join(command[-1:])} was killed.", flush=True)
+    if timed_out.is_set() or aborted.is_set() or start_hung.is_set():
         stop = getattr(device, "stop_app", None)
         if stop:
             stop()
         status = 1
     else:
         status = process.returncode or int(failed)
-    return status, classify(lines, bool(status), infra_action, timed_out.is_set())
+    return status, classify(lines, bool(status), infra_action, timed_out.is_set(), start_hung.is_set())
 
 
 def run(command, cwd, device=None, timeout=None):
