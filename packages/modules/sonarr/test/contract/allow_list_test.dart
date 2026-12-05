@@ -210,6 +210,100 @@ void main() {
     }
   });
 
+  test('permits the bulk editor with its closed body and nothing more', () {
+    ServiceRequest editor(Object? body, {Map<String, List<String>>? query}) =>
+        _send(HttpMethod.put, 'series/editor', body: body, query: query ?? {});
+    final listed = [
+      editor({
+        'seriesIds': [1, 2],
+        'monitored': false,
+      }),
+      editor({
+        'seriesIds': [1],
+        'monitorNewItems': 'none',
+        'seriesType': 'anime',
+        'seasonFolder': true,
+        'qualityProfileId': 4,
+        'tags': [2],
+        'applyTags': 'add',
+      }),
+      editor({
+        'seriesIds': [1],
+        'tags': <int>[],
+        'applyTags': 'replace',
+      }),
+    ];
+    for (final request in listed) {
+      expect(allowList.permits(request), isTrue, reason: '${request.body}');
+    }
+    final refused = [
+      for (final extra in <Map<String, Object?>>[
+        {'rootFolderPath': '/data/elsewhere'},
+        {'rootFolderPath': ''},
+        {'moveFiles': true},
+        {'moveFiles': false},
+        {'deleteFiles': true},
+        {'addImportListExclusion': true},
+        {'path': '/data/other'},
+        {'RootFolderPath': '/data/elsewhere'},
+        {'MoveFiles': true},
+      ])
+        editor({
+          'seriesIds': [1],
+          'monitored': true,
+          ...extra,
+        }),
+      editor(<String, Object?>{}),
+      editor({'monitored': true}),
+      editor({'seriesIds': <int>[], 'monitored': true}),
+      editor({
+        'seriesIds': [1],
+        'seriesType': 'nonsense',
+      }),
+      editor({
+        'seriesIds': [1],
+        'monitorNewItems': 'future',
+      }),
+      editor({
+        'seriesIds': [1],
+        'tags': [2],
+        'applyTags': 'nonsense',
+      }),
+      editor(
+        {
+          'seriesIds': [1],
+          'monitored': true,
+        },
+        query: {
+          'moveFiles': ['true'],
+        },
+      ),
+      _send(HttpMethod.put, 'series/editor'),
+      _send(
+        HttpMethod.post,
+        'series/editor',
+        body: {
+          'seriesIds': [1],
+        },
+      ),
+      _send(
+        HttpMethod.delete,
+        'series/editor',
+        body: {
+          'seriesIds': [1],
+          'deleteFiles': true,
+        },
+      ),
+    ];
+    for (final request in refused) {
+      expect(
+        allowList.permits(request),
+        isFalse,
+        reason: '${request.method.name} ${request.body}',
+      );
+    }
+  });
+
   test(
     'permits the five reads of the status screen and nothing around them',
     () {

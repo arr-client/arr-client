@@ -60,7 +60,52 @@ const _bulk = <String, (BulkEdit, Map<String, Object?>)>{
     BulkEdit(tagIds: {}, tagChange: TagChange.replace),
     {'tags': <int>[], 'applyTags': 'replace'},
   ),
+  'the series type': (
+    BulkEdit(seriesType: SeriesType.anime),
+    {'seriesType': 'anime'},
+  ),
+  'season folders on': (BulkEdit(seasonFolder: true), {'seasonFolder': true}),
+  'season folders off': (
+    BulkEdit(seasonFolder: false),
+    {'seasonFolder': false},
+  ),
+  'monitoring new seasons': (
+    BulkEdit(monitorNewItems: MonitorNewItems.all),
+    {'monitorNewItems': 'all'},
+  ),
+  'not monitoring new seasons': (
+    BulkEdit(monitorNewItems: MonitorNewItems.none),
+    {'monitorNewItems': 'none'},
+  ),
+  'every field': (
+    BulkEdit(
+      monitored: true,
+      monitorNewItems: MonitorNewItems.none,
+      seriesType: SeriesType.daily,
+      seasonFolder: false,
+      qualityProfileId: 6,
+      tagIds: {2, 3},
+      tagChange: TagChange.replace,
+    ),
+    {
+      'monitored': true,
+      'monitorNewItems': 'none',
+      'seriesType': 'daily',
+      'seasonFolder': false,
+      'qualityProfileId': 6,
+      'tags': [2, 3],
+      'applyTags': 'replace',
+    },
+  ),
 };
+
+const _neverSent = [
+  'rootFolderPath',
+  'moveFiles',
+  'path',
+  'deleteFiles',
+  'addImportListExclusion',
+];
 
 void main() {
   group('edit', () {
@@ -236,7 +281,31 @@ void main() {
       });
     }
 
+    test('never sends a path, a root folder or a move of files', () async {
+      for (final MapEntry(value: (changes, _)) in _bulk.entries) {
+        final harness = ManageHarness();
+
+        await ok(harness.library.bulkEdit([seriesRef(1)], changes));
+
+        final body = sentBody(harness.sonarr.requests.single)! as Map;
+        for (final name in _neverSent) {
+          expect(body, isNot(contains(name)), reason: name);
+        }
+        expect(harness.sonarr.requests.single.query, isEmpty);
+      }
+    });
+
     for (final (name, refs, changes) in [
+      (
+        'an unknown series type',
+        [seriesRef(1)],
+        const BulkEdit(seriesType: SeriesType.unknown),
+      ),
+      (
+        'an unknown monitoring of new seasons',
+        [seriesRef(1)],
+        const BulkEdit(monitorNewItems: MonitorNewItems.unknown),
+      ),
       ('no series', <ItemRef>[], const BulkEdit(monitored: false)),
       ('no change', [seriesRef(1)], const BulkEdit()),
       ('no tag to add', [seriesRef(1)], const BulkEdit(tagIds: {})),

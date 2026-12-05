@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../../src/l10n/generated/app_localizations.dart';
+import '../../search/add/add_draft.dart';
 import '../../search/add/add_form.dart';
 
 Future<BulkEdit?> showBulkEditSheet(
@@ -12,6 +13,7 @@ Future<BulkEdit?> showBulkEditSheet(
   required String instanceName,
   required List<String> titles,
   required List<ServerOption>? options,
+  bool series = false,
 }) => showModalBottomSheet<BulkEdit>(
   context: context,
   isScrollControlled: true,
@@ -22,6 +24,7 @@ Future<BulkEdit?> showBulkEditSheet(
     instanceName: instanceName,
     titles: titles,
     options: options,
+    series: series,
   ),
 );
 
@@ -30,11 +33,13 @@ class _BulkEditSheet extends StatefulWidget {
     required this.instanceName,
     required this.titles,
     required this.options,
+    required this.series,
   });
 
   final String instanceName;
   final List<String> titles;
   final List<ServerOption>? options;
+  final bool series;
 
   @override
   State<_BulkEditSheet> createState() => _BulkEditSheetState();
@@ -47,6 +52,10 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
 
   var _qualityProfileId = 0;
 
+  MonitorNewItems? _monitorNewItems;
+  SeriesType? _seriesType;
+  bool? _seasonFolder;
+
   TagChange? _tagChange;
   final _tagIds = <int>{};
 
@@ -57,7 +66,12 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
   };
 
   bool get _changesSomething =>
-      _monitoring != _Monitoring.keep || _qualityProfileId != 0 || _changesTags;
+      _monitoring != _Monitoring.keep ||
+      _qualityProfileId != 0 ||
+      _changesTags ||
+      _monitorNewItems != null ||
+      _seriesType != null ||
+      _seasonFolder != null;
 
   Map<int, String> _of(ServerOptionKind kind) => {
     for (final option in widget.options ?? const <ServerOption>[])
@@ -80,12 +94,25 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
       qualityProfileId: _qualityProfileId == 0 ? null : _qualityProfileId,
       tagIds: tagChange == null ? null : Set.unmodifiable(_tagIds),
       tagChange: tagChange ?? TagChange.add,
+      monitorNewItems: widget.series ? _monitorNewItems : null,
+      seriesType: widget.series ? _seriesType : null,
+      seasonFolder: widget.series ? _seasonFolder : null,
     );
     final summary = [
       if (change.monitored case final monitored?)
         monitored ? strings.bulkWillMonitor : strings.bulkWillNotMonitor,
       if (qualities[change.qualityProfileId] case final name?)
         strings.bulkWillUseProfile(name),
+      if (change.seriesType case final type?)
+        strings.bulkWillSetSeriesType(_seriesTypeLabel(strings, type)),
+      if (change.monitorNewItems case final newItems?)
+        newItems == MonitorNewItems.all
+            ? strings.bulkWillMonitorNewAll
+            : strings.bulkWillMonitorNewNone,
+      if (change.seasonFolder case final folders?)
+        folders
+            ? strings.bulkWillUseSeasonFolders
+            : strings.bulkWillNotUseSeasonFolders,
       if (tagChange != null)
         switch (tagChange) {
           TagChange.add => strings.bulkWillAddTags(names),
@@ -93,6 +120,7 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
           TagChange.replace when _tagIds.isEmpty => strings.bulkWillClearTags,
           TagChange.replace => strings.bulkWillReplaceTags(names),
         },
+      if (widget.series) strings.bulkFilesStay,
     ].join('\n');
 
     final confirmed = await showConfirmDialog(
@@ -109,6 +137,14 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
     );
     if (confirmed && mounted) Navigator.pop(context, change);
   }
+
+  static String _seriesTypeLabel(AppLocalizations strings, SeriesType type) =>
+      switch (type) {
+        SeriesType.daily => strings.addSeriesTypeDaily,
+        SeriesType.anime => strings.addSeriesTypeAnime,
+        SeriesType.standard ||
+        SeriesType.unknown => strings.addSeriesTypeStandard,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -131,6 +167,24 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
         onChanged: (value) => setState(() => set(value)),
       ),
     );
+
+    Widget optional<T extends Object>({
+      required String label,
+      required T? value,
+      required Map<T, String> items,
+      required void Function(T? value) set,
+    }) {
+      final keys = items.keys.toList();
+      return choice<int>(
+        label: label,
+        value: value == null ? 0 : keys.indexOf(value) + 1,
+        items: {
+          0: strings.bulkNoChange,
+          for (var i = 0; i < keys.length; i++) i + 1: items[keys[i]]!,
+        },
+        set: (index) => set(index == 0 ? null : keys[index - 1]),
+      );
+    }
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -160,6 +214,35 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
             },
             set: (value) => _monitoring = value,
           ),
+          if (widget.series) ...[
+            optional<MonitorNewItems>(
+              label: strings.addMonitorNewSeasons,
+              value: _monitorNewItems,
+              items: {
+                MonitorNewItems.all: strings.editMonitorNewAll,
+                MonitorNewItems.none: strings.editMonitorNewNone,
+              },
+              set: (value) => _monitorNewItems = value,
+            ),
+            optional<SeriesType>(
+              label: strings.addSeriesType,
+              value: _seriesType,
+              items: {
+                for (final type in seriesTypeChoices)
+                  type: _seriesTypeLabel(strings, type),
+              },
+              set: (value) => _seriesType = value,
+            ),
+            optional<bool>(
+              label: strings.addSeasonFolders,
+              value: _seasonFolder,
+              items: {
+                true: strings.bulkSeasonFoldersOn,
+                false: strings.bulkSeasonFoldersOff,
+              },
+              set: (value) => _seasonFolder = value,
+            ),
+          ],
           if (qualities.isNotEmpty)
             choice<int>(
               label: strings.addQualityProfile,
