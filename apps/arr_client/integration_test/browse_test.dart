@@ -451,8 +451,8 @@ void main() {
     final title = record['title']! as String;
     await app.filterText('(fake 00010)');
     await app.tap(app.tile(title));
-    await app.reveal(find.text('Season 20'));
-    await app.tap(find.text('Season 20'));
+    await app.reveal(app.button('Episodes'));
+    await app.tap(app.button('Episodes'));
     await app.waitFor(find.textContaining('(Fake episode 1)'));
     stalls.report('1,000 series: loading, scrolling and opening');
     expect(stalls.longest, lessThan(freezeLimit));

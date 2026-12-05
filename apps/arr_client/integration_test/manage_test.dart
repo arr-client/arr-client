@@ -1049,9 +1049,21 @@ extension on AppHarness {
   }
 
   Future<void> openSeason(int number) async {
-    final row = find.widgetWithText(ListTile, sonarr.seasonNumber(number));
-    await reveal(row);
-    await tap(row);
+    final menu = find.byTooltip(
+      sonarr.seasonActions(
+        number == 0 ? sonarr.specials : sonarr.seasonNumber(number),
+      ),
+    );
+    await reveal(menu);
+    await tap(menu);
+    await tap(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is PopupMenuItem &&
+            widget.child is Text &&
+            (widget.child! as Text).data == sonarr.seasonEpisodes,
+      ),
+    );
     await waitFor(find.text('1. Pilot'));
   }
 
