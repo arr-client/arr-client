@@ -20,6 +20,7 @@ import 'preferences_json.dart';
 
 class PreferencesRepository {
   static const _wantedLibrary = 'wanted';
+  static const _releasesLibrary = 'releases';
   static const _queueLibrary = 'queue';
 
   static const _calendarOptionsLibrary = 'calendar-options';
@@ -88,6 +89,24 @@ class PreferencesRepository {
   ) => _database
       .into(_database.viewPreferences)
       .insertOnConflictUpdate(_row(profileId, library.name, view));
+
+  Future<LibrarySort?> releaseOrder(String profileId) async {
+    final row =
+        await (_database.select(_database.viewPreferences)..where(
+              (row) =>
+                  row.profileId.equals(profileId) &
+                  row.library.equals(_releasesLibrary),
+            ))
+            .getSingleOrNull();
+    return row == null ? null : _view(row).sort;
+  }
+
+  Future<void> saveReleaseOrder(String profileId, LibrarySort order) =>
+      _database
+          .into(_database.viewPreferences)
+          .insertOnConflictUpdate(
+            _row(profileId, _releasesLibrary, LibraryView(sort: order)),
+          );
 
   Future<WantedQuery> wantedQuery(String profileId) async {
     final row =

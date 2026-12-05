@@ -10,6 +10,7 @@ class ReleaseToolbar extends StatelessWidget {
     required this.text,
     required this.onChanged,
     required this.onFilters,
+    this.extended = false,
     super.key,
   });
 
@@ -19,6 +20,8 @@ class ReleaseToolbar extends StatelessWidget {
 
   final ValueChanged<ReleaseView> onChanged;
   final VoidCallback onFilters;
+
+  final bool extended;
 
   @override
   Widget build(BuildContext context) {
@@ -51,13 +54,18 @@ class ReleaseToolbar extends StatelessWidget {
         ),
         const SizedBox(width: 4),
         ReleaseSortButton(
-          choices: const [
+          choices: [
             ReleaseSort.server,
             ReleaseSort.score,
             ReleaseSort.seeders,
             ReleaseSort.size,
             ReleaseSort.age,
             ReleaseSort.title,
+            if (extended) ...[
+              ReleaseSort.quality,
+              ReleaseSort.rejections,
+              ReleaseSort.indexer,
+            ],
           ],
           sort: view.sort,
           ascending: view.ascending,

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sonarr/sonarr_module.dart';
@@ -106,6 +108,182 @@ void main() {
       expect(harness.sonarr.requests, isEmpty);
     });
   }
+
+  test('reads the indexer flags as named bits, and none when absent', () async {
+    final harness = ManageHarness();
+    final raw = records('manage_releases');
+    const bits = [1, 8, 9, 128, 0];
+    for (final (index, flag) in bits.indexed) {
+      raw[index]['indexerFlags'] = flag;
+    }
+    raw[5].remove('indexerFlags');
+    raw[6]['indexerFlags'] = 'Freeleech';
+    harness.sonarr.overrides['release'] = FakeSonarr.body(jsonEncode(raw));
+
+    final releases = await ok(harness.releases.releases(episode()));
+
+    expect(releases.map((release) => release.flags).take(7), [
+      {ReleaseFlag.freeleech},
+      {ReleaseFlag.internal},
+      {ReleaseFlag.freeleech, ReleaseFlag.internal},
+      {ReleaseFlag.nuked},
+      isEmpty,
+      isEmpty,
+      isEmpty,
+    ]);
+  });
+
+  test(
+    'reads seeders, peers, score, quality weight and season packs',
+    () async {
+      final harness = ManageHarness();
+      final raw = records('manage_releases');
+
+      final releases = await ok(harness.releases.releases(episode()));
+
+      expect(releases.map((r) => r.seeders), raw.map((r) => r['seeders']));
+      expect(releases.map((r) => r.leechers), raw.map((r) => r['leechers']));
+      expect(
+        releases.map((r) => r.score),
+        raw.map((r) => r['customFormatScore']),
+      );
+      expect(
+        releases.map((r) => r.qualityWeight),
+        raw.map((r) => r['qualityWeight']),
+      );
+      expect(
+        releases.map((r) => r.fullSeason),
+        raw.map((r) => r['fullSeason']),
+      );
+      expect(releases.any((r) => r.fullSeason), isTrue);
+      expect(releases.any((r) => r.score > 0), isTrue);
+    },
+  );
+
+  test('a record without the newer fields still reads', () async {
+    final harness = ManageHarness();
+    final raw = records('manage_releases');
+    for (final record in raw) {
+      for (final key in [
+        'indexerFlags',
+        'seeders',
+        'leechers',
+        'customFormatScore',
+        'qualityWeight',
+        'fullSeason',
+      ]) {
+        record.remove(key);
+      }
+    }
+    harness.sonarr.overrides['release'] = FakeSonarr.body(jsonEncode(raw));
+
+    final releases = await ok(harness.releases.releases(episode()));
+
+    expect(releases, hasLength(raw.length));
+    expect(releases.map((r) => r.seeders), everyElement(isNull));
+    expect(releases.map((r) => r.flags), everyElement(isEmpty));
+    expect(releases.map((r) => r.fullSeason), everyElement(isFalse));
+    expect(releases.map((r) => r.score), everyElement(0));
+  });
+
+  for (final (name, target, searched) in [
+    ('an episode', episode(), 31),
+    ('a season', season(1), 31),
+  ]) {
+    test('overrides $name with the series and the chosen episodes', () async {
+      final harness = ManageHarness();
+      final provider = harness.releases as ReleaseControls;
+      final release = await _found(provider, target, 'an unmatched release');
+      harness.sonarr.requests.clear();
+
+      await ok(
+        provider.grabAs(
+          release,
+          ReleaseMatch(seriesId: 1, episodeIds: [searched, 32]),
+        ),
+      );
+
+      final request = harness.sonarr.requests.single;
+      expect(request.method, HttpMethod.post);
+      expect(request.path, 'api/v3/release');
+      expect(request.query, isEmpty);
+      expect(sentBody(request), {
+        'guid': release.guid,
+        'indexerId': release.indexerId,
+        'seriesId': 1,
+        'episodeIds': [searched, 32],
+        'quality': release.rawJson['quality'],
+        'languages': release.rawJson['languages'],
+        'shouldOverride': true,
+      });
+      final body = sentBody(request)! as Map<String, Object?>;
+      expect(body['quality'], isA<Map<String, Object?>>());
+      expect(body['languages'], isNotEmpty);
+      expect(body.containsKey('seasonNumber'), isFalse);
+    });
+  }
+
+  test(
+    'a normal grab of an accepted release sends no override fields',
+    () async {
+      final harness = ManageHarness();
+      final provider = harness.releases;
+      final release = await _found(provider, episode(), 'an accepted release');
+      harness.sonarr.requests.clear();
+
+      await ok(provider.grab(release));
+
+      final body =
+          sentBody(harness.sonarr.requests.single)! as Map<String, Object?>;
+      expect(body.keys, {'guid', 'indexerId'});
+    },
+  );
+
+  test(
+    'refuses an override of a release without quality or languages',
+    () async {
+      final harness = ManageHarness();
+      final provider = harness.releases as ReleaseControls;
+      final release = await _found(provider, episode(), 'an unmatched release');
+      final bare = Release(
+        guid: release.guid,
+        indexerId: release.indexerId,
+        indexer: release.indexer,
+        title: release.title,
+        protocol: release.protocol,
+        size: release.size,
+        ageHours: release.ageHours,
+        rawJson: const {},
+        downloadAllowed: false,
+      );
+      harness.sonarr.requests.clear();
+
+      expect(
+        () => provider.grabAs(
+          bare,
+          const ReleaseMatch(seriesId: 1, episodeIds: [31]),
+        ),
+        throwsArgumentError,
+      );
+      expect(harness.sonarr.requests, isEmpty);
+    },
+  );
+
+  test('refuses an override that names no episode', () async {
+    final harness = ManageHarness();
+    final provider = harness.releases as ReleaseControls;
+    final release = await _found(provider, episode(), 'an unmatched release');
+    harness.sonarr.requests.clear();
+
+    expect(
+      () => provider.grabAs(
+        release,
+        const ReleaseMatch(seriesId: 1, episodeIds: []),
+      ),
+      throwsArgumentError,
+    );
+    expect(harness.sonarr.requests, isEmpty);
+  });
 
   for (final MapEntry(key: cause, value: (answer, expected))
       in transportFailures.entries) {

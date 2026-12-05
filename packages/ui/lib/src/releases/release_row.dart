@@ -16,6 +16,7 @@ class ReleaseRow extends StatelessWidget {
     required this.unknownNote,
     required this.onGrab,
     this.showScore = true,
+    this.onOverride,
     super.key,
   });
 
@@ -28,6 +29,8 @@ class ReleaseRow extends StatelessWidget {
   final VoidCallback? onGrab;
 
   final bool showScore;
+
+  final VoidCallback? onOverride;
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +63,10 @@ class ReleaseRow extends StatelessWidget {
         if (release.leechers case final count?) strings.releaseLeechers(count),
       ],
       if (showScore) strings.releaseScore(release.score),
+      if (release.fullSeason) strings.releaseSeasonPack,
+      if (releaseFlagNames(context, release) case final names
+          when names.isNotEmpty)
+        strings.releaseFlags(names.join(', ')),
     ].nonNulls;
     final reasons = releaseRejections(context, release);
     final note = theme.textTheme.bodyMedium?.copyWith(
@@ -128,12 +135,25 @@ class ReleaseRow extends StatelessWidget {
                 strings.releaseGrabSent,
                 const Icon(Icons.check, size: 16),
               ),
-              GrabMark.unknown || null => TextButton(
-                onPressed: onGrab,
-                child: Text(
-                  strings.releaseGrab,
-                  semanticsLabel: strings.releaseGrabOf(title),
-                ),
+              GrabMark.unknown || null => Wrap(
+                alignment: WrapAlignment.end,
+                children: [
+                  if (onOverride != null)
+                    TextButton(
+                      onPressed: onOverride,
+                      child: Text(
+                        strings.releaseOverride,
+                        semanticsLabel: strings.releaseOverrideOf(title),
+                      ),
+                    ),
+                  TextButton(
+                    onPressed: onGrab,
+                    child: Text(
+                      strings.releaseGrab,
+                      semanticsLabel: strings.releaseGrabOf(title),
+                    ),
+                  ),
+                ],
               ),
             },
           ),

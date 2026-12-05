@@ -22,8 +22,9 @@ final class ReleaseGrabsController extends Notifier<Map<GrabKey, GrabMark>> {
 
   Future<Result<void, ServiceFailure>>? grab(
     ActiveInstance instance,
-    Release release,
-  ) {
+    Release release, {
+    ReleaseMatch? match,
+  }) {
     final key = grabKey(instance.instance.id, release);
     final before = state[key];
     if (before == GrabMark.sending || before == GrabMark.accepted) return null;
@@ -35,7 +36,7 @@ final class ReleaseGrabsController extends Notifier<Map<GrabKey, GrabMark>> {
       return Future.value(Err(instance.instance.authFailure));
     }
     _mark(key, GrabMark.sending);
-    return _send(provider, release, key, before);
+    return _send(provider, release, key, before, match);
   }
 
   Future<Result<void, ServiceFailure>> _send(
@@ -43,11 +44,14 @@ final class ReleaseGrabsController extends Notifier<Map<GrabKey, GrabMark>> {
     Release release,
     GrabKey key,
     GrabMark? before,
+    ReleaseMatch? match,
   ) async {
     final log = ref.read(appServicesProvider).log;
     Result<void, ServiceFailure> result;
     try {
-      result = await provider.grab(release);
+      result = match != null && provider is ReleaseControls
+          ? await provider.grabAs(release, match)
+          : await provider.grab(release);
     } catch (error) {
       log.log(LogLevel.error, 'A grab failed (${error.runtimeType})');
       result = const Err(OutcomeUnknown());

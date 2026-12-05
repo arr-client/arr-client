@@ -2,6 +2,7 @@ import 'download_protocol.dart';
 import 'json_object.dart';
 import 'language.dart';
 import 'quality.dart';
+import 'release_flag.dart';
 import 'release_numbering.dart';
 
 final class Release {
@@ -23,6 +24,9 @@ final class Release {
     this.score = 0,
     this.rejections = const [],
     this.numbering,
+    this.flags = const {},
+    this.fullSeason = false,
+    this.qualityWeight,
   });
 
   final String guid;
@@ -58,4 +62,10 @@ final class Release {
   final bool downloadAllowed;
 
   final ReleaseNumbering? numbering;
+
+  final Set<ReleaseFlag> flags;
+
+  final bool fullSeason;
+
+  final int? qualityWeight;
 }

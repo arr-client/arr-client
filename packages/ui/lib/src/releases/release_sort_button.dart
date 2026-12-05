@@ -40,6 +40,8 @@ class ReleaseSortButton extends StatelessWidget {
               ReleaseSort.age => strings.releaseSortAge,
               ReleaseSort.title => strings.releaseSortTitle,
               ReleaseSort.indexer => strings.releaseSortIndexer,
+              ReleaseSort.quality => strings.releaseSortQuality,
+              ReleaseSort.rejections => strings.releaseSortRejections,
             }),
           ),
         if (sort != ReleaseSort.server) ...[
