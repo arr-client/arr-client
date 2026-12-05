@@ -3,6 +3,7 @@
 library;
 
 import 'package:arr_client/features/calendar/calendar_screen.dart';
+import 'package:arr_client/features/calendar/marker_state.dart';
 import 'package:arr_client/features/calendar/month_grid.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -538,5 +539,258 @@ void main() {
     // Saturday's column reaches the right edge: nothing to scroll sideways.
     expect(tester.getTopLeft(find.text('S01E01 - Title')).dx, greaterThan(900));
     await calendar.stop(tester);
+  });
+
+  group('a week that starts on another day', () {
+    for (final (name, first, from, to, firstLabel, afterLabel) in [
+      (
+        'Saturday',
+        6,
+        DateTime(2026, 10, 31),
+        DateTime(2026, 12, 5),
+        'Saturday, October 31, 2026',
+        'Saturday, December 5, 2026',
+      ),
+      (
+        'Friday',
+        5,
+        DateTime(2026, 10, 30),
+        DateTime(2026, 12, 4),
+        'Friday, October 30, 2026',
+        'Friday, December 4, 2026',
+      ),
+      (
+        'Monday',
+        1,
+        DateTime(2026, 10, 26),
+        DateTime(2026, 12, 7),
+        'Monday, October 26, 2026',
+        'Monday, December 7, 2026',
+      ),
+    ]) {
+      testWidgets('on $name reads and shows the weeks of its grid', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        final calendar = await CalendarHarness.start(tester, now: noon);
+        calendar
+          ..release(
+            'Films',
+            'Of October',
+            DateTime(2026, 10, 30),
+            state: ItemState.downloaded,
+          )
+          ..release('Films', 'Of November', DateTime(2026, 11, 20), id: 2);
+
+        await calendar.pump(
+          tester,
+          tab: CalendarTab.month,
+          firstWeekday: first,
+        );
+
+        expect(calendar.server('Films').ranges.last, (from, to));
+        // The grid starts on the day of the locale and ends the week after the
+        // month, a day before the next such day.
+        expect(find.bySemanticsLabel(RegExp('^$firstLabel')), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp('^$afterLabel')), findsNothing);
+        // Only the month is counted, whatever the grid has either side.
+        expect(
+          find.bySemanticsLabel('In view: 1 release, 1 missing'),
+          findsOneWidget,
+        );
+        expect(
+          find.bySemanticsLabel(RegExp(r'Most on one day: 1\.')),
+          findsOneWidget,
+        );
+        semantics.dispose();
+        await calendar.stop(tester);
+      });
+    }
+
+    testWidgets('on Saturday has its week guide from a Saturday', (
+      tester,
+    ) async {
+      final calendar = await CalendarHarness.start(tester, now: noon);
+      _episode(calendar, 'Alpha', 'S01E01', DateTime(2026, 11, 26), id: 2);
+
+      await calendar.pump(tester, tab: CalendarTab.week, firstWeekday: 6);
+
+      expect(find.text('Sat, Nov 21 to Fri, Nov 27'), findsOneWidget);
+      expect(calendar.server('Shows').ranges.last, (
+        DateTime(2026, 11, 21),
+        DateTime(2026, 11, 28),
+      ));
+      await calendar.stop(tester);
+    });
+  });
+
+  group('the month summary', () {
+    testWidgets('of an empty month says so, and has no chart', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final calendar = await CalendarHarness.start(tester, now: noon);
+      calendar.release('Films', 'Next year', DateTime(2027, 3, 3));
+
+      await calendar.pump(tester, tab: CalendarTab.month);
+
+      expect(find.bySemanticsLabel('In view: no releases'), findsOneWidget);
+      expect(find.text('Releases and downloads by day'), findsNothing);
+      semantics.dispose();
+      await calendar.stop(tester);
+    });
+
+    testWidgets('leaves out the days shown either side of the month', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final calendar = await CalendarHarness.start(tester, now: noon);
+      calendar
+        // Shown in the grid of November where weeks start on Monday: the 28th
+        // of October and the 3rd of December.
+        ..release('Films', 'Before', DateTime(2026, 10, 28))
+        ..release('Films', 'Before too', DateTime(2026, 10, 28), id: 2)
+        ..release('Films', 'After', DateTime(2026, 12, 3), id: 3)
+        ..release(
+          'Films',
+          'Within',
+          DateTime(2026, 11, 10),
+          id: 4,
+          state: ItemState.downloaded,
+        );
+
+      await calendar.pump(tester, tab: CalendarTab.month, firstWeekday: 1);
+
+      expect(
+        find.bySemanticsLabel(
+          'Wednesday, October 28, 2026, 2 releases, 2 missing',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(
+          'Thursday, December 3, 2026, 1 release, 1 missing',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel('In view: 1 release, 1 downloaded'),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(RegExp(r'Most on one day: 1\.')),
+        findsOneWidget,
+      );
+      semantics.dispose();
+      await calendar.stop(tester);
+    });
+
+    testWidgets('charts 300 releases with bars to scale and no overflow', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final calendar = await CalendarHarness.start(
+        tester,
+        now: noon,
+        size: const Size(320, 640),
+      );
+      // Ten a day, half of them downloaded.
+      for (var i = 0; i < 300; i++) {
+        calendar.release(
+          'Films',
+          'Film $i',
+          DateTime(2026, 11, 1 + i % 30),
+          id: i,
+          state: (i ~/ 30).isEven ? ItemState.downloaded : ItemState.missing,
+        );
+      }
+      // The 5th has ten more, all downloaded.
+      for (var i = 0; i < 10; i++) {
+        calendar.release(
+          'Films',
+          'Extra $i',
+          DateTime(2026, 11, 5),
+          id: 1000 + i,
+          state: ItemState.downloaded,
+        );
+      }
+
+      await calendar.pump(tester, tab: CalendarTab.month);
+
+      expect(tester.takeException(), isNull);
+      expect(
+        find.bySemanticsLabel(
+          'In view: 310 releases, 150 missing, 160 downloaded',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(RegExp(r'Most on one day: 20\.')),
+        findsOneWidget,
+      );
+      final theme = Theme.of(tester.element(find.byType(Scaffold).first));
+      final filled = find.byWidgetPredicate(
+        (widget) =>
+            widget is Container &&
+            widget.color == MarkerState.downloaded.color(theme),
+      );
+      expect(filled, findsNWidgets(30));
+      final heights = {
+        for (final element in filled.evaluate()) element.size!.height.round(),
+      };
+      // Of a chart 56 tall, scaled to 20: 5 downloaded on most days, and 15 on the 5th,
+      // which is the tallest bar.
+      expect(heights, {14, 42});
+      semantics.dispose();
+      await calendar.stop(tester);
+    });
+  });
+
+  group('the day beside the month', () {
+    testWidgets('is a panel beside the grid in a wide window', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final calendar = await CalendarHarness.start(
+        tester,
+        now: noon,
+        size: const Size(1000, 800),
+      );
+      calendar.release('Films', 'Film of the 30th', DateTime(2026, 11, 30));
+      await calendar.pump(tester, tab: CalendarTab.month);
+      expect(find.text('Film of the 30th'), findsNothing);
+
+      await tester.tap(
+        find.bySemanticsLabel(
+          'Monday, November 30, 2026, 1 release, 1 missing',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final grid = tester.getRect(find.byType(MonthGrid));
+      final tile = tester.getTopLeft(find.text('Film of the 30th'));
+      expect(tile.dx, greaterThan(grid.right - 1));
+      expect(find.text('Monday, November 30, 2026'), findsOneWidget);
+      semantics.dispose();
+      await calendar.stop(tester);
+    });
+
+    testWidgets('is a list under the grid on a phone', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final calendar = await CalendarHarness.start(tester, now: noon);
+      calendar.release('Films', 'Film of the 30th', DateTime(2026, 11, 30));
+      await calendar.pump(tester, tab: CalendarTab.month);
+
+      await tester.tap(
+        find.bySemanticsLabel(
+          'Monday, November 30, 2026, 1 release, 1 missing',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final grid = tester.getRect(find.byType(MonthGrid));
+      expect(
+        tester.getTopLeft(find.text('Film of the 30th')).dy,
+        greaterThan(grid.bottom - 1),
+      );
+      semantics.dispose();
+      await calendar.stop(tester);
+    });
   });
 }

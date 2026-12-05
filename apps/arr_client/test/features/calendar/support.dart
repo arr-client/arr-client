@@ -189,6 +189,9 @@ class CalendarHarness {
     CalendarTab? tab = CalendarTab.agenda,
     double textScale = 1,
     bool settle = true,
+    // The first day of the week of the locale, 0 for Sunday; the default is
+    // that of English.
+    int? firstWeekday,
   }) async {
     final router = GoRouter(
       routes: [
@@ -221,7 +224,10 @@ class CalendarHarness {
         child: MaterialApp.router(
           theme: ArrTheme.light(),
           darkTheme: ArrTheme.dark(),
-          localizationsDelegates: appLocalizationsDelegates,
+          localizationsDelegates: [
+            if (firstWeekday != null) _FirstWeekday(firstWeekday),
+            ...appLocalizationsDelegates,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context)
@@ -243,4 +249,30 @@ class CalendarHarness {
   }
 
   Future<void> stop(WidgetTester tester) => app.stop(tester);
+}
+
+/// Material's words for English, with another first day of the week, as in
+/// Arabic locales that start on Saturday. A delegate that comes first wins.
+class _FirstWeekday extends LocalizationsDelegate<MaterialLocalizations> {
+  const _FirstWeekday(this.index);
+
+  final int index;
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<MaterialLocalizations> load(Locale locale) async => _Material(index);
+
+  @override
+  bool shouldReload(_FirstWeekday old) => old.index != index;
+}
+
+class _Material extends DefaultMaterialLocalizations {
+  const _Material(this.index);
+
+  final int index;
+
+  @override
+  int get firstDayOfWeekIndex => index;
 }
