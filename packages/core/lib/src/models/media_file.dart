@@ -11,6 +11,11 @@ final class MediaFile {
     this.audio,
     this.languages = const [],
     this.addedAt,
+    this.qualityCutoffNotMet = false,
+    this.releaseGroup,
+    this.relativePath,
+    this.customFormats = const [],
+    this.customFormatScore,
   });
 
   final int id;
@@ -28,4 +33,14 @@ final class MediaFile {
   final String? audio;
 
   final DateTime? addedAt;
+
+  final bool qualityCutoffNotMet;
+
+  final String? releaseGroup;
+
+  final String? relativePath;
+
+  final List<String> customFormats;
+
+  final int? customFormatScore;
 }

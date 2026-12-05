@@ -34,11 +34,35 @@ MDBList in your browser; the app never contacts those sites itself and no link c
 **More**. **Show more details** adds genres, original language, series type, quality profile, tags
 and the path; the path is shown only, it cannot be edited here.
 
+### Edit and delete a series
+
+**More**, then **Edit series** opens Monitored, Monitor new seasons (all new seasons or none),
+Series type (Standard, Daily, Anime), Use season folders, Quality profile and Tags. The series
+folder is shown below them and never changes: the app does not move or rename a series' files.
+**Save changes** is available once something differs; only the fields you changed are written and
+everything else the server keeps is sent back as it was. Closing with unsaved changes asks whether to
+discard them.
+
+**More**, then **Delete series** names the series, its folder, how many episode files it has and
+their size. **Delete files** is off at first; turning it on says in words that the files and the
+folder are permanently deleted from the server's disk. **Add import list exclusion** is off at first.
+When the server has deleted the series, the app returns to the library.
+
 ### Seasons
 
 Every season is a card, newest first with Specials last. A card shows the season poster (the series poster where Sonarr gives none), its name, how many episodes it has of those wanted ("6 of 8 episodes") with a bar, its state as a word, an icon and a colour (Downloaded green, Downloading purple, Missing red, Partly downloaded amber, Unmonitored grey), and the size on disk. Tap the card to open it: it then lists the total, the monitored episodes, the episode files and the size, and **Episodes** opens the list of the season. **Expand all** and **Collapse all** open or close every season; the app keeps your choice for each series while it runs, and only the newest season is open at first.
 
 Each card has its own **Monitored** switch. While the series itself is not monitored the switches are off and say why, as Sonarr does. The menu of a card (the three dots) has **Search season**, which asks first and says it searches the monitored episodes and may grab a season pack, **Interactive search** for the season pack and its episodes, **Season history** and **Episodes**. A season with no episodes says so and has no actions. A series Sonarr has no seasons for shows the warning "No episode information is available".
+
+### Episodes of a season
+
+Every episode is a row with its picture, its number and title, the air date with how far away it is ("in 3 days", "2 years ago"), and a status with an icon, a word and a colour, in the order Sonarr uses: **Downloading 42%** (in the queue), **Grabbed**, **Downloaded as HDTV-720p**, **To be announced** (no air date), **Not monitored**, **Missing** (aired, no file) and **Not aired yet**. A file below the profile's cutoff is marked **Cutoff not met**.
+
+The title carries a marker where Sonarr knows one: **Series premiere**, **Season premiere**, **Midseason finale**, **Season finale**, **Series finale** or **Special**. When the series uses scene numbering the row also says "Season 2, episode 5 as scene" and flags numbering Sonarr has not verified. **New** marks what arrived since you last looked.
+
+**Row details** (above the list) chooses what else each row shows: runtime, languages, audio and video codec, release group, custom formats with their score, file size and the path of the file. The choice is kept for the profile.
+
+Each row has three buttons: a monitor switch, **Search** (automatic) and **Interactive search**. The monitor switch is off and says why while the series is not monitored. Tap the row for the episode.
 
 ## Episode files
 
@@ -120,3 +144,29 @@ the server: there is no Test, Restart, Shut down or Update.
 Each block reads on its own: if one cannot be read it says so and offers **Retry**, and the others
 stay. Pull down, or use the refresh button, to read all five again. Every state is a word and an
 icon as well as a colour.
+
+Under **More about this server** the status screen has three more read-only pages.
+
+### Scheduled tasks
+
+What Sonarr shows under System > Tasks. **Running now** lists what the server is working on or has
+queued. **Scheduled** lists every task Sonarr runs by itself, such as RSS sync, with how often it
+repeats, when it last ran and how long that took, and when it runs next. A task is **Running** or
+**Queued** when the server is doing it now, **Overdue** when its next run is more than five minutes
+past, and **Scheduled** otherwise. A task that has not run since the server started says so. There
+is no Run now button here.
+
+### Updates
+
+Says **Up to date**, **Update available** or **Update state not known**, the version the server runs,
+the latest version and when it was released, and for each version what is new and what was fixed, as
+text. The latest version is open and the others fold. **Update on the server** says that this app
+cannot apply an update: that is done on the server itself.
+
+### Events
+
+The warnings and errors the server logged, newest first, as Sonarr's System > Events. Choose
+**Warnings and errors**, **Errors only** or **Everything**. Each event has its level as an icon and a
+word, the time and the part of the server that logged it. Tap one for the whole message, the
+exception text and **Copy**. Events come 50 at a time with **Show older events**, up to 500; older
+ones stay on the server. There is no log file download, and nothing is deleted.

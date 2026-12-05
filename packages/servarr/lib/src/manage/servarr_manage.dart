@@ -108,6 +108,9 @@ mixin _ServarrManage on _ServarrActivity {
       if (changes.seriesType case final type? when type != SeriesType.unknown)
         'seriesType': type.name,
       'seasonFolder': ?changes.seasonFolder,
+      if (changes.monitorNewItems case final newItems?
+          when newItems != MonitorNewItems.unknown)
+        'monitorNewItems': newItems.name,
       if (changes.minimumAvailability case final availability?
           when availability != MinimumAvailability.unknown)
         'minimumAvailability': availability.name,

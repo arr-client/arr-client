@@ -22,6 +22,7 @@ final class Series extends LibraryItem {
     this.certification,
     this.seriesType = SeriesType.unknown,
     this.seasonFolder = false,
+    this.monitorNewItems = MonitorNewItems.unknown,
     this.status = SeriesStatus.unknown,
     this.genres = const [],
     this.ratings = const [],
@@ -42,6 +43,8 @@ final class Series extends LibraryItem {
   final SeriesType seriesType;
 
   final bool seasonFolder;
+
+  final MonitorNewItems monitorNewItems;
 
   final String? network;
 

@@ -10,6 +10,7 @@ import '../module/capabilities/wanted_provider.dart';
 import '../storage/database.dart';
 import 'app_lock.dart';
 import 'app_theme_mode.dart';
+import 'episode_columns.dart';
 import 'instance_option_id.dart';
 import 'library_display.dart';
 import 'library_filters.dart';
@@ -23,6 +24,7 @@ class PreferencesRepository {
   static const _wantedLibrary = 'wanted';
   static const _releasesLibrary = 'releases';
   static const _queueLibrary = 'queue';
+  static const _episodeColumnsLibrary = 'episode-columns';
 
   static const _calendarOptionsLibrary = 'calendar-options';
 
@@ -178,6 +180,34 @@ class PreferencesRepository {
           ),
         ),
       );
+
+  Future<Set<EpisodeColumn>> episodeColumns(String profileId) async {
+    final row =
+        await (_database.select(_database.viewPreferences)..where(
+              (row) =>
+                  row.profileId.equals(profileId) &
+                  row.library.equals(_episodeColumnsLibrary),
+            ))
+            .getSingleOrNull();
+    if (row == null) return EpisodeColumn.defaults;
+    return EpisodeColumn.decode(_view(row).sort.field);
+  }
+
+  Future<void> saveEpisodeColumns(
+    String profileId,
+    Set<EpisodeColumn> columns,
+  ) => _database
+      .into(_database.viewPreferences)
+      .insertOnConflictUpdate(
+        _row(
+          profileId,
+          _episodeColumnsLibrary,
+          LibraryView(sort: LibrarySort(field: EpisodeColumn.encode(columns))),
+        ),
+      );
+
+  EpisodeColumnsScope episodeColumnsScope(String profileId) =>
+      _ProfileEpisodeColumns(this, profileId);
 
   Future<String?> calendarView(String profileId) async {
     final row = await (_database.select(
@@ -407,4 +437,18 @@ class PreferencesRepository {
     filters: Value(encodeFilters(view.filters)),
     instanceScope: Value(view.instanceScope),
   );
+}
+
+final class _ProfileEpisodeColumns implements EpisodeColumnsScope {
+  _ProfileEpisodeColumns(this._repository, this._profileId);
+
+  final PreferencesRepository _repository;
+  final String _profileId;
+
+  @override
+  Future<Set<EpisodeColumn>> read() => _repository.episodeColumns(_profileId);
+
+  @override
+  Future<void> save(Set<EpisodeColumn> columns) =>
+      _repository.saveEpisodeColumns(_profileId, columns);
 }

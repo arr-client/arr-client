@@ -1,7 +1,12 @@
 library;
 
+import 'dart:async';
+
 import 'package:arr_client/features/home/dashboard/links_block.dart';
+import 'package:arr_client/features/import_existing/import_controller.dart';
+import 'package:arr_client/features/import_existing/import_screen.dart';
 import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
@@ -491,6 +496,88 @@ void main() {
     },
   );
 
+  testWidgets('a count that no longer matches the selection sends nothing', (
+    tester,
+  ) async {
+    final harness = await _open(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ImportExistingScreen)),
+    );
+    final notifier = container.read(importProvider(harness.id).notifier);
+
+    await notifier.addSelected(confirmedCount: 3);
+    await tester.pumpAndSettle();
+
+    expect(harness.server.added, isEmpty);
+    expect(
+      find.text(
+        'The selection changed while you were confirming. Nothing was added. Check it and try again.',
+      ),
+      findsOneWidget,
+    );
+
+    await notifier.addSelected(confirmedCount: 1);
+    expect(harness.server.added, isEmpty);
+
+    await notifier.addSelected(confirmedCount: 2);
+    await tester.pumpAndSettle();
+    expect(harness.server.added, hasLength(2));
+    expect(
+      find.text(
+        'The selection changed while you were confirming. Nothing was added. Check it and try again.',
+      ),
+      findsNothing,
+    );
+    await harness.stop(tester);
+  });
+
+  testWidgets('unticking a folder while the dialog is open sends nothing', (
+    tester,
+  ) async {
+    final harness = await _open(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ImportExistingScreen)),
+    );
+
+    await _tap(tester, find.text('Add 2 series'));
+    expect(find.text('Add 2 series?'), findsOneWidget);
+    container
+        .read(importProvider(harness.id).notifier)
+        .toggle('/data/tv/Severance', selected: false);
+    await tester.pump();
+    await _tap(tester, _inDialog('Add 2 series'));
+
+    expect(harness.server.added, isEmpty);
+    expect(find.textContaining('The selection changed'), findsOneWidget);
+    expect(find.text('Add 1 series'), findsOneWidget);
+    await harness.stop(tester);
+  });
+
+  testWidgets('the lookups can be stopped and a folder looked up later', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    final harness = await ImportHarness.start(tester);
+    harness.server.gate = gate;
+    await harness.pump(tester);
+
+    expect(find.text('Stop looking up'), findsOneWidget);
+    await _tap(tester, find.text('Stop looking up'));
+
+    expect(find.text('Stop looking up'), findsNothing);
+    expect(find.text('Not looked up'), findsNWidgets(5));
+    gate.complete();
+    await harness.settleAll(tester);
+    expect(harness.server.searched, hasLength(1));
+    expect(find.text('Not looked up'), findsNWidgets(5));
+
+    await _tap(tester, find.bySemanticsLabel('Look up Severance again'));
+
+    expect(harness.server.searched, hasLength(2));
+    expect(find.text('Not looked up'), findsNWidgets(4));
+    await harness.stop(tester);
+  });
+
   for (final width in [320.0, 400.0]) {
     for (final trueBlack in [false, true]) {
       testWidgets('is accessible at ${width.round()} dp and 200% text'
@@ -548,7 +635,17 @@ void main() {
           textScale: 2,
           trueBlack: trueBlack,
         );
-        await _tap(tester, _change('Andor (2022)'));
+        await tester.scrollUntilVisible(
+          find.text('Andor (2022)'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+          maxScrolls: 400,
+        );
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Change match').first);
+        await tester.pumpAndSettle();
+        expect(find.text('Choose a series'), findsOneWidget);
 
         await expectAccessibleThroughout(tester, pages: 60);
         semantics.dispose();

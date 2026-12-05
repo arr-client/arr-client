@@ -1,5 +1,7 @@
 library;
 
+import 'dart:async';
+
 import 'package:arr_client/app/localization.dart';
 import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/import_existing/import_screen.dart';
@@ -82,6 +84,8 @@ class ImportServer {
 
   final addFailures = <String, ServiceFailure>{};
 
+  Completer<void>? gate;
+
   final searched = <String>[];
   final added = <(AddCandidate, AddChoices, UnmappedFolder)>[];
   var rootReads = 0;
@@ -123,6 +127,7 @@ class _Import implements ExistingImport {
   @override
   ServiceResult<List<AddCandidate>> lookup(String term) async {
     server.searched.add(term);
+    await server.gate?.future;
     if (server.lookupFailures[term] case final failure?) return Err(failure);
     return Ok(server.lookups[term] ?? const []);
   }

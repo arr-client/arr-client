@@ -3,6 +3,7 @@ import '../cache/cache_scope.dart';
 import '../instances/instance.dart';
 import '../logging/logger.dart';
 import '../network/service_http_client.dart';
+import '../preferences/episode_columns.dart';
 import '../seen/seen_repository.dart';
 import 'app_navigator.dart';
 import 'session_authenticator.dart';
@@ -17,6 +18,7 @@ final class InstanceContext {
     required this.logger,
     this.session,
     this.seen,
+    this.episodeColumns,
   });
 
   final Instance instance;
@@ -34,4 +36,6 @@ final class InstanceContext {
   final SessionAuthenticator? session;
 
   final SeenScope? seen;
+
+  final EpisodeColumnsScope? episodeColumns;
 }

@@ -88,7 +88,7 @@ Result<ServiceResponse, HttpError> _answer(
     401 => const AuthFailed(),
     403 => const Forbidden(),
     404 => const NotFound(),
-    409 => const Conflict(),
+    409 => Conflict(_messages(body)),
     502 || 504 when write => const OutcomeUnknown(),
     _ => ServerError(statusCode: status),
   };
@@ -545,6 +545,7 @@ class Harness {
     ArtworkLoader? artwork,
     AppNavigator? navigator,
     this.seen,
+    this.episodeColumns,
   }) : server = server ?? FakeSonarr(),
        cache = cache ?? FakeCache() {
     context = InstanceContext(
@@ -564,12 +565,14 @@ class Harness {
       cache: this.cache,
       logger: _FakeLogger(),
       seen: seen,
+      episodeColumns: episodeColumns,
     );
   }
 
   final FakeSonarr server;
   final FakeCache cache;
   final SeenScope? seen;
+  final EpisodeColumnsScope? episodeColumns;
 
   late final InstanceContext context;
 

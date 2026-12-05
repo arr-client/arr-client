@@ -70,6 +70,13 @@ RowFacts rowFacts(
         tone: tones.problem,
         detail: failureWords(context, failure),
       );
+    case LookupStopped():
+      return (
+        icon: Icons.pause_circle_outline,
+        word: strings.seriesImportStateStopped,
+        tone: tones.neutral,
+        detail: null,
+      );
     case LookupDone():
       break;
   }

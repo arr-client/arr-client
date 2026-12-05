@@ -21,6 +21,10 @@ final class LookupDone extends FolderLookup {
   final List<AddCandidate> candidates;
 }
 
+final class LookupStopped extends FolderLookup {
+  const LookupStopped();
+}
+
 final class LookupFailed extends FolderLookup {
   const LookupFailed(this.failure);
 
@@ -75,7 +79,8 @@ final class ImportRow {
 
   bool get adding => result is ResultAdding;
 
-  bool get settled => lookup is LookupDone || lookup is LookupFailed;
+  bool get settled =>
+      lookup is LookupDone || lookup is LookupFailed || lookup is LookupStopped;
 
   bool get takenAlready => chosen != null && inLibrary(chosen!);
 
@@ -163,6 +168,7 @@ final class ImportState {
     this.running = false,
     this.sent = 0,
     this.total = 0,
+    this.selectionChanged = false,
   });
 
   final ImportPhase phase;
@@ -170,6 +176,7 @@ final class ImportState {
   final bool running;
   final int sent;
   final int total;
+  final bool selectionChanged;
 
   int get matching => rows.where((row) => !row.settled).length;
 
@@ -183,11 +190,13 @@ final class ImportState {
     bool? running,
     int? sent,
     int? total,
+    bool? selectionChanged,
   }) => ImportState(
     phase: phase ?? this.phase,
     rows: rows ?? this.rows,
     running: running ?? this.running,
     sent: sent ?? this.sent,
     total: total ?? this.total,
+    selectionChanged: selectionChanged ?? this.selectionChanged,
   );
 }

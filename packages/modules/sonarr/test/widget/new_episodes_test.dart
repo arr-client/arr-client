@@ -1,6 +1,7 @@
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sonarr/src/screens/episode_row.dart';
 import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
 
@@ -207,7 +208,7 @@ void main() {
       expect(find.text('New'), findsOneWidget);
       final marked = find.ancestor(
         of: find.text('New'),
-        matching: find.byType(ListTile),
+        matching: find.byType(EpisodeRow),
       );
       expect(
         find.descendant(of: marked, matching: find.textContaining('5. ')),

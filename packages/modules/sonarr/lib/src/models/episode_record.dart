@@ -1,5 +1,6 @@
 import 'package:core/core.dart';
 
+import 'episode_slot_record.dart';
 import 'json_fields.dart';
 import 'media_record.dart';
 import 'series_record.dart';
@@ -34,6 +35,8 @@ Episode readEpisode(
   required ItemState state,
   SeriesType? seriesType,
   String? qualityCutoff,
+  bool? usesSceneNumbering,
+  double? queueProgress,
 }) {
   final file = switch (record['episodeFile']) {
     final JsonObject file => readFile(file),
@@ -71,8 +74,28 @@ Episode readEpisode(
       optionalText(record, 'lastSearchTime') ?? '',
     )?.toUtc(),
     qualityCutoff: qualityCutoff,
+    runtime: switch (optionalPositive(record, 'runtime')) {
+      final minutes? => Duration(minutes: minutes),
+      null => null,
+    },
+    grabbed: record['grabbed'] == true,
+    markers: calendarMarkers(record),
+    sceneSeasonNumber: _sceneNumber(record, 'sceneSeasonNumber'),
+    sceneEpisodeNumber: _sceneNumber(record, 'sceneEpisodeNumber'),
+    usesSceneNumbering:
+        usesSceneNumbering ??
+        switch (record['series']) {
+          {'useSceneNumbering': true} => true,
+          _ => false,
+        },
+    queueProgress: queueProgress,
   );
 }
+
+int? _sceneNumber(JsonObject record, String field) => switch (record[field]) {
+  final int number when number >= 0 => number,
+  _ => null,
+};
 
 DateTime? _airDate(JsonObject record) =>
     DateTime.tryParse(optionalText(record, 'airDateUtc') ?? '')?.toUtc();

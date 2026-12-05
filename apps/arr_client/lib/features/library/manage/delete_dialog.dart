@@ -155,7 +155,15 @@ class _DeleteDialogState extends ConsumerState<DeleteDialog> {
             if (item != null) ...[
               Text(itemName(item), style: theme.textTheme.titleMedium),
               Text(strings.itemOnService(name)),
-              if (item.sizeOnDisk > 0)
+              if (item case Series(:final path?)) ...[
+                Text(strings.deleteSeriesFolder(path)),
+                Text(
+                  strings.deleteSeriesFileSummary(
+                    item.episodeFileCount,
+                    formatBytes(context, item.sizeOnDisk),
+                  ),
+                ),
+              ] else if (item.sizeOnDisk > 0)
                 Text(
                   strings.deleteSizeOnDisk(
                     formatBytes(context, item.sizeOnDisk),
@@ -173,9 +181,18 @@ class _DeleteDialogState extends ConsumerState<DeleteDialog> {
               choice(
                 value: _deleteFiles,
                 title: strings.deleteFiles,
-                effect: _deleteFiles
-                    ? strings.deleteFilesOn(kind)
-                    : strings.deleteFilesOff,
+                effect: switch (item) {
+                  Series(:final path?) when _deleteFiles =>
+                    strings.deleteSeriesFilesOn(
+                      item.episodeFileCount,
+                      formatBytes(context, item.sizeOnDisk),
+                      itemName(item),
+                      path,
+                    ),
+                  Series(path: != null) => strings.deleteSeriesFilesOff,
+                  _ when _deleteFiles => strings.deleteFilesOn(kind),
+                  _ => strings.deleteFilesOff,
+                },
                 set: (value) => _deleteFiles = value,
               ),
               choice(

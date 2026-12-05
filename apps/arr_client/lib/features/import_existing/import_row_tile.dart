@@ -128,7 +128,8 @@ class ImportRowTile extends StatelessWidget {
                   child: Wrap(
                     alignment: WrapAlignment.end,
                     children: [
-                      if (row.lookup is LookupFailed)
+                      if (row.lookup is LookupFailed ||
+                          row.lookup is LookupStopped)
                         TextButton.icon(
                           style: TextButton.styleFrom(
                             minimumSize: const Size(48, 48),

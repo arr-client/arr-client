@@ -202,6 +202,8 @@ class _Body extends ConsumerWidget {
                     onChanged: controller.change,
                   ),
                   const SizedBox(height: 8),
+                  if (state.selectionChanged)
+                    _Changed(message: strings.seriesImportSelectionChanged),
                   if (state.running)
                     _Progress(sent: state.sent, total: state.total)
                   else if (state.added + state.failed > 0)
@@ -228,13 +230,25 @@ class _Body extends ConsumerWidget {
                         style: theme.textTheme.titleMedium,
                       ),
                     ),
-                    if (state.matching > 0)
+                    if (state.matching > 0) ...[
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(
                           strings.seriesImportMatching(state.matching),
                         ),
                       ),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(48, 48),
+                          ),
+                          icon: const Icon(Icons.stop_circle_outlined),
+                          label: Text(strings.seriesImportStopLookups),
+                          onPressed: controller.stopLookups,
+                        ),
+                      ),
+                    ],
                     if (state.rows.isEmpty)
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -397,6 +411,44 @@ class _Summary extends StatelessWidget {
                     onPressed: onRetry,
                   ),
                 ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Changed extends StatelessWidget {
+  const _Changed({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final tone = ServiceStatusColors.of(context).warning;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Material(
+        color: tone.container,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.warning_amber_outlined, color: tone.accent),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    message,
+                    style: Theme.of(context).textTheme.bodyLarge
+                        ?.copyWith(color: tone.onContainer),
+                  ),
+                ),
+              ),
             ],
           ),
         ),

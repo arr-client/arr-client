@@ -175,6 +175,19 @@ class ImportController extends Notifier<ImportState> {
     );
   }
 
+  void stopLookups() {
+    _generation++;
+    state = state.copy(
+      rows: [
+        for (final row in state.rows)
+          if (row.lookup is LookupWaiting || row.lookup is LookupRunning)
+            row.copy(lookup: const LookupStopped())
+          else
+            row,
+      ],
+    );
+  }
+
   Future<void> retryLookup(String path) async {
     if (state.running) return;
     _update(
@@ -202,6 +215,7 @@ class ImportController extends Notifier<ImportState> {
 
   void choose(String path, AddCandidate candidate) {
     if (state.running) return;
+    state = state.copy(selectionChanged: false);
     _update(
       path,
       (row) => row.copy(
@@ -216,12 +230,14 @@ class ImportController extends Notifier<ImportState> {
 
   void toggle(String path, {required bool selected}) {
     if (state.running) return;
+    state = state.copy(selectionChanged: false);
     _update(path, (row) => row.copy(selected: selected && row.canSelect));
   }
 
   void selectMatched() {
     if (state.running) return;
     state = state.copy(
+      selectionChanged: false,
       rows: [
         for (final row in state.rows)
           row.copy(
@@ -235,6 +251,7 @@ class ImportController extends Notifier<ImportState> {
   void selectFailed() {
     if (state.running) return;
     state = state.copy(
+      selectionChanged: false,
       rows: [
         for (final row in state.rows)
           row.copy(selected: row.result is ResultFailed),
@@ -245,6 +262,7 @@ class ImportController extends Notifier<ImportState> {
   void clearSelection() {
     if (state.running) return;
     state = state.copy(
+      selectionChanged: false,
       rows: [for (final row in state.rows) row.copy(selected: false)],
     );
   }
@@ -255,14 +273,18 @@ class ImportController extends Notifier<ImportState> {
     final target = importTarget(ref.read(scopeProvider), instanceId);
     final choices = phase.draft.choices;
     final plan = planned(state.rows);
-    if (target == null ||
-        choices == null ||
-        plan.isEmpty ||
-        plan.length != confirmedCount) {
+    if (target == null || choices == null || plan.isEmpty) return;
+    if (plan.length != confirmedCount) {
+      state = state.copy(selectionChanged: true);
       return;
     }
     final (active, provider) = target;
-    state = state.copy(running: true, sent: 0, total: plan.length);
+    state = state.copy(
+      running: true,
+      sent: 0,
+      total: plan.length,
+      selectionChanged: false,
+    );
     for (final row in plan) {
       if (!ref.mounted || !active.isCurrent) break;
       final path = row.folder.path;

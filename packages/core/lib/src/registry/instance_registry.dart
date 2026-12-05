@@ -244,6 +244,10 @@ final class InstanceRegistry {
       navigator: _navigator,
       cache: LeasedCache(_cache.scope(instance.id), lease),
       seen: _seen?.scope(instance.id),
+      episodeColumns: switch (_activation?.profileId) {
+        final profileId? => _preferences.episodeColumnsScope(profileId),
+        null => null,
+      },
       logger: _log,
       session: _signsIn(instance, module) ? lease : null,
     ),
