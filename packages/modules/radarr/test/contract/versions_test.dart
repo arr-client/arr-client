@@ -274,7 +274,6 @@ void main() {
 
           expect(movie.state, ItemState.needsAttention);
         },
-        skip: 'Radarr reads every queue entry as downloading (#235)',
       );
 
       test('the movie with a file shows the file', () async {
