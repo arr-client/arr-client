@@ -1,0 +1,30 @@
+{
+  "name": "RenameSeries",
+  "commandName": "Rename Series",
+  "message": "redacted-9",
+  "body": {
+    "seriesIds": [
+      1
+    ],
+    "sendUpdatesToClient": true,
+    "requiresDiskAccess": true,
+    "updateScheduledTask": true,
+    "isExclusive": false,
+    "isLongRunning": false,
+    "name": "RenameSeries",
+    "trigger": "manual",
+    "suppressMessages": false
+  },
+  "priority": "normal",
+  "status": "completed",
+  "result": "successful",
+  "queued": "2026-12-05T21:05:25Z",
+  "started": "2026-12-05T21:05:25Z",
+  "ended": "2026-12-05T21:05:25Z",
+  "duration": "00:00:00.0137517",
+  "trigger": "manual",
+  "stateChangeTime": "2026-12-05T21:05:25Z",
+  "sendUpdatesToClient": true,
+  "updateScheduledTask": true,
+  "id": 6
+}
