@@ -5,7 +5,8 @@
 /// 200% text, targets of 48 dp, labels, contrast, and meaning that colour
 /// alone would carry, in the light and the dark theme and at every scroll
 /// position of a screen. They do not replace TalkBack on a device (reading
-/// order, focus after a dialog).
+/// order, focus after a dialog). The limits of the text contrast check are
+/// listed at `_expectTextContrast`.
 library;
 
 import 'dart:ui' as ui;
@@ -197,6 +198,18 @@ Future<void> _guidelines(WidgetTester tester) async {
 /// label never does. A grey text in a row was therefore never measured. This
 /// measures every text on screen that can be hit, from the pixels it is drawn
 /// on, as Android asks: 4.5 to 1, and 3 to 1 for large text (18 or bold 14).
+///
+/// Its limits, all but the last on the strict side unless said:
+///  - Size is the style's, not scaled by the text scale, so text that is large
+///    only after scaling is held to 4.5 to 1. Only [FontWeight.bold] (w700)
+///    counts as bold; w600 and w800 are held to 4.5 to 1.
+///  - A [Text.rich] with mixed sizes or weights is classed by its base style,
+///    one class for the whole text.
+///  - A text covered by another widget, or under an IgnorePointer, cannot be
+///    hit and is not measured (lax). The repo has no IgnorePointer in its lib
+///    code today.
+///  - Every text under a disabled [ListTile] or [ButtonStyleButton] is exempt,
+///    not only its label (lax).
 Future<void> _expectTextContrast(WidgetTester tester) async {
   for (final (large, ratio) in [(false, 4.5), (true, 3.0)]) {
     final texts = find
