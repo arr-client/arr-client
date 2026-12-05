@@ -259,9 +259,10 @@ void main() {
 
     await home.pump(tester);
 
-    for (final shown in ['Health', 'Disk space', 'Services']) {
+    for (final shown in ['Health', 'Disk space']) {
       expect(find.text(shown), findsOneWidget);
     }
+    expect(find.text('Services'), findsNWidgets(2));
     for (final absent in [
       'Coming up',
       'Downloaded today',

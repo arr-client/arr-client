@@ -34,6 +34,7 @@ final class RadarrModule implements ServiceModule {
   ModuleDescriptor get descriptor => const ModuleDescriptor(
     displayName: _product,
     icon: IconData(0xf1f5, fontFamily: 'MaterialIcons'),
+    accent: Color(0xFFE0A300),
     category: ModuleCategory.movies,
     authKinds: [AuthKind.apiKey],
     apiKeyHeader: ApiKeyHeader('X-Api-Key'),

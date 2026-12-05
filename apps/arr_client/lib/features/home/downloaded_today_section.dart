@@ -15,13 +15,15 @@ import '../calendar/today.dart';
 import 'home_section.dart';
 
 class DownloadedTodaySection extends ConsumerWidget {
-  const DownloadedTodaySection({super.key});
+  const DownloadedTodaySection({this.instanceId, super.key});
+
+  final String? instanceId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
     final provider = importedOnProvider(ref.watch(todayProvider));
-    final answers = ref.watch(provider);
+    final answers = ref.watch(provider)?.forInstance(instanceId);
     if (answers == null || answers.isEmpty) return const SliverToBoxAdapter();
     final (capped, left) = capEachService<ImportedItem>(
       answers,

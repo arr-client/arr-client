@@ -106,6 +106,11 @@ extension Flows on AppHarness {
 
   Future<void> goTo(String label) => tap(destination(label));
 
+  Future<void> goToOverview() async {
+    await goTo(strings.navHome);
+    await tap(find.text(strings.homeViewOverview));
+  }
+
   Future<void> openServices() async {
     await goTo(strings.navMore);
     await goTo(strings.navMore);

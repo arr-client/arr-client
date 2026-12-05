@@ -11,7 +11,9 @@ import 'home_section.dart';
 import 'open_link.dart';
 
 class HealthSection extends ConsumerWidget {
-  const HealthSection({super.key});
+  const HealthSection({this.instanceId, super.key});
+
+  final String? instanceId;
 
   static const _order = [
     HealthLevel.error,
@@ -23,7 +25,7 @@ class HealthSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
-    final answers = ref.watch(healthProvider);
+    final answers = ref.watch(healthProvider)?.forInstance(instanceId);
     if (answers == null || answers.isEmpty) return const SliverToBoxAdapter();
     final issues = [
       for (final level in _order)

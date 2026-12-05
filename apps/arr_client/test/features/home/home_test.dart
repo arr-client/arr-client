@@ -12,6 +12,15 @@ Finder _row(String title) => find.widgetWithText(ListTile, title);
 Finder _within(String row, String text) =>
     find.descendant(of: _row(row), matching: find.text(text));
 
+Future<void> _pump(WidgetTester tester, TestApp app) async {
+  await app.pump(tester);
+  final overview = find.text('Overview');
+  if (overview.evaluate().isNotEmpty) {
+    await tester.tap(overview);
+    await tester.pumpAndSettle();
+  }
+}
+
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
@@ -27,7 +36,7 @@ void main() {
     final app = await TestApp.start(tester);
     await app.add(movies, 'Films');
     await app.add(subtitles, 'Subs');
-    await app.pump(tester);
+    await _pump(tester, app);
     await settle(tester);
 
     expect(_within('Films', 'Connected to movies 1'), findsOneWidget);
@@ -47,7 +56,7 @@ void main() {
       ..failure = const Unreachable();
     final app = await TestApp.start(tester, modules: [module]);
     await app.add(module, 'Films');
-    await app.pump(tester);
+    await _pump(tester, app);
     await settle(tester);
 
     final retry = find.descendant(
@@ -71,7 +80,7 @@ void main() {
     final app = await TestApp.start(tester);
     await app.add(movies, 'Films');
     await app.add(series, 'Shows', enabled: false);
-    await app.pump(tester);
+    await _pump(tester, app);
 
     expect(_row('Films'), findsOneWidget);
     expect(find.text('Shows'), findsNothing);
@@ -83,7 +92,7 @@ void main() {
     usePhone(tester);
     final app = await TestApp.start(tester);
     await app.add(movies, 'Films', enabled: false);
-    await app.pump(tester);
+    await _pump(tester, app);
 
     expect(
       find.text('All services in this profile are disabled.'),
@@ -118,7 +127,7 @@ void main() {
         authKind: AuthKind.apiKey,
       ),
     );
-    await app.pump(tester);
+    await _pump(tester, app);
 
     expect(_within('Shows', 'Not supported by this version'), findsOneWidget);
     expect(tester.widget<ListTile>(_row('Shows')).onTap, isNull);
@@ -129,7 +138,7 @@ void main() {
     usePhone(tester);
     final app = await TestApp.start(tester);
     await app.add(movies, 'Films');
-    await app.pump(tester);
+    await _pump(tester, app);
 
     await _tap(tester, find.text('Films'));
 
@@ -141,7 +150,7 @@ void main() {
     usePhone(tester);
     final app = await TestApp.start(tester);
     await app.add(movies, 'Films');
-    await app.pump(tester);
+    await _pump(tester, app);
 
     expect(find.text('Go to'), findsOneWidget);
     expect(_row('Library'), findsOneWidget);
@@ -157,7 +166,7 @@ void main() {
     usePhone(tester);
     final app = await TestApp.start(tester);
     await app.add(subtitles, 'Subs');
-    await app.pump(tester);
+    await _pump(tester, app);
 
     expect(bar(tester), ['Home', 'More']);
     expect(_row('Subs'), findsOneWidget);
@@ -171,7 +180,7 @@ void main() {
     await app.add(movies, 'Films');
     final away = await app.addProfile('Away');
     await app.add(series, 'Shows', profileId: away);
-    await app.pump(tester);
+    await _pump(tester, app);
     expect(find.text('Shows'), findsNothing);
 
     await app.services.registry.switchTo(away);
@@ -191,16 +200,17 @@ void main() {
     final semantics = tester.ensureSemantics();
     final app = await TestApp.start(tester);
     await app.add(movies, 'Films');
-    await app.pump(tester);
+    await _pump(tester, app);
 
-    for (final heading in ['Services', 'Go to']) {
+    final services = find.text('Services').last;
+    for (final heading in [services, find.text('Go to')]) {
       expect(
-        tester.getSemantics(find.text(heading)),
-        isSemantics(label: heading, isHeader: true),
+        tester.getSemantics(heading),
+        isSemantics(label: tester.widget<Text>(heading).data, isHeader: true),
       );
     }
     final list = tester.getTopLeft(find.byType(CustomScrollView)).dx;
-    expect(tester.getTopLeft(find.text('Services')).dx - list, 24);
+    expect(tester.getTopLeft(services).dx - list, 24);
     expect(tester.getTopLeft(find.byIcon(Icons.dns)).dx - list, 24);
     semantics.dispose();
     await app.stop(tester);
@@ -214,7 +224,7 @@ void main() {
     final app = await TestApp.start(tester);
     await app.add(movies, 'Films');
     await app.add(subtitles, 'Subs');
-    await app.pump(tester);
+    await _pump(tester, app);
     await settle(tester);
 
     expect(
@@ -233,7 +243,7 @@ void main() {
       ..failure = const Unreachable();
     final app = await TestApp.start(tester, modules: [module]);
     await app.add(module, 'A film server with a rather long name');
-    await app.pump(tester);
+    await _pump(tester, app);
     await settle(tester);
 
     expect(find.text('A film server with a rather long name'), findsOneWidget);

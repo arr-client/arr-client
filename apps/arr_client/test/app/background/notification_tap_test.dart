@@ -72,11 +72,12 @@ void main() {
     WidgetTester tester, {
     bool enabled = true,
     String Function(String id)? launchedBy,
+    List<HealthIssue> issues = const [],
   }) async {
     usePhone(tester);
     notifications = FakeNotifications();
     module = ReportingModule(
-      FakeReports(),
+      FakeReports()..issues.addAll(issues),
       library: (context) => FakeLibrary()
         ..route = (ref) => ModuleRoute(
           instanceId: ref.instanceId,
@@ -150,6 +151,29 @@ void main() {
     await app.stop(tester);
   });
 
+  testWidgets('about a health problem that started the app opens the page of '
+      'the service, with the problem', (tester) async {
+    await start(
+      tester,
+      issues: const [
+        HealthIssue(
+          source: 'Indexers',
+          level: HealthLevel.warning,
+          message: 'No indexers are available',
+        ),
+      ],
+      launchedBy: (id) => notificationLocation(id, NotificationPlace.home),
+    );
+
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: find.text('Films')),
+      findsOneWidget,
+    );
+    expect(find.text('Health'), findsOneWidget);
+    expect(find.text('No indexers are available'), findsOneWidget);
+    await app.stop(tester);
+  });
+
   testWidgets('opens the tab of Activity it is about', (tester) async {
     await start(tester);
 
@@ -165,6 +189,23 @@ void main() {
     expect(isSelected(tester, 'Queue'), isTrue);
     await app.stop(tester);
   });
+
+  for (final place in [NotificationPlace.home, NotificationPlace.requests]) {
+    testWidgets('about ${place.name} opens the page of the service', (
+      tester,
+    ) async {
+      await start(tester);
+
+      await tap(tester, place);
+
+      expect(
+        find.descendant(of: find.byType(AppBar), matching: find.text('Films')),
+        findsOneWidget,
+      );
+      expect(find.widgetWithText(ListTile, 'Service settings'), findsOneWidget);
+      await app.stop(tester);
+    });
+  }
 
   testWidgets('for a disabled instance explains', (tester) async {
     await start(tester, enabled: false);

@@ -14,6 +14,7 @@ final class ModuleDescriptor {
     required this.defaultPort,
     required this.minimumVersion,
     required this.testedVersion,
+    this.accent,
     this.apiKeyHeader,
     this.authNotes = const [],
   });
@@ -21,6 +22,8 @@ final class ModuleDescriptor {
   final String displayName;
 
   final IconData icon;
+
+  final Color? accent;
 
   final ModuleCategory category;
 

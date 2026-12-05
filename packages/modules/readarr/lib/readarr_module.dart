@@ -23,6 +23,7 @@ const _product = 'Readarr';
 const _descriptor = ModuleDescriptor(
   displayName: _product,
   icon: IconData(0xf1c2, fontFamily: 'MaterialIcons'),
+  accent: Color(0xFFA63A3A),
   category: ModuleCategory.books,
   authKinds: [AuthKind.apiKey],
   apiKeyHeader: ApiKeyHeader('X-Api-Key'),

@@ -107,7 +107,7 @@ void main() {
     final atticId = await app.connect('radarr', attic, farServer, apiKey: key);
     await farServer.close();
     await app.restart();
-    await app.goTo(strings.navHome);
+    await app.goToOverview();
     final words = app.words;
 
     final airs = DateTime(now.year, now.month, now.day + 2, 12, 30);
@@ -249,7 +249,7 @@ void main() {
     expect(find.text('The attic fan is slow'), findsNothing);
 
     final services = strings.moreServices;
-    await app.showTop(find.text(services));
+    await app.showTop(app.sectionHeading(services));
     for (final (name, status) in [
       (films, strings.testPassed('Radarr', '5.20.0.1000')),
       (shows, strings.testPassed('Sonarr', '4.0.9.2000')),
@@ -281,10 +281,10 @@ void main() {
       farServer.address,
     );
     await app.back();
-    await app.showTop(find.text(services));
+    await app.showTop(app.sectionHeading(services));
     await app.tap(app.button(strings.manageServices));
     await app.waitFor(find.byTooltip(strings.manageProfiles));
-    await app.goTo(strings.navHome);
+    await app.goToOverview();
 
     await app.showTop(find.text(downloaded));
     await app.tap(app.inSection(downloaded, find.text(reelsToday)));
@@ -652,6 +652,11 @@ extension on AppHarness {
     );
     await settle();
   }
+
+  Finder sectionHeading(String heading) => find.descendant(
+    of: find.byType(CustomScrollView),
+    matching: find.text(heading),
+  );
 
   Finder inSection(String heading, Finder finder) => find.descendant(
     of: find.ancestor(

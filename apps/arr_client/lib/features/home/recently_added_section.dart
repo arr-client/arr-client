@@ -13,13 +13,15 @@ import 'home_data.dart';
 import 'home_section.dart';
 
 class RecentlyAddedSection extends ConsumerWidget {
-  const RecentlyAddedSection({super.key});
+  const RecentlyAddedSection({this.instanceId, super.key});
+
+  final String? instanceId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
     final today = ref.watch(todayProvider);
-    final answers = ref.watch(recentlyAddedProvider);
+    final answers = ref.watch(recentlyAddedProvider)?.forInstance(instanceId);
     if (answers == null || answers.isEmpty) return const SliverToBoxAdapter();
     final (capped, _) = capEachService<ImportedItem>(
       answers,

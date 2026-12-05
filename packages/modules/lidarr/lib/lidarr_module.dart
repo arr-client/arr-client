@@ -22,6 +22,7 @@ const _product = 'Lidarr';
 const _descriptor = ModuleDescriptor(
   displayName: _product,
   icon: IconData(0xf1fb, fontFamily: 'MaterialIcons'),
+  accent: Color(0xFF0E9A5B),
   category: ModuleCategory.music,
   authKinds: [AuthKind.apiKey],
   apiKeyHeader: ApiKeyHeader('X-Api-Key'),

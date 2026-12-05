@@ -16,6 +16,7 @@ const _product = 'qBittorrent';
 const _descriptor = ModuleDescriptor(
   displayName: _product,
   icon: IconData(0xeff2, fontFamily: 'MaterialIcons'),
+  accent: Color(0xFF2F67BA),
   category: ModuleCategory.downloadClient,
   authKinds: [AuthKind.apiKey, AuthKind.userPassword],
   apiKeyHeader: ApiKeyHeader(

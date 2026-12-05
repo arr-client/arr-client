@@ -21,6 +21,7 @@ final class BazarrModule implements ServiceModule {
   ModuleDescriptor get descriptor => const ModuleDescriptor(
     displayName: 'Bazarr',
     icon: IconData(0xf3fd, fontFamily: 'MaterialIcons'),
+    accent: Color(0xFF6B7280),
     category: ModuleCategory.subtitles,
     authKinds: [AuthKind.apiKey],
     apiKeyHeader: ApiKeyHeader('X-API-KEY'),
