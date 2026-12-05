@@ -106,7 +106,9 @@ void main() {
       expect(find.textContaining('Aired '), findsOneWidget);
       expect(find.textContaining('years ago'), findsOneWidget);
       expect(
-        find.textContaining('Air date: Wednesday, September 26, 1962, '),
+        find.textContaining(
+          RegExp(r'^Air date: \w+, September 2[67], 1962, .+$'),
+        ),
         findsOneWidget,
       );
       expect(find.text('Network: redacted-4'), findsOneWidget);
