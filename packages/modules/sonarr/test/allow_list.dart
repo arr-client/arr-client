@@ -208,6 +208,7 @@ final allowList = AllowList([
     [],
     ['episodeId'],
     ['seriesId', 'seasonNumber'],
+    ['seriesId', 'episodeIds'],
   ])
     AllowedRequest.write(
       HttpMethod.post,

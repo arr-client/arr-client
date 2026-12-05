@@ -181,7 +181,7 @@ final class SonarrCommandAdapter implements CommandProvider {
   }
 }
 
-final class SonarrReleaseAdapter implements ReleaseProvider {
+final class SonarrReleaseAdapter implements ReleaseControls {
   SonarrReleaseAdapter(this._api);
 
   final SonarrApi _api;
@@ -192,12 +192,12 @@ final class SonarrReleaseAdapter implements ReleaseProvider {
     if (ref.instanceId == _api.instanceId) {
       switch ((ref.kind, target.seasonNumber)) {
         case (MediaKind.episode, null):
-          return _api.shared.releases({'episodeId': ref.remoteId});
+          return _api.shared.releases({'episodeId': ref.remoteId}, flags: true);
         case (MediaKind.series, final number?):
           return _api.shared.releases({
             'seriesId': ref.remoteId,
             'seasonNumber': number,
-          });
+          }, flags: true);
         default:
       }
     }
@@ -206,6 +206,15 @@ final class SonarrReleaseAdapter implements ReleaseProvider {
 
   @override
   ServiceResult<void> grab(Release release) => _api.shared.grab(release);
+
+  @override
+  ServiceResult<void> grabAs(Release release, ReleaseMatch match) {
+    if (match.episodeIds.isEmpty) throw ArgumentError.value(match, 'match');
+    return _api.shared.grabAs(release, {
+      'seriesId': match.seriesId,
+      'episodeIds': match.episodeIds,
+    });
+  }
 }
 
 ArgumentError _unsupported(ItemRef ref) =>

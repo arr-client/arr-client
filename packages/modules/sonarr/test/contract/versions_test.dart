@@ -722,6 +722,58 @@ void main() {
         }
       });
 
+      test(
+        'the releases carry peers, score, quality and the season pack',
+        () async {
+          final raw = server.list('releases');
+          final releases = await ok(
+            harness.releases.releases(episode(_searched)),
+          );
+
+          expect(releases.map((r) => r.seeders), raw.map((r) => r['seeders']));
+          expect(
+            releases.map((r) => r.leechers),
+            raw.map((r) => r['leechers']),
+          );
+          expect(
+            releases.map((r) => r.score),
+            raw.map((r) => r['customFormatScore']),
+          );
+          expect(
+            releases.map((r) => r.qualityWeight),
+            raw.map((r) => r['qualityWeight']),
+          );
+          expect(
+            releases.map((r) => r.fullSeason),
+            raw.map((r) => r['fullSeason']),
+          );
+          expect(releases.where((r) => r.fullSeason), isNotEmpty);
+          expect(releases.map((r) => r.protocol), everyElement(isNotNull));
+        },
+      );
+
+      test('the flags are empty when the server sends none', () async {
+        final raw = server.list('releases');
+        final releases = await ok(
+          harness.releases.releases(episode(_searched)),
+        );
+
+        expect(
+          releases.map((r) => r.flags),
+          everyElement(isEmpty),
+          reason: 'the recorded releases carry no flag bit',
+        );
+        expect(
+          raw.every((r) => r['indexerFlags'] == null || r['indexerFlags'] == 0),
+          isTrue,
+        );
+        if (version == '4.0.0.748') {
+          expect(raw.any((r) => r.containsKey('indexerFlags')), isFalse);
+        } else {
+          expect(raw.every((r) => r.containsKey('indexerFlags')), isTrue);
+        }
+      });
+
       test('a search command is read back', () async {
         final command = await ok(harness.commands.search([episode(_searched)]));
 

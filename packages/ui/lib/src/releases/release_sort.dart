@@ -18,7 +18,11 @@ enum ReleaseSort {
 
   title(ascendingFirst: true),
 
-  indexer(ascendingFirst: true);
+  indexer(ascendingFirst: true),
+
+  quality(ascendingFirst: false),
+
+  rejections(ascendingFirst: true);
 
   const ReleaseSort({required this.ascendingFirst});
 
@@ -39,6 +43,8 @@ List<Release> sortReleases(
     ReleaseSort.age => release.ageHours,
     ReleaseSort.title => serverText(release.title)?.toLowerCase(),
     ReleaseSort.indexer => releaseIndexerName(release)?.toLowerCase(),
+    ReleaseSort.quality => release.qualityWeight,
+    ReleaseSort.rejections => release.rejections.length,
   };
   final sign = ascending ? 1 : -1;
   final places = List.generate(releases.length, (place) => place)

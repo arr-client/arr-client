@@ -14,14 +14,18 @@ const _grabTargetFields = [
 ];
 
 mixin _ServarrManage on _ServarrActivity {
-  ServiceResult<List<Release>> releases(Map<String, int> target) async {
+  ServiceResult<List<Release>> releases(
+    Map<String, int> target, {
+    bool flags = false,
+  }) async {
     if (target.isEmpty) return const Err(Validation([]));
     final searched = Map<String, int>.unmodifiable(target);
     return _client._send(
       HttpMethod.get,
       'release',
       (json) => [
-        for (final record in asObjects(json)) releaseRecord(record, searched),
+        for (final record in asObjects(json))
+          releaseRecord(record, searched, flags: flags),
       ],
       query: {
         for (final MapEntry(:key, :value) in searched.entries) key: ['$value'],
@@ -40,6 +44,16 @@ mixin _ServarrManage on _ServarrActivity {
         query: query,
         timeout: _searchTimeout,
       );
+
+  ServiceResult<void> grabAs(
+    Release release,
+    Map<String, Object?> match, {
+    String path = 'release',
+  }) => _accepted(
+    path,
+    asObject,
+    JsonBody({'guid': release.guid, 'indexerId': release.indexerId, ...match}),
+  );
 
   ServiceResult<void> grab(Release release, {String path = 'release'}) =>
       _accepted(

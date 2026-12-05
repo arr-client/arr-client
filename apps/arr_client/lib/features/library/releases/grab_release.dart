@@ -13,8 +13,9 @@ Future<void> grabRelease(
   BuildContext context,
   WidgetRef ref,
   ActiveInstance instance,
-  Release release,
-) async {
+  Release release, {
+  ReleaseMatch? match,
+}) async {
   final strings = AppLocalizations.of(context);
   final grabs = ref.read(releaseGrabsProvider.notifier);
   final messenger = ScaffoldMessenger.of(context);
@@ -26,7 +27,7 @@ Future<void> grabRelease(
   if (mark == GrabMark.sending || mark == GrabMark.accepted) return;
   final unknownBefore = mark == GrabMark.unknown;
 
-  if (unknownBefore || needsConfirmation(release)) {
+  if (match == null && (unknownBefore || needsConfirmation(release))) {
     final reasons = releaseRejections(context, release);
     final confirmed = await showConfirmDialog(
       context,
@@ -61,7 +62,7 @@ Future<void> grabRelease(
     return;
   }
 
-  final sending = grabs.grab(instance, release);
+  final sending = grabs.grab(instance, release, match: match);
   if (sending == null) return;
   ServiceFailure? failure;
   await runAction<void>(

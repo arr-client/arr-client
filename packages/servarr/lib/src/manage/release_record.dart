@@ -4,7 +4,11 @@ import '../json_reading.dart';
 import '../records/protocol_record.dart';
 import '../records/quality_record.dart';
 
-Release releaseRecord(JsonObject record, Map<String, int> target) => Release(
+Release releaseRecord(
+  JsonObject record,
+  Map<String, int> target, {
+  bool flags = false,
+}) => Release(
   guid: requireString(record, 'guid'),
   indexerId: requireInt(record, 'indexerId'),
   indexer: optionalString(record, 'indexer') ?? '',
@@ -30,7 +34,15 @@ Release releaseRecord(JsonObject record, Map<String, int> target) => Release(
   searchTarget: target,
   downloadAllowed: record['downloadAllowed'] != false,
   numbering: _numbering(record),
+  flags: flags ? _flags(record['indexerFlags']) : const {},
+  fullSeason: record['fullSeason'] == true,
+  qualityWeight: optionalNumber(record, 'qualityWeight')?.toInt(),
 );
+
+Set<ReleaseFlag> _flags(Object? value) => switch (value) {
+  final int bits when bits > 0 => ReleaseFlag.fromBits(bits),
+  _ => const {},
+};
 
 ReleaseNumbering? _numbering(JsonObject record) {
   List<int> numbers(String field) => [

@@ -22,3 +22,22 @@ String? releaseQualityName(Release release) =>
 List<String> releaseLanguageNames(Release release) => [
   for (final language in release.languages) ?serverText(language.name),
 ];
+
+String releaseFlagName(BuildContext context, ReleaseFlag flag) {
+  final strings = UiLocalizations.of(context);
+  return switch (flag) {
+    ReleaseFlag.freeleech => strings.releaseFlagFreeleech,
+    ReleaseFlag.halfleech => strings.releaseFlagHalfleech,
+    ReleaseFlag.doubleUpload => strings.releaseFlagDoubleUpload,
+    ReleaseFlag.internal => strings.releaseFlagInternal,
+    ReleaseFlag.scene => strings.releaseFlagScene,
+    ReleaseFlag.freeleech75 => strings.releaseFlagFreeleech75,
+    ReleaseFlag.freeleech25 => strings.releaseFlagFreeleech25,
+    ReleaseFlag.nuked => strings.releaseFlagNuked,
+  };
+}
+
+List<String> releaseFlagNames(BuildContext context, Release release) => [
+  for (final flag in ReleaseFlag.values)
+    if (release.flags.contains(flag)) releaseFlagName(context, flag),
+];

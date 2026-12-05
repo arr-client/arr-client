@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
+import '../../../app/providers.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import 'grab_release.dart';
 import 'release_filter_sheet.dart';
 import 'release_grabs.dart';
+import 'release_override.dart';
 import 'release_search_controller.dart';
 import 'release_toolbar.dart';
 import 'release_view.dart';
@@ -32,10 +34,69 @@ class _ReleasesScreenState extends ConsumerState<ReleasesScreen> {
   final _view = ValueNotifier(const ReleaseView());
   final _text = TextEditingController();
 
+  bool get _extended =>
+      widget.instance.capability(CapabilityKind.release) is ReleaseControls;
+
   @override
   void initState() {
     super.initState();
     _view.addListener(() => setState(() {}));
+    if (_extended) unawaited(_readOrder());
+  }
+
+  String? get _profile => ref.read(scopeProvider)?.profileId;
+
+  Future<void> _readOrder() async {
+    final profile = _profile;
+    if (profile == null) return;
+    final preferences = ref.read(appServicesProvider).preferences;
+    try {
+      final saved = await preferences.releaseOrder(profile);
+      final sort = saved == null
+          ? null
+          : ReleaseSort.values.asNameMap()[saved.field];
+      if (sort != null && mounted && _view.value.sort == ReleaseSort.server) {
+        _view.value = _view.value.copyWith(
+          sort: sort,
+          ascending: saved!.ascending,
+        );
+      }
+    } catch (error) {
+      ref
+          .read(appServicesProvider)
+          .log
+          .log(
+            LogLevel.warning,
+            'The release order was not read (${error.runtimeType})',
+          );
+    }
+  }
+
+  void _changed(ReleaseView changed) {
+    final before = _view.value;
+    _view.value = changed;
+    if (_extended &&
+        (before.sort != changed.sort ||
+            before.ascending != changed.ascending)) {
+      unawaited(_saveOrder(changed));
+    }
+  }
+
+  Future<void> _saveOrder(ReleaseView view) async {
+    final profile = _profile;
+    if (profile == null) return;
+    final services = ref.read(appServicesProvider);
+    try {
+      await services.preferences.saveReleaseOrder(
+        profile,
+        LibrarySort(field: view.sort.name, ascending: view.ascending),
+      );
+    } catch (error) {
+      services.log.log(
+        LogLevel.warning,
+        'The release order was not saved (${error.runtimeType})',
+      );
+    }
   }
 
   @override
@@ -138,7 +199,8 @@ class _ReleasesScreenState extends ConsumerState<ReleasesScreen> {
                     ReleaseToolbar(
                       view: view,
                       text: _text,
-                      onChanged: (changed) => _view.value = changed,
+                      extended: _extended,
+                      onChanged: _changed,
                       onFilters: () => unawaited(
                         showReleaseFilters(
                           this.context,
@@ -188,6 +250,18 @@ class _ReleasesScreenState extends ConsumerState<ReleasesScreen> {
                       release: release,
                       mark: marks[grabKey(id, release)],
                       unknownNote: strings.releaseGrabUnknown,
+                      onOverride:
+                          canGrab && canOverride(widget.instance, release)
+                          ? () => unawaited(
+                              overrideRelease(
+                                this.context,
+                                ref,
+                                widget.instance,
+                                widget.target,
+                                release,
+                              ),
+                            )
+                          : null,
                       onGrab: canGrab
                           ? () => unawaited(
                               grabRelease(

@@ -564,6 +564,51 @@ void main() {
     });
   });
 
+  group('release order', () {
+    openInMemory();
+
+    test('is none until chosen, and kept for each profile', () async {
+      await addProfile('home');
+      await addProfile('work');
+      expect(await repository.releaseOrder('home'), isNull);
+
+      await repository.saveReleaseOrder(
+        'home',
+        const LibrarySort(field: 'quality', ascending: false),
+      );
+      await repository.saveReleaseOrder(
+        'work',
+        const LibrarySort(field: 'age'),
+      );
+
+      expect(
+        await repository.releaseOrder('home'),
+        const LibrarySort(field: 'quality', ascending: false),
+      );
+      expect(
+        await repository.releaseOrder('work'),
+        const LibrarySort(field: 'age'),
+      );
+    });
+
+    test(
+      'does not disturb the views of the libraries or the wanted lists',
+      () async {
+        await addProfile('home');
+        await repository.saveReleaseOrder(
+          'home',
+          const LibrarySort(field: 'quality'),
+        );
+
+        expect(
+          await repository.view('home', MediaKind.series),
+          const LibraryView(),
+        );
+        expect(await repository.wantedQuery('home'), const WantedQuery());
+      },
+    );
+  });
+
   group('wanted lists', () {
     openInMemory();
 

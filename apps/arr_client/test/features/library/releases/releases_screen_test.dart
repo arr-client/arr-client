@@ -69,6 +69,10 @@ Release release(
   bool downloadAllowed = true,
   ReleaseNumbering? numbering,
   List<Language> languages = const [Language(id: 1, name: 'English')],
+  Set<ReleaseFlag> flags = const {},
+  bool fullSeason = false,
+  int? qualityWeight,
+  int? leechers,
 }) => Release(
   guid: 'guid-$id',
   indexerId: 1,
@@ -86,6 +90,10 @@ Release release(
   rawJson: const {},
   searchTarget: const {'movieId': 7},
   numbering: numbering,
+  flags: flags,
+  fullSeason: fullSeason,
+  qualityWeight: qualityWeight,
+  leechers: leechers,
 );
 
 Future<void> step(WidgetTester tester) async {
