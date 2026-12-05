@@ -58,23 +58,6 @@ void main() {
     semantics.dispose();
   });
 
-  test('the icon of Needs attention has 3:1 contrast in both themes', () {
-    double ratio(Color a, Color b) {
-      final hi = a.computeLuminance() > b.computeLuminance() ? a : b;
-      final lo = identical(hi, a) ? b : a;
-      return (hi.computeLuminance() + 0.05) / (lo.computeLuminance() + 0.05);
-    }
-
-    for (final theme in [ArrTheme.light(), ArrTheme.dark()]) {
-      final colors = theme.colorScheme;
-      expect(
-        ratio(ItemState.needsAttention.stateColor(colors), colors.surface),
-        greaterThanOrEqualTo(3),
-        reason: '${theme.brightness}',
-      );
-    }
-  });
-
   testWidgets('lists each fact as one thing for a screen reader', (
     tester,
   ) async {

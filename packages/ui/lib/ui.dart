@@ -18,6 +18,7 @@ export 'src/releases/release_sort.dart';
 export 'src/releases/release_sort_button.dart';
 export 'src/releases/release_text.dart';
 export 'src/theme/arr_theme.dart';
+export 'src/theme/item_state_colors.dart';
 export 'src/widgets/action_outcome.dart';
 export 'src/widgets/artwork_image_of.dart';
 export 'src/widgets/artwork_poster.dart';
@@ -35,6 +36,7 @@ export 'src/widgets/screen_margin.dart';
 export 'src/widgets/screen_messages.dart'
     show ScreenMessages, clearScreenMessages, showLastingSnackBar;
 export 'src/widgets/stale_notice.dart';
+export 'src/widgets/state_accent.dart';
 export 'src/widgets/state_message.dart';
 export 'src/widgets/state_scaffold.dart';
 export 'src/widgets/view_state.dart';

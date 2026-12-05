@@ -12,7 +12,6 @@ import 'package:ui/ui.dart';
 import '../../app/navigation/locations.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
-import '../library/state_appearance.dart';
 import 'merge.dart';
 import 'service_answer.dart';
 
@@ -40,31 +39,24 @@ class ReleaseTile extends ConsumerWidget {
       ?releaseKindLabel(strings, event.dateKind),
       if (showService) release.service,
     ].join(' · ');
-    return ListTile(
-      leading: Icon(_mediaIcon(event.itemRef.kind)),
-      title: Text(event.title),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (details.isNotEmpty) Text(details),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Icon(
-                  event.state.icon,
-                  // As large as the text beside it.
-                  size: MediaQuery.textScalerOf(context).scale(16),
-                ),
-              ),
-              const SizedBox(width: 4),
-              Expanded(child: Text(event.state.label(strings))),
-            ],
-          ),
-        ],
+    return StateAccent(
+      state: event.state,
+      child: ListTile(
+        tileColor: StateAccent.tint(context, event.state),
+        leading: Icon(_mediaIcon(event.itemRef.kind)),
+        title: Text(event.title),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (details.isNotEmpty) Text(details),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: ItemStateLine(event.state),
+            ),
+          ],
+        ),
+        onTap: () => openItem(context, ref, event.itemRef, event.title),
       ),
-      onTap: () => openItem(context, ref, event.itemRef, event.title),
     );
   }
 }
@@ -80,24 +72,36 @@ class ImportTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final item = entry.item;
     final itemRef = item.itemRef;
-    return ListTile(
-      leading: Icon(
-        itemRef == null
-            ? Icons.insert_drive_file_outlined
-            : _mediaIcon(itemRef.kind),
+    return StateAccent(
+      state: ItemState.downloaded,
+      child: ListTile(
+        tileColor: StateAccent.tint(context, ItemState.downloaded),
+        leading: Icon(
+          itemRef == null
+              ? Icons.insert_drive_file_outlined
+              : _mediaIcon(itemRef.kind),
+        ),
+        title: Text(item.title),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              [
+                formatTime(context, item.importedAt),
+                ?item.quality?.name,
+                if (showService) entry.service,
+              ].join(' · '),
+            ),
+            const Padding(
+              padding: EdgeInsets.only(top: 4),
+              child: ItemStateLine(ItemState.downloaded),
+            ),
+          ],
+        ),
+        onTap: itemRef == null
+            ? null
+            : () => openItem(context, ref, itemRef, item.title),
       ),
-      title: Text(item.title),
-      subtitle: Text(
-        [
-          formatTime(context, item.importedAt),
-          ?item.quality?.name,
-          if (showService) entry.service,
-        ].join(' · '),
-      ),
-      // Without an item the server matched nothing to open.
-      onTap: itemRef == null
-          ? null
-          : () => openItem(context, ref, itemRef, item.title),
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
 
 import '../../app/navigation/destinations.dart';
 import '../../app/navigation/locations.dart';
@@ -79,22 +80,26 @@ class _Downloads extends ConsumerWidget {
               ),
             ),
         for (final (queue, item) in shown)
-          ListTile(
+          StateAccent(
             key: ValueKey((queue.instance.instance.id, item.id)),
-            title: Text(
-              queueTitle(strings, item),
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-            ),
-            subtitle: QueueEntrySummary(
-              item: item,
-              instanceName: queues.length > 1
-                  ? queue.instance.instance.name
-                  : null,
-            ),
-            onTap: () => unawaited(
-              context.push<void>(
-                queueEntryLocation(queue.instance.instance.id, item.id),
+            state: queueItemState(item),
+            child: ListTile(
+              tileColor: StateAccent.tint(context, queueItemState(item)),
+              title: Text(
+                queueTitle(strings, item),
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+              ),
+              subtitle: QueueEntrySummary(
+                item: item,
+                instanceName: queues.length > 1
+                    ? queue.instance.instance.name
+                    : null,
+              ),
+              onTap: () => unawaited(
+                context.push<void>(
+                  queueEntryLocation(queue.instance.instance.id, item.id),
+                ),
               ),
             ),
           ),

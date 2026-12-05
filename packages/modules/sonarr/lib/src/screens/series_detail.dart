@@ -136,8 +136,15 @@ class _SeriesBody extends ConsumerWidget {
         ),
         SliverList.builder(
           itemCount: seasons.length,
-          itemBuilder: (context, index) =>
-              _SeasonRow(series: series.ref, season: seasons[index]),
+          itemBuilder: (context, index) => _SeasonRow(
+            series: series.ref,
+            season: seasons[index],
+            downloading: episodes.values.any(
+              (episode) =>
+                  episode.seasonNumber == seasons[index].number &&
+                  episode.state == ItemState.downloading,
+            ),
+          ),
         ),
         SliverToBoxAdapter(
           child: HistorySection(
@@ -289,19 +296,32 @@ class _Header extends StatelessWidget {
 }
 
 class _SeasonRow extends StatelessWidget {
-  const _SeasonRow({required this.series, required this.season});
+  const _SeasonRow({
+    required this.series,
+    required this.season,
+    required this.downloading,
+  });
+
+  final bool downloading;
 
   final ItemRef series;
   final Season season;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    title: Text(seasonName(SonarrLocalizations.of(context), season.number)),
-    subtitle: SeasonProgress(season: season),
-    trailing: const Icon(Icons.chevron_right),
-    onTap: () => unawaited(
-      context.push<void>(seasonRoute(series, season.number).location),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final state = seasonState(season, downloading: downloading);
+    return StateAccent(
+      state: state,
+      child: ListTile(
+        contentPadding: const EdgeInsetsDirectional.only(start: 12, end: 16),
+        tileColor: StateAccent.tint(context, state),
+        title: Text(seasonName(SonarrLocalizations.of(context), season.number)),
+        subtitle: SeasonProgress(season: season, downloading: downloading),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => unawaited(
+          context.push<void>(seasonRoute(series, season.number).location),
+        ),
+      ),
+    );
+  }
 }

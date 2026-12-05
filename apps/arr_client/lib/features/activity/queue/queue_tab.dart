@@ -287,6 +287,7 @@ class _QueueRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
+    final state = queueItemState(item);
     final title = Text(
       queueTitle(strings, item),
       maxLines: 3,
@@ -298,25 +299,33 @@ class _QueueRow extends StatelessWidget {
       clientProgress: clientProgress,
     );
     if (selected case final selected?) {
-      return CheckboxListTile(
-        controlAffinity: ListTileControlAffinity.leading,
-        value: selected,
-        onChanged: (_) => onToggle(),
-        title: title,
-        subtitle: summary,
+      return StateAccent(
+        state: state,
+        child: CheckboxListTile(
+          tileColor: StateAccent.tint(context, state),
+          controlAffinity: ListTileControlAffinity.leading,
+          value: selected,
+          onChanged: (_) => onToggle(),
+          title: title,
+          subtitle: summary,
+        ),
       );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ListTile(
-          title: title,
-          subtitle: summary,
-          selected: current,
-          selectedColor: Theme.of(context).colorScheme.onSecondaryContainer,
-          selectedTileColor: Theme.of(context).colorScheme.secondaryContainer,
-          onTap: onOpen,
-          onLongPress: onToggle,
+        StateAccent(
+          state: state,
+          child: ListTile(
+            title: title,
+            subtitle: summary,
+            selected: current,
+            selectedColor: Theme.of(context).colorScheme.onSecondaryContainer,
+            selectedTileColor: Theme.of(context).colorScheme.secondaryContainer,
+            tileColor: StateAccent.tint(context, state),
+            onTap: onOpen,
+            onLongPress: onToggle,
+          ),
         ),
         if (item.status == QueueStatus.delayed)
           Align(

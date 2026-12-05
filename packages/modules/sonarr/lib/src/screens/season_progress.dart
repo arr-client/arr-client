@@ -4,10 +4,27 @@ import 'package:ui/ui.dart';
 
 import '../l10n/generated/sonarr_localizations.dart';
 
+ItemState seasonState(Season season, {bool downloading = false}) {
+  final wanted = season.episodeCount;
+  return ItemState.resolve(
+    downloading: downloading,
+    allWantedPresent: wanted > 0 && season.episodeFileCount >= wanted,
+    anyPresent: season.episodeFileCount > 0,
+    monitored: season.monitored,
+    released: wanted > 0,
+  );
+}
+
 /// How many of a season's wanted episodes the server has.
 class SeasonProgress extends StatelessWidget {
   /// Creates a [SeasonProgress].
-  const SeasonProgress({required this.season, super.key});
+  const SeasonProgress({
+    required this.season,
+    this.downloading = false,
+    super.key,
+  });
+
+  final bool downloading;
 
   /// The season.
   final Season season;
@@ -35,6 +52,10 @@ class SeasonProgress extends StatelessWidget {
               ),
             ),
           ),
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: ItemStateLine(seasonState(season, downloading: downloading)),
+        ),
         if (!season.monitored) Text(UiLocalizations.of(context).notMonitored),
       ],
     );

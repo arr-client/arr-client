@@ -24,13 +24,4 @@ extension StateAppearance on ItemState {
     ItemState.unreleased => Icons.schedule,
     ItemState.missing => Icons.error_outline,
   };
-
-  Color color(ColorScheme colors) => switch (this) {
-    ItemState.downloading => colors.tertiary,
-    ItemState.downloaded => colors.primary,
-    ItemState.needsAttention || ItemState.missing => colors.error,
-    ItemState.partial ||
-    ItemState.unmonitored ||
-    ItemState.unreleased => colors.onSurfaceVariant,
-  };
 }

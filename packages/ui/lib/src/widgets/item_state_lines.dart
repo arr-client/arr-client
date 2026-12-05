@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/ui_localizations.dart';
+import '../theme/item_state_colors.dart';
 
 /// How an item's state looks: a word and an icon, with colour only helping.
 extension ItemStateLook on ItemState {
@@ -27,18 +28,10 @@ extension ItemStateLook on ItemState {
     ItemState.missing => Icons.error_outline,
   };
 
-  /// The icon's colour.
-  Color stateColor(ColorScheme colors) => switch (this) {
-    ItemState.downloading => colors.tertiary,
-    ItemState.downloaded => colors.primary,
-    ItemState.needsAttention || ItemState.missing => colors.error,
-    ItemState.partial ||
-    ItemState.unmonitored ||
-    ItemState.unreleased => colors.onSurfaceVariant,
-  };
+  StateTone tone(BuildContext context) =>
+      ItemStateColors.ofContext(context).of(this);
 }
 
-/// An item's state, as an icon and a word.
 class ItemStateLine extends StatelessWidget {
   /// Creates an [ItemStateLine].
   const ItemStateLine(this.state, {super.key});
@@ -47,11 +40,26 @@ class ItemStateLine extends StatelessWidget {
   final ItemState state;
 
   @override
-  Widget build(BuildContext context) => _IconLine(
-    icon: state.stateIcon,
-    color: state.stateColor(Theme.of(context).colorScheme),
-    text: state.stateLabel(UiLocalizations.of(context)),
-  );
+  Widget build(BuildContext context) {
+    final tone = state.tone(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: tone.container,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        child: DefaultTextStyle.merge(
+          style: TextStyle(color: tone.onContainer),
+          child: _IconLine(
+            icon: state.stateIcon,
+            color: tone.accent,
+            text: state.stateLabel(UiLocalizations.of(context)),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Whether the server monitors an item. Shown only; it is not changed here.

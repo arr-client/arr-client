@@ -26,7 +26,7 @@ const _specials = ModuleRoute(
 
 /// Checks the screen in front at every scroll position. The themes are looped
 /// by the tests, which give the app one theme each.
-Future<void> _screen(WidgetTester tester, {int pages = 40}) =>
+Future<void> _screen(WidgetTester tester, {int pages = 80}) =>
     expectAccessibleThroughout(tester, bothThemes: false, pages: pages);
 
 void main() {
@@ -206,7 +206,7 @@ void main() {
             textScale: largestTextScale,
           );
           // An anime's episodes have a line more, their absolute number.
-          await _screen(tester, pages: 60);
+          await _screen(tester, pages: 100);
           await screens.back(tester);
         }
         // An episode with a file, one without, and one of the anime.

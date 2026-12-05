@@ -40,6 +40,15 @@ String queueStateLabel(AppLocalizations strings, QueueItem item) =>
       },
     };
 
+ItemState queueItemState(QueueItem item) => switch (QueueEffect.of(item)) {
+  QueueEffect.downloading => ItemState.downloading,
+  QueueEffect.needsAttention => ItemState.needsAttention,
+  QueueEffect.none =>
+    item.trackedState == TrackedState.ignored
+        ? ItemState.unmonitored
+        : ItemState.downloaded,
+};
+
 /// The state of a download in the download client.
 String clientStateLabel(AppLocalizations strings, DownloadState state) =>
     switch (state) {

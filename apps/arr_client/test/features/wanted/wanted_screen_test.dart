@@ -29,8 +29,7 @@ void main() {
     expect(order, [...order]..sort());
     expect(find.text('S01E03 · Pilot'), findsOneWidget);
     expect(find.textContaining('Aired '), findsOneWidget);
-    // What the whole list is goes without saying.
-    expect(find.text('Missing'), findsOneWidget);
+    expect(find.text('Missing'), findsNWidgets(4));
     await wanted.stop(tester);
   });
 
