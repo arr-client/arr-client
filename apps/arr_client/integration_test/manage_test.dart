@@ -54,7 +54,7 @@ void main() {
             reason: 'monitoring ${!to}',
           );
           final expected = body(to);
-          await app.tap(find.byType(SwitchListTile));
+          await app.tap(find.byType(SwitchListTile).first);
           await app.expectWrite(fake, line, body: expected);
           expect(has(), to, reason: line);
           await app.waitUntil(
@@ -67,7 +67,7 @@ void main() {
         final expected = body(false);
         final sent = fake.writes.length;
         final answer = server.hold();
-        await app.tap(find.byType(SwitchListTile));
+        await app.tap(find.byType(SwitchListTile).first);
         expect(app.monitored, isFalse, reason: 'shown at once');
         answer.complete();
         await app.waitUntil(() => fake.writes.length > sent, reason: line);
@@ -1049,9 +1049,21 @@ extension on AppHarness {
   }
 
   Future<void> openSeason(int number) async {
-    final row = find.widgetWithText(ListTile, sonarr.seasonNumber(number));
-    await reveal(row);
-    await tap(row);
+    final menu = find.byTooltip(
+      sonarr.seasonActions(
+        number == 0 ? sonarr.specials : sonarr.seasonNumber(number),
+      ),
+    );
+    await reveal(menu);
+    await tap(menu);
+    await tap(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is PopupMenuItem &&
+            widget.child is Text &&
+            (widget.child! as Text).data == sonarr.seasonEpisodes,
+      ),
+    );
     await waitFor(find.text('1. Pilot'));
   }
 
@@ -1063,7 +1075,7 @@ extension on AppHarness {
   }
 
   bool get monitored =>
-      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value;
+      tester.widget<SwitchListTile>(find.byType(SwitchListTile).first).value;
 
   Future<void> choose(String label, String item) async {
     await tap(

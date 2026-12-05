@@ -149,8 +149,10 @@ void main() {
   testWidgets('a season lists its episodes, which open', (tester) async {
     final screens = Screens();
     await screens.open(tester, _route(screens, seriesRef(1)));
-    await scrollTo(tester, find.text('Season 1'));
-    await tester.tap(find.text('Season 1'));
+    await scrollTo(tester, find.byTooltip('Actions for Season 1'));
+    await tester.tap(find.byTooltip('Actions for Season 1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Episodes'));
     await tester.pumpAndSettle();
 
     expect(find.text('1. redacted-58'), findsOneWidget);

@@ -112,10 +112,7 @@ void main() {
           );
           expect(
             info,
-            isSemantics(
-              tooltip: 'Details of redacted-60',
-              hasTapAction: true,
-            ),
+            isSemantics(tooltip: 'Details of redacted-60', hasTapAction: true),
           );
         });
 

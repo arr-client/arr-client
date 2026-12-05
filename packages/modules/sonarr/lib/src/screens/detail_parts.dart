@@ -168,6 +168,8 @@ class HistorySection extends StatelessWidget {
     required this.isLoading,
     required this.onRetry,
     required this.onShowAll,
+    this.limit = _shownEvents,
+    this.titled = true,
     this.episodeOf,
     super.key,
   });
@@ -180,6 +182,10 @@ class HistorySection extends StatelessWidget {
 
   final VoidCallback onShowAll;
 
+  final int limit;
+
+  final bool titled;
+
   final String? Function(ItemRef ref)? episodeOf;
 
   @override
@@ -188,15 +194,15 @@ class HistorySection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionTitle(strings.history),
+        if (titled) SectionTitle(strings.history),
         ...switch (history) {
           Ok(:final value) when value.items.isEmpty => [
             Text(strings.noHistory),
           ],
           Ok(:final value) => [
-            for (final event in value.items.take(_shownEvents))
+            for (final event in value.items.take(limit))
               _event(context, strings, event),
-            if (value.items.length > _shownEvents || value.hasMore)
+            if (value.items.length > limit || value.hasMore)
               TextButton(
                 onPressed: onShowAll,
                 child: Text(strings.showAllHistory),

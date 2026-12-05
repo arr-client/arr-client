@@ -99,7 +99,7 @@ void main() {
       .first;
 
   SwitchListTile toggle(WidgetTester tester) =>
-      tester.widget(find.byType(SwitchListTile));
+      tester.widget(find.byType(SwitchListTile).first);
 
   ButtonStyleButton button(WidgetTester tester, String label) => tester.widget(
     find.ancestor(
@@ -123,7 +123,7 @@ void main() {
       await open(tester, _series);
       expect(toggle(tester).value, isTrue);
 
-      await tester.tap(find.byType(SwitchListTile));
+      await tester.tap(find.byType(SwitchListTile).first);
       await step(tester);
 
       expect(toggle(tester).value, isFalse);
@@ -152,7 +152,7 @@ void main() {
         final was = toggle(tester).value;
         final episodes = server.count('get episode');
 
-        await tester.tap(find.byType(SwitchListTile));
+        await tester.tap(find.byType(SwitchListTile).first);
         await tester.pumpAndSettle();
 
         final sent = sentBody(server.writes.single)! as Map<String, Object?>;
@@ -179,7 +179,7 @@ void main() {
       final lists = server.count('get series/1');
       server.episode13['monitored'] = false;
 
-      await tester.tap(find.byType(SwitchListTile));
+      await tester.tap(find.byType(SwitchListTile).first);
       await tester.pumpAndSettle();
 
       expect(server.written, ['put episode/monitor']);
@@ -197,7 +197,7 @@ void main() {
       final answered = server.held['put episode/monitor'] = Completer<void>();
       await open(tester, _season(1));
       await screens.open(tester, _episode);
-      await tester.tap(find.byType(SwitchListTile));
+      await tester.tap(find.byType(SwitchListTile).first);
       await step(tester);
       await screens.back(tester);
       final episodes = server.count('get episode');
@@ -217,7 +217,7 @@ void main() {
         final reads = server.count('get episode');
         server.episode13['monitored'] = false;
 
-        await tester.tap(find.byType(SwitchListTile));
+        await tester.tap(find.byType(SwitchListTile).first);
         await tester.pumpAndSettle();
         expect(server.count('get episode'), greaterThan(reads));
         await screens.back(tester);
@@ -238,7 +238,7 @@ void main() {
       );
       await open(tester, _series);
 
-      await tester.tap(find.byType(SwitchListTile));
+      await tester.tap(find.byType(SwitchListTile).first);
       await tester.pumpAndSettle();
 
       expect(toggle(tester).value, isTrue);
@@ -254,7 +254,7 @@ void main() {
         await open(tester, _episode);
         final reads = server.count('get episode');
 
-        await tester.tap(find.byType(SwitchListTile));
+        await tester.tap(find.byType(SwitchListTile).first);
         await tester.pumpAndSettle();
 
         expect(find.textContaining('may or may not'), findsOneWidget);
@@ -420,7 +420,7 @@ void main() {
       final scrollable = page();
       await tester.drag(scrollable, const Offset(0, -3000));
       await step(tester);
-      expect(find.byType(SwitchListTile), findsNothing);
+      expect(find.text('Search automatically'), findsNothing);
       await step(tester, const Duration(seconds: 3));
       expect(server.count('get command/7'), 1);
 

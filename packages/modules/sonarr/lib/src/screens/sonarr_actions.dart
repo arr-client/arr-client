@@ -90,7 +90,7 @@ class SonarrActions extends ConsumerWidget {
                         (state.commands[CommandAction.search]?.busy ?? false)
                     ? null
                     : () => unawaited(
-                        _startCommand(context, ref, key, CommandAction.search),
+                        startCommand(context, ref, key, CommandAction.search),
                       ),
               ),
             if (hasReleases)
@@ -100,7 +100,7 @@ class SonarrActions extends ConsumerWidget {
                 onPressed: isStale
                     ? null
                     : () => unawaited(
-                        _openFlow(
+                        openFlow(
                           ref,
                           key,
                           () => sources.navigator.openReleases(target),
@@ -149,7 +149,7 @@ class SonarrActions extends ConsumerWidget {
   }
 }
 
-Future<void> _startCommand(
+Future<void> startCommand(
   BuildContext context,
   WidgetRef ref,
   TargetKey key,
@@ -168,7 +168,7 @@ Future<void> _startCommand(
   );
 }
 
-Future<void> _openFlow(
+Future<void> openFlow(
   WidgetRef ref,
   TargetKey key,
   Future<void> Function() open,
@@ -273,19 +273,15 @@ class SeriesMenu extends ConsumerWidget {
       tooltip: strings.moreActions,
       enabled: !isStale,
       onSelected: (entry) => unawaited(switch (entry) {
-        _MenuEntry.edit => _openFlow(
-          ref,
-          key,
-          () => navigator.openEdit(series),
-        ),
+        _MenuEntry.edit => openFlow(ref, key, () => navigator.openEdit(series)),
         _MenuEntry.files => context.push<void>(filesRoute(series).location),
-        _MenuEntry.refresh => _startCommand(
+        _MenuEntry.refresh => startCommand(
           context,
           ref,
           key,
           CommandAction.refresh,
         ),
-        _MenuEntry.rescan => _startCommand(
+        _MenuEntry.rescan => startCommand(
           context,
           ref,
           key,

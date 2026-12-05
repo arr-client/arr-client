@@ -32,6 +32,12 @@ MDBList in your browser; the app never contacts those sites itself and no link c
 **More**. **Show more details** adds genres, original language, series type, quality profile, tags
 and the path; the path is shown only, it cannot be edited here.
 
+### Seasons
+
+Every season is a card, newest first with Specials last. A card shows the season poster (the series poster where Sonarr gives none), its name, how many episodes it has of those wanted ("6 of 8 episodes") with a bar, its state as a word, an icon and a colour (Downloaded green, Downloading purple, Missing red, Partly downloaded amber, Unmonitored grey), and the size on disk. Tap the card to open it: it then lists the total, the monitored episodes, the episode files and the size, and **Episodes** opens the list of the season. **Expand all** and **Collapse all** open or close every season; the app keeps your choice for each series while it runs, and only the newest season is open at first.
+
+Each card has its own **Monitored** switch. While the series itself is not monitored the switches are off and say why, as Sonarr does. The menu of a card (the three dots) has **Search season**, which asks first and says it searches the monitored episodes and may grab a season pack, **Interactive search** for the season pack and its episodes, **Season history** and **Episodes**. A season with no episodes says so and has no actions. A series Sonarr has no seasons for shows the warning "No episode information is available".
+
 ## Episode files
 
 **Manage episode files** (in the menu of a series, and under a season) lists every file of the
