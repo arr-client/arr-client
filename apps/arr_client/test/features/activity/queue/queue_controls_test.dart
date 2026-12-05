@@ -2,6 +2,7 @@ library;
 
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
@@ -415,7 +416,10 @@ void main() {
 
     expect(find.text('Torrent · NZBgeek · English, French'), findsOneWidget);
     expect(
-      find.textContaining('Added 2 h 0 min ago · Expected Jan 2'),
+      find.text(
+        'Added 2 h 0 min ago · Expected '
+        '${DateFormat.MMMd('en_US').add_jm().format(DateTime.utc(2030, 1, 2, 15, 30).toLocal())}',
+      ),
       findsOneWidget,
     );
     expect(find.text('WEBDL-1080p · Torrents'), findsOneWidget);
