@@ -19,6 +19,8 @@ typedef OverrideChoice = ({
 
 bool canOverride(ActiveInstance instance, Release release) =>
     !release.downloadAllowed &&
+    release.rawJson['quality'] is Map &&
+    release.rawJson['languages'] is List &&
     instance.capability(CapabilityKind.release) is ReleaseControls &&
     instance.capability(CapabilityKind.library) != null;
 

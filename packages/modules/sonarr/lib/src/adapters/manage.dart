@@ -210,9 +210,17 @@ final class SonarrReleaseAdapter implements ReleaseControls {
   @override
   ServiceResult<void> grabAs(Release release, ReleaseMatch match) {
     if (match.episodeIds.isEmpty) throw ArgumentError.value(match, 'match');
+    final quality = release.rawJson['quality'];
+    final languages = release.rawJson['languages'];
+    if (quality is! Map<String, Object?> || languages is! List<Object?>) {
+      throw ArgumentError.value(release, 'release');
+    }
     return _api.shared.grabAs(release, {
       'seriesId': match.seriesId,
       'episodeIds': match.episodeIds,
+      'quality': quality,
+      'languages': languages,
+      'shouldOverride': true,
     });
   }
 }

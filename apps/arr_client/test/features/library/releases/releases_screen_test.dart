@@ -87,7 +87,14 @@ Release release(
   languages: languages,
   rejections: rejections,
   downloadAllowed: downloadAllowed,
-  rawJson: const {},
+  rawJson: const {
+    'quality': {
+      'quality': {'id': 1, 'name': 'HD'},
+    },
+    'languages': [
+      {'id': 1, 'name': 'English'},
+    ],
+  },
   searchTarget: const {'movieId': 7},
   numbering: numbering,
   flags: flags,

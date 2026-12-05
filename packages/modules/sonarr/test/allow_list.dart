@@ -228,7 +228,6 @@ final allowList = AllowList([
     [],
     ['episodeId'],
     ['seriesId', 'seasonNumber'],
-    ['seriesId', 'episodeIds'],
   ])
     AllowedRequest.write(
       HttpMethod.post,
@@ -239,6 +238,19 @@ final allowList = AllowList([
         for (final field in target) field: _nonEmpty,
       }, closed: true),
     ),
+  AllowedRequest.write(
+    HttpMethod.post,
+    'api/v3/release',
+    body: BodyRule.jsonObject({
+      'guid': _nonEmpty,
+      'indexerId': _nonEmpty,
+      'seriesId': _nonEmpty,
+      'episodeIds': _nonEmpty,
+      'quality': _nonEmpty,
+      'languages': _any,
+      'shouldOverride': ParamRule.only({'true'}),
+    }, closed: true),
+  ),
   AllowedRequest.write(HttpMethod.delete, 'api/v3/blocklist/{id}'),
   AllowedRequest.write(HttpMethod.delete, 'api/v3/blocklist/bulk', body: _ids),
 

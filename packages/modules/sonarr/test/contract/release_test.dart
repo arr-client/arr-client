@@ -212,9 +212,62 @@ void main() {
         'indexerId': release.indexerId,
         'seriesId': 1,
         'episodeIds': [searched, 32],
+        'quality': release.rawJson['quality'],
+        'languages': release.rawJson['languages'],
+        'shouldOverride': true,
       });
+      final body = sentBody(request)! as Map<String, Object?>;
+      expect(body['quality'], isA<Map<String, Object?>>());
+      expect(body['languages'], isNotEmpty);
+      expect(body.containsKey('seasonNumber'), isFalse);
     });
   }
+
+  test(
+    'a normal grab of an accepted release sends no override fields',
+    () async {
+      final harness = ManageHarness();
+      final provider = harness.releases;
+      final release = await _found(provider, episode(), 'an accepted release');
+      harness.sonarr.requests.clear();
+
+      await ok(provider.grab(release));
+
+      final body =
+          sentBody(harness.sonarr.requests.single)! as Map<String, Object?>;
+      expect(body.keys, {'guid', 'indexerId'});
+    },
+  );
+
+  test(
+    'refuses an override of a release without quality or languages',
+    () async {
+      final harness = ManageHarness();
+      final provider = harness.releases as ReleaseControls;
+      final release = await _found(provider, episode(), 'an unmatched release');
+      final bare = Release(
+        guid: release.guid,
+        indexerId: release.indexerId,
+        indexer: release.indexer,
+        title: release.title,
+        protocol: release.protocol,
+        size: release.size,
+        ageHours: release.ageHours,
+        rawJson: const {},
+        downloadAllowed: false,
+      );
+      harness.sonarr.requests.clear();
+
+      expect(
+        () => provider.grabAs(
+          bare,
+          const ReleaseMatch(seriesId: 1, episodeIds: [31]),
+        ),
+        throwsArgumentError,
+      );
+      expect(harness.sonarr.requests, isEmpty);
+    },
+  );
 
   test('refuses an override that names no episode', () async {
     final harness = ManageHarness();
