@@ -279,16 +279,12 @@ class MoreScreen extends ConsumerWidget {
 /// A page of More. Subtitles and indexer search are screens of a module, which
 /// are reached through the capability's route.
 class MorePage extends ConsumerWidget {
-  const MorePage({
-    required this.entry,
-    this.calendarTab = CalendarTab.agenda,
-    super.key,
-  });
+  const MorePage({required this.entry, this.calendarTab, super.key});
 
   final MoreEntry entry;
 
-  /// The view a calendar opens on.
-  final CalendarTab calendarTab;
+  /// The view a calendar opens on; null for the one it was left on.
+  final CalendarTab? calendarTab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

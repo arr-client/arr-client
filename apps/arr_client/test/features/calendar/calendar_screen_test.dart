@@ -27,6 +27,9 @@ double top(WidgetTester tester, String text) =>
     tester.getTopLeft(find.text(text)).dy;
 
 Future<void> tab(WidgetTester tester, String name) async {
+  // The bar scrolls where its tabs do not all fit.
+  await tester.ensureVisible(find.widgetWithText(Tab, name));
+  await tester.pumpAndSettle();
   await tester.tap(find.widgetWithText(Tab, name));
   await tester.pumpAndSettle();
 }
@@ -285,9 +288,11 @@ void main() {
     await calendar.pump(tester, tab: CalendarTab.month);
 
     expect(find.text('November 2026'), findsOneWidget);
+    // The whole weeks of the grid, the first of a Sunday and the last of a
+    // Saturday.
     expect(calendar.server('Films').ranges.last, (
       DateTime(2026, 11),
-      DateTime(2026, 12),
+      DateTime(2026, 12, 6),
     ));
     expect(find.text('No releases on this day.'), findsOneWidget);
     expect(
@@ -296,7 +301,7 @@ void main() {
     );
 
     await tester.tap(
-      find.bySemanticsLabel('Monday, November 30, 2026, 2 releases'),
+      find.bySemanticsLabel('Monday, November 30, 2026, 2 releases, 2 missing'),
     );
     await tester.pumpAndSettle();
     expect(titles(tester), ['Film', 'Episode']);
@@ -305,7 +310,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('December 2026'), findsOneWidget);
     await tester.tap(
-      find.bySemanticsLabel('Friday, December 4, 2026, 1 release'),
+      find.bySemanticsLabel('Friday, December 4, 2026, 1 release, 1 missing'),
     );
     await tester.pumpAndSettle();
     expect(titles(tester), ['Of December']);

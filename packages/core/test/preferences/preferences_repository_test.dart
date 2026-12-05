@@ -425,4 +425,40 @@ void main() {
       expect(await repository.lastAddChoices('movies'), isNull);
     });
   });
+
+  group('calendar view', () {
+    openInMemory();
+
+    test('is remembered for each profile and goes with the profile', () async {
+      await addProfile('home');
+      await addProfile('work');
+      expect(await repository.calendarView('home'), isNull);
+
+      await repository.saveCalendarView('home', 'week');
+      await repository.saveCalendarView('home', 'month');
+      await repository.saveCalendarView('work', 'agenda');
+      expect(await repository.calendarView('home'), 'month');
+      expect(await repository.calendarView('work'), 'agenda');
+
+      await (database.delete(
+        database.profiles,
+      )..where((row) => row.id.equals('home'))).go();
+      expect(await repository.calendarView('home'), isNull);
+      expect(await repository.calendarView('work'), 'agenda');
+    });
+
+    test('is copied with the views of a profile', () async {
+      await addProfile('home');
+      await addProfile('copy');
+      await repository.saveCalendarView('home', 'week');
+
+      await repository.copyViews(
+        fromProfileId: 'home',
+        toProfileId: 'copy',
+        instanceIds: const {},
+      );
+
+      expect(await repository.calendarView('copy'), 'week');
+    });
+  });
 }

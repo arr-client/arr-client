@@ -150,14 +150,13 @@ class CalendarHarness {
     int id = 1,
     CalendarDateKind kind = CalendarDateKind.digitalRelease,
     ItemState state = ItemState.missing,
+    String? group,
+    MediaKind mediaKind = MediaKind.movie,
   }) => server(name).releases.add(
     CalendarEvent(
-      itemRef: ItemRef(
-        instanceId: ids[name]!,
-        kind: MediaKind.movie,
-        remoteId: id,
-      ),
+      itemRef: ItemRef(instanceId: ids[name]!, kind: mediaKind, remoteId: id),
       title: title,
+      groupTitle: group,
       date: date,
       dateKind: kind,
       state: state,
@@ -186,9 +185,13 @@ class CalendarHarness {
 
   Future<void> pump(
     WidgetTester tester, {
-    CalendarTab tab = CalendarTab.agenda,
+    // Null opens the view that the profile left the calendar on.
+    CalendarTab? tab = CalendarTab.agenda,
     double textScale = 1,
     bool settle = true,
+    // The first day of the week of the locale, 0 for Sunday; the default is
+    // that of English.
+    int? firstWeekday,
   }) async {
     final router = GoRouter(
       routes: [
@@ -221,7 +224,10 @@ class CalendarHarness {
         child: MaterialApp.router(
           theme: ArrTheme.light(),
           darkTheme: ArrTheme.dark(),
-          localizationsDelegates: appLocalizationsDelegates,
+          localizationsDelegates: [
+            if (firstWeekday != null) _FirstWeekday(firstWeekday),
+            ...appLocalizationsDelegates,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context)
@@ -243,4 +249,30 @@ class CalendarHarness {
   }
 
   Future<void> stop(WidgetTester tester) => app.stop(tester);
+}
+
+/// Material's words for English, with another first day of the week, as in
+/// Arabic locales that start on Saturday. A delegate that comes first wins.
+class _FirstWeekday extends LocalizationsDelegate<MaterialLocalizations> {
+  const _FirstWeekday(this.index);
+
+  final int index;
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<MaterialLocalizations> load(Locale locale) async => _Material(index);
+
+  @override
+  bool shouldReload(_FirstWeekday old) => old.index != index;
+}
+
+class _Material extends DefaultMaterialLocalizations {
+  const _Material(this.index);
+
+  final int index;
+
+  @override
+  int get firstDayOfWeekIndex => index;
 }

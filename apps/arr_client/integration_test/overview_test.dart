@@ -10,6 +10,7 @@
 /// received.
 library;
 
+import 'package:arr_client/features/calendar/calendar_range.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
@@ -432,8 +433,6 @@ void main() {
       lessThan(app.tester.getTopLeft(find.text('Brisk Badger')).dy),
     );
 
-    // The window the month view asks for, which the server honours.
-    final monthStart = DateTime(today.year, today.month);
     // Filtered by service, and back.
     await app.tap(find.widgetWithText(FilterChip, shows));
     await app.waitUntilGone(episode);
@@ -452,20 +451,24 @@ void main() {
     );
     await app.waitFor(find.text(words.day(today)));
     await app.waitFor(find.text('Amber Anchor'));
+    // The window the month view asks for, which the server honours: the whole
+    // weeks of its grid.
+    final grid = monthGridRange(
+      DateTime(today.year, today.month),
+      MaterialLocalizations.of(app.tester.element(find.byType(Scaffold).first))
+          .firstDayOfWeekIndex,
+    );
     expect(
       radarrServer.requests.any(
         (request) =>
             request.path == '/api/v3/calendar' &&
             request.query['start']!.single ==
-                monthStart
+                grid.from
                     .subtract(const Duration(days: 1))
                     .toUtc()
                     .toIso8601String() &&
             request.query['end']!.single ==
-                DateTime(
-                  today.year,
-                  today.month + 1,
-                ).add(const Duration(days: 1)).toUtc().toIso8601String(),
+                grid.to.add(const Duration(days: 1)).toUtc().toIso8601String(),
       ),
       isTrue,
       reason: 'the month asked for, a day wider on each side',

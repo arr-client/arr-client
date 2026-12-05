@@ -37,7 +37,7 @@ class ReleaseTile extends ConsumerWidget {
       // The other dates are whole days.
       if (event.dateKind == CalendarDateKind.airDate)
         formatTime(context, event.date),
-      ?_kindLabel(strings, event.dateKind),
+      ?releaseKindLabel(strings, event.dateKind),
       if (showService) release.service,
     ].join(' · ');
     return ListTile(
@@ -234,7 +234,8 @@ IconData _mediaIcon(MediaKind kind) => switch (kind) {
   MediaKind.author || MediaKind.book => Icons.book_outlined,
 };
 
-String? _kindLabel(AppLocalizations strings, CalendarDateKind kind) =>
+/// The words for what a release date marks; null where it says nothing.
+String? releaseKindLabel(AppLocalizations strings, CalendarDateKind kind) =>
     switch (kind) {
       CalendarDateKind.inCinemas => strings.calendarInCinemas,
       CalendarDateKind.digitalRelease => strings.calendarDigitalRelease,
