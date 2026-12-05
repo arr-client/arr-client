@@ -12,6 +12,7 @@ import '../../../app/navigation/locations.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import '../../artwork/row_thumbnail.dart';
 import '../../calendar/calendar_data.dart';
+import '../../calendar/calendar_look.dart';
 import '../../calendar/calendar_screen.dart';
 import '../../calendar/calendar_tiles.dart';
 import '../../calendar/today.dart';
@@ -87,16 +88,20 @@ class _AirCell extends ConsumerWidget {
     final strings = AppLocalizations.of(context);
     final event = slot.event;
     final when = slot.onAir
-        ? strings.dashboardOnAirNow
+        ? strings.dashboardSince(formatTime(context, event.date))
         : dayOf(event.date) == today
         ? strings.dashboardNextAt(formatTime(context, event.date))
         : strings.dashboardNextOn(
             formatDay(context, dayOf(event.date)),
             formatTime(context, event.date),
           );
-    final state = event.state.stateLabel(UiLocalizations.of(context));
+    final status = event.status(ref.read(clockProvider)());
+    final state = status == null
+        ? event.state.stateLabel(UiLocalizations.of(context))
+        : status.label(strings);
+    final tone = status?.tone(context) ?? event.state.tone(context);
     return DashboardCard(
-      state: event.state,
+      tone: tone,
       width: _cellWidth,
       label: strings.dashboardCardLabel(event.title, when, state),
       onTap: () => openItem(context, ref, event.itemRef, event.title),
@@ -119,8 +124,12 @@ class _AirCell extends ConsumerWidget {
               start: StateAccent.barWidth,
             ),
             child: DashboardRibbon(
-              state: slot.onAir ? ItemState.partial : ItemState.unreleased,
-              icon: slot.onAir ? Icons.sensors : Icons.schedule,
+              tone: slot.onAir
+                  ? CalendarStatus.onAir.tone(context)
+                  : ItemState.unreleased.tone(context),
+              icon: slot.onAir
+                  ? CalendarStatus.onAir.icon
+                  : ItemState.unreleased.stateIcon,
               text: when,
             ),
           ),
@@ -148,7 +157,9 @@ class _AirCell extends ConsumerWidget {
             ),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: ItemStateLine(event.state),
+              child: status == null
+                  ? ItemStateLine(event.state)
+                  : StatusChip(status),
             ),
           ),
         ],

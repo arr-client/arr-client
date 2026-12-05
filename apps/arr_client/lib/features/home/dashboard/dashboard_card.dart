@@ -1,6 +1,5 @@
 library;
 
-import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
@@ -34,7 +33,7 @@ class DashboardRail extends StatelessWidget {
 
 class DashboardCard extends StatelessWidget {
   const DashboardCard({
-    required this.state,
+    required this.tone,
     required this.width,
     required this.label,
     required this.child,
@@ -42,7 +41,7 @@ class DashboardCard extends StatelessWidget {
     super.key,
   });
 
-  final ItemState state;
+  final StateTone tone;
   final double width;
   final String label;
   final VoidCallback? onTap;
@@ -61,18 +60,29 @@ class DashboardCard extends StatelessWidget {
         excludeSemantics: true,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(12),
-          child: StateAccent(
-            state: state,
-            child: Material(
-              color: scheme.surfaceContainerHigh,
-              child: InkWell(
-                onTap: onTap,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: child,
+          child: Stack(
+            fit: StackFit.passthrough,
+            children: [
+              Material(
+                color: scheme.surfaceContainerHigh,
+                child: InkWell(
+                  onTap: onTap,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: child,
+                  ),
                 ),
               ),
-            ),
+              PositionedDirectional(
+                start: 0,
+                top: 0,
+                bottom: 0,
+                width: StateAccent.barWidth,
+                child: ExcludeSemantics(
+                  child: IgnorePointer(child: ColoredBox(color: tone.accent)),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -82,19 +92,18 @@ class DashboardCard extends StatelessWidget {
 
 class DashboardRibbon extends StatelessWidget {
   const DashboardRibbon({
-    required this.state,
+    required this.tone,
     required this.icon,
     required this.text,
     super.key,
   });
 
-  final ItemState state;
+  final StateTone tone;
   final IconData icon;
   final String text;
 
   @override
   Widget build(BuildContext context) {
-    final tone = state.tone(context);
     return DecoratedBox(
       decoration: BoxDecoration(color: tone.container),
       child: Padding(

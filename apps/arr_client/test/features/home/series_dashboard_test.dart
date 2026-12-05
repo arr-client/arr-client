@@ -72,6 +72,7 @@ void main() {
     expect(location(tester), '/service/${home.ids['Shows']}');
     expect(find.text('Now and next'), findsOneWidget);
     expect(find.text('On air now'), findsOneWidget);
+    expect(find.textContaining('Since 11:45'), findsOneWidget);
     expect(find.text('Slow Horses - S06E02'), findsOneWidget);
     expect(find.textContaining('Next '), findsNWidgets(2));
     expect(find.text('Andor - S02E03'), findsOneWidget);
@@ -107,12 +108,13 @@ void main() {
         'Shows',
         'Slow Horses - S06E02',
         DateTime(2026, 11, 26, 11, 45),
-        state: ItemState.downloaded,
       ),
     );
 
     expect(
-      find.bySemanticsLabel('Slow Horses - S06E02, On air now, Downloaded'),
+      find.bySemanticsLabel(
+        RegExp(r'^Slow Horses - S06E02, Since 11:45.*, On air now$'),
+      ),
       findsOneWidget,
     );
     semantics.dispose();
@@ -316,7 +318,6 @@ void main() {
               'Shows',
               'A very long title of a show - S06E02 - A long episode name',
               DateTime(2026, 11, 26, 11, 45),
-              state: ItemState.downloaded,
             )
             ..airing(
               'Shows',

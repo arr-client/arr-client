@@ -96,7 +96,7 @@ class _DownloadCell extends StatelessWidget {
     ].join(' · ');
     final detail = progress.isEmpty ? queueStateLabel(strings, item) : progress;
     return DashboardCard(
-      state: state,
+      tone: tone,
       width: _cellWidth,
       label: strings.dashboardCardLabel(
         title,

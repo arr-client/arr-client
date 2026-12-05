@@ -162,7 +162,7 @@ class HomeHarness {
     String title,
     DateTime at, {
     int id = 1,
-    Duration? runtime = const Duration(minutes: 30),
+    Duration runtime = const Duration(minutes: 30),
     ItemState state = ItemState.missing,
   }) => server(name).releases.add(
     CalendarEvent(
@@ -175,7 +175,12 @@ class HomeHarness {
       date: at.toUtc(),
       dateKind: CalendarDateKind.airDate,
       state: state,
-      runtime: runtime,
+      slot: EpisodeSlot(
+        hasFile: state == ItemState.downloaded,
+        downloading: state == ItemState.downloading,
+        monitored: true,
+        runtime: runtime,
+      ),
     ),
   );
 

@@ -4,16 +4,12 @@ import 'package:core/core.dart';
 
 import '../../calendar/today.dart';
 
-const unknownRuntime = Duration(minutes: 60);
-
 const newForYouDays = 7;
 
 const dashboardCardLimit = 10;
 
-Duration runtimeOf(CalendarEvent event) => event.runtime ?? unknownRuntime;
-
 bool isOnAir(CalendarEvent event, DateTime now) =>
-    !now.isBefore(event.date) && now.isBefore(event.date.add(runtimeOf(event)));
+    event.status(now) == CalendarStatus.onAir;
 
 typedef AirSlot = ({CalendarEvent event, bool onAir});
 
@@ -56,6 +52,16 @@ List<ImportedItem> newForYou(
   return [for (final (_, item) in indexed.take(limit)) item];
 }
 
+CalendarStatus _statusOf(CalendarEvent event, DateTime now) =>
+    event.status(now) ??
+    switch (event.state) {
+      ItemState.downloaded => CalendarStatus.downloaded,
+      ItemState.missing || ItemState.needsAttention => CalendarStatus.missing,
+      ItemState.downloading => CalendarStatus.downloading,
+      ItemState.unmonitored => CalendarStatus.unmonitored,
+      ItemState.partial || ItemState.unreleased => CalendarStatus.unaired,
+    };
+
 final class WeekDay {
   const WeekDay({
     required this.day,
@@ -90,15 +96,15 @@ final class WeekStats {
       final index = days.indexOf(dayOf(event.date));
       if (index < 0) continue;
       aired[index]++;
-      switch (event.state) {
-        case ItemState.downloaded:
+      switch (_statusOf(event, now)) {
+        case CalendarStatus.downloaded:
           downloaded[index]++;
-        case ItemState.missing || ItemState.needsAttention:
+        case CalendarStatus.missing:
           missing++;
-        case ItemState.downloading ||
-            ItemState.partial ||
-            ItemState.unreleased ||
-            ItemState.unmonitored:
+        case CalendarStatus.downloading ||
+            CalendarStatus.unmonitored ||
+            CalendarStatus.onAir ||
+            CalendarStatus.unaired:
       }
     }
     return WeekStats._(

@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 CalendarEvent _episode(
   DateTime at, {
   int id = 1,
-  Duration? runtime = const Duration(minutes: 30),
+  Duration runtime = const Duration(minutes: 30),
   ItemState state = ItemState.missing,
 }) => CalendarEvent(
   itemRef: ItemRef(instanceId: 'a', kind: MediaKind.episode, remoteId: id),
@@ -15,7 +15,12 @@ CalendarEvent _episode(
   date: at.toUtc(),
   dateKind: CalendarDateKind.airDate,
   state: state,
-  runtime: runtime,
+  slot: EpisodeSlot(
+    hasFile: state == ItemState.downloaded,
+    downloading: state == ItemState.downloading,
+    monitored: state != ItemState.unmonitored,
+    runtime: runtime,
+  ),
 );
 
 ImportedItem _import(DateTime at, [String title = 'Show']) =>
@@ -32,8 +37,15 @@ void main() {
       );
     });
 
-    test('is on air from the air time', () {
-      expect(isOnAir(_episode(airs), airs), isTrue);
+    test('is not on air at the air time itself', () {
+      expect(isOnAir(_episode(airs), airs), isFalse);
+    });
+
+    test('is on air from just after the air time', () {
+      expect(
+        isOnAir(_episode(airs), airs.add(const Duration(microseconds: 1))),
+        isTrue,
+      );
     });
 
     test('is on air until the last moment of the runtime', () {
@@ -51,16 +63,29 @@ void main() {
       );
     });
 
-    test('takes an hour when the runtime is not known', () {
-      final unknown = _episode(airs, runtime: null);
-      expect(isOnAir(unknown, airs.add(const Duration(minutes: 59))), isTrue);
-      expect(isOnAir(unknown, airs.add(const Duration(minutes: 60))), isFalse);
+    test('is not on air once the episode is downloaded', () {
+      expect(
+        isOnAir(
+          _episode(airs, state: ItemState.downloaded),
+          airs.add(const Duration(minutes: 5)),
+        ),
+        isFalse,
+      );
     });
 
-    test('does not depend on the state of the episode', () {
-      for (final state in ItemState.values) {
-        expect(isOnAir(_episode(airs, state: state), airs), isTrue);
-      }
+    test('is not on air without the slot of the episode', () {
+      final bare = CalendarEvent(
+        itemRef: const ItemRef(
+          instanceId: 'a',
+          kind: MediaKind.episode,
+          remoteId: 1,
+        ),
+        title: 'Bare',
+        date: airs.toUtc(),
+        dateKind: CalendarDateKind.airDate,
+        state: ItemState.missing,
+      );
+      expect(isOnAir(bare, airs.add(const Duration(minutes: 5))), isFalse);
     });
   });
 
@@ -226,5 +251,65 @@ void main() {
 
       expect(stats.aired, 0);
     });
+  });
+
+  group('the dashboard agrees with the calendar on each status', () {
+    final now = DateTime(2026, 11, 26, 12);
+    final from = DateTime(2026, 11, 22);
+
+    CalendarEvent episodeIn(CalendarStatus status) {
+      final started = now.subtract(const Duration(minutes: 10));
+      final ended = now.subtract(const Duration(hours: 5));
+      final later = now.add(const Duration(hours: 3));
+      CalendarEvent build(
+        DateTime at, {
+        bool hasFile = false,
+        bool downloading = false,
+        bool monitored = true,
+      }) => CalendarEvent(
+        itemRef: const ItemRef(
+          instanceId: 'a',
+          kind: MediaKind.episode,
+          remoteId: 1,
+        ),
+        title: 'Episode',
+        date: at.toUtc(),
+        dateKind: CalendarDateKind.airDate,
+        state: ItemState.missing,
+        slot: EpisodeSlot(
+          hasFile: hasFile,
+          downloading: downloading,
+          monitored: monitored,
+          runtime: const Duration(minutes: 30),
+        ),
+      );
+      return switch (status) {
+        CalendarStatus.downloaded => build(started, hasFile: true),
+        CalendarStatus.downloading => build(started, downloading: true),
+        CalendarStatus.unmonitored => build(started, monitored: false),
+        CalendarStatus.onAir => build(started),
+        CalendarStatus.missing => build(ended),
+        CalendarStatus.unaired => build(later),
+      };
+    }
+
+    for (final status in CalendarStatus.values) {
+      test('$status', () {
+        final event = episodeIn(status);
+        expect(event.status(now), status);
+
+        final slots = nowAndNext([event], now);
+        expect(slots.map((slot) => slot.onAir), switch (status) {
+          CalendarStatus.onAir => [true],
+          CalendarStatus.unaired => [false],
+          _ => <bool>[],
+        });
+
+        final week = WeekStats.of([event], now, from);
+        expect(week.aired, status == CalendarStatus.unaired ? 0 : 1);
+        expect(week.downloaded, status == CalendarStatus.downloaded ? 1 : 0);
+        expect(week.missing, status == CalendarStatus.missing ? 1 : 0);
+      });
+    }
   });
 }

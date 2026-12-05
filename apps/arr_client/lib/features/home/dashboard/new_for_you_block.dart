@@ -80,7 +80,7 @@ class _NewCard extends ConsumerWidget {
     );
     final itemRef = item.itemRef;
     return DashboardCard(
-      state: ItemState.downloaded,
+      tone: ItemState.downloaded.tone(context),
       width: _cardWidth,
       label: strings.dashboardCardLabel(
         item.title,
