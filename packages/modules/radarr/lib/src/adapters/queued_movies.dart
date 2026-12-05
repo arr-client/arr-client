@@ -1,7 +1,5 @@
 import 'package:core/core.dart';
 
-import 'package:servarr/servarr.dart';
-
 import '../api/radarr_api.dart';
 
 /// What the queue does to each movie that has an entry in it.

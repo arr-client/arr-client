@@ -5,7 +5,6 @@ library;
 import 'dart:convert';
 
 import 'package:core/core.dart';
-import 'package:servarr/servarr.dart';
 
 import '../api/sonarr_api.dart';
 import '../models/episode_record.dart';

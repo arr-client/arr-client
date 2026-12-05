@@ -1,5 +1,4 @@
 import 'package:core/core.dart';
-import 'package:servarr/servarr.dart';
 
 import 'image_record.dart';
 import 'json_fields.dart';

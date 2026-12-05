@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:core/core.dart';
-import 'package:servarr/servarr.dart';
 
 import '../api/radarr_api.dart';
 import '../models/credit_record.dart';
