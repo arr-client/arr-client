@@ -174,7 +174,7 @@ void main() {
       },
     );
 
-    test('an id match on a later term beats several title matches on an earlier one', () async {
+    test('a later id match beats earlier title matches', () async {
       lookup.answers['tmdb:50'] = [
         _candidate('Show', tvdb: 1),
         _candidate('Show', tvdb: 2),
