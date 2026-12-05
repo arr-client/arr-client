@@ -32,7 +32,10 @@ String failureMessage(BuildContext context, ServiceFailure failure) {
     WritesRefused() => l10n.failureWritesRefused,
     PermissionDenied() => l10n.failureLocalNetworkPermission,
     NotFound() => l10n.failureNotFound,
-    Conflict() => l10n.failureConflict,
+    Conflict(messages: []) => l10n.failureConflict,
+    Conflict(:final messages) => l10n.failureConflictMessages(
+      messages.join('\n'),
+    ),
     Validation(messages: []) => l10n.failureValidation,
     Validation(:final messages) => l10n.failureValidationMessages(
       messages.join('\n'),

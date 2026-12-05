@@ -191,14 +191,15 @@ void main() {
         _send(HttpMethod.put, 'episodefile/bulk', body: body),
       _send(HttpMethod.put, 'episodefile/1', body: <String, Object?>{}),
       _send(HttpMethod.put, 'episodefile/editor', body: <String, Object?>{}),
-      _send(
-        HttpMethod.put,
-        'series/1',
-        query: {
-          'moveFiles': ['true'],
-        },
-        body: <String, Object?>{},
-      ),
+      for (final move in ['true', 'false'])
+        _send(
+          HttpMethod.put,
+          'series/1',
+          query: {
+            'moveFiles': [move],
+          },
+          body: <String, Object?>{},
+        ),
     ];
     for (final request in unlisted) {
       expect(

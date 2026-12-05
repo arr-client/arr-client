@@ -33,6 +33,20 @@ MDBList in your browser; the app never contacts those sites itself and no link c
 **More**. **Show more details** adds genres, original language, series type, quality profile, tags
 and the path; the path is shown only, it cannot be edited here.
 
+### Edit and delete a series
+
+**More**, then **Edit series** opens Monitored, Monitor new seasons (all new seasons or none),
+Series type (Standard, Daily, Anime), Use season folders, Quality profile and Tags. The series
+folder is shown below them and never changes: the app does not move or rename a series' files.
+**Save changes** is available once something differs; only the fields you changed are written and
+everything else the server keeps is sent back as it was. Closing with unsaved changes asks whether to
+discard them.
+
+**More**, then **Delete series** names the series, its folder, how many episode files it has and
+their size. **Delete files** is off at first; turning it on says in words that the files and the
+folder are permanently deleted from the server's disk. **Add import list exclusion** is off at first.
+When the server has deleted the series, the app returns to the library.
+
 ### Seasons
 
 Every season is a card, newest first with Specials last. A card shows the season poster (the series poster where Sonarr gives none), its name, how many episodes it has of those wanted ("6 of 8 episodes") with a bar, its state as a word, an icon and a colour (Downloaded green, Downloading purple, Missing red, Partly downloaded amber, Unmonitored grey), and the size on disk. Tap the card to open it: it then lists the total, the monitored episodes, the episode files and the size, and **Episodes** opens the list of the season. **Expand all** and **Collapse all** open or close every season; the app keeps your choice for each series while it runs, and only the newest season is open at first.

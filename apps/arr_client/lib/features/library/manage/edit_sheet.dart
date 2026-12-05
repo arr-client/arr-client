@@ -45,6 +45,7 @@ class _EditSheetState extends ConsumerState<EditSheet> {
   bool? _seasonFolder;
   MinimumAvailability? _minimumAvailability;
   String? _monitorOptionId;
+  MonitorNewItems? _monitorNewItems;
 
   var _sending = false;
   ServiceFailure? _saveFailure;
@@ -94,6 +95,9 @@ class _EditSheetState extends ConsumerState<EditSheet> {
       minimumAvailability: item is Movie
           ? changed(_minimumAvailability, item.minimumAvailability)
           : null,
+      monitorNewItems: item is Series
+          ? changed(_monitorNewItems, item.monitorNewItems)
+          : null,
     );
   }
 
@@ -110,7 +114,31 @@ class _EditSheetState extends ConsumerState<EditSheet> {
       edit.tagIds == null &&
       edit.seriesType == null &&
       edit.seasonFolder == null &&
-      edit.minimumAvailability == null;
+      edit.minimumAvailability == null &&
+      edit.monitorNewItems == null;
+
+  Future<void> _confirmDiscard(LibraryItem item) async {
+    final strings = AppLocalizations.of(context);
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: Text(strings.editDiscardTitle),
+        content: Text(strings.editDiscardBody(itemName(item))),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(strings.editKeepEditing),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(strings.editDiscard),
+          ),
+        ],
+      ),
+    );
+    if (discard == true && mounted) Navigator.pop(context);
+  }
 
   Future<Result<void, ServiceFailure>> _send(
     ServiceResult<void> Function() change,
@@ -202,8 +230,15 @@ class _EditSheetState extends ConsumerState<EditSheet> {
     final gone = readFailure is NotFound || saveFailure is NotFound;
     final enabled = !_sending && !_reading && readFailure == null;
 
+    final dirty = item != null && !_isEmpty(_changes(item));
+
     return PopScope(
-      canPop: !_sending,
+      canPop: !_sending && !dirty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_sending && item != null) {
+          unawaited(_confirmDiscard(item));
+        }
+      },
       child: Padding(
         padding: EdgeInsets.only(
           bottom: MediaQuery.viewInsetsOf(context).bottom,
@@ -231,7 +266,9 @@ class _EditSheetState extends ConsumerState<EditSheet> {
                     icon: const Icon(Icons.close),
                     tooltip: MaterialLocalizations.of(context)
                         .closeButtonTooltip,
-                    onPressed: _sending ? null : () => Navigator.pop(context),
+                    onPressed: _sending
+                        ? null
+                        : () => unawaited(Navigator.maybePop(context)),
                   ),
                 ],
               ),
@@ -354,12 +391,43 @@ class _EditSheetState extends ConsumerState<EditSheet> {
           },
           set: (value) => _seriesType = value,
         ),
+        if (item.monitorNewItems != MonitorNewItems.unknown)
+          choice<MonitorNewItems>(
+            label: strings.addMonitorNewSeasons,
+            value: _monitorNewItems ?? item.monitorNewItems,
+            items: {
+              MonitorNewItems.all: strings.editMonitorNewAll,
+              MonitorNewItems.none: strings.editMonitorNewNone,
+            },
+            set: (value) => _monitorNewItems = value,
+          ),
         toggle(
           strings.addSeasonFolders,
           _seasonFolder ?? item.seasonFolder,
           (value) => _seasonFolder = value,
         ),
         const SizedBox(height: 8),
+        if (item.path case final path?)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Semantics(
+              container: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    strings.editPathLabel,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  Text(path),
+                  Text(
+                    strings.editPathExplanation(widget.instance.instance.name),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+          ),
       ],
       if (item is Movie)
         choice<MinimumAvailability>(

@@ -58,6 +58,7 @@ final class SonarrLibraryWrites {
           tagIds: changes.tagIds,
           seriesType: changes.seriesType,
           seasonFolder: changes.seasonFolder,
+          monitorNewItems: changes.monitorNewItems,
         ),
       ),
     );

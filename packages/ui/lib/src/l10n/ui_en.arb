@@ -152,6 +152,15 @@
   "@failureConflict": {
     "description": "Error: conflict."
   },
+  "failureConflictMessages": "The change clashes with what is on the server:\n{messages}",
+  "@failureConflictMessages": {
+    "description": "Error: conflict; messages are the server's own text.",
+    "placeholders": {
+      "messages": {
+        "type": "String"
+      }
+    }
+  },
   "failureValidation": "The server rejected the values. Check them and try again.",
   "@failureValidation": {
     "description": "Error: validation without a message."

@@ -30,6 +30,10 @@ const _fields = <String, (ItemEdit, Map<String, Object?>)>{
     {'seriesType': 'anime'},
   ),
   'season folders': (ItemEdit(seasonFolder: false), {'seasonFolder': false}),
+  'monitor new seasons': (
+    ItemEdit(monitorNewItems: MonitorNewItems.none),
+    {'monitorNewItems': 'none'},
+  ),
 };
 
 const _bulk = <String, (BulkEdit, Map<String, Object?>)>{
@@ -81,6 +85,22 @@ void main() {
       });
     }
 
+    test('sends the path as the server has it and never moves files', () async {
+      final harness = _harness();
+      final path = _series()['path'];
+
+      await ok(
+        harness.library.edit(
+          seriesRef(1),
+          const ItemEdit(monitorNewItems: MonitorNewItems.none),
+        ),
+      );
+
+      final put = harness.sonarr.requests.last;
+      expect((sentBody(put)! as Map<String, Object?>)['path'], path);
+      expect(put.query.containsKey('moveFiles'), isFalse);
+    });
+
     test('applies to the series as the server has it now', () async {
       final harness = _harness();
       await ok(harness.library.item(seriesRef(1)));
@@ -106,6 +126,10 @@ void main() {
       (
         'a series type it does not know',
         ItemEdit(seriesType: SeriesType.unknown),
+      ),
+      (
+        'a monitor new seasons it does not know',
+        ItemEdit(monitorNewItems: MonitorNewItems.unknown),
       ),
       (
         'fields a series does not have',
