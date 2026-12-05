@@ -32,6 +32,7 @@ final allowList = AllowList([
   _read('movie/{id}'),
   _read('tv/{id}'),
   _read('tv/{id}/season/{n}'),
+  _read('{movie|tv}/{id}/recommendations', query: _page),
   _read('user/{id}/quota'),
   _read(
     'request',

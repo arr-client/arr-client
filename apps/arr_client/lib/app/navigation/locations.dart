@@ -17,6 +17,11 @@ const servicePagePath = 'service/:instanceId';
 String serviceLocation(String instanceId) =>
     '${destinationLocation(AppDestination.home)}service/${Uri.encodeComponent(instanceId)}';
 
+const serviceDiscoverPath = 'discover';
+
+String serviceDiscoverLocation(String instanceId) =>
+    '${serviceLocation(instanceId)}/$serviceDiscoverPath';
+
 String morePath(MoreEntry entry) => switch (entry) {
   MoreEntry.calendar => 'calendar',
   MoreEntry.wanted => 'wanted',
