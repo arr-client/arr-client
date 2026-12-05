@@ -524,7 +524,7 @@
   "@healthKeyMountMovie": {"description": "Health problem the server reports as the key MountMovieHealthCheckMessage."},
   "healthKeyNamingConfigMovieFolderFormatDeprecated": "The movie folder format uses tokens that are no longer supported.",
   "@healthKeyNamingConfigMovieFolderFormatDeprecated": {"description": "Health problem the server reports as the key NamingConfigMovieFolderFormatDeprecatedHealthCheckMessage."},
-  "healthKeyProxyBadRequest": "Failed to test the proxy: the server rejected the request.",
+  "healthKeyProxyBadRequest": "Failed to test the proxy: it did not answer with a success status code.",
   "@healthKeyProxyBadRequest": {"description": "Health problem the server reports as the key ProxyBadRequestHealthCheckMessage."},
   "healthKeyProxyFailedToTest": "Failed to test the proxy.",
   "@healthKeyProxyFailedToTest": {"description": "Health problem the server reports as the key ProxyFailedToTestHealthCheckMessage."},
