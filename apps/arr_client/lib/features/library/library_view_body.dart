@@ -11,6 +11,7 @@ import '../../app/navigation/locations.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../server_commands/server_commands_page.dart';
+import 'library_active_filters.dart';
 import 'library_controller.dart';
 import 'library_display_data.dart';
 import 'library_display_sheet.dart';
@@ -175,6 +176,14 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
             selected: quickSelected(view.filters),
             onChoose: _controller.chooseQuick,
           ),
+        if (selected == null)
+          if (activeFilters(state, strings) case final active
+              when active.isNotEmpty)
+            ActiveFilterRow(
+              filters: active,
+              onRemove: (filter) =>
+                  _controller.setFilters(filter.remove(view.filters)),
+            ),
         SizedBox(
           height: 4,
           child: refreshing

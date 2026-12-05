@@ -148,7 +148,33 @@ LibraryFilters quickApplied(LibraryFilters filters, String choice) {
     qualityProfiles: filters.qualityProfiles,
     tags: filters.tags,
     quick: generic.contains(choice) ? null : choice,
+    facets: filters.facets,
   );
+}
+
+Map<String, int> facetCounts(List<LibraryEntry> entries, String field) {
+  final counts = <String, int>{};
+  for (final entry in entries) {
+    final values = entry.ordering?.facet(field, entry.item) ?? const {};
+    for (final value in values) {
+      counts[value] = (counts[value] ?? 0) + 1;
+    }
+  }
+  return counts;
+}
+
+Map<String, Set<String>> effectiveFacets(
+  List<LibraryEntry> entries,
+  Map<String, Set<String>> chosen,
+) {
+  final effective = <String, Set<String>>{};
+  for (final MapEntry(key: field, value: values) in chosen.entries) {
+    if (values.isEmpty) continue;
+    final present = facetCounts(entries, field).keys.toSet();
+    final kept = values.intersection(present);
+    if (kept.isNotEmpty) effective[field] = kept;
+  }
+  return effective;
 }
 
 List<LibraryEntry> filterEntries(
@@ -166,7 +192,9 @@ List<LibraryEntry> filterEntries(
   final states = filters.states;
   final monitored = filters.monitored;
   final quick = filters.quick;
+  final facets = effectiveFacets(entries, filters.facets);
   if (text.isEmpty &&
+      facets.isEmpty &&
       states.isEmpty &&
       monitored == null &&
       quick == null &&
@@ -181,6 +209,11 @@ List<LibraryEntry> filterEntries(
     if (monitored != null && item.monitored != monitored) return false;
     if (quick != null && !(entry.ordering?.matches(quick, item) ?? true)) {
       return false;
+    }
+    for (final MapEntry(key: field, value: wanted) in facets.entries) {
+      final ordering = entry.ordering;
+      if (ordering == null) continue;
+      if (!ordering.facet(field, item).any(wanted.contains)) return false;
     }
     if (profiles.isNotEmpty) {
       final profile = item.qualityProfileId;
