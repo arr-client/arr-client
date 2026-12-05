@@ -1,13 +1,18 @@
 library;
 
 import 'package:arr_client/app/localization.dart';
+import 'package:arr_client/app/navigation/locations.dart';
 import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/calendar/today.dart';
+import 'package:arr_client/features/status/events_screen.dart';
 import 'package:arr_client/features/status/status_screen.dart';
+import 'package:arr_client/features/status/tasks_screen.dart';
+import 'package:arr_client/features/status/updates_screen.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
@@ -45,6 +50,10 @@ class StatusServer {
   var disks = <DiskSpace>[];
   var roots = <RootFolder>[];
   var tasks = <ServerTask>[];
+  var scheduled = <ScheduledTask>[];
+  var updates = <ServerUpdate>[];
+  var events = <ServerLogEntry>[];
+  final eventRequests = <({ServerLogLevel? atLeast, int page, int pageSize})>[];
 
   final failures = <String, ServiceFailure>{};
 
@@ -84,6 +93,41 @@ class _Reports implements SystemReports {
   @override
   ServiceResult<List<ServerTask>> tasks() =>
       server.answer('command', server.tasks);
+
+  @override
+  ServiceResult<List<ScheduledTask>> scheduledTasks() =>
+      server.answer('task', server.scheduled);
+
+  @override
+  ServiceResult<List<ServerUpdate>> updates() =>
+      server.answer('update', server.updates);
+
+  @override
+  ServiceResult<ServerLogPage> events({
+    ServerLogLevel? atLeast,
+    int page = 1,
+    int pageSize = 50,
+  }) {
+    server.eventRequests.add((
+      atLeast: atLeast,
+      page: page,
+      pageSize: pageSize,
+    ));
+    final all = [
+      for (final entry in server.events)
+        if (atLeast == null || entry.level.index >= atLeast.index) entry,
+    ];
+    final from = ((page - 1) * pageSize).clamp(0, all.length);
+    final to = (page * pageSize).clamp(0, all.length);
+    return server.answer(
+      'log',
+      ServerLogPage(
+        entries: all.sublist(from, to),
+        page: page,
+        total: all.length,
+      ),
+    );
+  }
 }
 
 class _Plain implements HealthProvider {
@@ -174,6 +218,7 @@ class StatusHarness {
     WidgetTester tester, {
     double textScale = 1,
     bool trueBlack = false,
+    Widget Function(String id)? screen,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -192,12 +237,54 @@ class StatusHarness {
                 .copyWith(textScaler: TextScaler.linear(textScale)),
             child: child!,
           ),
-          home: StatusScreen(instanceId: id),
+          home: screen == null ? StatusScreen(instanceId: id) : screen(id),
         ),
       ),
     );
     await settle(tester);
     await tester.pumpAndSettle();
+  }
+
+  Future<GoRouter> pumpRouted(WidgetTester tester) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => StatusScreen(instanceId: id),
+        ),
+        GoRoute(
+          path: instanceTasksPath,
+          builder: (context, state) => TasksScreen(instanceId: id),
+        ),
+        GoRoute(
+          path: instanceUpdatesPath,
+          builder: (context, state) => UpdatesScreen(instanceId: id),
+        ),
+        GoRoute(
+          path: instanceEventsPath,
+          builder: (context, state) => EventsScreen(instanceId: id),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appServicesProvider.overrideWithValue(app.services),
+          clockProvider.overrideWithValue(() => noon),
+        ],
+        retry: (_, _) => null,
+        child: MaterialApp.router(
+          theme: ArrTheme.light(),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await settle(tester);
+    await tester.pumpAndSettle();
+    return router;
   }
 
   Future<void> stop(WidgetTester tester) => app.stop(tester);

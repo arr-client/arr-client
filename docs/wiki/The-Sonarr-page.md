@@ -98,3 +98,29 @@ the server: there is no Test, Restart, Shut down or Update.
 Each block reads on its own: if one cannot be read it says so and offers **Retry**, and the others
 stay. Pull down, or use the refresh button, to read all five again. Every state is a word and an
 icon as well as a colour.
+
+Under **More about this server** the status screen has three more read-only pages.
+
+### Scheduled tasks
+
+What Sonarr shows under System > Tasks. **Running now** lists what the server is working on or has
+queued. **Scheduled** lists every task Sonarr runs by itself, such as RSS sync, with how often it
+repeats, when it last ran and how long that took, and when it runs next. A task is **Running** or
+**Queued** when the server is doing it now, **Overdue** when its next run is more than five minutes
+past, and **Scheduled** otherwise. A task that has not run since the server started says so. There
+is no Run now button here.
+
+### Updates
+
+Says **Up to date**, **Update available** or **Update state not known**, the version the server runs,
+the latest version and when it was released, and for each version what is new and what was fixed, as
+text. The latest version is open and the others fold. **Update on the server** says that this app
+cannot apply an update: that is done on the server itself.
+
+### Events
+
+The warnings and errors the server logged, newest first, as Sonarr's System > Events. Choose
+**Warnings and errors**, **Errors only** or **Everything**. Each event has its level as an icon and a
+word, the time and the part of the server that logged it. Tap one for the whole message, the
+exception text and **Copy**. Events come 50 at a time with **Show older events**, up to 500; older
+ones stay on the server. There is no log file download, and nothing is deleted.

@@ -1,0 +1,70 @@
+[
+  {
+    "version": "4.0.20.3014",
+    "branch": "main",
+    "releaseDate": "2026-09-16T16:40:21Z",
+    "fileName": "Sonarr.main.4.0.20.3014.linux-x64.tar.gz",
+    "url": "https://updates.example.invalid/4.0.20.3014/Sonarr.tar.gz",
+    "installed": true,
+    "installedOn": "2026-12-05T16:54:55Z",
+    "installable": false,
+    "latest": true,
+    "changes": {
+      "new": [
+        "New feature 0.0",
+        "New feature 0.1"
+      ],
+      "fixed": [
+        "Fixed problem 0.0",
+        "Fixed problem 0.1",
+        "Fixed problem 0.2",
+        "Fixed problem 0.3",
+        "Fixed problem 0.4",
+        "Fixed problem 0.5",
+        "Fixed problem 0.6",
+        "Fixed problem 0.7",
+        "Fixed problem 0.8"
+      ]
+    },
+    "hash": "abcdef0000000000000000000000000000000000000000000000000000000001"
+  },
+  {
+    "version": "4.0.19.2979",
+    "branch": "main",
+    "releaseDate": "2026-06-26T17:24:52Z",
+    "fileName": "Sonarr.main.4.0.19.2979.linux-x64.tar.gz",
+    "url": "https://updates.example.invalid/4.0.19.2979/Sonarr.tar.gz",
+    "installed": false,
+    "installable": false,
+    "latest": false,
+    "changes": {
+      "new": [],
+      "fixed": [
+        "Fixed problem 1.0",
+        "Fixed problem 1.1"
+      ]
+    },
+    "hash": "abcdef0000000000000000000000000000000000000000000000000000000002"
+  },
+  {
+    "version": "4.0.18.2971",
+    "branch": "main",
+    "releaseDate": "2026-06-24T14:51:53Z",
+    "fileName": "Sonarr.main.4.0.18.2971.linux-x64.tar.gz",
+    "url": "https://updates.example.invalid/4.0.18.2971/Sonarr.tar.gz",
+    "installed": false,
+    "installable": false,
+    "latest": false,
+    "changes": {
+      "new": [
+        "New feature 2.0"
+      ],
+      "fixed": [
+        "Fixed problem 2.0",
+        "Fixed problem 2.1",
+        "Fixed problem 2.2"
+      ]
+    },
+    "hash": "abcdef0000000000000000000000000000000000000000000000000000000003"
+  }
+]
