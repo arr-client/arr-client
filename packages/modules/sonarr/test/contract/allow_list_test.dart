@@ -421,4 +421,49 @@ void main() {
       expect(_writable, contains(entry.path.split('/')[2]), reason: entry.path);
     }
   });
+
+  test('permits adding a series, with a path only as a field of the body', () {
+    final body = {
+      'tvdbId': 1,
+      'rootFolderPath': '/tv',
+      'qualityProfileId': 1,
+      'addOptions': {'monitor': 'all'},
+    };
+    expect(
+      allowList.permits(_send(HttpMethod.post, 'series', body: body)),
+      isTrue,
+    );
+    expect(
+      allowList.permits(
+        _send(HttpMethod.post, 'series', body: {...body, 'path': '/tv/Folder'}),
+      ),
+      isTrue,
+    );
+    for (final missing in body.keys) {
+      expect(
+        allowList.permits(
+          _send(HttpMethod.post, 'series', body: {...body}..remove(missing)),
+        ),
+        isFalse,
+        reason: 'without $missing',
+      );
+    }
+    expect(
+      allowList.permits(
+        _send(
+          HttpMethod.post,
+          'series',
+          query: {
+            'path': ['/tv/Folder'],
+          },
+          body: body,
+        ),
+      ),
+      isFalse,
+    );
+    expect(
+      allowList.permits(_send(HttpMethod.post, 'series/import', body: [body])),
+      isFalse,
+    );
+  });
 }
