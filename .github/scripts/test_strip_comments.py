@@ -43,6 +43,9 @@ class DartTest(unittest.TestCase):
             "int a; // ignore: lint\n",
         )
 
+    def test_drops_dash_prose_after_a_directive(self):
+        self.assertEqual(strip("a.dart", "int a; // ignore: lint - because\n"), "int a; // ignore: lint\n")
+
     def test_block_comment_between_tokens_keeps_them_apart(self):
         self.assertEqual(strip("a.dart", "int/**/a;\n"), "int a;\n")
 
@@ -153,6 +156,9 @@ class OtherTest(unittest.TestCase):
             strip("a.nix", "# gone\n{ a = \"#x\"; b = ''# y''; } # tail\n"),
             "{ a = \"#x\"; b = ''# y''; }\n",
         )
+
+    def test_check_alone_covers_the_repository(self):
+        self.assertEqual(strip_comments.main(["--check"]), 0)
 
     def test_scope(self):
         self.assertTrue(strip_comments.in_scope("tool/a.dart"))

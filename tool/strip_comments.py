@@ -406,7 +406,7 @@ def uses_module_doc(tree):
     return any(isinstance(n, ast.Name) and n.id == "__doc__" for n in ast.walk(tree))
 
 
-def scan_python(text):
+def scan_python(text, kept=None):
     comments = []
     lines = text.split("\n")
     offsets = []
@@ -423,9 +423,12 @@ def scan_python(text):
             continue
         if row <= 2 and PYTHON_CODING.match(value):
             continue
+        span = Comment(offsets[row - 1] + col, offsets[row - 1] + token.end[1])
         if PYTHON_KEEP.match(value):
+            if kept is not None:
+                kept.append(span)
             continue
-        comments.append(Comment(offsets[row - 1] + col, offsets[row - 1] + token.end[1]))
+        comments.append(span)
     tree = ast.parse(text)
     keep_module = uses_module_doc(tree)
     for owner, statement in docstring_nodes(tree):
@@ -442,7 +445,7 @@ def trailing_prose(text, kept, marker):
     extra = []
     for c in kept:
         body = text[c.start : c.end]
-        match = re.search(r"\s" + re.escape(marker) + r"(\s|$)", body)
+        match = re.search(r"\s(?:" + re.escape(marker) + r"|-|--|\u2013|\u2014)(?:\s|$)", body)
         if match:
             extra.append(Comment(c.start + match.start(), c.end))
     return extra
@@ -458,7 +461,7 @@ def find_comments(path, text):
         kept = [c for c in every if keep.match(text[c.start : c.end])]
         marker = "//"
     elif lang == "python":
-        comments = scan_python(text)
+        comments = scan_python(text, kept)
         marker = "#"
     elif lang == "shell":
         every = scan_shell(text, heredocs=not str(path).endswith((".conf", ".template")))
@@ -635,7 +638,7 @@ def verify(ref):
 
 def main(argv):
     parser = argparse.ArgumentParser(
-        usage="python3 tool/strip_comments.py (--all | --check | --verify REF | PATH...)",
+        usage="python3 tool/strip_comments.py (--all | --check [PATH...] | --verify REF | PATH...)",
         description="Remove comments from source files, keeping the functional ones.",
     )
     parser.add_argument("paths", nargs="*")
@@ -647,9 +650,9 @@ def main(argv):
         failures = verify(args.verify)
         print("\n".join(failures) or "Verified: only comments differ from " + args.verify)
         return 1 if failures else 0
-    if not (args.all or args.paths):
-        parser.error("give --all or paths")
-    paths = tracked_files() if args.all else [str(pathlib.Path(p)) for p in args.paths]
+    if not (args.all or args.paths or args.check):
+        parser.error("give --all, --check or paths")
+    paths = tracked_files() if args.all or not args.paths else [str(pathlib.Path(p)) for p in args.paths]
     changed, removed = strip_files(paths, write=not args.check)
     for lang, count in sorted(removed.items()):
         print(f"{lang}: {count} lines removed")

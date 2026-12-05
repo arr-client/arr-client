@@ -56,6 +56,19 @@ class CheckCommentsTest(unittest.TestCase):
             [],
         )
 
+    def test_prose_after_a_directive_fails(self):
+        for path, text in {
+            "a.dart": "int a; // ignore: lint - because\n",
+            "a.py": "import os  # noqa: F401 - used later\n",
+            "a.sh": "# shellcheck disable=SC2086 - one word\nls $x\n",
+            "a.dart.2": "int a; // ignore: lint // because\n",
+        }.items():
+            with self.subTest(path):
+                self.assertEqual(len(errors({path.removesuffix(".2"): text})), 1)
+
+    def test_directive_with_several_rules_passes(self):
+        self.assertEqual(errors({"a.dart": "int a; // ignore: a_b, c\n"}), [])
+
     def test_yaml_shell_comment_fails(self):
         found = errors({"a.yml": "run: |\n  echo # x\n"})
         self.assertTrue(found[0].startswith("a.yml:2:"))
