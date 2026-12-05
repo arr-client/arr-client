@@ -2,13 +2,15 @@ name: Did code change
 description: Say whether anything but documents changed
 outputs:
   code:
-    description: false only on a pull request that changes nothing but documents
+    description: false on a pull request that changes nothing but documents, and in the merge queue when a pull request run passed the same tree
     value: ${{ steps.changes.outputs.code }}
 runs:
   using: composite
   steps:
     - id: changes
       shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
       run: |
         code=true
         if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
@@ -17,5 +19,9 @@ runs:
             code=false
             echo "Only documents changed; skipping the code checks."
           fi
+        fi
+        if [ "$GITHUB_EVENT_NAME" = merge_group ] && [ "$(python3 .github/scripts/tree_attest.py verify)" = match ]; then
+          code=false
+          echo "A pull request run passed this very tree; skipping the code checks."
         fi
         echo "code=$code" >> "$GITHUB_OUTPUT"
