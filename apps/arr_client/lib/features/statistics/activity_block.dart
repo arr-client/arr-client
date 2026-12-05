@@ -1,6 +1,5 @@
 library;
 
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
@@ -31,11 +30,12 @@ class ActivityBlock extends StatelessWidget {
     final colors = ItemStateColors.ofContext(context);
     final scheme = Theme.of(context).colorScheme;
     final material = MaterialLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toString();
     final days = stats.range.days;
 
     String barLabel(ActivityBucket bucket) {
-      if (stats.range.weekly) return DateFormat.Md(locale).format(bucket.start);
+      if (stats.range.weekly) {
+        return formatNumericMonthDay(context, bucket.start);
+      }
       if (stats.range == ActivityRange.week) {
         return material.narrowWeekdays[bucket.start.weekday % 7];
       }
@@ -43,10 +43,10 @@ class ActivityBlock extends StatelessWidget {
     }
 
     String period(ActivityBucket bucket) {
-      if (!stats.range.weekly) return material.formatMediumDate(bucket.start);
+      if (!stats.range.weekly) return formatMediumDay(context, bucket.start);
       return strings.statsSpan(
-        material.formatShortDate(bucket.start),
-        material.formatShortDate(addDays(bucket.start, bucket.days - 1)),
+        formatShortDay(context, bucket.start),
+        formatShortDay(context, addDays(bucket.start, bucket.days - 1)),
       );
     }
 

@@ -130,6 +130,33 @@ void main() {
       );
     });
 
+    test('keep the display choices apart from the other choices', () async {
+      await repository.setTrueBlack(true);
+      await repository.setRelativeDates(false);
+      await repository.setTimeFormat(TimeFormat.twentyFourHour);
+      await repository.setFirstWeekday(FirstWeekday.saturday);
+
+      expect(
+        await repository.read(),
+        const Preferences(
+          trueBlack: true,
+          display: DisplayPreferences(
+            relativeDates: false,
+            timeFormat: TimeFormat.twentyFourHour,
+            firstWeekday: FirstWeekday.saturday,
+          ),
+        ),
+      );
+    });
+
+    test('read an unknown display name as the system choice', () async {
+      await database.customStatement(
+        "INSERT INTO app_preferences (id, time_format, first_weekday) VALUES (0, 'x', 'y')",
+      );
+
+      expect((await repository.read()).display, const DisplayPreferences());
+    });
+
     test('are watched', () async {
       final changes = expectLater(
         repository.watch(),

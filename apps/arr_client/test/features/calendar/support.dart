@@ -192,6 +192,7 @@ class CalendarHarness {
     bool settle = true,
     int? firstWeekday,
     bool trueBlack = false,
+    DisplayPreferences display = const DisplayPreferences(),
   }) async {
     final router = GoRouter(
       routes: [
@@ -229,10 +230,13 @@ class CalendarHarness {
             ...appLocalizationsDelegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(textScale)),
-            child: child!,
+          builder: (context, child) => DisplayFormatsScope(
+            preferences: display,
+            child: MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child!,
+            ),
           ),
           routerConfig: router,
         ),

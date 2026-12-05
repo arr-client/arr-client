@@ -36,8 +36,7 @@ String? factText(
   bool spoken = false,
 }) {
   final strings = AppLocalizations.of(context);
-  String short(DateTime at) =>
-      MaterialLocalizations.of(context).formatShortDate(at.toLocal());
+  String short(DateTime at) => formatShortDay(context, at);
   if (fact == null) {
     return switch (field) {
       LibrarySortField.nextAiring => strings.libraryFactNoNextAiring,

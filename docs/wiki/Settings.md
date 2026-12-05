@@ -4,6 +4,10 @@
 
 - **Theme**: follow the system, light or dark; a true black dark theme; and colours from your
   wallpaper where the device offers them.
+- **Dates and times**: **Relative dates** say 'in 3 days' or 'yesterday' instead of the full date;
+  **Time format** follows the device, or is 12 hour or 24 hour; **First day of the week** follows the
+  device language, or is Monday, Sunday or Saturday. The calendar and the week on the Sonarr page start
+  on that day, and every time and date in the app follows the choices at once.
 - **Notifications**: see [Notifications](Notifications).
 - **Artwork from public sites**: some pictures, such as posters of titles you have not added, come
   from public sites your services name, usually `image.tmdb.org`. Those sites see your IP address and

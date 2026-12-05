@@ -206,7 +206,6 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final material = MaterialLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     Widget corner() => Container(
@@ -256,7 +255,7 @@ class _Header extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            material.formatMediumDate(day),
+                            formatMediumDay(context, day),
                             style: theme.textTheme.labelLarge?.copyWith(
                               fontWeight: day == today ? FontWeight.bold : null,
                             ),
