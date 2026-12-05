@@ -1,0 +1,10 @@
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": {
+    "$.applyTags": [
+      "The JSON value could not be converted to Sonarr.Api.V3.ApplyTags. Path: $.applyTags | LineNumber: 0 | BytePositionInLine: 55."
+    ]
+  }
+}

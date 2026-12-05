@@ -57,6 +57,18 @@ final _changes = <String, (BulkEdit, Map<String, Object?>)>{
     const BulkEdit(tagIds: {}, tagChange: TagChange.replace),
     {'tags': <int>[], 'applyTags': 'replace'},
   ),
+  'the series type': (
+    const BulkEdit(seriesType: SeriesType.daily),
+    {'seriesType': 'daily'},
+  ),
+  'season folders': (
+    const BulkEdit(seasonFolder: false),
+    {'seasonFolder': false},
+  ),
+  'monitoring of new seasons': (
+    const BulkEdit(monitorNewItems: MonitorNewItems.none),
+    {'monitorNewItems': 'none'},
+  ),
   'several fields': (
     const BulkEdit(monitored: true, qualityProfileId: 4, tagIds: {2}),
     {

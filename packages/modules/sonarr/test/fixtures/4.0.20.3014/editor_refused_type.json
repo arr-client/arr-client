@@ -1,0 +1,10 @@
+{
+  "type": "https://tools.ietf.org/html/rfc7231#section-6.5.1",
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": {
+    "$.seriesType": [
+      "The JSON value could not be converted to System.Nullable`1[NzbDrone.Core.Tv.SeriesTypes]. Path: $.seriesType | LineNumber: 0 | BytePositionInLine: 43."
+    ]
+  }
+}

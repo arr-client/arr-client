@@ -138,6 +138,12 @@ mixin _ServarrManage on _ServarrActivity {
     final fields = <String, Object?>{
       'monitored': ?changes.monitored,
       'qualityProfileId': ?changes.qualityProfileId,
+      if (changes.seriesType case final type? when type != SeriesType.unknown)
+        'seriesType': type.name,
+      'seasonFolder': ?changes.seasonFolder,
+      if (changes.monitorNewItems case final newItems?
+          when newItems != MonitorNewItems.unknown)
+        'monitorNewItems': newItems.name,
       if (tags != null &&
           (tags.isNotEmpty || changes.tagChange == TagChange.replace)) ...{
         'tags': tags.toList(),

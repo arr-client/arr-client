@@ -334,7 +334,24 @@ final allowList = AllowList([
   AllowedRequest.write(
     HttpMethod.put,
     'api/v3/series/editor',
-    body: const BodyRule.jsonObject({'seriesIds': _nonEmpty}),
+    body: const BodyRule.jsonObject({
+      'seriesIds': _nonEmpty,
+      'monitored': _flag,
+      'monitorNewItems': ParamRule.only({'all', 'none'}, required: false),
+      'seriesType': ParamRule.only({
+        'standard',
+        'daily',
+        'anime',
+      }, required: false),
+      'seasonFolder': _flag,
+      'qualityProfileId': _any,
+      'tags': _any,
+      'applyTags': ParamRule.only({
+        'add',
+        'remove',
+        'replace',
+      }, required: false),
+    }, closed: true),
   ),
 
   AllowedRequest.write(

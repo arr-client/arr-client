@@ -43,6 +43,7 @@ Future<void> editSelection(
     instanceName: name,
     titles: titles,
     options: source.options,
+    series: own.every((item) => item is Series),
   );
   if (changes == null) return;
   if (!instance.isCurrent) {

@@ -37,7 +37,10 @@ out of its card. The search button asks first, as a search of a selection does, 
 search to its end. Movies, music and books keep the grid and the list.
 
 To change several titles of one service together, start a selection and use **Edit** (monitoring,
-quality profile, tags) or **Search**. Both show what will change before they send anything.
+quality profile, tags, and for series also monitor new seasons, series type and season folders) or
+**Search**. Every field starts at "No change" and only the fields you choose are sent. Both show what
+will change before they send anything. The edit of series never changes a series' folder and never
+moves or renames files.
 
 ## Search and add
 
