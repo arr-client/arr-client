@@ -44,6 +44,7 @@ Series _series(
   monitored: true,
   state: state,
   episodeFileCount: files,
+  episodeCount: files,
   addedAt: added,
 );
 
@@ -94,7 +95,9 @@ void main() {
       expect(find.text('Downloaded'), findsOneWidget);
       expect(find.text('Caught up'), findsNothing);
       expect(
-        find.bySemanticsLabel('Alpha, Downloaded, 2 new episodes'),
+        find.bySemanticsLabel(
+          'Alpha, Downloaded, 2 new episodes, 100% (5 of 5 episodes)',
+        ),
         findsOneWidget,
       );
       semantics.dispose();
@@ -113,7 +116,10 @@ void main() {
       expect(find.text('Caught up'), findsOneWidget);
       expect(find.text('Downloaded'), findsNothing);
       expect(find.textContaining('New'), findsNothing);
-      expect(find.bySemanticsLabel('Alpha, Caught up'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Alpha, Caught up, 100% (5 of 5 episodes)'),
+        findsOneWidget,
+      );
       semantics.dispose();
       await app.stop(tester);
     });
