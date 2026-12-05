@@ -112,13 +112,15 @@ void main() {
     await screens.open(tester, _route(screens, seriesRef(1)));
 
     expect(find.text(_title), findsNWidgets(2));
-    expect(find.text('1962 · Ended'), findsOneWidget);
+    expect(find.textContaining('1962 - 1971'), findsOneWidget);
+    expect(find.text('Ended'), findsOneWidget);
     expect(find.text('Monitored'), findsOneWidget);
     expect(screens.slots.map((slot) => (slot.name, slot.item)).toSet(), {
       (DetailSlotName.downloadProgress, seriesRef(1)),
       (DetailSlotName.subtitles, seriesRef(1)),
     });
 
+    await showMoreDetails(tester);
     await scrollTo(tester, find.text('Rating'));
     expect(find.text('7.3 · 12,680 votes'), findsOneWidget);
     await scrollTo(tester, find.text('Quality profile'));
@@ -314,7 +316,8 @@ void main() {
     await tester.tap(find.widgetWithText(ListTile, _title));
     await tester.pumpAndSettle();
 
-    expect(find.text('1962 · Ended'), findsOneWidget);
+    expect(find.textContaining('1962 - 1971'), findsOneWidget);
+    expect(find.text('Ended'), findsOneWidget);
   });
 
   testWidgets('a season without episodes says so', (tester) async {
@@ -358,6 +361,7 @@ void main() {
 
     await screens.open(tester, _route(screens, seriesRef(1)));
 
+    await showMoreDetails(tester);
     await scrollTo(tester, find.text('Quality profile'));
     final profile = screens.server.qualityProfiles.singleWhere(
       (p) => p['id'] == 6,

@@ -262,7 +262,7 @@
   "@statusUpcoming": {
     "description": "A series that has not started."
   },
-  "statusDeleted": "Removed from the metadata source",
+  "statusDeleted": "Deleted",
   "@statusDeleted": {
     "description": "A series its metadata source no longer lists."
   },
@@ -500,5 +500,274 @@
   "listSeparator": ", ",
   "@listSeparator": {
     "description": "Between the items of a list on one line."
+  },
+  "statusMeaningContinuing": "More episodes are expected.",
+  "@statusMeaningContinuing": {
+    "description": "Explains the Continuing status of a series."
+  },
+  "statusMeaningEnded": "No more episodes are expected.",
+  "@statusMeaningEnded": {
+    "description": "Explains the Ended status of a series."
+  },
+  "statusMeaningUpcoming": "The series has not started airing yet.",
+  "@statusMeaningUpcoming": {
+    "description": "Explains the Upcoming status of a series."
+  },
+  "statusMeaningDeleted": "The series was removed from the metadata source.",
+  "@statusMeaningDeleted": {
+    "description": "Explains the Deleted status of a series."
+  },
+  "statusChipLabel": "Status: {status}. Tap for what it means.",
+  "@statusChipLabel": {
+    "description": "Spoken label of the status chip.",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "yearsRange": "{start} - {end}",
+  "@yearsRange": {
+    "description": "Years a series ran.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "yearsOpen": "{start} -",
+  "@yearsOpen": {
+    "description": "Start year of a series that is still running.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      }
+    }
+  },
+  "previousAiring": "Previous airing",
+  "@previousAiring": {
+    "description": "Name of the date an episode last aired."
+  },
+  "nextAiring": "Next airing",
+  "@nextAiring": {
+    "description": "Name of the date an episode airs next."
+  },
+  "airingLine": "{name}: {when}",
+  "@airingLine": {
+    "description": "Spoken and shown line with the name of an airing and its date.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "relativeToday": "today",
+  "@relativeToday": {
+    "description": "A date that is today."
+  },
+  "relativeTomorrow": "tomorrow",
+  "@relativeTomorrow": {
+    "description": "A date that is tomorrow."
+  },
+  "relativeYesterday": "yesterday",
+  "@relativeYesterday": {
+    "description": "A date that is yesterday."
+  },
+  "relativeInDays": "in {count, plural, one{{count} day} other{{count} days}}",
+  "@relativeInDays": {
+    "description": "A date some days ahead.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "relativeDaysAgo": "{count, plural, one{{count} day} other{{count} days}} ago",
+  "@relativeDaysAgo": {
+    "description": "A date some days past.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "relativeInMonths": "in {count, plural, one{{count} month} other{{count} months}}",
+  "@relativeInMonths": {
+    "description": "A date some months ahead.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "relativeMonthsAgo": "{count, plural, one{{count} month} other{{count} months}} ago",
+  "@relativeMonthsAgo": {
+    "description": "A date some months past.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "relativeInYears": "in {count, plural, one{{count} year} other{{count} years}}",
+  "@relativeInYears": {
+    "description": "A date some years ahead.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "relativeYearsAgo": "{count, plural, one{{count} year} other{{count} years}} ago",
+  "@relativeYearsAgo": {
+    "description": "A date some years past.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "airingHint": "Tap to switch between the relative and the exact date.",
+  "@airingHint": {
+    "description": "Spoken hint of an airing line."
+  },
+  "episodeFiles": "{count, plural, one{{count} episode file} other{{count} episode files}}",
+  "@episodeFiles": {
+    "description": "Episode files of a series on disk.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "linksTitle": "Links",
+  "@linksTitle": {
+    "description": "Heading of the links to the web pages of a series."
+  },
+  "linkTvdb": "TheTVDB",
+  "@linkTvdb": {
+    "description": "Name of a web site."
+  },
+  "linkImdb": "IMDb",
+  "@linkImdb": {
+    "description": "Name of a web site."
+  },
+  "linkTmdb": "TheMovieDB",
+  "@linkTmdb": {
+    "description": "Name of a web site."
+  },
+  "linkTvMaze": "TVmaze",
+  "@linkTvMaze": {
+    "description": "Name of a web site."
+  },
+  "linkTrakt": "Trakt",
+  "@linkTrakt": {
+    "description": "Name of a web site."
+  },
+  "linkMdbList": "MDBList",
+  "@linkMdbList": {
+    "description": "Name of a web site."
+  },
+  "linkOpen": "Open {site} in the browser",
+  "@linkOpen": {
+    "description": "Spoken label of a link to a web site.",
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "linkFailed": "The link could not be opened: {url}",
+  "@linkFailed": {
+    "description": "Message when no browser opened a link.",
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "alternateTitles": "Alternate titles",
+  "@alternateTitles": {
+    "description": "Heading and button for the other names of a series."
+  },
+  "alternateTitlesButton": "Alternate titles ({count})",
+  "@alternateTitlesButton": {
+    "description": "Button that opens the other names of a series.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "alternateAllSeasons": "All seasons",
+  "@alternateAllSeasons": {
+    "description": "An alternate title that applies to the whole series."
+  },
+  "alternateSeason": "Season {number}",
+  "@alternateSeason": {
+    "description": "The season an alternate title applies to.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "alternateSceneSeason": "Scene season {number}",
+  "@alternateSceneSeason": {
+    "description": "The season number a scene uses.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "alternateSceneOrigin": "Source: {origin}",
+  "@alternateSceneOrigin": {
+    "description": "Where an alternate title comes from.",
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      }
+    }
+  },
+  "originalLanguage": "Original language",
+  "@originalLanguage": {
+    "description": "Name of a fact about a series."
+  },
+  "showMoreDetails": "Show more details",
+  "@showMoreDetails": {
+    "description": "Button that expands the facts of a series."
+  },
+  "showFewerDetails": "Show fewer details",
+  "@showFewerDetails": {
+    "description": "Button that collapses the facts of a series."
+  },
+  "overviewMore": "More",
+  "@overviewMore": {
+    "description": "Button that expands a long plot."
+  },
+  "overviewLess": "Less",
+  "@overviewLess": {
+    "description": "Button that collapses a long plot."
+  },
+  "closeSheet": "Close",
+  "@closeSheet": {
+    "description": "Button that closes a sheet or dialog."
   }
 }

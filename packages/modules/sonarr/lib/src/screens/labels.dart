@@ -6,14 +6,47 @@ import 'package:ui/ui.dart';
 
 import '../l10n/generated/sonarr_localizations.dart';
 
-String? statusLabel(SonarrLocalizations strings, SeriesStatus status) =>
-    switch (status) {
-      SeriesStatus.continuing => strings.statusContinuing,
-      SeriesStatus.ended => strings.statusEnded,
-      SeriesStatus.upcoming => strings.statusUpcoming,
-      SeriesStatus.deleted => strings.statusDeleted,
-      SeriesStatus.unknown => null,
-    };
+typedef SeriesStatusLook = ({
+  String label,
+  String meaning,
+  IconData icon,
+  StateTone tone,
+});
+
+SeriesStatusLook? seriesStatusLook(
+  BuildContext context,
+  SonarrLocalizations strings,
+  SeriesStatus status,
+) {
+  final colors = ItemStateColors.ofContext(context);
+  return switch (status) {
+    SeriesStatus.continuing => (
+      label: strings.statusContinuing,
+      meaning: strings.statusMeaningContinuing,
+      icon: Icons.play_circle_outline,
+      tone: colors.onAir,
+    ),
+    SeriesStatus.ended => (
+      label: strings.statusEnded,
+      meaning: strings.statusMeaningEnded,
+      icon: Icons.stop_circle_outlined,
+      tone: colors.unmonitored,
+    ),
+    SeriesStatus.upcoming => (
+      label: strings.statusUpcoming,
+      meaning: strings.statusMeaningUpcoming,
+      icon: Icons.schedule,
+      tone: colors.unreleased,
+    ),
+    SeriesStatus.deleted => (
+      label: strings.statusDeleted,
+      meaning: strings.statusMeaningDeleted,
+      icon: Icons.delete_outline,
+      tone: colors.missing,
+    ),
+    SeriesStatus.unknown => null,
+  };
+}
 
 String? seriesTypeLabel(SonarrLocalizations strings, SeriesType type) =>
     switch (type) {

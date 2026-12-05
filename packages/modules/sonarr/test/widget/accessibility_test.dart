@@ -181,6 +181,7 @@ void main() {
           );
           expect(find.text(title, skipOffstage: false), findsWidgets);
           if (series == 1) {
+            await showMoreDetails(tester);
             await scrollTo(tester, find.text('Anime'));
             expect(find.text('Anime'), findsOneWidget);
           }
