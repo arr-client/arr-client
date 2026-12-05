@@ -613,6 +613,13 @@ void main() {
         SwitchListTile,
         strings.addSeasonFolders,
       );
+      Future<void> showDetails() async {
+        final more = find.text(sonarr.showMoreDetails, skipOffstage: false);
+        if (more.evaluate().isEmpty) return;
+        await app.reveal(more);
+        await app.tap(find.text(sonarr.showMoreDetails));
+      }
+
       await editSeries();
       await app.choose(strings.addQualityProfile, 'Ultra');
       await app.choose(strings.addSeriesType, strings.addSeriesTypeAnime);
@@ -624,6 +631,7 @@ void main() {
         'seasonFolder': false,
         'tags': [3, 4],
       });
+      await showDetails();
       await app.reveal(find.text(sonarr.typeAnime));
 
       await editSeries();
@@ -637,6 +645,7 @@ void main() {
         'seriesType': 'daily',
         'seasonFolder': true,
       });
+      await showDetails();
       await app.reveal(find.text(sonarr.typeDaily));
       await app.reveal(find.text('Rewritten elsewhere.'), up: true);
 

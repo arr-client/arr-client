@@ -178,6 +178,18 @@ class Screens {
   }
 }
 
+Future<void> showMoreDetails(WidgetTester tester) async {
+  await scrollTo(tester, find.text('Show more details'));
+  await tester.tap(find.text('Show more details'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> showFewerDetails(WidgetTester tester) async {
+  await scrollTo(tester, find.text('Show fewer details'));
+  await tester.tap(find.text('Show fewer details'));
+  await tester.pumpAndSettle();
+}
+
 Future<void> scrollTo(WidgetTester tester, Finder finder) async {
   await tester.scrollUntilVisible(
     finder,

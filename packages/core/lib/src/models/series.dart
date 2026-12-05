@@ -26,7 +26,14 @@ final class Series extends LibraryItem {
     this.genres = const [],
     this.ratings = const [],
     this.seasons = const [],
+    this.firstAired,
+    this.lastAired,
+    this.nextAiring,
+    this.previousAiring,
+    this.originalLanguage,
     this.episodeFileCount = 0,
+    this.ids = const SeriesIds(),
+    this.alternateTitles = const [],
   });
 
   final SeriesType seriesType;
@@ -47,5 +54,19 @@ final class Series extends LibraryItem {
 
   final List<Season> seasons;
 
+  final DateTime? firstAired;
+
+  final DateTime? lastAired;
+
+  final DateTime? nextAiring;
+
+  final DateTime? previousAiring;
+
+  final String? originalLanguage;
+
   final int episodeFileCount;
+
+  final SeriesIds ids;
+
+  final List<AlternateTitle> alternateTitles;
 }

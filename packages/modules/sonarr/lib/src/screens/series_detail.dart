@@ -13,6 +13,8 @@ import 'detail_parts.dart';
 import 'labels.dart';
 import 'season_progress.dart';
 import 'seen_series.dart';
+import 'series_facts.dart';
+import 'series_header_parts.dart';
 import 'sonarr_actions.dart';
 import 'sonarr_controllers.dart';
 import 'sonarr_sources.dart';
@@ -113,6 +115,7 @@ class _SeriesBody extends ConsumerWidget {
     final seasons = [...series.seasons]
       ..sort((a, b) => b.number.compareTo(a.number));
     final overview = series.overview;
+    final links = seriesLinks(series.ids);
 
     return DetailScroll(
       slivers: [
@@ -127,13 +130,30 @@ class _SeriesBody extends ConsumerWidget {
               isStale: isStale,
             ),
             DetailSlot(DetailSlotName.downloadProgress, item: series.ref),
+            if (series.previousAiring case final date?)
+              AiringLine(
+                name: strings.previousAiring,
+                icon: Icons.history,
+                date: date,
+              ),
+            if (series.nextAiring case final date?)
+              AiringLine(
+                name: strings.nextAiring,
+                icon: Icons.event,
+                date: date,
+              ),
+            if (links.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              SeriesLinks(links),
+            ],
+            AlternateTitlesButton(series.alternateTitles),
             if (overview != null && overview.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              Text(overview),
+              const SizedBox(height: 8),
+              ExpandableText(overview),
             ],
             DetailSlot(DetailSlotName.subtitles, item: series.ref),
             SectionTitle(strings.details),
-            FactList(_facts(strings, options)),
+            ExpandableFacts(_facts(strings, options)),
             SectionTitle(strings.seasons),
             if (seasons.isEmpty) Text(strings.noSeasons),
           ],
@@ -202,11 +222,8 @@ class _SeriesBody extends ConsumerWidget {
         (strings.rating, series.ratings.map(score).join('\n')),
       if (series.genres.isNotEmpty)
         (strings.genres, series.genres.join(strings.listSeparator)),
-      if (series.network case final network?) (strings.network, network),
-      if (series.runtime case final runtime?)
-        (strings.runtime, strings.minutes(runtime.inMinutes)),
-      if (series.certification case final certification?)
-        (strings.certification, certification),
+      if (series.originalLanguage case final language?)
+        (strings.originalLanguage, language),
       if (seriesTypeLabel(strings, series.seriesType) case final type?)
         (strings.seriesType, type),
       if (profile != null) (strings.qualityProfile, profile),
@@ -231,9 +248,33 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = SonarrLocalizations.of(context);
     final theme = Theme.of(context);
+    final years = runningYears(series);
+    final yearsText = switch (years) {
+      (:final start, :final end?, open: _) => strings.yearsRange(
+        '$start',
+        '$end',
+      ),
+      (:final start, end: null, open: true) => strings.yearsOpen('$start'),
+      (:final start, end: null, open: false) => '$start',
+      null => null,
+    };
+    final runtime = series.runtime;
     final facts = [
-      if (series.year case final year?) '$year',
-      ?statusLabel(strings, series.status),
+      ?yearsText,
+      ?series.network,
+      if (runtime != null) strings.minutes(runtime.inMinutes),
+      ?series.certification,
+    ];
+    final rating = series.ratings.firstOrNull;
+    final oneDecimal = NumberFormat.decimalPatternDigits(
+      locale: strings.localeName,
+      decimalDigits: 1,
+    );
+    final sizeFacts = [
+      if (series.sizeOnDisk > 0)
+        strings.sizeOnDisk(formatBytes(context, series.sizeOnDisk)),
+      if (series.episodeFileCount > 0)
+        strings.episodeFiles(series.episodeFileCount),
     ];
     final title = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -247,16 +288,36 @@ class _Header extends StatelessWidget {
         Wrap(
           spacing: 8,
           runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
+            SeriesStatusChip(series.status),
             ItemStateLine(series.state, caughtUp: news?.caughtUp ?? false),
             if (news case SeriesNews(hasNew: true, :final newCount))
               NewMarker(count: newCount),
           ],
         ),
-        if (series.sizeOnDisk > 0) ...[
-          const SizedBox(height: 4),
-          Text(strings.sizeOnDisk(formatBytes(context, series.sizeOnDisk))),
-        ],
+        if (rating != null)
+          MergeSemantics(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const ExcludeSemantics(child: Icon(Icons.star, size: 18)),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    '${strings.rating} ${oneDecimal.format(rating.value)}',
+                  ),
+                ),
+              ],
+            ),
+          ),
+        if (series.genres.isNotEmpty)
+          Text(
+            series.genres.take(3).join(strings.listSeparator),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        if (sizeFacts.isNotEmpty) Text(sizeFacts.join(strings.separator)),
       ],
     );
     final poster = SizedBox(

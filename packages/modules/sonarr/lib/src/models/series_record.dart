@@ -37,6 +37,7 @@ bool _hasAired(JsonObject record, JsonObject statistics) {
 
 Series readSeries(JsonObject record, ItemRef ref, ItemState state) {
   final title = requireText(record, 'title');
+  final statistics = _statistics(record);
   return Series(
     ref: ref,
     title: title,
@@ -52,9 +53,9 @@ Series readSeries(JsonObject record, ItemRef ref, ItemState state) {
         ...tags.whereType<int>(),
     },
     path: optionalText(record, 'path'),
-    sizeOnDisk: optionalNumber(_statistics(record), 'sizeOnDisk')?.toInt() ?? 0,
+    sizeOnDisk: optionalNumber(statistics, 'sizeOnDisk')?.toInt() ?? 0,
     episodeFileCount:
-        optionalNumber(_statistics(record), 'episodeFileCount')?.toInt() ?? 0,
+        optionalNumber(statistics, 'episodeFileCount')?.toInt() ?? 0,
     addedAt: DateTime.tryParse(optionalText(record, 'added') ?? '')?.toUtc(),
     network: optionalText(record, 'network'),
     runtime: switch (optionalPositive(record, 'runtime')) {
@@ -76,8 +77,45 @@ Series readSeries(JsonObject record, ItemRef ref, ItemState state) {
       if (record['seasons'] case final List<Object?> seasons)
         for (final season in seasons) _season(asObject(season)),
     ],
+    firstAired: _date(record, 'firstAired'),
+    lastAired: _date(record, 'lastAired'),
+    nextAiring: _date(record, 'nextAiring') ?? _date(statistics, 'nextAiring'),
+    previousAiring:
+        _date(record, 'previousAiring') ?? _date(statistics, 'previousAiring'),
+    originalLanguage: switch (record['originalLanguage']) {
+      final JsonObject language => optionalText(language, 'name'),
+      _ => null,
+    },
+    ids: SeriesIds(
+      tvdb: optionalPositive(record, 'tvdbId'),
+      tmdb: optionalPositive(record, 'tmdbId'),
+      tvMaze: optionalPositive(record, 'tvMazeId'),
+      imdb: SeriesIds.imdbOf(record['imdbId']),
+    ),
+    alternateTitles: _alternateTitles(record['alternateTitles']),
   );
 }
+
+DateTime? _date(JsonObject record, String field) =>
+    DateTime.tryParse(optionalText(record, field) ?? '')?.toUtc();
+
+List<AlternateTitle> _alternateTitles(Object? json) => [
+  if (json is List<Object?>)
+    for (final entry in json)
+      if (entry is JsonObject && optionalText(entry, 'title') != null)
+        AlternateTitle(
+          title: requireText(entry, 'title'),
+          seasonNumber: switch (entry['seasonNumber']) {
+            final int number when number >= 0 => number,
+            _ => null,
+          },
+          sceneSeasonNumber: switch (entry['sceneSeasonNumber']) {
+            final int number when number >= 0 => number,
+            _ => null,
+          },
+          sceneOrigin: optionalText(entry, 'sceneOrigin'),
+        ),
+];
 
 JsonObject _statistics(JsonObject record) => switch (record['statistics']) {
   final JsonObject statistics => statistics,
