@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'artwork_image_of.dart';
 import 'artwork_placeholder.dart';
+import 'sized_failures.dart';
 
 class ArtworkThumbnail extends StatelessWidget {
   const ArtworkThumbnail({
@@ -43,7 +44,7 @@ class ArtworkThumbnail extends StatelessWidget {
       if (loader != null)
         for (final type in _order)
           for (final image in images.where((image) => image.type == type))
-            for (final shown in [?image.sizedFor(pixels), image])
+            for (final shown in [?sizedFileOf(loader, image, pixels), image])
               if (artworkImageOf(context, loader, shown) case final source?)
                 _Candidate(
                   ResizeImage(
@@ -52,6 +53,8 @@ class ArtworkThumbnail extends StatelessWidget {
                     policy: ResizeImagePolicy.fit,
                   ),
                   type,
+                  loader: loader,
+                  sized: shown == image ? null : shown,
                 ),
     ];
     return ExcludeSemantics(
@@ -73,10 +76,12 @@ class ArtworkThumbnail extends StatelessWidget {
 }
 
 class _Candidate {
-  const _Candidate(this.image, this.type);
+  const _Candidate(this.image, this.type, {required this.loader, this.sized});
 
   final ResizeImage image;
   final MediaImageType type;
+  final ArtworkLoader loader;
+  final MediaImage? sized;
 }
 
 class _Layer extends StatelessWidget {
@@ -106,6 +111,9 @@ class _Layer extends StatelessWidget {
               frame == null && !wasSynchronouslyLoaded ? fallback : child,
           errorBuilder: (context, error, stackTrace) {
             unawaited(candidate.image.evict());
+            if (candidate.sized case final sized?) {
+              rememberSizedFailure(candidate.loader, sized);
+            }
             return _Layer(
               candidates: candidates.sublist(1),
               fallback: fallback,

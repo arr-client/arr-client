@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'artwork_image_of.dart';
 import 'artwork_placeholder.dart';
+import 'sized_failures.dart';
 
 /// The poster or cover of a title, or a placeholder where there is none to
 /// load. It fills the space it is given and is decoded at about that size.
@@ -71,7 +72,9 @@ class ArtworkPoster extends StatelessWidget {
         images.where((image) => image.type == MediaImageType.cover).firstOrNull;
     final loader = artwork;
     final pixels = width * MediaQuery.devicePixelRatioOf(context);
-    final sized = full ? null : picture?.sizedFor(pixels);
+    final sized = full || picture == null || loader == null
+        ? null
+        : sizedFileOf(loader, picture, pixels);
     final wanted = [?sized, ?picture];
     Widget layer(BuildContext context, int index) {
       if (loader == null || index >= wanted.length) return placeholder;
@@ -93,6 +96,9 @@ class ArtworkPoster extends StatelessWidget {
             frame == null && !wasSynchronouslyLoaded ? placeholder : child,
         errorBuilder: (context, error, stackTrace) {
           unawaited(image.evict());
+          if (wanted[index] == sized && sized != null) {
+            rememberSizedFailure(loader, sized);
+          }
           return layer(context, index + 1);
         },
       );

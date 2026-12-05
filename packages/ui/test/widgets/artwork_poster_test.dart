@@ -137,6 +137,18 @@ void main() {
       expect(find.text('PO'), findsNothing);
     });
 
+    testWidgets('a small file that failed is not asked for again', (
+      tester,
+    ) async {
+      final files = _Files(pixel, missing: {'poster-250'});
+      await show(tester, files);
+      files.asked.clear();
+
+      await show(tester, files);
+
+      expect(files.asked, ['api/v3/mediacover/7/poster.jpg?h=abc']);
+    });
+
     testWidgets('a title\'s page asks for the full file', (tester) async {
       final files = _Files(pixel);
       await show(tester, files, full: true, width: 112);
