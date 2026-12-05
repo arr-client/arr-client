@@ -10,7 +10,9 @@ import 'package:ui/ui.dart';
 
 import '../../../app/providers.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
+import '../../home/open_link.dart';
 import '../add_request.dart';
+import '../search_facts.dart';
 import 'add_controller.dart';
 import 'add_sheet.dart';
 import 'add_state.dart';
@@ -100,8 +102,11 @@ class AddScreen extends ConsumerWidget {
                               ),
                               if (candidate.parentTitle case final parent?)
                                 Text(parent, style: quiet),
-                              if (candidate.year case final year?)
-                                Text('$year', style: quiet),
+                              if (factDetails(candidate.facts, candidate.year)
+                                  case final details when details.isNotEmpty)
+                                Text(details.join(', '), style: quiet),
+                              if (!candidate.facts.isEmpty)
+                                FactLines(facts: candidate.facts),
                             ],
                           ),
                         ),
@@ -110,6 +115,17 @@ class AddScreen extends ConsumerWidget {
                     if (candidate.overview case final overview?) ...[
                       const SizedBox(height: 16),
                       Text(overview, style: theme.textTheme.bodyLarge),
+                    ],
+                    if (candidate.facts.infoUrl case final url?) ...[
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          icon: const Icon(Icons.open_in_new),
+                          label: Text(strings.searchOpenTvdb),
+                          onPressed: () => unawaited(openWebPage(context, url)),
+                        ),
+                      ),
                     ],
                     if (held.isNotEmpty) ...[
                       const SizedBox(height: 24),

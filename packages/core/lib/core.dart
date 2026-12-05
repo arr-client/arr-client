@@ -50,6 +50,7 @@ export 'src/models/blocklist_entry.dart';
 export 'src/models/bulk_edit.dart';
 export 'src/models/calendar_date_kind.dart';
 export 'src/models/calendar_event.dart';
+export 'src/models/candidate_facts.dart';
 export 'src/models/command.dart';
 export 'src/models/command_action.dart';
 export 'src/models/command_outcome.dart';

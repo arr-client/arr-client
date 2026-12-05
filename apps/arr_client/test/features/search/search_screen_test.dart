@@ -177,9 +177,17 @@ class Search {
     },
   );
 
-  AddCandidate series(String instance, String title, int tvdb) => AddCandidate(
+  AddCandidate series(
+    String instance,
+    String title,
+    int tvdb, {
+    CandidateFacts facts = const CandidateFacts(),
+  }) => AddCandidate(
     kind: MediaKind.series,
     title: title,
+    year: 2006,
+    overview: 'A look at the planet.',
+    facts: facts,
     externalIds: ExternalIds(tvdbId: tvdb),
     sourceByInstance: {
       ids[instance]!: {'tvdbId': tvdb},
@@ -447,6 +455,89 @@ void main() {
     await search.stop(tester);
   });
 
+  testWidgets('a series says its network, seasons, genres, status and rating', (
+    tester,
+  ) async {
+    final search = await Search.start(tester, instances: {'Shows': 'shows'});
+    await typeAndWait(tester, 'planet');
+    search['Shows'].answer([
+      search.series(
+        'Shows',
+        'Planet Earth',
+        1,
+        facts: const CandidateFacts(
+          network: 'BBC One',
+          seasonCount: 2,
+          genres: ['Documentary', 'Nature'],
+          status: SeriesStatus.ended,
+          rating: 9.4,
+        ),
+      ),
+      search.series(
+        'Shows',
+        'Planet Earth III',
+        2,
+        facts: const CandidateFacts(
+          seasonCount: 1,
+          status: SeriesStatus.upcoming,
+        ),
+      ),
+      search.series(
+        'Shows',
+        'Planet Earth Live',
+        3,
+        facts: const CandidateFacts(status: SeriesStatus.continuing),
+      ),
+    ]);
+    await tester.pumpAndSettle();
+
+    expect(find.text('2006, BBC One'), findsOneWidget);
+    expect(find.text('2 seasons, Documentary, Nature'), findsOneWidget);
+    expect(find.text('Ended'), findsOneWidget);
+    expect(find.text('Rating 9.4'), findsOneWidget);
+    expect(find.text('1 season'), findsOneWidget);
+    expect(find.text('Upcoming'), findsOneWidget);
+    expect(find.text('Ended'), findsOneWidget);
+    expect(find.textContaining('Rating'), findsOneWidget);
+    final semantics = tester.ensureSemantics();
+    expect(
+      find.bySemanticsLabel(
+        RegExp(
+          'Planet Earth.*BBC One.*2 seasons.*Ended.*Rating 9.4',
+          dotAll: true,
+        ),
+      ),
+      findsOneWidget,
+    );
+    semantics.dispose();
+    await search.stop(tester);
+  });
+
+  testWidgets('says that an id can be searched for', (tester) async {
+    final search = await Search.start(tester, instances: {'Shows': 'shows'});
+
+    expect(find.textContaining('tvdb:123, imdb:tt123 or tmdb:123'), findsOne);
+
+    await typeAndWait(tester, 'zzz');
+    search['Shows'].answer([]);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('search by TVDB id'), findsOneWidget);
+    expect(find.textContaining('tvdb:71663'), findsOneWidget);
+    await search.stop(tester);
+  });
+
+  testWidgets('a search by id goes to the service as typed', (tester) async {
+    final search = await Search.start(tester, instances: {'Shows': 'shows'});
+
+    await typeAndWait(tester, 'imdb:tt0795176');
+
+    expect(search['Shows'].terms, ['imdb:tt0795176']);
+    search['Shows'].answer([]);
+    await tester.pumpAndSettle();
+    await search.stop(tester);
+  });
+
   testWidgets('a result opens the add flow with every record of it', (
     tester,
   ) async {
@@ -651,7 +742,20 @@ void main() {
       ),
     ]);
     search['Films 4K'].fail();
-    search['Shows'].fail();
+    search['Shows'].answer([
+      search.series(
+        'Shows',
+        'A series with a name that needs more than one line',
+        1,
+        facts: const CandidateFacts(
+          network: 'A network with a long name',
+          seasonCount: 12,
+          genres: ['Documentary', 'Nature', 'Science'],
+          status: SeriesStatus.upcoming,
+          rating: 8.2,
+        ),
+      ),
+    ]);
     await tester.pumpAndSettle();
     tester.view.viewInsets = const FakeViewPadding(bottom: 260);
     await tester.pumpAndSettle();

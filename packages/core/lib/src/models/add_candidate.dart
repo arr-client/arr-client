@@ -1,3 +1,4 @@
+import 'candidate_facts.dart';
 import 'external_ids.dart';
 import 'item_ref.dart';
 import 'json_object.dart';
@@ -15,6 +16,7 @@ final class AddCandidate {
     this.images = const [],
     this.existingRefs = const [],
     this.sourceByInstance = const {},
+    this.facts = const CandidateFacts(),
   });
 
   final MediaKind kind;
@@ -34,4 +36,6 @@ final class AddCandidate {
   final List<ItemRef> existingRefs;
 
   final Map<String, JsonObject> sourceByInstance;
+
+  final CandidateFacts facts;
 }

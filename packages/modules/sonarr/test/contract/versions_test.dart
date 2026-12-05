@@ -434,6 +434,28 @@ void main() {
         expect(byId.single.externalIds.tvdbId, 76885);
       });
 
+      test('a search says what tells a series from another', () async {
+        final found = await ok(harness.lookup.lookup('pioneer one'));
+
+        for (final candidate in found) {
+          expect(candidate.facts.seasonCount, isPositive);
+          expect(candidate.facts.genres, isNotEmpty);
+          expect(candidate.facts.status, isNot(SeriesStatus.unknown));
+          expect(candidate.facts.infoUrl?.host, 'www.thetvdb.com');
+        }
+        expect(found.any((c) => c.facts.network != null), isTrue);
+      });
+
+      test('the add options of a series say what each choice does', () async {
+        final options = await ok(harness.lookup.addOptions(MediaKind.series));
+
+        expect(options.monitorNewItemsOptions, hasLength(2));
+        expect(
+          options.monitorOptions.every((o) => o.description != null),
+          true,
+        );
+      });
+
       test('the add options', () async {
         final options = await ok(harness.lookup.addOptions(MediaKind.series));
 

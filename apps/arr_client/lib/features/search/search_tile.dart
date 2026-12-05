@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
+import 'search_facts.dart';
 import 'search_hit.dart';
 import 'search_poster.dart';
 
@@ -31,7 +32,7 @@ class SearchTile extends StatelessWidget {
     final quiet = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    final details = [?hit.parentTitle, if (hit.year case final year?) '$year'];
+    final details = [?hit.parentTitle, ...factDetails(hit.facts, hit.year)];
     final result = MergeSemantics(
       child: Semantics(
         button: onTap != null,
@@ -56,6 +57,7 @@ class SearchTile extends StatelessWidget {
                       ),
                       if (details.isNotEmpty)
                         Text(details.join(', '), style: quiet),
+                      if (!hit.facts.isEmpty) FactLines(facts: hit.facts),
                       if (hit.overview case final overview?)
                         Text(
                           overview,

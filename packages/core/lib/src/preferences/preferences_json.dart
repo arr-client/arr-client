@@ -80,6 +80,8 @@ Map<String, Object?> addChoicesToJson(AddChoices choices) => {
   'seriesType': choices.seriesType?.name,
   'seasonFolder': choices.seasonFolder,
   'minimumAvailability': choices.minimumAvailability?.name,
+  'monitorNewItemsId': choices.monitorNewItemsId,
+  'searchForCutoffUnmet': choices.searchForCutoffUnmet,
 };
 
 AddChoices? decodeAddChoices(String text) => addChoicesFromJson(_object(text));
@@ -113,6 +115,11 @@ AddChoices? addChoicesFromJson(Map<String, Object?> json) {
               MinimumAvailability.unknown,
         _ => null,
       },
+      monitorNewItemsId: switch (json['monitorNewItemsId']) {
+        final String id => id,
+        _ => null,
+      },
+      searchForCutoffUnmet: _boolOrNull(json['searchForCutoffUnmet']) ?? false,
     );
   }
   return null;

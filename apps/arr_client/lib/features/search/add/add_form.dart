@@ -43,12 +43,14 @@ class AddForm extends StatelessWidget {
       required T? value,
       required Map<T, String> items,
       required AddDraft Function(T value) set,
+      Map<T, String> descriptions = const {},
     }) => Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: AddChoice<T>(
         label: label,
         value: value,
         items: items,
+        descriptions: descriptions,
         onChanged: enabled ? (value) => onChanged(set(value)) : null,
       ),
     );
@@ -102,7 +104,27 @@ class AddForm extends StatelessWidget {
               for (final option in options.monitorOptions)
                 option.id: option.label(context),
             },
+            descriptions: {
+              for (final option in options.monitorOptions)
+                if (option.description case final description?)
+                  option.id: description(context),
+            },
             set: draft.withMonitorOption,
+          ),
+        if (draft.monitorNewItemsId case final newItems?)
+          choice<String>(
+            label: strings.addMonitorNewSeasons,
+            value: newItems,
+            items: {
+              for (final option in options.monitorNewItemsOptions)
+                option.id: option.label(context),
+            },
+            descriptions: {
+              for (final option in options.monitorNewItemsOptions)
+                if (option.description case final description?)
+                  option.id: description(context),
+            },
+            set: draft.withMonitorNewItems,
           ),
         if (draft.seriesType case final type?)
           choice<SeriesType>(
@@ -141,7 +163,19 @@ class AddForm extends StatelessWidget {
             seasonFolder,
             draft.withSeasonFolder,
           ),
-        toggle(strings.addSearchNow, draft.searchNow, draft.withSearchNow),
+        toggle(
+          draft.kind == MediaKind.series
+              ? strings.addSearchMissingEpisodes
+              : strings.addSearchNow,
+          draft.searchNow,
+          draft.withSearchNow,
+        ),
+        if (draft.kind == MediaKind.series)
+          toggle(
+            strings.addSearchCutoffUnmet,
+            draft.searchForCutoffUnmet,
+            draft.withSearchForCutoffUnmet,
+          ),
         if (draft.kind == MediaKind.album && draft.searchNow)
           Text(strings.addSearchAfterArtistScan),
         if (tags.isNotEmpty) ...[
@@ -175,6 +209,7 @@ class AddChoice<T extends Object> extends StatelessWidget {
     required this.value,
     required this.items,
     required this.onChanged,
+    this.descriptions = const {},
     super.key,
   });
 
@@ -182,6 +217,8 @@ class AddChoice<T extends Object> extends StatelessWidget {
   final T? value;
 
   final Map<T, String> items;
+
+  final Map<T, String> descriptions;
 
   final ValueChanged<T>? onChanged;
 
@@ -192,6 +229,8 @@ class AddChoice<T extends Object> extends StatelessWidget {
       border: const OutlineInputBorder(),
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       enabled: onChanged != null,
+      helperText: descriptions[value],
+      helperMaxLines: 5,
     ),
     isEmpty: value == null,
     child: Semantics(
@@ -202,13 +241,34 @@ class AddChoice<T extends Object> extends StatelessWidget {
           isExpanded: true,
           isDense: false,
           itemHeight: null,
+          selectedItemBuilder: descriptions.isEmpty
+              ? null
+              : (context) => [
+                  for (final name in items.values)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(name),
+                    ),
+                ],
           items: [
             for (final MapEntry(key: item, value: name) in items.entries)
               DropdownMenuItem(
                 value: item,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text(name),
+                  child: switch (descriptions[item]) {
+                    final description? => Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(name),
+                        Text(
+                          description,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                    null => Text(name),
+                  },
                 ),
               ),
           ],

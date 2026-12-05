@@ -15,6 +15,7 @@ final class SearchHit {
     required this.existingRefs,
     required this.sourceByInstance,
     required this.discovered,
+    required this.facts,
   });
 
   factory SearchHit.fromLookup(String instanceId, AddCandidate candidate) =>
@@ -30,6 +31,7 @@ final class SearchHit {
         existingRefs: candidate.existingRefs,
         sourceByInstance: candidate.sourceByInstance,
         discovered: const {},
+        facts: candidate.facts,
       );
 
   factory SearchHit.fromDiscovery(String instanceId, DiscoveryTitle found) =>
@@ -48,6 +50,7 @@ final class SearchHit {
         existingRefs: const [],
         sourceByInstance: const {},
         discovered: {instanceId: found},
+        facts: const CandidateFacts(),
       );
 
   final MediaKind kind;
@@ -66,6 +69,8 @@ final class SearchHit {
 
   final Map<String, DiscoveryTitle> discovered;
 
+  final CandidateFacts facts;
+
   bool get canAdd => sourceByInstance.isNotEmpty;
 
   AddCandidate get candidate => AddCandidate(
@@ -78,6 +83,7 @@ final class SearchHit {
     images: images,
     existingRefs: existingRefs,
     sourceByInstance: sourceByInstance,
+    facts: facts,
   );
 
   bool isSameTitle(SearchHit other) {
@@ -131,6 +137,7 @@ final class SearchHit {
       ],
       sourceByInstance: {...other.sourceByInstance, ...sourceByInstance},
       discovered: {...other.discovered, ...discovered},
+      facts: facts.isEmpty ? other.facts : facts,
     );
   }
 }

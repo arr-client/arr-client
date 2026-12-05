@@ -244,6 +244,13 @@ class FakeSonarr implements ServiceHttpClient {
           final id = int.parse(match[1]!);
           return _json(lookupResults.where((r) => r['tvdbId'] == id).toList());
         }
+        if (RegExp(r'^(imdb|tmdb):(\S+)$').firstMatch(term) case final match?) {
+          final field = '${match[1]}Id';
+          final wanted = match[1] == 'tmdb'
+              ? int.tryParse(match[2]!)
+              : match[2];
+          return _json(lookupResults.where((r) => r[field] == wanted).toList());
+        }
         return _json(term == searchTerm ? lookupResults : const <Object>[]);
       case 'episode':
         final all = episodes.values.expand((list) => list);
