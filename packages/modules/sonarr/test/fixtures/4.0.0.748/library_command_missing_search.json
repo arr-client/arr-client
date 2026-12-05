@@ -1,0 +1,26 @@
+{
+  "name": "MissingEpisodeSearch",
+  "commandName": "Missing Episode Search",
+  "body": {
+    "monitored": true,
+    "sendUpdatesToClient": true,
+    "updateScheduledTask": true,
+    "completionMessage": "Completed",
+    "requiresDiskAccess": false,
+    "isExclusive": false,
+    "isLongRunning": false,
+    "name": "MissingEpisodeSearch",
+    "trigger": "manual",
+    "suppressMessages": false
+  },
+  "priority": "normal",
+  "status": "started",
+  "result": "unknown",
+  "queued": "2026-12-05T19:41:23Z",
+  "started": "2026-12-05T19:41:23Z",
+  "trigger": "manual",
+  "stateChangeTime": "2026-12-05T19:41:23Z",
+  "sendUpdatesToClient": true,
+  "updateScheduledTask": true,
+  "id": 13
+}

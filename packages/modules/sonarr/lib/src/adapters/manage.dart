@@ -5,6 +5,7 @@ import 'package:core/core.dart';
 import '../api/sonarr_api.dart';
 import '../models/json_fields.dart';
 import 'monitor_options.dart';
+import 'system.dart';
 
 final class SonarrLibraryWrites {
   SonarrLibraryWrites(this._api, this._cache);
@@ -117,7 +118,7 @@ final class SonarrLibraryWrites {
   }
 }
 
-final class SonarrCommandAdapter implements CommandProvider {
+final class SonarrCommandAdapter implements LibraryCommands {
   SonarrCommandAdapter(this._api);
 
   final SonarrApi _api;
@@ -176,6 +177,44 @@ final class SonarrCommandAdapter implements CommandProvider {
   @override
   ServiceResult<Command> commandStatus(int commandId) =>
       _api.shared.commandStatus(commandId);
+
+  @override
+  Set<LibraryCommand> get libraryCommands => LibraryCommand.values.toSet();
+
+  @override
+  ServiceResult<Command> startLibraryCommand(LibraryCommand command) =>
+      switch (command) {
+        LibraryCommand.refreshAll => _api.shared.startWholeLibraryCommand(
+          'RefreshSeries',
+        ),
+        LibraryCommand.rssSync => _api.shared.startWholeLibraryCommand(
+          'RssSync',
+        ),
+        LibraryCommand.searchMissing => _api.shared.startWholeLibraryCommand(
+          'MissingEpisodeSearch',
+          {'monitored': true},
+        ),
+      };
+
+  @override
+  ServiceResult<Map<LibraryCommand, ServerTask>>
+  runningLibraryCommands() async =>
+      switch (await SonarrSystemAdapter(_api).tasks()) {
+        Ok(:final value) => Ok({
+          for (final task in value)
+            if (task.isRunning) ?_named[task.name]: task,
+        }),
+        Err(:final error) => Err(error),
+      };
+
+  @override
+  ServiceResult<int> missingEpisodeCount() => _api.missingEpisodeCount();
+
+  static const _named = {
+    'RefreshSeries': LibraryCommand.refreshAll,
+    'RssSync': LibraryCommand.rssSync,
+    'MissingEpisodeSearch': LibraryCommand.searchMissing,
+  };
 
   void _require(CommandAction action, MediaTarget target) {
     if (!supports(action, target)) throw _unsupported(target.item);

@@ -11,6 +11,7 @@ import '../../app/navigation/locations.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../activity/queue/queue_watch.dart';
+import '../server_commands/server_commands_page.dart';
 import 'library_controller.dart';
 import 'library_display_data.dart';
 import 'library_display_sheet.dart';
@@ -138,6 +139,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     final refreshing = state.shown.any(
       (source) => source.isLoading && source.fetchedAt == null,
     );
+    final commandServices = _commandServices(state);
     final selected = _selected?.intersection({
       for (final entry in state.visible) entry.item.ref,
     });
@@ -169,6 +171,9 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
             onLegend: _series
                 ? () => unawaited(showLibraryLegend(context, widget.kind))
                 : null,
+            onServerCommands: commandServices == null
+                ? null
+                : () => unawaited(openServerCommands(context, commandServices)),
           ),
         if (selected == null && state.ordering != null)
           QuickFilters(
@@ -241,6 +246,16 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
       onBack: () => _select(null),
       child: _series ? QueueWatch(child: column) : column,
     );
+  }
+
+  List<({String id, String name})>? _commandServices(LibraryState state) {
+    if (!_series) return null;
+    final services = [
+      for (final source in state.shown)
+        if (source.active.capability(CapabilityKind.command) is LibraryCommands)
+          (id: source.id, name: source.name),
+    ];
+    return services.isEmpty ? null : services;
   }
 
   Widget _selectionBar(LibraryState state, Set<ItemRef> selected) {
