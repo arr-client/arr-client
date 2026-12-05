@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../l10n/generated/sonarr_localizations.dart';
-import '../sonarr_routes.dart';
 import 'detail_parts.dart';
+import 'episode_columns.dart';
+import 'episode_row.dart';
 import 'labels.dart';
 import 'season_progress.dart';
 import 'seen_series.dart';
@@ -38,6 +38,7 @@ class SeasonScreen extends ConsumerWidget {
     final state = ref.watch(episodesProvider(key));
     final seriesState = ref.watch(seriesProvider(key));
     final opened = ref.watch(seenOnOpenProvider(key));
+    final columns = ref.watch(episodeColumnsProvider(sources));
     final known = switch (seriesState) {
       ViewData(:final value) => value,
       ViewLoading() || ViewError() => null,
@@ -106,98 +107,36 @@ class SeasonScreen extends ConsumerWidget {
                       monitored: season?.monitored,
                       isStale: isStale,
                     ),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton.icon(
+                        icon: const Icon(Icons.tune),
+                        label: Text(strings.rowOptions),
+                        onPressed: () => unawaited(
+                          showEpisodeColumnsSheet(context, sources),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
                 SliverList.builder(
                   itemCount: episodes.length,
-                  itemBuilder: (context, index) => _EpisodeRow(
+                  itemBuilder: (context, index) => EpisodeRow(
+                    sources: sources,
+                    series: series,
                     episode: episodes[index],
-                    artwork: sources.artwork,
                     seriesImages: known?.images ?? const [],
                     seriesTitle: title ?? '',
+                    seriesMonitored: known?.monitored ?? true,
+                    columns: columns,
                     isNew: fresh.contains(episodes[index].ref),
+                    isStale: isStale,
                   ),
                 ),
               ],
             );
           },
         ),
-      ),
-    );
-  }
-}
-
-class _EpisodeRow extends StatelessWidget {
-  const _EpisodeRow({
-    required this.episode,
-    required this.artwork,
-    required this.seriesImages,
-    required this.seriesTitle,
-    required this.isNew,
-  });
-
-  final bool isNew;
-  final Episode episode;
-  final ArtworkLoader artwork;
-
-  final List<MediaImage> seriesImages;
-  final String seriesTitle;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = SonarrLocalizations.of(context);
-    final file = episode.file;
-    final code = episodeCode(strings, episode);
-    final numbering = episodeLabel(context, strings, episode);
-    return StateAccent(
-      state: episode.state,
-      child: ListTile(
-        contentPadding: const EdgeInsetsDirectional.only(start: 12, end: 16),
-        tileColor: StateAccent.tint(context, episode.state),
-        leading: ArtworkThumbnail(
-          images: [...episode.images, ...seriesImages],
-          artwork: artwork,
-          title: seriesTitle,
-          width: MediaQuery.textScalerOf(context).scale(14) > 14 * 1.3
-              ? 40
-              : 80,
-        ),
-        title: Text(
-          strings.numberedEpisode(
-            episode.episodeNumber,
-            episodeTitle(strings, episode),
-          ),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (numbering != code) Text(numbering),
-            if (episode.airDateUtc case final aired?
-                when episode.seriesType != SeriesType.daily ||
-                    episode.airDay == null)
-              Text(formatDay(context, aired)),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                ItemStateLine(episode.state),
-                if (isNew) const NewMarker(),
-              ],
-            ),
-            if (!episode.monitored && episode.state != ItemState.unmonitored)
-              const MonitoredLine(monitored: false),
-            if (file != null)
-              Text(
-                [
-                  ?file.quality?.name,
-                  if (file.size > 0) formatBytes(context, file.size),
-                ].join(strings.separator),
-              ),
-          ],
-        ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () =>
-            unawaited(context.push<void>(itemRoute(episode.ref).location)),
       ),
     );
   }

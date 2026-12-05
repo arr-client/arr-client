@@ -195,7 +195,7 @@ void main() {
             ),
             textScale: largestTextScale,
           );
-          await _screen(tester, pages: 100);
+          await _screen(tester, pages: 200);
           await screens.back(tester);
         }
         for (final episode in [4842, 4843, 1]) {

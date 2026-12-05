@@ -46,10 +46,15 @@ class RecordingNavigator extends Fake implements AppNavigator {
 }
 
 class Screens {
-  Screens({FakeSonarr? server, ArtworkLoader? artwork, SeenScope? seen})
-    : navigator = RecordingNavigator() {
+  Screens({
+    FakeSonarr? server,
+    ArtworkLoader? artwork,
+    SeenScope? seen,
+    EpisodeColumnsScope? episodeColumns,
+  }) : navigator = RecordingNavigator() {
     harness = Harness(
       seen: seen,
+      episodeColumns: episodeColumns,
       server: server,
       artwork: artwork ?? _NoArtwork(),
       navigator: navigator,

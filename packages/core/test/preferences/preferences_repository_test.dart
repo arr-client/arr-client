@@ -492,6 +492,73 @@ void main() {
     });
   });
 
+  group('episode columns', () {
+    openInMemory();
+
+    test(
+      'are the defaults until chosen, and an empty choice is kept',
+      () async {
+        await addProfile('home');
+        expect(await repository.episodeColumns('home'), EpisodeColumn.defaults);
+
+        await repository.saveEpisodeColumns('home', const {});
+
+        expect(await repository.episodeColumns('home'), isEmpty);
+      },
+    );
+
+    test('are kept for each profile and go with it', () async {
+      await addProfile('home');
+      await addProfile('work');
+
+      await repository.saveEpisodeColumns('home', {
+        EpisodeColumn.path,
+        EpisodeColumn.runtime,
+      });
+      await repository.saveEpisodeColumns('work', {EpisodeColumn.codecs});
+
+      expect(await repository.episodeColumns('home'), {
+        EpisodeColumn.runtime,
+        EpisodeColumn.path,
+      });
+      expect(await repository.episodeColumns('work'), {EpisodeColumn.codecs});
+      await (database.delete(
+        database.profiles,
+      )..where((row) => row.id.equals('home'))).go();
+      expect(await repository.episodeColumns('home'), EpisodeColumn.defaults);
+      expect(await repository.episodeColumns('work'), {EpisodeColumn.codecs});
+    });
+
+    test('are copied with the views of a profile', () async {
+      await addProfile('home');
+      await addProfile('copy');
+      await repository.saveEpisodeColumns('home', {EpisodeColumn.languages});
+
+      await repository.copyViews(
+        fromProfileId: 'home',
+        toProfileId: 'copy',
+        instanceIds: const {},
+      );
+
+      expect(await repository.episodeColumns('copy'), {
+        EpisodeColumn.languages,
+      });
+    });
+
+    test('are read and saved through the scope of a profile', () async {
+      await addProfile('home');
+      final scope = repository.episodeColumnsScope('home');
+
+      await scope.save({EpisodeColumn.customFormats});
+
+      expect(await scope.read(), {EpisodeColumn.customFormats});
+    });
+
+    test('ignore names that are unknown', () {
+      expect(EpisodeColumn.decode('size,bogus,'), {EpisodeColumn.size});
+    });
+  });
+
   group('calendar options', () {
     openInMemory();
 

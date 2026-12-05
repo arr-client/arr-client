@@ -865,5 +865,240 @@
   "closeSheet": "Close",
   "@closeSheet": {
     "description": "Button that closes a sheet or dialog."
+  },
+  "rowStatusDownloading": "Downloading",
+  "@rowStatusDownloading": {
+    "description": "Status of an episode that is in the download queue and has no progress yet."
+  },
+  "rowStatusDownloadingPercent": "Downloading {percent}%",
+  "@rowStatusDownloadingPercent": {
+    "description": "Status of an episode that is in the download queue, with how much is done.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "rowStatusGrabbed": "Grabbed",
+  "@rowStatusGrabbed": {
+    "description": "Status of an episode whose release was sent to the download client."
+  },
+  "rowStatusDownloaded": "Downloaded",
+  "@rowStatusDownloaded": {
+    "description": "Status of an episode that has a file."
+  },
+  "rowStatusDownloadedAs": "Downloaded as {quality}",
+  "@rowStatusDownloadedAs": {
+    "description": "Status of an episode that has a file, with its quality.",
+    "placeholders": {
+      "quality": {
+        "type": "String"
+      }
+    }
+  },
+  "rowStatusToBeAnnounced": "To be announced",
+  "@rowStatusToBeAnnounced": {
+    "description": "Status of an episode that has no air date yet."
+  },
+  "rowStatusNotAired": "Not aired yet",
+  "@rowStatusNotAired": {
+    "description": "Status of a monitored episode that airs in the future."
+  },
+  "rowStatusMissing": "Missing",
+  "@rowStatusMissing": {
+    "description": "Status of a monitored episode that has aired and has no file."
+  },
+  "rowStatusUnmonitored": "Not monitored",
+  "@rowStatusUnmonitored": {
+    "description": "Status of an episode that is not monitored and has no file."
+  },
+  "markerSeriesPremiere": "Series premiere",
+  "@markerSeriesPremiere": {
+    "description": "Marker of the first episode of a series."
+  },
+  "markerSeasonPremiere": "Season premiere",
+  "@markerSeasonPremiere": {
+    "description": "Marker of the first episode of a season."
+  },
+  "markerMidseasonFinale": "Midseason finale",
+  "@markerMidseasonFinale": {
+    "description": "Marker of the last episode before a break in a season."
+  },
+  "markerSeasonFinale": "Season finale",
+  "@markerSeasonFinale": {
+    "description": "Marker of the last episode of a season."
+  },
+  "markerSeriesFinale": "Series finale",
+  "@markerSeriesFinale": {
+    "description": "Marker of the last episode of a series."
+  },
+  "markerSpecial": "Special",
+  "@markerSpecial": {
+    "description": "Marker of an episode that is a special."
+  },
+  "markerCutoffNotMet": "Cutoff not met",
+  "@markerCutoffNotMet": {
+    "description": "Marker of an episode whose file is below the quality the profile wants."
+  },
+  "markerSceneNotVerified": "Scene numbering not verified",
+  "@markerSceneNotVerified": {
+    "description": "Marker of an episode whose scene numbering was not checked against a source."
+  },
+  "sceneNumbering": "{code} as scene",
+  "@sceneNumbering": {
+    "description": "The scene numbering of an episode, which differs from its numbering in the series.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "airedRelative": "{date} ({relative})",
+  "@airedRelative": {
+    "description": "An air date followed by how far it is from today.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "relative": {
+        "type": "String"
+      }
+    }
+  },
+  "rowRuntime": "{minutes} min",
+  "@rowRuntime": {
+    "description": "The runtime of an episode.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "rowReleaseGroup": "Group {name}",
+  "@rowReleaseGroup": {
+    "description": "The release group of an episode file.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rowCustomFormats": "Formats: {names}",
+  "@rowCustomFormats": {
+    "description": "The custom formats that matched an episode file.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "rowCustomFormatScore": "Format score {score}",
+  "@rowCustomFormatScore": {
+    "description": "The custom format score of an episode file.",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "rowLanguages": "Audio: {languages}",
+  "@rowLanguages": {
+    "description": "The languages of an episode file.",
+    "placeholders": {
+      "languages": {
+        "type": "String"
+      }
+    }
+  },
+  "rowMonitorLabel": "Monitor {episode}",
+  "@rowMonitorLabel": {
+    "description": "Spoken label of the switch that monitors one episode.",
+    "placeholders": {
+      "episode": {
+        "type": "String"
+      }
+    }
+  },
+  "rowMonitorBlocked": "Monitor {episode}: unavailable, the series is not monitored",
+  "@rowMonitorBlocked": {
+    "description": "Spoken label and tooltip of the episode switch when the series is not monitored, which says why it cannot be used.",
+    "placeholders": {
+      "episode": {
+        "type": "String"
+      }
+    }
+  },
+  "rowSearchLabel": "Search for {episode}",
+  "@rowSearchLabel": {
+    "description": "Spoken label of the button that searches for one episode.",
+    "placeholders": {
+      "episode": {
+        "type": "String"
+      }
+    }
+  },
+  "rowInteractiveLabel": "Interactive search for {episode}",
+  "@rowInteractiveLabel": {
+    "description": "Spoken label of the button that lists the releases of one episode.",
+    "placeholders": {
+      "episode": {
+        "type": "String"
+      }
+    }
+  },
+  "rowSpoken": "{episode}. {title}. {facts}",
+  "@rowSpoken": {
+    "description": "One sentence read for an episode row.",
+    "placeholders": {
+      "episode": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      },
+      "facts": {
+        "type": "String"
+      }
+    }
+  },
+  "rowOptions": "Row details",
+  "@rowOptions": {
+    "description": "Button that opens the choice of what each episode row shows."
+  },
+  "rowOptionsTitle": "Show on each episode",
+  "@rowOptionsTitle": {
+    "description": "Title of the sheet where the user picks what an episode row shows."
+  },
+  "rowOptionsHint": "Kept for this profile.",
+  "@rowOptionsHint": {
+    "description": "Says the choice is remembered for the profile."
+  },
+  "columnRuntime": "Runtime",
+  "@columnRuntime": {
+    "description": "Choice: show the runtime of each episode."
+  },
+  "columnLanguages": "Languages",
+  "@columnLanguages": {
+    "description": "Choice: show the languages of each episode file."
+  },
+  "columnCodecs": "Audio and video codec",
+  "@columnCodecs": {
+    "description": "Choice: show the codecs of each episode file."
+  },
+  "columnReleaseGroup": "Release group",
+  "@columnReleaseGroup": {
+    "description": "Choice: show the release group of each episode file."
+  },
+  "columnCustomFormats": "Custom formats and score",
+  "@columnCustomFormats": {
+    "description": "Choice: show the custom formats and their score for each episode file."
+  },
+  "columnSize": "File size",
+  "@columnSize": {
+    "description": "Choice: show the size of each episode file."
+  },
+  "columnPath": "Relative path",
+  "@columnPath": {
+    "description": "Choice: show the path of each episode file inside the series folder."
   }
 }

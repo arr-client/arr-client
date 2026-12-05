@@ -522,6 +522,7 @@ class Harness {
     ArtworkLoader? artwork,
     AppNavigator? navigator,
     this.seen,
+    this.episodeColumns,
   }) : server = server ?? FakeSonarr(),
        cache = cache ?? FakeCache() {
     context = InstanceContext(
@@ -541,12 +542,14 @@ class Harness {
       cache: this.cache,
       logger: _FakeLogger(),
       seen: seen,
+      episodeColumns: episodeColumns,
     );
   }
 
   final FakeSonarr server;
   final FakeCache cache;
   final SeenScope? seen;
+  final EpisodeColumnsScope? episodeColumns;
 
   late final InstanceContext context;
 
