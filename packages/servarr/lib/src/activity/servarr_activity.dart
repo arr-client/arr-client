@@ -44,27 +44,30 @@ mixin _ServarrActivity {
         },
       );
 
-  ServiceResult<ResultPage<BlocklistEntry>> blocklist({int page = 1}) =>
-      _client.read(
-        'blocklist',
-        (json) {
-          final read = readPage(
-            json,
-            (record) => blocklistEntry(record, _client.refs(record)),
-          );
-          return ResultPage(
-            items: read.records,
-            page: page,
-            hasMore: page * read.pageSize < read.totalRecords,
-          );
-        },
-        query: {
-          'page': ['$page'],
-          'pageSize': ['$_blocklistPageSize'],
-          'sortKey': ['date'],
-          'sortDirection': ['descending'],
-        },
+  ServiceResult<ResultPage<BlocklistEntry>> blocklist({
+    int page = 1,
+    Map<String, List<String>> filter = const {},
+  }) => _client.read(
+    'blocklist',
+    (json) {
+      final read = readPage(
+        json,
+        (record) => blocklistEntry(record, _client.refs(record)),
       );
+      return ResultPage(
+        items: read.records,
+        page: page,
+        hasMore: page * read.pageSize < read.totalRecords,
+      );
+    },
+    query: {
+      ...filter,
+      'page': ['$page'],
+      'pageSize': ['$_blocklistPageSize'],
+      'sortKey': ['date'],
+      'sortDirection': ['descending'],
+    },
+  );
 
   ServiceResult<void> unblock(List<int> entryIds) async => switch (entryIds) {
     [] => const Ok(null),

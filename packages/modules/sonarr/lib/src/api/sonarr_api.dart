@@ -158,14 +158,98 @@ final class SonarrApi {
 
   ServiceResult<ResultPage<HistoryEvent>> historyWithEpisodes({
     required int page,
-  }) => _shared.history(
+    HistoryFilter filter = const HistoryFilter(),
+  }) async {
+    if (_excludes(filter.series)) return Ok(_nothing(page));
+    return _historyRead(page, filter);
+  }
+
+  bool _excludes(Set<ItemRef> series) =>
+      series.isNotEmpty && _seriesIds(series, instanceId).isEmpty;
+
+  ResultPage<T> _nothing<T>(int page) =>
+      ResultPage(items: const [], page: page, hasMore: false);
+
+  ServiceResult<ResultPage<HistoryEvent>> _historyRead(
+    int page,
+    HistoryFilter filter,
+  ) => _shared.history(
     page: page,
-    filter: const {
+    filter: {
       'includeEpisode': ['true'],
       'includeSeries': ['true'],
+      ..._historyQuery(filter, instanceId),
     },
     episode: _embeddedEpisode,
   );
+
+  ServiceResult<ResultPage<BlocklistEntry>> blocklistFiltered(
+    BlocklistFilter filter, {
+    required int page,
+  }) async {
+    if (_excludes(filter.series)) return Ok(_nothing(page));
+    final result = await _shared.blocklist(
+      page: page,
+      filter: {
+        if (_seriesIds(filter.series, instanceId) case final ids
+            when ids.isNotEmpty)
+          'seriesIds': ids,
+        if (filter.protocols.length == 1 &&
+            filter.protocols.single != DownloadProtocol.unknown)
+          'protocols': [filter.protocols.single.name],
+      },
+    );
+    return switch (result) {
+      Ok(:final value) => Ok(
+        ResultPage(
+          items: [
+            for (final entry in value.items)
+              if (filter.matches(entry)) entry,
+          ],
+          page: value.page,
+          hasMore: value.hasMore,
+        ),
+      ),
+      Err() => result,
+    };
+  }
+
+  ServiceResult<HistoryChoices> historyChoices() async {
+    final base = await _shared.importChoices();
+    switch (base) {
+      case Err(:final error):
+        return Err(error);
+      case Ok(value: final choices):
+        final series = await allSeries();
+        return switch (series) {
+          Err(:final error) => Err(error),
+          Ok(value: final records) => Ok(
+            HistoryChoices(
+              series:
+                  [
+                    for (final record in records)
+                      if (record['id'] case final int id when id > 0)
+                        (
+                          ref: seriesRef(id),
+                          name: optionalText(record, 'title') ?? '$id',
+                        ),
+                  ]..sort(
+                    (a, b) =>
+                        a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+                  ),
+              qualities: [
+                for (final quality in choices.qualities)
+                  (id: quality.id, name: quality.name),
+              ],
+              languages: [
+                for (final language in choices.languages)
+                  (id: language.id, name: language.name),
+              ],
+            ),
+          ),
+        };
+    }
+  }
 
   ServiceResult<List<HistoryEvent>> seriesHistory(
     int seriesId, {
@@ -399,3 +483,31 @@ QueueEpisode? _embeddedEpisode(JsonObject record) {
     ],
   );
 }
+
+const _historyEventTypeIds = {
+  HistoryEventType.grabbed: 1,
+  HistoryEventType.imported: 3,
+  HistoryEventType.failed: 4,
+  HistoryEventType.deleted: 5,
+  HistoryEventType.renamed: 6,
+  HistoryEventType.ignored: 7,
+};
+
+Map<String, List<String>> _historyQuery(
+  HistoryFilter filter,
+  String instanceId,
+) => {
+  if (_historyEventTypeIds[filter.eventType] case final id?)
+    'eventType': ['$id'],
+  if (_seriesIds(filter.series, instanceId) case final ids when ids.isNotEmpty)
+    'seriesIds': ids,
+  if (filter.qualities.isNotEmpty)
+    'quality': [for (final id in filter.qualities) '$id'],
+  if (filter.languages.isNotEmpty)
+    'languages': [for (final id in filter.languages) '$id'],
+};
+
+List<String> _seriesIds(Set<ItemRef> series, String instanceId) => [
+  for (final ref in series)
+    if (ref.instanceId == instanceId) '${ref.remoteId}',
+];

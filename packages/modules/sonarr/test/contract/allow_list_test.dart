@@ -158,6 +158,61 @@ void main() {
     }
   });
 
+  test('permits the history and blocklist filters, and only those', () {
+    ServiceRequest history(Map<String, List<String>> query) =>
+        _send(HttpMethod.get, 'history', query: query);
+    ServiceRequest blocklist(Map<String, List<String>> query) =>
+        _send(HttpMethod.get, 'blocklist', query: query);
+    final listed = [
+      for (final kind in ['1', '3', '4', '5', '6', '7'])
+        history({
+          'eventType': [kind],
+          'page': ['1'],
+        }),
+      history({
+        'seriesIds': ['1', '2'],
+        'quality': ['3', '7'],
+        'languages': ['1', '4'],
+        'includeSeries': ['true'],
+        'includeEpisode': ['true'],
+      }),
+      for (final protocol in ['torrent', 'usenet'])
+        blocklist({
+          'protocols': [protocol],
+          'seriesIds': ['1', '2'],
+        }),
+    ];
+    for (final request in listed) {
+      expect(allowList.permits(request), isTrue, reason: '${request.query}');
+    }
+    final unlisted = [
+      history({
+        'eventType': ['2'],
+      }),
+      history({
+        'eventType': ['1', '3'],
+      }),
+      history({
+        'eventType': ['grabbed'],
+      }),
+      history({
+        'sortBy': ['date'],
+      }),
+      blocklist({
+        'protocols': ['unknown'],
+      }),
+      blocklist({
+        'protocols': ['torrent', 'usenet'],
+      }),
+      blocklist({
+        'quality': ['3'],
+      }),
+    ];
+    for (final request in unlisted) {
+      expect(allowList.permits(request), isFalse, reason: '${request.query}');
+    }
+  });
+
   test('lists no write outside the library and its activity', () {
     for (final entry in allowList.entries) {
       if (entry.method == HttpMethod.get) continue;

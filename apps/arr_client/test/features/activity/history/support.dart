@@ -77,14 +77,76 @@ class FakeActivity implements HistoryProvider {
   }
 }
 
+class FakeControlledActivity extends FakeActivity implements HistoryControls {
+  final filters = <HistoryFilter>[];
+
+  final filteredReads = <int>[];
+
+  final blocklistFilters = <BlocklistFilter>[];
+
+  final blocklistFilteredReads = <int>[];
+
+  var choiceList = const HistoryChoices();
+
+  var choiceFailure = false;
+
+  @override
+  ServiceResult<ResultPage<HistoryEvent>> historyFiltered(
+    HistoryFilter filter, {
+    int page = 1,
+    bool withEpisodes = false,
+  }) {
+    filters.add(filter);
+    filteredReads.add(page);
+    return _page([
+      for (final events in pages)
+        [
+          for (final event in events)
+            if ((filter.eventType == null ||
+                    event.eventType == filter.eventType) &&
+                (filter.qualities.isEmpty ||
+                    filter.qualities.contains(event.quality?.id)))
+              event,
+        ],
+    ], page);
+  }
+
+  @override
+  ServiceResult<ResultPage<BlocklistEntry>> blocklistFiltered(
+    BlocklistFilter filter, {
+    int page = 1,
+  }) {
+    blocklistFilters.add(filter);
+    blocklistFilteredReads.add(page);
+    return _page([
+      for (final entries in this.blocked)
+        [
+          for (final entry in entries)
+            if (filter.matches(entry)) entry,
+        ],
+    ], page);
+  }
+
+  @override
+  ServiceResult<HistoryChoices> choices() async =>
+      choiceFailure ? const Err(Unreachable()) : Ok(choiceList);
+}
+
 class ActivityModule extends FakeModule {
-  ActivityModule()
+  ActivityModule({this.controlled = const {}})
     : super('films', offers: {CapabilityKind.queue, CapabilityKind.history});
+
+  final Set<String> controlled;
 
   final activities = <String, FakeActivity>{};
 
-  FakeActivity of(String name) =>
-      activities.putIfAbsent(name, FakeActivity.new);
+  FakeActivity of(String name) => activities.putIfAbsent(
+    name,
+    () => controlled.contains(name) ? FakeControlledActivity() : FakeActivity(),
+  );
+
+  FakeControlledActivity controlledOf(String name) =>
+      of(name) as FakeControlledActivity;
 
   @override
   T? capability<T extends Capability>(InstanceContext context) {
@@ -105,6 +167,12 @@ HistoryEvent grab(
   String? downloadId,
   MediaKind? kind,
   QueueEpisode? episode,
+  Quality? quality,
+  String? seriesTitle,
+  List<String> languages = const [],
+  List<String> customFormats = const [],
+  int? score,
+  Map<String, String> details = const {},
 }) => HistoryEvent(
   id: id,
   eventType: type,
@@ -112,19 +180,37 @@ HistoryEvent grab(
   sourceTitle: title ?? 'Release $id',
   downloadId: downloadId,
   episode: episode,
+  quality: quality,
+  seriesTitle: seriesTitle,
+  languages: languages,
+  customFormats: customFormats,
+  customFormatScore: score,
+  details: details,
   itemRef: kind == null
       ? null
       : ItemRef(instanceId: 'any', kind: kind, remoteId: id),
 );
 
-BlocklistEntry blocked(int id, {String? title, int day = 1, String? reason}) =>
-    BlocklistEntry(
-      id: id,
-      sourceTitle: title ?? 'Release $id',
-      date: DateTime.utc(2026, 3, day, 12),
-      quality: const Quality(id: 3, name: 'WEBDL-1080p'),
-      reason: reason,
-    );
+BlocklistEntry blocked(
+  int id, {
+  String? title,
+  int day = 1,
+  String? reason,
+  DownloadProtocol protocol = DownloadProtocol.unknown,
+  String? indexer,
+  String? series,
+  ItemRef? ref,
+}) => BlocklistEntry(
+  id: id,
+  sourceTitle: title ?? 'Release $id',
+  date: DateTime.utc(2026, 3, day, 12),
+  quality: const Quality(id: 3, name: 'WEBDL-1080p'),
+  reason: reason,
+  protocol: protocol,
+  indexer: indexer,
+  seriesTitle: series,
+  itemRef: ref,
+);
 
 Future<(TestApp, List<String>)> startWith(
   WidgetTester tester,

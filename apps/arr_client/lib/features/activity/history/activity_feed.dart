@@ -6,6 +6,7 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
+import 'history_filter_controller.dart';
 import 'server_changes.dart';
 
 final historyFeedProvider =
@@ -77,6 +78,8 @@ abstract class ActivityFeed<T> extends Notifier<FeedState<T>> {
 
   ServiceResult<ResultPage<T>> read(HistoryProvider provider, int page);
 
+  void listenFilter(void Function() changed);
+
   int idOf(T item);
 
   DateTime dateOf(T item);
@@ -87,6 +90,7 @@ abstract class ActivityFeed<T> extends Notifier<FeedState<T>> {
       _reconcile(scope);
       _publish();
     });
+    listenFilter(_restart);
     ref.listen(serverChangesProvider.select((changes) => changes.answered), (
       before,
       answered,
@@ -113,6 +117,20 @@ abstract class ActivityFeed<T> extends Notifier<FeedState<T>> {
     ];
     _publish();
     await Future.wait(reads);
+  }
+
+  void _restart() {
+    for (final feed in _feeds.values) {
+      feed
+        ..items = null
+        ..fetchedAt = null
+        ..failure = null
+        ..moreFailure = null
+        ..page = 0
+        ..hasMore = false;
+      unawaited(_read(feed));
+    }
+    _publish();
   }
 
   Future<void> loadMore() async {
@@ -302,10 +320,21 @@ abstract class ActivityFeed<T> extends Notifier<FeedState<T>> {
 
 final class HistoryFeed extends ActivityFeed<HistoryEvent> {
   @override
+  void listenFilter(void Function() changed) =>
+      ref.listen(historyFilterProvider, (_, _) => changed());
+
+  @override
   ServiceResult<ResultPage<HistoryEvent>> read(
     HistoryProvider provider,
     int page,
-  ) => provider.history(page: page, withEpisodes: true);
+  ) async {
+    final filter = ref.read(historyFilterProvider);
+    if (filter.isEmpty) return provider.history(page: page, withEpisodes: true);
+    if (provider is! HistoryControls) {
+      return Ok(ResultPage(items: const [], page: page, hasMore: false));
+    }
+    return provider.historyFiltered(filter, page: page, withEpisodes: true);
+  }
 
   @override
   int idOf(HistoryEvent item) => item.id;
@@ -316,10 +345,21 @@ final class HistoryFeed extends ActivityFeed<HistoryEvent> {
 
 final class BlocklistFeed extends ActivityFeed<BlocklistEntry> {
   @override
+  void listenFilter(void Function() changed) =>
+      ref.listen(blocklistFilterProvider, (_, _) => changed());
+
+  @override
   ServiceResult<ResultPage<BlocklistEntry>> read(
     HistoryProvider provider,
     int page,
-  ) => provider.blocklist(page: page);
+  ) async {
+    final filter = ref.read(blocklistFilterProvider);
+    if (filter.isEmpty) return provider.blocklist(page: page);
+    if (provider is! HistoryControls) {
+      return Ok(ResultPage(items: const [], page: page, hasMore: false));
+    }
+    return provider.blocklistFiltered(filter, page: page);
+  }
 
   @override
   int idOf(BlocklistEntry item) => item.id;

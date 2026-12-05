@@ -1,5 +1,6 @@
 import 'history_event_type.dart';
 import 'item_ref.dart';
+import 'quality.dart';
 import 'queue_episode.dart';
 
 final class HistoryEvent {
@@ -12,6 +13,11 @@ final class HistoryEvent {
     this.downloadId,
     this.episode,
     this.details = const {},
+    this.seriesTitle,
+    this.quality,
+    this.languages = const [],
+    this.customFormats = const [],
+    this.customFormatScore,
   });
 
   final int id;
@@ -34,4 +40,14 @@ final class HistoryEvent {
     final size? when size > 0 => size,
     _ => null,
   };
+
+  final String? seriesTitle;
+
+  final Quality? quality;
+
+  final List<String> languages;
+
+  final List<String> customFormats;
+
+  final int? customFormatScore;
 }

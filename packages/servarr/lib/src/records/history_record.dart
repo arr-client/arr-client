@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 
 import '../json_reading.dart';
 import '../servarr_refs.dart';
+import 'quality_record.dart';
 
 HistoryEvent historyEvent(
   JsonObject record,
@@ -16,7 +17,28 @@ HistoryEvent historyEvent(
   episode: episode?.call(record),
   sourceTitle: optionalString(record, 'sourceTitle') ?? '',
   details: _details(record['data']),
+  seriesTitle: switch (record['series']) {
+    final JsonObject series => optionalString(series, 'title'),
+    _ => null,
+  },
+  quality: recordQuality(record['quality']),
+  languages: recordNames(record['languages'], skip: 'Unknown'),
+  customFormats: recordNames(record['customFormats']),
+  customFormatScore: switch (record['customFormatScore']) {
+    final int score => score,
+    _ => null,
+  },
 );
+
+List<String> recordNames(Object? json, {String? skip}) => switch (json) {
+  final List<Object?> entries => [
+    for (final entry in entries)
+      if (entry is JsonObject)
+        if (optionalString(entry, 'name') case final name?)
+          if (name != skip) name,
+  ],
+  _ => const [],
+};
 
 HistoryEventType _eventType(Object? word) => switch (word) {
   'grabbed' => HistoryEventType.grabbed,
