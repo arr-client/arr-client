@@ -138,6 +138,26 @@ void main() {
     }
   });
 
+  // The integration test asks the server for these windows, worked out there
+  // with the same function: here they are given as dates, so that a fault in
+  // it cannot make both agree. The server's request adds a day either side.
+  group('the window asked of the server for December 2026', () {
+    test('with weeks that start on Sunday', () {
+      final range = monthGridRange(DateTime(2026, 12), _sunday);
+      expect(range.from, DateTime(2026, 11, 29));
+      expect(range.to, DateTime(2027, 1, 3));
+      expect(range.from.subtract(const Duration(days: 1)).day, 28);
+      expect(range.to.add(const Duration(days: 1)), DateTime(2027, 1, 4));
+    });
+
+    test('with weeks that start on Monday', () {
+      final range = monthGridRange(DateTime(2026, 12), _monday);
+      expect(range.from, DateTime(2026, 11, 30));
+      expect(range.to, DateTime(2027, 1, 4));
+      expect(range.to.add(const Duration(days: 1)), DateTime(2027, 1, 5));
+    });
+  });
+
   group('the days of a week', () {
     test('start on the first day of the week', () {
       final sunday = weekRange(DateTime(2026, 11, 26), _sunday);

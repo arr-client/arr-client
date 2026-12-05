@@ -103,6 +103,11 @@ void main() {
             ),
           );
       await database
+          .into(database.calendarViews)
+          .insert(
+            CalendarViewsCompanion.insert(profileId: 'home', view: 'week'),
+          );
+      await database
           .into(database.lastAddChoices)
           .insert(
             LastAddChoicesCompanion.insert(instanceId: 'movies', choices: '{}'),
@@ -187,6 +192,7 @@ void main() {
 
       expect(await count(database.instances), 0);
       expect(await count(database.viewPreferences), 0);
+      expect(await count(database.calendarViews), 0);
       expect(await count(database.cacheEntries), 0);
       final preferences = await database
           .select(database.appPreferences)
