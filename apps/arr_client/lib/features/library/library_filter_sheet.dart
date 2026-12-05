@@ -29,6 +29,7 @@ int activeFilterCount(LibraryState state) {
     filters.monitored != null,
     filters.qualityProfiles.any(applies),
     filters.tags.any(applies),
+    filters.quick != null,
   ].where((on) => on).length;
 }
 
@@ -59,6 +60,7 @@ class _FilterSheet extends ConsumerWidget {
         monitored: monitored == null ? filters.monitored : monitored(),
         qualityProfiles: qualityProfiles ?? filters.qualityProfiles,
         tags: tags ?? filters.tags,
+        quick: filters.quick,
       ),
     );
 

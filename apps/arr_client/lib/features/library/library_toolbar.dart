@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
+import 'library_facts.dart';
 import 'library_query.dart';
 
 const _leastFieldWidth = 140.0;
@@ -10,6 +11,7 @@ const _leastFieldWidth = 140.0;
 class LibraryToolbar extends StatelessWidget {
   const LibraryToolbar({
     required this.view,
+    required this.sortFields,
     required this.text,
     required this.activeFilters,
     required this.onText,
@@ -21,6 +23,8 @@ class LibraryToolbar extends StatelessWidget {
   });
 
   final LibraryView view;
+
+  final List<LibrarySortField> sortFields;
 
   final TextEditingController text;
 
@@ -86,7 +90,11 @@ class LibraryToolbar extends StatelessWidget {
                     onPressed: onSelect,
                     icon: const Icon(Icons.checklist),
                   ),
-                _SortButton(sort: view.sort, onSort: onSort),
+                _SortButton(
+                  sort: view.sort,
+                  fields: sortFields,
+                  onSort: onSort,
+                ),
                 IconButton(
                   tooltip: activeFilters == 0
                       ? strings.libraryFilters
@@ -117,9 +125,14 @@ class LibraryToolbar extends StatelessWidget {
 }
 
 class _SortButton extends StatelessWidget {
-  const _SortButton({required this.sort, required this.onSort});
+  const _SortButton({
+    required this.sort,
+    required this.fields,
+    required this.onSort,
+  });
 
   final LibrarySort sort;
+  final List<LibrarySortField> fields;
   final ValueChanged<LibrarySort> onSort;
 
   @override
@@ -128,29 +141,25 @@ class _SortButton extends StatelessWidget {
     icon: const Icon(Icons.sort),
     onSelected: onSort,
     itemBuilder: (context) =>
-        _sortEntries<LibrarySort>(AppLocalizations.of(context), sort),
+        _sortEntries<LibrarySort>(AppLocalizations.of(context), sort, fields),
   );
 }
 
 List<PopupMenuEntry<T>> _sortEntries<T>(
   AppLocalizations strings,
   LibrarySort sort,
+  List<LibrarySortField> fields,
 ) {
   final current = LibrarySortField.of(sort.field);
   return [
-    for (final field in LibrarySortField.values)
+    for (final field in fields)
       CheckedPopupMenuItem<T>(
         value: LibrarySort(
           field: field.name,
           ascending: field == current ? sort.ascending : field.ascendingFirst,
         ) as T,
         checked: field == current,
-        child: Text(switch (field) {
-          LibrarySortField.title => strings.librarySortTitle,
-          LibrarySortField.added => strings.librarySortAdded,
-          LibrarySortField.year => strings.librarySortYear,
-          LibrarySortField.size => strings.librarySortSize,
-        }),
+        child: Text(field.label(strings)),
       ),
     const PopupMenuDivider(),
     for (final ascending in const [true, false])
@@ -213,7 +222,7 @@ class _MenuButton extends StatelessWidget {
         ),
         const PopupMenuDivider(),
         PopupMenuItem(enabled: false, child: Text(strings.librarySort)),
-        ..._sortEntries<Object>(strings, toolbar.view.sort),
+        ..._sortEntries<Object>(strings, toolbar.view.sort, toolbar.sortFields),
       ],
     );
   }

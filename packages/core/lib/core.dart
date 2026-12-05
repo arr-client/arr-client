@@ -152,6 +152,7 @@ export 'src/module/capabilities/download_progress_provider.dart';
 export 'src/module/capabilities/health_provider.dart';
 export 'src/module/capabilities/history_provider.dart';
 export 'src/module/capabilities/indexer_search_provider.dart';
+export 'src/module/capabilities/library_ordering.dart';
 export 'src/module/capabilities/library_provider.dart';
 export 'src/module/capabilities/lookup_provider.dart';
 export 'src/module/capabilities/queue_provider.dart';

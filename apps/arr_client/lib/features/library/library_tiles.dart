@@ -9,7 +9,6 @@ import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
 import 'library_entry.dart';
-import 'library_query.dart';
 import 'state_appearance.dart';
 
 double _line(BuildContext context, TextStyle style) =>
@@ -19,6 +18,12 @@ double _line(BuildContext context, TextStyle style) =>
 
 double _iconSize(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(14);
+
+int _factLines(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(14) > 14 * 1.3 ? 3 : 2;
+
+int _detailLines(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(14) > 14 * 1.3 ? 4 : 2;
 
 int _stateLines(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(14) > 14 * 1.3 ? 2 : 1;
@@ -162,11 +167,14 @@ class LibraryGridTile extends StatelessWidget {
     required this.entry,
     required this.artwork,
     required this.width,
+    required this.fact,
+    this.factLabel,
     required this.onTap,
     this.onLongPress,
     this.selected,
     this.instanceName,
     this.news,
+    this.showsFact = false,
     this.current = false,
     super.key,
   });
@@ -176,6 +184,12 @@ class LibraryGridTile extends StatelessWidget {
   final double width;
 
   final SeriesNews? news;
+
+  final bool showsFact;
+
+  final String? fact;
+
+  final String? factLabel;
 
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
@@ -189,15 +203,21 @@ class LibraryGridTile extends StatelessWidget {
     BuildContext context,
     double width, {
     required bool showsInstance,
+    bool showsFact = false,
   }) {
     return width * 1.5 +
         4 +
-        _captionHeight(context, showsInstance: showsInstance);
+        _captionHeight(
+          context,
+          showsInstance: showsInstance,
+          showsFact: showsFact,
+        );
   }
 
   static double _captionHeight(
     BuildContext context, {
     required bool showsInstance,
+    required bool showsFact,
   }) {
     final text = Theme.of(context).textTheme;
     return 2 * _line(context, text.bodyMedium!) +
@@ -205,6 +225,9 @@ class LibraryGridTile extends StatelessWidget {
           _stateLines(context) * _line(context, text.bodySmall!),
           _iconSize(context),
         ) +
+        (showsFact
+            ? _factLines(context) * _line(context, text.bodySmall!)
+            : 0) +
         (showsInstance ? _line(context, text.labelSmall!) : 0);
   }
 
@@ -220,6 +243,7 @@ class LibraryGridTile extends StatelessWidget {
         _stateWord(context, item.state, news),
         if (news case SeriesNews(hasNew: true, :final newCount))
           NewMarker.spoken(UiLocalizations.of(context), newCount),
+        factLabel ?? fact,
         instanceName,
       ],
       onTap: onTap,
@@ -250,6 +274,7 @@ class LibraryGridTile extends StatelessWidget {
             height: _captionHeight(
               context,
               showsInstance: instanceName != null,
+              showsFact: showsFact,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -265,6 +290,15 @@ class LibraryGridTile extends StatelessWidget {
                   lines: _stateLines(context),
                   caughtUp: news?.caughtUp ?? false,
                 ),
+                if (fact case final fact?)
+                  Text(
+                    fact,
+                    maxLines: _factLines(context),
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                 if (instanceName case final name?)
                   Text(
                     name,
@@ -287,7 +321,8 @@ class LibraryListTile extends StatelessWidget {
   const LibraryListTile({
     required this.entry,
     required this.artwork,
-    required this.sortField,
+    required this.fact,
+    this.factLabel,
     required this.onTap,
     this.onLongPress,
     this.selected,
@@ -300,7 +335,9 @@ class LibraryListTile extends StatelessWidget {
   final LibraryEntry entry;
   final ArtworkLoader artwork;
 
-  final LibrarySortField sortField;
+  final String? fact;
+
+  final String? factLabel;
 
   final SeriesNews? news;
 
@@ -314,11 +351,16 @@ class LibraryListTile extends StatelessWidget {
 
   static const _posterWidth = 56.0;
 
-  static double height(BuildContext context, {bool showsNews = false}) {
+  static double height(
+    BuildContext context, {
+    bool showsNews = false,
+    bool showsFact = false,
+  }) {
     final text = Theme.of(context).textTheme;
     final lines =
         2 * _line(context, text.bodyLarge!) +
-        _line(context, text.bodySmall!) +
+        (showsFact ? _detailLines(context) : 1) *
+            _line(context, text.bodySmall!) +
         math.max(_line(context, text.bodySmall!), _iconSize(context)) +
         (showsNews ? _markerHeight(context) : 0);
     return math.max(lines, _posterWidth * 1.5) + 16;
@@ -330,18 +372,16 @@ class LibraryListTile extends StatelessWidget {
     final item = entry.item;
     final details = [
       if (item.year case final year?) _year(context, year),
-      if (sortField == LibrarySortField.added)
-        if (item.addedAt case final added?)
-          MaterialLocalizations.of(context).formatShortDate(added.toLocal()),
-      if (sortField == LibrarySortField.size && item.sizeOnDisk > 0)
-        formatBytes(context, item.sizeOnDisk),
+      ?fact,
       ?instanceName,
     ];
     return _Tile(
       state: item.state,
       label: [
         item.title,
-        ...details,
+        if (item.year case final year?) _year(context, year),
+        ?factLabel ?? fact,
+        ?instanceName,
         _stateWord(context, item.state, news),
         if (news case SeriesNews(hasNew: true, :final newCount))
           NewMarker.spoken(UiLocalizations.of(context), newCount),
@@ -390,7 +430,7 @@ class LibraryListTile extends StatelessWidget {
                     if (details.isNotEmpty)
                       Text(
                         details.join(' · '),
-                        maxLines: 1,
+                        maxLines: fact != null ? _detailLines(context) : 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,

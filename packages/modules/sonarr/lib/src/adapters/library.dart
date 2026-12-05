@@ -10,10 +10,11 @@ import '../models/json_fields.dart';
 import '../models/media_record.dart';
 import '../models/series_record.dart';
 import '../sonarr_routes.dart';
+import 'library_ordering.dart';
 import 'manage.dart';
 import 'monitor_options.dart';
 
-final class SonarrLibraryAdapter implements LibraryProvider {
+final class SonarrLibraryAdapter implements LibraryOrdering {
   SonarrLibraryAdapter(this._api, this._cache);
 
   final SonarrApi _api;
@@ -22,6 +23,19 @@ final class SonarrLibraryAdapter implements LibraryProvider {
 
   @override
   MediaKind get itemKind => MediaKind.series;
+
+  @override
+  List<String> get sortFields => sonarrSortFields;
+
+  @override
+  List<String> get quickFilters => sonarrQuickFilters;
+
+  @override
+  LibraryFact? fact(String field, LibraryItem item, LibraryNames names) =>
+      sonarrFact(field, item, names);
+
+  @override
+  bool matches(String filter, LibraryItem item) => sonarrMatches(filter, item);
 
   @override
   List<MonitorOption> get monitorOptions => sonarrMonitorOptions;

@@ -15,6 +15,16 @@ you open it. Opening a series and staying 2 seconds clears its badge; the series
 season list keep showing which episodes were new until you leave. What you have seen stays on the
 device and is not part of an export.
 
+For Sonarr series the sort menu follows Sonarr's: title, monitored status, network, quality profile,
+next airing, previous airing, date added, seasons, episode progress, episode count, latest season,
+path, size on disk, rating, tags and year. Each key sorts in both directions and is remembered for
+the profile. A series with no value for the key (no next airing, no network) comes last in both
+directions and is never hidden. Each poster and row shows the one fact of the order in use, for
+example "Next airing 12/20/2026". A row of chips above the list narrows it the way Sonarr's quick
+filters do: All, Monitored, Unmonitored, Continuing, Ended and Missing (series with episodes that
+have no file). One chip is on at a time; the filter sheet stays for state, profile and tags. Movies,
+music and books keep the four sorts above.
+
 To change several titles of one service together, start a selection and use **Edit** (monitoring,
 quality profile, tags) or **Search**. Both show what will change before they send anything.
 

@@ -112,8 +112,14 @@ class LibraryController extends Notifier<LibraryState> {
         monitored: filters.monitored,
         qualityProfiles: filters.qualityProfiles,
         tags: filters.tags,
+        quick: filters.quick,
       ),
     );
+  }
+
+  void chooseQuick(String choice) {
+    final filters = _view?.filters;
+    if (filters != null) setFilters(quickApplied(filters, choice));
   }
 
   void clearFilters() => setFilters(const LibraryFilters());
@@ -183,7 +189,13 @@ class LibraryController extends Notifier<LibraryState> {
             instance.source.active.context.http,
             active.context.http,
           )) {
-        instance = _Instance(provider, LibrarySource(active: active));
+        instance = _Instance(
+          provider,
+          LibrarySource(
+            active: active,
+            ordering: provider is LibraryOrdering ? provider : null,
+          ),
+        );
         toLoad.add(instance);
       } else {
         final before = instance.source.active.connection;
@@ -266,7 +278,7 @@ class LibraryController extends Notifier<LibraryState> {
     };
     final entries = instance.source.entries;
     if (item == null || entries == null) return;
-    final row = LibraryEntry(item);
+    final row = LibraryEntry(item, ordering: instance.source.ordering);
     final index = entries.indexWhere((entry) => entry.item.ref == changed);
     _update(
       instance,
@@ -296,7 +308,7 @@ class LibraryController extends Notifier<LibraryState> {
         _update(
           instance,
           instance.source.copyWith(
-            entries: _entries(cached.value),
+            entries: _entries(instance, cached.value),
             fetchedAt: () => cached.fetchedAt,
           ),
         );
@@ -307,7 +319,7 @@ class LibraryController extends Notifier<LibraryState> {
     if (_isCurrent(instance)) {
       _update(instance, switch (result) {
         Ok(:final value) => instance.source.copyWith(
-          entries: _entries([
+          entries: _entries(instance, [
             for (final item in value)
               if (!instance.removed.contains(item.ref)) item,
           ]),
@@ -348,10 +360,18 @@ class LibraryController extends Notifier<LibraryState> {
   void _dropUnresolved() {
     final filters = _view?.filters;
     if (filters == null) return;
-    final resolved = filters.withoutUnresolved({
+    var resolved = filters.withoutUnresolved({
       for (final MapEntry(key: id, value: instance) in _sources.entries)
         if (instance.optionsAnswered) id: ?instance.source.options,
     });
+    final quick = resolved.quick;
+    if (quick != null && _sources.isNotEmpty) {
+      final offered = {
+        for (final instance in _sources.values)
+          ...?instance.source.ordering?.quickFilters,
+      };
+      if (!offered.contains(quick)) resolved = resolved.withoutQuick();
+    }
     if (resolved != filters) setFilters(resolved);
   }
 
@@ -379,9 +399,10 @@ class LibraryController extends Notifier<LibraryState> {
     _publish();
   }
 
-  static List<LibraryEntry> _entries(List<LibraryItem> items) => [
-    for (final item in items) LibraryEntry(item),
-  ];
+  List<LibraryEntry> _entries(_Instance instance, List<LibraryItem> items) {
+    final ordering = instance.source.ordering;
+    return [for (final item in items) LibraryEntry(item, ordering: ordering)];
+  }
 
   void _publish() {
     final view = _view;
@@ -393,12 +414,20 @@ class LibraryController extends Notifier<LibraryState> {
     final shown = all.shown;
 
     final sort = view?.sort ?? const LibrarySort();
-    final sortedFrom = [sort, for (final source in shown) source.entries];
+    final sortedFrom = [
+      sort,
+      for (final source in shown) ...[source.entries, source.options],
+    ];
     if (!_same(sortedFrom, _sortedFrom)) {
       _sortedFrom = sortedFrom;
-      _sorted = sortEntries([
-        for (final source in shown) ...?source.entries,
-      ], sort);
+      final names = {
+        for (final source in shown) source.id: namesOf(source.options),
+      };
+      _sorted = sortEntries(
+        [for (final source in shown) ...?source.entries],
+        sort,
+        names: (instanceId) => names[instanceId] ?? const LibraryNames(),
+      );
     }
     final filters = view?.filters ?? const LibraryFilters();
     final ids = {for (final source in shown) source.id};

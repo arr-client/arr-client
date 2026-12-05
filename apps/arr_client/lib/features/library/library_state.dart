@@ -37,6 +37,11 @@ final class LibraryState {
           ];
   }
 
+  LibraryOrdering? get ordering => shown
+      .map((source) => source.ordering)
+      .whereType<LibraryOrdering>()
+      .firstOrNull;
+
   LibrarySource? source(String instanceId) =>
       sources.where((source) => source.id == instanceId).firstOrNull;
 }

@@ -11,6 +11,7 @@ final class LibrarySource {
     this.failure,
     this.options,
     this.optionsFailed = false,
+    this.ordering,
   });
 
   final ActiveInstance active;
@@ -26,6 +27,8 @@ final class LibrarySource {
   final List<ServerOption>? options;
 
   final bool optionsFailed;
+
+  final LibraryOrdering? ordering;
 
   String get id => active.instance.id;
 
@@ -47,5 +50,6 @@ final class LibrarySource {
     failure: failure == null ? this.failure : failure(),
     options: options ?? this.options,
     optionsFailed: optionsFailed ?? this.optionsFailed,
+    ordering: ordering,
   );
 }
