@@ -134,6 +134,10 @@ final class SonarrHistoryAdapter implements HistoryProvider {
       _api.shared.eventsSince(since);
 
   @override
+  ServiceResult<List<HistoryEvent>> importsSince(DateTime since) =>
+      _api.shared.importsSince(since);
+
+  @override
   ServiceResult<ResultPage<BlocklistEntry>> blocklist({int page = 1}) =>
       _api.shared.blocklist(page: page);
 

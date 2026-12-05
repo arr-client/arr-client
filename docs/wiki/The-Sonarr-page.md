@@ -15,6 +15,7 @@ Open a Sonarr service from its tile on Home. Its page shows, from the top:
   missing, a sentence that tells it, and one pair of bars for each day (outline for aired, solid for
   downloaded).
 - **Missing episodes** opens the list of what Sonarr wants. **Downloading** opens the queue.
+- **Statistics** opens the statistics screen (below).
 
 Each part reads on its own: if one cannot be read it says so and offers **Retry**, and the others
 stay. Pull down to read everything again. The page does not read on a timer.
@@ -30,3 +31,23 @@ MDBList in your browser; the app never contacts those sites itself and no link c
 **Alternate titles** lists the other names with their season and source. A long plot folds with
 **More**. **Show more details** adds genres, original language, series type, quality profile, tags
 and the path; the path is shown only, it cannot be edited here.
+
+## Statistics
+
+The **Statistics** button opens totals and charts for this Sonarr.
+
+- **Totals**: series (monitored and complete), seasons (not counting specials), episodes (and how many are
+  monitored), episode files (and the share of all episodes), missing episodes (and how complete the
+  wanted ones are) and the size on disk with the average size of a file.
+- **Activity over time**: choose 7, 30 or 90 days. One chart sets the episodes that aired against the
+  ones that are downloaded now (outline and solid bars, a day each, a week each for 90 days). A second
+  chart shows how much was downloaded, from the files Sonarr imported, with the size Sonarr reports for
+  each. Where Sonarr gives no size the chart counts files instead and says so.
+- **Library**: series by status (Continuing, Ended, Upcoming, Deleted), by type (Standard, Daily, Anime),
+  episodes by state (Downloaded, Missing, Unaired or unmonitored), and the number of series and the
+  space they take by quality profile, tag, network and genre (the eight biggest).
+
+Every chart has a sentence that says what it shows, and **Show as table** swaps it for a table of the
+same numbers, which a screen reader reads row by row. State is always a word and an icon as well as
+a colour. The screen reads the series list, the calendar and the history once when opened; changing
+the days does not read again. Pull down to read again.

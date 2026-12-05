@@ -24,6 +24,15 @@ mixin _ServarrActivity {
   ServiceResult<void> grabNow(int queueId) =>
       _write(HttpMethod.post, 'queue/grab/$queueId');
 
+  ServiceResult<List<HistoryEvent>> importsSince(DateTime since) =>
+      _client.itemHistory(
+        'history/since',
+        query: {
+          'date': [since.toUtc().toIso8601String()],
+          'eventType': [importEventNumber],
+        },
+      );
+
   ServiceResult<void> markFailed(int eventId) =>
       _write(HttpMethod.post, 'history/failed/$eventId');
 

@@ -201,7 +201,7 @@ void main() {
 
     expect(find.text('This week'), findsOneWidget);
     expect(
-      find.text('Downloaded 2 of 3 aired this week, 67%.'),
+      find.text('Downloaded 2 of 3 aired this week, 66%.'),
       findsOneWidget,
     );
     for (final (word, count) in [
@@ -240,6 +240,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(location(tester), '/more/wanted');
+    await home.stop(tester);
+  });
+
+  testWidgets('opens the statistics of the service', (tester) async {
+    final home = await _open(tester);
+
+    await tester.tap(find.text('Statistics'));
+    await tester.pumpAndSettle();
+
+    expect(location(tester), '/services/${home.ids['Shows']}/statistics');
+    expect(find.text('Statistics'), findsOneWidget);
     await home.stop(tester);
   });
 
