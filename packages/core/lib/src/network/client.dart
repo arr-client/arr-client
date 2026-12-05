@@ -545,14 +545,13 @@ List<String> _messages(ServiceResponse response, Credential credential) {
   } on FormatException {
     return const [];
   }
-  final redactor = SecretRedactor()..addCredential(credential);
-  String clean(String message) =>
-      redactor.redact(message).replaceAll(_url, SecretRedactor.marker);
   return [
     if (json is List<Object?>)
       for (final entry in json)
-        if (entry case {'errorMessage': final String message}) clean(message),
-    if (json case {'message': final String message}) clean(message),
+        if (entry case {'errorMessage': final String message})
+          ?_tidy(message, credential),
+    if (json case {'message': final String message})
+      ?_tidy(message, credential),
   ];
 }
 
@@ -599,6 +598,10 @@ String? _cleanServerMessage(ServiceResponse response, Credential credential) {
     _ => null,
   };
   if (raw == null) return null;
+  return _tidy(raw, credential);
+}
+
+String? _tidy(String raw, Credential credential) {
   final redactor = SecretRedactor()..addCredential(credential);
   final clean = redactor
       .redact(raw.replaceAll(_invisible, ''))

@@ -165,6 +165,45 @@ void main() {
     });
   }
 
+  group('the path goes back byte for byte', () {
+    for (final version in _versions) {
+      for (final path in [
+        '/tv/My Show/',
+        '/tv/Élan ☃',
+        r'D:\TV\Show',
+        r'D:\TV\Show\',
+        '/TV/UPPER/',
+        ' /tv/padded ',
+      ]) {
+        test('$version, $path', () async {
+          final raw = {
+            ..._recorded(version).first,
+            'path': path,
+            'someFutureKey': {
+              'list': [1, null, 'kept'],
+            },
+            'someFutureNull': null,
+          };
+          final server = _VersionServer([raw]);
+          final harness = Harness(server: server);
+
+          await ok(
+            harness.library.edit(
+              seriesRef(raw['id']! as int),
+              const ItemEdit(monitored: false),
+            ),
+          );
+
+          final put = server.requests.singleWhere(
+            (request) => request.method == HttpMethod.put,
+          );
+          expect(_sent(put), {...raw, 'monitored': false});
+          expect((_sent(put)! as Map<String, Object?>)['path'], path);
+        });
+      }
+    }
+  });
+
   group('a refused write shows the text of the server', () {
     for (final (status, body, expected) in [
       (400, '{"message":"Series path is invalid"}', isA<Validation>()),

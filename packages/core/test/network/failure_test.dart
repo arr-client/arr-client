@@ -90,6 +90,33 @@ void main() {
     expect((error.failure as Conflict).messages, ['Series is being moved']);
   });
 
+  for (final status in [400, 409]) {
+    test(
+      'status $status shows a long message cut and markup removed',
+      () async {
+        final long = await _answered(
+          status,
+          body: jsonEncode({'message': 'x' * 500}),
+        );
+        final markup = await _answered(
+          status,
+          body: jsonEncode({
+            'message': '<b>Path</b> <script>bad()</script> is taken',
+          }),
+        );
+
+        List<String> said(HttpError error) => switch (error.failure) {
+          Validation(:final messages) || Conflict(:final messages) => messages,
+          _ => const [],
+        };
+        expect(said(long).single.length, 203);
+        expect(said(long).single, endsWith('...'));
+        expect(said(markup).single, isNot(contains('<')));
+        expect(said(markup).single, contains('Path'));
+      },
+    );
+  }
+
   test('a conflict without a message carries none', () async {
     expect(((await _answered(409)).failure as Conflict).messages, isEmpty);
   });
