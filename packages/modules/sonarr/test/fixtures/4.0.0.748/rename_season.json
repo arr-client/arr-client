@@ -1,0 +1,32 @@
+[
+  {
+    "seriesId": 1,
+    "seasonNumber": 1,
+    "episodeNumbers": [
+      4
+    ],
+    "episodeFileId": 4,
+    "existingPath": "redacted-1",
+    "newPath": "redacted-2"
+  },
+  {
+    "seriesId": 1,
+    "seasonNumber": 1,
+    "episodeNumbers": [
+      2
+    ],
+    "episodeFileId": 2,
+    "existingPath": "redacted-3",
+    "newPath": "redacted-4"
+  },
+  {
+    "seriesId": 1,
+    "seasonNumber": 1,
+    "episodeNumbers": [
+      1
+    ],
+    "episodeFileId": 1,
+    "existingPath": "redacted-5",
+    "newPath": "redacted-6"
+  }
+]

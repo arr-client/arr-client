@@ -38,7 +38,7 @@ and the path; the path is shown only, it cannot be edited here.
 
 **More**, then **Edit series** opens Monitored, Monitor new seasons (all new seasons or none),
 Series type (Standard, Daily, Anime), Use season folders, Quality profile and Tags. The series
-folder is shown below them and never changes: the app does not move or rename a series' files.
+folder is shown below them and never changes: the app does not move a series' files or change its folder.
 **Save changes** is available once something differs; only the fields you changed are written and
 everything else the server keeps is sent back as it was. Closing with unsaved changes asks whether to
 discard them.
@@ -79,6 +79,12 @@ server records about the files changes: the files on disk are not renamed, moved
 **Delete selected files** names the files and what follows (the episodes stay in the library and
 may be downloaded again) and asks you to confirm; it cannot be undone. If a request fails, the
 files stay in the list, marked "Last action failed", with the reason, and stay ticked.
+
+## Rename files
+
+**More**, then **Rename files** (on a series), or **Preview rename** in the menu of a season, asks the server which episode files it would rename to match its naming settings, and lists them: the episodes each file holds, its current name and the name the server would give it, with the part that changes marked (struck through in the old name, bold and underlined in the new one, each with a colour). Every file is ticked; untick the ones to leave alone, or use **Select all** and **Clear selection**. When nothing differs the screen says "Nothing to rename".
+
+**Rename N files** asks you to confirm: the server renames the files on its own disk to match its naming settings, may move them to another season folder of the same series, and the app cannot undo it. Before anything is sent the app reads the preview again; if the server now lists other names, nothing is renamed and the screen says the preview is out of date, with **Check again**. Then one request renames the ticked files and the screen follows it (waiting, renaming, done or failed, each with an icon and words) and reads the list again. If the answer to the request is lost, the app does not send it again: it reads the list again so that you can see what is left. The app never changes a series' path and never moves files to another series or root folder; that stays on the server.
 
 ## Import existing series
 

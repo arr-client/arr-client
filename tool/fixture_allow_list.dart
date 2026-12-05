@@ -427,6 +427,8 @@ const _commandNames = {
   'RefreshMonitoredDownloads',
   'RefreshMovie',
   'RefreshSeries',
+  'RenameFiles',
+  'RenameSeries',
   'RescanFolders',
   'RescanMovie',
   'RescanSeries',

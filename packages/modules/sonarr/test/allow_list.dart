@@ -62,6 +62,16 @@ const _blocklistProtocols = ParamRule.only({
 
 const _ids = BodyRule.jsonObject({'ids': _nonEmpty});
 
+AllowedRequest _closedCommand(String name, List<String> targets) =>
+    AllowedRequest.write(
+      HttpMethod.post,
+      'api/v3/command',
+      body: BodyRule.jsonObject({
+        'name': ParamRule.only({name}),
+        for (final target in targets) target: _nonEmpty,
+      }, closed: true),
+    );
+
 AllowedRequest _command(String name, List<String> targets) =>
     AllowedRequest.write(
       HttpMethod.post,
@@ -226,6 +236,10 @@ final allowList = AllowList([
     'api/v3/episodefile',
     query: {'seriesId': _any, 'episodeFileIds': _any},
   ),
+  AllowedRequest.read(
+    'api/v3/rename',
+    query: {'seriesId': _nonEmpty, 'seasonNumber': _any},
+  ),
   AllowedRequest.read('api/v3/series/lookup', query: {'term': _nonEmpty}),
   AllowedRequest.read(
     'api/v3/history/series',
@@ -287,6 +301,8 @@ final allowList = AllowList([
   _command('RefreshSeries', ['seriesIds']),
   _command('RescanSeries', ['seriesId']),
   _command('ManualImport', ['files']),
+  _closedCommand('RenameFiles', ['seriesId', 'files']),
+  _closedCommand('RenameSeries', ['seriesIds']),
   AllowedRequest.write(
     HttpMethod.post,
     'api/v3/manualimport',

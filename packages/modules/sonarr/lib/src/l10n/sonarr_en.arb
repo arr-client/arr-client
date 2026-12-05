@@ -1341,5 +1341,126 @@
   "columnPath": "Relative path",
   "@columnPath": {
     "description": "Choice: show the path of each episode file inside the series folder."
+  },
+  "renameFilesEntry": "Rename files",
+  "@renameFilesEntry": {
+    "description": "Menu entry of a series: preview how the server would rename its episode files."
+  },
+  "previewRename": "Preview rename",
+  "@previewRename": {
+    "description": "Menu entry of a season and title of the screen that lists the files the server would rename."
+  },
+  "renameNothing": "Nothing to rename",
+  "@renameNothing": {
+    "description": "Shown when every episode file already has the name the server wants."
+  },
+  "renameCurrentName": "Current name",
+  "@renameCurrentName": {
+    "description": "Label of the name a file has now, in the rename preview."
+  },
+  "renameNewName": "New name",
+  "@renameNewName": {
+    "description": "Label of the name the server would give a file, in the rename preview."
+  },
+  "renameWhere": "{count, plural, =0{{season}} one{{season}, episode {episodes}} other{{season}, episodes {episodes}}}",
+  "@renameWhere": {
+    "description": "Says which episodes a file in the rename preview holds.",
+    "placeholders": {
+      "season": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "episodes": {
+        "type": "String"
+      }
+    }
+  },
+  "renameRowLabel": "{where}: rename {current} to {next}",
+  "@renameRowLabel": {
+    "description": "Spoken name of one row of the rename preview.",
+    "placeholders": {
+      "where": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      },
+      "next": {
+        "type": "String"
+      }
+    }
+  },
+  "renameButton": "{count, plural, one{Rename 1 file} other{Rename {count} files}}",
+  "@renameButton": {
+    "description": "Button that renames the ticked files of the preview.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "renameConfirmTitle": "{count, plural, one{Rename 1 file?} other{Rename {count} files?}}",
+  "@renameConfirmTitle": {
+    "description": "Title of the dialog that confirms renaming files.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "renameConfirmConsequence": "The server renames {count, plural, one{1 file} other{{count} files}} on its disk to match its naming settings, and may move {count, plural, one{it} other{them}} to another season folder of this series. The app cannot undo this.",
+  "@renameConfirmConsequence": {
+    "description": "What renaming files does; shown before the files are renamed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "renameConfirm": "Rename",
+  "@renameConfirm": {
+    "description": "Confirm button of the dialog that renames files."
+  },
+  "renameCheckAgain": "Check again",
+  "@renameCheckAgain": {
+    "description": "Button that reads the rename preview from the server again."
+  },
+  "renameOutOfDate": "Nothing was renamed: the preview is out of date. Check again.",
+  "@renameOutOfDate": {
+    "description": "The server lists other names than the ones the user saw, so no file was renamed."
+  },
+  "renameStarted": "The server accepted the rename",
+  "@renameStarted": {
+    "description": "The server accepted the command that renames files."
+  },
+  "renameQueued": "Renaming files is waiting on the server",
+  "@renameQueued": {
+    "description": "Progress of the rename command: queued."
+  },
+  "renameRunning": "Renaming files",
+  "@renameRunning": {
+    "description": "Progress of the rename command: running."
+  },
+  "renameSending": "Sending the rename to the server",
+  "@renameSending": {
+    "description": "Progress of the rename command: not yet accepted."
+  },
+  "renameDone": "Files renamed",
+  "@renameDone": {
+    "description": "Result of the rename command: it succeeded."
+  },
+  "renameFailedResult": "Renaming files failed",
+  "@renameFailedResult": {
+    "description": "Result of the rename command: it failed."
+  },
+  "renameUnknownResult": "The server did not say how renaming ended. Check again.",
+  "@renameUnknownResult": {
+    "description": "Result of the rename command: unknown."
+  },
+  "renameLost": "The app lost track of the renaming. Check again.",
+  "@renameLost": {
+    "description": "The app could not read the rename command any more."
   }
 }

@@ -3,6 +3,7 @@ library;
 import 'package:core/core.dart';
 
 import '../api/sonarr_api.dart';
+import '../models/rename_preview.dart';
 import '../models/series_file.dart';
 
 final class SonarrFiles {
@@ -11,11 +12,7 @@ final class SonarrFiles {
   final SonarrApi _api;
 
   ServiceResult<List<SeriesFile>> read(ItemRef series) async {
-    if (series.instanceId != _api.instanceId ||
-        series.kind != MediaKind.series) {
-      throw ArgumentError.value(series.kind, 'kind', 'not a series');
-    }
-    switch (await _api.episodeFiles(series.remoteId)) {
+    switch (await _api.episodeFiles(_seriesId(series))) {
       case Err(:final error):
         return Err(error);
       case Ok(:final value):
@@ -25,6 +22,43 @@ final class SonarrFiles {
           return const Err(MalformedResponse());
         }
     }
+  }
+
+  ServiceResult<List<RenameItem>> renamePreview(
+    ItemRef series, {
+    int? season,
+  }) async {
+    final id = _seriesId(series);
+    switch (await _api.renamePreview(id, seasonNumber: season)) {
+      case Err(:final error):
+        return Err(error);
+      case Ok(:final value):
+        try {
+          return Ok(readRenamePreview(value));
+        } on FormatException {
+          return const Err(MalformedResponse());
+        }
+    }
+  }
+
+  ServiceResult<Command> renameFiles(ItemRef series, List<int> fileIds) {
+    final id = _seriesId(series);
+    if (fileIds.isEmpty || fileIds.any((file) => file <= 0)) {
+      throw ArgumentError.value(fileIds, 'fileIds', 'nothing to rename');
+    }
+    return _api.shared.startCommand('RenameFiles', {
+      'seriesId': id,
+      'files': fileIds,
+    });
+  }
+
+  ServiceResult<Command> renameSeries(List<ItemRef> series) {
+    if (series.isEmpty) {
+      throw ArgumentError.value(series, 'series', 'nothing to rename');
+    }
+    return _api.shared.startCommand('RenameSeries', {
+      'seriesIds': [for (final ref in series) _seriesId(ref)],
+    });
   }
 
   ServiceResult<FileChoices> choices() async {
@@ -55,5 +89,13 @@ final class SonarrFiles {
       throw ArgumentError.value(files, 'files', 'nothing to delete');
     }
     return _api.deleteEpisodeFiles([for (final file in files) file.id]);
+  }
+
+  int _seriesId(ItemRef series) {
+    if (series.instanceId != _api.instanceId ||
+        series.kind != MediaKind.series) {
+      throw ArgumentError.value(series.kind, 'kind', 'not a series');
+    }
+    return series.remoteId;
   }
 }

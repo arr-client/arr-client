@@ -10,13 +10,14 @@ import '../l10n/generated/sonarr_localizations.dart';
 import '../sonarr_routes.dart';
 import 'detail_parts.dart';
 import 'labels.dart';
+import 'rename_page.dart';
 import 'season_progress.dart';
 import 'sonarr_actions.dart';
 import 'sonarr_actions_controller.dart';
 import 'sonarr_controllers.dart';
 import 'sonarr_sources.dart';
 
-enum _SeasonEntry { search, interactive, history, episodes }
+enum _SeasonEntry { search, interactive, rename, history, episodes }
 
 class SeasonCard extends ConsumerWidget {
   const SeasonCard({
@@ -260,6 +261,16 @@ class SeasonCard extends ConsumerWidget {
           key,
           () => sources.navigator.openReleases(target),
         ),
+        _SeasonEntry.rename => openFlow(
+          ref,
+          key,
+          () => openRenamePreview(
+            context,
+            sources,
+            series,
+            season: season.number,
+          ),
+        ),
         _SeasonEntry.history => _history(context, strings, name, target),
         _SeasonEntry.episodes => context.push<void>(
           seasonRoute(series, season.number).location,
@@ -277,6 +288,11 @@ class SeasonCard extends ConsumerWidget {
           value: _SeasonEntry.interactive,
           enabled: !isStale,
           child: Text(strings.interactiveSearch),
+        ),
+        PopupMenuItem(
+          value: _SeasonEntry.rename,
+          enabled: !isStale,
+          child: Text(strings.previewRename),
         ),
         PopupMenuItem(
           value: _SeasonEntry.history,

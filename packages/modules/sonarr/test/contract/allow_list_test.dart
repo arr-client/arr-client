@@ -434,4 +434,151 @@ void main() {
       isFalse,
     );
   });
+
+  test(
+    'permits the rename preview and the two rename commands, and only those',
+    () {
+      final listed = [
+        _send(
+          HttpMethod.get,
+          'rename',
+          query: {
+            'seriesId': ['1'],
+          },
+        ),
+        _send(
+          HttpMethod.get,
+          'rename',
+          query: {
+            'seriesId': ['1'],
+            'seasonNumber': ['0'],
+          },
+        ),
+        _send(
+          HttpMethod.post,
+          'command',
+          body: {
+            'name': 'RenameFiles',
+            'seriesId': 1,
+            'files': [1, 2],
+          },
+        ),
+        _send(
+          HttpMethod.post,
+          'command',
+          body: {
+            'name': 'RenameSeries',
+            'seriesIds': [1],
+          },
+        ),
+      ];
+      for (final request in listed) {
+        expect(allowList.permits(request), isTrue, reason: '${request.body}');
+      }
+      final unlisted = [
+        _send(HttpMethod.get, 'rename'),
+        _send(
+          HttpMethod.get,
+          'rename',
+          query: {
+            'seriesId': [''],
+          },
+        ),
+        _send(
+          HttpMethod.get,
+          'rename',
+          query: {
+            'seriesId': ['1'],
+            'path': ['/elsewhere'],
+          },
+        ),
+        _send(HttpMethod.post, 'rename', body: {'seriesId': 1}),
+        _send(HttpMethod.put, 'rename', body: {'seriesId': 1}),
+        _send(HttpMethod.delete, 'rename'),
+        for (final body in <Map<String, Object?>>[
+          {'name': 'RenameFiles'},
+          {'name': 'RenameFiles', 'seriesId': 1},
+          {
+            'name': 'RenameFiles',
+            'files': [1],
+          },
+          {'name': 'RenameFiles', 'seriesId': 1, 'files': <int>[]},
+          {
+            'name': 'RenameFiles',
+            'seriesId': null,
+            'files': [1],
+          },
+          {
+            'name': 'RenameFiles',
+            'seriesId': 1,
+            'files': [1],
+            'path': '/x',
+          },
+          {
+            'name': 'RenameFiles',
+            'seriesId': 1,
+            'files': [1],
+            'newPath': 'x',
+          },
+          {
+            'name': 'RenameFiles',
+            'seriesId': 1,
+            'files': [1],
+            'extra': true,
+          },
+          {'name': 'RenameSeries'},
+          {'name': 'RenameSeries', 'seriesIds': <int>[]},
+          {
+            'name': 'RenameSeries',
+            'seriesIds': [1],
+            'path': '/x',
+          },
+          {
+            'name': 'RenameSeries',
+            'seriesIds': [1],
+            'seriesId': 1,
+          },
+          {'name': 'RenameSeries', 'seriesId': 1},
+          {
+            'name': 'RenameEpisodes',
+            'seriesId': 1,
+            'files': [1],
+          },
+          {
+            'name': 'MoveFiles',
+            'seriesId': 1,
+            'files': [1],
+          },
+          {
+            'name': 'MoveSeries',
+            'seriesIds': [1],
+          },
+          {
+            'name': 'RenameFolders',
+            'seriesIds': [1],
+          },
+        ])
+          _send(HttpMethod.post, 'command', body: body),
+        _send(
+          HttpMethod.post,
+          'command',
+          query: {
+            'path': ['/x'],
+          },
+          body: {
+            'name': 'RenameFiles',
+            'seriesId': 1,
+            'files': [1],
+          },
+        ),
+      ];
+      for (final request in unlisted) {
+        expect(
+          allowList.permits(request),
+          isFalse,
+          reason: '${request.method.name} ${request.path} ${request.body}',
+        );
+      }
+    },
+  );
 }
