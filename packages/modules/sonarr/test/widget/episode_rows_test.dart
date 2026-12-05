@@ -1,4 +1,5 @@
 import 'package:core/core.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sonarr/src/screens/episode_row.dart';
@@ -398,6 +399,90 @@ void main() {
       await tester.tap(blocked, warnIfMissed: false);
       await tester.pumpAndSettle();
       expect(server.writes, isEmpty);
+    });
+  });
+
+  group('the swipe of a row', () {
+    Finder row(int episode) => find.byType(EpisodeRow).at(episode);
+
+    testWidgets('to the right searches, as the button does', (tester) async {
+      await _open(tester, screens);
+
+      await tester.drag(row(1), const Offset(300, 0));
+      await tester.pumpAndSettle();
+
+      expect(server.writes, hasLength(1));
+      expect(server.writes.single.path, 'api/v3/command');
+      expect(sentBody(server.writes.single), {
+        'name': 'EpisodeSearch',
+        'episodeIds': [14],
+      });
+      expect(row(1), findsOneWidget);
+    });
+
+    testWidgets('to the left switches the monitoring, as the button does', (
+      tester,
+    ) async {
+      await _open(tester, screens);
+
+      await tester.drag(row(0), const Offset(-300, 0));
+      await tester.pumpAndSettle();
+
+      expect(server.writes, hasLength(1));
+      expect(server.writes.single.path, 'api/v3/episode/monitor');
+      expect(sentBody(server.writes.single), {
+        'episodeIds': [13],
+        'monitored': false,
+      });
+      expect(find.text('The episode is no longer monitored'), findsOneWidget);
+    });
+
+    testWidgets('does not monitor an episode of an unmonitored series', (
+      tester,
+    ) async {
+      server.item['monitored'] = false;
+      byId(server.series, 1)['monitored'] = false;
+      await _open(tester, screens);
+
+      await tester.drag(row(0), const Offset(-300, 0));
+      await tester.pumpAndSettle();
+
+      expect(server.writes, isEmpty);
+    });
+
+    testWidgets('is offered to a screen reader as two actions', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _open(tester, screens);
+
+      final node = tester.getSemantics(
+        find.descendant(
+          of: row(0),
+          matching: find.bySemanticsLabel(RegExp('^Season 1, episode 1')),
+        ),
+      );
+      final labels = node
+          .getSemanticsData()
+          .customSemanticsActionIds!
+          .map((id) => CustomSemanticsAction.getAction(id)!.label)
+          .toList();
+      expect(labels, [
+        'Search for Season 1, episode 1',
+        'Unmonitor Season 1, episode 1',
+      ]);
+
+      tester.semantics.performAction(
+        find.semantics.byLabel(RegExp('^Season 1, episode 1')),
+        SemanticsAction.customAction,
+        args: CustomSemanticsAction.getIdentifier(
+          const CustomSemanticsAction(label: 'Unmonitor Season 1, episode 1'),
+        ),
+      );
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pumpAndSettle();
+
+      expect(server.writes, hasLength(1));
+      expect(server.writes.single.path, 'api/v3/episode/monitor');
+      semantics.dispose();
     });
   });
 

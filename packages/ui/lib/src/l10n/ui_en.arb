@@ -370,5 +370,11 @@
   "releaseOverride": "Override and download",
   "@releaseOverride": {"description": "Button that grabs a release the server could not match, after the user says which episodes it holds."},
   "releaseOverrideOf": "Override and download: {title}",
-  "@releaseOverrideOf": {"description": "Spoken name of the override button.", "placeholders": {"title": {"type": "String"}}}
+  "@releaseOverrideOf": {"description": "Spoken name of the override button.", "placeholders": {"title": {"type": "String"}}},
+  "rowActionSearch": "Search",
+  "@rowActionSearch": {"description": "Short name, shown behind a row that is swiped, of the action that searches for it."},
+  "rowActionMonitor": "Monitor",
+  "@rowActionMonitor": {"description": "Short name, shown behind a row that is swiped, of the action that monitors it."},
+  "rowActionUnmonitor": "Unmonitor",
+  "@rowActionUnmonitor": {"description": "Short name, shown behind a row that is swiped, of the action that stops monitoring it."}
 }
