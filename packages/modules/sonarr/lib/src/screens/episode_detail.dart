@@ -9,6 +9,10 @@ import 'package:ui/ui.dart';
 import '../l10n/generated/sonarr_localizations.dart';
 import '../sonarr_routes.dart';
 import 'detail_parts.dart';
+import 'episode_airing.dart';
+import 'episode_file_card.dart';
+import 'episode_row_look.dart';
+import 'episode_steps.dart';
 import 'labels.dart';
 import 'sonarr_actions.dart';
 import 'sonarr_actions_controller.dart';
@@ -89,12 +93,56 @@ class _EpisodeBody extends ConsumerWidget {
           .select((state) => state.deletingFile),
     );
     final screen = context;
+    final status = EpisodeRowStatus.of(episode, now: DateTime.now().toUtc());
+    final look = rowStatusLook(
+      strings,
+      UiLocalizations.of(context),
+      episode,
+      status,
+    );
+    final scene = hasSceneNumbering(episode)
+        ? strings.sceneNumbering(
+            strings.episodeCode(
+              episode.sceneSeasonNumber!,
+              episode.sceneEpisodeNumber!,
+            ),
+          )
+        : null;
+    final EpisodeNeighbours neighbours = switch (series) {
+      final owner? => switch (ref.watch(episodesProvider((sources, owner)))) {
+        ViewData(:final value) => episodeNeighbours(value, episode),
+        _ => (previous: null, next: null),
+      },
+      null => (previous: null, next: null),
+    };
 
     return DetailScroll(
       slivers: [
         SliverList.list(
           children: [
             const SizedBox(height: 16),
+            LayoutBuilder(
+              builder: (context, constraints) => Center(
+                child: ArtworkThumbnail(
+                  images: episode.images,
+                  artwork: sources.artwork,
+                  title: episode.parentTitle ?? '',
+                  width: constraints.maxWidth < 640
+                      ? constraints.maxWidth
+                      : 640,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Semantics(
+              header: true,
+              child: Text(
+                episodeTitle(strings, episode),
+                style: theme.textTheme.headlineSmall,
+              ),
+            ),
+            Text(episodeLabel(context, strings, episode)),
+            ?(scene == null ? null : Text(scene)),
             if (series != null)
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -112,27 +160,21 @@ class _EpisodeBody extends ConsumerWidget {
                 onTap: () =>
                     unawaited(context.push<void>(itemRoute(series).location)),
               ),
-            Semantics(
-              header: true,
-              child: Text(
-                episodeTitle(strings, episode),
-                style: theme.textTheme.headlineSmall,
-              ),
-            ),
-            Text(episodeLabel(context, strings, episode)),
-            if (episode.airDateUtc case final aired?
-                when episode.seriesType != SeriesType.daily ||
-                    episode.airDay == null)
-              Text(
-                strings.airs(
-                  strings.dateAndTime(
-                    formatDay(context, aired),
-                    formatTime(context, aired),
-                  ),
-                ),
-              ),
             const SizedBox(height: 8),
-            ItemStateLine(episode.state),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                StateChip(
+                  tone: ItemStateColors.ofContext(context).of(look.tone),
+                  icon: look.icon,
+                  text: look.text,
+                ),
+                for (final marker in rowMarkers(episode)) RowMarkerChip(marker),
+              ],
+            ),
+            const SizedBox(height: 12),
+            EpisodeAiring(episode: episode),
             const SizedBox(height: 8),
             SonarrActions(
               sources: sources,
@@ -144,20 +186,6 @@ class _EpisodeBody extends ConsumerWidget {
               DetailSlotName.downloadProgress,
               item: episode.ref,
               parent: series,
-            ),
-            const SizedBox(height: 16),
-            LayoutBuilder(
-              builder: (context, constraints) => Center(
-                child: Artwork(
-                  images: episode.images,
-                  types: const [MediaImageType.screenshot],
-                  loader: sources.artwork,
-                  width: constraints.maxWidth < 480
-                      ? constraints.maxWidth
-                      : 480,
-                  aspectRatio: 16 / 9,
-                ),
-              ),
             ),
             if (overview != null && overview.isNotEmpty) ...[
               const SizedBox(height: 16),
@@ -172,18 +200,41 @@ class _EpisodeBody extends ConsumerWidget {
             if (file == null)
               Text(strings.noFile)
             else ...[
-              FactList(_fileFacts(context, strings, file)),
-              TextButton.icon(
-                style: TextButton.styleFrom(
-                  foregroundColor: theme.colorScheme.error,
-                ),
-                icon: const Icon(Icons.delete_outline),
-                label: Text(strings.deleteFile),
-                onPressed: isStale || deleting
-                    ? null
-                    : () => unawaited(
-                        deleteEpisodeFile(screen, ref, sources, episode, file),
+              FactList(episodeFileFacts(context, strings, file)),
+              Wrap(
+                spacing: 8,
+                children: [
+                  if (series != null)
+                    TextButton.icon(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(48, 48),
                       ),
+                      icon: const Icon(Icons.folder_open),
+                      label: Text(strings.episodeFileOpenFiles),
+                      onPressed: () => unawaited(
+                        context.push<void>(filesRoute(series).location),
+                      ),
+                    ),
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      foregroundColor: theme.colorScheme.error,
+                    ),
+                    icon: const Icon(Icons.delete_outline),
+                    label: Text(strings.deleteFile),
+                    onPressed: isStale || deleting
+                        ? null
+                        : () => unawaited(
+                            deleteEpisodeFile(
+                              screen,
+                              ref,
+                              sources,
+                              episode,
+                              file,
+                            ),
+                          ),
+                  ),
+                ],
               ),
             ],
             HistorySection(
@@ -193,28 +244,10 @@ class _EpisodeBody extends ConsumerWidget {
               onShowAll: () =>
                   unawaited(sources.navigator.openHistory(episode.ref)),
             ),
+            EpisodeSteps(neighbours: neighbours),
           ],
         ),
       ],
     );
   }
-
-  List<(String, String)> _fileFacts(
-    BuildContext context,
-    SonarrLocalizations strings,
-    MediaFile file,
-  ) => [
-    if (file.quality case final quality?) (strings.quality, quality.name),
-    if (file.size > 0) (strings.size, formatBytes(context, file.size)),
-    if (file.languages.isNotEmpty)
-      (
-        strings.languages,
-        file.languages
-            .map((language) => language.name)
-            .join(strings.listSeparator),
-      ),
-    if (file.video case final video?) (strings.video, video),
-    if (file.audio case final audio?) (strings.audio, audio),
-    (strings.path, file.path),
-  ];
 }

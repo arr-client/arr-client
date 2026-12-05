@@ -89,6 +89,10 @@ Episode readEpisode(
           _ => false,
         },
     queueProgress: queueProgress,
+    network: switch (record['series']) {
+      {'network': final String network} when network.isNotEmpty => network,
+      _ => null,
+    },
   );
 }
 
