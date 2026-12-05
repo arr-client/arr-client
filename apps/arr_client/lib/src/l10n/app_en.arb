@@ -2943,5 +2943,7 @@
   "discoverNotInLibrary": "Not in library",
   "@discoverNotInLibrary": {"description": "Marks a discovered show that the library does not hold."},
   "discoverYearUnknown": "year unknown",
-  "@discoverYearUnknown": {"description": "Read by screen readers for a discovered show without a year."}
+  "@discoverYearUnknown": {"description": "Read by screen readers for a discovered show without a year."},
+  "discoverRequested": "Requested",
+  "@discoverRequested": {"description": "Marks a discovered show that someone already asked Seerr for. It is not in the library yet."}
 }

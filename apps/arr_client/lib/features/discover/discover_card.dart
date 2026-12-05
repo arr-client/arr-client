@@ -2,6 +2,7 @@ library;
 
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
 import '../artwork/row_thumbnail.dart';
@@ -34,7 +35,10 @@ class DiscoverCard extends StatelessWidget {
         : entry.year?.toString();
     final spoken = strings.discoverCardLabel(
       entry.title,
-      detail ?? strings.discoverYearUnknown,
+      [
+        detail ?? strings.discoverYearUnknown,
+        if (entry.requested) strings.discoverRequested,
+      ].join(', '),
     );
     return SizedBox(
       width: discoverCardWidth,
@@ -75,6 +79,15 @@ class DiscoverCard extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
+                          if (entry.requested)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+                              child: StateChip(
+                                tone: ItemState.unreleased.tone(context),
+                                icon: Icons.hourglass_top,
+                                text: strings.discoverRequested,
+                              ),
+                            ),
                           if (detail != null)
                             Padding(
                               padding: const EdgeInsets.fromLTRB(8, 2, 8, 0),

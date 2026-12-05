@@ -20,6 +20,8 @@ export 'src/cache/cache_repository.dart';
 export 'src/cache/cache_scope.dart';
 export 'src/cache/cache_snapshot.dart';
 export 'src/cache/cached.dart';
+export 'src/discovery/discovery_add.dart';
+export 'src/discovery/discovery_library.dart';
 export 'src/discovery/discovery_logic.dart';
 export 'src/discovery/discovery_shelf.dart';
 export 'src/discovery/discovery_source.dart';

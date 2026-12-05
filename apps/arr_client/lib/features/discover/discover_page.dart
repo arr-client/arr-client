@@ -14,7 +14,6 @@ import '../../src/l10n/generated/app_localizations.dart';
 import '../home/dashboard/dashboard_card.dart';
 import '../home/home_section.dart';
 import '../search/add_request.dart';
-import 'discover_add.dart';
 import 'discover_card.dart';
 import 'discover_data.dart';
 

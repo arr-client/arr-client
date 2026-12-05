@@ -3,6 +3,7 @@ import '../models/discovery_category.dart';
 import '../models/discovery_media_type.dart';
 import '../models/discovery_ref.dart';
 import '../models/discovery_title.dart';
+import '../models/request_status.dart';
 import '../models/result_page.dart';
 import '../module/capabilities/discovery_provider.dart';
 import '../module/module_route.dart';
@@ -70,28 +71,66 @@ final class ProviderDiscoverySource implements DiscoverySource {
   ServiceResult<List<DiscoveryEntry>> _because(
     List<DiscoverySeed> seeds,
   ) async {
-    final asked = [
-      for (final seed in seeds)
-        if (seed.tmdbId case final tmdbId?) (seed, tmdbId),
-    ];
     final answers = await Future.wait([
-      for (final (_, tmdbId) in asked)
-        _provider.related(
-          DiscoveryRef(mediaType: DiscoveryMediaType.series, tmdbId: tmdbId),
-        ),
+      for (final seed in seeds) _related(seed),
     ]);
     final read = <(DiscoverySeed, List<DiscoveryEntry>)>[];
     ServiceFailure? failure;
-    for (final (at, answer) in answers.indexed) {
+    var understood = false;
+    for (final answer in answers) {
       switch (answer) {
-        case Ok(:final value):
-          read.add((asked[at].$1, _series(value)));
+        case Ok(value: (final seed, final entries)):
+          understood = true;
+          read.add((seed, entries));
+        case Ok():
+          understood = true;
         case Err(:final error):
           failure ??= error;
       }
     }
-    if (read.isEmpty && failure != null) return Err(failure);
+    if (!understood && failure != null) return Err(failure);
     return Ok(rankByRecommenders(read));
+  }
+
+  Future<Result<(DiscoverySeed, List<DiscoveryEntry>)?, ServiceFailure>>
+  _related(DiscoverySeed seed) async {
+    var resolved = seed;
+    if (seed.tmdbId == null) {
+      switch (await _provider.search(seed.title)) {
+        case Err(:final error):
+          return Err(error);
+        case Ok(:final value):
+          final match = value.items
+              .where(
+                (title) =>
+                    title.mediaType == DiscoveryMediaType.series &&
+                    sameTitleAndYear(
+                      title.title,
+                      title.year,
+                      seed.title,
+                      seed.year,
+                    ),
+              )
+              .firstOrNull;
+          if (match == null) return const Ok(null);
+          resolved = DiscoverySeed(
+            title: seed.title,
+            tmdbId: match.tmdbId,
+            tvdbId: seed.tvdbId,
+            year: seed.year,
+          );
+      }
+    }
+    final answer = await _provider.related(
+      DiscoveryRef(
+        mediaType: DiscoveryMediaType.series,
+        tmdbId: resolved.tmdbId!,
+      ),
+    );
+    return switch (answer) {
+      Ok(:final value) => Ok((resolved, _series(value))),
+      Err(:final error) => Err(error),
+    };
   }
 
   Result<List<DiscoveryEntry>, ServiceFailure> _combined(
@@ -114,7 +153,8 @@ final class ProviderDiscoverySource implements DiscoverySource {
 
   List<DiscoveryEntry> _series(ResultPage<DiscoveryTitle> page) => [
     for (final title in page.items)
-      if (title.mediaType == DiscoveryMediaType.series)
+      if (title.mediaType == DiscoveryMediaType.series &&
+          title.availability != Availability.available)
         DiscoveryEntry(
           tmdbId: title.tmdbId,
           mediaType: title.mediaType,
@@ -122,8 +162,15 @@ final class ProviderDiscoverySource implements DiscoverySource {
           tvdbId: title.tvdbId,
           year: title.year,
           poster: title.poster,
+          requested: _requested(title),
         ),
   ];
+
+  bool _requested(DiscoveryTitle title) =>
+      title.availability == Availability.pending ||
+      title.availability == Availability.processing ||
+      title.requestStatus == RequestStatus.pending ||
+      title.requestStatus == RequestStatus.approved;
 
   @override
   ModuleRoute? detailRoute(DiscoveryEntry entry) => _provider.detailRoute(

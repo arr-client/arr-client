@@ -1,5 +1,6 @@
 import '../models/discovery_media_type.dart';
 import '../models/media_image.dart';
+import 'discovery_logic.dart';
 
 enum DiscoveryShelfKind {
   missedIt,
@@ -9,9 +10,16 @@ enum DiscoveryShelfKind {
 }
 
 final class DiscoverySeed {
-  const DiscoverySeed({required this.title, this.tmdbId, this.tvdbId});
+  const DiscoverySeed({
+    required this.title,
+    this.tmdbId,
+    this.tvdbId,
+    this.year,
+  });
 
   final String title;
+
+  final int? year;
 
   final int? tmdbId;
 
@@ -54,6 +62,7 @@ final class DiscoveryEntry {
     this.year,
     this.poster,
     this.becauseOf = const [],
+    this.requested = false,
   });
 
   final int tmdbId;
@@ -70,6 +79,8 @@ final class DiscoveryEntry {
 
   final List<String> becauseOf;
 
+  final bool requested;
+
   DiscoveryEntry because(List<String> titles) => DiscoveryEntry(
     tmdbId: tmdbId,
     mediaType: mediaType,
@@ -78,17 +89,30 @@ final class DiscoveryEntry {
     year: year,
     poster: poster,
     becauseOf: titles,
+    requested: requested,
   );
 }
 
 final class DiscoveryHoldings {
-  const DiscoveryHoldings({this.tmdbIds = const {}, this.tvdbIds = const {}});
+  const DiscoveryHoldings({
+    this.tmdbIds = const {},
+    this.tvdbIds = const {},
+    this.titles = const {},
+  });
 
   final Set<int> tmdbIds;
 
   final Set<int> tvdbIds;
 
-  bool holds(DiscoveryEntry entry) =>
-      tmdbIds.contains(entry.tmdbId) ||
-      (entry.tvdbId != null && tvdbIds.contains(entry.tvdbId));
+  final Map<String, Set<int?>> titles;
+
+  bool holds(DiscoveryEntry entry) {
+    if (tmdbIds.contains(entry.tmdbId)) return true;
+    if (entry.tvdbId != null && tvdbIds.contains(entry.tvdbId)) return true;
+    final years = titles[normalizedTitle(entry.title)];
+    if (years == null) return false;
+    return entry.year == null ||
+        years.contains(null) ||
+        years.contains(entry.year);
+  }
 }

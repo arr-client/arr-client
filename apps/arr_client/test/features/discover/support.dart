@@ -26,13 +26,14 @@ DiscoveryTitle title(
   int? tvdbId,
   int? year = 2024,
   DiscoveryMediaType type = DiscoveryMediaType.series,
+  Availability availability = Availability.unknown,
 }) => DiscoveryTitle(
   tmdbId: tmdbId,
   mediaType: type,
   title: name ?? 'Show $tmdbId',
   tvdbId: tvdbId,
   year: year,
-  availability: Availability.unknown,
+  availability: availability,
   availability4k: Availability.unknown,
 );
 
@@ -56,6 +57,17 @@ class FakeSeerr implements DiscoveryProvider {
     asked.add(category.name);
     await gate?.future;
     return pages[category] ?? pageOf(const []);
+  }
+
+  final searches = <String, Page>{};
+
+  @override
+  ServiceResult<ResultPage<DiscoveryTitle>> search(
+    String term, {
+    int page = 1,
+  }) async {
+    asked.add('search $term');
+    return searches[term] ?? pageOf(const []);
   }
 
   @override

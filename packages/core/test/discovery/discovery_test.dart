@@ -12,13 +12,19 @@ DiscoveryTitle _title(
   int id, {
   DiscoveryMediaType type = DiscoveryMediaType.series,
   int? tvdb,
+  String? name,
+  int? year,
+  Availability availability = Availability.unknown,
+  RequestStatus? requestStatus,
 }) => DiscoveryTitle(
   tmdbId: id,
   mediaType: type,
-  title: 'Title $id',
+  title: name ?? 'Title $id',
   tvdbId: tvdb,
-  availability: Availability.unknown,
+  year: year,
+  availability: availability,
   availability4k: Availability.unknown,
+  requestStatus: requestStatus,
 );
 
 ResultPage<DiscoveryTitle> _page(List<DiscoveryTitle> titles) =>
@@ -30,6 +36,17 @@ class _Provider implements DiscoveryProvider {
   final recommendations =
       <int, Result<ResultPage<DiscoveryTitle>, ServiceFailure>>{};
   final asked = <String>[];
+  final searches =
+      <String, Result<ResultPage<DiscoveryTitle>, ServiceFailure>>{};
+
+  @override
+  ServiceResult<ResultPage<DiscoveryTitle>> search(
+    String term, {
+    int page = 1,
+  }) async {
+    asked.add('search $term');
+    return searches[term] ?? const Err(NotFound());
+  }
 
   @override
   ServiceResult<ResultPage<DiscoveryTitle>> discover(
@@ -63,7 +80,118 @@ class _Provider implements DiscoveryProvider {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _Lookup implements LookupProvider {
+  final answers = <String, List<AddCandidate>>{};
+  final terms = <String>[];
+
+  @override
+  ServiceResult<List<AddCandidate>> lookup(String term) async {
+    terms.add(term);
+    return Ok(answers[term] ?? const []);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+AddCandidate _candidate(String name, {int? tmdb, int? tvdb, int? year}) =>
+    AddCandidate(
+      kind: MediaKind.series,
+      title: name,
+      year: year,
+      externalIds: ExternalIds(tmdbId: tmdb, tvdbId: tvdb),
+    );
+
 void main() {
+  group('finding a show to add', () {
+    late _Lookup lookup;
+    final entry = _show(50, name: 'The Show').because(const []);
+
+    setUp(() => lookup = _Lookup());
+
+    test(
+      'takes the one result of a TMDB lookup that carries no TMDB id',
+      () async {
+        lookup.answers['tmdb:50'] = [_candidate('Show (Sonarr name)', tvdb: 5)];
+
+        final found = await findForAdd(lookup, entry);
+
+        expect(
+          (found as Ok<AddCandidate, ServiceFailure>).value.externalIds.tvdbId,
+          5,
+        );
+        expect(lookup.terms, ['tmdb:50']);
+      },
+    );
+
+    test(
+      'does not take one result that is another show by its TMDB id',
+      () async {
+        lookup.answers['tmdb:50'] = [_candidate('Other', tmdb: 99, tvdb: 5)];
+
+        final found = await findForAdd(lookup, entry);
+
+        expect(found, isA<Err<AddCandidate, ServiceFailure>>());
+        expect(lookup.terms, ['tmdb:50', 'The Show']);
+      },
+    );
+
+    test('does not take one of several results of a TMDB lookup', () async {
+      lookup.answers['tmdb:50'] = [
+        _candidate('A', tvdb: 1),
+        _candidate('B', tvdb: 2),
+      ];
+
+      final found = await findForAdd(lookup, entry);
+
+      expect(found, isA<Err<AddCandidate, ServiceFailure>>());
+    });
+
+    test('falls back to a search by title and year', () async {
+      lookup.answers['The Show'] = [
+        _candidate('Show', tvdb: 1, year: 1990),
+        _candidate('Show', tvdb: 2, year: 2024),
+      ];
+      final dated = DiscoveryEntry(
+        tmdbId: 50,
+        mediaType: DiscoveryMediaType.series,
+        title: 'The Show',
+        year: 2024,
+      );
+
+      final found = await findForAdd(lookup, dated);
+
+      expect(
+        (found as Ok<AddCandidate, ServiceFailure>).value.externalIds.tvdbId,
+        2,
+      );
+      expect(lookup.terms, ['tmdb:50', 'The Show']);
+    });
+
+    test('asks by TVDB id first when it is known', () async {
+      lookup.answers['tvdb:5'] = [_candidate('Show', tvdb: 5)];
+      final known = DiscoveryEntry(
+        tmdbId: 50,
+        mediaType: DiscoveryMediaType.series,
+        title: 'The Show',
+        tvdbId: 5,
+      );
+
+      await findForAdd(lookup, known);
+
+      expect(lookup.terms, ['tvdb:5']);
+    });
+
+    test('says plainly that nothing was found', () async {
+      final found = await findForAdd(lookup, entry);
+
+      expect(
+        (found as Err<AddCandidate, ServiceFailure>).error,
+        isA<NotFound>(),
+      );
+    });
+  });
+
   group('holdings', () {
     const holdings = DiscoveryHoldings(tmdbIds: {1}, tvdbIds: {20});
 
@@ -91,15 +219,57 @@ void main() {
     });
   });
 
+  group('titles', () {
+    test('are normalised for case, punctuation, spaces and a leading The', () {
+      expect(normalizedTitle('The Office (US)'), normalizedTitle('office us'));
+      expect(normalizedTitle("Marvel's  Daredevil"), 'marvelsdaredevil');
+      expect(normalizedTitle('...'), '');
+    });
+
+    test('match on year only when both are known', () {
+      expect(sameTitleAndYear('Fargo', 2014, 'FARGO', 2014), isTrue);
+      expect(sameTitleAndYear('Fargo', 2014, 'Fargo', 1996), isFalse);
+      expect(sameTitleAndYear('Fargo', null, 'Fargo', 1996), isTrue);
+      expect(sameTitleAndYear('', 2000, '', 2000), isFalse);
+    });
+
+    test('hold a show that carries no id', () {
+      final holdings = DiscoveryHoldings(
+        titles: {
+          normalizedTitle('The Expanse'): {2015},
+          normalizedTitle('Fargo'): {null},
+        },
+      );
+      DiscoveryEntry named(String name, int? year) => DiscoveryEntry(
+        tmdbId: 1,
+        mediaType: DiscoveryMediaType.series,
+        title: name,
+        year: year,
+      );
+
+      expect(holdings.holds(named('Expanse', 2015)), isTrue);
+      expect(holdings.holds(named('Expanse', 2020)), isFalse);
+      expect(holdings.holds(named('Expanse', null)), isTrue);
+      expect(holdings.holds(named('Fargo', 1996)), isTrue);
+      expect(holdings.holds(named('Other', 2015)), isFalse);
+    });
+  });
+
   group('seeds', () {
-    test('keep the newest with a TMDB id, up to the limit', () {
+    test('keep the newest with a title, up to the limit', () {
       final picked = pickSeeds([
-        const DiscoverySeed(title: 'No id'),
+        const DiscoverySeed(title: ' '),
         for (var id = 1; id <= 8; id++)
           DiscoverySeed(title: 'Seed $id', tmdbId: id),
       ]);
 
       expect([for (final seed in picked) seed.tmdbId], [1, 2, 3, 4, 5]);
+    });
+
+    test('keep a show that has no TMDB id', () {
+      final picked = pickSeeds([const DiscoverySeed(title: 'Old Sonarr')]);
+
+      expect(picked.single.tmdbId, isNull);
     });
   });
 
@@ -271,6 +441,73 @@ void main() {
 
       expect(answer, isA<Err<List<DiscoveryEntry>, ServiceFailure>>());
     });
+
+    test(
+      'hides what Seerr has as available and marks what is requested',
+      () async {
+        provider.pages[DiscoveryCategory.upcomingSeries] = Ok(
+          _page([
+            _title(1, availability: Availability.available),
+            _title(2, availability: Availability.pending),
+            _title(3, requestStatus: RequestStatus.approved),
+            _title(4, requestStatus: RequestStatus.declined),
+            _title(5),
+          ]),
+        );
+
+        final answer = await source.load(
+          const DiscoveryShelfSpec(
+            id: 'upcoming',
+            kind: DiscoveryShelfKind.upcoming,
+          ),
+        );
+
+        final entries =
+            (answer as Ok<List<DiscoveryEntry>, ServiceFailure>).value;
+        expect([for (final e in entries) e.tmdbId], [2, 3, 4, 5]);
+        expect(
+          [for (final e in entries) e.requested],
+          [true, true, false, false],
+        );
+      },
+    );
+
+    test(
+      'because you have finds the TMDB id of a show Sonarr gave none',
+      () async {
+        provider.searches['Old Show'] = Ok(
+          _page([
+            _title(
+              7,
+              name: 'Old Show',
+              year: 2001,
+              type: DiscoveryMediaType.movie,
+            ),
+            _title(8, name: 'Old Show', year: 1999),
+            _title(9, name: 'The Old Show', year: 2001),
+          ]),
+        );
+        provider.recommendations[9] = Ok(_page([_title(20)]));
+
+        final answer = await source.load(
+          const DiscoveryShelfSpec(
+            id: 'because-you-have',
+            kind: DiscoveryShelfKind.becauseYouHave,
+            seeds: [
+              DiscoverySeed(title: 'Old Show', year: 2001),
+              DiscoverySeed(title: 'Nobody Knows'),
+            ],
+          ),
+        );
+
+        final entries =
+            (answer as Ok<List<DiscoveryEntry>, ServiceFailure>).value;
+        expect([for (final e in entries) e.tmdbId], [20]);
+        expect(entries.single.becauseOf, ['Old Show']);
+        expect(provider.asked, contains('related 9'));
+        expect(provider.asked, isNot(contains('related 7')));
+      },
+    );
 
     test('opens a title on its own provider', () {
       final route = source.detailRoute(_show(7));

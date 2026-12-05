@@ -11,11 +11,6 @@ const discoverCacheTtl = Duration(minutes: 15);
 
 typedef ShelfAnswer = Result<List<DiscoveryEntry>, ServiceFailure>;
 
-typedef DiscoverLibrary = ({
-  DiscoveryHoldings holdings,
-  List<DiscoverySeed> seeds,
-});
-
 typedef ShelfKey = (DiscoverySource source, DiscoveryShelfSpec spec);
 
 final discoverCacheTtlProvider = Provider<Duration>((ref) => discoverCacheTtl);
@@ -25,31 +20,6 @@ final discoverySourceProvider = Provider<DiscoverySource?>((ref) {
   final found = scope?.providers(CapabilityKind.discovery).firstOrNull;
   return found == null ? null : ProviderDiscoverySource(found.$2);
 });
-
-DiscoverLibrary libraryOfSeries(List<LibraryItem> items) {
-  final series = items.whereType<Series>().toList();
-  final newestFirst = [...series]
-    ..sort((a, b) {
-      if (a.monitored != b.monitored) return a.monitored ? -1 : 1;
-      final byAdded = (b.addedAt ?? DateTime.fromMillisecondsSinceEpoch(0))
-          .compareTo(a.addedAt ?? DateTime.fromMillisecondsSinceEpoch(0));
-      return byAdded != 0 ? byAdded : a.sortTitle.compareTo(b.sortTitle);
-    });
-  return (
-    holdings: DiscoveryHoldings(
-      tmdbIds: {for (final item in series) ?item.ids.tmdb},
-      tvdbIds: {for (final item in series) ?item.ids.tvdb},
-    ),
-    seeds: [
-      for (final item in newestFirst)
-        DiscoverySeed(
-          title: item.title,
-          tmdbId: item.ids.tmdb,
-          tvdbId: item.ids.tvdb,
-        ),
-    ],
-  );
-}
 
 final discoverLibraryProvider = FutureProvider.autoDispose
     .family<Result<DiscoverLibrary, ServiceFailure>, String>((

@@ -9,8 +9,21 @@ List<DiscoverySeed> pickSeeds(
   int limit = discoverySeedLimit,
 }) => [
   for (final seed in newestFirst)
-    if (seed.tmdbId != null) seed,
+    if (seed.title.trim().isNotEmpty) seed,
 ].take(limit).toList();
+
+final _notWord = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
+
+String normalizedTitle(String title) {
+  final spaced = title.toLowerCase().replaceAll(_notWord, ' ').trim();
+  final bare = spaced.startsWith('the ') ? spaced.substring(4) : spaced;
+  return bare.replaceAll(' ', '');
+}
+
+bool sameTitleAndYear(String a, int? yearA, String b, int? yearB) =>
+    normalizedTitle(a) == normalizedTitle(b) &&
+    normalizedTitle(a).isNotEmpty &&
+    (yearA == null || yearB == null || yearA == yearB);
 
 List<DiscoveryEntry> notHeld(
   List<DiscoveryEntry> entries,

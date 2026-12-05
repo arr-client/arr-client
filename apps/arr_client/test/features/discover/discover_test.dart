@@ -100,6 +100,27 @@ void main() {
     await home.stop(tester);
   });
 
+  testWidgets('finds the TMDB id of a library show by title and year', (
+    tester,
+  ) async {
+    final home = await DiscoverHarness.start(
+      tester,
+      size: const Size(400, 3000),
+      shows: (id) => [
+        show(id, 1, 'Old Sonarr Show', added: DateTime(2026, 1, 1)),
+      ],
+    );
+    home.seerr!.searches['Old Sonarr Show'] = pageOf([
+      title(555, name: 'Old Sonarr Show'),
+    ]);
+    home.seerr!.related_[555] = pageOf([title(556, name: 'Recommended')]);
+    await home.pump(tester);
+
+    expect(find.text('Recommended'), findsOneWidget);
+    expect(find.text('Because you have Old Sonarr Show'), findsOneWidget);
+    await home.stop(tester);
+  });
+
   testWidgets('shows the new and upcoming shelf apart from the others', (
     tester,
   ) async {
@@ -320,6 +341,67 @@ void main() {
     expect(find.text('Sonarr could not find Trending Fresh.'), findsOneWidget);
     expect(find.byType(AddScreen), findsNothing);
     expect(home.lookup.added, 0);
+    await home.stop(tester);
+  });
+
+  testWidgets('Add works on a Sonarr that has no TMDB ids', (tester) async {
+    final home = await DiscoverHarness.start(tester);
+    home.seerr!.pages[DiscoveryCategory.trending] = pageOf([
+      title(201, name: 'Trending Fresh'),
+    ]);
+    home.lookup.answers['tmdb:201'] = () async => const Ok([
+      AddCandidate(
+        kind: MediaKind.series,
+        title: 'Trending Fresh (US)',
+        externalIds: ExternalIds(tvdbId: 7001),
+      ),
+    ]);
+    await home.pump(tester);
+
+    await tester.tap(_add('Trending Fresh'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AddScreen), findsOneWidget);
+    await home.stop(tester);
+  });
+
+  testWidgets('hides what Seerr has available and marks what is requested', (
+    tester,
+  ) async {
+    final home = await DiscoverHarness.start(tester);
+    home.seerr!.pages[DiscoveryCategory.trending] = pageOf([
+      title(
+        201,
+        name: 'Have It Elsewhere',
+        availability: Availability.available,
+      ),
+      title(202, name: 'Asked For', availability: Availability.pending),
+      title(203, name: 'Plain'),
+    ]);
+    await home.pump(tester);
+
+    expect(find.text('Have It Elsewhere'), findsNothing);
+    expect(find.text('Asked For'), findsOneWidget);
+    expect(find.text('Requested'), findsOneWidget);
+    expect(find.text('Plain'), findsOneWidget);
+    await home.stop(tester);
+  });
+
+  testWidgets('hides a held show on a Sonarr without ids by title and year', (
+    tester,
+  ) async {
+    final home = await DiscoverHarness.start(
+      tester,
+      shows: (id) => [show(id, 1, 'The Held One', added: DateTime(2026, 1, 1))],
+    );
+    home.seerr!.pages[DiscoveryCategory.trending] = pageOf([
+      title(201, name: 'Held One', year: 2024),
+      title(202, name: 'Not Held'),
+    ]);
+    await home.pump(tester);
+
+    expect(find.text('Held One'), findsNothing);
+    expect(find.text('Not Held'), findsOneWidget);
     await home.stop(tester);
   });
 
