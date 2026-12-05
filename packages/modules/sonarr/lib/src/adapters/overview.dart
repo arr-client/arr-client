@@ -76,53 +76,104 @@ final class SonarrCalendarAdapter implements CalendarProvider {
   }
 }
 
-final class SonarrWantedAdapter implements WantedProvider {
+final class SonarrWantedAdapter implements WantedControls {
   SonarrWantedAdapter(this._api);
 
   final SonarrApi _api;
 
   @override
   ServiceResult<ResultPage<LibraryItem>> missing({int page = 1}) =>
-      _read((wanted) => wanted.missing(page: page));
+      missingBy(const WantedQuery(), page: page);
 
   @override
-  ServiceResult<ResultPage<LibraryItem>> cutoffUnmet({int page = 1}) => _read(
-    (wanted) => wanted.cutoffUnmet(page: page),
-    query: const {
-      'includeEpisodeFile': ['true'],
-    },
+  ServiceResult<ResultPage<LibraryItem>> cutoffUnmet({int page = 1}) =>
+      cutoffUnmetBy(const WantedQuery(), page: page);
+
+  @override
+  ServiceResult<ResultPage<LibraryItem>> missingBy(
+    WantedQuery query, {
+    int page = 1,
+  }) =>
+      _read(query, (wanted, extra) => wanted.missing(page: page, query: extra));
+
+  @override
+  ServiceResult<ResultPage<LibraryItem>> cutoffUnmetBy(
+    WantedQuery query, {
+    int page = 1,
+  }) => _read(
+    query,
+    (wanted, extra) => wanted.cutoffUnmet(
+      page: page,
+      query: {
+        ...extra,
+        'includeEpisodeFile': ['true'],
+      },
+    ),
+    cutoffs: true,
   );
 
+  @override
+  ServiceResult<void> setMonitored(List<ItemRef> items, bool monitored) {
+    if (items.isEmpty) throw ArgumentError.value(items, 'items', 'is empty');
+    for (final ref in items) {
+      if (ref.instanceId != _api.instanceId || ref.kind != MediaKind.episode) {
+        throw ArgumentError.value(ref, 'items', 'not an episode of this one');
+      }
+    }
+    return _api.monitorEpisodes([
+      for (final ref in items) ref.remoteId,
+    ], monitored: monitored);
+  }
+
   ServiceResult<ResultPage<LibraryItem>> _read(
-    ServiceResult<ResultPage<LibraryItem>> Function(ServarrWanted wanted)
+    WantedQuery query,
+    ServiceResult<ResultPage<LibraryItem>> Function(
+      ServarrWanted wanted,
+      Map<String, List<String>> query,
+    )
     list, {
-    Map<String, List<String>> query = const {},
+    bool cutoffs = false,
   }) async {
     switch (await _queued(_api)) {
       case Err(:final error):
         return Err(error);
       case Ok(value: final effects):
+        final names = cutoffs ? await _cutoffNames() : const <int, String>{};
         return list(
           ServarrWanted(
             _api.shared,
-            item: (record) => _episode(record, effects: effects),
+            item: (record) =>
+                _episode(record, effects: effects, cutoffs: names),
             query: {
               ..._includeSeries,
               'includeImages': ['true'],
-              'sortKey': ['episodes.airDateUtc'],
-              'sortDirection': ['descending'],
-              ...query,
             },
           ),
+          {
+            'sortKey': [_sortKey(query.sort)],
+            'sortDirection': [query.ascending ? 'ascending' : 'descending'],
+            'monitored': ['${query.monitored}'],
+          },
         );
     }
   }
 
+  Future<Map<int, String>> _cutoffNames() async =>
+      switch (await _api.shared.read('qualityprofile', _readCutoffs)) {
+        Ok(:final value) => value,
+        Err() => const {},
+      };
+
   Episode _episode(
     JsonObject record, {
     required Map<int, QueueEffect> effects,
+    required Map<int, String> cutoffs,
   }) {
     final id = requireInt(record, 'id');
+    final profile = switch (record['series']) {
+      final JsonObject series => optionalPositive(series, 'qualityProfileId'),
+      _ => null,
+    };
     return readEpisode(
       record,
       ref: _api.episodeRef(id),
@@ -133,8 +184,44 @@ final class SonarrWantedAdapter implements WantedProvider {
         queue: effects[id] ?? QueueEffect.none,
         now: DateTime.now().toUtc(),
       ),
+      qualityCutoff: profile == null ? null : cutoffs[profile],
     );
   }
+}
+
+String _sortKey(WantedSort sort) => switch (sort) {
+  WantedSort.series => 'series.sortTitle',
+  WantedSort.airDate => 'episodes.airDateUtc',
+  WantedSort.lastSearch => 'episodes.lastSearchTime',
+};
+
+Map<int, String> _readCutoffs(Object? json) {
+  String? name(JsonObject item, int cutoff) {
+    final quality = item['quality'];
+    if (quality is JsonObject && quality['id'] == cutoff) {
+      return optionalText(quality, 'name');
+    }
+    if (quality == null && item['id'] == cutoff) {
+      return optionalText(item, 'name');
+    }
+    return null;
+  }
+
+  final cutoffs = <int, String>{};
+  for (final profile in asObjects(json)) {
+    final id = profile['id'];
+    final cutoff = profile['cutoff'];
+    if (id is! int || cutoff is! int) continue;
+    final items = profile['items'];
+    for (final item
+        in items is List<Object?> ? asObjects(items) : <JsonObject>[]) {
+      if (name(item, cutoff) case final found?) {
+        cutoffs[id] = found;
+        break;
+      }
+    }
+  }
+  return cutoffs;
 }
 
 Future<Result<Map<int, QueueEffect>, ServiceFailure>> _queued(

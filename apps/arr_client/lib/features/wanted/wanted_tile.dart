@@ -38,6 +38,19 @@ String _number(
   ),
 );
 
+String lastSearchedLabel(
+  AppLocalizations strings,
+  DateTime? searched,
+  DateTime now,
+) {
+  if (searched == null) return strings.wantedNeverSearched;
+  final ago = now.difference(searched);
+  if (ago.inMinutes < 1) return strings.wantedLastSearchedNow;
+  if (ago.inHours < 1) return strings.wantedLastSearchedMinutes(ago.inMinutes);
+  if (ago.inDays < 1) return strings.wantedLastSearchedHours(ago.inHours);
+  return strings.wantedLastSearchedDays(ago.inDays);
+}
+
 class WantedTile extends StatelessWidget {
   const WantedTile({
     required this.item,
@@ -145,7 +158,17 @@ class _Details extends StatelessWidget {
         ?item.parentTitle,
         if (item.year case final year?) '$year',
       ],
-      if (kind == WantedKind.cutoffUnmet) ?quality,
+      if (kind == WantedKind.cutoffUnmet)
+        ?switch ((quality, item)) {
+          (final quality?, Episode(:final qualityCutoff?)) =>
+            strings.wantedQualityCutoff(quality, qualityCutoff),
+          (null, Episode(:final qualityCutoff?)) => strings.wantedCutoffOnly(
+            qualityCutoff,
+          ),
+          (final quality, _) => quality,
+        },
+      if (item is Episode)
+        lastSearchedLabel(strings, item.lastSearchTime, DateTime.now()),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

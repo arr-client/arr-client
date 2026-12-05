@@ -1,3 +1,4 @@
+import '../../models/item_ref.dart';
 import '../../models/library_item.dart';
 import '../../models/result_page.dart';
 import '../capability.dart';
@@ -7,4 +8,51 @@ abstract interface class WantedProvider implements Capability {
   ServiceResult<ResultPage<LibraryItem>> missing({int page = 1});
 
   ServiceResult<ResultPage<LibraryItem>> cutoffUnmet({int page = 1});
+}
+
+enum WantedSort { series, airDate, lastSearch }
+
+final class WantedQuery {
+  const WantedQuery({
+    this.sort = WantedSort.airDate,
+    this.ascending = false,
+    this.monitored = true,
+  });
+
+  final WantedSort sort;
+
+  final bool ascending;
+
+  final bool monitored;
+
+  WantedQuery copyWith({WantedSort? sort, bool? ascending, bool? monitored}) =>
+      WantedQuery(
+        sort: sort ?? this.sort,
+        ascending: ascending ?? this.ascending,
+        monitored: monitored ?? this.monitored,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      other is WantedQuery &&
+      other.sort == sort &&
+      other.ascending == ascending &&
+      other.monitored == monitored;
+
+  @override
+  int get hashCode => Object.hash(sort, ascending, monitored);
+}
+
+abstract interface class WantedControls implements WantedProvider {
+  ServiceResult<ResultPage<LibraryItem>> missingBy(
+    WantedQuery query, {
+    int page = 1,
+  });
+
+  ServiceResult<ResultPage<LibraryItem>> cutoffUnmetBy(
+    WantedQuery query, {
+    int page = 1,
+  });
+
+  ServiceResult<void> setMonitored(List<ItemRef> items, bool monitored);
 }

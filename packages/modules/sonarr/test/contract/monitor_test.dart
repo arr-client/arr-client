@@ -152,6 +152,68 @@ void main() {
     });
   }
 
+  for (final monitored in [true, false]) {
+    final to = monitored ? 'on' : 'off';
+
+    test(
+      'turns the selected episodes of the wanted lists $to at once',
+      () async {
+        final harness = _harness();
+        final wanted = harness.wanted as WantedControls;
+
+        await ok(
+          wanted.setMonitored([
+            episodeRef(31),
+            episodeRef(32),
+            episodeRef(33),
+          ], monitored),
+        );
+
+        final request = harness.sonarr.requests.single;
+        expect(request.method, HttpMethod.put);
+        expect(request.path, 'api/v3/episode/monitor');
+        expect(request.query, isEmpty);
+        expect(sentBody(request), {
+          'episodeIds': [31, 32, 33],
+          'monitored': monitored,
+        });
+      },
+    );
+  }
+
+  group('selected episodes of the wanted lists', () {
+    test('send nothing for an item that is not an episode of this server', () {
+      final harness = _harness();
+      final wanted = harness.wanted as WantedControls;
+
+      for (final refs in [
+        [seriesRef(1)],
+        [episodeRef(31), seriesRef(1)],
+        [ItemRef(instanceId: 'other', kind: MediaKind.episode, remoteId: 31)],
+        <ItemRef>[],
+      ]) {
+        expect(() => wanted.setMonitored(refs, true), throwsArgumentError);
+      }
+      expect(harness.sonarr.requests, isEmpty);
+    });
+
+    test('are not found when the server no longer has them', () async {
+      final harness = _harness()
+        ..sonarr.writeAnswer = FakeSonarr.body(
+          '{"message":"gone"}',
+          status: 404,
+          write: true,
+        );
+      final wanted = harness.wanted as WantedControls;
+
+      expect(
+        await failureOf(wanted.setMonitored([episodeRef(31)], false)),
+        isA<NotFound>(),
+      );
+      expect(harness.asked, [line(HttpMethod.put, 'episode/monitor')]);
+    });
+  });
+
   test('an episode that is gone is not found', () async {
     final harness = _harness()
       ..sonarr.writeAnswer = FakeSonarr.body(

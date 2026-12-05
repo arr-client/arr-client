@@ -25,6 +25,8 @@ final class Episode extends LibraryItem {
     this.absoluteEpisodeNumber,
     this.seriesType = SeriesType.standard,
     this.file,
+    this.lastSearchTime,
+    this.qualityCutoff,
   });
 
   final int seasonNumber;
@@ -42,4 +44,8 @@ final class Episode extends LibraryItem {
   final bool hasFile;
 
   final MediaFile? file;
+
+  final DateTime? lastSearchTime;
+
+  final String? qualityCutoff;
 }

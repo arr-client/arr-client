@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import 'wanted_query.dart';
 
 enum WantedKind { missing, cutoffUnmet }
 
@@ -24,6 +25,7 @@ Future<Result<WantedPages, ServiceFailure>?> readWantedPages(
   WantedKind kind, {
   required Logger log,
   required bool Function() proceed,
+  WantedQuery query = const WantedQuery(),
   WantedPages from = _nothingRead,
   int? upTo,
   void Function(int found)? onPage,
@@ -35,9 +37,14 @@ Future<Result<WantedPages, ServiceFailure>?> readWantedPages(
     if (!proceed()) return null;
     Result<ResultPage<LibraryItem>, ServiceFailure> result;
     try {
-      result = await switch (kind) {
-        WantedKind.missing => provider.missing(page: pages + 1),
-        WantedKind.cutoffUnmet => provider.cutoffUnmet(page: pages + 1),
+      final page = pages + 1;
+      result = await switch ((kind, provider)) {
+        (WantedKind.missing, final WantedControls controls) =>
+          controls.missingBy(query, page: page),
+        (WantedKind.cutoffUnmet, final WantedControls controls) =>
+          controls.cutoffUnmetBy(query, page: page),
+        (WantedKind.missing, _) => provider.missing(page: page),
+        (WantedKind.cutoffUnmet, _) => provider.cutoffUnmet(page: page),
       };
     } catch (error) {
       log.log(LogLevel.error, 'A wanted list failed (${error.runtimeType})');
@@ -99,6 +106,8 @@ class WantedController extends Notifier<List<WantedList>?> {
 
   var _lists = <WantedList>[];
 
+  var _query = const WantedQuery();
+
   final _latest = <String, int>{};
   var _reads = 0;
 
@@ -107,6 +116,9 @@ class WantedController extends Notifier<List<WantedList>?> {
   @override
   List<WantedList>? build() {
     ref.watch(scopeProvider.select(_servicesKey));
+    final query = ref.watch(wantedQueryProvider).value;
+    if (query == null) return null;
+    _query = query;
     final lifecycle = AppLifecycleListener(onResume: () => unawaited(reload()));
     final removals = ref
         .read(appServicesProvider)
@@ -231,6 +243,7 @@ class WantedController extends Notifier<List<WantedList>?> {
             kind,
             log: services.log,
             proceed: () => wanted() && active.isCurrent,
+            query: _query,
             from: more ? before.read! : _nothingRead,
             upTo: more ? loaded + 1 : max(1, loaded),
           );

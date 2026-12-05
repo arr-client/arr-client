@@ -2,15 +2,20 @@ import 'package:drift/drift.dart';
 
 import '../models/add_choices.dart';
 import '../models/media_kind.dart';
+import '../module/capabilities/wanted_provider.dart';
 import '../storage/database.dart';
 import 'app_lock.dart';
 import 'app_theme_mode.dart';
+import 'library_filters.dart';
 import 'library_layout.dart';
+import 'library_sort.dart';
 import 'library_view.dart';
 import 'preferences.dart';
 import 'preferences_json.dart';
 
 class PreferencesRepository {
+  static const _wantedLibrary = 'wanted';
+
   PreferencesRepository(this._database);
 
   final AppDatabase _database;
@@ -75,6 +80,41 @@ class PreferencesRepository {
   ) => _database
       .into(_database.viewPreferences)
       .insertOnConflictUpdate(_row(profileId, library.name, view));
+
+  Future<WantedQuery> wantedQuery(String profileId) async {
+    final row =
+        await (_database.select(_database.viewPreferences)..where(
+              (row) =>
+                  row.profileId.equals(profileId) &
+                  row.library.equals(_wantedLibrary),
+            ))
+            .getSingleOrNull();
+    if (row == null) return const WantedQuery();
+    final view = _view(row);
+    return WantedQuery(
+      sort:
+          WantedSort.values.asNameMap()[view.sort.field] ??
+          const WantedQuery().sort,
+      ascending: view.sort.ascending,
+      monitored: view.filters.monitored ?? true,
+    );
+  }
+
+  Future<void> saveWantedQuery(String profileId, WantedQuery query) => _database
+      .into(_database.viewPreferences)
+      .insertOnConflictUpdate(
+        _row(
+          profileId,
+          _wantedLibrary,
+          LibraryView(
+            sort: LibrarySort(
+              field: query.sort.name,
+              ascending: query.ascending,
+            ),
+            filters: LibraryFilters(monitored: query.monitored),
+          ),
+        ),
+      );
 
   Future<String?> calendarView(String profileId) async {
     final row = await (_database.select(

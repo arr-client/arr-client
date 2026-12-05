@@ -15,6 +15,12 @@ const _paging = {
   'sortDirection': _any,
 };
 
+const _wantedSorts = ParamRule.only({
+  'series.sortTitle',
+  'episodes.airDateUtc',
+  'episodes.lastSearchTime',
+});
+
 const _queueRemoval = {
   'removeFromClient': _statedFlag,
   'blocklist': _statedFlag,
@@ -84,6 +90,7 @@ final allowList = AllowList([
     'api/v3/wanted/missing',
     query: {
       ..._paging,
+      'sortKey': _wantedSorts,
       'includeSeries': _flag,
       'includeImages': _flag,
       'monitored': _flag,
@@ -93,6 +100,7 @@ final allowList = AllowList([
     'api/v3/wanted/cutoff',
     query: {
       ..._paging,
+      'sortKey': _wantedSorts,
       'includeSeries': _flag,
       'includeEpisodeFile': _flag,
       'includeImages': _flag,
