@@ -15,6 +15,10 @@ final preferencesProvider = NotifierProvider<PreferencesNotifier, Preferences>(
   PreferencesNotifier.new,
 );
 
+final seenMarksProvider = StreamProvider.autoDispose<SeenMarks>(
+  (ref) => ref.watch(appServicesProvider).seen.watch(),
+);
+
 final scopeProvider = NotifierProvider<ScopeNotifier, ProfileScope?>(
   ScopeNotifier.new,
 );

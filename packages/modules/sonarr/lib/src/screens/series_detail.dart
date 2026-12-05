@@ -12,6 +12,7 @@ import '../sonarr_routes.dart';
 import 'detail_parts.dart';
 import 'labels.dart';
 import 'season_progress.dart';
+import 'seen_series.dart';
 import 'sonarr_actions.dart';
 import 'sonarr_controllers.dart';
 import 'sonarr_sources.dart';
@@ -32,7 +33,9 @@ class SeriesDetailScreen extends ConsumerWidget {
     final item = sources.series(seriesId);
     final key = (sources, item);
     final state = ref.watch(seriesProvider(key));
-    ref.listen(episodesProvider(key), (_, _) {});
+    ref
+      ..listen(episodesProvider(key), (_, _) {})
+      ..listen(seenOnOpenProvider(key), (_, _) {});
     Future<void> refresh() async {
       DetailSlotScope.refresh(context, item);
       ref
@@ -66,8 +69,15 @@ class SeriesDetailScreen extends ConsumerWidget {
           state: state,
           itemId: item,
           onRetry: () => unawaited(refresh()),
-          builder: (context, series, {required isStale}) =>
-              _SeriesBody(sources: sources, series: series, isStale: isStale),
+          builder: (context, series, {required isStale}) => SeenAfterOpen(
+            sources: sources,
+            series: series,
+            child: _SeriesBody(
+              sources: sources,
+              series: series,
+              isStale: isStale,
+            ),
+          ),
         ),
       ),
     );
@@ -98,6 +108,7 @@ class _SeriesBody extends ConsumerWidget {
       },
       ViewLoading() || ViewError() => const <ItemRef, Episode>{},
     };
+    final news = seriesNewsOf(series, ref.watch(seenOnOpenProvider(key)));
     final seasons = [...series.seasons]
       ..sort((a, b) => b.number.compareTo(a.number));
     final overview = series.overview;
@@ -106,7 +117,7 @@ class _SeriesBody extends ConsumerWidget {
       slivers: [
         SliverList.list(
           children: [
-            _Header(sources: sources, series: series),
+            _Header(sources: sources, series: series, news: news),
             const SizedBox(height: 16),
             SonarrActions(
               sources: sources,
@@ -205,10 +216,15 @@ class _SeriesBody extends ConsumerWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.sources, required this.series});
+  const _Header({
+    required this.sources,
+    required this.series,
+    required this.news,
+  });
 
   final SonarrSources sources;
   final Series series;
+  final SeriesNews? news;
 
   @override
   Widget build(BuildContext context) {
@@ -227,7 +243,15 @@ class _Header extends StatelessWidget {
         ),
         if (facts.isNotEmpty) Text(facts.join(strings.separator)),
         const SizedBox(height: 8),
-        ItemStateLine(series.state),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            ItemStateLine(series.state, caughtUp: news?.caughtUp ?? false),
+            if (news case SeriesNews(hasNew: true, :final newCount))
+              NewMarker(count: newCount),
+          ],
+        ),
         if (series.sizeOnDisk > 0) ...[
           const SizedBox(height: 4),
           Text(strings.sizeOnDisk(formatBytes(context, series.sizeOnDisk))),

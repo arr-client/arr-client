@@ -10,6 +10,7 @@ final class MediaFile {
     this.video,
     this.audio,
     this.languages = const [],
+    this.addedAt,
   });
 
   final int id;
@@ -25,4 +26,6 @@ final class MediaFile {
   final String? video;
 
   final String? audio;
+
+  final DateTime? addedAt;
 }

@@ -59,6 +59,8 @@ MediaFile readFile(JsonObject record) {
     id: requireInt(record, 'id'),
     path: requireText(record, 'path'),
     size: optionalNumber(record, 'size')?.toInt() ?? 0,
+    addedAt: DateTime.tryParse(optionalText(record, 'dateAdded') ?? '')
+        ?.toUtc(),
     quality: switch (record['quality']) {
       {'quality': {'id': final int id, 'name': final String name}} => Quality(
         id: id,

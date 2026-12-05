@@ -20,6 +20,7 @@
 | 2026-12-02 | Until v1.0 the owner is the only user: v0.1.0-beta.1's release page gets no warning about manual import, and effort for hypothetical beta users is deferred (the owner will remind at v1.0) |
 | 2026-12-02 | App lock is offered on Android 11 and later only: before, the screen lock is a screen of its own that the system may destroy the app under, and the answer cannot be kept safely (T155) |
 | 2026-12-05 | Code has no comments: names and tests carry the meaning, reasons go in pull request descriptions and here; CI enforces it (`.github/scripts/check_comments.py`), `tool/strip_comments.py` removes them |
+| 2026-12-05 | New-episode markers (Sonarr): a series is new by the files it gained since it was last opened (seen state is a local table `seen_series`, schema 4, never exported); the marker clears after the series has been open 2 seconds; a series never opened is new only if added within 7 days, so the first run does not mark the whole library; the count comes from `statistics.episodeFileCount` and the episodes shown as new are the files added last; "Caught up" is Downloaded with nothing new |
 
 ## Open
 

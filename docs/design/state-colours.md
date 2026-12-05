@@ -45,6 +45,13 @@ the container, and the accent 3:1 on the page, in both themes.
 - History events: imported green, grabbed purple, failed red, ignored grey;
   renamed, deleted and other events carry no state colour.
 
+## New and caught up
+
+`NewMarker` (packages/ui) is not a state: it uses the theme's tertiary container pair, with the
+`fiber_new` icon and the word New (with the count on a series), and says "2 new episodes" to a
+screen reader. A series that is Downloaded with nothing new reads "Caught up" in the Downloaded
+colours (`ItemStateLine(caughtUp: true)`).
+
 ## Known gaps
 
 - Episode rows show no download progress: the library item carries no queue

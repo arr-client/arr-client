@@ -240,6 +240,18 @@ class CacheOptions extends Table {
   Set<Column<Object>> get primaryKey => {instanceId};
 }
 
+@DataClassName('SeenSeriesRow')
+class SeenSeries extends Table {
+  TextColumn get instanceId =>
+      text().references(Instances, #id, onDelete: KeyAction.cascade)();
+  IntColumn get seriesId => integer()();
+  DateTimeColumn get seenAt => dateTime()();
+  IntColumn get fileCount => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {instanceId, seriesId};
+}
+
 @DataClassName('PendingSecretDeletionRow')
 class PendingSecretDeletions extends Table {
   TextColumn get secretKey => text()();
@@ -262,6 +274,7 @@ class PendingSecretDeletions extends Table {
     CacheEntries,
     CacheFetches,
     CacheOptions,
+    SeenSeries,
     PendingSecretDeletions,
   ],
 )
@@ -278,13 +291,14 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (migrator, from, to) async {
       if (from < 2) await migrator.createTable(cacheOptions);
       if (from < 3) await migrator.createTable(calendarViews);
+      if (from < 4) await migrator.createTable(seenSeries);
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

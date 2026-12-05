@@ -221,6 +221,18 @@ void main() {
       );
     });
 
+    test('holds no seen mark of a series', () async {
+      await SeenRepository(device.database)
+          .scope(movies.id)
+          .mark(41, SeenMark(seenAt: DateTime.utc(2026, 12, 5), fileCount: 7));
+
+      final file = await device.export();
+
+      expectSchema(jsonOf(file)['payload']! as Map<String, Object?>);
+      expect(utf8.decode(file), isNot(contains('seen')));
+      expect(utf8.decode(file), isNot(contains('fileCount')));
+    });
+
     test('does not need the secret store', () async {
       device.secrets.failReads = true;
 

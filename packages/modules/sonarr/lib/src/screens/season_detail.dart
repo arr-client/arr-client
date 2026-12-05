@@ -11,6 +11,7 @@ import '../sonarr_routes.dart';
 import 'detail_parts.dart';
 import 'labels.dart';
 import 'season_progress.dart';
+import 'seen_series.dart';
 import 'sonarr_actions.dart';
 import 'sonarr_controllers.dart';
 import 'sonarr_sources.dart';
@@ -36,6 +37,7 @@ class SeasonScreen extends ConsumerWidget {
     final key = (sources, series);
     final state = ref.watch(episodesProvider(key));
     final seriesState = ref.watch(seriesProvider(key));
+    final opened = ref.watch(seenOnOpenProvider(key));
     final known = switch (seriesState) {
       ViewData(:final value) => value,
       ViewLoading() || ViewError() => null,
@@ -76,6 +78,10 @@ class SeasonScreen extends ConsumerWidget {
                 .where((season) => season.number == number)
                 .firstOrNull;
             final title = known?.title ?? episodes.firstOrNull?.parentTitle;
+            final fresh = switch (seriesNewsOf(known, opened)) {
+              final news? => newEpisodes(all, news.newCount),
+              null => const <ItemRef>{},
+            };
             return DetailScroll(
               slivers: [
                 SliverList.list(
@@ -109,6 +115,7 @@ class SeasonScreen extends ConsumerWidget {
                     artwork: sources.artwork,
                     seriesImages: known?.images ?? const [],
                     seriesTitle: title ?? '',
+                    isNew: fresh.contains(episodes[index].ref),
                   ),
                 ),
               ],
@@ -126,8 +133,10 @@ class _EpisodeRow extends StatelessWidget {
     required this.artwork,
     required this.seriesImages,
     required this.seriesTitle,
+    required this.isNew,
   });
 
+  final bool isNew;
   final Episode episode;
   final ArtworkLoader artwork;
 
@@ -167,7 +176,14 @@ class _EpisodeRow extends StatelessWidget {
                 when episode.seriesType != SeriesType.daily ||
                     episode.airDay == null)
               Text(formatDay(context, aired)),
-            ItemStateLine(episode.state),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                ItemStateLine(episode.state),
+                if (isNew) const NewMarker(),
+              ],
+            ),
             if (!episode.monitored && episode.state != ItemState.unmonitored)
               const MonitoredLine(monitored: false),
             if (file != null)

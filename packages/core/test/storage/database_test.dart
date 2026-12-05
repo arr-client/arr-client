@@ -7,6 +7,8 @@ import 'package:core/src/models/item_state.dart';
 import 'package:core/src/models/media_kind.dart';
 import 'package:core/src/preferences/app_theme_mode.dart';
 import 'package:core/src/preferences/preferences_repository.dart';
+import 'package:core/src/seen/seen_repository.dart';
+import 'package:core/src/seen/series_news.dart';
 import 'package:core/src/storage/database.dart';
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
@@ -40,6 +42,37 @@ void main() {
         await verifier.migrateAndValidate(database, current);
         await database.close();
       }
+    });
+  });
+
+  group('the table of seen series', () {
+    test('is added by the upgrade from version 3', () async {
+      final verifier = SchemaVerifier(GeneratedHelper());
+      final database = AppDatabase(await verifier.startAt(3));
+      addTearDown(database.close);
+      await verifier.migrateAndValidate(database, 4);
+
+      await database
+          .into(database.profiles)
+          .insert(ProfilesCompanion.insert(id: 'home', name: 'home'));
+      await database
+          .into(database.instances)
+          .insert(
+            InstancesCompanion.insert(
+              id: 'shows',
+              profileId: 'home',
+              name: 'shows',
+              serviceType: 'sonarr',
+              url: 'http://nas.test/sonarr',
+              authKind: AuthKind.apiKey,
+              createdAt: _time,
+              updatedAt: _time,
+            ),
+          );
+      final scope = SeenRepository(database).scope('shows');
+      await scope.mark(4, SeenMark(seenAt: _time, fileCount: 12));
+
+      expect(await scope.read(4), SeenMark(seenAt: _time, fileCount: 12));
     });
   });
 
@@ -150,6 +183,16 @@ void main() {
               fetchedAt: _time,
             ),
           );
+      await database
+          .into(database.seenSeries)
+          .insert(
+            SeenSeriesCompanion.insert(
+              instanceId: 'movies',
+              seriesId: 4,
+              seenAt: _time,
+              fileCount: 12,
+            ),
+          );
     }
 
     Future<int> count(TableInfo<Table, Object?> table) async =>
@@ -180,6 +223,7 @@ void main() {
       expect(await count(database.eventMarkers), 0);
       expect(await count(database.cacheEntries), 0);
       expect(await count(database.cacheFetches), 0);
+      expect(await count(database.seenSeries), 0);
     });
 
     test('are deleted with their profile', () async {
@@ -191,6 +235,7 @@ void main() {
       expect(await count(database.viewPreferences), 0);
       expect(await count(database.calendarViews), 0);
       expect(await count(database.cacheEntries), 0);
+      expect(await count(database.seenSeries), 0);
       final preferences = await database
           .select(database.appPreferences)
           .getSingle();

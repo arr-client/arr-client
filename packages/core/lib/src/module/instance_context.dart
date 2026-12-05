@@ -3,6 +3,7 @@ import '../cache/cache_scope.dart';
 import '../instances/instance.dart';
 import '../logging/logger.dart';
 import '../network/service_http_client.dart';
+import '../seen/seen_repository.dart';
 import 'app_navigator.dart';
 import 'session_authenticator.dart';
 
@@ -15,6 +16,7 @@ final class InstanceContext {
     required this.cache,
     required this.logger,
     this.session,
+    this.seen,
   });
 
   final Instance instance;
@@ -30,4 +32,6 @@ final class InstanceContext {
   final Logger logger;
 
   final SessionAuthenticator? session;
+
+  final SeenScope? seen;
 }

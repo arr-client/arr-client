@@ -26,6 +26,7 @@ final class Series extends LibraryItem {
     this.genres = const [],
     this.ratings = const [],
     this.seasons = const [],
+    this.episodeFileCount = 0,
   });
 
   final SeriesType seriesType;
@@ -45,4 +46,6 @@ final class Series extends LibraryItem {
   final List<Rating> ratings;
 
   final List<Season> seasons;
+
+  final int episodeFileCount;
 }
