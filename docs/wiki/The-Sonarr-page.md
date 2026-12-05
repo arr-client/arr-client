@@ -18,6 +18,8 @@ Open a Sonarr service from its tile on Home. Its page shows, from the top:
 - **Statistics** opens the statistics screen (below).
 - **Import existing series** adds the series that are already in folders on the server (below).
 - **Status** opens the status screen (below).
+- **Server commands** (in the list of shortcuts) opens Update all, RSS sync and Search all missing
+  (below). The library has the same button in its toolbar.
 
 Each part reads on its own: if one cannot be read it says so and offers **Retry**, and the others
 stay. Pull down to read everything again. The page does not read on a timer.
@@ -95,6 +97,30 @@ files stay in the list, marked "Last action failed", with the reason, and stay t
 **More**, then **Rename files** (on a series), or **Preview rename** in the menu of a season, asks the server which episode files it would rename to match its naming settings, and lists them: the episodes each file holds, its current name and the name the server would give it, with the part that changes marked (struck through in the old name, bold and underlined in the new one, each with a colour). Every file is ticked; untick the ones to leave alone, or use **Select all** and **Clear selection**. When nothing differs the screen says "Nothing to rename".
 
 **Rename N files** asks you to confirm: the server renames the files on its own disk to match its naming settings, may move them to another season folder of the same series, and the app cannot undo it. Before anything is sent the app reads the preview again; if the server now lists other names, nothing is renamed and the screen says the preview is out of date, with **Check again**. Then one request renames the ticked files and the screen follows it (waiting, renaming, done or failed, each with an icon and words) and reads the list again. If the answer to the request is lost, the app does not send it again: it reads the list again so that you can see what is left. The app never changes a series' path and never moves files to another series or root folder; that stays on the server.
+
+## Server commands
+
+**Server commands** (on the Sonarr page, and the sync button in the library toolbar) lists three
+things Sonarr's own toolbars offer. They run on the server, not on the phone, and keep going if you
+close the screen. Each one asks first and says what it does and what it costs:
+
+- **Update all** refreshes every series from its metadata source and scans each series folder. It
+  can take several minutes, longer with a large library, and the server is busy meanwhile.
+- **RSS sync** asks every indexer for its newest releases and grabs any that match a wanted episode.
+  It counts as one request to each indexer.
+- **Search all missing** searches every indexer for each missing monitored episode and may download
+  what it finds. The question gives the number of episodes; when Sonarr cannot say it says so. It can
+  queue hundreds of searches and use up the daily search and grab limits of your indexers, which can
+  get them to block Sonarr. With nothing missing the app asks nothing and says so.
+
+After you confirm, a message says the command **started**, is **already running** or **failed**, or
+that the answer was lost and **the outcome is not known** (then look under Running now on the status
+screen before trying again). The app checks what is running before it sends, so a command that is
+already queued or running is not sent twice. Each command shows its state as an icon, a word and a
+colour: **Sending**, **Queued**, **Running**, **Done**, **Failed** or **Outcome unknown**. While a
+command is queued or running its button is off, also when it was started from somewhere else. A
+refresh of one series holds Update all too, as it does in Sonarr. Search for missing in the calendar
+is not part of this yet.
 
 ## Import existing series
 

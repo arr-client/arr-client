@@ -46,6 +46,13 @@ void main() {
           'episodeIds': [1],
         },
       ),
+      _send(HttpMethod.post, 'command', body: {'name': 'RefreshSeries'}),
+      _send(HttpMethod.post, 'command', body: {'name': 'RssSync'}),
+      _send(
+        HttpMethod.post,
+        'command',
+        body: {'name': 'MissingEpisodeSearch', 'monitored': true},
+      ),
       _send(
         HttpMethod.delete,
         'episodefile/bulk',
@@ -102,9 +109,34 @@ void main() {
       _send(HttpMethod.delete, 'rootfolder/1'),
       _send(HttpMethod.put, 'qualitydefinition/1', body: <String, Object?>{}),
       _send(HttpMethod.post, 'system/restart'),
-      for (final name in ['ApplicationUpdate', 'Backup', 'RssSync'])
+      for (final name in [
+        'ApplicationUpdate',
+        'Backup',
+        'CheckHealth',
+        'CutoffUnmetEpisodeSearch',
+        'DeleteLogFiles',
+        'Restart',
+        'Shutdown',
+      ])
         _send(HttpMethod.post, 'command', body: {'name': name}),
-      _send(HttpMethod.post, 'command', body: {'name': 'RefreshSeries'}),
+      for (final body in <Map<String, Object?>>[
+        {'name': 'RssSync', 'seriesIds': <int>[]},
+        {'name': 'RssSync', 'trigger': 'manual'},
+        {'name': 'RefreshSeries', 'isNewSeries': true},
+        {'name': 'RefreshSeries', 'seriesIds': <int>[]},
+        {'name': 'rssSync'},
+        {'name': 'MissingEpisodeSearch'},
+        {'name': 'MissingEpisodeSearch', 'monitored': false},
+        {'name': 'MissingEpisodeSearch', 'monitored': 'false'},
+        {'name': 'MissingEpisodeSearch', 'monitored': true, 'seriesId': 1},
+        {
+          'name': 'MissingEpisodeSearch',
+          'monitored': true,
+          'seriesIds': [1],
+        },
+        {'name': 'MissingEpisodeSearch', 'monitored': true, 'Monitored': false},
+      ])
+        _send(HttpMethod.post, 'command', body: body),
       for (final body in <Map<String, Object?>>[
         {'name': 'EpisodeSearch', 'episodeIds': <int>[]},
         {'name': 'SeasonSearch', 'seriesId': null, 'seasonNumber': 1},
