@@ -1,5 +1,6 @@
 library;
 
+import 'package:arr_client/features/status/more_block.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -165,7 +166,14 @@ void main() {
     seedStatus(harness);
     await harness.pump(tester);
 
-    expect(find.byType(FilledButton), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(MoreBlock),
+        matching: find.byType(FilledButton),
+      ),
+      findsNWidgets(3),
+    );
+    expect(find.byType(FilledButton), findsNWidgets(3));
     expect(find.textContaining('Test'), findsNothing);
     expect(find.textContaining('Restart'), findsNothing);
     expect(find.textContaining('Shut'), findsNothing);

@@ -1,0 +1,102 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "time",
+  "sortDirection": "descending",
+  "totalRecords": 13,
+  "records": [
+    {
+      "time": "2026-12-05T16:55:21Z",
+      "exception": "Sonarr.Core.Datastore.ModelNotFoundException: Series with ID 999 does not exist\n   at Sonarr.Core.Tv.SeriesService.GetSeries(Int32 seriesId)\n   at Sonarr.Core.Messaging.Commands.CommandExecutor.ExecuteCommands()",
+      "exceptionType": "Sonarr.Core.Datastore.ModelNotFoundException",
+      "level": "error",
+      "logger": "CommandExecutor",
+      "message": "Error occurred while executing task RefreshSeries: Series with ID 999 does not exist",
+      "id": 13
+    },
+    {
+      "time": "2026-12-05T16:55:20Z",
+      "level": "info",
+      "logger": "Housekeeper",
+      "message": "Event number 12 of the housekeeping run",
+      "id": 12
+    },
+    {
+      "time": "2026-12-05T16:55:06Z",
+      "level": "info",
+      "logger": "Housekeeper",
+      "message": "Event number 11 of the housekeeping run",
+      "id": 11
+    },
+    {
+      "time": "2026-12-05T16:55:02Z",
+      "level": "info",
+      "logger": "Housekeeper",
+      "message": "Event number 10 of the housekeeping run",
+      "id": 10
+    },
+    {
+      "time": "2026-12-05T16:55:02Z",
+      "level": "info",
+      "logger": "Housekeeper",
+      "message": "Event number 9 of the housekeeping run",
+      "id": 9
+    },
+    {
+      "time": "2026-12-05T16:55:02Z",
+      "level": "info",
+      "logger": "Housekeeper",
+      "message": "Event number 8 of the housekeeping run",
+      "id": 8
+    },
+    {
+      "time": "2026-12-05T16:55:02Z",
+      "level": "info",
+      "logger": "Housekeeper",
+      "message": "Event number 7 of the housekeeping run",
+      "id": 7
+    },
+    {
+      "time": "2026-12-05T16:54:55Z",
+      "level": "info",
+      "logger": "Housekeeper",
+      "message": "Event number 6 of the housekeeping run",
+      "id": 6
+    },
+    {
+      "time": "2026-12-05T16:54:55Z",
+      "level": "info",
+      "logger": "Housekeeper",
+      "message": "Event number 5 of the housekeeping run",
+      "id": 5
+    },
+    {
+      "time": "2026-12-05T16:54:55Z",
+      "level": "info",
+      "logger": "Housekeeper",
+      "message": "Event number 4 of the housekeeping run",
+      "id": 4
+    },
+    {
+      "time": "2026-12-05T16:54:55Z",
+      "level": "info",
+      "logger": "Housekeeper",
+      "message": "Event number 3 of the housekeeping run",
+      "id": 3
+    },
+    {
+      "time": "2026-12-05T16:54:55Z",
+      "level": "info",
+      "logger": "Housekeeper",
+      "message": "Event number 2 of the housekeeping run",
+      "id": 2
+    },
+    {
+      "time": "2026-12-05T16:54:55Z",
+      "level": "info",
+      "logger": "Housekeeper",
+      "message": "Event number 1 of the housekeeping run",
+      "id": 1
+    }
+  ]
+}

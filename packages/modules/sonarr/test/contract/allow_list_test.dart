@@ -243,7 +243,6 @@ void main() {
         _send(HttpMethod.post, 'health'),
         _send(HttpMethod.post, 'system/restart'),
         _send(HttpMethod.post, 'system/shutdown'),
-        _send(HttpMethod.get, 'system/task'),
         _send(HttpMethod.get, 'system/backup'),
         _send(HttpMethod.delete, 'command/1'),
         _send(HttpMethod.post, 'command', body: {'name': 'CheckHealth'}),
@@ -257,6 +256,76 @@ void main() {
       }
     },
   );
+
+  test('permits the scheduled tasks, updates and events reads only', () {
+    ServiceRequest log(Map<String, List<String>> query) =>
+        _send(HttpMethod.get, 'log', query: query);
+    Map<String, List<String>> page({String? level}) => {
+      'page': ['1'],
+      'pageSize': ['50'],
+      'sortKey': ['time'],
+      'sortDirection': ['descending'],
+      if (level != null) 'level': [level],
+    };
+    final listed = [
+      _send(HttpMethod.get, 'system/task'),
+      _send(HttpMethod.get, 'update'),
+      log(page()),
+      for (final level in ['info', 'warn', 'error']) log(page(level: level)),
+    ];
+    for (final request in listed) {
+      expect(
+        allowList.permits(request),
+        isTrue,
+        reason: '${request.path} ${request.query}',
+      );
+    }
+    final refused = [
+      _send(
+        HttpMethod.get,
+        'system/task',
+        query: {
+          'x': ['1'],
+        },
+      ),
+      _send(
+        HttpMethod.get,
+        'update',
+        query: {
+          'x': ['1'],
+        },
+      ),
+      log(page(level: 'trace')),
+      log({
+        ...page(),
+        'sortKey': ['message'],
+      }),
+      log({
+        ...page(),
+        'x': ['1'],
+      }),
+      _send(HttpMethod.get, 'log/file'),
+      _send(HttpMethod.get, 'log/file/update'),
+      _send(HttpMethod.get, 'log/file/sonarr.txt'),
+      _send(HttpMethod.get, 'system/logs/files'),
+      _send(HttpMethod.get, 'update/changelog'),
+      _send(HttpMethod.post, 'system/task'),
+      _send(HttpMethod.put, 'update'),
+      _send(HttpMethod.post, 'log'),
+      _send(HttpMethod.delete, 'log'),
+      _send(HttpMethod.post, 'system/backup'),
+      _send(HttpMethod.post, 'command', body: {'name': 'ApplicationUpdate'}),
+      _send(HttpMethod.post, 'command', body: {'name': 'Backup'}),
+      _send(HttpMethod.post, 'command', body: {'name': 'DeleteLogFiles'}),
+    ];
+    for (final request in refused) {
+      expect(
+        allowList.permits(request),
+        isFalse,
+        reason: '${request.method.name} ${request.path} ${request.query}',
+      );
+    }
+  });
 
   test('permits the history and blocklist filters, and only those', () {
     ServiceRequest history(Map<String, List<String>> query) =>
