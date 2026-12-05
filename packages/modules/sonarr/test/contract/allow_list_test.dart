@@ -46,6 +46,31 @@ void main() {
           'episodeIds': [1],
         },
       ),
+      _send(
+        HttpMethod.delete,
+        'episodefile/bulk',
+        body: {
+          'episodeFileIds': [1, 2],
+        },
+      ),
+      _send(
+        HttpMethod.put,
+        'episodefile/bulk',
+        body: [
+          {
+            'id': 1,
+            'quality': {
+              'quality': {'id': 4, 'name': 'HDTV-720p'},
+              'revision': {'version': 1},
+            },
+            'languages': [
+              {'id': 1, 'name': 'English'},
+            ],
+            'releaseGroup': 'GROUP',
+          },
+          {'id': 2, 'releaseGroup': 'GROUP'},
+        ],
+      ),
       for (final buster in ['h', 'lastWrite'])
         _send(
           HttpMethod.get,
@@ -133,13 +158,39 @@ void main() {
           'seriesIds': [1],
         },
       ),
-      _send(
-        HttpMethod.delete,
-        'episodefile/bulk',
-        body: {
+      for (final body in <Object?>[
+        <String, Object?>{},
+        {'episodeFileIds': <int>[]},
+        {
           'episodeFileIds': [1],
+          'deleteFromDisk': false,
         },
-      ),
+      ])
+        _send(HttpMethod.delete, 'episodefile/bulk', body: body),
+      _send(HttpMethod.delete, 'episodefile/bulk'),
+      for (final body in <Object?>[
+        <Object?>[],
+        {'id': 1, 'releaseGroup': 'A'},
+        [
+          {'releaseGroup': 'A'},
+        ],
+        [
+          {'id': 1, 'path': '/elsewhere/file.mkv'},
+        ],
+        [
+          {'id': 1, 'relativePath': 'other/file.mkv'},
+        ],
+        [
+          {'id': 1, 'sceneName': 'Scene.Name'},
+        ],
+        [
+          {'id': 1},
+          {'id': 2, 'seriesId': 9},
+        ],
+      ])
+        _send(HttpMethod.put, 'episodefile/bulk', body: body),
+      _send(HttpMethod.put, 'episodefile/1', body: <String, Object?>{}),
+      _send(HttpMethod.put, 'episodefile/editor', body: <String, Object?>{}),
       _send(
         HttpMethod.put,
         'series/1',

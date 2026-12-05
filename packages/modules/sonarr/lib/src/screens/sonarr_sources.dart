@@ -1,11 +1,14 @@
 import 'package:core/core.dart';
 
+import '../adapters/files.dart';
+
 final class SonarrSources {
   SonarrSources({
     required this.instanceId,
     required this.library,
     required this.history,
     required this.commands,
+    required this.files,
     required this.artwork,
     required this.navigator,
     this.removals = const Stream.empty(),
@@ -19,6 +22,8 @@ final class SonarrSources {
   final HistoryProvider history;
 
   final CommandProvider commands;
+
+  final SonarrFiles files;
 
   final ArtworkLoader artwork;
 

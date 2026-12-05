@@ -4,10 +4,12 @@ import 'dart:async';
 
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../l10n/generated/sonarr_localizations.dart';
+import '../sonarr_routes.dart';
 import 'labels.dart';
 import 'sonarr_actions_controller.dart';
 import 'sonarr_controllers.dart';
@@ -231,7 +233,7 @@ Future<void> deleteEpisodeFile(
   );
 }
 
-enum _MenuEntry { edit, refresh, rescan, delete }
+enum _MenuEntry { edit, files, refresh, rescan, delete }
 
 class SeriesMenu extends ConsumerWidget {
   const SeriesMenu({
@@ -276,6 +278,7 @@ class SeriesMenu extends ConsumerWidget {
           key,
           () => navigator.openEdit(series),
         ),
+        _MenuEntry.files => context.push<void>(filesRoute(series).location),
         _MenuEntry.refresh => _startCommand(
           context,
           ref,
@@ -297,6 +300,7 @@ class SeriesMenu extends ConsumerWidget {
       }),
       itemBuilder: (context) => [
         item(_MenuEntry.edit, strings.editSeries),
+        item(_MenuEntry.files, strings.manageFiles),
         if (sources.commands.supports(CommandAction.refresh, target))
           item(
             _MenuEntry.refresh,

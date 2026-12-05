@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:servarr/servarr.dart';
 
 import 'src/adapters/activity.dart';
+import 'src/adapters/files.dart';
 import 'src/adapters/library.dart';
 import 'src/adapters/lookup.dart';
 import 'src/adapters/manage.dart';
@@ -99,6 +100,7 @@ final class SonarrModule implements ServiceModule {
       library: SonarrLibraryAdapter(SonarrApi(context), context.cache),
       history: SonarrHistoryAdapter(SonarrApi(context)),
       commands: SonarrCommandAdapter(SonarrApi(context)),
+      files: SonarrFiles(SonarrApi(context)),
       artwork: context.artwork,
       navigator: context.navigator,
       removals: context.cache.removals,
