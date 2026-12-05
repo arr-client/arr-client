@@ -81,6 +81,9 @@ class QueueEntrySummary extends StatelessWidget {
           const SizedBox(height: 4),
         ],
         if (source.isNotEmpty) Text(source.join(' · ')),
+        if (queueColumnsLine(context, item) case final columns?) Text(columns),
+        if (queueTimingLine(context, item, DateTime.now()) case final timing?)
+          Text(timing),
       ],
     );
   }

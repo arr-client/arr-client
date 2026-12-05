@@ -164,6 +164,7 @@ void main() {
       );
       await app.waitFor(within(row(id), whole));
     }
+    await app.reveal(row(4));
     await app.waitFor(within(row(4), find.textContaining(from('70%'))));
     expect(within(row(4), whole), findsNothing);
 

@@ -99,3 +99,42 @@ String? queueTimeLabel(BuildContext context, QueueItem item) {
       ? strings.queueGrabbedIn(time)
       : strings.queueTimeLeft(time);
 }
+
+String? queueColumnsLine(BuildContext context, QueueItem item) {
+  final details = item.details;
+  if (details == null) return null;
+  final strings = AppLocalizations.of(context);
+  final parts = [
+    ?queueProtocolLabel(strings, item.protocol),
+    ?details.indexer,
+    if (details.languages.isNotEmpty) details.languages.join(', '),
+  ];
+  return parts.isEmpty ? null : parts.join(' · ');
+}
+
+String queueMoment(BuildContext context, DateTime moment) =>
+    DateFormat.MMMd(Localizations.localeOf(context).toString())
+        .add_jm()
+        .format(moment.toLocal());
+
+String? queueTimingLine(BuildContext context, QueueItem item, DateTime now) {
+  final details = item.details;
+  if (details == null) return null;
+  final strings = AppLocalizations.of(context);
+  final added = details.added;
+  final due = details.estimatedCompletion;
+  final parts = [
+    if (added != null)
+      strings.queueAddedAgo(
+        formatDuration(
+          context,
+          now.difference(added).isNegative
+              ? Duration.zero
+              : now.difference(added),
+        ),
+      ),
+    if (due != null && item.progress < 1 && !isWaitingRelease(item))
+      strings.queueExpected(queueMoment(context, due)),
+  ];
+  return parts.isEmpty ? null : parts.join(' · ');
+}
