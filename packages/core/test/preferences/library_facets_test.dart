@@ -1,7 +1,6 @@
 import 'package:core/core.dart';
 import 'package:core/src/preferences/preferences_json.dart';
 import 'package:core/src/storage/database.dart';
-import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
