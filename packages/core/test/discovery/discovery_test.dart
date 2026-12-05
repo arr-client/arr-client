@@ -195,6 +195,20 @@ void main() {
       expect((found as AddFound).candidate.externalIds.tvdbId, 1);
     });
 
+    test('drops the only title match when its TVDB id differs', () async {
+      lookup.answers['The Show'] = [_candidate('Show', tvdb: 6)];
+      final known = DiscoveryEntry(
+        tmdbId: 50,
+        mediaType: DiscoveryMediaType.series,
+        title: 'The Show',
+        tvdbId: 5,
+      );
+
+      final found = await findForAdd(lookup, known);
+
+      expect(found, isA<AddMissing>());
+    });
+
     test('takes a lone result whose title and year match', () async {
       lookup.answers['tmdb:50'] = [_candidate('Show', tvdb: 5)];
 
