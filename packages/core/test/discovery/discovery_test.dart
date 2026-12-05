@@ -127,6 +127,74 @@ void main() {
       expect(lookup.terms, ['tmdb:50', 'The Show']);
     });
 
+    test(
+      'drops a result with another TMDB id even when the year is equal',
+      () async {
+        lookup.answers['tmdb:50'] = [
+          _candidate('Show', tmdb: 99, tvdb: 5, year: 2024),
+        ];
+        final dated = DiscoveryEntry(
+          tmdbId: 50,
+          mediaType: DiscoveryMediaType.series,
+          title: 'The Show',
+          year: 2024,
+        );
+
+        final found = await findForAdd(lookup, dated);
+
+        expect(found, isA<AddMissing>());
+        expect(lookup.terms, ['tmdb:50', 'The Show']);
+      },
+    );
+
+    test('drops a result with another TMDB id when no year is known', () async {
+      lookup.answers['The Show'] = [_candidate('Show', tmdb: 99)];
+
+      final found = await findForAdd(lookup, entry);
+
+      expect(found, isA<AddMissing>());
+    });
+
+    test(
+      'drops a result with another TVDB id, then takes the next term',
+      () async {
+        lookup.answers['tvdb:5'] = [_candidate('Show', tvdb: 6)];
+        lookup.answers['tmdb:50'] = [_candidate('Show', tvdb: 5)];
+        final known = DiscoveryEntry(
+          tmdbId: 50,
+          mediaType: DiscoveryMediaType.series,
+          title: 'The Show',
+          tvdbId: 5,
+        );
+
+        final found = await findForAdd(lookup, known);
+
+        expect((found as AddFound).candidate.externalIds.tvdbId, 5);
+        expect(lookup.terms, ['tvdb:5', 'tmdb:50']);
+      },
+    );
+
+    test('an id match on a later term beats several title matches on an earlier one', () async {
+      lookup.answers['tmdb:50'] = [
+        _candidate('Show', tvdb: 1),
+        _candidate('Show', tvdb: 2),
+      ];
+      lookup.answers['The Show'] = [_candidate('Other', tmdb: 50, tvdb: 3)];
+
+      final found = await findForAdd(lookup, entry);
+
+      expect((found as AddFound).candidate.externalIds.tvdbId, 3);
+    });
+
+    test('the same show on two terms is one match, not an ambiguity', () async {
+      lookup.answers['tmdb:50'] = [_candidate('Show', tvdb: 1)];
+      lookup.answers['The Show'] = [_candidate('Show', tvdb: 1)];
+
+      final found = await findForAdd(lookup, entry);
+
+      expect((found as AddFound).candidate.externalIds.tvdbId, 1);
+    });
+
     test('takes a lone result whose title and year match', () async {
       lookup.answers['tmdb:50'] = [_candidate('Show', tvdb: 5)];
 
@@ -541,6 +609,65 @@ void main() {
         expect(entries.single.becauseOf, ['Old Show']);
         expect(provider.asked, contains('related 9'));
         expect(provider.asked, isNot(contains('related 7')));
+      },
+    );
+
+    test(
+      'a seed with several title matches and no id match gets no seed',
+      () async {
+        provider.searches['Old Show'] = Ok(
+          _page([
+            _title(8, name: 'Old Show', year: 2001),
+            _title(9, name: 'Old Show', year: 2001),
+          ]),
+        );
+        provider.recommendations[8] = Ok(_page([_title(20)]));
+        provider.recommendations[9] = Ok(_page([_title(21)]));
+
+        final answer = await source.load(
+          const DiscoveryShelfSpec(
+            id: 'because-you-have',
+            kind: DiscoveryShelfKind.becauseYouHave,
+            seeds: [DiscoverySeed(title: 'Old Show', year: 2001)],
+          ),
+        );
+
+        expect(
+          (answer as Ok<List<DiscoveryEntry>, ServiceFailure>).value,
+          isEmpty,
+        );
+        expect(provider.asked, ['search Old Show']);
+      },
+    );
+
+    test(
+      'a seed takes the title match with its TVDB id, and drops another',
+      () async {
+        provider.searches['Old Show'] = Ok(
+          _page([
+            _title(8, name: 'Old Show', year: 2001, tvdb: 70),
+            _title(9, name: 'Old Show', year: 2001, tvdb: 71),
+          ]),
+        );
+        provider.recommendations[9] = Ok(_page([_title(21)]));
+
+        final answer = await source.load(
+          const DiscoveryShelfSpec(
+            id: 'because-you-have',
+            kind: DiscoveryShelfKind.becauseYouHave,
+            seeds: [DiscoverySeed(title: 'Old Show', year: 2001, tvdbId: 71)],
+          ),
+        );
+
+        expect(
+          [
+            for (final e
+                in (answer as Ok<List<DiscoveryEntry>, ServiceFailure>).value)
+              e.tmdbId,
+          ],
+          [21],
+        );
+        expect(provider.asked, ['search Old Show', 'related 9']);
       },
     );
 

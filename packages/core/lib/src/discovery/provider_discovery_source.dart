@@ -100,7 +100,7 @@ final class ProviderDiscoverySource implements DiscoverySource {
         case Err(:final error):
           return Err(error);
         case Ok(:final value):
-          final match = value.items
+          final named = value.items
               .where(
                 (title) =>
                     title.mediaType == DiscoveryMediaType.series &&
@@ -109,9 +109,20 @@ final class ProviderDiscoverySource implements DiscoverySource {
                       title.year,
                       seed.title,
                       seed.year,
-                    ),
+                    ) &&
+                    !(title.tvdbId != null &&
+                        seed.tvdbId != null &&
+                        title.tvdbId != seed.tvdbId),
               )
-              .firstOrNull;
+              .toList();
+          final match =
+              named
+                  .where(
+                    (title) =>
+                        seed.tvdbId != null && title.tvdbId == seed.tvdbId,
+                  )
+                  .firstOrNull ??
+              (named.length == 1 ? named.single : null);
           if (match == null) return const Ok(null);
           resolved = DiscoverySeed(
             title: seed.title,

@@ -45,13 +45,26 @@ List<AddCandidate> candidatesByTitle(
 ) => [
   for (final candidate in found)
     if (sameTitleAndYear(
-      candidate.title,
-      candidate.year,
-      entry.title,
-      entry.year,
-    ))
+          candidate.title,
+          candidate.year,
+          entry.title,
+          entry.year,
+        ) &&
+        !_otherShow(candidate, entry))
       candidate,
 ];
+
+bool _otherShow(AddCandidate candidate, DiscoveryEntry entry) {
+  final ids = candidate.externalIds;
+  final tvdbId = entry.tvdbId;
+  return (ids.tmdbId != null && ids.tmdbId != entry.tmdbId) ||
+      (ids.tvdbId != null && tvdbId != null && ids.tvdbId != tvdbId);
+}
+
+Object _identity(AddCandidate candidate) =>
+    candidate.externalIds.tvdbId ??
+    candidate.externalIds.tmdbId ??
+    candidate.title;
 
 List<String> lookupTerms(DiscoveryEntry entry) => [
   if (entry.tvdbId case final tvdbId?) 'tvdb:$tvdbId',
@@ -64,18 +77,21 @@ Future<AddLookup> findForAdd(
   DiscoveryEntry entry,
 ) async {
   ServiceFailure? failure;
+  final named = <Object, AddCandidate>{};
   for (final term in lookupTerms(entry)) {
     switch (await lookup.lookup(term)) {
       case Ok(:final value):
         if (candidateById(value, entry) case final candidate?) {
           return AddFound(candidate);
         }
-        final named = candidatesByTitle(value, entry);
-        if (named.length == 1) return AddFound(named.single);
-        if (named.length > 1) return AddAmbiguous(entry.title);
+        for (final candidate in candidatesByTitle(value, entry)) {
+          named.putIfAbsent(_identity(candidate), () => candidate);
+        }
       case Err(:final error):
         failure ??= error;
     }
   }
+  if (named.length == 1) return AddFound(named.values.single);
+  if (named.length > 1) return AddAmbiguous(entry.title);
   return AddMissing(failure ?? const NotFound());
 }
