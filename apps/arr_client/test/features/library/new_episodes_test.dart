@@ -2,7 +2,6 @@ library;
 
 import 'package:arr_client/app/localization.dart';
 import 'package:arr_client/features/library/library_entry.dart';
-import 'package:arr_client/features/library/library_query.dart';
 import 'package:arr_client/features/library/library_tiles.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
@@ -227,7 +226,7 @@ void main() {
                           child: LibraryListTile(
                             entry: entry,
                             artwork: artwork,
-                            sortField: LibrarySortField.title,
+                            fact: 'Next airing 12/8/2026',
                             news: news,
                             onTap: () {},
                           ),
@@ -242,11 +241,14 @@ void main() {
                               context,
                               tile,
                               showsInstance: false,
+                              showsFact: true,
                             ),
                             child: LibraryGridTile(
                               entry: entry,
                               artwork: artwork,
                               width: tile,
+                              fact: 'Next airing 12/8/2026',
+                              showsFact: true,
                               news: news,
                               onTap: () {},
                             ),
