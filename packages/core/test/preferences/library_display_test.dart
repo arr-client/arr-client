@@ -35,9 +35,10 @@ void main() {
       expect(LibraryDisplay.offersPosterSize(LibraryLayout.overview), isTrue);
     });
 
-    test('shows the title of the grid and the progress of the overview', () {
+    test('shows the title and the progress of the grid and the overview', () {
       expect(LibraryDisplay.defaultsFor(LibraryLayout.grid).shown, {
         LibraryDetail.title,
+        LibraryDetail.progress,
       });
       expect(
         LibraryDisplay.defaultsFor(LibraryLayout.overview)

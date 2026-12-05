@@ -71,7 +71,9 @@ final class LibraryDisplay {
       layout != LibraryLayout.list;
 
   static LibraryDisplay defaultsFor(LibraryLayout layout) => switch (layout) {
-    LibraryLayout.grid => const LibraryDisplay(shown: {LibraryDetail.title}),
+    LibraryLayout.grid => const LibraryDisplay(
+      shown: {LibraryDetail.title, LibraryDetail.progress},
+    ),
     LibraryLayout.list => const LibraryDisplay(),
     LibraryLayout.overview => const LibraryDisplay(
       shown: {
