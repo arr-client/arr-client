@@ -80,10 +80,11 @@ class _Tile extends StatelessWidget {
 }
 
 class _Marked extends StatelessWidget {
-  const _Marked({required this.selected, required this.poster});
+  const _Marked({required this.selected, required this.poster, this.news});
 
   final bool? selected;
   final Widget poster;
+  final SeriesNews? news;
 
   @override
   Widget build(BuildContext context) {
@@ -110,16 +111,25 @@ class _Marked extends StatelessWidget {
               ),
             ),
           ),
+        if (news case SeriesNews(hasNew: true, :final newCount))
+          Align(
+            alignment: AlignmentDirectional.topEnd,
+            child: Padding(
+              padding: const EdgeInsets.all(4),
+              child: NewMarker(count: newCount),
+            ),
+          ),
       ],
     );
   }
 }
 
 class _StateLine extends StatelessWidget {
-  const _StateLine(this.state, {this.lines = 1});
+  const _StateLine(this.state, {this.lines = 1, this.caughtUp = false});
 
   final ItemState state;
   final int lines;
+  final bool caughtUp;
 
   @override
   Widget build(BuildContext context) {
@@ -134,7 +144,9 @@ class _StateLine extends StatelessWidget {
         const SizedBox(width: 4),
         Expanded(
           child: Text(
-            state.label(AppLocalizations.of(context)),
+            caughtUp
+                ? UiLocalizations.of(context).caughtUp
+                : state.label(AppLocalizations.of(context)),
             maxLines: lines,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodySmall,
@@ -154,6 +166,7 @@ class LibraryGridTile extends StatelessWidget {
     this.onLongPress,
     this.selected,
     this.instanceName,
+    this.news,
     this.current = false,
     super.key,
   });
@@ -161,6 +174,8 @@ class LibraryGridTile extends StatelessWidget {
   final LibraryEntry entry;
   final ArtworkLoader artwork;
   final double width;
+
+  final SeriesNews? news;
 
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
@@ -202,7 +217,9 @@ class LibraryGridTile extends StatelessWidget {
       label: [
         item.title,
         if (item.year case final year?) _year(context, year),
-        item.state.label(AppLocalizations.of(context)),
+        _stateWord(context, item.state, news),
+        if (news case SeriesNews(hasNew: true, :final newCount))
+          NewMarker.spoken(UiLocalizations.of(context), newCount),
         instanceName,
       ],
       onTap: onTap,
@@ -215,6 +232,7 @@ class LibraryGridTile extends StatelessWidget {
           Expanded(
             child: _Marked(
               selected: selected,
+              news: news,
               poster: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: ArtworkPoster(
@@ -242,7 +260,11 @@ class LibraryGridTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyMedium,
                 ),
-                _StateLine(item.state, lines: _stateLines(context)),
+                _StateLine(
+                  item.state,
+                  lines: _stateLines(context),
+                  caughtUp: news?.caughtUp ?? false,
+                ),
                 if (instanceName case final name?)
                   Text(
                     name,
@@ -270,6 +292,7 @@ class LibraryListTile extends StatelessWidget {
     this.onLongPress,
     this.selected,
     this.instanceName,
+    this.news,
     this.current = false,
     super.key,
   });
@@ -278,6 +301,8 @@ class LibraryListTile extends StatelessWidget {
   final ArtworkLoader artwork;
 
   final LibrarySortField sortField;
+
+  final SeriesNews? news;
 
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
@@ -289,12 +314,13 @@ class LibraryListTile extends StatelessWidget {
 
   static const _posterWidth = 56.0;
 
-  static double height(BuildContext context) {
+  static double height(BuildContext context, {bool showsNews = false}) {
     final text = Theme.of(context).textTheme;
     final lines =
         2 * _line(context, text.bodyLarge!) +
         _line(context, text.bodySmall!) +
-        math.max(_line(context, text.bodySmall!), _iconSize(context));
+        math.max(_line(context, text.bodySmall!), _iconSize(context)) +
+        (showsNews ? _markerHeight(context) : 0);
     return math.max(lines, _posterWidth * 1.5) + 16;
   }
 
@@ -316,7 +342,9 @@ class LibraryListTile extends StatelessWidget {
       label: [
         item.title,
         ...details,
-        item.state.label(AppLocalizations.of(context)),
+        _stateWord(context, item.state, news),
+        if (news case SeriesNews(hasNew: true, :final newCount))
+          NewMarker.spoken(UiLocalizations.of(context), newCount),
       ],
       onTap: onTap,
       onLongPress: onLongPress,
@@ -368,7 +396,17 @@ class LibraryListTile extends StatelessWidget {
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
-                    _StateLine(item.state),
+                    _StateLine(item.state, caughtUp: news?.caughtUp ?? false),
+                    if (news case final news?)
+                      SizedBox(
+                        height: _markerHeight(context),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: news.hasNew
+                              ? NewMarker(count: news.newCount)
+                              : null,
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -379,6 +417,18 @@ class LibraryListTile extends StatelessWidget {
     );
   }
 }
+
+double _markerHeight(BuildContext context) =>
+    math.max(
+      _line(context, Theme.of(context).textTheme.bodyMedium!),
+      _iconSize(context),
+    ) +
+    8;
+
+String _stateWord(BuildContext context, ItemState state, SeriesNews? news) =>
+    news != null && news.caughtUp
+    ? UiLocalizations.of(context).caughtUp
+    : state.label(AppLocalizations.of(context));
 
 String _year(BuildContext context, int year) =>
     NumberFormat('0', Localizations.localeOf(context).toString()).format(year);

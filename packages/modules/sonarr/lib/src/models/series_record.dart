@@ -53,6 +53,8 @@ Series readSeries(JsonObject record, ItemRef ref, ItemState state) {
     },
     path: optionalText(record, 'path'),
     sizeOnDisk: optionalNumber(_statistics(record), 'sizeOnDisk')?.toInt() ?? 0,
+    episodeFileCount:
+        optionalNumber(_statistics(record), 'episodeFileCount')?.toInt() ?? 0,
     addedAt: DateTime.tryParse(optionalText(record, 'added') ?? '')?.toUtc(),
     network: optionalText(record, 'network'),
     runtime: switch (optionalPositive(record, 'runtime')) {

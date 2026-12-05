@@ -14,6 +14,7 @@ import '../module/instance_context.dart';
 import '../module/service_module.dart';
 import '../platform/local_network_permission.dart';
 import '../preferences/preferences_repository.dart';
+import '../seen/seen_repository.dart';
 import '../session/instance_session.dart';
 import 'active_instance.dart';
 import 'instance_connection.dart';
@@ -31,6 +32,7 @@ final class InstanceRegistry {
     required this._navigator,
     required this._log,
     required this._localNetwork,
+    this._seen,
     this._timeout = const Duration(seconds: 30),
   });
 
@@ -38,6 +40,7 @@ final class InstanceRegistry {
   final ProfileRepository _profiles;
   final PreferencesRepository _preferences;
   final CacheRepository _cache;
+  final SeenRepository? _seen;
   final ArtworkCache _artwork;
   final AppNavigator _navigator;
   final DiagnosticLog _log;
@@ -240,6 +243,7 @@ final class InstanceRegistry {
       artwork: _artwork.loaderFor(instance.id, lease),
       navigator: _navigator,
       cache: LeasedCache(_cache.scope(instance.id), lease),
+      seen: _seen?.scope(instance.id),
       logger: _log,
       session: _signsIn(instance, module) ? lease : null,
     ),

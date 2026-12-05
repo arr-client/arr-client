@@ -258,6 +258,10 @@ void main() {
           expect(item.status.name, r['status']);
           expect(item.qualityProfileId, r['qualityProfileId']);
           expect(item.seasons.length, (r['seasons']! as List<Object?>).length);
+          expect(
+            item.episodeFileCount,
+            (r['statistics']! as Map<String, Object?>)['episodeFileCount'],
+          );
           expect(item.state, isNot(ItemState.downloaded));
         }
         expect(
@@ -309,6 +313,25 @@ void main() {
         )).cast<Episode>();
 
         expect(episodes.singleWhere((e) => e.hasFile).file?.size, 2097152);
+      });
+
+      test('the file of an episode says when it was imported', () async {
+        final raw = server
+            .list('episodefile_5')
+            .singleWhere((file) => file['id'] != null);
+        final episodes = (await ok(
+          harness.library.children(seriesRef(_fileSeries)),
+        )).cast<Episode>();
+
+        expect(raw['dateAdded'], isA<String>());
+        expect(
+          episodes.singleWhere((e) => e.hasFile).file?.addedAt,
+          DateTime.parse(raw['dateAdded']! as String),
+        );
+        expect(
+          episodes.singleWhere((e) => e.hasFile).file!.addedAt!.isUtc,
+          isTrue,
+        );
       });
 
       test('the episode with a file shows the file and its series', () async {

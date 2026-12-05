@@ -88,6 +88,7 @@ void main() {
       expect(series.tagIds, {1});
       expect(series.path, raw['path']);
       expect(series.sizeOnDisk, 438999);
+      expect(series.episodeFileCount, 3);
       expect(series.addedAt, DateTime.utc(2026, 11, 26, 12, 51, 34));
       expect(series.parent, isNull);
       expect(series.parentTitle, isNull);

@@ -30,15 +30,19 @@ extension ItemStateLook on ItemState {
 }
 
 class ItemStateLine extends StatelessWidget {
-  const ItemStateLine(this.state, {super.key});
+  const ItemStateLine(this.state, {this.caughtUp = false, super.key});
 
   final ItemState state;
+
+  final bool caughtUp;
 
   @override
   Widget build(BuildContext context) => StateChip(
     tone: state.tone(context),
     icon: state.stateIcon,
-    text: state.stateLabel(UiLocalizations.of(context)),
+    text: caughtUp
+        ? UiLocalizations.of(context).caughtUp
+        : state.stateLabel(UiLocalizations.of(context)),
   );
 }
 

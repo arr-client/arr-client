@@ -9,6 +9,7 @@ final class SonarrSources {
     required this.artwork,
     required this.navigator,
     this.removals = const Stream.empty(),
+    this.seen,
   });
 
   final String instanceId;
@@ -24,6 +25,8 @@ final class SonarrSources {
   final AppNavigator navigator;
 
   final Stream<ItemRef> removals;
+
+  final SeenScope? seen;
 
   ItemRef series(int id) =>
       ItemRef(instanceId: instanceId, kind: MediaKind.series, remoteId: id);

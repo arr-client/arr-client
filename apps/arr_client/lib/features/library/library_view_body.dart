@@ -8,6 +8,7 @@ import 'package:ui/ui.dart';
 
 import '../../app/navigation/destination_panes.dart';
 import '../../app/navigation/locations.dart';
+import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import 'library_controller.dart';
 import 'library_entry.dart';
@@ -359,11 +360,27 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
 
     bool open(LibraryEntry entry) => panes?.shown == _paneId(entry);
 
+    final marks = widget.kind == MediaKind.series
+        ? ref.watch(seenMarksProvider).value
+        : null;
+    final now = DateTime.now().toUtc();
+    SeriesNews? newsOf(LibraryEntry entry) => switch ((marks, entry.item)) {
+      (final marks?, final Series series) => SeriesNews.of(
+        series,
+        marks[entry.instanceId]?[series.ref.remoteId],
+        now: now,
+      ),
+      _ => null,
+    };
+
     final view = state.view!;
     if (view.layout == LibraryLayout.list) {
       final field = LibrarySortField.of(view.sort.field);
       return SliverFixedExtentList.builder(
-        itemExtent: LibraryListTile.height(context),
+        itemExtent: LibraryListTile.height(
+          context,
+          showsNews: widget.kind == MediaKind.series,
+        ),
         itemCount: entries.length,
         itemBuilder: (context, index) {
           final entry = entries[index];
@@ -372,6 +389,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
             entry: entry,
             artwork: artwork[entry.instanceId]!,
             sortField: field,
+            news: newsOf(entry),
             instanceName: showsInstance ? names[entry.instanceId] : null,
             onTap: tap(entry),
             onLongPress: longPress(entry),
@@ -415,6 +433,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                 entry: entry,
                 artwork: artwork[entry.instanceId]!,
                 width: width,
+                news: newsOf(entry),
                 instanceName: showsInstance ? names[entry.instanceId] : null,
                 onTap: tap(entry),
                 onLongPress: longPress(entry),
