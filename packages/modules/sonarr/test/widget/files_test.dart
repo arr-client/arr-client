@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:core/core.dart';
@@ -10,6 +11,8 @@ import 'support.dart';
 
 class FilesServer extends FakeSonarr {
   Result<ServiceResponse, HttpError>? writeAnswer;
+
+  Completer<void>? holdFiles;
 
   final changes = <Object?>[];
 
@@ -34,6 +37,7 @@ class FilesServer extends FakeSonarr {
           requests.add(request);
           return FakeSonarr.body(jsonEncode(records('activity_language')));
       }
+      if (path == 'episodefile') await holdFiles?.future;
       return super.send(request);
     }
     requests.add(request);
@@ -529,6 +533,84 @@ void main() {
       expect(find.text('redacted-65'), findsNothing);
       expect(find.text('redacted-76'), findsOneWidget);
       expect(find.text('No file selected'), findsOneWidget);
+    });
+
+    testWidgets('locks every action from the confirmation on, so a second '
+        'confirmation cannot send the deletion twice', (tester) async {
+      await open(tester, _files);
+      await tick(tester, ['redacted-60']);
+      await tap(tester, 'Delete selected files');
+      final held = server.holdFiles = Completer<void>();
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Delete selected files'),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+
+      expect(server.writes, isEmpty);
+      for (final label in [
+        'Delete selected files',
+        'Change quality, language or release group',
+      ]) {
+        final button = tester.widget<ButtonStyleButton>(
+          find.ancestor(
+            of: find.text(label),
+            matching: find.bySubtype<ButtonStyleButton>(),
+          ),
+        );
+        expect(button.onPressed, isNull);
+      }
+      expect(
+        tester.widget<Checkbox>(checkboxOf('redacted-60')).onChanged,
+        isNull,
+      );
+
+      held.complete();
+      server.holdFiles = null;
+      await tester.pumpAndSettle();
+
+      expect(server.writes.length, 1);
+      expect(server.deletions.length, 1);
+    });
+
+    testWidgets('frees the actions again when the list cannot be read before '
+        'the deletion', (tester) async {
+      await open(tester, _files);
+      await tick(tester, ['redacted-60']);
+      await tap(tester, 'Delete selected files');
+      server.overrides['episodefile'] = FakeSonarr.body('', status: 500);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Delete selected files'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(server.writes, isEmpty);
+      expect(
+        find.textContaining('the file could no longer be confirmed'),
+        findsOneWidget,
+      );
+      server.overrides.clear();
+      await tap(tester, 'Retry');
+
+      final button = tester.widget<ButtonStyleButton>(
+        find.ancestor(
+          of: find.text('Delete selected files'),
+          matching: find.bySubtype<ButtonStyleButton>(),
+        ),
+      );
+      expect(button.onPressed, isNotNull);
+      expect(
+        tester.widget<Checkbox>(checkboxOf('redacted-60')).onChanged,
+        isNotNull,
+      );
     });
 
     testWidgets('deletes nothing when the server lists another file by now', (

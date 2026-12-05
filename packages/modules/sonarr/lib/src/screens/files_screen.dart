@@ -111,7 +111,7 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
   Future<void> _edit(List<SeriesFile> shown) async {
     final strings = SonarrLocalizations.of(context);
     final files = _chosen(shown);
-    if (files.isEmpty) return;
+    if (files.isEmpty || _busy) return;
     final change = await Navigator.of(context).push<FileChange>(
       MaterialPageRoute(
         fullscreenDialog: true,
@@ -142,7 +142,7 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
   Future<void> _delete(List<SeriesFile> shown) async {
     final strings = SonarrLocalizations.of(context);
     final files = _chosen(shown);
-    if (files.isEmpty) return;
+    if (files.isEmpty || _busy) return;
     final confirmed = await showConfirmDialog(
       context,
       title: strings.deleteFilesTitle(files.length),
@@ -150,24 +150,29 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
       consequence: strings.deleteFilesConsequence(files.length),
       confirmLabel: strings.deleteSelectedFiles,
     );
-    if (!confirmed || !mounted) return;
-    final fresh = await _sources.files.read(_series);
-    if (!mounted) return;
-    final listed = switch (fresh) {
-      Ok(:final value) => {for (final file in value) file.id: file.path},
-      Err() => const <int, String>{},
-    };
-    if (!files.every((file) => listed[file.id] == file.path)) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(strings.fileChanged)));
-      ref.invalidate(seriesFilesProvider(_key));
-      return;
+    if (!confirmed || !mounted || _busy) return;
+    setState(() => _busy = true);
+    try {
+      final fresh = await _sources.files.read(_series);
+      if (!mounted) return;
+      final listed = switch (fresh) {
+        Ok(:final value) => {for (final file in value) file.id: file.path},
+        Err() => const <int, String>{},
+      };
+      if (!files.every((file) => listed[file.id] == file.path)) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(strings.fileChanged)));
+        ref.invalidate(seriesFilesProvider(_key));
+        return;
+      }
+      await _run(
+        files,
+        action: () => _sources.files.delete(files),
+        accepted: strings.filesDeleted(files.length),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
-    await _run(
-      files,
-      action: () => _sources.files.delete(files),
-      accepted: strings.filesDeleted(files.length),
-    );
   }
 
   @override

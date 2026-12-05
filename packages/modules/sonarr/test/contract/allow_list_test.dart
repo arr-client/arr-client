@@ -209,6 +209,54 @@ void main() {
     }
   });
 
+  test(
+    'permits the five reads of the status screen and nothing around them',
+    () {
+      for (final path in [
+        'system/status',
+        'health',
+        'diskspace',
+        'rootfolder',
+        'command',
+      ]) {
+        expect(
+          allowList.permits(_send(HttpMethod.get, path)),
+          isTrue,
+          reason: path,
+        );
+        expect(
+          allowList.permits(
+            _send(
+              HttpMethod.get,
+              path,
+              query: {
+                'x': ['1'],
+              },
+            ),
+          ),
+          isFalse,
+          reason: '$path with a parameter',
+        );
+      }
+      for (final request in [
+        _send(HttpMethod.post, 'health'),
+        _send(HttpMethod.post, 'system/restart'),
+        _send(HttpMethod.post, 'system/shutdown'),
+        _send(HttpMethod.get, 'system/task'),
+        _send(HttpMethod.get, 'system/backup'),
+        _send(HttpMethod.delete, 'command/1'),
+        _send(HttpMethod.post, 'command', body: {'name': 'CheckHealth'}),
+        _send(HttpMethod.post, 'command', body: {'name': 'Restart'}),
+      ]) {
+        expect(
+          allowList.permits(request),
+          isFalse,
+          reason: '${request.method.name} ${request.path}',
+        );
+      }
+    },
+  );
+
   test('permits the history and blocklist filters, and only those', () {
     ServiceRequest history(Map<String, List<String>> query) =>
         _send(HttpMethod.get, 'history', query: query);
