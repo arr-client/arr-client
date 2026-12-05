@@ -1,4 +1,6 @@
-import 'package:core/core.dart';
+import 'queue_item.dart';
+import 'queue_severity.dart';
+import 'tracked_state.dart';
 
 /// What a series' or an episode's queue entries do to its state.
 ///

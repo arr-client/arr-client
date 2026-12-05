@@ -76,6 +76,19 @@ class _Navigator extends Fake implements AppNavigator {
   }
 }
 
+/// Tells the screen messages that the user has gone to another screen.
+class _Leaving extends NavigatorObserver {
+  final changes = ValueNotifier<int>(0);
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      changes.value++;
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      changes.value++;
+}
+
 class _NoArtwork implements ArtworkLoader {
   @override
   ImageProvider<Object>? image(MediaImage image) => null;
@@ -123,8 +136,10 @@ void main() {
   late _Radarr server;
   late Harness harness;
   late _Navigator navigator;
+  late _Leaving leaving;
 
   setUp(() {
+    leaving = _Leaving();
     server = _server();
     navigator = _Navigator();
   });
@@ -158,10 +173,16 @@ void main() {
             RadarrLocalizations.delegate,
             ...uiLocalizationsDelegates,
           ],
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(textScale)),
-            child: child!,
+          navigatorObservers: [leaving],
+          // As the app clears what a screen said when it is left.
+          builder: (context, child) => ScreenMessages(
+            changes: leaving.changes,
+            screen: () => leaving.changes.value,
+            child: MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child!,
+            ),
           ),
           // Above a first page, as in the app, so that it can be left.
           initialRoute: pushed ? '/movie' : '/',
@@ -630,6 +651,68 @@ void main() {
       findsNothing,
     );
     expect(server.count('GET movie/1'), reads);
+  });
+
+  // The user may leave while the server is still answering (#224). A 404 then
+  // is about the screen they left, so it is not said on the one they are on;
+  // any other failure still is.
+  group('an answer that arrives after the screen was left', () {
+    Future<void> leave(WidgetTester tester) async {
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      await tester.pumpAndSettle();
+    }
+
+    final actions = <(String, String, Future<void> Function(WidgetTester))>[
+      (
+        'the monitoring switch',
+        'PUT movie/1',
+        (tester) async => tester.tap(find.byType(SwitchListTile)),
+      ),
+      (
+        'the automatic search',
+        'POST command',
+        (tester) async => tester.tap(find.text('Search automatically')),
+      ),
+      (
+        'delete file',
+        'DELETE moviefile/${_file()['id']}',
+        (tester) async {
+          await tester.tap(find.text('Delete file'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.widgetWithText(FilledButton, 'Delete file'));
+        },
+      ),
+    ];
+
+    for (final (name, key, act) in actions) {
+      testWidgets('is not shown as gone, for $name', (tester) async {
+        await open(tester, pushed: true);
+        final answered = server.held[key] = Completer<void>();
+        server.routes[key] = failedAnswer(const NotFound(), status: 404);
+        await act(tester);
+        await step(tester);
+        await leave(tester);
+
+        answered.complete();
+        await tester.pumpAndSettle();
+
+        expect(find.byType(SnackBar), findsNothing);
+      });
+
+      testWidgets('is shown if it is a refusal, for $name', (tester) async {
+        await open(tester, pushed: true);
+        final answered = server.held[key] = Completer<void>();
+        server.routes[key] = failedAnswer(const Forbidden(), status: 403);
+        await act(tester);
+        await step(tester);
+        await leave(tester);
+
+        answered.complete();
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining('does not allow'), findsOneWidget);
+      });
+    }
   });
 
   group('deleting the file', () {

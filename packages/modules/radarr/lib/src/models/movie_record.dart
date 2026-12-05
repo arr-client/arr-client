@@ -4,12 +4,13 @@ import 'image_record.dart';
 import 'json_fields.dart';
 import 'media_file_record.dart';
 
-/// The state of the movie in [record]. Whether it is in the queue is not part
+/// The state of the movie in [record]. What the queue does to it is not part
 /// of the record.
-ItemState movieState(JsonObject record, {required bool downloading}) {
+ItemState movieState(JsonObject record, {required QueueEffect queue}) {
   final hasFile = record['hasFile'] == true;
   return ItemState.resolve(
-    downloading: downloading,
+    downloading: queue == QueueEffect.downloading,
+    needsAttention: queue == QueueEffect.needsAttention,
     allWantedPresent: hasFile,
     anyPresent: hasFile,
     monitored: record['monitored'] == true,

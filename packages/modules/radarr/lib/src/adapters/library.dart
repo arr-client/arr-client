@@ -46,7 +46,7 @@ final class RadarrLibraryAdapter
       case Err(:final error):
         return Err(error);
     }
-    final Set<int> queued;
+    final Map<int, QueueEffect> queued;
     switch (await queuedMovies(_api)) {
       case Ok(:final value):
         queued = value;
@@ -80,7 +80,7 @@ final class RadarrLibraryAdapter
         }
         return Err(error);
     }
-    final Set<int> queued;
+    final Map<int, QueueEffect> queued;
     switch (await queuedMovies(_api)) {
       case Ok(:final value):
         queued = value;
@@ -160,13 +160,16 @@ final class RadarrLibraryAdapter
   /// A record from the server, and what the cache keeps of it.
   (Movie, CacheEntry) _fetched(
     JsonObject record,
-    Set<int> queued,
+    Map<int, QueueEffect> queued,
     DateTime fetchedAt,
   ) {
     final movie = readMovie(
       record,
       instanceId: _context.instance.id,
-      state: movieState(record, downloading: queued.contains(record['id'])),
+      state: movieState(
+        record,
+        queue: queued[record['id']] ?? QueueEffect.none,
+      ),
     );
     return (
       movie,

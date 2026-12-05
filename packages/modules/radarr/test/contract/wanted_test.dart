@@ -138,6 +138,16 @@ void main() {
         expect(found.last.state, state);
       });
 
+      test('does not mark a blocked import as downloading', () async {
+        final harness = serving()
+          ..enqueue(ids.first, {'trackedDownloadState': 'importBlocked'});
+
+        final found = await items(harness);
+
+        expect(found.first.state, ItemState.needsAttention);
+        expect(found.last.state, state);
+      });
+
       test('follows what the server says about a release', () async {
         final harness = serving([
           {...movies().first, 'hasFile': false, 'isAvailable': false},

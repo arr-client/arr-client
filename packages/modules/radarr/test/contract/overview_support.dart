@@ -59,10 +59,12 @@ extension OverviewHarness on Harness {
       if (request.path == 'api/v3/$path') request,
   ];
 
-  /// Puts a download of the movie [id] in the queue.
-  void enqueue(int id) => server.queue = [
-    {...FakeRadarr.recordedQueue().first, 'movieId': id},
-  ];
+  /// Puts a download of the movie [id] in the queue, with [changes] made to
+  /// the recorded record.
+  void enqueue(int id, [Map<String, Object?> changes = const {}]) =>
+      server.queue = [
+        {...FakeRadarr.recordedQueue().first, 'movieId': id, ...changes},
+      ];
 }
 
 Map<String, Object?> object(String name) =>

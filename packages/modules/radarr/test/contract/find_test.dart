@@ -46,6 +46,32 @@ void main() {
     );
   });
 
+  // The add page holds this ref for an instance that has the movie, and asks
+  // again when the cache announces it gone (#227): a delete must announce that
+  // very ref.
+  test('is the ref a delete of that movie announces as gone', () async {
+    final harness = LookupHarness();
+    harness.radarr.held.add(bunnyTmdbId);
+    final held = (await succeed(harness.lookup.find(_candidate())))
+        .existingRefs
+        .single;
+    harness.radarr.answers['api/v3/movie/${held.remoteId}'] = jsonAnswer(null);
+    final gone = <ItemRef>[];
+    final subscription = harness.cache.removals.listen(gone.add);
+
+    await succeed(
+      harness.library.delete(
+        held,
+        deleteFiles: false,
+        addImportExclusion: false,
+      ),
+    );
+    await Future<void>.delayed(Duration.zero);
+    await subscription.cancel();
+
+    expect(gone, [held]);
+  });
+
   test('is not found if the lookup gives another movie only', () async {
     final harness = LookupHarness();
 

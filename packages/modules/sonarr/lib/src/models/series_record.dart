@@ -2,7 +2,6 @@ import 'package:core/core.dart';
 
 import 'json_fields.dart';
 import 'media_record.dart';
-import 'queue_effect.dart';
 
 /// The state of a series (data-model.md LibraryItem.state).
 ///
