@@ -11,6 +11,10 @@ Read the [constitution](.specify/memory/constitution.md). The two that decide mo
 - **Modules stay independent.** A service module never imports another module, and the core never
   imports a module.
 
+**No comments in code.** Names and tests carry the meaning; the reason for a change goes in the pull
+request description. CI rejects comments in source, except the directives that tools read (see the
+[coding standards](docs/standards/coding-standards.md#no-comments-in-code)).
+
 Code follows the [coding standards](docs/standards/coding-standards.md) and
 [patterns](docs/standards/patterns.md), and UI changes the [UI standard](docs/standards/ui.md).
 
@@ -47,6 +51,7 @@ dart run tool/check_dependencies.dart
 dart run tool/check_licenses.dart
 dart run tool/check_sqlite_source.dart
 python3 .github/scripts/check_repo.py
+python3 .github/scripts/check_comments.py
 dart test tool/test
 for dir in apps/* packages/* packages/modules/*; do
   if [ -d "$dir/test" ]; then (cd "$dir" && flutter test) || echo "FAILED: $dir"; fi
