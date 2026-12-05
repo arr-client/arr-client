@@ -159,6 +159,49 @@ void main() {
     await harness.stop(tester);
   });
 
+  for (final command in [
+    (LibraryCommand.searchMissing, 'Search all missing'),
+    (LibraryCommand.rssSync, 'RSS sync'),
+    (LibraryCommand.refreshAll, 'Update all'),
+  ]) {
+    testWidgets(
+      'nothing is sent when what runs cannot be read, ${command.$2}, '
+      'and a retry sends once',
+      (tester) async {
+        final harness = await CommandsHarness.start(tester);
+        await harness.pump(tester);
+        harness.commands.runningFailure = const Unreachable();
+
+        await _tap(tester, command.$2);
+        await tester.tap(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.byType(FilledButton),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(harness.commands.started, isEmpty);
+        expect(find.textContaining('Shows: '), findsOneWidget);
+        expect(find.text('Failed'), findsOneWidget);
+        expect(_enabled(tester, command.$2), isTrue);
+
+        harness.commands.runningFailure = null;
+        await _tap(tester, command.$2);
+        await tester.tap(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.byType(FilledButton),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(harness.commands.started, [command.$1]);
+        await harness.stop(tester);
+      },
+    );
+  }
+
   testWidgets('a queued command shows as queued and holds the button', (
     tester,
   ) async {

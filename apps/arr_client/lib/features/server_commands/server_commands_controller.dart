@@ -187,6 +187,16 @@ class ServerCommandsController extends Notifier<ServerCommandsState> {
       return const CommandAlreadyRunning();
     }
 
+    if (running case Err(:final error)) {
+      state = state.copyWith(
+        runs: {...state.runs, command: ServerCommandRun(failure: error)},
+        read: true,
+        readFailure: () => error,
+      );
+      _after();
+      return CommandNotStarted(error);
+    }
+
     final active = _active;
     final result = active == null
         ? const Err<Command, ServiceFailure>(Unreachable())
