@@ -12,6 +12,7 @@ import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../settings/instances/status.dart';
 import 'active_downloads_section.dart';
+import 'dashboard/sonarr_dashboard.dart';
 import 'downloaded_today_section.dart';
 import 'health_section.dart';
 import 'home_freshness.dart';
@@ -46,6 +47,10 @@ class ServicePage extends ConsumerWidget {
     final descriptor = active.module.descriptor;
     final offered = active.capabilities;
     final theme = Theme.of(context);
+    final dashboard = instance.serviceType == sonarrServiceType;
+    Future<void> refresh() => dashboard
+        ? refreshSonarrPage(context, ref, instanceId)
+        : refreshHome(ref);
 
     final shortcuts = <(IconData, String, VoidCallback)>[
       if (offered.contains(CapabilityKind.library))
@@ -60,13 +65,13 @@ class ServicePage extends ConsumerWidget {
           strings.moreCalendar,
           () => unawaited(context.push<void>(calendarLocation('agenda'))),
         ),
-      if (offered.contains(CapabilityKind.wanted))
+      if (offered.contains(CapabilityKind.wanted) && !dashboard)
         (
           Icons.search_off_outlined,
           strings.moreWanted,
           () => context.go(moreLocation(MoreEntry.wanted)),
         ),
-      if (offered.contains(CapabilityKind.queue))
+      if (offered.contains(CapabilityKind.queue) && !dashboard)
         (
           Icons.downloading_outlined,
           strings.tabQueue,
@@ -117,7 +122,7 @@ class ServicePage extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: strings.homeRefresh,
-            onPressed: () => unawaited(refreshHome(ref)),
+            onPressed: () => unawaited(refresh()),
           ),
         ],
       ),
@@ -128,7 +133,7 @@ class ServicePage extends ConsumerWidget {
             contentPadding: EdgeInsets.symmetric(horizontal: margin),
             child: HomeFreshness(
               child: RefreshIndicator(
-                onRefresh: () => refreshHome(ref),
+                onRefresh: refresh,
                 child: CustomScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
@@ -169,6 +174,7 @@ class ServicePage extends ConsumerWidget {
                               ),
                             ),
                           ),
+                          if (dashboard) ...sonarrDashboard(instanceId),
                           HealthSection(instanceId: instanceId),
                           SliverToBoxAdapter(
                             child: Column(
@@ -200,10 +206,12 @@ class ServicePage extends ConsumerWidget {
                               ],
                             ),
                           ),
-                          UpcomingSection(instanceId: instanceId),
-                          DownloadedTodaySection(instanceId: instanceId),
-                          RecentlyAddedSection(instanceId: instanceId),
-                          ActiveDownloadsSection(instanceId: instanceId),
+                          if (!dashboard) ...[
+                            UpcomingSection(instanceId: instanceId),
+                            DownloadedTodaySection(instanceId: instanceId),
+                            RecentlyAddedSection(instanceId: instanceId),
+                            ActiveDownloadsSection(instanceId: instanceId),
+                          ],
                         ],
                       ),
                     ),
