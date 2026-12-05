@@ -8,15 +8,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
+import 'library_details.dart';
 import 'library_entry.dart';
 import 'state_appearance.dart';
 
-double _line(BuildContext context, TextStyle style) =>
+double tileLine(BuildContext context, TextStyle style) =>
     (MediaQuery.textScalerOf(context).scale(style.fontSize ?? 14) *
             (style.height ?? 1.5))
         .ceilToDouble();
 
-double _iconSize(BuildContext context) =>
+double tileIconSize(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(14);
 
 int _factLines(BuildContext context) =>
@@ -25,11 +26,11 @@ int _factLines(BuildContext context) =>
 int _detailLines(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(14) > 14 * 1.3 ? 4 : 2;
 
-int _stateLines(BuildContext context) =>
+int tileStateLines(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(14) > 14 * 1.3 ? 2 : 1;
 
-class _Tile extends StatelessWidget {
-  const _Tile({
+class TileFrame extends StatelessWidget {
+  const TileFrame({
     required this.state,
     required this.label,
     required this.onTap,
@@ -37,6 +38,7 @@ class _Tile extends StatelessWidget {
     required this.selected,
     required this.current,
     required this.child,
+    super.key,
   });
 
   final ItemState state;
@@ -84,8 +86,13 @@ class _Tile extends StatelessWidget {
   }
 }
 
-class _Marked extends StatelessWidget {
-  const _Marked({required this.selected, required this.poster, this.news});
+class MarkedPoster extends StatelessWidget {
+  const MarkedPoster({
+    required this.selected,
+    required this.poster,
+    this.news,
+    super.key,
+  });
 
   final bool? selected;
   final Widget poster;
@@ -129,8 +136,13 @@ class _Marked extends StatelessWidget {
   }
 }
 
-class _StateLine extends StatelessWidget {
-  const _StateLine(this.state, {this.lines = 1, this.caughtUp = false});
+class TileStateLine extends StatelessWidget {
+  const TileStateLine(
+    this.state, {
+    this.lines = 1,
+    this.caughtUp = false,
+    super.key,
+  });
 
   final ItemState state;
   final int lines;
@@ -143,7 +155,7 @@ class _StateLine extends StatelessWidget {
       children: [
         Icon(
           state.icon,
-          size: _iconSize(context),
+          size: tileIconSize(context),
           color: state.tone(context).accent,
         ),
         const SizedBox(width: 4),
@@ -162,6 +174,28 @@ class _StateLine extends StatelessWidget {
   }
 }
 
+const _gridDefaults = LibraryDisplay(shown: {LibraryDetail.title});
+
+const _listDefaults = LibraryDisplay();
+
+const _gridCaptionDetails = [
+  LibraryDetail.monitored,
+  LibraryDetail.qualityProfile,
+  LibraryDetail.tags,
+];
+
+const _listCaptionDetails = [
+  LibraryDetail.monitored,
+  LibraryDetail.qualityProfile,
+  LibraryDetail.tags,
+];
+
+double _detailSlot(BuildContext context) => math.max(
+  tileStateLines(context) *
+      tileLine(context, Theme.of(context).textTheme.bodySmall!),
+  tileIconSize(context),
+);
+
 class LibraryGridTile extends StatelessWidget {
   const LibraryGridTile({
     required this.entry,
@@ -171,11 +205,14 @@ class LibraryGridTile extends StatelessWidget {
     this.factLabel,
     required this.onTap,
     this.onLongPress,
+    this.onSearch,
     this.selected,
     this.instanceName,
     this.news,
     this.showsFact = false,
     this.current = false,
+    this.display = _gridDefaults,
+    this.names = const LibraryNames(),
     super.key,
   });
 
@@ -193,17 +230,23 @@ class LibraryGridTile extends StatelessWidget {
 
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
+  final VoidCallback? onSearch;
 
   final bool? selected;
   final String? instanceName;
 
   final bool current;
 
+  final LibraryDisplay display;
+
+  final LibraryNames names;
+
   static double height(
     BuildContext context,
     double width, {
     required bool showsInstance,
     bool showsFact = false,
+    LibraryDisplay display = _gridDefaults,
   }) {
     return width * 1.5 +
         4 +
@@ -211,6 +254,7 @@ class LibraryGridTile extends StatelessWidget {
           context,
           showsInstance: showsInstance,
           showsFact: showsFact,
+          display: display,
         );
   }
 
@@ -218,32 +262,53 @@ class LibraryGridTile extends StatelessWidget {
     BuildContext context, {
     required bool showsInstance,
     required bool showsFact,
+    required LibraryDisplay display,
   }) {
     final text = Theme.of(context).textTheme;
-    return 2 * _line(context, text.bodyMedium!) +
+    final slots = _gridCaptionDetails.where(display.shows).length;
+    return (display.shows(LibraryDetail.title)
+            ? 2 * tileLine(context, text.bodyMedium!)
+            : 0) +
         math.max(
-          _stateLines(context) * _line(context, text.bodySmall!),
-          _iconSize(context),
+          tileStateLines(context) * tileLine(context, text.bodySmall!),
+          tileIconSize(context),
         ) +
         (showsFact
-            ? _factLines(context) * _line(context, text.bodySmall!)
+            ? _factLines(context) * tileLine(context, text.bodySmall!)
             : 0) +
-        (showsInstance ? _line(context, text.labelSmall!) : 0);
+        slots * _detailSlot(context) +
+        (display.shows(LibraryDetail.progress)
+            ? progressHeight(context, lines: tileStateLines(context))
+            : 0) +
+        (showsInstance ? tileLine(context, text.labelSmall!) : 0);
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final item = entry.item;
-    return _Tile(
+    final lines = detailLines(
+      context,
+      item,
+      display,
+      names,
+      among: _gridCaptionDetails,
+    );
+    final progress = display.shows(LibraryDetail.progress)
+        ? progressOf(item)
+        : null;
+    final searching = onSearch != null && selected == null;
+    final tile = TileFrame(
       state: item.state,
       label: [
         item.title,
-        if (item.year case final year?) _year(context, year),
-        _stateWord(context, item.state, news),
+        if (item.year case final year?) tileYear(context, year),
+        tileStateWord(context, item.state, news),
         if (news case SeriesNews(hasNew: true, :final newCount))
           NewMarker.spoken(UiLocalizations.of(context), newCount),
         factLabel ?? fact,
+        for (final line in lines) line.spoken,
+        if (progress != null) progressSpoken(context, progress),
         instanceName,
       ],
       onTap: onTap,
@@ -254,7 +319,7 @@ class LibraryGridTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            child: _Marked(
+            child: MarkedPoster(
               selected: selected,
               news: news,
               poster: ClipRRect(
@@ -275,19 +340,21 @@ class LibraryGridTile extends StatelessWidget {
               context,
               showsInstance: instanceName != null,
               showsFact: showsFact,
+              display: display,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  item.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium,
-                ),
-                _StateLine(
+                if (display.shows(LibraryDetail.title))
+                  Text(
+                    item.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                TileStateLine(
                   item.state,
-                  lines: _stateLines(context),
+                  lines: tileStateLines(context),
                   caughtUp: news?.caughtUp ?? false,
                 ),
                 if (fact case final fact?)
@@ -298,6 +365,35 @@ class LibraryGridTile extends StatelessWidget {
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
+                  ),
+                for (final detail in _gridCaptionDetails)
+                  if (display.shows(detail))
+                    SizedBox(
+                      height: _detailSlot(context),
+                      child: lines
+                          .where((line) => line.detail == detail)
+                          .map(
+                            (line) => DetailRow(
+                              icon: line.icon,
+                              text: line.text,
+                              lines: tileStateLines(context),
+                            ),
+                          )
+                          .firstOrNull,
+                    ),
+                if (display.shows(LibraryDetail.progress))
+                  SizedBox(
+                    height: progressHeight(
+                      context,
+                      lines: tileStateLines(context),
+                    ),
+                    child: progress == null
+                        ? null
+                        : ProgressDetail(
+                            state: item.state,
+                            fact: progress,
+                            lines: tileStateLines(context),
+                          ),
                   ),
                 if (instanceName case final name?)
                   Text(
@@ -314,6 +410,17 @@ class LibraryGridTile extends StatelessWidget {
         ],
       ),
     );
+    if (!searching) return tile;
+    return Stack(
+      children: [
+        tile,
+        PositionedDirectional(
+          end: 4,
+          top: width * 1.5 - 52,
+          child: SearchAction(title: item.title, onSearch: onSearch!),
+        ),
+      ],
+    );
   }
 }
 
@@ -325,10 +432,13 @@ class LibraryListTile extends StatelessWidget {
     this.factLabel,
     required this.onTap,
     this.onLongPress,
+    this.onSearch,
     this.selected,
     this.instanceName,
     this.news,
     this.current = false,
+    this.display = _listDefaults,
+    this.names = const LibraryNames(),
     super.key,
   });
 
@@ -343,11 +453,16 @@ class LibraryListTile extends StatelessWidget {
 
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
+  final VoidCallback? onSearch;
 
   final bool? selected;
   final String? instanceName;
 
   final bool current;
+
+  final LibraryDisplay display;
+
+  final LibraryNames names;
 
   static const _posterWidth = 56.0;
 
@@ -355,14 +470,19 @@ class LibraryListTile extends StatelessWidget {
     BuildContext context, {
     bool showsNews = false,
     bool showsFact = false,
+    LibraryDisplay display = _listDefaults,
   }) {
     final text = Theme.of(context).textTheme;
+    final showsDetails = _listCaptionDetails.any(display.shows);
     final lines =
-        2 * _line(context, text.bodyLarge!) +
-        (showsFact ? _detailLines(context) : 1) *
-            _line(context, text.bodySmall!) +
-        math.max(_line(context, text.bodySmall!), _iconSize(context)) +
-        (showsNews ? _markerHeight(context) : 0);
+        2 * tileLine(context, text.bodyLarge!) +
+        (showsFact || showsDetails ? _detailLines(context) : 1) *
+            tileLine(context, text.bodySmall!) +
+        math.max(tileLine(context, text.bodySmall!), tileIconSize(context)) +
+        (display.shows(LibraryDetail.progress)
+            ? progressHeight(context, lines: tileStateLines(context))
+            : 0) +
+        (showsNews ? tileMarkerHeight(context) : 0);
     return math.max(lines, _posterWidth * 1.5) + 16;
   }
 
@@ -370,21 +490,36 @@ class LibraryListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final item = entry.item;
+    final lines = detailLines(
+      context,
+      item,
+      display,
+      names,
+      among: _listCaptionDetails,
+    );
+    final progress = display.shows(LibraryDetail.progress)
+        ? progressOf(item)
+        : null;
+    final searching = onSearch != null && selected == null;
     final details = [
-      if (item.year case final year?) _year(context, year),
+      if (item.year case final year?) tileYear(context, year),
       ?fact,
+      for (final line in lines) line.text,
       ?instanceName,
     ];
-    return _Tile(
+    final spokenDetails = [for (final line in lines) line.spoken];
+    final tile = TileFrame(
       state: item.state,
       label: [
         item.title,
-        if (item.year case final year?) _year(context, year),
+        if (item.year case final year?) tileYear(context, year),
         ?factLabel ?? fact,
+        ...spokenDetails,
         ?instanceName,
-        _stateWord(context, item.state, news),
+        tileStateWord(context, item.state, news),
         if (news case SeriesNews(hasNew: true, :final newCount))
           NewMarker.spoken(UiLocalizations.of(context), newCount),
+        if (progress != null) progressSpoken(context, progress),
       ],
       onTap: onTap,
       onLongPress: onLongPress,
@@ -392,16 +527,18 @@ class LibraryListTile extends StatelessWidget {
       current: current,
       child: LayoutBuilder(
         builder: (context, constraints) => Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: screenMargin(constraints.maxWidth),
-            vertical: 8,
+          padding: EdgeInsetsDirectional.only(
+            start: screenMargin(constraints.maxWidth),
+            end: screenMargin(constraints.maxWidth) + (searching ? 48 : 0),
+            top: 8,
+            bottom: 8,
           ),
           child: Row(
             children: [
               SizedBox(
                 width: _posterWidth,
                 height: _posterWidth * 1.5,
-                child: _Marked(
+                child: MarkedPoster(
                   selected: selected,
                   poster: ClipRRect(
                     borderRadius: BorderRadius.circular(4),
@@ -430,16 +567,30 @@ class LibraryListTile extends StatelessWidget {
                     if (details.isNotEmpty)
                       Text(
                         details.join(' · '),
-                        maxLines: fact != null ? _detailLines(context) : 1,
+                        maxLines: fact != null || lines.isNotEmpty
+                            ? _detailLines(context)
+                            : 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
-                    _StateLine(item.state, caughtUp: news?.caughtUp ?? false),
+                    TileStateLine(
+                      item.state,
+                      caughtUp: news?.caughtUp ?? false,
+                    ),
+                    if (progress != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: ProgressDetail(
+                          state: item.state,
+                          fact: progress,
+                          lines: tileStateLines(context),
+                        ),
+                      ),
                     if (news case final news?)
                       SizedBox(
-                        height: _markerHeight(context),
+                        height: tileMarkerHeight(context),
                         child: Align(
                           alignment: AlignmentDirectional.centerStart,
                           child: news.hasNew
@@ -455,20 +606,34 @@ class LibraryListTile extends StatelessWidget {
         ),
       ),
     );
+    if (!searching) return tile;
+    return Stack(
+      children: [
+        tile,
+        PositionedDirectional(
+          end: 4,
+          top: 0,
+          bottom: 0,
+          child: Center(
+            child: SearchAction(title: item.title, onSearch: onSearch!),
+          ),
+        ),
+      ],
+    );
   }
 }
 
-double _markerHeight(BuildContext context) =>
+double tileMarkerHeight(BuildContext context) =>
     math.max(
-      _line(context, Theme.of(context).textTheme.bodyMedium!),
-      _iconSize(context),
+      tileLine(context, Theme.of(context).textTheme.bodyMedium!),
+      tileIconSize(context),
     ) +
     8;
 
-String _stateWord(BuildContext context, ItemState state, SeriesNews? news) =>
+String tileStateWord(BuildContext context, ItemState state, SeriesNews? news) =>
     news != null && news.caughtUp
     ? UiLocalizations.of(context).caughtUp
     : state.label(AppLocalizations.of(context));
 
-String _year(BuildContext context, int year) =>
+String tileYear(BuildContext context, int year) =>
     NumberFormat('0', Localizations.localeOf(context).toString()).format(year);
