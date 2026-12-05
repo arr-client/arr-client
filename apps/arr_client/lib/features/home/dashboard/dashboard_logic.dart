@@ -1,0 +1,131 @@
+library;
+
+import 'package:core/core.dart';
+
+import '../../calendar/today.dart';
+
+const newForYouDays = 7;
+
+const dashboardCardLimit = 10;
+
+bool isOnAir(CalendarEvent event, DateTime now) =>
+    event.status(now) == CalendarStatus.onAir;
+
+typedef AirSlot = ({CalendarEvent event, bool onAir});
+
+List<AirSlot> nowAndNext(
+  Iterable<CalendarEvent> events,
+  DateTime now, {
+  int limit = dashboardCardLimit,
+}) {
+  final slots = [
+    for (final event in events)
+      if (isOnAir(event, now))
+        (event: event, onAir: true)
+      else if (event.date.isAfter(now))
+        (event: event, onAir: false),
+  ];
+  final indexed = slots.indexed.toList()
+    ..sort((a, b) {
+      final byDate = a.$2.event.date.compareTo(b.$2.event.date);
+      return byDate != 0 ? byDate : a.$1.compareTo(b.$1);
+    });
+  return [for (final (_, slot) in indexed.take(limit)) slot];
+}
+
+List<ImportedItem> newForYou(
+  Iterable<ImportedItem> imports,
+  DateTime now, {
+  int days = newForYouDays,
+  int limit = dashboardCardLimit,
+}) {
+  final since = now.subtract(Duration(days: days));
+  final recent = [
+    for (final item in imports)
+      if (!item.importedAt.isBefore(since)) item,
+  ];
+  final indexed = recent.indexed.toList()
+    ..sort((a, b) {
+      final byTime = b.$2.importedAt.compareTo(a.$2.importedAt);
+      return byTime != 0 ? byTime : a.$1.compareTo(b.$1);
+    });
+  return [for (final (_, item) in indexed.take(limit)) item];
+}
+
+CalendarStatus _statusOf(CalendarEvent event, DateTime now) =>
+    event.status(now) ??
+    switch (event.state) {
+      ItemState.downloaded => CalendarStatus.downloaded,
+      ItemState.missing || ItemState.needsAttention => CalendarStatus.missing,
+      ItemState.downloading => CalendarStatus.downloading,
+      ItemState.unmonitored => CalendarStatus.unmonitored,
+      ItemState.partial || ItemState.unreleased => CalendarStatus.unaired,
+    };
+
+final class WeekDay {
+  const WeekDay({
+    required this.day,
+    required this.aired,
+    required this.downloaded,
+  });
+
+  final DateTime day;
+  final int aired;
+  final int downloaded;
+}
+
+final class WeekStats {
+  const WeekStats._({
+    required this.days,
+    required this.aired,
+    required this.downloaded,
+    required this.missing,
+  });
+
+  factory WeekStats.of(
+    Iterable<CalendarEvent> events,
+    DateTime now,
+    DateTime from,
+  ) {
+    final aired = List.filled(7, 0);
+    final downloaded = List.filled(7, 0);
+    var missing = 0;
+    final days = [for (var i = 0; i < 7; i++) addDays(from, i)];
+    for (final event in events) {
+      if (event.date.isAfter(now)) continue;
+      final index = days.indexOf(dayOf(event.date));
+      if (index < 0) continue;
+      aired[index]++;
+      switch (_statusOf(event, now)) {
+        case CalendarStatus.downloaded:
+          downloaded[index]++;
+        case CalendarStatus.missing:
+          missing++;
+        case CalendarStatus.downloading ||
+            CalendarStatus.unmonitored ||
+            CalendarStatus.onAir ||
+            CalendarStatus.unaired:
+      }
+    }
+    return WeekStats._(
+      days: [
+        for (var i = 0; i < 7; i++)
+          WeekDay(day: days[i], aired: aired[i], downloaded: downloaded[i]),
+      ],
+      aired: aired.fold(0, (sum, count) => sum + count),
+      downloaded: downloaded.fold(0, (sum, count) => sum + count),
+      missing: missing,
+    );
+  }
+
+  final List<WeekDay> days;
+  final int aired;
+  final int downloaded;
+  final int missing;
+
+  int get percentDownloaded =>
+      aired == 0 ? 0 : (downloaded * 100 / aired).round();
+
+  int get busiestDay =>
+      days.fold(0, (most, day) => day.aired > most ? day.aired : most);
+}

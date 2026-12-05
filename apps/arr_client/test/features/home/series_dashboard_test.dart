@@ -1,0 +1,351 @@
+library;
+
+import 'package:core/core.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ui/testing/accessibility.dart';
+
+import '../activity/queue/support.dart' show entry;
+import 'service_tiles_test.dart' show location, noon, tile;
+import 'support.dart';
+
+const _offers = {
+  CapabilityKind.calendar,
+  CapabilityKind.health,
+  CapabilityKind.queue,
+  CapabilityKind.wanted,
+};
+
+Future<HomeHarness> _open(
+  WidgetTester tester, {
+  Size size = const Size(400, 3000),
+  double textScale = 1,
+  void Function(HomeHarness home)? seed,
+}) async {
+  final home = await HomeHarness.start(
+    tester,
+    now: noon,
+    names: const ['Shows'],
+    size: size,
+    category: ModuleCategory.series,
+    offers: _offers,
+  );
+  seed?.call(home);
+  await home.pump(tester, overview: false, textScale: textScale);
+  await tester.tap(tile('Shows').first);
+  await tester.pumpAndSettle();
+  return home;
+}
+
+void main() {
+  testWidgets('shows what is on air now and what airs next', (tester) async {
+    final home = await _open(
+      tester,
+      seed: (home) => home
+        ..airing(
+          'Shows',
+          'Slow Horses - S06E02',
+          DateTime(2026, 11, 26, 11, 45),
+        )
+        ..airing(
+          'Shows',
+          'Andor - S02E03',
+          DateTime(2026, 11, 26, 21),
+          id: 2,
+          state: ItemState.unreleased,
+        )
+        ..airing(
+          'Shows',
+          'Severance - S03E01',
+          DateTime(2026, 11, 27, 20),
+          id: 3,
+          state: ItemState.unreleased,
+        )
+        ..airing(
+          'Shows',
+          'Already Over - S01E01',
+          DateTime(2026, 11, 26, 9),
+          id: 4,
+        ),
+    );
+
+    expect(location(tester), '/service/${home.ids['Shows']}');
+    expect(find.text('Now and next'), findsOneWidget);
+    expect(find.text('On air now'), findsOneWidget);
+    expect(find.textContaining('Since 11:45'), findsOneWidget);
+    expect(find.text('Slow Horses - S06E02'), findsOneWidget);
+    expect(find.textContaining('Next '), findsNWidgets(2));
+    expect(find.text('Andor - S02E03'), findsOneWidget);
+    expect(find.text('Severance - S03E01'), findsOneWidget);
+    expect(find.text('Already Over - S01E01'), findsNothing);
+    await home.stop(tester);
+  });
+
+  testWidgets('ends the on air state at the end of the runtime', (
+    tester,
+  ) async {
+    final home = await _open(
+      tester,
+      seed: (home) => home.airing(
+        'Shows',
+        'Slow Horses - S06E02',
+        DateTime(2026, 11, 26, 11, 30),
+      ),
+    );
+
+    expect(find.text('On air now'), findsNothing);
+    expect(find.text('Slow Horses - S06E02'), findsNothing);
+    await home.stop(tester);
+  });
+
+  testWidgets('reads each cell as one sentence with its state word', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final home = await _open(
+      tester,
+      seed: (home) => home.airing(
+        'Shows',
+        'Slow Horses - S06E02',
+        DateTime(2026, 11, 26, 11, 45),
+      ),
+    );
+
+    expect(
+      find.bySemanticsLabel(
+        RegExp(r'^Slow Horses - S06E02, Since 11:45.*, On air now$'),
+      ),
+      findsOneWidget,
+    );
+    semantics.dispose();
+    await home.stop(tester);
+  });
+
+  testWidgets('shows what downloads now, with its progress', (tester) async {
+    final home = await _open(
+      tester,
+      seed: (home) => home.server('Shows').queue.items = [
+        entry(1, 'Slow.Horses.S06E02.1080p'),
+      ],
+    );
+
+    expect(find.text('Downloading now'), findsOneWidget);
+    expect(find.text('Slow.Horses.S06E02.1080p'), findsOneWidget);
+    expect(find.textContaining('50%'), findsWidgets);
+    expect([
+      for (final bar in tester.widgetList<LinearProgressIndicator>(
+        find.byType(LinearProgressIndicator),
+      ))
+        bar.value,
+    ], contains(0.5));
+    await home.stop(tester);
+  });
+
+  testWidgets('shows the episodes that arrived in the last days', (
+    tester,
+  ) async {
+    final home = await _open(
+      tester,
+      seed: (home) => home
+        ..imported('Shows', 'Andor - S02E03', DateTime(2026, 11, 26, 8))
+        ..imported(
+          'Shows',
+          'Long Ago - S01E01',
+          DateTime(2026, 11, 10, 8),
+          id: 2,
+        ),
+    );
+
+    expect(find.text('New for you'), findsOneWidget);
+    expect(find.text('Andor - S02E03'), findsOneWidget);
+    expect(find.text('Long Ago - S01E01'), findsNothing);
+    expect(find.text('Downloaded'), findsWidgets);
+    await home.stop(tester);
+  });
+
+  testWidgets('says that nothing is new, and nothing airs', (tester) async {
+    final home = await _open(tester);
+
+    expect(find.text('Nothing new in the last 7 days.'), findsOneWidget);
+    expect(find.text('Nothing coming up in the next 30 days.'), findsOneWidget);
+    expect(find.text('Nothing is in the queue.'), findsOneWidget);
+    await home.stop(tester);
+  });
+
+  testWidgets('counts the week with a word beside each number', (tester) async {
+    final home = await _open(
+      tester,
+      seed: (home) => home
+        ..airing(
+          'Shows',
+          'A',
+          DateTime(2026, 11, 23, 20),
+          state: ItemState.downloaded,
+        )
+        ..airing(
+          'Shows',
+          'B',
+          DateTime(2026, 11, 24, 20),
+          id: 2,
+          state: ItemState.downloaded,
+        )
+        ..airing('Shows', 'C', DateTime(2026, 11, 25, 20), id: 3)
+        ..airing(
+          'Shows',
+          'D',
+          DateTime(2026, 11, 26, 21),
+          id: 4,
+          state: ItemState.unreleased,
+        ),
+    );
+
+    expect(find.text('This week'), findsOneWidget);
+    expect(
+      find.text('Downloaded 2 of 3 aired this week, 67%.'),
+      findsOneWidget,
+    );
+    for (final (word, count) in [
+      ('Aired', '3'),
+      ('Downloaded', '2'),
+      ('Missing', '1'),
+    ]) {
+      final stat = find.ancestor(
+        of: find.text(word),
+        matching: find.byType(MergeSemantics),
+      );
+      expect(
+        find.descendant(of: stat.first, matching: find.text(count)),
+        findsOneWidget,
+        reason: word,
+      );
+    }
+    await home.stop(tester);
+  });
+
+  testWidgets('says when nothing has aired this week', (tester) async {
+    final home = await _open(tester);
+
+    expect(find.text('Nothing has aired this week yet.'), findsOneWidget);
+    await home.stop(tester);
+  });
+
+  testWidgets('leads to the missing episodes and the queue', (tester) async {
+    final home = await _open(
+      tester,
+      seed: (home) => home.server('Shows').queue.items = [entry(1, 'One')],
+    );
+
+    expect(find.text('Downloading (1)'), findsOneWidget);
+    await tester.tap(find.text('Missing episodes'));
+    await tester.pumpAndSettle();
+
+    expect(location(tester), '/more/wanted');
+    await home.stop(tester);
+  });
+
+  testWidgets('keeps the other shortcuts, and not the ones it replaces', (
+    tester,
+  ) async {
+    final home = await _open(tester);
+
+    expect(find.text('Wanted'), findsNothing);
+    expect(find.text('Queue'), findsNothing);
+    expect(find.text('Coming up'), findsNothing);
+    expect(find.text('Active downloads'), findsNothing);
+    expect(find.text('Open'), findsOneWidget);
+    await home.stop(tester);
+  });
+
+  testWidgets('a block that fails does not stop the others', (tester) async {
+    final home = await _open(
+      tester,
+      seed: (home) {
+        home.server('Shows').queue.items = [entry(1, 'Still Downloading')];
+        home.server('Shows').failure = const ServerError(statusCode: 500);
+      },
+    );
+
+    expect(find.text('Retry'), findsNWidgets(4));
+    expect(find.text('Still Downloading'), findsOneWidget);
+    expect(find.text('This week'), findsOneWidget);
+    await home.stop(tester);
+  });
+
+  testWidgets('retries a block alone', (tester) async {
+    final home = await _open(
+      tester,
+      seed: (home) =>
+          home.server('Shows').failure = const ServerError(statusCode: 500),
+    );
+    final reads = home.server('Shows').eventReads;
+    home.server('Shows').failure = null;
+    home.airing('Shows', 'Slow Horses - S06E02', DateTime(2026, 11, 26, 21));
+
+    await tester.tap(find.text('Retry').first);
+    await tester.pumpAndSettle();
+
+    expect(home.server('Shows').eventReads, reads + 1);
+    expect(find.text('Slow Horses - S06E02'), findsOneWidget);
+    expect(find.text('Retry'), findsNWidgets(3));
+    await home.stop(tester);
+  });
+
+  testWidgets('reads each of the calendar ranges once on opening', (
+    tester,
+  ) async {
+    final home = await _open(tester);
+
+    expect(home.server('Shows').eventReads, lessThanOrEqualTo(3));
+    await home.stop(tester);
+  });
+
+  for (final (name, dark) in [('light', false), ('dark', true)]) {
+    testWidgets('is accessible at 320dp and 200% text, $name', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      tester.platformDispatcher.platformBrightnessTestValue = dark
+          ? Brightness.dark
+          : Brightness.light;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      final semantics = tester.ensureSemantics();
+      final home = await _open(
+        tester,
+        size: const Size(320, 568),
+        textScale: 2,
+        seed: (home) {
+          home
+            ..airing(
+              'Shows',
+              'A very long title of a show - S06E02 - A long episode name',
+              DateTime(2026, 11, 26, 11, 45),
+            )
+            ..airing(
+              'Shows',
+              'Andor - S02E03',
+              DateTime(2026, 11, 26, 21),
+              id: 2,
+              state: ItemState.unreleased,
+            )
+            ..airing('Shows', 'Missing One', DateTime(2026, 11, 25, 20), id: 3)
+            ..imported('Shows', 'Arrived - S01E01', DateTime(2026, 11, 26, 8));
+          home.server('Shows').queue.items = [
+            entry(1, 'Slow.Horses.S06E02.1080p.WEB-DL'),
+          ];
+        },
+      );
+
+      expect(tester.takeException(), isNull);
+      await expectAccessibleThroughout(
+        tester,
+        scrollable: find
+            .descendant(
+              of: find.byType(CustomScrollView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      semantics.dispose();
+      await home.stop(tester);
+    });
+  }
+}

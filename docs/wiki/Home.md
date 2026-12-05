@@ -19,6 +19,7 @@ did not choose included, and may delete the download folder past the recycle bin
 ## Guides
 
 - [Getting started](Getting-started): add a service, profiles, HTTP and HTTPS, certificates
+- [The Sonarr page](The-Sonarr-page): on air now and next, downloading, new, the week
 - [Finding and adding titles](Finding-and-adding-titles)
 - [The calendar](Calendar)
 - [The queue and downloads](Queue-and-downloads), including manual import
