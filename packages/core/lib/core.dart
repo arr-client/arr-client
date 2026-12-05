@@ -203,6 +203,7 @@ export 'src/platform/network_transport.dart';
 export 'src/preferences/app_lock.dart';
 export 'src/preferences/app_theme_mode.dart';
 export 'src/preferences/instance_option_id.dart';
+export 'src/preferences/library_display.dart';
 export 'src/preferences/library_filters.dart';
 export 'src/preferences/library_layout.dart';
 export 'src/preferences/library_sort.dart';
