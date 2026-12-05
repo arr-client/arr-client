@@ -33,6 +33,7 @@ final class ProwlarrModule implements ServiceModule {
   ModuleDescriptor get descriptor => const ModuleDescriptor(
     displayName: _product,
     icon: IconData(0xf45f, fontFamily: 'MaterialIcons'),
+    accent: Color(0xFFD9632B),
     category: ModuleCategory.indexers,
     authKinds: [AuthKind.apiKey],
     apiKeyHeader: ApiKeyHeader('X-Api-Key'),

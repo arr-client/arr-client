@@ -45,7 +45,7 @@ void main() {
     final server = await app.serve(seerr.call);
 
     await app.addSeerr(server, as: member);
-    await app.goTo(strings.navHome);
+    await app.goToOverview();
     await app.waitFor(find.text(strings.homeOwnRequests));
     await app.waitFor(homeRequest(lantern.name));
     expect(find.text(strings.homePendingRequests), findsNothing);
@@ -120,12 +120,12 @@ void main() {
     await app.waitUntilGone(requestRow(unwanted));
     await app.back();
 
-    await app.goTo(strings.navHome);
+    await app.goToOverview();
     await app.waitUntilGone(homeRequest(lantern.name));
     await app.waitFor(homeRequest(comet.name, strings.homeRequestPending));
 
     await app.useAdmin(server);
-    await app.goTo(strings.navHome);
+    await app.goToOverview();
     await app.waitFor(find.text(strings.homePendingRequests));
     for (final title in [comet, valley]) {
       await app.waitFor(
@@ -190,7 +190,7 @@ void main() {
     await app.waitUntilGone(requestRow(valleyRequest));
     await app.back();
 
-    await app.goTo(strings.navHome);
+    await app.goToOverview();
     await app.waitFor(find.text(strings.homeNothingPending));
 
     await app.switchProfile('Default');

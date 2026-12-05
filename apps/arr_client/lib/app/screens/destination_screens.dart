@@ -12,7 +12,7 @@ import '../../features/activity/history/blocklist_screen.dart';
 import '../../features/activity/history/history_tab.dart';
 import '../../features/activity/queue/queue_tab.dart';
 import '../../features/calendar/calendar_screen.dart';
-import '../../features/home/home_overview.dart';
+import '../../features/home/home_body.dart';
 import '../../features/home/profile_switcher.dart';
 import '../../features/home/refresh_home.dart';
 import '../../features/home/unreachable_offer.dart';
@@ -54,7 +54,7 @@ class HomeScreen extends ConsumerWidget {
       ),
       body: switch (saved) {
         AsyncData(value: final active?) when active.instances.isNotEmpty =>
-          UnreachableOffer(child: HomeOverview(instances: active.instances)),
+          UnreachableOffer(child: HomeBody(instances: active.instances)),
         AsyncData() => StateMessage(
           icon: Icons.dns_outlined,
           message: strings.noServicesYet,

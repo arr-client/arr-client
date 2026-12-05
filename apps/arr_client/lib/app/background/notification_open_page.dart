@@ -67,7 +67,7 @@ class _NotificationOpenPageState extends State<NotificationOpenPage> {
     context.go(
       tab != null && tabs.contains(tab)
           ? activityLocation(tab.name)
-          : destinationLocation(AppDestination.home),
+          : serviceLocation(instance.instance.id),
     );
   }
 

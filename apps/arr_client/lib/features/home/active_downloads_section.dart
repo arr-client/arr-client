@@ -17,14 +17,19 @@ import '../activity/queue/queue_watch.dart';
 import 'home_section.dart';
 
 class ActiveDownloadsSection extends StatelessWidget {
-  const ActiveDownloadsSection({super.key});
+  const ActiveDownloadsSection({this.instanceId, super.key});
+
+  final String? instanceId;
 
   @override
-  Widget build(BuildContext context) => const QueueWatch(child: _Downloads());
+  Widget build(BuildContext context) =>
+      QueueWatch(child: _Downloads(instanceId));
 }
 
 class _Downloads extends ConsumerWidget {
-  const _Downloads();
+  const _Downloads(this.instanceId);
+
+  final String? instanceId;
 
   static int _rank(QueueItem item) => switch (item.severity) {
     QueueSeverity.error => 0,
@@ -46,7 +51,11 @@ class _Downloads extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
-    final queues = ref.watch(queueProvider).queues;
+    final queues = [
+      for (final queue in ref.watch(queueProvider).queues)
+        if (instanceId == null || queue.instance.instance.id == instanceId)
+          queue,
+    ];
     if (queues.isEmpty) return const SliverToBoxAdapter();
     final all = [
       for (final queue in queues)

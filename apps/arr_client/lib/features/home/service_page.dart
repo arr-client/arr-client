@@ -1,0 +1,219 @@
+import 'dart:async';
+
+import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
+
+import '../../app/navigation/destinations.dart';
+import '../../app/navigation/locations.dart';
+import '../../app/providers.dart';
+import '../../src/l10n/generated/app_localizations.dart';
+import '../settings/instances/status.dart';
+import 'active_downloads_section.dart';
+import 'downloaded_today_section.dart';
+import 'health_section.dart';
+import 'home_freshness.dart';
+import 'recently_added_section.dart';
+import 'refresh_home.dart';
+import 'service_mark.dart';
+import 'upcoming_section.dart';
+
+class ServicePage extends ConsumerWidget {
+  const ServicePage({required this.instanceId, super.key});
+
+  final String instanceId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = AppLocalizations.of(context);
+    final active = ref.watch(
+      scopeProvider.select((scope) => scope?.instance(instanceId)),
+    );
+    if (active == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(strings.navHome)),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(strings.servicePageGone, textAlign: TextAlign.center),
+          ),
+        ),
+      );
+    }
+    final instance = active.instance;
+    final descriptor = active.module.descriptor;
+    final offered = active.capabilities;
+    final theme = Theme.of(context);
+
+    final shortcuts = <(IconData, String, VoidCallback)>[
+      if (offered.contains(CapabilityKind.library))
+        (
+          Icons.video_library_outlined,
+          strings.navLibrary,
+          () => context.go(destinationLocation(AppDestination.library)),
+        ),
+      if (offered.contains(CapabilityKind.calendar))
+        (
+          Icons.calendar_month_outlined,
+          strings.moreCalendar,
+          () => unawaited(context.push<void>(calendarLocation('agenda'))),
+        ),
+      if (offered.contains(CapabilityKind.wanted))
+        (
+          Icons.search_off_outlined,
+          strings.moreWanted,
+          () => context.go(moreLocation(MoreEntry.wanted)),
+        ),
+      if (offered.contains(CapabilityKind.queue))
+        (
+          Icons.downloading_outlined,
+          strings.tabQueue,
+          () => context.go(activityLocation(ActivityTab.queue.name)),
+        ),
+      if (offered.contains(CapabilityKind.history))
+        (
+          Icons.history,
+          strings.tabHistory,
+          () => context.go(activityLocation(ActivityTab.history.name)),
+        ),
+      if (offered.contains(CapabilityKind.lookup) ||
+          offered.contains(CapabilityKind.discovery))
+        (
+          Icons.add_circle_outline,
+          strings.servicePageSearchAdd,
+          () => unawaited(context.push<void>(searchLocation)),
+        ),
+      if (offered.contains(CapabilityKind.discovery))
+        (
+          Icons.explore_outlined,
+          strings.navDiscover,
+          () => context.go(destinationLocation(AppDestination.discover)),
+        ),
+      if (offered.contains(CapabilityKind.subtitle))
+        (
+          Icons.subtitles_outlined,
+          strings.moreSubtitles,
+          () => context.go(moreLocation(MoreEntry.subtitles)),
+        ),
+      if (offered.contains(CapabilityKind.indexerSearch))
+        (
+          Icons.travel_explore,
+          strings.moreIndexerSearch,
+          () => context.go(moreLocation(MoreEntry.indexerSearch)),
+        ),
+      (
+        Icons.settings_outlined,
+        strings.servicePageEdit,
+        () => unawaited(context.push<void>(editInstanceLocation(instanceId))),
+      ),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(instance.name),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: strings.homeRefresh,
+            onPressed: () => unawaited(refreshHome(ref)),
+          ),
+        ],
+      ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final margin = screenMargin(constraints.maxWidth);
+          return ListTileTheme.merge(
+            contentPadding: EdgeInsets.symmetric(horizontal: margin),
+            child: HomeFreshness(
+              child: RefreshIndicator(
+                onRefresh: () => refreshHome(ref),
+                child: CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    SliverSafeArea(
+                      top: false,
+                      sliver: SliverMainAxisGroup(
+                        slivers: [
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                margin,
+                                16,
+                                margin,
+                                8,
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  ServiceMark(descriptor: descriptor),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          descriptor.displayName,
+                                          style: theme.textTheme.titleMedium,
+                                        ),
+                                        InstanceStatus(
+                                          instance: instance,
+                                          module: active.module,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          HealthSection(instanceId: instanceId),
+                          SliverToBoxAdapter(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Padding(
+                                  padding: EdgeInsets.fromLTRB(
+                                    margin,
+                                    8,
+                                    margin,
+                                    4,
+                                  ),
+                                  child: Semantics(
+                                    header: true,
+                                    child: Text(
+                                      strings.servicePageShortcuts,
+                                      style: theme.textTheme.titleMedium,
+                                    ),
+                                  ),
+                                ),
+                                for (final (icon, label, onTap) in shortcuts)
+                                  ListTile(
+                                    key: ValueKey(label),
+                                    leading: Icon(icon),
+                                    title: Text(label),
+                                    trailing: const Icon(Icons.chevron_right),
+                                    onTap: onTap,
+                                  ),
+                              ],
+                            ),
+                          ),
+                          UpcomingSection(instanceId: instanceId),
+                          DownloadedTodaySection(instanceId: instanceId),
+                          RecentlyAddedSection(instanceId: instanceId),
+                          ActiveDownloadsSection(instanceId: instanceId),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

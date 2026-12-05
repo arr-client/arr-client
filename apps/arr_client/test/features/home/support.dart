@@ -161,7 +161,11 @@ class HomeHarness {
         ),
       );
 
-  Future<void> pump(WidgetTester tester, {double textScale = 1}) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    double textScale = 1,
+    bool overview = true,
+  }) async {
     final router = createRouter(app.services.modules);
     addTearDown(router.dispose);
     await tester.pumpWidget(
@@ -185,6 +189,10 @@ class HomeHarness {
       ),
     );
     await settle(tester);
+    if (overview) {
+      await tester.tap(find.text('Overview'));
+      await settle(tester);
+    }
     await step(tester);
   }
 

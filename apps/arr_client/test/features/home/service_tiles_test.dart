@@ -1,0 +1,350 @@
+library;
+
+import 'package:core/core.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/navigation_test.dart' show usePhone;
+import '../../app/support.dart';
+import '../activity/queue/support.dart' show entry, step;
+import 'support.dart';
+
+final noon = DateTime(2026, 11, 26, 12);
+
+Finder tile(String name) =>
+    find.ancestor(of: find.text(name), matching: find.byType(InkWell));
+
+String location(WidgetTester tester) {
+  final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+  final router = app.routerConfig! as GoRouter;
+  return router.routerDelegate.currentConfiguration.last.matchedLocation;
+}
+
+const _everything = {
+  CapabilityKind.library,
+  CapabilityKind.lookup,
+  CapabilityKind.queue,
+  CapabilityKind.history,
+  CapabilityKind.wanted,
+  CapabilityKind.calendar,
+  CapabilityKind.health,
+};
+
+void main() {
+  testWidgets('has a tile for each service, with its status and counters', (
+    tester,
+  ) async {
+    final home = await HomeHarness.start(
+      tester,
+      now: noon,
+      size: const Size(400, 800),
+    );
+    home.server('Films').queue.items = [entry(1, 'One'), entry(2, 'Two')];
+    home.imported('Films', 'Anchor', noon);
+    home.release('Films', 'Next', DateTime(2026, 11, 28));
+    home.server('Shows').issues = const [
+      HealthIssue(
+        source: 'Indexers',
+        level: HealthLevel.warning,
+        message: 'No indexers',
+      ),
+    ];
+    await home.pump(tester, overview: false);
+
+    expect(find.text('Services'), findsOneWidget);
+    expect(find.text('Films'), findsOneWidget);
+    expect(find.text('Shows'), findsOneWidget);
+    expect(find.text('2 downloading'), findsOneWidget);
+    expect(find.text('1 new today'), findsOneWidget);
+    expect(find.text('1 coming up'), findsOneWidget);
+    expect(find.text('Connected'), findsOneWidget);
+    expect(find.text('Warning'), findsOneWidget);
+    expect(find.text('1 problem'), findsOneWidget);
+    expect(find.text('Coming up'), findsNothing);
+    await home.stop(tester);
+  });
+
+  testWidgets('shows a service whose reads fail as a problem, and the others '
+      'as they are', (tester) async {
+    final home = await HomeHarness.start(
+      tester,
+      now: noon,
+      size: const Size(400, 800),
+    );
+    final semantics = tester.ensureSemantics();
+    home.server('Films').queue.items = [entry(1, 'One')];
+    home.imported('Films', 'Anchor', noon);
+    home.server('Shows')
+      ..failure = const Unreachable()
+      ..queue.failure = const Unreachable();
+    await home.pump(tester, overview: false);
+    await tester.pump(const Duration(seconds: 10));
+
+    expect(
+      tester.getSemantics(tile('Shows').first).label,
+      'home, Shows, Problem',
+    );
+    expect(
+      tester.getSemantics(tile('Films').first).label,
+      'home, Films, Connected, 1 downloading, 1 new today, 0 coming up',
+    );
+    expect(find.textContaining(': loading'), findsNothing);
+    semantics.dispose();
+    await home.stop(tester);
+  });
+
+  testWidgets('says that a service is not reachable or not allowed in', (
+    tester,
+  ) async {
+    usePhone(tester);
+    final down = FakeModule('down', offers: movies.offers)
+      ..failure = const Unreachable();
+    final refused = FakeModule('refused', offers: movies.offers)
+      ..failure = const AuthFailed();
+    final app = await TestApp.start(tester, modules: [down, refused]);
+    await app.add(down, 'Attic');
+    await app.add(refused, 'Cellar');
+    await app.pump(tester);
+    await settle(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Problem'), findsOneWidget);
+    expect(find.text('Unauthorised'), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  testWidgets('offers adding a service when there is none', (tester) async {
+    usePhone(tester);
+    final app = await TestApp.start(tester);
+    await app.pump(tester);
+
+    expect(find.byType(SegmentedButton<Object?>), findsNothing);
+    expect(find.text('Add service'), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  testWidgets('leaves a disabled service out, and says if all are', (
+    tester,
+  ) async {
+    usePhone(tester);
+    final app = await TestApp.start(tester);
+    await app.add(movies, 'Films', enabled: false);
+    await app.pump(tester);
+
+    expect(find.text('Films'), findsNothing);
+    expect(
+      find.text('All services in this profile are disabled.'),
+      findsOneWidget,
+    );
+    await app.stop(tester);
+  });
+
+  testWidgets('puts tiles side by side on a wide screen, one above the other '
+      'on a narrow one', (tester) async {
+    final home = await HomeHarness.start(
+      tester,
+      now: noon,
+      names: const ['Films', 'Shows', 'Attic'],
+      size: const Size(1000, 800),
+    );
+    await home.pump(tester, overview: false);
+    final wide = [
+      for (final name in ['Films', 'Shows', 'Attic'])
+        tester.getTopLeft(tile(name).first),
+    ];
+    expect(wide[1].dy, wide[0].dy);
+    expect(wide[2].dy, wide[0].dy);
+    expect(wide[1].dx, greaterThan(wide[0].dx));
+
+    tester.view.physicalSize = const Size(320, 800);
+    await tester.pumpAndSettle();
+    final narrow = [
+      for (final name in ['Films', 'Shows'])
+        tester.getTopLeft(tile(name).first),
+    ];
+    expect(narrow[1].dy, greaterThan(narrow[0].dy));
+    expect(tester.takeException(), isNull);
+    await home.stop(tester);
+  });
+
+  testWidgets('is one labelled button for each service', (tester) async {
+    final home = await HomeHarness.start(
+      tester,
+      now: noon,
+      names: const ['Films'],
+      size: const Size(400, 800),
+    );
+    final semantics = tester.ensureSemantics();
+    home.server('Films').queue.items = [entry(1, 'One'), entry(2, 'Two')];
+    home.imported('Films', 'Anchor', noon);
+    await home.pump(tester, overview: false);
+
+    expect(
+      tester.getSemantics(tile('Films').first),
+      isSemantics(
+        label:
+            'home, Films, Connected, 2 downloading, 1 new today, 0 coming up',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    semantics.dispose();
+    await home.stop(tester);
+  });
+
+  for (final (name, dark) in [('light', false), ('dark', true)]) {
+    testWidgets('is accessible at 320dp and 200% text, $name', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      tester.platformDispatcher.platformBrightnessTestValue = dark
+          ? Brightness.dark
+          : Brightness.light;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      final home = await HomeHarness.start(
+        tester,
+        now: noon,
+        names: const ['A film server with a rather long name', 'Shows'],
+        size: const Size(320, 568),
+      );
+      final semantics = tester.ensureSemantics();
+      home.server('Shows').issues = const [
+        HealthIssue(
+          source: 'Indexers',
+          level: HealthLevel.error,
+          message: 'No indexers',
+        ),
+      ];
+      await home.pump(tester, textScale: 2, overview: false);
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('A film server with a rather long name'), findsOne);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      semantics.dispose();
+      await home.stop(tester);
+    });
+  }
+
+  group('the page of a service', () {
+    testWidgets('opens from its tile, and shows only its own', (tester) async {
+      final home = await HomeHarness.start(
+        tester,
+        now: noon,
+        size: const Size(400, 1200),
+      );
+      home.imported('Films', 'Anchor Landing', noon);
+      home.imported('Shows', 'Orchard Landing', noon, id: 2);
+      home.server('Shows').queue.items = [entry(1, 'Other download')];
+      await home.pump(tester, overview: false);
+
+      await tester.tap(tile('Films').first);
+      await tester.pumpAndSettle();
+
+      expect(location(tester), '/service/${home.ids['Films']}');
+      expect(
+        find.descendant(of: find.byType(AppBar), matching: find.text('Films')),
+        findsOneWidget,
+      );
+      expect(find.text('Downloaded today'), findsOneWidget);
+      expect(find.text('Anchor Landing'), findsNWidgets(2));
+      expect(find.text('Orchard Landing'), findsNothing);
+      expect(find.text('Other download'), findsNothing);
+      await home.stop(tester);
+    });
+
+    testWidgets('goes back to the tiles', (tester) async {
+      final home = await HomeHarness.start(tester, now: noon);
+      await home.pump(tester, overview: false);
+      await tester.tap(tile('Films').first);
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(location(tester), '/');
+      expect(find.text('Shows'), findsOneWidget);
+      await home.stop(tester);
+    });
+
+    testWidgets('keeps the overview as the other view of Home', (tester) async {
+      final home = await HomeHarness.start(tester, now: noon);
+      await home.pump(tester);
+
+      expect(find.text('Coming up'), findsOneWidget);
+      await tester.tap(find.text('Services').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Coming up'), findsNothing);
+      expect(tile('Films'), findsWidgets);
+      await home.stop(tester);
+    });
+
+    final shortcuts = <String, String>{
+      'Calendar': '/calendar?tab=agenda',
+      'Wanted': '/more/wanted',
+      'Queue': '/activity?tab=queue',
+      'History': '/activity?tab=history',
+      'Search and add': '/search',
+    };
+    for (final MapEntry(key: label, value: path) in shortcuts.entries) {
+      testWidgets('leads to $label', (tester) async {
+        final home = await HomeHarness.start(
+          tester,
+          now: noon,
+          names: const ['Films'],
+          size: const Size(400, 1200),
+          offers: _everything,
+        );
+        await home.pump(tester, overview: false);
+        await tester.tap(tile('Films').first);
+        await tester.pumpAndSettle();
+
+        final row = find.widgetWithText(ListTile, label);
+        await tester.ensureVisible(row);
+        await tester.pumpAndSettle();
+        await tester.tap(row);
+        await step(tester);
+
+        expect(location(tester), path.split('?').first);
+        await home.stop(tester);
+      });
+    }
+
+    testWidgets('offers the library of a service that has one', (tester) async {
+      final home = await HomeHarness.start(
+        tester,
+        now: noon,
+        names: const ['Films'],
+        size: const Size(400, 1200),
+        offers: _everything,
+      );
+      await home.pump(tester, overview: false);
+      await tester.tap(tile('Films').first);
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(ListTile, 'Library'), findsOneWidget);
+      await home.stop(tester);
+    });
+
+    testWidgets('offers only what the service provides', (tester) async {
+      final home = await HomeHarness.start(
+        tester,
+        now: noon,
+        names: const ['Films'],
+        size: const Size(400, 1200),
+        offers: {CapabilityKind.health},
+      );
+      await home.pump(tester, overview: false);
+      await tester.tap(tile('Films').first);
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(ListTile, 'Library'), findsNothing);
+      expect(find.widgetWithText(ListTile, 'Calendar'), findsNothing);
+      expect(find.widgetWithText(ListTile, 'Queue'), findsNothing);
+      expect(find.widgetWithText(ListTile, 'Service settings'), findsOneWidget);
+      await home.stop(tester);
+    });
+  });
+}

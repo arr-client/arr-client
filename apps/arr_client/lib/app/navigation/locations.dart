@@ -12,6 +12,11 @@ String destinationLocation(AppDestination destination) => switch (destination) {
   AppDestination.more => '/more',
 };
 
+const servicePagePath = 'service/:instanceId';
+
+String serviceLocation(String instanceId) =>
+    '${destinationLocation(AppDestination.home)}service/${Uri.encodeComponent(instanceId)}';
+
 String morePath(MoreEntry entry) => switch (entry) {
   MoreEntry.calendar => 'calendar',
   MoreEntry.wanted => 'wanted',

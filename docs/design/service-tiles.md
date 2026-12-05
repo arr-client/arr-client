@@ -1,0 +1,92 @@
+# Service tiles on Home
+
+Home opens on a choice of service: one tile for each enabled instance of the
+active profile, in the profile's order. The overview that Home had before (the
+sections Coming up, Downloaded today, Recently added, Active downloads, Health,
+Disk space, Requests, Services and Go to) is the other segment of Home,
+"Overview". The choice is remembered while the app runs.
+
+## A tile
+
+- The service's mark, its name, the instance's name.
+- How it is doing: Connected, Warning, Problem, Unauthorised, Checking, Not
+  checked yet, Not supported. Each has an icon and words; colour (green, amber,
+  red, from the status) tints the tile and its border and is never the only cue.
+  Unauthorised is a refused key or sign-in (`authFailed`, `AuthFailed`,
+  `PermissionDenied`); Problem is a service that cannot be reached or that
+  reports a health error; Warning is a reported health warning.
+- Up to five counters, each only where the service has what it counts:
+  downloading (its queue), new today (its imports of today), coming up (its
+  releases in the next 30 days), pending (requests waiting for approval, for an
+  identity that manages requests) and problems (health errors and warnings; for
+  a service with nothing else to count, such as Prowlarr, always; otherwise once
+  there are some). While a counter has not been read it says "Name: loading",
+  and a screen reader leaves it out.
+- It is one button for a screen reader, read as "Sonarr, Living room,
+  Connected, 3 downloading, 2 new today", 120dp high at the least, and it grows
+  with the text. Tiles sit side by side by the width (up to four) and in one
+  column from 150% text.
+
+Counters come from what Home already reads for the overview (the queue, the
+calendar, imports of today, health, pending requests), through the same
+providers, so a tile costs no request that the overview does not. Pulling down
+reads those again, and not disk space or recent imports, which no tile shows.
+
+Counters that are not shown, as no read the app makes has them: how many items
+are missing (the wanted lists are read a page at a time without a total, and
+reading them for a tile would be a new heavy read) and how many subtitles are
+missing (Bazarr's wanted lists). Bazarr's tile has its status only. A download
+speed for qBittorrent is not read either; its tile counts its queue.
+
+Instances of one service each have a tile, named by the instance, not chips
+under one tile: two Sonarr servers are two tiles. Hiding and reordering tiles
+are not done.
+
+## The page of a service
+
+A tile opens `/service/:instanceId`, inside Home (the bottom bar stays, and back
+returns to the tiles). The page has the status of the instance as the service
+list shows it (with its retry), a list of ways into what the service provides
+and the sections of Home for this instance only: Health first (what a notification
+about a problem opens), then Coming up, Downloaded today,
+Recently added and Active downloads, each there only if the service
+provides what it shows.
+
+The ways in follow the instance's capabilities and use the existing screens:
+Library, Calendar, Wanted, Queue, History, Search and add, Discover, Subtitles,
+Indexer search and Service settings (the form of the instance). Those screens
+cover the whole profile, not only this instance (the library by kind of item,
+Wanted and the queue for every service that has them).
+
+## Marks, and why no logos
+
+The marks are original: a rounded square in an accent colour with the icon of the
+service's module, drawn in code (`service_mark.dart`). The accent is the `accent` of
+the module's descriptor (core `ModuleDescriptor`, set in each module, so that the
+app names no service type). The accents call the services' colours to mind and are
+not taken from their logos.
+
+| Service     | Accent  | Glyph             |
+|-------------|---------|-------------------|
+| Sonarr      | #2E9FC9 | tv_outlined       |
+| Radarr      | #E0A300 | movie_outlined    |
+| Lidarr      | #0E9A5B | music_note_outlined |
+| Readarr     | #A63A3A | menu_book_outlined |
+| Prowlarr    | #D9632B | travel_explore_outlined |
+| Bazarr      | #6B7280 | subtitles_outlined |
+| Seerr       | #7A5BC0 | add_to_queue      |
+| qBittorrent | #2F67BA | download_outlined |
+
+Licence findings (checked on GitHub, 2026-12-04):
+
+- Sonarr, Radarr, Lidarr, Readarr, Prowlarr and Bazarr are GPL-3.0; Seerr is
+  MIT; qBittorrent is GPL (GitHub reports no single licence for it).
+- These licences are of the code. The repositories hold their logos (for
+  example `Logo/` in Sonarr and Radarr) without a separate licence for them,
+  and none of the repositories grants the use of the logo or the name as a
+  mark. The GPL-3.0 text (section 7e) says that it does not grant rights under
+  trademark law, which is how the Sonarr licence file mentions trademarks.
+- With the licence of the logos unclear, no logo is included, as the project's
+  rule is to include nothing whose licence is unclear. If a project states in
+  writing that its logo may be used (or a licence for the artwork), a mark can
+  be replaced by it, with the notice, in `service_mark.dart`.

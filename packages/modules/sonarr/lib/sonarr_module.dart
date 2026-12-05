@@ -22,6 +22,7 @@ const _product = 'Sonarr';
 const _descriptor = ModuleDescriptor(
   displayName: _product,
   icon: IconData(0xf46b, fontFamily: 'MaterialIcons'),
+  accent: Color(0xFF2E9FC9),
   category: ModuleCategory.series,
   authKinds: [AuthKind.apiKey],
   apiKeyHeader: ApiKeyHeader('X-Api-Key'),

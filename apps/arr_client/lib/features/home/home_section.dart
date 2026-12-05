@@ -142,6 +142,13 @@ List<Widget> homeServiceStates<T>(
 ];
 
 extension HomeAnswers<T> on ServiceAnswers<T> {
+  ServiceAnswers<T> forInstance(String? instanceId) => instanceId == null
+      ? this
+      : [
+          for (final answer in this)
+            if (answer.instanceId == instanceId) answer,
+        ];
+
   bool get anyRead => any((answer) => answer.value != null);
 
   bool get allRead =>

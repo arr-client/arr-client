@@ -7,6 +7,7 @@ import '../../features/activity/history/item_history.dart';
 import '../../features/activity/manual_import/manual_import_screen.dart';
 import '../../features/activity/queue/queue_details_screen.dart';
 import '../../features/calendar/calendar_screen.dart';
+import '../../features/home/service_page.dart';
 import '../../features/library/manage/manage_pages.dart';
 import '../../features/library/releases/releases_screen.dart';
 import '../../features/onboarding/instance_form_screen.dart';
@@ -66,7 +67,19 @@ GoRouter createRouter(ModuleRegistry modules) {
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
         branches: [
-          branch(AppDestination.home, const HomeScreen()),
+          branch(
+            AppDestination.home,
+            const HomeScreen(),
+            routes: [
+              GoRoute(
+                path: servicePagePath,
+                builder: (context, state) {
+                  final id = state.pathParameters['instanceId'] ?? '';
+                  return ServicePage(key: ValueKey(id), instanceId: id);
+                },
+              ),
+            ],
+          ),
           branch(AppDestination.library, const LibraryScreen()),
           branch(AppDestination.discover, const DiscoverScreen()),
           StatefulShellBranch(

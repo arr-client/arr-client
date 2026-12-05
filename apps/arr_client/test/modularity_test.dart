@@ -340,6 +340,10 @@ void main() {
       await open(tester, 'Library');
       expect(tabs(tester), ['Movies']);
       await open(tester, 'Home');
+      expect(find.text('Samples'), findsOneWidget);
+      expect(find.text('Warning'), findsOneWidget);
+      await tester.tap(find.text('Overview'));
+      await tester.pumpAndSettle();
       expect(find.text(_unwell), findsOneWidget);
 
       await tester.tap(find.byTooltip('Search'));

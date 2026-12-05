@@ -21,6 +21,7 @@ const _product = 'Seerr';
 const _descriptor = ModuleDescriptor(
   displayName: _product,
   icon: IconData(0xe05f, fontFamily: 'MaterialIcons'),
+  accent: Color(0xFF7A5BC0),
   category: ModuleCategory.requests,
   authKinds: [
     AuthKind.userPassword,

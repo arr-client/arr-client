@@ -17,14 +17,16 @@ import 'home_data.dart';
 import 'home_section.dart';
 
 class UpcomingSection extends ConsumerWidget {
-  const UpcomingSection({super.key});
+  const UpcomingSection({this.instanceId, super.key});
+
+  final String? instanceId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
     final today = ref.watch(todayProvider);
     final provider = calendarEventsProvider(upcomingRange(today));
-    final answers = ref.watch(provider);
+    final answers = ref.watch(provider)?.forInstance(instanceId);
     if (answers == null || answers.isEmpty) return const SliverToBoxAdapter();
 
     final tomorrow = addDays(today, 1);

@@ -207,6 +207,8 @@ Future<TestApp> _pump(
     ),
   );
   await _answer(tester);
+  await tester.tap(find.text('Overview'));
+  await _answer(tester);
   return app;
 }
 
@@ -616,7 +618,7 @@ void main() {
     final server = module.server('Wishes');
     final app = await _pump(tester, [(module, 'Wishes')]);
 
-    expect(find.text('Services'), findsOneWidget);
+    expect(find.text('Services'), findsNWidgets(2));
     expect(find.text('Your requests'), findsNothing);
     expect(find.text('Requests to approve'), findsNothing);
     expect(server.reads, isEmpty);
