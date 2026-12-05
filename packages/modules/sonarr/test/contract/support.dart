@@ -504,12 +504,24 @@ class _FakeLogger implements Logger {
   }) {}
 }
 
+class MemorySeen implements SeenScope {
+  final marks = <int, SeenMark>{};
+
+  @override
+  Future<SeenMark?> read(int seriesId) async => marks[seriesId];
+
+  @override
+  Future<void> mark(int seriesId, SeenMark mark) async =>
+      marks[seriesId] = mark;
+}
+
 class Harness {
   Harness({
     FakeSonarr? server,
     FakeCache? cache,
     ArtworkLoader? artwork,
     AppNavigator? navigator,
+    this.seen,
   }) : server = server ?? FakeSonarr(),
        cache = cache ?? FakeCache() {
     context = InstanceContext(
@@ -528,11 +540,13 @@ class Harness {
       navigator: navigator ?? _FakeNavigator(),
       cache: this.cache,
       logger: _FakeLogger(),
+      seen: seen,
     );
   }
 
   final FakeSonarr server;
   final FakeCache cache;
+  final SeenScope? seen;
 
   late final InstanceContext context;
 

@@ -21,6 +21,7 @@ void _expectFirstFile(MediaFile file, Map<String, Object?> raw) {
   expect(file.id, 1);
   expect(file.path, raw['path']);
   expect(file.size, 146333);
+  expect(file.addedAt, DateTime.utc(2026, 11, 26, 12, 51, 56));
   expect(file.quality?.id, 4);
   expect(file.quality?.name, 'HDTV-720p');
   expect(file.languages.map((l) => (l.id, l.name)), [(1, 'English')]);

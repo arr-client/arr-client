@@ -57,6 +57,7 @@ final class AppServices {
     required this.preferences,
     required this.profiles,
     required this.cache,
+    required this.seen,
     required SecretStore secrets,
     required NetworkConnectivity connectivity,
     required this.localNetwork,
@@ -82,6 +83,7 @@ final class AppServices {
       navigator: navigator,
       log: log,
       localNetwork: localNetwork,
+      seen: seen,
     );
     backup = SetupBackup(
       database: database,
@@ -138,6 +140,7 @@ final class AppServices {
         modules: registered.modules,
       ),
       cache: CacheRepository(store),
+      seen: SeenRepository(store),
       secrets: secrets,
       connectivity: connectivity,
       localNetwork: localNetwork,
@@ -176,6 +179,8 @@ final class AppServices {
   final ProfileRepository profiles;
 
   final CacheRepository cache;
+
+  final SeenRepository seen;
 
   final navigator = RouterAppNavigator();
 

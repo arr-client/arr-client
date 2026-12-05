@@ -206,5 +206,7 @@ export 'src/registry/instance_registry.dart';
 export 'src/registry/module_registry.dart';
 export 'src/registry/profile_scope.dart';
 export 'src/secrets/secret_store.dart';
+export 'src/seen/seen_repository.dart';
+export 'src/seen/series_news.dart';
 export 'src/session/instance_session.dart';
 export 'src/storage/database.dart' show AppDatabase, prepareConnection;

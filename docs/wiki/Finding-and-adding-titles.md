@@ -8,6 +8,13 @@ monitoring, quality profile and tags, and switch between list and grid. A title 
 screen, where you can edit it, search for releases, or delete it. Deleting asks first and says
 whether the files go too.
 
+A series shows **New 2** (a badge on its poster, or under its title in the list) when 2 episodes
+were downloaded since you last opened it, and **Caught up** instead of Downloaded when every aired
+episode is downloaded and nothing is new. A series you added in the last 7 days counts as new until
+you open it. Opening a series and staying 2 seconds clears its badge; the series screen and the
+season list keep showing which episodes were new until you leave. What you have seen stays on the
+device and is not part of an export.
+
 To change several titles of one service together, start a selection and use **Edit** (monitoring,
 quality profile, tags) or **Search**. Both show what will change before they send anything.
 

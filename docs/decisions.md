@@ -22,6 +22,7 @@
 | 2026-12-05 | Code has no comments: names and tests carry the meaning, reasons go in pull request descriptions and here; CI enforces it (`.github/scripts/check_comments.py`), `tool/strip_comments.py` removes them |
 | 2026-12-05 | The merge queue skips the code checks when the tree it tests is one that a pull request run passed: the run's `attest` job posts the status `ci-tree-verified` ("tree <hash>") on the pull request's head, and the queue's `changes` step accepts only a success from the Actions bot whose hash is the queue commit's tree. Any other case, or any error, runs the full suite (the fallback); to turn the skip off, delete the `merge_group` branch of `.github/actions/changes/action.yml` |
 | 2026-12-05 | The Sonarr calendar shows Sonarr's six statuses in Sonarr's order, with Sonarr's markers; unmonitored episodes and the other calendar options are per profile, and monitored only stays the default (#270) |
+| 2026-12-05 | New-episode markers (Sonarr): a series is new by the files it gained since it was last opened (seen state is a local table `seen_series`, schema 4, never exported); the marker clears after the series has been open 2 seconds; a series never opened is new only if added within 7 days, so the first run does not mark the whole library; the count comes from `statistics.episodeFileCount` and the episodes shown as new are the files added last; "Caught up" is Downloaded with nothing new |
 
 ## Open
 
