@@ -15,6 +15,11 @@ sealed class BodyRule {
     bool closed,
   }) = _JsonObject;
 
+  const factory BodyRule.jsonObjects(
+    Map<String, ParamRule> fields, {
+    bool closed,
+  }) = _JsonObjects;
+
   const factory BodyRule.form(Map<String, ParamRule> fields) = _Form;
 
   bool permits(RequestBody? body);
@@ -43,7 +48,10 @@ final class _JsonObject extends BodyRule {
   @override
   bool permits(RequestBody? body) {
     if (body is! JsonBody) return false;
-    final sent = _asSent(body.value);
+    return permitsSent(_asSent(body.value));
+  }
+
+  bool permitsSent(Object? sent) {
     if (sent is! Map<String, Object?>) return false;
     if (closed && !sent.keys.every(fields.containsKey)) return false;
 
@@ -82,6 +90,23 @@ final class _JsonObject extends BodyRule {
     } on JsonUnsupportedObjectError {
       return null;
     }
+  }
+}
+
+final class _JsonObjects extends BodyRule {
+  const _JsonObjects(this.fields, {this.closed = false});
+
+  final Map<String, ParamRule> fields;
+  final bool closed;
+
+  @override
+  bool permits(RequestBody? body) {
+    if (body is! JsonBody) return false;
+    final sent = _JsonObject._asSent(body.value);
+    final rule = _JsonObject(fields, closed: closed);
+    return sent is List<Object?> &&
+        sent.isNotEmpty &&
+        sent.every(rule.permitsSent);
   }
 }
 

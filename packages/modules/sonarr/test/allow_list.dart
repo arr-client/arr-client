@@ -328,4 +328,21 @@ final allowList = AllowList([
     body: const BodyRule.jsonObject({'series': _nonEmpty}),
   ),
   AllowedRequest.write(HttpMethod.delete, 'api/v3/episodefile/{id}'),
+  AllowedRequest.write(
+    HttpMethod.delete,
+    'api/v3/episodefile/bulk',
+    body: const BodyRule.jsonObject({
+      'episodeFileIds': _nonEmpty,
+    }, closed: true),
+  ),
+  AllowedRequest.write(
+    HttpMethod.put,
+    'api/v3/episodefile/bulk',
+    body: const BodyRule.jsonObjects({
+      'id': _nonEmpty,
+      'quality': _any,
+      'languages': _any,
+      'releaseGroup': _any,
+    }, closed: true),
+  ),
 ]);

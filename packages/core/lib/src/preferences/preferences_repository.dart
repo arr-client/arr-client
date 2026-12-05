@@ -11,6 +11,7 @@ import '../storage/database.dart';
 import 'app_lock.dart';
 import 'app_theme_mode.dart';
 import 'instance_option_id.dart';
+import 'library_display.dart';
 import 'library_filters.dart';
 import 'library_layout.dart';
 import 'library_sort.dart';
@@ -191,6 +192,52 @@ class PreferencesRepository {
         CalendarViewsCompanion.insert(profileId: profileId, view: view),
       );
 
+  static const _displaySuffix = '-display';
+
+  static String _displayLibrary(MediaKind library) =>
+      '${library.name}$_displaySuffix';
+
+  static bool _isDisplay(ViewPreferenceRow row) =>
+      row.library.endsWith(_displaySuffix);
+
+  Future<LibraryDisplays> libraryDisplays(
+    String profileId,
+    MediaKind library,
+  ) async {
+    final row =
+        await (_database.select(_database.viewPreferences)..where(
+              (row) =>
+                  row.profileId.equals(profileId) &
+                  row.library.equals(_displayLibrary(library)),
+            ))
+            .getSingleOrNull();
+    if (row == null) return const LibraryDisplays();
+    return LibraryDisplays.fromJson(decodeObject(row.filters));
+  }
+
+  Future<void> saveLibraryDisplays(
+    String profileId,
+    MediaKind library,
+    LibraryDisplays displays,
+  ) => _database
+      .into(_database.viewPreferences)
+      .insertOnConflictUpdate(
+        _displayRow(profileId, _displayLibrary(library), displays),
+      );
+
+  ViewPreferencesCompanion _displayRow(
+    String profileId,
+    String library,
+    LibraryDisplays displays,
+  ) => ViewPreferencesCompanion(
+    profileId: Value(profileId),
+    library: Value(library),
+    layout: Value(LibraryLayout.grid.name),
+    sort: Value(encodeSort(const LibrarySort())),
+    filters: Value(jsonEncode(displays.toJson())),
+    instanceScope: const Value(null),
+  );
+
   Future<CalendarOptions> calendarOptions(String profileId) async {
     final row =
         await (_database.select(_database.viewPreferences)..where(
@@ -250,6 +297,7 @@ class PreferencesRepository {
             }
             continue;
           }
+          if (_isDisplay(row)) continue;
           final view = _view(row);
           final without = view.mapInstances(
             (id) => id == instanceId ? null : id,
@@ -278,6 +326,18 @@ class PreferencesRepository {
               _calendarOptionsRow(
                 toProfileId,
                 _mapCalendarOptions(options, (id) => instanceIds[id]),
+              ),
+            );
+        continue;
+      }
+      if (_isDisplay(row)) {
+        await _database
+            .into(_database.viewPreferences)
+            .insertOnConflictUpdate(
+              _displayRow(
+                toProfileId,
+                row.library,
+                LibraryDisplays.fromJson(decodeObject(row.filters)),
               ),
             );
         continue;
