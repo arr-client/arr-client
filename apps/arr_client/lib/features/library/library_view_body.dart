@@ -16,6 +16,9 @@ import 'library_display_data.dart';
 import 'library_display_sheet.dart';
 import 'library_entry.dart';
 import 'library_facts.dart';
+import 'library_fast_scroll.dart';
+import 'library_fast_scroll_index.dart';
+import 'library_fast_scroll_labels.dart';
 import 'library_filter_sheet.dart';
 import 'library_notices.dart';
 import 'library_overview_tile.dart';
@@ -55,6 +58,11 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
   Set<ItemRef>? _selected;
 
   var _sending = false;
+
+  List<LibraryEntry>? _fastEntries;
+  String? _fastField;
+  Locale? _fastLocale;
+  var _fastIndex = FastScrollIndex.empty;
 
   @override
   void initState() {
@@ -102,6 +110,33 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
   LibraryController get _controller =>
       ref.read(libraryProvider(widget.kind).notifier);
 
+  FastScrollIndex _fastScrollFor(LibraryState state, LibraryView view) {
+    final entries = state.visible;
+    final locale = Localizations.localeOf(context);
+    if (identical(entries, _fastEntries) &&
+        view.sort.field == _fastField &&
+        locale == _fastLocale) {
+      return _fastIndex;
+    }
+    _fastEntries = entries;
+    _fastField = view.sort.field;
+    _fastLocale = locale;
+    if (entries.length < fastScrollMinimumItems) {
+      return _fastIndex = FastScrollIndex.empty;
+    }
+    final names = {
+      for (final source in state.shown) source.id: namesOf(source.options),
+    };
+    return _fastIndex = FastScrollIndex.build(
+      entries,
+      fastScrollLabeler(
+        context,
+        LibrarySortField.of(view.sort.field),
+        (id) => names[id] ?? const LibraryNames(),
+      ),
+    );
+  }
+
   void _select(Set<ItemRef>? selected) => setState(() => _selected = selected);
 
   void _toggle(ItemRef item) {
@@ -137,6 +172,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
       (source) => source.isLoading && source.fetchedAt == null,
     );
     final commandServices = _commandServices(state);
+    final fast = _fastScrollFor(state, view);
     final selected = _selected?.intersection({
       for (final entry in state.visible) entry.item.ref,
     });
@@ -203,28 +239,36 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                   ),
                 ),
                 Expanded(
-                  child: RefreshIndicator(
-                    onRefresh: _controller.refresh,
-                    child: Scrollbar(
-                      controller: _scroll,
-                      interactive: true,
-                      child: CustomScrollView(
-                        key: PageStorageKey('library ${widget.kind.name}'),
+                  child: LibraryFastScroll(
+                    controller: _scroll,
+                    index: fast,
+                    group: FastScrollGroup.of(
+                      LibrarySortField.of(view.sort.field),
+                    ),
+                    child: RefreshIndicator(
+                      onRefresh: _controller.refresh,
+                      child: Scrollbar(
                         controller: _scroll,
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        slivers: [
-                          if (state.sources.length > 1 && selected == null)
-                            SliverToBoxAdapter(child: _scopes(state)),
-                          SliverToBoxAdapter(
-                            child: LibraryNotices(
-                              state: state,
-                              onRetry: (id) => unawaited(_controller.retry(id)),
+                        interactive: !fast.isUseful,
+                        child: CustomScrollView(
+                          key: PageStorageKey('library ${widget.kind.name}'),
+                          controller: _scroll,
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          slivers: [
+                            if (state.sources.length > 1 && selected == null)
+                              SliverToBoxAdapter(child: _scopes(state)),
+                            SliverToBoxAdapter(
+                              child: LibraryNotices(
+                                state: state,
+                                onRetry: (id) =>
+                                    unawaited(_controller.retry(id)),
+                              ),
                             ),
-                          ),
-                          _items(state, selected, panes),
-                        ],
+                            _items(state, selected, panes),
+                          ],
+                        ),
                       ),
                     ),
                   ),
