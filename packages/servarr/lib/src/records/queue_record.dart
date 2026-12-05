@@ -9,6 +9,7 @@ QueueItem queueItem(
   JsonObject record,
   ServarrRefs refs, {
   QueueEpisode? Function(JsonObject record)? episode,
+  QueueDetails? Function(JsonObject record)? details,
 }) {
   final status = switch (record['status']) {
     'delay' => QueueStatus.delayed,
@@ -42,6 +43,8 @@ QueueItem queueItem(
     downloadClient: optionalString(record, 'downloadClient'),
     messages: _messages(record),
     episode: episode?.call(record),
+    size: size.toInt(),
+    details: details?.call(record),
     needsManualImport:
         status == QueueStatus.completed && severity == QueueSeverity.warning,
   );

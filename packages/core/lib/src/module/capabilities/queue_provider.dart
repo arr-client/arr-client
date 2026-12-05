@@ -30,3 +30,5 @@ abstract interface class QueueProvider implements Capability {
 
   ServiceResult<Command> importFiles(List<ManualImportCandidate> candidates);
 }
+
+abstract interface class QueueControls implements QueueProvider {}

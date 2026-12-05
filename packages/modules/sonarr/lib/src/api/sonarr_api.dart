@@ -144,7 +144,8 @@ final class SonarrApi {
   ServiceResult<List<JsonObject>> episodeFiles(int seriesId) =>
       _get('episodefile', asObjects, query: _ofSeries(seriesId));
 
-  ServiceResult<List<QueueItem>> queue() => _shared.queue();
+  ServiceResult<List<QueueItem>> queue() =>
+      _shared.queue(details: _queueDetails);
 
   ServiceResult<List<QueueItem>> queueWithEpisodes() => _shared.queue(
     query: const {
@@ -152,6 +153,7 @@ final class SonarrApi {
       'includeSeries': ['true'],
     },
     episode: _embeddedEpisode,
+    details: _queueDetails,
   );
 
   ServiceResult<ResultPage<HistoryEvent>> historyWithEpisodes({
@@ -349,6 +351,32 @@ ServarrRefs _refs(String instanceId, JsonObject record) {
     parent: ref(MediaKind.series, 'seriesId'),
   );
 }
+
+QueueDetails _queueDetails(JsonObject record) => QueueDetails(
+  seriesTitle: switch (record['series']) {
+    final JsonObject series => optionalText(series, 'title'),
+    _ => null,
+  },
+  indexer: optionalText(record, 'indexer'),
+  added: _instant(record['added']),
+  estimatedCompletion: _instant(record['estimatedCompletionTime']),
+  languages: switch (record['languages']) {
+    final List<Object?> languages => [
+      for (final language in languages.whereType<JsonObject>())
+        if (optionalText(language, 'name') case final name?)
+          if (name != 'Unknown') name,
+    ],
+    _ => const [],
+  },
+  customFormatScore: switch (record['customFormatScore']) {
+    final int score => score,
+    _ => null,
+  },
+  outputPath: optionalText(record, 'outputPath'),
+);
+
+DateTime? _instant(Object? value) =>
+    value is String ? DateTime.tryParse(value)?.toUtc() : null;
 
 QueueEpisode? _embeddedEpisode(JsonObject record) {
   final episode = record['episode'];

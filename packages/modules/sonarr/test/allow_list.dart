@@ -21,6 +21,25 @@ const _wantedSorts = ParamRule.only({
   'episodes.lastSearchTime',
 });
 
+const _queueSorts = ParamRule.only({
+  'series.sortTitle',
+  'episode',
+  'episode.title',
+  'episode.airDateUtc',
+  'languages',
+  'quality',
+  'status',
+  'protocol',
+  'indexer',
+  'downloadClient',
+  'title',
+  'progress',
+  'timeleft',
+  'estimatedCompletionTime',
+  'added',
+  'size',
+}, required: false);
+
 const _queueRemoval = {
   'removeFromClient': _statedFlag,
   'blocklist': _statedFlag,
@@ -111,6 +130,7 @@ final allowList = AllowList([
     'api/v3/queue',
     query: {
       ..._paging,
+      'sortKey': _queueSorts,
       'includeUnknownSeriesItems': const ParamRule.only({'true'}),
       'includeSeries': _flag,
       'includeEpisode': _flag,

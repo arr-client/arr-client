@@ -74,6 +74,7 @@ final class ServarrClient with _ServarrActivity, _ServarrManage {
   ServiceResult<List<QueueItem>> queue({
     Map<String, List<String>> query = const {},
     QueueEpisode? Function(JsonObject record)? episode,
+    QueueDetails? Function(JsonObject record)? details,
   }) async {
     final items = <int, QueueItem>{};
     for (var number = 1; ; number++) {
@@ -81,7 +82,12 @@ final class ServarrClient with _ServarrActivity, _ServarrManage {
         'queue',
         (json) => readPage(
           json,
-          (record) => queueItem(record, refs(record), episode: episode),
+          (record) => queueItem(
+            record,
+            refs(record),
+            episode: episode,
+            details: details,
+          ),
         ),
         query: {
           ...query,

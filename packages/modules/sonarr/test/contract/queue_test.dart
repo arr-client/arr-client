@@ -282,6 +282,127 @@ void main() {
     });
   }
 
+  group('the columns of Sonarr\'s queue', () {
+    test('Sonarr offers the controls of the queue', () {
+      expect(Harness().queue, isA<QueueControls>());
+    });
+
+    test('are sorted and filtered here, not by the server', () async {
+      final harness = Harness();
+
+      await ok(harness.queue.queue(withEpisodes: true));
+
+      final asked = harness.server.requests.singleWhere(
+        (r) => r.path == 'api/v3/queue',
+      );
+      for (final name in [
+        'sortKey',
+        'sortDirection',
+        'protocol',
+        'status',
+        'quality',
+        'languages',
+        'seriesIds',
+      ]) {
+        expect(asked.query.containsKey(name), isFalse, reason: name);
+      }
+    });
+
+    test('are read from the entry, with its series', () async {
+      final harness = Harness();
+      final raw = byId(harness.server.queue, _completed);
+
+      final entry = (await _queue(harness))[_completed]!;
+      final details = entry.details!;
+
+      expect(details.indexer, raw['indexer']);
+      expect(details.added, DateTime.utc(2026, 11, 26, 12, 52, 20));
+      expect(
+        details.estimatedCompletion,
+        DateTime.utc(2026, 11, 26, 12, 53, 13),
+      );
+      expect(details.languages, ['English']);
+      expect(details.customFormatScore, 0);
+      expect(details.outputPath, raw['outputPath']);
+      expect(
+        details.seriesTitle,
+        (raw['series']! as Map<String, Object?>)['title'],
+      );
+      expect(entry.size, 146333);
+    });
+
+    test('of a download the server cannot match are mostly empty', () async {
+      final entry = (await _queue(Harness()))[_unmatched]!;
+
+      expect(entry.details?.seriesTitle, isNull);
+      expect(entry.details?.indexer, isNull);
+      expect(entry.details?.added, isNull);
+      expect(entry.details?.languages, isEmpty);
+      expect(entry.details?.outputPath, isNull);
+      expect(entry.size, 104857600);
+    });
+
+    test(
+      'are read without the series when the series is not asked for',
+      () async {
+        final entry = (await ok(Harness().queue.queue()))
+            .singleWhere((item) => item.id == _stalled);
+
+        expect(entry.details?.seriesTitle, isNull);
+        expect(entry.details?.indexer, isNotNull);
+      },
+    );
+
+    test('a custom format score and a language the server names', () async {
+      final harness = Harness();
+      byId(harness.server.queue, _completed)
+        ..['customFormatScore'] = -50
+        ..['languages'] = [
+          {'id': 2, 'name': 'French'},
+          {'id': 1, 'name': 'English'},
+        ];
+
+      final entry = (await _queue(harness))[_completed]!;
+
+      expect(entry.details?.customFormatScore, -50);
+      expect(entry.details?.languages, ['French', 'English']);
+    });
+
+    test('a date the server writes badly is none', () async {
+      final entry = await _entryWith({'added': 'yesterday'});
+
+      expect(entry.details?.added, isNull);
+    });
+
+    test('sort, filter and the alerts act on what the server sent', () async {
+      final queue = (await _queue(Harness())).values.toList();
+
+      final byProgress = const QueueView(sort: QueueSort.progress)
+          .apply(queue, (item) => item);
+      expect(byProgress.first.progress, 1);
+      expect(byProgress.last.progress, 0);
+
+      final usenet = const QueueView(
+        filter: QueueFilter(protocols: {DownloadProtocol.usenet}),
+      ).apply(queue, (item) => item);
+      expect(usenet, isEmpty);
+
+      final pending = const QueueView(
+        filter: QueueFilter(statuses: {QueueStatusFilter.importPending}),
+      ).apply(queue, (item) => item);
+      expect(pending.map((item) => item.id), [_completed]);
+
+      final matched = const QueueView(
+        filter: QueueFilter(includeUnknownSeries: false),
+      ).apply(queue, (item) => item);
+      expect(matched.map((item) => item.id), isNot(contains(_unmatched)));
+      expect(matched, hasLength(queue.length - 1));
+
+      expect(QueueChoices.of(queue).languages, ['English']);
+      expect(QueueAlerts.of(queue).count, 1);
+    });
+  });
+
   test('an empty queue', () async {
     final harness = Harness();
     harness.server.queue.clear();
