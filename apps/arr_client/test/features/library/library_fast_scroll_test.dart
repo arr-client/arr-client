@@ -669,6 +669,251 @@ void main() {
     });
   });
 
+  group('the group of a movie sort', () {
+    test('is a month for a release date and a band for a runtime', () {
+      for (final field in [
+        LibrarySortField.inCinemas,
+        LibrarySortField.digitalRelease,
+        LibrarySortField.physicalRelease,
+      ]) {
+        expect(FastScrollGroup.of(field), FastScrollGroup.month);
+      }
+      expect(
+        FastScrollGroup.of(LibrarySortField.runtime),
+        FastScrollGroup.group,
+      );
+      expect(
+        FastScrollGroup.of(LibrarySortField.rating),
+        FastScrollGroup.group,
+      );
+      expect(
+        FastScrollGroup.of(LibrarySortField.monitoredStatus),
+        FastScrollGroup.group,
+      );
+      expect(FastScrollGroup.of(LibrarySortField.path), FastScrollGroup.letter);
+      expect(FastScrollGroup.of(LibrarySortField.tags), FastScrollGroup.letter);
+    });
+
+    for (final (field, fact, shown, spoken)
+        in <(LibrarySortField, LibraryFact?, String, String)>[
+          (
+            LibrarySortField.runtime,
+            const CountFact(95),
+            '90 to 119',
+            '90 to 119',
+          ),
+          (LibrarySortField.runtime, const CountFact(8), '0 to 29', '0 to 29'),
+          (
+            LibrarySortField.runtime,
+            const CountFact(120),
+            '120 to 149',
+            '120 to 149',
+          ),
+          (LibrarySortField.runtime, null, '–', 'None'),
+          (
+            LibrarySortField.inCinemas,
+            DateFact(DateTime.utc(2008, 4, 10)),
+            'April 2008',
+            'April 2008',
+          ),
+          (
+            LibrarySortField.digitalRelease,
+            DateFact(DateTime.utc(2010, 9, 10, 12)),
+            'September 2010',
+            'September 2010',
+          ),
+          (
+            LibrarySortField.physicalRelease,
+            DateFact(DateTime.utc(1984, 10, 13, 12)),
+            'October 1984',
+            'October 1984',
+          ),
+          (LibrarySortField.physicalRelease, null, '–', 'None'),
+          (LibrarySortField.rating, const RatingFact(7.8), '7+', '7 and up'),
+          (LibrarySortField.rating, null, '–', 'None'),
+          (
+            LibrarySortField.qualityProfile,
+            const TextFact('HD-1080p'),
+            'H',
+            'H',
+          ),
+          (LibrarySortField.qualityProfile, null, '–', 'None'),
+          (LibrarySortField.tags, const TextFact('kids, anime'), 'K', 'K'),
+          (
+            LibrarySortField.path,
+            const TextFact('/films/Alpha'),
+            'films · A',
+            'films · A',
+          ),
+          (LibrarySortField.path, null, '–', 'None'),
+          (
+            LibrarySortField.monitoredStatus,
+            const MovieStatusFact(
+              monitored: true,
+              status: MovieStatus.released,
+            ),
+            'Monitored, Released',
+            'Monitored, Released',
+          ),
+          (
+            LibrarySortField.monitoredStatus,
+            const MovieStatusFact(
+              monitored: false,
+              status: MovieStatus.inCinemas,
+            ),
+            'Not monitored, In cinemas',
+            'Not monitored, In cinemas',
+          ),
+          (
+            LibrarySortField.monitoredStatus,
+            const MovieStatusFact(monitored: true, status: MovieStatus.unknown),
+            'Monitored',
+            'Monitored',
+          ),
+        ]) {
+      testWidgets('the bubble for $field with $fact is $shown', (tester) async {
+        final ordering = ScriptedOrdering(
+          facts: {
+            field.name: {'Alpha': ?fact},
+          },
+          sorts: radarrFields,
+        );
+        late FastScrollLabel label;
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Builder(
+              builder: (context) {
+                label = fastScrollLabeler(
+                  context,
+                  field,
+                  (_) => const LibraryNames(),
+                )(LibraryEntry(_entry('Alpha').item, ordering: ordering));
+                return const SizedBox();
+              },
+            ),
+          ),
+        );
+
+        expect((label.shown, label.spoken), (shown, spoken));
+      });
+    }
+  });
+
+  group('the fast scroll of the movies of Radarr', () {
+    List<Movie> films() => [
+      for (var i = 0; i < 60; i++)
+        movie('Movie ${i.toString().padLeft(2, '0')}', id: i + 1),
+    ];
+
+    Map<String, LibraryFact> by(LibraryFact Function(int group) make) => {
+      for (var i = 0; i < 60; i++)
+        if (i ~/ 20 < 2) 'Movie ${i.toString().padLeft(2, '0')}': make(i ~/ 20),
+    };
+
+    final cases = <(String, String, Map<String, LibraryFact>, List<String>)>[
+      (
+        'In cinemas',
+        'Jump to month',
+        by((g) => DateFact(DateTime.utc(2020 + g, 3 + g * 4, 12))),
+        ['March 2020', 'July 2021', '–'],
+      ),
+      (
+        'Digital release',
+        'Jump to month',
+        by((g) => DateFact(DateTime.utc(2019 + g, 5, 12))),
+        ['May 2019', 'May 2020', '–'],
+      ),
+      (
+        'Physical release',
+        'Jump to month',
+        by((g) => DateFact(DateTime.utc(2000 + g, 11, 12))),
+        ['November 2000', 'November 2001', '–'],
+      ),
+      (
+        'Runtime',
+        'Jump to group',
+        by((g) => CountFact(95 + g * 30)),
+        ['90 to 119', '120 to 149', '–'],
+      ),
+      (
+        'Rating',
+        'Jump to group',
+        by((g) => RatingFact(6.4 + g * 1.5)),
+        ['6+', '7+', '–'],
+      ),
+      (
+        'Quality profile',
+        'Jump to letter',
+        by((g) => TextFact(g == 0 ? 'HD-1080p' : 'Any')),
+        ['A', 'H', '–'],
+      ),
+      (
+        'Tags',
+        'Jump to letter',
+        by((g) => TextFact(g == 0 ? 'kids' : 'classic')),
+        ['C', 'K', '–'],
+      ),
+      (
+        'Path',
+        'Jump to letter',
+        by((g) => TextFact(g == 0 ? '/films/Alpha' : '/kids/Alpha')),
+        ['films · A', 'kids · A', '–'],
+      ),
+      (
+        'Monitored status',
+        'Jump to group',
+        by(
+          (g) => MovieStatusFact(
+            monitored: g == 0,
+            status: g == 0 ? MovieStatus.released : MovieStatus.announced,
+          ),
+        ),
+        ['Monitored, Released', 'Not monitored, Announced'],
+      ),
+    ];
+    for (final (sort, kind, facts, chips) in cases) {
+      testWidgets('groups the order by $sort', (tester) async {
+        final app = await start(tester);
+        await addServer(
+          app,
+          'Films',
+          ScriptedOrdering(
+            items: films(),
+            sorts: radarrFields,
+            facets: const {},
+            facts: {
+              switch (sort) {
+                'In cinemas' => 'inCinemas',
+                'Digital release' => 'digitalRelease',
+                'Physical release' => 'physicalRelease',
+                'Quality profile' => 'qualityProfile',
+                'Monitored status' => 'monitoredStatus',
+                _ => sort.toLowerCase(),
+              }: facts,
+            },
+          ),
+        );
+        await openLibrary(tester, app);
+        await pumpSome(tester);
+        final semantics = tester.ensureSemantics();
+
+        await _chooseSort(tester, sort);
+
+        expect(find.bySemanticsLabel(kind), findsOneWidget);
+        await tester.tap(_handle);
+        await tester.pumpAndSettle();
+        expect(find.text(kind), findsOneWidget);
+        for (final chip in chips) {
+          expect(find.widgetWithText(ChoiceChip, chip), findsOneWidget);
+        }
+        semantics.dispose();
+        await app.stop(tester);
+      });
+    }
+  });
+
   group('the fast scroll of the library of series', () {
     testWidgets('jumps in the overview view, where rows differ in height', (
       tester,

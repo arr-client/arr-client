@@ -129,9 +129,16 @@ class VersionServer extends FakeRadarr {
           'qualitydefinition' ||
           'health' ||
           'diskspace' ||
-          'calendar' ||
           'blocklist':
         return jsonAnswer(data(path.replaceAll('/', '_')));
+      case 'calendar':
+        return jsonAnswer(
+          data(
+            query['unmonitored']?.single == 'true'
+                ? 'calendar_with_unmonitored'
+                : 'calendar_monitored_only',
+          ),
+        );
     }
     final one = RegExp(r'^movie/(\d+)$').firstMatch(path);
     if (one != null) {
@@ -215,6 +222,43 @@ void main() {
         expect(byId[9]!.state, ItemState.unreleased);
         expect(byId[8]!.monitored, isFalse);
       });
+
+      test(
+        'the header facts of every movie are what the server says',
+        () async {
+          final items = (await succeed(harness.library.list())).cast<Movie>();
+
+          for (final movie in items) {
+            final r = server.movieById(movie.ref.remoteId);
+            final language = r['originalLanguage'] as Map<String, Object?>?;
+            final collection = r['collection'] as Map<String, Object?>?;
+            expect(movie.status.name, r['status'], reason: '${r['id']}');
+            expect(movie.originalLanguage, language?['name']);
+            expect(movie.collection, collection?['title']);
+            expect(movie.ids.tmdb, r['tmdbId']);
+            expect(movie.ids.imdb, r['imdbId']);
+            final trailer = r['youTubeTrailerId']! as String;
+            expect(
+              movie.ids.trailer,
+              RegExp(r'^[A-Za-z0-9_-]{11}$').hasMatch(trailer) ? trailer : null,
+            );
+            expect(movie.alternateTitles.map((title) => title.title), [
+              for (final alternate in r['alternateTitles']! as List<Object?>)
+                (alternate! as Map<String, Object?>)['title'],
+            ]);
+            expect(movie.tagIds, (r['tags']! as List<Object?>).toSet());
+          }
+          final byId = {for (final movie in items) movie.ref.remoteId: movie};
+          expect(byId[1]!.status, MovieStatus.released);
+          expect(byId[1]!.originalLanguage, 'German');
+          expect(byId[1]!.collection, isNull);
+          expect(byId[7]!.collection, isNotNull);
+          expect(byId[7]!.tagIds, {1, 2});
+          expect(byId[9]!.status, MovieStatus.announced);
+          expect(byId[9]!.minimumAvailability, MinimumAvailability.released);
+          expect(byId[10]!.minimumAvailability, MinimumAvailability.inCinemas);
+        },
+      );
 
       test(
         'a movie whose finished download is held back needs attention',
@@ -403,16 +447,35 @@ void main() {
       });
 
       test('the calendar and the imports of a day', () async {
-        final events = await succeed(
-          harness.calendar.events(DateTime(2026, 12), DateTime(2027, 1, 16)),
+        final from = DateTime(2026, 12);
+        final to = DateTime(2027, 1, 16);
+        final events = await succeed(harness.calendar.events(from, to));
+
+        expect(events.map((e) => e.itemRef.remoteId), [1]);
+        expect(events.single.title, isNotEmpty);
+        expect(events.single.state, ItemState.missing);
+
+        final all = await succeed(
+          harness.calendar.events(from, to, unmonitored: true),
         );
 
-        expect(events, isNotEmpty);
+        expect(all.map((e) => e.itemRef.remoteId), [2, 1]);
+        expect(all.map((e) => e.state), [
+          ItemState.unmonitored,
+          ItemState.missing,
+        ]);
+        expect(all.map((e) => e.tagIds), [
+          <int>{},
+          {1},
+        ]);
         expect(
-          events.map((e) => e.itemRef.remoteId).toSet(),
-          containsAll([9, 10]),
+          [
+            for (final request in harness.recorded.requests)
+              if (request.path == 'api/v3/calendar')
+                request.query['unmonitored']?.single,
+          ],
+          [null, 'true'],
         );
-        expect(events.map((e) => e.title), everyElement(isNotEmpty));
 
         final recent = await succeed(harness.calendar.recentlyAdded());
         expect(recent, isNotEmpty);

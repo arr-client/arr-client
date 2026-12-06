@@ -20,6 +20,8 @@ import '../../app/support.dart';
 class FakeServer {
   final releases = <CalendarEvent>[];
 
+  final unmonitoredReleases = <CalendarEvent>[];
+
   final imports = <DateTime, List<ImportedItem>>{};
 
   ServiceFailure? failure;
@@ -58,7 +60,10 @@ class _Calendar implements CalendarProvider {
     server.ranges.add((from, to));
     server.unmonitoredAsked.add(unmonitored);
     return _answer([
-      for (final event in server.releases)
+      for (final event in [
+        ...server.releases,
+        if (unmonitored) ...server.unmonitoredReleases,
+      ])
         if (!event.date.isBefore(from) && event.date.isBefore(to)) event,
     ]);
   }
@@ -154,17 +159,28 @@ class CalendarHarness {
     String? group,
     MediaKind mediaKind = MediaKind.movie,
     EpisodeSlot? slot,
-  }) => server(name).releases.add(
-    CalendarEvent(
-      itemRef: ItemRef(instanceId: ids[name]!, kind: mediaKind, remoteId: id),
-      title: title,
-      groupTitle: group,
-      date: date,
-      dateKind: kind,
-      state: state,
-      slot: slot,
-    ),
-  );
+    Set<int>? tags,
+    bool onlyWhenUnmonitored = false,
+  }) =>
+      (onlyWhenUnmonitored
+              ? server(name).unmonitoredReleases
+              : server(name).releases)
+          .add(
+            CalendarEvent(
+              itemRef: ItemRef(
+                instanceId: ids[name]!,
+                kind: mediaKind,
+                remoteId: id,
+              ),
+              title: title,
+              groupTitle: group,
+              date: date,
+              dateKind: kind,
+              state: state,
+              slot: slot,
+              tagIds: tags,
+            ),
+          );
 
   void imported(String name, String title, DateTime at, {int? id = 1}) {
     final local = at.toLocal();

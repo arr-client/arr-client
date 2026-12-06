@@ -43,7 +43,9 @@ final calendarTagChoicesProvider = FutureProvider.autoDispose<List<TagGroup>>((
   if (scope == null) return const [];
   final groups = <TagGroup>[];
   for (final (active, provider) in scope.providers(CapabilityKind.library)) {
-    if (provider.itemKind != MediaKind.series) continue;
+    if (provider.itemKind case != MediaKind.series && != MediaKind.movie) {
+      continue;
+    }
     final result = await provider.options();
     if (result case Ok(:final value)) {
       final tags = [

@@ -7,12 +7,13 @@ import '../models/credit_record.dart';
 import '../models/media_file_record.dart';
 import '../models/movie_record.dart';
 import '../movie_route.dart';
+import 'library_ordering.dart';
 import 'manage.dart';
 import 'queued_movies.dart';
 
 final class RadarrLibraryAdapter
     with RadarrLibraryWrites
-    implements LibraryProvider {
+    implements LibraryOrdering {
   RadarrLibraryAdapter(this._api, this._context);
 
   final RadarrApi _api;
@@ -29,6 +30,25 @@ final class RadarrLibraryAdapter
 
   @override
   List<MonitorOption> get monitorOptions => const [];
+
+  @override
+  List<String> get sortFields => radarrSortFields;
+
+  @override
+  List<String> get quickFilters => radarrQuickFilters;
+
+  @override
+  LibraryFact? fact(String field, LibraryItem item, LibraryNames names) =>
+      radarrFact(field, item, names);
+
+  @override
+  bool matches(String filter, LibraryItem item) => radarrMatches(filter, item);
+
+  @override
+  List<String> get facetFields => radarrFacetFields;
+
+  @override
+  Set<String> facet(String field, LibraryItem item) => radarrFacet(field, item);
 
   @override
   ServiceResult<List<LibraryItem>> list() async {

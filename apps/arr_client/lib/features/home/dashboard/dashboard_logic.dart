@@ -86,6 +86,8 @@ final class WeekStats {
     required this.aired,
     required this.downloaded,
     required this.missing,
+    required this.downloading,
+    required this.onAir,
   });
 
   factory WeekStats.of(
@@ -96,6 +98,8 @@ final class WeekStats {
     final aired = List.filled(7, 0);
     final downloaded = List.filled(7, 0);
     var missing = 0;
+    var downloading = 0;
+    var onAir = 0;
     final days = [for (var i = 0; i < 7; i++) addDays(from, i)];
     for (final event in events) {
       if (event.date.isAfter(now)) continue;
@@ -107,10 +111,11 @@ final class WeekStats {
           downloaded[index]++;
         case CalendarStatus.missing:
           missing++;
-        case CalendarStatus.downloading ||
-            CalendarStatus.unmonitored ||
-            CalendarStatus.onAir ||
-            CalendarStatus.unaired:
+        case CalendarStatus.downloading:
+          downloading++;
+        case CalendarStatus.onAir:
+          onAir++;
+        case CalendarStatus.unmonitored || CalendarStatus.unaired:
       }
     }
     return WeekStats._(
@@ -121,6 +126,8 @@ final class WeekStats {
       aired: aired.fold(0, (sum, count) => sum + count),
       downloaded: downloaded.fold(0, (sum, count) => sum + count),
       missing: missing,
+      downloading: downloading,
+      onAir: onAir,
     );
   }
 
@@ -128,6 +135,10 @@ final class WeekStats {
   final int aired;
   final int downloaded;
   final int missing;
+  final int downloading;
+  final int onAir;
+
+  int get unmonitored => aired - downloaded - missing - downloading - onAir;
 
   int get percentDownloaded => percentOf(downloaded, aired);
 
