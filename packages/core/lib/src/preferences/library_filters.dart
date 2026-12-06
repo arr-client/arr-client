@@ -13,6 +13,7 @@ final class LibraryFilters {
     this.qualityProfiles = const {},
     this.tags = const {},
     this.quick,
+    this.facets = const {},
   });
 
   final String text;
@@ -27,12 +28,42 @@ final class LibraryFilters {
 
   final String? quick;
 
+  final Map<String, Set<String>> facets;
+
+  LibraryFilters withFacet(String field, Set<String> values) {
+    final next = {
+      for (final entry in facets.entries)
+        if (entry.key != field) entry.key: entry.value,
+      if (values.isNotEmpty) field: values,
+    };
+    return copyWith(facets: next);
+  }
+
+  LibraryFilters withoutFacet(String field) => withFacet(field, const {});
+
+  LibraryFilters copyWith({
+    String? text,
+    Set<ItemState>? states,
+    Set<InstanceOptionId>? qualityProfiles,
+    Set<InstanceOptionId>? tags,
+    Map<String, Set<String>>? facets,
+  }) => LibraryFilters(
+    text: text ?? this.text,
+    states: states ?? this.states,
+    monitored: monitored,
+    qualityProfiles: qualityProfiles ?? this.qualityProfiles,
+    tags: tags ?? this.tags,
+    quick: quick,
+    facets: facets ?? this.facets,
+  );
+
   LibraryFilters withoutQuick() => LibraryFilters(
     text: text,
     states: states,
     monitored: monitored,
     qualityProfiles: qualityProfiles,
     tags: tags,
+    facets: facets,
   );
 
   LibraryFilters withoutUnresolved(Map<String, List<ServerOption>> options) {
@@ -58,6 +89,7 @@ final class LibraryFilters {
       ),
       tags: resolved(tags, ServerOptionKind.tag),
       quick: quick,
+      facets: facets,
     );
   }
 
@@ -69,7 +101,20 @@ final class LibraryFilters {
       other.monitored == monitored &&
       setEquals(other.qualityProfiles, qualityProfiles) &&
       setEquals(other.tags, tags) &&
-      other.quick == quick;
+      other.quick == quick &&
+      _sameFacets(other.facets, facets);
+
+  static bool _sameFacets(
+    Map<String, Set<String>> a,
+    Map<String, Set<String>> b,
+  ) {
+    if (a.length != b.length) return false;
+    for (final entry in a.entries) {
+      final other = b[entry.key];
+      if (other == null || !setEquals(other, entry.value)) return false;
+    }
+    return true;
+  }
 
   @override
   int get hashCode => Object.hash(
@@ -79,5 +124,9 @@ final class LibraryFilters {
     Object.hashAllUnordered(qualityProfiles),
     Object.hashAllUnordered(tags),
     quick,
+    Object.hashAllUnordered([
+      for (final entry in facets.entries)
+        Object.hash(entry.key, Object.hashAllUnordered(entry.value)),
+    ]),
   );
 }

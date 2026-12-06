@@ -9,6 +9,7 @@ final class LibraryState {
     this.view,
     this.sources = const [],
     this.visible = const [],
+    this.all = const [],
     this.total = 0,
   });
 
@@ -19,6 +20,8 @@ final class LibraryState {
   final List<LibrarySource> sources;
 
   final List<LibraryEntry> visible;
+
+  final List<LibraryEntry> all;
 
   final int total;
 
