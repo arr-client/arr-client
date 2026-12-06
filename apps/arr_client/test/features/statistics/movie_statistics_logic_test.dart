@@ -42,6 +42,43 @@ void main() {
     });
   });
 
+  group('a movie with a download behind it', () {
+    final stats = MovieStats.of([
+      film(1, quality: 'SDTV', size: gib),
+      film(2, queue: QueueEffect.downloading),
+      film(3, queue: QueueEffect.downloading, available: false),
+      film(4, queue: QueueEffect.needsAttention),
+      film(5),
+      film(6, available: false),
+      film(7, monitored: false),
+    ]);
+
+    test('is counted by the state the library shows, not as missing', () {
+      expect(stats.downloading, 2);
+      expect(stats.needsAttention, 1);
+      expect(stats.missing, 1);
+      expect(stats.notReleased, 1);
+      expect(stats.unmonitored, 1);
+      expect(stats.onDisk, 1);
+    });
+
+    test('still adds up to the library', () {
+      expect(
+        stats.onDisk +
+            stats.downloading +
+            stats.needsAttention +
+            stats.missing +
+            stats.notReleased +
+            stats.unmonitored,
+        stats.movieCount,
+      );
+    });
+
+    test('is wanted, so it counts against how complete the library is', () {
+      expect(stats.percentComplete, 20);
+    });
+  });
+
   group('a monitored movie that is not out yet', () {
     test('is not missing, and a missing one is', () {
       final stats = MovieStats.of([

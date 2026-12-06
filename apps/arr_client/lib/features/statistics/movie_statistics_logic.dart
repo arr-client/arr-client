@@ -11,6 +11,8 @@ final class MovieStats {
     required this.monitoredMovies,
     required this.onDisk,
     required this.missing,
+    required this.downloading,
+    required this.needsAttention,
     required this.notReleased,
     required this.unmonitored,
     required this.sizeOnDisk,
@@ -28,6 +30,8 @@ final class MovieStats {
     var monitored = 0;
     var onDisk = 0;
     var missing = 0;
+    var downloading = 0;
+    var needsAttention = 0;
     var notReleased = 0;
     var unmonitored = 0;
     var size = 0;
@@ -37,14 +41,19 @@ final class MovieStats {
       size += movie.sizeOnDisk;
       if (movie.monitored) monitored++;
       status.update(movie.status, (n) => n + 1, ifAbsent: () => 1);
-      if (movie.hasFile) {
-        onDisk++;
-      } else if (!movie.monitored) {
-        unmonitored++;
-      } else if (movie.available == false) {
-        notReleased++;
-      } else {
-        missing++;
+      switch (movie.state) {
+        case ItemState.downloaded || ItemState.partial:
+          onDisk++;
+        case ItemState.downloading:
+          downloading++;
+        case ItemState.needsAttention:
+          needsAttention++;
+        case ItemState.unmonitored:
+          unmonitored++;
+        case ItemState.unreleased:
+          notReleased++;
+        case ItemState.missing:
+          missing++;
       }
     }
     int files(Movie movie) => movie.hasFile ? 1 : 0;
@@ -62,6 +71,8 @@ final class MovieStats {
       monitoredMovies: monitored,
       onDisk: onDisk,
       missing: missing,
+      downloading: downloading,
+      needsAttention: needsAttention,
       notReleased: notReleased,
       unmonitored: unmonitored,
       sizeOnDisk: size,
@@ -88,6 +99,8 @@ final class MovieStats {
   final int monitoredMovies;
   final int onDisk;
   final int missing;
+  final int downloading;
+  final int needsAttention;
   final int notReleased;
   final int unmonitored;
   final int sizeOnDisk;
@@ -101,7 +114,8 @@ final class MovieStats {
 
   int get percentOnDisk => percentOf(onDisk, movieCount);
 
-  int get percentComplete => percentOf(onDisk, onDisk + missing);
+  int get percentComplete =>
+      percentOf(onDisk, onDisk + missing + downloading + needsAttention);
 
   int get averageFileSize => onDisk == 0 ? 0 : (sizeOnDisk / onDisk).round();
 }

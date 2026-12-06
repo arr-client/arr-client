@@ -105,6 +105,20 @@ class MovieCompositionBlock extends StatelessWidget {
             total,
           ),
           part(
+            strings.statsMovieDownloading,
+            stats.downloading,
+            ItemState.downloading.stateIcon,
+            colors.downloading,
+            total,
+          ),
+          part(
+            strings.statsMovieNeedsAttention,
+            stats.needsAttention,
+            ItemState.needsAttention.stateIcon,
+            colors.needsAttention,
+            total,
+          ),
+          part(
             strings.statsMovieNotReleased,
             stats.notReleased,
             ItemState.unreleased.stateIcon,

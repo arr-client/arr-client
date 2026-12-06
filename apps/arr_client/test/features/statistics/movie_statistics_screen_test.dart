@@ -105,6 +105,39 @@ void main() {
     await harness.stop(tester);
   });
 
+  testWidgets('counts a movie in the queue as the library does', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final harness = await StatsHarness.start(tester, movies: true);
+    harness.server.library.items = [
+      film(1, queue: QueueEffect.downloading),
+      film(2, queue: QueueEffect.needsAttention),
+      film(3),
+    ];
+    await harness.pump(tester);
+
+    expect(
+      find.bySemanticsLabel('Downloading: 1, in the download queue'),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel(
+        'Needs attention: 1, a download failed or will not import',
+      ),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel('Missing: 1, 0% complete'), findsOneWidget);
+    expect(
+      find.text(
+        'Movies by state: Missing 1, Downloading 1, Needs attention 1.',
+      ),
+      findsOneWidget,
+    );
+    semantics.dispose();
+    await harness.stop(tester);
+  });
+
   testWidgets('decades are listed oldest first', (tester) async {
     final harness = await StatsHarness.start(tester, movies: true);
     _seed(harness);

@@ -44,6 +44,20 @@ class MovieTotalsBlock extends StatelessWidget {
           ),
         ),
         StatTile(
+          tone: ItemState.downloading,
+          icon: ItemState.downloading.stateIcon,
+          label: strings.statsTileDownloading,
+          value: stats.downloading,
+          detail: strings.statsTileDownloadingDetail,
+        ),
+        StatTile(
+          tone: ItemState.needsAttention,
+          icon: ItemState.needsAttention.stateIcon,
+          label: strings.statsTileNeedsAttention,
+          value: stats.needsAttention,
+          detail: strings.statsTileNeedsAttentionDetail,
+        ),
+        StatTile(
           tone: ItemState.unreleased,
           icon: ItemState.unreleased.stateIcon,
           label: strings.statsTileNotReleased,

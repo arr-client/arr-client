@@ -18,6 +18,7 @@ Movie film(
   int size = 0,
   MovieStatus status = MovieStatus.released,
   bool? hasFile,
+  QueueEffect queue = QueueEffect.none,
 }) {
   final filed = hasFile ?? quality != null;
   return Movie(
@@ -25,7 +26,14 @@ Movie film(
     title: '$title $id',
     sortTitle: '$title $id',
     monitored: monitored,
-    state: ItemState.missing,
+    state: ItemState.resolve(
+      downloading: queue == QueueEffect.downloading,
+      needsAttention: queue == QueueEffect.needsAttention,
+      allWantedPresent: filed,
+      anyPresent: filed,
+      monitored: monitored,
+      released: available != false,
+    ),
     year: year,
     genres: genres,
     studio: studio,

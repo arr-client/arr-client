@@ -218,4 +218,32 @@ void main() {
       });
     }
   }
+
+  for (final trueBlack in [false, true]) {
+    testWidgets('the long search confirmation is accessible at 320 dp and '
+        '200% text${trueBlack ? ', in true black' : ''}', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final harness = await CommandsHarness.start(
+        tester,
+        size: const Size(320, 640),
+        movies: true,
+      );
+      await harness.pump(tester, textScale: 2, trueBlack: trueBlack);
+      await tester.ensureVisible(_tile('Search all missing'));
+      await tester.pumpAndSettle();
+      await _tap(tester, 'Search all missing');
+
+      expect(
+        find.textContaining('daily search and grab limits'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await expectAccessibleThroughout(tester, pages: 30);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(harness.commands.started, isEmpty);
+      semantics.dispose();
+      await harness.stop(tester);
+    });
+  }
 }
