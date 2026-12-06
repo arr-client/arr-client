@@ -29,13 +29,23 @@ List<SearchBatch> monitorable(List<SearchBatch> batches) => [
       ),
 ];
 
+List<SearchBatch> notMonitorable(List<SearchBatch> batches) => [
+  for (final (:instance, :items) in batches)
+    if ([
+          for (final item in items)
+            if (wantedControls(instance) == null || item is! Episode) item,
+        ]
+        case final left when left.isNotEmpty)
+      (instance: instance, items: left),
+];
+
 Future<void> monitorWanted(
   BuildContext context,
   WidgetRef ref,
   List<SearchBatch> batches, {
   required bool monitored,
   required void Function(String instanceId) onRefresh,
-  VoidCallback? onSent,
+  void Function(Set<ItemRef> sent)? onSent,
 }) async {
   final strings = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
@@ -45,7 +55,28 @@ Future<void> monitorWanted(
       if (batch.items.isNotEmpty) batch,
   ];
   final count = asked.fold<int>(0, (sum, batch) => sum + batch.items.length);
-  if (count == 0) return;
+  final unsupported = [
+    for (final (:instance, :items) in notMonitorable(batches))
+      strings.wantedNotSupportedBy(items.length, instance.instance.name),
+  ];
+  if (count == 0) {
+    if (unsupported.isEmpty || !context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: Text(strings.wantedNothingSentTitle),
+        content: Text(unsupported.join('\n')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(MaterialLocalizations.of(context).closeButtonLabel),
+          ),
+        ],
+      ),
+    );
+    return;
+  }
 
   final confirmed = await showConfirmDialog(
     context,
@@ -55,6 +86,7 @@ Future<void> monitorWanted(
     target: [
       for (final (:instance, :items) in asked)
         strings.wantedItemsOn(items.length, instance.instance.name),
+      ...unsupported,
     ].join('\n'),
     consequence: monitored
         ? strings.wantedMonitorConsequence
@@ -65,7 +97,10 @@ Future<void> monitorWanted(
     destructive: false,
   );
   if (!confirmed || !context.mounted) return;
-  onSent?.call();
+  onSent?.call({
+    for (final batch in asked)
+      for (final item in batch.items) item.ref,
+  });
 
   final answers = <(SearchBatch, Result<void, ServiceFailure>?)>[];
   String done(SearchBatch batch) {
