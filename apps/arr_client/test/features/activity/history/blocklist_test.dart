@@ -268,6 +268,42 @@ void main() {
       await app.stop(tester);
     });
 
+    testWidgets('waits for a read that is under way instead of failing', (
+      tester,
+    ) async {
+      useScreen(tester, const Size(400, 1600));
+      final fake = threePages();
+      final (app, _) = await startWith(tester, module, ['Cellar']);
+      await openBlocklist(tester);
+      await tester.tap(find.text('Select'));
+      await step(tester);
+
+      final gate = fake.readGate = Completer<void>();
+      await tester.tap(find.byTooltip('Refresh the blocklist'));
+      await tester.pump();
+      await tester.tap(find.text('Select all 6'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(
+        find.text('Not all entries could be read, so nothing was selected.'),
+        findsNothing,
+      );
+
+      fake.readGate = null;
+      gate.complete();
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 150));
+      }
+      await step(tester);
+
+      expect(find.text('6 selected'), findsOneWidget);
+      expect(
+        find.text('Not all entries could be read, so nothing was selected.'),
+        findsNothing,
+      );
+      await app.stop(tester);
+    });
+
     testWidgets('selects nothing when a page cannot be read', (tester) async {
       useScreen(tester, const Size(400, 1600));
       final fake = threePages();

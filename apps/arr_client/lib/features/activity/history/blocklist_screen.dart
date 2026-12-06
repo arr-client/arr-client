@@ -49,6 +49,12 @@ class _BlocklistScreenState extends ConsumerState<BlocklistScreen> {
     var failed = false;
     while (mounted && !_stopReading) {
       final before = ref.read(blocklistFeedProvider);
+      if (before.sources.any(
+        (source) => source.refreshing || source.loadingMore,
+      )) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        continue;
+      }
       if (before.next.isEmpty || _loaded(before) >= blocklistSelectAllCap) {
         break;
       }
@@ -66,6 +72,11 @@ class _BlocklistScreenState extends ConsumerState<BlocklistScreen> {
     if (!mounted) return;
     final feed = ref.read(blocklistFeedProvider);
     final stopped = _stopReading;
+    if (feed.sources.any(
+      (source) => source.failure != null || source.moreFailure != null,
+    )) {
+      failed = true;
+    }
     setState(() {
       _reading = false;
       _stopReading = false;

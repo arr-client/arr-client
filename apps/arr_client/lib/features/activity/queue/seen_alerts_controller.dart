@@ -16,6 +16,7 @@ final seenAlertsProvider =
 class SeenAlertsController extends Notifier<Set<AlertMark>> {
   String? _profile;
   var _loaded = false;
+  Future<void> _ready = Future<void>.value();
 
   @override
   Set<AlertMark> build() {
@@ -25,7 +26,7 @@ class SeenAlertsController extends Notifier<Set<AlertMark>> {
     _profile = profile;
     _loaded = false;
     ref.listen(queueProvider, (_, _) => _prune());
-    if (profile != null) unawaited(_load(profile));
+    _ready = profile == null ? Future<void>.value() : _load(profile);
     return const {};
   }
 
@@ -53,7 +54,9 @@ class SeenAlertsController extends Notifier<Set<AlertMark>> {
 
   Set<AlertMark> current() => QueueAlerts.marksOf(_fresh());
 
-  void markAll(Set<AlertMark> marks) {
+  Future<void> markAll(Set<AlertMark> marks) async {
+    await _ready;
+    if (!ref.mounted) return;
     final fresh = _fresh();
     _set({
       for (final mark in state)
@@ -62,7 +65,10 @@ class SeenAlertsController extends Notifier<Set<AlertMark>> {
     });
   }
 
-  void showAgain() => _set(const {});
+  Future<void> showAgain() async {
+    await _ready;
+    if (ref.mounted) _set(const {});
+  }
 
   void _prune() {
     if (!_loaded) return;

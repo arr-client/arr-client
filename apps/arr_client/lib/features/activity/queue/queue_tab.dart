@@ -61,7 +61,7 @@ class _QueueListState extends ConsumerState<_QueueList> {
       confirmLabel: strings.queueAlertsMarkSeen,
       destructive: false,
     );
-    if (confirmed && mounted) controller.markAll(shown);
+    if (confirmed && mounted) unawaited(controller.markAll(shown));
   }
 
   @override
@@ -112,7 +112,8 @@ class _QueueListState extends ConsumerState<_QueueList> {
         _AlertsBar(
           alerts: alerts,
           onMarkSeen: () => unawaited(_markSeen(alerts.count)),
-          onShowAgain: ref.read(seenAlertsProvider.notifier).showAgain,
+          onShowAgain: () =>
+              unawaited(ref.read(seenAlertsProvider.notifier).showAgain()),
         ),
       if (controlled && all.isNotEmpty) QueueControlsBar(view: view),
       if (controlled && all.isNotEmpty && rows.isEmpty)
