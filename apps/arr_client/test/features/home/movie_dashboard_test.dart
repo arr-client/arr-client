@@ -30,6 +30,7 @@ Future<HomeHarness> _open(
   String open = 'Films',
   DisplayPreferences display = const DisplayPreferences(),
   DateTime? now,
+  bool trueBlack = false,
   bool settled = true,
   Completer<void>? hold,
   void Function(HomeHarness home)? seed,
@@ -48,6 +49,7 @@ Future<HomeHarness> _open(
     overview: false,
     textScale: textScale,
     display: display,
+    trueBlack: trueBlack,
   );
   home.server(open).held = hold;
   await tester.tap(tile(open).first);
@@ -754,7 +756,11 @@ void main() {
     await home.stop(tester);
   });
 
-  for (final (name, dark) in [('light', false), ('dark', true)]) {
+  for (final (name, dark, black) in [
+    ('light', false, false),
+    ('dark', true, false),
+    ('true black', true, true),
+  ]) {
     for (final (state, seed) in <(String, void Function(HomeHarness))>[
       ('empty', (home) {}),
       ('loading', (home) => home.server('Films').held = Completer<void>()),
@@ -789,12 +795,19 @@ void main() {
           tester,
           size: const Size(320, 568),
           textScale: 2,
+          trueBlack: black,
           settled: state != 'loading',
           hold: state == 'loading' ? Completer<void>() : null,
           seed: seed,
         );
 
         expect(tester.takeException(), isNull);
+        expect(
+          Theme.of(tester.element(find.byType(Scaffold).first))
+              .colorScheme
+              .surface,
+          black ? const Color(0xFF000000) : isNot(const Color(0xFF000000)),
+        );
         if (state == 'loading') {
           expect(find.byType(LinearProgressIndicator), findsWidgets);
           await expectAccessible(tester);
@@ -817,7 +830,11 @@ void main() {
     }
   }
 
-  for (final (name, dark) in [('light', false), ('dark', true)]) {
+  for (final (name, dark, black) in [
+    ('light', false, false),
+    ('dark', true, false),
+    ('true black', true, true),
+  ]) {
     testWidgets('is accessible at 320dp and 200% text, $name', (tester) async {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -830,6 +847,7 @@ void main() {
         tester,
         size: const Size(320, 568),
         textScale: 2,
+        trueBlack: black,
         seed: (home) {
           home
             ..premiere(
@@ -870,6 +888,12 @@ void main() {
       );
 
       expect(tester.takeException(), isNull);
+      expect(
+        Theme.of(tester.element(find.byType(Scaffold).first))
+            .colorScheme
+            .surface,
+        black ? const Color(0xFF000000) : isNot(const Color(0xFF000000)),
+      );
       await expectAccessibleThroughout(
         tester,
         scrollable: find

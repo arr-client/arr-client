@@ -269,6 +269,7 @@ class HomeHarness {
     WidgetTester tester, {
     double textScale = 1,
     bool overview = true,
+    bool trueBlack = false,
     DisplayPreferences display = const DisplayPreferences(),
   }) async {
     final router = createRouter(app.services.modules);
@@ -282,7 +283,7 @@ class HomeHarness {
         retry: (_, _) => null,
         child: MaterialApp.router(
           theme: ArrTheme.light(),
-          darkTheme: ArrTheme.dark(),
+          darkTheme: ArrTheme.dark(trueBlack: trueBlack),
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => DisplayFormatsScope(
