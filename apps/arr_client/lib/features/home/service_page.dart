@@ -115,6 +115,14 @@ class ServicePage extends ConsumerWidget {
             context.push<void>(serviceDiscoverLocation(instanceId)),
           ),
         ),
+      if (movieBoard && hasDiscovery)
+        (
+          Icons.explore_outlined,
+          strings.discoverMovies,
+          () => unawaited(
+            context.push<void>(serviceDiscoverLocation(instanceId)),
+          ),
+        ),
       if (seriesBoard &&
           active.capability(CapabilityKind.lookup) is ImportLists)
         (

@@ -38,6 +38,9 @@ final class RadarrApi {
   ServiceResult<List<JsonObject>> movieFiles(int movieId) =>
       _get('moviefile', _objects, query: _ofMovie(movieId));
 
+  ServiceResult<List<JsonObject>> renamePreview(int movieId) =>
+      _get('rename', _objects, query: _ofMovie(movieId));
+
   ServiceResult<List<JsonObject>> credits(int movieId) =>
       _get('credit', _objects, query: _ofMovie(movieId));
 

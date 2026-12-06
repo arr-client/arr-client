@@ -24,7 +24,7 @@ did not choose included, and may delete the download folder past the recycle bin
 - [The Radarr page](The-Radarr-page): status, health, disks, tasks, updates and events
 - [Finding and adding titles](Finding-and-adding-titles)
 - [Wanted](Wanted)
-- [Discover shows](Discover-shows) (Sonarr, with Seerr)
+- [Discover shows and movies](Discover-shows) (Sonarr and Radarr, with Seerr)
 - [The calendar](Calendar)
 - [The queue and downloads](Queue-and-downloads), including manual import
 - [History and blocklist](History-and-blocklist)

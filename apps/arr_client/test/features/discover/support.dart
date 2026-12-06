@@ -124,7 +124,9 @@ class FakeSonarrLookup implements LookupProvider, ImportLists {
   var added = 0;
 
   @override
-  Set<MediaKind> get itemKinds => const {MediaKind.series};
+  Set<MediaKind> get itemKinds => kinds;
+
+  Set<MediaKind> kinds = const {MediaKind.series};
 
   @override
   ServiceResult<List<AddCandidate>> lookup(String term) {
@@ -200,6 +202,25 @@ Series show(
   ids: SeriesIds(tmdb: tmdb, tvdb: tvdb),
 );
 
+Movie film(
+  String instanceId,
+  int id,
+  String name, {
+  int? tmdb,
+  int? year,
+  DateTime? added,
+  bool monitored = true,
+}) => Movie(
+  ref: ItemRef(instanceId: instanceId, kind: MediaKind.movie, remoteId: id),
+  title: name,
+  sortTitle: name.toLowerCase(),
+  monitored: monitored,
+  state: ItemState.downloaded,
+  year: year,
+  addedAt: added,
+  ids: MovieIds(tmdb: tmdb),
+);
+
 class DiscoverHarness {
   DiscoverHarness._(
     this.app,
@@ -225,23 +246,28 @@ class DiscoverHarness {
     bool withRequests = true,
     Size size = const Size(400, 1400),
     List<Series> Function(String sonarrId)? shows,
+    bool movies = false,
+    List<Movie> Function(String radarrId)? films,
   }) async {
     tester.view
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final lookup = FakeSonarrLookup();
-    final library = FakeLibrary(itemKind: MediaKind.series);
+    final library = FakeLibrary(
+      itemKind: movies ? MediaKind.movie : MediaKind.series,
+    );
+    lookup.kinds = {movies ? MediaKind.movie : MediaKind.series};
     final seerr = withSeerr ? FakeSeerr() : null;
     final sonarr = _Module(
-      'sonarr',
+      movies ? 'radarr' : 'sonarr',
       offers: {
         CapabilityKind.library,
         CapabilityKind.lookup,
         CapabilityKind.calendar,
       },
-      category: ModuleCategory.series,
-      itemKind: MediaKind.series,
+      category: movies ? ModuleCategory.movies : ModuleCategory.series,
+      itemKind: movies ? MediaKind.movie : MediaKind.series,
       lookup: lookup,
       fakeLibrary: library,
     );
@@ -259,9 +285,11 @@ class DiscoverHarness {
       tester,
       modules: [sonarr, if (withSeerr) seerrModule],
     );
-    final sonarrId = await app.add(sonarr, 'Shows');
+    final sonarrId = await app.add(sonarr, movies ? 'Films' : 'Shows');
     final seerrId = withSeerr ? await app.add(seerrModule, 'Requests') : null;
-    library.items = shows?.call(sonarrId) ?? const [];
+    library.items = movies
+        ? films?.call(sonarrId) ?? const []
+        : shows?.call(sonarrId) ?? const [];
     final router = createRouter(app.services.modules);
     addTearDown(router.dispose);
     return DiscoverHarness._(

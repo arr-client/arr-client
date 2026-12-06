@@ -11,25 +11,30 @@ const discoverCacheTtl = Duration(minutes: 15);
 
 typedef ShelfAnswer = Result<List<DiscoveryEntry>, ServiceFailure>;
 
+typedef DiscoverLibraryKey = (String instanceId, DiscoveryMediaType mediaType);
+
 typedef ShelfKey = (DiscoverySource source, DiscoveryShelfSpec spec);
 
 final discoverCacheTtlProvider = Provider<Duration>((ref) => discoverCacheTtl);
 
-final discoverySourceProvider = Provider<DiscoverySource?>((ref) {
-  final scope = ref.watch(scopeProvider);
-  final found = scope?.providers(CapabilityKind.discovery).firstOrNull;
-  if (found == null) return null;
-  return ProviderDiscoverySource(
-    found.$2,
-    requests: found.$1.capability(CapabilityKind.request),
-  );
-});
+final discoverySourceProvider =
+    Provider.family<DiscoverySource?, DiscoveryMediaType>((ref, mediaType) {
+      final scope = ref.watch(scopeProvider);
+      final found = scope?.providers(CapabilityKind.discovery).firstOrNull;
+      if (found == null) return null;
+      return ProviderDiscoverySource(
+        found.$2,
+        requests: found.$1.capability(CapabilityKind.request),
+        mediaType: mediaType,
+      );
+    });
 
 final discoverLibraryProvider = FutureProvider.autoDispose
-    .family<Result<DiscoverLibrary, ServiceFailure>, String>((
+    .family<Result<DiscoverLibrary, ServiceFailure>, DiscoverLibraryKey>((
       ref,
-      instanceId,
+      key,
     ) async {
+      final (instanceId, mediaType) = key;
       final library = ref
           .watch(scopeProvider)
           ?.instance(instanceId)
@@ -37,7 +42,11 @@ final discoverLibraryProvider = FutureProvider.autoDispose
       if (library == null) return const Err(NotFound());
       try {
         return switch (await library.list()) {
-          Ok(:final value) => Ok(libraryOfSeries(value)),
+          Ok(:final value) => Ok(
+            mediaType == DiscoveryMediaType.movie
+                ? libraryOfMovies(value)
+                : libraryOfSeries(value),
+          ),
           Err(:final error) => Err(error),
         };
       } on Object {
