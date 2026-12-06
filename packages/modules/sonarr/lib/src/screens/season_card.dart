@@ -161,6 +161,21 @@ class SeasonCard extends ConsumerWidget {
     );
   }
 
+  int? _monitoredEpisodes(WidgetRef ref) => ref.watch(
+    episodesProvider((sources, series)).select(
+      (state) => switch (state) {
+        ViewData(:final value) =>
+          value
+              .where(
+                (episode) =>
+                    episode.seasonNumber == season.number && episode.monitored,
+              )
+              .length,
+        ViewLoading() || ViewError() => null,
+      },
+    ),
+  );
+
   Widget _poster() => ExcludeSemantics(
     child: SizedBox(
       width: 48,
@@ -254,15 +269,23 @@ class SeasonCard extends ConsumerWidget {
     final commands = ref.watch(
       sonarrActionsProvider(key).select((state) => state.commands),
     );
+    final monitoredEpisodes = _monitoredEpisodes(ref);
     final searchReason = !seriesMonitored
         ? strings.seasonSearchNeedsSeries
-        : season.episodeCount <= 0
+        : monitoredEpisodes == 0
         ? strings.seasonSearchNoMonitored
         : null;
     return PopupMenuButton<_SeasonEntry>(
       tooltip: strings.seasonActions(name),
       onSelected: (entry) => unawaited(switch (entry) {
-        _SeasonEntry.search => _search(context, ref, strings, name, key),
+        _SeasonEntry.search => _search(
+          context,
+          ref,
+          strings,
+          name,
+          key,
+          monitoredEpisodes ?? season.episodeCount,
+        ),
         _SeasonEntry.interactive => openFlow(
           ref,
           key,
@@ -339,12 +362,13 @@ class SeasonCard extends ConsumerWidget {
     SonarrLocalizations strings,
     String name,
     TargetKey key,
+    int monitoredEpisodes,
   ) async {
     final confirmed = await showConfirmDialog(
       context,
       title: strings.searchSeasonTitle(name),
       target: '$seriesTitle, $name',
-      consequence: strings.searchSeasonConsequence(season.episodeCount),
+      consequence: strings.searchSeasonConsequence(monitoredEpisodes),
       confirmLabel: strings.searchSeasonConfirm,
       destructive: false,
     );

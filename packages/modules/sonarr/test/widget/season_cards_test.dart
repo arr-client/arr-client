@@ -55,6 +55,9 @@ void main() {
           .cast<Map<String, Object?>>()
           .singleWhere((season) => season['seasonNumber'] == number);
 
+  List<Map<String, Object?>> episodes(int seriesId) =>
+      server.episodes[seriesId]!;
+
   Map<String, Object?> statistics(int number) =>
       season(number)['statistics']! as Map<String, Object?>;
 
@@ -234,7 +237,7 @@ void main() {
 
       expect(find.text('Search Season 1?'), findsOneWidget);
       expect(
-        find.textContaining('the 6 monitored episodes of this season'),
+        find.textContaining('the 8 monitored episodes of this season'),
         findsOneWidget,
       );
       expect(server.writes, isEmpty);
@@ -255,18 +258,42 @@ void main() {
       expect(find.text('Search started'), findsOneWidget);
     });
 
-    testWidgets('a season search counts the monitored episodes, not all of '
-        'them', (tester) async {
-      statistics(1)['episodeCount'] = 4;
-      statistics(1)['totalEpisodeCount'] = 9;
+    testWidgets('a season whose monitored episodes have not aired can be '
+        'searched, and the count is of the monitored episodes', (tester) async {
+      statistics(1)['episodeCount'] = 0;
+      for (final episode in episodes(1)) {
+        if (episode['seasonNumber'] == 1 && episode['episodeNumber'] == 8) {
+          episode['monitored'] = false;
+        }
+      }
       await open(tester);
 
-      await menu(tester, 1, 'Search season');
+      await tester.tap(find.byTooltip('Actions for Season 1'));
+      await tester.pumpAndSettle();
+      expect(_searchSeasonEnabled(tester), isTrue);
+      expect(find.textContaining('no monitored episodes'), findsNothing);
 
+      await tester.tap(find.text('Search season'));
+      await tester.pumpAndSettle();
       expect(
-        find.textContaining('the 4 monitored episodes of this season'),
+        find.textContaining('the 7 monitored episodes of this season'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('a season whose only files are of unmonitored episodes '
+        'cannot be searched', (tester) async {
+      statistics(1)['episodeCount'] = 3;
+      for (final episode in episodes(1)) {
+        if (episode['seasonNumber'] == 1) episode['monitored'] = false;
+      }
+      await open(tester);
+
+      await tester.tap(find.byTooltip('Actions for Season 1'));
+      await tester.pumpAndSettle();
+
+      expect(_searchSeasonEnabled(tester), isFalse);
+      expect(find.text('This season has no monitored episodes.'), findsOne);
     });
 
     testWidgets('is not offered while the series is not monitored, and says '
@@ -287,7 +314,9 @@ void main() {
 
     testWidgets('is not offered for a season without monitored episodes, '
         'and says why', (tester) async {
-      statistics(1)['episodeCount'] = 0;
+      for (final episode in episodes(1)) {
+        if (episode['seasonNumber'] == 1) episode['monitored'] = false;
+      }
       await open(tester);
 
       await tester.tap(find.byTooltip('Actions for Season 1'));
