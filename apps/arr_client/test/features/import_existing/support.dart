@@ -86,6 +86,8 @@ class ImportServer {
 
   Completer<void>? gate;
 
+  final once = <String, Completer<void>>{};
+
   final searched = <String>[];
   final added = <(AddCandidate, AddChoices, UnmappedFolder)>[];
   var rootReads = 0;
@@ -127,9 +129,11 @@ class _Import implements ExistingImport {
   @override
   ServiceResult<List<AddCandidate>> lookup(String term) async {
     server.searched.add(term);
+    final answer = server.lookups[term] ?? const <AddCandidate>[];
+    await server.once.remove(term)?.future;
     await server.gate?.future;
     if (server.lookupFailures[term] case final failure?) return Err(failure);
-    return Ok(server.lookups[term] ?? const []);
+    return Ok(answer);
   }
 
   @override

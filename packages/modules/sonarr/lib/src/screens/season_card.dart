@@ -17,6 +17,8 @@ import 'sonarr_actions_controller.dart';
 import 'sonarr_controllers.dart';
 import 'sonarr_sources.dart';
 
+const _everyEvent = 1 << 30;
+
 enum _SeasonEntry { search, interactive, rename, history, episodes }
 
 class SeasonCard extends ConsumerWidget {
@@ -159,6 +161,21 @@ class SeasonCard extends ConsumerWidget {
     );
   }
 
+  int? _monitoredEpisodes(WidgetRef ref) => ref.watch(
+    episodesProvider((sources, series)).select(
+      (state) => switch (state) {
+        ViewData(:final value) =>
+          value
+              .where(
+                (episode) =>
+                    episode.seasonNumber == season.number && episode.monitored,
+              )
+              .length,
+        ViewLoading() || ViewError() => null,
+      },
+    ),
+  );
+
   Widget _poster() => ExcludeSemantics(
     child: SizedBox(
       width: 48,
@@ -252,10 +269,23 @@ class SeasonCard extends ConsumerWidget {
     final commands = ref.watch(
       sonarrActionsProvider(key).select((state) => state.commands),
     );
+    final monitoredEpisodes = _monitoredEpisodes(ref);
+    final searchReason = !seriesMonitored
+        ? strings.seasonSearchNeedsSeries
+        : monitoredEpisodes == 0
+        ? strings.seasonSearchNoMonitored
+        : null;
     return PopupMenuButton<_SeasonEntry>(
       tooltip: strings.seasonActions(name),
       onSelected: (entry) => unawaited(switch (entry) {
-        _SeasonEntry.search => _search(context, ref, strings, name, key),
+        _SeasonEntry.search => _search(
+          context,
+          ref,
+          strings,
+          name,
+          key,
+          monitoredEpisodes ?? season.episodeCount,
+        ),
         _SeasonEntry.interactive => openFlow(
           ref,
           key,
@@ -281,8 +311,28 @@ class SeasonCard extends ConsumerWidget {
           PopupMenuItem(
             value: _SeasonEntry.search,
             enabled:
-                !isStale && !(commands[CommandAction.search]?.busy ?? false),
-            child: Text(strings.seasonSearch),
+                searchReason == null &&
+                !isStale &&
+                !(commands[CommandAction.search]?.busy ?? false),
+            child: searchReason == null
+                ? Text(strings.seasonSearch)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        strings.seasonSearch,
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      Text(
+                        searchReason,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
           ),
         PopupMenuItem(
           value: _SeasonEntry.interactive,
@@ -312,12 +362,13 @@ class SeasonCard extends ConsumerWidget {
     SonarrLocalizations strings,
     String name,
     TargetKey key,
+    int monitoredEpisodes,
   ) async {
     final confirmed = await showConfirmDialog(
       context,
       title: strings.searchSeasonTitle(name),
       target: '$seriesTitle, $name',
-      consequence: strings.searchSeasonConsequence(season.episodeCount),
+      consequence: strings.searchSeasonConsequence(monitoredEpisodes),
       confirmLabel: strings.searchSeasonConfirm,
       destructive: false,
     );
@@ -439,11 +490,10 @@ class _SeasonHistory extends ConsumerWidget {
           const SizedBox(height: 8),
           HistorySection(
             titled: false,
-            limit: 1000,
+            limit: _everyEvent,
             history: history.value,
             isLoading: history.isLoading,
             onRetry: () => ref.invalidate(seasonHistoryProvider(key)),
-            onShowAll: () {},
             episodeOf: (item) => switch (episodes[item]) {
               final episode? => episodeLabel(context, strings, episode),
               null => null,

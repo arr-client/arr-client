@@ -55,6 +55,9 @@ void main() {
           .cast<Map<String, Object?>>()
           .singleWhere((season) => season['seasonNumber'] == number);
 
+  List<Map<String, Object?>> episodes(int seriesId) =>
+      server.episodes[seriesId]!;
+
   Map<String, Object?> statistics(int number) =>
       season(number)['statistics']! as Map<String, Object?>;
 
@@ -81,6 +84,27 @@ void main() {
     expect(
       tester.getSemantics(_inCard(1, find.byType(InkWell)).first).label,
       'Season 1, 1 of 6 episodes, Downloading',
+    );
+  });
+
+  testWidgets('the x of y counts the monitored episodes, not all of them, in '
+      'the text and in the spoken label', (tester) async {
+    statistics(1)['episodeCount'] = 4;
+    statistics(1)['totalEpisodeCount'] = 9;
+    statistics(2)['episodeCount'] = 0;
+    statistics(2)['totalEpisodeCount'] = 7;
+    await open(tester);
+
+    expect(_inCard(1, find.text('1 of 4 episodes')), findsOneWidget);
+    expect(find.text('1 of 9 episodes'), findsNothing);
+    expect(
+      tester.getSemantics(_inCard(1, find.byType(InkWell)).first).label,
+      'Season 1, 1 of 4 episodes, Downloading',
+    );
+    expect(_inCard(2, find.text('7 episodes')), findsOneWidget);
+    expect(
+      tester.getSemantics(_inCard(2, find.byType(InkWell)).first).label,
+      startsWith('Season 2, 7 episodes, '),
     );
   });
 
@@ -213,7 +237,7 @@ void main() {
 
       expect(find.text('Search Season 1?'), findsOneWidget);
       expect(
-        find.textContaining('the 6 monitored episodes of this season'),
+        find.textContaining('the 8 monitored episodes of this season'),
         findsOneWidget,
       );
       expect(server.writes, isEmpty);
@@ -232,6 +256,91 @@ void main() {
         'seasonNumber': 1,
       });
       expect(find.text('Search started'), findsOneWidget);
+    });
+
+    testWidgets('a season whose monitored episodes have not aired can be '
+        'searched, and the count is of the monitored episodes', (tester) async {
+      statistics(1)['episodeCount'] = 0;
+      for (final episode in episodes(1)) {
+        if (episode['seasonNumber'] == 1 && episode['episodeNumber'] == 8) {
+          episode['monitored'] = false;
+        }
+      }
+      await open(tester);
+
+      await tester.tap(find.byTooltip('Actions for Season 1'));
+      await tester.pumpAndSettle();
+      expect(_searchSeasonEnabled(tester), isTrue);
+      expect(find.textContaining('no monitored episodes'), findsNothing);
+
+      await tester.tap(find.text('Search season'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('the 7 monitored episodes of this season'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a season whose only files are of unmonitored episodes '
+        'cannot be searched', (tester) async {
+      statistics(1)['episodeCount'] = 3;
+      for (final episode in episodes(1)) {
+        if (episode['seasonNumber'] == 1) episode['monitored'] = false;
+      }
+      await open(tester);
+
+      await tester.tap(find.byTooltip('Actions for Season 1'));
+      await tester.pumpAndSettle();
+
+      expect(_searchSeasonEnabled(tester), isFalse);
+      expect(find.text('This season has no monitored episodes.'), findsOne);
+    });
+
+    testWidgets('is not offered while the series is not monitored, and says '
+        'why', (tester) async {
+      server.item['monitored'] = false;
+      await open(tester);
+
+      await tester.tap(find.byTooltip('Actions for Season 1'));
+      await tester.pumpAndSettle();
+
+      expect(_searchSeasonEnabled(tester), isFalse);
+      expect(find.text('Monitor the series to search this season.'), findsOne);
+      await tester.tap(find.text('Search season'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.text('Search Season 1?'), findsNothing);
+      expect(server.writes, isEmpty);
+    });
+
+    testWidgets('is not offered for a season without monitored episodes, '
+        'and says why', (tester) async {
+      for (final episode in episodes(1)) {
+        if (episode['seasonNumber'] == 1) episode['monitored'] = false;
+      }
+      await open(tester);
+
+      await tester.tap(find.byTooltip('Actions for Season 1'));
+      await tester.pumpAndSettle();
+
+      expect(_searchSeasonEnabled(tester), isFalse);
+      expect(find.text('This season has no monitored episodes.'), findsOne);
+      await tester.tap(find.text('Search season'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.text('Search Season 1?'), findsNothing);
+      expect(server.writes, isEmpty);
+    });
+
+    testWidgets('gives no reason while a season can be searched', (
+      tester,
+    ) async {
+      await open(tester);
+
+      await tester.tap(find.byTooltip('Actions for Season 1'));
+      await tester.pumpAndSettle();
+
+      expect(_searchSeasonEnabled(tester), isTrue);
+      expect(find.textContaining('Monitor the series to search'), findsNothing);
+      expect(find.textContaining('no monitored episodes'), findsNothing);
     });
 
     testWidgets('an interactive search asks for the season pack and its '
@@ -269,6 +378,26 @@ void main() {
       );
       expect(asked.query['seasonNumber'], ['1']);
       expect(find.textContaining('Grabbed'), findsWidgets);
+    });
+
+    testWidgets('a season history lists every event, with no Show all that '
+        'does nothing', (tester) async {
+      await open(tester);
+
+      await menu(tester, 1, 'Season history');
+
+      final events = find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.byType(ListTile),
+      );
+      expect(events.evaluate().length, greaterThan(5));
+      expect(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.byType(TextButton),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('are not offered while only saved data is shown', (
@@ -370,6 +499,25 @@ void main() {
           semantics.dispose();
         });
 
+        testWidgets('a season menu that cannot search and says why is '
+            'accessible', (tester) async {
+          final semantics = tester.ensureSemantics();
+          server.item['monitored'] = false;
+          screens.theme = theme;
+          useScreenSize(tester, width);
+          await screens.open(tester, _series, textScale: scale);
+          await scrollTo(tester, find.byTooltip('Actions for Season 2'));
+          await tester.tap(find.byTooltip('Actions for Season 2'));
+          await tester.pumpAndSettle();
+
+          expect(
+            find.text('Monitor the series to search this season.'),
+            findsOneWidget,
+          );
+          await expectAccessible(tester, bothThemes: false);
+          semantics.dispose();
+        });
+
         testWidgets('a season history sheet is accessible', (tester) async {
           final semantics = tester.ensureSemantics();
           screens.theme = theme;
@@ -389,5 +537,14 @@ void main() {
     }
   }
 }
+
+bool _searchSeasonEnabled(WidgetTester tester) => tester
+    .widget<PopupMenuItem<Object?>>(
+      find.ancestor(
+        of: find.text('Search season'),
+        matching: find.byWidgetPredicate((widget) => widget is PopupMenuItem),
+      ),
+    )
+    .enabled;
 
 String _name(int number) => number == 0 ? 'Specials' : 'Season $number';
