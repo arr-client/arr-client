@@ -4,7 +4,6 @@ import 'dart:convert';
 
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
-import 'package:servarr/servarr.dart';
 import 'package:ui/ui.dart';
 
 import 'src/adapters/activity.dart';
@@ -12,6 +11,7 @@ import 'src/adapters/library.dart';
 import 'src/adapters/lookup.dart';
 import 'src/adapters/manage.dart';
 import 'src/adapters/overview.dart';
+import 'src/adapters/system.dart';
 import 'src/api/radarr_api.dart';
 import 'src/movie_route.dart';
 import 'src/screens/movie_detail.dart';
@@ -103,7 +103,7 @@ final class RadarrModule implements ServiceModule {
         context.instance.id,
         version: context.instance.detectedVersion,
       ),
-      const (HealthProvider) => ServarrHealth(RadarrApi(context).shared),
+      const (HealthProvider) => RadarrSystemAdapter(RadarrApi(context)),
       _ => null,
     };
     return found as T?;

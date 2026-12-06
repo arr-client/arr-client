@@ -49,6 +49,31 @@ final class RadarrApi {
 
   ServiceResult<List<JsonObject>> rootFolders() => _get('rootfolder', _objects);
 
+  ServiceResult<JsonObject> systemStatus() => _get('system/status', _object);
+
+  ServiceResult<List<JsonObject>> commands() => _get('command', _objects);
+
+  ServiceResult<List<JsonObject>> scheduledTasks() =>
+      _get('system/task', _objects);
+
+  ServiceResult<List<JsonObject>> updates() => _get('update', _objects);
+
+  ServiceResult<JsonObject> log({
+    required String? level,
+    required int page,
+    required int pageSize,
+  }) => _get(
+    'log',
+    _object,
+    query: {
+      'page': ['$page'],
+      'pageSize': ['$pageSize'],
+      'sortKey': ['time'],
+      'sortDirection': ['descending'],
+      if (level != null) 'level': [level],
+    },
+  );
+
   Future<Result<ServiceResponse, HttpError>> addMovie(JsonObject movie) =>
       _http.send(
         ServiceRequest(

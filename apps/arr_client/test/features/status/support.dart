@@ -142,13 +142,20 @@ class _Plain implements HealthProvider {
 }
 
 class StatusModule extends FakeModule {
-  StatusModule(this.server, {this.plain = false})
-    : super(
-        'shows',
-        itemKind: MediaKind.series,
-        category: ModuleCategory.series,
-        offers: {CapabilityKind.health},
-      );
+  StatusModule(
+    this.server, {
+    this.plain = false,
+    bool movies = false,
+    bool dashboard = false,
+  }) : super(
+         movies ? 'movies' : 'shows',
+         itemKind: movies ? MediaKind.movie : MediaKind.series,
+         category: movies ? ModuleCategory.movies : ModuleCategory.series,
+         offers: {
+           CapabilityKind.health,
+           if (dashboard) CapabilityKind.calendar,
+         },
+       );
 
   final StatusServer server;
   final bool plain;
@@ -202,15 +209,22 @@ class StatusHarness {
     WidgetTester tester, {
     Size size = const Size(400, 4000),
     bool plain = false,
+    bool movies = false,
+    bool dashboard = false,
   }) async {
     tester.view
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final server = StatusServer();
-    final module = StatusModule(server, plain: plain);
+    final module = StatusModule(
+      server,
+      plain: plain,
+      movies: movies,
+      dashboard: dashboard,
+    );
     final app = await TestApp.start(tester, modules: [module]);
-    final id = await app.add(module, 'Shows');
+    final id = await app.add(module, movies ? 'Movies' : 'Shows');
     return StatusHarness._(app, server, id);
   }
 
@@ -245,11 +259,19 @@ class StatusHarness {
     await tester.pumpAndSettle();
   }
 
-  Future<GoRouter> pumpRouted(WidgetTester tester) async {
+  Future<GoRouter> pumpRouted(
+    WidgetTester tester, {
+    Widget Function(String id)? home,
+  }) async {
     final router = GoRouter(
       routes: [
         GoRoute(
           path: '/',
+          builder: (context, state) =>
+              home == null ? StatusScreen(instanceId: id) : home(id),
+        ),
+        GoRoute(
+          path: instanceStatusPath,
           builder: (context, state) => StatusScreen(instanceId: id),
         ),
         GoRoute(
