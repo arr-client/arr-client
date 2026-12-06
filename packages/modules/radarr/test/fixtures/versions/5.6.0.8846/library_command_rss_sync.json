@@ -1,0 +1,25 @@
+{
+  "name": "RssSync",
+  "commandName": "Rss Sync",
+  "body": {
+    "sendUpdatesToClient": true,
+    "isLongRunning": true,
+    "updateScheduledTask": true,
+    "requiresDiskAccess": false,
+    "isExclusive": false,
+    "isTypeExclusive": false,
+    "name": "RssSync",
+    "trigger": "manual",
+    "suppressMessages": false
+  },
+  "priority": "normal",
+  "status": "started",
+  "result": "unknown",
+  "queued": "2026-12-06T16:09:12Z",
+  "started": "2026-12-06T16:09:12Z",
+  "trigger": "manual",
+  "stateChangeTime": "2026-12-06T16:09:12Z",
+  "sendUpdatesToClient": true,
+  "updateScheduledTask": true,
+  "id": 11
+}

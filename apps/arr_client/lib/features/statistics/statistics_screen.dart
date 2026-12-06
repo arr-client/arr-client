@@ -14,20 +14,43 @@ import '../calendar/today.dart';
 import '../home/home_section.dart';
 import 'activity_block.dart';
 import 'composition_block.dart';
+import 'movie_statistics_screen.dart';
 import 'statistics_data.dart';
 import 'statistics_logic.dart';
 import 'totals_block.dart';
 
-class StatisticsScreen extends ConsumerStatefulWidget {
+class StatisticsScreen extends ConsumerWidget {
   const StatisticsScreen({required this.instanceId, super.key});
 
   final String instanceId;
 
   @override
-  ConsumerState<StatisticsScreen> createState() => _StatisticsScreenState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final movies = ref.watch(
+      scopeProvider.select(
+        (scope) =>
+            scope?.instance(instanceId)?.module.descriptor.category ==
+            ModuleCategory.movies,
+      ),
+    );
+    return movies
+        ? MovieStatisticsScreen(instanceId: instanceId)
+        : SeriesStatisticsScreen(instanceId: instanceId);
+  }
 }
 
-class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
+class SeriesStatisticsScreen extends ConsumerStatefulWidget {
+  const SeriesStatisticsScreen({required this.instanceId, super.key});
+
+  final String instanceId;
+
+  @override
+  ConsumerState<SeriesStatisticsScreen> createState() =>
+      _SeriesStatisticsScreenState();
+}
+
+class _SeriesStatisticsScreenState
+    extends ConsumerState<SeriesStatisticsScreen> {
   var _range = ActivityRange.month;
 
   Future<void> _refresh(StatisticsKey key) => Future.wait([

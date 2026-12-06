@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:core/core.dart';
 import 'package:servarr/servarr.dart';
 
+import '../models/json_fields.dart';
+
 const _apiPath = 'api/v3';
 
 final class RadarrApi {
@@ -55,6 +57,18 @@ final class RadarrApi {
 
   ServiceResult<List<JsonObject>> scheduledTasks() =>
       _get('system/task', _objects);
+
+  ServiceResult<int> missingMovieCount() => _get(
+    'wanted/missing',
+    (json) => requireInt(_object(json), 'totalRecords'),
+    query: {
+      'page': ['1'],
+      'pageSize': ['1'],
+      'sortKey': ['movieMetadata.sortTitle'],
+      'sortDirection': ['ascending'],
+      'monitored': ['true'],
+    },
+  );
 
   ServiceResult<List<JsonObject>> updates() => _get('update', _objects);
 

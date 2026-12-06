@@ -144,6 +144,15 @@ class ServicePage extends ConsumerWidget {
             ]),
           ),
         ),
+      if (descriptor.category == ModuleCategory.movies &&
+          offered.contains(CapabilityKind.library))
+        (
+          Icons.insert_chart_outlined,
+          strings.statsTitle,
+          () => unawaited(
+            context.push<void>(instanceStatisticsLocation(instanceId)),
+          ),
+        ),
       if (!dashboard &&
           offered.contains(CapabilityKind.health) &&
           active.capability(CapabilityKind.health) is SystemReports)

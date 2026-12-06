@@ -41,6 +41,14 @@ AllowedRequest _command(String name, String target) => AllowedRequest.write(
   }),
 );
 
+AllowedRequest _wholeLibraryCommand(String name) => AllowedRequest.write(
+  HttpMethod.post,
+  'api/v3/command',
+  body: BodyRule.jsonObject({
+    'name': ParamRule.only({name}),
+  }, closed: true),
+);
+
 final allowList = AllowList([
   for (final path in [
     'system/status',
@@ -178,6 +186,8 @@ final allowList = AllowList([
 
   _command('MoviesSearch', 'movieIds'),
   _command('RefreshMovie', 'movieIds'),
+  for (final name in ['RefreshMovie', 'RssSync', 'MissingMoviesSearch'])
+    _wholeLibraryCommand(name),
   _command('RescanMovie', 'movieId'),
   _command('ManualImport', 'files'),
   AllowedRequest.write(

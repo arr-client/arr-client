@@ -252,7 +252,7 @@ final class SonarrCommandAdapter implements LibraryCommands {
       };
 
   @override
-  ServiceResult<int> missingEpisodeCount() => _api.missingEpisodeCount();
+  ServiceResult<int> missingCount() => _api.missingCount();
 
   static const _named = {
     'RefreshSeries': LibraryCommand.refreshAll,

@@ -55,7 +55,7 @@ final class SonarrApi {
 
   ServiceResult<List<JsonObject>> commands() => _get('command', asObjects);
 
-  ServiceResult<int> missingEpisodeCount() => _get(
+  ServiceResult<int> missingCount() => _get(
     'wanted/missing',
     (json) => requireInt(asObject(json), 'totalRecords'),
     query: {

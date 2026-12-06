@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
+import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../status/status_row.dart';
 import 'server_commands_controller.dart';
@@ -28,11 +29,18 @@ extension LibraryCommandLook on LibraryCommand {
     LibraryCommand.searchMissing => strings.serverCommandSearchMissing,
   };
 
-  String hint(AppLocalizations strings) => switch (this) {
-    LibraryCommand.refreshAll => strings.serverCommandRefreshAllHint,
-    LibraryCommand.rssSync => strings.serverCommandRssSyncHint,
-    LibraryCommand.searchMissing => strings.serverCommandSearchMissingHint,
-  };
+  String hint(AppLocalizations strings, {bool movies = false}) =>
+      switch (this) {
+        LibraryCommand.refreshAll =>
+          movies
+              ? strings.serverCommandRefreshAllHintMovies
+              : strings.serverCommandRefreshAllHint,
+        LibraryCommand.rssSync => strings.serverCommandRssSyncHint,
+        LibraryCommand.searchMissing =>
+          movies
+              ? strings.serverCommandSearchMissingHintMovies
+              : strings.serverCommandSearchMissingHint,
+      };
 
   IconData get icon => switch (this) {
     LibraryCommand.refreshAll => Icons.sync,
@@ -140,6 +148,14 @@ class ServerCommandTiles extends ConsumerWidget {
   }
 }
 
+bool _isMovies(WidgetRef ref, String instanceId) => ref.watch(
+  scopeProvider.select(
+    (scope) =>
+        scope?.instance(instanceId)?.module.descriptor.category ==
+        ModuleCategory.movies,
+  ),
+);
+
 class _Tile extends ConsumerWidget {
   const _Tile({
     required this.instanceId,
@@ -156,6 +172,7 @@ class _Tile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
     final state = ref.watch(serverCommandsProvider(instanceId));
+    final movies = _isMovies(ref, instanceId);
     final phase = state.phase(command);
     final busy = phase.busy;
     final run = state.runs[command];
@@ -188,11 +205,11 @@ class _Tile extends ConsumerWidget {
           contentPadding: EdgeInsets.zero,
           leading: Icon(command.icon),
           title: Text(title),
-          subtitle: Text(command.hint(strings)),
+          subtitle: Text(command.hint(strings, movies: movies)),
           enabled: !busy,
           onTap: busy
               ? null
-              : () => unawaited(_run(context, ref, strings, title)),
+              : () => unawaited(_run(context, ref, strings, title, movies)),
         ),
         ?_status(context, phase, title, detail),
       ],
@@ -261,11 +278,12 @@ class _Tile extends ConsumerWidget {
     WidgetRef ref,
     AppLocalizations strings,
     String title,
+    bool movies,
   ) async {
     final controller = ref.read(serverCommandsProvider(instanceId).notifier);
     if (!controller.beginAsking(command)) return;
     try {
-      await _ask(context, controller, strings, title);
+      await _ask(context, controller, strings, title, movies);
     } finally {
       controller.endAsking(command);
     }
@@ -276,6 +294,7 @@ class _Tile extends ConsumerWidget {
     ServerCommandsController controller,
     AppLocalizations strings,
     String title,
+    bool movies,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
     final String body;
@@ -283,28 +302,51 @@ class _Tile extends ConsumerWidget {
     final String heading;
     switch (command) {
       case LibraryCommand.refreshAll:
-        heading = strings.serverCommandRefreshAllTitle;
-        body = strings.serverCommandRefreshAllBody(name);
+        heading = movies
+            ? strings.serverCommandRefreshAllTitleMovies
+            : strings.serverCommandRefreshAllTitle;
+        body = movies
+            ? strings.serverCommandRefreshAllBodyMovies(name)
+            : strings.serverCommandRefreshAllBody(name);
         confirm = strings.serverCommandRefreshAllConfirm;
       case LibraryCommand.rssSync:
         heading = strings.serverCommandRssSyncTitle;
-        body = strings.serverCommandRssSyncBody(name);
+        body = movies
+            ? strings.serverCommandRssSyncBodyMovies(name)
+            : strings.serverCommandRssSyncBody(name);
         confirm = strings.serverCommandRssSyncConfirm;
       case LibraryCommand.searchMissing:
-        final count = await controller.missingEpisodes();
+        final count = await controller.missingCount();
         if (!context.mounted) return;
         if (count == 0) {
           messenger.showSnackBar(
             SnackBar(
-              content: Text(strings.serverCommandSearchMissingBodyNone(name)),
+              content: Text(
+                movies
+                    ? strings.serverCommandSearchMissingBodyNoneMovies(name)
+                    : strings.serverCommandSearchMissingBodyNone(name),
+              ),
             ),
           );
           return;
         }
-        heading = strings.serverCommandSearchMissingTitle;
-        body = count == null
-            ? strings.serverCommandSearchMissingBodyUnknown(name)
-            : strings.serverCommandSearchMissingBody(count, name);
+        heading = movies
+            ? strings.serverCommandSearchMissingTitleMovies
+            : strings.serverCommandSearchMissingTitle;
+        body = switch ((count, movies)) {
+          (null, true) => strings.serverCommandSearchMissingBodyUnknownMovies(
+            name,
+          ),
+          (null, false) => strings.serverCommandSearchMissingBodyUnknown(name),
+          (final count?, true) => strings.serverCommandSearchMissingBodyMovies(
+            count,
+            name,
+          ),
+          (final count?, false) => strings.serverCommandSearchMissingBody(
+            count,
+            name,
+          ),
+        };
         confirm = strings.serverCommandSearchMissingConfirm;
     }
     final confirmed = await showConfirmDialog(

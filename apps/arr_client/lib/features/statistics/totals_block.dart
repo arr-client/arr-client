@@ -25,7 +25,7 @@ class TotalsBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final tiles = [
-      _Tile(
+      StatTile(
         tone: ItemState.downloading,
         icon: Icons.tv,
         label: strings.statsTileSeries,
@@ -35,21 +35,21 @@ class TotalsBlock extends StatelessWidget {
           stats.completeSeries,
         ),
       ),
-      _Tile(
+      StatTile(
         tone: ItemState.unreleased,
         icon: Icons.layers_outlined,
         label: strings.statsTileSeasons,
         value: stats.seasonCount,
         detail: strings.statsTileSeasonsDetail(stats.completeSeasons),
       ),
-      _Tile(
+      StatTile(
         tone: ItemState.partial,
         icon: Icons.format_list_numbered,
         label: strings.statsTileEpisodes,
         value: stats.totalEpisodes,
         detail: strings.statsTileEpisodesDetail(stats.monitoredEpisodes),
       ),
-      _Tile(
+      StatTile(
         tone: ItemState.downloaded,
         icon: ItemState.downloaded.stateIcon,
         label: strings.statsTileFiles,
@@ -58,7 +58,7 @@ class TotalsBlock extends StatelessWidget {
           percentText(context, stats.percentOfAll),
         ),
       ),
-      _Tile(
+      StatTile(
         tone: ItemState.missing,
         icon: ItemState.missing.stateIcon,
         label: strings.statsTileMissing,
@@ -67,7 +67,7 @@ class TotalsBlock extends StatelessWidget {
           percentText(context, stats.percentComplete),
         ),
       ),
-      _Tile(
+      StatTile(
         tone: ItemState.needsAttention,
         icon: Icons.storage_outlined,
         label: strings.statsTileSize,
@@ -77,6 +77,17 @@ class TotalsBlock extends StatelessWidget {
         ),
       ),
     ];
+    return StatTileGrid(tiles: tiles);
+  }
+}
+
+class StatTileGrid extends StatelessWidget {
+  const StatTileGrid({required this.tiles, super.key});
+
+  final List<Widget> tiles;
+
+  @override
+  Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
@@ -95,14 +106,15 @@ class TotalsBlock extends StatelessWidget {
   }
 }
 
-class _Tile extends StatelessWidget {
-  const _Tile({
+class StatTile extends StatelessWidget {
+  const StatTile({
     required this.tone,
     required this.icon,
     required this.label,
     required this.detail,
     this.value,
     this.text,
+    super.key,
   });
 
   final ItemState tone;
