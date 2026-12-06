@@ -458,5 +458,134 @@
   "movieCloseSheet": "Close",
   "@movieCloseSheet": {
     "description": "Button that closes a sheet or dialog."
+  },
+  "movieRenameEntry": "Rename files",
+  "@movieRenameEntry": {
+    "description": "Menu entry of a movie: preview how the server would rename its file."
+  },
+  "movieRenamePreview": "Preview rename",
+  "@movieRenamePreview": {
+    "description": "Title of the screen that lists the file the server would rename."
+  },
+  "movieRenameNothing": "Nothing to rename",
+  "@movieRenameNothing": {
+    "description": "Shown when the movie file already has the name the server wants."
+  },
+  "movieRenameCurrentName": "Current name",
+  "@movieRenameCurrentName": {
+    "description": "Label of the name a file has now, in the rename preview."
+  },
+  "movieRenameNewName": "New name",
+  "@movieRenameNewName": {
+    "description": "Label of the name the server would give a file, in the rename preview."
+  },
+  "movieRenameRowLabel": "Rename {current} to {next}",
+  "@movieRenameRowLabel": {
+    "description": "Spoken name of one row of the rename preview.",
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "next": {
+        "type": "String"
+      }
+    }
+  },
+  "movieRenameFilesSelected": "{count, plural, =0{No file selected} one{1 file selected} other{{count} files selected}}",
+  "@movieRenameFilesSelected": {
+    "description": "How many files of the rename preview are ticked.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movieRenameSelectAll": "Select all",
+  "@movieRenameSelectAll": {
+    "description": "Button that ticks every file of the rename preview."
+  },
+  "movieRenameClearSelection": "Clear selection",
+  "@movieRenameClearSelection": {
+    "description": "Button that unticks every file of the rename preview."
+  },
+  "movieRenameMoreFiles": "and {count} more",
+  "@movieRenameMoreFiles": {
+    "description": "Ends the list of file names in the rename dialog when not all are named.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movieRenameButton": "{count, plural, one{Rename 1 file} other{Rename {count} files}}",
+  "@movieRenameButton": {
+    "description": "Button that renames the ticked files of the preview.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movieRenameConfirmTitle": "{count, plural, one{Rename 1 file?} other{Rename {count} files?}}",
+  "@movieRenameConfirmTitle": {
+    "description": "Title of the dialog that confirms renaming files.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movieRenameConfirmConsequence": "The server renames {count, plural, one{1 file} other{{count} files}} on its disk to match its naming settings. The app cannot undo this.",
+  "@movieRenameConfirmConsequence": {
+    "description": "What renaming files does; shown before the files are renamed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movieRenameConfirm": "Rename",
+  "@movieRenameConfirm": {
+    "description": "Confirm button of the dialog that renames files."
+  },
+  "movieRenameCheckAgain": "Check again",
+  "@movieRenameCheckAgain": {
+    "description": "Button that reads the rename preview from the server again."
+  },
+  "movieRenameOutOfDate": "Nothing was renamed: the preview is out of date. Check again.",
+  "@movieRenameOutOfDate": {
+    "description": "The server lists other names than the ones the user saw, so no file was renamed."
+  },
+  "movieRenameStarted": "The server accepted the rename",
+  "@movieRenameStarted": {
+    "description": "The server accepted the command that renames files."
+  },
+  "movieRenameQueued": "Renaming files is waiting on the server",
+  "@movieRenameQueued": {
+    "description": "Progress of the rename command: queued."
+  },
+  "movieRenameRunning": "Renaming files",
+  "@movieRenameRunning": {
+    "description": "Progress of the rename command: running."
+  },
+  "movieRenameSending": "Sending the rename to the server",
+  "@movieRenameSending": {
+    "description": "Progress of the rename command: not yet accepted."
+  },
+  "movieRenameDone": "Files renamed",
+  "@movieRenameDone": {
+    "description": "Result of the rename command: it succeeded."
+  },
+  "movieRenameFailedResult": "Renaming files failed",
+  "@movieRenameFailedResult": {
+    "description": "Result of the rename command: it failed."
+  },
+  "movieRenameUnknownResult": "The server did not say how renaming ended. Check again.",
+  "@movieRenameUnknownResult": {
+    "description": "Result of the rename command: unknown."
+  },
+  "movieRenameLost": "The app lost track of the renaming. Check again.",
+  "@movieRenameLost": {
+    "description": "The app could not read the rename command any more."
   }
 }

@@ -4,6 +4,8 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
 
+import '../adapters/files.dart';
+
 final class MovieDetailSource {
   const MovieDetailSource({
     required this.instance,
@@ -11,6 +13,7 @@ final class MovieDetailSource {
     required this.library,
     required this.history,
     required this.commands,
+    required this.files,
   });
 
   final InstanceContext instance;
@@ -22,6 +25,8 @@ final class MovieDetailSource {
   final HistoryProvider history;
 
   final CommandProvider commands;
+
+  final RadarrFiles files;
 
   ItemRef get item => ItemRef(
     instanceId: instance.instance.id,

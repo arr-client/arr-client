@@ -10,6 +10,7 @@ import 'package:ui/ui.dart';
 import '../l10n/generated/radarr_localizations.dart';
 import 'movie_actions_controller.dart';
 import 'movie_detail_controller.dart';
+import 'rename_page.dart';
 
 class MovieActions extends ConsumerWidget {
   const MovieActions({
@@ -186,7 +187,7 @@ Future<void> deleteMovieFile(
   );
 }
 
-enum _MenuEntry { edit, refresh, rescan, delete }
+enum _MenuEntry { edit, rename, refresh, rescan, delete }
 
 class MovieMenu extends ConsumerWidget {
   const MovieMenu({
@@ -230,6 +231,11 @@ class MovieMenu extends ConsumerWidget {
           source,
           () => navigator.openEdit(movie.ref),
         ),
+        _MenuEntry.rename => openMovieFlow(
+          ref,
+          source,
+          () => openRenamePreview(context, source),
+        ),
         _MenuEntry.refresh => startMovieCommand(
           context,
           ref,
@@ -251,6 +257,7 @@ class MovieMenu extends ConsumerWidget {
       }),
       itemBuilder: (context) => [
         item(_MenuEntry.edit, strings.movieEdit),
+        item(_MenuEntry.rename, strings.movieRenameEntry),
         if (source.commands.supports(CommandAction.refresh, target))
           item(
             _MenuEntry.refresh,
