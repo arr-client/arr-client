@@ -15,16 +15,15 @@ Status: read of `main` at 29c5768f (2026-12-06), after the merged pull requests 
 | Status | Rows |
 |---|---|
 | Done | 47 |
-| Partial | 3 |
-| Missing | 7 |
+| Partial | 4 |
+| Missing | 6 |
 | Out of scope | 4 |
 | Total | 61 |
 
 Left, in one place:
 
-- Discover movies and movie rename are with other builders (#374, #375); import lists is #376.
-- Missing: import lists (read only, #376), `LibraryBulk` for movies (Monitoring, Rename, Delete as one selection action), collections and extras (read only), richer lookup tile facts, and, as Partial, the rest of the movie file card.
-- Partial: the library state of a movie is read at fetch (#366), a library read is one unpaged `GET movie` (#229), the library search is the title filter only. Real-server verification is partial too (section 5).
+- Missing (6): Discover movies (#374), movie rename (#375), import lists (read only, #376), `LibraryBulk` for movies (Monitoring, Rename, Delete as one selection action), collections and extras (read only), richer lookup tile facts.
+- Partial (4): the library state of a movie is read at fetch (#366), the library search is the title filter only, a library read is one unpaged `GET movie` (#229), and the movie file card (custom formats, release group, scene name and `PUT moviefile/bulk` are not built). Real-server verification is partial too (section 5).
 - Open follow-ups of merged work: #361 (header test gaps), #366 (library tiles), #369 (Wanted notes), #295 (mixed selections).
 
 ## 3. Feature by feature
