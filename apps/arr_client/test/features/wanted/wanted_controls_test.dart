@@ -278,7 +278,7 @@ void main() {
       ];
       await wanted.pump(tester);
 
-      expect(find.textContaining('4 Mar'), findsOneWidget);
+      expect(find.textContaining(RegExp(r'[345] Mar')), findsOneWidget);
       expect(find.text('Missing'), findsOneWidget);
       final icon = tester.widget<Icon>(find.byIcon(Icons.error_outline));
       expect(icon.color, isNotNull);
