@@ -15,6 +15,7 @@ final class CalendarEvent {
     this.groupTitle,
     this.images = const [],
     this.slot,
+    this.tagIds,
   });
 
   final ItemRef itemRef;
@@ -31,6 +32,8 @@ final class CalendarEvent {
   final List<MediaImage> images;
 
   final EpisodeSlot? slot;
+
+  final Set<int>? tagIds;
 
   CalendarStatus? status(DateTime now) => slot?.status(date, now);
 }

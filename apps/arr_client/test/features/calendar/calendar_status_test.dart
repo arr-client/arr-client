@@ -429,6 +429,71 @@ void main() {
       await calendar.stop(tester);
     });
 
+    testWidgets('showing unmonitored movies adds them to the list and hiding '
+        'them takes them away', (tester) async {
+      final calendar = await CalendarHarness.start(tester, now: noon);
+      calendar.release('Films', 'Kept', noon, id: 1);
+      calendar.release(
+        'Films',
+        'Ignored',
+        noon,
+        id: 2,
+        state: ItemState.unmonitored,
+        onlyWhenUnmonitored: true,
+      );
+      await calendar.pump(tester);
+      expect(find.textContaining('Kept'), findsOneWidget);
+      expect(find.textContaining('Ignored'), findsNothing);
+
+      await _open(tester, 'Calendar options');
+      await tester.tap(find.text('Show unmonitored episodes'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Kept'), findsOneWidget);
+      expect(find.textContaining('Ignored'), findsOneWidget);
+      expect(calendar.server('Films').unmonitoredAsked.last, isTrue);
+
+      await _open(tester, 'Calendar options');
+      await tester.tap(find.text('Show unmonitored episodes'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Kept'), findsOneWidget);
+      expect(find.textContaining('Ignored'), findsNothing);
+      expect(calendar.server('Films').unmonitoredAsked.last, isFalse);
+      await calendar.stop(tester);
+    });
+
+    testWidgets('a tag filter keeps the movies with the tag', (tester) async {
+      final calendar = await CalendarHarness.start(tester, now: noon);
+      calendar.server('Films').options.addAll(const [
+        ServerOption(kind: ServerOptionKind.tag, id: 1, label: 'family'),
+        ServerOption(kind: ServerOptionKind.tag, id: 2, label: 'horror'),
+      ]);
+      calendar
+        ..release('Films', 'Cartoon', noon, id: 1, tags: {1})
+        ..release('Films', 'Scary', noon, id: 2, tags: {2})
+        ..release('Films', 'Plain', noon, id: 3, tags: {})
+        ..release('Shows', 'Other', noon, id: 4);
+      await calendar.pump(tester);
+      expect(find.textContaining('Plain'), findsOneWidget);
+
+      await _open(tester, 'Calendar options');
+      await tester.tap(find.widgetWithText(FilterChip, 'family'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Cartoon'), findsOneWidget);
+      expect(find.textContaining('Scary'), findsNothing);
+      expect(find.textContaining('Plain'), findsNothing);
+      expect(find.textContaining('Other'), findsOneWidget);
+      await calendar.stop(tester);
+    });
+
     testWidgets('reset puts the options back', (tester) async {
       final calendar = await CalendarHarness.start(tester, now: noon);
       await calendar.pump(tester);

@@ -81,6 +81,77 @@ void main() {
     });
   });
 
+  group('unmonitored movies', () {
+    Future<ServiceRequest> asked({required bool unmonitored}) async {
+      final harness = _harness();
+      await succeed(
+        harness.calendar.events(_from, _to, unmonitored: unmonitored),
+      );
+      return harness.asked('calendar').single;
+    }
+
+    test('are asked for only when chosen', () async {
+      expect((await asked(unmonitored: true)).query['unmonitored'], ['true']);
+      expect(
+        (await asked(unmonitored: false)).query,
+        isNot(contains('unmonitored')),
+      );
+    });
+
+    test('send nothing else new in the request', () async {
+      expect((await asked(unmonitored: true)).query.keys.toSet(), {
+        'start',
+        'end',
+        'unmonitored',
+      });
+    });
+
+    test('keep the unmonitored state of the movie', () async {
+      final harness = _harness([
+        {..._movie(5), 'monitored': false},
+      ]);
+
+      final events = await succeed(
+        harness.calendar.events(_from, _to, unmonitored: true),
+      );
+
+      expect(events.map((e) => e.state), everyElement(ItemState.unmonitored));
+      expect(events, isNotEmpty);
+    });
+  });
+
+  group('the tags of a movie', () {
+    test('are on each of its events', () async {
+      final harness = _harness([
+        {
+          ..._movie(7),
+          'tags': [3, 4],
+        },
+        {..._movie(5), 'tags': <int>[]},
+        {..._movie(6)}..remove('tags'),
+        {
+          ..._movie(2),
+          'tags': [9, 'x', null],
+        },
+      ]);
+
+      final events = await _events(harness);
+
+      Set<int> tagsOf(int id) => {
+        for (final event in events)
+          if (event.itemRef.remoteId == id) ...?event.tagIds,
+      };
+      expect(tagsOf(7), {3, 4});
+      expect(tagsOf(5), isEmpty);
+      expect(tagsOf(6), isEmpty);
+      expect(tagsOf(2), {9});
+      expect(
+        events.where((e) => e.itemRef.remoteId == 7).length,
+        greaterThan(1),
+      );
+    });
+  });
+
   test('has an event for each release date, oldest first', () async {
     final events = await _events(_harness());
 
