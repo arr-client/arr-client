@@ -77,6 +77,7 @@ class LibraryOverviewTile extends StatelessWidget {
               item.title,
               if (item.year case final year?) tileYear(context, year),
               tileStateWord(context, item.state, news),
+              tileStatusSpoken(context, item),
               if (news case SeriesNews(hasNew: true, :final newCount))
                 NewMarker.spoken(UiLocalizations.of(context), newCount),
               for (final line in lines) line.spoken,
@@ -132,6 +133,11 @@ class LibraryOverviewTile extends StatelessWidget {
                             lines: lineCount,
                             caughtUp: news?.caughtUp ?? false,
                           ),
+                          if (tileStatusWord(context, item) != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: TileStatusLine(item, lines: lineCount),
+                            ),
                           if (news case SeriesNews(
                             hasNew: true,
                             :final newCount,

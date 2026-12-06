@@ -1177,6 +1177,17 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 - [ ] **Discover shows, with and without Seerr.** With Seerr linked: the three shelves, **Add** on a
   card (opens the add page) and a tap on the card (opens Seerr). Without Seerr: the screen says it
   needs Seerr and shows nothing else. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Discover without Seerr, and Request.** With no Seerr in the profile the Sonarr page has no
+  **Discover shows** shortcut. With one, a card has **Request** (not on a show that says
+  **Requested**); it opens the Seerr request form and sends nothing itself. Themes: [ ], [ ], [ ].
+  TalkBack: [ ]. 200%: [ ].
+- [ ] **Import lists.** **Import lists** on the Sonarr page lists each list with **Adds
+  automatically** or **Does not add automatically**, its source, monitoring, search, series type,
+  season folders and root folder; with no list it says so; nothing on it changes a list. Themes:
+  [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Continuing and Ended on series tiles.** Grid, list and overview each show **Continuing**,
+  **Ended**, **Upcoming** or **Deleted** under the state, and TalkBack reads "Series status". Themes:
+  [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 
 ### Statistics, status, system, commands, settings
 

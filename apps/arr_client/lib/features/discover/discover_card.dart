@@ -16,6 +16,7 @@ class DiscoverCard extends StatelessWidget {
     required this.adding,
     required this.onOpen,
     required this.onAdd,
+    this.onRequest,
     super.key,
   });
 
@@ -24,6 +25,7 @@ class DiscoverCard extends StatelessWidget {
   final bool adding;
   final VoidCallback? onOpen;
   final VoidCallback onAdd;
+  final VoidCallback? onRequest;
 
   @override
   Widget build(BuildContext context) {
@@ -106,6 +108,24 @@ class DiscoverCard extends StatelessWidget {
                   ),
                 ),
               ),
+              if (onRequest != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
+                  child: Semantics(
+                    button: true,
+                    label: strings.discoverRequestLabel(entry.title),
+                    excludeSemantics: true,
+                    onTap: onRequest,
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                      ),
+                      onPressed: onRequest,
+                      icon: const Icon(Icons.send_outlined),
+                      label: Text(strings.discoverRequest),
+                    ),
+                  ),
+                ),
               Padding(
                 padding: const EdgeInsets.all(8),
                 child: Semantics(

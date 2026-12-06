@@ -72,6 +72,9 @@ final class SonarrApi {
 
   ServiceResult<List<JsonObject>> updates() => _get('update', asObjects);
 
+  ServiceResult<List<JsonObject>> importLists() =>
+      _get('importlist', asObjects);
+
   ServiceResult<JsonObject> log({
     required String? level,
     required int page,

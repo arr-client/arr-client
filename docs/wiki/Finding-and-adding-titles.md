@@ -37,7 +37,8 @@ word, an icon and a colour), a three-line plot and the facts you choose. The sam
 **Display options** for the view you are in: poster size (small, medium, large; not for the list),
 and switches for the title (grid), monitored, network, quality profile, previous airing, date added,
 season count, path, size on disk, tags, a search button and a detailed progress bar (episode files
-over episodes, with the numbers beside it). Each view keeps its own choices, for each profile, and
+over episodes, with the numbers beside it; the progress bar is a series option, so it is not offered
+for movies). Each view keeps its own choices, for each profile, and
 **Use the defaults** puts them back. A fact a series has no value for (no network, no tags) is left
 out of its card. The search button asks first, as a search of a selection does, and then follows the
 search to its end. Movies, music and books keep the grid and the list.
@@ -48,7 +49,10 @@ progress bar display option turns it off. The **Layout** menu also opens the **C
 explains every state with its icon, word and colour (Missing, Downloading, Downloaded, Partly
 downloaded, Needs attention, Unmonitored, Unreleased), how to read the bar and a summary of the
 library: series, ended, continuing, monitored, unmonitored, episodes, episode files and size on disk.
-A Continuing or Ended chip on the poster is not built
+Every series tile of the Series tab also says in words whether the show is **Continuing**,
+**Ended**, **Upcoming** or **Deleted**, with an icon, under its state. A complete show is Downloaded
+(green) whether it continues or has ended, as in Sonarr, whose own bar shows a complete continuing
+show as complete. The colour key on the series page is not built
 ([#327](https://github.com/arr-client/arr-client/issues/327)).
 
 A long library (30 titles or more, with at least two groups) has a handle at the end edge of the

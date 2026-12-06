@@ -191,6 +191,8 @@ class ShelfView extends ConsumerWidget {
                       instanceId: instanceId,
                       source: source,
                       entry: entry,
+                      onRequested: () =>
+                          ref.invalidate(discoverShelfProvider(key)),
                     ),
                 ],
               );
@@ -290,12 +292,14 @@ class _Entry extends ConsumerStatefulWidget {
     required this.instanceId,
     required this.source,
     required this.entry,
+    required this.onRequested,
     super.key,
   });
 
   final String instanceId;
   final DiscoverySource source;
   final DiscoveryEntry entry;
+  final VoidCallback onRequested;
 
   @override
   ConsumerState<_Entry> createState() => _EntryState();
@@ -340,9 +344,15 @@ class _EntryState extends ConsumerState<_Entry> {
     }
   }
 
+  Future<void> _request(String location) async {
+    await context.push<void>(location);
+    if (mounted) widget.onRequested();
+  }
+
   @override
   Widget build(BuildContext context) {
     final route = widget.source.detailRoute(widget.entry);
+    final request = widget.source.requestRoute(widget.entry);
     return DiscoverCard(
       entry: widget.entry,
       artworkInstanceId: widget.source.instanceId,
@@ -351,6 +361,9 @@ class _EntryState extends ConsumerState<_Entry> {
           ? null
           : () => unawaited(context.push<void>(route.location)),
       onAdd: () => unawaited(_add()),
+      onRequest: request == null
+          ? null
+          : () => unawaited(_request(request.location)),
     );
   }
 }

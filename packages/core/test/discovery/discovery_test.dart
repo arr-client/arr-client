@@ -690,5 +690,59 @@ void main() {
 
       expect(route?.location, '/instances/seerr-1/seerr/titles/series/7');
     });
+
+    test('has no request screen without a request capability', () {
+      expect(source.requestRoute(_show(7)), isNull);
+    });
+
+    test('opens the request screen of the same service for a show', () {
+      final asking = ProviderDiscoverySource(
+        provider,
+        requests: _Requests('seerr-1'),
+      );
+
+      final route = asking.requestRoute(_show(7));
+
+      expect(
+        route?.location,
+        '/instances/seerr-1/seerr/titles/series/7/request?is4k=false',
+      );
+    });
+
+    test('does not offer a request for a show already asked for', () {
+      final asking = ProviderDiscoverySource(
+        provider,
+        requests: _Requests('seerr-1'),
+      );
+
+      expect(
+        asking.requestRoute(
+          const DiscoveryEntry(
+            tmdbId: 7,
+            mediaType: DiscoveryMediaType.series,
+            title: 'Show 7',
+            requested: true,
+          ),
+        ),
+        isNull,
+      );
+    });
   });
+}
+
+class _Requests implements RequestProvider {
+  _Requests(this.instanceId);
+
+  final String instanceId;
+
+  @override
+  ModuleRoute requestRoute(DiscoveryTitle title, {required bool is4k}) =>
+      ModuleRoute(
+        instanceId: instanceId,
+        path: 'seerr/titles/${title.mediaType.name}/${title.tmdbId}/request',
+        query: {'is4k': '$is4k'},
+      );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

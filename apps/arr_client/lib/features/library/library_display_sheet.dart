@@ -95,13 +95,14 @@ class LibraryDisplaySheet extends ConsumerWidget {
           ],
           const SizedBox(height: 8),
           for (final detail in LibraryDisplay.offered(layout))
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(detail.label(strings)),
-              value: display.shows(detail),
-              onChanged: (on) =>
-                  notifier.change(layout, display.withDetail(detail, on: on)),
-            ),
+            if (detail != LibraryDetail.progress || kind == MediaKind.series)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(detail.label(strings)),
+                value: display.shows(detail),
+                onChanged: (on) =>
+                    notifier.change(layout, display.withDetail(detail, on: on)),
+              ),
           const SizedBox(height: 8),
           OverflowBar(
             alignment: MainAxisAlignment.end,

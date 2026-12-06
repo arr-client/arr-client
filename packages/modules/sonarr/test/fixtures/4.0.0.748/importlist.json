@@ -1,0 +1,163 @@
+[
+  {
+    "enableAutomaticAdd": true,
+    "searchForMissingEpisodes": false,
+    "shouldMonitor": "future",
+    "monitorNewItems": "all",
+    "rootFolderPath": "/tv",
+    "qualityProfileId": 1,
+    "seriesType": "standard",
+    "seasonFolder": false,
+    "listType": "advanced",
+    "listOrder": 5,
+    "minRefreshInterval": "06:00:00",
+    "name": "Weekly picks",
+    "fields": [
+      {
+        "order": 0,
+        "name": "baseUrl",
+        "label": "List URL",
+        "value": "https://lists.example/weekly.json",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Custom List",
+    "implementation": "CustomImport",
+    "configContract": "CustomSettings",
+    "infoLink": "https://wiki.servarr.com/sonarr/supported#customimport",
+    "tags": [],
+    "id": 1
+  },
+  {
+    "enableAutomaticAdd": false,
+    "searchForMissingEpisodes": false,
+    "shouldMonitor": "none",
+    "monitorNewItems": "all",
+    "rootFolderPath": "/tv",
+    "qualityProfileId": 1,
+    "seriesType": "standard",
+    "seasonFolder": false,
+    "listType": "trakt",
+    "listOrder": 2,
+    "minRefreshInterval": "12:00:00",
+    "name": "Popular on Trakt",
+    "fields": [
+      {
+        "order": 0,
+        "name": "accessToken",
+        "label": "Access Token",
+        "type": "textbox",
+        "advanced": false,
+        "hidden": "hidden",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "refreshToken",
+        "label": "Refresh Token",
+        "type": "textbox",
+        "advanced": false,
+        "hidden": "hidden",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "expires",
+        "label": "Expires",
+        "value": "0001-01-01T00:00:00Z",
+        "type": "textbox",
+        "advanced": false,
+        "hidden": "hidden",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "authUser",
+        "label": "Auth User",
+        "type": "textbox",
+        "advanced": false,
+        "hidden": "hidden",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "traktListType",
+        "label": "List Type",
+        "value": 1,
+        "type": "select",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "rating",
+        "label": "Rating",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "genres",
+        "label": "Genres",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "years",
+        "label": "Years",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 8,
+        "name": "limit",
+        "label": "Limit",
+        "value": 100,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 9,
+        "name": "traktAdditionalParameters",
+        "label": "Additional Parameters",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 10,
+        "name": "signIn",
+        "label": "Authenticate with Trakt",
+        "value": "startOAuth",
+        "type": "oAuth",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Trakt Popular List",
+    "implementation": "TraktPopularImport",
+    "configContract": "TraktPopularSettings",
+    "infoLink": "https://wiki.servarr.com/sonarr/supported#traktpopularimport",
+    "tags": [],
+    "id": 2
+  }
+]

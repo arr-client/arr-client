@@ -11,17 +11,20 @@ three shelves:
 ## It needs Seerr
 
 The shelves come from a Seerr service (Overseerr and Jellyseerr work as Seerr) in the active
-profile. Without one, **Discover shows** still opens, and says that it needs a Seerr service and
-what to do. Nothing is shown and nothing is sent. With Seerr linked, only the ids of shows are sent,
-and only to your own Seerr. A hint that explains this before you open the screen, and a read-only
-view of Sonarr's import lists, are not built yet
+profile. Without one, the **Discover shows** shortcut is not on the Sonarr page; an address that is
+still opened says that it needs a Seerr service and what to do. Nothing is shown and nothing is
+sent. With Seerr linked, only the ids of shows are sent, and only to your own Seerr. The lists you
+set up in Sonarr are on their own screen, **Import lists** on the Sonarr page (see
+[The Sonarr page](The-Sonarr-page)). Genre and network shelves are not built yet
 ([#311](https://github.com/arr-client/arr-client/issues/311)).
 
 ## Using a card
 
 A card shows the poster, the title and, under it, the year, or on the third shelf "Because you have" and the names of your shows it follows. A **Requested** chip is added when Seerr already has a request for it. Shows you already have are left out. A screen reader reads each card as its title, year or reason, whether it is requested, and that it is not in your library. Each shelf reads on its own: if one cannot be read it says so and offers **Retry**, and an empty shelf says "Nothing to show on this shelf right now" (or that everything on it is already in your library). If your library cannot be read, the screen says it cannot tell which shows you have. Pull down, or use the refresh button, to read again.
 
-- Tap the card to open the title in Seerr, where you can request it.
+- Tap the card to open the title in Seerr.
+- **Request** opens the request form of your Seerr for the show. It is left out when your Seerr
+  cannot take requests, and for a show that is already requested.
 - **Add** looks the show up in Sonarr and opens the add page, with the root folder, quality profile
   and options to choose, as when you search and add (see
   [Finding and adding titles](Finding-and-adding-titles)). If the name matches several shows it opens

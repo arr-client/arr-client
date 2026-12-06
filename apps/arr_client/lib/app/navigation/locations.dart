@@ -101,6 +101,11 @@ const instanceEventsPath = '/services/:instanceId/status/events';
 String instanceStatusLocation(String instanceId) =>
     Uri(path: '/services/$instanceId/status').toString();
 
+const instanceImportListsPath = '/services/:instanceId/import-lists';
+
+String instanceImportListsLocation(String instanceId) =>
+    Uri(path: '/services/$instanceId/import-lists').toString();
+
 const instanceImportPath = '/services/:instanceId/import';
 
 String instanceImportLocation(String instanceId) =>

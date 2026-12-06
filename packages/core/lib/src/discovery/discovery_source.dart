@@ -12,4 +12,6 @@ abstract interface class DiscoverySource {
   ServiceResult<List<DiscoveryEntry>> load(DiscoveryShelfSpec spec);
 
   ModuleRoute? detailRoute(DiscoveryEntry entry);
+
+  ModuleRoute? requestRoute(DiscoveryEntry entry);
 }

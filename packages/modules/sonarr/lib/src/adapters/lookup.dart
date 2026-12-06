@@ -5,9 +5,10 @@ import 'package:core/core.dart';
 import '../api/sonarr_api.dart';
 import '../models/json_fields.dart';
 import '../models/media_record.dart';
+import '../models/series_record.dart' show readSeriesType;
 import 'monitor_options.dart';
 
-final class SonarrLookupAdapter implements ExistingImport {
+final class SonarrLookupAdapter implements ExistingImport, ImportLists {
   SonarrLookupAdapter(this._api);
 
   final SonarrApi _api;
@@ -102,6 +103,38 @@ final class SonarrLookupAdapter implements ExistingImport {
         Err(:final error) => Err(error),
         Ok(:final value) => _roots(value),
       };
+
+  @override
+  ServiceResult<List<ImportList>> importLists() async =>
+      switch (await _api.importLists()) {
+        Err(:final error) => Err(error),
+        Ok(:final value) => _lists(value),
+      };
+
+  Result<List<ImportList>, ServiceFailure> _lists(List<JsonObject> records) {
+    try {
+      return Ok([for (final record in records) _list(record)]);
+    } on FormatException {
+      return const Err(MalformedResponse());
+    }
+  }
+
+  ImportList _list(JsonObject record) => ImportList(
+    id: requireInt(record, 'id'),
+    name: requireText(record, 'name'),
+    implementation: optionalText(record, 'implementationName'),
+    kind:
+        ImportListKind.values.asNameMap()[record['listType']] ??
+        ImportListKind.unknown,
+    addsAutomatically: record['enableAutomaticAdd'] == true,
+    searchesForMissing: record['searchForMissingEpisodes'] == true,
+    seasonFolders: record['seasonFolder'] == true,
+    seriesType: readSeriesType(record['seriesType']),
+    monitor: sonarrMonitorOptions
+        .where((option) => option.id == record['shouldMonitor'])
+        .firstOrNull,
+    rootFolder: optionalText(record, 'rootFolderPath'),
+  );
 
   @override
   ServiceResult<ItemRef> addExisting(

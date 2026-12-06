@@ -44,6 +44,12 @@ class ServicePage extends ConsumerWidget {
         ),
       );
     }
+    final hasDiscovery = ref.watch(
+      scopeProvider.select(
+        (scope) =>
+            scope?.providers(CapabilityKind.discovery).isNotEmpty ?? false,
+      ),
+    );
     final instance = active.instance;
     final descriptor = active.module.descriptor;
     final offered = active.capabilities;
@@ -93,12 +99,20 @@ class ServicePage extends ConsumerWidget {
           strings.servicePageSearchAdd,
           () => unawaited(context.push<void>(searchLocation)),
         ),
-      if (dashboard)
+      if (dashboard && hasDiscovery)
         (
           Icons.explore_outlined,
           strings.discoverShows,
           () => unawaited(
             context.push<void>(serviceDiscoverLocation(instanceId)),
+          ),
+        ),
+      if (dashboard && active.capability(CapabilityKind.lookup) is ImportLists)
+        (
+          Icons.list_alt_outlined,
+          strings.importListsTitle,
+          () => unawaited(
+            context.push<void>(instanceImportListsLocation(instanceId)),
           ),
         ),
       if (offered.contains(CapabilityKind.discovery))

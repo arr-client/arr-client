@@ -2,10 +2,13 @@ library;
 
 import 'package:arr_client/app/localization.dart';
 import 'package:arr_client/features/library/library_details.dart';
+import 'package:arr_client/features/library/library_display_data.dart';
+import 'package:arr_client/features/library/library_display_sheet.dart';
 import 'package:arr_client/features/library/library_downloads.dart';
 import 'package:arr_client/features/library/library_legend_sheet.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
@@ -65,6 +68,13 @@ QueueItem _queued(
           remoteId: episode,
         ),
 );
+
+class _Displays extends LibraryDisplayNotifier {
+  _Displays(super.kind);
+
+  @override
+  LibraryDisplays build() => const LibraryDisplays();
+}
 
 final _shows = <String, FakeLibrary>{};
 
@@ -265,6 +275,34 @@ void main() {
     });
   });
 
+  group('the display options sheet', () {
+    Future<void> openSheet(WidgetTester tester, MediaKind kind) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            libraryDisplayProvider(kind).overrideWith(() => _Displays(kind)),
+          ],
+          child: _app(
+            LibraryDisplaySheet(kind: kind, layout: LibraryLayout.grid),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('offers the progress bar for series', (tester) async {
+      await openSheet(tester, MediaKind.series);
+      expect(find.text('Show detailed progress bar'), findsOneWidget);
+      expect(find.text('Show title'), findsOneWidget);
+    });
+
+    testWidgets('does not offer the progress bar for movies', (tester) async {
+      await openSheet(tester, MediaKind.movie);
+      expect(find.text('Show detailed progress bar'), findsNothing);
+      expect(find.text('Show title'), findsOneWidget);
+    });
+  });
+
   group('the library screen of series', () {
     late Map<String, FakeQueue> queues;
     late _Shows module;
@@ -275,18 +313,84 @@ void main() {
       module = _Shows(queues);
     });
 
-    Future<(TestApp, String)> start(WidgetTester tester, Size size) async {
+    Future<(TestApp, String)> start(
+      WidgetTester tester,
+      Size size, {
+      List<Series> Function(String id)? items,
+    }) async {
       usePhone(tester, size);
       final app = await TestApp.start(tester, modules: [module]);
       final library = FakeLibrary(itemKind: MediaKind.series);
       _shows['Shows'] = library;
       final id = await app.add(module, 'Shows');
-      library.items = [
-        _series('Alpha', instance: id),
-        _series('Beta', instance: id, id: 2, files: 10, monitored: false),
-        _series('Gamma', instance: id, id: 3, monitored: false, size: 2048),
-      ];
+      library.items =
+          items?.call(id) ??
+          [
+            _series('Alpha', instance: id),
+            _series('Beta', instance: id, id: 2, files: 10, monitored: false),
+            _series('Gamma', instance: id, id: 3, monitored: false, size: 2048),
+          ];
       return (app, id);
+    }
+
+    List<Series> mixed(String id) => [
+      _series('Alpha', instance: id),
+      _series(
+        'Beta',
+        instance: id,
+        id: 2,
+        files: 10,
+        status: SeriesStatus.ended,
+      ),
+      _series('Gamma', instance: id, id: 3, status: SeriesStatus.upcoming),
+      _series('Delta', instance: id, id: 4, status: SeriesStatus.unknown),
+    ];
+
+    for (final layout in LibraryLayout.values) {
+      for (final (width, scale) in [(320.0, 2.0), (412.0, 1.0)]) {
+        testWidgets('names whether a series continues or ended in the '
+            '${layout.name} at $scale x on $width dp', (tester) async {
+          final roomy = width >= 400;
+          final (app, _) = await start(
+            tester,
+            Size(width, 900),
+            items: (id) => mixed(id).take(roomy ? 4 : 2).toList(),
+          );
+          useTextScale(tester, scale);
+          if (layout != LibraryLayout.grid) {
+            await app.services.preferences.saveView(
+              await app.activeProfile,
+              MediaKind.series,
+              LibraryView(layout: layout),
+            );
+          }
+          final semantics = tester.ensureSemantics();
+          await openLibrary(tester, app);
+          await pumpSome(tester);
+
+          expect(find.text('Continuing'), findsOneWidget);
+          expect(find.text('Ended'), findsOneWidget);
+          expect(find.text('Upcoming'), roomy ? findsOneWidget : findsNothing);
+          expect(find.byIcon(Icons.play_circle_outline), findsOneWidget);
+          expect(find.byIcon(Icons.stop_circle_outlined), findsOneWidget);
+          expect(
+            find.bySemanticsLabel(RegExp(r'Alpha.*Series status: Continuing')),
+            findsOneWidget,
+          );
+          expect(
+            find.bySemanticsLabel(RegExp(r'Beta.*Series status: Ended')),
+            findsOneWidget,
+          );
+          expect(
+            find.bySemanticsLabel(RegExp(r'Delta(?!.*Series status)')),
+            roomy ? findsOneWidget : findsNothing,
+          );
+          expect(tester.takeException(), isNull);
+          await expectAccessibleThroughout(tester);
+          semantics.dispose();
+          await app.stop(tester);
+        });
+      }
     }
 
     testWidgets('shows the count and the state on every poster', (
