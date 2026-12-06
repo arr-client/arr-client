@@ -25,6 +25,8 @@ Open a Radarr service from its tile on Home. Its page shows, from the top:
   (with their size), missing and downloading.
 - **Missing movies** opens the list of what Radarr wants. **Downloading** opens the queue.
 
+When the profile has a Seerr, a **Discover movies** shortcut opens popular, trending and upcoming movies you do not have, with a Request button (see [Discover shows](Discover-shows)); without a Seerr it is not shown.
+
 The shortcuts below the page (Library, Calendar, History, Search and add, Status and the others) are the
 same as before. Nothing on this page changes the server and no path is editable.
 

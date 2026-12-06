@@ -37,3 +37,32 @@ DiscoverLibrary libraryOfSeries(List<LibraryItem> items) {
     ],
   );
 }
+
+DiscoverLibrary libraryOfMovies(List<LibraryItem> items) {
+  final movies = items.whereType<Movie>().toList();
+  final newestFirst = [...movies]
+    ..sort((a, b) {
+      if (a.monitored != b.monitored) return a.monitored ? -1 : 1;
+      final byAdded = (b.addedAt ?? DateTime.fromMillisecondsSinceEpoch(0))
+          .compareTo(a.addedAt ?? DateTime.fromMillisecondsSinceEpoch(0));
+      return byAdded != 0 ? byAdded : a.sortTitle.compareTo(b.sortTitle);
+    });
+  final titles = <String, Set<int?>>{};
+  for (final item in movies) {
+    titles.putIfAbsent(normalizedTitle(item.title), () => {}).add(item.year);
+  }
+  return (
+    holdings: DiscoveryHoldings(
+      titles: titles,
+      tmdbIds: {for (final item in movies) ?item.ids.tmdb},
+    ),
+    seeds: [
+      for (final item in newestFirst)
+        DiscoverySeed(
+          title: item.title,
+          tmdbId: item.ids.tmdb,
+          year: item.year,
+        ),
+    ],
+  );
+}

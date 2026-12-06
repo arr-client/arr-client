@@ -25,31 +25,50 @@ class DiscoverPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
-    final source = ref.watch(discoverySourceProvider);
-    final library = ref.watch(discoverLibraryProvider(instanceId));
+    final mediaType = ref.watch(
+      scopeProvider.select(
+        (scope) =>
+            scope?.instance(instanceId)?.module.descriptor.category ==
+                ModuleCategory.movies
+            ? DiscoveryMediaType.movie
+            : DiscoveryMediaType.series,
+      ),
+    );
+    final movies = mediaType == DiscoveryMediaType.movie;
+    final source = ref.watch(discoverySourceProvider(mediaType));
+    final libraryKey = (instanceId, mediaType);
+    final library = ref.watch(discoverLibraryProvider(libraryKey));
 
     void refresh() {
       ref
         ..invalidate(discoverShelfProvider)
-        ..invalidate(discoverLibraryProvider(instanceId));
+        ..invalidate(discoverLibraryProvider(libraryKey));
     }
 
     final Widget body;
     if (source == null) {
       body = StateMessage(
         icon: Icons.explore_off_outlined,
-        message: strings.discoverNoSource,
+        message: movies
+            ? strings.discoverNoSourceMovies
+            : strings.discoverNoSource,
       );
     } else {
       body = switch (library.value) {
         Ok(:final value) => _Shelves(
           instanceId: instanceId,
+          mediaType: mediaType,
           source: source,
           library: value,
           onRefresh: () async => refresh(),
         ),
-        Err() => _failed(context, strings, refresh),
-        null when library.hasError => _failed(context, strings, refresh),
+        Err() => _failed(context, strings, movies, refresh),
+        null when library.hasError => _failed(
+          context,
+          strings,
+          movies,
+          refresh,
+        ),
         null => Center(
           child: CircularProgressIndicator(
             semanticsLabel: UiLocalizations.of(context).loading,
@@ -59,7 +78,7 @@ class DiscoverPage extends ConsumerWidget {
     }
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings.discoverShows),
+        title: Text(movies ? strings.discoverMovies : strings.discoverShows),
         actions: [
           if (source != null)
             IconButton(
@@ -77,10 +96,13 @@ class DiscoverPage extends ConsumerWidget {
 Widget _failed(
   BuildContext context,
   AppLocalizations strings,
+  bool movies,
   VoidCallback retry,
 ) => StateMessage(
   icon: Icons.error_outline,
-  message: strings.discoverLibraryFailed,
+  message: movies
+      ? strings.discoverLibraryFailedMovies
+      : strings.discoverLibraryFailed,
   action: TextButton(
     onPressed: retry,
     child: Text(UiLocalizations.of(context).retry),
@@ -90,12 +112,14 @@ Widget _failed(
 class _Shelves extends StatelessWidget {
   const _Shelves({
     required this.instanceId,
+    required this.mediaType,
     required this.source,
     required this.library,
     required this.onRefresh,
   });
 
   final String instanceId;
+  final DiscoveryMediaType mediaType;
   final DiscoverySource source;
   final DiscoverLibrary library;
   final Future<void> Function() onRefresh;
@@ -119,6 +143,7 @@ class _Shelves extends StatelessWidget {
                     itemBuilder: (context, index) => ShelfView(
                       key: ValueKey(specs[index].id),
                       instanceId: instanceId,
+                      mediaType: mediaType,
                       source: source,
                       spec: specs[index],
                       holdings: library.holdings,
@@ -142,20 +167,27 @@ String shelfTitle(AppLocalizations strings, DiscoveryShelfKind kind) =>
       DiscoveryShelfKind.becauseYouWatched => strings.discoverBecauseYouHave,
     };
 
-String shelfNote(AppLocalizations strings, DiscoveryShelfKind kind) =>
-    switch (kind) {
-      DiscoveryShelfKind.missedIt => strings.discoverMissedItNote,
-      DiscoveryShelfKind.upcoming => strings.discoverUpcomingNote,
-      DiscoveryShelfKind.becauseYouHave ||
-      DiscoveryShelfKind.becauseYouWatched =>
-        strings.discoverBecauseYouHaveNote,
-    };
+String shelfNote(
+  AppLocalizations strings,
+  DiscoveryShelfKind kind, {
+  bool movies = false,
+}) => switch (kind) {
+  DiscoveryShelfKind.missedIt =>
+    movies ? strings.discoverMissedItNoteMovies : strings.discoverMissedItNote,
+  DiscoveryShelfKind.upcoming =>
+    movies ? strings.discoverUpcomingNoteMovies : strings.discoverUpcomingNote,
+  DiscoveryShelfKind.becauseYouHave || DiscoveryShelfKind.becauseYouWatched =>
+    movies
+        ? strings.discoverBecauseYouHaveNoteMovies
+        : strings.discoverBecauseYouHaveNote,
+};
 
 const _loadingHeight = 280.0;
 
 class ShelfView extends ConsumerWidget {
   const ShelfView({
     required this.instanceId,
+    required this.mediaType,
     required this.source,
     required this.spec,
     required this.holdings,
@@ -163,6 +195,7 @@ class ShelfView extends ConsumerWidget {
   });
 
   final String instanceId;
+  final DiscoveryMediaType mediaType;
   final DiscoverySource source;
   final DiscoveryShelfSpec spec;
   final DiscoveryHoldings holdings;
@@ -238,7 +271,11 @@ class ShelfView extends ConsumerWidget {
         Padding(
           padding: margin.add(const EdgeInsets.only(bottom: 8)),
           child: Text(
-            shelfNote(strings, spec.kind),
+            shelfNote(
+              strings,
+              spec.kind,
+              movies: mediaType == DiscoveryMediaType.movie,
+            ),
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -308,6 +345,13 @@ class _Entry extends ConsumerStatefulWidget {
 class _EntryState extends ConsumerState<_Entry> {
   var _adding = false;
 
+  void _refreshLibrary() {
+    if (!mounted) return;
+    ref.invalidate(
+      discoverLibraryProvider((widget.instanceId, widget.entry.mediaType)),
+    );
+  }
+
   Future<void> _add() async {
     final strings = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -327,16 +371,20 @@ class _EntryState extends ConsumerState<_Entry> {
           addLocation,
           extra: AddRequest(candidate, artworkInstanceId: widget.instanceId),
         );
-        if (mounted) ref.invalidate(discoverLibraryProvider(widget.instanceId));
+        _refreshLibrary();
       case AddAmbiguous(:final term):
         await router.push<void>(searchTermLocation(term));
-        if (mounted) ref.invalidate(discoverLibraryProvider(widget.instanceId));
+        _refreshLibrary();
       case AddMissing(:final failure):
         messenger.showSnackBar(
           SnackBar(
             content: Text(
               failure is NotFound
-                  ? strings.discoverLookupNotFound(widget.entry.title)
+                  ? (widget.entry.mediaType == DiscoveryMediaType.movie
+                        ? strings.discoverLookupNotFoundRadarr(
+                            widget.entry.title,
+                          )
+                        : strings.discoverLookupNotFound(widget.entry.title))
                   : failureMessage(context, failure),
             ),
           ),
