@@ -7,6 +7,7 @@ import 'package:ui/ui.dart';
 import '../../app/navigation/locations.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import 'artwork/third_party_artwork_tile.dart';
+import 'display/display_settings.dart';
 import 'lock/app_lock_tiles.dart';
 import 'storage/clear_cache_tile.dart';
 import 'theme/theme_settings.dart';
@@ -37,6 +38,9 @@ class SettingsScreen extends StatelessWidget {
               ),
               ThirdPartyArtworkTile(contentPadding: padding),
               ClearCacheTile(contentPadding: padding),
+              const Divider(),
+              DisplaySettings(padding: padding),
+              const Divider(),
               AppLockTile(contentPadding: padding),
               AppLockDelayTile(contentPadding: padding),
               ListTile(

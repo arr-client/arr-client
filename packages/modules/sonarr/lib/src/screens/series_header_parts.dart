@@ -66,6 +66,15 @@ class SeriesStatusChip extends StatelessWidget {
       );
 }
 
+String whenText(
+  BuildContext context,
+  SonarrLocalizations strings,
+  DateTime date,
+  DateTime now,
+) => showRelativeDates(context)
+    ? relativeText(strings, date, now)
+    : formatDay(context, date);
+
 String relativeText(SonarrLocalizations strings, DateTime date, DateTime now) {
   final relative = relativeDate(date, now);
   return switch (relative.unit) {
@@ -111,13 +120,16 @@ class _AiringLineState extends State<AiringLine> {
   @override
   Widget build(BuildContext context) {
     final strings = SonarrLocalizations.of(context);
-    final relative = relativeText(strings, widget.date, DateTime.now());
+    final relative = whenText(context, strings, widget.date, DateTime.now());
     final exact = formatDay(context, widget.date);
     final shown = strings.airingLine(widget.name, _exact ? exact : relative);
     void toggle() => setState(() => _exact = !_exact);
     return Semantics(
       button: true,
-      label: strings.airingLine(widget.name, '$relative, $exact'),
+      label: strings.airingLine(
+        widget.name,
+        showRelativeDates(context) ? '$relative, $exact' : exact,
+      ),
       hint: strings.airingHint,
       excludeSemantics: true,
       onTap: toggle,

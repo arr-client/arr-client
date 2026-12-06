@@ -32,8 +32,7 @@ List<DetailLine> detailLines(
 }) {
   final strings = AppLocalizations.of(context);
   final series = item is Series ? item : null;
-  String short(DateTime at) =>
-      MaterialLocalizations.of(context).formatShortDate(at.toLocal());
+  String short(DateTime at) => formatShortDay(context, at);
   final lines = <DetailLine>[];
   for (final detail in among) {
     if (!display.shows(detail)) continue;

@@ -111,6 +111,9 @@ class AppPreferences extends Table {
       boolean().withDefault(const Constant(false))();
   IntColumn get appLockDelaySeconds =>
       integer().withDefault(const Constant(0))();
+  BoolColumn get relativeDates => boolean().withDefault(const Constant(true))();
+  TextColumn get timeFormat => text().withDefault(const Constant('system'))();
+  TextColumn get firstWeekday => text().withDefault(const Constant('system'))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -291,7 +294,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -299,6 +302,11 @@ class AppDatabase extends _$AppDatabase {
       if (from < 2) await migrator.createTable(cacheOptions);
       if (from < 3) await migrator.createTable(calendarViews);
       if (from < 4) await migrator.createTable(seenSeries);
+      if (from < 5) {
+        await migrator.addColumn(appPreferences, appPreferences.relativeDates);
+        await migrator.addColumn(appPreferences, appPreferences.timeFormat);
+        await migrator.addColumn(appPreferences, appPreferences.firstWeekday);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

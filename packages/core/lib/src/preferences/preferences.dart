@@ -1,5 +1,6 @@
 import 'app_lock.dart';
 import 'app_theme_mode.dart';
+import 'display_preferences.dart';
 
 final class Preferences {
   const Preferences({
@@ -9,6 +10,7 @@ final class Preferences {
     this.dynamicColor = true,
     this.loadThirdPartyArtwork = true,
     this.appLock = const AppLock(),
+    this.display = const DisplayPreferences(),
   });
 
   final String? activeProfileId;
@@ -23,6 +25,8 @@ final class Preferences {
 
   final AppLock appLock;
 
+  final DisplayPreferences display;
+
   @override
   bool operator ==(Object other) =>
       other is Preferences &&
@@ -31,7 +35,8 @@ final class Preferences {
       other.trueBlack == trueBlack &&
       other.dynamicColor == dynamicColor &&
       other.loadThirdPartyArtwork == loadThirdPartyArtwork &&
-      other.appLock == appLock;
+      other.appLock == appLock &&
+      other.display == display;
 
   @override
   int get hashCode => Object.hash(
@@ -41,5 +46,6 @@ final class Preferences {
     dynamicColor,
     loadThirdPartyArtwork,
     appLock,
+    display,
   );
 }
