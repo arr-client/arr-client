@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../l10n/generated/radarr_localizations.dart';
+import 'movie_header_parts.dart';
 
 class SectionHeading extends StatelessWidget {
   const SectionHeading(this.text, {super.key});
@@ -57,6 +58,19 @@ class MovieFacts extends StatelessWidget {
     String? day(DateTime? date) => date == null
         ? null
         : formatDay(context, DateTime(date.year, date.month, date.day));
+    final tags = switch (options) {
+      ViewData(:final value) => [
+        for (final id in movie.tagIds)
+          ?value
+              .where(
+                (option) =>
+                    option.kind == ServerOptionKind.tag && option.id == id,
+              )
+              .firstOrNull
+              ?.label,
+      ],
+      ViewLoading() || ViewError() => const <String>[],
+    };
     final ratings = [
       for (final rating in movie.ratings)
         if (rating.value > 0) _rating(strings, rating),
@@ -81,7 +95,15 @@ class MovieFacts extends StatelessWidget {
       (strings.movieInCinemas, day(movie.inCinemas)),
       (strings.movieDigitalRelease, day(movie.digitalRelease)),
       (strings.moviePhysicalRelease, day(movie.physicalRelease)),
+      (
+        strings.movieMinimumAvailability,
+        minimumAvailabilityLabel(strings, movie.minimumAvailability),
+      ),
       (strings.movieQualityProfile, profile),
+      (
+        strings.movieTags,
+        tags.isEmpty ? null : tags.join(strings.movieListSeparator),
+      ),
       (strings.moviePath, movie.path),
     ];
     return Column(
@@ -110,7 +132,14 @@ class MovieFacts extends StatelessWidget {
 }
 
 class MovieFiles extends StatelessWidget {
-  const MovieFiles({required this.files, required this.onDelete, super.key});
+  const MovieFiles({
+    required this.files,
+    required this.onDelete,
+    this.missing = false,
+    super.key,
+  });
+
+  final bool missing;
 
   final List<MediaFile> files;
 
@@ -119,7 +148,18 @@ class MovieFiles extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = RadarrLocalizations.of(context);
-    if (files.isEmpty) return Text(strings.movieNoFile);
+    if (files.isEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (missing) ...[
+            const ItemStateLine(ItemState.missing),
+            const SizedBox(height: 4),
+          ],
+          Text(strings.movieNoFile),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

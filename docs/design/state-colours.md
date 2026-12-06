@@ -36,6 +36,7 @@ and has no library meaning. It is the "Now" marker of the design direction.
 - Library list rows and grid cards: tinted background, bar along the start
   edge, icon and word.
 - Detail headers (`ItemStateLine`): a chip in the state's colours.
+- Radarr movie header status chip: To be announced and Announced are Unreleased (blue-grey), In cinemas is the on-air yellow, Released is grey, Deleted is red; a Missing movie also shows the red Missing line (`ItemStateLine`) in its file section.
 - Sonarr: season rows (state from the server's episode counts; Downloading when
   any of its episodes is, as transfers win for a series), episode rows.
   An unaired episode is Unreleased (blue-grey), an unmonitored one grey.

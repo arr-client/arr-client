@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../l10n/generated/radarr_localizations.dart';
+import 'movie_header_parts.dart';
 
 class MovieBackdrop extends StatelessWidget {
   const MovieBackdrop({required this.movie, required this.artwork, super.key});
@@ -70,6 +71,11 @@ class MovieHeader extends StatelessWidget {
         ),
         if (movie.year case final year?)
           Text(NumberFormat('0', strings.localeName).format(year)),
+        MovieStatusChip(movie.status),
+        if (movie.originalLanguage case final language?)
+          Text(strings.movieOriginalLanguageLine(language)),
+        if (movie.collection case final collection?)
+          Text(strings.movieCollectionLine(collection)),
         const SizedBox(height: 8),
         ItemStateLine(movie.state),
         const SizedBox(height: 4),
