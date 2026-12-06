@@ -3130,6 +3130,8 @@
   "@historyDetailsHint": {"description": "Hint of a history row that opens the details."},
   "historyDetailSeries": "Series: {name}",
   "@historyDetailSeries": {"description": "Series of a history event.", "placeholders": {"name": {"type": "String"}}},
+  "historyDetailMovie": "Movie: {name}",
+  "@historyDetailMovie": {"description": "Movie of a history event or a blocklist entry.", "placeholders": {"name": {"type": "String"}}},
   "historyDetailEpisode": "Episode: {name}",
   "@historyDetailEpisode": {"description": "Episode of a history event.", "placeholders": {"name": {"type": "String"}}},
   "historyDetailRelease": "Release: {name}",

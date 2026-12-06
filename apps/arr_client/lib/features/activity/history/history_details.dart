@@ -41,7 +41,9 @@ class HistoryDetails extends StatelessWidget {
     final episode = event.episode;
     final lines = [
       if (serverText(event.seriesTitle) case final name?)
-        strings.historyDetailSeries(name),
+        event.itemRef?.kind == MediaKind.movie
+            ? strings.historyDetailMovie(name)
+            : strings.historyDetailSeries(name),
       if (episode != null)
         strings.historyDetailEpisode(
           historyEventEpisodeLabel(context, strings, episode),

@@ -446,6 +446,77 @@ void main() {
         expect(blocked.items.single.sourceTitle, isNotEmpty);
       });
 
+      test(
+        'the filtered history asks for the numbers of this version',
+        () async {
+          final controls = harness.history as HistoryControls;
+          final imports = server.pageRows('history_imports');
+
+          final page = await succeed(
+            controls.historyFiltered(
+              const HistoryFilter(
+                eventType: HistoryEventType.imported,
+                qualities: {3},
+                languages: {1},
+              ),
+            ),
+          );
+
+          final query = server.requests.single.query;
+          expect(query['eventType'], ['3']);
+          expect(query['quality'], ['3']);
+          expect(query['languages'], ['1']);
+          expect(query['includeMovie'], ['true']);
+          expect(page.items.map((e) => e.id), [
+            for (final r in imports) r['id'],
+          ]);
+          expect(page.items.map((e) => e.eventType).toSet(), {
+            HistoryEventType.imported,
+          });
+        },
+      );
+
+      test('every kind of event has its number on this version', () async {
+        final controls = harness.history as HistoryControls;
+        const numbers = {
+          HistoryEventType.grabbed: '1',
+          HistoryEventType.imported: '3',
+          HistoryEventType.failed: '4',
+          HistoryEventType.deleted: '6',
+          HistoryEventType.renamed: '8',
+          HistoryEventType.ignored: '9',
+        };
+        for (final MapEntry(key: type, value: number) in numbers.entries) {
+          server.requests.clear();
+
+          await succeed(
+            controls.historyFiltered(HistoryFilter(eventType: type)),
+          );
+
+          expect(server.requests.single.query['eventType'], [number]);
+        }
+      });
+
+      test('the filtered blocklist and the choices', () async {
+        final controls = harness.history as HistoryControls;
+
+        final blocked = await succeed(
+          controls.blocklistFiltered(
+            const BlocklistFilter(protocols: {DownloadProtocol.torrent}),
+          ),
+        );
+        final choices = await succeed(controls.choices());
+
+        expect(server.requests.first.query['protocols'], ['torrent']);
+        expect(blocked.items.map((e) => e.protocol).toSet(), {
+          DownloadProtocol.torrent,
+        });
+        expect(blocked.items.single.seriesTitle, isNotEmpty);
+        expect(choices.qualities, isNotEmpty);
+        expect(choices.languages.map((l) => l.name), contains('English'));
+        expect(choices.series, isEmpty);
+      });
+
       test('the calendar and the imports of a day', () async {
         final from = DateTime(2026, 12);
         final to = DateTime(2027, 1, 16);
