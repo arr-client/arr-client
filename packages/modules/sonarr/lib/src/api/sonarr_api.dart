@@ -367,6 +367,40 @@ final class SonarrApi {
     },
   );
 
+  ServiceResult<void> seasonPassAll(List<int> ids, {required String monitor}) =>
+      _write(
+        HttpMethod.post,
+        'seasonpass',
+        body: JsonBody({
+          'series': [
+            for (final id in ids) {'id': id},
+          ],
+          'monitoringOptions': {'monitor': monitor},
+        }),
+        classify: (error) => switch (error.failure) {
+          NotFound() => const ServerError(statusCode: 404),
+          final failure => failure,
+        },
+      );
+
+  ServiceResult<void> deleteAllSeries(
+    List<int> ids, {
+    required bool deleteFiles,
+    required bool addImportListExclusion,
+  }) => _write(
+    HttpMethod.delete,
+    'series/editor',
+    body: JsonBody({
+      'seriesIds': ids,
+      'deleteFiles': deleteFiles,
+      'addImportListExclusion': addImportListExclusion,
+    }),
+    classify: (error) => switch (error.failure) {
+      NotFound() => const ServerError(statusCode: 404),
+      final failure => failure,
+    },
+  );
+
   ServiceResult<void> deleteSeries(
     int id, {
     required bool deleteFiles,

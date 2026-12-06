@@ -349,6 +349,15 @@ final allowList = AllowList([
     query: {'deleteFiles': _statedFlag, 'addImportListExclusion': _statedFlag},
   ),
   AllowedRequest.write(
+    HttpMethod.delete,
+    'api/v3/series/editor',
+    body: const BodyRule.jsonObject({
+      'seriesIds': _nonEmpty,
+      'deleteFiles': _statedFlag,
+      'addImportListExclusion': _statedFlag,
+    }, closed: true),
+  ),
+  AllowedRequest.write(
     HttpMethod.put,
     'api/v3/series/editor',
     body: const BodyRule.jsonObject({
@@ -382,7 +391,10 @@ final allowList = AllowList([
   AllowedRequest.write(
     HttpMethod.post,
     'api/v3/seasonpass',
-    body: const BodyRule.jsonObject({'series': _nonEmpty}),
+    body: const BodyRule.jsonObject({
+      'series': _nonEmpty,
+      'monitoringOptions': _nonEmpty,
+    }, closed: true),
   ),
   AllowedRequest.write(HttpMethod.delete, 'api/v3/episodefile/{id}'),
   AllowedRequest.write(
