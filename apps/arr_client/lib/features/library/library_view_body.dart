@@ -28,6 +28,7 @@ import 'library_notices.dart';
 import 'library_overview_tile.dart';
 import 'library_query.dart';
 import 'library_quick_filters.dart';
+import 'library_source.dart';
 import 'library_state.dart';
 import 'library_tiles.dart';
 import 'library_toolbar.dart';
@@ -357,29 +358,50 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
               ),
             )
           : null,
-      onEdit: editable
-          ? () => unawaited(
-              editSelection(
-                context,
-                ref,
-                involved,
-                items,
-                onSending: () {
-                  if (mounted) setState(() => _sending = true);
-                },
-                onSent: (accepted) {
-                  if (!mounted) return;
-                  setState(() {
-                    _sending = false;
-                    final left = {...?_selected}..removeAll(accepted);
-                    _selected = left.isEmpty ? null : left;
-                  });
-                },
-              ),
-            )
+      onEdit: editable ? () => _bulk(editSelection, involved, items) : null,
+      showBulk: involved.any(
+        (shown) =>
+            shown.active.capability(CapabilityKind.library) is LibraryBulk,
+      ),
+      onMonitoring: editable
+          ? () => _bulk(monitorSelection, involved, items)
           : null,
+      onRename: editable ? () => _bulk(renameSelection, involved, items) : null,
+      onDelete: editable ? () => _bulk(deleteSelection, involved, items) : null,
     );
   }
+
+  void _bulk(
+    Future<void> Function(
+      BuildContext context,
+      WidgetRef ref,
+      List<LibrarySource> sources,
+      List<LibraryItem> items, {
+      required VoidCallback onSending,
+      required void Function(Set<ItemRef> accepted) onSent,
+    })
+    action,
+    List<LibrarySource> involved,
+    List<LibraryItem> items,
+  ) => unawaited(
+    action(
+      context,
+      ref,
+      involved,
+      items,
+      onSending: () {
+        if (mounted) setState(() => _sending = true);
+      },
+      onSent: (accepted) {
+        if (!mounted) return;
+        setState(() {
+          _sending = false;
+          final left = {...?_selected}..removeAll(accepted);
+          _selected = left.isEmpty ? null : left;
+        });
+      },
+    ),
+  );
 
   Widget _scopes(LibraryState state) {
     final strings = AppLocalizations.of(context);
