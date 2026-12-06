@@ -56,7 +56,11 @@ class _Calendar implements CalendarProvider {
     server.eventReads++;
     return server.answer([
       for (final event in server.releases)
-        if (!event.date.isBefore(from) && event.date.isBefore(to)) event,
+        if (!event.date.isBefore(from) &&
+            event.date.isBefore(to) &&
+            (unmonitored || event.slot?.monitored != false) &&
+            (unmonitored || event.state != ItemState.unmonitored))
+          event,
     ]);
   }
 
