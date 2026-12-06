@@ -42,6 +42,7 @@ and has no library meaning. It is the "Now" marker of the design direction.
 - Library list rows and grid cards: tinted background, bar along the start
   edge, icon and word.
 - Detail headers (`ItemStateLine`): a chip in the state's colours.
+- Radarr service page: the upcoming release cards, the stat tiles and the week bar use the state of the release (Downloaded, Downloading, Needs attention, Unreleased, Unmonitored, Missing); a wanted movie whose release day has not come is Unreleased, not Missing. Needs attention lists the downloads that `QueueEffect` marks as needing attention and the count of health errors (Missing red).
 - Radarr movie header status chip: To be announced and Announced are Unreleased (blue-grey), In cinemas is the on-air yellow, Released is grey, Deleted is red; a Missing movie also shows the red Missing line (`ItemStateLine`) in its file section.
 - Sonarr: season rows (state from the server's episode counts; Downloading when
   any of its episodes is, as transfers win for a series), episode rows.

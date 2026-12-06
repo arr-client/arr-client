@@ -71,7 +71,7 @@ class _Week extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Tiles(stats: stats),
+          DashboardTiles(tiles: _tiles(context, stats)),
           const SizedBox(height: 12),
           Semantics(
             liveRegion: true,
@@ -91,34 +91,37 @@ class _Week extends StatelessWidget {
   }
 }
 
-class _Tiles extends StatelessWidget {
-  const _Tiles({required this.stats});
+List<Widget> _tiles(BuildContext context, WeekStats stats) {
+  final strings = AppLocalizations.of(context);
+  return [
+    DashboardStat(
+      state: ItemState.unreleased,
+      icon: Icons.live_tv_outlined,
+      label: strings.dashboardStatAired,
+      count: stats.aired,
+    ),
+    DashboardStat(
+      state: ItemState.downloaded,
+      icon: ItemState.downloaded.stateIcon,
+      label: strings.dashboardStatDownloaded,
+      count: stats.downloaded,
+    ),
+    DashboardStat(
+      state: ItemState.missing,
+      icon: ItemState.missing.stateIcon,
+      label: strings.dashboardStatMissing,
+      count: stats.missing,
+    ),
+  ];
+}
 
-  final WeekStats stats;
+class DashboardTiles extends StatelessWidget {
+  const DashboardTiles({required this.tiles, super.key});
+
+  final List<Widget> tiles;
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
-    final tiles = [
-      _Stat(
-        state: ItemState.unreleased,
-        icon: Icons.live_tv_outlined,
-        label: strings.dashboardStatAired,
-        count: stats.aired,
-      ),
-      _Stat(
-        state: ItemState.downloaded,
-        icon: ItemState.downloaded.stateIcon,
-        label: strings.dashboardStatDownloaded,
-        count: stats.downloaded,
-      ),
-      _Stat(
-        state: ItemState.missing,
-        icon: ItemState.missing.stateIcon,
-        label: strings.dashboardStatMissing,
-        count: stats.missing,
-      ),
-    ];
     return LayoutBuilder(
       builder: (context, constraints) {
         final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
@@ -145,12 +148,13 @@ class _Tiles extends StatelessWidget {
   }
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat({
+class DashboardStat extends StatelessWidget {
+  const DashboardStat({
     required this.state,
     required this.icon,
     required this.label,
     required this.count,
+    super.key,
   });
 
   final ItemState state;

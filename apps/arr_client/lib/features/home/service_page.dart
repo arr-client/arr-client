@@ -13,6 +13,7 @@ import '../../src/l10n/generated/app_localizations.dart';
 import '../server_commands/server_commands_page.dart';
 import '../settings/instances/status.dart';
 import 'active_downloads_section.dart';
+import 'dashboard/movie_dashboard.dart';
 import 'dashboard/series_dashboard.dart';
 import 'downloaded_today_section.dart';
 import 'health_section.dart';
@@ -54,11 +55,18 @@ class ServicePage extends ConsumerWidget {
     final descriptor = active.module.descriptor;
     final offered = active.capabilities;
     final theme = Theme.of(context);
-    final dashboard =
+    final seriesBoard =
         descriptor.category == ModuleCategory.series &&
         offered.contains(CapabilityKind.calendar);
-    Future<void> refresh() => dashboard
+    final movieBoard =
+        descriptor.category == ModuleCategory.movies &&
+        offered.contains(CapabilityKind.calendar) &&
+        offered.contains(CapabilityKind.library);
+    final dashboard = seriesBoard || movieBoard;
+    Future<void> refresh() => seriesBoard
         ? refreshSeriesPage(context, ref, instanceId)
+        : movieBoard
+        ? refreshMoviePage(context, ref, instanceId)
         : refreshHome(ref);
 
     final shortcuts = <(IconData, String, VoidCallback)>[
@@ -99,7 +107,7 @@ class ServicePage extends ConsumerWidget {
           strings.servicePageSearchAdd,
           () => unawaited(context.push<void>(searchLocation)),
         ),
-      if (dashboard && hasDiscovery)
+      if (seriesBoard && hasDiscovery)
         (
           Icons.explore_outlined,
           strings.discoverShows,
@@ -107,7 +115,8 @@ class ServicePage extends ConsumerWidget {
             context.push<void>(serviceDiscoverLocation(instanceId)),
           ),
         ),
-      if (dashboard && active.capability(CapabilityKind.lookup) is ImportLists)
+      if (seriesBoard &&
+          active.capability(CapabilityKind.lookup) is ImportLists)
         (
           Icons.list_alt_outlined,
           strings.importListsTitle,
@@ -153,7 +162,7 @@ class ServicePage extends ConsumerWidget {
             context.push<void>(instanceStatisticsLocation(instanceId)),
           ),
         ),
-      if (!dashboard &&
+      if (!seriesBoard &&
           offered.contains(CapabilityKind.health) &&
           active.capability(CapabilityKind.health) is SystemReports)
         (
@@ -228,7 +237,9 @@ class ServicePage extends ConsumerWidget {
                               ),
                             ),
                           ),
-                          if (dashboard) ...seriesDashboard(instanceId),
+                          if (seriesBoard) ...seriesDashboard(instanceId),
+                          if (movieBoard)
+                            ...movieDashboard(context, instanceId),
                           HealthSection(instanceId: instanceId),
                           SliverToBoxAdapter(
                             child: Column(
