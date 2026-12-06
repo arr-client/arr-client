@@ -1091,6 +1091,24 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
   and each change and to say that nothing on disk changes; afterwards Sonarr shows the new values and
   the path of every series is unchanged. Then select a series and a movie together and note what the app does; mixed selections are changed by
   [#334](https://github.com/arr-client/arr-client/pull/334), so judge it against what main does at the tag. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Bulk Monitoring (Season pass).** Select two series, **Monitoring**. Expect the eleven options
+  (All, Future, Missing, Existing, Recent, Pilot, First season, Last season, Monitor specials,
+  Unmonitor specials, None), each with its description, and a confirmation naming the count and the
+  option. Choose one that differs from the current state (for example Pilot): Sonarr shows the
+  episodes monitored as the option says and no path or file changes. With two Sonarr services
+  selected, the request goes once to each. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Bulk Rename files.** Select series whose files do not match the naming format, **Rename
+  files**. Expect a confirmation that says the server renames files on its own disk in the
+  background and the app cannot undo it; nothing is sent before you confirm; afterwards Sonarr has
+  renamed the files. Cancel once and check nothing changed. Use a library you can lose. Themes: [ ],
+  [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Bulk Delete.** Select two series you can lose, **Delete**. Expect the count of series, of
+  episode files and the size; **Delete files** and **Add import list exclusion** off; turning on
+  Delete files says in words that files and folders are permanently deleted; the red button off until
+  the "I understand" box is ticked, and on again only while it is ticked. Delete with files off:
+  the series leave Sonarr and the folders stay. Delete with files on: the folders are gone. Check the
+  exclusion list when it was on. Themes: [ ], [ ], [ ]. TalkBack reads the acknowledgement box and
+  the disabled button with its reason: [ ]. 200%: [ ].
 
 ### Series, seasons, episodes
 

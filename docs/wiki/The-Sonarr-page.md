@@ -108,6 +108,7 @@ nothing until you confirm. Select series of one or several Sonarr services: the 
 to each service, and titles of a service that cannot do the action are listed as "not supported by
 that service, not sent".
 
+- **Edit**: every field starts at **No change** and only the fields you choose are sent: monitoring, quality profile, tags (add, remove or **Replace all tags**), monitor new seasons, series type and season folders. A confirmation names the count and each change, and says that paths, folders and files on disk are not changed. A root folder cannot be chosen, because that would make the server move files.
 - **Monitoring** is Sonarr's Season pass: All, Future, Missing, Existing, Recent, Pilot, First season,
   Last season, Monitor specials, Unmonitor specials and None, each with its description. It sets
   which seasons and episodes of every selected series are monitored. Paths and files are not changed.
@@ -116,8 +117,9 @@ that service, not sent".
 - **Delete** shows how many series, how many episode files and how much space they use. **Delete
   files** and **Add import list exclusion** are off at first; turning on **Delete files** says in
   words that the files and folders are permanently deleted from the server's disk. The red button
-  stays off until you tick that you understand the series are deleted. This is the only place the
-  app deletes several things at once.
+  stays off until you tick that you understand the series are deleted. The same delete is in the
+  menu of one series. (Removing several entries from the download queue is a separate action, see
+  [The queue and downloads](Queue-and-downloads).)
 
 If the answer does not arrive, the app does not send again: it reads the library again and says the
 titles "may not have been changed". If a service refuses, the titles are listed with the reason and
@@ -168,18 +170,6 @@ once. A series chosen for two folders is added once.
 copied or renamed: each series is added pointing at the folder it was found in. The result of each
 folder is listed; **Retry** adds again only those that were not added. The app does not change the
 path of a series that is already in the library.
-
-## Edit several series
-
-In the library, press and hold a series to start a selection, tick more, then **Edit**. Every field
-starts at **No change** and only the fields you choose are sent: monitoring, quality profile, tags
-(add, remove or **Replace all tags**), monitor new seasons, series type and season folders. A confirmation names the count
-and each change before anything is sent, and says that paths, folders and files on disk are not
-changed. One request is sent and it is never repeated. If it fails, the series that were not changed
-are listed; if the answer is lost, the app says they may not have been changed. A root folder
-cannot be chosen, because that would make the server move files. Changing the monitoring of the
-seasons of many series at once (a bulk season pass), and renaming or deleting many series at once,
-are not built yet.
 
 ## Statistics
 
