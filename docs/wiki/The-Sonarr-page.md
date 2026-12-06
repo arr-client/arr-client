@@ -17,6 +17,8 @@ Open a Sonarr service from its tile on Home. Its page shows, from the top:
 - **Missing episodes** opens the list of what Sonarr wants. **Downloading** opens the queue.
 - **Statistics** opens the statistics screen (below).
 - **Import existing series** adds the series that are already in folders on the server (below).
+- **Discover shows** opens shelves of shows you do not have; it needs Seerr, see
+  [Discover shows](Discover-shows).
 - **Status** opens the status screen (below).
 - **Server commands** (in the list of shortcuts) opens Update all, RSS sync and Search all missing
   (below). The library has the same button in its toolbar.
@@ -142,6 +144,18 @@ once. A series chosen for two folders is added once.
 copied or renamed: each series is added pointing at the folder it was found in. The result of each
 folder is listed; **Retry** adds again only those that were not added. The app does not change the
 path of a series that is already in the library.
+
+## Edit several series
+
+In the library, press and hold a series to start a selection, tick more, then **Edit**. Every field
+starts at **No change** and only the fields you choose are sent: monitoring, quality profile, tags
+(add or remove), monitor new seasons, series type and season folders. A confirmation names the count
+and each change before anything is sent, and says that paths, folders and files on disk are not
+changed. One request is sent and it is never repeated. If it fails, the series that were not changed
+are listed; if the answer is lost, the app says they may not have been changed. A root folder
+cannot be chosen, because that would make the server move files. Changing the monitoring of the
+seasons of many series at once (a bulk season pass), and renaming or deleting many series at once,
+are not built yet.
 
 ## Statistics
 

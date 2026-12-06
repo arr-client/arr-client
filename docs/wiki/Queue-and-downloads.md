@@ -58,8 +58,11 @@ A Sonarr row also shows the protocol, indexer and languages, and when the entry 
 it is expected to finish. The entry page adds the series, custom format score, size and the output
 path.
 
-The **Activity** entry of the navigation shows a badge with the number of queue entries that have a
-warning or an error: orange for warnings, red when any entry has an error. The count is as fresh as
-the last time the queue was read, which happens on Home and Activity.
+The **Activity** entry of the navigation shows a badge with the number of queue entries that need
+attention, by the same rule as the **Warning** filter and the colour of a row: orange when they only
+have warnings, red when any has an error. The count is as fresh as the last time the queue was read,
+which happens on Home and Activity, and it is hidden when every service's last read failed. A
+download that is still going but has a warning is purple, and is in neither the filter nor the badge
+([#336](https://github.com/arr-client/arr-client/issues/336)).
 
 Next: [History and blocklist](History-and-blocklist).

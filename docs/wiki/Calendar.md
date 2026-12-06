@@ -3,6 +3,24 @@
 The calendar shows what airs and what is released across your services. Its tabs are Agenda, Month,
 Week and Downloaded. The two buttons at the top, Legend and Calendar options, are described below.
 
+## The four views
+
+- **Agenda**: a list of days from today, each with its releases. **Show later days** reads further
+  ahead.
+- **Month**: a grid of the month. Each day shows small markers, an icon and a colour for each status
+  with how many, and a screen reader reads the counts as words. Tap a day to list its releases below
+  the grid, use the arrows to change month and **Go to today** to come back. Above the grid a summary counts what is in view, and a chart shows the releases
+  of each day with the downloaded part filled.
+- **Week**: a TV guide for seven days. Each row is a show and each column a day, so you see at a glance
+  which days a show airs on. Use the arrows for the previous and next week, and **Go to today** to come back. Tap a cell to open the
+  episode; a cell that holds several episodes of one show (with Collapse episodes of one show on)
+  opens the series.
+- **Downloaded**: what was imported on a day, today first, with arrows to step through days.
+
+The week and the month start on the day you chose in **Settings**, **Dates and times** (see
+[Settings](Settings)). The app remembers the view you last used, for each profile. The filter button
+chooses which services are shown.
+
 ## What an episode says
 
 Every Sonarr episode shows one of six statuses, each with an icon, a word and a colour. The colour is
