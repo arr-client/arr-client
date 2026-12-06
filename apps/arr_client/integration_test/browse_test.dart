@@ -809,10 +809,13 @@ extension on AppHarness {
     await openFilters();
     for (final label in labels) {
       await tap(
-        find.ancestor(
-          of: find.text(label),
-          matching: find.byWidgetPredicate(
-            (widget) => widget is FilterChip || widget is ChoiceChip,
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.ancestor(
+            of: find.text(label),
+            matching: find.byWidgetPredicate(
+              (widget) => widget is FilterChip || widget is ChoiceChip,
+            ),
           ),
         ),
       );

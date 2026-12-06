@@ -4,6 +4,8 @@ import 'image_record.dart';
 import 'json_fields.dart';
 import 'media_file_record.dart';
 
+bool movieReleased(Object? available) => available != false;
+
 ItemState movieState(JsonObject record, {required QueueEffect queue}) {
   final hasFile = record['hasFile'] == true;
   return ItemState.resolve(
@@ -12,7 +14,7 @@ ItemState movieState(JsonObject record, {required QueueEffect queue}) {
     allWantedPresent: hasFile,
     anyPresent: hasFile,
     monitored: record['monitored'] == true,
-    released: record['isAvailable'] != false,
+    released: movieReleased(record['isAvailable']),
   );
 }
 
@@ -60,6 +62,11 @@ Movie readMovie(
     minimumAvailability:
         MinimumAvailability.values.asNameMap()[record['minimumAvailability']] ??
         MinimumAvailability.unknown,
+    hasFile: record['hasFile'] == true,
+    available: switch (record['isAvailable']) {
+      final bool available => available,
+      _ => null,
+    },
     file: switch (record['movieFile']) {
       final JsonObject file => readMediaFile(file),
       _ => null,
