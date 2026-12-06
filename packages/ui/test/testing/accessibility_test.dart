@@ -378,6 +378,46 @@ void main() {
     });
   });
 
+  group('true black', () {
+    Widget app(Color Function(ColorScheme scheme) colour) => MaterialApp(
+      theme: ArrTheme.light(),
+      darkTheme: ArrTheme.dark(),
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => Text(
+            'Grey on black',
+            style: TextStyle(color: colour(Theme.of(context).colorScheme)),
+          ),
+        ),
+      ),
+    );
+
+    Color onBlack(ColorScheme scheme) =>
+        scheme.surface == const Color(0xFF000000)
+        ? const Color(0xFF222222)
+        : scheme.onSurface;
+
+    testWidgets('is checked, and its failure is found', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(app(onBlack));
+
+      await expectAccessible(tester, bothThemes: false);
+      await _fails(() => expectAccessible(tester));
+      semantics.dispose();
+    });
+
+    testWidgets('leaves the app in the theme it found', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(app((scheme) => scheme.onSurface));
+
+      await expectAccessible(tester);
+
+      final scaffold = find.byType(Scaffold).evaluate().first;
+      expect(Theme.of(scaffold).brightness, Brightness.light);
+      semantics.dispose();
+    });
+  });
+
   testWidgets('a small control without a label fails', (tester) async {
     final semantics = tester.ensureSemantics();
     await _pump(
