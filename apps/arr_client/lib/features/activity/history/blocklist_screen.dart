@@ -236,7 +236,11 @@ class _EntryTile extends StatelessWidget {
         if (serverText(entry.reason) case final reason?)
           Text(strings.historyReason(reason)),
         if (serverText(entry.seriesTitle) case final name?)
-          Text(strings.historyDetailSeries(name)),
+          Text(
+            entry.itemRef?.kind == MediaKind.movie
+                ? strings.historyDetailMovie(name)
+                : strings.historyDetailSeries(name),
+          ),
         if (serverText(entry.quality?.name) case final quality?) Text(quality),
         if (entry.protocol != DownloadProtocol.unknown)
           Text(

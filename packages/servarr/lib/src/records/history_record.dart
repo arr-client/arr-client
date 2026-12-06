@@ -17,8 +17,9 @@ HistoryEvent historyEvent(
   episode: episode?.call(record),
   sourceTitle: optionalString(record, 'sourceTitle') ?? '',
   details: _details(record['data']),
-  seriesTitle: switch (record['series']) {
-    final JsonObject series => optionalString(series, 'title'),
+  seriesTitle: switch ((record['series'], record['movie'])) {
+    (final JsonObject series, _) => optionalString(series, 'title'),
+    (_, final JsonObject movie) => optionalString(movie, 'title'),
     _ => null,
   },
   quality: recordQuality(record['quality']),
