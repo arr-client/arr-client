@@ -8,6 +8,7 @@ import 'package:arr_client/features/library/library_filter_sheet.dart';
 import 'package:arr_client/features/library/library_tiles.dart';
 import 'package:arr_client/features/library/library_view_body.dart';
 import 'package:core/core.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -139,6 +140,30 @@ Future<void> chooseSort(WidgetTester tester, String label) async {
     find.widgetWithText(CheckedPopupMenuItem<LibrarySort>, label),
   );
   await tester.pumpAndSettle();
+}
+
+Future<void> backGesture(
+  WidgetTester tester,
+  String method, [
+  double? progress,
+]) async {
+  await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+    'flutter/backgesture',
+    const StandardMethodCodec().encodeMethodCall(
+      MethodCall(
+        method,
+        progress == null
+            ? null
+            : {
+                'touchOffset': [5 + 300 * progress, 300.0],
+                'progress': progress,
+                'swipeEdge': 0,
+              },
+      ),
+    ),
+    (_) {},
+  );
+  await tester.pump();
 }
 
 void main() {
@@ -398,6 +423,44 @@ void main() {
     later = LibraryController.maxAge * 4;
     await resume();
     expect(library.listed, 3);
+    await app.stop(tester);
+  });
+
+  testWidgets('a cancelled back swipe does not make old data count as fresh', (
+    tester,
+  ) async {
+    final app = await start(tester);
+    final library =
+        FakeLibrary(items: [movie('First', id: 1), movie('Second', id: 2)])
+          ..route = (ref) => ModuleRoute(
+            instanceId: ref.instanceId,
+            path: 'movies/items/${ref.remoteId}',
+          );
+    await addServer(app, 'Films', library);
+    await openLibrary(tester, app);
+    final controller = ProviderScope.containerOf(
+      tester.element(find.byType(LibraryViewBody)),
+    ).read(libraryProvider(MediaKind.movie).notifier);
+    var later = Duration.zero;
+    controller.now = () => DateTime.now().add(later);
+
+    await tester.tap(find.text('Second'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('item 2'), findsOneWidget);
+    later = LibraryController.maxAge;
+
+    await backGesture(tester, 'startBackGesture', 0);
+    await backGesture(tester, 'updateBackGestureProgress', 0.5);
+    await tester.pumpAndSettle();
+    await backGesture(tester, 'cancelBackGesture');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('item 2'), findsOneWidget);
+    expect(library.listed, 1);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Second'), findsOneWidget);
+    expect(library.listed, 2);
     await app.stop(tester);
   });
 
