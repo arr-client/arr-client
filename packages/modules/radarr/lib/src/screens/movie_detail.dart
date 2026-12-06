@@ -11,6 +11,8 @@ import 'movie_actions_controller.dart';
 import 'movie_detail_controller.dart';
 import 'movie_detail_header.dart';
 import 'movie_detail_sections.dart';
+import 'movie_header_parts.dart';
+import 'movie_links.dart';
 
 class MovieDetailScreen extends ConsumerWidget {
   const MovieDetailScreen({required this.source, super.key});
@@ -139,6 +141,8 @@ class _Content extends ConsumerWidget {
               ),
             ),
             inset(DetailSlot(DetailSlotName.downloadProgress, item: movie.ref)),
+            inset(MovieLinks(movieLinks(movie.ids))),
+            inset(MovieAlternateTitlesButton(movie.alternateTitles)),
             if (movie.overview case final overview?)
               inset(
                 Padding(
@@ -160,6 +164,7 @@ class _Content extends ConsumerWidget {
             inset(SectionHeading(strings.movieFileHeading)),
             inset(
               MovieFiles(
+                missing: movie.state == ItemState.missing,
                 files: listed ?? [?movie.file],
                 onDelete: listed == null || isStale || deleting
                     ? null

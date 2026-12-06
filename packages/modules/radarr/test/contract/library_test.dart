@@ -173,6 +173,103 @@ void main() {
       }
     });
 
+    test('maps the status of a movie by the words Radarr uses', () async {
+      for (final (wire, expected) in [
+        ('tba', MovieStatus.tba),
+        ('announced', MovieStatus.announced),
+        ('inCinemas', MovieStatus.inCinemas),
+        ('released', MovieStatus.released),
+        ('deleted', MovieStatus.deleted),
+        ('someFutureStatus', MovieStatus.unknown),
+        (7, MovieStatus.unknown),
+        (null, MovieStatus.unknown),
+      ]) {
+        final movie = await _changed({'status': wire});
+
+        expect(movie.status, expected, reason: '$wire');
+      }
+    });
+
+    test('maps the header facts of a movie', () async {
+      final movie = await _changed({
+        'originalLanguage': {'id': 4, 'name': 'German'},
+        'collection': {'title': 'The Voyage Collection', 'tmdbId': 261590},
+        'tmdbId': 653,
+        'imdbId': 'tt0013442',
+        'youTubeTrailerId': 'dQw4w9WgXcQ',
+        'alternateTitles': [
+          {'title': 'Die Heimreise', 'sourceType': 'tmdb'},
+          {'title': '', 'sourceType': 'tmdb'},
+          {'sourceType': 'tmdb'},
+          'junk',
+        ],
+      });
+
+      expect(movie.originalLanguage, 'German');
+      expect(movie.collection, 'The Voyage Collection');
+      expect(movie.ids.tmdb, 653);
+      expect(movie.ids.imdb, 'tt0013442');
+      expect(movie.ids.trailer, 'dQw4w9WgXcQ');
+      expect(movie.alternateTitles.map((title) => title.title), [
+        'Die Heimreise',
+      ]);
+    });
+
+    test('leaves out an id that is not a number or not well formed', () async {
+      for (final (field, value) in [
+        ('tmdbId', 0),
+        ('tmdbId', -4),
+        ('tmdbId', '653'),
+        ('tmdbId', 6.5),
+        ('imdbId', 'tt'),
+        ('imdbId', 'nm0013442'),
+        ('imdbId', 'tt0013442/../x'),
+        ('imdbId', 'tt12345678901'),
+        ('youTubeTrailerId', 'short'),
+        ('youTubeTrailerId', 'dQw4w9WgXcQ&x=1'),
+        ('youTubeTrailerId', 'dQw4w9WgX/Q'),
+        ('youTubeTrailerId', 'redacted-286'),
+        ('youTubeTrailerId', 12345678901),
+      ]) {
+        final movie = await _changed({field: value});
+
+        expect(movie.ids.tmdb, field == 'tmdbId' ? isNull : isNotNull);
+        expect(movie.ids.imdb, field == 'imdbId' ? isNull : isNotNull);
+        expect(
+          movie.ids.trailer,
+          field == 'youTubeTrailerId' ? isNull : anything,
+        );
+      }
+    });
+
+    test('omits the header facts the server does not send', () async {
+      final harness = Harness();
+      harness.server.movies = [
+        {'id': 9, 'title': 'Bare', 'sortTitle': 'bare', 'monitored': true},
+      ];
+
+      final movie = byId(await succeed(harness.library.list()))[9]!;
+
+      expect(movie.status, MovieStatus.unknown);
+      expect(movie.originalLanguage, isNull);
+      expect(movie.collection, isNull);
+      expect(movie.ids.tmdb, isNull);
+      expect(movie.ids.imdb, isNull);
+      expect(movie.ids.trailer, isNull);
+      expect(movie.alternateTitles, isEmpty);
+    });
+
+    test('a language without a name or a collection without a title is left '
+        'out', () async {
+      final movie = await _changed({
+        'originalLanguage': {'id': 4},
+        'collection': {'tmdbId': 5},
+      });
+
+      expect(movie.originalLanguage, isNull);
+      expect(movie.collection, isNull);
+    });
+
     test('ignores fields and values it does not know', () async {
       final movie = await _changed({
         'someFutureField': {'a': 1},

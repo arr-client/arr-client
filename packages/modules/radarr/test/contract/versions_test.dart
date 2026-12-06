@@ -224,6 +224,43 @@ void main() {
       });
 
       test(
+        'the header facts of every movie are what the server says',
+        () async {
+          final items = (await succeed(harness.library.list())).cast<Movie>();
+
+          for (final movie in items) {
+            final r = server.movieById(movie.ref.remoteId);
+            final language = r['originalLanguage'] as Map<String, Object?>?;
+            final collection = r['collection'] as Map<String, Object?>?;
+            expect(movie.status.name, r['status'], reason: '${r['id']}');
+            expect(movie.originalLanguage, language?['name']);
+            expect(movie.collection, collection?['title']);
+            expect(movie.ids.tmdb, r['tmdbId']);
+            expect(movie.ids.imdb, r['imdbId']);
+            final trailer = r['youTubeTrailerId']! as String;
+            expect(
+              movie.ids.trailer,
+              RegExp(r'^[A-Za-z0-9_-]{11}$').hasMatch(trailer) ? trailer : null,
+            );
+            expect(movie.alternateTitles.map((title) => title.title), [
+              for (final alternate in r['alternateTitles']! as List<Object?>)
+                (alternate! as Map<String, Object?>)['title'],
+            ]);
+            expect(movie.tagIds, (r['tags']! as List<Object?>).toSet());
+          }
+          final byId = {for (final movie in items) movie.ref.remoteId: movie};
+          expect(byId[1]!.status, MovieStatus.released);
+          expect(byId[1]!.originalLanguage, 'German');
+          expect(byId[1]!.collection, isNull);
+          expect(byId[7]!.collection, isNotNull);
+          expect(byId[7]!.tagIds, {1, 2});
+          expect(byId[9]!.status, MovieStatus.announced);
+          expect(byId[9]!.minimumAvailability, MinimumAvailability.released);
+          expect(byId[10]!.minimumAvailability, MinimumAvailability.inCinemas);
+        },
+      );
+
+      test(
         'a movie whose finished download is held back needs attention',
         () async {
           final movie =
