@@ -42,6 +42,14 @@ over episodes, with the numbers beside it). Each view keeps its own choices, for
 out of its card. The search button asks first, as a search of a selection does, and then follows the
 search to its end. Movies, music and books keep the grid and the list.
 
+A long library (30 titles or more, with at least two groups) has a handle at the end edge of the
+grid, list and overview. Drag it and a bubble shows where you are, following the sort: the first
+letter of the title, the year, the month (added, next or previous airing), a size band (under 1 GB,
+1 to 10 GB, 10 to 50 GB, 50 to 100 GB, over 100 GB) or the value of the key. Let go and the library
+stops at the first title of that group. A tap on the handle opens the list of groups to pick from, and
+with TalkBack the handle reads "Jump to letter" with the current group and moves to the next or
+previous group with the increase and decrease actions. It works the same for movies, music and books.
+
 To change several titles of one service together, start a selection and use **Edit** (monitoring,
 quality profile, tags, and for series also monitor new seasons, series type and season folders) or
 **Search**. Every field starts at "No change" and only the fields you choose are sent. Both show what
