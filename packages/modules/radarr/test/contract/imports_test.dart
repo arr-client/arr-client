@@ -139,6 +139,22 @@ void main() {
     test('lists each movie once, newest first, with its quality', () async {
       _expectRecorded(await succeed(_recent(_harness())));
     });
+
+    test('carries the artwork of the movie', () async {
+      final items = await succeed(_recent(_harness()));
+
+      for (final (index, (_, id, _, _)) in _latest.indexed) {
+        final movie = _import(id)['movie']! as Map<String, Object?>;
+        expect(items[index].images.map((image) => image.type), [
+          MediaImageType.poster,
+          MediaImageType.fanart,
+        ]);
+        expect(items[index].images.map((image) => image.remoteUrl), [
+          for (final image in records(movie['images']))
+            Uri.parse(image['remoteUrl']! as String),
+        ]);
+      }
+    });
   });
 
   for (final (name, path, read, answer) in <(String, String, _Read, Object?)>[

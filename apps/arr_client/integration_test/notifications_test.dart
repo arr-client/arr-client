@@ -264,7 +264,7 @@ void main() {
       await app.expectShown([(title, problem)]);
       await app.goTo(strings.navMore);
       await app.tapNotification(problem);
-      await app.waitFor(find.text(strings.homeHealth));
+      await app.reveal(find.text(strings.homeHealth));
       await app.waitFor(find.textContaining(problem));
     }
 

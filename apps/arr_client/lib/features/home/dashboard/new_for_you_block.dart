@@ -19,9 +19,16 @@ import 'dashboard_logic.dart';
 const _cardWidth = 128.0;
 
 class NewForYouBlock extends ConsumerWidget {
-  const NewForYouBlock({required this.instanceId, super.key});
+  const NewForYouBlock({
+    required this.instanceId,
+    this.kind = MediaKind.series,
+    this.title,
+    super.key,
+  });
 
   final String instanceId;
+  final MediaKind kind;
+  final String? title;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,7 +41,7 @@ class NewForYouBlock extends ConsumerWidget {
     ], now);
 
     return HomeSection(
-      title: strings.dashboardNewForYou,
+      title: title ?? strings.dashboardNewForYou,
       children: [
         ...homeServiceStates(
           context,
@@ -50,6 +57,7 @@ class NewForYouBlock extends ConsumerWidget {
                 _NewCard(
                   key: ValueKey((index, item.importedAt, item.title)),
                   instanceId: instanceId,
+                  kind: kind,
                   item: item,
                 ),
             ],
@@ -66,9 +74,15 @@ class NewForYouBlock extends ConsumerWidget {
 }
 
 class _NewCard extends ConsumerWidget {
-  const _NewCard({required this.instanceId, required this.item, super.key});
+  const _NewCard({
+    required this.instanceId,
+    required this.kind,
+    required this.item,
+    super.key,
+  });
 
   final String instanceId;
+  final MediaKind kind;
   final ImportedItem item;
 
   @override
@@ -99,7 +113,7 @@ class _NewCard extends ConsumerWidget {
             ),
             child: PosterThumbnail(
               instanceId: instanceId,
-              kind: MediaKind.series,
+              kind: kind,
               images: item.images,
               title: item.title,
               width: _cardWidth - StateAccent.barWidth,
