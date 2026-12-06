@@ -1,4 +1,4 @@
-# Discover shows
+# Discover shows and movies
 
 **Discover shows** is a button on the page of a Sonarr. It offers shows you do not have yet, on
 three shelves:
@@ -29,5 +29,19 @@ A card shows the poster, the title and, under it, the year, or on the third shel
   and options to choose, as when you search and add (see
   [Finding and adding titles](Finding-and-adding-titles)). If the name matches several shows it opens
   the search for you, and if Sonarr cannot find it the app says so.
+
+## Discover movies
+
+**Discover movies** is the same screen on the page of a Radarr. It has the same three shelves, for movies:
+
+- **Missed it?**: popular and trending movies that are not in your library.
+- **New and upcoming**: movies that have just come out or come out soon.
+- **Because you have these**: movies that resemble ones in your library, the most recommended first, each card saying which of your movies it follows.
+
+It needs a Seerr in the active profile in the same way: without one the **Discover movies** shortcut is not on the Radarr page. Movies you already have, and movies Seerr lists as available, are left out. A **Requested** chip marks a movie Seerr already has a request for, including one being downloaded.
+
+- Tap the card to open the movie in Seerr.
+- **Request** opens the request form of your Seerr for the movie. A request is sent once, only when you press the button there, and is never retried by the app; if the outcome is not known the form says so and asks before it sends again.
+- **Add** looks the movie up in Radarr by its TMDB id and opens the add page, with the root folder, quality profile and options to choose.
 
 Back to [Home](Home).
