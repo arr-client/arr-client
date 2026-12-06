@@ -4,6 +4,8 @@ import 'image_record.dart';
 import 'json_fields.dart';
 import 'media_file_record.dart';
 
+bool movieReleased(Object? available) => available != false;
+
 ItemState movieState(JsonObject record, {required QueueEffect queue}) {
   final hasFile = record['hasFile'] == true;
   return ItemState.resolve(
@@ -12,7 +14,7 @@ ItemState movieState(JsonObject record, {required QueueEffect queue}) {
     allWantedPresent: hasFile,
     anyPresent: hasFile,
     monitored: record['monitored'] == true,
-    released: record['isAvailable'] != false,
+    released: movieReleased(record['isAvailable']),
   );
 }
 
@@ -60,10 +62,35 @@ Movie readMovie(
     minimumAvailability:
         MinimumAvailability.values.asNameMap()[record['minimumAvailability']] ??
         MinimumAvailability.unknown,
+    hasFile: record['hasFile'] == true,
+    available: switch (record['isAvailable']) {
+      final bool available => available,
+      _ => null,
+    },
     file: switch (record['movieFile']) {
       final JsonObject file => readMediaFile(file),
       _ => null,
     },
+    status:
+        MovieStatus.values.asNameMap()[record['status']] ?? MovieStatus.unknown,
+    originalLanguage: switch (record['originalLanguage']) {
+      final JsonObject language => optionalText(language, 'name'),
+      _ => null,
+    },
+    collection: switch (record['collection']) {
+      final JsonObject collection => optionalText(collection, 'title'),
+      _ => null,
+    },
+    ids: MovieIds(
+      tmdb: _positive(record['tmdbId']),
+      imdb: MovieIds.imdbOf(record['imdbId']),
+      trailer: MovieIds.trailerOf(record['youTubeTrailerId']),
+    ),
+    alternateTitles: [
+      for (final entry in objectsIn(record, 'alternateTitles'))
+        if (optionalText(entry, 'title') case final title?)
+          AlternateTitle(title: title),
+    ],
   );
 }
 

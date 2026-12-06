@@ -27,6 +27,13 @@ final class Movie extends LibraryItem {
     this.genres = const [],
     this.ratings = const [],
     this.minimumAvailability = MinimumAvailability.unknown,
+    this.status = MovieStatus.unknown,
+    this.originalLanguage,
+    this.collection,
+    this.ids = const MovieIds(),
+    this.alternateTitles = const [],
+    this.hasFile = false,
+    this.available,
   });
 
   final Duration? runtime;
@@ -48,4 +55,18 @@ final class Movie extends LibraryItem {
   final MinimumAvailability minimumAvailability;
 
   final MediaFile? file;
+
+  final MovieStatus status;
+
+  final String? originalLanguage;
+
+  final String? collection;
+
+  final MovieIds ids;
+
+  final List<AlternateTitle> alternateTitles;
+
+  final bool hasFile;
+
+  final bool? available;
 }

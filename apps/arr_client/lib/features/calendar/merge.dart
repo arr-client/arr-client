@@ -31,13 +31,15 @@ Map<DateTime, List<DatedRelease>> releasesByDay(
 
 bool shownWith(CalendarOptions options, CalendarEvent event) {
   final slot = event.slot;
-  if (slot == null) return true;
-  if (options.premieresOnly && !slot.isPremiere) return false;
+  if (slot != null && options.premieresOnly && !slot.isPremiere) return false;
   final chosen = {
     for (final id in options.tags)
       if (id.instanceId == event.itemRef.instanceId) id.optionId,
   };
-  if (chosen.isNotEmpty && !slot.tagIds.any(chosen.contains)) return false;
+  final tags = slot?.tagIds ?? event.tagIds;
+  if (chosen.isNotEmpty && tags != null && !tags.any(chosen.contains)) {
+    return false;
+  }
   return true;
 }
 
