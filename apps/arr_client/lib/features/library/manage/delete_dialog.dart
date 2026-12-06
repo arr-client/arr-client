@@ -12,6 +12,22 @@ import '../../../src/l10n/generated/app_localizations.dart';
 import 'manage_calls.dart';
 import 'manage_widgets.dart';
 
+typedef _Stored = ({bool isMovie, String path, int files});
+
+_Stored? _stored(LibraryItem item) => switch (item) {
+  Series(:final path?, :final episodeFileCount) => (
+    isMovie: false,
+    path: path,
+    files: episodeFileCount,
+  ),
+  Movie(:final path?, :final file, :final sizeOnDisk) => (
+    isMovie: true,
+    path: path,
+    files: file != null || sizeOnDisk > 0 ? 1 : 0,
+  ),
+  _ => null,
+};
+
 class DeleteDialog extends ConsumerStatefulWidget {
   const DeleteDialog({
     required this.instance,
@@ -155,13 +171,18 @@ class _DeleteDialogState extends ConsumerState<DeleteDialog> {
             if (item != null) ...[
               Text(itemName(item), style: theme.textTheme.titleMedium),
               Text(strings.itemOnService(name)),
-              if (item case Series(:final path?)) ...[
-                Text(strings.deleteSeriesFolder(path)),
+              if (_stored(item) case final stored?) ...[
+                Text(strings.deleteSeriesFolder(stored.path)),
                 Text(
-                  strings.deleteSeriesFileSummary(
-                    item.episodeFileCount,
-                    formatBytes(context, item.sizeOnDisk),
-                  ),
+                  stored.isMovie
+                      ? strings.deleteMovieFileSummary(
+                          stored.files,
+                          formatBytes(context, item.sizeOnDisk),
+                        )
+                      : strings.deleteSeriesFileSummary(
+                          stored.files,
+                          formatBytes(context, item.sizeOnDisk),
+                        ),
                 ),
               ] else if (item.sizeOnDisk > 0)
                 Text(
@@ -181,15 +202,27 @@ class _DeleteDialogState extends ConsumerState<DeleteDialog> {
               choice(
                 value: _deleteFiles,
                 title: strings.deleteFiles,
-                effect: switch (item) {
-                  Series(:final path?) when _deleteFiles =>
-                    strings.deleteSeriesFilesOn(
-                      item.episodeFileCount,
+                effect: switch (_stored(item)) {
+                  (isMovie: true, :final files, :final path)
+                      when _deleteFiles =>
+                    strings.deleteMovieFilesOn(
+                      files,
                       formatBytes(context, item.sizeOnDisk),
                       itemName(item),
                       path,
                     ),
-                  Series(path: != null) => strings.deleteSeriesFilesOff,
+                  (isMovie: false, :final files, :final path)
+                      when _deleteFiles =>
+                    strings.deleteSeriesFilesOn(
+                      files,
+                      formatBytes(context, item.sizeOnDisk),
+                      itemName(item),
+                      path,
+                    ),
+                  (isMovie: true, files: _, path: _) =>
+                    strings.deleteMovieFilesOff,
+                  (isMovie: false, files: _, path: _) =>
+                    strings.deleteSeriesFilesOff,
                   _ when _deleteFiles => strings.deleteFilesOn(kind),
                   _ => strings.deleteFilesOff,
                 },
