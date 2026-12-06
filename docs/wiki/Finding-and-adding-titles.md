@@ -37,10 +37,18 @@ word, an icon and a colour), a three-line plot and the facts you choose. The sam
 **Display options** for the view you are in: poster size (small, medium, large; not for the list),
 and switches for the title (grid), monitored, network, quality profile, previous airing, date added,
 season count, path, size on disk, tags, a search button and a detailed progress bar (episode files
-over episodes, with the numbers beside it). Each view keeps its own choices, for each profile, and
+over episodes, with the numbers beside it; the progress bar is a series option, so it is not offered
+for movies). Each view keeps its own choices, for each profile, and
 **Use the defaults** puts them back. A fact a series has no value for (no network, no tags) is left
 out of its card. The search button asks first, as a search of a selection does, and then follows the
 search to its end. Movies, music and books keep the grid and the list.
+
+Every series tile of the Series tab says in words whether the show is **Continuing**, **Ended**,
+**Upcoming** or **Deleted**, with an icon, under its state. With the progress bar on, a poster shows
+its episode files over its episodes and the ones being downloaded (`9+2/10`). A complete show is
+Downloaded (green) whether it is continuing or ended, as in Sonarr, whose own bar shows a complete
+continuing show as complete. The **Colour key** in the Layout menu explains the colours and counts
+the library.
 
 A long library (30 titles or more, with at least two groups) has a handle at the end edge of the
 grid, list and overview. Drag it and a bubble shows where you are, following the sort: the first

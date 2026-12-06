@@ -17,6 +17,8 @@ Open a Sonarr service from its tile on Home. Its page shows, from the top:
 - **Missing episodes** opens the list of what Sonarr wants. **Downloading** opens the queue.
 - **Statistics** opens the statistics screen (below).
 - **Import existing series** adds the series that are already in folders on the server (below).
+- **Discover shows** (only when a Seerr is in the profile) opens shows you may have missed (below).
+- **Import lists** opens the lists Sonarr takes shows from (below).
 - **Status** opens the status screen (below).
 - **Server commands** (in the list of shortcuts) opens Update all, RSS sync and Search all missing
   (below). The library has the same button in its toolbar.
@@ -142,6 +144,26 @@ once. A series chosen for two folders is added once.
 copied or renamed: each series is added pointing at the folder it was found in. The result of each
 folder is listed; **Retry** adds again only those that were not added. The app does not change the
 path of a series that is already in the library.
+
+## Discover shows
+
+**Discover shows** is on the page only when the profile has a Seerr; without one the shortcut is not
+there. It offers popular and trending shows, shows that have just started or start soon, and shows
+that resemble ones in your library, leaving out what the library already has. Each card has **Add**,
+which opens the usual add form for that show in Sonarr, and **Request**, which opens the request form
+of your Seerr for it (left out when your Seerr cannot take requests, and for a show that was already
+requested, which says **Requested**). A tap on the picture opens the show in Seerr. Genre and
+network shelves are not there yet.
+
+## Import lists
+
+**Import lists** shows the lists you set up in Sonarr (Trakt, Plex, IMDb, custom and the others),
+read only. Each one says in words, with an icon and a colour, whether it **Adds automatically** or
+**Does not add automatically**, and gives its name, what kind of list it is, what Sonarr monitors for
+the shows it adds, whether it searches for missing episodes, the series type, whether it uses season
+folders and the root folder it adds to. The app reads nothing else of a list: no address, token or
+other setting. Sonarr adds the shows of a list itself and gives no way to read what a list holds, so
+the app cannot offer them for adding; lists are changed in Sonarr.
 
 ## Statistics
 

@@ -450,6 +450,61 @@ void main() {
     await home.stop(tester);
   });
 
+  testWidgets('a Request button opens the request screen of the Seerr', (
+    tester,
+  ) async {
+    final home = await DiscoverHarness.start(tester);
+    home.seerr!.pages[DiscoveryCategory.trending] = pageOf([
+      title(201, name: 'Trending Fresh'),
+    ]);
+    await home.pump(tester);
+
+    expect(
+      find.bySemanticsLabel('Request Trending Fresh from Seerr'),
+      findsOneWidget,
+    );
+    expect(
+      tester.getSize(find.widgetWithText(OutlinedButton, 'Request')).height,
+      greaterThanOrEqualTo(48),
+    );
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Request'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('item request-201'), findsOneWidget);
+    expect(home.lookup.terms, isEmpty);
+    await home.stop(tester);
+  });
+
+  testWidgets('offers no Request when the Seerr cannot take requests', (
+    tester,
+  ) async {
+    final home = await DiscoverHarness.start(tester, withRequests: false);
+    home.seerr!.pages[DiscoveryCategory.trending] = pageOf([
+      title(201, name: 'Trending Fresh'),
+    ]);
+    await home.pump(tester);
+
+    expect(find.text('Trending Fresh'), findsOneWidget);
+    expect(find.text('Request'), findsNothing);
+    expect(find.text('Add'), findsOneWidget);
+    await home.stop(tester);
+  });
+
+  testWidgets('offers no Request for a show already requested', (tester) async {
+    final home = await DiscoverHarness.start(tester);
+    home.seerr!.pages[DiscoveryCategory.trending] = pageOf([
+      title(202, name: 'Asked For', availability: Availability.pending),
+      title(203, name: 'Plain'),
+    ]);
+    await home.pump(tester);
+
+    expect(find.text('Requested'), findsOneWidget);
+    expect(find.text('Request'), findsOneWidget);
+    expect(find.bySemanticsLabel('Request Asked For from Seerr'), findsNothing);
+    expect(find.bySemanticsLabel('Request Plain from Seerr'), findsOneWidget);
+    await home.stop(tester);
+  });
+
   testWidgets('the Sonarr page leads to Discover', (tester) async {
     final home = await DiscoverHarness.start(tester);
     await home.pump(tester, at: serviceLocation(home.sonarrId));
@@ -458,6 +513,30 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(DiscoverPage), findsOneWidget);
+    await home.stop(tester);
+  });
+
+  testWidgets('the Sonarr page has no Discover shortcut without a Seerr', (
+    tester,
+  ) async {
+    final home = await DiscoverHarness.start(tester, withSeerr: false);
+    await home.pump(tester, at: serviceLocation(home.sonarrId));
+
+    expect(find.text('Search and add'), findsOneWidget);
+    expect(find.text('Discover shows'), findsNothing);
+    await home.stop(tester);
+  });
+
+  testWidgets('a Discover link that is still opened says what is needed', (
+    tester,
+  ) async {
+    final home = await DiscoverHarness.start(tester, withSeerr: false);
+    await home.pump(tester);
+
+    expect(
+      find.textContaining('Discover needs a Seerr service'),
+      findsOneWidget,
+    );
     await home.stop(tester);
   });
 

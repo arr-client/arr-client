@@ -6,6 +6,7 @@ import '../models/discovery_title.dart';
 import '../models/request_status.dart';
 import '../models/result_page.dart';
 import '../module/capabilities/discovery_provider.dart';
+import '../module/capabilities/request_provider.dart';
 import '../module/module_route.dart';
 import '../module/result.dart';
 import '../module/service_failure.dart';
@@ -15,9 +16,12 @@ import 'discovery_shelf.dart';
 import 'discovery_source.dart';
 
 final class ProviderDiscoverySource implements DiscoverySource {
-  ProviderDiscoverySource(this._provider);
+  ProviderDiscoverySource(this._provider, {RequestProvider? requests})
+    : _requests = requests;
 
   final DiscoveryProvider _provider;
+
+  final RequestProvider? _requests;
 
   @override
   String get id => 'provider:$instanceId';
@@ -183,14 +187,22 @@ final class ProviderDiscoverySource implements DiscoverySource {
       title.requestStatus == RequestStatus.pending ||
       title.requestStatus == RequestStatus.approved;
 
-  @override
-  ModuleRoute? detailRoute(DiscoveryEntry entry) => _provider.detailRoute(
-    DiscoveryTitle(
-      tmdbId: entry.tmdbId,
-      mediaType: entry.mediaType,
-      title: entry.title,
-      availability: Availability.unknown,
-      availability4k: Availability.unknown,
-    ),
+  DiscoveryTitle _title(DiscoveryEntry entry) => DiscoveryTitle(
+    tmdbId: entry.tmdbId,
+    mediaType: entry.mediaType,
+    title: entry.title,
+    availability: Availability.unknown,
+    availability4k: Availability.unknown,
   );
+
+  @override
+  ModuleRoute? detailRoute(DiscoveryEntry entry) =>
+      _provider.detailRoute(_title(entry));
+
+  @override
+  ModuleRoute? requestRoute(DiscoveryEntry entry) {
+    final requests = _requests;
+    if (requests == null || entry.requested) return null;
+    return requests.requestRoute(_title(entry), is4k: false);
+  }
 }

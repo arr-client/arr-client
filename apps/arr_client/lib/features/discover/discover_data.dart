@@ -18,7 +18,11 @@ final discoverCacheTtlProvider = Provider<Duration>((ref) => discoverCacheTtl);
 final discoverySourceProvider = Provider<DiscoverySource?>((ref) {
   final scope = ref.watch(scopeProvider);
   final found = scope?.providers(CapabilityKind.discovery).firstOrNull;
-  return found == null ? null : ProviderDiscoverySource(found.$2);
+  if (found == null) return null;
+  return ProviderDiscoverySource(
+    found.$2,
+    requests: found.$1.capability(CapabilityKind.request),
+  );
 });
 
 final discoverLibraryProvider = FutureProvider.autoDispose

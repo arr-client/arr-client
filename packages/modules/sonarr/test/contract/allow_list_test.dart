@@ -453,6 +453,52 @@ void main() {
     }
   });
 
+  test('permits the import lists read and nothing that changes a list', () {
+    expect(allowList.permits(_send(HttpMethod.get, 'importlist')), isTrue);
+    final refused = [
+      _send(
+        HttpMethod.get,
+        'importlist',
+        query: {
+          'x': ['1'],
+        },
+      ),
+      _send(HttpMethod.get, 'importlist/1'),
+      _send(HttpMethod.get, 'importlist/schema'),
+      _send(HttpMethod.get, 'importlistexclusion'),
+      _send(HttpMethod.post, 'importlist', body: {'name': 'x'}),
+      _send(HttpMethod.post, 'importlist/test', body: {'name': 'x'}),
+      _send(HttpMethod.post, 'importlist/testall'),
+      _send(HttpMethod.post, 'importlist/action/getPlexTvUrl'),
+      _send(HttpMethod.put, 'importlist/1', body: {'id': 1}),
+      _send(
+        HttpMethod.put,
+        'importlist/bulk',
+        body: {
+          'ids': [1],
+        },
+      ),
+      _send(HttpMethod.delete, 'importlist/1'),
+      _send(
+        HttpMethod.delete,
+        'importlist/bulk',
+        body: {
+          'ids': [1],
+        },
+      ),
+      _send(HttpMethod.post, 'importlistexclusion', body: {'tvdbId': 1}),
+      _send(HttpMethod.delete, 'importlistexclusion/1'),
+      _send(HttpMethod.post, 'command', body: {'name': 'ImportListSync'}),
+    ];
+    for (final request in refused) {
+      expect(
+        allowList.permits(request),
+        isFalse,
+        reason: '${request.method.name} ${request.path} ${request.query}',
+      );
+    }
+  });
+
   test('permits the history and blocklist filters, and only those', () {
     ServiceRequest history(Map<String, List<String>> query) =>
         _send(HttpMethod.get, 'history', query: query);

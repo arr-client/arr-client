@@ -10,6 +10,7 @@ import '../../features/calendar/calendar_screen.dart';
 import '../../features/discover/discover_page.dart';
 import '../../features/home/service_page.dart';
 import '../../features/import_existing/import_screen.dart';
+import '../../features/import_lists/import_lists_screen.dart';
 import '../../features/library/manage/manage_pages.dart';
 import '../../features/library/releases/releases_screen.dart';
 import '../../features/onboarding/instance_form_screen.dart';
@@ -214,6 +215,13 @@ GoRouter createRouter(ModuleRegistry modules) {
         builder: (context, state) {
           final id = state.pathParameters['instanceId'] ?? '';
           return StatusScreen(key: ValueKey(id), instanceId: id);
+        },
+      ),
+      GoRoute(
+        path: instanceImportListsPath,
+        builder: (context, state) {
+          final id = state.pathParameters['instanceId'] ?? '';
+          return ImportListsScreen(key: ValueKey(id), instanceId: id);
         },
       ),
       GoRoute(

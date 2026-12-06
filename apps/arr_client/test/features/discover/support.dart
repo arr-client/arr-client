@@ -93,8 +93,33 @@ class FakeSeerr implements DiscoveryProvider {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class FakeSonarrLookup implements LookupProvider {
+class FakeRequests implements RequestProvider {
+  String instanceId = '';
+
+  @override
+  ModuleRoute requestRoute(DiscoveryTitle title, {required bool is4k}) =>
+      ModuleRoute(
+        instanceId: instanceId,
+        path: 'seerr/items/request-${title.tmdbId}',
+      );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class FakeSonarrLookup implements LookupProvider, ImportLists {
   final terms = <String>[];
+  var lists = <ImportList>[];
+  ServiceFailure? listFailure;
+  var listReads = 0;
+
+  @override
+  ServiceResult<List<ImportList>> importLists() async {
+    listReads++;
+    final failure = listFailure;
+    return failure == null ? Ok(lists) : Err(failure);
+  }
+
   final answers = <String, ServiceResult<List<AddCandidate>> Function()>{};
   var added = 0;
 
@@ -132,11 +157,13 @@ class _Module extends FakeModule {
     super.category,
     super.itemKind,
     this.seerr,
+    this.requests,
     this.lookup,
     this.fakeLibrary,
   });
 
   final FakeSeerr? seerr;
+  final FakeRequests? requests;
   final FakeSonarrLookup? lookup;
   final FakeLibrary? fakeLibrary;
 
@@ -145,6 +172,8 @@ class _Module extends FakeModule {
     final Capability? found = switch (T) {
       const (DiscoveryProvider) when seerr != null =>
         seerr!..instanceId = context.instance.id,
+      const (RequestProvider) when requests != null =>
+        requests!..instanceId = context.instance.id,
       const (LookupProvider) => lookup,
       const (LibraryProvider) => fakeLibrary,
       _ => null,
@@ -193,6 +222,7 @@ class DiscoverHarness {
   static Future<DiscoverHarness> start(
     WidgetTester tester, {
     bool withSeerr = true,
+    bool withRequests = true,
     Size size = const Size(400, 1400),
     List<Series> Function(String sonarrId)? shows,
   }) async {
@@ -217,9 +247,13 @@ class DiscoverHarness {
     );
     final seerrModule = _Module(
       'seerr',
-      offers: {CapabilityKind.discovery},
+      offers: {
+        CapabilityKind.discovery,
+        if (withRequests) CapabilityKind.request,
+      },
       category: ModuleCategory.requests,
       seerr: seerr,
+      requests: withRequests ? FakeRequests() : null,
     );
     final app = await TestApp.start(
       tester,
@@ -246,6 +280,7 @@ class DiscoverHarness {
     double textScale = 1,
     Duration ttl = discoverCacheTtl,
     String? at,
+    bool trueBlack = false,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -256,7 +291,8 @@ class DiscoverHarness {
         retry: (_, _) => null,
         child: MaterialApp.router(
           theme: ArrTheme.light(),
-          darkTheme: ArrTheme.dark(),
+          darkTheme: ArrTheme.dark(trueBlack: trueBlack),
+          themeMode: trueBlack ? ThemeMode.dark : ThemeMode.system,
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(

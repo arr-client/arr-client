@@ -140,6 +140,7 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 
 - [x] T170 [US6] Add the read-only Sonarr status screen (about, health with wiki links, disk space with Sonarr's limits, root folders, running tasks) in `apps/arr_client/lib/features/status/`, with `SystemReports` in `packages/core` and its Sonarr adapter in `packages/modules/sonarr/lib/src/adapters/system.dart` (#282)
 - [x] T171 [US6] Add the read-only Sonarr scheduled tasks, updates and events screens, reached from the status screen, in `apps/arr_client/lib/features/status/`, with `scheduledTasks`, `updates` and `events` on `SystemReports` and the `system/task`, `update` and `log` reads in `packages/modules/sonarr/lib/src/adapters/system.dart` (#283)
+- [x] T172 [US6] Add the read-only Sonarr import lists screen (`ImportLists` in `packages/core`, `GET importlist` in the Sonarr adapter with recorded fixtures of 4.0.0.748, 4.0.20.3014 and 5.0.0.3041, `apps/arr_client/lib/features/import_lists/`), a Request button on the Discover card, the Discover shortcut only with a Seerr, and the Continuing, Ended, Upcoming and Deleted line on series tiles (#311, #327)
 
 ## Phase 9: US7 Real download progress (P2)
 
