@@ -154,10 +154,11 @@ class ImportController extends Notifier<ImportState> {
       if (_stale(generation, active)) return;
       switch (answer) {
         case Ok(:final value):
+          final clearOnly = provider.itemKinds.contains(MediaKind.movie);
           final (:best, :kind) = bestMatch(
             next.folder.name,
             value,
-            unclearIsGuess: provider.itemKinds.contains(MediaKind.movie),
+            unclearIsGuess: clearOnly,
           );
           _update(
             path,
@@ -165,6 +166,7 @@ class ImportController extends Notifier<ImportState> {
               lookup: LookupDone(value),
               chosen: best,
               kind: kind,
+              needsChoice: kind == MatchKind.guess && best != null && clearOnly,
               selected: kind == MatchKind.exact && !inLibrary(best!),
             ),
           );
@@ -205,6 +207,7 @@ class ImportController extends Notifier<ImportState> {
         chosen: null,
         kind: null,
         chosenByUser: false,
+        needsChoice: false,
         selected: false,
       ),
     );
@@ -230,6 +233,7 @@ class ImportController extends Notifier<ImportState> {
         chosen: candidate,
         kind: MatchKind.exact,
         chosenByUser: true,
+        needsChoice: false,
         selected: !inLibrary(candidate),
         result: null,
       ),
@@ -356,7 +360,7 @@ class ImportController extends Notifier<ImportState> {
           for (final row in state.rows)
             if (paths.contains(row.folder.path) &&
                 !listed.contains(row.folder.path))
-              row.copy(result: const ResultAdded(null), selected: false)
+              row.copy(result: const ResultUnlisted(), selected: false)
             else
               row,
         ],

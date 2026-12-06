@@ -44,11 +44,13 @@ poster and one state, always a word with an icon and a colour: **Matched**, **Ch
 **No match**, **Already in library**, **Could not look up**, then **Adding**, **Added** or **Not
 added** with the reason. A folder is **Matched** only when the title is the folder name and no other
 movie of that name competes: when two movies share the name and the folder has no year to tell them
-apart, it is **Check this match** and is never ticked for you. **Change match** opens a search for
+apart, it is **Check this match**: its checkbox stays off until you choose a result with **Change
+match**. **Change match** opens a search for
 another name, or `tmdb:` and a number. A movie chosen for two folders is added once.
 
 **Add 3 movies** asks first, names the count and the service, and says that nothing is moved, copied
 or renamed: each movie is added pointing at the folder it was found in. Each result is listed. A
-result that the server never confirmed is read again from its list of unmapped folders and shown as
-**Added** only when the folder has left it. **Retry** adds again only those that were not added, and
+result that the server never confirmed is read again from its list of unmapped folders: a folder
+that has left it is shown as **Not listed any more** (it may have been added, check the library),
+counted apart from the added ones and never sent again. **Retry** adds again only those that were not added, and
 nothing is ever sent again by itself.

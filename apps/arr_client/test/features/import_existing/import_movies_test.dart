@@ -46,6 +46,27 @@ Future<ImportHarness> _open(
   return harness;
 }
 
+void _unknownOutcome(ImportServer server) {
+  server
+    ..addFailures['Sintel (2010)'] = const OutcomeUnknown()
+    ..addFailures['Tears of Steel'] = const OutcomeUnknown()
+    ..onAdd = (folder) {
+      if (folder.name == 'Sintel (2010)') {
+        server.roots = [
+          ImportRoot(
+            id: 1,
+            path: '/data/movies',
+            accessible: true,
+            folders: [
+              for (final f in server.roots.first.folders)
+                if (f.name != folder.name) f,
+            ],
+          ),
+        ];
+      }
+    };
+}
+
 void main() {
   testWidgets('says movies, not series, and lists the unmapped folders', (
     tester,
@@ -176,7 +197,8 @@ void main() {
 
   testWidgets('a movie chosen for two folders is added once', (tester) async {
     final harness = await _open(tester);
-    await _tap(tester, _checkbox('Sintel Copy'));
+    await _tap(tester, find.bySemanticsLabel('Change match for Sintel Copy'));
+    await _tap(tester, find.text('Sintel (2010)').first);
 
     expect(find.text('Same movie as another folder'), findsOneWidget);
     expect(find.text('Add 2 movies'), findsOneWidget);
@@ -232,29 +254,7 @@ void main() {
   });
 
   testWidgets('an unknown outcome reads the folders again', (tester) async {
-    final harness = await _open(
-      tester,
-      seed: (server) {
-        server
-          ..addFailures['Sintel (2010)'] = const OutcomeUnknown()
-          ..addFailures['Tears of Steel'] = const OutcomeUnknown()
-          ..onAdd = (folder) {
-            if (folder.name == 'Sintel (2010)') {
-              server.roots = [
-                ImportRoot(
-                  id: 1,
-                  path: '/data/movies',
-                  accessible: true,
-                  folders: [
-                    for (final f in server.roots.first.folders)
-                      if (f.name != folder.name) f,
-                  ],
-                ),
-              ];
-            }
-          };
-      },
-    );
+    final harness = await _open(tester, seed: _unknownOutcome);
     final reads = harness.server.rootReads;
 
     await _tap(tester, find.text('Add 2 movies'));
@@ -262,9 +262,38 @@ void main() {
 
     expect(harness.server.rootReads, reads + 1);
     expect(harness.server.added, hasLength(2));
-    expect(find.text('Added'), findsOneWidget);
+    expect(find.text('Added'), findsNothing);
+    expect(find.text('Not listed any more'), findsOneWidget);
     expect(find.text('Not added'), findsOneWidget);
-    expect(find.text('1 added, 1 not added'), findsOneWidget);
+    expect(find.textContaining('0 added, 1 not added'), findsOneWidget);
+    expect(
+      find.textContaining('1 folder is not listed any more'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('It may have been added'), findsWidgets);
+    expect(find.text('Retry 1 not added'), findsOneWidget);
+    expect(
+      tester.widget<Checkbox>(_checkbox('Sintel (2010)')).onChanged,
+      isNull,
+    );
+    await harness.stop(tester);
+  });
+
+  testWidgets('a guess cannot be ticked until a result is chosen', (
+    tester,
+  ) async {
+    final harness = await _open(tester);
+
+    expect(
+      tester.widget<Checkbox>(_checkbox('Big Buck Bunny')).onChanged,
+      isNull,
+    );
+    await tester.tap(_checkbox('Big Buck Bunny'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    expect(_checked(tester, 'Big Buck Bunny'), isFalse);
+    expect(find.text('Add 2 movies'), findsOneWidget);
+    expect(find.textContaining('Use Change match to choose'), findsWidgets);
     await harness.stop(tester);
   });
 
@@ -329,5 +358,26 @@ void main() {
         await harness.stop(tester);
       });
     }
+  }
+
+  for (final trueBlack in [false, true]) {
+    testWidgets('a result that was not confirmed is accessible at 320 dp'
+        '${trueBlack ? ', in true black' : ''}', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final harness = await _open(
+        tester,
+        size: const Size(320, 640),
+        textScale: 2,
+        trueBlack: trueBlack,
+        seed: _unknownOutcome,
+      );
+      await _tap(tester, find.text('Add 2 movies').last);
+      await _tap(tester, _inDialog('Add 2 movies'));
+      expect(harness.server.added, hasLength(2));
+
+      await expectAccessibleThroughout(tester, pages: 200);
+      semantics.dispose();
+      await harness.stop(tester);
+    });
   }
 }

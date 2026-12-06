@@ -223,10 +223,11 @@ class _Body extends ConsumerWidget {
                     _Changed(message: strings.seriesImportSelectionChanged),
                   if (state.running)
                     _Progress(sent: state.sent, total: state.total)
-                  else if (state.added + state.failed > 0)
+                  else if (state.added + state.failed + state.unlisted > 0)
                     _Summary(
                       added: state.added,
                       failed: state.failed,
+                      unlisted: state.unlisted,
                       onRetry: onRetryFailed,
                     ),
                   if (root == null)
@@ -369,18 +370,24 @@ class _Summary extends StatelessWidget {
   const _Summary({
     required this.added,
     required this.failed,
+    required this.unlisted,
     required this.onRetry,
   });
 
   final int added;
   final int failed;
+  final int unlisted;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final tones = ServiceStatusColors.of(context);
-    final tone = failed > 0 ? tones.problem : tones.connected;
+    final tone = failed > 0
+        ? tones.problem
+        : unlisted > 0
+        ? tones.warning
+        : tones.connected;
     final colors = (
       container: tone.container,
       onContainer: tone.onContainer,
@@ -400,7 +407,11 @@ class _Summary extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(
-                    failed > 0 ? Icons.error_outline : Icons.check_circle,
+                    failed > 0
+                        ? Icons.error_outline
+                        : unlisted > 0
+                        ? Icons.help_outline
+                        : Icons.check_circle,
                     color: colors.accent,
                   ),
                   const SizedBox(width: 12),
@@ -408,7 +419,11 @@ class _Summary extends StatelessWidget {
                     child: Semantics(
                       liveRegion: true,
                       child: Text(
-                        strings.seriesImportSummary(added, failed),
+                        [
+                          strings.seriesImportSummary(added, failed),
+                          if (unlisted > 0)
+                            strings.importSummaryUnlisted(unlisted),
+                        ].join('\n'),
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(color: colors.onContainer),
                       ),

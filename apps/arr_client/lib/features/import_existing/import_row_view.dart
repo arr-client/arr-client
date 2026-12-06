@@ -52,6 +52,14 @@ RowFacts rowFacts(
       detail: null,
     );
   }
+  if (result is ResultUnlisted) {
+    return (
+      icon: Icons.help_outline,
+      word: strings.movieImportStateUnlisted,
+      tone: tones.warning,
+      detail: strings.movieImportUnlistedHint,
+    );
+  }
   if (result is ResultFailed) {
     return (
       icon: Icons.error_outline,
@@ -128,7 +136,7 @@ RowFacts rowFacts(
       icon: Icons.help_outline,
       word: strings.seriesImportStateCheck,
       tone: tones.warning,
-      detail: null,
+      detail: row.needsChoice ? strings.movieImportChooseHint : null,
     ),
   };
 }
