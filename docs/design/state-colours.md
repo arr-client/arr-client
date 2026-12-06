@@ -10,8 +10,22 @@ problem and unauthorised are Missing (red; the lock icon and the word say which)
 (grey). The same meaning has the same hue on every screen. True black reuses the dark tones.
 `packages/ui/test/theme/service_status_colors_test.dart` pins this in light, dark and true black.
 
-The colour only helps. Every surface also shows the state's icon and word
-(`ItemStateLine`), and the row's semantics label says the word.
+The colour only helps. A state is never told by colour alone: it always has the icon and the word, but
+the word is not always written on screen.
+
+Where a row or card has a picture (episode cards on Calendar, Home, Wanted and the season list, the
+Sonarr and Radarr dashboard cards, queue rows with a thumbnail), the state is the tinted row or card, the
+edge bar and a round `StateBadge` (the state's icon in its colours) on the corner of the picture. The
+badge says the state word to a screen reader (`Semantics` label, or the row's own label, which always
+contains it) and as its tooltip. The word is written as a visible chip (`ItemStateLine`, `StatusChip`)
+only where colour and icon could be read two ways: Needs attention, Partly downloaded, Unmonitored,
+Unreleased (Not yet aired) and On air now (`ItemStateWord.needsWord`, `CalendarStatus.needsWord`). Downloaded
+green, Missing red and Downloading purple are written as no footer. A Sonarr season row also writes the
+word at 130% text and above, where the badge would cover the small picture. Rows and cards without a
+picture, library rows and detail headers still write the word.
+
+Earlier rule: every surface showed the icon and the word. Changed on the owner's request that the green
+card already says Downloaded and that the footer pads the card (decisions.md, 2026-12-06).
 
 The tones are fixed, not taken from the dynamic colour scheme, so that red,
 purple and green always mean missing, downloading and downloaded.
@@ -39,6 +53,10 @@ and has no library meaning. It is the "Now" marker of the design direction.
 
 ## Where it is used
 
+- Compact date line: `formatCompactWhen` (packages/ui) writes "Today 12:00", "Tomorrow 12:00", "Yesterday",
+  "Tue 12:00" and "Fri 4" in the current week (the week starts as Settings says), "Tue 8 Dec" otherwise and
+  "8 Dec 2027" in another year; the time only for today and the next days, never for a past day. The
+  spoken form is the full date.
 - Library list rows and grid cards: tinted background, bar along the start
   edge, icon and word.
 - Detail headers (`ItemStateLine`): a chip in the state's colours.

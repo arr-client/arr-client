@@ -110,7 +110,7 @@ class _DownloadCell extends StatelessWidget {
       ?queueTimeLabel(context, item),
     ].join(' · ');
     final detail = progress.isEmpty ? queueStateLabel(strings, item) : progress;
-    return DashboardCard(
+    return StateCard(
       tone: tone,
       width: _cellWidth,
       label: strings.dashboardCardLabel(
@@ -121,83 +121,29 @@ class _DownloadCell extends StatelessWidget {
       onTap: () => unawaited(
         context.push<void>(queueEntryLocation(instanceId, item.id)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (artwork)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: StateAccent.barWidth,
-              ),
-              child: EpisodeThumbnail(
-                instanceId: instanceId,
-                images: item.episode?.images ?? const [],
-                title: title,
-                width: _cellWidth - StateAccent.barWidth,
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              12 + StateAccent.barWidth,
-              8,
-              12,
-              4,
-            ),
-            child: Text(
-              title,
-              style: Theme.of(context).textTheme.titleSmall,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          const Spacer(),
-          if (!waiting)
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                12 + StateAccent.barWidth,
-                4,
-                12,
-                4,
-              ),
-              child: ExcludeSemantics(
-                child: LinearProgressIndicator(
-                  value: item.progress,
-                  minHeight: 8,
-                  borderRadius: BorderRadius.circular(4),
-                  color: tone.accent,
-                  backgroundColor: tone.container,
-                ),
+      title: title,
+      when: detail,
+      thumbnail: artwork
+          ? EpisodeThumbnail(
+              instanceId: instanceId,
+              images: item.episode?.images ?? const [],
+              title: title,
+              width: _cellWidth - StateAccent.barWidth,
+            )
+          : null,
+      badge: StateBadge.item(context, state, announce: false),
+      extra: waiting
+          ? null
+          : ExcludeSemantics(
+              child: LinearProgressIndicator(
+                value: item.progress,
+                minHeight: 8,
+                borderRadius: BorderRadius.circular(4),
+                color: tone.accent,
+                backgroundColor: Theme.of(context).colorScheme.surface,
               ),
             ),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              12 + StateAccent.barWidth,
-              4,
-              12,
-              4,
-            ),
-            child: Text(
-              [
-                queueStateLabel(strings, item),
-                if (progress.isNotEmpty) progress,
-              ].join(' · '),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              12 + StateAccent.barWidth,
-              4,
-              12,
-              12,
-            ),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: ItemStateLine(state),
-            ),
-          ),
-        ],
-      ),
+      word: state.needsWord ? ItemStateLine(state) : null,
     );
   }
 }

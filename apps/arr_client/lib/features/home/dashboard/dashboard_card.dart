@@ -38,11 +38,13 @@ class DashboardCard extends StatelessWidget {
     required this.label,
     required this.child,
     this.onTap,
+    this.filled = false,
     super.key,
   });
 
   final StateTone tone;
   final double width;
+  final bool filled;
   final String label;
   final VoidCallback? onTap;
   final Widget child;
@@ -64,7 +66,7 @@ class DashboardCard extends StatelessWidget {
             fit: StackFit.passthrough,
             children: [
               Material(
-                color: scheme.surfaceContainerHigh,
+                color: filled ? tone.container : scheme.surfaceContainerHigh,
                 child: InkWell(
                   onTap: onTap,
                   child: ConstrainedBox(
@@ -90,39 +92,91 @@ class DashboardCard extends StatelessWidget {
   }
 }
 
-class DashboardRibbon extends StatelessWidget {
-  const DashboardRibbon({
+class StateCard extends StatelessWidget {
+  const StateCard({
     required this.tone,
-    required this.icon,
-    required this.text,
+    required this.width,
+    required this.label,
+    required this.title,
+    required this.badge,
+    this.thumbnail,
+    this.when,
+    this.word,
+    this.extra,
+    this.onTap,
     super.key,
   });
 
   final StateTone tone;
-  final IconData icon;
-  final String text;
+  final double width;
+  final String label;
+  final String title;
+  final Widget badge;
+  final Widget? thumbnail;
+  final String? when;
+  final Widget? word;
+  final Widget? extra;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(color: tone.container),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 8, 4),
-        child: DefaultTextStyle.merge(
-          style: Theme.of(context).textTheme.labelLarge
-              ?.copyWith(color: tone.onContainer),
-          child: Row(
-            children: [
-              Icon(
-                icon,
-                size: MediaQuery.textScalerOf(context).scale(16),
-                color: tone.accent,
+    final theme = Theme.of(context);
+    final titleText = Text(
+      title,
+      style: theme.textTheme.titleSmall,
+      maxLines: 3,
+      overflow: TextOverflow.ellipsis,
+    );
+    const inset = 12 + StateAccent.barWidth;
+    return DashboardCard(
+      tone: tone,
+      width: width,
+      filled: true,
+      label: label,
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (thumbnail case final thumbnail?)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: StateAccent.barWidth,
               ),
-              const SizedBox(width: 6),
-              Expanded(child: Text(text)),
-            ],
+              child: StateThumbnail(thumbnail: thumbnail, badge: badge),
+            ),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(inset, 8, 12, 0),
+            child: thumbnail == null
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      badge,
+                      const SizedBox(width: 8),
+                      Expanded(child: titleText),
+                    ],
+                  )
+                : titleText,
           ),
-        ),
+          if (when case final date?)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(inset, 4, 12, 0),
+              child: Text(date, style: theme.textTheme.bodySmall),
+            ),
+          if (extra case final extra?)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(inset, 4, 12, 0),
+              child: extra,
+            ),
+          if (word case final word?)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(inset, 8, 12, 0),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: word,
+              ),
+            ),
+          const SizedBox(height: 12),
+        ],
       ),
     );
   }

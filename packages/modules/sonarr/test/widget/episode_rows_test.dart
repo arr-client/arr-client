@@ -87,12 +87,17 @@ void main() {
 
       await _open(tester, screens);
 
-      expect(find.text('Downloaded as HDTV-720p'), findsWidgets);
+      expect(find.text('Downloaded as HDTV-720p'), findsNothing);
+      expect(find.text('HDTV-720p'), findsWidgets);
       expect(find.text('To be announced'), findsOneWidget);
       expect(find.text('Grabbed'), findsOneWidget);
       expect(find.text('Not monitored'), findsWidgets);
       expect(find.text('Not aired yet'), findsOneWidget);
-      expect(find.text('Missing'), findsWidgets);
+      expect(find.text('Missing'), findsNothing);
+      expect(
+        find.byWidgetPredicate((w) => w is Tooltip && w.message == 'Missing'),
+        findsWidgets,
+      );
       for (final icon in [
         Icons.check_circle,
         Icons.help_outline,
@@ -120,7 +125,7 @@ void main() {
     testWidgets('puts the quality of the file in the status', (tester) async {
       await _open(tester, screens);
 
-      expect(find.text('Downloaded as HDTV-720p'), findsWidgets);
+      expect(find.text('HDTV-720p'), findsWidgets);
       expect(find.text('Cutoff not met'), findsWidgets);
       expect(find.byIcon(Icons.arrow_circle_up), findsWidgets);
     });
@@ -151,8 +156,12 @@ void main() {
 
       await _open(tester, screens);
 
-      expect(find.textContaining('years ago)'), findsWidgets);
-      expect(find.textContaining('in 40 days)'), findsOneWidget);
+      final semantics = tester.ensureSemantics();
+      expect(find.textContaining('years ago)'), findsNothing);
+      expect(find.textContaining('1962'), findsWidgets);
+      expect(find.bySemanticsLabel(RegExp(r'years ago\)')), findsWidgets);
+      expect(find.bySemanticsLabel(RegExp(r'in 40 days\)')), findsOneWidget);
+      semantics.dispose();
     });
   });
 

@@ -278,8 +278,8 @@ void main() {
       ];
       await wanted.pump(tester);
 
-      expect(find.textContaining('Aired '), findsOneWidget);
-      expect(find.text('Missing'), findsNWidgets(2));
+      expect(find.textContaining('4 Mar'), findsOneWidget);
+      expect(find.text('Missing'), findsOneWidget);
       final icon = tester.widget<Icon>(find.byIcon(Icons.error_outline));
       expect(icon.color, isNotNull);
       await wanted.stop(tester);
@@ -315,7 +315,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('SDTV'), findsOneWidget);
-      expect(find.text('Downloaded'), findsNWidgets(2));
+      expect(find.text('Downloaded'), findsNothing);
       await wanted.stop(tester);
     });
   });

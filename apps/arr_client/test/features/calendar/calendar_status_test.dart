@@ -101,6 +101,9 @@ void _everyStatus(CalendarHarness calendar) {
   );
 }
 
+Finder _badge(String word) =>
+    find.byWidgetPredicate((w) => w is Tooltip && w.message == word);
+
 Finder _tile(String show) => find.ancestor(
   of: find.textContaining(show),
   matching: find.byType(ListTile),
@@ -126,20 +129,44 @@ void main() {
 
       await calendar.pump(tester);
 
+      final semantics = tester.ensureSemantics();
       const colours = ItemStateColors.light;
-      for (final (show, word, icon, tone) in [
-        ('Done', 'Downloaded', Icons.check_circle, colours.downloaded),
-        ('Coming', 'Downloading', Icons.downloading, colours.downloading),
-        ('Ignored', 'Unmonitored', Icons.bookmark_border, colours.unmonitored),
-        ('Airing', 'On air now', Icons.live_tv, colours.onAir),
-        ('Absent', 'Missing', Icons.error_outline, colours.missing),
-        ('Later', 'Not yet aired', Icons.schedule, colours.unreleased),
+      for (final (show, word, icon, tone, written) in [
+        ('Done', 'Downloaded', Icons.check_circle, colours.downloaded, false),
+        (
+          'Coming',
+          'Downloading',
+          Icons.downloading,
+          colours.downloading,
+          false,
+        ),
+        (
+          'Ignored',
+          'Unmonitored',
+          Icons.bookmark_border,
+          colours.unmonitored,
+          true,
+        ),
+        ('Airing', 'On air now', Icons.live_tv, colours.onAir, true),
+        ('Absent', 'Missing', Icons.error_outline, colours.missing, false),
+        ('Later', 'Not yet aired', Icons.schedule, colours.unreleased, true),
       ]) {
-        expect(_inTile(show, find.text(word)), findsOneWidget, reason: show);
+        expect(
+          _inTile(show, find.text(word)),
+          written ? findsOneWidget : findsNothing,
+          reason: show,
+        );
         expect(_inTile(show, find.byIcon(icon)), findsWidgets, reason: show);
+        expect(_inTile(show, _badge(word)), findsOneWidget, reason: show);
+        expect(
+          tester.getSemantics(_tile(show)).label,
+          allOf(contains(word), contains('Thursday, November 26, 2026')),
+          reason: show,
+        );
         final tile = tester.widget<ListTile>(_tile(show));
         expect(tile.tileColor, tone.container, reason: show);
       }
+      semantics.dispose();
       await calendar.stop(tester);
     });
 
@@ -167,7 +194,8 @@ void main() {
       await calendar.pump(tester);
 
       expect(_inTile('Airing', find.text('On air now')), findsOneWidget);
-      expect(_inTile('Over', find.text('Missing')), findsOneWidget);
+      expect(_inTile('Over', _badge('Missing')), findsOneWidget);
+      expect(_inTile('Over', find.text('Missing')), findsNothing);
       await calendar.stop(tester);
     });
 

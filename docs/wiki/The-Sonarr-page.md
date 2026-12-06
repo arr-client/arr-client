@@ -4,9 +4,11 @@ Open a Sonarr service from its tile on Home. Its page shows, from the top:
 
 - **Now and next**: a row of cards for what is on air at this moment and what airs next, soonest
   first. An episode is on air from its air time until its runtime is over (an hour when Sonarr does
-  not know the runtime). Each card has a picture, the time, the title and the state of the episode:
-  Downloaded, Downloading, Missing, Not aired yet and so on. The state is always a word with an icon
-  and a colour. Tap a card for the episode. **Open calendar** leads to the calendar.
+  not know the runtime). Each card has a picture, a short time ("Today 21:00", "Tomorrow 20:00", "Tue 8 Dec") and
+  the title. The state is a coloured card and a round icon on the picture (Downloaded green,
+  Downloading purple, Missing red); the word is written only where colour and icon could be read two
+  ways (Not yet aired, Unmonitored, Needs attention), and the icon says it aloud and as a tooltip.
+  The colour key sheet lists every state. Tap a card for the episode. **Open calendar** leads to the calendar.
 - **Downloading now**: what is in the queue of this Sonarr, with a bar and the percentage. Tap a
   card for the queue entry.
 - **New for you**: the episodes that arrived in the last 7 days, newest first. The app does not know

@@ -376,5 +376,21 @@
   "rowActionMonitor": "Monitor",
   "@rowActionMonitor": {"description": "Short name, shown behind a row that is swiped, of the action that monitors it."},
   "rowActionUnmonitor": "Unmonitor",
-  "@rowActionUnmonitor": {"description": "Short name, shown behind a row that is swiped, of the action that stops monitoring it."}
+  "@rowActionUnmonitor": {"description": "Short name, shown behind a row that is swiped, of the action that stops monitoring it."},
+  "relativeToday": "Today",
+  "@relativeToday": {"description": "Short word for the current day in a compact date."},
+  "relativeTomorrow": "Tomorrow",
+  "@relativeTomorrow": {"description": "Short word for the next day in a compact date."},
+  "relativeYesterday": "Yesterday",
+  "@relativeYesterday": {"description": "Short word for the previous day in a compact date."},
+  "compactDayTime": "{day} {time}",
+  "@compactDayTime": {"description": "A short day name followed by a time of day.", "placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}},
+  "spokenDayTime": "{day}, {time}",
+  "@spokenDayTime": {"description": "A full date followed by a time of day, read by screen readers.", "placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}},
+  "compactWeekdayDay": "{weekday} {day}",
+  "@compactWeekdayDay": {"description": "A short weekday name followed by the day of the month.", "placeholders": {"weekday": {"type": "String"}, "day": {"type": "String"}}},
+  "compactWeekdayDayMonth": "{weekday} {day} {month}",
+  "@compactWeekdayDayMonth": {"description": "A short weekday name, the day of the month and a short month name.", "placeholders": {"weekday": {"type": "String"}, "day": {"type": "String"}, "month": {"type": "String"}}},
+  "compactDayMonthYear": "{day} {month} {year}",
+  "@compactDayMonthYear": {"description": "The day of the month, a short month name and the year.", "placeholders": {"day": {"type": "String"}, "month": {"type": "String"}, "year": {"type": "String"}}}
 }

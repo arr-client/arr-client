@@ -64,10 +64,14 @@ void main() {
     expect(top(tester, today), lessThan(top(tester, 'Film of today')));
     expect(top(tester, 'Late tonight'), lessThan(top(tester, tomorrow)));
     expect(top(tester, tomorrow), lessThan(top(tester, 'Film of tomorrow')));
-    expect(find.textContaining('11:30 PM · Airs · Shows'), findsOneWidget);
-    expect(find.textContaining('12:30 AM · Airs · Shows'), findsOneWidget);
+    expect(find.textContaining('11:30 PM · Shows'), findsOneWidget);
+    expect(find.textContaining('12:30 AM · Shows'), findsOneWidget);
     expect(find.text('Digital release · Films'), findsNWidgets(2));
-    expect(find.text('Missing'), findsNWidgets(4));
+    expect(find.text('Missing'), findsNothing);
+    expect(
+      find.byWidgetPredicate((w) => w is Tooltip && w.message == 'Missing'),
+      findsNWidgets(4),
+    );
     await calendar.stop(tester);
   });
 

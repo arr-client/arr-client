@@ -331,10 +331,13 @@ class _QueueRow extends StatelessWidget {
     final itemRef = item.itemRef;
     final thumbnail = episode == null || itemRef == null
         ? null
-        : EpisodeThumbnail(
-            instanceId: itemRef.instanceId,
-            images: episode.images,
-            title: queueTitle(strings, item),
+        : StateLeading(
+            thumbnail: EpisodeThumbnail(
+              instanceId: itemRef.instanceId,
+              images: episode.images,
+              title: queueTitle(strings, item),
+            ),
+            badge: StateBadge.item(context, state, announce: false),
           );
     if (selected case final selected?) {
       return StateAccent(

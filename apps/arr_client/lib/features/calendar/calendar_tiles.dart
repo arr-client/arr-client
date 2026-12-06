@@ -40,17 +40,32 @@ class ReleaseTile extends ConsumerWidget {
   }
 }
 
-String _details(
+typedef _Details = ({String shown, String spoken});
+
+_Details _details(
   BuildContext context,
   CalendarEvent event,
   String service,
   bool showService,
-) => [
-  if (event.dateKind == CalendarDateKind.airDate)
-    formatTime(context, event.date),
-  ?releaseKindLabel(AppLocalizations.of(context), event.dateKind),
-  if (showService) service,
-].join(' · ');
+) {
+  final strings = AppLocalizations.of(context);
+  final timed = event.dateKind == CalendarDateKind.airDate;
+  final kind = timed ? null : releaseKindLabel(strings, event.dateKind);
+  String join(Iterable<String?> parts) =>
+      parts.whereType<String>().where((part) => part.isNotEmpty).join(' · ');
+  return (
+    shown: join([
+      if (timed) formatTime(context, event.date),
+      kind,
+      if (showService) service,
+    ]),
+    spoken: join([
+      if (timed) formatSpokenWhen(context, event.date),
+      kind,
+      if (showService) service,
+    ]),
+  );
+}
 
 class _PlainTile extends ConsumerWidget {
   const _PlainTile(this.release, this.showService);
@@ -67,28 +82,51 @@ class _PlainTile extends ConsumerWidget {
       state: event.state,
       child: ListTile(
         tileColor: StateAccent.tint(context, event.state),
-        leading: event.itemRef.kind == MediaKind.episode
-            ? EpisodeThumbnail(
-                instanceId: event.itemRef.instanceId,
-                images: event.images,
-                title: event.title,
-              )
-            : Icon(_mediaIcon(event.itemRef.kind)),
+        leading: StateLeading(
+          thumbnail: event.itemRef.kind == MediaKind.episode
+              ? EpisodeThumbnail(
+                  instanceId: event.itemRef.instanceId,
+                  images: event.images,
+                  title: event.title,
+                )
+              : null,
+          icon: _mediaIcon(event.itemRef.kind),
+          badge: StateBadge.item(
+            context,
+            event.state,
+            announce: !event.state.needsWord,
+          ),
+        ),
         title: Text(event.title),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (details.isNotEmpty) Text(details),
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: ItemStateLine(event.state),
-            ),
-          ],
+        subtitle: _Subtitle(
+          details: details,
+          chips: [if (event.state.needsWord) ItemStateLine(event.state)],
         ),
         onTap: () => openItem(context, ref, event.itemRef, event.title),
       ),
     );
   }
+}
+
+class _Subtitle extends StatelessWidget {
+  const _Subtitle({required this.details, required this.chips});
+
+  final _Details details;
+  final List<Widget> chips;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (details.shown.isNotEmpty)
+        Text(details.shown, semanticsLabel: details.spoken),
+      if (chips.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Wrap(spacing: 4, runSpacing: 4, children: chips),
+        ),
+    ],
+  );
 }
 
 class _EpisodeTile extends ConsumerWidget {
@@ -118,27 +156,20 @@ class _EpisodeTile extends ConsumerWidget {
       tone: status.tone(context),
       child: ListTile(
         tileColor: status.tone(context).container,
-        leading: EpisodeThumbnail(
-          instanceId: event.itemRef.instanceId,
-          images: event.images,
-          title: event.title,
+        leading: StateLeading(
+          thumbnail: EpisodeThumbnail(
+            instanceId: event.itemRef.instanceId,
+            images: event.images,
+            title: event.title,
+          ),
+          badge: status.badge(context, announce: !status.needsWord),
         ),
         title: Text(title),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (details.isNotEmpty) Text(details),
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Wrap(
-                spacing: 4,
-                runSpacing: 4,
-                children: [
-                  StatusChip(status),
-                  for (final marker in markers) MarkerChip(marker),
-                ],
-              ),
-            ),
+        subtitle: _Subtitle(
+          details: details,
+          chips: [
+            ?status.tag(context),
+            for (final marker in markers) MarkerChip(marker),
           ],
         ),
         onTap: () => openItem(context, ref, event.itemRef, event.title),
@@ -217,28 +248,34 @@ class _CollapsedTileState extends ConsumerState<_CollapsedTile> {
                 : strings.calendarCollapsedShow,
             child: ListTile(
               tileColor: urgent.tone(context).container,
-              leading: EpisodeThumbnail(
-                instanceId: event.itemRef.instanceId,
-                images: event.images,
-                title: event.groupTitle ?? event.title,
+              leading: StateLeading(
+                thumbnail: EpisodeThumbnail(
+                  instanceId: event.itemRef.instanceId,
+                  images: event.images,
+                  title: event.groupTitle ?? event.title,
+                ),
+                badge: urgent.badge(
+                  context,
+                  announce: !(urgent.needsWord || counts.length > 1),
+                ),
               ),
               title: Text(event.groupTitle ?? event.title),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text([count, if (details.isNotEmpty) details].join(' · ')),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Wrap(
-                      spacing: 4,
-                      runSpacing: 4,
-                      children: [
-                        for (final MapEntry(:key, :value) in counts.entries)
-                          StatusChip(key, count: value),
-                        for (final marker in markers) MarkerChip(marker),
-                      ],
-                    ),
-                  ),
+              subtitle: _Subtitle(
+                details: (
+                  shown: [
+                    count,
+                    if (details.shown.isNotEmpty) details.shown,
+                  ].join(' · '),
+                  spoken: [
+                    count,
+                    if (details.spoken.isNotEmpty) details.spoken,
+                  ].join(' · '),
+                ),
+                chips: [
+                  for (final MapEntry(:key, :value) in counts.entries)
+                    if (counts.length > 1 || key.needsWord)
+                      StatusChip(key, count: value),
+                  for (final marker in markers) MarkerChip(marker),
                 ],
               ),
               trailing: Icon(_open ? Icons.expand_less : Icons.expand_more),
@@ -275,17 +312,19 @@ class ImportTile extends ConsumerWidget {
       state: ItemState.downloaded,
       child: ListTile(
         tileColor: StateAccent.tint(context, ItemState.downloaded),
-        leading: itemRef != null && itemRef.kind == MediaKind.episode
-            ? EpisodeThumbnail(
-                instanceId: itemRef.instanceId,
-                images: item.images,
-                title: item.title,
-              )
-            : Icon(
-                itemRef == null
-                    ? Icons.insert_drive_file_outlined
-                    : _mediaIcon(itemRef.kind),
-              ),
+        leading: StateLeading(
+          thumbnail: itemRef != null && itemRef.kind == MediaKind.episode
+              ? EpisodeThumbnail(
+                  instanceId: itemRef.instanceId,
+                  images: item.images,
+                  title: item.title,
+                )
+              : null,
+          icon: itemRef == null
+              ? Icons.insert_drive_file_outlined
+              : _mediaIcon(itemRef.kind),
+          badge: StateBadge.item(context, ItemState.downloaded),
+        ),
         title: Text(item.title),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -296,10 +335,11 @@ class ImportTile extends ConsumerWidget {
                 ?item.quality?.name,
                 if (showService) entry.service,
               ].join(' · '),
-            ),
-            const Padding(
-              padding: EdgeInsets.only(top: 4),
-              child: ItemStateLine(ItemState.downloaded),
+              semanticsLabel: [
+                formatSpokenWhen(context, item.importedAt),
+                ?item.quality?.name,
+                if (showService) entry.service,
+              ].join(' · '),
             ),
           ],
         ),

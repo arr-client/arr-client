@@ -42,6 +42,7 @@ export 'src/widgets/screen_messages.dart'
     show ScreenMessages, clearScreenMessages, showLastingSnackBar;
 export 'src/widgets/stale_notice.dart';
 export 'src/widgets/state_accent.dart';
+export 'src/widgets/state_badge.dart';
 export 'src/widgets/state_message.dart';
 export 'src/widgets/state_scaffold.dart';
 export 'src/widgets/view_state.dart';
