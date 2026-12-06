@@ -54,6 +54,7 @@ final allowList = AllowList([
     'system/status',
     'system/task',
     'update',
+    'importlist',
     'health',
     'diskspace',
     'qualityprofile',

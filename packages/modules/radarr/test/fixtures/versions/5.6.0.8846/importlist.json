@@ -1,0 +1,393 @@
+[
+  {
+    "enabled": true,
+    "enableAuto": true,
+    "monitor": "movieAndCollection",
+    "rootFolderPath": "/movies",
+    "qualityProfileId": 1,
+    "searchOnAdd": true,
+    "minimumAvailability": "tba",
+    "listType": "tmdb",
+    "listOrder": 1,
+    "minRefreshInterval": "12:00:00",
+    "name": "Popular on TMDb",
+    "fields": [
+      {
+        "order": 0,
+        "name": "tMDbListType",
+        "label": "List Type",
+        "helpText": "redacted-7",
+        "value": 2,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 1,
+            "name": "Theaters",
+            "order": 1,
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "Popular",
+            "order": 2,
+            "dividerAfter": false
+          },
+          {
+            "value": 3,
+            "name": "Top",
+            "order": 3,
+            "dividerAfter": false
+          },
+          {
+            "value": 4,
+            "name": "Upcoming",
+            "order": 4,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "redacted-13",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "filterCriteria.minVoteAverage",
+        "label": "Minimum Vote Average",
+        "helpText": "redacted-16",
+        "value": "redacted",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "redacted-13",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "filterCriteria.minVotes",
+        "label": "Minimum Number of Votes",
+        "helpText": "redacted-20",
+        "value": "redacted",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "redacted-13",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "filterCriteria.certification",
+        "label": "Certification",
+        "helpText": "redacted-23",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "redacted-13",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "filterCriteria.includeGenreIds",
+        "label": "Include Genre Ids",
+        "helpText": "redacted-26",
+        "value": "",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "redacted-13",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "filterCriteria.excludeGenreIds",
+        "label": "Exclude Genre Ids",
+        "helpText": "redacted-26",
+        "value": "",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "redacted-13",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "filterCriteria.includeCompanyIds",
+        "label": "Include Company Ids",
+        "helpText": "redacted-31",
+        "value": "",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "redacted-13",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "filterCriteria.excludeCompanyIds",
+        "label": "Exclude Company Ids",
+        "helpText": "redacted-31",
+        "value": "",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "redacted-13",
+        "isFloat": false
+      },
+      {
+        "order": 8,
+        "name": "filterCriteria.languageCode",
+        "label": "Original Language",
+        "helpText": "redacted-36",
+        "value": 2,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "da",
+            "order": 7,
+            "hint": "redacted-38",
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "nl",
+            "order": 9,
+            "hint": "redacted-40",
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "en",
+            "order": 11,
+            "hint": "redacted-42",
+            "dividerAfter": false
+          },
+          {
+            "value": 3,
+            "name": "fi",
+            "order": 13,
+            "hint": "redacted-44",
+            "dividerAfter": false
+          },
+          {
+            "value": 4,
+            "name": "fr",
+            "order": 15,
+            "hint": "redacted-46",
+            "dividerAfter": false
+          },
+          {
+            "value": 5,
+            "name": "de",
+            "order": 17,
+            "hint": "redacted-48",
+            "dividerAfter": false
+          },
+          {
+            "value": 6,
+            "name": "el",
+            "order": 19,
+            "hint": "redacted-50",
+            "dividerAfter": false
+          },
+          {
+            "value": 7,
+            "name": "hu",
+            "order": 21,
+            "hint": "redacted-52",
+            "dividerAfter": false
+          },
+          {
+            "value": 8,
+            "name": "it",
+            "order": 23,
+            "hint": "redacted-54",
+            "dividerAfter": false
+          },
+          {
+            "value": 9,
+            "name": "ja",
+            "order": 25,
+            "hint": "redacted-56",
+            "dividerAfter": false
+          },
+          {
+            "value": 10,
+            "name": "ko",
+            "order": 27,
+            "hint": "redacted-58",
+            "dividerAfter": false
+          },
+          {
+            "value": 11,
+            "name": "no",
+            "order": 29,
+            "hint": "redacted-60",
+            "dividerAfter": false
+          },
+          {
+            "value": 12,
+            "name": "pl",
+            "order": 31,
+            "hint": "redacted-62",
+            "dividerAfter": false
+          },
+          {
+            "value": 13,
+            "name": "pt",
+            "order": 33,
+            "hint": "redacted-64",
+            "dividerAfter": false
+          },
+          {
+            "value": 14,
+            "name": "ru",
+            "order": 35,
+            "hint": "redacted-66",
+            "dividerAfter": false
+          },
+          {
+            "value": 15,
+            "name": "es",
+            "order": 37,
+            "hint": "redacted-68",
+            "dividerAfter": false
+          },
+          {
+            "value": 16,
+            "name": "sv",
+            "order": 39,
+            "hint": "redacted-70",
+            "dividerAfter": false
+          },
+          {
+            "value": 17,
+            "name": "tr",
+            "order": 41,
+            "hint": "redacted-72",
+            "dividerAfter": false
+          },
+          {
+            "value": 18,
+            "name": "vi",
+            "order": 43,
+            "hint": "redacted-74",
+            "dividerAfter": false
+          },
+          {
+            "value": 19,
+            "name": "zh",
+            "order": 45,
+            "hint": "redacted-76",
+            "dividerAfter": false
+          },
+          {
+            "value": 20,
+            "name": "ta",
+            "order": 47,
+            "hint": "redacted-78",
+            "dividerAfter": false
+          },
+          {
+            "value": 21,
+            "name": "te",
+            "order": 49,
+            "hint": "redacted-80",
+            "dividerAfter": false
+          },
+          {
+            "value": 22,
+            "name": "hi",
+            "order": 51,
+            "hint": "redacted-82",
+            "dividerAfter": false
+          },
+          {
+            "value": 23,
+            "name": "bn",
+            "order": 53,
+            "hint": "redacted-84",
+            "dividerAfter": false
+          },
+          {
+            "value": 24,
+            "name": "ro",
+            "order": 55,
+            "hint": "redacted-86",
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "redacted-13",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "TMDb Popular",
+    "implementation": "TMDbPopularImport",
+    "configContract": "TMDbPopularSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#tmdbpopularimport",
+    "tags": [],
+    "id": 1
+  },
+  {
+    "enabled": false,
+    "enableAuto": false,
+    "monitor": "none",
+    "rootFolderPath": "/movies",
+    "qualityProfileId": 1,
+    "searchOnAdd": true,
+    "minimumAvailability": "tba",
+    "listType": "other",
+    "listOrder": 5,
+    "minRefreshInterval": "12:00:00",
+    "name": "Stevenlu picks",
+    "fields": [
+      {
+        "order": 0,
+        "name": "source",
+        "label": "Rating source",
+        "helpText": "redacted-96",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "Standard",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "Imdb",
+            "order": 1,
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "Metacritic",
+            "order": 2,
+            "dividerAfter": false
+          },
+          {
+            "value": 3,
+            "name": "RottenTomatoes",
+            "order": 3,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "redacted-13",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "minScore",
+        "label": "Minimum Score",
+        "helpText": "redacted-103",
+        "value": 5,
+        "type": "number",
+        "advanced": false,
+        "privacy": "redacted-13",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "StevenLu List",
+    "implementation": "StevenLu2Import",
+    "configContract": "StevenLu2Settings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#stevenlu2import",
+    "tags": [],
+    "id": 2
+  }
+]

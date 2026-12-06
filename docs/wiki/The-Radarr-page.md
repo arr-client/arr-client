@@ -94,3 +94,14 @@ latest version is one Radarr can install) and **Events** (warnings and errors by
 time, up to 500).
 
 These pages are reached from the **Status** row among the shortcuts below the dashboard.
+
+## Import lists
+
+**Import lists** among the shortcuts shows the lists you set up in Radarr (TMDb, Trakt, Plex, Simkl,
+StevenLu, custom and the others), read only, one row each. A row says in words, with an icon and a
+colour, whether the list **Adds automatically**, **Does not add automatically** or is **Disabled**, and
+gives its name, what kind of list it is, what Radarr monitors for the movies it adds (Movie only, Movie
+and collection or None), whether it searches when a movie is added, its quality profile and the root
+folder it adds to. The app reads nothing else of a list: no address, token or other setting, and no
+exclusions. Radarr does not report when a list last synced, so the page shows no sync time. Lists are
+changed in Radarr; there is no way here to add, edit, delete or sync one.

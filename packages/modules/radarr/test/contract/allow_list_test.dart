@@ -273,6 +273,54 @@ void main() {
     }
   });
 
+  test('permits the import lists read and nothing that changes a list', () {
+    expect(allowList.permits(_send(HttpMethod.get, 'importlist')), isTrue);
+    final refused = [
+      _send(
+        HttpMethod.get,
+        'importlist',
+        query: {
+          'x': ['1'],
+        },
+      ),
+      _send(HttpMethod.get, 'importlist/1'),
+      _send(HttpMethod.get, 'importlist/schema'),
+      _send(HttpMethod.get, 'importlist/movie'),
+      _send(HttpMethod.get, 'exclusions'),
+      _send(HttpMethod.get, 'importlistexclusion'),
+      _send(HttpMethod.post, 'importlist', body: {'name': 'x'}),
+      _send(HttpMethod.post, 'importlist/test', body: {'name': 'x'}),
+      _send(HttpMethod.post, 'importlist/testall'),
+      _send(HttpMethod.post, 'importlist/movie', body: {'tmdbId': 1}),
+      _send(HttpMethod.put, 'importlist/1', body: {'id': 1}),
+      _send(
+        HttpMethod.put,
+        'importlist/bulk',
+        body: {
+          'ids': [1],
+        },
+      ),
+      _send(HttpMethod.delete, 'importlist/1'),
+      _send(
+        HttpMethod.delete,
+        'importlist/bulk',
+        body: {
+          'ids': [1],
+        },
+      ),
+      _send(HttpMethod.post, 'exclusions', body: {'tmdbId': 1}),
+      _send(HttpMethod.delete, 'exclusions/1'),
+      _send(HttpMethod.post, 'command', body: {'name': 'ImportListSync'}),
+    ];
+    for (final request in refused) {
+      expect(
+        allowList.permits(request),
+        isFalse,
+        reason: '${request.method.name} ${request.path} ${request.query}',
+      );
+    }
+  });
+
   test('lists no write outside the library and its activity', () {
     for (final entry in allowList.entries) {
       if (entry.method == HttpMethod.get) continue;
