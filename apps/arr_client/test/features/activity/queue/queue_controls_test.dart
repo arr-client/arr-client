@@ -737,6 +737,28 @@ void main() {
       await app.stop(tester);
     });
 
+    testWidgets('turns red and counts an error for a failed download', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await start(tester);
+      shows.items = [entry(1, 'Refused', status: QueueStatus.failed)];
+
+      await open(tester);
+
+      final shown = tester.widget<Badge>(badge());
+      expect(shown.backgroundColor, ItemStateColors.light.missing.container);
+      expect(
+        find.bySemanticsLabel(
+          RegExp('1 queue entry needs attention, 1 of them is an error'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Error · Failed'), findsOneWidget);
+      semantics.dispose();
+      await app.stop(tester);
+    });
+
     testWidgets('does not count a transfer that is only downloading', (
       tester,
     ) async {
