@@ -18,6 +18,7 @@ import '../../app/navigation_test.dart' show usePhone;
 import '../../app/support.dart';
 import 'library_screen_test.dart'
     show addServer, movie, openLibrary, pumpSome, start;
+import 'ordering_support.dart';
 
 const _letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
@@ -127,8 +128,8 @@ void main() {
     });
 
     test('reads a Windows path and a trailing separator', () {
-      expect(fastScrollPathLabel(r'C:\TV\Alpha'), 'C: · A');
-      expect(fastScrollPathLabel('D:\\Anime\\Naruto\\'), 'D: · N');
+      expect(fastScrollPathLabel(r'C:\TV\Alpha'), 'c: · A');
+      expect(fastScrollPathLabel('D:\\Anime\\Naruto\\'), 'd: · N');
     });
 
     test('keeps roots apart, so several roots make several groups', () {
@@ -161,6 +162,57 @@ void main() {
       expect(fastScrollPathLabel('/tv'), 'T');
       expect(fastScrollPathLabel('/'), '#');
       expect(fastScrollPathLabel(''), '#');
+    });
+  });
+
+  group('the paths of a library through the labeler', () {
+    testWidgets('give a handle and group by root and folder letter', (
+      tester,
+    ) async {
+      final paths = {
+        for (var i = 0; i < 20; i++) 'Anime $i': '/anime/Naruto $i',
+        for (var i = 0; i < 20; i++) 'Show $i': '/tv/Alpha $i',
+      };
+      final ordering = ScriptedOrdering(
+        facts: {
+          'path': {for (final e in paths.entries) e.key: TextFact(e.value)},
+        },
+      );
+      late FastScrollIndex index;
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) {
+              final entries = sortEntries([
+                for (final title in paths.keys)
+                  LibraryEntry(_entry(title).item, ordering: ordering),
+              ], const LibrarySort(field: 'path'));
+              index = FastScrollIndex.build(
+                entries,
+                fastScrollLabeler(
+                  context,
+                  LibrarySortField.path,
+                  (_) => const LibraryNames(),
+                ),
+              );
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+
+      expect([for (final b in index.buckets) b.shown], ['anime · N', 'tv · A']);
+      expect(index.isUseful, isTrue);
+    });
+
+    test('compare the root without regard to case', () {
+      expect(
+        fastScrollPathLabel('/TV/Alpha'),
+        fastScrollPathLabel('/tv/Alpha'),
+      );
+      expect(fastScrollPathLabel('/tv/~backup'), 'tv · #');
     });
   });
 

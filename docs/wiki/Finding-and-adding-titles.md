@@ -22,8 +22,14 @@ the profile. A series with no value for the key (no next airing, no network) com
 directions and is never hidden. Each poster and row shows the one fact of the order in use, for
 example "Next airing 12/20/2026". A row of chips above the list narrows it the way Sonarr's quick
 filters do: All, Monitored, Unmonitored, Continuing, Ended and Missing (series with episodes that
-have no file). One chip is on at a time; the filter sheet stays for state, profile and tags. Movies,
-music and books keep the four sorts above.
+have no file). One chip is on at a time. The **Filters** sheet also narrows a Sonarr library by
+network, genre, series type (standard, daily, anime), original language and series status
+(continuing, ended, upcoming, deleted), besides state, monitoring, quality profile and tags. Each
+choice shows how many series it would leave. Choices of one kind add up (any of them), and the
+kinds apply together. Each filter in use is a chip under the quick chips; its cross removes just that
+one. A value no series has now is not offered, and a saved one that vanished says "unavailable" and
+hides nothing. The filters are kept for the profile. When nothing matches, **Clear filters** brings
+the library back. Movies, music and books keep the four sorts above.
 
 The Series tab has a **Layout** button with three views: **Grid** (posters, the default), **List**
 and **Overview**. Overview shows each series as a card: the poster beside the title, its state (a

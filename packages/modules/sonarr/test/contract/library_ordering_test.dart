@@ -125,6 +125,37 @@ void main() {
         }
       });
 
+      test('it offers the filter fields and reads each from the series', () {
+        expect(ordering.facetFields, [
+          facetNetwork,
+          facetGenre,
+          facetSeriesType,
+          facetLanguage,
+          facetStatus,
+        ]);
+        for (final MapEntry(key: id, value: item) in series.entries) {
+          final record = raw[id]!;
+          final network = record['network'];
+          expect(
+            ordering.facet(facetNetwork, item),
+            network is String && network.trim().isNotEmpty
+                ? {network.trim()}
+                : <String>{},
+          );
+          expect(ordering.facet(facetGenre, item), {
+            for (final genre in record['genres']! as List<Object?>) genre,
+          });
+          expect(ordering.facet(facetSeriesType, item), {record['seriesType']});
+          expect(ordering.facet(facetStatus, item), {record['status']});
+          final language = record['originalLanguage'];
+          expect(
+            ordering.facet(facetLanguage, item),
+            language is Map<String, Object?> ? {language['name']} : <String>{},
+          );
+          expect(ordering.facet('unknown', item), isEmpty);
+        }
+      });
+
       test('next and previous airing are dates, or nothing', () {
         for (final MapEntry(key: id, value: item) in series.entries) {
           final record = raw[id]!;

@@ -50,7 +50,7 @@ String fastScrollPathLabel(String path) {
   ];
   if (parts.isEmpty) return '#';
   if (parts.length == 1) return fastScrollLetter(parts.single.toLowerCase());
-  return '${parts.first} · ${fastScrollLetter(parts.last.toLowerCase())}';
+  return '${parts.first.toLowerCase()} · ${fastScrollLetter(parts.last.toLowerCase())}';
 }
 
 FastScrollLabel Function(LibraryEntry entry) fastScrollLabeler(
