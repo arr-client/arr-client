@@ -418,7 +418,7 @@ void main() {
       await wanted.stop(tester);
     });
 
-    testWidgets('is not offered for a movie of a service that cannot', (
+    testWidgets('lists a movie of a service that cannot as not sent', (
       tester,
     ) async {
       final wanted = await WantedHarness.start(tester);
@@ -434,16 +434,126 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Film 1'));
       await tester.pump();
+      await tester.tap(find.text('Unmonitor selected'));
+      await tester.pumpAndSettle();
 
-      final button = find.widgetWithText(OutlinedButton, 'Unmonitor selected');
-      expect(tester.widget<OutlinedButton>(button).onPressed, isNull);
+      expect(find.textContaining('1 item not supported by Films'), findsOne);
+      expect(find.textContaining('Unmonitor 1 episode'), findsNothing);
+      expect(wanted.server('Shows').monitoring, isEmpty);
+      expect(find.text('1 selected'), findsOneWidget);
 
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('The Show'));
       await tester.pump();
-      await tester.tap(button);
+      await tester.tap(find.text('Unmonitor selected'));
       await tester.pumpAndSettle();
       expect(find.text('Unmonitor 1 episode?'), findsOneWidget);
-      expect(find.text('1 item on Shows'), findsOneWidget);
+      expect(find.textContaining('1 item on Shows'), findsOneWidget);
+      expect(find.textContaining('1 item not supported by Films'), findsOne);
+      await wanted.stop(tester);
+    });
+
+    testWidgets('keeps the unsupported items selected after sending', (
+      tester,
+    ) async {
+      final wanted = await WantedHarness.start(tester);
+      wanted.server('Shows').controlled = true;
+      wanted.server('Films').missing = [
+        [wanted.movie('Films', 1)],
+      ];
+      wanted.server('Shows').missing = [
+        [wanted.episode('Shows', 3)],
+      ];
+      await wanted.pump(tester);
+      await tester.tap(find.text('Select'));
+      await tester.pump();
+      await tester.tap(find.text('Film 1'));
+      await tester.pump();
+      await tester.tap(find.text('The Show'));
+      await tester.pump();
+      expect(find.text('2 selected'), findsOneWidget);
+      await tester.tap(find.text('Unmonitor selected'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Unmonitor 1 episode'));
+      await tester.pumpAndSettle();
+
+      expect(wanted.server('Shows').monitoring, ['unmonitor 3']);
+      expect(wanted.server('Films').monitoring, isEmpty);
+      expect(find.text('1 selected'), findsOneWidget);
+      await wanted.stop(tester);
+    });
+
+    testWidgets('sends one request per service and reports each', (
+      tester,
+    ) async {
+      final wanted = await _start(tester, names: ['Films', 'Shows']);
+      wanted.server('Films')
+        ..monitorAnswer = const Err(Unreachable())
+        ..missing = [
+          [wanted.episode('Films', 5, title: 'Five')],
+        ];
+      wanted.server('Shows').missing = [
+        [wanted.episode('Shows', 6, title: 'Six')],
+      ];
+      await wanted.pump(tester);
+      await tester.tap(find.text('Select'));
+      await tester.pump();
+      await tester.tap(find.text('S01E05 · Five'));
+      await tester.pump();
+      await tester.tap(find.text('S01E06 · Six'));
+      await tester.pump();
+      await tester.tap(find.text('Unmonitor selected'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Unmonitor 2 episodes?'), findsOneWidget);
+      expect(find.textContaining('1 item on Films'), findsOneWidget);
+      expect(find.textContaining('1 item on Shows'), findsOneWidget);
+      await tester.tap(find.text('Unmonitor 2 episodes'));
+      await tester.pumpAndSettle();
+
+      expect(wanted.server('Films').monitoring, ['unmonitor 5']);
+      expect(wanted.server('Shows').monitoring, ['unmonitor 6']);
+      expect(
+        find.textContaining('Shows no longer monitors 1 episode.'),
+        findsOne,
+      );
+      expect(find.textContaining('Films did not change monitoring'), findsOne);
+      await wanted.stop(tester);
+    });
+
+    testWidgets('reads a service again when its outcome is unknown', (
+      tester,
+    ) async {
+      final wanted = await _start(tester, names: ['Films', 'Shows']);
+      final films = wanted.server('Films')
+        ..monitorAnswer = const Err(OutcomeUnknown())
+        ..missing = [
+          [wanted.episode('Films', 5, title: 'Five')],
+        ];
+      wanted.server('Shows').missing = [
+        [wanted.episode('Shows', 6, title: 'Six')],
+      ];
+      await wanted.pump(tester);
+      await tester.tap(find.text('Select'));
+      await tester.pump();
+      await tester.tap(find.text('S01E05 · Five'));
+      await tester.pump();
+      await tester.tap(find.text('S01E06 · Six'));
+      await tester.pump();
+      await tester.tap(find.text('Unmonitor selected'));
+      await tester.pumpAndSettle();
+      final reads = films.reads.length;
+      await tester.tap(find.text('Unmonitor 2 episodes'));
+      await tester.pumpAndSettle();
+
+      expect(films.monitoring, hasLength(1));
+      expect(films.reads.length, greaterThan(reads));
+      expect(
+        find.textContaining('Shows no longer monitors 1 episode.'),
+        findsOne,
+      );
+      expect(find.textContaining('Films did not change monitoring'), findsOne);
       await wanted.stop(tester);
     });
   });
