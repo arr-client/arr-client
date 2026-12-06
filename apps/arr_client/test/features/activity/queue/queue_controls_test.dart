@@ -1,6 +1,10 @@
 library;
 
+import 'dart:async';
+
+import 'package:arr_client/features/activity/queue/queue_view_controller.dart';
 import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -129,6 +133,34 @@ void main() {
 
     expect(top(tester, 'Charlie'), lessThan(top(tester, 'Bravo')));
     expect(top(tester, 'Bravo'), lessThan(top(tester, 'alpha')));
+    await app.stop(tester);
+  });
+
+  testWidgets('an order picked before the saved one is read is kept', (
+    tester,
+  ) async {
+    await start(tester);
+    final profile = await app.activeProfile;
+    await app.services.preferences.saveQueueSort(
+      profile,
+      QueueSort.size,
+      ascending: false,
+    );
+    await app.pump(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp).first),
+    );
+
+    container.read(queueViewProvider);
+    unawaited(
+      container
+          .read(queueViewProvider.notifier)
+          .sortBy(QueueSort.title, ascending: true),
+    );
+    await settle(tester);
+
+    expect(container.read(queueViewProvider).sort, QueueSort.title);
+    expect(container.read(queueViewProvider).ascending, isTrue);
     await app.stop(tester);
   });
 
@@ -512,8 +544,18 @@ void main() {
       await start(tester);
       shows.items = [
         entry(1, 'Fine'),
-        entry(2, 'One', severity: QueueSeverity.warning),
-        entry(3, 'Two', severity: QueueSeverity.warning),
+        entry(
+          2,
+          'One',
+          severity: QueueSeverity.warning,
+          trackedState: TrackedState.importBlocked,
+        ),
+        entry(
+          3,
+          'Two',
+          severity: QueueSeverity.warning,
+          trackedState: TrackedState.importPending,
+        ),
       ];
 
       await open(tester);
@@ -539,8 +581,18 @@ void main() {
     testWidgets('turns red when an entry has an error', (tester) async {
       await start(tester);
       shows.items = [
-        entry(1, 'One', severity: QueueSeverity.warning),
-        entry(2, 'Two', severity: QueueSeverity.error),
+        entry(
+          1,
+          'One',
+          severity: QueueSeverity.warning,
+          trackedState: TrackedState.importBlocked,
+        ),
+        entry(
+          2,
+          'Two',
+          severity: QueueSeverity.error,
+          trackedState: TrackedState.failed,
+        ),
       ];
 
       await open(tester);
@@ -556,9 +608,56 @@ void main() {
       await app.stop(tester);
     });
 
+    testWidgets('does not count a transfer that is only downloading', (
+      tester,
+    ) async {
+      await start(tester);
+      shows.items = [
+        entry(1, 'Warned', severity: QueueSeverity.warning),
+        entry(2, 'Errored', severity: QueueSeverity.error),
+        entry(3, 'Odd', status: QueueStatus.warning),
+      ];
+
+      await open(tester);
+
+      expect(badge(), findsNothing);
+      await app.stop(tester);
+    });
+
+    testWidgets('is hidden when the queue could not be read again', (
+      tester,
+    ) async {
+      await start(tester);
+      shows.items = [
+        entry(
+          1,
+          'Stuck',
+          severity: QueueSeverity.warning,
+          trackedState: TrackedState.importBlocked,
+        ),
+      ];
+      await open(tester);
+      expect(badge(), findsOneWidget);
+
+      shows.failure = const Unreachable();
+      await tester.pump(const Duration(seconds: 4));
+      await step(tester);
+
+      expect(find.textContaining('Saved data from'), findsOneWidget);
+      expect(badge(), findsNothing);
+      await app.stop(tester);
+    });
+
     testWidgets('does not need the controls of Sonarr', (tester) async {
       await start(tester, controlled: false);
-      shows.items = [entry(1, 'One', severity: QueueSeverity.error)];
+      shows.items = [
+        entry(
+          1,
+          'One',
+          severity: QueueSeverity.error,
+          trackedState: TrackedState.failed,
+        ),
+      ];
 
       await open(tester);
 
@@ -568,7 +667,14 @@ void main() {
 
     testWidgets('goes when the warning is gone', (tester) async {
       await start(tester);
-      shows.items = [entry(1, 'One', severity: QueueSeverity.error)];
+      shows.items = [
+        entry(
+          1,
+          'One',
+          severity: QueueSeverity.error,
+          trackedState: TrackedState.failed,
+        ),
+      ];
       await open(tester);
       expect(badge(), findsOneWidget);
 
@@ -598,6 +704,7 @@ void main() {
             1,
             'A show with a very long release name 2026 1080p WEB-DL group',
             severity: QueueSeverity.warning,
+            trackedState: TrackedState.importBlocked,
             messages: ['A long reason that has to wrap over several lines'],
             parent: _series(1),
             details: _details(
