@@ -22,19 +22,25 @@ import 'dashboard_logic.dart';
 const _cellWidth = 240.0;
 
 class DownloadingBlock extends StatelessWidget {
-  const DownloadingBlock({required this.instanceId, super.key});
+  const DownloadingBlock({
+    required this.instanceId,
+    this.movies = false,
+    super.key,
+  });
 
   final String instanceId;
+  final bool movies;
 
   @override
   Widget build(BuildContext context) =>
-      QueueWatch(child: _Downloading(instanceId));
+      QueueWatch(child: _Downloading(instanceId, movies));
 }
 
 class _Downloading extends ConsumerWidget {
-  const _Downloading(this.instanceId);
+  const _Downloading(this.instanceId, this.movies);
 
   final String instanceId;
+  final bool movies;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -44,7 +50,13 @@ class _Downloading extends ConsumerWidget {
     );
     if (queue == null) return const SliverToBoxAdapter();
     final items = queue.items;
-    final shown = [...?items].take(dashboardCardLimit).toList();
+    final shown = [
+      for (final item in [...?items])
+        if (!movies || QueueEffect.of(item) != QueueEffect.needsAttention) item,
+    ].take(dashboardCardLimit).toList();
+    if (movies && shown.isEmpty && (items?.isNotEmpty ?? false)) {
+      return const SliverToBoxAdapter();
+    }
 
     return HomeSection(
       title: strings.dashboardDownloadingNow,
@@ -63,6 +75,7 @@ class _Downloading extends ConsumerWidget {
                   key: ValueKey(item.id),
                   instanceId: instanceId,
                   item: item,
+                  artwork: !movies,
                 ),
             ],
           ),
@@ -77,11 +90,13 @@ class _DownloadCell extends StatelessWidget {
   const _DownloadCell({
     required this.instanceId,
     required this.item,
+    required this.artwork,
     super.key,
   });
 
   final String instanceId;
   final QueueItem item;
+  final bool artwork;
 
   @override
   Widget build(BuildContext context) {
@@ -109,17 +124,18 @@ class _DownloadCell extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.only(
-              start: StateAccent.barWidth,
+          if (artwork)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: StateAccent.barWidth,
+              ),
+              child: EpisodeThumbnail(
+                instanceId: instanceId,
+                images: item.episode?.images ?? const [],
+                title: title,
+                width: _cellWidth - StateAccent.barWidth,
+              ),
             ),
-            child: EpisodeThumbnail(
-              instanceId: instanceId,
-              images: item.episode?.images ?? const [],
-              title: title,
-              width: _cellWidth - StateAccent.barWidth,
-            ),
-          ),
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(
               12 + StateAccent.barWidth,

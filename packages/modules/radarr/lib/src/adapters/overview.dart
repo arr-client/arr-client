@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 import 'package:servarr/servarr.dart';
 
 import '../api/radarr_api.dart';
+import '../models/image_record.dart';
 import '../models/json_fields.dart';
 import '../models/movie_record.dart';
 import 'queued_movies.dart';
@@ -44,6 +45,7 @@ final class RadarrCalendarAdapter implements CalendarProvider {
         calendarEvents: (record) => _releases(record, queued),
         calendarQuery: const {},
         importTitle: _importTitle,
+        importImages: _importImages,
         historyQuery: const {
           'includeMovie': ['true'],
         },
@@ -61,6 +63,7 @@ final class RadarrCalendarAdapter implements CalendarProvider {
     );
     final title = requireText(record, 'title');
     final state = movieState(record, queue: queued[id] ?? QueueEffect.none);
+    final images = readImages(record);
     final tagIds = switch (record['tags']) {
       final List<Object?> tags => tags.whereType<int>().toSet(),
       _ => const <int>{},
@@ -75,6 +78,7 @@ final class RadarrCalendarAdapter implements CalendarProvider {
             dateKind: kind,
             state: state,
             tagIds: tagIds,
+            images: images,
           ),
     ];
   }
@@ -86,6 +90,11 @@ DateTime? _day(JsonObject record, String field) {
       ? null
       : DateTime(written.year, written.month, written.day);
 }
+
+List<MediaImage> _importImages(JsonObject record) => switch (record['movie']) {
+  final JsonObject movie => readImages(movie),
+  _ => const [],
+};
 
 String _importTitle(JsonObject record) => switch (record['movie']) {
   final JsonObject movie => requireText(movie, 'title'),

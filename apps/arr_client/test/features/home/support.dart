@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
+import '../../app/fake_library.dart';
 import '../../app/support.dart';
 import '../activity/queue/support.dart' show FakeQueue, step;
 
@@ -23,6 +24,7 @@ class FakeServer {
   var disks = <DiskSpace>[];
   var reportsDisks = true;
   final queue = FakeQueue();
+  final library = FakeLibrary(items: <LibraryItem>[]);
 
   ServiceFailure? failure;
 
@@ -102,6 +104,7 @@ class _HomeModule extends FakeModule {
       const (CalendarProvider) => _Calendar(server),
       const (HealthProvider) => _Health(server),
       const (QueueProvider) => server.queue,
+      const (LibraryProvider) => server.library,
       _ => null,
     };
     return found as T?;
@@ -156,6 +159,43 @@ class HomeHarness {
           state: ItemState.missing,
         ),
       );
+
+  void premiere(
+    String name,
+    String title,
+    DateTime date, {
+    int id = 1,
+    CalendarDateKind kind = CalendarDateKind.digitalRelease,
+    ItemState state = ItemState.missing,
+  }) => server(name).releases.add(
+    CalendarEvent(
+      itemRef: _ref(name, id),
+      title: title,
+      date: date,
+      dateKind: kind,
+      state: state,
+    ),
+  );
+
+  void movie(
+    String name,
+    String title, {
+    int id = 1,
+    ItemState state = ItemState.missing,
+    bool monitored = true,
+    bool hasFile = false,
+    int size = 0,
+  }) => server(name).library.items.add(
+    Movie(
+      ref: _ref(name, id),
+      title: title,
+      sortTitle: title,
+      monitored: monitored,
+      state: state,
+      hasFile: hasFile,
+      sizeOnDisk: size,
+    ),
+  );
 
   void airing(
     String name,
