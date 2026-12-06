@@ -1,5 +1,7 @@
 library;
 
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,11 +29,14 @@ Future<HomeHarness> _open(
   List<String> names = const ['Films'],
   String open = 'Films',
   DisplayPreferences display = const DisplayPreferences(),
+  DateTime? now,
+  bool settled = true,
+  Completer<void>? hold,
   void Function(HomeHarness home)? seed,
 }) async {
   final home = await HomeHarness.start(
     tester,
-    now: noon,
+    now: now ?? noon,
     names: names,
     size: size,
     category: ModuleCategory.movies,
@@ -44,8 +49,14 @@ Future<HomeHarness> _open(
     textScale: textScale,
     display: display,
   );
+  home.server(open).held = hold;
   await tester.tap(tile(open).first);
-  await tester.pumpAndSettle();
+  if (settled) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+  }
   return home;
 }
 
@@ -623,6 +634,188 @@ void main() {
     _expectCount('Your movies', 'Movies', '2');
     await home.stop(tester);
   });
+
+  testWidgets('keeps the Status row of a server that reports its system', (
+    tester,
+  ) async {
+    final home = await _open(
+      tester,
+      seed: (home) => home.server('Films').systemReports = true,
+    );
+
+    final row = find.widgetWithText(ListTile, 'Status');
+    expect(row, findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Status'), findsNothing);
+    expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+
+    expect(location(tester), '/services/${home.ids['Films']}/status');
+    await home.stop(tester);
+  });
+
+  testWidgets('has no Status row when the server does not report its system', (
+    tester,
+  ) async {
+    final home = await _open(tester);
+
+    expect(find.widgetWithText(ListTile, 'Status'), findsNothing);
+    await home.stop(tester);
+  });
+
+  testWidgets('counts every release date of one movie in the week', (
+    tester,
+  ) async {
+    final home = await _open(
+      tester,
+      seed: (home) => home
+        ..premiere(
+          'Films',
+          'Dune',
+          DateTime(2026, 11, 23),
+          kind: CalendarDateKind.inCinemas,
+          state: ItemState.downloaded,
+        )
+        ..premiere(
+          'Films',
+          'Dune',
+          DateTime(2026, 11, 25),
+          state: ItemState.downloaded,
+        )
+        ..premiere(
+          'Films',
+          'Dune',
+          DateTime(2026, 11, 26),
+          kind: CalendarDateKind.physicalRelease,
+          state: ItemState.downloaded,
+        ),
+    );
+
+    expect(
+      find.text('Downloaded 3 of 3 released this week, 100%.'),
+      findsOneWidget,
+    );
+    expect(find.text('In cinemas 1, digital 1, physical 1.'), findsOneWidget);
+    _expectCount('This week', 'Downloaded', '3');
+    await home.stop(tester);
+  });
+
+  testWidgets('a release is still to come until midnight and missing after', (
+    tester,
+  ) async {
+    final before = await _open(
+      tester,
+      now: DateTime(2026, 11, 26, 23, 59, 30),
+      seed: (home) => home.premiere('Films', 'Dune', DateTime(2026, 11, 27)),
+    );
+    expect(find.text('No release has come out this week yet.'), findsOneWidget);
+    expect(find.text('1 more release comes out this week.'), findsOneWidget);
+    _expectCount('This week', 'Coming', '1');
+    await before.stop(tester);
+
+    final after = await _open(
+      tester,
+      now: DateTime(2026, 11, 27, 0, 0, 30),
+      seed: (home) => home.premiere('Films', 'Dune', DateTime(2026, 11, 27)),
+    );
+    expect(
+      find.text('Downloaded 0 of 1 released this week, 0%.'),
+      findsOneWidget,
+    );
+    expect(find.text('1 more release comes out this week.'), findsNothing);
+    _expectCount('This week', 'Missing', '1');
+    await after.stop(tester);
+  });
+
+  testWidgets('counts 10000 movies in good time', (tester) async {
+    final watch = Stopwatch()..start();
+    final home = await _open(
+      tester,
+      size: const Size(400, 3600),
+      seed: (home) {
+        for (var i = 0; i < 10000; i++) {
+          home.movie(
+            'Films',
+            'Movie $i',
+            id: i + 1,
+            state: i.isEven ? ItemState.downloaded : ItemState.missing,
+            hasFile: i.isEven,
+          );
+        }
+      },
+    );
+
+    _expectCount('Your movies', 'Movies', '10,000');
+    _expectCount('Your movies', 'On disk', '5,000');
+    _expectCount('Your movies', 'Missing', '5,000');
+    expect(watch.elapsed, lessThan(const Duration(seconds: 20)));
+    await home.stop(tester);
+  });
+
+  for (final (name, dark) in [('light', false), ('dark', true)]) {
+    for (final (state, seed) in <(String, void Function(HomeHarness))>[
+      ('empty', (home) {}),
+      ('loading', (home) => home.server('Films').held = Completer<void>()),
+      (
+        'failed',
+        (home) {
+          home.server('Films').failure = const ServerError(statusCode: 500);
+          home.server('Films').library.failure = const ServerError(
+            statusCode: 500,
+          );
+        },
+      ),
+    ]) {
+      testWidgets('is accessible when $state at 320dp and 200% text, $name', (
+        tester,
+      ) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        tester.platformDispatcher.platformBrightnessTestValue = dark
+            ? Brightness.dark
+            : Brightness.light;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        if (state == 'loading') {
+          tester.platformDispatcher.accessibilityFeaturesTestValue =
+              const FakeAccessibilityFeatures(disableAnimations: true);
+          addTearDown(
+            tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+          );
+        }
+        final semantics = tester.ensureSemantics();
+        final home = await _open(
+          tester,
+          size: const Size(320, 568),
+          textScale: 2,
+          settled: state != 'loading',
+          hold: state == 'loading' ? Completer<void>() : null,
+          seed: seed,
+        );
+
+        expect(tester.takeException(), isNull);
+        if (state == 'loading') {
+          expect(find.byType(LinearProgressIndicator), findsWidgets);
+          await expectAccessible(tester);
+        } else {
+          await expectAccessibleThroughout(
+            tester,
+            scrollable: find
+                .descendant(
+                  of: find.byType(CustomScrollView),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          );
+        }
+        semantics.dispose();
+        home.server('Films').held?.complete();
+        await tester.pump();
+        await home.stop(tester);
+      });
+    }
+  }
 
   for (final (name, dark) in [('light', false), ('dark', true)]) {
     testWidgets('is accessible at 320dp and 200% text, $name', (tester) async {

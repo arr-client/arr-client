@@ -1,5 +1,6 @@
 library;
 
+import 'package:arr_client/features/calendar/today.dart';
 import 'package:arr_client/features/home/dashboard/movie_logic.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -222,6 +223,111 @@ void main() {
         ]),
         2,
       );
+    });
+  });
+
+  group('one movie with several release dates', () {
+    test('has an event for each date inside the week', () {
+      final week = MovieWeek.of(
+        [
+          _release(
+            DateTime(2026, 11, 23),
+            kind: CalendarDateKind.inCinemas,
+            state: ItemState.downloaded,
+          ),
+          _release(DateTime(2026, 11, 25), state: ItemState.downloaded),
+          _release(
+            DateTime(2026, 11, 26),
+            kind: CalendarDateKind.physicalRelease,
+            state: ItemState.downloaded,
+          ),
+          _release(DateTime(2026, 12, 20)),
+        ],
+        today,
+        DateTime(2026, 11, 22),
+      );
+
+      expect(week.total, 3);
+      expect(week.downloaded, 3);
+      expect(week.kind(CalendarDateKind.inCinemas), 1);
+      expect(week.kind(CalendarDateKind.digitalRelease), 1);
+      expect(week.kind(CalendarDateKind.physicalRelease), 1);
+      expect(week.days.map((day) => day.total), [0, 1, 0, 1, 1, 0, 0]);
+    });
+  });
+
+  group('the day', () {
+    final from = DateTime(2026, 11, 22);
+
+    test('changes at midnight, in the local zone', () {
+      final release = _release(DateTime(2026, 11, 27));
+
+      expect(
+        releaseState(release, dayOf(DateTime(2026, 11, 26, 23, 59, 59))),
+        ItemState.unreleased,
+      );
+      expect(
+        releaseState(release, dayOf(DateTime(2026, 11, 27, 0, 0, 1))),
+        ItemState.missing,
+      );
+      expect(
+        MovieWeek.of(
+          [release],
+          dayOf(DateTime(2026, 11, 26, 23, 59, 59)),
+          from,
+        ).coming,
+        1,
+      );
+      expect(
+        MovieWeek.of(
+          [release],
+          dayOf(DateTime(2026, 11, 27, 0, 0, 1)),
+          from,
+        ).missing,
+        1,
+      );
+    });
+
+    test('takes the local day of an instant given in UTC', () {
+      final instant = DateTime.utc(2026, 11, 26, 23, 30);
+
+      final local = instant.toLocal();
+
+      expect(dayOf(instant), DateTime(local.year, local.month, local.day));
+    });
+  });
+
+  group('a big library', () {
+    test('is counted and laid out in linear time', () {
+      final movies = [
+        for (var i = 0; i < 10000; i++)
+          _movie(
+            i,
+            state: i.isEven ? ItemState.downloaded : ItemState.missing,
+            hasFile: i.isEven,
+            size: 1,
+          ),
+      ];
+      final events = [
+        for (var i = 0; i < 10000; i++)
+          _release(
+            DateTime(2026, 11, 20 + i % 14),
+            id: i,
+            state: i.isEven ? ItemState.downloaded : ItemState.missing,
+          ),
+      ];
+      final watch = Stopwatch()..start();
+
+      final stats = MovieStats.of(movies);
+      final week = MovieWeek.of(events, today, DateTime(2026, 11, 22));
+      final upcoming = upcomingReleases(events, today);
+      watch.stop();
+
+      expect(stats.movies, 10000);
+      expect(stats.onDisk, 5000);
+      expect(week.total, 10000 * 7 ~/ 14);
+      expect(upcoming, hasLength(10));
+      expect(watch.elapsed, lessThan(const Duration(seconds: 1)));
     });
   });
 }
