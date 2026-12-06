@@ -40,28 +40,21 @@ void main() {
     seedLibrary(harness);
     await harness.pump(tester);
 
-    expect(
-      find.text('Series by status: Continuing 1, Ended 1.'),
-      findsOneWidget,
-    );
-    expect(find.text('Series by type: Standard 1, Anime 1.'), findsOneWidget);
-    expect(
-      find.text(
-        'Episodes by state: Downloaded 17, Missing 5, '
-        'Unaired or unmonitored 6.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Series by status:'), findsNothing);
+    expect(find.textContaining('Episodes by state:'), findsNothing);
+    expect(find.byKey(const ValueKey('donut')), findsNWidgets(6));
     expect(find.text('Continuing'), findsOneWidget);
-    expect(find.text('1 (50%)'), findsNWidgets(4));
+    expect(find.text('Ended'), findsOneWidget);
     expect(find.text('Unaired or unmonitored'), findsOneWidget);
     expect(find.text('HD-1080p'), findsOneWidget);
-    expect(find.text('1 series, 3.0 GiB'), findsNWidgets(3));
     expect(find.text('kids'), findsOneWidget);
+    expect(find.text('1 (100%)'), findsOneWidget);
     expect(find.text('HBO'), findsOneWidget);
     expect(find.text('Netflix'), findsOneWidget);
     expect(find.text('Drama'), findsOneWidget);
-    expect(find.text('Anime'), findsWidgets);
+    expect(find.text('2 (66%)'), findsOneWidget);
+    expect(find.text('1 (33%)'), findsOneWidget);
+    expect(find.text('Anime'), findsNWidgets(2));
     await harness.stop(tester);
   });
 
@@ -86,10 +79,7 @@ void main() {
     expect(find.text('Name'), findsOneWidget);
     expect(find.text('Share'), findsOneWidget);
     expect(find.text('Show as chart'), findsOneWidget);
-    expect(
-      find.text('Series by status: Continuing 1, Ended 1.'),
-      findsOneWidget,
-    );
+    expect(find.byKey(const ValueKey('donut')), findsNWidgets(5));
 
     await tester.tap(find.text('Show as chart'));
     await tester.pumpAndSettle();
@@ -224,9 +214,9 @@ void main() {
     ];
     await harness.pump(tester);
 
-    expect(find.textContaining('Networks, top 8 and other: '), findsOneWidget);
+    expect(find.text('The 8 biggest, and the rest as Other.'), findsOneWidget);
     expect(find.text('Other'), findsOneWidget);
-    expect(find.text('2 series, 21.0 KiB'), findsOneWidget);
+    expect(find.text('2 (20%)'), findsOneWidget);
     await harness.stop(tester);
   });
 
@@ -239,6 +229,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Series by status'), findsNothing);
+    expect(find.byKey(const ValueKey('donut')), findsNothing);
     await harness.stop(tester);
   });
 

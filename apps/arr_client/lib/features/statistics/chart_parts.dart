@@ -12,8 +12,12 @@ final class Part {
     required this.icon,
     required this.tone,
     required this.share,
+    this.open,
+    this.openLabel,
   });
 
+  final VoidCallback? open;
+  final String? openLabel;
   final String label;
   final int count;
   final IconData icon;
@@ -28,7 +32,6 @@ class CompositionChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final total = parts.fold(0, (sum, part) => sum + part.count);
     return Column(
@@ -59,116 +62,7 @@ class CompositionChart extends StatelessWidget {
         for (final part in parts)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: part.tone.container,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  child: DefaultTextStyle.merge(
-                    style: TextStyle(color: part.tone.onContainer),
-                    child: Row(
-                      children: [
-                        Icon(
-                          part.icon,
-                          size: MediaQuery.textScalerOf(context).scale(20),
-                          color: part.tone.accent,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          flex: 3,
-                          child: Text(
-                            part.label,
-                            style: theme.textTheme.titleMedium,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          flex: 2,
-                          child: Text(
-                            strings.statsShare(part.count, part.share),
-                            style: theme.textTheme.titleMedium,
-                            textAlign: TextAlign.end,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-final class RankedRow {
-  const RankedRow({
-    required this.label,
-    required this.value,
-    required this.fraction,
-    required this.tone,
-  });
-
-  final String label;
-  final String value;
-  final double fraction;
-  final StateTone tone;
-}
-
-class RankedChart extends StatelessWidget {
-  const RankedChart({required this.rows, super.key});
-
-  final List<RankedRow> rows;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final row in rows)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(row.label, style: theme.textTheme.titleSmall),
-                Text(
-                  row.value,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: SizedBox(
-                    height: 12,
-                    child: Stack(
-                      children: [
-                        Positioned.fill(
-                          child: ColoredBox(
-                            color: theme.colorScheme.surfaceContainerHighest,
-                          ),
-                        ),
-                        FractionallySizedBox(
-                          widthFactor: row.fraction.clamp(0.02, 1),
-                          child: ColoredBox(color: row.tone.accent),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            child: _PartTile(part: part),
           ),
       ],
     );
@@ -274,6 +168,72 @@ class TimeBars extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+class _PartTile extends StatelessWidget {
+  const _PartTile({required this.part});
+
+  final Part part;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final open = part.open;
+    final value = strings.statsShare(part.count, part.share);
+    final tile = Material(
+      color: part.tone.container,
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: open,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: DefaultTextStyle.merge(
+              style: TextStyle(color: part.tone.onContainer),
+              child: Row(
+                children: [
+                  Icon(
+                    part.icon,
+                    size: MediaQuery.textScalerOf(context).scale(20),
+                    color: part.tone.accent,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    flex: 3,
+                    child: Text(part.label, style: theme.textTheme.titleMedium),
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    flex: 2,
+                    child: Text(
+                      value,
+                      style: theme.textTheme.titleMedium,
+                      textAlign: TextAlign.end,
+                    ),
+                  ),
+                  if (open != null)
+                    Icon(Icons.chevron_right, color: part.tone.onContainer),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    if (open == null) return MergeSemantics(child: tile);
+    return Semantics(
+      container: true,
+      button: true,
+      label: part.openLabel ?? part.label,
+      value: value,
+      onTap: open,
+      excludeSemantics: true,
+      child: tile,
     );
   }
 }

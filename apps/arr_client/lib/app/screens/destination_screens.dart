@@ -17,6 +17,7 @@ import '../../features/home/profile_switcher.dart';
 import '../../features/home/refresh_home.dart';
 import '../../features/home/unreachable_offer.dart';
 import '../../features/library/library_controller.dart';
+import '../../features/library/library_request.dart';
 import '../../features/library/library_view_body.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/wanted/wanted_screen.dart';
@@ -90,8 +91,13 @@ class LibraryScreen extends ConsumerWidget {
           LibraryTab.books => MediaKind.author,
         },
     ];
+    final request = ref.watch(libraryRequestProvider);
     final list = _Tabbed(
       title: strings.navLibrary,
+      initialIndex: request == null
+          ? 0
+          : kinds.indexOf(request.kind).clamp(0, kinds.length),
+      visit: request?.serial.toString(),
       actions: [
         if (kinds.isNotEmpty)
           Builder(

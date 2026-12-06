@@ -13,6 +13,7 @@ import '../home/home_section.dart';
 import 'movie_composition_block.dart';
 import 'movie_statistics_logic.dart';
 import 'movie_totals_block.dart';
+import 'stat_links.dart';
 import 'statistics_data.dart';
 
 class MovieStatisticsScreen extends ConsumerWidget {
@@ -47,6 +48,15 @@ class MovieStatisticsScreen extends ConsumerWidget {
     final stats = library == null
         ? null
         : MovieStats.of(library.whereType<Movie>());
+    final links =
+        active != null && active.capabilities.contains(CapabilityKind.library)
+        ? StatLinks.of(
+            context: context,
+            ref: ref,
+            active: active,
+            kind: MediaKind.movie,
+          )
+        : null;
     final names = options?.firstOrNull?.value ?? const <ServerOption>[];
     Map<int, String> named(ServerOptionKind kind) => {
       for (final option in names)
@@ -111,11 +121,12 @@ class MovieStatisticsScreen extends ConsumerWidget {
                               if (stats.movieCount == 0)
                                 Text(strings.statsEmptyLibraryMovies)
                               else ...[
-                                MovieTotalsBlock(stats: stats),
+                                MovieTotalsBlock(stats: stats, links: links),
                                 const SizedBox(height: 16),
                                 heading(strings.statsLibraryHeading),
                                 MovieCompositionBlock(
                                   stats: stats,
+                                  links: links,
                                   profiles: named(
                                     ServerOptionKind.qualityProfile,
                                   ),
