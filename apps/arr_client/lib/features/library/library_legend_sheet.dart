@@ -80,6 +80,74 @@ LibrarySummary summaryOf(LibraryState state) => LibrarySummary.of([
       if (entry.item case final Series series) series,
 ]);
 
+final class MovieSummary {
+  const MovieSummary({
+    this.movies = 0,
+    this.monitored = 0,
+    this.unmonitored = 0,
+    this.missing = 0,
+    this.downloading = 0,
+    this.bytes = 0,
+  });
+
+  factory MovieSummary.of(Iterable<Movie> movies) {
+    var count = 0;
+    var monitored = 0;
+    var missing = 0;
+    var downloading = 0;
+    var bytes = 0;
+    for (final movie in movies) {
+      count += 1;
+      if (movie.monitored) monitored += 1;
+      if (movie.state == ItemState.missing) missing += 1;
+      if (movie.state == ItemState.downloading) downloading += 1;
+      bytes += movie.sizeOnDisk;
+    }
+    return MovieSummary(
+      movies: count,
+      monitored: monitored,
+      unmonitored: count - monitored,
+      missing: missing,
+      downloading: downloading,
+      bytes: bytes,
+    );
+  }
+
+  final int movies;
+  final int monitored;
+  final int unmonitored;
+  final int missing;
+  final int downloading;
+  final int bytes;
+}
+
+MovieSummary movieSummaryOf(LibraryState state) => MovieSummary.of([
+  for (final source in state.shown)
+    for (final entry in source.entries ?? const <LibraryEntry>[])
+      if (entry.item case final Movie movie) movie,
+]);
+
+extension _MovieStateHint on ItemState {
+  String movieHint(AppLocalizations strings) => switch (this) {
+    ItemState.downloading => strings.libraryLegendMovieDownloading,
+    ItemState.needsAttention => strings.libraryLegendMovieNeedsAttention,
+    ItemState.downloaded => strings.libraryLegendMovieDownloaded,
+    ItemState.partial => strings.libraryLegendMovieDownloaded,
+    ItemState.unmonitored => strings.libraryLegendMovieUnmonitored,
+    ItemState.unreleased => strings.libraryLegendMovieUnreleased,
+    ItemState.missing => strings.libraryLegendMovieMissing,
+  };
+}
+
+const _movieLegendOrder = [
+  ItemState.missing,
+  ItemState.downloading,
+  ItemState.downloaded,
+  ItemState.needsAttention,
+  ItemState.unmonitored,
+  ItemState.unreleased,
+];
+
 extension _StateHint on ItemState {
   String hint(AppLocalizations strings) => switch (this) {
     ItemState.downloading => strings.libraryLegendDownloading,
@@ -111,7 +179,10 @@ class LibraryLegendSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final summary = summaryOf(ref.watch(libraryProvider(kind)));
+    final library = ref.watch(libraryProvider(kind));
+    final movies = kind == MediaKind.movie;
+    final summary = summaryOf(library);
+    final movieSummary = movieSummaryOf(library);
     final number = NumberFormat.decimalPattern(
       Localizations.localeOf(context).toString(),
     ).format;
@@ -127,8 +198,12 @@ class LibraryLegendSheet extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _Heading(strings.libraryLegend, large: true),
-          _Heading(strings.libraryLegendStates),
-          for (final state in _legendOrder)
+          _Heading(
+            movies
+                ? strings.libraryLegendMovieStates
+                : strings.libraryLegendStates,
+          ),
+          for (final state in movies ? _movieLegendOrder : _legendOrder)
             _KeyRow(
               chip: StateChip(
                 tone: state.tone(context),
@@ -136,30 +211,60 @@ class LibraryLegendSheet extends ConsumerWidget {
                 text: state.label(strings),
               ),
               word: state.label(strings),
-              hint: state.hint(strings),
+              hint: movies ? state.movieHint(strings) : state.hint(strings),
             ),
-          _KeyRow(
-            chip: StatusChip(CalendarStatus.onAir),
-            word: CalendarStatus.onAir.label(strings),
-            hint: strings.libraryLegendOnAir,
-          ),
-          _KeyRow(
-            chip: const NewMarker(),
-            word: UiLocalizations.of(context).newBadge,
-            hint: strings.libraryLegendNew,
-          ),
+          if (!movies) ...[
+            _KeyRow(
+              chip: StatusChip(CalendarStatus.onAir),
+              word: CalendarStatus.onAir.label(strings),
+              hint: strings.libraryLegendOnAir,
+            ),
+            _KeyRow(
+              chip: const NewMarker(),
+              word: UiLocalizations.of(context).newBadge,
+              hint: strings.libraryLegendNew,
+            ),
+          ],
           _Heading(strings.libraryLegendProgress),
           MergeSemantics(
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Text(
-                strings.libraryLegendProgressHint,
+                movies
+                    ? strings.libraryLegendMovieProgressHint
+                    : strings.libraryLegendProgressHint,
                 style: theme.textTheme.bodyMedium,
               ),
             ),
           ),
           _Heading(strings.libraryAbout),
-          if (summary.series == 0)
+          if (movies)
+            if (movieSummary.movies == 0)
+              Text(
+                strings.libraryAboutEmptyMovies,
+                style: theme.textTheme.bodyMedium,
+              )
+            else ...[
+              _Fact(strings.libraryAboutMovies, number(movieSummary.movies)),
+              _Fact(
+                strings.libraryAboutMonitored,
+                number(movieSummary.monitored),
+              ),
+              _Fact(
+                strings.libraryAboutUnmonitored,
+                number(movieSummary.unmonitored),
+              ),
+              _Fact(strings.libraryAboutMissing, number(movieSummary.missing)),
+              _Fact(
+                strings.libraryAboutDownloading,
+                number(movieSummary.downloading),
+              ),
+              _Fact(
+                strings.libraryAboutSize,
+                formatBytes(context, movieSummary.bytes),
+              ),
+            ]
+          else if (summary.series == 0)
             Text(strings.libraryAboutEmpty, style: theme.textTheme.bodyMedium)
           else ...[
             _Fact(strings.libraryAboutSeries, number(summary.series)),

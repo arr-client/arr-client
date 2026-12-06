@@ -16,7 +16,7 @@ import 'package:ui/ui.dart';
 import '../../app/fake_library.dart';
 import '../../app/support.dart';
 import 'library_screen_test.dart'
-    show addServer, movie, openLibrary, shown, start;
+    show addServer, chooseLayout, movie, openLibrary, shown, start;
 import 'ordering_support.dart';
 
 const _titles = ['Alpha', 'Beta', 'Delta', 'Gamma'];
@@ -295,8 +295,7 @@ void main() {
     expect(find.textContaining('50% (5/10)'), findsOneWidget);
     expect(find.textContaining('100% (0/0)'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Show as list'));
-    await tester.pumpAndSettle();
+    await chooseLayout(tester, 'List');
     expect(find.textContaining('90% (9/10)'), findsOneWidget);
 
     await _chooseSort(tester, 'Title');
@@ -395,9 +394,8 @@ void main() {
       await _chooseSort(tester, 'Next airing');
 
       expect(tester.takeException(), isNull);
-      for (final layout in ['Show as list', 'Show as grid']) {
-        await tester.tap(find.byTooltip(layout));
-        await tester.pumpAndSettle();
+      for (final layout in ['List', 'Grid']) {
+        await chooseLayout(tester, layout);
         for (final (sort, text) in [
           ('Next airing', '2026'),
           ('Episode progress', '/10)'),

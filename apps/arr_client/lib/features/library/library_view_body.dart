@@ -113,6 +113,8 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
 
   bool get _series => widget.kind == MediaKind.series;
 
+  bool get _rich => _series || widget.kind == MediaKind.movie;
+
   LibraryController get _controller =>
       ref.read(libraryProvider(widget.kind).notifier);
 
@@ -198,16 +200,16 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
             onFilters: () =>
                 unawaited(showLibraryFilters(context, widget.kind)),
             onLayout: _controller.setLayout,
-            layouts: _series
+            layouts: _rich
                 ? LibraryLayout.values
                 : const [LibraryLayout.grid, LibraryLayout.list],
-            onDisplay: _series
+            onDisplay: _rich
                 ? () => unawaited(
                     showLibraryDisplay(context, widget.kind, view.layout),
                   )
                 : null,
             onSelect: state.visible.isEmpty ? null : () => _select({}),
-            onLegend: _series
+            onLegend: _rich
                 ? () => unawaited(showLibraryLegend(context, widget.kind))
                 : null,
             onServerCommands: commandServices == null
@@ -299,7 +301,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     return ListBack(
       active: selected != null,
       onBack: () => _select(null),
-      child: _series ? QueueWatch(child: column) : column,
+      child: _rich ? QueueWatch(child: column) : column,
     );
   }
 
@@ -506,12 +508,17 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     final downloads = _series
         ? ref.watch(seriesDownloadsProvider)
         : const SeriesDownloads();
+    final movieDownloads = widget.kind == MediaKind.movie
+        ? ref.watch(movieDownloadsProvider)
+        : const MovieDownloads();
     final view = state.view!;
-    final layout = _series || view.layout != LibraryLayout.overview
+    final layout = _rich || view.layout != LibraryLayout.overview
         ? view.layout
         : LibraryLayout.grid;
-    final display = _series
-        ? ref.watch(libraryDisplayProvider(widget.kind)).of(layout)
+    final display = _rich
+        ? ref
+              .watch(libraryDisplayProvider(widget.kind))
+              .of(layout, kind: widget.kind)
         : const LibraryDisplay(shown: {LibraryDetail.title});
     final detailNames = {
       for (final source in state.shown) source.id: namesOf(source.options),
@@ -519,7 +526,10 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     LibraryNames namesFor(LibraryEntry entry) =>
         detailNames[entry.instanceId] ?? const LibraryNames();
     VoidCallback? search(LibraryEntry entry) {
-      if (!_series || !display.shows(LibraryDetail.searchAction)) return null;
+      if (!_rich || !display.shows(LibraryDetail.searchAction)) return null;
+      if (entry.item is Movie && entry.item.state != ItemState.missing) {
+        return null;
+      }
       final source = state.source(entry.instanceId);
       final commands = source?.active.capability(CapabilityKind.command);
       if (source == null ||
@@ -564,6 +574,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
             names: namesFor(entry),
             news: newsOf(entry),
             downloading: downloads.of(entry.item.ref),
+            downloadPercent: movieDownloads.of(entry.item.ref),
             instanceName: showsInstance ? names[entry.instanceId] : null,
             onTap: tap(entry),
             onLongPress: longPress(entry),
@@ -581,6 +592,8 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
           showsNews: widget.kind == MediaKind.series,
           showsFact: showsFact && state.ordering != null,
           showsStatus: _series,
+          showsDownload: !movieDownloads.isEmpty,
+          kind: widget.kind,
           display: display,
         ),
         itemCount: entries.length,
@@ -592,6 +605,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
             artwork: artwork[entry.instanceId]!,
             news: newsOf(entry),
             downloading: downloads.of(entry.item.ref),
+            downloadPercent: movieDownloads.of(entry.item.ref),
             fact: fact(entry),
             factLabel: factLabel(entry),
             showsStatus: _series,
@@ -634,6 +648,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                 showsInstance: showsInstance,
                 showsFact: showsFact,
                 showsStatus: _series,
+                kind: widget.kind,
                 display: display,
               ),
             ),
@@ -647,6 +662,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                 width: width,
                 news: newsOf(entry),
                 downloading: downloads.of(entry.item.ref),
+                downloadPercent: movieDownloads.of(entry.item.ref),
                 fact: fact(entry),
                 factLabel: factLabel(entry),
                 showsFact: showsFact,

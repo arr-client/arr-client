@@ -391,7 +391,7 @@ void main() {
       await _tap(tester, find.text(entry));
     }
 
-    await choose('Show as list');
+    await choose('List');
     expect(find.byType(LibraryListTile), findsNWidgets(2));
 
     await choose('Year');

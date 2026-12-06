@@ -197,7 +197,8 @@ void main() {
 
     await app.sortBy(strings.librarySortYear);
     await app.filterBy(['family'], shows: 2);
-    await app.tap(find.byTooltip(strings.libraryShowList));
+    await app.tap(find.byTooltip(strings.libraryLayout));
+    await app.tap(find.text(strings.libraryLayoutList));
     const filtered = ['Crimson Compass', 'Amber Anchor'];
     Future<void> expectHomeView() async {
       await app.waitForTitles(filtered);
