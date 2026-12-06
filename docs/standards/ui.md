@@ -9,7 +9,9 @@ light and dark in one pass before the next release (T168).
 - Material 3 components. Build a custom widget only when no component fits, and put it in
   `packages/ui` if a second screen needs it.
 - All colour, type and shape come from the theme. No hex values or text styles in screens.
-- Dynamic colour is optional for the user, so nothing may rely on a particular hue.
+- Dynamic colour is optional for the user, so nothing may rely on a particular hue. The state colours
+  (`ItemStateColors`, and `ServiceStatusColors` over it) are the exception: they are fixed and do not
+  follow the wallpaper, so that red, purple, green and orange always mean the same thing.
 
 ## Layout
 

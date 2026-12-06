@@ -4,6 +4,12 @@ One source of truth: `ItemStateColors` (a `ThemeExtension` set by `ArrTheme`,
 `packages/ui/lib/src/theme/item_state_colors.dart`). Every surface asks
 `state.tone(context)` or wraps a row in `StateAccent`; none picks its own colour.
 
+`ServiceStatusColors` (status, system and import screens, service tiles) is a view over the same
+palette and holds no colour: connected is Downloaded (green), warning is Needs attention (orange),
+problem and unauthorised are Missing (red; the lock icon and the word say which), neutral is Unmonitored
+(grey). The same meaning has the same hue on every screen. True black reuses the dark tones.
+`packages/ui/test/theme/service_status_colors_test.dart` pins this in light, dark and true black.
+
 The colour only helps. Every surface also shows the state's icon and word
 (`ItemStateLine`), and the row's semantics label says the word.
 
@@ -14,7 +20,7 @@ Each state has a `container` (the tint behind a row or chip), an `onContainer`
 (text) and an `accent` (edge bar and icon). Ratios are WCAG contrast; the test
 `packages/ui/test/theme/item_state_colors_test.dart` requires onContainer, accent,
 and the theme's default text (`onSurface`, `onSurfaceVariant`) to reach 4.5:1 on
-the container, and the accent 3:1 on the page, in both themes.
+the container, and the accent 3:1 on the page, in light, dark and true black.
 
 | State | Colour | Icon | Light container / on / accent | Dark container / on / accent | Ratios on / accent (light, dark) |
 |---|---|---|---|---|---|
