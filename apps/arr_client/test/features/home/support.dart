@@ -164,6 +164,7 @@ class HomeHarness {
     int id = 1,
     Duration runtime = const Duration(minutes: 30),
     ItemState state = ItemState.missing,
+    bool monitored = true,
   }) => server(name).releases.add(
     CalendarEvent(
       itemRef: ItemRef(
@@ -178,7 +179,7 @@ class HomeHarness {
       slot: EpisodeSlot(
         hasFile: state == ItemState.downloaded,
         downloading: state == ItemState.downloading,
-        monitored: true,
+        monitored: monitored,
         runtime: runtime,
       ),
     ),

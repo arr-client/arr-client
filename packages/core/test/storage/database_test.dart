@@ -337,10 +337,9 @@ void main() {
         addTearDown(holder.close);
       });
 
-      Future<void> refused() =>
-          Future<void>.delayed(const Duration(milliseconds: 200));
+      Future<void> refused() => front.nextRefusal();
 
-      void unlock() => holder.execute('COMMIT');
+      void unlock() => holder.execute('ROLLBACK');
 
       Future<void> setTheme(AppThemeMode mode) =>
           PreferencesRepository(front).setThemeMode(mode);
