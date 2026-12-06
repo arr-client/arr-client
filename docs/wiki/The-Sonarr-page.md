@@ -17,7 +17,8 @@ Open a Sonarr service from its tile on Home. Its page shows, from the top:
 - **Missing episodes** opens the list of what Sonarr wants. **Downloading** opens the queue.
 - **Statistics** opens the statistics screen (below).
 - **Import existing series** adds the series that are already in folders on the server (below).
-- **Discover shows** (only when a Seerr is in the profile) opens shows you may have missed (below).
+- **Discover shows** opens shelves of shows you do not have; it is on the page only when the profile
+  has a Seerr, see [Discover shows](Discover-shows).
 - **Import lists** opens the lists Sonarr takes shows from (below).
 - **Status** opens the status screen (below).
 - **Server commands** (in the list of shortcuts) opens Update all, RSS sync and Search all missing
@@ -56,7 +57,7 @@ When the server has deleted the series, the app returns to the library.
 
 Every season is a card, newest first with Specials last. A card shows the season poster (the series poster where Sonarr gives none), its name, how many episodes it has of those wanted ("6 of 8 episodes") with a bar, its state as a word, an icon and a colour (Downloaded green, Downloading purple, Missing red, Partly downloaded amber, Unmonitored grey), and the size on disk. Tap the card to open it: it then lists the total, the monitored episodes, the episode files and the size, and **Episodes** opens the list of the season. **Expand all** and **Collapse all** open or close every season; the app keeps your choice for each series while it runs, and only the newest season is open at first.
 
-Each card has its own **Monitored** switch. While the series itself is not monitored the switches are off and say why, as Sonarr does. The menu of a card (the three dots) has **Search season**, which asks first and says it searches the monitored episodes and may grab a season pack, **Interactive search** for the season pack and its episodes, **Season history** and **Episodes**. A season with no episodes says so and has no actions. A series Sonarr has no seasons for shows the warning "No episode information is available".
+Each card has its own **Monitored** switch. While the series itself is not monitored the switches are off and say why, as Sonarr does. The menu of a card (the three dots) has **Search season**, which asks first and says it searches the monitored episodes and may grab a season pack, **Interactive search** for the season pack and its episodes, **Season history** and **Episodes**. **Search season** is off, with its reason ("Monitor the series to search this season", "This season has no monitored episodes"), when the series is not monitored or the season has none to look for. A season with no episodes says so and has no actions. A series Sonarr has no seasons for shows the warning "No episode information is available".
 
 ### Episodes of a season
 
@@ -108,6 +109,7 @@ nothing until you confirm. Select series of one or several Sonarr services: the 
 to each service, and titles of a service that cannot do the action are listed as "not supported by
 that service, not sent".
 
+- **Edit**: every field starts at **No change** and only the fields you choose are sent: monitoring, quality profile, tags (add, remove or **Replace all tags**), monitor new seasons, series type and season folders. A confirmation names the count and each change, and says that paths, folders and files on disk are not changed. A root folder cannot be chosen, because that would make the server move files.
 - **Monitoring** is Sonarr's Season pass: All, Future, Missing, Existing, Recent, Pilot, First season,
   Last season, Monitor specials, Unmonitor specials and None, each with its description. It sets
   which seasons and episodes of every selected series are monitored. Paths and files are not changed.
@@ -116,8 +118,9 @@ that service, not sent".
 - **Delete** shows how many series, how many episode files and how much space they use. **Delete
   files** and **Add import list exclusion** are off at first; turning on **Delete files** says in
   words that the files and folders are permanently deleted from the server's disk. The red button
-  stays off until you tick that you understand the series are deleted. This is the only place the
-  app deletes several things at once.
+  stays off until you tick that you understand the series are deleted. The same delete is in the
+  menu of one series. (Removing several entries from the download queue is a separate action, see
+  [The queue and downloads](Queue-and-downloads).)
 
 If the answer does not arrive, the app does not send again: it reads the library again and says the
 titles "may not have been changed". If a service refuses, the titles are listed with the reason and
@@ -168,16 +171,6 @@ once. A series chosen for two folders is added once.
 copied or renamed: each series is added pointing at the folder it was found in. The result of each
 folder is listed; **Retry** adds again only those that were not added. The app does not change the
 path of a series that is already in the library.
-
-## Discover shows
-
-**Discover shows** is on the page only when the profile has a Seerr; without one the shortcut is not
-there. It offers popular and trending shows, shows that have just started or start soon, and shows
-that resemble ones in your library, leaving out what the library already has. Each card has **Add**,
-which opens the usual add form for that show in Sonarr, and **Request**, which opens the request form
-of your Seerr for it (left out when your Seerr cannot take requests, and for a show that was already
-requested, which says **Requested**). A tap on the picture opens the show in Seerr. Genre and
-network shelves are not there yet.
 
 ## Import lists
 
