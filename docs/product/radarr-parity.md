@@ -14,16 +14,16 @@ Status: read of `main` at 29c5768f (2026-12-06), after the merged pull requests 
 
 | Status | Rows |
 |---|---|
-| Done | 46 |
+| Done | 47 |
 | Partial | 3 |
-| Missing | 8 |
+| Missing | 7 |
 | Out of scope | 4 |
 | Total | 61 |
 
 Left, in one place:
 
-- Import existing movies is open as #371 (needs QA and merge); Discover movies and movie rename are with other builders.
-- Missing and not started: import lists (read only), `LibraryBulk` for movies (Monitoring, Rename, Delete as one selection action), collections and extras (read only), richer lookup tile facts, the movie file card details and `PUT moviefile/bulk`.
+- Discover movies and movie rename are with other builders (#374, #375); import lists is #376.
+- Missing: import lists (read only, #376), `LibraryBulk` for movies (Monitoring, Rename, Delete as one selection action), collections and extras (read only), richer lookup tile facts, and, as Partial, the rest of the movie file card.
 - Partial: the library state of a movie is read at fetch (#366), a library read is one unpaged `GET movie` (#229), the library search is the title filter only. Real-server verification is partial too (section 5).
 - Open follow-ups of merged work: #361 (header test gaps), #366 (library tiles), #369 (Wanted notes), #295 (mixed selections).
 
@@ -69,7 +69,7 @@ Left, in one place:
 | Edit quality profile, tags, minimum availability | Whole record read again, only the changed fields sent. | Done | `manage.dart` `edit`; `apps/arr_client/lib/features/library/manage/edit_sheet.dart`; `edit_test.dart` ("keeps every other field", "applies to the movie as the server has it now") | none | No path field. |
 | Delete movie | Dialog names folder, file count, size; files and import exclusion off by default. | Done | `radarr_api.dart` `deleteMovie`; `delete_dialog.dart`; `test/contract/delete_test.dart`; `apps/arr_client/test/features/library/manage_movie_test.dart`; #357 | #351 (closed) | |
 | Delete the movie file | Confirmation, `DELETE moviefile/{id}`. | Done | `radarr_api.dart` `deleteMovieFile`; `movie_actions.dart`; `delete_test.dart`; `movie_actions_test.dart` | none | |
-| Movie file card: media info, languages, custom formats, release group, scene name, `PUT moviefile/bulk` | The file section shows quality, size, languages and codecs. | Missing | `packages/modules/radarr/lib/src/models/media_file_record.dart` reads path, size, quality, languages, video and audio only | #354 item 11 | No path edit (out of scope). |
+| Movie file card: media info, languages, custom formats, release group, scene name, `PUT moviefile/bulk` | The file section shows quality, size, languages and codecs. | Partial | `packages/modules/radarr/lib/src/models/media_file_record.dart` reads path, size, quality, languages, video and audio only | #354 item 11 | Not built: custom formats, release group, scene name and `PUT moviefile/bulk`. No path edit (out of scope). |
 | Rename preview and run | No rename screen for movies on `main`. | Missing | none; another builder has it | #354 item 10 | Check bodies on 5.6 and 7.0.3 first. |
 | Interactive search | Title, indexer, size, age, quality, languages, seeders, score, rejections; sort and filter; grab of a rejected release confirms. | Done | `RadarrReleaseAdapter` (`GET release?movieId=`); `test/contract/release_test.dart`; `apps/arr_client/test/features/library/releases` | none | |
 | Saved data while the server is down, item deleted elsewhere, same title in two instances | Age shown, actions off; item gone leaves the list. | Done | `adapters/library.dart`; `movie_detail_test.dart`; `movie_actions_test.dart`; `library_test.dart` group cache | none | |
@@ -85,7 +85,7 @@ Left, in one place:
 | Add with root folder, profile, monitor option, tags, search now, minimum availability | Last choices preselected; always sends a minimum availability. | Done | `lookup.dart` `addOptions`, `add`; `test/contract/add_test.dart`; `apps/arr_client/lib/features/search/add/add_form.dart` | none | |
 | Added elsewhere meanwhile | Says so and offers to open. | Done | `lookup.dart`; `add_test.dart` | none | |
 | Richer lookup tile facts | The result tile shows the title and year. | Missing | `packages/modules/radarr/lib/src/adapters/lookup.dart` `readCandidate` | #354 item 19 | Runtime, studio, ratings, genres and status are in the lookup answer and are not shown. |
-| Import existing movies | Unmapped folders of a root folder, matched and added where they are. | Missing | none on `main`; open pull request #371 | #354 item 9 | Never types or edits the path and moves nothing. |
+| Import existing movies | Unmapped folders of a root folder, each looked up by name, matched and added where it is. | Done | `packages/modules/radarr/lib/src/adapters/lookup.dart` (`RadarrLookupAdapter implements ExistingImport`); `packages/modules/radarr/test/contract/import_existing_test.dart`; `apps/arr_client/lib/features/import_existing/`; `apps/arr_client/test/features/import_existing/import_movies_test.dart`; #371 | #354 item 9 | Never types or edits the path and moves nothing. |
 | Import lists (read only) | The Sonarr screen reads `GET importlist`; Radarr does not offer it. | Missing | `apps/arr_client/lib/features/import_lists/` is wired for Sonarr only | #354 item 16 | |
 | Discover movies (Seerr shelves) | Discover is for shows. | Missing | `apps/arr_client/lib/features/discover/`; in progress with another builder | #354 item 14 | |
 | Add import lists, exclusions, root folders | Server configuration. | Out of scope | FR-019 | none | |
@@ -132,7 +132,7 @@ Left, in one place:
 
 ## 4. Open issues
 
-- #354 the backlog: items 8, 12, 13, 15 are done (#372, #368, #367); item 9 is #371; items 10, 14 are with other builders; items 11, 16, 17, 18, 19 are not started.
+- #354 the backlog: items 8, 12, 13, 15 are done (#372, #368, #367); item 9 is done (#371); items 10, 14 and 16 are with other builders (#375, #374, #376); items 11 (partly), 17, 18, 19 are not started.
 - #361, #366, #369: leftover gaps of #360, #365 and #368.
 - #295: Wanted Monitor selected on a mixed Sonarr and Radarr profile.
 - #229: response bodies have no size limit (core).

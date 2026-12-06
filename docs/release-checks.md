@@ -1445,7 +1445,7 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Import existing
 
-- [ ] **Import existing movies.** Present once the import of #371 is merged. Open it from the Radarr
+- [ ] **Import existing movies.** Open it from the Radarr
   page: the unmapped folders of the root folder are listed, each matched by name; choose, change a match,
   add. Expect each movie to be added where its folder is, nothing to be moved, no field to type a path.
   Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
