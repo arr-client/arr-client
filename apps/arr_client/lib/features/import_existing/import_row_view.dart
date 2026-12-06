@@ -9,6 +9,7 @@ import '../search/search_facts.dart';
 import '../status/status_row.dart';
 import 'import_match.dart';
 import 'import_state.dart';
+import 'import_text.dart';
 
 typedef RowFacts = ({
   IconData icon,
@@ -17,15 +18,19 @@ typedef RowFacts = ({
   String? detail,
 });
 
-String failureWords(BuildContext context, ServiceFailure failure) =>
-    switch (failure) {
-      Conflict() => AppLocalizations.of(context).seriesImportConflict,
-      _ => failureMessage(context, failure),
-    };
+String failureWords(
+  BuildContext context,
+  ServiceFailure failure,
+  MediaKind kind,
+) => switch (failure) {
+  Conflict() => ImportText(AppLocalizations.of(context), kind).conflict,
+  _ => failureMessage(context, failure),
+};
 
 RowFacts rowFacts(
   BuildContext context,
-  ImportRow row, {
+  ImportRow row,
+  MediaKind kind, {
   required bool duplicate,
 }) {
   final strings = AppLocalizations.of(context);
@@ -47,12 +52,20 @@ RowFacts rowFacts(
       detail: null,
     );
   }
+  if (result is ResultUnlisted) {
+    return (
+      icon: Icons.help_outline,
+      word: strings.movieImportStateUnlisted,
+      tone: tones.warning,
+      detail: strings.movieImportUnlistedHint,
+    );
+  }
   if (result is ResultFailed) {
     return (
       icon: Icons.error_outline,
       word: strings.seriesImportStateFailed,
       tone: tones.problem,
-      detail: failureWords(context, result.failure),
+      detail: failureWords(context, result.failure, kind),
     );
   }
   switch (row.lookup) {
@@ -68,7 +81,7 @@ RowFacts rowFacts(
         icon: Icons.cloud_off_outlined,
         word: strings.seriesImportStateLookupFailed,
         tone: tones.problem,
-        detail: failureWords(context, failure),
+        detail: failureWords(context, failure, kind),
       );
     case LookupStopped():
       return (
@@ -99,7 +112,7 @@ RowFacts rowFacts(
   if (duplicate) {
     return (
       icon: Icons.content_copy_outlined,
-      word: strings.seriesImportStateDuplicate,
+      word: ImportText(strings, kind).duplicate,
       tone: tones.warning,
       detail: null,
     );
@@ -123,7 +136,7 @@ RowFacts rowFacts(
       icon: Icons.help_outline,
       word: strings.seriesImportStateCheck,
       tone: tones.warning,
-      detail: null,
+      detail: row.needsChoice ? strings.movieImportChooseHint : null,
     ),
   };
 }

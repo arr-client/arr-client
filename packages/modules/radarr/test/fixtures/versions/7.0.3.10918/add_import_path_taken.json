@@ -1,0 +1,15 @@
+[
+  {
+    "propertyName": "Path",
+    "errorMessage": "redacted-55",
+    "attemptedValue": "/redacted/7",
+    "severity": "error",
+    "errorCode": "MoviePathValidator",
+    "formattedMessageArguments": [],
+    "formattedMessagePlaceholderValues": {
+      "path": "/redacted/7",
+      "propertyName": "Path",
+      "propertyValue": "/redacted/7"
+    }
+  }
+]

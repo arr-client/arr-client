@@ -21,8 +21,9 @@ String normalisedName(String text) => text
 
 ({AddCandidate? best, MatchKind? kind}) bestMatch(
   String folderName,
-  List<AddCandidate> candidates,
-) {
+  List<AddCandidate> candidates, {
+  bool unclearIsGuess = false,
+}) {
   if (candidates.isEmpty) return (best: null, kind: null);
   final (:title, :year) = folderTitle(folderName);
   final wanted = normalisedName(title);
@@ -34,11 +35,26 @@ String normalisedName(String text) => text
     return year == null || candidate.year == null || candidate.year == year;
   }
 
-  final exact = candidates.where(same).firstOrNull;
-  if (exact != null) return (best: exact, kind: MatchKind.exact);
+  final named = candidates.where(same).toList();
+  final dated = unclearIsGuess && year != null
+      ? named.where((candidate) => candidate.year == year).toList()
+      : named;
+  final pool = dated.isNotEmpty ? dated : named;
+  if (pool.isNotEmpty) {
+    return (
+      best: pool.first,
+      kind: pool.length == 1 || !unclearIsGuess
+          ? MatchKind.exact
+          : MatchKind.guess,
+    );
+  }
   return (best: candidates.first, kind: MatchKind.guess);
 }
 
 bool inLibrary(AddCandidate candidate) => candidate.existingRefs.isNotEmpty;
 
 int? tvdbOf(AddCandidate candidate) => candidate.externalIds.tvdbId;
+
+int? identityOf(AddCandidate candidate) => candidate.kind == MediaKind.movie
+    ? candidate.externalIds.tmdbId
+    : candidate.externalIds.tvdbId;

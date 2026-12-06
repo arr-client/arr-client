@@ -1,14 +1,19 @@
 library;
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/navigation/destinations.dart';
 import '../../../app/navigation/locations.dart';
+import '../../../app/providers.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import '../../activity/queue/queue_controller.dart';
 import '../../activity/queue/queue_watch.dart';
+import '../../import_existing/import_controller.dart';
+import '../../import_existing/import_text.dart';
 
 class MovieLinksBlock extends StatelessWidget {
   const MovieLinksBlock({required this.instanceId, super.key});
@@ -35,6 +40,9 @@ class _Links extends ConsumerWidget {
         (state) => state.queue(instanceId)?.items?.length ?? 0,
       ),
     );
+    final importable = ref.watch(
+      scopeProvider.select((scope) => importKind(scope, instanceId)),
+    );
     return SliverToBoxAdapter(
       child: Padding(
         padding: margin.add(const EdgeInsets.symmetric(vertical: 8)),
@@ -55,6 +63,15 @@ class _Links extends ConsumerWidget {
               onPressed: () =>
                   context.go(activityLocation(ActivityTab.queue.name)),
             ),
+            if (importable != null)
+              FilledButton.tonalIcon(
+                style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+                icon: const Icon(Icons.playlist_add_outlined),
+                label: Text(ImportText(strings, importable).link),
+                onPressed: () => unawaited(
+                  context.push<void>(instanceImportLocation(instanceId)),
+                ),
+              ),
           ],
         ),
       ),
