@@ -17,12 +17,14 @@ QueueItem _entry(
   String? quality,
   int? series,
   QueueDetails? details,
+  List<String> messages = const [],
 }) => QueueItem(
   id: id,
   title: title,
   status: status,
   trackedState: tracked,
   severity: severity,
+  messages: messages,
   progress: progress,
   sizeLeft: 0,
   size: size,
@@ -58,6 +60,7 @@ void main() {
           ),
           _entry(6, tracked: TrackedState.failed),
           _entry(7, tracked: TrackedState.importPending),
+          _entry(8, status: QueueStatus.warning, messages: ['Stalled']),
         ];
 
         final shown = _ids(
@@ -65,10 +68,10 @@ void main() {
           items,
         );
 
-        expect(shown, [4, 5, 6]);
+        expect(shown, [4, 5, 6, 8]);
         expect(
           QueueAlerts.of(items),
-          const QueueAlerts(warnings: 2, errors: 1),
+          const QueueAlerts(warnings: 3, errors: 1),
         );
         expect(QueueAlerts.of(items).count, shown.length);
       },

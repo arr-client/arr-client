@@ -59,10 +59,16 @@ it is expected to finish. The entry page adds the series, custom format score, s
 path.
 
 The **Activity** entry of the navigation shows a badge with the number of queue entries that need
-attention, by the same rule as the **Warning** filter and the colour of a row: orange when they only
-have warnings, red when any has an error. The count is as fresh as the last time the queue was read,
-which happens on Home and Activity, and it is hidden when every service's last read failed. A
-download that is still going but has a warning is purple, and is in neither the filter nor the badge
+attention, by the same rule as the **Warning** filter and the colour of a row. An entry needs
+attention when the import is blocked, the download failed or is failing, a finished download waiting
+to be imported has a warning or an error, or the download is still going but your download client
+reports it with a warning and a message (for example a stalled torrent with no connections). Such a
+row is orange, with a warning icon and the word Warning, and the message is on its page. A healthy
+download is purple and is not counted. The badge is orange when the entries only have warnings and
+red when any has an error, and it is also spoken: for example "2 queue entries need attention, 1 of
+them is an error". The count is as fresh as the last time the queue was read, which happens on Home
+and Activity. A service whose last read failed is left out of the count, and the badge is hidden only
+when every service's last read failed
 ([#336](https://github.com/arr-client/arr-client/issues/336)).
 
 Next: [History and blocklist](History-and-blocklist).

@@ -58,6 +58,34 @@ void main() {
         expect(item.messages, [record['errorMessage']]);
       });
 
+      test(
+        'the stalled download needs attention and no healthy one does',
+        () async {
+          final stalled = await _item(
+            service,
+            'queue_states',
+            (record) => record['status'] == 'warning',
+          );
+
+          expect(QueueEffect.of(stalled), QueueEffect.needsAttention);
+          for (final fixture in ['queue', 'queue_activity', 'queue_states']) {
+            for (final item in await _queue(service, fixture)) {
+              if (item.id == stalled.id) continue;
+              final healthy =
+                  item.status != QueueStatus.warning &&
+                  item.severity == QueueSeverity.ok;
+              if (healthy) {
+                expect(
+                  QueueEffect.of(item),
+                  isNot(QueueEffect.needsAttention),
+                  reason: '$fixture ${item.id}',
+                );
+              }
+            }
+          }
+        },
+      );
+
       test('a delayed usenet release', () async {
         final item = await _item(
           service,

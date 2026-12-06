@@ -570,7 +570,7 @@ void main() {
       );
       expect(
         find.bySemanticsLabel(
-          RegExp('2 queue entries have a warning or an error'),
+          RegExp('2 queue entries need attention, none of them errors'),
         ),
         findsOneWidget,
       );
@@ -579,6 +579,7 @@ void main() {
     });
 
     testWidgets('turns red when an entry has an error', (tester) async {
+      final semantics = tester.ensureSemantics();
       await start(tester);
       shows.items = [
         entry(
@@ -605,6 +606,43 @@ void main() {
         find.descendant(of: badge(), matching: find.text('2')),
         findsOneWidget,
       );
+      expect(
+        find.bySemanticsLabel(
+          RegExp('2 queue entries need attention, 1 of them is an error'),
+        ),
+        findsOneWidget,
+      );
+      semantics.dispose();
+      await app.stop(tester);
+    });
+
+    testWidgets('counts a stalled download in the needs-attention colour', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await start(tester);
+      shows.items = [
+        entry(1, 'Healthy'),
+        entry(
+          2,
+          'Stalled',
+          status: QueueStatus.warning,
+          messages: ['The download is stalled with no connections'],
+        ),
+      ];
+
+      await open(tester);
+
+      final shown = tester.widget<Badge>(badge());
+      final tone = ItemStateColors.light.needsAttention;
+      expect(shown.backgroundColor, tone.container);
+      expect(
+        find.bySemanticsLabel(
+          RegExp('1 queue entry needs attention, none of them errors'),
+        ),
+        findsOneWidget,
+      );
+      semantics.dispose();
       await app.stop(tester);
     });
 
@@ -616,6 +654,7 @@ void main() {
         entry(1, 'Warned', severity: QueueSeverity.warning),
         entry(2, 'Errored', severity: QueueSeverity.error),
         entry(3, 'Odd', status: QueueStatus.warning),
+        entry(4, 'Quiet', status: QueueStatus.downloading, messages: ['x']),
       ];
 
       await open(tester);
@@ -722,6 +761,14 @@ void main() {
             protocol: DownloadProtocol.usenet,
             parent: _series(2),
             details: _details(series: 'Another show'),
+          ),
+          entry(
+            3,
+            'A stalled download',
+            status: QueueStatus.warning,
+            messages: ['The download is stalled with no connections'],
+            parent: _series(3),
+            details: _details(series: 'A third show'),
           ),
         ];
         await open(tester);
