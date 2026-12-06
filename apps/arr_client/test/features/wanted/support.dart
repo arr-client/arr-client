@@ -247,6 +247,7 @@ class WantedHarness {
     double textScale = 1,
     bool settle = true,
     bool trueBlack = false,
+    DisplayPreferences display = const DisplayPreferences(),
   }) async {
     final router = GoRouter(
       routes: [
@@ -263,10 +264,13 @@ class WantedHarness {
           darkTheme: ArrTheme.dark(trueBlack: trueBlack),
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(textScale)),
-            child: child!,
+          builder: (context, child) => DisplayFormatsScope(
+            preferences: display,
+            child: MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child!,
+            ),
           ),
           routerConfig: router,
         ),

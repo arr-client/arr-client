@@ -36,7 +36,9 @@ class DownloadedView extends ConsumerWidget {
     final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final isToday = day == today;
-    final title = isToday
+    final title = !showRelativeDates(context)
+        ? strings.calendarDownloadedEarlier
+        : isToday
         ? strings.calendarDownloadedToday
         : day == addDays(today, -1)
         ? strings.calendarDownloadedYesterday

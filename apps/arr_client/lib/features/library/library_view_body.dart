@@ -32,6 +32,7 @@ import 'library_source.dart';
 import 'library_state.dart';
 import 'library_tiles.dart';
 import 'library_toolbar.dart';
+import 'manage/bulk_dispatch.dart' show selectionAfterSent;
 import 'manage/search_progress.dart';
 import 'manage/selection_actions.dart';
 import 'manage/selection_bar.dart';
@@ -314,30 +315,28 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
 
   Widget _selectionBar(LibraryState state, Set<ItemRef> selected) {
     final strings = AppLocalizations.of(context);
-    final source = selected.isEmpty
-        ? null
-        : state.source(selected.first.instanceId);
     final items = [
       for (final entry in state.visible)
         if (selected.contains(entry.item.ref)) entry.item,
     ];
-    final stale =
-        source != null && (source.fetchedAt != null || source.failure != null);
     final involved = [
       for (final shown in state.shown)
         if (selected.any((ref) => ref.instanceId == shown.id)) shown,
     ];
-    final actionable = source != null && !stale && !_sending;
-    final editable =
-        actionable &&
-        involved.every(
-          (shown) => shown.fetchedAt == null && shown.failure == null,
-        );
+    final source = involved.length == 1 ? involved.single : null;
+    final staleOnes = [
+      for (final shown in involved)
+        if (shown.fetchedAt != null || shown.failure != null) shown,
+    ];
+    final stale = staleOnes.isNotEmpty;
+    final idle = involved.isNotEmpty && !stale && !_sending;
+    final actionable = source != null && idle;
+    final editable = idle;
     return SelectionBar(
       count: items.length,
       instanceName: state.shown.length > 1 ? source?.name : null,
       note: stale
-          ? strings.selectionStale(source.name)
+          ? strings.selectionStale(staleOnes.first.name)
           : state.shown.length > 1
           ? strings.selectionOneService
           : null,
@@ -396,8 +395,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
         if (!mounted) return;
         setState(() {
           _sending = false;
-          final left = {...?_selected}..removeAll(accepted);
-          _selected = left.isEmpty ? null : left;
+          _selected = selectionAfterSent(_selected, accepted);
         });
       },
     ),
