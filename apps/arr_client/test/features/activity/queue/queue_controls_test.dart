@@ -450,11 +450,40 @@ void main() {
     expect(
       find.text(
         'Added 2 h 0 min ago · Expected '
-        '${DateFormat.MMMd('en_US').add_jm().format(DateTime.utc(2030, 1, 2, 15, 30).toLocal())}',
+        '${DateFormat.MMMd('en_US').format(DateTime.utc(2030, 1, 2, 15, 30).toLocal())}, '
+        '${const DefaultMaterialLocalizations().formatTimeOfDay(TimeOfDay.fromDateTime(DateTime.utc(2030, 1, 2, 15, 30).toLocal()))}',
       ),
       findsOneWidget,
     );
     expect(find.text('WEBDL-1080p · Torrents'), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  testWidgets('says when an entry was added, in the chosen time format, when '
+      'relative dates are off', (tester) async {
+    await start(tester);
+    await app.services.preferences.setRelativeDates(false);
+    await app.services.preferences.setTimeFormat(TimeFormat.twentyFourHour);
+    shows.items = [
+      entry(
+        1,
+        'Release',
+        details: _details(
+          added: DateTime(2026, 11, 1, 15, 30).toUtc(),
+          due: DateTime(2030, 1, 2, 15, 30).toUtc(),
+        ),
+      ),
+    ];
+
+    await open(tester);
+
+    expect(
+      find.text(
+        'Added Sunday, November 1, 2026, 15:30 · Expected Jan 2, 15:30',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining(' ago'), findsNothing);
     await app.stop(tester);
   });
 

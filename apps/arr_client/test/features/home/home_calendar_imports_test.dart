@@ -62,6 +62,30 @@ void main() {
     await home.stop(tester);
   });
 
+  testWidgets('headings carry only the date when relative dates are off', (
+    tester,
+  ) async {
+    final home = await HomeHarness.start(tester, now: noon);
+    home
+      ..release('Films', 'Film of today', DateTime(2026, 11, 26))
+      ..release('Shows', 'Episode tomorrow', DateTime(2026, 11, 27, 20))
+      ..imported('Films', 'Of today', DateTime(2026, 11, 26, 9), id: 2)
+      ..imported('Films', 'Of yesterday', DateTime(2026, 11, 25, 23), id: 3);
+
+    await home.pump(
+      tester,
+      display: const DisplayPreferences(relativeDates: false),
+    );
+
+    expect(find.text('Thursday, November 26, 2026'), findsNWidgets(2));
+    expect(find.text('Friday, November 27, 2026'), findsOneWidget);
+    expect(find.text('Wednesday, November 25, 2026'), findsOneWidget);
+    expect(find.textContaining('Today,'), findsNothing);
+    expect(find.textContaining('Tomorrow,'), findsNothing);
+    expect(find.textContaining('Yesterday,'), findsNothing);
+    await home.stop(tester);
+  });
+
   testWidgets('lists what was downloaded today, newest first', (tester) async {
     final home = await HomeHarness.start(tester, now: noon);
     home

@@ -8,6 +8,7 @@ import 'package:ui/ui.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../calendar/calendar_tiles.dart' show CalendarNote, openItem;
+import '../library/manage/bulk_dispatch.dart' show selectionAfterSent;
 import 'wanted_controller.dart';
 import 'wanted_monitor.dart';
 import 'wanted_query.dart';
@@ -70,8 +71,8 @@ class _WantedViewState extends ConsumerState<WantedView>
         chosen,
         monitored: monitored,
         onSent: (sent) {
-          final left = {...?_selected}..removeAll(sent);
-          _select(left.isEmpty ? null : left);
+          if (!mounted) return;
+          _select(selectionAfterSent(_selected, sent));
         },
         onRefresh: _reload,
       );

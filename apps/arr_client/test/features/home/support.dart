@@ -198,6 +198,7 @@ class HomeHarness {
     WidgetTester tester, {
     double textScale = 1,
     bool overview = true,
+    DisplayPreferences display = const DisplayPreferences(),
   }) async {
     final router = createRouter(app.services.modules);
     addTearDown(router.dispose);
@@ -213,10 +214,13 @@ class HomeHarness {
           darkTheme: ArrTheme.dark(),
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(textScale)),
-            child: child!,
+          builder: (context, child) => DisplayFormatsScope(
+            preferences: display,
+            child: MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child!,
+            ),
           ),
           routerConfig: router,
         ),

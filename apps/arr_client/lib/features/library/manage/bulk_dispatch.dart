@@ -20,6 +20,14 @@ typedef BulkGroup = ({
 
 typedef BulkSendable = ({List<BulkGroup> groups, List<String> unsupported});
 
+Set<ItemRef>? selectionAfterSent(
+  Set<ItemRef>? selected,
+  Set<ItemRef> accepted,
+) {
+  final left = {...?selected}..removeAll(accepted);
+  return left.isEmpty ? null : left;
+}
+
 class BulkEnv {
   BulkEnv(BuildContext context, WidgetRef ref)
     : strings = AppLocalizations.of(context),

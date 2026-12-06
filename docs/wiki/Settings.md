@@ -9,12 +9,12 @@
   device language, or is Monday, Sunday or Saturday. The calendar and the week on the Sonarr page start
   on that day, and the choices apply at once and to every profile. The time format reaches the times
   of episodes, the calendar, history, events and the queue. Turning relative dates off shows the full
-  date on an episode row, on the airing line of an episode page and on the series header. Some
-  wording stays relative: Last searched on Wanted, Added on the queue and Downloaded yesterday on the
-  calendar, and the queue's times
-  ignore a 24 hour device when the time format is left on the device default
-  ([#335](https://github.com/arr-client/arr-client/issues/335)). These choices are not part of an
-  export, so a restored backup starts with the defaults.
+  date on an episode row, on the airing line of an episode page, on the series header, in the Last
+  searched line on Wanted, in the Added line on the queue, in the agenda and Home headings (the date
+  without Today, Tomorrow or Yesterday) and as a plain Downloaded heading on the calendar's
+  Downloaded view. The queue's times follow a 24 hour device when the time format is left on the
+  device default. These choices are not part of an export, so a restored backup starts with the
+  defaults.
 - **Notifications**: see [Notifications](Notifications).
 - **Artwork from public sites**: some pictures, such as posters of titles you have not added, come
   from public sites your services name, usually `image.tmdb.org`. Those sites see your IP address and

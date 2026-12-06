@@ -1,6 +1,9 @@
 import 'dart:async';
 
+import 'package:arr_client/features/wanted/wanted_monitor.dart';
+import 'package:arr_client/features/wanted/wanted_view.dart';
 import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
@@ -242,6 +245,30 @@ void main() {
       await wanted.stop(tester);
     });
 
+    testWidgets('says the date and time it was last searched when relative '
+        'dates are off', (tester) async {
+      final wanted = await _start(tester, size: const Size(400, 2000));
+      final searched = DateTime(2026, 3, 1, 15, 30);
+      wanted.server('Shows').missing = [
+        [
+          wanted.episode('Shows', 1),
+          wanted.episode('Shows', 2, lastSearchTime: searched.toUtc()),
+        ],
+      ];
+      await wanted.pump(
+        tester,
+        display: const DisplayPreferences(relativeDates: false),
+      );
+
+      expect(find.text('Never searched'), findsOneWidget);
+      expect(
+        find.text('Last searched Sunday, March 1, 2026, 3:30 PM'),
+        findsOneWidget,
+      );
+      expect(find.textContaining(' ago'), findsNothing);
+      await wanted.stop(tester);
+    });
+
     testWidgets('of the missing list has its air date and its state', (
       tester,
     ) async {
@@ -392,7 +419,13 @@ void main() {
       await tester.tap(find.text('Unmonitor 1 episode'));
       await step(tester);
 
-      expect(find.text('Unmonitor selected'), findsNothing);
+      final bar = tester.widget<ButtonStyleButton>(
+        find.ancestor(
+          of: find.text('Unmonitor selected'),
+          matching: find.bySubtype<ButtonStyleButton>(),
+        ),
+      );
+      expect(bar.onPressed, isNull);
       server.changing!.complete();
       await tester.pumpAndSettle();
       expect(server.monitoring, hasLength(1));
@@ -481,6 +514,87 @@ void main() {
       expect(wanted.server('Shows').monitoring, ['unmonitor 3']);
       expect(wanted.server('Films').monitoring, isEmpty);
       expect(find.text('1 selected'), findsOneWidget);
+      await wanted.stop(tester);
+    });
+
+    testWidgets('never sends an episode to a service without controls', (
+      tester,
+    ) async {
+      final wanted = await WantedHarness.start(tester);
+      wanted.server('Shows').controlled = true;
+      wanted.server('Films').missing = [
+        [wanted.episode('Films', 1, title: 'Uno')],
+      ];
+      wanted.server('Shows').missing = [
+        [wanted.episode('Shows', 3, title: 'Tres')],
+      ];
+      await wanted.pump(tester);
+      await tester.tap(find.text('Select'));
+      await tester.pump();
+      await tester.tap(find.text('S01E01 · Uno'));
+      await tester.pump();
+      await tester.tap(find.text('S01E03 · Tres'));
+      await tester.pump();
+      await tester.tap(find.text('Unmonitor selected'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Unmonitor 1 episode?'), findsOneWidget);
+      expect(find.textContaining('1 item on Shows'), findsOneWidget);
+      expect(find.textContaining('1 item not supported by Films'), findsOne);
+      await tester.tap(find.text('Unmonitor 1 episode'));
+      await tester.pumpAndSettle();
+
+      expect(wanted.server('Shows').monitoring, ['unmonitor 3']);
+      expect(wanted.server('Films').monitoring, isEmpty);
+      expect(find.text('1 selected'), findsOneWidget);
+      await wanted.stop(tester);
+    });
+
+    testWidgets('reports only the items of services it sent to as sent', (
+      tester,
+    ) async {
+      final wanted = await _start(tester, names: ['Films', 'Shows']);
+      final five = wanted.episode('Films', 5, title: 'Five');
+      final six = wanted.episode('Shows', 6, title: 'Six');
+      wanted.server('Films').missing = [
+        [five],
+      ];
+      wanted.server('Shows').missing = [
+        [six],
+      ];
+      await wanted.pump(tester);
+      final instances = wanted.app.services.registry.scope!.instances;
+      ActiveInstance named(String name) =>
+          instances.firstWhere((shown) => shown.instance.name == name);
+      final films = named('Films');
+      final shows = named('Shows');
+      await wanted.app.services.profiles.deleteInstance(wanted.ids['Films']!);
+      await wanted.app.services.registry.refresh();
+      await tester.pump();
+      expect(films.isCurrent, isFalse);
+
+      final element = tester.element(find.byType(WantedView).first);
+      final sent = <Set<ItemRef>>[];
+      unawaited(
+        monitorWanted(
+          element,
+          element as WidgetRef,
+          [
+            (instance: films, items: [five]),
+            (instance: shows, items: [six]),
+          ],
+          monitored: false,
+          onRefresh: (_) {},
+          onSent: sent.add,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Unmonitor 2 episodes'));
+      await tester.pumpAndSettle();
+
+      expect(wanted.server('Films').monitoring, isEmpty);
+      expect(wanted.server('Shows').monitoring, ['unmonitor 6']);
+      expect(sent.single, {six.ref});
       await wanted.stop(tester);
     });
 
