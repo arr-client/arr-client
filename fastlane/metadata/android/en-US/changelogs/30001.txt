@@ -1,0 +1,2 @@
+New for Sonarr: month and week calendar, series page with season cards and episode page, library sort, filters, overview and fast scroll, Wanted sort and monitor, statistics, status and system pages, import existing series, rename, manage files, bulk edit, Discover shows (needs Seerr), date and time settings.
+Not yet run on a phone or with TalkBack. Beta, one user.

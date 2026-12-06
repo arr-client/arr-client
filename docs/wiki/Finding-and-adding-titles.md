@@ -42,6 +42,15 @@ over episodes, with the numbers beside it). Each view keeps its own choices, for
 out of its card. The search button asks first, as a search of a selection does, and then follows the
 search to its end. Movies, music and books keep the grid and the list.
 
+On a grid poster a bar along the bottom shows the episode progress, coloured by state, with the
+state icon and the count (`9/10`, or `9+2/10` when 2 more episodes are in the queue); the detailed
+progress bar display option turns it off. The **Layout** menu also opens the **Colour key**, which
+explains every state with its icon, word and colour (Missing, Downloading, Downloaded, Partly
+downloaded, Needs attention, Unmonitored, Unreleased), how to read the bar and a summary of the
+library: series, ended, continuing, monitored, unmonitored, episodes, episode files and size on disk.
+A Continuing or Ended chip on the poster is not built
+([#327](https://github.com/arr-client/arr-client/issues/327)).
+
 A long library (30 titles or more, with at least two groups) has a handle at the end edge of the
 grid, list and overview. Drag it and a bubble shows where you are, following the sort: the first
 letter of the title, the year, the month (added, next or previous airing), a size band (under 1 GB,
@@ -72,8 +81,11 @@ offer **Request** instead; see [Requests](Requests).
 ## Wanted and the calendar
 
 **More** lists **Wanted** (missing, and below cutoff) with a search for one item, the selected items
-or all of them, and a **Calendar** with an agenda, a month and what was downloaded. A search for
-many items asks first, as downloads may start.
+or all of them, and a **Calendar** with an agenda, a month, a week and what was downloaded. A search
+for many items asks first, as downloads may start. See [Wanted](Wanted) and [The calendar](Calendar).
+Shows you do not have yet are on the **Discover shows** shelves of a Sonarr page, see
+[Discover shows](Discover-shows). Sonarr's page also lists **Import existing series** for folders
+that are on the server but not in Sonarr, see [The Sonarr page](The-Sonarr-page).
 
 ## Choose a release yourself
 
