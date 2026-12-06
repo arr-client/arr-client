@@ -198,7 +198,14 @@ void main() {
     await app.sortBy(strings.librarySortYear);
     await app.filterBy(['family'], shows: 2);
     await app.tap(find.byTooltip(strings.libraryLayout));
-    await app.tap(find.text(strings.libraryLayoutList));
+    await app.tap(
+      find.ancestor(
+        of: find.text(strings.libraryLayoutList),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is CheckedPopupMenuItem,
+        ),
+      ),
+    );
     const filtered = ['Crimson Compass', 'Amber Anchor'];
     Future<void> expectHomeView() async {
       await app.waitForTitles(filtered);
