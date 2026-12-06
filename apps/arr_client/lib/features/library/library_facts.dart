@@ -26,6 +26,10 @@ extension LibrarySortLabel on LibrarySortField {
     LibrarySortField.rating => strings.librarySortRating,
     LibrarySortField.tags => strings.librarySortTags,
     LibrarySortField.year => strings.librarySortYear,
+    LibrarySortField.runtime => strings.librarySortRuntime,
+    LibrarySortField.inCinemas => strings.librarySortInCinemas,
+    LibrarySortField.digitalRelease => strings.librarySortDigitalRelease,
+    LibrarySortField.physicalRelease => strings.librarySortPhysicalRelease,
   };
 }
 
@@ -48,6 +52,10 @@ String? factText(
       LibrarySortField.path => strings.libraryFactNoPath,
       LibrarySortField.rating => strings.libraryFactNoRating,
       LibrarySortField.tags => strings.libraryFactNoTags,
+      LibrarySortField.runtime => strings.libraryFactNoRuntime,
+      LibrarySortField.inCinemas => strings.libraryFactNoInCinemas,
+      LibrarySortField.digitalRelease => strings.libraryFactNoDigitalRelease,
+      LibrarySortField.physicalRelease => strings.libraryFactNoPhysicalRelease,
       _ => null,
     };
   }
@@ -59,6 +67,18 @@ String? factText(
       spoken ? strings.libraryFactPreviousAiring(short(date)) : short(date),
     (LibrarySortField.added, DateFact(:final date)) =>
       spoken ? strings.libraryFactAdded(short(date)) : short(date),
+    (LibrarySortField.inCinemas, DateFact(:final date)) =>
+      spoken ? strings.libraryFactInCinemas(short(date)) : short(date),
+    (LibrarySortField.digitalRelease, DateFact(:final date)) =>
+      spoken ? strings.libraryFactDigitalRelease(short(date)) : short(date),
+    (LibrarySortField.physicalRelease, DateFact(:final date)) =>
+      spoken ? strings.libraryFactPhysicalRelease(short(date)) : short(date),
+    (LibrarySortField.runtime, CountFact(:final count)) =>
+      spoken
+          ? strings.libraryFactRuntime(
+              formatDuration(context, Duration(minutes: count)),
+            )
+          : formatDuration(context, Duration(minutes: count)),
     (_, TextFact(:final text)) => text,
     (LibrarySortField.seasons, CountFact(:final count)) =>
       strings.libraryFactSeasons(count),
@@ -89,6 +109,11 @@ String? factText(
     (_, StatusFact(:final monitored, :final continuing)) => [
       monitored ? strings.libraryFactMonitored : strings.libraryFactUnmonitored,
       if (continuing) strings.libraryFactContinuing,
+    ].join(', '),
+    (_, MovieStatusFact(:final monitored, :final status)) => [
+      monitored ? strings.libraryFactMonitored : strings.libraryFactUnmonitored,
+      if (status != MovieStatus.unknown)
+        strings.libraryMovieStatus(status.name),
     ].join(', '),
     _ => null,
   };

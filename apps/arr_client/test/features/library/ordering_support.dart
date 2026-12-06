@@ -23,6 +23,31 @@ const sonarrFields = [
   'year',
 ];
 
+const radarrFields = [
+  'title',
+  'monitoredStatus',
+  'added',
+  'year',
+  'size',
+  'rating',
+  'runtime',
+  'inCinemas',
+  'digitalRelease',
+  'physicalRelease',
+  'qualityProfile',
+  'tags',
+  'path',
+];
+
+const radarrFacets = [
+  facetGenre,
+  facetStudio,
+  facetCertification,
+  facetLanguage,
+  facetMovieStatus,
+  facetCollection,
+];
+
 class ScriptedOrdering extends FakeLibrary implements LibraryOrdering {
   ScriptedOrdering({
     super.items,
@@ -30,7 +55,19 @@ class ScriptedOrdering extends FakeLibrary implements LibraryOrdering {
     this.facts = const {},
     this.quick = const {},
     this.facets = const {},
+    this.sorts = sonarrFields,
+    this.facetNames = const [
+      facetNetwork,
+      facetGenre,
+      facetSeriesType,
+      facetLanguage,
+      facetStatus,
+    ],
   });
+
+  final List<String> sorts;
+
+  final List<String> facetNames;
 
   final Map<String, Map<String, LibraryFact>> facts;
 
@@ -41,7 +78,7 @@ class ScriptedOrdering extends FakeLibrary implements LibraryOrdering {
   final seenNames = <LibraryNames>[];
 
   @override
-  List<String> get sortFields => sonarrFields;
+  List<String> get sortFields => sorts;
 
   @override
   List<String> get quickFilters => quick.keys.toList();
@@ -59,13 +96,7 @@ class ScriptedOrdering extends FakeLibrary implements LibraryOrdering {
   }
 
   @override
-  List<String> get facetFields => const [
-    facetNetwork,
-    facetGenre,
-    facetSeriesType,
-    facetLanguage,
-    facetStatus,
-  ];
+  List<String> get facetFields => facetNames;
 
   @override
   Set<String> facet(String field, LibraryItem item) =>

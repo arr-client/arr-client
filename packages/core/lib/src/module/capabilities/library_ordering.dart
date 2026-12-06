@@ -1,4 +1,5 @@
 import '../../models/library_item.dart';
+import '../../models/movie_status.dart';
 import 'library_provider.dart';
 
 sealed class LibraryFact {
@@ -77,6 +78,17 @@ final class StatusFact extends LibraryFact {
   Comparable<Object> get key => (monitored ? 2 : 0) + (continuing ? 1 : 0);
 }
 
+final class MovieStatusFact extends LibraryFact {
+  const MovieStatusFact({required this.monitored, required this.status});
+
+  final bool monitored;
+
+  final MovieStatus status;
+
+  @override
+  Comparable<Object> get key => (monitored ? 10 : 0) + status.index;
+}
+
 final class LibraryNames {
   const LibraryNames({this.profiles = const {}, this.tags = const {}});
 
@@ -90,6 +102,10 @@ const facetGenre = 'genre';
 const facetSeriesType = 'seriesType';
 const facetLanguage = 'language';
 const facetStatus = 'status';
+const facetMovieStatus = 'movieStatus';
+const facetStudio = 'studio';
+const facetCertification = 'certification';
+const facetCollection = 'collection';
 
 abstract interface class LibraryOrdering implements LibraryProvider {
   List<String> get sortFields;

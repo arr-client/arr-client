@@ -25,7 +25,10 @@ enum FastScrollGroup {
     LibrarySortField.year => year,
     LibrarySortField.added ||
     LibrarySortField.nextAiring ||
-    LibrarySortField.previousAiring => month,
+    LibrarySortField.previousAiring ||
+    LibrarySortField.digitalRelease ||
+    LibrarySortField.inCinemas ||
+    LibrarySortField.physicalRelease => month,
     LibrarySortField.size => size,
     _ => group,
   };
@@ -34,6 +37,8 @@ enum FastScrollGroup {
 const _gigabyte = 1024 * 1024 * 1024;
 
 const _episodeBand = 50;
+
+const _runtimeBand = 30;
 
 final _letters = RegExp(r'^\p{L}+$', unicode: true);
 
@@ -101,6 +106,12 @@ FastScrollLabel Function(LibraryEntry entry) fastScrollLabeler(
             count ~/ _episodeBand * _episodeBand + _episodeBand - 1,
           ),
         ),
+      CountFact(:final count) when field == LibrarySortField.runtime => same(
+        strings.libraryFastScrollRange(
+          count ~/ _runtimeBand * _runtimeBand,
+          count ~/ _runtimeBand * _runtimeBand + _runtimeBand - 1,
+        ),
+      ),
       CountFact(:final count) => same('$count'),
       BytesFact(:final bytes) => size(bytes),
       RatingFact(:final value) => (
@@ -110,7 +121,8 @@ FastScrollLabel Function(LibraryEntry entry) fastScrollLabeler(
       ProgressFact(:final percent) => same(
         '${percent >= 100 ? 100 : percent ~/ 10 * 10}%',
       ),
-      StatusFact() => same(factText(context, field, fact) ?? ''),
+      StatusFact() ||
+      MovieStatusFact() => same(factText(context, field, fact) ?? ''),
     };
   };
 }
