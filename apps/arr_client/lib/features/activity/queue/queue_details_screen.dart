@@ -140,7 +140,10 @@ class _Entry extends ConsumerWidget {
       ),
       null => null,
     };
-    final (icon, color) = queueSeverityIcon(theme.colorScheme, item.severity);
+    final (icon, color) = queueSeverityIcon(
+      theme.colorScheme,
+      queueShownSeverity(item),
+    );
     final severity = queueSeverityLabel(strings, item.severity);
     final waiting = isWaitingRelease(item);
     final percent = queuePercent(context, item.progress);

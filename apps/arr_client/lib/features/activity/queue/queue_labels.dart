@@ -67,6 +67,12 @@ String? queueSeverityLabel(AppLocalizations strings, QueueSeverity severity) =>
       QueueSeverity.unknown => strings.queueSeverityUnknown,
     };
 
+QueueSeverity queueShownSeverity(QueueItem item) =>
+    item.severity == QueueSeverity.ok &&
+        QueueEffect.of(item) == QueueEffect.needsAttention
+    ? QueueSeverity.warning
+    : item.severity;
+
 (IconData, Color) queueSeverityIcon(
   ColorScheme scheme,
   QueueSeverity severity,

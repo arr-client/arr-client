@@ -98,6 +98,32 @@ void main() {
     await app.stop(tester);
   });
 
+  testWidgets('a stalled download reads as a warning, a healthy one does not', (
+    tester,
+  ) async {
+    await start(tester);
+    films.items = [
+      entry(1, 'Healthy'),
+      entry(
+        2,
+        'Stalled',
+        status: QueueStatus.warning,
+        messages: ['The download is stalled with no connections'],
+      ),
+    ];
+
+    await open(tester);
+
+    expect(find.text('Download client warning'), findsOneWidget);
+    expect(find.byIcon(Icons.warning_amber_outlined), findsOneWidget);
+    expect(find.text('Downloading'), findsOneWidget);
+    expect(
+      find.text('The download is stalled with no connections'),
+      findsOneWidget,
+    );
+    await app.stop(tester);
+  });
+
   testWidgets('names an anime episode by its absolute number and a daily one '
       'by its day, in the row of its entry', (tester) async {
     await start(tester, others: ['Shows']);

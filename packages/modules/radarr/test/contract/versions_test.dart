@@ -210,7 +210,7 @@ void main() {
           for (final item in items.cast<Movie>()) item.ref.remoteId: item,
         };
         expect(byId[1]!.state, ItemState.downloaded);
-        expect(byId[6]!.state, ItemState.downloading);
+        expect(byId[6]!.state, ItemState.needsAttention);
         expect(byId[7]!.state, ItemState.missing);
         expect(byId[9]!.state, ItemState.unreleased);
         expect(byId[8]!.monitored, isFalse);

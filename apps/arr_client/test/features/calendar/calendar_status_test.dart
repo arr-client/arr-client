@@ -510,6 +510,42 @@ void main() {
       await calendar.stop(tester);
     });
 
+    testWidgets('a collapsed cell with no series id opens nothing', (
+      tester,
+    ) async {
+      final calendar = await CalendarHarness.start(
+        tester,
+        now: noon,
+        size: const Size(1200, 800),
+      );
+      calendar.server('Shows')
+        ..kind = MediaKind.series
+        ..hasDetails = true;
+      for (var i = 0; i < 2; i++) {
+        _episode(
+          calendar,
+          'Twice',
+          'S01E0$i',
+          DateTime(2026, 11, 24, 20 + i),
+          _slot(),
+          id: i + 1,
+        );
+      }
+      await calendar.pump(tester, tab: CalendarTab.week);
+      await _open(tester, 'Calendar options');
+      await tester.tap(find.text('Collapse episodes of one show'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.textContaining('2 episodes'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('details of'), findsNothing);
+      expect(find.textContaining('2 episodes'), findsOneWidget);
+      await calendar.stop(tester);
+    });
+
     testWidgets('a show that is not daily keeps a cell for each day', (
       tester,
     ) async {

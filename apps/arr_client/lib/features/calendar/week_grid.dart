@@ -464,8 +464,11 @@ class GuideCell extends ConsumerWidget {
         : guideCellTitle(strings, event);
     final markerWords = [for (final m in markers) m.label(strings)];
     final seriesId = event.slot?.seriesId;
-    void open() => collapsed && seriesId != null
-        ? openItem(
+    final VoidCallback? open = !collapsed
+        ? () => openItem(context, ref, event.itemRef, event.title)
+        : seriesId == null
+        ? null
+        : () => openItem(
             context,
             ref,
             ItemRef(
@@ -474,10 +477,9 @@ class GuideCell extends ConsumerWidget {
               remoteId: seriesId,
             ),
             event.groupTitle ?? event.title,
-          )
-        : openItem(context, ref, event.itemRef, event.title);
+          );
     return Semantics(
-      button: true,
+      button: open != null,
       label: [
         '$title, $detail',
         if (markerWords.isNotEmpty)

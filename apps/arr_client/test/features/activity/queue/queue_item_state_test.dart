@@ -6,12 +6,14 @@ QueueItem _entry(
   TrackedState tracked, {
   QueueSeverity severity = QueueSeverity.ok,
   QueueStatus status = QueueStatus.downloading,
+  List<String> messages = const [],
 }) => QueueItem(
   id: 1,
   title: 'Release',
   status: status,
   trackedState: tracked,
   severity: severity,
+  messages: messages,
   progress: 0.5,
   sizeLeft: 0,
   protocol: DownloadProtocol.torrent,
@@ -47,6 +49,22 @@ void main() {
     expect(
       queueItemState(
         _entry(TrackedState.downloading, severity: QueueSeverity.warning),
+      ),
+      ItemState.downloading,
+    );
+  });
+
+  test('a stalled download with a client message needs attention', () {
+    final stalled = _entry(
+      TrackedState.downloading,
+      status: QueueStatus.warning,
+      messages: ['Stalled'],
+    );
+
+    expect(queueItemState(stalled), ItemState.needsAttention);
+    expect(
+      queueItemState(
+        _entry(TrackedState.downloading, status: QueueStatus.warning),
       ),
       ItemState.downloading,
     );

@@ -215,6 +215,8 @@ void main() {
         (record) => record['episodeId'] == 14,
       );
       queued['sizeleft'] = (queued['size']! as int) ~/ 4;
+      queued['status'] = 'downloading';
+      queued.remove('errorMessage');
 
       final episodes = await children(harness);
 

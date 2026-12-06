@@ -1,5 +1,6 @@
 import 'queue_item.dart';
 import 'queue_severity.dart';
+import 'queue_status.dart';
 import 'tracked_state.dart';
 
 enum QueueEffect {
@@ -13,6 +14,7 @@ enum QueueEffect {
     TrackedState.importBlocked ||
     TrackedState.failedPending ||
     TrackedState.failed => needsAttention,
+    TrackedState.downloading when _stalled(item) => needsAttention,
     TrackedState.importPending when _warned(item.severity) => needsAttention,
     TrackedState.importPending ||
     TrackedState.imported ||
@@ -21,6 +23,9 @@ enum QueueEffect {
     TrackedState.importing ||
     TrackedState.unknown => downloading,
   };
+
+  static bool _stalled(QueueItem item) =>
+      item.status == QueueStatus.warning && item.messages.isNotEmpty;
 
   static bool _warned(QueueSeverity severity) =>
       severity == QueueSeverity.warning || severity == QueueSeverity.error;
