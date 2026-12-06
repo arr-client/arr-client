@@ -42,6 +42,11 @@ Map<String, Object?> filtersToJson(LibraryFilters filters) {
     'qualityProfiles': ids(filters.qualityProfiles),
     'tags': ids(filters.tags),
     'quick': ?filters.quick,
+    if (filters.facets.isNotEmpty)
+      'facets': {
+        for (final entry in filters.facets.entries)
+          entry.key: entry.value.toList()..sort(),
+      },
   };
 }
 
@@ -68,6 +73,18 @@ LibraryFilters filtersFromJson(Map<String, Object?> json) {
     quick: switch (json['quick']) {
       final String quick when quick.isNotEmpty => quick,
       _ => null,
+    },
+    facets: switch (json['facets']) {
+      final Map<String, Object?> facets => {
+        for (final MapEntry(:key, :value) in facets.entries)
+          if ({
+                for (final item in _list(value))
+                  if (item case final String text when text.isNotEmpty) text,
+              }
+              case final values when values.isNotEmpty)
+            key: values,
+      },
+      _ => const {},
     },
   );
 }

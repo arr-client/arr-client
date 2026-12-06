@@ -38,6 +38,12 @@ final class SonarrLibraryAdapter implements LibraryOrdering {
   bool matches(String filter, LibraryItem item) => sonarrMatches(filter, item);
 
   @override
+  List<String> get facetFields => sonarrFacetFields;
+
+  @override
+  Set<String> facet(String field, LibraryItem item) => sonarrFacet(field, item);
+
+  @override
   List<MonitorOption> get monitorOptions => sonarrMonitorOptions;
 
   @override

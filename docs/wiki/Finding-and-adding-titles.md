@@ -22,8 +22,14 @@ the profile. A series with no value for the key (no next airing, no network) com
 directions and is never hidden. Each poster and row shows the one fact of the order in use, for
 example "Next airing 12/20/2026". A row of chips above the list narrows it the way Sonarr's quick
 filters do: All, Monitored, Unmonitored, Continuing, Ended and Missing (series with episodes that
-have no file). One chip is on at a time; the filter sheet stays for state, profile and tags. Movies,
-music and books keep the four sorts above.
+have no file). One chip is on at a time. The **Filters** sheet also narrows a Sonarr library by
+network, genre, series type (standard, daily, anime), original language and series status
+(continuing, ended, upcoming, deleted), besides state, monitoring, quality profile and tags. Each
+choice shows how many series it would leave. Choices of one kind add up (any of them), and the
+kinds apply together. Each filter in use is a chip under the quick chips; its cross removes just that
+one. A value no series has now is not offered, and a saved one that vanished says "unavailable" and
+hides nothing. The filters are kept for the profile. When nothing matches, **Clear filters** brings
+the library back. Movies, music and books keep the four sorts above.
 
 The Series tab has a **Layout** button with three views: **Grid** (posters, the default), **List**
 and **Overview**. Overview shows each series as a card: the poster beside the title, its state (a
@@ -35,6 +41,14 @@ over episodes, with the numbers beside it). Each view keeps its own choices, for
 **Use the defaults** puts them back. A fact a series has no value for (no network, no tags) is left
 out of its card. The search button asks first, as a search of a selection does, and then follows the
 search to its end. Movies, music and books keep the grid and the list.
+
+A long library (30 titles or more, with at least two groups) has a handle at the end edge of the
+grid, list and overview. Drag it and a bubble shows where you are, following the sort: the first
+letter of the title, the year, the month (added, next or previous airing), a size band (under 1 GB,
+1 to 10 GB, 10 to 50 GB, 50 to 100 GB, over 100 GB) or the value of the key. Let go and the library
+stops at the first title of that group. A tap on the handle opens the list of groups to pick from, and
+with TalkBack the handle reads "Jump to letter" with the current group and moves to the next or
+previous group with the increase and decrease actions. It works the same for movies, music and books.
 
 To change several titles of one service together, start a selection and use **Edit** (monitoring,
 quality profile, tags, and for series also monitor new seasons, series type and season folders) or
