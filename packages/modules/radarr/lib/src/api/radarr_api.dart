@@ -74,10 +74,82 @@ final class RadarrApi {
 
   ServiceResult<List<QueueItem>> queue() => shared.queue();
 
+  ServiceResult<ResultPage<HistoryEvent>> historyPage({
+    required int page,
+    HistoryFilter filter = const HistoryFilter(),
+  }) => shared.history(
+    page: page,
+    filter: {
+      'includeMovie': const ['true'],
+      ..._historyQuery(filter),
+    },
+  );
+
+  ServiceResult<ResultPage<BlocklistEntry>> blocklistFiltered(
+    BlocklistFilter filter, {
+    required int page,
+  }) async {
+    final result = await shared.blocklist(
+      page: page,
+      filter: {
+        if (filter.protocols.length == 1 &&
+            filter.protocols.single != DownloadProtocol.unknown)
+          'protocols': [filter.protocols.single.name],
+      },
+    );
+    return switch (result) {
+      Ok(:final value) => Ok(
+        ResultPage(
+          items: [
+            for (final entry in value.items)
+              if (filter.matches(entry)) entry,
+          ],
+          page: value.page,
+          hasMore: value.hasMore,
+        ),
+      ),
+      Err() => result,
+    };
+  }
+
+  ServiceResult<HistoryChoices> historyChoices() async =>
+      switch (await shared.importChoices()) {
+        Err(:final error) => Err(error),
+        Ok(value: final choices) => Ok(
+          HistoryChoices(
+            qualities: [
+              for (final quality in choices.qualities)
+                (id: quality.id, name: quality.name),
+            ],
+            languages: [
+              for (final language in choices.languages)
+                (id: language.id, name: language.name),
+            ],
+          ),
+        ),
+      };
+
   ServiceResult<List<HistoryEvent>> movieHistory(int movieId) =>
       shared.itemHistory('history/movie', query: _ofMovie(movieId));
 
   ServiceResult<List<ServerOption>> options() => shared.options();
+
+  static const _eventTypeIds = {
+    HistoryEventType.grabbed: 1,
+    HistoryEventType.imported: 3,
+    HistoryEventType.failed: 4,
+    HistoryEventType.deleted: 6,
+    HistoryEventType.renamed: 8,
+    HistoryEventType.ignored: 9,
+  };
+
+  static Map<String, List<String>> _historyQuery(HistoryFilter filter) => {
+    if (_eventTypeIds[filter.eventType] case final id?) 'eventType': ['$id'],
+    if (filter.qualities.isNotEmpty)
+      'quality': [for (final id in filter.qualities) '$id'],
+    if (filter.languages.isNotEmpty)
+      'languages': [for (final id in filter.languages) '$id'],
+  };
 
   static Map<String, List<String>> _ofMovie(int id) => {
     'movieId': ['$id'],

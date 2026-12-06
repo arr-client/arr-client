@@ -15,8 +15,9 @@ BlocklistEntry blocklistEntry(JsonObject record, ServarrRefs refs) =>
       reason: optionalString(record, 'message'),
       protocol: recordProtocol(record['protocol']),
       indexer: optionalString(record, 'indexer'),
-      seriesTitle: switch (record['series']) {
-        final JsonObject series => optionalString(series, 'title'),
+      seriesTitle: switch ((record['series'], record['movie'])) {
+        (final JsonObject series, _) => optionalString(series, 'title'),
+        (_, final JsonObject movie) => optionalString(movie, 'title'),
         _ => null,
       },
     );

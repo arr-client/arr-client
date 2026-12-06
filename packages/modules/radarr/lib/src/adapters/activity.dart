@@ -3,7 +3,7 @@ import 'package:servarr/servarr.dart';
 
 import '../api/radarr_api.dart';
 
-final class RadarrHistoryAdapter implements HistoryProvider {
+final class RadarrHistoryAdapter implements HistoryControls {
   RadarrHistoryAdapter(this._api);
 
   final RadarrApi _api;
@@ -14,7 +14,7 @@ final class RadarrHistoryAdapter implements HistoryProvider {
     int page = 1,
     bool withEpisodes = false,
   }) async {
-    if (target == null) return _api.shared.history(page: page);
+    if (target == null) return _api.historyPage(page: page);
     if (page != 1) {
       return Ok(ResultPage(items: const [], page: page, hasMore: false));
     }
@@ -25,6 +25,26 @@ final class RadarrHistoryAdapter implements HistoryProvider {
       Err(:final error) => Err(error),
     };
   }
+
+  @override
+  ServiceResult<ResultPage<HistoryEvent>> historyFiltered(
+    HistoryFilter filter, {
+    int page = 1,
+    bool withEpisodes = false,
+  }) async => filter.series.isNotEmpty
+      ? Ok(ResultPage(items: const [], page: page, hasMore: false))
+      : _api.historyPage(page: page, filter: filter);
+
+  @override
+  ServiceResult<ResultPage<BlocklistEntry>> blocklistFiltered(
+    BlocklistFilter filter, {
+    int page = 1,
+  }) async => filter.series.isNotEmpty
+      ? Ok(ResultPage(items: const [], page: page, hasMore: false))
+      : _api.blocklistFiltered(filter, page: page);
+
+  @override
+  ServiceResult<HistoryChoices> choices() => _api.historyChoices();
 
   @override
   ServiceResult<void> markFailed(int eventId) =>
