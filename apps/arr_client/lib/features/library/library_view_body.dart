@@ -269,7 +269,16 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     ];
     final stale =
         source != null && (source.fetchedAt != null || source.failure != null);
+    final involved = [
+      for (final shown in state.shown)
+        if (selected.any((ref) => ref.instanceId == shown.id)) shown,
+    ];
     final actionable = source != null && !stale && !_sending;
+    final editable =
+        actionable &&
+        involved.every(
+          (shown) => shown.fetchedAt == null && shown.failure == null,
+        );
     return SelectionBar(
       count: items.length,
       instanceName: state.shown.length > 1 ? source?.name : null,
@@ -295,12 +304,12 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
               ),
             )
           : null,
-      onEdit: actionable
+      onEdit: editable
           ? () => unawaited(
               editSelection(
                 context,
                 ref,
-                source,
+                involved,
                 items,
                 onSending: () {
                   if (mounted) setState(() => _sending = true);
@@ -309,7 +318,8 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                   if (!mounted) return;
                   setState(() {
                     _sending = false;
-                    if (accepted) _selected = null;
+                    final left = {...?_selected}..removeAll(accepted);
+                    _selected = left.isEmpty ? null : left;
                   });
                 },
               ),
