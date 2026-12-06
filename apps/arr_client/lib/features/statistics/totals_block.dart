@@ -32,6 +32,7 @@ class TotalsBlock extends StatelessWidget {
         tone: ItemState.downloading,
         icon: Icons.tv,
         open: everything,
+        hint: strings.statsOpenSeriesLibrary,
         label: strings.statsTileSeries,
         value: stats.seriesCount,
         detail: strings.statsTileSeriesDetail(
@@ -43,6 +44,7 @@ class TotalsBlock extends StatelessWidget {
         tone: ItemState.unreleased,
         icon: Icons.layers_outlined,
         open: everything,
+        hint: strings.statsOpenSeriesLibrary,
         label: strings.statsTileSeasons,
         value: stats.seasonCount,
         detail: strings.statsTileSeasonsDetail(stats.completeSeasons),
@@ -51,6 +53,7 @@ class TotalsBlock extends StatelessWidget {
         tone: ItemState.partial,
         icon: Icons.format_list_numbered,
         open: everything,
+        hint: strings.statsOpenSeriesLibrary,
         label: strings.statsTileEpisodes,
         value: stats.totalEpisodes,
         detail: strings.statsTileEpisodesDetail(stats.monitoredEpisodes),
@@ -59,6 +62,7 @@ class TotalsBlock extends StatelessWidget {
         tone: ItemState.downloaded,
         icon: ItemState.downloaded.stateIcon,
         open: everything,
+        hint: strings.statsOpenSeriesLibrary,
         label: strings.statsTileFiles,
         value: stats.episodeFiles,
         detail: strings.statsTileFilesDetail(
@@ -79,6 +83,7 @@ class TotalsBlock extends StatelessWidget {
         tone: ItemState.needsAttention,
         icon: Icons.storage_outlined,
         open: everything,
+        hint: strings.statsOpenSeriesLibrary,
         label: strings.statsTileSize,
         text: formatBytes(context, stats.sizeOnDisk),
         detail: strings.statsTileSizeDetail(
@@ -124,10 +129,12 @@ class StatTile extends StatelessWidget {
     this.value,
     this.text,
     this.open,
+    this.hint,
     super.key,
   });
 
   final VoidCallback? open;
+  final String? hint;
 
   final ItemState tone;
   final IconData icon;
@@ -146,7 +153,7 @@ class StatTile extends StatelessWidget {
       container: true,
       button: open != null,
       label: strings.statsTileSentence(label, shown, detail),
-      hint: open == null ? null : strings.statsTileOpen(label),
+      hint: open == null ? null : hint ?? strings.statsTileOpen(label),
       onTap: open,
       excludeSemantics: true,
       child: Material(

@@ -31,6 +31,7 @@ class LibraryController extends Notifier<LibraryState> {
   String? _profileId;
   LibraryView? _view;
   LibraryView? _saved;
+  LibraryView? _live;
   LibraryRequest? _pending;
 
   var _sources = <String, _Instance>{};
@@ -46,6 +47,7 @@ class LibraryController extends Notifier<LibraryState> {
     _profileId = null;
     _view = null;
     _saved = null;
+    _live = null;
     _pending = null;
     _sources = {};
     _sortedFrom = const [];
@@ -95,7 +97,13 @@ class LibraryController extends Notifier<LibraryState> {
     _view = view;
     _publish();
     final saved = _saved;
-    if (saved == null) {
+    final live = _live;
+    if (saved == null ||
+        live == null ||
+        view.filters != live.filters ||
+        view.instanceScope != live.instanceScope) {
+      _saved = null;
+      _live = null;
       unawaited(_save(view));
       return;
     }
@@ -122,12 +130,14 @@ class LibraryController extends Notifier<LibraryState> {
     _pending = null;
     request.consumed = true;
     _saved ??= view;
-    _view = LibraryView(
+    final live = LibraryView(
       layout: view.layout,
       sort: view.sort,
       filters: request.filters,
       instanceScope: request.instanceId,
     );
+    _live = live;
+    _view = live;
     _publish();
   }
 
@@ -201,6 +211,7 @@ class LibraryController extends Notifier<LibraryState> {
       _profileId = null;
       _view = null;
       _saved = null;
+      _live = null;
       _sources = {};
       _publish();
       return;
@@ -209,6 +220,7 @@ class LibraryController extends Notifier<LibraryState> {
       _profileId = scope.profileId;
       _view = null;
       _saved = null;
+      _live = null;
       _sources = {};
       unawaited(_readView(scope.profileId));
     }

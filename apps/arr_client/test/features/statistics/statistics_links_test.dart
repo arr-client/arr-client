@@ -134,7 +134,7 @@ void main() {
     final series = find.bySemanticsLabel('Series: 2, 2 monitored, 1 complete');
     final node = tester.getSemantics(series);
     expect(node.getSemanticsData().flagsCollection.isButton, isTrue);
-    expect(node.hint, 'Open Series');
+    expect(node.hint, 'Open the series library');
     expect(tester.getSize(series).height, greaterThanOrEqualTo(48));
     await _tap(tester, series);
     expect(harness.location, '/library');

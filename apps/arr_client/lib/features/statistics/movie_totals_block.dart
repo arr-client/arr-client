@@ -26,6 +26,7 @@ class MovieTotalsBlock extends StatelessWidget {
           icon: Icons.movie_outlined,
           label: strings.statsTileMovies,
           open: everything,
+          hint: strings.statsOpenMovieLibrary,
           value: stats.movieCount,
           detail: strings.statsTileMoviesDetail(stats.monitoredMovies),
         ),
@@ -86,6 +87,7 @@ class MovieTotalsBlock extends StatelessWidget {
           icon: Icons.storage_outlined,
           label: strings.statsTileSize,
           open: everything,
+          hint: strings.statsOpenMovieLibrary,
           text: formatBytes(context, stats.sizeOnDisk),
           detail: strings.statsTileSizeDetailMovies(
             formatBytes(context, stats.averageFileSize),

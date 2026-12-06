@@ -75,11 +75,43 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class LibraryScreen extends ConsumerWidget {
+class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LibraryScreen> createState() => _LibraryScreenState();
+}
+
+class _LibraryScreenState extends ConsumerState<LibraryScreen> {
+  MediaKind? _requested;
+  String? _visit;
+  var _seen = 0;
+  var _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual(libraryRequestProvider, (_, request) {
+      if (request == null || request.consumed || request.serial <= _seen) {
+        return;
+      }
+      _seen = request.serial;
+      void take() {
+        _requested = request.kind;
+        _visit = '${request.serial}';
+      }
+
+      if (_ready) {
+        setState(take);
+      } else {
+        take();
+      }
+    }, fireImmediately: true);
+    _ready = true;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final tabs = Navigation.of(ref.watch(scopeProvider)).libraryTabs;
     final kinds = [
@@ -91,13 +123,12 @@ class LibraryScreen extends ConsumerWidget {
           LibraryTab.books => MediaKind.author,
         },
     ];
-    final request = ref.watch(libraryRequestProvider);
     final list = _Tabbed(
       title: strings.navLibrary,
-      initialIndex: request == null
+      initialIndex: _requested == null
           ? 0
-          : kinds.indexOf(request.kind).clamp(0, kinds.length),
-      visit: request?.serial.toString(),
+          : kinds.indexOf(_requested!).clamp(0, kinds.length),
+      visit: _visit,
       actions: [
         if (kinds.isNotEmpty)
           Builder(
