@@ -79,16 +79,67 @@ void main() {
     }
   });
 
-  test('a healthy or merely warned download is never flagged', () {
-    for (final status in QueueStatus.values) {
-      if (status == QueueStatus.warning) continue;
+  test('a download the client or Sonarr marks as failed or unreachable '
+      'needs attention', () {
+    for (final status in [
+      QueueStatus.failed,
+      QueueStatus.downloadClientUnavailable,
+    ]) {
+      for (final tracked in [TrackedState.downloading, TrackedState.unknown]) {
+        expect(
+          QueueEffect.of(_entry(tracked, status: status)),
+          QueueEffect.needsAttention,
+          reason: '$tracked $status',
+        );
+      }
+    }
+  });
+
+  test('a download Sonarr warns about, with its messages, will not import', () {
+    for (final severity in [QueueSeverity.warning, QueueSeverity.error]) {
       expect(
         QueueEffect.of(
-          _entry(TrackedState.downloading, status: status, messages: ['x']),
+          _entry(
+            TrackedState.downloading,
+            severity: severity,
+            messages: ['Unable to parse episodes from title'],
+          ),
         ),
-        QueueEffect.downloading,
-        reason: '$status',
+        QueueEffect.needsAttention,
+        reason: '$severity',
       );
+      expect(
+        QueueEffect.of(_entry(TrackedState.downloading, severity: severity)),
+        QueueEffect.downloading,
+        reason: 'no messages $severity',
+      );
+    }
+  });
+
+  test('a healthy download is never flagged, whatever it says', () {
+    for (final status in [
+      QueueStatus.queued,
+      QueueStatus.paused,
+      QueueStatus.downloading,
+      QueueStatus.delayed,
+      QueueStatus.completed,
+      QueueStatus.fallback,
+      QueueStatus.unknown,
+    ]) {
+      for (final severity in [QueueSeverity.ok, QueueSeverity.unknown]) {
+        expect(
+          QueueEffect.of(
+            _entry(
+              TrackedState.downloading,
+              status: status,
+              severity: severity,
+              messages: ['x'],
+            ),
+          ),
+          QueueEffect.downloading,
+          reason: '$status $severity',
+        );
+      }
     }
     expect(
       QueueEffect.of(

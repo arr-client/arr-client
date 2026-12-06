@@ -30,9 +30,6 @@ class QueueEntrySummary extends StatelessWidget {
     );
     final color = queueItemState(item).tone(context).accent;
     final shown = queueShownSeverity(item);
-    final severity = item.severity == shown
-        ? queueSeverityLabel(strings, shown)
-        : null;
     final waiting = isWaitingRelease(item);
     final percent = queuePercent(context, item.progress);
     final amounts = [
@@ -63,11 +60,7 @@ class QueueEntrySummary extends StatelessWidget {
           children: [
             Icon(icon, size: 16, color: color),
             const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                [?severity, queueStateLabel(strings, item)].join(' · '),
-              ),
-            ),
+            Expanded(child: Text(queueHeadline(strings, item))),
           ],
         ),
         if (shown != QueueSeverity.ok)

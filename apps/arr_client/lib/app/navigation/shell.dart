@@ -72,9 +72,10 @@ class AppShell extends ConsumerWidget {
                     state: alerts.errors > 0
                         ? ItemState.missing
                         : ItemState.needsAttention,
-                    label:
-                        '${strings.navActivityAlerts(alerts.count)}, '
-                        '${strings.navActivityAlertErrors(alerts.errors)}',
+                    label: strings.navActivityAlerts(
+                      alerts.count,
+                      alerts.errors,
+                    ),
                   )
                 : null,
           ),

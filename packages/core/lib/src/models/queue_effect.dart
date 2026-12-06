@@ -14,7 +14,8 @@ enum QueueEffect {
     TrackedState.importBlocked ||
     TrackedState.failedPending ||
     TrackedState.failed => needsAttention,
-    TrackedState.downloading when _stalled(item) => needsAttention,
+    TrackedState.downloading ||
+    TrackedState.unknown when _stuck(item) => needsAttention,
     TrackedState.importPending when _warned(item.severity) => needsAttention,
     TrackedState.importPending ||
     TrackedState.imported ||
@@ -24,8 +25,13 @@ enum QueueEffect {
     TrackedState.unknown => downloading,
   };
 
-  static bool _stalled(QueueItem item) =>
-      item.status == QueueStatus.warning && item.messages.isNotEmpty;
+  static bool _stuck(QueueItem item) =>
+      switch (item.status) {
+        QueueStatus.failed || QueueStatus.downloadClientUnavailable => true,
+        QueueStatus.warning => item.messages.isNotEmpty,
+        _ => false,
+      } ||
+      (_warned(item.severity) && item.messages.isNotEmpty);
 
   static bool _warned(QueueSeverity severity) =>
       severity == QueueSeverity.warning || severity == QueueSeverity.error;

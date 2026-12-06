@@ -675,6 +675,68 @@ void main() {
       await app.stop(tester);
     });
 
+    testWidgets('reads the count and the errors in one message', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await start(tester);
+      shows.items = [entry(1, 'Fine')];
+      await open(tester);
+
+      Future<void> expectLabel(int attention, int errors, String label) async {
+        shows.items = [
+          for (var i = 0; i < attention; i++)
+            entry(
+              i + 1,
+              'Entry $i',
+              severity: i < errors
+                  ? QueueSeverity.error
+                  : QueueSeverity.warning,
+              trackedState: TrackedState.importBlocked,
+            ),
+        ];
+        await tester.pump(const Duration(seconds: 4));
+        await step(tester);
+        expect(
+          find.bySemanticsLabel(RegExp(label)),
+          findsOneWidget,
+          reason: label,
+        );
+      }
+
+      await expectLabel(
+        1,
+        0,
+        '1 queue entry needs attention, none of them errors',
+      );
+      await expectLabel(
+        1,
+        1,
+        '1 queue entry needs attention, 1 of them is an error',
+      );
+      await expectLabel(
+        3,
+        0,
+        '3 queue entries need attention, none of them errors',
+      );
+      await expectLabel(
+        3,
+        1,
+        '3 queue entries need attention, 1 of them is an error',
+      );
+      await expectLabel(
+        3,
+        2,
+        '3 queue entries need attention, 2 of them are errors',
+      );
+      shows.items = [entry(1, 'Fine')];
+      await tester.pump(const Duration(seconds: 4));
+      await step(tester);
+      expect(badge(), findsNothing);
+      semantics.dispose();
+      await app.stop(tester);
+    });
+
     testWidgets('does not count a transfer that is only downloading', (
       tester,
     ) async {
