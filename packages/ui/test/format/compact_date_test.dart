@@ -55,7 +55,7 @@ void main() {
 
     expect(when(context, DateTime(2026, 12, 6), withTime: false), 'Today');
     expect(when(context, DateTime(2026, 12, 7), withTime: false), 'Tomorrow');
-    expect(when(context, DateTime(2026, 12, 8), withTime: false), 'Tue 8 Dec');
+    expect(when(context, DateTime(2026, 12, 8), withTime: false), 'Tue 8');
   });
 
   testWidgets('a day later this week is the weekday and the time', (
@@ -74,23 +74,77 @@ void main() {
     expect(when(context, DateTime(2026, 12, 8), withTime: false), 'Tue 8');
   });
 
-  testWidgets('the first weekday decides which days are this week', (
+  testWidgets('the six day window does not depend on the first weekday', (
     tester,
   ) async {
-    final monday = await _context(tester);
-    expect(when(monday, DateTime(2026, 12, 8, 12)), 'Tue 8 Dec');
-    expect(when(monday, DateTime(2026, 12, 4, 12)), 'Fri 4');
+    for (final first in FirstWeekday.values) {
+      final context = await _context(
+        tester,
+        display: DisplayPreferences(
+          timeFormat: TimeFormat.twentyFourHour,
+          firstWeekday: first,
+        ),
+      );
 
-    final saturday = await _context(
-      tester,
-      display: const DisplayPreferences(
-        timeFormat: TimeFormat.twentyFourHour,
-        firstWeekday: FirstWeekday.saturday,
-      ),
+      expect(
+        when(context, DateTime(2026, 12, 8, 12)),
+        'Tue 12:00',
+        reason: '$first',
+      );
+      expect(
+        when(context, DateTime(2026, 12, 12, 12)),
+        'Sat 12:00',
+        reason: '$first',
+      );
+      expect(
+        when(context, DateTime(2026, 12, 13, 12)),
+        'Sun 13 Dec',
+        reason: '$first',
+      );
+      expect(
+        when(context, DateTime(2026, 12, 1, 12)),
+        'Tue 1',
+        reason: '$first',
+      );
+      expect(
+        when(context, DateTime(2026, 11, 29, 12)),
+        'Sun 29 Nov',
+        reason: '$first',
+      );
+    }
+  });
+
+  testWidgets('relative words win over the year at the turn of the year', (
+    tester,
+  ) async {
+    final context = await _context(tester);
+    final newYearsEve = DateTime(2026, 12, 31, 20);
+    final newYear = DateTime(2027, 1, 1, 9);
+
+    expect(
+      formatCompactWhen(context, DateTime(2027, 1, 1, 12), now: newYearsEve),
+      'Tomorrow 12:00',
     );
-    expect(when(saturday, DateTime(2026, 12, 8, 12)), 'Tue 12:00');
-    expect(when(saturday, DateTime(2026, 12, 12, 12)), 'Sat 12 Dec');
-    expect(when(saturday, DateTime(2026, 12, 4, 12)), 'Fri 4 Dec');
+    expect(
+      formatCompactWhen(context, DateTime(2027, 1, 3, 12), now: newYearsEve),
+      'Sun 12:00',
+    );
+    expect(
+      formatCompactWhen(context, DateTime(2026, 12, 31, 21), now: newYear),
+      'Yesterday',
+    );
+    expect(
+      formatCompactWhen(context, DateTime(2026, 12, 29, 21), now: newYear),
+      'Tue 29',
+    );
+    expect(
+      formatCompactWhen(context, DateTime(2026, 12, 20, 21), now: newYear),
+      '20 Dec 2026',
+    );
+    expect(
+      formatCompactWhen(context, DateTime(2027, 1, 20, 21), now: newYear),
+      'Wed 20 Jan',
+    );
   });
 
   testWidgets('a past day this week is the weekday and the day number', (

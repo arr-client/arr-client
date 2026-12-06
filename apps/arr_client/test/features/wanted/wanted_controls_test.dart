@@ -285,6 +285,29 @@ void main() {
       await wanted.stop(tester);
     });
 
+    testWidgets('of the missing list has no footer word and says it aloud', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final wanted = await _start(tester);
+      wanted.server('Shows').missing = [
+        [wanted.episode('Shows', 1)],
+      ];
+      await wanted.pump(tester);
+
+      final row = find.ancestor(
+        of: find.text('S01E01 · Pilot'),
+        matching: find.byType(ListTile),
+      );
+      expect(
+        find.descendant(of: row, matching: find.text('Missing')),
+        findsNothing,
+      );
+      expect(tester.getSemantics(row).label, contains('Missing'));
+      semantics.dispose();
+      await wanted.stop(tester);
+    });
+
     testWidgets('of the cutoff list has its quality and its cutoff', (
       tester,
     ) async {

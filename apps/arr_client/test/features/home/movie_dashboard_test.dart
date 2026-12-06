@@ -116,7 +116,7 @@ void main() {
     expect(find.text('Alien'), findsOneWidget);
     expect(find.text('Old One'), findsNothing);
     expect(find.textContaining('In cinemas, Tomorrow'), findsWidgets);
-    expect(find.textContaining('Digital release, Mon 30 Nov'), findsWidgets);
+    expect(find.textContaining('Digital release, Mon 30'), findsWidgets);
     expect(find.textContaining('Physical release, Sat 5 Dec'), findsWidgets);
     expect(
       tester.getTopLeft(find.text('Dune')).dx,

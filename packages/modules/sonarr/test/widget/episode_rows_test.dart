@@ -110,6 +110,20 @@ void main() {
       }
     });
 
+    testWidgets('has no footer word for a file and says it aloud', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await _open(tester, screens);
+
+      expect(find.text('Downloaded'), findsNothing);
+      expect(
+        find.bySemanticsLabel(RegExp(r'Downloaded as HDTV-720p')),
+        findsWidgets,
+      );
+      semantics.dispose();
+    });
+
     testWidgets('says the percent of a download in the queue', (tester) async {
       final queued = server.queue.singleWhere(
         (record) => record['episodeId'] == 18,

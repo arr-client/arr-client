@@ -9,7 +9,7 @@ Open a Radarr service from its tile on Home. Its page shows, from the top:
   here; they are in the Health list below.
 - **Upcoming releases**: a row of cards for the next releases in the coming 30 days, soonest first,
   starting today. A movie with three dates (in cinemas, digital, physical) has a card for each. Each
-  card has the poster with a round state icon on it, the kind and a short day of the release ("In cinemas, Tomorrow", "Digital release, Mon 30 Nov"), and the title; the state word is written only for Unreleased, Unmonitored and Needs attention, as the colour and icon of the others say it. A release that has not
+  card has the poster with a round state icon on it, the kind and a short day of the release ("In cinemas, Tomorrow", "Digital release, Mon 30"), and the title; the state word is written only for Unreleased, Unmonitored and Needs attention, as the colour and icon of the others say it. A release that has not
   come out yet is Unreleased even when Radarr already wants the movie; once its day has come a movie
   without a file is Missing. Tap a card for the movie. **Open calendar** leads to the calendar.
 - **Downloading now**: what is in the queue of this Radarr and is under way, with a bar and the

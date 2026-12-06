@@ -48,7 +48,7 @@ class StateBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final badge = Tooltip(
       message: word,
-      triggerMode: TooltipTriggerMode.manual,
+      triggerMode: TooltipTriggerMode.longPress,
       excludeFromSemantics: true,
       child: DecoratedBox(
         decoration: BoxDecoration(

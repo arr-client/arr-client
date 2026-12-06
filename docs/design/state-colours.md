@@ -20,8 +20,9 @@ badge says the state word to a screen reader (`Semantics` label, or the row's ow
 contains it) and as its tooltip. The word is written as a visible chip (`ItemStateLine`, `StatusChip`)
 only where colour and icon could be read two ways: Needs attention, Partly downloaded, Unmonitored,
 Unreleased (Not yet aired) and On air now (`ItemStateWord.needsWord`, `CalendarStatus.needsWord`). Downloaded
-green, Missing red and Downloading purple are written as no footer. A Sonarr season row also writes the
-word at 130% text and above, where the badge would cover the small picture. Rows and cards without a
+(green), Missing (red) and Downloading (purple) have no footer word. A Sonarr season row also writes the
+word Grabbed (it shares the purple of Downloading) and writes every word at 130% text and above, where the
+badge would cover the small picture. The badge also shows its word as a tooltip on long press or hover. Rows and cards without a
 picture, library rows and detail headers still write the word.
 
 Earlier rule: every surface showed the icon and the word. Changed on the owner's request that the green
@@ -54,8 +55,9 @@ and has no library meaning. It is the "Now" marker of the design direction.
 ## Where it is used
 
 - Compact date line: `formatCompactWhen` (packages/ui) writes "Today 12:00", "Tomorrow 12:00", "Yesterday",
-  "Tue 12:00" and "Fri 4" in the current week (the week starts as Settings says), "Tue 8 Dec" otherwise and
-  "8 Dec 2027" in another year; the time only for today and the next days, never for a past day. The
+  "Tue 12:00" for the 2nd to 6th day ahead, "Fri 4" for the 2nd to 6th day back, "Tue 8 Dec" beyond that and
+  "8 Dec 2027" in another year (relative words and the six day window win over the year); the time for days 0 to 6
+  ahead, never for a past day. The first weekday setting does not change it. The
   spoken form is the full date.
 - Library list rows and grid cards: tinted background, bar along the start
   edge, icon and word.

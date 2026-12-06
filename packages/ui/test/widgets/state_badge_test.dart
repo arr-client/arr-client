@@ -81,4 +81,57 @@ void main() {
     await expectAccessible(tester);
     semantics.dispose();
   });
+
+  testWidgets('shows the word on a long press', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        Center(
+          child: Builder(
+            builder: (context) =>
+                StateBadge.item(context, ItemState.downloaded),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Downloaded'), findsNothing);
+    await tester.longPress(find.byType(StateBadge));
+    await tester.pumpAndSettle();
+    expect(find.text('Downloaded'), findsOneWidget);
+  });
+
+  test('every state has its own icon shape', () {
+    final icons = {for (final state in ItemState.values) state.stateIcon};
+    expect(icons.length, ItemState.values.length);
+  });
+
+  testWidgets('the icon holds 3:1 on its badge in every theme', (tester) async {
+    double luminance(Color c) => c.computeLuminance();
+    double ratio(Color a, Color b) {
+      final hi = luminance(a) > luminance(b) ? a : b;
+      final lo = hi == a ? b : a;
+      return (luminance(hi) + 0.05) / (luminance(lo) + 0.05);
+    }
+
+    for (final (name, theme) in [
+      ('light', ArrTheme.light()),
+      ('dark', ArrTheme.dark()),
+      ('true black', ArrTheme.dark(trueBlack: true)),
+    ]) {
+      final colors = theme.extension<ItemStateColors>()!;
+      for (final state in ItemState.values) {
+        final tone = colors.of(state);
+        expect(
+          ratio(tone.accent, tone.container),
+          greaterThanOrEqualTo(3),
+          reason: '$state in $name',
+        );
+      }
+      expect(
+        ratio(colors.onAir.accent, colors.onAir.container),
+        greaterThanOrEqualTo(3),
+        reason: 'on air in $name',
+      );
+    }
+  });
 }
