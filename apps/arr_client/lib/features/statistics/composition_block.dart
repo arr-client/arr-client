@@ -5,11 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
-import '../home/dashboard/dashboard_logic.dart' show percentOf;
-import 'chart_card.dart';
+import 'chart_cards.dart';
 import 'chart_parts.dart';
 import 'statistics_logic.dart';
-import 'totals_block.dart';
 
 class CompositionBlock extends StatelessWidget {
   const CompositionBlock({
@@ -30,38 +28,10 @@ class CompositionBlock extends StatelessWidget {
     final total = stats.seriesCount;
 
     Part part(String label, int count, IconData icon, StateTone tone, int of) =>
-        Part(
-          label: label,
-          count: count,
-          icon: icon,
-          tone: tone,
-          share: percentText(context, of == 0 ? 0 : percentOf(count, of)),
-        );
+        statPart(context, label, count, icon, tone, of);
 
-    Widget composition(String title, List<Part> parts) {
-      final shown = [
-        for (final p in parts)
-          if (p.count > 0) p,
-      ];
-      return ChartCard(
-        title: title,
-        summary: strings.statsCompositionSummary(
-          title,
-          [for (final p in shown) strings.statsPart(p.label, p.count)]
-              .join(', '),
-        ),
-        chart: CompositionChart(parts: shown),
-        columns: [
-          strings.statsColName,
-          strings.statsColCount,
-          strings.statsColShare,
-        ],
-        rows: [
-          for (final p in shown)
-            [p.label, countText(context, p.count), p.share],
-        ],
-      );
-    }
+    Widget composition(String title, List<Part> parts) =>
+        partsCard(context, title, parts);
 
     final statuses = [
       (
@@ -185,68 +155,14 @@ class CompositionBlock extends StatelessWidget {
     List<StatGroup> groups,
     String Function(Object key) name,
   ) {
-    if (groups.isEmpty) return const SizedBox.shrink();
     final strings = AppLocalizations.of(context);
-    final colors = ItemStateColors.ofContext(context);
-    final cycle = [
-      colors.downloading,
-      colors.unreleased,
-      colors.partial,
-      colors.needsAttention,
-      colors.onAir,
-      colors.downloaded,
-    ];
-    final cut = groups.any((group) => group.key == otherGroup);
-    final biggest = groups.fold(
-      0,
-      (most, g) => g.count > most ? g.count : most,
-    );
-    final lines = [
-      for (final group in groups)
-        (
-          label: group.key == otherGroup ? strings.statsOther : name(group.key),
-          value: strings.statsGroupValue(
-            group.count,
-            formatBytes(context, group.size),
-          ),
-          group: group,
-        ),
-    ];
-    return ChartCard(
+    return rankedCard(
+      context,
       title: title,
-      summary: strings.statsCompositionSummary(
-        cut ? strings.statsTopAndOther(title, topGroupLimit) : title,
-        [
-          for (final line in lines)
-            strings.statsGroupSentence(line.label, line.value),
-        ].join('; '),
-      ),
-      chart: RankedChart(
-        rows: [
-          for (final (index, line) in lines.indexed)
-            RankedRow(
-              label: line.label,
-              value: line.value,
-              fraction: biggest == 0 ? 0 : line.group.count / biggest,
-              tone: lines[index].group.key == otherGroup
-                  ? colors.unmonitored
-                  : cycle[index % cycle.length],
-            ),
-        ],
-      ),
-      columns: [
-        cut ? strings.statsColNameTop(topGroupLimit) : strings.statsColName,
-        strings.statsColSeries,
-        strings.statsColSize,
-      ],
-      rows: [
-        for (final line in lines)
-          [
-            line.label,
-            countText(context, line.group.count),
-            formatBytes(context, line.group.size),
-          ],
-      ],
+      groups: groups,
+      name: name,
+      value: strings.statsGroupValue,
+      countHeading: strings.statsColSeries,
     );
   }
 }

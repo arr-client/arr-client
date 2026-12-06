@@ -165,23 +165,33 @@ List<StatGroup> _groups<K extends Object>(
   int? limit,
   Iterable<Series> library,
   Iterable<K> Function(Series series) keys,
-) {
+) => statGroups<K, Series>(
+  limit,
+  library,
+  keys,
+  files: (series) => series.episodeFileCount,
+  size: (series) => series.sizeOnDisk,
+);
+
+List<StatGroup> statGroups<K extends Object, T>(
+  int? limit,
+  Iterable<T> items,
+  Iterable<K> Function(T item) keys, {
+  required int Function(T item) files,
+  required int Function(T item) size,
+}) {
   final counts = <K, int>{};
-  final files = <K, int>{};
+  final fileCounts = <K, int>{};
   final sizes = <K, int>{};
-  for (final series in library) {
-    for (final key in keys(series)) {
+  for (final item in items) {
+    for (final key in keys(item)) {
       counts.update(key, (n) => n + 1, ifAbsent: () => 1);
-      files.update(
+      fileCounts.update(
         key,
-        (n) => n + series.episodeFileCount,
-        ifAbsent: () => series.episodeFileCount,
+        (n) => n + files(item),
+        ifAbsent: () => files(item),
       );
-      sizes.update(
-        key,
-        (n) => n + series.sizeOnDisk,
-        ifAbsent: () => series.sizeOnDisk,
-      );
+      sizes.update(key, (n) => n + size(item), ifAbsent: () => size(item));
     }
   }
   final groups = [
@@ -189,7 +199,7 @@ List<StatGroup> _groups<K extends Object>(
       StatGroup(
         key: key,
         count: counts[key]!,
-        files: files[key]!,
+        files: fileCounts[key]!,
         size: sizes[key]!,
       ),
   ];
@@ -204,16 +214,21 @@ List<StatGroup> _groups<K extends Object>(
   final shown = {for (final group in top) group.key};
   var count = 0;
   var otherFiles = 0;
-  var size = 0;
-  for (final series in library) {
-    if (keys(series).every(shown.contains)) continue;
+  var otherSize = 0;
+  for (final item in items) {
+    if (keys(item).every(shown.contains)) continue;
     count++;
-    otherFiles += series.episodeFileCount;
-    size += series.sizeOnDisk;
+    otherFiles += files(item);
+    otherSize += size(item);
   }
   return [
     ...top,
-    StatGroup(key: otherGroup, count: count, files: otherFiles, size: size),
+    StatGroup(
+      key: otherGroup,
+      count: count,
+      files: otherFiles,
+      size: otherSize,
+    ),
   ];
 }
 

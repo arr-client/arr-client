@@ -17,7 +17,10 @@ import '../../app/support.dart';
 final noon = DateTime(2026, 11, 26, 12);
 
 class StatsServer {
-  final library = FakeLibrary(itemKind: MediaKind.series);
+  StatsServer({MediaKind kind = MediaKind.series})
+    : library = FakeLibrary(itemKind: kind);
+
+  final FakeLibrary library;
   final aired = <CalendarEvent>[];
   final history = <HistoryEvent>[];
 
@@ -71,16 +74,18 @@ class _History implements HistoryProvider {
 }
 
 class StatsModule extends FakeModule {
-  StatsModule(this.server)
+  StatsModule(this.server, {bool movies = false})
     : super(
-        'shows',
-        itemKind: MediaKind.series,
-        category: ModuleCategory.series,
-        offers: {
-          CapabilityKind.library,
-          CapabilityKind.calendar,
-          CapabilityKind.history,
-        },
+        movies ? 'films' : 'shows',
+        itemKind: movies ? MediaKind.movie : MediaKind.series,
+        category: movies ? ModuleCategory.movies : ModuleCategory.series,
+        offers: movies
+            ? {CapabilityKind.library}
+            : {
+                CapabilityKind.library,
+                CapabilityKind.calendar,
+                CapabilityKind.history,
+              },
       );
 
   final StatsServer server;
@@ -161,19 +166,26 @@ class StatsHarness {
   static Future<StatsHarness> start(
     WidgetTester tester, {
     Size size = const Size(400, 4000),
+    bool movies = false,
   }) async {
     tester.view
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final server = StatsServer();
-    final module = StatsModule(server);
+    final server = StatsServer(
+      kind: movies ? MediaKind.movie : MediaKind.series,
+    );
+    final module = StatsModule(server, movies: movies);
     final app = await TestApp.start(tester, modules: [module]);
-    final id = await app.add(module, 'Shows');
+    final id = await app.add(module, movies ? 'Films' : 'Shows');
     return StatsHarness._(app, server, id);
   }
 
-  Future<void> pump(WidgetTester tester, {double textScale = 1}) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    double textScale = 1,
+    bool trueBlack = false,
+  }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -183,7 +195,7 @@ class StatsHarness {
         retry: (_, _) => null,
         child: MaterialApp(
           theme: ArrTheme.light(),
-          darkTheme: ArrTheme.dark(),
+          darkTheme: ArrTheme.dark(trueBlack: trueBlack),
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(

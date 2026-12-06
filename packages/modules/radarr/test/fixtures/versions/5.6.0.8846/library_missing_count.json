@@ -1,0 +1,88 @@
+{
+  "page": 1,
+  "pageSize": 1,
+  "sortKey": "movieMetadata.sortTitle",
+  "sortDirection": "ascending",
+  "totalRecords": 1,
+  "records": [
+    {
+      "title": "redacted-2",
+      "originalTitle": "redacted-2",
+      "originalLanguage": {
+        "id": 1,
+        "name": "English"
+      },
+      "alternateTitles": [],
+      "secondaryYearSourceId": 0,
+      "sortTitle": "redacted-3",
+      "sizeOnDisk": 0,
+      "status": "released",
+      "overview": "redacted-4",
+      "inCinemas": "1999-03-31T00:00:00Z",
+      "physicalRelease": "1999-11-25T00:00:00Z",
+      "digitalRelease": "2001-03-19T00:00:00Z",
+      "images": [
+        {
+          "coverType": "poster",
+          "remoteUrl": "https://redacted.invalid/5.jpg"
+        },
+        {
+          "coverType": "fanart",
+          "remoteUrl": "https://redacted.invalid/6.jpg"
+        }
+      ],
+      "website": "http://redacted.invalid/7",
+      "year": 1999,
+      "youTubeTrailerId": "redacted-8",
+      "studio": "redacted-9",
+      "path": "/redacted/10",
+      "qualityProfileId": 1,
+      "hasFile": false,
+      "movieFileId": 0,
+      "monitored": true,
+      "minimumAvailability": "released",
+      "isAvailable": true,
+      "folderName": "/redacted/10",
+      "runtime": 136,
+      "cleanTitle": "redacted-11",
+      "imdbId": "tt0133093",
+      "tmdbId": 603,
+      "titleSlug": "redacted-12",
+      "certification": "R",
+      "genres": [
+        "redacted-13",
+        "redacted-14"
+      ],
+      "tags": [],
+      "added": "2026-12-06T16:08:30Z",
+      "ratings": {
+        "imdb": {
+          "votes": 2296580,
+          "value": 8.7,
+          "type": "user"
+        },
+        "tmdb": {
+          "votes": 29396,
+          "value": 8.265,
+          "type": "user"
+        },
+        "metacritic": {
+          "votes": 0,
+          "value": 73,
+          "type": "user"
+        }
+      },
+      "collection": {
+        "title": "redacted-34",
+        "tmdbId": 2344
+      },
+      "popularity": 39.177,
+      "statistics": {
+        "movieFileCount": 0,
+        "sizeOnDisk": 0,
+        "releaseGroups": []
+      },
+      "id": 1
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import 'package:core/core.dart';
 
 import '../api/radarr_api.dart';
+import 'system.dart';
 
 mixin RadarrLibraryWrites implements LibraryProvider {
   RadarrApi get api;
@@ -90,7 +91,7 @@ final class RadarrReleaseAdapter implements ReleaseProvider {
   ServiceResult<void> grab(Release release) => _api.shared.grab(release);
 }
 
-final class RadarrCommandAdapter implements CommandProvider {
+final class RadarrCommandAdapter implements LibraryCommands {
   RadarrCommandAdapter(this._api, this._instanceId);
 
   final RadarrApi _api;
@@ -127,6 +128,37 @@ final class RadarrCommandAdapter implements CommandProvider {
   @override
   ServiceResult<Command> commandStatus(int commandId) =>
       _api.shared.commandStatus(commandId);
+
+  @override
+  Set<LibraryCommand> get libraryCommands => LibraryCommand.values.toSet();
+
+  @override
+  ServiceResult<Command> startLibraryCommand(LibraryCommand command) =>
+      _api.shared.startWholeLibraryCommand(switch (command) {
+        LibraryCommand.refreshAll => 'RefreshMovie',
+        LibraryCommand.rssSync => 'RssSync',
+        LibraryCommand.searchMissing => 'MissingMoviesSearch',
+      });
+
+  @override
+  ServiceResult<Map<LibraryCommand, ServerTask>>
+  runningLibraryCommands() async =>
+      switch (await RadarrSystemAdapter(_api).tasks()) {
+        Ok(:final value) => Ok({
+          for (final task in value)
+            if (task.isRunning) ?_named[task.name]: task,
+        }),
+        Err(:final error) => Err(error),
+      };
+
+  @override
+  ServiceResult<int> missingCount() => _api.missingMovieCount();
+
+  static const _named = {
+    'RefreshMovie': LibraryCommand.refreshAll,
+    'RssSync': LibraryCommand.rssSync,
+    'MissingMoviesSearch': LibraryCommand.searchMissing,
+  };
 }
 
 bool _isMovie(ItemRef ref, String instanceId) =>

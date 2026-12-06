@@ -228,12 +228,12 @@ class ServerCommandsController extends Notifier<ServerCommandsState> {
 
   void endAsking(LibraryCommand command) => _asking.remove(command);
 
-  Future<int?> missingEpisodes() async {
+  Future<int?> missingCount() async {
     final commands = _commands;
     if (commands == null) return null;
     final result = await readOf(
       ref.read(appServicesProvider),
-      commands.missingEpisodeCount,
+      commands.missingCount,
     );
     return switch (result) {
       Ok(:final value) => value,

@@ -31,6 +31,44 @@ same as before. Nothing on this page changes the server and no path is editable.
 Each part reads on its own: if one cannot be read it says so and offers **Retry**, and the others
 stay. Pull down, or use the refresh button, to read everything again.
 
+## Statistics
+
+The **Statistics** row opens totals and charts for this Radarr. It reads the movie list once, and the
+quality profile and tag names, and nothing else; pull down or use the refresh button to read again.
+
+- **Totals**: movies (and how many are monitored), on disk (and the share of all movies), missing
+  (monitored movies that are out and have no file, and how complete the wanted ones are), downloading
+  and needs attention (the same states the library shows), not out yet
+  (monitored, no file, not available yet), unmonitored (no file, not watched for) and the size on disk
+  with the average size of a file.
+- **Movies by state** (On disk, Missing, Downloading, Needs attention, Not out yet, Unmonitored) and **by release status**
+  (Announced, To be announced, In cinemas, Released, Deleted).
+- The number of movies and the space they take by **quality profile**, by **decade** (oldest first),
+  by **genre** and by **studio** (the eight biggest, the rest as Other), and by **tag**. **File
+  quality** counts the movie files and their size by the quality Radarr reports for each file.
+
+Every chart has a sentence that says what it shows and a **Show as table** button that swaps it for a
+table of the same numbers. State is always a word and an icon as well as a colour. Size by root
+folder is not drawn: the movie list gives each movie its folder, but the app does not read it.
+
+## Server commands
+
+The **Server commands** row lists three commands that run on the server, not on the phone, and go on
+if you close the screen. Each asks first and says what it costs.
+
+- **Update all** refreshes every movie from its metadata source and scans each movie folder. It can
+  take minutes or longer on a large library.
+- **RSS sync** asks every indexer for its newest releases and grabs any that match a wanted movie.
+- **Search all missing** searches the indexers for every missing monitored movie. The question says how
+  many movies that is, and that this can queue hundreds of searches, take hours and use up the daily
+  search and grab limits of your indexers. With no missing monitored movie it asks nothing and says so.
+
+A command the server already runs cannot be started again, whoever started it: the row says Queued or
+Running until the server is done, then Done or Failed with the server's message. A command is sent
+once and never repeated; if the answer is lost the row says the outcome is not known and what the server
+runs is read again. A refresh of a single movie, started from the movie page, also holds Update all
+while it runs.
+
 ## Status
 
 The **Status** row opens what Radarr shows under System > Status, read only. Nothing here changes the

@@ -164,6 +164,36 @@ void main() {
       await app.stop(tester);
     });
 
+    testWidgets('lists server commands of a movie service in movie words', (
+      tester,
+    ) async {
+      final harness = await CommandsHarness.start(
+        tester,
+        size: const Size(400, 1400),
+        movies: true,
+      );
+      await pumpPage(tester, harness.app, harness.id);
+
+      final row = find.widgetWithText(ListTile, 'Server commands');
+      expect(row, findsOneWidget);
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Update all'), findsOneWidget);
+      expect(find.text('Search all missing'), findsOneWidget);
+      expect(
+        find.text('Search for every missing monitored movie.'),
+        findsOneWidget,
+      );
+      expect(harness.commands.started, isEmpty);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(const SizedBox());
+      await harness.app.stop(tester);
+    });
+
     testWidgets('has no such row where the service cannot run them', (
       tester,
     ) async {

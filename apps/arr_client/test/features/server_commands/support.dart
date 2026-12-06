@@ -66,7 +66,7 @@ class FakeLibraryCommands implements LibraryCommands {
   }
 
   @override
-  ServiceResult<int> missingEpisodeCount() async {
+  ServiceResult<int> missingCount() async {
     if (missingFailure case final failure?) return Err(failure);
     return Ok(missing!);
   }
@@ -98,11 +98,11 @@ ServerTask serverTask(
 }) => ServerTask(id: id, name: command.name, status: status);
 
 class CommandsModule extends FakeModule {
-  CommandsModule(this.commands)
+  CommandsModule(this.commands, {bool movies = false})
     : super(
-        'shows',
-        itemKind: MediaKind.series,
-        category: ModuleCategory.series,
+        movies ? 'films' : 'shows',
+        itemKind: movies ? MediaKind.movie : MediaKind.series,
+        category: movies ? ModuleCategory.movies : ModuleCategory.series,
         offers: {CapabilityKind.command},
       );
 
@@ -114,25 +114,28 @@ class CommandsModule extends FakeModule {
 }
 
 class CommandsHarness {
-  CommandsHarness._(this.app, this.commands, this.id);
+  CommandsHarness._(this.app, this.commands, this.id, this.name);
 
   final TestApp app;
   final FakeLibraryCommands commands;
   final String id;
+  final String name;
 
   static Future<CommandsHarness> start(
     WidgetTester tester, {
     Size size = const Size(400, 900),
+    bool movies = false,
   }) async {
     tester.view
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final commands = FakeLibraryCommands();
-    final module = CommandsModule(commands);
+    final module = CommandsModule(commands, movies: movies);
     final app = await TestApp.start(tester, modules: [module]);
-    final id = await app.add(module, 'Shows');
-    return CommandsHarness._(app, commands, id);
+    final name = movies ? 'Films' : 'Shows';
+    final id = await app.add(module, name);
+    return CommandsHarness._(app, commands, id, name);
   }
 
   Future<void> pump(
@@ -154,7 +157,7 @@ class CommandsHarness {
                 .copyWith(textScaler: TextScaler.linear(textScale)),
             child: child!,
           ),
-          home: ServerCommandsPage(services: [(id: id, name: 'Shows')]),
+          home: ServerCommandsPage(services: [(id: id, name: name)]),
         ),
       ),
     );

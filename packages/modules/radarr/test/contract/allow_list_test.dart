@@ -83,9 +83,15 @@ void main() {
       _send(HttpMethod.delete, 'rootfolder/1'),
       _send(HttpMethod.put, 'qualitydefinition/1', body: <String, Object?>{}),
       _send(HttpMethod.post, 'system/restart'),
-      for (final name in ['ApplicationUpdate', 'Backup', 'RssSync'])
+      for (final name in [
+        'ApplicationUpdate',
+        'Backup',
+        'RenameMovie',
+        'CheckHealth',
+        'RescanMovie',
+        'MoviesSearch',
+      ])
         _send(HttpMethod.post, 'command', body: {'name': name}),
-      _send(HttpMethod.post, 'command', body: {'name': 'RefreshMovie'}),
       _send(
         HttpMethod.post,
         'command',
@@ -154,6 +160,40 @@ void main() {
         allowList.permits(request),
         isFalse,
         reason: '${request.method.name} ${request.path}',
+      );
+    }
+  });
+
+  test('permits the three whole library commands by name alone', () {
+    for (final name in ['RefreshMovie', 'RssSync', 'MissingMoviesSearch']) {
+      expect(
+        allowList.permits(
+          _send(HttpMethod.post, 'command', body: {'name': name}),
+        ),
+        isTrue,
+        reason: name,
+      );
+      for (final extra in [
+        {'path': '/data/movies'},
+        {'monitored': true},
+        {'movieIds': <int>[]},
+        {'rootFolderPath': '/data'},
+        {'files': <int>[]},
+      ]) {
+        expect(
+          allowList.permits(
+            _send(HttpMethod.post, 'command', body: {'name': name, ...extra}),
+          ),
+          isFalse,
+          reason: '$name $extra',
+        );
+      }
+    }
+    for (final method in [HttpMethod.get, HttpMethod.put, HttpMethod.delete]) {
+      expect(
+        allowList.permits(_send(method, 'command', body: {'name': 'RssSync'})),
+        isFalse,
+        reason: method.name,
       );
     }
   });

@@ -11,5 +11,5 @@ abstract interface class LibraryCommands implements CommandProvider {
 
   ServiceResult<Map<LibraryCommand, ServerTask>> runningLibraryCommands();
 
-  ServiceResult<int> missingEpisodeCount();
+  ServiceResult<int> missingCount();
 }

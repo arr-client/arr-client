@@ -658,6 +658,24 @@ void main() {
     await home.stop(tester);
   });
 
+  testWidgets('offers a Statistics row among the shortcuts and opens it', (
+    tester,
+  ) async {
+    final home = await _open(tester);
+
+    final row = find.widgetWithText(ListTile, 'Statistics');
+    expect(row, findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Statistics'), findsNothing);
+    expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+
+    expect(location(tester), '/services/${home.ids['Films']}/statistics');
+    await home.stop(tester);
+  });
+
   testWidgets('has no Status row when the server does not report its system', (
     tester,
   ) async {

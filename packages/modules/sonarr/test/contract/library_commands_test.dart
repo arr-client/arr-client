@@ -172,7 +172,7 @@ void main() {
         final server = _Server(version);
 
         final count = await ok(
-          _commands(Harness(server: server)).missingEpisodeCount(),
+          _commands(Harness(server: server)).missingCount(),
         );
 
         final request = server.requests.single;
@@ -197,7 +197,7 @@ void main() {
           );
 
         expect(
-          await ok(_commands(Harness(server: server)).missingEpisodeCount()),
+          await ok(_commands(Harness(server: server)).missingCount()),
           4693,
         );
       });
@@ -207,9 +207,7 @@ void main() {
           ..countAnswer = FakeSonarr.body('{"records":[]}');
 
         expect(
-          await failureOf(
-            _commands(Harness(server: server)).missingEpisodeCount(),
-          ),
+          await failureOf(_commands(Harness(server: server)).missingCount()),
           isA<MalformedResponse>(),
         );
       });
