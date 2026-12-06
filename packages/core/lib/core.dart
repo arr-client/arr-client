@@ -170,6 +170,7 @@ export 'src/module/capabilities/existing_import.dart';
 export 'src/module/capabilities/health_provider.dart';
 export 'src/module/capabilities/history_provider.dart';
 export 'src/module/capabilities/indexer_search_provider.dart';
+export 'src/module/capabilities/library_bulk.dart';
 export 'src/module/capabilities/library_commands.dart';
 export 'src/module/capabilities/library_ordering.dart';
 export 'src/module/capabilities/library_provider.dart';
