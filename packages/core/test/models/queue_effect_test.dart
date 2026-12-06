@@ -148,4 +148,54 @@ void main() {
       QueueEffect.downloading,
     );
   });
+
+  test('the severity shown is one thing for the row, the page and the badge', () {
+    QueueSeverity shown(QueueItem item) => QueueEffect.severityOf(item);
+
+    for (final severity in QueueSeverity.values) {
+      for (final tracked in [TrackedState.downloading, TrackedState.unknown]) {
+        expect(
+          shown(_entry(tracked, status: QueueStatus.failed, severity: severity)),
+          QueueSeverity.error,
+          reason: 'failed $tracked $severity',
+        );
+      }
+    }
+    for (final severity in [QueueSeverity.ok, QueueSeverity.unknown]) {
+      expect(
+        shown(
+          _entry(
+            TrackedState.downloading,
+            status: QueueStatus.warning,
+            severity: severity,
+            messages: ['Stalled'],
+          ),
+        ),
+        QueueSeverity.warning,
+        reason: '$severity',
+      );
+    }
+    expect(
+      shown(_entry(TrackedState.downloading, severity: QueueSeverity.unknown)),
+      QueueSeverity.unknown,
+    );
+    expect(
+      shown(_entry(TrackedState.importBlocked, severity: QueueSeverity.error)),
+      QueueSeverity.error,
+    );
+  });
+
+  test('the badge counts a failed download as an error', () {
+    final alerts = QueueAlerts.of([
+      _entry(TrackedState.downloading, status: QueueStatus.failed),
+      _entry(
+        TrackedState.downloading,
+        status: QueueStatus.warning,
+        messages: ['Stalled'],
+      ),
+      _entry(TrackedState.downloading),
+    ]);
+
+    expect(alerts, const QueueAlerts(warnings: 1, errors: 1));
+  });
 }

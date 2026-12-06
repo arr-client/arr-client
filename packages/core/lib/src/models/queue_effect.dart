@@ -25,6 +25,19 @@ enum QueueEffect {
     TrackedState.unknown => downloading,
   };
 
+  static QueueSeverity severityOf(QueueItem item) {
+    if (of(item) != needsAttention) return item.severity;
+    final failing =
+        item.status == QueueStatus.failed &&
+        (item.trackedState == TrackedState.downloading ||
+            item.trackedState == TrackedState.unknown);
+    if (failing) return QueueSeverity.error;
+    return switch (item.severity) {
+      QueueSeverity.ok || QueueSeverity.unknown => QueueSeverity.warning,
+      final shown => shown,
+    };
+  }
+
   static bool _stuck(QueueItem item) =>
       switch (item.status) {
         QueueStatus.failed || QueueStatus.downloadClientUnavailable => true,
