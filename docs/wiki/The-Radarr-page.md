@@ -29,3 +29,26 @@ time, up to 500).
 
 The Radarr page has no dashboard yet, so these pages are reached from the Status row among its
 shortcuts.
+
+## Import existing movies
+
+**Import existing movies** among the shortcuts of a Radarr lists the folders of a root folder that
+Radarr has no movie for. It works like [Import existing series](The-Sonarr-page) on the Sonarr page,
+with a movie in place of a series. Only folders the server itself reports are listed, and the app
+never browses the file system or types a path. Choose the root folder in **Options for every movie
+you add**, with the monitoring, minimum availability, quality profile and tags that every new movie
+gets. **Search for it now** is off here whatever you chose when adding one title.
+
+Each folder is looked up by its name, with its year if it has one, and shows the best match with its
+poster and one state, always a word with an icon and a colour: **Matched**, **Check this match**,
+**No match**, **Already in library**, **Could not look up**, then **Adding**, **Added** or **Not
+added** with the reason. A folder is **Matched** only when the title is the folder name and no other
+movie of that name competes: when two movies share the name and the folder has no year to tell them
+apart, it is **Check this match** and is never ticked for you. **Change match** opens a search for
+another name, or `tmdb:` and a number. A movie chosen for two folders is added once.
+
+**Add 3 movies** asks first, names the count and the service, and says that nothing is moved, copied
+or renamed: each movie is added pointing at the folder it was found in. Each result is listed. A
+result that the server never confirmed is read again from its list of unmapped folders and shown as
+**Added** only when the folder has left it. **Retry** adds again only those that were not added, and
+nothing is ever sent again by itself.

@@ -88,4 +88,64 @@ void main() {
       expect(inLibrary(series('A', tvdbId: 1)), isFalse);
     });
   });
+
+  group('the best match for movies', () {
+    test('a name two movies share is a guess, never a sure match', () {
+      final candidates = [
+        movie('Big Buck Bunny', tmdbId: 1, year: 2008),
+        movie('Big Buck Bunny', tmdbId: 2),
+      ];
+
+      final found = bestMatch(
+        'Big Buck Bunny',
+        candidates,
+        unclearIsGuess: true,
+      );
+
+      expect(found.best, candidates.first);
+      expect(found.kind, MatchKind.guess);
+    });
+
+    test('the series rule is unchanged when it is not asked for', () {
+      final candidates = [
+        movie('Big Buck Bunny', tmdbId: 1, year: 2008),
+        movie('Big Buck Bunny', tmdbId: 2),
+      ];
+
+      expect(bestMatch('Big Buck Bunny', candidates).kind, MatchKind.exact);
+    });
+
+    test('the year of the folder settles a shared name', () {
+      final candidates = [
+        movie('Big Buck Bunny', tmdbId: 2),
+        movie('Big Buck Bunny', tmdbId: 1, year: 2008),
+      ];
+
+      final found = bestMatch(
+        'Big Buck Bunny (2008)',
+        candidates,
+        unclearIsGuess: true,
+      );
+
+      expect(found.best, candidates[1]);
+      expect(found.kind, MatchKind.exact);
+    });
+
+    test('a different year is only a guess', () {
+      final candidates = [movie('Sintel', tmdbId: 1, year: 2010)];
+
+      final found = bestMatch(
+        'Sintel (2015)',
+        candidates,
+        unclearIsGuess: true,
+      );
+
+      expect(found.kind, MatchKind.guess);
+    });
+
+    test('a movie is known by its TMDb number', () {
+      expect(identityOf(movie('A', tmdbId: 5)), 5);
+      expect(identityOf(series('A', tvdbId: 6)), 6);
+    });
+  });
 }

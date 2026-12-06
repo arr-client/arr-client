@@ -22,6 +22,9 @@ import 'import_state.dart';
   };
 }
 
+MediaKind? importKind(ProfileScope? scope, String instanceId) =>
+    importTarget(scope, instanceId)?.$2.itemKinds.firstOrNull;
+
 final importProvider = NotifierProvider.autoDispose
     .family<ImportController, ImportState, String>(ImportController.new);
 
@@ -53,7 +56,8 @@ class ImportController extends Notifier<ImportState> {
     try {
       final roots = await provider.importRoots();
       if (_stale(generation, active)) return;
-      final options = await provider.addOptions(MediaKind.series);
+      final kind = provider.itemKinds.first;
+      final options = await provider.addOptions(kind);
       if (_stale(generation, active)) return;
       switch ((roots, options)) {
         case (Err(:final error), _) || (_, Err(:final error)):
@@ -62,7 +66,7 @@ class ImportController extends Notifier<ImportState> {
           final remembered = await _remembered();
           if (_stale(generation, active)) return;
           final draft = AddDraft.from(
-            MediaKind.series,
+            kind,
             options,
             remembered,
           ).withSearchNow(false).withSearchForCutoffUnmet(false);
@@ -150,7 +154,11 @@ class ImportController extends Notifier<ImportState> {
       if (_stale(generation, active)) return;
       switch (answer) {
         case Ok(:final value):
-          final (:best, :kind) = bestMatch(next.folder.name, value);
+          final (:best, :kind) = bestMatch(
+            next.folder.name,
+            value,
+            unclearIsGuess: provider.itemKinds.contains(MediaKind.movie),
+          );
           _update(
             path,
             (row) => row.copy(
@@ -285,6 +293,7 @@ class ImportController extends Notifier<ImportState> {
       total: plan.length,
       selectionChanged: false,
     );
+    final unknown = <String>{};
     for (final row in plan) {
       if (!ref.mounted || !active.isCurrent) break;
       final path = row.folder.path;
@@ -304,6 +313,7 @@ class ImportController extends Notifier<ImportState> {
         answer = const Err(OutcomeUnknown());
       }
       if (!ref.mounted) return;
+      if (answer case Err(error: OutcomeUnknown())) unknown.add(path);
       _update(
         path,
         (row) => switch (answer) {
@@ -316,6 +326,41 @@ class ImportController extends Notifier<ImportState> {
       );
       state = state.copy(sent: state.sent + 1);
     }
+    if (ref.mounted && active.isCurrent && unknown.isNotEmpty) {
+      await _confirm(provider, active, unknown);
+    }
     if (ref.mounted) state = state.copy(running: false);
+  }
+
+  Future<void> _confirm(
+    ExistingImport provider,
+    ActiveInstance active,
+    Set<String> paths,
+  ) async {
+    Result<List<ImportRoot>, ServiceFailure> answer;
+    try {
+      answer = await provider.importRoots();
+    } catch (error) {
+      return;
+    }
+    if (!ref.mounted || !active.isCurrent) return;
+    if (answer case Ok(value: final roots)) {
+      final listed = {
+        for (final root in roots)
+          for (final folder in root.folders) folder.path,
+      };
+      final phase = state.phase;
+      state = state.copy(
+        phase: phase is ImportReady ? phase.withRoots(roots) : phase,
+        rows: [
+          for (final row in state.rows)
+            if (paths.contains(row.folder.path) &&
+                !listed.contains(row.folder.path))
+              row.copy(result: const ResultAdded(null), selected: false)
+            else
+              row,
+        ],
+      );
+    }
   }
 }

@@ -1,0 +1,40 @@
+[
+  {
+    "path": "/redacted/1",
+    "accessible": true,
+    "freeSpace": 739897491456,
+    "unmappedFolders": [
+      {
+        "name": "redacted-2",
+        "path": "/redacted/3",
+        "relativePath": "redacted-2"
+      },
+      {
+        "name": "redacted-4",
+        "path": "/redacted/5",
+        "relativePath": "redacted-4"
+      },
+      {
+        "name": "redacted-6",
+        "path": "/redacted/7",
+        "relativePath": "redacted-6"
+      },
+      {
+        "name": "redacted-8",
+        "path": "/redacted/9",
+        "relativePath": "redacted-8"
+      },
+      {
+        "name": "redacted-10",
+        "path": "/redacted/11",
+        "relativePath": "redacted-10"
+      },
+      {
+        "name": "redacted-12",
+        "path": "/redacted/13",
+        "relativePath": "redacted-12"
+      }
+    ],
+    "id": 1
+  }
+]

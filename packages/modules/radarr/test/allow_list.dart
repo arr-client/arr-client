@@ -189,7 +189,13 @@ final allowList = AllowList([
   AllowedRequest.write(
     HttpMethod.post,
     'api/v3/movie',
-    body: const BodyRule.jsonObject({}),
+    body: const BodyRule.jsonObject({
+      'tmdbId': _nonEmpty,
+      'rootFolderPath': _nonEmpty,
+      'qualityProfileId': _nonEmpty,
+      'addOptions': _nonEmpty,
+      'path': _any,
+    }),
   ),
   AllowedRequest.write(
     HttpMethod.put,

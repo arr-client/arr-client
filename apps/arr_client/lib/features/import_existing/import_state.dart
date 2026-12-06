@@ -42,7 +42,7 @@ final class ResultAdding extends FolderResult {
 final class ResultAdded extends FolderResult {
   const ResultAdded(this.ref);
 
-  final ItemRef ref;
+  final ItemRef? ref;
 }
 
 final class ResultFailed extends FolderResult {
@@ -112,7 +112,7 @@ Set<String> duplicatePaths(List<ImportRow> rows) {
   for (final row in rows) {
     final chosen = row.chosen;
     if (!row.selected || !row.canSelect || chosen == null) continue;
-    final id = tvdbOf(chosen);
+    final id = identityOf(chosen);
     if (id != null && !seen.add(id)) duplicates.add(row.folder.path);
   }
   return duplicates;
@@ -158,6 +158,9 @@ final class ImportReady extends ImportPhase {
       roots.where((root) => root.id == draft.rootFolderId).firstOrNull;
 
   ImportReady withDraft(AddDraft draft) =>
+      ImportReady(options: options, draft: draft, roots: roots);
+
+  ImportReady withRoots(List<ImportRoot> roots) =>
       ImportReady(options: options, draft: draft, roots: roots);
 }
 

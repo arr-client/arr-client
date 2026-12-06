@@ -14,11 +14,15 @@ import 'import_controller.dart';
 import 'import_pick_screen.dart';
 import 'import_row_tile.dart';
 import 'import_state.dart';
+import 'import_text.dart';
 
 class ImportExistingScreen extends ConsumerWidget {
   const ImportExistingScreen({required this.instanceId, super.key});
 
   final String instanceId;
+
+  MediaKind _kind(WidgetRef ref) =>
+      importKind(ref.read(scopeProvider), instanceId) ?? MediaKind.series;
 
   Future<void> _confirmAndAdd(
     BuildContext context,
@@ -27,17 +31,18 @@ class ImportExistingScreen extends ConsumerWidget {
     bool searches,
   ) async {
     final strings = AppLocalizations.of(context);
+    final text = ImportText(strings, _kind(ref));
     final count = planned(ref.read(importProvider(instanceId)).rows).length;
     if (count == 0) return;
     final yes = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(strings.seriesImportConfirmTitle(count)),
+        title: Text(text.confirmTitle(count)),
         content: SingleChildScrollView(
           child: Text(
             [
-              strings.seriesImportConfirmBody(count, name),
-              if (searches) strings.seriesImportConfirmSearches,
+              text.confirmBody(count, name),
+              if (searches) text.confirmSearches,
             ].join('\n\n'),
           ),
         ),
@@ -50,7 +55,7 @@ class ImportExistingScreen extends ConsumerWidget {
           FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(strings.seriesImportAdd(count)),
+            child: Text(text.add(count)),
           ),
         ],
       ),
@@ -67,6 +72,12 @@ class ImportExistingScreen extends ConsumerWidget {
     final active = ref.watch(
       scopeProvider.select((scope) => scope?.instance(instanceId)),
     );
+    final kind =
+        ref.watch(
+          scopeProvider.select((scope) => importKind(scope, instanceId)),
+        ) ??
+        MediaKind.series;
+    final text = ImportText(strings, kind);
     final state = ref.watch(importProvider(instanceId));
     final controller = ref.read(importProvider(instanceId).notifier);
     final phase = state.phase;
@@ -75,7 +86,7 @@ class ImportExistingScreen extends ConsumerWidget {
     final searches = phase is ImportReady && phase.draft.searchNow;
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings.seriesImportTitle)),
+      appBar: AppBar(title: Text(text.title)),
       body: active == null
           ? Center(child: Text(strings.servicePageGone))
           : switch (phase) {
@@ -90,6 +101,8 @@ class ImportExistingScreen extends ConsumerWidget {
               ),
               ImportReady() => _Body(
                 instanceId: instanceId,
+                text: text,
+                kind: kind,
                 state: state,
                 ready: phase,
                 artwork: active.context.artwork,
@@ -109,7 +122,7 @@ class ImportExistingScreen extends ConsumerWidget {
                     minimumSize: const Size(48, 48),
                   ),
                   icon: const Icon(Icons.playlist_add),
-                  label: Text(strings.seriesImportAdd(count)),
+                  label: Text(text.add(count)),
                   onPressed: count == 0 || state.running
                       ? null
                       : () => unawaited(
@@ -157,6 +170,8 @@ class _Failed extends StatelessWidget {
 class _Body extends ConsumerWidget {
   const _Body({
     required this.instanceId,
+    required this.text,
+    required this.kind,
     required this.state,
     required this.ready,
     required this.artwork,
@@ -164,6 +179,8 @@ class _Body extends ConsumerWidget {
   });
 
   final String instanceId;
+  final ImportText text;
+  final MediaKind kind;
   final ImportState state;
   final ImportReady ready;
   final ArtworkLoader? artwork;
@@ -185,12 +202,12 @@ class _Body extends ConsumerWidget {
               padding: EdgeInsets.fromLTRB(margin, 16, margin, 0),
               sliver: SliverList.list(
                 children: [
-                  Text(strings.seriesImportIntro),
+                  Text(text.intro),
                   const SizedBox(height: 16),
                   Semantics(
                     header: true,
                     child: Text(
-                      strings.seriesImportOptionsHeading,
+                      text.optionsHeading,
                       style: theme.textTheme.titleMedium,
                     ),
                   ),
@@ -215,7 +232,7 @@ class _Body extends ConsumerWidget {
                   if (root == null)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: Text(strings.seriesImportNoRoot),
+                      child: Text(text.noRoot),
                     )
                   else ...[
                     const SizedBox(height: 8),
@@ -252,7 +269,7 @@ class _Body extends ConsumerWidget {
                     if (state.rows.isEmpty)
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Text(strings.seriesImportNoFolders(root.path)),
+                        child: Text(text.noFolders(root.path)),
                       )
                     else
                       Wrap(
@@ -291,6 +308,7 @@ class _Body extends ConsumerWidget {
                   return ImportRowTile(
                     key: ValueKey(row.folder.path),
                     row: row,
+                    kind: kind,
                     duplicate: duplicates.contains(row.folder.path),
                     busy: state.running,
                     artwork: artwork,
