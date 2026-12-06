@@ -24,7 +24,9 @@ final class RadarrCalendarAdapter implements CalendarProvider {
     DateTime to, {
     bool unmonitored = false,
   }) async => switch (await queuedMovies(_api)) {
-    Ok(:final value) => await _calendar(queued: value).events(from, to),
+    Ok(:final value) => await _calendar(
+      queued: value,
+    ).events(from, to, unmonitored: unmonitored),
     Err(:final error) => Err(error),
   };
 
@@ -59,6 +61,10 @@ final class RadarrCalendarAdapter implements CalendarProvider {
     );
     final title = requireText(record, 'title');
     final state = movieState(record, queue: queued[id] ?? QueueEffect.none);
+    final tagIds = switch (record['tags']) {
+      final List<Object?> tags => tags.whereType<int>().toSet(),
+      _ => const <int>{},
+    };
     return [
       for (final (field, kind) in _releaseFields)
         if (_day(record, field) case final date?)
@@ -68,6 +74,7 @@ final class RadarrCalendarAdapter implements CalendarProvider {
             date: date,
             dateKind: kind,
             state: state,
+            tagIds: tagIds,
           ),
     ];
   }

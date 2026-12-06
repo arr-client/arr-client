@@ -129,9 +129,16 @@ class VersionServer extends FakeRadarr {
           'qualitydefinition' ||
           'health' ||
           'diskspace' ||
-          'calendar' ||
           'blocklist':
         return jsonAnswer(data(path.replaceAll('/', '_')));
+      case 'calendar':
+        return jsonAnswer(
+          data(
+            query['unmonitored']?.single == 'true'
+                ? 'calendar_with_unmonitored'
+                : 'calendar_monitored_only',
+          ),
+        );
     }
     final one = RegExp(r'^movie/(\d+)$').firstMatch(path);
     if (one != null) {
@@ -440,16 +447,35 @@ void main() {
       });
 
       test('the calendar and the imports of a day', () async {
-        final events = await succeed(
-          harness.calendar.events(DateTime(2026, 12), DateTime(2027, 1, 16)),
+        final from = DateTime(2026, 12);
+        final to = DateTime(2027, 1, 16);
+        final events = await succeed(harness.calendar.events(from, to));
+
+        expect(events.map((e) => e.itemRef.remoteId), [1]);
+        expect(events.single.title, isNotEmpty);
+        expect(events.single.state, ItemState.missing);
+
+        final all = await succeed(
+          harness.calendar.events(from, to, unmonitored: true),
         );
 
-        expect(events, isNotEmpty);
+        expect(all.map((e) => e.itemRef.remoteId), [2, 1]);
+        expect(all.map((e) => e.state), [
+          ItemState.unmonitored,
+          ItemState.missing,
+        ]);
+        expect(all.map((e) => e.tagIds), [
+          <int>{},
+          {1},
+        ]);
         expect(
-          events.map((e) => e.itemRef.remoteId).toSet(),
-          containsAll([9, 10]),
+          [
+            for (final request in harness.recorded.requests)
+              if (request.path == 'api/v3/calendar')
+                request.query['unmonitored']?.single,
+          ],
+          [null, 'true'],
         );
-        expect(events.map((e) => e.title), everyElement(isNotEmpty));
 
         final recent = await succeed(harness.calendar.recentlyAdded());
         expect(recent, isNotEmpty);
