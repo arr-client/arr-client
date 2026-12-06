@@ -97,6 +97,12 @@ time, up to 500).
 
 These pages are reached from the **Status** row among the shortcuts below the dashboard.
 
+## Rename files
+
+**More**, then **Rename files** (in the menu of a movie) asks the server which of the movie's files it would rename to match its naming settings, and lists them: the current name and the name the server would give it, with the part that changes marked (struck through in the old name, bold and underlined in the new one, each with a colour). Every file is ticked; untick the ones to leave alone, or use **Select all** and **Clear selection**. When nothing differs the screen says "Nothing to rename". If Radarr's setting to rename movies is off, the server lists nothing.
+
+**Rename N files** asks you to confirm: the server renames the files on its own disk to match its naming settings, and the app cannot undo it. Before anything is sent the app reads the preview again; if the server now lists other names, nothing is renamed and the screen says the preview is out of date, with **Check again**. Then one request renames the ticked files and the screen follows it (waiting, renaming, done or failed, each with an icon and words) and reads the list again. If the answer to the request is lost, the app does not send it again: it reads the list again so that you can see what is left. The app never changes a movie's path and never moves files to another movie or root folder; that stays on the server.
+
 ## Import existing movies
 
 **Import existing movies** among the shortcuts of a Radarr lists the folders of a root folder that

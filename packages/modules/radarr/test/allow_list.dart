@@ -41,6 +41,16 @@ AllowedRequest _command(String name, String target) => AllowedRequest.write(
   }),
 );
 
+AllowedRequest _closedCommand(String name, List<String> targets) =>
+    AllowedRequest.write(
+      HttpMethod.post,
+      'api/v3/command',
+      body: BodyRule.jsonObject({
+        'name': ParamRule.only({name}),
+        for (final target in targets) target: _nonEmpty,
+      }, closed: true),
+    );
+
 AllowedRequest _wholeLibraryCommand(String name) => AllowedRequest.write(
   HttpMethod.post,
   'api/v3/command',
@@ -149,6 +159,7 @@ final allowList = AllowList([
     query: {'movieId': _any, 'movieFileIds': _any},
   ),
   AllowedRequest.read('api/v3/credit', query: {'movieId': _nonEmpty}),
+  AllowedRequest.read('api/v3/rename', query: {'movieId': _nonEmpty}),
   AllowedRequest.read('api/v3/movie/lookup', query: {'term': _nonEmpty}),
   AllowedRequest.read(
     'api/v3/history/movie',
@@ -190,6 +201,7 @@ final allowList = AllowList([
     _wholeLibraryCommand(name),
   _command('RescanMovie', 'movieId'),
   _command('ManualImport', 'files'),
+  _closedCommand('RenameFiles', ['movieId', 'files']),
   AllowedRequest.write(
     HttpMethod.post,
     'api/v3/manualimport',

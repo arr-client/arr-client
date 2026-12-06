@@ -1,0 +1,8 @@
+[
+  {
+    "movieId": 1,
+    "movieFileId": 1,
+    "existingPath": "redacted-1",
+    "newPath": "redacted-2"
+  }
+]
