@@ -38,11 +38,11 @@ class SettingsScreen extends StatelessWidget {
               ),
               ThirdPartyArtworkTile(contentPadding: padding),
               ClearCacheTile(contentPadding: padding),
-              AppLockTile(contentPadding: padding),
-              AppLockDelayTile(contentPadding: padding),
               const Divider(),
               DisplaySettings(padding: padding),
               const Divider(),
+              AppLockTile(contentPadding: padding),
+              AppLockDelayTile(contentPadding: padding),
               ListTile(
                 contentPadding: padding,
                 leading: const Icon(Icons.import_export),

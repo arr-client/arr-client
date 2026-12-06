@@ -103,7 +103,7 @@ void main() {
       testWidgets('the display choices are reachable at $width dp, text x$scale'
           '${black ? ', true black' : ''}', (tester) async {
         final semantics = tester.ensureSemantics();
-        useScreenSize(tester, width, 800);
+        useScreenSize(tester, width, 640);
         useTextScale(tester, scale);
         final app = await TestApp.start(tester);
         if (black) {
