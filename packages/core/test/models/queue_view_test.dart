@@ -38,6 +38,43 @@ List<int> _ids(QueueView view, List<QueueItem> items) => [
 ];
 
 void main() {
+  group('the warning rule', () {
+    test(
+      'filter and alerts count the entries QueueEffect says need attention',
+      () {
+        final items = [
+          _entry(1, severity: QueueSeverity.warning),
+          _entry(2, severity: QueueSeverity.error),
+          _entry(3, status: QueueStatus.warning),
+          _entry(
+            4,
+            tracked: TrackedState.importPending,
+            severity: QueueSeverity.warning,
+          ),
+          _entry(
+            5,
+            tracked: TrackedState.importBlocked,
+            severity: QueueSeverity.error,
+          ),
+          _entry(6, tracked: TrackedState.failed),
+          _entry(7, tracked: TrackedState.importPending),
+        ];
+
+        final shown = _ids(
+          QueueView(filter: QueueFilter(statuses: {QueueStatusFilter.warning})),
+          items,
+        );
+
+        expect(shown, [4, 5, 6]);
+        expect(
+          QueueAlerts.of(items),
+          const QueueAlerts(warnings: 2, errors: 1),
+        );
+        expect(QueueAlerts.of(items).count, shown.length);
+      },
+    );
+  });
+
   group('a filter', () {
     test('with nothing chosen keeps everything', () {
       final items = [_entry(1), _entry(2, series: 1)];
@@ -75,7 +112,7 @@ void main() {
       expect(only({QueueStatusFilter.queued}), [3]);
       expect(only({QueueStatusFilter.importPending}), [4, 5]);
       expect(only({QueueStatusFilter.failed}), [6]);
-      expect(only({QueueStatusFilter.warning}), [5, 7]);
+      expect(only({QueueStatusFilter.warning}), [5]);
       expect(only({QueueStatusFilter.paused, QueueStatusFilter.queued}), [
         2,
         3,
@@ -324,9 +361,17 @@ void main() {
     test('count the warnings and the errors', () {
       final alerts = QueueAlerts.of([
         _entry(1),
-        _entry(2, severity: QueueSeverity.warning),
-        _entry(3, severity: QueueSeverity.warning),
-        _entry(4, severity: QueueSeverity.error),
+        _entry(
+          2,
+          tracked: TrackedState.importBlocked,
+          severity: QueueSeverity.warning,
+        ),
+        _entry(
+          3,
+          tracked: TrackedState.importPending,
+          severity: QueueSeverity.warning,
+        ),
+        _entry(4, tracked: TrackedState.failed, severity: QueueSeverity.error),
         _entry(5, severity: QueueSeverity.unknown),
       ]);
 

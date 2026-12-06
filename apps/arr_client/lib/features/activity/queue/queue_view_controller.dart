@@ -15,7 +15,10 @@ final queueViewProvider = NotifierProvider<QueueViewController, QueueView>(
 
 final queueAlertsProvider = Provider<QueueAlerts>((ref) {
   final queues = ref.watch(queueProvider).queues;
-  return QueueAlerts.of([for (final queue in queues) ...?queue.items]);
+  return QueueAlerts.of([
+    for (final queue in queues)
+      if (!queue.isStale) ...?queue.items,
+  ]);
 });
 
 QueueControls? queueControls(ActiveInstance instance) =>
@@ -26,6 +29,7 @@ QueueControls? queueControls(ActiveInstance instance) =>
 
 class QueueViewController extends Notifier<QueueView> {
   String? _profile;
+  var _picked = false;
 
   @override
   QueueView build() {
@@ -33,6 +37,7 @@ class QueueViewController extends Notifier<QueueView> {
       scopeProvider.select((scope) => scope?.profileId),
     );
     _profile = profile;
+    _picked = false;
     if (profile != null) unawaited(_load(profile));
     return const QueueView();
   }
@@ -41,7 +46,7 @@ class QueueViewController extends Notifier<QueueView> {
     final services = ref.read(appServicesProvider);
     try {
       final saved = await services.preferences.queueSort(profile);
-      if (!ref.mounted || _profile != profile) return;
+      if (!ref.mounted || _profile != profile || _picked) return;
       state = state.copyWith(sort: saved.sort, ascending: saved.ascending);
     } catch (error) {
       services.log.log(
@@ -52,6 +57,7 @@ class QueueViewController extends Notifier<QueueView> {
   }
 
   Future<void> sortBy(QueueSort sort, {required bool ascending}) async {
+    _picked = true;
     state = state.copyWith(sort: sort, ascending: ascending);
     final profile = _profile;
     if (profile == null) return;
