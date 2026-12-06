@@ -29,11 +29,14 @@ class ScriptedOrdering extends FakeLibrary implements LibraryOrdering {
     super.serverOptions,
     this.facts = const {},
     this.quick = const {},
+    this.facets = const {},
   });
 
   final Map<String, Map<String, LibraryFact>> facts;
 
   final Map<String, Set<String>> quick;
+
+  final Map<String, Map<String, Set<String>>> facets;
 
   final seenNames = <LibraryNames>[];
 
@@ -54,6 +57,19 @@ class ScriptedOrdering extends FakeLibrary implements LibraryOrdering {
     }
     return facts[field]?[item.title];
   }
+
+  @override
+  List<String> get facetFields => const [
+    facetNetwork,
+    facetGenre,
+    facetSeriesType,
+    facetLanguage,
+    facetStatus,
+  ];
+
+  @override
+  Set<String> facet(String field, LibraryItem item) =>
+      facets[field]?[item.title] ?? const {};
 
   @override
   bool matches(String filter, LibraryItem item) =>

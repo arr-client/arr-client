@@ -85,6 +85,12 @@ final class LibraryNames {
   final Map<int, String> tags;
 }
 
+const facetNetwork = 'network';
+const facetGenre = 'genre';
+const facetSeriesType = 'seriesType';
+const facetLanguage = 'language';
+const facetStatus = 'status';
+
 abstract interface class LibraryOrdering implements LibraryProvider {
   List<String> get sortFields;
 
@@ -93,4 +99,8 @@ abstract interface class LibraryOrdering implements LibraryProvider {
   LibraryFact? fact(String field, LibraryItem item, LibraryNames names);
 
   bool matches(String filter, LibraryItem item);
+
+  List<String> get facetFields;
+
+  Set<String> facet(String field, LibraryItem item);
 }
