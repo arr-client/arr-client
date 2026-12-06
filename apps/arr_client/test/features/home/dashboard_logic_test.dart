@@ -309,6 +309,9 @@ void main() {
         expect(week.aired, status == CalendarStatus.unaired ? 0 : 1);
         expect(week.downloaded, status == CalendarStatus.downloaded ? 1 : 0);
         expect(week.missing, status == CalendarStatus.missing ? 1 : 0);
+        expect(week.downloading, status == CalendarStatus.downloading ? 1 : 0);
+        expect(week.onAir, status == CalendarStatus.onAir ? 1 : 0);
+        expect(week.unmonitored, status == CalendarStatus.unmonitored ? 1 : 0);
       });
     }
   });

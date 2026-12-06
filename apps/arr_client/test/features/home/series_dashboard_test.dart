@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
+import 'package:ui/ui.dart';
 
 import '../activity/queue/support.dart' show entry;
 import 'service_tiles_test.dart' show location, noon, tile;
@@ -20,19 +21,21 @@ Future<HomeHarness> _open(
   WidgetTester tester, {
   Size size = const Size(400, 3000),
   double textScale = 1,
+  List<String> names = const ['Shows'],
+  String open = 'Shows',
   void Function(HomeHarness home)? seed,
 }) async {
   final home = await HomeHarness.start(
     tester,
     now: noon,
-    names: const ['Shows'],
+    names: names,
     size: size,
     category: ModuleCategory.series,
     offers: _offers,
   );
   seed?.call(home);
   await home.pump(tester, overview: false, textScale: textScale);
-  await tester.tap(tile('Shows').first);
+  await tester.tap(tile(open).first);
   await tester.pumpAndSettle();
   return home;
 }
@@ -319,7 +322,116 @@ void main() {
   ) async {
     final home = await _open(tester);
 
-    expect(home.server('Shows').eventReads, lessThanOrEqualTo(3));
+    expect(home.server('Shows').eventReads, 2);
+    await home.stop(tester);
+  });
+
+  testWidgets('two instances each show only their own data', (tester) async {
+    final home = await _open(
+      tester,
+      names: const ['Shows', 'Anime'],
+      seed: (home) {
+        home
+          ..airing('Shows', 'Show Episode', DateTime(2026, 11, 26, 11, 45))
+          ..airing(
+            'Anime',
+            'Anime Episode',
+            DateTime(2026, 11, 26, 11, 50),
+            id: 2,
+          )
+          ..imported('Shows', 'Show Import', DateTime(2026, 11, 26, 8))
+          ..imported('Anime', 'Anime Import', DateTime(2026, 11, 26, 9), id: 2);
+        home.server('Shows').queue.items = [entry(1, 'Show.Download')];
+        home.server('Anime').queue.items = [entry(2, 'Anime.Download')];
+      },
+    );
+
+    expect(location(tester), '/service/${home.ids['Shows']}');
+    expect(find.text('Show Episode'), findsOneWidget);
+    expect(find.text('Show Import'), findsOneWidget);
+    expect(find.text('Show.Download'), findsOneWidget);
+    expect(find.text('Anime Episode'), findsNothing);
+    expect(find.text('Anime Import'), findsNothing);
+    expect(find.text('Anime.Download'), findsNothing);
+    expect(find.text('Downloaded 0 of 1 aired this week, 0%.'), findsOneWidget);
+    expect(home.server('Shows').eventReads, 2);
+    expect(home.server('Anime').eventReads, 1);
+
+    final back = find.byType(BackButton);
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    await tester.tap(tile('Anime').first);
+    await tester.pumpAndSettle();
+
+    expect(location(tester), '/service/${home.ids['Anime']}');
+    expect(find.text('Anime Episode'), findsOneWidget);
+    expect(find.text('Anime Import'), findsOneWidget);
+    expect(find.text('Anime.Download'), findsOneWidget);
+    expect(find.text('Show Episode'), findsNothing);
+    expect(find.text('Show Import'), findsNothing);
+    expect(find.text('Show.Download'), findsNothing);
+    expect(find.text('Downloaded 0 of 1 aired this week, 0%.'), findsOneWidget);
+    await home.stop(tester);
+  });
+
+  testWidgets('colours each part of the week bar for what it is', (
+    tester,
+  ) async {
+    final home = await _open(
+      tester,
+      seed: (home) {
+        var id = 0;
+        void add(int count, DateTime at, ItemState state, {bool on = true}) {
+          for (var i = 0; i < count; i++) {
+            home.airing(
+              'Shows',
+              'Episode ${++id}',
+              at,
+              id: id,
+              state: state,
+              monitored: on,
+            );
+          }
+        }
+
+        add(1, DateTime(2026, 11, 24, 20), ItemState.downloaded);
+        add(2, DateTime(2026, 11, 24, 21), ItemState.downloading);
+        add(3, DateTime(2026, 11, 26, 11, 45), ItemState.missing);
+        add(4, DateTime(2026, 11, 25, 20), ItemState.missing, on: false);
+        add(5, DateTime(2026, 11, 25, 21), ItemState.missing);
+      },
+    );
+
+    const colors = ItemStateColors.light;
+    final segments = find.descendant(
+      of: find.byKey(const ValueKey('week-split-bar')),
+      matching: find.byType(ColoredBox),
+    );
+    expect(
+      [
+        for (final box in tester.widgetList<ColoredBox>(segments))
+          (
+            tester
+                .widget<Expanded>(
+                  find
+                      .ancestor(
+                        of: find.byWidget(box),
+                        matching: find.byType(Expanded),
+                      )
+                      .first,
+                )
+                .flex,
+            box.color,
+          ),
+      ],
+      [
+        (1, colors.downloaded.accent),
+        (2, colors.downloading.accent),
+        (3, colors.onAir.accent),
+        (4, colors.unmonitored.accent),
+        (5, colors.missing.accent),
+      ],
+    );
     await home.stop(tester);
   });
 

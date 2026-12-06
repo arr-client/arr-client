@@ -282,10 +282,16 @@ class PendingSecretDeletions extends Table {
   ],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase(QueryExecutor executor) : super(_waiting(executor));
+  AppDatabase(QueryExecutor executor) : this._(executor, _WaitWhileBusy());
 
-  static QueryExecutor _waiting(QueryExecutor executor) {
-    final wait = _WaitWhileBusy();
+  AppDatabase._(QueryExecutor executor, this._wait)
+    : super(_waiting(executor, _wait));
+
+  final _WaitWhileBusy _wait;
+
+  Future<void> nextRefusal() => _wait.turns.nextRefusal();
+
+  static QueryExecutor _waiting(QueryExecutor executor, _WaitWhileBusy wait) {
     return executor is DatabaseConnection
         ? executor.withExecutor(
             executor.executor.interceptWith(wait, sticky: false),
@@ -343,13 +349,31 @@ class _Turns {
 
   Duration refused = Duration.zero;
 
+  final _refusals = <Completer<void>>[];
+
+  Future<void> nextRefusal() {
+    final next = Completer<void>();
+    _refusals.add(next);
+    return next.future;
+  }
+
+  void _refuse() {
+    final waiting = List.of(_refusals);
+    _refusals.clear();
+    for (final next in waiting) {
+      next.complete();
+    }
+  }
+
   Future<T> whileBusy<T>(Duration since, Future<T> Function() run) async {
     while (true) {
       final tried = Stopwatch()..start();
       try {
         return await run();
       } on Exception catch (error) {
-        if (!_isBusy(error) || refused - since >= _lockWait) rethrow;
+        if (!_isBusy(error)) rethrow;
+        _refuse();
+        if (refused - since >= _lockWait) rethrow;
         await Future<void>.delayed(_retryAfter);
         refused += tried.elapsed;
       }
@@ -370,6 +394,8 @@ class _Turns {
 
 class _WaitWhileBusy extends QueryInterceptor {
   final _turns = _Turns();
+
+  _Turns get turns => _turns;
 
   Future<T> _inTurn<T>(Future<T> Function() run) async {
     final since = _turns.refused;
