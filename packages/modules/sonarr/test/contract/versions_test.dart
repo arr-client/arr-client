@@ -290,6 +290,31 @@ void main() {
         },
       );
 
+      test(
+        'a queued entry is never flagged, a stalled one always is',
+        () async {
+          final queue = await ok(harness.queue.queue());
+
+          for (final item in queue) {
+            if (item.status == QueueStatus.queued) {
+              expect(
+                QueueEffect.of(item),
+                isNot(QueueEffect.needsAttention),
+                reason: '${item.id}',
+              );
+            }
+            if (item.status == QueueStatus.warning &&
+                item.trackedState == TrackedState.downloading) {
+              expect(
+                QueueEffect.of(item),
+                QueueEffect.needsAttention,
+                reason: '${item.id}',
+              );
+            }
+          }
+        },
+      );
+
       test('episodes of a series, with the file of one', () async {
         final raw = server.list('episode_5');
 

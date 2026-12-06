@@ -26,7 +26,10 @@ class FakeOverview extends FakeSonarr {
   final disks = records('overview_diskspace');
 
   void enqueue(int id) => queue.add({
-    ...queue.firstWhere((r) => r['trackedDownloadState'] == 'downloading'),
+    ...queue.firstWhere(
+      (r) =>
+          r['trackedDownloadState'] == 'downloading' && r['status'] == 'queued',
+    ),
     'id': id,
     'episodeId': id,
   });

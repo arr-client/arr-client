@@ -97,9 +97,9 @@ void main() {
         1: ItemState.unmonitored,
         2: ItemState.unmonitored,
         13: ItemState.downloaded,
-        14: ItemState.downloading,
+        14: ItemState.needsAttention,
         15: ItemState.missing,
-        16: ItemState.downloading,
+        16: ItemState.needsAttention,
         17: ItemState.needsAttention,
         18: ItemState.downloading,
         19: ItemState.downloading,
@@ -160,9 +160,20 @@ void main() {
     });
 
     test('in the queue is downloading', () async {
-      final episode = await ok(Harness().library.item(episodeRef(16)));
+      final harness = Harness();
+      byId(harness.server.queue, 1681750526)
+        ..['status'] = 'downloading'
+        ..remove('errorMessage');
+
+      final episode = await ok(harness.library.item(episodeRef(16)));
 
       expect(episode.state, ItemState.downloading);
+    });
+
+    test('in the queue as a stalled download needs attention', () async {
+      final episode = await ok(Harness().library.item(episodeRef(16)));
+
+      expect(episode.state, ItemState.needsAttention);
     });
 
     test('deleted on the server is not found', () async {

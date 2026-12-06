@@ -715,7 +715,7 @@ void main() {
         expect(episodes!.value, hasLength(12));
         expect(
           (await ok(harness.library.cachedItem(episodeRef(16))))!.value.state,
-          ItemState.downloading,
+          ItemState.needsAttention,
         );
       });
     }

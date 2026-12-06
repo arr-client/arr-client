@@ -399,7 +399,7 @@ void main() {
       expect(matched, hasLength(queue.length - 1));
 
       expect(QueueChoices.of(queue).languages, ['English']);
-      expect(QueueAlerts.of(queue).count, 1);
+      expect(QueueAlerts.of(queue).count, 4);
     });
   });
 
