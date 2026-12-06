@@ -144,7 +144,6 @@ class _Entry extends ConsumerWidget {
       theme.colorScheme,
       queueShownSeverity(item),
     );
-    final severity = queueSeverityLabel(strings, item.severity);
     final waiting = isWaitingRelease(item);
     final percent = queuePercent(context, item.progress);
     final shared = queue.goingWith(item).length - 1;
@@ -175,7 +174,7 @@ class _Entry extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  [?severity, queueStateLabel(strings, item)].join(' · '),
+                  queueHeadline(strings, item),
                   style: theme.textTheme.titleMedium,
                 ),
               ),

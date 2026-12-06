@@ -20,7 +20,7 @@ final class DetailLine {
   final LibraryDetail detail;
   final IconData icon;
   final String text;
-  final String spoken;
+  final String? spoken;
 }
 
 List<DetailLine> detailLines(
@@ -32,6 +32,7 @@ List<DetailLine> detailLines(
 }) {
   final strings = AppLocalizations.of(context);
   final series = item is Series ? item : null;
+  final movie = item is Movie ? item : null;
   String short(DateTime at) => formatShortDay(context, at);
   final lines = <DetailLine>[];
   for (final detail in among) {
@@ -125,11 +126,101 @@ List<DetailLine> detailLines(
           spoken: strings.libraryDetailTags(joined),
         );
       }(),
+      LibraryDetail.year => switch (item.year) {
+        final year? => DetailLine(
+          detail: detail,
+          icon: Icons.calendar_today_outlined,
+          text: tileYear(context, year),
+          spoken: null,
+        ),
+        _ => null,
+      },
+      LibraryDetail.runtime => switch (movie?.runtime) {
+        final runtime? when runtime.inMinutes > 0 => () {
+          final text = runtimeText(strings, runtime);
+          return DetailLine(
+            detail: detail,
+            icon: Icons.timer_outlined,
+            text: text,
+            spoken: strings.libraryDetailRuntime(text),
+          );
+        }(),
+        _ => null,
+      },
+      LibraryDetail.rating => switch (movie == null
+          ? null
+          : ratingText(movie)) {
+        final text? => DetailLine(
+          detail: detail,
+          icon: Icons.star_outline,
+          text: text,
+          spoken: strings.libraryFactRating(text),
+        ),
+        _ => null,
+      },
+      LibraryDetail.certification => switch (movie?.certification) {
+        final text? when text.trim().isNotEmpty => DetailLine(
+          detail: detail,
+          icon: Icons.verified_user_outlined,
+          text: text.trim(),
+          spoken: strings.libraryDetailCertification(text.trim()),
+        ),
+        _ => null,
+      },
+      LibraryDetail.inCinemas => switch (movie?.inCinemas) {
+        final at? => DetailLine(
+          detail: detail,
+          icon: Icons.theaters_outlined,
+          text: strings.libraryFactInCinemas(short(at)),
+          spoken: strings.libraryFactInCinemas(short(at)),
+        ),
+        _ => null,
+      },
+      LibraryDetail.digitalRelease => switch (movie?.digitalRelease) {
+        final at? => DetailLine(
+          detail: detail,
+          icon: Icons.cloud_outlined,
+          text: strings.libraryFactDigitalRelease(short(at)),
+          spoken: strings.libraryFactDigitalRelease(short(at)),
+        ),
+        _ => null,
+      },
+      LibraryDetail.physicalRelease => switch (movie?.physicalRelease) {
+        final at? => DetailLine(
+          detail: detail,
+          icon: Icons.album_outlined,
+          text: strings.libraryFactPhysicalRelease(short(at)),
+          spoken: strings.libraryFactPhysicalRelease(short(at)),
+        ),
+        _ => null,
+      },
       _ => null,
     };
     if (line != null) lines.add(line);
   }
   return lines;
+}
+
+String runtimeText(AppLocalizations strings, Duration runtime) {
+  final minutes = runtime.inMinutes;
+  return minutes >= 60
+      ? strings.libraryRuntimeHours(minutes ~/ 60, minutes % 60)
+      : strings.libraryRuntimeMinutes(minutes);
+}
+
+String? ratingText(Movie movie) {
+  final rating = movie.ratings.where((rating) => rating.value > 0).firstOrNull;
+  if (rating == null) return null;
+  final (name, whole) = switch (rating.source) {
+    'imdb' => ('IMDb', false),
+    'tmdb' => ('TMDb', false),
+    'trakt' => ('Trakt', false),
+    'metacritic' => ('Metacritic', true),
+    'rottenTomatoes' => ('Rotten Tomatoes', true),
+    final other => (other, false),
+  };
+  final value = rating.value.toStringAsFixed(whole ? 0 : 1);
+  return name.isEmpty ? value : '$name $value';
 }
 
 final class TileProgress {
@@ -138,14 +229,24 @@ final class TileProgress {
     required this.episodes,
     required this.downloading,
     required this.state,
-  });
+  }) : _percent = null;
+
+  const TileProgress.download(int percent)
+    : files = 0,
+      episodes = 0,
+      downloading = 1,
+      state = ItemState.downloading,
+      _percent = percent;
 
   final int files;
   final int episodes;
   final int downloading;
   final ItemState state;
+  final int? _percent;
 
-  int get percent => progressPercent(files, episodes);
+  bool get isMovie => _percent != null;
+
+  int get percent => _percent ?? progressPercent(files, episodes);
 }
 
 int progressPercent(int files, int episodes) =>
@@ -162,25 +263,45 @@ ItemState progressStateOf({
   return monitored ? ItemState.missing : ItemState.unmonitored;
 }
 
-TileProgress? progressOf(LibraryItem item, [int downloading = 0]) =>
-    switch (item) {
-      Series(:final episodeFileCount, :final episodeCount, :final monitored) =>
-        TileProgress(
-          files: episodeFileCount,
-          episodes: episodeCount,
-          downloading: downloading,
-          state: progressStateOf(
-            files: episodeFileCount,
-            episodes: episodeCount,
-            downloading: downloading,
-            monitored: monitored,
-          ),
-        ),
-      _ => null,
-    };
+TileProgress? progressOf(
+  LibraryItem item, [
+  int downloading = 0,
+  int? downloadPercent,
+]) => switch (item) {
+  Movie() when downloadPercent != null => TileProgress.download(
+    downloadPercent,
+  ),
+  Series(:final episodeFileCount, :final episodeCount, :final monitored) =>
+    TileProgress(
+      files: episodeFileCount,
+      episodes: episodeCount,
+      downloading: downloading,
+      state: progressStateOf(
+        files: episodeFileCount,
+        episodes: episodeCount,
+        downloading: downloading,
+        monitored: monitored,
+      ),
+    ),
+  _ => null,
+};
+
+TileProgress? tileProgress(
+  LibraryItem item,
+  LibraryDisplay display,
+  int downloading,
+  int? downloadPercent,
+) => item is Movie
+    ? progressOf(item, 0, downloadPercent)
+    : display.shows(LibraryDetail.progress)
+    ? progressOf(item, downloading)
+    : null;
 
 String progressSpoken(BuildContext context, TileProgress progress) {
   final strings = AppLocalizations.of(context);
+  if (progress.isMovie) {
+    return strings.libraryFactMovieDownloading(progress.percent);
+  }
   return progress.downloading > 0
       ? strings.libraryFactProgressDownloading(
           progress.percent,
@@ -197,6 +318,9 @@ String progressSpoken(BuildContext context, TileProgress progress) {
 
 String progressShort(BuildContext context, TileProgress progress) {
   final strings = AppLocalizations.of(context);
+  if (progress.isMovie) {
+    return strings.libraryFactMovieDownloadingShort(progress.percent);
+  }
   return progress.downloading > 0
       ? strings.libraryFactProgressShortDownloading(
           progress.percent,
@@ -335,7 +459,9 @@ class PosterProgress extends StatelessWidget {
                     color: tone.accent,
                   ),
                   Text(
-                    fact.downloading > 0
+                    fact.isMovie
+                        ? strings.libraryProgressBadgeMovie(fact.percent)
+                        : fact.downloading > 0
                         ? strings.libraryProgressBadgeDownloading(
                             fact.files,
                             fact.downloading,

@@ -256,18 +256,6 @@ const _gridDefaults = LibraryDisplay(
 
 const _listDefaults = LibraryDisplay();
 
-const _gridCaptionDetails = [
-  LibraryDetail.monitored,
-  LibraryDetail.qualityProfile,
-  LibraryDetail.tags,
-];
-
-const _listCaptionDetails = [
-  LibraryDetail.monitored,
-  LibraryDetail.qualityProfile,
-  LibraryDetail.tags,
-];
-
 double _detailSlot(BuildContext context) => math.max(
   tileStateLines(context) *
       tileLine(context, Theme.of(context).textTheme.bodySmall!),
@@ -288,6 +276,7 @@ class LibraryGridTile extends StatelessWidget {
     this.instanceName,
     this.news,
     this.downloading = 0,
+    this.downloadPercent,
     this.showsFact = false,
     this.showsStatus = false,
     this.current = false,
@@ -303,6 +292,8 @@ class LibraryGridTile extends StatelessWidget {
   final SeriesNews? news;
 
   final int downloading;
+
+  final int? downloadPercent;
 
   final bool showsFact;
 
@@ -331,12 +322,14 @@ class LibraryGridTile extends StatelessWidget {
     required bool showsInstance,
     bool showsFact = false,
     bool showsStatus = false,
+    MediaKind kind = MediaKind.series,
     LibraryDisplay display = _gridDefaults,
   }) {
     return width * 1.5 +
         4 +
         _captionHeight(
           context,
+          kind: kind,
           showsInstance: showsInstance,
           showsFact: showsFact,
           showsStatus: showsStatus,
@@ -346,13 +339,17 @@ class LibraryGridTile extends StatelessWidget {
 
   static double _captionHeight(
     BuildContext context, {
+    required MediaKind kind,
     required bool showsInstance,
     required bool showsFact,
     required bool showsStatus,
     required LibraryDisplay display,
   }) {
     final text = Theme.of(context).textTheme;
-    final slots = _gridCaptionDetails.where(display.shows).length;
+    final slots = LibraryDisplay.captionDetails(
+      LibraryLayout.grid,
+      kind: kind,
+    ).where(display.shows).length;
     return (display.shows(LibraryDetail.title)
             ? 2 * tileLine(context, text.bodyMedium!)
             : 0) +
@@ -377,11 +374,12 @@ class LibraryGridTile extends StatelessWidget {
       item,
       display,
       names,
-      among: _gridCaptionDetails,
+      among: LibraryDisplay.captionDetails(
+        LibraryLayout.grid,
+        kind: item.ref.kind,
+      ),
     );
-    final progress = display.shows(LibraryDetail.progress)
-        ? progressOf(item, downloading)
-        : null;
+    final progress = tileProgress(item, display, downloading, downloadPercent);
     final searching = onSearch != null && selected == null;
     final tile = TileFrame(
       state: item.state,
@@ -425,6 +423,7 @@ class LibraryGridTile extends StatelessWidget {
           SizedBox(
             height: _captionHeight(
               context,
+              kind: item.ref.kind,
               showsInstance: instanceName != null,
               showsFact: showsFact,
               showsStatus: showsStatus,
@@ -459,7 +458,10 @@ class LibraryGridTile extends StatelessWidget {
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
-                for (final detail in _gridCaptionDetails)
+                for (final detail in LibraryDisplay.captionDetails(
+                  LibraryLayout.grid,
+                  kind: item.ref.kind,
+                ))
                   if (display.shows(detail))
                     SizedBox(
                       height: _detailSlot(context),
@@ -516,6 +518,7 @@ class LibraryListTile extends StatelessWidget {
     this.instanceName,
     this.news,
     this.downloading = 0,
+    this.downloadPercent,
     this.showsStatus = false,
     this.current = false,
     this.display = _listDefaults,
@@ -535,6 +538,8 @@ class LibraryListTile extends StatelessWidget {
   final SeriesNews? news;
 
   final int downloading;
+
+  final int? downloadPercent;
 
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
@@ -556,18 +561,26 @@ class LibraryListTile extends StatelessWidget {
     bool showsNews = false,
     bool showsFact = false,
     bool showsStatus = false,
+    bool showsDownload = false,
+    MediaKind kind = MediaKind.series,
     LibraryDisplay display = _listDefaults,
   }) {
     final text = Theme.of(context).textTheme;
-    final showsDetails = _listCaptionDetails.any(display.shows);
+    final showsDetails = LibraryDisplay.captionDetails(
+      LibraryLayout.list,
+      kind: kind,
+    ).any(display.shows);
     final lines =
         2 * tileLine(context, text.bodyLarge!) +
         (showsFact || showsDetails ? _detailLines(context) : 1) *
             tileLine(context, text.bodySmall!) +
         math.max(tileLine(context, text.bodySmall!), tileIconSize(context)) +
         (showsStatus ? tileStatusHeight(context) : 0) +
-        (display.shows(LibraryDetail.progress)
+        (kind != MediaKind.movie && display.shows(LibraryDetail.progress)
             ? progressHeight(context, lines: tileStateLines(context))
+            : 0) +
+        (kind == MediaKind.movie && showsDownload
+            ? progressHeight(context, lines: tileStateLines(context)) + 2
             : 0) +
         (showsNews ? tileMarkerHeight(context) : 0);
     return math.max(lines, _posterWidth * 1.5) + 16;
@@ -582,11 +595,12 @@ class LibraryListTile extends StatelessWidget {
       item,
       display,
       names,
-      among: _listCaptionDetails,
+      among: LibraryDisplay.captionDetails(
+        LibraryLayout.list,
+        kind: item.ref.kind,
+      ),
     );
-    final progress = display.shows(LibraryDetail.progress)
-        ? progressOf(item, downloading)
-        : null;
+    final progress = tileProgress(item, display, downloading, downloadPercent);
     final searching = onSearch != null && selected == null;
     final details = [
       if (item.year case final year?) tileYear(context, year),

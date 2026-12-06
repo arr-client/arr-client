@@ -23,6 +23,7 @@ class LibraryOverviewTile extends StatelessWidget {
     this.instanceName,
     this.news,
     this.downloading = 0,
+    this.downloadPercent,
     this.current = false,
     super.key,
   });
@@ -40,6 +41,7 @@ class LibraryOverviewTile extends StatelessWidget {
   final String? instanceName;
   final SeriesNews? news;
   final int downloading;
+  final int? downloadPercent;
   final bool current;
 
   static double posterWidth(PosterSize size) => switch (size) {
@@ -58,11 +60,12 @@ class LibraryOverviewTile extends StatelessWidget {
       item,
       display,
       names,
-      among: LibraryDisplay.offered(LibraryLayout.overview),
+      among: LibraryDisplay.offered(
+        LibraryLayout.overview,
+        kind: item.ref.kind,
+      ),
     );
-    final progress = display.shows(LibraryDetail.progress)
-        ? progressOf(item, downloading)
-        : null;
+    final progress = tileProgress(item, display, downloading, downloadPercent);
     final plot = item.overview?.trim();
     final hasPlot = plot != null && plot.isNotEmpty;
     final searching = onSearch != null && selected == null;

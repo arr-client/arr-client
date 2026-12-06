@@ -35,6 +35,13 @@ extension LibraryDetailLook on LibraryDetail {
     LibraryDetail.tags => strings.libraryDisplayTags,
     LibraryDetail.searchAction => strings.libraryDisplaySearchAction,
     LibraryDetail.progress => strings.libraryDisplayProgress,
+    LibraryDetail.year => strings.libraryDisplayYear,
+    LibraryDetail.runtime => strings.libraryDisplayRuntime,
+    LibraryDetail.rating => strings.libraryDisplayRating,
+    LibraryDetail.certification => strings.libraryDisplayCertification,
+    LibraryDetail.inCinemas => strings.libraryDisplayInCinemas,
+    LibraryDetail.digitalRelease => strings.libraryDisplayDigitalRelease,
+    LibraryDetail.physicalRelease => strings.libraryDisplayPhysicalRelease,
   };
 }
 
@@ -62,7 +69,7 @@ class LibraryDisplaySheet extends ConsumerWidget {
     final theme = Theme.of(context);
     final displays = ref.watch(libraryDisplayProvider(kind));
     final notifier = ref.read(libraryDisplayProvider(kind).notifier);
-    final display = displays.of(layout);
+    final display = displays.of(layout, kind: kind);
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Column(
@@ -94,7 +101,7 @@ class LibraryDisplaySheet extends ConsumerWidget {
             ),
           ],
           const SizedBox(height: 8),
-          for (final detail in LibraryDisplay.offered(layout))
+          for (final detail in LibraryDisplay.offered(layout, kind: kind))
             if (detail != LibraryDetail.progress || kind == MediaKind.series)
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
@@ -111,7 +118,8 @@ class LibraryDisplaySheet extends ConsumerWidget {
             overflowAlignment: OverflowBarAlignment.end,
             children: [
               TextButton(
-                onPressed: display == LibraryDisplay.defaultsFor(layout)
+                onPressed:
+                    display == LibraryDisplay.defaultsFor(layout, kind: kind)
                     ? null
                     : () => notifier.reset(layout),
                 child: Text(strings.libraryDisplayReset),

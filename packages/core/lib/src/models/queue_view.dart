@@ -43,7 +43,7 @@ final class QueueAlerts {
     var errors = 0;
     for (final item in items) {
       if (QueueEffect.of(item) != QueueEffect.needsAttention) continue;
-      if (item.severity == QueueSeverity.error) {
+      if (QueueEffect.severityOf(item) == QueueSeverity.error) {
         errors++;
       } else {
         warnings++;
