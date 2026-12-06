@@ -100,3 +100,28 @@ These pages are reached from the **Status** row among the shortcuts below the da
 **More**, then **Rename files** (in the menu of a movie) asks the server which of the movie's files it would rename to match its naming settings, and lists them: the current name and the name the server would give it, with the part that changes marked (struck through in the old name, bold and underlined in the new one, each with a colour). Every file is ticked; untick the ones to leave alone, or use **Select all** and **Clear selection**. When nothing differs the screen says "Nothing to rename". If Radarr's setting to rename movies is off, the server lists nothing.
 
 **Rename N files** asks you to confirm: the server renames the files on its own disk to match its naming settings, and the app cannot undo it. Before anything is sent the app reads the preview again; if the server now lists other names, nothing is renamed and the screen says the preview is out of date, with **Check again**. Then one request renames the ticked files and the screen follows it (waiting, renaming, done or failed, each with an icon and words) and reads the list again. If the answer to the request is lost, the app does not send it again: it reads the list again so that you can see what is left. The app never changes a movie's path and never moves files to another movie or root folder; that stays on the server.
+
+## Import existing movies
+
+**Import existing movies** among the shortcuts of a Radarr lists the folders of a root folder that
+Radarr has no movie for. It works like [Import existing series](The-Sonarr-page) on the Sonarr page,
+with a movie in place of a series. Only folders the server itself reports are listed, and the app
+never browses the file system or types a path. Choose the root folder in **Options for every movie
+you add**, with the monitoring, minimum availability, quality profile and tags that every new movie
+gets. **Search for it now** is off here whatever you chose when adding one title.
+
+Each folder is looked up by its name, with its year if it has one, and shows the best match with its
+poster and one state, always a word with an icon and a colour: **Matched**, **Check this match**,
+**No match**, **Already in library**, **Could not look up**, then **Adding**, **Added** or **Not
+added** with the reason. A folder is **Matched** only when the title is the folder name and no other
+movie of that name competes: when two movies share the name and the folder has no year to tell them
+apart, it is **Check this match**: its checkbox stays off until you choose a result with **Change
+match**. **Change match** opens a search for
+another name, or `tmdb:` and a number. A movie chosen for two folders is added once.
+
+**Add 3 movies** asks first, names the count and the service, and says that nothing is moved, copied
+or renamed: each movie is added pointing at the folder it was found in. Each result is listed. A
+result that the server never confirmed is read again from its list of unmapped folders: a folder
+that has left it is shown as **Not listed any more** (it may have been added, check the library),
+counted apart from the added ones and never sent again. **Retry** adds again only those that were not added, and
+nothing is ever sent again by itself.

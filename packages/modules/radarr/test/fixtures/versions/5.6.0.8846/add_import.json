@@ -1,0 +1,80 @@
+{
+  "title": "redacted-14",
+  "originalTitle": "redacted-14",
+  "originalLanguage": {
+    "id": 1,
+    "name": "English"
+  },
+  "alternateTitles": [],
+  "secondaryYearSourceId": 0,
+  "sortTitle": "redacted-22",
+  "sizeOnDisk": 0,
+  "status": "released",
+  "overview": "redacted-23",
+  "inCinemas": "2008-04-10T00:00:00Z",
+  "digitalRelease": "2008-04-10T00:00:00Z",
+  "images": [
+    {
+      "coverType": "poster",
+      "url": "/MediaCover/1/poster.jpg",
+      "remoteUrl": "https://redacted.invalid/25.jpg"
+    },
+    {
+      "coverType": "fanart",
+      "url": "/MediaCover/1/fanart.jpg",
+      "remoteUrl": "https://redacted.invalid/27.jpg"
+    }
+  ],
+  "website": "https://redacted.invalid/28",
+  "year": 2008,
+  "youTubeTrailerId": "redacted-29",
+  "studio": "redacted-30",
+  "path": "/redacted/3",
+  "qualityProfileId": 1,
+  "hasFile": false,
+  "movieFileId": 0,
+  "monitored": true,
+  "minimumAvailability": "released",
+  "isAvailable": true,
+  "folderName": "/redacted/3",
+  "runtime": 8,
+  "cleanTitle": "redacted-31",
+  "imdbId": "tt1254207",
+  "tmdbId": 10378,
+  "titleSlug": "redacted-32",
+  "rootFolderPath": "/redacted/1",
+  "certification": "G",
+  "genres": [
+    "redacted-33",
+    "redacted-34",
+    "redacted-35"
+  ],
+  "tags": [],
+  "added": "2026-12-06T16:08:58Z",
+  "addOptions": {
+    "searchForMovie": false,
+    "addMethod": "redacted-40",
+    "ignoreEpisodesWithFiles": false,
+    "ignoreEpisodesWithoutFiles": false,
+    "monitor": "redacted-41"
+  },
+  "ratings": {
+    "imdb": {
+      "votes": 2269,
+      "value": 6.4,
+      "type": "user"
+    },
+    "tmdb": {
+      "votes": 203,
+      "value": 6.473,
+      "type": "user"
+    }
+  },
+  "popularity": 2.2048,
+  "statistics": {
+    "movieFileCount": 0,
+    "sizeOnDisk": 0,
+    "releaseGroups": []
+  },
+  "id": 1
+}

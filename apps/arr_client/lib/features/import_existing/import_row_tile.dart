@@ -13,6 +13,7 @@ const importPosterSize = Size(60, 90);
 class ImportRowTile extends StatelessWidget {
   const ImportRowTile({
     required this.row,
+    required this.kind,
     required this.duplicate,
     required this.busy,
     required this.artwork,
@@ -23,6 +24,7 @@ class ImportRowTile extends StatelessWidget {
   });
 
   final ImportRow row;
+  final MediaKind kind;
   final bool duplicate;
   final bool busy;
   final ArtworkLoader? artwork;
@@ -34,7 +36,7 @@ class ImportRowTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final facts = rowFacts(context, row, duplicate: duplicate);
+    final facts = rowFacts(context, row, kind, duplicate: duplicate);
     final chosen = row.chosen;
     final quiet = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
@@ -45,7 +47,8 @@ class ImportRowTile extends StatelessWidget {
       ?(chosen == null ? null : titleLine(chosen)),
       ?facts.detail,
     ].join('. ');
-    final canChange = row.settled && !busy && !row.added && !row.adding;
+    final canChange =
+        row.settled && !busy && !row.added && !row.adding && !row.unlisted;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Material(
@@ -88,7 +91,7 @@ class ImportRowTile extends StatelessWidget {
                               ),
                             )
                           : ArtworkPoster(
-                              kind: MediaKind.series,
+                              kind: kind,
                               images: chosen.images,
                               artwork: artwork,
                               width: importPosterSize.width,

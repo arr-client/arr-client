@@ -66,6 +66,70 @@ void main() {
     }
   });
 
+  Map<String, Object?> addBody() => {
+    'tmdbId': 10378,
+    'rootFolderPath': '/movies',
+    'qualityProfileId': 1,
+    'addOptions': {'monitor': 'movieOnly', 'searchForMovie': false},
+  };
+
+  test('permits an add, with a path only as a field of the body', () {
+    expect(
+      allowList.permits(_send(HttpMethod.post, 'movie', body: addBody())),
+      isTrue,
+    );
+    expect(
+      allowList.permits(
+        _send(
+          HttpMethod.post,
+          'movie',
+          body: {...addBody(), 'path': '/movies/Sintel'},
+        ),
+      ),
+      isTrue,
+    );
+    expect(
+      allowList.permits(
+        _send(
+          HttpMethod.post,
+          'movie',
+          query: {
+            'path': ['/movies/Sintel'],
+          },
+          body: addBody(),
+        ),
+      ),
+      isFalse,
+    );
+  });
+
+  test('refuses an add that lacks what an add needs', () {
+    for (final field in addBody().keys) {
+      final body = addBody()..remove(field);
+      expect(
+        allowList.permits(_send(HttpMethod.post, 'movie', body: body)),
+        isFalse,
+        reason: field,
+      );
+    }
+    expect(
+      allowList.permits(
+        _send(
+          HttpMethod.post,
+          'movie',
+          body: {...addBody(), 'addOptions': <String, Object?>{}},
+        ),
+      ),
+      isFalse,
+    );
+    expect(
+      allowList.permits(
+        _send(HttpMethod.post, 'movie', body: <String, Object?>{}),
+      ),
+      isFalse,
+    );
+  });
+
   test('refuses what is not listed', () {
     final unlisted = [
       for (final path in [

@@ -82,6 +82,20 @@ void main() {
         expect(command.outcome, CommandOutcome.pending);
       });
 
+      test('sends the movie and every file id as a number', () async {
+        final harness = _serving(version);
+
+        await succeed(_files(harness).renameFiles(movieRef(1), [4, 2]));
+
+        final body =
+            sentBody(harness.server.requests.single)! as Map<String, Object?>;
+        expect(body['movieId'], isA<int>());
+        expect(
+          (body['files']! as List<Object?>).every((id) => id is int),
+          isTrue,
+        );
+      });
+
       test('sends the ids as given, in one command', () async {
         final harness = _serving(version);
 

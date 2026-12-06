@@ -276,6 +276,19 @@ void main() {
       expect(find.byType(FilledButton), findsNothing);
     });
 
+    testWidgets('a movie without a file says there is nothing to rename', (
+      tester,
+    ) async {
+      server
+        ..preview = []
+        ..answers['api/v3/moviefile'] = jsonAnswer(<Object>[]);
+      await openRename(tester);
+
+      expect(find.text('Nothing to rename'), findsWidgets);
+      expect(find.byType(FilledButton), findsNothing);
+      expect(server.writes, isEmpty);
+    });
+
     testWidgets('a preview that cannot be read offers to retry', (
       tester,
     ) async {
