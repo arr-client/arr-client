@@ -1,0 +1,159 @@
+[
+  {
+    "version": "7.0.3.10918",
+    "branch": "master",
+    "releaseDate": "2026-11-16T01:40:22Z",
+    "fileName": "Radarr.master.7.0.3.10918.linux-x64.tar.gz",
+    "url": "https://updates.example.invalid/7.0.3.10918/Radarr.tar.gz",
+    "installed": false,
+    "installable": true,
+    "latest": true,
+    "changes": {
+      "new": [
+        "New feature 0.0",
+        "New feature 0.1",
+        "New feature 0.2",
+        "New feature 0.3",
+        "New feature 0.4",
+        "New feature 0.5",
+        "New feature 0.6",
+        "New feature 0.7",
+        "New feature 0.8",
+        "New feature 0.9",
+        "New feature 0.10",
+        "New feature 0.11",
+        "New feature 0.12",
+        "New feature 0.13",
+        "New feature 0.14",
+        "New feature 0.15"
+      ],
+      "fixed": [
+        "Fixed problem 0.0",
+        "Fixed problem 0.1",
+        "Fixed problem 0.2",
+        "Fixed problem 0.3",
+        "Fixed problem 0.4",
+        "Fixed problem 0.5",
+        "Fixed problem 0.6",
+        "Fixed problem 0.7",
+        "Fixed problem 0.8",
+        "Fixed problem 0.9",
+        "Fixed problem 0.10",
+        "Fixed problem 0.11",
+        "Fixed problem 0.12"
+      ]
+    },
+    "hash": "abcdef0000000000000000000000000000000000000000000000000000000001"
+  },
+  {
+    "version": "6.4.4.10685",
+    "branch": "master",
+    "releaseDate": "2026-09-16T18:13:40Z",
+    "fileName": "Radarr.master.6.4.4.10685.linux-x64.tar.gz",
+    "url": "https://updates.example.invalid/6.4.4.10685/Radarr.tar.gz",
+    "installed": false,
+    "installable": false,
+    "latest": false,
+    "changes": {
+      "new": [
+        "New feature 1.0",
+        "New feature 1.1",
+        "New feature 1.2",
+        "New feature 1.3",
+        "New feature 1.4",
+        "New feature 1.5",
+        "New feature 1.6"
+      ],
+      "fixed": [
+        "Fixed problem 1.0",
+        "Fixed problem 1.1",
+        "Fixed problem 1.2",
+        "Fixed problem 1.3",
+        "Fixed problem 1.4",
+        "Fixed problem 1.5",
+        "Fixed problem 1.6",
+        "Fixed problem 1.7",
+        "Fixed problem 1.8",
+        "Fixed problem 1.9",
+        "Fixed problem 1.10",
+        "Fixed problem 1.11",
+        "Fixed problem 1.12",
+        "Fixed problem 1.13",
+        "Fixed problem 1.14",
+        "Fixed problem 1.15",
+        "Fixed problem 1.16",
+        "Fixed problem 1.17",
+        "Fixed problem 1.18",
+        "Fixed problem 1.19"
+      ]
+    },
+    "hash": "abcdef0000000000000000000000000000000000000000000000000000000002"
+  },
+  {
+    "version": "6.3.0.10514",
+    "branch": "master",
+    "releaseDate": "2026-07-12T16:54:55Z",
+    "fileName": "Radarr.master.6.3.0.10514.linux-x64.tar.gz",
+    "url": "https://updates.example.invalid/6.3.0.10514/Radarr.tar.gz",
+    "installed": false,
+    "installable": false,
+    "latest": false,
+    "changes": {
+      "new": [],
+      "fixed": [
+        "Fixed problem 2.0",
+        "Fixed problem 2.1",
+        "Fixed problem 2.2"
+      ]
+    },
+    "hash": "abcdef0000000000000000000000000000000000000000000000000000000003"
+  },
+  {
+    "version": "6.2.1.10461",
+    "branch": "master",
+    "releaseDate": "2026-06-09T19:31:36Z",
+    "fileName": "Radarr.master.6.2.1.10461.linux-x64.tar.gz",
+    "url": "https://updates.example.invalid/6.2.1.10461/Radarr.tar.gz",
+    "installed": false,
+    "installable": false,
+    "latest": false,
+    "changes": {
+      "new": [
+        "New feature 3.0",
+        "New feature 3.1",
+        "New feature 3.2",
+        "New feature 3.3"
+      ],
+      "fixed": [
+        "Fixed problem 3.0",
+        "Fixed problem 3.1",
+        "Fixed problem 3.2",
+        "Fixed problem 3.3",
+        "Fixed problem 3.4",
+        "Fixed problem 3.5"
+      ]
+    },
+    "hash": "abcdef0000000000000000000000000000000000000000000000000000000004"
+  },
+  {
+    "version": "6.1.1.10360",
+    "branch": "master",
+    "releaseDate": "2026-03-26T13:16:26Z",
+    "fileName": "Radarr.master.6.1.1.10360.linux-x64.tar.gz",
+    "url": "https://updates.example.invalid/6.1.1.10360/Radarr.tar.gz",
+    "installed": false,
+    "installable": false,
+    "latest": false,
+    "changes": {
+      "new": [
+        "New feature 4.0",
+        "New feature 4.1"
+      ],
+      "fixed": [
+        "Fixed problem 4.0",
+        "Fixed problem 4.1"
+      ]
+    },
+    "hash": "abcdef0000000000000000000000000000000000000000000000000000000005"
+  }
+]

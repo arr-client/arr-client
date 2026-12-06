@@ -153,6 +153,15 @@ class ServicePage extends ConsumerWidget {
             ]),
           ),
         ),
+      if (!seriesBoard &&
+          offered.contains(CapabilityKind.health) &&
+          active.capability(CapabilityKind.health) is SystemReports)
+        (
+          Icons.monitor_heart_outlined,
+          strings.sysTitle,
+          () =>
+              unawaited(context.push<void>(instanceStatusLocation(instanceId))),
+        ),
       (
         Icons.settings_outlined,
         strings.servicePageEdit,

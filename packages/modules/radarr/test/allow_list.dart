@@ -21,6 +21,15 @@ const _queueRemoval = {
   'skipRedownload': _flag,
 };
 
+const _wantedSorts = ParamRule.only({
+  'movieMetadata.sortTitle',
+  'movieMetadata.inCinemas',
+  'movieMetadata.digitalRelease',
+  'movieMetadata.physicalRelease',
+  'movies.added',
+  'movies.lastSearchTime',
+});
+
 const _ids = BodyRule.jsonObject({'ids': _nonEmpty});
 
 AllowedRequest _command(String name, String target) => AllowedRequest.write(
@@ -35,6 +44,8 @@ AllowedRequest _command(String name, String target) => AllowedRequest.write(
 final allowList = AllowList([
   for (final path in [
     'system/status',
+    'system/task',
+    'update',
     'health',
     'diskspace',
     'qualityprofile',
@@ -44,6 +55,16 @@ final allowList = AllowList([
     'qualitydefinition',
   ])
     AllowedRequest.read('api/v3/$path'),
+  AllowedRequest.read(
+    'api/v3/log',
+    query: {
+      'page': _any,
+      'pageSize': _any,
+      'sortKey': ParamRule.only({'time'}),
+      'sortDirection': ParamRule.only({'descending'}),
+      'level': ParamRule.only({'info', 'warn', 'error'}, required: false),
+    },
+  ),
   AllowedRequest.read(
     'api/v3/calendar',
     query: {'start': _any, 'end': _any, 'unmonitored': _flag, 'tags': _any},
@@ -67,7 +88,13 @@ final allowList = AllowList([
   for (final path in ['wanted/missing', 'wanted/cutoff'])
     AllowedRequest.read(
       'api/v3/$path',
-      query: {..._paging, 'monitored': _flag},
+      query: {
+        'page': _any,
+        'pageSize': _any,
+        'sortKey': _wantedSorts,
+        'sortDirection': ParamRule.only({'ascending', 'descending'}),
+        'monitored': _flag,
+      },
     ),
   AllowedRequest.read(
     'api/v3/queue',
@@ -91,6 +118,7 @@ final allowList = AllowList([
     query: {..._paging, 'movieIds': _any, 'protocols': _any},
   ),
   AllowedRequest.read('api/v3/release', query: {'movieId': _nonEmpty}),
+  AllowedRequest.read('api/v3/command'),
   AllowedRequest.read('api/v3/command/{id}'),
   AllowedRequest.read(
     'api/v3/manualimport',

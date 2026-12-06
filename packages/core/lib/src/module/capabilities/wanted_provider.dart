@@ -1,5 +1,6 @@
 import '../../models/item_ref.dart';
 import '../../models/library_item.dart';
+import '../../models/media_kind.dart';
 import '../../models/result_page.dart';
 import '../capability.dart';
 import '../service_result.dart';
@@ -10,7 +11,15 @@ abstract interface class WantedProvider implements Capability {
   ServiceResult<ResultPage<LibraryItem>> cutoffUnmet({int page = 1});
 }
 
-enum WantedSort { series, airDate, lastSearch }
+enum WantedSort {
+  title,
+  airDate,
+  inCinemas,
+  digitalRelease,
+  physicalRelease,
+  added,
+  lastSearch,
+}
 
 final class WantedQuery {
   const WantedQuery({
@@ -44,6 +53,10 @@ final class WantedQuery {
 }
 
 abstract interface class WantedControls implements WantedProvider {
+  List<WantedSort> get sorts;
+
+  Set<MediaKind> get monitorable;
+
   ServiceResult<ResultPage<LibraryItem>> missingBy(
     WantedQuery query, {
     int page = 1,

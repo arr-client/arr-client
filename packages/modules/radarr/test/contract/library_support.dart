@@ -231,7 +231,8 @@ class _SilentLogger implements Logger {
 }
 
 class Harness {
-  Harness([FakeRadarr? server]) : server = server ?? FakeRadarr() {
+  Harness([FakeRadarr? server, String? version])
+    : server = server ?? FakeRadarr() {
     context = InstanceContext(
       instance: Instance(
         id: instanceId,
@@ -242,6 +243,7 @@ class Harness {
         authKind: AuthKind.apiKey,
         createdAt: DateTime.utc(2026),
         updatedAt: DateTime.utc(2026),
+        detectedVersion: version,
       ),
       http: AllowListClient(allowList, this.server),
       artwork: _FakeArtwork(),

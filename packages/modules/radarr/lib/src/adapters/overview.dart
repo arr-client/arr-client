@@ -101,26 +101,85 @@ String _importTitle(JsonObject record) => switch (record['movie']) {
   _ => requireText(record, 'sourceTitle'),
 };
 
-final class RadarrWantedAdapter implements WantedProvider {
-  RadarrWantedAdapter(this._api, this._instanceId);
+final class RadarrWantedAdapter implements WantedControls {
+  RadarrWantedAdapter(this._api, this._instanceId, {String? version})
+    : sorts = _sortsOf(version);
 
   final RadarrApi _api;
   final String _instanceId;
 
   @override
+  final List<WantedSort> sorts;
+
+  @override
+  Set<MediaKind> get monitorable => const {MediaKind.movie};
+
+  @override
   ServiceResult<ResultPage<LibraryItem>> missing({int page = 1}) =>
-      _withQueue((wanted) => wanted.missing(page: page));
+      missingBy(const WantedQuery(), page: page);
 
   @override
   ServiceResult<ResultPage<LibraryItem>> cutoffUnmet({int page = 1}) =>
-      _withQueue((wanted) => wanted.cutoffUnmet(page: page));
+      cutoffUnmetBy(const WantedQuery(), page: page);
+
+  @override
+  ServiceResult<ResultPage<LibraryItem>> missingBy(
+    WantedQuery query, {
+    int page = 1,
+  }) => _withQueue(
+    query,
+    (wanted, extra) => wanted.missing(page: page, query: extra),
+  );
+
+  @override
+  ServiceResult<ResultPage<LibraryItem>> cutoffUnmetBy(
+    WantedQuery query, {
+    int page = 1,
+  }) => _withQueue(
+    query,
+    (wanted, extra) => wanted.cutoffUnmet(page: page, query: extra),
+  );
+
+  @override
+  ServiceResult<void> setMonitored(List<ItemRef> items, bool monitored) {
+    if (items.isEmpty) throw ArgumentError.value(items, 'items', 'is empty');
+    for (final ref in items) {
+      if (ref.instanceId != _instanceId || ref.kind != MediaKind.movie) {
+        throw ArgumentError.value(ref, 'items', 'not a movie of this one');
+      }
+    }
+    return _api.shared.bulkEdit(
+      'movie/editor',
+      idsField: 'movieIds',
+      ids: [for (final ref in items) ref.remoteId],
+      changes: BulkEdit(monitored: monitored),
+    );
+  }
 
   ServiceResult<ResultPage<LibraryItem>> _withQueue(
-    ServiceResult<ResultPage<LibraryItem>> Function(ServarrWanted wanted) list,
+    WantedQuery query,
+    ServiceResult<ResultPage<LibraryItem>> Function(
+      ServarrWanted wanted,
+      Map<String, List<String>> query,
+    )
+    list,
   ) async => switch (await queuedMovies(_api)) {
-    Ok(:final value) => await list(_wanted(value)),
+    Ok(:final value) => await list(_wanted(value), {
+      ..._order(query),
+      'monitored': ['${query.monitored}'],
+    }),
     Err(:final error) => Err(error),
   };
+
+  Map<String, List<String>> _order(WantedQuery query) {
+    final supported = sorts.contains(query.sort);
+    return {
+      'sortKey': [_sortKey(supported ? query.sort : WantedSort.title)],
+      'sortDirection': [
+        supported && !query.ascending ? 'descending' : 'ascending',
+      ],
+    };
+  }
 
   ServarrWanted _wanted(Map<int, QueueEffect> queued) => ServarrWanted(
     _api.shared,
@@ -132,9 +191,27 @@ final class RadarrWantedAdapter implements WantedProvider {
         queue: queued[record['id']] ?? QueueEffect.none,
       ),
     ),
-    query: const {
-      'sortKey': ['movieMetadata.sortTitle'],
-      'sortDirection': ['ascending'],
-    },
+    query: const {},
   );
 }
+
+List<WantedSort> _sortsOf(String? version) {
+  final major = int.tryParse(version?.split('.').first ?? '');
+  return [
+    WantedSort.title,
+    WantedSort.inCinemas,
+    WantedSort.digitalRelease,
+    WantedSort.physicalRelease,
+    if (major == 5) WantedSort.added,
+    if (major != null && major >= 7) WantedSort.lastSearch,
+  ];
+}
+
+String _sortKey(WantedSort sort) => switch (sort) {
+  WantedSort.inCinemas => 'movieMetadata.inCinemas',
+  WantedSort.digitalRelease => 'movieMetadata.digitalRelease',
+  WantedSort.physicalRelease => 'movieMetadata.physicalRelease',
+  WantedSort.added => 'movies.added',
+  WantedSort.lastSearch => 'movies.lastSearchTime',
+  _ => 'movieMetadata.sortTitle',
+};

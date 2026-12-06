@@ -1,0 +1,74 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "time",
+  "sortDirection": "descending",
+  "totalRecords": 9,
+  "records": [
+    {
+      "time": "2026-12-06T11:19:22Z",
+      "exception": "Radarr.Core.Datastore.ModelNotFoundException: Movie with ID 99 does not exist\n   at Radarr.Core.Movies.MovieService.GetMovie(Int32 movieId)\n   at Radarr.Core.Messaging.Commands.CommandExecutor.ExecuteCommands()",
+      "exceptionType": "Radarr.Core.Datastore.ModelNotFoundException",
+      "level": "error",
+      "logger": "CommandExecutor",
+      "message": "Error occurred while executing task RescanMovie: Movie with ID 99 does not exist",
+      "id": 9
+    },
+    {
+      "time": "2026-12-06T11:18:17Z",
+      "level": "info",
+      "logger": "Microsoft.Hosting.Lifetime",
+      "message": "Event number 8 of the startup run",
+      "id": 8
+    },
+    {
+      "time": "2026-12-06T11:18:17Z",
+      "level": "info",
+      "logger": "Microsoft.Hosting.Lifetime",
+      "message": "Event number 7 of the startup run",
+      "id": 7
+    },
+    {
+      "time": "2026-12-06T11:18:17Z",
+      "level": "info",
+      "logger": "Microsoft.Hosting.Lifetime",
+      "message": "Event number 6 of the startup run",
+      "id": 6
+    },
+    {
+      "time": "2026-12-06T11:18:17Z",
+      "level": "info",
+      "logger": "CommandExecutor",
+      "message": "Event number 5 of the startup run",
+      "id": 5
+    },
+    {
+      "time": "2026-12-06T11:18:17Z",
+      "level": "info",
+      "logger": "QualityProfileService",
+      "message": "Event number 4 of the startup run",
+      "id": 4
+    },
+    {
+      "time": "2026-12-06T11:18:17Z",
+      "level": "info",
+      "logger": "UpdaterConfigProvider",
+      "message": "Event number 3 of the startup run",
+      "id": 3
+    },
+    {
+      "time": "2026-12-06T11:18:17Z",
+      "level": "info",
+      "logger": "Microsoft.Hosting.Lifetime",
+      "message": "Event number 2 of the startup run",
+      "id": 2
+    },
+    {
+      "time": "2026-12-06T11:18:17Z",
+      "level": "info",
+      "logger": "ConfigureHostFilteringOptions",
+      "message": "Event number 1 of the startup run",
+      "id": 1
+    }
+  ]
+}

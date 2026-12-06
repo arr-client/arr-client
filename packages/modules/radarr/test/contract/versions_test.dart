@@ -34,6 +34,9 @@ class VersionServer extends FakeRadarr {
   Map<String, Object?> movieById(int id) =>
       list('movie').singleWhere((m) => m['id'] == id);
 
+  String missingFile = 'wanted_missing';
+  String cutoffFile = 'wanted_cutoff';
+
   late final held = {for (final m in list('movie')) m['tmdbId']! as int};
 
   @override
@@ -43,6 +46,12 @@ class VersionServer extends FakeRadarr {
     requests.add(request);
     final path = request.path.substring('api/v3/'.length);
     final query = request.query;
+    if (request.method == HttpMethod.put && path == 'movie/editor') {
+      return reply(
+        jsonEncode(data('editor_unmonitor')),
+        status: version.startsWith('5.') ? 202 : 200,
+      );
+    }
     if (request.method == HttpMethod.put && path.startsWith('movie/')) {
       return reply(jsonEncode(data('edit_movie')), status: 202);
     }
@@ -118,9 +127,9 @@ class VersionServer extends FakeRadarr {
       case 'manualimport':
         return jsonAnswer(data('manualimport'));
       case 'wanted/missing':
-        return jsonAnswer(data('wanted_missing'));
+        return jsonAnswer(data(missingFile));
       case 'wanted/cutoff':
-        return jsonAnswer(data('wanted_cutoff'));
+        return jsonAnswer(data(cutoffFile));
       case 'system/status' ||
           'rootfolder' ||
           'qualityprofile' ||
@@ -159,7 +168,7 @@ class VersionServer extends FakeRadarr {
 }
 
 class VersionHarness extends Harness {
-  VersionHarness(VersionServer super.server);
+  VersionHarness(VersionServer server) : super(server, server.version);
 
   VersionServer get recorded => server as VersionServer;
 
@@ -561,6 +570,139 @@ void main() {
         ]);
         expect(missing.items.map((m) => m.ref.remoteId), isNot(contains(1)));
         expect(cutoff.items.map((m) => m.ref.remoteId).toSet(), {1, 2});
+      });
+
+      group('the wanted controls', () {
+        WantedControls controls() => harness.wanted as WantedControls;
+
+        Future<List<Movie>> read(
+          WantedQuery query, {
+          String? missing,
+          String? cutoff,
+        }) async {
+          if (missing != null) server.missingFile = missing;
+          if (cutoff != null) server.cutoffFile = cutoff;
+          final page = await succeed(
+            cutoff == null
+                ? controls().missingBy(query)
+                : controls().cutoffUnmetBy(query),
+          );
+          return page.items.cast<Movie>();
+        }
+
+        Map<String, List<String>> asked(String path) =>
+            server.requests.firstWhere((r) => r.path == 'api/v3/$path').query;
+
+        final sevenOrLater = !version.startsWith('5.');
+
+        test('offer the orders the version honours', () {
+          expect(controls().sorts, [
+            WantedSort.title,
+            WantedSort.inCinemas,
+            WantedSort.digitalRelease,
+            WantedSort.physicalRelease,
+            if (!sevenOrLater) WantedSort.added,
+            if (sevenOrLater) WantedSort.lastSearch,
+          ]);
+        });
+
+        for (final (sort, file) in <(WantedSort, String)>[
+          (WantedSort.inCinemas, 'wanted_missing_in_cinemas'),
+          (WantedSort.added, 'wanted_missing_added'),
+          (WantedSort.lastSearch, 'wanted_missing_last_search'),
+        ]) {
+          test(
+            'send the key the server echoed for ${sort.name} or not at all',
+            () async {
+              final echoed = server.page(file)['sortKey'];
+              await read(WantedQuery(sort: sort), missing: file);
+
+              final sent = asked('wanted/missing')['sortKey']!.single;
+              if (controls().sorts.contains(sort)) {
+                expect(sent, echoed);
+              } else {
+                expect(sent, 'movieMetadata.sortTitle');
+              }
+            },
+          );
+        }
+
+        test('do not offer the order the server ignores', () {
+          final echoed = server.page('wanted_missing_added')['sortKey'];
+
+          expect(
+            controls().sorts.contains(WantedSort.added),
+            echoed == 'movies.added',
+          );
+        });
+
+        test('read the unmonitored list', () async {
+          final movies = await read(
+            const WantedQuery(monitored: false),
+            missing: 'wanted_missing_unmonitored',
+          );
+
+          expect(asked('wanted/missing')['monitored'], ['false']);
+          expect(movies, isNotEmpty);
+          for (final movie in movies) {
+            expect(movie.monitored, isFalse);
+          }
+        });
+
+        for (final (name, file, cutoff) in [
+          ('missing', 'wanted_missing_last_search', false),
+          ('cutoff unmet', 'wanted_cutoff_last_search', true),
+        ]) {
+          test(
+            'read when $name was last searched, if the version says',
+            () async {
+              final movies = await read(
+                const WantedQuery(sort: WantedSort.lastSearch),
+                missing: cutoff ? null : file,
+                cutoff: cutoff ? file : null,
+              );
+
+              final rows = server.pageRows(file);
+              expect(movies.map((m) => m.ref.remoteId), [
+                for (final row in rows) row['id'],
+              ]);
+              for (final (index, movie) in movies.indexed) {
+                final wire = rows[index]['lastSearchTime'];
+                expect(
+                  movie.lastSearchTime,
+                  wire == null ? isNull : DateTime.parse(wire as String),
+                );
+              }
+              expect(movies.any((m) => m.lastSearchTime != null), sevenOrLater);
+            },
+          );
+        }
+
+        for (final monitored in [true, false]) {
+          test(
+            'turn movies ${monitored ? 'on' : 'off'} in one request',
+            () async {
+              await succeed(
+                controls().setMonitored([movieRef(3), movieRef(5)], monitored),
+              );
+
+              final writes = [
+                for (final r in server.requests)
+                  if (r.method != HttpMethod.get) r,
+              ];
+              expect(writes, hasLength(1));
+              expect(writes.single.path, 'api/v3/movie/editor');
+              expect(writes.single.query, isEmpty);
+              expect(
+                jsonDecode(jsonEncode((writes.single.body! as JsonBody).value)),
+                {
+                  'movieIds': [3, 5],
+                  'monitored': monitored,
+                },
+              );
+            },
+          );
+        }
       });
 
       test('health and disk space', () async {

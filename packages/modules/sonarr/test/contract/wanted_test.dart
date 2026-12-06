@@ -65,7 +65,11 @@ void main() {
         expect(server.writes, isEmpty);
       });
 
-      for (final sort in WantedSort.values) {
+      for (final sort in [
+        WantedSort.title,
+        WantedSort.airDate,
+        WantedSort.lastSearch,
+      ]) {
         for (final ascending in [true, false]) {
           for (final monitored in [true, false]) {
             test('is asked for ${sort.name} '
@@ -88,9 +92,9 @@ void main() {
               final request = server.asked(list.path).single;
               expect(request.query['sortKey'], [
                 switch (sort) {
-                  WantedSort.series => 'series.sortTitle',
+                  WantedSort.title => 'series.sortTitle',
                   WantedSort.airDate => 'episodes.airDateUtc',
-                  WantedSort.lastSearch => 'episodes.lastSearchTime',
+                  _ => 'episodes.lastSearchTime',
                 },
               ]);
               expect(request.query['sortDirection'], [
@@ -101,6 +105,30 @@ void main() {
             });
           }
         }
+      }
+
+      for (final sort in [
+        WantedSort.inCinemas,
+        WantedSort.digitalRelease,
+        WantedSort.physicalRelease,
+        WantedSort.added,
+      ]) {
+        test('is asked by air date, newest first, for ${sort.name}', () async {
+          final server = FakeOverview();
+          final wanted = Harness(server: server).wanted as WantedControls;
+
+          await ok(
+            list.path == 'wanted/missing'
+                ? wanted.missingBy(WantedQuery(sort: sort, ascending: true))
+                : wanted.cutoffUnmetBy(
+                    WantedQuery(sort: sort, ascending: true),
+                  ),
+          );
+
+          final request = server.asked(list.path).single;
+          expect(request.query['sortKey'], ['episodes.airDateUtc']);
+          expect(request.query['sortDirection'], ['descending']);
+        });
       }
 
       test(
@@ -364,5 +392,16 @@ void main() {
 
       expect(server.asked('qualityprofile'), isEmpty);
     });
+  });
+
+  test('offers the orders of episodes and monitors episodes', () {
+    final wanted = Harness(server: FakeOverview()).wanted as WantedControls;
+
+    expect(wanted.sorts, [
+      WantedSort.title,
+      WantedSort.airDate,
+      WantedSort.lastSearch,
+    ]);
+    expect(wanted.monitorable, {MediaKind.episode});
   });
 }

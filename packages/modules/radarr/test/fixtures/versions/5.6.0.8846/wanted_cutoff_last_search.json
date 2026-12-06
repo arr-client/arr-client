@@ -1,0 +1,164 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "movies.lastSearchTime",
+  "sortDirection": "descending",
+  "totalRecords": 2,
+  "records": [
+    {
+      "title": "redacted-38",
+      "originalTitle": "redacted-39",
+      "originalLanguage": {
+        "id": 4,
+        "name": "German"
+      },
+      "alternateTitles": [],
+      "secondaryYearSourceId": 0,
+      "sortTitle": "redacted-40",
+      "sizeOnDisk": 2097152,
+      "status": "released",
+      "overview": "redacted-41",
+      "inCinemas": "1922-02-16T00:00:00Z",
+      "physicalRelease": "1995-08-12T00:00:00Z",
+      "digitalRelease": "1962-09-24T00:00:00Z",
+      "images": [
+        {
+          "coverType": "poster",
+          "remoteUrl": "https://redacted.invalid/42.jpg"
+        },
+        {
+          "coverType": "fanart",
+          "remoteUrl": "https://redacted.invalid/43.jpg"
+        }
+      ],
+      "website": "",
+      "year": 1922,
+      "youTubeTrailerId": "redacted-44",
+      "studio": "redacted-45",
+      "path": "/redacted/46",
+      "qualityProfileId": 4,
+      "hasFile": true,
+      "movieFileId": 1,
+      "monitored": true,
+      "minimumAvailability": "announced",
+      "isAvailable": true,
+      "folderName": "/redacted/46",
+      "runtime": 94,
+      "cleanTitle": "redacted-40",
+      "imdbId": "tt0013442",
+      "tmdbId": 653,
+      "titleSlug": "redacted-47",
+      "certification": "NR",
+      "genres": [
+        "redacted-11",
+        "redacted-48"
+      ],
+      "tags": [],
+      "added": "2026-12-06T13:27:08Z",
+      "ratings": {
+        "imdb": {
+          "votes": 125494,
+          "value": 7.8,
+          "type": "user"
+        },
+        "tmdb": {
+          "votes": 2604,
+          "value": 7.638,
+          "type": "user"
+        }
+      },
+      "popularity": 6.3831,
+      "statistics": {
+        "movieFileCount": 1,
+        "sizeOnDisk": 2097152,
+        "releaseGroups": [
+          "redacted-49"
+        ]
+      },
+      "id": 1
+    },
+    {
+      "title": "redacted-50",
+      "originalTitle": "redacted-50",
+      "originalLanguage": {
+        "id": 4,
+        "name": "German"
+      },
+      "alternateTitles": [],
+      "secondaryYear": 2010,
+      "secondaryYearSourceId": 0,
+      "sortTitle": "redacted-51",
+      "sizeOnDisk": 3145728,
+      "status": "released",
+      "overview": "redacted-52",
+      "inCinemas": "1927-01-10T00:00:00Z",
+      "physicalRelease": "1984-10-13T00:00:00Z",
+      "digitalRelease": "2010-09-10T00:00:00Z",
+      "images": [
+        {
+          "coverType": "poster",
+          "remoteUrl": "https://redacted.invalid/53.jpg"
+        },
+        {
+          "coverType": "fanart",
+          "remoteUrl": "https://redacted.invalid/54.jpg"
+        }
+      ],
+      "website": "",
+      "year": 1927,
+      "youTubeTrailerId": "redacted-55",
+      "studio": "redacted-56",
+      "path": "/redacted/57",
+      "qualityProfileId": 4,
+      "hasFile": true,
+      "movieFileId": 2,
+      "monitored": true,
+      "minimumAvailability": "announced",
+      "isAvailable": true,
+      "folderName": "/redacted/57",
+      "runtime": 148,
+      "cleanTitle": "redacted-51",
+      "imdbId": "tt0017136",
+      "tmdbId": 19,
+      "titleSlug": "redacted-58",
+      "certification": "NR",
+      "genres": [
+        "redacted-59",
+        "redacted-12"
+      ],
+      "tags": [],
+      "added": "2026-12-06T13:27:08Z",
+      "ratings": {
+        "imdb": {
+          "votes": 204208,
+          "value": 8.2,
+          "type": "user"
+        },
+        "tmdb": {
+          "votes": 3275,
+          "value": 8.085,
+          "type": "user"
+        },
+        "metacritic": {
+          "votes": 0,
+          "value": 98,
+          "type": "user"
+        },
+        "rottenTomatoes": {
+          "votes": 0,
+          "value": 97,
+          "type": "user"
+        }
+      },
+      "popularity": 6.3368,
+      "statistics": {
+        "movieFileCount": 1,
+        "sizeOnDisk": 3145728,
+        "releaseGroups": [
+          "redacted-49"
+        ]
+      },
+      "id": 2
+    }
+  ]
+}

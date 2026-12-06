@@ -1,0 +1,84 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "movieMetadata.sortTitle",
+  "sortDirection": "ascending",
+  "totalRecords": 1,
+  "records": [
+    {
+      "title": "redacted-60",
+      "originalTitle": "redacted-60",
+      "originalLanguage": {
+        "id": 1,
+        "name": "English"
+      },
+      "alternateTitles": [],
+      "secondaryYearSourceId": 0,
+      "sortTitle": "redacted-61",
+      "sizeOnDisk": 0,
+      "status": "released",
+      "overview": "redacted-62",
+      "inCinemas": "2008-11-05T00:00:00Z",
+      "physicalRelease": "2009-03-10T00:00:00Z",
+      "digitalRelease": "2009-02-20T00:00:00Z",
+      "images": [
+        {
+          "coverType": "poster",
+          "remoteUrl": "https://redacted.invalid/63.jpg"
+        },
+        {
+          "coverType": "fanart",
+          "remoteUrl": "https://redacted.invalid/64.jpg"
+        }
+      ],
+      "website": "http://redacted.invalid/65",
+      "year": 2008,
+      "youTubeTrailerId": "redacted-66",
+      "studio": "redacted-67",
+      "path": "/redacted/68",
+      "qualityProfileId": 1,
+      "hasFile": false,
+      "movieFileId": 0,
+      "monitored": false,
+      "minimumAvailability": "announced",
+      "isAvailable": true,
+      "folderName": "/redacted/68",
+      "runtime": 128,
+      "cleanTitle": "redacted-61",
+      "imdbId": "tt1013753",
+      "tmdbId": 10139,
+      "titleSlug": "redacted-69",
+      "certification": "R",
+      "genres": [
+        "redacted-70",
+        "redacted-59"
+      ],
+      "tags": [],
+      "added": "2026-12-06T13:27:23Z",
+      "ratings": {
+        "imdb": {
+          "votes": 187457,
+          "value": 7.5,
+          "type": "user"
+        },
+        "tmdb": {
+          "votes": 2538,
+          "value": 7.211,
+          "type": "user"
+        },
+        "metacritic": {
+          "votes": 0,
+          "value": 83,
+          "type": "user"
+        }
+      },
+      "popularity": 4.4969,
+      "statistics": {
+        "movieFileCount": 0,
+        "sizeOnDisk": 0,
+        "releaseGroups": []
+      },
+      "id": 6
+    }
+  ]
+}
