@@ -578,6 +578,46 @@ void main() {
     await harness.stop(tester);
   });
 
+  testWidgets('an answer to a lookup begun before the root folder changed is '
+      'dropped', (tester) async {
+    final held = Completer<void>();
+    final harness = await ImportHarness.start(tester);
+    harness.server.once['Andor (2022)'] = held;
+    await harness.pump(tester);
+
+    harness.server.lookups['Andor (2022)'] = [
+      series('Andor', tvdbId: 1, year: 2022, network: 'Hulu'),
+    ];
+    await _tap(tester, find.byType(DropdownButton<int>).first);
+    await _tap(tester, find.text('/data/anime').last);
+    await _tap(tester, find.byType(DropdownButton<int>).first);
+    await _tap(tester, find.textContaining('/data/tv').last);
+    expect(find.text('Andor (2022, Hulu)'), findsOneWidget);
+
+    held.complete();
+    await harness.settleAll(tester);
+
+    expect(find.text('Andor (2022, Hulu)'), findsOneWidget);
+    expect(find.text('Andor (2022, Disney+)'), findsNothing);
+    await harness.stop(tester);
+  });
+
+  testWidgets('closing the screen ends the lookups', (tester) async {
+    final held = Completer<void>();
+    final harness = await ImportHarness.start(tester);
+    harness.server.gate = held;
+    await harness.pump(tester);
+    expect(harness.server.searched, hasLength(1));
+
+    await harness.pump(tester, home: (_) => const SizedBox());
+    held.complete();
+    await harness.settleAll(tester);
+
+    expect(harness.server.searched, hasLength(1));
+    expect(tester.takeException(), isNull);
+    await harness.stop(tester);
+  });
+
   for (final width in [320.0, 400.0]) {
     for (final trueBlack in [false, true]) {
       testWidgets('is accessible at ${width.round()} dp and 200% text'

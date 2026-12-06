@@ -167,7 +167,7 @@ class HistorySection extends StatelessWidget {
     required this.history,
     required this.isLoading,
     required this.onRetry,
-    required this.onShowAll,
+    this.onShowAll,
     this.limit = _shownEvents,
     this.titled = true,
     this.episodeOf,
@@ -180,7 +180,7 @@ class HistorySection extends StatelessWidget {
 
   final VoidCallback onRetry;
 
-  final VoidCallback onShowAll;
+  final VoidCallback? onShowAll;
 
   final int limit;
 
@@ -202,7 +202,8 @@ class HistorySection extends StatelessWidget {
           Ok(:final value) => [
             for (final event in value.items.take(limit))
               _event(context, strings, event),
-            if (value.items.length > limit || value.hasMore)
+            if (onShowAll != null &&
+                (value.items.length > limit || value.hasMore))
               TextButton(
                 onPressed: onShowAll,
                 child: Text(strings.showAllHistory),
