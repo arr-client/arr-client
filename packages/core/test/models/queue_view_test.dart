@@ -115,7 +115,7 @@ void main() {
       expect(only({QueueStatusFilter.queued}), [3]);
       expect(only({QueueStatusFilter.importPending}), [4, 5]);
       expect(only({QueueStatusFilter.failed}), [6]);
-      expect(only({QueueStatusFilter.warning}), [5]);
+      expect(only({QueueStatusFilter.warning}), [5, 6]);
       expect(only({QueueStatusFilter.paused, QueueStatusFilter.queued}), [
         2,
         3,
