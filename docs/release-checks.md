@@ -278,7 +278,8 @@ What ran, in widget tests (`packages/ui/lib/testing/accessibility.dart`), and no
   something stands without a label, a tooltip or a text beside it in its own row or tile.
   `expectAccessibleThroughout` runs them at every scroll position of a screen (top, every 250 dp,
   end). `expectAccessible` runs them on what is shown and, as the app follows the platform's
-  brightness, in the other theme too (the test flips the platform brightness and back). A control
+  brightness, in the light, dark and true black themes (the test flips the platform brightness, then
+  swaps the app's theme data for true black, and puts both back). A control
   that Flutter's tap target guideline reports as small only because it is partly scrolled out of
   sight is not counted: it counts when the widget itself is under 48 dp. Flutter's guideline also
   looks away from a control that touches the edge of the window or of a list, such as an
@@ -1087,14 +1088,15 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
   the list of groups. TalkBack: the handle reads "Jump to letter" and the increase and decrease
   actions step through the groups. Themes: [ ], [ ], [ ]. 200%: [ ].
 - [ ] **Bulk edit.** Select two series in the library, **Edit**: set Monitor new seasons, Series type
-  and Season folders, leaving the rest at **No change**. Expect the confirmation to name the count
+  and Use season folders, leaving the rest at **No change**. Expect the confirmation to name the count
   and each change and to say that nothing on disk changes; afterwards Sonarr shows the new values and
-  the path of every series is unchanged. Then select a series and a movie together and note what the app does; mixed selections are changed by
-  [#334](https://github.com/arr-client/arr-client/pull/334), so judge it against what main does at the tag. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+  the path of every series is unchanged. Then try to select a series and a movie together and note what the app does: the library keeps a
+  selection to one service (see docs/decisions.md and
+  [#343](https://github.com/arr-client/arr-client/pull/343)). Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Bulk Monitoring (Season pass).** Select two series, **Monitoring**. Expect the eleven options
-  (All, Future, Missing, Existing, Recent, Pilot, First season, Last season, Monitor specials,
-  Unmonitor specials, None), each with its description, and a confirmation naming the count and the
-  option. Choose one that differs from the current state (for example Pilot): Sonarr shows the
+  (All episodes, Future episodes, Missing episodes, Existing episodes, Recent episodes, Pilot
+  episode, First season, Last season, Monitor specials, Unmonitor specials, None), each with its description, and a confirmation naming the count and the
+  option. Choose one that differs from the current state (for example Pilot episode): Sonarr shows the
   episodes monitored as the option says and no path or file changes. With two Sonarr services
   selected, the request goes once to each. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Bulk Rename files.** Select series whose files do not match the naming format, **Rename
