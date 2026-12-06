@@ -336,6 +336,105 @@ void main() {
     }
   });
 
+  test('permits the bulk delete and the season pass with closed bodies', () {
+    ServiceRequest delete(Object? body, {Map<String, List<String>>? query}) =>
+        _send(
+          HttpMethod.delete,
+          'series/editor',
+          body: body,
+          query: query ?? {},
+        );
+    ServiceRequest pass(Object? body) =>
+        _send(HttpMethod.post, 'seasonpass', body: body);
+    final listed = [
+      for (final files in [true, false])
+        for (final exclusion in [true, false])
+          delete({
+            'seriesIds': [1, 2],
+            'deleteFiles': files,
+            'addImportListExclusion': exclusion,
+          }),
+      pass({
+        'series': [
+          {'id': 1},
+          {'id': 2},
+        ],
+        'monitoringOptions': {'monitor': 'future'},
+      }),
+    ];
+    for (final request in listed) {
+      expect(allowList.permits(request), isTrue, reason: '${request.body}');
+    }
+    final refused = [
+      delete({
+        'seriesIds': <int>[],
+        'deleteFiles': false,
+        'addImportListExclusion': false,
+      }),
+      delete({'deleteFiles': false, 'addImportListExclusion': false}),
+      delete({
+        'seriesIds': [1],
+        'addImportListExclusion': false,
+      }),
+      delete({
+        'seriesIds': [1],
+        'deleteFiles': false,
+      }),
+      delete({
+        'seriesIds': [1],
+        'deleteFiles': 'yes',
+        'addImportListExclusion': false,
+      }),
+      for (final extra in <Map<String, Object?>>[
+        {'rootFolderPath': '/data/elsewhere'},
+        {'moveFiles': true},
+        {'path': '/data/other'},
+        {'monitored': false},
+        {'DeleteFiles': true},
+      ])
+        delete({
+          'seriesIds': [1],
+          'deleteFiles': false,
+          'addImportListExclusion': false,
+          ...extra,
+        }),
+      delete(
+        {
+          'seriesIds': [1],
+          'deleteFiles': false,
+          'addImportListExclusion': false,
+        },
+        query: {
+          'deleteFiles': ['true'],
+        },
+      ),
+      _send(HttpMethod.delete, 'series/editor'),
+      pass({
+        'series': [
+          {'id': 1},
+        ],
+      }),
+      pass({
+        'series': <Object>[],
+        'monitoringOptions': {'monitor': 'all'},
+      }),
+      pass({
+        'series': [
+          {'id': 1},
+        ],
+        'monitoringOptions': {'monitor': 'all'},
+        'rootFolderPath': '/data/elsewhere',
+      }),
+    ];
+    for (final request in refused) {
+      expect(
+        allowList.permits(request),
+        isFalse,
+        reason: '${request.method.name} ${request.body}',
+      );
+    }
+  });
+
   test(
     'permits the five reads of the status screen and nothing around them',
     () {

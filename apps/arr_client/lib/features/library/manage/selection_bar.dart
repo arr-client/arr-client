@@ -11,7 +11,11 @@ class SelectionBar extends StatelessWidget {
     this.note,
     this.onEdit,
     this.onSearch,
+    this.onMonitoring,
+    this.onRename,
+    this.onDelete,
     this.showSearch = true,
+    this.showBulk = false,
     super.key,
   });
 
@@ -25,8 +29,13 @@ class SelectionBar extends StatelessWidget {
 
   final VoidCallback? onEdit;
   final VoidCallback? onSearch;
+  final VoidCallback? onMonitoring;
+  final VoidCallback? onRename;
+  final VoidCallback? onDelete;
 
   final bool showSearch;
+
+  final bool showBulk;
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +74,24 @@ class SelectionBar extends StatelessWidget {
                   onPressed: onEdit,
                   child: Text(strings.selectionEdit),
                 ),
+                if (showBulk) ...[
+                  TextButton(
+                    onPressed: onMonitoring,
+                    child: Text(strings.selectionMonitoring),
+                  ),
+                  TextButton(
+                    onPressed: onRename,
+                    child: Text(strings.selectionRename),
+                  ),
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      foregroundColor: Theme.of(context).colorScheme.error,
+                    ),
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: onDelete,
+                    label: Text(strings.selectionDelete),
+                  ),
+                ],
               ],
             ),
             if (note case final note?) Text(note),

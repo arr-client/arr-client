@@ -8,11 +8,13 @@ import '../../../src/l10n/generated/app_localizations.dart';
 import '../../search/add/add_draft.dart';
 import '../../search/add/add_form.dart';
 
+typedef BulkService = ({String name, List<String> titles});
+
 Future<BulkEdit?> showBulkEditSheet(
   BuildContext context, {
-  required String instanceName,
-  required List<String> titles,
+  required List<BulkService> services,
   required List<ServerOption>? options,
+  List<String> notSent = const [],
   bool series = false,
 }) => showModalBottomSheet<BulkEdit>(
   context: context,
@@ -21,8 +23,8 @@ Future<BulkEdit?> showBulkEditSheet(
   useSafeArea: true,
   showDragHandle: true,
   builder: (context) => _BulkEditSheet(
-    instanceName: instanceName,
-    titles: titles,
+    services: services,
+    notSent: notSent,
     options: options,
     series: series,
   ),
@@ -30,14 +32,14 @@ Future<BulkEdit?> showBulkEditSheet(
 
 class _BulkEditSheet extends StatefulWidget {
   const _BulkEditSheet({
-    required this.instanceName,
-    required this.titles,
+    required this.services,
+    required this.notSent,
     required this.options,
     required this.series,
   });
 
-  final String instanceName;
-  final List<String> titles;
+  final List<BulkService> services;
+  final List<String> notSent;
   final List<ServerOption>? options;
   final bool series;
 
@@ -58,6 +60,14 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
 
   TagChange? _tagChange;
   final _tagIds = <int>{};
+
+  bool get _several => widget.services.length > 1;
+
+  String get _instanceName => widget.services.map((s) => s.name).join(', ');
+
+  List<String> get _titles => [
+    for (final service in widget.services) ...service.titles,
+  ];
 
   bool get _changesTags => switch (_tagChange) {
     null => false,
@@ -80,7 +90,7 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
 
   Future<void> _confirm() async {
     final strings = AppLocalizations.of(context);
-    final count = widget.titles.length;
+    final count = _titles.length;
     final qualities = _of(ServerOptionKind.qualityProfile);
     final tags = _of(ServerOptionKind.tag);
     final names = [for (final id in _tagIds) tags[id] ?? '$id'].join(', ');
@@ -126,12 +136,16 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
     final confirmed = await showConfirmDialog(
       context,
       title: strings.bulkConfirmTitle(count),
-      target: count == 1
-          ? '${widget.titles.single}\n'
-                '${strings.itemOnService(widget.instanceName)}'
-          : strings.bulkListed(count, widget.instanceName),
+      target: count == 1 && widget.notSent.isEmpty
+          ? '${_titles.single}\n'
+                '${strings.itemOnService(_instanceName)}'
+          : [
+              for (final service in widget.services)
+                strings.bulkListed(service.titles.length, service.name),
+              ...widget.notSent,
+            ].join('\n'),
       consequence: summary,
-      options: count == 1 ? null : Text(widget.titles.join('\n')),
+      options: count == 1 ? null : Text(_titles.join('\n')),
       confirmLabel: strings.bulkConfirm(count),
       destructive: false,
     );
@@ -195,13 +209,16 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
           Semantics(
             header: true,
             child: Text(
-              strings.bulkTitle(widget.titles.length, widget.instanceName),
+              strings.bulkTitle(_titles.length, _instanceName),
               style: theme.textTheme.titleLarge,
             ),
           ),
           const SizedBox(height: 16),
-          if (widget.options == null) ...[
-            Text(strings.libraryOptionsFailed(widget.instanceName)),
+          if (_several) ...[
+            Text(strings.bulkSharedOnly),
+            const SizedBox(height: 16),
+          ] else if (widget.options == null) ...[
+            Text(strings.libraryOptionsFailed(_instanceName)),
             const SizedBox(height: 16),
           ],
           choice<_Monitoring>(

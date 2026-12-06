@@ -7,101 +7,56 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
-import '../../../app/providers.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import '../library_source.dart';
+import 'bulk_dispatch.dart';
 import 'bulk_edit_sheet.dart';
-import 'manage_calls.dart';
+import 'bulk_series_sheets.dart';
 import 'manage_widgets.dart';
 import 'search_tasks.dart';
 
 Future<void> editSelection(
   BuildContext context,
   WidgetRef ref,
-  LibrarySource source,
+  List<LibrarySource> sources,
   List<LibraryItem> items, {
   required VoidCallback onSending,
-  required void Function(bool accepted) onSent,
+  required void Function(Set<ItemRef> accepted) onSent,
 }) async {
-  final instance = source.active;
-  final library = instance.capability(CapabilityKind.library);
-  final own = [
-    for (final item in items)
-      if (item.ref.instanceId == instance.instance.id) item,
-  ];
-  if (library == null || own.isEmpty) return;
-  final name = instance.instance.name;
-  final titles = [for (final item in own) itemName(item)];
-  final strings = AppLocalizations.of(context);
-  final messenger = ScaffoldMessenger.of(context);
-  final navigator = Navigator.of(context, rootNavigator: true);
-  final container = ProviderScope.containerOf(context);
-  final services = ref.read(appServicesProvider);
+  final env = BulkEnv(context, ref);
+  final sendable = collectGroups(env.strings, sources, items, (_) => true);
+  final groups = sendable.groups;
+  if (groups.isEmpty) {
+    await showNothingSent(context, env.strings, sendable.unsupported);
+    return;
+  }
 
   final changes = await showBulkEditSheet(
     context,
-    instanceName: name,
-    titles: titles,
-    options: source.options,
-    series: own.every((item) => item is Series),
+    services: [
+      for (final group in groups)
+        (
+          name: group.source.name,
+          titles: [for (final item in group.items) itemName(item)],
+        ),
+    ],
+    notSent: sendable.unsupported,
+    options: groups.length == 1 ? groups.single.source.options : null,
+    series: groups.every(
+      (group) => group.items.every((item) => item is Series),
+    ),
   );
   if (changes == null) return;
-  if (!instance.isCurrent) {
-    if (messenger.mounted) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(strings.titleProblem(name, strings.bulkNotSent)),
-        ),
-      );
-    }
-    return;
-  }
-  onSending();
-  final result = await sendOnce(
-    services,
-    instance,
-    () => library.bulkEdit([for (final item in own) item.ref], changes),
+  await sendGroups(
+    env,
+    sendable,
+    send: (group) => group.library.bulkEdit([
+      for (final item in group.items) item.ref,
+    ], changes),
+    accepted: (strings, name, count) => strings.bulkAccepted(name, count),
+    onSending: onSending,
+    onSent: onSent,
   );
-  reloadLibrary(container, library.itemKind, instance.instance.id);
-  onSent(result is Ok);
-
-  switch (result) {
-    case Ok():
-      if (!messenger.mounted) return;
-      messenger.showSnackBar(
-        SnackBar(content: Text(strings.bulkAccepted(name, own.length))),
-      );
-    case Err(:final error):
-      if (!navigator.mounted) return;
-      await showDialog<void>(
-        context: navigator.context,
-        builder: (context) => AlertDialog(
-          scrollable: true,
-          title: Text(
-            error is OutcomeUnknown
-                ? strings.bulkUnknownTitle(own.length)
-                : strings.bulkFailedTitle(own.length),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Problem(
-                strings.titleProblem(name, failureMessage(context, error)),
-              ),
-              const SizedBox(height: 16),
-              Text(titles.join('\n')),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(MaterialLocalizations.of(context).closeButtonLabel),
-            ),
-          ],
-        ),
-      );
-  }
 }
 
 Future<void> searchSelection(
@@ -140,5 +95,158 @@ Future<void> searchSelection(
     tasks.start(instance, commands, [
       for (final item in own) (item: item.ref, title: itemName(item)),
     ]),
+  );
+}
+
+BulkSendable _bulkGroups(
+  AppLocalizations strings,
+  List<LibrarySource> sources,
+  List<LibraryItem> items,
+) =>
+    collectGroups(strings, sources, items, (library) => library is LibraryBulk);
+
+List<ItemRef> _refs(BulkGroup group) => [
+  for (final item in group.items) item.ref,
+];
+
+List<BulkService> _services(List<BulkGroup> groups) => [
+  for (final group in groups)
+    (
+      name: group.source.name,
+      titles: [for (final item in group.items) itemName(item)],
+    ),
+];
+
+Future<void> monitorSelection(
+  BuildContext context,
+  WidgetRef ref,
+  List<LibrarySource> sources,
+  List<LibraryItem> items, {
+  required VoidCallback onSending,
+  required void Function(Set<ItemRef> accepted) onSent,
+}) async {
+  final env = BulkEnv(context, ref);
+  final sendable = _bulkGroups(env.strings, sources, items);
+  final groups = sendable.groups;
+  if (groups.isEmpty) {
+    await showNothingSent(context, env.strings, sendable.unsupported);
+    return;
+  }
+  final shared = [
+    for (final option in groups.first.library.monitorOptions)
+      if (groups.every(
+        (group) =>
+            group.library.monitorOptions.any((other) => other.id == option.id),
+      ))
+        option,
+  ];
+  final option = await showMonitoringSheet(
+    context,
+    services: _services(groups),
+    options: shared,
+    notSent: sendable.unsupported,
+  );
+  if (option == null) return;
+  await sendGroups(
+    env,
+    sendable,
+    send: (group) =>
+        (group.library as LibraryBulk).bulkMonitoring(_refs(group), option),
+    accepted: (strings, name, count) =>
+        strings.bulkMonitoringAccepted(name, count),
+    onSending: onSending,
+    onSent: onSent,
+  );
+}
+
+Future<void> renameSelection(
+  BuildContext context,
+  WidgetRef ref,
+  List<LibrarySource> sources,
+  List<LibraryItem> items, {
+  required VoidCallback onSending,
+  required void Function(Set<ItemRef> accepted) onSent,
+}) async {
+  final env = BulkEnv(context, ref);
+  final strings = env.strings;
+  final sendable = _bulkGroups(strings, sources, items);
+  final groups = sendable.groups;
+  if (groups.isEmpty) {
+    await showNothingSent(context, strings, sendable.unsupported);
+    return;
+  }
+  final count = groups.fold<int>(0, (sum, group) => sum + group.items.length);
+  final titles = [
+    for (final group in groups)
+      for (final item in group.items) itemName(item),
+  ];
+  final confirmed = await showConfirmDialog(
+    context,
+    title: strings.bulkRenameConfirmTitle(count),
+    target: [
+      for (final group in groups)
+        strings.bulkListed(group.items.length, group.source.name),
+      ...sendable.unsupported,
+    ].join('\n'),
+    consequence: strings.bulkRenameConsequence(
+      groups.map((group) => group.source.name).join(', '),
+    ),
+    options: count == 1 ? null : Text(titles.join('\n')),
+    confirmLabel: strings.bulkRenameConfirm(count),
+    destructive: false,
+  );
+  if (!confirmed) return;
+  await sendGroups(
+    env,
+    sendable,
+    send: (group) => (group.library as LibraryBulk).bulkRename(_refs(group)),
+    accepted: (strings, name, count) => strings.bulkRenameAccepted(name, count),
+    onSending: onSending,
+    onSent: onSent,
+  );
+}
+
+Future<void> deleteSelection(
+  BuildContext context,
+  WidgetRef ref,
+  List<LibrarySource> sources,
+  List<LibraryItem> items, {
+  required VoidCallback onSending,
+  required void Function(Set<ItemRef> accepted) onSent,
+}) async {
+  final env = BulkEnv(context, ref);
+  final sendable = _bulkGroups(env.strings, sources, items);
+  final groups = sendable.groups;
+  if (groups.isEmpty) {
+    await showNothingSent(context, env.strings, sendable.unsupported);
+    return;
+  }
+  var files = 0;
+  var bytes = 0;
+  for (final group in groups) {
+    for (final item in group.items) {
+      bytes += item.sizeOnDisk;
+      if (item is Series) files += item.episodeFileCount;
+    }
+  }
+  final choice = await showBulkDeleteDialog(
+    context,
+    services: _services(groups),
+    files: files,
+    bytes: bytes,
+    notSent: sendable.unsupported,
+  );
+  if (choice == null) return;
+  await sendGroups(
+    env,
+    sendable,
+    send: (group) => (group.library as LibraryBulk).bulkDelete(
+      _refs(group),
+      deleteFiles: choice.deleteFiles,
+      addImportExclusion: choice.addImportExclusion,
+    ),
+    accepted: (strings, name, count) => strings.bulkDeleteAccepted(name, count),
+    onSending: onSending,
+    onSent: onSent,
   );
 }

@@ -84,6 +84,43 @@ final class SonarrLibraryWrites {
     );
   }
 
+  ServiceResult<void> bulkMonitoring(List<ItemRef> refs, String optionId) {
+    final ids = _seriesIds(refs);
+    if (!sonarrMonitorOptions.any((option) => option.id == optionId)) {
+      throw ArgumentError.value(optionId, 'optionId', 'not an option');
+    }
+    return _api.seasonPassAll(ids, monitor: optionId);
+  }
+
+  ServiceResult<void> bulkRename(List<ItemRef> refs) async {
+    final started = await _api.shared.startCommand('RenameSeries', {
+      'seriesIds': _seriesIds(refs),
+    });
+    return switch (started) {
+      Ok() => const Ok(null),
+      Err(:final error) => Err(error),
+    };
+  }
+
+  ServiceResult<void> bulkDelete(
+    List<ItemRef> refs, {
+    required bool deleteFiles,
+    required bool addImportExclusion,
+  }) async {
+    final ids = _seriesIds(refs);
+    final result = await _api.deleteAllSeries(
+      ids,
+      deleteFiles: deleteFiles,
+      addImportListExclusion: addImportExclusion,
+    );
+    if (result is Ok) {
+      for (final id in ids) {
+        await _cache.remove(MediaKind.series, id);
+      }
+    }
+    return result;
+  }
+
   ServiceResult<void> deleteFile(MediaFile file) =>
       _api.deleteEpisodeFile(file.id);
 
@@ -93,6 +130,13 @@ final class SonarrLibraryWrites {
       orElse: () => throw const FormatException('No such season'),
     );
     season['monitored'] = monitored;
+  }
+
+  List<int> _seriesIds(List<ItemRef> refs) {
+    if (refs.isEmpty) {
+      throw ArgumentError.value(refs, 'refs', 'nothing selected');
+    }
+    return [for (final ref in refs) _seriesId(ref)];
   }
 
   int _seriesId(ItemRef ref) =>

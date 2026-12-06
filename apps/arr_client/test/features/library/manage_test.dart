@@ -982,8 +982,9 @@ void main() {
       unawaited(
         showBulkEditSheet(
           tester.element(find.byType(NavigationBar)),
-          instanceName: 'Films',
-          titles: [for (var i = 1; i <= 40; i++) 'Title $i'],
+          services: [
+            (name: 'Films', titles: [for (var i = 1; i <= 40; i++) 'Title $i']),
+          ],
           options: options,
         ),
       );
