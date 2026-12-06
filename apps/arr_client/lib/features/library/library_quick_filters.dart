@@ -87,6 +87,17 @@ class _QuickChip extends StatelessWidget {
         ItemState.missing.icon,
         ItemState.missing,
       ),
+      'downloaded' => (
+        strings.libraryQuickDownloaded,
+        ItemState.downloaded.icon,
+        ItemState.downloaded,
+      ),
+      'released' => (strings.libraryQuickReleased, Icons.event_available, null),
+      'wanted' => (
+        strings.libraryQuickWanted,
+        Icons.bookmark_add_outlined,
+        null,
+      ),
       _ => (choice, Icons.filter_list, null),
     };
     final tone = state?.tone(context);

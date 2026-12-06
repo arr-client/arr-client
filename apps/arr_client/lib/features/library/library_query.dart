@@ -20,7 +20,11 @@ enum LibrarySortField {
   size,
   rating,
   tags,
-  year;
+  year,
+  runtime,
+  inCinemas,
+  digitalRelease,
+  physicalRelease;
 
   static const common = [title, added, year, size];
 

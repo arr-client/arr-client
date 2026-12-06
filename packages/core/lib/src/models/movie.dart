@@ -32,6 +32,8 @@ final class Movie extends LibraryItem {
     this.collection,
     this.ids = const MovieIds(),
     this.alternateTitles = const [],
+    this.hasFile = false,
+    this.available,
   });
 
   final Duration? runtime;
@@ -63,4 +65,8 @@ final class Movie extends LibraryItem {
   final MovieIds ids;
 
   final List<AlternateTitle> alternateTitles;
+
+  final bool hasFile;
+
+  final bool? available;
 }
