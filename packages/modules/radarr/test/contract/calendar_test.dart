@@ -120,6 +120,35 @@ void main() {
     });
   });
 
+  group('the artwork of a movie', () {
+    test('is on each of its events', () async {
+      final events = await _events(_harness());
+
+      for (final event in events) {
+        final wire = records(_movie(event.itemRef.remoteId)['images']);
+        expect(event.images.map((image) => image.type), [
+          MediaImageType.poster,
+          MediaImageType.fanart,
+        ]);
+        expect(event.images.map((image) => image.remoteUrl), [
+          for (final image in wire) Uri.parse(image['remoteUrl']! as String),
+        ]);
+      }
+      expect(events, isNotEmpty);
+    });
+
+    test('is empty for a movie without images', () async {
+      final harness = _harness([
+        {..._movie(7)}..remove('images'),
+      ]);
+
+      final events = await _events(harness);
+
+      expect(events, isNotEmpty);
+      expect(events.expand((event) => event.images), isEmpty);
+    });
+  });
+
   group('the tags of a movie', () {
     test('are on each of its events', () async {
       final harness = _harness([

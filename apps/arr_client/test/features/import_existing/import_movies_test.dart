@@ -1,6 +1,6 @@
 library;
 
-import 'package:arr_client/features/home/dashboard/links_block.dart';
+import 'package:arr_client/features/home/dashboard/movie_links_block.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -276,6 +276,14 @@ void main() {
       tester.widget<Checkbox>(_checkbox('Sintel (2010)')).onChanged,
       isNull,
     );
+    expect(
+      find.bySemanticsLabel('Change match for Sintel (2010)'),
+      findsNothing,
+    );
+    expect(
+      find.bySemanticsLabel('Change match for Tears of Steel'),
+      findsOneWidget,
+    );
     await harness.stop(tester);
   });
 
@@ -325,7 +333,7 @@ void main() {
     await harness.pump(
       tester,
       home: (id) => Scaffold(
-        body: CustomScrollView(slivers: [LinksBlock(instanceId: id)]),
+        body: CustomScrollView(slivers: [MovieLinksBlock(instanceId: id)]),
       ),
     );
 

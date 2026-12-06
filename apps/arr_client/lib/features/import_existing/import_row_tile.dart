@@ -47,7 +47,8 @@ class ImportRowTile extends StatelessWidget {
       ?(chosen == null ? null : titleLine(chosen)),
       ?facts.detail,
     ].join('. ');
-    final canChange = row.settled && !busy && !row.added && !row.adding;
+    final canChange =
+        row.settled && !busy && !row.added && !row.adding && !row.unlisted;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Material(

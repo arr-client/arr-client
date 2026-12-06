@@ -1,7 +1,35 @@
 # The Radarr page
 
-What the Radarr service page shows beyond the library. The service page of a Radarr server has a row
-of shortcuts; this note covers the one for the server itself.
+Open a Radarr service from its tile on Home. Its page shows, from the top:
+
+- **Needs attention**: shown only when there is something. Each download that will not import or has
+  failed is a row with its title, what is wrong, and the state Needs attention (icon, word and
+  colour); tap it for the queue entry. One more row counts the errors the server reports (for example
+  "2 errors reported by the server") and opens the status page. Warnings and notices are not counted
+  here; they are in the Health list below.
+- **Upcoming releases**: a row of cards for the next releases in the coming 30 days, soonest first,
+  starting today. A movie with three dates (in cinemas, digital, physical) has a card for each. Each
+  card has the poster, the kind and day of the release, the title and a state. A release that has not
+  come out yet is Unreleased even when Radarr already wants the movie; once its day has come a movie
+  without a file is Missing. Tap a card for the movie. **Open calendar** leads to the calendar.
+- **Downloading now**: what is in the queue of this Radarr and is under way, with a bar and the
+  percentage. Downloads that need attention are in their own list above, not here.
+- **Recently added**: the movies that arrived in the last 7 days, newest first, with their posters.
+- **This week**: the releases of this week (the first day of the week is the one you chose in the
+  display settings): how many are Downloaded, Missing and Coming, a sentence that tells it with the
+  percent downloaded of the ones that came out, how many are in cinemas, digital and physical, a bar
+  split by state and one pair of bars for each day (outline for releases, solid for downloaded). The
+  bar uses the colours of the states: Downloaded green, Downloading purple, Needs attention orange,
+  Unreleased blue-grey, Unmonitored grey, Missing red, and the words beside it say how many of each.
+- **Your movies**: how many movies are in the library, how many are monitored, how many are on disk
+  (with their size), missing and downloading.
+- **Missing movies** opens the list of what Radarr wants. **Downloading** opens the queue.
+
+The shortcuts below the page (Library, Calendar, History, Search and add, Status and the others) are the
+same as before. Nothing on this page changes the server and no path is editable.
+
+Each part reads on its own: if one cannot be read it says so and offers **Retry**, and the others
+stay. Pull down, or use the refresh button, to read everything again.
 
 ## Status
 
@@ -27,8 +55,7 @@ Under **More about this server** are three more read-only pages, the same as for
 latest version is one Radarr can install) and **Events** (warnings and errors by default, 50 at a
 time, up to 500).
 
-The Radarr page has no dashboard yet, so these pages are reached from the Status row among its
-shortcuts.
+These pages are reached from the **Status** row among the shortcuts below the dashboard.
 
 ## Import existing movies
 
