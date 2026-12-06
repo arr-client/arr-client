@@ -1,0 +1,322 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "movies.lastSearchTime",
+  "sortDirection": "descending",
+  "totalRecords": 3,
+  "records": [
+    {
+      "title": "redacted-1",
+      "originalTitle": "redacted-1",
+      "originalLanguage": {
+        "id": 1,
+        "name": "English"
+      },
+      "alternateTitles": [],
+      "secondaryYearSourceId": 0,
+      "sortTitle": "redacted-2",
+      "sizeOnDisk": 0,
+      "status": "released",
+      "overview": "redacted-3",
+      "inCinemas": "1968-10-04T00:00:00Z",
+      "physicalRelease": "1978-10-24T00:00:00Z",
+      "digitalRelease": "2008-02-19T00:00:00Z",
+      "releaseDate": "1968-10-04T00:00:00Z",
+      "images": [
+        {
+          "coverType": "poster",
+          "url": "/MediaCover/4/poster.jpg?h=9ad711db55c0f1f6ef73",
+          "remoteUrl": "https://redacted.invalid/4.jpg"
+        },
+        {
+          "coverType": "fanart",
+          "url": "/MediaCover/4/fanart.jpg?h=c829e23111f5706c70ab",
+          "remoteUrl": "https://redacted.invalid/5.jpg"
+        }
+      ],
+      "website": "",
+      "year": 1968,
+      "youTubeTrailerId": "redacted-6",
+      "studio": "redacted-7",
+      "path": "/redacted/8",
+      "qualityProfileId": 1,
+      "hasFile": false,
+      "movieFileId": 0,
+      "monitored": true,
+      "minimumAvailability": "announced",
+      "isAvailable": true,
+      "folderName": "/redacted/8",
+      "runtime": 96,
+      "cleanTitle": "redacted-9",
+      "imdbId": "tt0063350",
+      "tmdbId": 10331,
+      "titleSlug": "redacted-10",
+      "certification": "NR",
+      "genres": [
+        "redacted-11",
+        "redacted-12"
+      ],
+      "keywords": [
+        "redacted-13",
+        "redacted-14",
+        "redacted-15",
+        "redacted-16",
+        "redacted-17",
+        "redacted-18",
+        "redacted-19",
+        "redacted-20",
+        "redacted-21",
+        "redacted-22",
+        "redacted-23",
+        "redacted-24",
+        "redacted-25",
+        "redacted-26",
+        "redacted-27",
+        "redacted-28",
+        "redacted-29"
+      ],
+      "tags": [],
+      "added": "2026-12-06T13:27:24Z",
+      "ratings": {
+        "imdb": {
+          "votes": 153670,
+          "value": 7.8,
+          "type": "user"
+        },
+        "tmdb": {
+          "votes": 2884,
+          "value": 7.601,
+          "type": "user"
+        },
+        "metacritic": {
+          "votes": 0,
+          "value": 89,
+          "type": "user"
+        },
+        "rottenTomatoes": {
+          "votes": 0,
+          "value": 95,
+          "type": "user"
+        },
+        "trakt": {
+          "votes": 3904,
+          "value": 7.58069,
+          "type": "user"
+        }
+      },
+      "collection": {
+        "title": "redacted-30",
+        "tmdbId": 261590
+      },
+      "popularity": 11.1234,
+      "lastSearchTime": "2026-12-06T13:29:58Z",
+      "statistics": {
+        "movieFileCount": 0,
+        "sizeOnDisk": 0,
+        "releaseGroups": [],
+        "movieFileQualities": []
+      },
+      "id": 4
+    },
+    {
+      "title": "redacted-31",
+      "originalTitle": "redacted-32",
+      "originalLanguage": {
+        "id": 2,
+        "name": "French"
+      },
+      "alternateTitles": [],
+      "secondaryYear": 1938,
+      "secondaryYearSourceId": 0,
+      "sortTitle": "redacted-33",
+      "sizeOnDisk": 0,
+      "status": "released",
+      "overview": "redacted-34",
+      "inCinemas": "1902-06-15T00:00:00Z",
+      "physicalRelease": "2009-10-27T00:00:00Z",
+      "digitalRelease": "2012-07-22T00:00:00Z",
+      "releaseDate": "1902-06-15T00:00:00Z",
+      "images": [
+        {
+          "coverType": "poster",
+          "url": "/MediaCover/3/poster.jpg?h=639d2bb7fc9b5494f548",
+          "remoteUrl": "https://redacted.invalid/35.jpg"
+        },
+        {
+          "coverType": "fanart",
+          "url": "/MediaCover/3/fanart.jpg?h=90ea84f926f4f77350d9",
+          "remoteUrl": "https://redacted.invalid/36.jpg"
+        }
+      ],
+      "website": "",
+      "year": 1902,
+      "youTubeTrailerId": "redacted-37",
+      "studio": "redacted-38",
+      "path": "/redacted/39",
+      "qualityProfileId": 1,
+      "hasFile": false,
+      "movieFileId": 0,
+      "monitored": true,
+      "minimumAvailability": "announced",
+      "isAvailable": true,
+      "folderName": "/redacted/39",
+      "runtime": 15,
+      "cleanTitle": "redacted-40",
+      "imdbId": "tt0000417",
+      "tmdbId": 775,
+      "titleSlug": "redacted-41",
+      "certification": "G",
+      "genres": [
+        "redacted-42",
+        "redacted-12",
+        "redacted-43"
+      ],
+      "keywords": [
+        "redacted-44",
+        "redacted-45",
+        "redacted-15",
+        "redacted-46",
+        "redacted-47",
+        "redacted-48",
+        "redacted-49",
+        "redacted-50",
+        "redacted-51",
+        "redacted-52",
+        "redacted-53",
+        "redacted-54"
+      ],
+      "tags": [],
+      "added": "2026-12-06T13:27:23Z",
+      "ratings": {
+        "imdb": {
+          "votes": 62323,
+          "value": 8.1,
+          "type": "user"
+        },
+        "tmdb": {
+          "votes": 2122,
+          "value": 7.9,
+          "type": "user"
+        },
+        "trakt": {
+          "votes": 2358,
+          "value": 7.79474,
+          "type": "user"
+        }
+      },
+      "popularity": 4.0627,
+      "statistics": {
+        "movieFileCount": 0,
+        "sizeOnDisk": 0,
+        "releaseGroups": [],
+        "movieFileQualities": []
+      },
+      "id": 3
+    },
+    {
+      "title": "redacted-55",
+      "originalTitle": "redacted-55",
+      "originalLanguage": {
+        "id": 1,
+        "name": "English"
+      },
+      "alternateTitles": [],
+      "secondaryYearSourceId": 0,
+      "sortTitle": "redacted-56",
+      "sizeOnDisk": 0,
+      "status": "released",
+      "overview": "redacted-57",
+      "inCinemas": "1963-12-01T00:00:00Z",
+      "physicalRelease": "1990-01-01T00:00:00Z",
+      "digitalRelease": "1963-12-01T00:00:00Z",
+      "releaseDate": "1963-12-01T00:00:00Z",
+      "images": [
+        {
+          "coverType": "poster",
+          "url": "/MediaCover/5/poster.jpg?h=c331ba1640e6e96afee2",
+          "remoteUrl": "https://redacted.invalid/58.jpg"
+        },
+        {
+          "coverType": "fanart",
+          "url": "/MediaCover/5/fanart.jpg?h=7ddacbff4d3e0a519d8a",
+          "remoteUrl": "https://redacted.invalid/59.jpg"
+        }
+      ],
+      "website": "",
+      "year": 1963,
+      "youTubeTrailerId": "redacted-60",
+      "studio": "redacted-61",
+      "path": "/redacted/62",
+      "qualityProfileId": 1,
+      "hasFile": false,
+      "movieFileId": 0,
+      "monitored": true,
+      "minimumAvailability": "announced",
+      "isAvailable": true,
+      "folderName": "/redacted/62",
+      "runtime": 113,
+      "cleanTitle": "redacted-56",
+      "imdbId": "tt0056923",
+      "tmdbId": 4808,
+      "titleSlug": "redacted-63",
+      "certification": "NR",
+      "genres": [
+        "redacted-43",
+        "redacted-64",
+        "redacted-65"
+      ],
+      "keywords": [
+        "redacted-66",
+        "redacted-67",
+        "redacted-68",
+        "redacted-69",
+        "redacted-70",
+        "redacted-71",
+        "redacted-72",
+        "redacted-73",
+        "redacted-74",
+        "redacted-24",
+        "redacted-75",
+        "redacted-76",
+        "redacted-77",
+        "redacted-78",
+        "redacted-79",
+        "redacted-80",
+        "redacted-81",
+        "redacted-82"
+      ],
+      "tags": [],
+      "added": "2026-12-06T13:27:24Z",
+      "ratings": {
+        "imdb": {
+          "votes": 95423,
+          "value": 7.8,
+          "type": "user"
+        },
+        "tmdb": {
+          "votes": 1644,
+          "value": 7.663,
+          "type": "user"
+        },
+        "metacritic": {
+          "votes": 0,
+          "value": 83,
+          "type": "user"
+        },
+        "trakt": {
+          "votes": 1820,
+          "value": 7.7478,
+          "type": "user"
+        }
+      },
+      "popularity": 4.7465,
+      "statistics": {
+        "movieFileCount": 0,
+        "sizeOnDisk": 0,
+        "releaseGroups": [],
+        "movieFileQualities": []
+      },
+      "id": 5
+    }
+  ]
+}

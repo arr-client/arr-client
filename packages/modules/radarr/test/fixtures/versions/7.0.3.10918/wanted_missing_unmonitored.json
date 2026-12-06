@@ -1,0 +1,122 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "movieMetadata.sortTitle",
+  "sortDirection": "ascending",
+  "totalRecords": 1,
+  "records": [
+    {
+      "title": "redacted-163",
+      "originalTitle": "redacted-163",
+      "originalLanguage": {
+        "id": 1,
+        "name": "English"
+      },
+      "alternateTitles": [],
+      "secondaryYearSourceId": 0,
+      "sortTitle": "redacted-164",
+      "sizeOnDisk": 0,
+      "status": "released",
+      "overview": "redacted-165",
+      "inCinemas": "2008-11-05T00:00:00Z",
+      "physicalRelease": "2009-03-10T00:00:00Z",
+      "digitalRelease": "2009-02-20T00:00:00Z",
+      "releaseDate": "2008-11-05T00:00:00Z",
+      "images": [
+        {
+          "coverType": "poster",
+          "url": "/MediaCover/6/poster.jpg?h=a80f6abfa6e90657498b",
+          "remoteUrl": "https://redacted.invalid/166.jpg"
+        },
+        {
+          "coverType": "fanart",
+          "url": "/MediaCover/6/fanart.jpg?h=fee8fa8e9ea0ca3bf9d3",
+          "remoteUrl": "https://redacted.invalid/167.jpg"
+        }
+      ],
+      "website": "http://redacted.invalid/168",
+      "year": 2008,
+      "youTubeTrailerId": "redacted-169",
+      "studio": "redacted-170",
+      "path": "/redacted/171",
+      "qualityProfileId": 1,
+      "hasFile": false,
+      "movieFileId": 0,
+      "monitored": false,
+      "minimumAvailability": "announced",
+      "isAvailable": true,
+      "folderName": "/redacted/171",
+      "runtime": 128,
+      "cleanTitle": "redacted-164",
+      "imdbId": "tt1013753",
+      "tmdbId": 10139,
+      "titleSlug": "redacted-172",
+      "certification": "R",
+      "genres": [
+        "redacted-173",
+        "redacted-139"
+      ],
+      "keywords": [
+        "redacted-174",
+        "redacted-175",
+        "redacted-176",
+        "redacted-177",
+        "redacted-178",
+        "redacted-179",
+        "redacted-180",
+        "redacted-181",
+        "redacted-182",
+        "redacted-183",
+        "redacted-184",
+        "redacted-185",
+        "redacted-186",
+        "redacted-187",
+        "redacted-188",
+        "redacted-189",
+        "redacted-23",
+        "redacted-190",
+        "redacted-191",
+        "redacted-192",
+        "redacted-193",
+        "redacted-194",
+        "redacted-195",
+        "redacted-196",
+        "redacted-197",
+        "redacted-198",
+        "redacted-199"
+      ],
+      "tags": [],
+      "added": "2026-12-06T13:27:24Z",
+      "ratings": {
+        "imdb": {
+          "votes": 187457,
+          "value": 7.5,
+          "type": "user"
+        },
+        "tmdb": {
+          "votes": 2538,
+          "value": 7.211,
+          "type": "user"
+        },
+        "metacritic": {
+          "votes": 0,
+          "value": 83,
+          "type": "user"
+        },
+        "trakt": {
+          "votes": 2843,
+          "value": 7.41998,
+          "type": "user"
+        }
+      },
+      "popularity": 4.4969,
+      "statistics": {
+        "movieFileCount": 0,
+        "sizeOnDisk": 0,
+        "releaseGroups": [],
+        "movieFileQualities": []
+      },
+      "id": 6
+    }
+  ]
+}

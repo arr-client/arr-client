@@ -66,6 +66,8 @@ class WantedTile extends StatelessWidget {
     required this.kind,
     required this.selected,
     required this.canSearch,
+    required this.canMonitor,
+    required this.tracksLastSearch,
     required this.onToggle,
     required this.onOpen,
     required this.onSearch,
@@ -80,6 +82,10 @@ class WantedTile extends StatelessWidget {
 
   final bool canSearch;
 
+  final bool canMonitor;
+
+  final bool tracksLastSearch;
+
   final VoidCallback onToggle;
   final VoidCallback onOpen;
 
@@ -91,7 +97,11 @@ class WantedTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final title = Text(_title(strings, item));
-    final subtitle = _Details(item: item, kind: kind);
+    final subtitle = _Details(
+      item: item,
+      kind: kind,
+      tracksLastSearch: tracksLastSearch,
+    );
     final subject = item;
     final thumbnail = switch (subject) {
       Episode() => EpisodeThumbnail(
@@ -135,7 +145,7 @@ class WantedTile extends StatelessWidget {
       spoken: monitored
           ? strings.wantedUnmonitorItem(name)
           : strings.wantedMonitorItem(name),
-      onInvoke: item is Episode ? onMonitor : null,
+      onInvoke: canMonitor ? onMonitor : null,
     );
     return Semantics(
       customSemanticsActions: rowSemanticsActions([search, monitor]),
@@ -162,10 +172,15 @@ class WantedTile extends StatelessWidget {
 }
 
 class _Details extends StatelessWidget {
-  const _Details({required this.item, required this.kind});
+  const _Details({
+    required this.item,
+    required this.kind,
+    required this.tracksLastSearch,
+  });
 
   final LibraryItem item;
   final WantedKind kind;
+  final bool tracksLastSearch;
 
   @override
   Widget build(BuildContext context) {
@@ -197,13 +212,17 @@ class _Details extends StatelessWidget {
           ),
           (final quality, _) => quality,
         },
-      if (item is Episode)
-        lastSearchedLabel(
-          context,
-          strings,
-          item.lastSearchTime,
-          DateTime.now(),
-        ),
+      if (switch (item) {
+        Episode() => true,
+        Movie(:final lastSearchTime) =>
+          lastSearchTime != null || tracksLastSearch,
+        _ => false,
+      })
+        lastSearchedLabel(context, strings, switch (item) {
+          Episode(:final lastSearchTime) ||
+          Movie(:final lastSearchTime) => lastSearchTime,
+          _ => null,
+        }, DateTime.now()),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

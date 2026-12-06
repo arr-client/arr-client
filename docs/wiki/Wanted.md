@@ -1,26 +1,37 @@
 # Wanted
 
 **More**, **Wanted**, or **Missing episodes** on the page of a Sonarr, lists what the services are
-looking for. It has two tabs: **Missing** (monitored items that have no file) and **Cutoff unmet**
-(items whose file is below the quality profile's cutoff). Each service answers on its own: if one
+looking for: the episodes Sonarr wants and the movies Radarr wants. It has two tabs: **Missing**
+(monitored items that have no file) and **Cutoff unmet** (items whose file is below the quality
+profile's cutoff). Each service answers on its own: if one
 cannot be read it says so and offers **Retry**, and the others stay. **Show more** reads the next
 part of a long list.
 
-Each row shows the picture, the title (for an episode the series, `S02E05` and the episode title),
-when it aired, the quality against the cutoff on the second tab, and, for Sonarr, when it was last
-searched: **Last searched 3 days ago**, or **Never searched**. With relative dates off in
+Each row shows the picture, the title (for an episode the series, `S02E05` and the episode title; for
+a movie the title and year), when an episode aired, the quality against the cutoff on the second tab,
+and when it was last searched: **Last searched 3 days ago**, or **Never searched**. Sonarr always
+says so. Radarr says so from version 7.0; version 5.6 does not record a search time for movies (versions in
+between were not checked), so rows of an older Radarr say nothing about it unless the movie carries a
+time. With relative dates off in
 [Settings](Settings) it reads the date and time instead. Its colour, icon and word say its
 state. Tap a row to open the episode. The search button of a row searches for that item.
 
-## Sort and filter (Sonarr)
+## Sort and filter
 
-With a Sonarr in the list there are two buttons above it.
+With Sonarr or Radarr in the list there are two buttons above it.
 
-- **Sort**: series A to Z or Z to A, air date newest or oldest first, or last searched, longest ago
-  first or most recent first. "Longest ago first" puts what was never searched at the front, which
-  is the quickest way to find what Sonarr has not tried.
-- **Filter**: **Monitored** (the default) or **Unmonitored**. Unmonitored shows the episodes Sonarr
-  is not looking for.
+- **Sort**: Sonarr offers series A to Z or Z to A, air date newest or oldest first, and last searched,
+  longest ago first or most recent first. Radarr offers title A to Z or Z to A, in cinemas, digital
+  release and physical release (newest or oldest first), and last searched (Radarr 7.0 and later;
+  5.6 records no search time, so the order is not offered there).
+  **Added**, newest or oldest first, is offered for Radarr 5 only, because Radarr 7.0 ignores it on
+  these lists and would answer in title order. With a Sonarr and a Radarr in the list the menu holds
+  the orders of both, and a service that does not have the chosen order keeps its own default (air
+  date newest first for Sonarr, title A to Z for Radarr), so in that case the order named on the button
+  is not the order of every list. "Longest ago first" puts what was never searched at the front, which
+  is the quickest way to find what a service has not tried.
+- **Filter**: **Monitored** (the default) or **Unmonitored**. Unmonitored shows what the service is
+  not looking for.
 
 The choices are kept for the profile. Other services keep their own order and have no such buttons.
 
@@ -32,10 +43,10 @@ Press and hold a row to start a selection, then tick more rows (or use **Select*
   searched for each item and downloads may start. The question says how many of them are not
   released yet and how many are already downloading.
 - **Monitor selected** (on the Unmonitored filter) or **Unmonitor selected** (on Monitored), Sonarr
-  only: asks first, then tells Sonarr to look for these episodes again, or to stop looking for them,
-  in which case they leave this list. Files are never touched. When the selection reaches several
-  services, the question has one line per service, and an item of a service that cannot do this (a
-  movie, or a service without these controls) is listed as not supported and not sent. Items that
+  and Radarr: asks first, then tells the service to look for these episodes or movies again, or to
+  stop looking for them, in which case they leave this list. Files are never touched. When the
+  selection reaches several services, the question has one line per service, and an item of a service
+  that cannot do this (a service without these controls) is listed as not supported and not sent. Items that
   were not sent, including those of a service that was changed meanwhile, stay selected; the others
   leave the selection.
 
@@ -47,7 +58,7 @@ started and does not send it again by itself. Check the queue first.
 ## Swipe and screen readers
 
 The wanted lists have no swipe, because a swipe changes the tab. With a screen reader each row offers
-search and monitor in its actions menu; monitoring asks first. Swiping a row to search it or to
+search and monitor in its actions menu (monitor only where the service can); monitoring asks first. Swiping a row to search it or to
 change its monitoring is in the episode lists of a season, see [The Sonarr page](The-Sonarr-page).
 
 Back to [Home](Home).

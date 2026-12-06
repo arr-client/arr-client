@@ -138,15 +138,24 @@ class _WantedViewState extends ConsumerState<WantedView>
         chosen.isNotEmpty &&
         chosen.every((batch) => !sending.contains(batch.instance.instance.id));
 
-    final query = ref.watch(wantedQueryProvider).value ?? const WantedQuery();
-    final controlled = batches.any(
-      (batch) => wantedControls(batch.instance) != null,
+    final controls = [
+      for (final batch in batches) ?wantedControls(batch.instance),
+    ];
+    final sortsOffered = {for (final control in controls) ...control.sorts};
+    final query = resolveWantedQuery(
+      ref.watch(wantedQueryProvider).value ?? const WantedQuery(),
+      sortsOffered,
     );
+    final controlled = controls.isNotEmpty;
 
     final rows = <Widget>[
       if (controlled)
         _Controls(
           query: query,
+          orders: offeredOrders(sortsOffered),
+          series: !controls.any(
+            (control) => control.monitorable.contains(MediaKind.movie),
+          ),
           onChange: (next) =>
               unawaited(ref.read(wantedQueryProvider.notifier).change(next)),
         ),
@@ -238,6 +247,14 @@ class _WantedViewState extends ConsumerState<WantedView>
               kind: widget.kind,
               selected: selected?.contains(item.ref),
               canSearch: offered.contains(item.ref),
+              canMonitor: canMonitor(
+                instance == null ? null : wantedControls(instance),
+                item,
+              ),
+              tracksLastSearch:
+                  (instance == null ? null : wantedControls(instance))?.sorts
+                      .contains(WantedSort.lastSearch) ??
+                  false,
               onToggle: () => _toggle(item.ref),
               onOpen: () => openItem(context, ref, item.ref, item.title),
               onSearch: busy || instance == null
@@ -306,16 +323,28 @@ class _WantedViewState extends ConsumerState<WantedView>
 }
 
 class _Controls extends StatelessWidget {
-  const _Controls({required this.query, required this.onChange});
+  const _Controls({
+    required this.query,
+    required this.orders,
+    required this.series,
+    required this.onChange,
+  });
 
   final WantedQuery query;
+  final List<(WantedSort, bool)> orders;
+  final bool series;
   final void Function(WantedQuery query) onChange;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final margin = screenMargin(MediaQuery.sizeOf(context).width);
-    final order = wantedOrderName(strings, query.sort, query.ascending);
+    final order = wantedOrderName(
+      strings,
+      query.sort,
+      query.ascending,
+      series: series,
+    );
     final shown = query.monitored
         ? strings.wantedFilterMonitored
         : strings.wantedFilterUnmonitored;
@@ -332,9 +361,14 @@ class _Controls extends StatelessWidget {
               label: strings.wantedSortButton(order),
               hint: strings.wantedSortMenu,
               options: [
-                for (final (sort, ascending) in wantedOrders)
+                for (final (sort, ascending) in orders)
                   (
-                    name: wantedOrderName(strings, sort, ascending),
+                    name: wantedOrderName(
+                      strings,
+                      sort,
+                      ascending,
+                      series: series,
+                    ),
                     chosen: sort == query.sort && ascending == query.ascending,
                     choose: () => onChange(
                       query.copyWith(sort: sort, ascending: ascending),

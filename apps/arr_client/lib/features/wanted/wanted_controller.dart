@@ -30,6 +30,10 @@ Future<Result<WantedPages, ServiceFailure>?> readWantedPages(
   int? upTo,
   void Function(int found)? onPage,
 }) async {
+  final ask = switch (provider) {
+    WantedControls(:final sorts) => resolveWantedQuery(query, sorts.toSet()),
+    _ => query,
+  };
   final items = {for (final item in from.items) item.ref: item};
   var pages = from.pages;
   var hasMore = from.hasMore;
@@ -40,9 +44,9 @@ Future<Result<WantedPages, ServiceFailure>?> readWantedPages(
       final page = pages + 1;
       result = await switch ((kind, provider)) {
         (WantedKind.missing, final WantedControls controls) =>
-          controls.missingBy(query, page: page),
+          controls.missingBy(ask, page: page),
         (WantedKind.cutoffUnmet, final WantedControls controls) =>
-          controls.cutoffUnmetBy(query, page: page),
+          controls.cutoffUnmetBy(ask, page: page),
         (WantedKind.missing, _) => provider.missing(page: page),
         (WantedKind.cutoffUnmet, _) => provider.cutoffUnmet(page: page),
       };

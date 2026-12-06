@@ -94,6 +94,16 @@ final class SonarrWantedAdapter implements WantedControls {
   final SonarrApi _api;
 
   @override
+  final sorts = const [
+    WantedSort.title,
+    WantedSort.airDate,
+    WantedSort.lastSearch,
+  ];
+
+  @override
+  Set<MediaKind> get monitorable => const {MediaKind.episode};
+
+  @override
   ServiceResult<ResultPage<LibraryItem>> missing({int page = 1}) =>
       missingBy(const WantedQuery(), page: page);
 
@@ -146,6 +156,7 @@ final class SonarrWantedAdapter implements WantedControls {
     list, {
     bool cutoffs = false,
   }) async {
+    final order = sorts.contains(query.sort) ? query : const WantedQuery();
     switch (await _queued(_api)) {
       case Err(:final error):
         return Err(error);
@@ -162,8 +173,8 @@ final class SonarrWantedAdapter implements WantedControls {
             },
           ),
           {
-            'sortKey': [_sortKey(query.sort)],
-            'sortDirection': [query.ascending ? 'ascending' : 'descending'],
+            'sortKey': [_sortKey(order.sort)],
+            'sortDirection': [order.ascending ? 'ascending' : 'descending'],
             'monitored': ['${query.monitored}'],
           },
         );
@@ -202,9 +213,9 @@ final class SonarrWantedAdapter implements WantedControls {
 }
 
 String _sortKey(WantedSort sort) => switch (sort) {
-  WantedSort.series => 'series.sortTitle',
-  WantedSort.airDate => 'episodes.airDateUtc',
+  WantedSort.title => 'series.sortTitle',
   WantedSort.lastSearch => 'episodes.lastSearchTime',
+  _ => 'episodes.airDateUtc',
 };
 
 Map<int, String> _readCutoffs(Object? json) {

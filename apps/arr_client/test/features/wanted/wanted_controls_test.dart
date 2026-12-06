@@ -95,7 +95,7 @@ void main() {
       _sort('Last searched, longest ago first'),
       'Series, Z to A',
     );
-    expect(server.queries.last, const WantedQuery(sort: WantedSort.series));
+    expect(server.queries.last, const WantedQuery(sort: WantedSort.title));
 
     await _choose(tester, _sort('Series, Z to A'), 'Air date, oldest first');
     expect(
@@ -147,7 +147,7 @@ void main() {
     expect(server.queries.length, before + 2);
     expect(
       server.queries.skip(before),
-      everyElement(const WantedQuery(sort: WantedSort.series, ascending: true)),
+      everyElement(const WantedQuery(sort: WantedSort.title, ascending: true)),
     );
     await wanted.stop(tester);
   });
