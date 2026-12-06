@@ -11,35 +11,101 @@ double _contrast(Color a, Color b) {
 }
 
 void main() {
-  for (final (name, colors) in [
-    ('light', ServiceStatusColors.light),
-    ('dark', ServiceStatusColors.dark),
-  ]) {
-    test('the $name colours are readable', () {
+  final themes = [
+    ('light', ArrTheme.light()),
+    ('dark', ArrTheme.dark()),
+    ('true black', ArrTheme.dark(trueBlack: true)),
+  ];
+
+  for (final (name, theme) in themes) {
+    final items = theme.extension<ItemStateColors>()!;
+    final status = ServiceStatusColors(items);
+    final surface = theme.colorScheme.surface;
+
+    test(
+      'the $name service statuses are the item states of the same meaning',
+      () {
+        expect(status.connected, items.downloaded);
+        expect(status.warning, items.needsAttention);
+        expect(status.problem, items.missing);
+        expect(status.unauthorised, items.missing);
+        expect(status.neutral, items.unmonitored);
+      },
+    );
+
+    test('the $name service statuses are readable', () {
       for (final tone in [
-        colors.connected,
-        colors.warning,
-        colors.problem,
-        colors.unauthorised,
-        colors.neutral,
+        status.connected,
+        status.warning,
+        status.problem,
+        status.unauthorised,
+        status.neutral,
       ]) {
         expect(
           _contrast(tone.container, tone.onContainer),
           greaterThanOrEqualTo(4.5),
         );
-        expect(_contrast(tone.container, tone.accent), greaterThanOrEqualTo(3));
+        expect(
+          _contrast(tone.container, tone.accent),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(_contrast(surface, tone.accent), greaterThanOrEqualTo(3));
       }
     });
   }
 
-  test('both themes carry them', () {
+  test('the context reads the same colours as the theme extension', () {
+    expect(ServiceStatusColors.light.items, ItemStateColors.light);
+    expect(ServiceStatusColors.dark.items, ItemStateColors.dark);
     expect(
-      ArrTheme.light().extension<ServiceStatusColors>(),
-      ServiceStatusColors.light,
+      ArrTheme.light().extension<ItemStateColors>(),
+      ServiceStatusColors.light.items,
     );
     expect(
-      ArrTheme.dark().extension<ServiceStatusColors>(),
-      ServiceStatusColors.dark,
+      ArrTheme.dark().extension<ItemStateColors>(),
+      ServiceStatusColors.dark.items,
     );
+    expect(
+      ArrTheme.dark(trueBlack: true).extension<ItemStateColors>(),
+      ServiceStatusColors.dark.items,
+    );
+  });
+
+  testWidgets(
+    'a dark page without the extension still reads the dark colours',
+    (tester) async {
+      late ServiceStatusColors read;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(brightness: Brightness.dark),
+          home: Builder(
+            builder: (context) {
+              read = ServiceStatusColors.of(context);
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      expect(read.connected, ItemStateColors.dark.downloaded);
+    },
+  );
+
+  test('the same hue stands for the same meaning', () {
+    for (final (_, theme) in themes) {
+      final items = theme.extension<ItemStateColors>()!;
+      final status = ServiceStatusColors(items);
+      expect(
+        HSVColor.fromColor(status.problem.accent).hue,
+        HSVColor.fromColor(items.missing.accent).hue,
+      );
+      expect(
+        HSVColor.fromColor(status.connected.accent).hue,
+        HSVColor.fromColor(items.downloaded.accent).hue,
+      );
+      expect(
+        HSVColor.fromColor(status.warning.accent).hue,
+        HSVColor.fromColor(items.needsAttention.accent).hue,
+      );
+    }
   });
 }
