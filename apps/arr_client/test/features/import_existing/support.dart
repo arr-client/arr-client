@@ -42,6 +42,8 @@ UnmappedFolder folder(String name, {String root = '/data/tv'}) =>
     UnmappedFolder(name: name, path: '$root/$name', relativePath: name);
 
 class ImportServer {
+  MediaKind get kind => MediaKind.series;
+
   var roots = <ImportRoot>[
     ImportRoot(
       id: 1,
@@ -88,6 +90,8 @@ class ImportServer {
 
   final once = <String, Completer<void>>{};
 
+  void Function(UnmappedFolder folder)? onAdd;
+
   final searched = <String>[];
   final added = <(AddCandidate, AddChoices, UnmappedFolder)>[];
   var rootReads = 0;
@@ -124,7 +128,7 @@ class _Import implements ExistingImport {
   final ImportServer server;
 
   @override
-  Set<MediaKind> get itemKinds => const {MediaKind.series};
+  Set<MediaKind> get itemKinds => {server.kind};
 
   @override
   ServiceResult<List<AddCandidate>> lookup(String term) async {
@@ -166,13 +170,14 @@ class _Import implements ExistingImport {
     UnmappedFolder folder,
   ) async {
     server.added.add((candidate, choices, folder));
+    server.onAdd?.call(folder);
     if (server.addFailures[folder.name] case final failure?) {
       return Err(failure);
     }
     return Ok(
       ItemRef(
         instanceId: 'i',
-        kind: MediaKind.series,
+        kind: server.kind,
         remoteId: 100 + server.added.length,
       ),
     );
@@ -182,9 +187,11 @@ class _Import implements ExistingImport {
 class ImportModule extends FakeModule {
   ImportModule(this.server)
     : super(
-        'shows',
-        itemKind: MediaKind.series,
-        category: ModuleCategory.series,
+        server.kind == MediaKind.movie ? 'films' : 'shows',
+        itemKind: server.kind,
+        category: server.kind == MediaKind.movie
+            ? ModuleCategory.movies
+            : ModuleCategory.series,
         offers: {CapabilityKind.lookup},
       );
 
@@ -210,16 +217,20 @@ class ImportHarness {
   static Future<ImportHarness> start(
     WidgetTester tester, {
     Size size = const Size(400, 5000),
+    ImportServer? server,
   }) async {
     tester.view
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final server = ImportServer();
-    final module = ImportModule(server);
+    final used = server ?? ImportServer();
+    final module = ImportModule(used);
     final app = await TestApp.start(tester, modules: [module]);
-    final id = await app.add(module, 'Shows');
-    return ImportHarness._(app, server, id);
+    final id = await app.add(
+      module,
+      used.kind == MediaKind.movie ? 'Films' : 'Shows',
+    );
+    return ImportHarness._(app, used, id);
   }
 
   Future<void> pump(
@@ -257,4 +268,83 @@ class ImportHarness {
   }
 
   Future<void> stop(WidgetTester tester) => app.stop(tester);
+}
+
+AddCandidate movie(
+  String title, {
+  required int tmdbId,
+  int? year,
+  bool held = false,
+}) => AddCandidate(
+  kind: MediaKind.movie,
+  title: title,
+  year: year,
+  externalIds: ExternalIds(tmdbId: tmdbId),
+  existingRefs: [
+    if (held) ItemRef(instanceId: 'i', kind: MediaKind.movie, remoteId: tmdbId),
+  ],
+);
+
+String _movieOnly(BuildContext context) => 'Movie only';
+
+class MovieImportServer extends ImportServer {
+  MovieImportServer() {
+    roots = [
+      ImportRoot(
+        id: 1,
+        path: '/data/movies',
+        accessible: true,
+        freeSpace: 80 * gb,
+        folders: [
+          folder('Sintel (2010)', root: '/data/movies'),
+          folder('Big Buck Bunny', root: '/data/movies'),
+          folder('Tears of Steel', root: '/data/movies'),
+          folder('Zzqx Film', root: '/data/movies'),
+          folder('Elephants Dream', root: '/data/movies'),
+          folder('Sintel Copy', root: '/data/movies'),
+        ],
+      ),
+    ];
+    lookups
+      ..clear()
+      ..addAll({
+        'Sintel (2010)': [
+          movie('Sintel', tmdbId: 45745, year: 2010),
+          movie('Sintel Reborn', tmdbId: 46, year: 2011),
+        ],
+        'Big Buck Bunny': [
+          movie('Big Buck Bunny', tmdbId: 10378, year: 2008),
+          movie('Big Buck Bunny', tmdbId: 1627969),
+        ],
+        'Tears of Steel': [movie('Tears of Steel', tmdbId: 133701, year: 2012)],
+        'Zzqx Film': const [],
+        'Elephants Dream': [
+          movie('Elephants Dream', tmdbId: 9761, year: 2006, held: true),
+        ],
+        'Sintel Copy': [movie('Sintel', tmdbId: 45745, year: 2010)],
+      });
+    options = const AddOptions(
+      serverOptions: [
+        ServerOption(
+          kind: ServerOptionKind.rootFolder,
+          id: 1,
+          label: '/data/movies',
+          freeSpace: 80 * gb,
+        ),
+        ServerOption(
+          kind: ServerOptionKind.qualityProfile,
+          id: 3,
+          label: 'Any',
+        ),
+        ServerOption(kind: ServerOptionKind.qualityProfile, id: 4, label: 'HD'),
+      ],
+      monitorOptions: [
+        MonitorOption(id: 'movieOnly', label: _movieOnly),
+        MonitorOption(id: 'none', label: _none),
+      ],
+    );
+  }
+
+  @override
+  MediaKind get kind => MediaKind.movie;
 }

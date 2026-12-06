@@ -1,0 +1,27 @@
+[
+  {
+    "propertyName": "Path",
+    "errorMessage": "redacted-52",
+    "attemptedValue": "/redacted/3",
+    "severity": "error",
+    "errorCode": "MoviePathValidator",
+    "formattedMessageArguments": [],
+    "formattedMessagePlaceholderValues": {
+      "path": "/redacted/3",
+      "propertyName": "Path",
+      "propertyValue": "/redacted/3"
+    }
+  },
+  {
+    "propertyName": "TmdbId",
+    "errorMessage": "redacted-53",
+    "attemptedValue": 10378,
+    "severity": "error",
+    "errorCode": "MovieExistsValidator",
+    "formattedMessageArguments": [],
+    "formattedMessagePlaceholderValues": {
+      "propertyName": "redacted-54",
+      "propertyValue": 10378
+    }
+  }
+]

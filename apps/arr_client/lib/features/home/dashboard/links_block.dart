@@ -13,6 +13,7 @@ import '../../../src/l10n/generated/app_localizations.dart';
 import '../../activity/queue/queue_controller.dart';
 import '../../activity/queue/queue_watch.dart';
 import '../../import_existing/import_controller.dart';
+import '../../import_existing/import_text.dart';
 
 class LinksBlock extends StatelessWidget {
   const LinksBlock({required this.instanceId, super.key});
@@ -34,8 +35,8 @@ class _Links extends ConsumerWidget {
     final margin =
         ListTileTheme.of(context).contentPadding ??
         const EdgeInsets.symmetric(horizontal: 16);
-    final canImport = ref.watch(
-      scopeProvider.select((scope) => importTarget(scope, instanceId) != null),
+    final importable = ref.watch(
+      scopeProvider.select((scope) => importKind(scope, instanceId)),
     );
     final count = ref.watch(
       queueProvider.select(
@@ -78,11 +79,11 @@ class _Links extends ConsumerWidget {
                 context.push<void>(instanceStatusLocation(instanceId)),
               ),
             ),
-            if (canImport)
+            if (importable != null)
               FilledButton.tonalIcon(
                 style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
                 icon: const Icon(Icons.playlist_add_outlined),
-                label: Text(strings.seriesImportLink),
+                label: Text(ImportText(strings, importable).link),
                 onPressed: () => unawaited(
                   context.push<void>(instanceImportLocation(instanceId)),
                 ),

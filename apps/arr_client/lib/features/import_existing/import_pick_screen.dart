@@ -13,6 +13,7 @@ import 'import_controller.dart';
 import 'import_match.dart';
 import 'import_row_tile.dart';
 import 'import_row_view.dart';
+import 'import_text.dart';
 
 class ChooseMatchScreen extends ConsumerStatefulWidget {
   const ChooseMatchScreen({
@@ -67,6 +68,12 @@ class _ChooseMatchState extends ConsumerState<ChooseMatchScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
+    final kind =
+        ref.watch(
+          scopeProvider.select((scope) => importKind(scope, widget.instanceId)),
+        ) ??
+        MediaKind.series;
+    final text = ImportText(strings, kind);
     final theme = Theme.of(context);
     final artwork = ref
         .watch(scopeProvider)
@@ -74,7 +81,7 @@ class _ChooseMatchState extends ConsumerState<ChooseMatchScreen> {
         ?.context
         .artwork;
     return Scaffold(
-      appBar: AppBar(title: Text(strings.seriesImportChooseTitle)),
+      appBar: AppBar(title: Text(text.chooseTitle)),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -97,7 +104,7 @@ class _ChooseMatchState extends ConsumerState<ChooseMatchScreen> {
                         textInputAction: TextInputAction.search,
                         onSubmitted: (_) => unawaited(_search()),
                         decoration: InputDecoration(
-                          labelText: strings.seriesImportSearchLabel,
+                          labelText: text.searchLabel,
                           border: const OutlineInputBorder(),
                         ),
                       ),
@@ -128,11 +135,11 @@ class _ChooseMatchState extends ConsumerState<ChooseMatchScreen> {
                       : switch (_failure) {
                           final failure? => Padding(
                             padding: EdgeInsets.all(margin),
-                            child: Text(failureWords(context, failure)),
+                            child: Text(failureWords(context, failure, kind)),
                           ),
                           null when _found.isEmpty => Padding(
                             padding: EdgeInsets.all(margin),
-                            child: Text(strings.seriesImportNoResults),
+                            child: Text(text.noResults),
                           ),
                           null => ListView.builder(
                             padding: EdgeInsets.fromLTRB(margin, 0, margin, 16),
@@ -199,7 +206,7 @@ class _Choice extends StatelessWidget {
                 SizedBox.fromSize(
                   size: importPosterSize,
                   child: ArtworkPoster(
-                    kind: MediaKind.series,
+                    kind: candidate.kind,
                     images: candidate.images,
                     artwork: artwork,
                     width: importPosterSize.width,

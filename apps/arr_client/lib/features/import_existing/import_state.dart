@@ -45,6 +45,10 @@ final class ResultAdded extends FolderResult {
   final ItemRef ref;
 }
 
+final class ResultUnlisted extends FolderResult {
+  const ResultUnlisted();
+}
+
 final class ResultFailed extends FolderResult {
   const ResultFailed(this.failure);
 
@@ -59,6 +63,7 @@ final class ImportRow {
     this.kind,
     this.chosenByUser = false,
     this.selected = false,
+    this.needsChoice = false,
     this.result,
   });
 
@@ -68,6 +73,7 @@ final class ImportRow {
   final MatchKind? kind;
   final bool chosenByUser;
   final bool selected;
+  final bool needsChoice;
   final FolderResult? result;
 
   List<AddCandidate> get candidates => switch (lookup) {
@@ -84,7 +90,15 @@ final class ImportRow {
 
   bool get takenAlready => chosen != null && inLibrary(chosen!);
 
-  bool get canSelect => chosen != null && !takenAlready && !added && !adding;
+  bool get unlisted => result is ResultUnlisted;
+
+  bool get canSelect =>
+      chosen != null &&
+      !takenAlready &&
+      !added &&
+      !adding &&
+      !unlisted &&
+      !needsChoice;
 
   ImportRow copy({
     FolderLookup? lookup,
@@ -92,6 +106,7 @@ final class ImportRow {
     Object? kind = _keep,
     bool? chosenByUser,
     bool? selected,
+    bool? needsChoice,
     Object? result = _keep,
   }) => ImportRow(
     folder: folder,
@@ -100,6 +115,7 @@ final class ImportRow {
     kind: identical(kind, _keep) ? this.kind : kind as MatchKind?,
     chosenByUser: chosenByUser ?? this.chosenByUser,
     selected: selected ?? this.selected,
+    needsChoice: needsChoice ?? this.needsChoice,
     result: identical(result, _keep) ? this.result : result as FolderResult?,
   );
 }
@@ -112,7 +128,7 @@ Set<String> duplicatePaths(List<ImportRow> rows) {
   for (final row in rows) {
     final chosen = row.chosen;
     if (!row.selected || !row.canSelect || chosen == null) continue;
-    final id = tvdbOf(chosen);
+    final id = identityOf(chosen);
     if (id != null && !seen.add(id)) duplicates.add(row.folder.path);
   }
   return duplicates;
@@ -159,6 +175,9 @@ final class ImportReady extends ImportPhase {
 
   ImportReady withDraft(AddDraft draft) =>
       ImportReady(options: options, draft: draft, roots: roots);
+
+  ImportReady withRoots(List<ImportRoot> roots) =>
+      ImportReady(options: options, draft: draft, roots: roots);
 }
 
 final class ImportState {
@@ -181,6 +200,8 @@ final class ImportState {
   int get matching => rows.where((row) => !row.settled).length;
 
   int get added => rows.where((row) => row.added).length;
+
+  int get unlisted => rows.where((row) => row.unlisted).length;
 
   int get failed => rows.where((row) => row.result is ResultFailed).length;
 
