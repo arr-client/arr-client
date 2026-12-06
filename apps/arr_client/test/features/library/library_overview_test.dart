@@ -696,7 +696,7 @@ void main() {
   });
 
   group('the view button of a library of movies', () {
-    testWidgets('still switches between the grid and the list', (tester) async {
+    testWidgets('offers the grid, the list and the overview', (tester) async {
       usePhone(tester, const Size(400, 800));
       final movies = FakeModule(
         'movies',
@@ -709,8 +709,18 @@ void main() {
       await open(tester, 'Library');
       await pumpSome(tester);
 
-      expect(find.byTooltip('Show as list'), findsOneWidget);
-      expect(find.byTooltip('Layout'), findsNothing);
+      expect(find.byTooltip('Show as list'), findsNothing);
+      await tester.tap(find.byTooltip('Layout'));
+      await tester.pumpAndSettle();
+      for (final label in ['Grid', 'List', 'Overview']) {
+        expect(
+          find.widgetWithText(CheckedPopupMenuItem<Object>, label),
+          findsOneWidget,
+          reason: label,
+        );
+      }
+      expect(find.text('Display options'), findsOneWidget);
+      expect(find.text('Colour key'), findsOneWidget);
       await app.stop(tester);
     });
   });

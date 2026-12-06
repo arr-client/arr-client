@@ -118,4 +118,160 @@ void main() {
       expect(LibraryDisplays.fromJson(json), displays);
     });
   });
+
+  group('LibraryDisplay of a movie', () {
+    const movie = MediaKind.movie;
+
+    test('offers the facts of a movie in every layout and no episodes', () {
+      for (final layout in LibraryLayout.values) {
+        final offered = LibraryDisplay.offered(layout, kind: movie);
+        expect(
+          offered,
+          containsAll([
+            LibraryDetail.monitored,
+            LibraryDetail.runtime,
+            LibraryDetail.rating,
+            LibraryDetail.certification,
+            LibraryDetail.inCinemas,
+            LibraryDetail.digitalRelease,
+            LibraryDetail.physicalRelease,
+            LibraryDetail.qualityProfile,
+            LibraryDetail.size,
+            LibraryDetail.tags,
+            LibraryDetail.searchAction,
+          ]),
+          reason: layout.name,
+        );
+        expect(offered, isNot(contains(LibraryDetail.progress)));
+        expect(offered, isNot(contains(LibraryDetail.network)));
+        expect(offered, isNot(contains(LibraryDetail.seasons)));
+        expect(offered, isNot(contains(LibraryDetail.previousAiring)));
+      }
+    });
+
+    test(
+      'offers the year in the grid only and the path in the overview only',
+      () {
+        expect(
+          LibraryDisplay.offered(LibraryLayout.grid, kind: movie),
+          contains(LibraryDetail.year),
+        );
+        expect(
+          LibraryDisplay.offered(LibraryLayout.list, kind: movie),
+          isNot(contains(LibraryDetail.year)),
+        );
+        expect(
+          LibraryDisplay.offered(LibraryLayout.overview, kind: movie),
+          contains(LibraryDetail.path),
+        );
+        expect(
+          LibraryDisplay.offered(LibraryLayout.grid, kind: movie),
+          isNot(contains(LibraryDetail.path)),
+        );
+        expect(
+          LibraryDisplay.offered(LibraryLayout.list, kind: movie),
+          isNot(contains(LibraryDetail.path)),
+        );
+      },
+    );
+
+    test('keeps the details of a series where they were', () {
+      expect(
+        LibraryDisplay.offered(LibraryLayout.grid),
+        isNot(contains(LibraryDetail.runtime)),
+      );
+      expect(
+        LibraryDisplay.offered(LibraryLayout.overview),
+        isNot(contains(LibraryDetail.year)),
+      );
+      expect(LibraryDisplay.defaultsFor(LibraryLayout.grid).shown, {
+        LibraryDetail.title,
+        LibraryDetail.progress,
+      });
+      expect(LibraryDisplay.captionDetails(LibraryLayout.grid), [
+        LibraryDetail.monitored,
+        LibraryDetail.qualityProfile,
+        LibraryDetail.tags,
+      ]);
+      expect(LibraryDisplay.captionDetails(LibraryLayout.list), [
+        LibraryDetail.monitored,
+        LibraryDetail.qualityProfile,
+        LibraryDetail.tags,
+      ]);
+    });
+
+    test('puts the title, the search and the bar outside the caption', () {
+      for (final layout in LibraryLayout.values) {
+        final caption = LibraryDisplay.captionDetails(layout, kind: movie);
+        expect(caption, isNot(contains(LibraryDetail.title)));
+        expect(caption, isNot(contains(LibraryDetail.searchAction)));
+        expect(caption, isNot(contains(LibraryDetail.progress)));
+        expect(caption, contains(LibraryDetail.runtime));
+      }
+    });
+
+    test('starts with the title in the grid and nothing in the list', () {
+      expect(
+        LibraryDisplay.defaultsFor(LibraryLayout.grid, kind: movie).shown,
+        {LibraryDetail.title},
+      );
+      expect(
+        LibraryDisplay.defaultsFor(LibraryLayout.list, kind: movie).shown,
+        isEmpty,
+      );
+      expect(
+        LibraryDisplay.defaultsFor(LibraryLayout.overview, kind: movie).shown,
+        {
+          LibraryDetail.monitored,
+          LibraryDetail.runtime,
+          LibraryDetail.qualityProfile,
+        },
+      );
+    });
+
+    test('falls back to the defaults of a movie', () {
+      expect(
+        const LibraryDisplays().of(LibraryLayout.overview, kind: movie),
+        LibraryDisplay.defaultsFor(LibraryLayout.overview, kind: movie),
+      );
+      expect(
+        const LibraryDisplays().of(LibraryLayout.overview),
+        LibraryDisplay.defaultsFor(LibraryLayout.overview),
+      );
+    });
+
+    test('round trips the new details through JSON by name', () {
+      const display = LibraryDisplay(
+        posterSize: PosterSize.small,
+        shown: {
+          LibraryDetail.year,
+          LibraryDetail.runtime,
+          LibraryDetail.rating,
+          LibraryDetail.certification,
+          LibraryDetail.inCinemas,
+          LibraryDetail.digitalRelease,
+          LibraryDetail.physicalRelease,
+        },
+      );
+      final json = display.toJson();
+      expect(json['shown'], [
+        'year',
+        'runtime',
+        'rating',
+        'certification',
+        'inCinemas',
+        'digitalRelease',
+        'physicalRelease',
+      ]);
+      expect(LibraryDisplay.fromJson(json), display);
+    });
+
+    test('skips a detail this version does not know', () {
+      final display = LibraryDisplay.fromJson({
+        'posterSize': 'large',
+        'shown': ['runtime', 'hologram'],
+      });
+      expect(display?.shown, {LibraryDetail.runtime});
+    });
+  });
 }

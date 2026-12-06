@@ -125,6 +125,13 @@ Future<void> closeSheet(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> chooseLayout(WidgetTester tester, String label) async {
+  await tester.tap(find.byTooltip('Layout'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.widgetWithText(CheckedPopupMenuItem<Object>, label));
+  await tester.pumpAndSettle();
+}
+
 Future<void> chooseSort(WidgetTester tester, String label) async {
   await tester.tap(find.byTooltip('Sort'));
   await tester.pumpAndSettle();
@@ -874,8 +881,7 @@ void main() {
     await chooseSort(tester, 'Date added');
     expect(shown(tester, titles), ['Gamma', 'Beta', 'Alpha']);
     await chooseSort(tester, 'Size on disk');
-    await tester.tap(find.byTooltip('Show as list'));
-    await tester.pumpAndSettle();
+    await chooseLayout(tester, 'List');
     expect(shown(tester, titles), ['Beta', 'Gamma', 'Alpha']);
     expect(find.textContaining('3.0 GiB'), findsOneWidget);
 
@@ -992,8 +998,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      await tester.tap(find.byTooltip('Show as list'));
-      await tester.pumpAndSettle();
+      await chooseLayout(tester, 'List');
       expect(tester.takeException(), isNull);
 
       await openFilters(tester);
@@ -1035,10 +1040,9 @@ void main() {
     await tester.enterText(find.byType(TextField), 'a');
     await tester.pumpAndSettle();
 
-    for (final layout in ['Show as list', 'Show as grid']) {
+    for (final layout in ['List', 'Grid']) {
       await expectAccessibleThroughout(tester);
-      await tester.tap(find.byTooltip(layout));
-      await tester.pumpAndSettle();
+      await chooseLayout(tester, layout);
     }
     await openFilters(tester);
     await expectAccessibleThroughout(tester);
@@ -1077,9 +1081,8 @@ void main() {
     );
     await openLibrary(tester, app);
 
-    for (final layout in ['Show as list', 'Show as grid']) {
-      await tester.tap(find.byTooltip(layout));
-      await tester.pumpAndSettle();
+    for (final layout in ['List', 'Grid']) {
+      await chooseLayout(tester, layout);
       await expectAccessibleThroughout(tester);
     }
     semantics.dispose();

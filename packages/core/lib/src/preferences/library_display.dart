@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../models/media_kind.dart';
 import 'library_layout.dart';
 
 enum PosterSize { small, medium, large }
@@ -17,6 +18,13 @@ enum LibraryDetail {
   tags,
   searchAction,
   progress,
+  year,
+  runtime,
+  rating,
+  certification,
+  inCinemas,
+  digitalRelease,
+  physicalRelease,
 }
 
 @immutable
@@ -61,30 +69,107 @@ final class LibraryDisplay {
     LibraryDetail.searchAction,
   ];
 
-  static List<LibraryDetail> offered(LibraryLayout layout) => switch (layout) {
-    LibraryLayout.grid => _gridDetails,
-    LibraryLayout.list => _listDetails,
-    LibraryLayout.overview => _overviewDetails,
+  static const _movieFacts = [
+    LibraryDetail.runtime,
+    LibraryDetail.rating,
+    LibraryDetail.certification,
+    LibraryDetail.inCinemas,
+    LibraryDetail.digitalRelease,
+    LibraryDetail.physicalRelease,
+    LibraryDetail.qualityProfile,
+  ];
+
+  static const _movieGridDetails = [
+    LibraryDetail.title,
+    LibraryDetail.year,
+    LibraryDetail.monitored,
+    ..._movieFacts,
+    LibraryDetail.size,
+    LibraryDetail.tags,
+    LibraryDetail.searchAction,
+  ];
+
+  static const _movieListDetails = [
+    LibraryDetail.monitored,
+    ..._movieFacts,
+    LibraryDetail.size,
+    LibraryDetail.tags,
+    LibraryDetail.searchAction,
+  ];
+
+  static const _movieOverviewDetails = [
+    LibraryDetail.monitored,
+    ..._movieFacts,
+    LibraryDetail.path,
+    LibraryDetail.size,
+    LibraryDetail.tags,
+    LibraryDetail.searchAction,
+  ];
+
+  static const _notCaptions = {
+    LibraryDetail.title,
+    LibraryDetail.searchAction,
+    LibraryDetail.progress,
   };
+
+  static List<LibraryDetail> offered(
+    LibraryLayout layout, {
+    MediaKind kind = MediaKind.series,
+  }) => kind == MediaKind.movie
+      ? switch (layout) {
+          LibraryLayout.grid => _movieGridDetails,
+          LibraryLayout.list => _movieListDetails,
+          LibraryLayout.overview => _movieOverviewDetails,
+        }
+      : switch (layout) {
+          LibraryLayout.grid => _gridDetails,
+          LibraryLayout.list => _listDetails,
+          LibraryLayout.overview => _overviewDetails,
+        };
+
+  static List<LibraryDetail> captionDetails(
+    LibraryLayout layout, {
+    MediaKind kind = MediaKind.series,
+  }) => [
+    for (final detail in offered(layout, kind: kind))
+      if (!_notCaptions.contains(detail)) detail,
+  ];
 
   static bool offersPosterSize(LibraryLayout layout) =>
       layout != LibraryLayout.list;
 
-  static LibraryDisplay defaultsFor(LibraryLayout layout) => switch (layout) {
-    LibraryLayout.grid => const LibraryDisplay(
-      shown: {LibraryDetail.title, LibraryDetail.progress},
-    ),
-    LibraryLayout.list => const LibraryDisplay(),
-    LibraryLayout.overview => const LibraryDisplay(
-      shown: {
-        LibraryDetail.monitored,
-        LibraryDetail.network,
-        LibraryDetail.qualityProfile,
-        LibraryDetail.seasons,
-        LibraryDetail.progress,
-      },
-    ),
-  };
+  static LibraryDisplay defaultsFor(
+    LibraryLayout layout, {
+    MediaKind kind = MediaKind.series,
+  }) => kind == MediaKind.movie
+      ? switch (layout) {
+          LibraryLayout.grid => const LibraryDisplay(
+            shown: {LibraryDetail.title},
+          ),
+          LibraryLayout.list => const LibraryDisplay(),
+          LibraryLayout.overview => const LibraryDisplay(
+            shown: {
+              LibraryDetail.monitored,
+              LibraryDetail.runtime,
+              LibraryDetail.qualityProfile,
+            },
+          ),
+        }
+      : switch (layout) {
+          LibraryLayout.grid => const LibraryDisplay(
+            shown: {LibraryDetail.title, LibraryDetail.progress},
+          ),
+          LibraryLayout.list => const LibraryDisplay(),
+          LibraryLayout.overview => const LibraryDisplay(
+            shown: {
+              LibraryDetail.monitored,
+              LibraryDetail.network,
+              LibraryDetail.qualityProfile,
+              LibraryDetail.seasons,
+              LibraryDetail.progress,
+            },
+          ),
+        };
 
   bool shows(LibraryDetail detail) => shown.contains(detail);
 
@@ -139,8 +224,10 @@ final class LibraryDisplays {
 
   final Map<LibraryLayout, LibraryDisplay> saved;
 
-  LibraryDisplay of(LibraryLayout layout) =>
-      saved[layout] ?? LibraryDisplay.defaultsFor(layout);
+  LibraryDisplay of(
+    LibraryLayout layout, {
+    MediaKind kind = MediaKind.series,
+  }) => saved[layout] ?? LibraryDisplay.defaultsFor(layout, kind: kind);
 
   LibraryDisplays replacing(LibraryLayout layout, LibraryDisplay display) =>
       LibraryDisplays({...saved, layout: display});
