@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:radarr/src/models/movie_record.dart';
 
 import 'library_support.dart';
 
@@ -261,13 +262,54 @@ void main() {
           final record = raw[id]!;
           final hasFile = record['hasFile'] == true;
           final monitored = record['monitored'] == true;
-          final available = record['isAvailable'] == true;
+          final available = record['isAvailable'] != false;
           expect(ordering.matches('downloaded', movie), hasFile);
           expect(ordering.matches('released', movie), available);
           expect(ordering.matches('wanted', movie), monitored && !hasFile);
-          expect(ordering.matches('missing', movie), available && !hasFile);
+          expect(
+            ordering.matches('missing', movie),
+            monitored && available && !hasFile,
+          );
+          expect(
+            ordering.matches('missing', movie),
+            movie.state == ItemState.missing,
+          );
           expect(ordering.matches('unknown', movie), isTrue);
         }
+      });
+
+      test(
+        'an unmonitored movie that is out and has no file is not missing',
+        () {
+          final found = movies.values.where(
+            (movie) =>
+                !movie.monitored && movie.available == true && !movie.hasFile,
+          );
+          expect(found, isNotEmpty);
+          for (final movie in found) {
+            expect(ordering.matches('missing', movie), isFalse);
+            expect(ordering.matches('wanted', movie), isFalse);
+            expect(ordering.matches('released', movie), isTrue);
+            expect(movie.state, ItemState.unmonitored);
+          }
+        },
+      );
+
+      test('a movie that does not say it is available counts as released', () {
+        final movie = movies.values.firstWhere(
+          (movie) => movie.monitored && !movie.hasFile,
+        );
+        final record = {...raw[movie.ref.remoteId]!}..remove('isAvailable');
+        final read = readMovie(
+          record,
+          instanceId: 'i1',
+          state: movieState(record, queue: QueueEffect.none),
+        );
+
+        expect(read.available, isNull);
+        expect(ordering.matches('released', read), isTrue);
+        expect(ordering.matches('missing', read), isTrue);
+        expect(read.state, ItemState.missing);
       });
 
       test('a filter tells the movies it keeps from the ones it drops', () {
