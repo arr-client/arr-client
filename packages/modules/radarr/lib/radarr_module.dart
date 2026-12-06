@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui/ui.dart';
 
 import 'src/adapters/activity.dart';
+import 'src/adapters/files.dart';
 import 'src/adapters/library.dart';
 import 'src/adapters/lookup.dart';
 import 'src/adapters/manage.dart';
@@ -130,6 +131,7 @@ Widget _movieDetail(
       library: RadarrLibraryAdapter(api, instance),
       history: RadarrHistoryAdapter(api),
       commands: RadarrCommandAdapter(api, instance.instance.id),
+      files: RadarrFiles(api, instance.instance.id),
     ),
   );
 }
