@@ -315,5 +315,148 @@
   "movieRetryHistory": "Retry history",
   "@movieRetryHistory": {
     "description": "Button that tries to load history again."
+  },
+  "movieStatusTba": "To be announced",
+  "@movieStatusTba": {
+    "description": "Status of a movie that has no announced release."
+  },
+  "movieStatusAnnounced": "Announced",
+  "@movieStatusAnnounced": {
+    "description": "Status of a movie that is announced and not yet in cinemas."
+  },
+  "movieStatusInCinemas": "In cinemas",
+  "@movieStatusInCinemas": {
+    "description": "Status of a movie that is showing in cinemas."
+  },
+  "movieStatusReleased": "Released",
+  "@movieStatusReleased": {
+    "description": "Status of a movie that has been released."
+  },
+  "movieStatusDeleted": "Deleted",
+  "@movieStatusDeleted": {
+    "description": "Status of a movie that no longer exists at the metadata source."
+  },
+  "movieStatusMeaningTba": "The movie has no release announced yet.",
+  "@movieStatusMeaningTba": {
+    "description": "Explains the To be announced status."
+  },
+  "movieStatusMeaningAnnounced": "The movie is announced and has not reached cinemas yet.",
+  "@movieStatusMeaningAnnounced": {
+    "description": "Explains the Announced status."
+  },
+  "movieStatusMeaningInCinemas": "The movie is showing in cinemas and has no digital or physical release yet.",
+  "@movieStatusMeaningInCinemas": {
+    "description": "Explains the In cinemas status."
+  },
+  "movieStatusMeaningReleased": "The movie has had its digital or physical release.",
+  "@movieStatusMeaningReleased": {
+    "description": "Explains the Released status."
+  },
+  "movieStatusMeaningDeleted": "The movie was removed from the metadata source.",
+  "@movieStatusMeaningDeleted": {
+    "description": "Explains the Deleted status."
+  },
+  "movieStatusChipLabel": "Status: {status}. Tap for what it means.",
+  "@movieStatusChipLabel": {
+    "description": "Spoken label of the status chip.",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "movieOriginalLanguage": "Original language",
+  "@movieOriginalLanguage": {
+    "description": "Label."
+  },
+  "movieOriginalLanguageLine": "Original language: {language}",
+  "@movieOriginalLanguageLine": {
+    "description": "Line under the title.",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "movieCollection": "Collection",
+  "@movieCollection": {
+    "description": "Label of the collection a movie belongs to."
+  },
+  "movieCollectionLine": "Collection: {name}",
+  "@movieCollectionLine": {
+    "description": "Line under the title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "movieMinimumAvailability": "Minimum availability",
+  "@movieMinimumAvailability": {
+    "description": "Label of when Radarr treats a movie as available."
+  },
+  "movieTags": "Tags",
+  "@movieTags": {
+    "description": "Label."
+  },
+  "movieLinksTitle": "Links",
+  "@movieLinksTitle": {
+    "description": "Heading of the links to web pages about a movie."
+  },
+  "movieLinkTmdb": "TMDb",
+  "@movieLinkTmdb": {
+    "description": "Name of a web site."
+  },
+  "movieLinkImdb": "IMDb",
+  "@movieLinkImdb": {
+    "description": "Name of a web site."
+  },
+  "movieLinkTrakt": "Trakt",
+  "@movieLinkTrakt": {
+    "description": "Name of a web site."
+  },
+  "movieLinkTrailer": "Trailer",
+  "@movieLinkTrailer": {
+    "description": "Name of the link to the trailer of a movie."
+  },
+  "movieLinkOpen": "Open {site} in the browser",
+  "@movieLinkOpen": {
+    "description": "Spoken label of a link to a web site.",
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "movieTrailerOpen": "Watch the trailer on YouTube",
+  "@movieTrailerOpen": {
+    "description": "Spoken label of the link to the trailer."
+  },
+  "movieLinkFailed": "The link could not be opened: {url}",
+  "@movieLinkFailed": {
+    "description": "Message when no browser opened a link.",
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "movieAlternateTitles": "Alternate titles",
+  "@movieAlternateTitles": {
+    "description": "Heading and button for the other names of a movie."
+  },
+  "movieAlternateTitlesButton": "Alternate titles ({count})",
+  "@movieAlternateTitlesButton": {
+    "description": "Button that opens the other names of a movie.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "movieCloseSheet": "Close",
+  "@movieCloseSheet": {
+    "description": "Button that closes a sheet or dialog."
   }
 }

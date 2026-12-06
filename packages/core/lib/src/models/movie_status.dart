@@ -1,1 +1,1 @@
-enum MovieStatus { unknown, deleted, tba, announced, inCinemas, released }
+enum MovieStatus { tba, announced, inCinemas, released, deleted, unknown }

@@ -7,6 +7,7 @@ import 'media_file.dart';
 import 'media_image.dart';
 import 'minimum_availability.dart';
 import 'monitor_new_items.dart';
+import 'movie_ids.dart';
 import 'movie_status.dart';
 import 'rating.dart';
 import 'season.dart';

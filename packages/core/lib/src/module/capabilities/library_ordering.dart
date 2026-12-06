@@ -86,7 +86,16 @@ final class MovieStatusFact extends LibraryFact {
   final MovieStatus status;
 
   @override
-  Comparable<Object> get key => (monitored ? 10 : 0) + status.index;
+  Comparable<Object> get key => (monitored ? 10 : 0) + rank;
+
+  int get rank => switch (status) {
+    MovieStatus.unknown => 0,
+    MovieStatus.deleted => 1,
+    MovieStatus.tba => 2,
+    MovieStatus.announced => 3,
+    MovieStatus.inCinemas => 4,
+    MovieStatus.released => 5,
+  };
 }
 
 final class LibraryNames {

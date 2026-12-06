@@ -234,6 +234,27 @@ void main() {
         );
       });
 
+      test('the status order is explicit, not the order of the enum', () {
+        MovieStatusFact fact(MovieStatus status, {bool monitored = true}) =>
+            MovieStatusFact(monitored: monitored, status: status);
+        final ascending = [
+          MovieStatus.unknown,
+          MovieStatus.deleted,
+          MovieStatus.tba,
+          MovieStatus.announced,
+          MovieStatus.inCinemas,
+          MovieStatus.released,
+        ];
+        final keys = [for (final status in ascending) fact(status).key];
+
+        expect(keys, [...keys]..sort());
+        expect(keys.toSet().length, ascending.length);
+        expect(
+          fact(MovieStatus.released, monitored: false).key,
+          lessThan(fact(MovieStatus.unknown).key as int),
+        );
+      });
+
       test('profile and tags are read through their names', () {
         for (final MapEntry(key: id) in movies.entries) {
           final record = raw[id]!;

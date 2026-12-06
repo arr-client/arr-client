@@ -67,21 +67,30 @@ Movie readMovie(
       final bool available => available,
       _ => null,
     },
-    originalLanguage: switch (record['originalLanguage']) {
-      {'name': final String name} when name.trim().isNotEmpty => name.trim(),
-      _ => null,
-    },
-    collection: switch (record['collection']) {
-      {'title': final String title} when title.trim().isNotEmpty =>
-        title.trim(),
-      _ => null,
-    },
-    status:
-        MovieStatus.values.asNameMap()[record['status']] ?? MovieStatus.unknown,
     file: switch (record['movieFile']) {
       final JsonObject file => readMediaFile(file),
       _ => null,
     },
+    status:
+        MovieStatus.values.asNameMap()[record['status']] ?? MovieStatus.unknown,
+    originalLanguage: switch (record['originalLanguage']) {
+      final JsonObject language => optionalText(language, 'name'),
+      _ => null,
+    },
+    collection: switch (record['collection']) {
+      final JsonObject collection => optionalText(collection, 'title'),
+      _ => null,
+    },
+    ids: MovieIds(
+      tmdb: _positive(record['tmdbId']),
+      imdb: MovieIds.imdbOf(record['imdbId']),
+      trailer: MovieIds.trailerOf(record['youTubeTrailerId']),
+    ),
+    alternateTitles: [
+      for (final entry in objectsIn(record, 'alternateTitles'))
+        if (optionalText(entry, 'title') case final title?)
+          AlternateTitle(title: title),
+    ],
   );
 }
 
