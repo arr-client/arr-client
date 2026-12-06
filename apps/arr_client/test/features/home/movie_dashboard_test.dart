@@ -258,6 +258,49 @@ void main() {
     await home.stop(tester);
   });
 
+  testWidgets('counts the unmonitored releases of the week too', (
+    tester,
+  ) async {
+    final home = await _open(
+      tester,
+      seed: (home) => home
+        ..premiere(
+          'Films',
+          'A',
+          DateTime(2026, 11, 23),
+          state: ItemState.downloaded,
+        )
+        ..premiere('Films', 'B', DateTime(2026, 11, 24), id: 2)
+        ..premiere(
+          'Films',
+          'C',
+          DateTime(2026, 11, 24),
+          id: 3,
+          state: ItemState.unmonitored,
+        )
+        ..premiere(
+          'Films',
+          'D',
+          DateTime(2026, 11, 25),
+          id: 4,
+          state: ItemState.unmonitored,
+        )
+        ..premiere(
+          'Films',
+          'E',
+          DateTime(2026, 11, 27),
+          id: 5,
+          state: ItemState.unreleased,
+        ),
+    );
+
+    expect(
+      find.text('Downloaded 1 of 4 released this week, 25%.'),
+      findsOneWidget,
+    );
+    await home.stop(tester);
+  });
+
   testWidgets('colours each part of the week bar for what it is', (
     tester,
   ) async {

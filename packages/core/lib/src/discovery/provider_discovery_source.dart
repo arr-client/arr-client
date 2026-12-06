@@ -16,11 +16,17 @@ import 'discovery_shelf.dart';
 import 'discovery_source.dart';
 
 final class ProviderDiscoverySource implements DiscoverySource {
-  ProviderDiscoverySource(this._provider, {this._requests});
+  ProviderDiscoverySource(
+    this._provider, {
+    this._requests,
+    this.mediaType = DiscoveryMediaType.series,
+  });
 
   final DiscoveryProvider _provider;
 
   final RequestProvider? _requests;
+
+  final DiscoveryMediaType mediaType;
 
   @override
   String get id => 'provider:$instanceId';
@@ -58,15 +64,23 @@ final class ProviderDiscoverySource implements DiscoverySource {
   ServiceResult<List<DiscoveryEntry>> _missed() async {
     final answers = await Future.wait([
       _provider.discover(DiscoveryCategory.trending),
-      _provider.discover(DiscoveryCategory.popularSeries),
+      _provider.discover(
+        mediaType == DiscoveryMediaType.movie
+            ? DiscoveryCategory.popularMovies
+            : DiscoveryCategory.popularSeries,
+      ),
     ]);
     return _combined(answers, mergeShelves);
   }
 
   ServiceResult<List<DiscoveryEntry>> _upcoming() async {
-    final answer = await _provider.discover(DiscoveryCategory.upcomingSeries);
+    final answer = await _provider.discover(
+      mediaType == DiscoveryMediaType.movie
+          ? DiscoveryCategory.upcomingMovies
+          : DiscoveryCategory.upcomingSeries,
+    );
     return switch (answer) {
-      Ok(:final value) => Ok(_series(value)),
+      Ok(:final value) => Ok(_titles(value)),
       Err(:final error) => Err(error),
     };
   }
@@ -106,7 +120,7 @@ final class ProviderDiscoverySource implements DiscoverySource {
           final named = value.items
               .where(
                 (title) =>
-                    title.mediaType == DiscoveryMediaType.series &&
+                    title.mediaType == mediaType &&
                     sameTitleAndYear(
                       title.title,
                       title.year,
@@ -136,13 +150,10 @@ final class ProviderDiscoverySource implements DiscoverySource {
       }
     }
     final answer = await _provider.related(
-      DiscoveryRef(
-        mediaType: DiscoveryMediaType.series,
-        tmdbId: resolved.tmdbId!,
-      ),
+      DiscoveryRef(mediaType: mediaType, tmdbId: resolved.tmdbId!),
     );
     return switch (answer) {
-      Ok(:final value) => Ok((resolved, _series(value))),
+      Ok(:final value) => Ok((resolved, _titles(value))),
       Err(:final error) => Err(error),
     };
   }
@@ -156,7 +167,7 @@ final class ProviderDiscoverySource implements DiscoverySource {
     for (final answer in answers) {
       switch (answer) {
         case Ok(:final value):
-          lists.add(_series(value));
+          lists.add(_titles(value));
         case Err(:final error):
           failure ??= error;
       }
@@ -165,9 +176,9 @@ final class ProviderDiscoverySource implements DiscoverySource {
     return Ok(merge(lists));
   }
 
-  List<DiscoveryEntry> _series(ResultPage<DiscoveryTitle> page) => [
+  List<DiscoveryEntry> _titles(ResultPage<DiscoveryTitle> page) => [
     for (final title in page.items)
-      if (title.mediaType == DiscoveryMediaType.series &&
+      if (title.mediaType == mediaType &&
           title.availability != Availability.available)
         DiscoveryEntry(
           tmdbId: title.tmdbId,
