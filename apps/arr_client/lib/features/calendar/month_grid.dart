@@ -25,9 +25,8 @@ class MonthGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final material = MaterialLocalizations.of(context);
     final style = Theme.of(context).textTheme.labelMedium;
-    final firstWeekday = material.firstDayOfWeekIndex;
+    final firstWeekday = firstWeekdayIndex(context);
     final range = monthGridRange(month, firstWeekday);
     final weeks = (range.to.difference(range.from).inHours / 24 / 7).round();
     return LayoutBuilder(

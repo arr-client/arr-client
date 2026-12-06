@@ -206,7 +206,6 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final material = MaterialLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     Widget corner() => Container(
@@ -256,7 +255,7 @@ class _Header extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            material.formatMediumDate(day),
+                            formatMediumDay(context, day),
                             style: theme.textTheme.labelLarge?.copyWith(
                               fontWeight: day == today ? FontWeight.bold : null,
                             ),
@@ -464,6 +463,19 @@ class GuideCell extends ConsumerWidget {
         ? strings.calendarEpisodeCount(release.members.length)
         : guideCellTitle(strings, event);
     final markerWords = [for (final m in markers) m.label(strings)];
+    final seriesId = event.slot?.seriesId;
+    void open() => collapsed && seriesId != null
+        ? openItem(
+            context,
+            ref,
+            ItemRef(
+              instanceId: event.itemRef.instanceId,
+              kind: MediaKind.series,
+              remoteId: seriesId,
+            ),
+            event.groupTitle ?? event.title,
+          )
+        : openItem(context, ref, event.itemRef, event.title);
     return Semantics(
       button: true,
       label: [
@@ -472,9 +484,9 @@ class GuideCell extends ConsumerWidget {
           strings.calendarMarkersLabel(markerWords.join(', ')),
       ].join('. '),
       excludeSemantics: true,
-      onTap: () => openItem(context, ref, event.itemRef, event.title),
+      onTap: open,
       child: InkWell(
-        onTap: () => openItem(context, ref, event.itemRef, event.title),
+        onTap: open,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: DecoratedBox(

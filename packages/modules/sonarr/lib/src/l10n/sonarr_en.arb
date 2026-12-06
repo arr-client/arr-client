@@ -237,6 +237,14 @@
   "@seasonMonitorNeedsSeries": {
     "description": "Why the monitor switch of a season cannot be changed."
   },
+  "seasonSearchNeedsSeries": "Monitor the series to search this season.",
+  "@seasonSearchNeedsSeries": {
+    "description": "Why a season cannot be searched: its series is not monitored."
+  },
+  "seasonSearchNoMonitored": "This season has no monitored episodes.",
+  "@seasonSearchNoMonitored": {
+    "description": "Why a season cannot be searched: none of its episodes is monitored."
+  },
   "seasonInfoTotal": "Total episodes",
   "@seasonInfoTotal": {
     "description": "Label of the number of episodes of a season."

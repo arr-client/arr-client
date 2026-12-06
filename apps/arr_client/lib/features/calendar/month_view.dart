@@ -37,7 +37,7 @@ class MonthView extends StatelessWidget {
     final material = MaterialLocalizations.of(context);
     final first = DateTime(selected.year, selected.month);
     final next = DateTime(selected.year, selected.month + 1);
-    final range = monthGridRange(first, material.firstDayOfWeekIndex);
+    final range = monthGridRange(first, firstWeekdayIndex(context));
 
     void show(DateTime month) => onSelected(
       month.year == today.year && month.month == today.month ? today : month,

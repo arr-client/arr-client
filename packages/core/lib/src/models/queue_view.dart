@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'download_protocol.dart';
 import 'item_ref.dart';
+import 'queue_effect.dart';
 import 'queue_item.dart';
 import 'queue_severity.dart';
 import 'queue_status.dart';
@@ -30,10 +31,7 @@ enum QueueStatusFilter {
         item.trackedState == TrackedState.failed ||
         item.trackedState == TrackedState.failedPending)
       failed,
-    if (item.status == QueueStatus.warning ||
-        item.severity == QueueSeverity.warning ||
-        item.severity == QueueSeverity.error)
-      warning,
+    if (QueueEffect.of(item) == QueueEffect.needsAttention) warning,
   };
 }
 
@@ -44,13 +42,11 @@ final class QueueAlerts {
     var warnings = 0;
     var errors = 0;
     for (final item in items) {
-      switch (item.severity) {
-        case QueueSeverity.warning:
-          warnings++;
-        case QueueSeverity.error:
-          errors++;
-        case QueueSeverity.ok || QueueSeverity.unknown:
-          break;
+      if (QueueEffect.of(item) != QueueEffect.needsAttention) continue;
+      if (item.severity == QueueSeverity.error) {
+        errors++;
+      } else {
+        warnings++;
       }
     }
     return QueueAlerts(warnings: warnings, errors: errors);

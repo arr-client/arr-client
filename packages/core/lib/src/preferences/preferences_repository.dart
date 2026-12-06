@@ -10,6 +10,7 @@ import '../module/capabilities/wanted_provider.dart';
 import '../storage/database.dart';
 import 'app_lock.dart';
 import 'app_theme_mode.dart';
+import 'display_preferences.dart';
 import 'episode_columns.dart';
 import 'instance_option_id.dart';
 import 'library_display.dart';
@@ -56,6 +57,15 @@ class PreferencesRepository {
 
   Future<void> setLoadThirdPartyArtwork(bool value) =>
       _write(AppPreferencesCompanion(loadThirdPartyArtwork: Value(value)));
+
+  Future<void> setRelativeDates(bool value) =>
+      _write(AppPreferencesCompanion(relativeDates: Value(value)));
+
+  Future<void> setTimeFormat(TimeFormat format) =>
+      _write(AppPreferencesCompanion(timeFormat: Value(format.name)));
+
+  Future<void> setFirstWeekday(FirstWeekday weekday) =>
+      _write(AppPreferencesCompanion(firstWeekday: Value(weekday.name)));
 
   Future<void> setAppLock(AppLock lock) {
     RangeError.checkNotNegative(lock.delaySeconds, 'delaySeconds');
@@ -414,6 +424,14 @@ class PreferencesRepository {
       appLock: AppLock(
         enabled: row.appLockEnabled,
         delaySeconds: row.appLockDelaySeconds,
+      ),
+      display: DisplayPreferences(
+        relativeDates: row.relativeDates,
+        timeFormat:
+            TimeFormat.values.asNameMap()[row.timeFormat] ?? TimeFormat.system,
+        firstWeekday:
+            FirstWeekday.values.asNameMap()[row.firstWeekday] ??
+            FirstWeekday.system,
       ),
     );
   }

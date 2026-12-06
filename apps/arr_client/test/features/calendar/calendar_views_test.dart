@@ -592,6 +592,45 @@ void main() {
     });
   });
 
+  group('the chosen first day of the week', () {
+    testWidgets('starts the week guide on that day over the device', (
+      tester,
+    ) async {
+      final calendar = await CalendarHarness.start(tester, now: noon);
+      _episode(calendar, 'Alpha', 'S01E01', DateTime(2026, 11, 26), id: 2);
+
+      await calendar.pump(
+        tester,
+        tab: CalendarTab.week,
+        firstWeekday: 0,
+        display: const DisplayPreferences(firstWeekday: FirstWeekday.saturday),
+      );
+
+      expect(find.text('Sat, Nov 21 to Fri, Nov 27'), findsOneWidget);
+      await calendar.stop(tester);
+    });
+
+    testWidgets('starts the month grid on Monday over a Sunday device', (
+      tester,
+    ) async {
+      final calendar = await CalendarHarness.start(tester, now: noon);
+
+      await calendar.pump(
+        tester,
+        tab: CalendarTab.month,
+        firstWeekday: 0,
+        display: const DisplayPreferences(firstWeekday: FirstWeekday.monday),
+      );
+
+      final heads = [
+        for (final text in tester.widgetList<Text>(find.byType(Text)))
+          if (const {'S', 'M', 'T', 'W', 'F'}.contains(text.data)) text.data!,
+      ];
+      expect(heads.take(7), ['M', 'T', 'W', 'T', 'F', 'S', 'S']);
+      await calendar.stop(tester);
+    });
+  });
+
   group('the month summary', () {
     testWidgets('of an empty month says so, and has no chart', (tester) async {
       final semantics = tester.ensureSemantics();
