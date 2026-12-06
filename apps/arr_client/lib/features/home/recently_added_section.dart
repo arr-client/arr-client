@@ -35,6 +35,7 @@ class RecentlyAddedSection extends ConsumerWidget {
     final yesterday = addDays(today, -1);
     String heading(DateTime day) {
       final date = formatDay(context, day);
+      if (!showRelativeDates(context)) return date;
       if (day == today) return strings.calendarTodayDate(date);
       if (day == yesterday) return strings.homeYesterdayDate(date);
       return date;

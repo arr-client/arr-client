@@ -6,6 +6,8 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../ui.dart';
+
 const narrowWidth = 320.0;
 
 const largestTextScale = 2.0;
@@ -95,12 +97,14 @@ Future<void> _inBothThemes(
 ) async {
   await check();
   if (!bothThemes) return;
-  final other = switch (tester.platformDispatcher.platformBrightness) {
+  final initial = tester.platformDispatcher.platformBrightness;
+  final other = switch (initial) {
     Brightness.light => Brightness.dark,
     Brightness.dark => Brightness.light,
   };
   final before = _themeBrightness();
   tester.platformDispatcher.platformBrightnessTestValue = other;
+  AnimatedTheme? dark;
   try {
     await _letThemeChange(tester);
     final after = _themeBrightness();
@@ -113,10 +117,56 @@ Future<void> _inBothThemes(
       );
     }
     await check();
+    if (other != Brightness.dark) {
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      await _letThemeChange(tester);
+    }
+    if (_isTrueBlack()) return;
+    dark = _appTheme(tester).widget as AnimatedTheme;
+    await _showTrueBlack(tester, dark);
+    await check();
   } finally {
+    if (dark != null) await _showTheme(tester, dark);
     tester.platformDispatcher.clearPlatformBrightnessTestValue();
     await _letThemeChange(tester);
   }
+}
+
+Element _appTheme(WidgetTester tester) {
+  final themes = find.byType(AnimatedTheme).evaluate();
+  if (themes.isEmpty) {
+    throw TestFailure(
+      'There is no app theme to switch to true black. Build the app with a '
+      'MaterialApp, or pass `bothThemes: false` and check true black by '
+      'building the app with it.',
+    );
+  }
+  return themes.first;
+}
+
+bool _isTrueBlack() {
+  final pages = find.byType(Scaffold).evaluate();
+  return pages.isNotEmpty &&
+      Theme.of(pages.first).colorScheme.surface == const Color(0xFF000000);
+}
+
+Future<void> _showTrueBlack(WidgetTester tester, AnimatedTheme dark) async {
+  final black = ArrTheme.dark(trueBlack: true);
+  await _showTheme(
+    tester,
+    AnimatedTheme(
+      data: black,
+      duration: dark.duration,
+      curve: dark.curve,
+      child: dark.child,
+    ),
+  );
+}
+
+Future<void> _showTheme(WidgetTester tester, AnimatedTheme theme) async {
+  final element = _appTheme(tester);
+  tester.binding.buildOwner!.buildScope(element, () => element.update(theme));
+  await _letThemeChange(tester);
 }
 
 Brightness? _themeBrightness() {

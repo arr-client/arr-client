@@ -68,6 +68,50 @@ void main() {
     expect(formatDayAndTime(context, evening), 'Dec 5, 3:30 PM');
   });
 
+  testWidgets('a day and time follows the 24 hour device setting', (
+    tester,
+  ) async {
+    expect(formatDayAndTime(await _context(tester), evening), 'Dec 5, 3:30 PM');
+    expect(
+      formatDayAndTime(await _context(tester, systemTwentyFour: true), evening),
+      'Dec 5, 15:30',
+    );
+  });
+
+  testWidgets('noon and midnight read 12 PM and 12 AM on a 12 hour device', (
+    tester,
+  ) async {
+    final context = await _context(tester);
+
+    expect(formatTime(context, DateTime(2026, 12, 5, 12)), '12:00 PM');
+    expect(formatTime(context, DateTime(2026, 12, 5)), '12:00 AM');
+  });
+
+  testWidgets('noon and midnight read 12 PM and 12 AM on a chosen 12 hour '
+      'clock', (tester) async {
+    final context = await _context(
+      tester,
+      systemTwentyFour: true,
+      display: const DisplayPreferences(timeFormat: TimeFormat.twelveHour),
+    );
+
+    expect(formatTime(context, DateTime(2026, 12, 5, 12)), '12:00 PM');
+    expect(formatTime(context, DateTime(2026, 12, 5)), '12:00 AM');
+    expect(formatDayAndTime(context, DateTime(2026, 12, 5)), 'Dec 5, 12:00 AM');
+  });
+
+  testWidgets('noon and midnight read 12:00 and 00:00 on a 24 hour clock', (
+    tester,
+  ) async {
+    final context = await _context(
+      tester,
+      display: const DisplayPreferences(timeFormat: TimeFormat.twentyFourHour),
+    );
+
+    expect(formatTime(context, DateTime(2026, 12, 5, 12)), '12:00');
+    expect(formatTime(context, DateTime(2026, 12, 5)), '00:00');
+  });
+
   testWidgets('the first day of the week follows the device by default', (
     tester,
   ) async {

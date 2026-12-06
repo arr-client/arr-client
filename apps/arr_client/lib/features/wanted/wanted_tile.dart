@@ -39,11 +39,20 @@ String _number(
 );
 
 String lastSearchedLabel(
+  BuildContext context,
   AppLocalizations strings,
   DateTime? searched,
   DateTime now,
 ) {
   if (searched == null) return strings.wantedNeverSearched;
+  if (!showRelativeDates(context)) {
+    return strings.wantedLastSearchedOn(
+      strings.historyDateAndTime(
+        formatDay(context, searched),
+        formatTime(context, searched),
+      ),
+    );
+  }
   final ago = now.difference(searched);
   if (ago.inMinutes < 1) return strings.wantedLastSearchedNow;
   if (ago.inHours < 1) return strings.wantedLastSearchedMinutes(ago.inMinutes);
@@ -189,7 +198,12 @@ class _Details extends StatelessWidget {
           (final quality, _) => quality,
         },
       if (item is Episode)
-        lastSearchedLabel(strings, item.lastSearchTime, DateTime.now()),
+        lastSearchedLabel(
+          context,
+          strings,
+          item.lastSearchTime,
+          DateTime.now(),
+        ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

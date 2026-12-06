@@ -42,11 +42,7 @@ String formatNumericMonthDay(BuildContext context, DateTime date) =>
         .format(date.toLocal());
 
 String formatDayAndTime(BuildContext context, DateTime instant) =>
-    DisplayFormatsScope.of(context).timeFormat == TimeFormat.system
-    ? DateFormat.MMMd(Localizations.localeOf(context).toString())
-          .add_jm()
-          .format(instant.toLocal())
-    : '${formatMonthDay(context, instant)}, ${formatTime(context, instant)}';
+    '${formatMonthDay(context, instant)}, ${formatTime(context, instant)}';
 
 String formatTime(BuildContext context, DateTime instant) {
   final local = instant.toLocal();

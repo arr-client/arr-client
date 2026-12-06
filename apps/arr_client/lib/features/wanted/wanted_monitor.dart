@@ -97,11 +97,6 @@ Future<void> monitorWanted(
     destructive: false,
   );
   if (!confirmed || !context.mounted) return;
-  onSent?.call({
-    for (final batch in asked)
-      for (final item in batch.items) item.ref,
-  });
-
   final answers = <(SearchBatch, Result<void, ServiceFailure>?)>[];
   String done(SearchBatch batch) {
     final name = batch.instance.instance.name;
@@ -156,6 +151,11 @@ Future<void> monitorWanted(
         [for (final (batch, result) in answers) line(batch, result)].join('\n'),
     onRefresh: () {},
   );
+  onSent?.call({
+    for (final (batch, result) in answers)
+      if (result != null)
+        for (final item in batch.items) item.ref,
+  });
   for (final (batch, result) in answers) {
     final changed = switch (result) {
       Ok() || Err(error: OutcomeUnknown() || NotFound()) => true,

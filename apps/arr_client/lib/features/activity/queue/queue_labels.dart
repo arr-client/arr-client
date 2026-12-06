@@ -129,14 +129,21 @@ String? queueTimingLine(BuildContext context, QueueItem item, DateTime now) {
   final due = details.estimatedCompletion;
   final parts = [
     if (added != null)
-      strings.queueAddedAgo(
-        formatDuration(
-          context,
-          now.difference(added).isNegative
-              ? Duration.zero
-              : now.difference(added),
-        ),
-      ),
+      showRelativeDates(context)
+          ? strings.queueAddedAgo(
+              formatDuration(
+                context,
+                now.difference(added).isNegative
+                    ? Duration.zero
+                    : now.difference(added),
+              ),
+            )
+          : strings.queueAddedOn(
+              strings.historyDateAndTime(
+                formatDay(context, added),
+                formatTime(context, added),
+              ),
+            ),
     if (due != null && item.progress < 1 && !isWaitingRelease(item))
       strings.queueExpected(queueMoment(context, due)),
   ];

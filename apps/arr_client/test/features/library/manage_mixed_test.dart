@@ -4,6 +4,8 @@ import 'dart:async';
 
 import 'package:arr_client/features/library/library_source.dart';
 import 'package:arr_client/features/library/library_view_body.dart';
+import 'package:arr_client/features/library/manage/bulk_dispatch.dart'
+    show selectionAfterSent;
 import 'package:arr_client/features/library/manage/selection_actions.dart';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,6 +65,31 @@ Future<void> _review(WidgetTester tester) async {
 }
 
 void main() {
+  group('the selection after a send', () {
+    ItemRef ref(String instance, int id) =>
+        ItemRef(instanceId: instance, kind: MediaKind.series, remoteId: id);
+
+    test('keeps the titles of a service that was not accepted', () {
+      final selected = {ref('a', 1), ref('a', 2), ref('b', 1)};
+
+      expect(selectionAfterSent(selected, {ref('a', 1), ref('a', 2)}), {
+        ref('b', 1),
+      });
+      expect(selectionAfterSent(selected, {ref('b', 1)}), {
+        ref('a', 1),
+        ref('a', 2),
+      });
+      expect(selectionAfterSent(selected, <ItemRef>{}), selected);
+    });
+
+    test('ends the selection when every title was accepted', () {
+      final selected = {ref('a', 1), ref('b', 1)};
+
+      expect(selectionAfterSent(selected, selected), isNull);
+      expect(selectionAfterSent(null, {ref('a', 1)}), isNull);
+    });
+  });
+
   group('a selection of titles of several services', () {
     testWidgets('says how many titles each service gets, then sends one '
         'request per service', (tester) async {
