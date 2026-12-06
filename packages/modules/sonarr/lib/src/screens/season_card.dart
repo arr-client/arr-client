@@ -17,6 +17,8 @@ import 'sonarr_actions_controller.dart';
 import 'sonarr_controllers.dart';
 import 'sonarr_sources.dart';
 
+const _everyEvent = 1 << 30;
+
 enum _SeasonEntry { search, interactive, rename, history, episodes }
 
 class SeasonCard extends ConsumerWidget {
@@ -252,6 +254,11 @@ class SeasonCard extends ConsumerWidget {
     final commands = ref.watch(
       sonarrActionsProvider(key).select((state) => state.commands),
     );
+    final searchReason = !seriesMonitored
+        ? strings.seasonSearchNeedsSeries
+        : season.episodeCount <= 0
+        ? strings.seasonSearchNoMonitored
+        : null;
     return PopupMenuButton<_SeasonEntry>(
       tooltip: strings.seasonActions(name),
       onSelected: (entry) => unawaited(switch (entry) {
@@ -281,8 +288,28 @@ class SeasonCard extends ConsumerWidget {
           PopupMenuItem(
             value: _SeasonEntry.search,
             enabled:
-                !isStale && !(commands[CommandAction.search]?.busy ?? false),
-            child: Text(strings.seasonSearch),
+                searchReason == null &&
+                !isStale &&
+                !(commands[CommandAction.search]?.busy ?? false),
+            child: searchReason == null
+                ? Text(strings.seasonSearch)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        strings.seasonSearch,
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      Text(
+                        searchReason,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
           ),
         PopupMenuItem(
           value: _SeasonEntry.interactive,
@@ -439,11 +466,10 @@ class _SeasonHistory extends ConsumerWidget {
           const SizedBox(height: 8),
           HistorySection(
             titled: false,
-            limit: 1000,
+            limit: _everyEvent,
             history: history.value,
             isLoading: history.isLoading,
             onRetry: () => ref.invalidate(seasonHistoryProvider(key)),
-            onShowAll: () {},
             episodeOf: (item) => switch (episodes[item]) {
               final episode? => episodeLabel(context, strings, episode),
               null => null,
