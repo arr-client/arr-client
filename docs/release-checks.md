@@ -1359,6 +1359,103 @@ What only a person or a device can check (a physical phone, TalkBack, real index
 the release-key update path) is, as for Sonarr, not claimed by anything in this section
 ([the list](#sonarr-what-is-left-for-the-owner)).
 
+## Radarr screens built since round 1: device checklist
+
+**Nobody has run this list.** Every box is unchecked and no result is recorded. The screens below were
+built after round 1 (a release build of e73e34e) and tested at widget level (200% text, light, dark and
+true black, at 320 dp and 412 dp) and against recorded fixtures of Radarr 5.6.0.8846 and 7.0.3.10918.
+None of them has been run on a release build against a real Radarr, on a phone or with TalkBack. What
+Radarr offers and what is missing is in [radarr-parity.md](product/radarr-parity.md).
+
+How to run it: a release build of the commit that is tagged, a Radarr 7.0.3 and a Radarr 5.6.0.8846
+with a few movies of mixed state (one downloaded, one missing and released, one not out yet, one
+unmonitored, one in the queue, one whose download Radarr will not import, one in a collection, one with
+a tag, one with only an in cinemas date) and a root folder with an unmapped folder. The steps and the
+words for **Light, dark and true black**, **TalkBack** and **200%** are those of the Sonarr checklist
+above. State must always be a word and an icon as well as a colour. Write the date, device, Android
+version, Radarr version and the commit beside a box when you tick it; leave the box empty if you did not
+run the step.
+
+Do not read a box here as a result. A step that fails is a new issue, not an edit of this list.
+
+### Radarr page and dashboard
+
+- [ ] **Dashboard.** Open the Radarr tile on Home. Expect, from the top: Needs attention (only when
+  something needs it, with a count of server errors that opens Status), Upcoming releases (a card for
+  each of in cinemas, digital and physical), Downloading now, Recently added, This week (counts, a
+  sentence, a bar split by state, a pair of bars for each day), Your movies, then Missing movies and
+  Downloading. A movie that is not out yet reads Unreleased, never Missing. Pull down to read again.
+  Switch off the network: the part that fails says so and offers **Retry**, the others stay. Themes:
+  [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Shortcuts.** Library, Calendar, History, Search and add, **Status**, **Statistics** and **Server
+  commands** each open their screen; a service without Seerr offers no Discover.
+
+### Library
+
+- [ ] **Layouts and display options.** Grid, List and Overview; in each, the display options (year,
+  runtime, rating, certification, release dates) apply at once and are kept after leaving. The colour key
+  names every state. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Ordering.** The sort menu offers title, monitored status, added, year, size, rating, runtime, in
+  cinemas, digital release, physical release, quality profile, tags and path; direction flips; a movie
+  with no value sorts last either way; the fast scroll bubble follows the key. TalkBack: [ ].
+- [ ] **Quick filters and facets.** Monitored, Downloaded, Released, Wanted, Missing; facets of genre,
+  studio, certification, original language, movie status and collection; each can be removed from the
+  chips and is kept after leaving. TalkBack: [ ]. 200%: [ ].
+- [ ] **Live progress and Search.** A movie in the queue shows a bar that moves; a Missing movie offers
+  **Search** (a Downloading, Unreleased, Unmonitored or Downloaded movie does not) and asks first; one
+  search is sent. Themes: [ ], [ ], [ ].
+- [ ] **Selection.** Select several movies: edit monitoring, quality profile and tags; the result is on
+  the server. There is no root folder or path control.
+
+### Movie page
+
+- [ ] **Header and facts.** The status chip (To be announced, Announced, In cinemas, Released) with
+  icon and word and its meaning on tap; original language, collection, minimum availability, tags and
+  alternate titles where the server sends them; links to TMDb, IMDb, Trakt and the trailer; a red Missing
+  line for a missing movie. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Delete.** The dialog names the movie, its folder, the file count and the size; files and import
+  exclusion are off until chosen; cancelling sends nothing; the movie leaves the library.
+
+### Activity, Wanted, calendar
+
+- [ ] **Wanted.** Missing and Cutoff unmet; the sort keys (on 5.6 Added is offered and last searched is
+  not; on 7.0.3 last searched is offered and Added is not); the monitored filter; **Monitor selected**;
+  search one, several, all with the count. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **History and blocklist filters.** Filter by event kind (Grabbed, Imported, Download failed, File
+  deleted, File renamed, Download ignored), quality and language; the blocklist by protocol; the detail
+  sheet of a history row names the movie and only fields the server sent. Expect paging to stay honest.
+  There is no date range. TalkBack: [ ]. 200%: [ ].
+- [ ] **Needs attention.** A download Radarr will not import (import blocked, failed, stalled client)
+  reads Needs attention on the tile, the dashboard and the Activity badge, never Downloading.
+- [ ] **Calendar options.** **Show unmonitored** and a tag filter change the grid at once and are kept;
+  a movie with three dates is on three days. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+
+### Statistics, status, commands
+
+- [ ] **Statistics.** Totals, movies by state and by release status, profile, decade, genre, studio, tag
+  and file quality, **Show as table** on each chart. Expect the numbers to agree with Radarr's own
+  library page. Themes: [ ], [ ], [ ]. TalkBack reads the table row by row: [ ]. 200%: [ ].
+- [ ] **Status, scheduled tasks, updates, events.** The five blocks of Status read on their own; **More
+  about this server** opens Scheduled tasks, Updates and Events; a failing block says so and offers
+  **Retry**; no control changes the server. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Server commands.** **Update all**, **RSS sync** and **Search all missing**, each asking first;
+  the message started, already running, failed or outcome unknown; the button off while the command is
+  queued or running; the same command not sent twice. Use a small library. Themes: [ ], [ ], [ ].
+  TalkBack: [ ]. 200%: [ ].
+
+### Import existing
+
+- [ ] **Import existing movies.** Present once the import of #371 is merged. Open it from the Radarr
+  page: the unmapped folders of the root folder are listed, each matched by name; choose, change a match,
+  add. Expect each movie to be added where its folder is, nothing to be moved, no field to type a path.
+  Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+
+### Not offered yet
+
+Movie rename, Discover movies, import lists, `LibraryBulk` selection actions, collections and extras and
+the movie file card have no check here because the app does not have them on `main`. A check is added
+with each.
+
 ## How to run them
 
 On NixOS or x86_64 Linux, from the repository root, in
