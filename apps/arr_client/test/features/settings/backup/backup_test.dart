@@ -48,6 +48,7 @@ Future<TestApp> _backup(WidgetTester tester) async {
     find.text('Export and import'),
     100,
     scrollable: find.byType(Scrollable).last,
+    maxScrolls: 200,
   );
   await _tap(tester, find.text('Export and import'));
   return app;

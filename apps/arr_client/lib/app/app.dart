@@ -86,18 +86,22 @@ class _ArrClientAppState extends State<ArrClientApp> {
               localizationsDelegates: appLocalizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               routerConfig: _router,
-              builder: (context, child) => LockGate(
-                lock: widget.services.lock,
-                child: ScreenMessages(
-                  changes: _router.routerDelegate,
-                  screen: () => (_screen(_router), profile),
-                  child: ThirdPartyArtworkScope(
-                    allowed: preferences.loadThirdPartyArtwork,
-                    child: DetailSlotScope(
-                      builder: buildDetailSlot,
-                      onRefresh: (item) =>
-                          ref.read(detailRefreshProvider(item).notifier).ask(),
-                      child: ListDetailBackScope(child: child!),
+              builder: (context, child) => DisplayFormatsScope(
+                preferences: preferences.display,
+                child: LockGate(
+                  lock: widget.services.lock,
+                  child: ScreenMessages(
+                    changes: _router.routerDelegate,
+                    screen: () => (_screen(_router), profile),
+                    child: ThirdPartyArtworkScope(
+                      allowed: preferences.loadThirdPartyArtwork,
+                      child: DetailSlotScope(
+                        builder: buildDetailSlot,
+                        onRefresh: (item) => ref
+                            .read(detailRefreshProvider(item).notifier)
+                            .ask(),
+                        child: ListDetailBackScope(child: child!),
+                      ),
                     ),
                   ),
                 ),
