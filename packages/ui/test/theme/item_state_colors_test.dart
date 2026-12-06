@@ -12,7 +12,11 @@ double _ratio(Color a, Color b) {
 }
 
 void main() {
-  for (final theme in [ArrTheme.light(), ArrTheme.dark()]) {
+  for (final theme in [
+    ArrTheme.light(),
+    ArrTheme.dark(),
+    ArrTheme.dark(trueBlack: true),
+  ]) {
     final colors = theme.extension<ItemStateColors>()!;
     for (final state in ItemState.values) {
       final tone = colors.of(state);
@@ -41,7 +45,11 @@ void main() {
     }
   }
 
-  for (final theme in [ArrTheme.light(), ArrTheme.dark()]) {
+  for (final theme in [
+    ArrTheme.light(),
+    ArrTheme.dark(),
+    ArrTheme.dark(trueBlack: true),
+  ]) {
     final tone = theme.extension<ItemStateColors>()!.onAir;
     final scheme = theme.colorScheme;
     final reason = 'on air in the ${theme.brightness} theme';

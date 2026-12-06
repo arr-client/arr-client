@@ -210,7 +210,6 @@ class _SplitBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = ItemStateColors.ofContext(context);
-    final rest = stats.aired - stats.downloaded - stats.missing;
     Widget segment(int count, Color color) => count <= 0
         ? const SizedBox.shrink()
         : Expanded(
@@ -223,6 +222,7 @@ class _SplitBar extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(4),
       child: SizedBox(
+        key: const ValueKey('week-split-bar'),
         height: 8,
         child: stats.aired == 0
             ? ColoredBox(
@@ -231,7 +231,9 @@ class _SplitBar extends StatelessWidget {
             : Row(
                 children: [
                   segment(stats.downloaded, colors.downloaded.accent),
-                  segment(rest, colors.downloading.accent),
+                  segment(stats.downloading, colors.downloading.accent),
+                  segment(stats.onAir, colors.onAir.accent),
+                  segment(stats.unmonitored, colors.unmonitored.accent),
                   segment(stats.missing, colors.missing.accent),
                 ],
               ),

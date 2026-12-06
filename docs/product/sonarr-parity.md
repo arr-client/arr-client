@@ -1,0 +1,276 @@
+# Sonarr parity: what Sonarr does, what the app does, what is left
+
+Status: product owner reading of Sonarr's frontend source (2026-12-05), brought up to date with `main` at v0.3.0-beta.1 (2026-12-06). The statuses below were checked by reading the source on `main`, the merged pull requests and the issues. Nothing was run on a device: see section 9 for what is not verified.
+
+## 1. How this was made
+
+- Source read: Sonarr release tag `v4.0.20.3014` (the latest Sonarr release tag, `frontend/src`, React with Redux) and the `develop` branch (v5, a TypeScript and React Query rewrite of the same screens; it adds the Statistics page, card layouts for small screens and text labels for calendar states). Note: the Sonarr repository also carries tags `v5.*` and `v6.*` that are Radarr releases; they were not used.
+- Pages read: library index (posters, overview, table, sort, filter, options, select mode), add new and import, series details with seasons and episodes, episode modal, calendar with legend, options and iCal, activity (queue, history, blocklist), wanted, interactive search, manual import, settings (all pages, to classify), system (all pages), statistics (develop).
+- Our side read, first pass: `apps/arr_client`, `packages/modules/sonarr`, `packages/servarr`, `packages/ui`, `docs/design/sonarr-ux-direction.md`, specs (`specs/001-arr-companion-app`, FR-019 and the out-of-scope list), all issues and pull requests (to #255).
+- Update of 2026-12-06: every row was read again against `main` (the files named in the rows), the merged pull requests (#249 to #345), the issues #255 to #344, `docs/decisions.md` and `specs/001-arr-companion-app/tasks.md`.
+- Rule for scope: the app is for using the services (constitution principle I, FR-019). A Sonarr page that creates or edits server configuration is out of scope; a read-only view of it is in scope only when it helps daily use.
+- Status words: Done (the code on `main` delivers the row), Partial (some of it is on `main`; the Note says what is not), Missing (nothing on `main`), Out of scope (an owner decision or FR-019; the Note cites it).
+
+## 2. Summary
+
+| Status | Rows |
+|---|---|
+| Done | 74 |
+| Partial | 9 |
+| Missing | 1 |
+| Out of scope | 10 |
+| Total | 94 |
+
+All 30 stories (#256 to #285) have a merged pull request except #271, which the owner closed as won't do. Several Done rows name an issue that is still open (the pull request used Refs and did not close it): the Story column says open or closed for each, and section 4 lists them.
+
+Left, in one place:
+
+- #255 two palettes (`ServiceStatusColors` and `ItemStateColors`) are not reconciled.
+- #311 Discover genre and network shelves are not built (they need three new Seerr reads); the import lists view is done.
+- #327 still open: the Continuing and Ended line is delivered (#340); the issue has not been closed.
+- #335 the short and long date patterns and the server time zone display of #284 (relative dates and 24 hour times are fixed by #343).
+- #337 and #344 are QA follow-ups of #334 and #342; #295 needs the parity row (this file), the wiki and tasks.md; #303 is test and colour follow-ups of the dashboard; #286 is a flaky core test.
+- #259 library filters are partial (named saved filters, year, certification, root folder, release groups, season and date ranges, search by alternate title and id).
+- Candidates with no issue yet: previous and next series arrows on the series page; Sonarr's calendar option for full colour.
+
+## 3. Feature by feature
+
+Refs are repository paths or pull requests. `Story` is the GitHub issue; `none` means no issue was written because nothing is left or the row is out of scope.
+
+### Library
+
+| Sonarr page or feature | What Sonarr does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Posters view | Grid of posters with title, monitored icon, quality profile, a progress bar (files over episodes, coloured by state) and one fact of the current sort. | Done | `apps/arr_client/lib/features/library/library_tiles.dart` (`PosterProgress`), `library_facts.dart`, `library_view_body.dart`; #326, #315, #305 | #257 (open) | The grid is the default view. |
+| Overview view | Poster beside the plot and info rows (network, profile, previous airing, added, seasons, path, size). | Done | `apps/arr_client/lib/features/library/library_overview_tile.dart`; #315 | #258 (open) | Series only; Radarr keeps grid and list. |
+| Table view with column picker | Selectable columns (banner, network, next airing, ... 25 columns). | Out of scope | `docs/decisions.md` 2026-12-05 (#258): Sonarr's Table view is not offered on phones; its columns are sort keys and display options. Wide layouts use list and detail panes (#159). | none | Owner direction: graphic phone layouts, not a desktop table. |
+| Sort menu (monitored status, title, network, language, profile, next airing, previous airing, added, seasons, episode progress, episode count, latest season, path, size, tags, rating) | Sort with direction, ties on title; empty values last. | Done | `packages/modules/sonarr/lib/src/adapters/library_ordering.dart` (`sonarrSortFields`: 16 keys); #305 | #256 (closed) | Language is a filter (#330), not a sort key. |
+| Quick filters (All, Monitored, Unmonitored, Continuing, Ended, Missing episodes) | One tap filter menu. | Done | `apps/arr_client/lib/features/library/library_quick_filters.dart`, `sonarrQuickFilters`; #305 | #256 (closed) | |
+| Custom filters / filter builder | Any field, any operator, saved with a name. | Partial | Field filters on network, genre, series type, original language and status, any-of within a field and all-of across fields: `library_filter_sheet.dart`, `library_facets.dart`; #330. State, profile and tag filters as before. | #259 (open) | No operator builder (owner direction: chips, not operators). Not built: named saved filters, year, certification, root folder, release groups, seasons, added and next airing ranges. |
+| View options (poster size, show title, monitored, profile, tags, search action, detailed progress) | Per view, remembered. | Done | `library_display_sheet.dart`, `library_display_data.dart`; #315 | #258 (open) | Kept per profile and layout (`series-display` in `view_preferences`). |
+| Jump bar | Letter or group bar beside the list. | Done | `library_fast_scroll.dart`, `library_fast_scroll_index.dart`; #329 | #260 (open) | A handle with a bubble that follows the sort; offered from 30 titles. |
+| Legend and library summary footer | Colour legend, series, ended, continuing, monitored, unmonitored, episodes, files, total size. | Done | `library_legend_sheet.dart` (`summaryOf`); #326, #340 (Continuing and Ended on tiles) | #257, #327 (both open) | Complete series show one Downloaded green, the airing status is a word (decision 2026-12-05, #327). |
+| Header search | Fuzzy search over title, alternate titles and ids from every page. | Partial | `apps/arr_client/lib/features/library/library_toolbar.dart` (title filter); the Search screen is for adding | #259 (open) | Not built: search by alternate title and id inside the library. |
+| Update all, RSS sync | Toolbar commands. | Done | `apps/arr_client/lib/features/server_commands/`; #321 | #262 (open) | Update all, RSS sync and Search all missing, each confirmed, with progress. |
+| Select mode: edit (monitored, profile, tags) | Select footer with count. | Done | `apps/arr_client/lib/features/library/manage/bulk_edit_sheet.dart`, `selection_bar.dart`; #323 (series type, season folders, monitor new seasons), #94 | #261 (closed) | Root folder is out of scope (owner decision: no file moving). |
+| Season pass / update monitoring in bulk | Apply a monitoring option to selected series (old /seasonpass page). | Done | `library/manage/selection_actions.dart`, `bulk_series_sheets.dart`; #339 | #261 (closed) | One `POST seasonpass` with every selected id. |
+| Mass editor: rename, delete, tags, root folder | Bulk organise and delete. | Done | `library/manage/bulk_dispatch.dart`, `bulk_series_sheets.dart`; #339 (rename, delete), #323 (tags) | #261 (closed) | Root folder change and file moving are out of scope (decision 2026-12-05, #261). Mixed selections: #295, #337 (open). |
+| Several services in one library | Not in Sonarr. | Done | `apps/arr_client/lib/features/library/library_controller.dart` | none | Beyond Sonarr; keep. |
+
+### Add
+
+| Sonarr page or feature | What Sonarr does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Search by name (lookup) | Debounced lookup with result cards. | Done | `apps/arr_client/lib/features/search/search_screen.dart` | none | |
+| Lookup by tvdb:, imdb:, tmdb: | Id prefixes in the field. | Done | `search_screen.dart` (start text `searchStartSeriesIds` names the prefixes), `packages/modules/sonarr/lib/src/adapters/lookup.dart`; #293 | #276 (closed) | |
+| Result card facts (year, network, seasons, genres, status, rating, plot, already-in-library) | Informs the pick. | Done | `search_tile.dart`, `search_facts.dart` (network, genres, status, rating, plot); already-in-library (#225); #293 | #276 (closed) | |
+| Add form (root folder with free space, monitor, quality profile, series type, season folder, tags, search for missing) | Add dialog. | Done | `search/add/add_sheet.dart`, `add_form.dart`, `add_draft.dart` | none | Remembers the last choices. |
+| Monitor new seasons, search for cutoff unmet | Two add options. | Done | `search/add/add_form.dart` (`addMonitorNewSeasons`, `addSearchCutoffUnmet`); #293 | #276 (closed) | |
+| Import existing series (root folder scan) | Scan, match, add many. | Done | `apps/arr_client/lib/features/import_existing/`; #319 | #277 (open) | Reads the unmapped folders of `GET rootfolder`; no folder browsing; the only place the app sends a path (decision 2026-12-05). |
+
+### Series page
+
+| Sonarr page or feature | What Sonarr does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Poster, title, monitor toggle, overview | Header. | Done | `packages/modules/sonarr/lib/src/screens/series_detail.dart`; #253 (artwork) | none | |
+| Facts: runtime, rating, genres, network, certification, type, quality profile, tags, path, size | Header labels. | Done | `screens/series_detail.dart`, `series_facts.dart`; #306 | #263 (closed) | |
+| Status chip (continuing, ended, upcoming, deleted), running years, original language | Header labels. | Done | `screens/series_facts.dart`, `series_header_parts.dart`; #306 | #263 (closed) | Icon and word, meaning on tap. |
+| External links (TVDB, Trakt, TVmaze, IMDb, MDBList, TMDB) | Links popover. | Done | `screens/series_facts.dart` (`SeriesLinkSite`); #306 | #263 (closed) | Fixed hosts, numeric ids, no key in any link. |
+| Alternate titles | Popover. | Done | `docs/wiki/The-Sonarr-page.md` (Alternate titles), `screens/series_header_parts.dart`; #306 | #263 (closed) | |
+| Previous and next series arrows | Header. | Missing | none | no issue (candidate) | Low value on a phone: Back returns to the library. |
+| Refresh and scan | Toolbar. | Done | `screens/sonarr_actions.dart` (Refresh metadata, Rescan files) | none | |
+| Search monitored (automatic search) | Toolbar. | Done | `screens/sonarr_actions.dart` | none | |
+| Preview rename and rename | Toolbar and season menu. | Done | `screens/rename_page.dart`, `models/rename_preview.dart`; #324 | #267 (closed) | The server renames on its own naming settings; the app sends no path (decision 2026-12-05). |
+| Manage episodes (files) | Edit files in bulk. | Done | `screens/files_screen.dart`, `files_controller.dart`, `file_edit_page.dart`, `adapters/files.dart`; #314 | #269 (closed) | Quality, language, release group, delete; no rename, no move, no path. |
+| Series history | Modal with events and mark as failed. | Done | `screens/series_detail.dart`, `features/activity/history/item_history.dart`; #82, #223 | none | |
+| Series monitoring options | Update monitoring modal. | Done | `adapters/monitor_options.dart`, `manage/edit_sheet.dart` | none | |
+| Edit (monitored, monitor new seasons, season folder, series type, profile, path, tags) | Edit modal with move files prompt. | Done | `apps/arr_client/lib/features/library/manage/edit_sheet.dart`; #318 | #268 (closed) | The path is shown read-only and `moveFiles` is never sent: owner decision, no path editing and no file moving (decisions 2026-12-05, #268). |
+| Delete (files, import exclusion) | Delete modal. | Done | `apps/arr_client/lib/features/library/manage/delete_dialog.dart`; #318 | #268 (closed) | Names the folder, the file count and the size. |
+| Seasons list, newest first, Specials, progress label, size, season info | Accordion. | Done | `screens/season_card.dart`, `season_detail.dart`, `season_progress.dart`; #310, #333 | #264 (closed) | Season cards, as the UX direction and Sonarr's per-season progress agree (section 6). |
+| Season monitor toggle | Per season. | Done | `screens/sonarr_actions.dart`, `season_card.dart`; #310 | none | |
+| Season actions: search, interactive search, preview rename, manage files, history | Season menu. | Done | `screens/season_card.dart`, `rename_page.dart`, `files_screen.dart`; #310, #324, #314, #333 | #264, #267, #269 (closed) | Season history is wired to Show all (#312, closed). |
+| Expand all / collapse all | Toolbar. | Done | `screens/season_expansion.dart`; #310 | #264 (closed) | |
+
+### Episodes
+
+| Sonarr page or feature | What Sonarr does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Row: monitor toggle, number (scene, absolute), title, air date | Table. | Done | `screens/episode_row.dart`, `packages/ui/lib/src/format/episode_numbering.dart`; #205, #317 | none | Anime and daily done (#205). |
+| Row status: queue percent, grabbed, quality badge with cutoff, TBA, unmonitored, missing, not aired | EpisodeStatus. | Done | `screens/episode_row_look.dart`; #317 | #265 (closed) | Icon, word and state tone on each. |
+| Finale, premiere and special markers | FinaleType. | Done | `screens/episode_row_look.dart` (`CalendarMarker`); #317, #300 | #265, #270 (closed) | The row and the calendar share one marker rule. |
+| Optional columns (runtime, languages, codecs, release group, formats, score, size, path) | Table options. | Done | `screens/episode_columns.dart`; #317 | #265 (closed) | Kept per profile. |
+| Episode screen: details, history, search tabs | Modal. | Done | `screens/episode_detail.dart` | none | |
+| File card with media info, release group, scene name, formats, added date | Summary. | Done | `screens/episode_file_card.dart`, `file_details.dart`; #320 | #266 (open) | A field the server does not send is left out (4.0.0.748 and 5.0.0.3041 recordings carry no `mediaInfo`). |
+| Airing line and next or previous episode | EpisodeAiring. | Done | `screens/episode_airing.dart`, `episode_detail.dart`; #320 | #266 (open) | Previous and next stay inside the season. |
+| Search an episode (automatic, interactive); delete file | Row and modal. | Done | `screens/sonarr_actions.dart` | none | |
+
+### Calendar
+
+| Sonarr page or feature | What Sonarr does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Month view | Grid with events. | Done | `apps/arr_client/lib/features/calendar/month_view.dart`, `month_grid.dart`; #252 | none | |
+| Week view | Columns per day. | Done | `calendar/week_view.dart`, `week_grid.dart`; #252, #332 | none | TV guide grid; a collapsed cell opens the series (#301, closed). |
+| Day, forecast and agenda views | List of days. | Done | `calendar/agenda_view.dart` | none | |
+| Status colours and legend (downloaded, downloading, unmonitored, on air, missing, unaired) | Event colours and legend. | Done | `calendar/marker_state.dart` (`CalendarStatus.onAir`), `calendar_look.dart`; #300 | #270 (closed) | Six statuses in Sonarr's order (decision 2026-12-05). |
+| Premiere, finale, special, cutoff-not-met markers | Icons. | Done | `calendar/calendar_tiles.dart`; #300 | #270 (closed) | |
+| Options: show unmonitored, collapse episodes, show info, full colour, tag filter, first day, week header, time format | Options modal. | Partial | `calendar/calendar_options_data.dart`, `calendar_sheets.dart` (unmonitored, collapse, information, premieres only, tags); #300. First day of the week and time format: `features/settings/display`, #331. | #270, #284 | Not built: full colour, week header. No issue: candidate, low value. |
+| iCal feed link | Feed URL with API key. | Out of scope | Owner decision 2026-12-05 on #271: the app does not show or copy the iCal address, because it contains the API key. #271 closed as won't do. | #271 (closed) | |
+| RSS sync, search for missing | Toolbar. | Partial | `features/server_commands/`; #321 | #262 (open) | On the commands screen (library toolbar and Sonarr page); not on the calendar toolbar (decision 2026-12-05: another story's). |
+| Several services in one calendar | Not in Sonarr. | Done | `features/calendar/*` | none | Beyond Sonarr. |
+
+### Activity
+
+| Sonarr page or feature | What Sonarr does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Queue list: status icon, progress, time left, protocol, client | Table. | Done | `features/activity/queue/*` | none | |
+| Queue actions: grab now, remove with choices, bulk remove | Select footer. | Done | `features/activity/queue/queue_actions.dart`, `remove_choices.dart` | none | |
+| Queue filters, sort, columns, unknown-series option | Filter and options. | Done | `queue/queue_controls.dart`, `queue_view_controller.dart`; #299, #332 | #272 (closed) | Unknown-series switch in `docs/wiki/Queue-and-downloads.md`. |
+| Queue badge on the menu (warnings, errors) | Sidebar badge. | Partial | Activity badge and one attention rule `QueueEffect.needsAttention`: #299, #332, #342 | #344 (open) | A stalled client download counts (#342). Open: a download Sonarr will not import (`statusMessages` while downloading) is purple and uncounted; `failed` and `downloadClientUnavailable` states are not flagged; the badge label joins two strings. |
+| Manual import (from queue and Missing) | Interactive import. | Done | `features/activity/manual_import/*` | none | |
+| History list with event icons | Table. | Done | `features/activity/history/*` | none | #223. |
+| History filters (event type, series, quality, language) | Filter menu. | Done | `history/history_controls.dart`, `history_filter_controller.dart`, `history_kinds.dart`; #308 | #273 (closed) | Asked of the server, so paging stays honest. |
+| History event details | Details modal. | Done | `history/history_details.dart`, `history_event_tile.dart`; #308 | #273 (closed) | |
+| Mark as failed | Row action. | Done | `activity/history/mark_failed.dart` | none | |
+| Blocklist list, remove, bulk remove | Table. | Done | `activity/history/blocklist_screen.dart`, `blocklist_removal.dart` | none | |
+| Blocklist filters, clear all | Filter. | Done | `blocklist_screen.dart` (select all, then remove), `history_controls.dart`; #308 | #273 (closed) | Clear all is select all of the filtered list, then remove. |
+
+### Wanted
+
+| Sonarr page or feature | What Sonarr does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Missing and Cutoff unmet lists, search selected, search all | Tables with confirmation. | Done | `features/wanted/*` | none | |
+| Sort, last searched column, monitored filter, monitor or unmonitor selected | Table and toolbar. | Done | `wanted/wanted_query.dart` (`WantedSort.lastSearch`), `wanted_monitor.dart`; #292, #343 | #274 (closed) | A selection across services reports each service (#295, open for the wiki and tasks.md lines; #337, open). |
+
+### Interactive search
+
+| Sonarr page or feature | What Sonarr does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Release list with filter, sort, rejection warning, grab | Table. | Done | `apps/arr_client/lib/features/library/releases/*`, `packages/ui/lib/src/releases/*` | none | |
+| Seeders, peers, protocol, score, flags; season pack search; override match | Columns and modals. | Done | `releases/release_override.dart`, `release_filter_sheet.dart`, `release_toolbar.dart`; #304 | #275 (closed) | |
+
+### Settings
+
+| Sonarr page or feature | What Sonarr does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Media Management (naming, folders, import) | Configuration. | Out of scope | FR-019 | none | Configure on the server. |
+| Profiles, Quality, Custom Formats | Configuration. | Out of scope | FR-019; names shown read-only in filters and edit | none | Names and scores are shown where used (releases, history). |
+| Indexers, Download Clients, Connect, Metadata, Metadata Source | Configuration. | Out of scope | FR-019 | none | Health messages about them are shown (Home). |
+| Import Lists | Configuration. | Partial | Read-only list from `GET importlist`: `apps/arr_client/lib/features/import_lists/`; #340 | #311 (open) | Creating, editing, testing and deleting lists are out of scope (FR-019). Sonarr has no endpoint for what a list holds, so there are no items to add from. |
+| Tags | Create and delete tags. | Out of scope | tag names shown read-only (`ServerOption`) | none | Assigning tags is in scope and done. |
+| General (host, security, proxy, logging, updates, backups) | Configuration. | Out of scope | FR-019 | none | |
+| UI (first day of week, date formats, time format, relative dates, colour-impaired, theme, language) | Display preferences. | Partial | `apps/arr_client/lib/features/settings/display`, `settings/theme`; #331, #343 (relative dates, 12 or 24 hour time, first day of the week; theme with true black and dynamic colour) | #284 (open), #335 (open) | Not built: the short and long date patterns and the server time zone display (the issue names no pattern list to implement). Colour-impaired mode is covered by icon plus word; language follows the system. |
+| Root folders (free space, unmapped) | Under Media Management. | Done | `apps/arr_client/lib/features/status/roots_block.dart`; #313 | #282 (open) | Read-only; also free space in the add sheet. |
+
+### System
+
+| Sonarr page or feature | What Sonarr does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Status: about, health, disk space, more info | Status page. | Done | `apps/arr_client/lib/features/status/status_screen.dart`, `about_block.dart`, `health_block.dart`, `disk_block.dart`; #313 | #282 (open) | Read-only, with Sonarr's disk limits (80% and 90%). |
+| Tasks (scheduled, queued) | Tasks page. | Done | `features/status/tasks_screen.dart`, `tasks_block.dart`; #316 | #283 (open) | Read-only. |
+| Updates | List of versions and changes. | Done | `features/status/updates_screen.dart`; #316 | #283 (open) | Read-only; applying updates is out of scope and refused by the allow-list. |
+| Events (log table) | Warnings and errors. | Done | `features/status/events_screen.dart`, `events_controller.dart`; #316 | #283 (open) | Read-only; 50 a page, stops at 500. |
+| Backup (create, restore, delete) | Server backups. | Out of scope | Server administration; restore overwrites configuration; `system/backup` is refused by the allow-list (decision 2026-12-05, #283) | none | |
+| Log files and update log files | Download logs. | Out of scope | Server administration; `log/file` is refused by the allow-list (decision 2026-12-05, #283) | none | |
+
+### Statistics (v5)
+
+| Sonarr page or feature | What Sonarr does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Statistics page: totals and composition charts | Doughnut and bar charts by status, type, episode state, profile, quality, tag. | Done | `apps/arr_client/lib/features/statistics/*`; #307 | #279 (closed) | Computed on the phone; size by file quality is not drawn (it needs one `episodefile` read per series); charts have a sentence and a table. |
+
+### UX
+
+| Sonarr page or feature | What Sonarr does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Dashboard: now and next, new for you, the week | Not in Sonarr. | Done | `apps/arr_client/lib/features/home/dashboard/*`; #298 | #278 (closed) | Follow-ups: #303 (open): a two-instance widget test, a tighter read count, the colour of the middle segment of the week bar. |
+| New-episode markers and caught-up | Not in Sonarr. | Done | `packages/modules/sonarr/lib/src/screens/seen_series.dart`; #297 | #280 (closed) | Local `seen_series` table (decision 2026-12-05). |
+| Discovery: Missed it, new and upcoming, because you have | Not in Sonarr. | Partial | `apps/arr_client/lib/features/discover/*`; #309, #340 (Request on a Discover card, Discover only with a Seerr) | #281 (open), #311 (open) | Genre and network shelves are not built: they need three new Seerr reads with fixtures of the three pinned Seerr versions. |
+| Keyboard shortcuts | Page shortcuts. | Out of scope | No keyboard on a phone | none | Touch equivalents: next row. |
+| Touch equivalents of hover and shortcut actions (swipe, long press) | Hover buttons. | Done | `packages/ui/lib/src/widgets/row_actions.dart`, `screens/episode_row.dart`; #328 | #285 (open) | Swipe on episode rows of a season, screen reader actions on episode and wanted rows, long press selects in the library and Wanted. |
+| Notifications and health messages | Toasts, sidebar badges, health list. | Done | `features/settings/notifications/*`, `features/home/health_section.dart`, `app/health_wording.dart` | none | Push-style notifications through the background check (#134). |
+| Theme, dark and light | Theme setting. | Done | `features/settings/theme/*` | none | A light and dark pass of every screen on a device is T168 and is not done (section 9). |
+| Colour semantics: red missing, purple downloading, green complete, orange warning | Colours. | Partial | #250 (`packages/ui/lib/src/theme/item_state_colors.dart`), #300 (on air), #340 (Continuing and Ended words) | #255 (open) | `ServiceStatusColors` and `ItemStateColors` are still two palettes. See section 5. |
+
+## 4. Backlog status
+
+Order is what the owner values: daily screens first. Priority 1 was next, 4 was last. Every story carried the same acceptance block for accessibility (48 dp, spoken labels, 200% text at 320 dp, light, dark and true black, no colour-only state) and the same definition of done (tests including contract fixtures for Sonarr 4.0.0.748, 4.0.20.3014 and 5.0.0.3041, a fresh QA run, docs).
+
+| Order | Issue | Priority | Issue state | Pull request | Title |
+|---|---|---|---|---|---|
+| 1 | #256 | P1 | Closed | #305 | Library sort and quick filters follow Sonarr |
+| 2 | #257 | P1 | Open | #326, #340 | Library progress, state legend and summary |
+| 3 | #263 | P1 | Closed | #306 | Series page shows the same facts as Sonarr's header |
+| 4 | #264 | P1 | Closed | #310, #333 | Series page seasons: progress, season actions, expand all |
+| 5 | #265 | P1 | Closed | #317 | Episode rows: status, quality, finale and premiere markers |
+| 6 | #270 | P1 | Closed | #300 | Calendar status colours, legend, markers and options |
+| 7 | #274 | P1 | Closed | #292 | Wanted: sort, last searched, monitored filter, monitor selected |
+| 8 | #276 | P1 | Closed | #293 | Add a series: richer results, id lookup, every add option |
+| 9 | #278 | P1 | Closed | #298 | Sonarr dashboard |
+| 10 | #258 | P2 | Open | #315 | Library overview view and view options |
+| 11 | #259 | P2 | Open | #330 (first part) | Library filters on network, genre, type, language and more |
+| 12 | #261 | P2 | Closed | #323, #339 | Selected series: season pass, rename, delete, bulk edits |
+| 13 | #266 | P2 | Open | #320 | Episode page: file, media info, airing line |
+| 14 | #267 | P2 | Closed | #324 | Rename: preview and rename episode files |
+| 15 | #272 | P2 | Closed | #299, #332, #342 | Queue: filters, sort, badge, columns |
+| 16 | #273 | P2 | Closed | #308 | History and blocklist filters and details |
+| 17 | #275 | P2 | Closed | #304 | Interactive search: flags, season pack, override |
+| 18 | #279 | P2 | Closed | #307 | Statistics |
+| 19 | #280 | P2 | Closed | #297 | New episode markers and caught up |
+| 20 | #260 | P3 | Open | #329 | Library fast scroll with a letter bubble |
+| 21 | #262 | P3 | Open | #321 | Update library, RSS sync, search all missing |
+| 22 | #268 | P3 | Closed | #318 | Edit a series (no path editing) and delete with the same choices |
+| 23 | #281 | P3 | Open | #309, #340 | Discovery shelves for Sonarr users |
+| 24 | #282 | P3 | Open | #313 | Service status page |
+| 25 | #269 | P4 | Closed | #314 | Manage episode files |
+| 26 | #271 | P4 | Closed (won't do) | none | Calendar feed address: the owner said no |
+| 27 | #277 | P4 | Open | #319 | Import existing series from a root folder |
+| 28 | #283 | P4 | Open | #316 | Read-only System pages: tasks, updates, events |
+| 29 | #284 | P4 | Open | #331, #343 | Display preferences |
+| 30 | #285 | P4 | Open | #328 | Quick actions on rows: swipe and long press |
+
+30 stories. An open issue with a merged pull request means the pull request did not close it (it used `Refs`), or the story names something left (#259, #281 with #311, #284 with #335); it does not by itself mean the work is missing. Other open issues that touch this audit: #255 (palettes), #311, #327, #335, #337, #344, #295, #303, #286.
+
+## 5. Colour and icon semantics
+
+| Meaning | Sonarr (frontend source) | The app (UX direction and #250) | Difference |
+|---|---|---|---|
+| Series complete, continuing | primary (blue) bar | Downloaded (green) | A Continuing line with icon and word on every series tile (#340, #327). |
+| Series complete, ended | success (green) bar | Downloaded (green) | An Ended line (#340, #306). |
+| Missing and monitored | danger (red) | Missing (red) | Same. |
+| Missing and unmonitored | warning (orange) | Not monitored (grey) | Deliberate: grey says 'ignored', amber is kept for 'something I started is stuck'. |
+| Downloading | purple | Downloading (purple) | Same. |
+| Queue import pending or blocked | purple or orange | Needs attention (amber) | Same in meaning; a stalled client download is amber too (#342). |
+| Calendar: on air now | a state with its own colour | On air (#300) | Done. |
+| Episode: TBA, not aired, unmonitored, missing | clock, calendar, bookmark and warning icons | Unreleased and Not monitored states | Icons per state plus words (#317). |
+| Colour-impaired mode | a global switch | not needed | Every state carries an icon and a word. |
+
+## 6. Conflicts and corrections
+
+No open issue conflicts with Sonarr's behaviour. Conflicts were with the merged UX direction (`docs/design/sonarr-ux-direction.md`, #249); how each was settled:
+
+1. Series page: the UX direction replaced the season accordion with season cards; Sonarr's season-level actions (search, interactive search, preview rename, manage files, history) and the progress label stay on the season (#310, #324, #314). Settled.
+2. Stats: the UX direction's Stats screen shows downloaded against aired per day; Sonarr 5's Statistics page is library composition. Both are in the one screen (#307). Settled.
+3. Colours: one Downloaded green; Continuing and Ended are words (#340, decision 2026-12-05). Settled.
+4. Issue #234 (error banner stays until Retry) is consistent with Sonarr, whose frontend refetches on reconnect; a comment with the reference was added. Issue #234 is still open.
+5. #255 (reconcile service and item state colours) is not done: #250 and #251 were both merged and the two palettes remain.
+
+## 7. Decisions of the owner
+
+- #271 the iCal feed address contains the API key: no, the app does not show or copy it (2026-12-05, issue closed as won't do).
+- #277 import existing series: in, built (#319).
+- #268 typing a series path on the phone: no path editing and no file moving anywhere (decisions 2026-12-05, #261, #268); the path is shown read-only.
+- Sonarr's Table view: not offered on phones (decision 2026-12-05, #258).
+
+## 8. Sonarr source references
+
+`frontend/src/` of tag v4.0.20.3014: `Series/Index`, `Series/Details`, `Episode`, `EpisodeFile`, `Calendar`, `Activity`, `Wanted`, `InteractiveSearch`, `AddSeries`, `Store/Actions` (columns, filters and sort keys are defined in the actions files), `System`, `Settings`. `develop`: `Statistics`, `InteractiveSearch/InteractiveSearchCard.tsx`, `Calendar/Events/getCalendarStatusLabel.ts`.
+
+## 9. Verification: what is not verified
+
+- This update is a reading of the source on `main`, of the merged pull requests and of the issues. No test was run for it and the app was not started.
+- Nothing in the Done rows was run on a device. The Sonarr checks on an emulator (rounds 1 to 7 of `docs/release-checks.md`, build 66ca825 and earlier) ran before most of the stories above were built; the stories #256 to #285 were verified by widget and contract tests and by QA of each pull request, not by a round on a phone or an emulator.
+- Contract fixtures exist for Sonarr 4.0.0.748, 4.0.20.3014 and 5.0.0.3041 only. No other Sonarr version was read, and the minimum version of the app is 4.0.
+- A fixture that a server does not send (for example `mediaInfo` on 4.0.0.748 and 5.0.0.3041) is handled by leaving the field out; whether the real server of a given install sends it was not checked.
+- No TalkBack pass was made on the new screens, and the accessibility checks are widget tests at 200% text and 320 dp, not a device. T168, the light and dark pass of every screen on a device, is not done.
+- Discovery depends on a Seerr; its shelves were read against the pinned Seerr fixtures, not a live Seerr.
+- Radarr, Lidarr, Readarr and the other services were not part of this update.

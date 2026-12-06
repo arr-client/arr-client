@@ -147,8 +147,11 @@ class ItemStateColors extends ThemeExtension<ItemStateColors> {
     ItemState.unmonitored => unmonitored,
   };
 
-  static ItemStateColors ofContext(BuildContext context) =>
-      Theme.of(context).extension<ItemStateColors>() ?? light;
+  static ItemStateColors ofContext(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.extension<ItemStateColors>() ??
+        (theme.brightness == Brightness.dark ? dark : light);
+  }
 
   @override
   ItemStateColors copyWith() => this;
