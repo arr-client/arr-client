@@ -64,6 +64,26 @@ Movie readMovie(
       final JsonObject file => readMediaFile(file),
       _ => null,
     },
+    status:
+        MovieStatus.values.asNameMap()[record['status']] ?? MovieStatus.unknown,
+    originalLanguage: switch (record['originalLanguage']) {
+      final JsonObject language => optionalText(language, 'name'),
+      _ => null,
+    },
+    collection: switch (record['collection']) {
+      final JsonObject collection => optionalText(collection, 'title'),
+      _ => null,
+    },
+    ids: MovieIds(
+      tmdb: _positive(record['tmdbId']),
+      imdb: MovieIds.imdbOf(record['imdbId']),
+      trailer: MovieIds.trailerOf(record['youTubeTrailerId']),
+    ),
+    alternateTitles: [
+      for (final entry in objectsIn(record, 'alternateTitles'))
+        if (optionalText(entry, 'title') case final title?)
+          AlternateTitle(title: title),
+    ],
   );
 }
 
