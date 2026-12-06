@@ -1,0 +1,112 @@
+[
+  {
+    "name": "Application Check Update",
+    "taskName": "ApplicationCheckUpdate",
+    "interval": 360,
+    "lastExecution": "2026-12-06T11:18:17Z",
+    "lastStartTime": "0001-01-01T00:00:00Z",
+    "nextExecution": "2026-12-06T17:18:17Z",
+    "lastDuration": "739955.11:18:17.0859614",
+    "id": 2
+  },
+  {
+    "name": "Backup",
+    "taskName": "Backup",
+    "interval": 10080,
+    "lastExecution": "2026-12-06T11:18:17Z",
+    "lastStartTime": "0001-01-01T00:00:00Z",
+    "nextExecution": "2026-12-13T11:18:17Z",
+    "lastDuration": "739955.11:18:17.0913392",
+    "id": 8
+  },
+  {
+    "name": "Check Health",
+    "taskName": "CheckHealth",
+    "interval": 360,
+    "lastExecution": "2026-12-06T11:19:22Z",
+    "lastStartTime": "2026-12-06T11:19:22Z",
+    "nextExecution": "2026-12-06T17:19:22Z",
+    "lastDuration": "00:00:00.5608675",
+    "id": 3
+  },
+  {
+    "name": "Clean Up Recycle Bin",
+    "taskName": "CleanUpRecycleBin",
+    "interval": 1440,
+    "lastExecution": "2026-12-06T11:18:17Z",
+    "lastStartTime": "0001-01-01T00:00:00Z",
+    "nextExecution": "2026-12-07T11:18:17Z",
+    "lastDuration": "739955.11:18:17.0896921",
+    "id": 6
+  },
+  {
+    "name": "Housekeeping",
+    "taskName": "Housekeeping",
+    "interval": 1440,
+    "lastExecution": "2026-12-06T11:18:17Z",
+    "lastStartTime": "0001-01-01T00:00:00Z",
+    "nextExecution": "2026-12-07T11:18:17Z",
+    "lastDuration": "739955.11:18:17.0888854",
+    "id": 5
+  },
+  {
+    "name": "Import List Sync",
+    "taskName": "ImportListSync",
+    "interval": 5,
+    "lastExecution": "2026-12-06T11:18:17Z",
+    "lastStartTime": "0001-01-01T00:00:00Z",
+    "nextExecution": "2026-12-06T11:23:17Z",
+    "lastDuration": "739955.11:18:17.0930030",
+    "id": 10
+  },
+  {
+    "name": "Messaging Cleanup",
+    "taskName": "MessagingCleanup",
+    "interval": 5,
+    "lastExecution": "2026-12-06T11:18:17Z",
+    "lastStartTime": "0001-01-01T00:00:00Z",
+    "nextExecution": "2026-12-06T11:23:17Z",
+    "lastDuration": "739955.11:18:17.0836324",
+    "id": 1
+  },
+  {
+    "name": "Refresh Collections",
+    "taskName": "RefreshCollections",
+    "interval": 1440,
+    "lastExecution": "2026-12-06T11:18:17Z",
+    "lastStartTime": "0001-01-01T00:00:00Z",
+    "nextExecution": "2026-12-07T11:18:17Z",
+    "lastDuration": "739955.11:18:17.0904960",
+    "id": 7
+  },
+  {
+    "name": "Refresh Monitored Downloads",
+    "taskName": "RefreshMonitoredDownloads",
+    "interval": 1,
+    "lastExecution": "2026-12-06T11:18:17Z",
+    "lastStartTime": "0001-01-01T00:00:00Z",
+    "nextExecution": "2026-12-06T11:19:17Z",
+    "lastDuration": "739955.11:18:17.0938369",
+    "id": 11
+  },
+  {
+    "name": "Refresh Movie",
+    "taskName": "RefreshMovie",
+    "interval": 1440,
+    "lastExecution": "2026-12-06T11:18:17Z",
+    "lastStartTime": "0001-01-01T00:00:00Z",
+    "nextExecution": "2026-12-07T11:18:17Z",
+    "lastDuration": "739955.11:18:17.0879732",
+    "id": 4
+  },
+  {
+    "name": "Rss Sync",
+    "taskName": "RssSync",
+    "interval": 30,
+    "lastExecution": "2026-12-06T11:18:17Z",
+    "lastStartTime": "0001-01-01T00:00:00Z",
+    "nextExecution": "2026-12-06T11:48:17Z",
+    "lastDuration": "739955.11:18:17.0921793",
+    "id": 9
+  }
+]

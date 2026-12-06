@@ -276,6 +276,7 @@ void main() {
     expect(find.text('Queue'), findsNothing);
     expect(find.text('Coming up'), findsNothing);
     expect(find.text('Active downloads'), findsNothing);
+    expect(find.widgetWithText(ListTile, 'Status'), findsNothing);
     expect(find.text('Open'), findsOneWidget);
     await home.stop(tester);
   });
