@@ -2,9 +2,9 @@ library;
 
 import 'package:arr_client/app/localization.dart';
 import 'package:arr_client/features/library/library_details.dart';
-import 'package:arr_client/features/library/library_downloads.dart';
 import 'package:arr_client/features/library/library_display_data.dart';
 import 'package:arr_client/features/library/library_display_sheet.dart';
+import 'package:arr_client/features/library/library_downloads.dart';
 import 'package:arr_client/features/library/library_legend_sheet.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';

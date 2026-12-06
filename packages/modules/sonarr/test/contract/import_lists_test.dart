@@ -161,7 +161,7 @@ void main() {
 
     test('from an unreachable server is unreachable', () async {
       final harness = _harness(() => const <Object?>[]);
-      (harness.server as FakeSonarr).goOffline();
+      harness.server.goOffline();
 
       final result = await _lists(harness).importLists();
 

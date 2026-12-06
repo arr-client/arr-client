@@ -16,8 +16,7 @@ import 'discovery_shelf.dart';
 import 'discovery_source.dart';
 
 final class ProviderDiscoverySource implements DiscoverySource {
-  ProviderDiscoverySource(this._provider, {RequestProvider? requests})
-    : _requests = requests;
+  ProviderDiscoverySource(this._provider, {this._requests});
 
   final DiscoveryProvider _provider;
 
