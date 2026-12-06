@@ -21,6 +21,7 @@ export 'src/theme/item_state_colors.dart';
 export 'src/theme/service_status_colors.dart';
 export 'src/widgets/action_outcome.dart';
 export 'src/widgets/artwork_image_of.dart';
+export 'src/widgets/auto_retry.dart';
 export 'src/widgets/artwork_placeholder.dart';
 export 'src/widgets/artwork_poster.dart';
 export 'src/widgets/artwork_thumbnail.dart';

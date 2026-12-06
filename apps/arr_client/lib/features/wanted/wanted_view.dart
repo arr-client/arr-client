@@ -568,27 +568,31 @@ class _Failed extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final margin = screenMargin(MediaQuery.sizeOf(context).width);
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: margin, vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Semantics(
-            liveRegion: true,
-            child: Text(failureMessage(context, failure)),
-          ),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: TextButton(
-              onPressed: onRetry,
-              child: Text(
-                UiLocalizations.of(context).retry,
-                semanticsLabel: AppLocalizations.of(context)
-                    .wantedRetryService(name),
+    return AutoRetry(
+      failure: failure,
+      onRetry: onRetry,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: margin, vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              liveRegion: true,
+              child: Text(failureMessage(context, failure)),
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                onPressed: onRetry,
+                child: Text(
+                  UiLocalizations.of(context).retry,
+                  semanticsLabel: AppLocalizations.of(context)
+                      .wantedRetryService(name),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

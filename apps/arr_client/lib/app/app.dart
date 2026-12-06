@@ -29,6 +29,11 @@ class ArrClientApp extends StatefulWidget {
 class _ArrClientAppState extends State<ArrClientApp> {
   late final GoRouter _router = createRouter(widget.services.modules);
   late final AppLifecycleListener _lifecycle;
+  late final AutoRetryPolicy _autoRetry = AutoRetryPolicy(
+    reconnected: widget.services.connectivity.changes
+        .where((status) => status.transports.isNotEmpty)
+        .map((_) {}),
+  );
 
   @override
   void initState() {
@@ -86,21 +91,24 @@ class _ArrClientAppState extends State<ArrClientApp> {
               localizationsDelegates: appLocalizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               routerConfig: _router,
-              builder: (context, child) => DisplayFormatsScope(
-                preferences: preferences.display,
-                child: LockGate(
-                  lock: widget.services.lock,
-                  child: ScreenMessages(
-                    changes: _router.routerDelegate,
-                    screen: () => (_screen(_router), profile),
-                    child: ThirdPartyArtworkScope(
-                      allowed: preferences.loadThirdPartyArtwork,
-                      child: DetailSlotScope(
-                        builder: buildDetailSlot,
-                        onRefresh: (item) => ref
-                            .read(detailRefreshProvider(item).notifier)
-                            .ask(),
-                        child: ListDetailBackScope(child: child!),
+              builder: (context, child) => AutoRetryScope(
+                policy: _autoRetry,
+                child: DisplayFormatsScope(
+                  preferences: preferences.display,
+                  child: LockGate(
+                    lock: widget.services.lock,
+                    child: ScreenMessages(
+                      changes: _router.routerDelegate,
+                      screen: () => (_screen(_router), profile),
+                      child: ThirdPartyArtworkScope(
+                        allowed: preferences.loadThirdPartyArtwork,
+                        child: DetailSlotScope(
+                          builder: buildDetailSlot,
+                          onRefresh: (item) => ref
+                              .read(detailRefreshProvider(item).notifier)
+                              .ask(),
+                          child: ListDetailBackScope(child: child!),
+                        ),
                       ),
                     ),
                   ),
