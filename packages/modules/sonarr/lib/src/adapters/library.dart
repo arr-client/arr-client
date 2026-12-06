@@ -14,7 +14,7 @@ import 'library_ordering.dart';
 import 'manage.dart';
 import 'monitor_options.dart';
 
-final class SonarrLibraryAdapter implements LibraryOrdering {
+final class SonarrLibraryAdapter implements LibraryOrdering, LibraryBulk {
   SonarrLibraryAdapter(this._api, this._cache);
 
   final SonarrApi _api;
@@ -279,6 +279,25 @@ final class SonarrLibraryAdapter implements LibraryOrdering {
     required bool addImportExclusion,
   }) => _writes.delete(
     ref,
+    deleteFiles: deleteFiles,
+    addImportExclusion: addImportExclusion,
+  );
+
+  @override
+  ServiceResult<void> bulkMonitoring(List<ItemRef> refs, String optionId) =>
+      _writes.bulkMonitoring(refs, optionId);
+
+  @override
+  ServiceResult<void> bulkRename(List<ItemRef> refs) =>
+      _writes.bulkRename(refs);
+
+  @override
+  ServiceResult<void> bulkDelete(
+    List<ItemRef> refs, {
+    required bool deleteFiles,
+    required bool addImportExclusion,
+  }) => _writes.bulkDelete(
+    refs,
     deleteFiles: deleteFiles,
     addImportExclusion: addImportExclusion,
   );

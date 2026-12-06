@@ -69,7 +69,10 @@ class _WantedViewState extends ConsumerState<WantedView>
         ref,
         chosen,
         monitored: monitored,
-        onSent: () => _select(null),
+        onSent: (sent) {
+          final left = {...?_selected}..removeAll(sent);
+          _select(left.isEmpty ? null : left);
+        },
         onRefresh: _reload,
       );
     } finally {
@@ -138,11 +141,6 @@ class _WantedViewState extends ConsumerState<WantedView>
     final controlled = batches.any(
       (batch) => wantedControls(batch.instance) != null,
     );
-    final monitorChosen = monitorable(chosen);
-    final monitorCount = monitorChosen.fold<int>(
-      0,
-      (sum, batch) => sum + batch.items.length,
-    );
 
     final rows = <Widget>[
       if (controlled)
@@ -156,7 +154,7 @@ class _WantedViewState extends ConsumerState<WantedView>
           count: selected?.length,
           monitored: query.monitored,
           canMonitor: controlled,
-          onMonitor: monitorCount == 0 || _changing
+          onMonitor: chosen.isEmpty || _changing
               ? null
               : () => unawaited(_monitor(chosen, !query.monitored)),
           onSelect: () => _select({}),

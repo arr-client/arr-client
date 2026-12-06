@@ -98,6 +98,30 @@ files stay in the list, marked "Last action failed", with the reason, and stay t
 
 **Rename N files** asks you to confirm: the server renames the files on its own disk to match its naming settings, may move them to another season folder of the same series, and the app cannot undo it. Before anything is sent the app reads the preview again; if the server now lists other names, nothing is renamed and the screen says the preview is out of date, with **Check again**. Then one request renames the ticked files and the screen follows it (waiting, renaming, done or failed, each with an icon and words) and reads the list again. If the answer to the request is lost, the app does not send it again: it reads the list again so that you can see what is left. The app never changes a series' path and never moves files to another series or root folder; that stays on the server.
 
+## Change several series at once
+
+Press and hold a series in the library to start selecting, then tap others. The bar offers **Search**,
+**Edit**, **Monitoring**, **Rename files** and **Delete**. Each one shows what it will do and sends
+nothing until you confirm. Select series of one or several Sonarr services: the request is sent once
+to each service, and titles of a service that cannot do the action are listed as "not supported by
+that service, not sent".
+
+- **Monitoring** is Sonarr's Season pass: All, Future, Missing, Existing, Recent, Pilot, First season,
+  Last season, Monitor specials, Unmonitor specials and None, each with its description. It sets
+  which seasons and episodes of every selected series are monitored. Paths and files are not changed.
+- **Rename files** asks the server to rename the episode files of the selected series to match its
+  naming settings. The server does it on its own disk, in the background, and the app cannot undo it.
+- **Delete** shows how many series, how many episode files and how much space they use. **Delete
+  files** and **Add import list exclusion** are off at first; turning on **Delete files** says in
+  words that the files and folders are permanently deleted from the server's disk. The red button
+  stays off until you tick that you understand the series are deleted. This is the only place the
+  app deletes several things at once.
+
+If the answer does not arrive, the app does not send again: it reads the library again and says the
+titles "may not have been changed". If a service refuses, the titles are listed with the reason and
+stay selected. Moving series to another root folder is not offered: the app never moves files or
+edits the path of a series.
+
 ## Server commands
 
 **Server commands** (on the Sonarr page, and the sync button in the library toolbar) lists three
