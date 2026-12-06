@@ -123,8 +123,7 @@ class ServicePage extends ConsumerWidget {
             context.push<void>(serviceDiscoverLocation(instanceId)),
           ),
         ),
-      if (seriesBoard &&
-          active.capability(CapabilityKind.lookup) is ImportLists)
+      if (dashboard && active.capability(CapabilityKind.lookup) is ImportLists)
         (
           Icons.list_alt_outlined,
           strings.importListsTitle,

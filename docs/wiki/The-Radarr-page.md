@@ -127,3 +127,14 @@ result that the server never confirmed is read again from its list of unmapped f
 that has left it is shown as **Not listed any more** (it may have been added, check the library),
 counted apart from the added ones and never sent again. **Retry** adds again only those that were not added, and
 nothing is ever sent again by itself.
+
+## Import lists
+
+**Import lists** among the shortcuts shows the lists you set up in Radarr (TMDb, Trakt, Plex, Simkl,
+StevenLu, custom and the others), read only, one row each. A row says in words, with an icon and a
+colour, whether the list **Adds automatically**, **Does not add automatically** or is **Disabled**, and
+gives its name, what kind of list it is, what Radarr monitors for the movies it adds (Movie only, Movie
+and collection or None), whether it searches when a movie is added, its quality profile and the root
+folder it adds to. The app reads nothing else of a list: no address, token or other setting, and no
+exclusions. Radarr does not report when a list last synced, so the page shows no sync time. Lists are
+changed in Radarr; there is no way here to add, edit, delete or sync one.
