@@ -149,7 +149,7 @@ path of a series that is already in the library.
 
 In the library, press and hold a series to start a selection, tick more, then **Edit**. Every field
 starts at **No change** and only the fields you choose are sent: monitoring, quality profile, tags
-(add or remove), monitor new seasons, series type and season folders. A confirmation names the count
+(add, remove or **Replace all tags**), monitor new seasons, series type and season folders. A confirmation names the count
 and each change before anything is sent, and says that paths, folders and files on disk are not
 changed. One request is sent and it is never repeated. If it fails, the series that were not changed
 are listed; if the answer is lost, the app says they may not have been changed. A root folder

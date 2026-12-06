@@ -1089,8 +1089,8 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 - [ ] **Bulk edit.** Select two series in the library, **Edit**: set Monitor new seasons, Series type
   and Season folders, leaving the rest at **No change**. Expect the confirmation to name the count
   and each change and to say that nothing on disk changes; afterwards Sonarr shows the new values and
-  the path of every series is unchanged. Repeat with a movie service in the selection: the three
-  series fields are not offered. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+  the path of every series is unchanged. Then select a series and a movie together and note what the app does; mixed selections are changed by
+  [#334](https://github.com/arr-client/arr-client/pull/334), so judge it against what main does at the tag. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 
 ### Series, seasons, episodes
 

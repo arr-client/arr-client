@@ -6,8 +6,7 @@ three shelves:
 - **Missed it?**: popular and trending shows that are not in your library.
 - **New and upcoming**: shows that have just started or start soon.
 - **Because you have these**: shows that resemble ones in your library, the most recommended first.
-  Each card says which of your shows it follows ("Because you have ..."). The shelf is left out when
-  your library has no show to base it on.
+  Each card says which of your shows it follows ("Because you have ..."). The shelf is left out when your library has no show to base it on.
 
 ## It needs Seerr
 
@@ -20,11 +19,7 @@ view of Sonarr's import lists, are not built yet
 
 ## Using a card
 
-A card shows the poster, title, year and **Not in library**, or **Requested** when Seerr has a
-request for it. Shows you already have are left out. Each shelf reads on its own: if one cannot be
-read it says so and offers **Retry**, and an empty shelf says "Nothing to show on this shelf right
-now" (or that everything on it is already in your library). If your library cannot be read, the screen says it cannot tell which shows you have. Pull down,
-or use the refresh button, to read again.
+A card shows the poster, the title and, under it, the year, or on the third shelf "Because you have" and the names of your shows it follows. A **Requested** chip is added when Seerr already has a request for it. Shows you already have are left out. A screen reader reads each card as its title, year or reason, whether it is requested, and that it is not in your library. Each shelf reads on its own: if one cannot be read it says so and offers **Retry**, and an empty shelf says "Nothing to show on this shelf right now" (or that everything on it is already in your library). If your library cannot be read, the screen says it cannot tell which shows you have. Pull down, or use the refresh button, to read again.
 
 - Tap the card to open the title in Seerr, where you can request it.
 - **Add** looks the show up in Sonarr and opens the add page, with the root folder, quality profile

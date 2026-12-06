@@ -7,9 +7,7 @@ Week and Downloaded. The two buttons at the top, Legend and Calendar options, ar
 
 - **Agenda**: a list of days from today, each with its releases. **Show later days** reads further
   ahead.
-- **Month**: a grid of the month. Each day shows small markers, an icon and a colour for each status
-  with how many, and a screen reader reads the counts as words. Tap a day to list its releases below
-  the grid, use the arrows to change month and **Go to today** to come back. Above the grid a summary counts what is in view, and a chart shows the releases
+- **Month**: a grid of the month. Each day shows small markers, an icon and a colour for each status with how many, and a screen reader reads the counts as words. Tap a day to list its releases below the grid, use the arrows to change month and **Go to today** to come back. Above the grid a summary counts what is in view, and a chart shows the releases
   of each day with the downloaded part filled.
 - **Week**: a TV guide for seven days. Each row is a show and each column a day, so you see at a glance
   which days a show airs on. Use the arrows for the previous and next week, and **Go to today** to come back. Tap a cell to open the

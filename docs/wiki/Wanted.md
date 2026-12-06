@@ -33,8 +33,8 @@ Press and hold a row to start a selection, then tick more rows (or use **Select*
 - **Monitor selected** (on the Unmonitored filter) or **Unmonitor selected** (on Monitored), Sonarr
   only: asks first, then tells Sonarr to look for these episodes again, or to stop looking for them,
   in which case they leave this list. Files are never touched.
-- **Search all**: searches every item of that service, after it has read the whole list. It asks
-  first, and warns that it can start many downloads and use up the limits of your indexers.
+
+**Search all** is a button in the header of each service, shown when nothing is selected. It searches every item of that service, after it has read the whole list (with the sort and filter in use). It asks first, saying how many items it will search and that the indexers are searched for each item and downloads may start, with how many are not released yet and how many are already downloading. The warning about the limits of your indexers is on the **Search all missing** server command, see [The Sonarr page](The-Sonarr-page).
 
 If the connection breaks while a search is sent, the app says the search may or may not have
 started and does not send it again by itself. Check the queue first.
