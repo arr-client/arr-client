@@ -25,6 +25,40 @@ const sonarrSortFields = [
 
 const sonarrQuickFilters = ['continuing', 'ended', 'missing'];
 
+const sonarrFacetFields = [
+  facetNetwork,
+  facetGenre,
+  facetSeriesType,
+  facetLanguage,
+  facetStatus,
+];
+
+Set<String> sonarrFacet(String field, LibraryItem item) {
+  if (item is! Series) return const {};
+  switch (field) {
+    case facetNetwork:
+      return _texts([item.network]);
+    case facetGenre:
+      return _texts(item.genres);
+    case facetSeriesType:
+      return item.seriesType == SeriesType.unknown
+          ? const {}
+          : {item.seriesType.name};
+    case facetLanguage:
+      return _texts([item.originalLanguage]);
+    case facetStatus:
+      return item.status == SeriesStatus.unknown
+          ? const {}
+          : {item.status.name};
+  }
+  return const {};
+}
+
+Set<String> _texts(Iterable<String?> values) => {
+  for (final value in values)
+    if (value != null && value.trim().isNotEmpty) value.trim(),
+};
+
 LibraryFact? sonarrFact(String field, LibraryItem item, LibraryNames names) {
   if (item is! Series) return null;
   switch (field) {

@@ -74,6 +74,8 @@ class Screens {
 
   ThemeData theme = ArrTheme.light();
 
+  TextDirection direction = TextDirection.ltr;
+
   FakeSonarr get server => harness.server;
 
   final artworkAllowed = ValueNotifier(true);
@@ -159,7 +161,10 @@ class Screens {
                         return const SizedBox.shrink();
                       },
                       onRefresh: refreshed.add,
-                      child: child!,
+                      child: Directionality(
+                        textDirection: direction,
+                        child: child!,
+                      ),
                     ),
                   ),
                 ),

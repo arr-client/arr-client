@@ -36,6 +36,7 @@ export 'src/widgets/new_marker.dart';
 export 'src/widgets/open_web_page.dart';
 export 'src/widgets/progress_message.dart';
 export 'src/widgets/route_current_listener.dart';
+export 'src/widgets/row_actions.dart';
 export 'src/widgets/screen_margin.dart';
 export 'src/widgets/screen_messages.dart'
     show ScreenMessages, clearScreenMessages, showLastingSnackBar;

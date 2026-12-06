@@ -1260,6 +1260,15 @@
       }
     }
   },
+  "rowUnmonitorLabel": "Unmonitor {episode}",
+  "@rowUnmonitorLabel": {
+    "description": "Spoken name of the swipe and screen reader action that stops monitoring one episode.",
+    "placeholders": {
+      "episode": {
+        "type": "String"
+      }
+    }
+  },
   "rowMonitorBlocked": "Monitor {episode}: unavailable, the series is not monitored",
   "@rowMonitorBlocked": {
     "description": "Spoken label and tooltip of the episode switch when the series is not monitored, which says why it cannot be used.",

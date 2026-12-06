@@ -168,143 +168,171 @@ class _EpisodeRowState extends ConsumerState<EpisodeRow> {
         ? strings.rowMonitorLabel(code)
         : strings.rowMonitorBlocked(code);
     final tone = ItemStateColors.ofContext(context).of(look.tone);
+    final monitorAction = RowAction(
+      icon: monitored ? Icons.bookmark_border : Icons.bookmark,
+      label: monitored ? ui.rowActionUnmonitor : ui.rowActionMonitor,
+      spoken: monitored
+          ? strings.rowUnmonitorLabel(code)
+          : strings.rowMonitorLabel(code),
+      onInvoke: canMonitor ? () => unawaited(_setMonitored(!monitored)) : null,
+    );
+    final searchAction = RowAction(
+      icon: Icons.search,
+      label: ui.rowActionSearch,
+      spoken: strings.rowSearchLabel(code),
+      onInvoke:
+          widget.isStale ||
+              _searching ||
+              !widget.sources.commands.supports(CommandAction.search, _target)
+          ? null
+          : () => unawaited(_search()),
+    );
     final wide = MediaQuery.textScalerOf(context).scale(14) > 14 * 1.3;
-    return StateAccent(
-      state: look.tone,
-      child: Material(
-        color: StateAccent.tint(context, look.tone),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              container: true,
-              button: true,
-              label: spoken,
-              excludeSemantics: true,
-              onTap: () => unawaited(
-                context.push<void>(itemRoute(episode.ref).location),
-              ),
-              child: InkWell(
+    return SwipeActions(
+      dismissKey: ValueKey(episode.ref),
+      start: searchAction,
+      end: monitorAction,
+      child: StateAccent(
+        state: look.tone,
+        child: Material(
+          color: StateAccent.tint(context, look.tone),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                container: true,
+                button: true,
+                label: spoken,
+                customSemanticsActions: rowSemanticsActions([
+                  searchAction,
+                  monitorAction,
+                ]),
+                excludeSemantics: true,
                 onTap: () => unawaited(
                   context.push<void>(itemRoute(episode.ref).location),
                 ),
-                child: Padding(
+                child: InkWell(
+                  onTap: () => unawaited(
+                    context.push<void>(itemRoute(episode.ref).location),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: 16,
+                      end: 8,
+                      top: 8,
+                      bottom: 4,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ArtworkThumbnail(
+                          images: [...episode.images, ...widget.seriesImages],
+                          artwork: widget.sources.artwork,
+                          title: widget.seriesTitle,
+                          width: wide ? 40 : 80,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                title,
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                              if (numbering != code) Text(numbering),
+                              ?(scene == null ? null : Text(scene)),
+                              ?(airText == null ? null : Text(airText)),
+                              const SizedBox(height: 4),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 4,
+                                children: [
+                                  StateChip(
+                                    tone: tone,
+                                    icon: look.icon,
+                                    text: look.text,
+                                  ),
+                                  if (widget.isNew) const NewMarker(),
+                                  for (final marker in markers)
+                                    RowMarkerChip(marker),
+                                ],
+                              ),
+                              if (!episode.monitored &&
+                                  status != EpisodeRowStatus.unmonitored)
+                                const MonitoredLine(monitored: false),
+                              if (facts.isNotEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 4),
+                                  child: Text(facts.join(strings.separator)),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.only(top: 8),
+                          child: Icon(Icons.chevron_right),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 8),
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  children: [
+                    Semantics(
+                      toggled: monitored,
+                      child: IconButton(
+                        tooltip: monitorLabel,
+                        style: _target48,
+                        isSelected: monitored,
+                        icon: const Icon(Icons.bookmark_border),
+                        selectedIcon: const Icon(Icons.bookmark),
+                        onPressed: canMonitor
+                            ? () => unawaited(_setMonitored(!monitored))
+                            : null,
+                      ),
+                    ),
+                    if (widget.sources.commands.supports(
+                      CommandAction.search,
+                      _target,
+                    ))
+                      IconButton(
+                        tooltip: strings.rowSearchLabel(code),
+                        style: _target48,
+                        icon: const Icon(Icons.search),
+                        onPressed: widget.isStale || _searching
+                            ? null
+                            : () => unawaited(_search()),
+                      ),
+                    IconButton(
+                      tooltip: strings.rowInteractiveLabel(code),
+                      style: _target48,
+                      icon: const Icon(Icons.manage_search),
+                      onPressed: widget.isStale
+                          ? null
+                          : () => unawaited(_interactive()),
+                    ),
+                  ],
+                ),
+              ),
+              if (!widget.seriesMonitored)
+                Padding(
                   padding: const EdgeInsetsDirectional.only(
                     start: 16,
-                    end: 8,
-                    top: 8,
-                    bottom: 4,
+                    end: 16,
+                    bottom: 8,
                   ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ArtworkThumbnail(
-                        images: [...episode.images, ...widget.seriesImages],
-                        artwork: widget.sources.artwork,
-                        title: widget.seriesTitle,
-                        width: wide ? 40 : 80,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                            if (numbering != code) Text(numbering),
-                            ?(scene == null ? null : Text(scene)),
-                            ?(airText == null ? null : Text(airText)),
-                            const SizedBox(height: 4),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 4,
-                              children: [
-                                StateChip(
-                                  tone: tone,
-                                  icon: look.icon,
-                                  text: look.text,
-                                ),
-                                if (widget.isNew) const NewMarker(),
-                                for (final marker in markers)
-                                  RowMarkerChip(marker),
-                              ],
-                            ),
-                            if (!episode.monitored &&
-                                status != EpisodeRowStatus.unmonitored)
-                              const MonitoredLine(monitored: false),
-                            if (facts.isNotEmpty)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 4),
-                                child: Text(facts.join(strings.separator)),
-                              ),
-                          ],
-                        ),
-                      ),
-                      const Padding(
-                        padding: EdgeInsets.only(top: 8),
-                        child: Icon(Icons.chevron_right),
-                      ),
-                    ],
+                  child: Text(
+                    strings.rowMonitorBlocked(code),
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 8),
-              child: Wrap(
-                alignment: WrapAlignment.end,
-                children: [
-                  Semantics(
-                    toggled: monitored,
-                    child: IconButton(
-                      tooltip: monitorLabel,
-                      style: _target48,
-                      isSelected: monitored,
-                      icon: const Icon(Icons.bookmark_border),
-                      selectedIcon: const Icon(Icons.bookmark),
-                      onPressed: canMonitor
-                          ? () => unawaited(_setMonitored(!monitored))
-                          : null,
-                    ),
-                  ),
-                  if (widget.sources.commands.supports(
-                    CommandAction.search,
-                    _target,
-                  ))
-                    IconButton(
-                      tooltip: strings.rowSearchLabel(code),
-                      style: _target48,
-                      icon: const Icon(Icons.search),
-                      onPressed: widget.isStale || _searching
-                          ? null
-                          : () => unawaited(_search()),
-                    ),
-                  IconButton(
-                    tooltip: strings.rowInteractiveLabel(code),
-                    style: _target48,
-                    icon: const Icon(Icons.manage_search),
-                    onPressed: widget.isStale
-                        ? null
-                        : () => unawaited(_interactive()),
-                  ),
-                ],
-              ),
-            ),
-            if (!widget.seriesMonitored)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  start: 16,
-                  end: 16,
-                  bottom: 8,
-                ),
-                child: Text(
-                  strings.rowMonitorBlocked(code),
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

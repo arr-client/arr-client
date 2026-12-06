@@ -105,16 +105,7 @@ class LibraryController extends Notifier<LibraryState> {
   void setText(String text) {
     final filters = _view?.filters;
     if (filters == null) return;
-    setFilters(
-      LibraryFilters(
-        text: text,
-        states: filters.states,
-        monitored: filters.monitored,
-        qualityProfiles: filters.qualityProfiles,
-        tags: filters.tags,
-        quick: filters.quick,
-      ),
-    );
+    setFilters(filters.copyWith(text: text));
   }
 
   void chooseQuick(String choice) {
@@ -442,6 +433,7 @@ class LibraryController extends Notifier<LibraryState> {
       view: view,
       sources: all.sources,
       visible: _filtered,
+      all: _sorted,
       total: _sorted.length,
     );
   }

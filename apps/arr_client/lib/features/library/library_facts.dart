@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
+import 'library_details.dart' show progressPercent;
 import 'library_query.dart';
 
 extension LibrarySortLabel on LibrarySortField {
@@ -67,10 +68,18 @@ String? factText(
       spoken
           ? strings.libraryFactLatestSeason(count)
           : strings.libraryFactSeasonShort(count),
-    (_, ProgressFact(:final percent, :final files, :final episodes)) =>
+    (_, ProgressFact(:final files, :final episodes)) =>
       spoken
-          ? strings.libraryFactProgress(percent, files, episodes)
-          : strings.libraryFactProgressShort(percent, files, episodes),
+          ? strings.libraryFactProgress(
+              progressPercent(files, episodes),
+              files,
+              episodes,
+            )
+          : strings.libraryFactProgressShort(
+              progressPercent(files, episodes),
+              files,
+              episodes,
+            ),
     (_, BytesFact(:final bytes)) =>
       bytes > 0 ? formatBytes(context, bytes) : null,
     (_, RatingFact(:final value)) =>

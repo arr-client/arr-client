@@ -407,10 +407,14 @@ void main() {
       expect(find.text('Display options, Grid view'), findsOneWidget);
       expect(find.text('Show title'), findsOneWidget);
       await _toggle(tester, 'Show quality profile');
-      await _toggle(tester, 'Show detailed progress bar');
       await _done(tester);
       expect(find.text('HD-1080p'), findsOneWidget);
-      expect(find.text('50% (5/10)'), findsOneWidget);
+      expect(find.text('5/10'), findsOneWidget);
+
+      await _openOptions(tester);
+      await _toggle(tester, 'Show detailed progress bar');
+      await _done(tester);
+      expect(find.text('5/10'), findsNothing);
 
       await _chooseLayout(tester, 'List');
       await _openOptions(tester);
