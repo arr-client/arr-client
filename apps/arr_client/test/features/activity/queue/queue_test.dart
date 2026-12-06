@@ -114,7 +114,7 @@ void main() {
 
     await open(tester);
 
-    expect(find.text('Download client warning'), findsOneWidget);
+    expect(find.text('Warning · Download client warning'), findsOneWidget);
     expect(find.byIcon(Icons.warning_amber_outlined), findsOneWidget);
     expect(find.text('Downloading'), findsOneWidget);
     expect(
@@ -385,6 +385,66 @@ void main() {
     await app.services.registry.refresh();
     await step(tester);
     expect(films.reads, 1);
+    await app.stop(tester);
+  });
+
+  testWidgets('a download that will not import, or the client refused, is '
+      'named by what it is', (tester) async {
+    await start(tester);
+    films.items = [
+      entry(
+        1,
+        'Unparsed',
+        severity: QueueSeverity.warning,
+        messages: ['Unable to parse episodes from title'],
+      ),
+      entry(2, 'Refused', status: QueueStatus.failed),
+      entry(3, 'Waiting', status: QueueStatus.downloadClientUnavailable),
+      entry(4, 'Spare', status: QueueStatus.fallback),
+    ];
+
+    await open(tester);
+
+    expect(find.text('Warning · Downloading'), findsOneWidget);
+    expect(find.text('Error · Failed'), findsOneWidget);
+    expect(find.text('Warning · Download client unavailable'), findsOneWidget);
+    expect(find.text('Waiting as a fallback'), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  testWidgets('a stalled row and its details say the same, at 320 dp and 200% '
+      'text', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final semantics = tester.ensureSemantics();
+    await start(tester, size: const Size(320, 568));
+    films.items = [
+      entry(
+        2,
+        'Stalled',
+        status: QueueStatus.warning,
+        messages: ['The download is stalled with no connections'],
+      ),
+      entry(1, 'Healthy'),
+    ];
+
+    await open(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Warning · Download client warning'), findsOneWidget);
+    await expectAccessibleThroughout(tester);
+
+    await tester.tap(find.text('Stalled'));
+    await step(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Warning · Download client warning'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('The download is stalled with no connections'),
+      100,
+    );
+    await expectAccessibleThroughout(tester);
+    semantics.dispose();
     await app.stop(tester);
   });
 

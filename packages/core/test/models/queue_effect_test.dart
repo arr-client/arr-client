@@ -79,16 +79,67 @@ void main() {
     }
   });
 
-  test('a healthy or merely warned download is never flagged', () {
-    for (final status in QueueStatus.values) {
-      if (status == QueueStatus.warning) continue;
+  test('a download the client or Sonarr marks as failed or unreachable '
+      'needs attention', () {
+    for (final status in [
+      QueueStatus.failed,
+      QueueStatus.downloadClientUnavailable,
+    ]) {
+      for (final tracked in [TrackedState.downloading, TrackedState.unknown]) {
+        expect(
+          QueueEffect.of(_entry(tracked, status: status)),
+          QueueEffect.needsAttention,
+          reason: '$tracked $status',
+        );
+      }
+    }
+  });
+
+  test('a download Sonarr warns about, with its messages, will not import', () {
+    for (final severity in [QueueSeverity.warning, QueueSeverity.error]) {
       expect(
         QueueEffect.of(
-          _entry(TrackedState.downloading, status: status, messages: ['x']),
+          _entry(
+            TrackedState.downloading,
+            severity: severity,
+            messages: ['Unable to parse episodes from title'],
+          ),
         ),
-        QueueEffect.downloading,
-        reason: '$status',
+        QueueEffect.needsAttention,
+        reason: '$severity',
       );
+      expect(
+        QueueEffect.of(_entry(TrackedState.downloading, severity: severity)),
+        QueueEffect.downloading,
+        reason: 'no messages $severity',
+      );
+    }
+  });
+
+  test('a healthy download is never flagged, whatever it says', () {
+    for (final status in [
+      QueueStatus.queued,
+      QueueStatus.paused,
+      QueueStatus.downloading,
+      QueueStatus.delayed,
+      QueueStatus.completed,
+      QueueStatus.fallback,
+      QueueStatus.unknown,
+    ]) {
+      for (final severity in [QueueSeverity.ok, QueueSeverity.unknown]) {
+        expect(
+          QueueEffect.of(
+            _entry(
+              TrackedState.downloading,
+              status: status,
+              severity: severity,
+              messages: ['x'],
+            ),
+          ),
+          QueueEffect.downloading,
+          reason: '$status $severity',
+        );
+      }
     }
     expect(
       QueueEffect.of(
@@ -96,5 +147,67 @@ void main() {
       ),
       QueueEffect.downloading,
     );
+  });
+
+  test(
+    'the severity shown is one thing for the row, the page and the badge',
+    () {
+      QueueSeverity shown(QueueItem item) => QueueEffect.severityOf(item);
+
+      for (final severity in QueueSeverity.values) {
+        for (final tracked in [
+          TrackedState.downloading,
+          TrackedState.unknown,
+        ]) {
+          expect(
+            shown(
+              _entry(tracked, status: QueueStatus.failed, severity: severity),
+            ),
+            QueueSeverity.error,
+            reason: 'failed $tracked $severity',
+          );
+        }
+      }
+      for (final severity in [QueueSeverity.ok, QueueSeverity.unknown]) {
+        expect(
+          shown(
+            _entry(
+              TrackedState.downloading,
+              status: QueueStatus.warning,
+              severity: severity,
+              messages: ['Stalled'],
+            ),
+          ),
+          QueueSeverity.warning,
+          reason: '$severity',
+        );
+      }
+      expect(
+        shown(
+          _entry(TrackedState.downloading, severity: QueueSeverity.unknown),
+        ),
+        QueueSeverity.unknown,
+      );
+      expect(
+        shown(
+          _entry(TrackedState.importBlocked, severity: QueueSeverity.error),
+        ),
+        QueueSeverity.error,
+      );
+    },
+  );
+
+  test('the badge counts a failed download as an error', () {
+    final alerts = QueueAlerts.of([
+      _entry(TrackedState.downloading, status: QueueStatus.failed),
+      _entry(
+        TrackedState.downloading,
+        status: QueueStatus.warning,
+        messages: ['Stalled'],
+      ),
+      _entry(TrackedState.downloading),
+    ]);
+
+    expect(alerts, const QueueAlerts(warnings: 1, errors: 1));
   });
 }

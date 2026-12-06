@@ -61,9 +61,12 @@ path.
 The **Activity** entry of the navigation shows a badge with the number of queue entries that need
 attention, by the same rule as the **Warning** filter and the colour of a row. An entry needs
 attention when the import is blocked, the download failed or is failing, a finished download waiting
-to be imported has a warning or an error, or the download is still going but your download client
-reports it with a warning and a message (for example a stalled torrent with no connections). Such a
-row is orange, with a warning icon and the word Warning, and the message is on its page. A healthy
+to be imported has a warning or an error, or the download is still going but it will not finish well:
+your download client reports it with a warning and a message (for example a stalled torrent with no
+connections), the download failed, the download client could not be reached, or Sonarr warns that it
+cannot import it (for example it cannot read the episode from the title). Such a row is orange, with a
+warning icon and the word Warning (a failed download is red, with the word Error), the same words are
+on its page, and the message is there too. A release held back as a fallback is not counted. A healthy
 download is purple and is not counted. The badge is orange when the entries only have warnings and
 red when any has an error, and it is also spoken: for example "2 queue entries need attention, 1 of
 them is an error". The count is as fresh as the last time the queue was read, which happens on Home

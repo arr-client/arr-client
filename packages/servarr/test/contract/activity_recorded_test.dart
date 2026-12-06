@@ -22,6 +22,20 @@ Future<QueueItem> _item(
   return (await _queue(service, fixture)).singleWhere((item) => item.id == id);
 }
 
+Future<QueueItem> _changed(
+  Service service,
+  String fixture,
+  Map<String, Object?> record,
+) async {
+  final body = {
+    ...service.object(fixture),
+    'records': [record],
+  };
+  return (await value(
+    service.client(FakeServer.paths({'queue': body})).queue(),
+  )).single;
+}
+
 void main() {
   for (final service in services) {
     group('${service.name} recorded queue states', () {
@@ -82,6 +96,67 @@ void main() {
                 );
               }
             }
+          }
+        },
+      );
+
+      test(
+        'a download that will not import is flagged while it downloads',
+        () async {
+          final recorded = _record(
+            service,
+            'queue_activity',
+            (record) =>
+                record['status'] == 'completed' &&
+                record['trackedDownloadStatus'] == 'warning' &&
+                (record['statusMessages']! as List<Object?>).isNotEmpty,
+          );
+
+          final item = await _changed(service, 'queue_activity', {
+            ...recorded,
+            'status': 'downloading',
+            'trackedDownloadState': 'downloading',
+          });
+
+          expect(item.severity, QueueSeverity.warning);
+          expect(item.messages, isNotEmpty);
+          expect(QueueEffect.of(item), QueueEffect.needsAttention);
+          expect(
+            QueueEffect.of(
+              await _changed(service, 'queue_activity', {
+                ...recorded,
+                'status': 'downloading',
+                'trackedDownloadState': 'downloading',
+                'trackedDownloadStatus': 'ok',
+              }),
+            ),
+            QueueEffect.downloading,
+          );
+        },
+      );
+
+      test(
+        'a recorded healthy download is flagged only by its status',
+        () async {
+          final healthy = _record(
+            service,
+            'queue_states',
+            (record) =>
+                record['status'] == 'downloading' &&
+                record['trackedDownloadStatus'] == 'ok',
+          );
+
+          for (final (status, effect) in [
+            ('failed', QueueEffect.needsAttention),
+            ('downloadClientUnavailable', QueueEffect.needsAttention),
+            ('fallback', QueueEffect.downloading),
+            ('downloading', QueueEffect.downloading),
+          ]) {
+            final item = await _changed(service, 'queue_states', {
+              ...healthy,
+              'status': status,
+            });
+            expect(QueueEffect.of(item), effect, reason: status);
           }
         },
       );
