@@ -21,6 +21,7 @@ import 'queue_instance_notice.dart';
 import 'queue_labels.dart';
 import 'queue_view_controller.dart';
 import 'queue_watch.dart';
+import 'seen_alerts_controller.dart';
 
 class QueueTab extends StatelessWidget {
   const QueueTab({super.key});
@@ -46,6 +47,21 @@ class _QueueListState extends ConsumerState<_QueueList> {
     final selected = {...?_selected};
     if (!selected.remove(key)) selected.add(key);
     _select(selected);
+  }
+
+  Future<void> _markSeen(int count) async {
+    final strings = AppLocalizations.of(context);
+    final controller = ref.read(seenAlertsProvider.notifier);
+    final shown = controller.current();
+    final confirmed = await showConfirmDialog(
+      context,
+      title: strings.queueAlertsConfirmTitle,
+      target: strings.queueAlertsAttention(count),
+      consequence: strings.queueAlertsLocalOnly,
+      confirmLabel: strings.queueAlertsMarkSeen,
+      destructive: false,
+    );
+    if (confirmed && mounted) controller.markAll(shown);
   }
 
   @override
@@ -90,7 +106,14 @@ class _QueueListState extends ConsumerState<_QueueList> {
               row.$1.canChange(row.$2.id),
         );
 
+    final alerts = ref.watch(queueAlertsProvider);
     final head = <Widget>[
+      if (alerts.count > 0 || alerts.seen > 0)
+        _AlertsBar(
+          alerts: alerts,
+          onMarkSeen: () => unawaited(_markSeen(alerts.count)),
+          onShowAgain: ref.read(seenAlertsProvider.notifier).showAgain,
+        ),
       if (controlled && all.isNotEmpty) QueueControlsBar(view: view),
       if (controlled && all.isNotEmpty && rows.isEmpty)
         _NoMatches(
@@ -198,6 +221,102 @@ class _QueueListState extends ConsumerState<_QueueList> {
 
   static QueueKey _key(InstanceQueue queue, QueueItem item) =>
       (instanceId: queue.instance.instance.id, id: item.id);
+}
+
+class _AlertsBar extends StatelessWidget {
+  const _AlertsBar({
+    required this.alerts,
+    required this.onMarkSeen,
+    required this.onShowAgain,
+  });
+
+  final QueueAlerts alerts;
+
+  final VoidCallback onMarkSeen;
+  final VoidCallback onShowAgain;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final margin = screenMargin(MediaQuery.sizeOf(context).width);
+    final tone = ItemStateColors.ofContext(context)
+        .of(alerts.errors > 0 ? ItemState.missing : ItemState.needsAttention);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(margin, 8, margin, 0),
+      child: Material(
+        color: tone.container,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: DefaultTextStyle.merge(
+            style: TextStyle(color: tone.onContainer),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (alerts.count > 0)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.notification_important_outlined,
+                        color: tone.onContainer,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            strings.queueAlertsAttention(alerts.count),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                if (alerts.seen > 0)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.visibility_off_outlined,
+                        color: tone.onContainer,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Semantics(
+                          liveRegion: true,
+                          child: Text(strings.queueAlertsSeen(alerts.seen)),
+                        ),
+                      ),
+                    ],
+                  ),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    if (alerts.count > 0)
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          foregroundColor: tone.onContainer,
+                        ),
+                        onPressed: onMarkSeen,
+                        child: Text(strings.queueAlertsMarkSeen),
+                      ),
+                    if (alerts.seen > 0)
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          foregroundColor: tone.onContainer,
+                        ),
+                        onPressed: onShowAgain,
+                        child: Text(strings.queueAlertsShowAgain),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _NoMatches extends StatelessWidget {

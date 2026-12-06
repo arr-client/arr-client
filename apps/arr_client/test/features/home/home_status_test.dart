@@ -208,7 +208,9 @@ void main() {
     await home.stop(tester);
   });
 
-  testWidgets('reads the queues only while Home is on screen', (tester) async {
+  testWidgets('reads the queues on every screen, for the badge', (
+    tester,
+  ) async {
     final home = await HomeHarness.start(
       tester,
       now: noon,
@@ -222,11 +224,13 @@ void main() {
 
     await go(tester, 'More');
     reads = queue.reads;
-    await tester.pump(const Duration(seconds: 20));
-    expect(queue.reads, reads);
+    await tester.pump(const Duration(seconds: 4));
+    expect(queue.reads, greaterThan(reads));
 
     await go(tester, 'Home');
-    expect(queue.reads, reads + 1);
+    reads = queue.reads;
+    await tester.pump(const Duration(seconds: 4));
+    expect(queue.reads, greaterThan(reads));
     await home.stop(tester);
   });
 

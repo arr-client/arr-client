@@ -20,10 +20,78 @@ class BlocklistScreen extends ConsumerStatefulWidget {
   ConsumerState<BlocklistScreen> createState() => _BlocklistScreenState();
 }
 
+const blocklistSelectAllCap = 2000;
+
 class _BlocklistScreenState extends ConsumerState<BlocklistScreen> {
   Set<BlocklistKey>? _selected;
 
   bool? _visible;
+
+  var _busy = false;
+  var _reading = false;
+  var _stopReading = false;
+
+  @override
+  void dispose() {
+    _stopReading = true;
+    super.dispose();
+  }
+
+  Future<void> _selectAll() async {
+    if (_reading || _busy) return;
+    final controller = ref.read(blocklistFeedProvider.notifier);
+    final strings = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() {
+      _reading = true;
+      _stopReading = false;
+    });
+    var failed = false;
+    while (mounted && !_stopReading) {
+      final before = ref.read(blocklistFeedProvider);
+      if (before.next.isEmpty || _loaded(before) >= blocklistSelectAllCap) {
+        break;
+      }
+      await controller.loadMore();
+      if (!mounted) return;
+      final after = ref.read(blocklistFeedProvider);
+      if (after.sources.any(
+            (source) => source.moreFailure != null || source.failure != null,
+          ) ||
+          _loaded(after) <= _loaded(before)) {
+        failed = true;
+        break;
+      }
+    }
+    if (!mounted) return;
+    final feed = ref.read(blocklistFeedProvider);
+    final stopped = _stopReading;
+    setState(() {
+      _reading = false;
+      _stopReading = false;
+      if (!stopped && !failed) {
+        _selected = {for (final row in feed.rows) _key(row)};
+      }
+    });
+    if (failed) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(strings.blocklistReadingFailed)),
+      );
+    }
+  }
+
+  static int _loaded(FeedState<BlocklistEntry> feed) =>
+      feed.sources.fold(0, (sum, source) => sum + (source.items?.length ?? 0));
+
+  static int? _total(FeedState<BlocklistEntry> feed) {
+    var total = 0;
+    for (final source in feed.sources) {
+      final count = source.total;
+      if (count == null) return null;
+      total += count;
+    }
+    return total;
+  }
 
   void _select(Set<BlocklistKey>? selected) =>
       setState(() => _selected = selected);
@@ -75,9 +143,33 @@ class _BlocklistScreenState extends ConsumerState<BlocklistScreen> {
           (row) => !selected.contains(_key(row)) || canRemove(row),
         );
 
-    void remove(Set<BlocklistKey> keys) => unawaited(
-      removeBlocklistEntries(context, ref, keys, onSent: () => _select(null)),
-    );
+    void remove(Set<BlocklistKey> keys) {
+      if (_busy || _reading) return;
+      setState(() => _busy = true);
+      unawaited(
+        removeBlocklistEntries(
+          context,
+          ref,
+          keys,
+          onSent: () => _select(null),
+        ).whenComplete(() {
+          if (mounted) setState(() => _busy = false);
+        }),
+      );
+    }
+
+    final total = _total(feed);
+    final String selectAllLabel;
+    if (total == null) {
+      selectAllLabel = strings.blocklistSelectAll;
+    } else if (total > blocklistSelectAllCap) {
+      selectAllLabel = strings.blocklistSelectNewest(
+        blocklistSelectAllCap,
+        total,
+      );
+    } else {
+      selectAllLabel = strings.blocklistSelectAllCount(total);
+    }
 
     final list = FeedList<BlocklistEntry>(
       feed: feed,
@@ -96,10 +188,19 @@ class _BlocklistScreenState extends ConsumerState<BlocklistScreen> {
           _SelectionBar(
             count: selected?.length,
             onSelect: () => _select({}),
-            onSelectAll: () =>
-                _select({for (final row in feed.rows) _key(row)}),
+            selectAllLabel: selectAllLabel,
+            reading: _reading
+                ? strings.blocklistReading(
+                    _loaded(feed),
+                    total ?? _loaded(feed),
+                  )
+                : null,
+            onSelectAll: () => unawaited(_selectAll()),
+            onStopReading: () => setState(() => _stopReading = true),
             onCancel: () => _select(null),
-            onRemove: canRemoveSelected ? () => remove(selected) : null,
+            onRemove: canRemoveSelected && !_busy && !_reading
+                ? () => remove(selected)
+                : null,
           ),
       ],
       rowBuilder: (row) {
@@ -110,7 +211,9 @@ class _BlocklistScreenState extends ConsumerState<BlocklistScreen> {
           instanceName: several ? row.source.instance.instance.name : null,
           selected: selected?.contains(key),
           onToggle: () => _toggle(key),
-          onRemove: canRemove(row) ? () => remove({key}) : null,
+          onRemove: canRemove(row) && !_busy && !_reading
+              ? () => remove({key})
+              : null,
         );
       },
     );
@@ -146,7 +249,10 @@ class _SelectionBar extends StatelessWidget {
   const _SelectionBar({
     required this.count,
     required this.onSelect,
+    required this.selectAllLabel,
+    required this.reading,
     required this.onSelectAll,
+    required this.onStopReading,
     required this.onCancel,
     required this.onRemove,
   });
@@ -154,7 +260,12 @@ class _SelectionBar extends StatelessWidget {
   final int? count;
 
   final VoidCallback onSelect;
+  final String selectAllLabel;
+
+  final String? reading;
+
   final VoidCallback onSelectAll;
+  final VoidCallback onStopReading;
   final VoidCallback onCancel;
 
   final VoidCallback? onRemove;
@@ -169,7 +280,15 @@ class _SelectionBar extends StatelessWidget {
         alignment: WrapAlignment.end,
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 8,
-        children: count == null
+        children: reading != null
+            ? [
+                Semantics(liveRegion: true, child: Text(reading!)),
+                TextButton(
+                  onPressed: onStopReading,
+                  child: Text(UiLocalizations.of(context).cancel),
+                ),
+              ]
+            : count == null
             ? [
                 TextButton(
                   onPressed: onSelect,
@@ -181,10 +300,7 @@ class _SelectionBar extends StatelessWidget {
                   liveRegion: true,
                   child: Text(strings.queueSelectedCount(count)),
                 ),
-                TextButton(
-                  onPressed: onSelectAll,
-                  child: Text(strings.blocklistSelectAll),
-                ),
+                TextButton(onPressed: onSelectAll, child: Text(selectAllLabel)),
                 TextButton(
                   onPressed: onCancel,
                   child: Text(UiLocalizations.of(context).cancel),

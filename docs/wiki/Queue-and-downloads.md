@@ -69,9 +69,17 @@ warning icon and the word Warning (a failed download is red, with the word Error
 on its page, and the message is there too. A release held back as a fallback is not counted. A healthy
 download is purple and is not counted. The badge is orange when the entries only have warnings and
 red when any has an error, and it is also spoken: for example "2 queue entries need attention, 1 of
-them is an error". The count is as fresh as the last time the queue was read, which happens on Home
-and Activity. A service whose last read failed is left out of the count, and the badge is hidden only
-when every service's last read failed
+them is an error". The count is as fresh as the last time the queue was read, which happens on every
+screen and every Activity tab while the app is open, so the badge is the same on Home, Library,
+Queue, History and the rest. A service whose last read failed is left out of the count, and the
+badge is hidden only when every service's last read failed
 ([#336](https://github.com/arr-client/arr-client/issues/336)).
+
+**Mark all as seen**, above the queue, asks first and then leaves the entries that need attention out
+of the badge. Sonarr and Radarr have no such thing, so it is kept on your device only: nothing is sent to a server, the
+entries stay in the queue with their warning or error, and the bar says "N entries marked as seen".
+A new entry that needs attention, or a marked entry whose state changes (a warning that turns into an
+error, say), counts again, and so does one that left the queue and came back. **Show again** counts
+the marked entries again. The marks are kept for each profile.
 
 Next: [History and blocklist](History-and-blocklist).

@@ -382,5 +382,79 @@ void main() {
       expect(alerts.errors, 1);
       expect(alerts.count, 3);
     });
+
+    group('marked as seen', () {
+      final stuck = _entry(
+        2,
+        tracked: TrackedState.importBlocked,
+        severity: QueueSeverity.warning,
+      );
+      final failed = _entry(
+        4,
+        tracked: TrackedState.failed,
+        severity: QueueSeverity.error,
+      );
+
+      test('leave the count and are counted apart', () {
+        final queues = {
+          'a': [_entry(1), stuck, failed],
+        };
+
+        final alerts = QueueAlerts.ofQueues(
+          queues,
+          seen: QueueAlerts.marksOf(queues),
+        );
+
+        expect(alerts.count, 0);
+        expect(alerts.seen, 2);
+      });
+
+      test('a new entry is counted', () {
+        final before = {
+          'a': [stuck],
+        };
+        final seen = QueueAlerts.marksOf(before);
+
+        final alerts = QueueAlerts.ofQueues({
+          'a': [stuck, failed],
+        }, seen: seen);
+
+        expect(alerts.errors, 1);
+        expect(alerts.warnings, 0);
+        expect(alerts.seen, 1);
+      });
+
+      test('an entry that changes is counted again', () {
+        final seen = QueueAlerts.marksOf({
+          'a': [stuck],
+        });
+        final worse = _entry(
+          2,
+          tracked: TrackedState.importBlocked,
+          severity: QueueSeverity.error,
+        );
+
+        final alerts = QueueAlerts.ofQueues({
+          'a': [worse],
+        }, seen: seen);
+
+        expect(alerts.errors, 1);
+        expect(alerts.seen, 0);
+      });
+
+      test('are told apart by service', () {
+        final seen = QueueAlerts.marksOf({
+          'a': [stuck],
+        });
+
+        final alerts = QueueAlerts.ofQueues({
+          'a': [stuck],
+          'b': [stuck],
+        }, seen: seen);
+
+        expect(alerts.count, 1);
+        expect(alerts.seen, 1);
+      });
+    });
   });
 }

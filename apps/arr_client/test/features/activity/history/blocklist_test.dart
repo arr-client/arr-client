@@ -169,6 +169,163 @@ void main() {
     await app.stop(tester);
   });
 
+  group('selecting every entry', () {
+    FakeActivity threePages() => module.of('Cellar')
+      ..reportTotal = true
+      ..blocked = [
+        [blocked(6, day: 6), blocked(5, day: 5)],
+        [blocked(4, day: 4), blocked(3, day: 3)],
+        [blocked(2, day: 2), blocked(1, day: 1)],
+      ];
+
+    testWidgets('reads every page and selects all of them', (tester) async {
+      useScreen(tester, const Size(400, 1600));
+      final fake = threePages();
+      final (app, _) = await startWith(tester, module, ['Cellar']);
+      await openBlocklist(tester);
+      expect(fake.blocklistReads, [1]);
+
+      await tester.tap(find.text('Select'));
+      await step(tester);
+      expect(find.text('Select all 6'), findsOneWidget);
+      await tester.tap(find.text('Select all 6'));
+      await step(tester);
+
+      expect(fake.blocklistReads, [1, 2, 3]);
+      expect(find.text('6 selected'), findsOneWidget);
+      expect(find.text('Release 1'), findsOneWidget);
+
+      await tester.tap(find.text('Remove selected'));
+      await step(tester);
+      expect(find.text('Remove 6 entries from the blocklist?'), findsOneWidget);
+      expect(find.text('6 entries, listed below'), findsOneWidget);
+      expect(fake.writes, isEmpty);
+      await confirm(tester, 'Remove 6 entries');
+
+      expect(fake.writes, ['unblock [6, 5, 4, 3, 2, 1]']);
+      await app.stop(tester);
+    });
+
+    testWidgets('names the count when it is known, and not otherwise', (
+      tester,
+    ) async {
+      useScreen(tester);
+      final fake = threePages()..reportTotal = false;
+      final (app, _) = await startWith(tester, module, ['Cellar']);
+      await openBlocklist(tester);
+
+      await tester.tap(find.text('Select'));
+      await step(tester);
+
+      expect(find.text('Select all'), findsOneWidget);
+      expect(fake.blocklistReads, [1]);
+      await app.stop(tester);
+    });
+
+    testWidgets('names how many it will select when there are too many', (
+      tester,
+    ) async {
+      useScreen(tester);
+      threePages().totalOverride = 5000;
+      final (app, _) = await startWith(tester, module, ['Cellar']);
+      await openBlocklist(tester);
+
+      await tester.tap(find.text('Select'));
+      await step(tester);
+
+      expect(find.text('Select newest 2,000 of 5,000'), findsOneWidget);
+      await app.stop(tester);
+    });
+
+    testWidgets('shows how far it has read and can be cancelled', (
+      tester,
+    ) async {
+      useScreen(tester, const Size(400, 1600));
+      final fake = threePages();
+      final (app, _) = await startWith(tester, module, ['Cellar']);
+      await openBlocklist(tester);
+      await tester.tap(find.text('Select'));
+      await step(tester);
+
+      final gate = fake.readGate = Completer<void>();
+      await tester.tap(find.text('Select all 6'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Reading 2 of 6'), findsOneWidget);
+      expect(find.text('Select all 6'), findsNothing);
+      expect(find.text('Remove selected'), findsNothing);
+      await tester.tap(find.text('Cancel'));
+      await tester.pump();
+      fake.readGate = null;
+      gate.complete();
+      await step(tester);
+
+      expect(fake.blocklistReads, [1, 2]);
+      expect(find.text('0 selected'), findsOneWidget);
+      expect(find.text('Select all 6'), findsOneWidget);
+      expect(fake.writes, isEmpty);
+      await app.stop(tester);
+    });
+
+    testWidgets('selects nothing when a page cannot be read', (tester) async {
+      useScreen(tester, const Size(400, 1600));
+      final fake = threePages();
+      final (app, _) = await startWith(tester, module, ['Cellar']);
+      await openBlocklist(tester);
+      await tester.tap(find.text('Select'));
+      await step(tester);
+
+      fake.failure = const Unreachable();
+      await tester.tap(find.text('Select all 6'));
+      await step(tester);
+
+      expect(
+        find.text('Not all entries could be read, so nothing was selected.'),
+        findsOneWidget,
+      );
+      expect(find.text('0 selected'), findsOneWidget);
+      expect(fake.writes, isEmpty);
+      await app.stop(tester);
+    });
+
+    testWidgets('does not hand the whole list to the confirmation text', (
+      tester,
+    ) async {
+      useScreen(tester, const Size(400, 4000));
+      final fake = module.of('Cellar')
+        ..reportTotal = true
+        ..blocked = [
+          [for (var id = 25; id >= 1; id--) blocked(id, day: id)],
+        ];
+      final (app, _) = await startWith(tester, module, ['Cellar']);
+      await openBlocklist(tester);
+      await tester.tap(find.text('Select'));
+      await step(tester);
+
+      await tester.tap(find.text('Select all 25'));
+      await step(tester);
+      await tester.tap(find.text('Remove selected'));
+      await step(tester);
+
+      expect(
+        find.text('Remove 25 entries from the blocklist?'),
+        findsOneWidget,
+      );
+      expect(find.text('25 entries, too many to list'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Release 3'),
+        ),
+        findsNothing,
+      );
+      await confirm(tester, 'Remove 25 entries');
+      expect(fake.writes, hasLength(1));
+      await app.stop(tester);
+    });
+  });
+
   testWidgets('back leaves the selection first', (tester) async {
     useScreen(tester);
     module.of('Cellar').blocked = [
