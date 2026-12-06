@@ -1,0 +1,164 @@
+[
+  {
+    "title": "redacted-14",
+    "originalTitle": "redacted-14",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "alternateTitles": [
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 0,
+        "title": "redacted-15"
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 0,
+        "title": "redacted-16"
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 0,
+        "title": "redacted-17"
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 0,
+        "title": "redacted-18"
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 0,
+        "title": "redacted-19"
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 0,
+        "title": "redacted-20"
+      },
+      {
+        "sourceType": "tmdb",
+        "movieMetadataId": 0,
+        "title": "redacted-21"
+      }
+    ],
+    "secondaryYearSourceId": 0,
+    "sortTitle": "redacted-22",
+    "status": "released",
+    "overview": "redacted-23",
+    "inCinemas": "2008-04-10T00:00:00Z",
+    "digitalRelease": "2008-04-10T00:00:00Z",
+    "releaseDate": "2008-04-10T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "url": "/redacted/24.jpg",
+        "remoteUrl": "https://redacted.invalid/25.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "url": "/redacted/26.jpg",
+        "remoteUrl": "https://redacted.invalid/27.jpg"
+      }
+    ],
+    "website": "https://redacted.invalid/28",
+    "remotePoster": "https://redacted.invalid/25.jpg",
+    "year": 2008,
+    "youTubeTrailerId": "redacted-29",
+    "studio": "redacted-30",
+    "qualityProfileId": 0,
+    "movieFileId": 0,
+    "monitored": false,
+    "minimumAvailability": "tba",
+    "isAvailable": true,
+    "folderName": "",
+    "runtime": 8,
+    "cleanTitle": "redacted-31",
+    "imdbId": "tt1254207",
+    "tmdbId": 10378,
+    "titleSlug": "redacted-32",
+    "folder": "redacted-2",
+    "certification": "G",
+    "genres": [
+      "redacted-33",
+      "redacted-34",
+      "redacted-35"
+    ],
+    "keywords": [
+      "redacted-36",
+      "redacted-37",
+      "redacted-38",
+      "redacted-39",
+      "redacted-40",
+      "redacted-41",
+      "redacted-42",
+      "redacted-43",
+      "redacted-44",
+      "redacted-45"
+    ],
+    "tags": [],
+    "added": "0001-01-01T00:00:00Z",
+    "ratings": {
+      "imdb": {
+        "votes": 2269,
+        "value": 6.4,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 203,
+        "value": 6.473,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 329,
+        "value": 7.04863,
+        "type": "user"
+      }
+    },
+    "popularity": 2.2048
+  },
+  {
+    "title": "redacted-14",
+    "originalTitle": "redacted-14",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "alternateTitles": [],
+    "secondaryYearSourceId": 0,
+    "sortTitle": "redacted-22",
+    "status": "announced",
+    "overview": "redacted-46",
+    "images": [],
+    "website": "https://redacted.invalid/47",
+    "year": 0,
+    "youTubeTrailerId": "",
+    "studio": "",
+    "qualityProfileId": 0,
+    "movieFileId": 0,
+    "monitored": false,
+    "minimumAvailability": "tba",
+    "isAvailable": true,
+    "folderName": "",
+    "runtime": 0,
+    "cleanTitle": "redacted-31",
+    "tmdbId": 1627969,
+    "titleSlug": "redacted-48",
+    "folder": "redacted-49",
+    "genres": [
+      "redacted-35"
+    ],
+    "keywords": [],
+    "tags": [],
+    "added": "0001-01-01T00:00:00Z",
+    "ratings": {
+      "tmdb": {
+        "votes": 1,
+        "value": 10,
+        "type": "user"
+      }
+    },
+    "popularity": 0.0428
+  }
+]

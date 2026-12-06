@@ -25,8 +25,9 @@ String _noneLabel(BuildContext context) =>
     RadarrLocalizations.of(context).monitorNone;
 
 const _existsCode = 'MovieExistsValidator';
+const _pathCode = 'MoviePathValidator';
 
-final class RadarrLookupAdapter implements LookupProvider, ImportLists {
+final class RadarrLookupAdapter implements ExistingImport, ImportLists {
   RadarrLookupAdapter(this._api, this._instanceId);
 
   final RadarrApi _api;
@@ -97,9 +98,88 @@ final class RadarrLookupAdapter implements LookupProvider, ImportLists {
       case Err(:final error):
         return Err(error);
     }
+    return _post(record, rootFolder, choices);
+  }
+
+  @override
+  ServiceResult<List<ImportRoot>> importRoots() async =>
+      switch (await _api.rootFolders()) {
+        Err(:final error) => Err(error),
+        Ok(:final value) => _roots(value),
+      };
+
+  @override
+  ServiceResult<ItemRef> addExisting(
+    AddCandidate candidate,
+    AddChoices choices,
+    UnmappedFolder folder,
+  ) async {
+    _checkKind(candidate.kind);
+    final List<ImportRoot> roots;
+    switch (await importRoots()) {
+      case Ok(:final value):
+        roots = value;
+      case Err(:final error):
+        return Err(error);
+    }
+    final root = roots.where((r) => r.id == choices.rootFolderId).firstOrNull;
+    if (root == null) return const Err(Validation([]));
+    if (!root.folders.any((f) => f.path == folder.path)) {
+      return const Err(Conflict());
+    }
+    final JsonObject record;
+    switch (await _record(candidate)) {
+      case Ok(:final value):
+        record = value;
+      case Err(:final error):
+        return Err(error);
+    }
+    if (libraryId(record) != null) return const Err(Conflict());
+    return _post(record, root.path, choices, path: folder.path);
+  }
+
+  Result<List<ImportRoot>, ServiceFailure> _roots(List<JsonObject> records) {
+    try {
+      return Ok([
+        for (final record in records)
+          ImportRoot(
+            id: requireInt(record, 'id'),
+            path: requireText(record, 'path'),
+            accessible: record['accessible'] != false,
+            freeSpace: switch (record['freeSpace']) {
+              final int value when value >= 0 => value,
+              _ => null,
+            },
+            folders: switch (record['unmappedFolders']) {
+              final List<Object?> list => [
+                for (final folder in list)
+                  if (folder is JsonObject) _folder(folder),
+              ],
+              _ => const [],
+            },
+          ),
+      ]);
+    } on FormatException {
+      return const Err(MalformedResponse());
+    }
+  }
+
+  UnmappedFolder _folder(JsonObject record) => UnmappedFolder(
+    name: requireText(record, 'name'),
+    path: requireText(record, 'path'),
+    relativePath: optionalText(record, 'relativePath') ?? '',
+  );
+
+  ServiceResult<ItemRef> _post(
+    JsonObject record,
+    String rootFolder,
+    AddChoices choices, {
+    String? path,
+  }) async {
     final movie = <String, Object?>{
       ...record,
       'rootFolderPath': rootFolder,
+      'path': ?path,
       'qualityProfileId': choices.qualityProfileId,
       'tags': choices.tagIds.toList(),
       'minimumAvailability': switch (choices.minimumAvailability) {
@@ -115,7 +195,9 @@ final class RadarrLookupAdapter implements LookupProvider, ImportLists {
     return switch (await _api.addMovie(movie)) {
       Ok(:final value) => _added(value),
       Err(:final error) => Err(
-        _alreadyExists(error) ? const Conflict() : error.failure,
+        _alreadyExists(error, folderTaken: path != null)
+            ? const Conflict()
+            : error.failure,
       ),
     };
   }
@@ -215,7 +297,7 @@ final class RadarrLookupAdapter implements LookupProvider, ImportLists {
     );
   }
 
-  static bool _alreadyExists(HttpError error) {
+  static bool _alreadyExists(HttpError error, {required bool folderTaken}) {
     final response = error.response;
     if (error.failure is! Validation || response == null) return false;
     final Object? reasons;
@@ -228,6 +310,7 @@ final class RadarrLookupAdapter implements LookupProvider, ImportLists {
         reasons.any(
           (reason) => switch (reason) {
             {'errorCode': _existsCode} => true,
+            {'errorCode': _pathCode} => folderTaken,
             _ => false,
           },
         );
