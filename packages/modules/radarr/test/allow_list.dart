@@ -21,6 +21,15 @@ const _queueRemoval = {
   'skipRedownload': _flag,
 };
 
+const _wantedSorts = ParamRule.only({
+  'movieMetadata.sortTitle',
+  'movieMetadata.inCinemas',
+  'movieMetadata.digitalRelease',
+  'movieMetadata.physicalRelease',
+  'movies.added',
+  'movies.lastSearchTime',
+});
+
 const _ids = BodyRule.jsonObject({'ids': _nonEmpty});
 
 AllowedRequest _command(String name, String target) => AllowedRequest.write(
@@ -67,7 +76,13 @@ final allowList = AllowList([
   for (final path in ['wanted/missing', 'wanted/cutoff'])
     AllowedRequest.read(
       'api/v3/$path',
-      query: {..._paging, 'monitored': _flag},
+      query: {
+        'page': _any,
+        'pageSize': _any,
+        'sortKey': _wantedSorts,
+        'sortDirection': ParamRule.only({'ascending', 'descending'}),
+        'monitored': _flag,
+      },
     ),
   AllowedRequest.read(
     'api/v3/queue',

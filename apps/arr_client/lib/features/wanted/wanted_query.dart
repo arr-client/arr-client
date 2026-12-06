@@ -50,23 +50,53 @@ class WantedQueryController extends AsyncNotifier<WantedQuery> {
 }
 
 const wantedOrders = <(WantedSort, bool)>[
-  (WantedSort.series, true),
-  (WantedSort.series, false),
+  (WantedSort.title, true),
+  (WantedSort.title, false),
   (WantedSort.airDate, false),
   (WantedSort.airDate, true),
+  (WantedSort.inCinemas, false),
+  (WantedSort.inCinemas, true),
+  (WantedSort.digitalRelease, false),
+  (WantedSort.digitalRelease, true),
+  (WantedSort.physicalRelease, false),
+  (WantedSort.physicalRelease, true),
+  (WantedSort.added, false),
+  (WantedSort.added, true),
   (WantedSort.lastSearch, true),
   (WantedSort.lastSearch, false),
 ];
 
+List<(WantedSort, bool)> offeredOrders(Set<WantedSort> offered) => [
+  for (final order in wantedOrders)
+    if (offered.contains(order.$1)) order,
+];
+
+WantedQuery resolveWantedQuery(WantedQuery query, Set<WantedSort> offered) {
+  if (offered.isEmpty || offered.contains(query.sort)) return query;
+  final (sort, ascending) = offeredOrders(offered).first;
+  return query.copyWith(sort: sort, ascending: ascending);
+}
+
 String wantedOrderName(
   AppLocalizations strings,
   WantedSort sort,
-  bool ascending,
-) => switch ((sort, ascending)) {
-  (WantedSort.series, true) => strings.wantedSortSeriesAsc,
-  (WantedSort.series, false) => strings.wantedSortSeriesDesc,
+  bool ascending, {
+  bool series = false,
+}) => switch ((sort, ascending)) {
+  (WantedSort.title, true) =>
+    series ? strings.wantedSortSeriesAsc : strings.wantedSortTitleAsc,
+  (WantedSort.title, false) =>
+    series ? strings.wantedSortSeriesDesc : strings.wantedSortTitleDesc,
   (WantedSort.airDate, false) => strings.wantedSortAirDateDesc,
   (WantedSort.airDate, true) => strings.wantedSortAirDateAsc,
+  (WantedSort.inCinemas, false) => strings.wantedSortInCinemasDesc,
+  (WantedSort.inCinemas, true) => strings.wantedSortInCinemasAsc,
+  (WantedSort.digitalRelease, false) => strings.wantedSortDigitalDesc,
+  (WantedSort.digitalRelease, true) => strings.wantedSortDigitalAsc,
+  (WantedSort.physicalRelease, false) => strings.wantedSortPhysicalDesc,
+  (WantedSort.physicalRelease, true) => strings.wantedSortPhysicalAsc,
+  (WantedSort.added, false) => strings.wantedSortAddedDesc,
+  (WantedSort.added, true) => strings.wantedSortAddedAsc,
   (WantedSort.lastSearch, true) => strings.wantedSortLastSearchAsc,
   (WantedSort.lastSearch, false) => strings.wantedSortLastSearchDesc,
 };

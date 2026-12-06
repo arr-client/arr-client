@@ -112,8 +112,8 @@ final _fieldShapes = <String, RegExp>{
 
   'sortkey': RegExp(
     r'^((series|episodes?|movies?|movieMetadata|artists?|albums?|authors?|'
-    r'books?)\.)?(sortTitle|title|airDateUtc|releaseDate|lastSearchTime|date|'
-    r'timeleft|id)$',
+    r'books?)\.)?(sortTitle|title|airDateUtc|releaseDate|lastSearchTime|inCinemas|'
+    r'digitalRelease|physicalRelease|added|date|timeleft|id)$',
   ),
 };
 

@@ -1,0 +1,274 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "movies.lastSearchTime",
+  "sortDirection": "descending",
+  "totalRecords": 2,
+  "records": [
+    {
+      "title": "redacted-83",
+      "originalTitle": "redacted-84",
+      "originalLanguage": {
+        "id": 4,
+        "name": "German"
+      },
+      "alternateTitles": [],
+      "secondaryYearSourceId": 0,
+      "sortTitle": "redacted-85",
+      "sizeOnDisk": 2097152,
+      "status": "released",
+      "overview": "redacted-86",
+      "inCinemas": "1922-02-16T00:00:00Z",
+      "physicalRelease": "1995-08-12T00:00:00Z",
+      "digitalRelease": "1962-09-24T00:00:00Z",
+      "releaseDate": "1922-02-16T00:00:00Z",
+      "images": [
+        {
+          "coverType": "poster",
+          "url": "/MediaCover/1/poster.jpg?h=380b3ecf76b905e00dc9",
+          "remoteUrl": "https://redacted.invalid/87.jpg"
+        },
+        {
+          "coverType": "fanart",
+          "url": "/MediaCover/1/fanart.jpg?h=9d13724fafb441cb6ab0",
+          "remoteUrl": "https://redacted.invalid/88.jpg"
+        }
+      ],
+      "website": "",
+      "year": 1922,
+      "youTubeTrailerId": "redacted-89",
+      "studio": "redacted-90",
+      "path": "/redacted/91",
+      "qualityProfileId": 4,
+      "hasFile": true,
+      "movieFileId": 1,
+      "monitored": true,
+      "minimumAvailability": "announced",
+      "isAvailable": true,
+      "folderName": "/redacted/91",
+      "runtime": 94,
+      "cleanTitle": "redacted-85",
+      "imdbId": "tt0013442",
+      "tmdbId": 653,
+      "titleSlug": "redacted-92",
+      "certification": "NR",
+      "genres": [
+        "redacted-11",
+        "redacted-93"
+      ],
+      "keywords": [
+        "redacted-94",
+        "redacted-45",
+        "redacted-15",
+        "redacted-95",
+        "redacted-96",
+        "redacted-97",
+        "redacted-98",
+        "redacted-99",
+        "redacted-100",
+        "redacted-101",
+        "redacted-102",
+        "redacted-103",
+        "redacted-104",
+        "redacted-105",
+        "redacted-106",
+        "redacted-107",
+        "redacted-108",
+        "redacted-109",
+        "redacted-21",
+        "redacted-110",
+        "redacted-24",
+        "redacted-111",
+        "redacted-85",
+        "redacted-112",
+        "redacted-113",
+        "redacted-114",
+        "redacted-115",
+        "redacted-116",
+        "redacted-117",
+        "redacted-118",
+        "redacted-119",
+        "redacted-120",
+        "redacted-121",
+        "redacted-53",
+        "redacted-122",
+        "redacted-123",
+        "redacted-124",
+        "redacted-125",
+        "redacted-126",
+        "redacted-127",
+        "redacted-128"
+      ],
+      "tags": [],
+      "added": "2026-12-06T13:27:23Z",
+      "ratings": {
+        "imdb": {
+          "votes": 125494,
+          "value": 7.8,
+          "type": "user"
+        },
+        "tmdb": {
+          "votes": 2604,
+          "value": 7.638,
+          "type": "user"
+        },
+        "trakt": {
+          "votes": 3173,
+          "value": 7.39269,
+          "type": "user"
+        }
+      },
+      "popularity": 6.3831,
+      "lastSearchTime": "2026-12-06T13:29:56Z",
+      "statistics": {
+        "movieFileCount": 1,
+        "sizeOnDisk": 2097152,
+        "releaseGroups": [
+          "redacted-129"
+        ],
+        "movieFileQualities": [
+          {
+            "id": 2,
+            "name": "DVD",
+            "source": "dvd",
+            "resolution": 0,
+            "modifier": "none"
+          }
+        ]
+      },
+      "id": 1
+    },
+    {
+      "title": "redacted-130",
+      "originalTitle": "redacted-130",
+      "originalLanguage": {
+        "id": 4,
+        "name": "German"
+      },
+      "alternateTitles": [],
+      "secondaryYear": 2010,
+      "secondaryYearSourceId": 0,
+      "sortTitle": "redacted-131",
+      "sizeOnDisk": 3145728,
+      "status": "released",
+      "overview": "redacted-132",
+      "inCinemas": "1927-01-10T00:00:00Z",
+      "physicalRelease": "1984-10-13T00:00:00Z",
+      "digitalRelease": "2010-09-10T00:00:00Z",
+      "releaseDate": "1927-01-10T00:00:00Z",
+      "images": [
+        {
+          "coverType": "poster",
+          "url": "/MediaCover/2/poster.jpg?h=4d62424c6de493d9bed2",
+          "remoteUrl": "https://redacted.invalid/133.jpg"
+        },
+        {
+          "coverType": "fanart",
+          "url": "/MediaCover/2/fanart.jpg?h=bd704087acade9bdb8d7",
+          "remoteUrl": "https://redacted.invalid/134.jpg"
+        }
+      ],
+      "website": "",
+      "year": 1927,
+      "youTubeTrailerId": "redacted-135",
+      "studio": "redacted-136",
+      "path": "/redacted/137",
+      "qualityProfileId": 4,
+      "hasFile": true,
+      "movieFileId": 2,
+      "monitored": true,
+      "minimumAvailability": "announced",
+      "isAvailable": true,
+      "folderName": "/redacted/137",
+      "runtime": 148,
+      "cleanTitle": "redacted-131",
+      "imdbId": "tt0017136",
+      "tmdbId": 19,
+      "titleSlug": "redacted-138",
+      "certification": "NR",
+      "genres": [
+        "redacted-139",
+        "redacted-12"
+      ],
+      "keywords": [
+        "redacted-45",
+        "redacted-15",
+        "redacted-140",
+        "redacted-141",
+        "redacted-142",
+        "redacted-143",
+        "redacted-144",
+        "redacted-145",
+        "redacted-146",
+        "redacted-101",
+        "redacted-147",
+        "redacted-102",
+        "redacted-148",
+        "redacted-149",
+        "redacted-150",
+        "redacted-151",
+        "redacted-152",
+        "redacted-131",
+        "redacted-153",
+        "redacted-154",
+        "redacted-155",
+        "redacted-156",
+        "redacted-157",
+        "redacted-158",
+        "redacted-53",
+        "redacted-159",
+        "redacted-160",
+        "redacted-161",
+        "redacted-162"
+      ],
+      "tags": [],
+      "added": "2026-12-06T13:27:23Z",
+      "ratings": {
+        "imdb": {
+          "votes": 204208,
+          "value": 8.2,
+          "type": "user"
+        },
+        "tmdb": {
+          "votes": 3275,
+          "value": 8.085,
+          "type": "user"
+        },
+        "metacritic": {
+          "votes": 0,
+          "value": 98,
+          "type": "user"
+        },
+        "rottenTomatoes": {
+          "votes": 0,
+          "value": 97,
+          "type": "user"
+        },
+        "trakt": {
+          "votes": 3537,
+          "value": 7.94854,
+          "type": "user"
+        }
+      },
+      "popularity": 6.3368,
+      "lastSearchTime": "2026-12-06T13:29:53Z",
+      "statistics": {
+        "movieFileCount": 1,
+        "sizeOnDisk": 3145728,
+        "releaseGroups": [
+          "redacted-129"
+        ],
+        "movieFileQualities": [
+          {
+            "id": 2,
+            "name": "DVD",
+            "source": "dvd",
+            "resolution": 0,
+            "modifier": "none"
+          }
+        ]
+      },
+      "id": 2
+    }
+  ]
+}

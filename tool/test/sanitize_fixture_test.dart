@@ -613,6 +613,15 @@ void main() {
       });
       unchanged({'sortKey': 'series.sortTitle'});
       unchanged({'sortKey': 'episodes.airDateUtc'});
+      for (final key in [
+        'movieMetadata.inCinemas',
+        'movieMetadata.digitalRelease',
+        'movieMetadata.physicalRelease',
+        'movies.added',
+        'movies.lastSearchTime',
+      ]) {
+        unchanged({'sortKey': key});
+      }
     });
 
     test('history', () {

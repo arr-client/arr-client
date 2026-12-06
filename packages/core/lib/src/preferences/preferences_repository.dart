@@ -134,6 +134,7 @@ class PreferencesRepository {
     return WantedQuery(
       sort:
           WantedSort.values.asNameMap()[view.sort.field] ??
+          (view.sort.field == 'series' ? WantedSort.title : null) ??
           const WantedQuery().sort,
       ascending: view.sort.ascending,
       monitored: view.filters.monitored ?? true,

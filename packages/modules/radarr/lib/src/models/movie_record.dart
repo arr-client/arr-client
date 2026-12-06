@@ -59,6 +59,7 @@ Movie readMovie(
     inCinemas: _date(record, 'inCinemas'),
     digitalRelease: _date(record, 'digitalRelease'),
     physicalRelease: _date(record, 'physicalRelease'),
+    lastSearchTime: _date(record, 'lastSearchTime'),
     minimumAvailability:
         MinimumAvailability.values.asNameMap()[record['minimumAvailability']] ??
         MinimumAvailability.unknown,

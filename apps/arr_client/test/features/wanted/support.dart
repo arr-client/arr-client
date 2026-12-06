@@ -38,6 +38,14 @@ class FakeServer {
 
   bool controlled = false;
 
+  var sorts = const [
+    WantedSort.title,
+    WantedSort.airDate,
+    WantedSort.lastSearch,
+  ];
+
+  var monitorable = const {MediaKind.episode};
+
   final queries = <WantedQuery>[];
 
   final monitoring = <String>[];
@@ -83,6 +91,12 @@ class _Wanted implements WantedProvider {
 
 class _ControlledWanted extends _Wanted implements WantedControls {
   _ControlledWanted(super.server);
+
+  @override
+  List<WantedSort> get sorts => server.sorts;
+
+  @override
+  Set<MediaKind> get monitorable => server.monitorable;
 
   @override
   ServiceResult<ResultPage<LibraryItem>> missingBy(
@@ -189,13 +203,16 @@ class WantedHarness {
     int id, {
     String? title,
     ItemState state = ItemState.missing,
+    DateTime? lastSearchTime,
+    bool monitored = true,
   }) => Movie(
     ref: ItemRef(instanceId: ids[name]!, kind: MediaKind.movie, remoteId: id),
     title: title ?? 'Film $id',
     sortTitle: title ?? 'film $id',
     year: 2020,
-    monitored: true,
+    monitored: monitored,
     state: state,
+    lastSearchTime: lastSearchTime,
   );
 
   Episode episode(

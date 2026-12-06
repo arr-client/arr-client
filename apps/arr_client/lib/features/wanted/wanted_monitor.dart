@@ -17,14 +17,17 @@ WantedControls? wantedControls(ActiveInstance instance) =>
       _ => null,
     };
 
+bool canMonitor(WantedControls? controls, LibraryItem item) =>
+    controls != null && controls.monitorable.contains(item.ref.kind);
+
 List<SearchBatch> monitorable(List<SearchBatch> batches) => [
   for (final (:instance, :items) in batches)
-    if (wantedControls(instance) != null)
+    if (wantedControls(instance) case final controls?)
       (
         instance: instance,
         items: [
           for (final item in items)
-            if (item is Episode) item,
+            if (canMonitor(controls, item)) item,
         ],
       ),
 ];
@@ -33,11 +36,20 @@ List<SearchBatch> notMonitorable(List<SearchBatch> batches) => [
   for (final (:instance, :items) in batches)
     if ([
           for (final item in items)
-            if (wantedControls(instance) == null || item is! Episode) item,
+            if (!canMonitor(wantedControls(instance), item)) item,
         ]
         case final left when left.isNotEmpty)
       (instance: instance, items: left),
 ];
+
+String _noun(AppLocalizations strings, Iterable<LibraryItem> items, int count) {
+  final kinds = {for (final item in items) item.ref.kind};
+  return switch (kinds.singleOrNull) {
+    MediaKind.episode => strings.wantedNounEpisode(count),
+    MediaKind.movie => strings.wantedNounMovie(count),
+    _ => strings.wantedNounItem(count),
+  };
+}
 
 Future<void> monitorWanted(
   BuildContext context,
@@ -59,6 +71,9 @@ Future<void> monitorWanted(
     for (final (:instance, :items) in notMonitorable(batches))
       strings.wantedNotSupportedBy(items.length, instance.instance.name),
   ];
+  final everything = [for (final batch in asked) ...batch.items];
+  final noun = _noun(strings, everything, count);
+  final nouns = _noun(strings, everything, 2);
   if (count == 0) {
     if (unsupported.isEmpty || !context.mounted) return;
     await showDialog<void>(
@@ -81,28 +96,30 @@ Future<void> monitorWanted(
   final confirmed = await showConfirmDialog(
     context,
     title: monitored
-        ? strings.wantedMonitorTitle(count)
-        : strings.wantedUnmonitorTitle(count),
+        ? strings.wantedMonitorTitle(count, noun)
+        : strings.wantedUnmonitorTitle(count, noun),
     target: [
       for (final (:instance, :items) in asked)
         strings.wantedItemsOn(items.length, instance.instance.name),
       ...unsupported,
     ].join('\n'),
     consequence: monitored
-        ? strings.wantedMonitorConsequence
-        : strings.wantedUnmonitorConsequence,
+        ? strings.wantedMonitorConsequence(nouns)
+        : strings.wantedUnmonitorConsequence(nouns),
     confirmLabel: monitored
-        ? strings.wantedMonitorConfirm(count)
-        : strings.wantedUnmonitorConfirm(count),
+        ? strings.wantedMonitorConfirm(count, noun)
+        : strings.wantedUnmonitorConfirm(count, noun),
     destructive: false,
   );
   if (!confirmed || !context.mounted) return;
   final answers = <(SearchBatch, Result<void, ServiceFailure>?)>[];
   String done(SearchBatch batch) {
     final name = batch.instance.instance.name;
+    final size = batch.items.length;
+    final kind = _noun(strings, batch.items, size);
     return monitored
-        ? strings.wantedMonitorDone(name, batch.items.length)
-        : strings.wantedUnmonitorDone(name, batch.items.length);
+        ? strings.wantedMonitorDone(name, size, kind)
+        : strings.wantedUnmonitorDone(name, size, kind);
   }
 
   String line(SearchBatch batch, Result<void, ServiceFailure>? result) {

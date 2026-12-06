@@ -101,6 +101,7 @@ final class RadarrModule implements ServiceModule {
       const (WantedProvider) => RadarrWantedAdapter(
         RadarrApi(context),
         context.instance.id,
+        version: context.instance.detectedVersion,
       ),
       const (HealthProvider) => ServarrHealth(RadarrApi(context).shared),
       _ => null,

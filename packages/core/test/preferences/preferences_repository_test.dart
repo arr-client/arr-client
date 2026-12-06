@@ -855,20 +855,58 @@ void main() {
       await repository.saveWantedQuery('home', query);
       await repository.saveWantedQuery(
         'work',
-        const WantedQuery(sort: WantedSort.series, ascending: true),
+        const WantedQuery(sort: WantedSort.title, ascending: true),
       );
 
       expect(await repository.wantedQuery('home'), query);
       expect(
         await repository.wantedQuery('work'),
-        const WantedQuery(sort: WantedSort.series, ascending: true),
+        const WantedQuery(sort: WantedSort.title, ascending: true),
       );
     });
+
+    test('keep every order of movies', () async {
+      await addProfile('home');
+      for (final sort in WantedSort.values) {
+        final query = WantedQuery(sort: sort, ascending: true);
+
+        await repository.saveWantedQuery('home', query);
+
+        expect(await repository.wantedQuery('home'), query);
+      }
+    });
+
+    test(
+      'read the order of series, as it was once named, as the title',
+      () async {
+        await addProfile('home');
+        await database
+            .into(database.viewPreferences)
+            .insert(
+              ViewPreferencesCompanion.insert(
+                profileId: 'home',
+                library: 'wanted',
+                layout: 'list',
+                sort: '{"field":"series","ascending":true}',
+                filters: '{"monitored":false}',
+              ),
+            );
+
+        expect(
+          await repository.wantedQuery('home'),
+          const WantedQuery(
+            sort: WantedSort.title,
+            ascending: true,
+            monitored: false,
+          ),
+        );
+      },
+    );
 
     test('are copied with the views of a profile, and go with it', () async {
       await addProfile('home');
       await addProfile('copy');
-      const query = WantedQuery(sort: WantedSort.series, monitored: false);
+      const query = WantedQuery(sort: WantedSort.title, monitored: false);
       await repository.saveWantedQuery('home', query);
 
       await repository.copyViews(
@@ -968,13 +1006,13 @@ void main() {
       await addProfile('home');
       await repository.saveWantedQuery(
         'home',
-        const WantedQuery(sort: WantedSort.series),
+        const WantedQuery(sort: WantedSort.title),
       );
       await repository.saveQueueSort('home', QueueSort.title, ascending: true);
 
       expect(
         await repository.wantedQuery('home'),
-        const WantedQuery(sort: WantedSort.series),
+        const WantedQuery(sort: WantedSort.title),
       );
       expect(
         await repository.view('home', MediaKind.series),

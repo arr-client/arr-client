@@ -34,6 +34,7 @@ final class Movie extends LibraryItem {
     this.alternateTitles = const [],
     this.hasFile = false,
     this.available,
+    this.lastSearchTime,
   });
 
   final Duration? runtime;
@@ -69,4 +70,6 @@ final class Movie extends LibraryItem {
   final bool hasFile;
 
   final bool? available;
+
+  final DateTime? lastSearchTime;
 }
