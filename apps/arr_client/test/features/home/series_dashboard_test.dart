@@ -225,6 +225,81 @@ void main() {
     await home.stop(tester);
   });
 
+  testWidgets('counts every episode that aired, monitored or not', (
+    tester,
+  ) async {
+    final home = await _open(
+      tester,
+      names: const ['Shows', 'Anime'],
+      seed: (home) {
+        var id = 0;
+        void add(
+          String name,
+          DateTime at,
+          ItemState state, {
+          bool monitored = true,
+        }) {
+          id++;
+          home.airing(
+            name,
+            'Episode $id',
+            at,
+            id: id,
+            state: state,
+            monitored: monitored,
+          );
+        }
+
+        add('Shows', DateTime(2026, 11, 22, 20), ItemState.downloaded);
+        add('Shows', DateTime(2026, 11, 23, 20), ItemState.downloaded);
+        add('Shows', DateTime(2026, 11, 24, 23, 30), ItemState.downloaded);
+        add('Shows', DateTime(2026, 11, 25, 0, 30), ItemState.downloaded);
+        add('Shows', DateTime(2026, 11, 25, 20), ItemState.downloaded);
+        add('Shows', DateTime(2026, 11, 26, 8), ItemState.downloaded);
+        for (final day in [22, 23, 25]) {
+          add(
+            'Shows',
+            DateTime(2026, 11, day, 21),
+            ItemState.downloaded,
+            monitored: false,
+          );
+        }
+        add('Shows', DateTime(2026, 11, 24, 21), ItemState.missing);
+        add('Shows', DateTime(2026, 11, 26, 9), ItemState.missing);
+        add(
+          'Shows',
+          DateTime(2026, 11, 25, 22),
+          ItemState.unmonitored,
+          monitored: false,
+        );
+        add('Shows', DateTime(2026, 11, 26, 21), ItemState.unreleased);
+        add('Anime', DateTime(2026, 11, 24, 20), ItemState.downloaded);
+        add('Anime', DateTime(2026, 11, 24, 21), ItemState.missing);
+      },
+    );
+
+    expect(
+      find.text('Downloaded 9 of 12 aired this week, 75%.'),
+      findsOneWidget,
+    );
+    for (final (word, count) in [
+      ('Aired', '12'),
+      ('Downloaded', '9'),
+      ('Missing', '2'),
+    ]) {
+      final stat = find.ancestor(
+        of: find.text(word),
+        matching: find.byType(MergeSemantics),
+      );
+      expect(
+        find.descendant(of: stat.first, matching: find.text(count)),
+        findsOneWidget,
+        reason: word,
+      );
+    }
+    await home.stop(tester);
+  });
+
   testWidgets('says when nothing has aired this week', (tester) async {
     final home = await _open(tester);
 
