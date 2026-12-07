@@ -38,15 +38,13 @@ FakeRadarr _server([String? title]) => FakeRadarr()
   ..answers['api/v3/movie/1'] = jsonAnswer(_movie(title))
   ..answers['api/v3/credit'] = jsonAnswer(_credits);
 
-Future<void> _screen(WidgetTester tester) =>
-    expectAccessibleThroughout(tester, bothThemes: false);
+Future<void> _screen(WidgetTester tester) => expectAccessibleThroughout(tester);
 
 void main() {
   Future<Harness> show(
     WidgetTester tester, {
     required double width,
     required double scale,
-    required ThemeData theme,
     Harness? harness,
   }) async {
     useScreenSize(tester, width);
@@ -65,7 +63,8 @@ void main() {
       ProviderScope(
         retry: (_, _) => null,
         child: MaterialApp(
-          theme: theme,
+          theme: ArrTheme.light(),
+          darkTheme: ArrTheme.dark(),
           localizationsDelegates: const [
             RadarrLocalizations.delegate,
             ...uiLocalizationsDelegates,
@@ -87,7 +86,7 @@ void main() {
   }
 
   testWidgets('the poster placeholder is declared decoration', (tester) async {
-    await show(tester, width: 412, scale: 1, theme: ArrTheme.light());
+    await show(tester, width: 412, scale: 1);
     final icon = find.byIcon(Icons.movie_outlined);
     expect(icon, findsOneWidget);
     expect(
@@ -101,106 +100,81 @@ void main() {
     );
   });
 
-  for (final (theme, mode) in [
-    (ArrTheme.light(), 'light'),
-    (ArrTheme.dark(), 'dark'),
+  for (final (width, scale) in [
+    (narrowWidth, largestTextScale),
+    (412.0, 1.0),
   ]) {
-    for (final (width, scale) in [
-      (narrowWidth, largestTextScale),
-      (412.0, 1.0),
-    ]) {
-      group('at $scale x text on $width dp, $mode', () {
-        testWidgets('the movie screen', (tester) async {
-          final semantics = tester.ensureSemantics();
-          await show(tester, width: width, scale: scale, theme: theme);
-          expect(find.text('Retry'), findsNothing);
-          await _screen(tester);
-          semantics.dispose();
-        });
-
-        testWidgets('the menu of a movie', (tester) async {
-          final semantics = tester.ensureSemantics();
-          await show(tester, width: width, scale: scale, theme: theme);
-          await tester.tap(find.byTooltip('More actions'));
-          await tester.pumpAndSettle();
-          expect(find.text('Edit movie'), findsOneWidget);
-          await expectAccessible(tester, bothThemes: false);
-          semantics.dispose();
-        });
-
-        testWidgets('a movie without a file', (tester) async {
-          final semantics = tester.ensureSemantics();
-          final server = _server()
-            ..answers['api/v3/moviefile'] = jsonAnswer(<Object>[]);
-          await show(
-            tester,
-            width: width,
-            scale: scale,
-            theme: theme,
-            harness: Harness(server),
-          );
-          await _screen(tester);
-          semantics.dispose();
-        });
-
-        testWidgets('saved data while offline', (tester) async {
-          final semantics = tester.ensureSemantics();
-          final harness = Harness(_server());
-          await show(
-            tester,
-            width: width,
-            scale: scale,
-            theme: theme,
-            harness: harness,
-          );
-          harness.server.down = failedAnswer(const Unreachable());
-          await show(
-            tester,
-            width: width,
-            scale: scale,
-            theme: theme,
-            harness: harness,
-          );
-          expect(find.textContaining('Saved data from'), findsOneWidget);
-          await _screen(tester);
-          semantics.dispose();
-        });
-
-        testWidgets('a failure with nothing saved', (tester) async {
-          final semantics = tester.ensureSemantics();
-          final harness = Harness(_server());
-          harness.server.down = failedAnswer(const Unreachable());
-          await show(
-            tester,
-            width: width,
-            scale: scale,
-            theme: theme,
-            harness: harness,
-          );
-          expect(find.text('Retry'), findsOneWidget);
-          await _screen(tester);
-          semantics.dispose();
-        });
+    group('at $scale x text on $width dp', () {
+      testWidgets('the movie screen', (tester) async {
+        final semantics = tester.ensureSemantics();
+        await show(tester, width: width, scale: scale);
+        expect(find.text('Retry'), findsNothing);
+        await _screen(tester);
+        semantics.dispose();
       });
-    }
 
-    group('long titles at 200% on 320 dp, $mode', () {
-      for (final (name, title) in _longTitles) {
-        testWidgets(name, (tester) async {
-          final semantics = tester.ensureSemantics();
-          await show(
-            tester,
-            width: narrowWidth,
-            scale: largestTextScale,
-            theme: theme,
-            harness: Harness(_server(title)),
-          );
-          await _screen(tester);
-          semantics.dispose();
-        });
-      }
+      testWidgets('the menu of a movie', (tester) async {
+        final semantics = tester.ensureSemantics();
+        await show(tester, width: width, scale: scale);
+        await tester.tap(find.byTooltip('More actions'));
+        await tester.pumpAndSettle();
+        expect(find.text('Edit movie'), findsOneWidget);
+        await expectAccessible(tester);
+        semantics.dispose();
+      });
+
+      testWidgets('a movie without a file', (tester) async {
+        final semantics = tester.ensureSemantics();
+        final server = _server()
+          ..answers['api/v3/moviefile'] = jsonAnswer(<Object>[]);
+        await show(
+          tester,
+          width: width,
+          scale: scale,
+          harness: Harness(server),
+        );
+        await _screen(tester);
+        semantics.dispose();
+      });
+
+      testWidgets('saved data while offline', (tester) async {
+        final semantics = tester.ensureSemantics();
+        final harness = Harness(_server());
+        await show(tester, width: width, scale: scale, harness: harness);
+        harness.server.down = failedAnswer(const Unreachable());
+        await show(tester, width: width, scale: scale, harness: harness);
+        expect(find.textContaining('Saved data from'), findsOneWidget);
+        await _screen(tester);
+        semantics.dispose();
+      });
+
+      testWidgets('a failure with nothing saved', (tester) async {
+        final semantics = tester.ensureSemantics();
+        final harness = Harness(_server());
+        harness.server.down = failedAnswer(const Unreachable());
+        await show(tester, width: width, scale: scale, harness: harness);
+        expect(find.text('Retry'), findsOneWidget);
+        await _screen(tester);
+        semantics.dispose();
+      });
     });
   }
+
+  group('long titles at 200% on 320 dp', () {
+    for (final (name, title) in _longTitles) {
+      testWidgets(name, (tester) async {
+        final semantics = tester.ensureSemantics();
+        await show(
+          tester,
+          width: narrowWidth,
+          scale: largestTextScale,
+          harness: Harness(_server(title)),
+        );
+        await _screen(tester);
+        semantics.dispose();
+      });
+    }
+  });
 }
 
 const _longTitles = [
