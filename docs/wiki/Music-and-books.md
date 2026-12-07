@@ -3,21 +3,69 @@
 Add Lidarr for music, and Readarr (or Bookshelf, added as Readarr) for books, as in
 [Getting started](Getting-started). Readarr is retired by its authors; see
 [supported versions](https://github.com/arr-client/arr-client/blob/main/docs/user/supported-versions.md).
-Neither is in v0.1.0-beta.1.
 
-- **Library** gets **Music** (artists and albums) and **Books** (authors and books) tabs.
-- Search finds artists, albums and authors to add, as in
-  [Finding and adding titles](Finding-and-adding-titles). Adding an artist or author the service
-  already has applies only the search choice; it keeps its own settings. For a new artist, the search
-  starts after the artist has been scanned.
+How far each has been checked: Lidarr 2.0.7.3849 and 3.1.6.5079 were read and written by the app's own
+code against real servers in one round (no phone, no emulator, no screen); the record and what was not run
+are in the
+[release checks](https://github.com/arr-client/arr-client/blob/main/docs/release-checks.md#lidarr-against-real-servers).
+Readarr and Bookshelf have not been tried against a real server. Lidarr is not part of a release yet.
+
+## Music (Lidarr)
+
+- **Library** has a **Music** tab with one tile for each artist and its state (Downloaded, Partly
+  downloaded, Missing, Unmonitored, Unreleased, Downloading), each with an icon and a word as well as a
+  colour.
+- **An artist** shows its header, the monitored switch, **Search automatically** and **Interactive
+  search**, the overview, the quality profile, metadata profile, tags and path, the discography grouped
+  into albums, EPs, singles, broadcasts and other releases (newest first, each with its state), and the
+  history of the artist. The **More** menu has **Edit artist**, **Refresh metadata**, **Rescan files**
+  and **Delete artist**.
+- **An album** shows its artist, the monitored switch, the same two searches, its tracks by disc with
+  number, length and state, and its history. **Delete file** on a track asks first and deletes that file on
+  the server; the track stays in the library.
+- **Monitoring.** The monitored switches of an artist and of an album change that one thing. A monitor
+  option (All albums, Future albums, Missing albums, Existing albums, First album, Latest album, None) is
+  chosen when an artist is added and can be applied again to an artist afterwards.
+- **Edit artist** changes the quality profile, the metadata profile and the tags; only the fields you
+  change are sent. There is no path or root folder field and nothing is moved. Take care with the metadata
+  profile: Lidarr removes the albums a stricter profile does not allow, and changing it back does not
+  restore them.
+- **Delete** an artist or an album names it; Delete files and the import list exclusion start off, and
+  cancelling sends nothing.
+- **Select** several artists in the library to change their monitoring, quality profile and tags, or to
+  search for them. There is no rename or delete for a selection of artists.
+- Search finds artists and albums to add, as in [Finding and adding titles](Finding-and-adding-titles). An
+  artist is added with a root folder, a quality profile, a metadata profile, a monitor option, tags and
+  whether Lidarr searches for the missing albums; an album of an artist you do not have adds the artist
+  too. Adding an artist or album the service already has applies only the search choice; it keeps its own
+  settings. For a new artist, the search starts after the artist has been scanned.
+- The queue, history, blocklist, wanted lists, calendar and notifications work as for movies and series.
+  Wanted lists albums, newest release first, with no sort or filter yet.
+- **Manual import** works for music (see [The queue and downloads](Queue-and-downloads)). Lidarr deletes
+  the file each chosen track already has, with its lyrics and other extra files.
+
+What Lidarr's page in the app does not have yet, which Radarr's and Sonarr's have: a service page with a
+dashboard and statistics, the status, scheduled tasks, updates and events screens, server commands such as
+"Update all" and "Search all missing", rename and retag, importing the artists already in a root folder,
+and choosing an album's edition.
+
+Known problems, from the check above: an album added together with a new artist can end up unmonitored
+([#425](https://github.com/arr-client/arr-client/issues/425)); a search fails as a whole when only
+Lidarr's album lookup fails ([#426](https://github.com/arr-client/arr-client/issues/426)); and a stalled
+download makes its artist and album read Downloading
+([#411](https://github.com/arr-client/arr-client/issues/411)).
+
+## Books (Readarr)
+
+- **Library** has a **Books** tab (authors and books).
+- Search finds authors and books to add, as in [Finding and adding titles](Finding-and-adding-titles).
+  Adding an author the service already has applies only the search choice; it keeps its own settings.
 - The queue, history, blocklist, wanted lists, calendar and notifications work as for movies and
   series.
-- **Manual import** works for music and books (see [The queue and downloads](Queue-and-downloads)).
-  Lidarr deletes the file each chosen track already has, with its lyrics and other extra files.
-  Readarr deletes every file the chosen book already has, of any format or edition, with their extra
-  files, and in a Calibre library removes the book's formats from Calibre. Both delete for good
-  unless the server has a recycle bin, and may remove the whole download, files you did not choose
-  included. Files matched to different releases of one album, or editions of one book,
-  cannot be imported together.
+- **Manual import** works for books (see [The queue and downloads](Queue-and-downloads)). Readarr deletes
+  every file the chosen book already has, of any format or edition, with their extra files, and in a
+  Calibre library removes the book's formats from Calibre. It deletes for good unless the server has a
+  recycle bin, and may remove the whole download, files you did not choose included. Files matched to
+  different editions of one book cannot be imported together.
 
 Back to [Home](Home).
