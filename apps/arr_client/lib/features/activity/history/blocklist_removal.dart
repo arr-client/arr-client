@@ -7,6 +7,8 @@ import '../../../src/l10n/generated/app_localizations.dart';
 import 'activity_feed.dart';
 import 'server_changes.dart';
 
+const _listedLimit = 20;
+
 typedef BlocklistKey = ({String instanceId, int id});
 
 Future<void> removeBlocklistEntries(
@@ -42,8 +44,14 @@ Future<void> removeBlocklistEntries(
   final confirmed = await showConfirmDialog(
     context,
     title: strings.blocklistRemoveTitle(count),
-    target: count == 1 ? titles.single : strings.queueRemoveListed(count),
-    options: count == 1 ? null : Text(titles.join('\n')),
+    target: switch (count) {
+      1 => titles.single,
+      > _listedLimit => strings.blocklistRemoveTooMany(count),
+      _ => strings.queueRemoveListed(count),
+    },
+    options: count == 1 || count > _listedLimit
+        ? null
+        : Text(titles.join('\n')),
     consequence: strings.blocklistRemoveConsequence(count),
     confirmLabel: strings.blocklistRemoveConfirm(count),
   );

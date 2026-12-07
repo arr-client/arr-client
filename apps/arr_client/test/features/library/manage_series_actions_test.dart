@@ -49,6 +49,9 @@ class BulkLibrary extends ManagedLibrary implements LibraryBulk {
     ];
   }
 
+  @override
+  List<MonitorOption> get bulkMonitorOptions => monitorOptions;
+
   final monitorings = <(List<ItemRef>, String)>[];
   final renames = <List<ItemRef>>[];
   final bulkDeletes = <(List<ItemRef>, bool, bool)>[];

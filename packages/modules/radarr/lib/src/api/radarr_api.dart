@@ -117,6 +117,23 @@ final class RadarrApi {
     },
   );
 
+  ServiceResult<void> deleteMovies(
+    List<int> ids, {
+    required bool deleteFiles,
+    required bool addImportExclusion,
+  }) => _delete(
+    'movie/editor',
+    body: JsonBody({
+      'movieIds': ids,
+      'deleteFiles': deleteFiles,
+      'addImportExclusion': addImportExclusion,
+    }),
+    classify: (error) => switch (error.failure) {
+      NotFound() => const ServerError(statusCode: 404),
+      final failure => failure,
+    },
+  );
+
   ServiceResult<void> deleteMovieFile(int id) => _delete('moviefile/$id');
 
   ServiceResult<List<QueueItem>> queue() => shared.queue();
@@ -153,6 +170,7 @@ final class RadarrApi {
           ],
           page: value.page,
           hasMore: value.hasMore,
+          total: value.total,
         ),
       ),
       Err() => result,
@@ -212,15 +230,18 @@ final class RadarrApi {
   ServiceResult<void> _delete(
     String path, {
     Map<String, List<String>> query = const {},
+    RequestBody? body,
+    ServiceFailure Function(HttpError error)? classify,
   }) async {
     final request = ServiceRequest(
       HttpMethod.delete,
       '$_apiPath/$path',
       query: query,
+      body: body,
     );
     return switch (await _http.send(request)) {
       Ok() => const Ok(null),
-      Err(:final error) => Err(error.failure),
+      Err(:final error) => Err(classify?.call(error) ?? error.failure),
     };
   }
 

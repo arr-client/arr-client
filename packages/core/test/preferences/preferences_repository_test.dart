@@ -949,6 +949,78 @@ void main() {
     });
   });
 
+  group('the alerts marked as seen', () {
+    openInMemory();
+
+    const mark = AlertMark(
+      instanceId: 'shows',
+      itemId: 4,
+      state: 'error/failed/failed',
+    );
+    const other = AlertMark(
+      instanceId: 'films',
+      itemId: 9,
+      state: 'warning/importBlocked/warning',
+    );
+
+    test('are none until some are marked', () async {
+      await addProfile('home');
+
+      expect(await repository.seenAlerts('home'), isEmpty);
+    });
+
+    test('are kept for each profile', () async {
+      await addProfile('home');
+      await addProfile('work');
+      await repository.saveSeenAlerts('home', {mark, other});
+      await repository.saveSeenAlerts('work', {other});
+
+      expect(await repository.seenAlerts('home'), {mark, other});
+      expect(await repository.seenAlerts('work'), {other});
+
+      await repository.saveSeenAlerts('home', const {});
+      expect(await repository.seenAlerts('home'), isEmpty);
+    });
+
+    test('go with the service they were about', () async {
+      await addProfile('home');
+      await repository.saveSeenAlerts('home', {mark, other});
+
+      await repository.removeInstanceFromViews('shows');
+
+      expect(await repository.seenAlerts('home'), {other});
+    });
+
+    test('are not copied to another profile', () async {
+      await addProfile('home');
+      await addProfile('copy');
+      await repository.saveSeenAlerts('home', {mark});
+
+      await repository.copyViews(
+        fromProfileId: 'home',
+        toProfileId: 'copy',
+        instanceIds: const {'shows': 'shows'},
+      );
+
+      expect(await repository.seenAlerts('copy'), isEmpty);
+      expect(await repository.seenAlerts('home'), {mark});
+    });
+
+    test('do not disturb the queue order or the libraries', () async {
+      await addProfile('home');
+      await repository.saveQueueSort('home', QueueSort.size, ascending: true);
+      await repository.saveSeenAlerts('home', {mark});
+
+      expect((await repository.queueSort('home')).sort, QueueSort.size);
+      expect(
+        await repository.view('home', MediaKind.series),
+        const LibraryView(),
+      );
+      await repository.removeInstanceFromViews('other');
+      expect(await repository.seenAlerts('home'), {mark});
+    });
+  });
+
   group('the queue order', () {
     openInMemory();
 

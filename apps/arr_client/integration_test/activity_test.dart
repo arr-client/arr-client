@@ -23,7 +23,7 @@ final shared = lookupUiLocalizations(const Locale('en'));
 
 void main() {
   appTest('shows the downloads of every library server, and reads them again '
-      'only while they are shown', (app) async {
+      'on every screen for the badge', (app) async {
     final radarr = FakeActivity.movies(apiKey: key)
       ..download(1, 'Anchor.Active', more: {'timeleft': '00:10:00'});
     final sonarr = FakeActivity.series(apiKey: key)
@@ -85,7 +85,8 @@ void main() {
     await app.idle(const Duration(seconds: 2));
     final before = (reels.server.queueReads, boxes.server.queueReads);
     await app.idle(twoReads);
-    expect((reels.server.queueReads, boxes.server.queueReads), before);
+    expect(reels.server.queueReads, greaterThan(before.$1));
+    expect(boxes.server.queueReads, greaterThan(before.$2));
 
     radarr.queue.single['sizeleft'] = 200000000;
     await app.goTo(strings.navActivity);

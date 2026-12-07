@@ -18,12 +18,12 @@ final class DeviceLocalNetworkPermission implements LocalNetworkPermission {
   @override
   Future<LocalNetworkPermissionState> status(String host) async {
     final snapshot = await _platform.snapshot();
+    if (!snapshot.enforced) return LocalNetworkPermissionState.notRequired;
     final lanRoutes = snapshot.lanRoutes;
-    if (!snapshot.enforced ||
-        lanRoutes == null ||
-        !await _isLocal(host, lanRoutes, snapshot.vpnRoutes)) {
+    if (!await _isLocal(host, lanRoutes ?? const [], snapshot.vpnRoutes)) {
       return LocalNetworkPermissionState.notRequired;
     }
+    if (lanRoutes == null) return LocalNetworkPermissionState.notCovered;
     return snapshot.granted
         ? LocalNetworkPermissionState.granted
         : LocalNetworkPermissionState.denied;

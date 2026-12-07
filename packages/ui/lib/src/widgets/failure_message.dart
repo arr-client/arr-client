@@ -6,6 +6,10 @@ import '../l10n/generated/ui_localizations.dart';
 String failureMessage(BuildContext context, ServiceFailure failure) {
   final l10n = UiLocalizations.of(context);
   return switch (failure) {
+    Unreachable(networkNotCovered: true) => [
+      l10n.failureUnreachable,
+      l10n.failureUnreachableNotCovered,
+    ].join('\n'),
     Unreachable() => l10n.failureUnreachable,
     DnsFailure() => l10n.failureDns,
     CertificateUntrusted() => l10n.failureCertificateUntrusted,

@@ -83,6 +83,11 @@ void main() {
     await step(tester);
   }
 
+  Future<void> badgeReads(WidgetTester tester) async {
+    await tester.pump(interval);
+    await step(tester);
+  }
+
   QueueItem movie(int id, int movieId, {String? downloadId = 'own'}) => entry(
     id,
     'Release $id',
@@ -108,6 +113,7 @@ void main() {
       torrent('def'),
     ];
 
+    await badgeReads(tester);
     await open(tester, MediaKind.movie, 7);
 
     expect(find.text(title), findsOneWidget);
@@ -117,7 +123,6 @@ void main() {
     expect(find.text('qBittorrent: 63% · Downloading'), findsOneWidget);
     expect(find.text('4.0 MiB/s · 3 min remaining'), findsOneWidget);
     expect(find.text('For the whole download'), findsNothing);
-    expect(module.of('Others').reads, 0, reason: "not this item's instance");
 
     client.torrents = [torrent('abc', progress: 0.9)];
     await tester.pump(interval);
@@ -145,6 +150,7 @@ void main() {
     ];
     client.torrents = [torrent('pack')];
 
+    await badgeReads(tester);
     await open(tester, MediaKind.series, 5);
 
     expect(find.text('Season pack'), findsOneWidget);
@@ -200,6 +206,7 @@ void main() {
       ..torrents = [torrent('abc')]
       ..failure = const Unreachable();
 
+    await badgeReads(tester);
     await open(tester, MediaKind.movie, 7);
 
     expect(find.text(notice), findsOneWidget);
@@ -218,6 +225,7 @@ void main() {
   ) async {
     await start(tester);
     films.items = [movie(1, 7)];
+    await badgeReads(tester);
     await open(tester, MediaKind.movie, 7);
 
     films.failure = const Unreachable();
@@ -240,11 +248,11 @@ void main() {
     await start(tester);
     films.items = [movie(1, 8)];
 
+    await badgeReads(tester);
     await open(tester, MediaKind.movie, 7);
     await tester.pump(interval);
 
     expect(find.text(title), findsNothing);
-    expect(films.reads, 2);
     expect(client.reads, 0);
     await app.stop(tester);
   });
@@ -259,68 +267,50 @@ void main() {
     await tester.pump(interval * 2);
 
     expect(find.text(title), findsNothing);
-    expect(films.reads, 0);
     await app.stop(tester);
   });
 
-  testWidgets('reads only while it is on screen', (tester) async {
+  testWidgets('reads the client only while it is on screen, the queue for the '
+      'badge while the app is in front', (tester) async {
     await start(tester);
     films.items = [movie(1, 7, downloadId: 'abc')];
     client.torrents = [torrent('abc')];
     await tester.pump(interval * 2);
-    expect((films.reads, client.reads), (0, 0));
+    expect(client.reads, 0);
+    expect(films.reads, greaterThan(0));
+    expect(module.of('Others').reads, greaterThan(0));
 
     await open(tester, MediaKind.movie, 7);
     await tester.pump(interval);
     await step(tester);
-    expect((films.reads, client.reads), (2, 2));
+    expect(client.reads, greaterThan(0));
 
     unawaited(app.services.navigator.router!.push<void>('/profiles'));
     await step(tester);
+    final clientReads = client.reads;
     await tester.pump(interval * 3);
-    expect((films.reads, client.reads), (2, 2));
+    expect(client.reads, clientReads);
 
     app.services.navigator.router!.pop();
     await step(tester);
-    expect((films.reads, client.reads), (3, 3));
+    app.services.navigator.router!.pop();
+    await step(tester);
+    final filmReads = films.reads;
 
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     await step(tester);
     await tester.pump(interval * 3);
-    expect((films.reads, client.reads), (3, 3));
+    expect(films.reads, filmReads);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await step(tester);
-    expect((films.reads, client.reads), (4, 4));
+    expect(films.reads, greaterThan(filmReads));
 
-    app.services.navigator.router!.pop();
-    await step(tester);
+    final afterClient = client.reads;
     await tester.pump(interval * 3);
-    expect((films.reads, client.reads), (4, 4));
-    expect(module.of('Others').reads, 0);
-    await app.stop(tester);
-  });
-
-  testWidgets('the queue tab still reads every queue, and then only its own', (
-    tester,
-  ) async {
-    await start(tester);
-    films.items = [movie(1, 7)];
-    final others = module.of('Others');
-    await go(tester, 'Activity');
-    expect((films.reads, others.reads), (1, 1));
-
-    await open(tester, MediaKind.movie, 7);
-    await tester.pump(interval * 2);
-    await step(tester);
-    expect(films.reads, greaterThan(2));
-    expect(others.reads, 1);
-
-    app.services.navigator.router!.pop();
-    await step(tester);
-    expect(others.reads, 2);
+    expect(client.reads, afterClient);
     await app.stop(tester);
   });
 
@@ -336,6 +326,7 @@ void main() {
     ];
     client.torrents = [torrent('abc', eta: const Duration(days: 3))];
 
+    await badgeReads(tester);
     await open(tester, MediaKind.movie, 7);
 
     expect(find.text(title), findsOneWidget);
