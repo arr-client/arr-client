@@ -14,16 +14,16 @@ Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merg
 
 | Status | Rows |
 |---|---|
-| Done | 49 |
-| Partial | 5 |
-| Missing | 14 |
+| Done | 50 |
+| Partial | 6 |
+| Missing | 12 |
 | Out of scope | 8 |
 | Total | 76 |
 
 Left, in one place:
 
 - P1, blockers for a Lidarr release: #411 (an unreleased album reads Missing, a stuck download reads Downloading), #412 (queue, history, blocklist, calendar and Home do not name the album or show its cover), #413 (the library and the artist page show no track progress, status, per-album monitor or search), #414 (Lidarr is not verified on a real server; no release notes, no device checklist, a stale wiki page).
-- P2: #415 (lookup tiles cannot tell two artists of one name apart), #416 (album page facts, track file card, change a file's quality, edition), #417 (server commands and selection actions), #418 (rename and retag), #420 (service page dashboard and statistics), #421 (status, tasks, updates, events), #422 (import existing artists; import lists are P3 inside it).
+- P2: #415 (lookup tiles cannot tell two artists of one name apart), #416 (album page facts, track file card, change a file's quality, edition), #417 (server commands and selection actions), #418 (rename and retag), #420 (statistics: albums by type; the service page dashboard is done), #421 (status, tasks, updates, events), #422 (import existing artists; import lists are P3 inside it).
 - Already fine and not to be redone: manual import for music (deletion warning, album, release and track pickers, #110 and #136 closed), interactive search, add of an artist and of an album of a new artist, edit and delete of an artist, delete of a track file, offline cache, calendar of releases, Wanted lists.
 
 ## 3. Feature by feature
