@@ -120,17 +120,55 @@ void main() {
       });
     }
 
-    for (final path in ['artist/lookup', 'album/lookup']) {
-      test('fails when $path does', () async {
+    for (final (path, failed, kept) in [
+      ('album/lookup', MediaKind.album, MediaKind.artist),
+      ('artist/lookup', MediaKind.artist, MediaKind.album),
+    ]) {
+      test('keeps the ${kept.name}s when $path fails', () async {
         final harness = Harness();
         harness.server.overrides[path] = FakeLidarr.body('', status: 503);
 
+        final found = await ok(
+          lookupFound(harness.lookup, FakeLidarr.searchTerm),
+        );
+
+        expect(found.failure, isA<ServerError>());
+        expect(found.failedKinds, {failed});
+        expect(found.candidates, isNotEmpty);
+        expect(found.candidates.map((candidate) => candidate.kind).toSet(), {
+          kept,
+        });
         expect(
-          await failureOf(harness.lookup.lookup(FakeLidarr.searchTerm)),
-          isA<ServerError>(),
+          await ok(harness.lookup.lookup(FakeLidarr.searchTerm)),
+          hasLength(found.candidates.length),
         );
       });
     }
+
+    test('reports nothing partial when both answer', () async {
+      final found = await ok(
+        lookupFound(Harness().lookup, FakeLidarr.searchTerm),
+      );
+
+      expect(found.failure, isNull);
+      expect(found.failedKinds, isEmpty);
+    });
+
+    test('fails when both lookups do', () async {
+      final harness = Harness();
+      for (final path in ['artist/lookup', 'album/lookup']) {
+        harness.server.overrides[path] = FakeLidarr.body('', status: 503);
+      }
+
+      expect(
+        await failureOf(lookupFound(harness.lookup, FakeLidarr.searchTerm)),
+        isA<ServerError>(),
+      );
+      expect(
+        await failureOf(harness.lookup.lookup(FakeLidarr.searchTerm)),
+        isA<ServerError>(),
+      );
+    });
   });
 
   group('find', () {
