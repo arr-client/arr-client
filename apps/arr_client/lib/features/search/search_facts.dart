@@ -26,10 +26,13 @@ class FactLines extends StatelessWidget {
     );
     final scaler = MediaQuery.textScalerOf(context);
     final about = [
+      ?facts.typeLabel,
+      ?facts.disambiguation,
       if (facts.runtimeMinutes case final minutes?)
         runtimeText(strings, Duration(minutes: minutes)),
       ?facts.certification,
       if (facts.seasonCount case final count?) strings.searchSeasons(count),
+      if (facts.trackCount case final count?) strings.searchTracks(count),
       ...facts.genres,
     ];
     final colors = ItemStateColors.ofContext(context);
@@ -59,9 +62,22 @@ class FactLines extends StatelessWidget {
     final (statusIcon, statusText) = switch (facts.status) {
       SeriesStatus.ended => (Icons.stop_circle_outlined, strings.searchEnded),
       SeriesStatus.upcoming => (Icons.schedule, strings.searchUpcoming),
+      SeriesStatus.continuing when facts.showsContinuing => (
+        Icons.play_circle_outline,
+        strings.searchContinuing,
+      ),
       _ => (null, null),
     };
     final rating = facts.rating;
+    final ratingText = rating == null
+        ? null
+        : _ratingText(context, strings, rating, facts.ratingSource);
+    final spoken = [
+      if (about.isNotEmpty) about.join(', '),
+      ?movie?.$2,
+      ?statusText,
+      ?ratingText,
+    ].join('. ');
     Widget mark(IconData icon, String text, Color? color) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -75,34 +91,38 @@ class FactLines extends StatelessWidget {
         ),
       ],
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (about.isNotEmpty) Text(about.join(', '), style: quiet),
-        if (statusText != null || rating != null || movie != null)
-          Wrap(
-            spacing: 16,
-            runSpacing: 4,
-            children: [
-              if (movie != null)
-                StateChip(tone: movie.$3, icon: movie.$1, text: movie.$2),
-              if (statusIcon != null && statusText != null)
-                mark(
-                  statusIcon,
-                  statusText,
-                  facts.status == SeriesStatus.upcoming
-                      ? theme.colorScheme.tertiary
-                      : theme.colorScheme.onSurfaceVariant,
-                ),
-              if (rating != null)
-                mark(
-                  Icons.star_outline,
-                  _ratingText(context, strings, rating, facts.ratingSource),
-                  theme.colorScheme.onSurfaceVariant,
-                ),
-            ],
-          ),
-      ],
+    return Semantics(
+      label: spoken,
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (about.isNotEmpty) Text(about.join(', '), style: quiet),
+          if (statusText != null || ratingText != null || movie != null)
+            Wrap(
+              spacing: 16,
+              runSpacing: 4,
+              children: [
+                if (movie != null)
+                  StateChip(tone: movie.$3, icon: movie.$1, text: movie.$2),
+                if (statusIcon != null && statusText != null)
+                  mark(
+                    statusIcon,
+                    statusText,
+                    facts.status == SeriesStatus.upcoming
+                        ? theme.colorScheme.tertiary
+                        : theme.colorScheme.onSurfaceVariant,
+                  ),
+                if (ratingText != null)
+                  mark(
+                    Icons.star_outline,
+                    ratingText,
+                    theme.colorScheme.onSurfaceVariant,
+                  ),
+              ],
+            ),
+        ],
+      ),
     );
   }
 }
