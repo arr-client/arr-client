@@ -73,6 +73,8 @@ List<Map<String, Object?>> _tags() {
 class _Server extends FakeLidarr {
   Completer<void>? hold;
 
+  Completer<void>? holdPreview;
+
   String status = 'queued';
 
   String result = 'unknown';
@@ -93,6 +95,9 @@ class _Server extends FakeLidarr {
       final sent = sentBody(request)! as Map<String, Object?>;
       fixture = commandFixtures[sent['name']]!;
       await hold?.future;
+    }
+    if (request.method == HttpMethod.get && request.path == 'api/v1/rename') {
+      await holdPreview?.future;
     }
     command = running;
     return super.send(request);
@@ -494,6 +499,46 @@ void main() {
       await tester.pump();
       await tester.pump();
 
+      expect(commands(), hasLength(1));
+    });
+
+    testWidgets('a second press before the question is answered opens no '
+        'second question and sends one command', (tester) async {
+      await open(tester, 'Preview rename');
+      final press = runButton(tester, 'Rename').onPressed!;
+
+      await tester.tap(find.text('Rename 3 files'));
+      press();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await confirm(tester, 'Rename');
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(commands(), hasLength(1));
+    });
+
+    testWidgets('a second press while the preview is read again before '
+        'sending opens no second question and sends one command', (
+      tester,
+    ) async {
+      await open(tester, 'Preview rename');
+      final press = runButton(tester, 'Rename').onPressed!;
+      server.holdPreview = Completer<void>();
+      await tester.tap(find.text('Rename 3 files'));
+      await tester.pumpAndSettle();
+      await confirm(tester, 'Rename');
+      await tester.pump();
+
+      press();
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(commands(), isEmpty);
+      server.holdPreview!.complete();
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(AlertDialog), findsNothing);
       expect(commands(), hasLength(1));
     });
 

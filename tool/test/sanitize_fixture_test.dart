@@ -580,7 +580,11 @@ void main() {
         'queued': '2024-01-01T00:00:00.1234567Z',
         'duration': '00:00:01.2345678',
       });
-      for (final name in ['MissingEpisodeSearch', 'CutoffUnmetBookSearch']) {
+      for (final name in [
+        'MissingEpisodeSearch',
+        'CutoffUnmetBookSearch',
+        'RetagFiles',
+      ]) {
         unchanged({'name': name});
       }
     });
