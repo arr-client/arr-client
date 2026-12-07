@@ -14,16 +14,16 @@ Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merg
 
 | Status | Rows |
 |---|---|
-| Done | 53 |
+| Done | 55 |
 | Partial | 4 |
-| Missing | 11 |
+| Missing | 9 |
 | Out of scope | 8 |
 | Total | 76 |
 
 Left, in one place:
 
 - P1, blockers for a Lidarr release: #411 (an unreleased album reads Missing, a stuck download reads Downloading), #412 (queue, history, blocklist, calendar and Home do not name the album or show its cover), #414 (Lidarr is not verified on a real server; no release notes, no device checklist, a stale wiki page).
-- P2: #415 (lookup tiles cannot tell two artists of one name apart), #416 (album page facts, track file card, change a file's quality, edition), #417 (server commands and selection actions), #418 (rename and retag), #420 (service page dashboard and statistics), #422 (import existing artists; import lists are P3 inside it).
+- P2: #415 (lookup tiles cannot tell two artists of one name apart), #416 (album page facts, track file card, change a file's quality, edition), #418 (rename and retag), #420 (service page dashboard and statistics), #422 (import existing artists; import lists are P3 inside it).
 - Already fine and not to be redone: manual import for music (deletion warning, album, release and track pickers, #110 and #136 closed), interactive search, add of an artist and of an album of a new artist, edit and delete of an artist, delete of a track file, offline cache, calendar of releases, Wanted lists.
 
 ## 3. Feature by feature
@@ -48,9 +48,9 @@ Left, in one place:
 | Sort keys of the artist index | Name, monitored status, quality profile, metadata profile, last album, next album, added, albums, tracks, track progress, size on disk, path, tags; an empty value sorts last. | Done | `packages/modules/lidarr/lib/src/adapters/library_ordering.dart`; `packages/modules/lidarr/test/contract/library_ordering_test.dart`; `library_artist_test.dart` | none | `LidarrLibraryAdapter` is a `LibraryOrdering` as Sonarr and Radarr are. |
 | Quick and facet filters | Quick: monitored, unmonitored, missing tracks, continuing, ended. Facets: artist type, genre, metadata profile; quality profile and tags are the filters every library has; remembered and saved with the other filters. | Done | `library_ordering.dart` `lidarrMatches`, `lidarrFacet`; `apps/arr_client/lib/features/library/library_facets.dart`; `library_artist_test.dart` | none | A metadata profile facet holds the profile id and is named from the options of the shown servers. |
 | Fast scroll handle, saved filters | Shared. | Done | `library_fast_scroll.dart`, `saved_filters_data.dart` | none | Shared. |
-| Update library, RSS sync, Search all missing | Not offered: `LidarrCommandAdapter` is a `CommandProvider`, not `LibraryCommands`. | Missing | `packages/modules/lidarr/lib/src/adapters/manage.dart:120`; `apps/arr_client/lib/features/home/service_page.dart:163` | #417 | |
+| Update library, RSS sync, Search all missing | `LidarrCommandAdapter` is `LibraryCommands`: `RefreshArtist`, `RssSync` and `MissingAlbumSearch` (monitored), each confirmed in music words, with the missing album count, progress, and a command already running shown as running. | Done | `adapters/manage.dart` `startLibraryCommand`; `test/contract/library_commands_test.dart`; `apps/arr_client/lib/features/server_commands/server_commands_page.dart`; `apps/arr_client/test/features/server_commands/server_commands_music_test.dart` | none | |
 | Select mode: edit quality profile, metadata profile, tags | `PUT artist/editor` with `artistIds`. | Done | `adapters/manage.dart` `bulkEdit`; `test/contract/edit_test.dart` group several artists; `apps/arr_client/lib/features/library/manage/bulk_edit_sheet.dart` | none | No root folder change (out of scope). |
-| Select mode: Monitoring, Rename, Delete on artists | Not offered: no `LibraryBulk`. | Missing | `adapters/library.dart:15`; `apps/arr_client/lib/features/library/manage/selection_actions.dart:106` | #417 | |
+| Select mode: Monitoring, Rename, Delete on artists | `LidarrLibraryAdapter` is `LibraryBulk`: Monitoring with the Lidarr monitor options (`POST albumstudio` for the selection), Rename files (`RenameArtist`, after a confirmation) and Delete (`DELETE artist/editor`, files and import list exclusion off by default, titles, files and size named). | Done | `adapters/manage.dart` `bulkMonitoring`, `bulkRename`, `bulkDelete`; `test/contract/bulk_actions_test.dart`; `apps/arr_client/test/features/library/manage_artists_actions_test.dart` | none | Rename has no preview: that is #418. |
 | Search button on a Missing artist, search a selection | The confirmed selection search (`ArtistSearch` for one artist, `AlbumSearch` for albums). | Done | `adapters/manage.dart` `LidarrCommandAdapter.search`; `test/contract/command_test.dart` | none | One artist at a time; several artists are refused by the adapter. |
 | Library read and offline copy | One unpaged `GET artist` and the queue; the list is kept for offline use with its age; an artist deleted elsewhere leaves the list. | Done | `adapters/library.dart` `list`, `cachedList`; `test/contract/library_test.dart` group cache; `test/widget/artist_screens_test.dart` | none | Not tried at 2,000 artists (`apps/arr_client/integration_test/browse_test.dart` uses movies and series). |
 | Table view and column picker | Not offered on phones. | Out of scope | `docs/decisions/` 2026-12-05 (#258) | none | |
