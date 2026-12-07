@@ -27,7 +27,8 @@ void main() {
 
     final names = {
       for (final type in HistoryEventType.values)
-        if (type != HistoryEventType.downloadImported &&
+        if (type != HistoryEventType.retagged &&
+            type != HistoryEventType.downloadImported &&
             type != HistoryEventType.importIncomplete)
           type: eventLook(strings, type).label,
     };

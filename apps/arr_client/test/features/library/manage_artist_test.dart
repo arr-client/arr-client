@@ -112,18 +112,20 @@ void main() {
       await app.stop(tester);
     });
 
-    testWidgets('is readable at 320 dp and twice the text size', (
-      tester,
-    ) async {
-      await start(tester);
-      await _open(tester, monitorNewItems: MonitorNewItems.newOnes);
-      useScreenSize(tester, narrowWidth, 640);
-      useTextScale(tester, largestTextScale);
-      await tester.pumpAndSettle();
+    for (final trueBlack in [false, true]) {
+      testWidgets('is readable at 320 dp and twice the text size'
+          '${trueBlack ? ' in true black' : ''}', (tester) async {
+        await start(tester);
+        await app.services.preferences.setTrueBlack(trueBlack);
+        await _open(tester, monitorNewItems: MonitorNewItems.newOnes);
+        useScreenSize(tester, narrowWidth, 640);
+        useTextScale(tester, largestTextScale);
+        await tester.pumpAndSettle();
 
-      expect(tester.takeException(), isNull);
-      await expectAccessibleThroughout(tester);
-      await app.stop(tester);
-    });
+        expect(tester.takeException(), isNull);
+        await expectAccessibleThroughout(tester);
+        await app.stop(tester);
+      });
+    }
   });
 }

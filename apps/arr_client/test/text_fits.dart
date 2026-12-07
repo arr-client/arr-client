@@ -8,14 +8,16 @@ void expectTextFits(Finder text) {
   for (final element in text.evaluate()) {
     final paragraph = element.renderObject;
     if (paragraph is! RenderParagraph) continue;
-    final length = paragraph.text.toPlainText().length;
-    final boxes = paragraph.getBoxesForSelection(
-      TextSelection(baseOffset: 0, extentOffset: length),
-    );
-    final widest = boxes.fold<double>(
-      0,
-      (widest, box) => box.right > widest ? box.right : widest,
-    );
+    final plain = paragraph.text.toPlainText();
+    var widest = 0.0;
+    for (final word in RegExp(r'\S+').allMatches(plain)) {
+      final boxes = paragraph.getBoxesForSelection(
+        TextSelection(baseOffset: word.start, extentOffset: word.end),
+      );
+      for (final box in boxes) {
+        if (box.right > widest) widest = box.right;
+      }
+    }
     expect(
       widest,
       lessThanOrEqualTo(paragraph.size.width + 0.5),

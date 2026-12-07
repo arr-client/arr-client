@@ -43,6 +43,21 @@ void main() {
       expect(harness.activity.writes, isEmpty);
     });
 
+    test('offers the six kinds, and shows nothing for retagged', () async {
+      final harness = ActivityHarness();
+
+      final page = await ok(
+        _controls(harness).historyFiltered(
+          const HistoryFilter(eventType: HistoryEventType.retagged),
+        ),
+      );
+
+      expect(_controls(harness).kinds, historyFilterKinds);
+      expect(harness.activity.requests, isEmpty);
+      expect(page.items, isEmpty);
+      expect(page.hasMore, isFalse);
+    });
+
     const kinds = {
       HistoryEventType.grabbed: '1',
       HistoryEventType.imported: '3',
