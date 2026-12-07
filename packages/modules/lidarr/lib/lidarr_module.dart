@@ -4,7 +4,6 @@ import 'dart:convert';
 
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
-import 'package:servarr/servarr.dart';
 
 import 'src/adapters/activity.dart';
 import 'src/adapters/library.dart';
