@@ -14,8 +14,8 @@ Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merg
 
 | Status | Rows |
 |---|---|
-| Done | 55 |
-| Partial | 5 |
+| Done | 56 |
+| Partial | 4 |
 | Missing | 8 |
 | Out of scope | 8 |
 | Total | 76 |
@@ -23,7 +23,7 @@ Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merg
 Left, in one place:
 
 - P1, blockers for a Lidarr release: #411 (an unreleased album reads Missing, a stuck download reads Downloading), #412 (queue, history, blocklist, calendar and Home do not name the album or show its cover), #414 (Lidarr is not verified on a real server; no release notes, no device checklist, a stale wiki page).
-- P2: #415 (lookup tiles cannot tell two artists of one name apart), #416 (album page facts, track file card, change a file's quality, edition), #418 (rename and retag), #420 (statistics: albums by type; the service page dashboard is done), #421 (status, tasks, updates, events), #422 (import existing artists; import lists are P3 inside it).
+- P2: #416 (album page facts, track file card, change a file's quality, edition), #418 (rename and retag), #420 (statistics: albums by type; the service page dashboard is done), #421 (status, tasks, updates, events), #422 (import existing artists; import lists are P3 inside it).
 - Already fine and not to be redone: manual import for music (deletion warning, album, release and track pickers, #110 and #136 closed), interactive search, add of an artist and of an album of a new artist, edit and delete of an artist, delete of a track file, offline cache, calendar of releases, Wanted lists.
 
 ## 3. Feature by feature
@@ -94,7 +94,7 @@ Left, in one place:
 | Lidarr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
 | Lookup of artists and albums by name and by `lidarr:` MusicBrainz id | Both lookups at once; results with in-library items marked. | Done | `packages/modules/lidarr/lib/src/adapters/lookup.dart`; `test/contract/lookup_test.dart`; `apps/arr_client/test/features/search/search_screen_test.dart` | none | |
-| Lookup tile facts: disambiguation, type, status, genres, rating, track count | Name, overview, cover and, for an album, year and artist. | Partial | `lookup.dart` `_candidate` | #415 | Two artists of one name look alike. |
+| Lookup tile facts: disambiguation, type, status, genres, rating, track count | An artist tile shows its type, disambiguation, genres, status and rating; an album tile shows its artist, year, type with secondary types, track count of the monitored release, genres and rating; read aloud as one sentence; a value the server omits or sends as 0 is left out. | Done | `lookup.dart` `_facts`; `apps/arr_client/lib/features/search/search_facts.dart`; `test/contract/lookup_test.dart`; `search_screen_test.dart` | none | The lookup carries no album count for an artist (no `statistics`), so none is shown. docs/decisions/2026-12-07-lidarr-lookup-tile-facts.md. |
 | Add artist: root folder, quality profile, metadata profile, monitor option, tags, search for missing albums | Last choices preselected; the search choice is off by default. | Done | `lookup.dart` `addOptions`, `_newArtist`; `test/contract/add_test.dart`; `apps/arr_client/lib/features/search/add/add_form.dart`; `apps/arr_client/test/features/search/add_test.dart` | none | decisions 2026-12-01 (immediate search). |
 | Add: monitor new albums | The add form offers all, none and new and sends `monitorNewItems` with the artist. | Done | `lookup.dart` `_newArtist`, `monitor_options.dart`; `add_form.dart`; `test/contract/add_test.dart`; `apps/arr_client/test/features/search/add_test.dart` | none | |
 | Add an album of a new artist | Adds the artist with the chosen monitor option and `albumsToMonitor` holding the album, so the album stays monitored after Lidarr refreshes the artist; the sheet says the search starts after the scan. | Done | `lookup.dart` `_addAlbum`; `add_test.dart` group an album; `docs/decisions/2026-11-26-adding-an-album-of-a-new-artist.md`; `docs/decisions/2026-12-07-lidarr-new-artist-album-stays-monitored.md` | none | |

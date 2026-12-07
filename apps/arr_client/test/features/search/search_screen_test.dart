@@ -3,8 +3,11 @@ library;
 import 'dart:async';
 
 import 'package:arr_client/features/search/add_request.dart';
+import 'package:arr_client/features/search/search_facts.dart';
 import 'package:arr_client/features/search/search_notifier.dart';
+import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +16,7 @@ import 'package:ui/ui.dart';
 
 import '../../app/navigation_test.dart' show usePhone;
 import '../../app/support.dart';
+import '../../text_fits.dart';
 
 class Question {
   Question(this.term);
@@ -568,6 +572,7 @@ void main() {
     expect(find.text('Ended'), findsOneWidget);
     expect(find.text('Rating 9.4'), findsOneWidget);
     expect(find.text('1 season'), findsOneWidget);
+    expect(find.text('Continuing'), findsNothing);
     expect(find.text('Upcoming'), findsOneWidget);
     expect(find.text('Ended'), findsOneWidget);
     expect(find.textContaining('Rating'), findsOneWidget);
@@ -726,6 +731,150 @@ void main() {
 
     expect(tester.takeException(), isNull);
     await expectAccessibleThroughout(tester);
+    semantics.dispose();
+    await search.stop(tester);
+  });
+
+  testWidgets('an artist and an album say what tells them apart', (
+    tester,
+  ) async {
+    final search = await Search.start(tester, instances: {'Music': 'music'});
+    await typeAndWait(tester, 'nirvana');
+    search['Music'].answer([
+      AddCandidate(
+        kind: MediaKind.artist,
+        title: 'Nirvana',
+        externalIds: const ExternalIds(musicBrainzId: 'a'),
+        sourceByInstance: {search.ids['Music']!: const {}},
+        facts: const CandidateFacts(
+          typeLabel: 'Group',
+          disambiguation: 'US grunge band',
+          genres: ['Grunge'],
+          status: SeriesStatus.ended,
+          rating: 9.1,
+          showsContinuing: true,
+        ),
+      ),
+      AddCandidate(
+        kind: MediaKind.artist,
+        title: 'Nirvana',
+        externalIds: const ExternalIds(musicBrainzId: 'b'),
+        sourceByInstance: {search.ids['Music']!: const {}},
+        facts: const CandidateFacts(
+          typeLabel: 'Group',
+          disambiguation: '60s UK band',
+          status: SeriesStatus.continuing,
+          showsContinuing: true,
+        ),
+      ),
+      AddCandidate(
+        kind: MediaKind.album,
+        title: 'Nevermind',
+        parentTitle: 'Nirvana',
+        year: 1991,
+        externalIds: const ExternalIds(musicBrainzId: 'c'),
+        sourceByInstance: {search.ids['Music']!: const {}},
+        facts: const CandidateFacts(
+          typeLabel: 'Album, Compilation',
+          trackCount: 13,
+          genres: ['Grunge'],
+          rating: 8,
+        ),
+      ),
+    ]);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Group, US grunge band, Grunge'), findsOneWidget);
+    expect(find.text('Group, 60s UK band'), findsOneWidget);
+    expect(find.text('Ended'), findsOneWidget);
+    expect(find.text('Continuing'), findsOneWidget);
+    expect(find.text('Rating 9.1'), findsOneWidget);
+    await tester.tap(find.text('Albums (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nirvana, 1991'), findsOneWidget);
+    expect(find.text('Album, Compilation, 13 tracks, Grunge'), findsOneWidget);
+    expect(find.text('Rating 8.0'), findsOneWidget);
+    await search.stop(tester);
+  });
+
+  testWidgets('the facts are one spoken sentence and nothing else', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: FactLines(
+            facts: CandidateFacts(
+              typeLabel: 'Group',
+              disambiguation: 'US grunge band',
+              genres: ['Grunge'],
+              status: SeriesStatus.continuing,
+              showsContinuing: true,
+              rating: 9.1,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final node = tester.getSemantics(find.byType(FactLines));
+    expect(node.label, 'Group, US grunge band, Grunge. Continuing. Rating 9.1');
+    final spoken = <String>[];
+    void collect(SemanticsNode node) {
+      if (node.label.isNotEmpty) spoken.add(node.label);
+      node.visitChildren((child) {
+        collect(child);
+        return true;
+      });
+    }
+
+    collect(node);
+    expect(spoken, ['Group, US grunge band, Grunge. Continuing. Rating 9.1']);
+    semantics.dispose();
+  });
+
+  testWidgets('the facts of an artist fit a small phone at large text', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final semantics = tester.ensureSemantics();
+    final search = await Search.start(
+      tester,
+      instances: {'Music': 'music'},
+      size: const Size(320, 640),
+    );
+    await typeAndWait(tester, 'nirvana');
+    search['Music'].answer([
+      AddCandidate(
+        kind: MediaKind.artist,
+        title: 'An artist with a name that needs more than one line',
+        externalIds: const ExternalIds(musicBrainzId: 'a'),
+        sourceByInstance: {search.ids['Music']!: const {}},
+        facts: const CandidateFacts(
+          typeLabel: 'Orchestra',
+          disambiguation: 'A long note that tells two artists apart',
+          genres: ['Progressive rock', 'Experimental'],
+          status: SeriesStatus.continuing,
+          rating: 9.1,
+          showsContinuing: true,
+        ),
+      ),
+    ]);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expectTextFits(find.textContaining('An artist with'));
+    await expectAccessibleThroughout(tester);
+    expect(
+      find.bySemanticsLabel(
+        RegExp('Orchestra, A long note.*Continuing.*Rating 9.1', dotAll: true),
+      ),
+      findsOneWidget,
+    );
     semantics.dispose();
     await search.stop(tester);
   });
