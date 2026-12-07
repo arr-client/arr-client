@@ -27,28 +27,37 @@ String facetTitle(AppLocalizations strings, String field) => switch (field) {
   facetSeasonCount => strings.libraryFilterSeasonCount,
   facetAdded => strings.libraryFilterAdded,
   facetNextAiring => strings.libraryFilterNextAiring,
+  facetArtistType => strings.libraryFilterArtistType,
+  facetMetadataProfile => strings.libraryFilterMetadataProfile,
   _ => field,
 };
 
-String facetValueLabel(AppLocalizations strings, String field, String value) =>
-    switch ((field, value)) {
-      (facetSeriesType, 'standard') => strings.statsTypeStandard,
-      (facetSeriesType, 'daily') => strings.statsTypeDaily,
-      (facetSeriesType, 'anime') => strings.statsTypeAnime,
-      (facetStatus, 'continuing') => strings.statsStatusContinuing,
-      (facetStatus, 'ended') => strings.statsStatusEnded,
-      (facetStatus, 'upcoming') => strings.statsStatusUpcoming,
-      (facetStatus, 'deleted') => strings.statsStatusDeleted,
-      (facetAdded, 'last7') => strings.libraryAddedLast7,
-      (facetAdded, 'last30') => strings.libraryAddedLast30,
-      (facetAdded, 'last365') => strings.libraryAddedLast365,
-      (facetAdded, 'older') => strings.libraryAddedOlder,
-      (facetNextAiring, 'next7') => strings.libraryNextAiringNext7,
-      (facetNextAiring, 'next30') => strings.libraryNextAiringNext30,
-      (facetNextAiring, 'later') => strings.libraryNextAiringLater,
-      (facetMovieStatus, _) => strings.libraryMovieStatus(value),
-      _ => value,
-    };
+String facetValueLabel(
+  AppLocalizations strings,
+  String field,
+  String value, {
+  LibraryNames names = const LibraryNames(),
+}) => switch ((field, value)) {
+  (facetMetadataProfile, _) =>
+    names.metadataProfiles[int.tryParse(value)] ??
+        strings.libraryFilterUnknownMetadataProfile(value),
+  (facetSeriesType, 'standard') => strings.statsTypeStandard,
+  (facetSeriesType, 'daily') => strings.statsTypeDaily,
+  (facetSeriesType, 'anime') => strings.statsTypeAnime,
+  (facetStatus, 'continuing') => strings.statsStatusContinuing,
+  (facetStatus, 'ended') => strings.statsStatusEnded,
+  (facetStatus, 'upcoming') => strings.statsStatusUpcoming,
+  (facetStatus, 'deleted') => strings.statsStatusDeleted,
+  (facetAdded, 'last7') => strings.libraryAddedLast7,
+  (facetAdded, 'last30') => strings.libraryAddedLast30,
+  (facetAdded, 'last365') => strings.libraryAddedLast365,
+  (facetAdded, 'older') => strings.libraryAddedOlder,
+  (facetNextAiring, 'next7') => strings.libraryNextAiringNext7,
+  (facetNextAiring, 'next30') => strings.libraryNextAiringNext30,
+  (facetNextAiring, 'later') => strings.libraryNextAiringLater,
+  (facetMovieStatus, _) => strings.libraryMovieStatus(value),
+  _ => value,
+};
 
 IconData? facetValueIcon(String field, String value) =>
     switch ((field, value)) {
@@ -70,8 +79,9 @@ IconData? facetValueIcon(String field, String value) =>
 List<String> sortedFacetValues(
   AppLocalizations strings,
   String field,
-  Iterable<String> values,
-) {
+  Iterable<String> values, {
+  LibraryNames names = const LibraryNames(),
+}) {
   final list = values.toList();
   if (orderedFacets[field] case final order?) {
     list.sort((a, b) => order.indexOf(a).compareTo(order.indexOf(b)));
@@ -83,11 +93,11 @@ List<String> sortedFacetValues(
     return list;
   }
   list.sort(
-    (a, b) => facetValueLabel(
-      strings,
-      field,
-      a,
-    ).toLowerCase().compareTo(facetValueLabel(strings, field, b).toLowerCase()),
+    (a, b) => facetValueLabel(strings, field, a, names: names)
+        .toLowerCase()
+        .compareTo(
+          facetValueLabel(strings, field, b, names: names).toLowerCase(),
+        ),
   );
   return list;
 }

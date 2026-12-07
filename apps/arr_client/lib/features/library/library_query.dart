@@ -24,7 +24,13 @@ enum LibrarySortField {
   runtime,
   inCinemas,
   digitalRelease,
-  physicalRelease;
+  physicalRelease,
+  metadataProfile,
+  lastAlbum,
+  nextAlbum,
+  albums,
+  tracks,
+  trackProgress;
 
   static const common = [title, added, year, size];
 
@@ -40,6 +46,7 @@ enum LibrarySortField {
     title,
     network,
     qualityProfile,
+    metadataProfile,
     nextAiring,
     path,
     tags,
@@ -55,6 +62,11 @@ LibraryNames namesOf(List<ServerOption>? options) => LibraryNames(
   tags: {
     for (final option in options ?? const <ServerOption>[])
       if (option.kind == ServerOptionKind.tag) option.id: option.label,
+  },
+  metadataProfiles: {
+    for (final option in options ?? const <ServerOption>[])
+      if (option.kind == ServerOptionKind.metadataProfile)
+        option.id: option.label,
   },
 );
 

@@ -12,9 +12,14 @@ Readarr and Bookshelf have not been tried against a real server. Lidarr is not p
 
 ## Music (Lidarr)
 
-- **Library** has a **Music** tab with one tile for each artist and its state (Downloaded, Partly
+- **Library** has a **Music** tab with one tile for each artist: its state (Downloaded, Partly
   downloaded, Missing, Unmonitored, Unreleased, Downloading), each with an icon and a word as well as a
-  colour.
+  colour, whether the artist is Continuing or Ended, and a progress bar with the tracks you have of the
+  tracks wanted (for example 34 of 40). The Overview also shows the number of albums; **Display options**
+  turns each of these on or off. The library sorts by name, monitored status, quality profile, metadata
+  profile, last album, next album, date added, albums, tracks, track progress, size on disk, path and
+  tags (an empty value last), has quick filters for Monitored, Missing, Continuing and Ended, and
+  filters by artist type, genre, metadata profile, quality profile and tag.
 - **An artist** shows its header, the monitored switch, **Search automatically** and **Interactive
   search**, the overview, the quality profile, metadata profile, tags and path, the discography grouped
   into albums, EPs, singles, broadcasts and other releases (newest first, each with its state), and the

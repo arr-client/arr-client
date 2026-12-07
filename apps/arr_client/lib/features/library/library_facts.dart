@@ -30,6 +30,12 @@ extension LibrarySortLabel on LibrarySortField {
     LibrarySortField.inCinemas => strings.librarySortInCinemas,
     LibrarySortField.digitalRelease => strings.librarySortDigitalRelease,
     LibrarySortField.physicalRelease => strings.librarySortPhysicalRelease,
+    LibrarySortField.metadataProfile => strings.librarySortMetadataProfile,
+    LibrarySortField.lastAlbum => strings.librarySortLastAlbum,
+    LibrarySortField.nextAlbum => strings.librarySortNextAlbum,
+    LibrarySortField.albums => strings.librarySortAlbums,
+    LibrarySortField.tracks => strings.librarySortTracks,
+    LibrarySortField.trackProgress => strings.librarySortTrackProgress,
   };
 }
 
@@ -56,6 +62,9 @@ String? factText(
       LibrarySortField.inCinemas => strings.libraryFactNoInCinemas,
       LibrarySortField.digitalRelease => strings.libraryFactNoDigitalRelease,
       LibrarySortField.physicalRelease => strings.libraryFactNoPhysicalRelease,
+      LibrarySortField.metadataProfile => strings.libraryFactNoMetadataProfile,
+      LibrarySortField.lastAlbum => strings.libraryFactNoLastAlbum,
+      LibrarySortField.nextAlbum => strings.libraryFactNoNextAlbum,
       _ => null,
     };
   }
@@ -67,6 +76,10 @@ String? factText(
       spoken ? strings.libraryFactPreviousAiring(short(date)) : short(date),
     (LibrarySortField.added, DateFact(:final date)) =>
       spoken ? strings.libraryFactAdded(short(date)) : short(date),
+    (LibrarySortField.lastAlbum, DateFact(:final date)) =>
+      spoken ? strings.libraryFactLastAlbum(short(date)) : short(date),
+    (LibrarySortField.nextAlbum, DateFact(:final date)) =>
+      spoken ? strings.libraryFactNextAlbum(short(date)) : short(date),
     (LibrarySortField.inCinemas, DateFact(:final date)) =>
       spoken ? strings.libraryFactInCinemas(short(date)) : short(date),
     (LibrarySortField.digitalRelease, DateFact(:final date)) =>
@@ -88,6 +101,25 @@ String? factText(
       spoken
           ? strings.libraryFactLatestSeason(count)
           : strings.libraryFactSeasonShort(count),
+    (LibrarySortField.albums, CountFact(:final count)) =>
+      strings.libraryFactAlbums(count),
+    (LibrarySortField.tracks, CountFact(:final count)) =>
+      strings.libraryFactTracks(count),
+    (
+      LibrarySortField.trackProgress,
+      ProgressFact(:final files, :final episodes),
+    ) =>
+      spoken
+          ? strings.libraryFactTrackProgress(
+              progressPercent(files, episodes),
+              files,
+              episodes,
+            )
+          : strings.libraryFactTrackProgressShort(
+              progressPercent(files, episodes),
+              files,
+              episodes,
+            ),
     (_, ProgressFact(:final files, :final episodes)) =>
       spoken
           ? strings.libraryFactProgress(

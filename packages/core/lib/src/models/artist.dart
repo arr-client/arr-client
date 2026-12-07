@@ -19,9 +19,36 @@ final class Artist extends LibraryItem {
     super.parentTitle,
     this.metadataProfileId,
     this.albums = const [],
+    this.status = SeriesStatus.unknown,
+    this.artistType,
+    this.genres = const [],
+    this.albumCount = 0,
+    this.trackFileCount = 0,
+    this.trackCount = 0,
+    this.totalTrackCount = 0,
+    this.nextAlbum,
+    this.lastAlbum,
   });
 
   final int? metadataProfileId;
 
   final List<Album> albums;
+
+  final SeriesStatus status;
+
+  final String? artistType;
+
+  final List<String> genres;
+
+  final int albumCount;
+
+  final int trackFileCount;
+
+  final int trackCount;
+
+  final int totalTrackCount;
+
+  final DateTime? nextAlbum;
+
+  final DateTime? lastAlbum;
 }

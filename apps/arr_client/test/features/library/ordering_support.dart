@@ -48,8 +48,27 @@ const radarrFacets = [
   facetCollection,
 ];
 
+const lidarrFields = [
+  'title',
+  'monitoredStatus',
+  'qualityProfile',
+  'metadataProfile',
+  'lastAlbum',
+  'nextAlbum',
+  'added',
+  'albums',
+  'tracks',
+  'trackProgress',
+  'size',
+  'path',
+  'tags',
+];
+
+const lidarrFacets = [facetArtistType, facetGenre, facetMetadataProfile];
+
 class ScriptedOrdering extends FakeLibrary implements LibraryOrdering {
   ScriptedOrdering({
+    super.itemKind,
     super.items,
     super.serverOptions,
     this.facts = const {},

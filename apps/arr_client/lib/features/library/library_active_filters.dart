@@ -37,6 +37,9 @@ List<ActiveFilter> activeFilters(LibraryState state, AppLocalizations strings) {
     for (final field in filters.facets.keys)
       field: facetCounts(state.all, field).keys.toSet(),
   };
+  final facetNames = namesOf([
+    for (final source in state.shown) ...?source.options,
+  ]);
   String instanceSuffix(String instanceId) {
     if (state.shown.length < 2) return '';
     final name = state.source(instanceId)?.name;
@@ -73,15 +76,16 @@ List<ActiveFilter> activeFilters(LibraryState state, AppLocalizations strings) {
         strings,
         field,
         filters.facets[field]!,
+        names: facetNames,
       ))
         ActiveFilter(
           key: 'facet:$field:$value',
           label: strings.libraryActiveFilter(
             facetTitle(strings, field),
             present[field]!.contains(value)
-                ? facetValueLabel(strings, field, value)
+                ? facetValueLabel(strings, field, value, names: facetNames)
                 : strings.libraryFacetUnavailable(
-                    facetValueLabel(strings, field, value),
+                    facetValueLabel(strings, field, value, names: facetNames),
                   ),
           ),
           icon: facetValueIcon(field, value),
