@@ -8,12 +8,43 @@ import 'package:flutter/widgets.dart';
 bool isAutoRetryable(ServiceFailure failure) =>
     failure is Unreachable || failure is DnsFailure || failure is ServerError;
 
+class AutoRetryGate {
+  AutoRetryGate({this.stagger = const Duration(milliseconds: 300)});
+
+  final Duration stagger;
+  final List<VoidCallback> _queue = [];
+  Timer? _timer;
+
+  void dispose() {
+    _timer?.cancel();
+    _timer = null;
+    _queue.clear();
+  }
+
+  void run(VoidCallback task) {
+    _queue.add(task);
+    _pump();
+  }
+
+  void _pump() {
+    if (_timer != null || _queue.isEmpty) return;
+    _queue.removeAt(0)();
+    _timer = Timer(stagger, () {
+      _timer = null;
+      _pump();
+    });
+  }
+}
+
 class AutoRetryPolicy {
   const AutoRetryPolicy({
     this.reconnected,
+    this.gate,
     this.interval = const Duration(minutes: 1),
     this.minGap = const Duration(seconds: 15),
   });
+
+  final AutoRetryGate? gate;
 
   final Stream<void>? reconnected;
 
@@ -73,7 +104,7 @@ class _AutoRetryState extends State<AutoRetry> with WidgetsBindingObserver {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final visible = TickerMode.of(context);
+    final visible = TickerMode.valuesOf(context).enabled;
     final shown = visible && !_visible;
     _visible = visible;
     final policy = AutoRetryScope.of(context);
@@ -83,7 +114,9 @@ class _AutoRetryState extends State<AutoRetry> with WidgetsBindingObserver {
       _reconnects = policy.reconnected?.listen((_) => _fire());
       _arm();
     }
-    if (shown) _fire();
+    if (shown) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _fire());
+    }
   }
 
   @override
@@ -120,7 +153,15 @@ class _AutoRetryState extends State<AutoRetry> with WidgetsBindingObserver {
       return;
     }
     _cooldown = Timer(policy.minGap, () => _cooldown = null);
-    widget.onRetry();
+    void run() {
+      if (mounted && _visible && _resumed) widget.onRetry();
+    }
+
+    if (policy.gate case final gate?) {
+      gate.run(run);
+    } else {
+      run();
+    }
   }
 
   @override

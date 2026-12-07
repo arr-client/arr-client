@@ -141,6 +141,63 @@ void main() {
     expect(retries, 1);
   });
 
+  testWidgets('a banner under another screen waits and asks once when its '
+      'screen is current again', (tester) async {
+    final enabled = ValueNotifier(false);
+    addTearDown(enabled.dispose);
+    await tester.pumpWidget(
+      testApp(
+        ValueListenableBuilder<bool>(
+          valueListenable: enabled,
+          builder: (context, on, _) => TickerMode(
+            enabled: on,
+            child: _banner(const Unreachable(), () => retries++, policy),
+          ),
+        ),
+      ),
+    );
+
+    reconnected.add(null);
+    await tester.pump(_minute * 3);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(retries, 0);
+
+    enabled.value = true;
+    await tester.pump();
+    expect(retries, 1);
+    await tester.pump(const Duration(seconds: 1));
+    expect(retries, 1);
+  });
+
+  testWidgets('banners that fire together are started one after another', (
+    tester,
+  ) async {
+    final gate = AutoRetryGate();
+    addTearDown(gate.dispose);
+    final gated = AutoRetryPolicy(reconnected: reconnected.stream, gate: gate);
+    final starts = <int>[];
+    await tester.pumpWidget(
+      testApp(
+        Column(
+          children: [
+            for (var i = 0; i < 3; i++)
+              _banner(const Unreachable(), () => starts.add(i), gated),
+          ],
+        ),
+      ),
+    );
+
+    reconnected.add(null);
+    await tester.pump();
+    expect(starts, [0]);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(starts, [0, 1]);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(starts, [0, 1, 2]);
+  });
+
   testWidgets('the Retry button still asks at once', (tester) async {
     await show(tester, const Unreachable());
 

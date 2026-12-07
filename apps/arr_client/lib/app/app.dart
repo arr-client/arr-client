@@ -29,7 +29,9 @@ class ArrClientApp extends StatefulWidget {
 class _ArrClientAppState extends State<ArrClientApp> {
   late final GoRouter _router = createRouter(widget.services.modules);
   late final AppLifecycleListener _lifecycle;
+  final AutoRetryGate _gate = AutoRetryGate();
   late final AutoRetryPolicy _autoRetry = AutoRetryPolicy(
+    gate: _gate,
     reconnected: widget.services.connectivity.changes
         .where((status) => status.transports.isNotEmpty)
         .map((_) {}),
@@ -59,6 +61,7 @@ class _ArrClientAppState extends State<ArrClientApp> {
   void dispose() {
     widget.services.notifications.closeTaps();
     _lifecycle.dispose();
+    _gate.dispose();
     widget.services.navigator.router = null;
     _router.dispose();
     super.dispose();
