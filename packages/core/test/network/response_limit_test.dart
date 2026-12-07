@@ -93,9 +93,11 @@ void main() {
     final stopped = Completer<void>();
     final server = await TestServer.start((_, response) async {
       response.headers.chunkedTransferEncoding = true;
-      response.done.then(
-        (_) => stopped.complete(),
-        onError: (Object _) => stopped.complete(),
+      unawaited(
+        response.done.then(
+          (_) => stopped.complete(),
+          onError: (Object _) => stopped.complete(),
+        ),
       );
       while (!stopped.isCompleted) {
         response.add(List.filled(100, 0x20));
