@@ -90,6 +90,8 @@ class ImportServer {
 
   Completer<void>? gate;
 
+  Completer<void>? addGate;
+
   final once = <String, Completer<void>>{};
 
   void Function(UnmappedFolder folder)? onAdd;
@@ -172,6 +174,7 @@ class _Import implements ExistingImport {
     UnmappedFolder folder,
   ) async {
     server.added.add((candidate, choices, folder));
+    await server.addGate?.future;
     server.onAdd?.call(folder);
     if (server.addFailures[folder.name] case final failure?) {
       return Err(failure);

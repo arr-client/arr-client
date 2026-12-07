@@ -1,7 +1,12 @@
 library;
 
+import 'dart:async';
+
+import 'package:arr_client/features/import_existing/import_controller.dart';
 import 'package:arr_client/features/import_existing/import_pick_screen.dart';
+import 'package:arr_client/features/import_existing/import_screen.dart';
 import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
@@ -288,6 +293,27 @@ void main() {
     expect(harness.server.rootReads, reads + 1);
     expect(find.text('Not listed any more'), findsOneWidget);
     expect(find.text('Added'), findsOneWidget);
+    await harness.stop(tester);
+  });
+
+  testWidgets('a second add while one runs sends nothing more', (tester) async {
+    final harness = await _open(tester);
+    harness.server.addGate = Completer<void>();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ImportExistingScreen)),
+    );
+    final controller = container.read(importProvider(harness.id).notifier);
+
+    final first = controller.addSelected(confirmedCount: 2);
+    await tester.pump();
+    final second = controller.addSelected(confirmedCount: 1);
+    await tester.pump();
+    harness.server.addGate!.complete();
+    await first;
+    await second;
+    await tester.pumpAndSettle();
+
+    expect(harness.server.added, hasLength(2));
     await harness.stop(tester);
   });
 

@@ -172,6 +172,37 @@ void main() {
       _send(HttpMethod.get, 'queue'),
       _send(HttpMethod.delete, 'artist/1'),
       _send(HttpMethod.post, 'artist', body: <String, Object?>{}),
+      _send(HttpMethod.post, 'artist', body: {..._newArtist, 'bogus': 1}),
+      _send(
+        HttpMethod.post,
+        'artist',
+        body: {..._newArtist, 'moveFiles': true},
+      ),
+      _send(
+        HttpMethod.post,
+        'artist',
+        body: {..._newArtist}..remove('foreignArtistId'),
+      ),
+      _send(
+        HttpMethod.post,
+        'artist',
+        body: {..._newArtist}..remove('qualityProfileId'),
+      ),
+      _send(
+        HttpMethod.post,
+        'artist',
+        body: {..._newArtist}..remove('addOptions'),
+      ),
+      _send(
+        HttpMethod.post,
+        'artist',
+        body: {..._newArtist, 'path': '/a/b'}..remove('rootFolderPath'),
+      ),
+      _send(
+        HttpMethod.post,
+        'artist',
+        body: {..._newArtist, 'rootFolderPath': ''},
+      ),
       _send(
         HttpMethod.post,
         'artist',

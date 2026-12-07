@@ -35,6 +35,29 @@ const _deletion = {
   'addImportListExclusion': _statedFlag,
 };
 
+const _lookedUpArtistFields = [
+  'added',
+  'artistName',
+  'artistType',
+  'cleanName',
+  'disambiguation',
+  'discogsId',
+  'ended',
+  'folder',
+  'genres',
+  'id',
+  'images',
+  'lastAlbum',
+  'links',
+  'nextAlbum',
+  'overview',
+  'ratings',
+  'remotePoster',
+  'sortName',
+  'status',
+  'tadbId',
+];
+
 const _ids = BodyRule.jsonObject({'ids': _nonEmpty});
 
 AllowedRequest _command(
@@ -276,7 +299,7 @@ final allowList = AllowList([
   AllowedRequest.write(
     HttpMethod.post,
     'api/v1/artist',
-    body: const BodyRule.jsonObject({
+    body: BodyRule.jsonObject({
       'foreignArtistId': _nonEmpty,
       'rootFolderPath': _nonEmpty,
       'qualityProfileId': _nonEmpty,
@@ -287,7 +310,11 @@ final allowList = AllowList([
         'none',
         'new',
       }, required: false),
-    }),
+      'metadataProfileId': _any,
+      'tags': _any,
+      'monitored': _any,
+      for (final key in _lookedUpArtistFields) key: _any,
+    }, closed: true),
   ),
   AllowedRequest.write(
     HttpMethod.put,
