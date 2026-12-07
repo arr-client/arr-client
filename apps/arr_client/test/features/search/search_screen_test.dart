@@ -4,8 +4,8 @@ import 'dart:async';
 
 import 'package:arr_client/features/search/add_request.dart';
 import 'package:arr_client/features/search/search_facts.dart';
-import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:arr_client/features/search/search_notifier.dart';
+import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
