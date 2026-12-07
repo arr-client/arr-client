@@ -83,13 +83,7 @@ class _PlainTile extends ConsumerWidget {
       child: ListTile(
         tileColor: StateAccent.tint(context, event.state),
         leading: StateLeading(
-          thumbnail: event.itemRef.kind == MediaKind.episode
-              ? EpisodeThumbnail(
-                  instanceId: event.itemRef.instanceId,
-                  images: event.images,
-                  title: event.title,
-                )
-              : null,
+          thumbnail: _thumbnail(event.itemRef, event.images, event.title),
           icon: _mediaIcon(event.itemRef.kind),
           badge: StateBadge.item(
             context,
@@ -313,13 +307,9 @@ class ImportTile extends ConsumerWidget {
       child: ListTile(
         tileColor: StateAccent.tint(context, ItemState.downloaded),
         leading: StateLeading(
-          thumbnail: itemRef != null && itemRef.kind == MediaKind.episode
-              ? EpisodeThumbnail(
-                  instanceId: itemRef.instanceId,
-                  images: item.images,
-                  title: item.title,
-                )
-              : null,
+          thumbnail: itemRef == null
+              ? null
+              : _thumbnail(itemRef, item.images, item.title),
           icon: itemRef == null
               ? Icons.insert_drive_file_outlined
               : _mediaIcon(itemRef.kind),
@@ -466,6 +456,22 @@ class ServiceNotice<T> extends StatelessWidget {
     );
   }
 }
+
+Widget? _thumbnail(ItemRef ref, List<MediaImage> images, String title) =>
+    switch (ref.kind) {
+      MediaKind.episode => EpisodeThumbnail(
+        instanceId: ref.instanceId,
+        images: images,
+        title: title,
+      ),
+      _ when images.isNotEmpty => PosterThumbnail(
+        instanceId: ref.instanceId,
+        kind: ref.kind,
+        images: images,
+        title: title,
+      ),
+      _ => null,
+    };
 
 IconData _mediaIcon(MediaKind kind) => switch (kind) {
   MediaKind.movie => Icons.movie_outlined,

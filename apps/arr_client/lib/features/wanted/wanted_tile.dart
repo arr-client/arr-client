@@ -64,6 +64,7 @@ class WantedTile extends StatelessWidget {
   const WantedTile({
     required this.item,
     required this.kind,
+    required this.sort,
     required this.selected,
     required this.canSearch,
     required this.canMonitor,
@@ -77,6 +78,7 @@ class WantedTile extends StatelessWidget {
 
   final LibraryItem item;
   final WantedKind kind;
+  final WantedSort sort;
 
   final bool? selected;
 
@@ -114,6 +116,7 @@ class WantedTile extends StatelessWidget {
     final subtitle = _Details(
       item: item,
       kind: kind,
+      sort: sort,
       tracksLastSearch: tracksLastSearch,
       badged: thumbnail != null,
     );
@@ -183,18 +186,66 @@ class WantedTile extends StatelessWidget {
   }
 }
 
+DateTime? _known(DateTime? date) =>
+    date == null || date.year < 1900 ? null : date;
+
+(String, String)? _release(
+  BuildContext context,
+  AppLocalizations strings,
+  Movie movie,
+  WantedSort sort,
+  DateTime now,
+) {
+  final dates = [
+    (
+      WantedSort.digitalRelease,
+      strings.calendarDigitalRelease,
+      movie.digitalRelease,
+    ),
+    (
+      WantedSort.physicalRelease,
+      strings.calendarPhysicalRelease,
+      movie.physicalRelease,
+    ),
+    (WantedSort.inCinemas, strings.calendarInCinemas, movie.inCinemas),
+  ];
+  final known = [
+    for (final (order, word, date) in dates)
+      if (_known(date) case final date?) (order, word, date),
+  ];
+  if (known.isEmpty) return null;
+  final (_, word, date) = known.firstWhere(
+    (entry) => entry.$1 == sort,
+    orElse: () => known.first,
+  );
+  final upcoming = date.toLocal().isAfter(now);
+  final compact = formatCompactWhen(context, date, now: now, withTime: false);
+  final spoken = formatDay(context, date);
+  return upcoming
+      ? (
+          strings.wantedReleaseUpcoming(word, compact),
+          strings.wantedReleaseUpcoming(word, spoken),
+        )
+      : (
+          strings.wantedRelease(word, compact),
+          strings.wantedRelease(word, spoken),
+        );
+}
+
 (String, String) _same(String text) => (text, text);
 
 class _Details extends StatelessWidget {
   const _Details({
     required this.item,
     required this.kind,
+    required this.sort,
     required this.tracksLastSearch,
     required this.badged,
   });
 
   final LibraryItem item;
   final WantedKind kind;
+  final WantedSort sort;
   final bool tracksLastSearch;
   final bool badged;
 
@@ -228,6 +279,8 @@ class _Details extends StatelessWidget {
       ] else ...[
         if (item.parentTitle case final parent?) _same(parent),
         if (item.year case final year?) _same('$year'),
+        if (item is Movie)
+          ?_release(context, strings, item, sort, DateTime.now()),
       ],
       if (kind == WantedKind.cutoffUnmet)
         if (switch ((quality, item)) {

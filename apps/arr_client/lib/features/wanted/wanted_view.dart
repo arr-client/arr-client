@@ -245,6 +245,7 @@ class _WantedViewState extends ConsumerState<WantedView>
               key: ValueKey(item.ref),
               item: item,
               kind: widget.kind,
+              sort: query.sort,
               selected: selected?.contains(item.ref),
               canSearch: offered.contains(item.ref),
               canMonitor: canMonitor(
