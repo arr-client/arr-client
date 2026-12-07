@@ -284,6 +284,9 @@ final class SonarrLibraryAdapter implements LibraryOrdering, LibraryBulk {
   );
 
   @override
+  List<MonitorOption> get bulkMonitorOptions => sonarrMonitorOptions;
+
+  @override
   ServiceResult<void> bulkMonitoring(List<ItemRef> refs, String optionId) =>
       _writes.bulkMonitoring(refs, optionId);
 

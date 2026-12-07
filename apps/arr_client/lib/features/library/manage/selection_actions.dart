@@ -105,6 +105,11 @@ BulkSendable _bulkGroups(
 ) =>
     collectGroups(strings, sources, items, (library) => library is LibraryBulk);
 
+LibraryBulk _bulk(BulkGroup group) => group.library as LibraryBulk;
+
+bool _seriesOnly(List<BulkGroup> groups) =>
+    groups.every((group) => group.items.every((item) => item is Series));
+
 List<ItemRef> _refs(BulkGroup group) => [
   for (final item in group.items) item.ref,
 ];
@@ -133,10 +138,11 @@ Future<void> monitorSelection(
     return;
   }
   final shared = [
-    for (final option in groups.first.library.monitorOptions)
+    for (final option in _bulk(groups.first).bulkMonitorOptions)
       if (groups.every(
         (group) =>
-            group.library.monitorOptions.any((other) => other.id == option.id),
+            _bulk(group).bulkMonitorOptions
+                .any((other) => other.id == option.id),
       ))
         option,
   ];
@@ -144,14 +150,14 @@ Future<void> monitorSelection(
     context,
     services: _services(groups),
     options: shared,
+    seriesOnly: _seriesOnly(groups),
     notSent: sendable.unsupported,
   );
   if (option == null) return;
   await sendGroups(
     env,
     sendable,
-    send: (group) =>
-        (group.library as LibraryBulk).bulkMonitoring(_refs(group), option),
+    send: (group) => _bulk(group).bulkMonitoring(_refs(group), option),
     accepted: (strings, name, count) =>
         strings.bulkMonitoringAccepted(name, count),
     onSending: onSending,
@@ -188,9 +194,13 @@ Future<void> renameSelection(
         strings.bulkListed(group.items.length, group.source.name),
       ...sendable.unsupported,
     ].join('\n'),
-    consequence: strings.bulkRenameConsequence(
-      groups.map((group) => group.source.name).join(', '),
-    ),
+    consequence: _seriesOnly(groups)
+        ? strings.bulkRenameConsequence(
+            groups.map((group) => group.source.name).join(', '),
+          )
+        : strings.bulkRenameConsequenceTitles(
+            groups.map((group) => group.source.name).join(', '),
+          ),
     options: count == 1 ? null : Text(titles.join('\n')),
     confirmLabel: strings.bulkRenameConfirm(count),
     destructive: false,
@@ -199,7 +209,7 @@ Future<void> renameSelection(
   await sendGroups(
     env,
     sendable,
-    send: (group) => (group.library as LibraryBulk).bulkRename(_refs(group)),
+    send: (group) => _bulk(group).bulkRename(_refs(group)),
     accepted: (strings, name, count) => strings.bulkRenameAccepted(name, count),
     onSending: onSending,
     onSent: onSent,
@@ -226,7 +236,13 @@ Future<void> deleteSelection(
   for (final group in groups) {
     for (final item in group.items) {
       bytes += item.sizeOnDisk;
-      if (item is Series) files += item.episodeFileCount;
+      switch (item) {
+        case Series():
+          files += item.episodeFileCount;
+        case Movie(hasFile: true):
+          files += 1;
+        default:
+      }
     }
   }
   final choice = await showBulkDeleteDialog(
@@ -234,13 +250,14 @@ Future<void> deleteSelection(
     services: _services(groups),
     files: files,
     bytes: bytes,
+    seriesOnly: _seriesOnly(groups),
     notSent: sendable.unsupported,
   );
   if (choice == null) return;
   await sendGroups(
     env,
     sendable,
-    send: (group) => (group.library as LibraryBulk).bulkDelete(
+    send: (group) => _bulk(group).bulkDelete(
       _refs(group),
       deleteFiles: choice.deleteFiles,
       addImportExclusion: choice.addImportExclusion,

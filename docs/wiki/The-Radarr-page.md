@@ -149,3 +149,21 @@ and collection or None), whether it searches when a movie is added, its quality 
 folder it adds to. The app reads nothing else of a list: no address, token or other setting, and no
 exclusions. Radarr does not report when a list last synced, so the page shows no sync time. Lists are
 changed in Radarr; there is no way here to add, edit, delete or sync one.
+
+## Selecting several movies
+
+Long press a movie in the library to start selecting; tap more movies to add them. The bar offers
+**Edit**, **Search**, **Monitoring**, **Rename files** and **Delete**.
+
+- **Monitoring** offers Monitored and Not monitored, in words, and asks first.
+- **Rename files** asks first and says that Radarr renames the files of the selected movies on its own
+  disk to match its naming settings and that the app cannot undo it. Radarr does the work in the
+  background. Nothing is moved to another folder.
+- **Delete** shows how many movies, how many files and how much space they use. **Delete files** and
+  **Add import exclusion** start off. With Delete files on, the page says plainly that the files and
+  their folders are removed from the server for good. The button stays off until you tick that you
+  understand.
+
+Each action is sent once. If the answer is lost, the page says the movies may not have been changed and
+reads the library again; nothing is sent a second time by itself. Movies that were refused stay
+selected. There is no root folder or path control.

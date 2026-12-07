@@ -203,6 +203,7 @@ final allowList = AllowList([
   _command('RescanMovie', 'movieId'),
   _command('ManualImport', 'files'),
   _closedCommand('RenameFiles', ['movieId', 'files']),
+  _closedCommand('RenameMovie', ['movieIds']),
   AllowedRequest.write(
     HttpMethod.post,
     'api/v3/manualimport',
@@ -234,6 +235,15 @@ final allowList = AllowList([
     HttpMethod.put,
     'api/v3/movie/editor',
     body: const BodyRule.jsonObject({'movieIds': _nonEmpty}),
+  ),
+  AllowedRequest.write(
+    HttpMethod.delete,
+    'api/v3/movie/editor',
+    body: const BodyRule.jsonObject({
+      'movieIds': _nonEmpty,
+      'deleteFiles': _statedFlag,
+      'addImportExclusion': _statedFlag,
+    }, closed: true),
   ),
   AllowedRequest.write(HttpMethod.delete, 'api/v3/moviefile/{id}'),
 ]);
