@@ -35,5 +35,10 @@ String fileName(String path) => path.split(RegExp(r'[/\\]')).last;
     label: strings.eventIgnored,
     icon: Icons.do_not_disturb_on_outlined,
   ),
-  HistoryEventType.other => (label: strings.eventOther, icon: Icons.history),
+  HistoryEventType.other ||
+  HistoryEventType.downloadImported ||
+  HistoryEventType.importIncomplete => (
+    label: strings.eventOther,
+    icon: Icons.history,
+  ),
 };

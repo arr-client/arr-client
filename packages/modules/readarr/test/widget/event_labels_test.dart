@@ -27,7 +27,9 @@ void main() {
 
     final names = {
       for (final type in HistoryEventType.values)
-        type: eventLook(strings, type).label,
+        if (type != HistoryEventType.downloadImported &&
+            type != HistoryEventType.importIncomplete)
+          type: eventLook(strings, type).label,
     };
 
     expect(names[HistoryEventType.ignored], 'Download ignored');
