@@ -30,6 +30,42 @@ class EpisodeThumbnail extends ConsumerWidget {
   );
 }
 
+class StateLeading extends StatelessWidget {
+  const StateLeading({
+    required this.badge,
+    this.thumbnail,
+    this.icon,
+    this.width = 72,
+    super.key,
+  });
+
+  final Widget badge;
+  final Widget? thumbnail;
+  final IconData? icon;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => StateThumbnail(
+    badge: badge,
+    thumbnail:
+        thumbnail ??
+        SizedBox(
+          width: width,
+          height: width * 9 / 16,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Icon(
+              icon,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+  );
+}
+
 class PosterThumbnail extends ConsumerWidget {
   const PosterThumbnail({
     required this.instanceId,

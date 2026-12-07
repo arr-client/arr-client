@@ -7,15 +7,17 @@ import '../../src/l10n/generated/app_localizations.dart';
 class ChartCard extends StatefulWidget {
   const ChartCard({
     required this.title,
-    required this.summary,
     required this.chart,
     required this.columns,
     required this.rows,
+    this.note,
+    this.summary,
     super.key,
   });
 
   final String title;
-  final String summary;
+  final String? note;
+  final String? summary;
   final Widget chart;
   final List<String> columns;
   final List<List<String>> rows;
@@ -40,13 +42,24 @@ class _ChartCardState extends State<ChartCard> {
             header: true,
             child: Text(widget.title, style: theme.textTheme.titleMedium),
           ),
-          const SizedBox(height: 4),
-          Text(widget.summary, style: theme.textTheme.bodyMedium),
-          const SizedBox(height: 12),
+          if (widget.note case final note?)
+            Text(
+              note,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          if (widget.summary case final summary?) ...[
+            const SizedBox(height: 4),
+            Text(summary, style: theme.textTheme.bodyMedium),
+          ],
+          const SizedBox(height: 8),
           if (_table)
             _Table(columns: widget.columns, rows: widget.rows)
+          else if (widget.summary != null)
+            ExcludeSemantics(child: widget.chart)
           else
-            ExcludeSemantics(child: widget.chart),
+            widget.chart,
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(

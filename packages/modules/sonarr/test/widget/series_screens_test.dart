@@ -160,7 +160,10 @@ void main() {
 
     expect(find.text('1. redacted-58'), findsOneWidget);
     expect(find.textContaining('HDTV-720p'), findsWidgets);
-    expect(find.text('Missing'), findsWidgets);
+    expect(
+      find.byWidgetPredicate((w) => w is Tooltip && w.message == 'Missing'),
+      findsWidgets,
+    );
     expect(find.text('1. redacted-88'), findsNothing);
     expect(
       screens.server.requests.where((r) => r.path == 'api/v3/episode'),
@@ -173,7 +176,7 @@ void main() {
 
     expect(find.text('Season 1, episode 1'), findsNWidgets(2));
     expect(find.text(_title), findsOneWidget);
-    expect(find.text('Downloaded as HDTV-720p'), findsWidgets);
+    expect(find.text('HDTV-720p'), findsWidgets);
     expect(
       screens.slots.map((slot) => (slot.name, slot.item, slot.parent)).toSet(),
       {
@@ -223,10 +226,7 @@ void main() {
       expect(find.text('Season 1, episode 1 · absolute 2'), findsOneWidget);
       expect(find.text('Season 1, episode 2 · absolute 3'), findsOneWidget);
       expect(find.text('Season 1, episode 3 · absolute 7'), findsOneWidget);
-      expect(
-        find.textContaining(RegExp(r'^\w+, April \d+, 1998 \(.+\)$')),
-        findsNWidgets(3),
-      );
+      expect(find.textContaining(RegExp(r'^\d+ Apr 1998$')), findsNWidgets(3));
     });
 
     testWidgets('an anime episode shows its absolute number', (tester) async {
@@ -284,10 +284,7 @@ void main() {
 
       expect(find.textContaining('absolute'), findsNothing);
       expect(find.textContaining('Season 1, episode'), findsNothing);
-      expect(
-        find.textContaining(RegExp(r'^\w+, September 2[5-7], 1962 \(.+\)$')),
-        findsWidgets,
-      );
+      expect(find.textContaining(RegExp(r'^2[5-7] Sep 1962$')), findsWidgets);
     });
 
     testWidgets('fits a small phone at twice the text size', (tester) async {

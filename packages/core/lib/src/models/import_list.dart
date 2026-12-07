@@ -1,7 +1,16 @@
 import 'monitor_option.dart';
 import 'series_type.dart';
 
-enum ImportListKind { program, plex, trakt, simkl, other, advanced, unknown }
+enum ImportListKind {
+  program,
+  plex,
+  trakt,
+  simkl,
+  tmdb,
+  other,
+  advanced,
+  unknown,
+}
 
 final class ImportList {
   const ImportList({
@@ -10,11 +19,13 @@ final class ImportList {
     required this.kind,
     required this.addsAutomatically,
     required this.searchesForMissing,
-    required this.seasonFolders,
-    required this.seriesType,
+    this.seasonFolders,
+    this.seriesType,
     this.implementation,
     this.monitor,
     this.rootFolder,
+    this.enabled = true,
+    this.qualityProfile,
   });
 
   final int id;
@@ -25,15 +36,19 @@ final class ImportList {
 
   final ImportListKind kind;
 
+  final bool enabled;
+
   final bool addsAutomatically;
 
   final bool searchesForMissing;
 
-  final bool seasonFolders;
+  final bool? seasonFolders;
 
-  final SeriesType seriesType;
+  final SeriesType? seriesType;
 
   final MonitorOption? monitor;
 
   final String? rootFolder;
+
+  final String? qualityProfile;
 }

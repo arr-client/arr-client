@@ -75,6 +75,11 @@ final class RadarrApi {
 
   ServiceResult<List<JsonObject>> updates() => _get('update', _objects);
 
+  ServiceResult<List<JsonObject>> importLists() => _get('importlist', _objects);
+
+  ServiceResult<List<JsonObject>> qualityProfiles() =>
+      _get('qualityprofile', _objects);
+
   ServiceResult<JsonObject> log({
     required String? level,
     required int page,

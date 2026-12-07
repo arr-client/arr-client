@@ -88,72 +88,36 @@ class _NewCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
-    final arrived = strings.dashboardArrivedAt(
+    final spoken = strings.dashboardArrivedAt(
       formatDay(context, dayOf(item.importedAt)),
       formatTime(context, item.importedAt),
     );
     final itemRef = item.itemRef;
-    return DashboardCard(
+    return StateCard(
       tone: ItemState.downloaded.tone(context),
       width: _cardWidth,
       label: strings.dashboardCardLabel(
         item.title,
-        arrived,
+        spoken,
         ItemState.downloaded.stateLabel(UiLocalizations.of(context)),
       ),
       onTap: itemRef == null
           ? null
           : () => openItem(context, ref, itemRef, item.title),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.only(
-              start: StateAccent.barWidth,
-            ),
-            child: PosterThumbnail(
-              instanceId: instanceId,
-              kind: kind,
-              images: item.images,
-              title: item.title,
-              width: _cardWidth - StateAccent.barWidth,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              8 + StateAccent.barWidth,
-              8,
-              8,
-              4,
-            ),
-            child: Text(
-              item.title,
-              style: Theme.of(context).textTheme.titleSmall,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          const Spacer(),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              8 + StateAccent.barWidth,
-              0,
-              8,
-              4,
-            ),
-            child: Text(arrived, style: Theme.of(context).textTheme.bodySmall),
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              8 + StateAccent.barWidth,
-              4,
-              8,
-              12,
-            ),
-            child: const ItemStateLine(ItemState.downloaded),
-          ),
-        ],
+      title: item.title,
+      when: formatCompactWhen(
+        context,
+        item.importedAt,
+        now: ref.read(clockProvider)(),
       ),
+      thumbnail: PosterThumbnail(
+        instanceId: instanceId,
+        kind: kind,
+        images: item.images,
+        title: item.title,
+        width: _cardWidth - StateAccent.barWidth,
+      ),
+      badge: StateBadge.item(context, ItemState.downloaded, announce: false),
     );
   }
 }

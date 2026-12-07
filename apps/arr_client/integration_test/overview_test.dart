@@ -116,9 +116,7 @@ void main() {
     await app.waitFor(find.text('${strings.calendarInCinemas} · $films'));
     await app.show(find.text(words.day(airs)));
     await app.waitFor(find.text('Harbor Lights - S01E02 - Second Light'));
-    await app.waitFor(
-      find.textContaining('${words.time(airs)} · ${strings.calendarAirs}'),
-    );
+    await app.waitFor(find.textContaining(words.time(airs)));
     expect(find.text('Distant Dune'), findsNothing);
     final window = (
       start: today.subtract(const Duration(days: 1)).toUtc().toIso8601String(),
@@ -375,9 +373,7 @@ void main() {
     await app.waitFor(episode);
     await app.waitFor(find.text(words.day(later)));
     await app.waitFor(find.text('Brisk Badger'));
-    await app.waitFor(
-      find.textContaining('${words.time(airs)} · ${strings.calendarAirs}'),
-    );
+    await app.waitFor(find.textContaining(words.time(airs)));
     expect(
       app.tester.getTopLeft(find.text('Amber Anchor')).dy,
       lessThan(app.tester.getTopLeft(episode).dy),

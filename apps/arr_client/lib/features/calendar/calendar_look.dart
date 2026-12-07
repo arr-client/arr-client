@@ -35,6 +35,24 @@ extension CalendarStatusLook on CalendarStatus {
     CalendarStatus.unaired => ItemState.unreleased.icon,
   };
 
+  bool get needsWord => switch (this) {
+    CalendarStatus.downloaded ||
+    CalendarStatus.downloading ||
+    CalendarStatus.missing => false,
+    CalendarStatus.onAir ||
+    CalendarStatus.unaired ||
+    CalendarStatus.unmonitored => true,
+  };
+
+  StateBadge badge(BuildContext context, {bool announce = true}) => StateBadge(
+    tone: tone(context),
+    icon: icon,
+    word: label(AppLocalizations.of(context)),
+    announce: announce,
+  );
+
+  Widget? tag(BuildContext context) => needsWord ? StatusChip(this) : null;
+
   StateTone tone(BuildContext context) {
     final colors = ItemStateColors.ofContext(context);
     return switch (this) {

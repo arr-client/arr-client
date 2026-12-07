@@ -7,14 +7,14 @@ profile's cutoff). Each service answers on its own: if one
 cannot be read it says so and offers **Retry**, and the others stay. **Show more** reads the next
 part of a long list.
 
-Each row shows the picture, the title (for an episode the series, `S02E05` and the episode title; for
-a movie the title and year), when an episode aired, the quality against the cutoff on the second tab,
+Each row shows the picture with a round state icon on it, the title (for an episode the series, `S02E05` and the episode title; for
+a movie the title and year), when an episode aired in a short form ("Yesterday", "Fri 4", "Tue 24 Nov"), the quality against the cutoff on the second tab,
 and when it was last searched: **Last searched 3 days ago**, or **Never searched**. Sonarr always
 says so. Radarr says so from version 7.0; version 5.6 does not record a search time for movies (versions in
 between were not checked), so rows of an older Radarr say nothing about it unless the movie carries a
 time. With relative dates off in
-[Settings](Settings) it reads the date and time instead. Its colour, icon and word say its
-state. Tap a row to open the episode. The search button of a row searches for that item.
+[Settings](Settings) it reads the date and time instead. Its colour and icon say its
+state, and a screen reader says the word. Tap a row to open the episode. The search button of a row searches for that item.
 
 ## Sort and filter
 

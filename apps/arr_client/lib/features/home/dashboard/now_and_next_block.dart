@@ -2,7 +2,6 @@ library;
 
 import 'dart:async';
 
-import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -87,83 +86,39 @@ class _AirCell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
     final event = slot.event;
+    final now = ref.read(clockProvider)();
+    final since = formatTime(context, event.date);
     final when = slot.onAir
-        ? strings.dashboardSince(formatTime(context, event.date))
-        : dayOf(event.date) == today
-        ? strings.dashboardNextAt(formatTime(context, event.date))
-        : strings.dashboardNextOn(
-            formatDay(context, dayOf(event.date)),
-            formatTime(context, event.date),
-          );
-    final status = event.status(ref.read(clockProvider)());
-    final state = status == null
-        ? event.state.stateLabel(UiLocalizations.of(context))
-        : status.label(strings);
-    final tone = status?.tone(context) ?? event.state.tone(context);
-    return DashboardCard(
+        ? strings.dashboardSince(since)
+        : formatCompactWhen(context, event.date, now: now);
+    final spoken = slot.onAir
+        ? strings.dashboardSince(since)
+        : formatSpokenWhen(context, event.date);
+    final status = event.status(now);
+    final state = event.state;
+    final tone = status?.tone(context) ?? state.tone(context);
+    final word =
+        status?.label(strings) ?? state.stateLabel(UiLocalizations.of(context));
+    final needsWord = status?.needsWord ?? state.needsWord;
+    return StateCard(
       tone: tone,
       width: _cellWidth,
-      label: strings.dashboardCardLabel(event.title, when, state),
+      label: strings.dashboardCardLabel(event.title, spoken, word),
       onTap: () => openItem(context, ref, event.itemRef, event.title),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.only(
-              start: StateAccent.barWidth,
-            ),
-            child: EpisodeThumbnail(
-              instanceId: event.itemRef.instanceId,
-              images: event.images,
-              title: event.title,
-              width: _cellWidth - StateAccent.barWidth,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(
-              start: StateAccent.barWidth,
-            ),
-            child: DashboardRibbon(
-              tone: slot.onAir
-                  ? CalendarStatus.onAir.tone(context)
-                  : ItemState.unreleased.tone(context),
-              icon: slot.onAir
-                  ? CalendarStatus.onAir.icon
-                  : ItemState.unreleased.stateIcon,
-              text: when,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              12 + StateAccent.barWidth,
-              8,
-              12,
-              4,
-            ),
-            child: Text(
-              event.title,
-              style: Theme.of(context).textTheme.titleSmall,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          const Spacer(),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              12 + StateAccent.barWidth,
-              4,
-              12,
-              12,
-            ),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: status == null
-                  ? ItemStateLine(event.state)
-                  : StatusChip(status),
-            ),
-          ),
-        ],
+      title: event.title,
+      when: when,
+      thumbnail: EpisodeThumbnail(
+        instanceId: event.itemRef.instanceId,
+        images: event.images,
+        title: event.title,
+        width: _cellWidth - StateAccent.barWidth,
       ),
+      badge:
+          status?.badge(context, announce: false) ??
+          StateBadge.item(context, state, announce: false),
+      word: needsWord
+          ? (status == null ? ItemStateLine(state) : StatusChip(status))
+          : null,
     );
   }
 }
