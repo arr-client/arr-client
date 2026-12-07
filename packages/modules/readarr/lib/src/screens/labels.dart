@@ -36,6 +36,7 @@ String fileName(String path) => path.split(RegExp(r'[/\\]')).last;
     icon: Icons.do_not_disturb_on_outlined,
   ),
   HistoryEventType.other ||
+  HistoryEventType.retagged ||
   HistoryEventType.downloadImported ||
   HistoryEventType.importIncomplete => (
     label: strings.eventOther,

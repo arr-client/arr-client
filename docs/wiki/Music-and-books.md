@@ -53,7 +53,10 @@ Readarr and Bookshelf have not been tried against a real server. Lidarr is not p
   too. Adding an artist or album the service already has applies only the search choice; it keeps its own
   settings. For a new artist, the search starts after the artist has been scanned.
 - The queue, history, blocklist, wanted lists, calendar and notifications work as for movies and series.
-  Wanted lists albums, newest release first, with no sort or filter yet.
+  Wanted lists albums and sorts them by title, release date, artist or when they were last searched, shows
+  only monitored or only unmonitored albums, says when each album was last searched, and monitors or
+  unmonitors the albums you select. History filters by kind of event (including File retagged) and by
+  quality; the blocklist filters by protocol.
 - **Manual import** works for music (see [The queue and downloads](Queue-and-downloads)). Lidarr deletes
   the file each chosen track already has, with its lyrics and other extra files.
 

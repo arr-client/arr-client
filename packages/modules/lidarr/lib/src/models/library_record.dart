@@ -180,6 +180,7 @@ Album readAlbum(
     parentTitle: artistName,
     albumType: optionalText(record, 'albumType'),
     releaseDate: released,
+    lastSearchTime: optionalTime(record, 'lastSearchTime'),
     secondaryTypes: [
       if (record['secondaryTypes'] case final List<Object?> types)
         for (final type in types)

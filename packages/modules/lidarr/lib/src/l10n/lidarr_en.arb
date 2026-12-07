@@ -304,6 +304,10 @@
   "@eventIgnored": {
     "description": "History: a download was ignored."
   },
+  "eventRetagged": "File retagged",
+  "@eventRetagged": {
+    "description": "History: the tags of a file were rewritten."
+  },
   "eventDownloadImported": "Download imported",
   "@eventDownloadImported": {
     "description": "History: Lidarr finished importing a download."

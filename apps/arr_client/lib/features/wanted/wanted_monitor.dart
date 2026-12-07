@@ -47,6 +47,7 @@ String _noun(AppLocalizations strings, Iterable<LibraryItem> items, int count) {
   return switch (kinds.singleOrNull) {
     MediaKind.episode => strings.wantedNounEpisode(count),
     MediaKind.movie => strings.wantedNounMovie(count),
+    MediaKind.album => strings.wantedNounAlbum(count),
     _ => strings.wantedNounItem(count),
   };
 }
