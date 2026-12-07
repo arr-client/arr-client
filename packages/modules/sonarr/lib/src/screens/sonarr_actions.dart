@@ -10,6 +10,7 @@ import 'package:ui/ui.dart';
 
 import '../l10n/generated/sonarr_localizations.dart';
 import '../sonarr_routes.dart';
+import 'colour_key_sheet.dart';
 import 'labels.dart';
 import 'rename_page.dart';
 import 'sonarr_actions_controller.dart';
@@ -234,7 +235,7 @@ Future<void> deleteEpisodeFile(
   );
 }
 
-enum _MenuEntry { edit, files, rename, refresh, rescan, delete }
+enum _MenuEntry { edit, files, rename, refresh, rescan, colourKey, delete }
 
 class SeriesMenu extends ConsumerWidget {
   const SeriesMenu({
@@ -293,6 +294,7 @@ class SeriesMenu extends ConsumerWidget {
           key,
           CommandAction.rescan,
         ),
+        _MenuEntry.colourKey => showColourKey(context),
         _MenuEntry.delete => _openDeleteFlow(
           context,
           ref,
@@ -316,6 +318,7 @@ class SeriesMenu extends ConsumerWidget {
             strings.rescanFiles,
             command: CommandAction.rescan,
           ),
+        item(_MenuEntry.colourKey, strings.colourKey),
         item(_MenuEntry.delete, strings.deleteSeries),
       ],
     );

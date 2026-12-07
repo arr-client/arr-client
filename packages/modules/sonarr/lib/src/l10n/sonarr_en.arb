@@ -1560,5 +1560,9 @@
   "renameLost": "The app lost track of the renaming. Check again.",
   "@renameLost": {
     "description": "The app could not read the rename command any more."
+  },
+  "colourKey": "Colour key",
+  "@colourKey": {
+    "description": "Menu entry and heading of the colour key of a series."
   }
 }
