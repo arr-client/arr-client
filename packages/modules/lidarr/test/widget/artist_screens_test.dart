@@ -7,8 +7,8 @@ import 'support.dart';
 
 const _artist = 'The Artist';
 
-FakeLidarr named() {
-  final server = FakeLidarr();
+FakeLidarr named([FakeLidarr? existing]) {
+  final server = existing ?? FakeLidarr();
   byId(server.artists, 1)['artistName'] = _artist;
   for (final (id, title) in [(1, 'First'), (2, 'Second'), (3, 'Third')]) {
     final album = byId(server.albums, id);
@@ -48,7 +48,7 @@ void main() {
     await screens.open(tester, _route(screens, artistRef(1)));
 
     expect(find.text(_artist), findsNWidgets(2));
-    expect(find.text('Monitored'), findsOneWidget);
+    expect(find.text('Monitored'), findsNWidgets(4));
     expect(screens.slots.map((slot) => (slot.name, slot.item)).toSet(), {
       (DetailSlotName.downloadProgress, artistRef(1)),
     });

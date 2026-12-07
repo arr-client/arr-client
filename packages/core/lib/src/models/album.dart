@@ -20,6 +20,10 @@ final class Album extends LibraryItem {
     this.albumType,
     this.releaseDate,
     this.tracks = const [],
+    this.secondaryTypes = const [],
+    this.trackFileCount = 0,
+    this.trackCount = 0,
+    this.totalTrackCount = 0,
   });
 
   final String? albumType;
@@ -27,4 +31,12 @@ final class Album extends LibraryItem {
   final DateTime? releaseDate;
 
   final List<Track> tracks;
+
+  final List<String> secondaryTypes;
+
+  final int trackFileCount;
+
+  final int trackCount;
+
+  final int totalTrackCount;
 }

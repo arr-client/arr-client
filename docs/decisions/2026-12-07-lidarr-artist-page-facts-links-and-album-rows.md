@@ -1,0 +1,12 @@
+---
+date: 2026-12-07
+title: "The Lidarr artist page shows the facts, the links and, on each album, the tracks, the release date, a monitor switch and a search (#413, part 2)"
+---
+
+Recorded on a throwaway Lidarr 3.1.6.5079 container (`lscr.io/linuxserver/lidarr:3.1.6.5079-ls50`, sanitised with `tool/sanitize_fixture.dart`, container and volume removed): `secondaryTypes` of an album is a list of strings (`Live`, `Compilation`, `Remix`, `Interview`), which no earlier fixture held with a value, so `album_secondary_types.json` holds four albums of one artist; and an artist added with `monitorNewItems` `new` comes back with `new`, so `artist_monitor_new.json` holds that artist with its 39 links and 24 albums. The earlier fixtures are unchanged.
+
+`readArtist` keeps the links (a name and a web address; an entry with no name, or an address that is not `http` or `https`, is dropped), the rating (above zero only, with its votes), and the title and date of the next and last album. `readAlbum` keeps the secondary types and the track counts of `statistics`.
+
+The artist page names type, status, genres, rating, next album and last album among the facts, each only when the server sent it, and shows one button for each link, which opens the address in the browser and says so when it cannot. Link names are the words the server sends (`discogs`, `allmusic`); the app does not translate or invent them.
+
+Each album row names its secondary types, its release date, `n of m tracks` (the tracks that have a file of the tracks wanted; `n tracks, none wanted` for an album that wants none), and its state with icon, word and colour. It has its own monitor switch (spoken as `Monitor <album>`, `PUT album/monitor` with that album only) and a search button that asks first, naming the artist and the album, and then sends `AlbumSearch` for that album. The row has its own small controller, not the album page controller, so opening the artist page does not read every album and the queue again. The busy flag is set before the first await, so a second tap in the same frame sends nothing and opens no second question; a refusal puts the switch back; when the outcome is not known (a timeout or a gateway error) the albums and the artist are read again before the switch shows a value. The switch and the button are off while the saved copy is shown. No path is edited and no file is moved. The groups are the server's primary types (Albums, EPs, Singles, Broadcasts, Other) as before; the secondary type is named on the row, as Lidarr does.

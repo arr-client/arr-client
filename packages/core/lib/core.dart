@@ -52,6 +52,7 @@ export 'src/models/add_candidate.dart';
 export 'src/models/add_choices.dart';
 export 'src/models/add_options.dart';
 export 'src/models/alternate_title.dart';
+export 'src/models/artist_link.dart';
 export 'src/models/availability.dart';
 export 'src/models/blocklist_entry.dart';
 export 'src/models/bulk_edit.dart';

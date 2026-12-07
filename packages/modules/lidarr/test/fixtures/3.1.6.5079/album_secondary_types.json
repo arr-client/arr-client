@@ -1,0 +1,1535 @@
+[
+  {
+    "title": "redacted-1",
+    "disambiguation": "",
+    "overview": "",
+    "artistId": 1,
+    "foreignAlbumId": "redacted-2",
+    "monitored": false,
+    "anyReleaseOk": true,
+    "profileId": 1,
+    "duration": 4113248,
+    "albumType": "Album",
+    "secondaryTypes": [
+      "Live"
+    ],
+    "ratings": {
+      "votes": 6,
+      "value": 9.3
+    },
+    "releaseDate": "1998-11-02T00:00:00Z",
+    "releases": [
+      {
+        "id": 69,
+        "albumId": 7,
+        "foreignReleaseId": "redacted-3",
+        "title": "redacted-1",
+        "status": "redacted-4",
+        "duration": 4113248,
+        "trackCount": 14,
+        "mediumCount": 1,
+        "media": [
+          {
+            "mediumNumber": 1,
+            "mediumName": "",
+            "mediumFormat": "redacted-5"
+          }
+        ],
+        "disambiguation": "redacted-6",
+        "country": [
+          "redacted-7"
+        ],
+        "label": [
+          "redacted-8"
+        ],
+        "format": "redacted-5",
+        "monitored": true
+      },
+      {
+        "id": 70,
+        "albumId": 7,
+        "foreignReleaseId": "redacted-9",
+        "title": "redacted-1",
+        "status": "redacted-4",
+        "duration": 3453423,
+        "trackCount": 11,
+        "mediumCount": 1,
+        "media": [
+          {
+            "mediumNumber": 1,
+            "mediumName": "",
+            "mediumFormat": "redacted-5"
+          }
+        ],
+        "disambiguation": "",
+        "country": [
+          "redacted-7"
+        ],
+        "label": [
+          "redacted-10"
+        ],
+        "format": "redacted-5",
+        "monitored": false
+      },
+      {
+        "id": 71,
+        "albumId": 7,
+        "foreignReleaseId": "redacted-11",
+        "title": "redacted-1",
+        "status": "redacted-4",
+        "duration": 3453291,
+        "trackCount": 11,
+        "mediumCount": 2,
+        "media": [
+          {
+            "mediumNumber": 1,
+            "mediumName": "",
+            "mediumFormat": "redacted-12"
+          },
+          {
+            "mediumNumber": 2,
+            "mediumName": "",
+            "mediumFormat": "redacted-12"
+          }
+        ],
+        "disambiguation": "",
+        "country": [
+          "redacted-13"
+        ],
+        "label": [
+          "redacted-10"
+        ],
+        "format": "redacted-14",
+        "monitored": false
+      },
+      {
+        "id": 72,
+        "albumId": 7,
+        "foreignReleaseId": "redacted-15",
+        "title": "redacted-1",
+        "status": "redacted-4",
+        "duration": 3443329,
+        "trackCount": 11,
+        "mediumCount": 1,
+        "media": [
+          {
+            "mediumNumber": 1,
+            "mediumName": "",
+            "mediumFormat": "redacted-5"
+          }
+        ],
+        "disambiguation": "",
+        "country": [
+          "redacted-13"
+        ],
+        "label": [
+          "redacted-10"
+        ],
+        "format": "redacted-5",
+        "monitored": false
+      },
+      {
+        "id": 73,
+        "albumId": 7,
+        "foreignReleaseId": "redacted-16",
+        "title": "redacted-1",
+        "status": "redacted-4",
+        "duration": 3453423,
+        "trackCount": 11,
+        "mediumCount": 1,
+        "media": [
+          {
+            "mediumNumber": 1,
+            "mediumName": "",
+            "mediumFormat": "redacted-17"
+          }
+        ],
+        "disambiguation": "",
+        "country": [
+          "redacted-18"
+        ],
+        "label": [
+          "redacted-10",
+          "redacted-19"
+        ],
+        "format": "redacted-17",
+        "monitored": false
+      },
+      {
+        "id": 74,
+        "albumId": 7,
+        "foreignReleaseId": "redacted-20",
+        "title": "redacted-1",
+        "status": "redacted-4",
+        "duration": 3453423,
+        "trackCount": 11,
+        "mediumCount": 1,
+        "media": [
+          {
+            "mediumNumber": 1,
+            "mediumName": "",
+            "mediumFormat": "redacted-5"
+          }
+        ],
+        "disambiguation": "",
+        "country": [
+          "redacted-21"
+        ],
+        "label": [
+          "redacted-10"
+        ],
+        "format": "redacted-5",
+        "monitored": false
+      },
+      {
+        "id": 75,
+        "albumId": 7,
+        "foreignReleaseId": "redacted-22",
+        "title": "redacted-1",
+        "status": "redacted-4",
+        "duration": 3430906,
+        "trackCount": 11,
+        "mediumCount": 1,
+        "media": [
+          {
+            "mediumNumber": 1,
+            "mediumName": "",
+            "mediumFormat": "redacted-23"
+          }
+        ],
+        "disambiguation": "",
+        "country": [
+          "redacted-24",
+          "redacted-25",
+          "redacted-26",
+          "redacted-27",
+          "redacted-28",
+          "redacted-29",
+          "redacted-30",
+          "redacted-31",
+          "redacted-32",
+          "redacted-33",
+          "redacted-34",
+          "redacted-35",
+          "redacted-36",
+          "redacted-37",
+          "redacted-38",
+          "redacted-39",
+          "redacted-40",
+          "redacted-41",
+          "redacted-42",
+          "redacted-43",
+          "redacted-44",
+          "redacted-45",
+          "redacted-46",
+          "redacted-47",
+          "redacted-48",
+          "redacted-49",
+          "redacted-50",
+          "redacted-51",
+          "redacted-52",
+          "redacted-53",
+          "redacted-54",
+          "redacted-55",
+          "redacted-56",
+          "redacted-57",
+          "redacted-58",
+          "redacted-59",
+          "redacted-60",
+          "redacted-61",
+          "redacted-62",
+          "redacted-63",
+          "redacted-64",
+          "redacted-65",
+          "redacted-66",
+          "redacted-67",
+          "redacted-68",
+          "redacted-69",
+          "redacted-70",
+          "redacted-71",
+          "redacted-72",
+          "redacted-73",
+          "redacted-74",
+          "redacted-75",
+          "redacted-76",
+          "redacted-77",
+          "redacted-78",
+          "redacted-79",
+          "redacted-80",
+          "redacted-81",
+          "redacted-18",
+          "redacted-82",
+          "redacted-83",
+          "redacted-84",
+          "redacted-85",
+          "redacted-86",
+          "redacted-87",
+          "redacted-88",
+          "redacted-89",
+          "redacted-90",
+          "redacted-91",
+          "redacted-92",
+          "redacted-93",
+          "redacted-94",
+          "redacted-95",
+          "redacted-96",
+          "redacted-13",
+          "redacted-21",
+          "redacted-97",
+          "redacted-98",
+          "redacted-99"
+        ],
+        "label": [
+          "redacted-100"
+        ],
+        "format": "redacted-23",
+        "monitored": false
+      },
+      {
+        "id": 76,
+        "albumId": 7,
+        "foreignReleaseId": "redacted-101",
+        "title": "redacted-1",
+        "status": "redacted-4",
+        "duration": 3443329,
+        "trackCount": 11,
+        "mediumCount": 1,
+        "media": [
+          {
+            "mediumNumber": 1,
+            "mediumName": "",
+            "mediumFormat": "redacted-5"
+          }
+        ],
+        "disambiguation": "redacted-102",
+        "country": [
+          "redacted-7"
+        ],
+        "label": [
+          "redacted-10"
+        ],
+        "format": "redacted-5",
+        "monitored": false
+      },
+      {
+        "id": 77,
+        "albumId": 7,
+        "foreignReleaseId": "redacted-103",
+        "title": "redacted-1",
+        "status": "redacted-4",
+        "duration": 3443329,
+        "trackCount": 11,
+        "mediumCount": 1,
+        "media": [
+          {
+            "mediumNumber": 1,
+            "mediumName": "",
+            "mediumFormat": "redacted-5"
+          }
+        ],
+        "disambiguation": "",
+        "country": [
+          "redacted-60"
+        ],
+        "label": [
+          "redacted-10",
+          "redacted-104"
+        ],
+        "format": "redacted-5",
+        "monitored": false
+      },
+      {
+        "id": 78,
+        "albumId": 7,
+        "foreignReleaseId": "redacted-105",
+        "title": "redacted-106",
+        "status": "redacted-4",
+        "duration": 4102000,
+        "trackCount": 14,
+        "mediumCount": 1,
+        "media": [
+          {
+            "mediumNumber": 1,
+            "mediumName": "",
+            "mediumFormat": "redacted-23"
+          }
+        ],
+        "disambiguation": "",
+        "country": [
+          "redacted-107"
+        ],
+        "label": [
+          "redacted-108"
+        ],
+        "format": "redacted-23",
+        "monitored": false
+      },
+      {
+        "id": 79,
+        "albumId": 7,
+        "foreignReleaseId": "redacted-109",
+        "title": "redacted-106",
+        "status": "redacted-4",
+        "duration": 4112000,
+        "trackCount": 14,
+        "mediumCount": 1,
+        "media": [
+          {
+            "mediumNumber": 1,
+            "mediumName": "",
+            "mediumFormat": "redacted-23"
+          }
+        ],
+        "disambiguation": "redacted-110",
+        "country": [],
+        "label": [
+          "redacted-111"
+        ],
+        "format": "redacted-23",
+        "monitored": false
+      },
+      {
+        "id": 80,
+        "albumId": 7,
+        "foreignReleaseId": "redacted-112",
+        "title": "redacted-1",
+        "status": "redacted-4",
+        "duration": 4115000,
+        "trackCount": 14,
+        "mediumCount": 2,
+        "media": [
+          {
+            "mediumNumber": 1,
+            "mediumName": "",
+            "mediumFormat": "redacted-12"
+          },
+          {
+            "mediumNumber": 2,
+            "mediumName": "",
+            "mediumFormat": "redacted-12"
+          }
+        ],
+        "disambiguation": "redacted-113",
+        "country": [
+          "redacted-7"
+        ],
+        "label": [
+          "redacted-8",
+          "redacted-8"
+        ],
+        "format": "redacted-14",
+        "monitored": false
+      }
+    ],
+    "genres": [
+      "redacted-114",
+      "redacted-115",
+      "redacted-116",
+      "redacted-117",
+      "redacted-118",
+      "redacted-119",
+      "redacted-120"
+    ],
+    "mediumCount": 1,
+    "media": [
+      {
+        "mediumNumber": 1,
+        "mediumName": "",
+        "mediumFormat": "redacted-5"
+      }
+    ],
+    "artist": {
+      "status": "continuing",
+      "ended": false,
+      "artistName": "redacted-121",
+      "foreignArtistId": "redacted-122",
+      "tadbId": 0,
+      "discogsId": 0,
+      "artistType": "Group",
+      "disambiguation": "",
+      "links": [
+        {
+          "url": "http://redacted.invalid/123",
+          "name": "redacted-124"
+        },
+        {
+          "url": "http://redacted.invalid/125",
+          "name": "redacted-126"
+        },
+        {
+          "url": "https://redacted.invalid/127",
+          "name": "redacted-128"
+        },
+        {
+          "url": "https://redacted.invalid/129",
+          "name": "redacted-130"
+        },
+        {
+          "url": "https://redacted.invalid/131",
+          "name": "redacted-132"
+        },
+        {
+          "url": "https://redacted.invalid/133",
+          "name": "imdb"
+        },
+        {
+          "url": "https://redacted.invalid/134",
+          "name": "redacted-135"
+        },
+        {
+          "url": "https://redacted.invalid/136",
+          "name": "redacted-137"
+        },
+        {
+          "url": "https://redacted.invalid/138",
+          "name": "redacted-139"
+        },
+        {
+          "url": "https://redacted.invalid/140",
+          "name": "redacted-141"
+        },
+        {
+          "url": "https://redacted.invalid/142",
+          "name": "redacted-143"
+        },
+        {
+          "url": "http://redacted.invalid/144",
+          "name": "redacted-145"
+        },
+        {
+          "url": "https://redacted.invalid/146",
+          "name": "redacted-147"
+        },
+        {
+          "url": "https://redacted.invalid/148",
+          "name": "redacted-149"
+        },
+        {
+          "url": "https://redacted.invalid/150",
+          "name": "redacted-151"
+        },
+        {
+          "url": "https://redacted.invalid/152",
+          "name": "redacted-153"
+        },
+        {
+          "url": "https://redacted.invalid/154",
+          "name": "redacted-155"
+        },
+        {
+          "url": "https://redacted.invalid/156",
+          "name": "redacted-157"
+        },
+        {
+          "url": "https://redacted.invalid/158",
+          "name": "redacted-159"
+        },
+        {
+          "url": "https://redacted.invalid/160",
+          "name": "redacted-161"
+        },
+        {
+          "url": "https://redacted.invalid/162",
+          "name": "redacted-163"
+        },
+        {
+          "url": "https://redacted.invalid/164",
+          "name": "redacted-165"
+        },
+        {
+          "url": "https://redacted.invalid/166",
+          "name": "redacted-167"
+        },
+        {
+          "url": "https://redacted.invalid/168",
+          "name": "redacted-169"
+        },
+        {
+          "url": "https://redacted.invalid/170",
+          "name": "redacted-171"
+        },
+        {
+          "url": "https://redacted.invalid/172",
+          "name": "redacted-173"
+        },
+        {
+          "url": "https://redacted.invalid/174",
+          "name": "redacted-175"
+        },
+        {
+          "url": "https://redacted.invalid/176",
+          "name": "redacted-132"
+        },
+        {
+          "url": "https://redacted.invalid/177",
+          "name": "redacted-178"
+        },
+        {
+          "url": "https://redacted.invalid/179",
+          "name": "redacted-180"
+        },
+        {
+          "url": "http://redacted.invalid/181",
+          "name": "redacted-182"
+        },
+        {
+          "url": "https://redacted.invalid/183",
+          "name": "redacted-184"
+        },
+        {
+          "url": "https://redacted.invalid/185",
+          "name": "redacted-186"
+        },
+        {
+          "url": "https://redacted.invalid/187",
+          "name": "redacted-188"
+        },
+        {
+          "url": "https://redacted.invalid/189",
+          "name": "redacted-190"
+        },
+        {
+          "url": "https://redacted.invalid/191",
+          "name": "redacted-190"
+        },
+        {
+          "url": "https://redacted.invalid/192.jpg",
+          "name": "redacted-193"
+        },
+        {
+          "url": "https://redacted.invalid/194",
+          "name": "redacted-195"
+        },
+        {
+          "url": "https://redacted.invalid/194",
+          "name": "redacted-195"
+        }
+      ],
+      "nextAlbum": null,
+      "lastAlbum": null,
+      "images": [],
+      "path": "/redacted/196",
+      "qualityProfileId": 1,
+      "metadataProfileId": 1,
+      "monitored": false,
+      "monitorNewItems": "new",
+      "genres": [
+        "redacted-114",
+        "redacted-116",
+        "redacted-115",
+        "redacted-197",
+        "redacted-198"
+      ],
+      "cleanName": "redacted-124",
+      "sortName": "redacted-124",
+      "tags": [],
+      "added": "2026-12-07T16:54:06Z",
+      "ratings": {
+        "votes": 22,
+        "value": 9.1
+      },
+      "id": 1
+    },
+    "images": [
+      {
+        "coverType": "cover",
+        "url": "/MediaCover/Albums/7/cover.jpg?lastWrite=639322592769215010",
+        "remoteUrl": "https://redacted.invalid/199.jpg",
+        "extension": "redacted-200"
+      },
+      {
+        "coverType": "disc",
+        "url": "/MediaCover/Albums/7/disc.jpg",
+        "remoteUrl": "https://redacted.invalid/201.jpg",
+        "extension": "redacted-200"
+      }
+    ],
+    "links": [
+      {
+        "url": "http://redacted.invalid/202",
+        "name": "redacted-203"
+      },
+      {
+        "url": "https://redacted.invalid/204",
+        "name": "redacted-128"
+      },
+      {
+        "url": "https://redacted.invalid/205",
+        "name": "redacted-135"
+      },
+      {
+        "url": "https://redacted.invalid/206",
+        "name": "redacted-147"
+      },
+      {
+        "url": "http://redacted.invalid/207",
+        "name": "redacted-208"
+      },
+      {
+        "url": "https://redacted.invalid/209",
+        "name": "imdb"
+      },
+      {
+        "url": "http://redacted.invalid/210",
+        "name": "redacted-211"
+      },
+      {
+        "url": "https://redacted.invalid/212",
+        "name": "redacted-141"
+      },
+      {
+        "url": "https://redacted.invalid/213",
+        "name": "redacted-214"
+      }
+    ],
+    "statistics": {
+      "trackFileCount": 0,
+      "trackCount": 0,
+      "totalTrackCount": 14,
+      "sizeOnDisk": 0,
+      "percentOfTracks": 0
+    },
+    "id": 7
+  },
+  {
+    "title": "redacted-215",
+    "disambiguation": "",
+    "overview": "",
+    "artistId": 1,
+    "foreignAlbumId": "redacted-216",
+    "monitored": false,
+    "anyReleaseOk": true,
+    "profileId": 1,
+    "duration": 5600000,
+    "albumType": "Album",
+    "secondaryTypes": [
+      "Compilation"
+    ],
+    "ratings": {
+      "votes": 3,
+      "value": 8.0
+    },
+    "releaseDate": "2009-01-01T00:00:00Z",
+    "releases": [
+      {
+        "id": 86,
+        "albumId": 10,
+        "foreignReleaseId": "redacted-217",
+        "title": "redacted-218",
+        "status": "redacted-4",
+        "duration": 5600000,
+        "trackCount": 21,
+        "mediumCount": 2,
+        "media": [
+          {
+            "mediumNumber": 1,
+            "mediumName": "redacted-219",
+            "mediumFormat": "redacted-5"
+          },
+          {
+            "mediumNumber": 2,
+            "mediumName": "redacted-121",
+            "mediumFormat": "redacted-5"
+          }
+        ],
+        "disambiguation": "",
+        "country": [
+          "redacted-88"
+        ],
+        "label": [
+          "redacted-220"
+        ],
+        "format": "redacted-221",
+        "monitored": true
+      },
+      {
+        "id": 87,
+        "albumId": 10,
+        "foreignReleaseId": "redacted-222",
+        "title": "redacted-223",
+        "status": "redacted-4",
+        "duration": 5769059,
+        "trackCount": 21,
+        "mediumCount": 2,
+        "media": [
+          {
+            "mediumNumber": 1,
+            "mediumName": "redacted-219",
+            "mediumFormat": "redacted-5"
+          },
+          {
+            "mediumNumber": 2,
+            "mediumName": "redacted-121",
+            "mediumFormat": "redacted-5"
+          }
+        ],
+        "disambiguation": "redacted-224",
+        "country": [
+          "redacted-7"
+        ],
+        "label": [
+          "redacted-225"
+        ],
+        "format": "redacted-221",
+        "monitored": false
+      }
+    ],
+    "genres": [
+      "redacted-115",
+      "redacted-116",
+      "redacted-114"
+    ],
+    "mediumCount": 2,
+    "media": [
+      {
+        "mediumNumber": 1,
+        "mediumName": "redacted-219",
+        "mediumFormat": "redacted-5"
+      },
+      {
+        "mediumNumber": 2,
+        "mediumName": "redacted-121",
+        "mediumFormat": "redacted-5"
+      }
+    ],
+    "artist": {
+      "status": "continuing",
+      "ended": false,
+      "artistName": "redacted-121",
+      "foreignArtistId": "redacted-122",
+      "tadbId": 0,
+      "discogsId": 0,
+      "artistType": "Group",
+      "disambiguation": "",
+      "links": [
+        {
+          "url": "http://redacted.invalid/123",
+          "name": "redacted-124"
+        },
+        {
+          "url": "http://redacted.invalid/125",
+          "name": "redacted-126"
+        },
+        {
+          "url": "https://redacted.invalid/127",
+          "name": "redacted-128"
+        },
+        {
+          "url": "https://redacted.invalid/129",
+          "name": "redacted-130"
+        },
+        {
+          "url": "https://redacted.invalid/131",
+          "name": "redacted-132"
+        },
+        {
+          "url": "https://redacted.invalid/133",
+          "name": "imdb"
+        },
+        {
+          "url": "https://redacted.invalid/134",
+          "name": "redacted-135"
+        },
+        {
+          "url": "https://redacted.invalid/136",
+          "name": "redacted-137"
+        },
+        {
+          "url": "https://redacted.invalid/138",
+          "name": "redacted-139"
+        },
+        {
+          "url": "https://redacted.invalid/140",
+          "name": "redacted-141"
+        },
+        {
+          "url": "https://redacted.invalid/142",
+          "name": "redacted-143"
+        },
+        {
+          "url": "http://redacted.invalid/144",
+          "name": "redacted-145"
+        },
+        {
+          "url": "https://redacted.invalid/146",
+          "name": "redacted-147"
+        },
+        {
+          "url": "https://redacted.invalid/148",
+          "name": "redacted-149"
+        },
+        {
+          "url": "https://redacted.invalid/150",
+          "name": "redacted-151"
+        },
+        {
+          "url": "https://redacted.invalid/152",
+          "name": "redacted-153"
+        },
+        {
+          "url": "https://redacted.invalid/154",
+          "name": "redacted-155"
+        },
+        {
+          "url": "https://redacted.invalid/156",
+          "name": "redacted-157"
+        },
+        {
+          "url": "https://redacted.invalid/158",
+          "name": "redacted-159"
+        },
+        {
+          "url": "https://redacted.invalid/160",
+          "name": "redacted-161"
+        },
+        {
+          "url": "https://redacted.invalid/162",
+          "name": "redacted-163"
+        },
+        {
+          "url": "https://redacted.invalid/164",
+          "name": "redacted-165"
+        },
+        {
+          "url": "https://redacted.invalid/166",
+          "name": "redacted-167"
+        },
+        {
+          "url": "https://redacted.invalid/168",
+          "name": "redacted-169"
+        },
+        {
+          "url": "https://redacted.invalid/170",
+          "name": "redacted-171"
+        },
+        {
+          "url": "https://redacted.invalid/172",
+          "name": "redacted-173"
+        },
+        {
+          "url": "https://redacted.invalid/174",
+          "name": "redacted-175"
+        },
+        {
+          "url": "https://redacted.invalid/176",
+          "name": "redacted-132"
+        },
+        {
+          "url": "https://redacted.invalid/177",
+          "name": "redacted-178"
+        },
+        {
+          "url": "https://redacted.invalid/179",
+          "name": "redacted-180"
+        },
+        {
+          "url": "http://redacted.invalid/181",
+          "name": "redacted-182"
+        },
+        {
+          "url": "https://redacted.invalid/183",
+          "name": "redacted-184"
+        },
+        {
+          "url": "https://redacted.invalid/185",
+          "name": "redacted-186"
+        },
+        {
+          "url": "https://redacted.invalid/187",
+          "name": "redacted-188"
+        },
+        {
+          "url": "https://redacted.invalid/189",
+          "name": "redacted-190"
+        },
+        {
+          "url": "https://redacted.invalid/191",
+          "name": "redacted-190"
+        },
+        {
+          "url": "https://redacted.invalid/192.jpg",
+          "name": "redacted-193"
+        },
+        {
+          "url": "https://redacted.invalid/194",
+          "name": "redacted-195"
+        },
+        {
+          "url": "https://redacted.invalid/194",
+          "name": "redacted-195"
+        }
+      ],
+      "nextAlbum": null,
+      "lastAlbum": null,
+      "images": [],
+      "path": "/redacted/196",
+      "qualityProfileId": 1,
+      "metadataProfileId": 1,
+      "monitored": false,
+      "monitorNewItems": "new",
+      "genres": [
+        "redacted-114",
+        "redacted-116",
+        "redacted-115",
+        "redacted-197",
+        "redacted-198"
+      ],
+      "cleanName": "redacted-124",
+      "sortName": "redacted-124",
+      "tags": [],
+      "added": "2026-12-07T16:54:06Z",
+      "ratings": {
+        "votes": 22,
+        "value": 9.1
+      },
+      "id": 1
+    },
+    "images": [
+      {
+        "coverType": "cover",
+        "url": "/MediaCover/Albums/10/cover.jpg?lastWrite=639322592780900535",
+        "remoteUrl": "https://redacted.invalid/226.jpg",
+        "extension": "redacted-200"
+      }
+    ],
+    "links": [],
+    "statistics": {
+      "trackFileCount": 0,
+      "trackCount": 0,
+      "totalTrackCount": 21,
+      "sizeOnDisk": 0,
+      "percentOfTracks": 0
+    },
+    "id": 10
+  },
+  {
+    "title": "redacted-227",
+    "disambiguation": "",
+    "overview": "",
+    "artistId": 1,
+    "foreignAlbumId": "redacted-228",
+    "monitored": true,
+    "anyReleaseOk": true,
+    "profileId": 1,
+    "duration": 216000,
+    "albumType": "Single",
+    "secondaryTypes": [
+      "Remix"
+    ],
+    "ratings": {
+      "votes": 2,
+      "value": 7.0
+    },
+    "releaseDate": "2021-05-07T00:00:00Z",
+    "releases": [
+      {
+        "id": 102,
+        "albumId": 18,
+        "foreignReleaseId": "redacted-229",
+        "title": "redacted-227",
+        "status": "redacted-4",
+        "duration": 216000,
+        "trackCount": 1,
+        "mediumCount": 1,
+        "media": [
+          {
+            "mediumNumber": 1,
+            "mediumName": "",
+            "mediumFormat": "redacted-23"
+          }
+        ],
+        "disambiguation": "",
+        "country": [
+          "redacted-21"
+        ],
+        "label": [
+          "redacted-230"
+        ],
+        "format": "redacted-23",
+        "monitored": true
+      }
+    ],
+    "genres": [],
+    "mediumCount": 1,
+    "media": [
+      {
+        "mediumNumber": 1,
+        "mediumName": "",
+        "mediumFormat": "redacted-23"
+      }
+    ],
+    "artist": {
+      "status": "continuing",
+      "ended": false,
+      "artistName": "redacted-121",
+      "foreignArtistId": "redacted-122",
+      "tadbId": 0,
+      "discogsId": 0,
+      "artistType": "Group",
+      "disambiguation": "",
+      "links": [
+        {
+          "url": "http://redacted.invalid/123",
+          "name": "redacted-124"
+        },
+        {
+          "url": "http://redacted.invalid/125",
+          "name": "redacted-126"
+        },
+        {
+          "url": "https://redacted.invalid/127",
+          "name": "redacted-128"
+        },
+        {
+          "url": "https://redacted.invalid/129",
+          "name": "redacted-130"
+        },
+        {
+          "url": "https://redacted.invalid/131",
+          "name": "redacted-132"
+        },
+        {
+          "url": "https://redacted.invalid/133",
+          "name": "imdb"
+        },
+        {
+          "url": "https://redacted.invalid/134",
+          "name": "redacted-135"
+        },
+        {
+          "url": "https://redacted.invalid/136",
+          "name": "redacted-137"
+        },
+        {
+          "url": "https://redacted.invalid/138",
+          "name": "redacted-139"
+        },
+        {
+          "url": "https://redacted.invalid/140",
+          "name": "redacted-141"
+        },
+        {
+          "url": "https://redacted.invalid/142",
+          "name": "redacted-143"
+        },
+        {
+          "url": "http://redacted.invalid/144",
+          "name": "redacted-145"
+        },
+        {
+          "url": "https://redacted.invalid/146",
+          "name": "redacted-147"
+        },
+        {
+          "url": "https://redacted.invalid/148",
+          "name": "redacted-149"
+        },
+        {
+          "url": "https://redacted.invalid/150",
+          "name": "redacted-151"
+        },
+        {
+          "url": "https://redacted.invalid/152",
+          "name": "redacted-153"
+        },
+        {
+          "url": "https://redacted.invalid/154",
+          "name": "redacted-155"
+        },
+        {
+          "url": "https://redacted.invalid/156",
+          "name": "redacted-157"
+        },
+        {
+          "url": "https://redacted.invalid/158",
+          "name": "redacted-159"
+        },
+        {
+          "url": "https://redacted.invalid/160",
+          "name": "redacted-161"
+        },
+        {
+          "url": "https://redacted.invalid/162",
+          "name": "redacted-163"
+        },
+        {
+          "url": "https://redacted.invalid/164",
+          "name": "redacted-165"
+        },
+        {
+          "url": "https://redacted.invalid/166",
+          "name": "redacted-167"
+        },
+        {
+          "url": "https://redacted.invalid/168",
+          "name": "redacted-169"
+        },
+        {
+          "url": "https://redacted.invalid/170",
+          "name": "redacted-171"
+        },
+        {
+          "url": "https://redacted.invalid/172",
+          "name": "redacted-173"
+        },
+        {
+          "url": "https://redacted.invalid/174",
+          "name": "redacted-175"
+        },
+        {
+          "url": "https://redacted.invalid/176",
+          "name": "redacted-132"
+        },
+        {
+          "url": "https://redacted.invalid/177",
+          "name": "redacted-178"
+        },
+        {
+          "url": "https://redacted.invalid/179",
+          "name": "redacted-180"
+        },
+        {
+          "url": "http://redacted.invalid/181",
+          "name": "redacted-182"
+        },
+        {
+          "url": "https://redacted.invalid/183",
+          "name": "redacted-184"
+        },
+        {
+          "url": "https://redacted.invalid/185",
+          "name": "redacted-186"
+        },
+        {
+          "url": "https://redacted.invalid/187",
+          "name": "redacted-188"
+        },
+        {
+          "url": "https://redacted.invalid/189",
+          "name": "redacted-190"
+        },
+        {
+          "url": "https://redacted.invalid/191",
+          "name": "redacted-190"
+        },
+        {
+          "url": "https://redacted.invalid/192.jpg",
+          "name": "redacted-193"
+        },
+        {
+          "url": "https://redacted.invalid/194",
+          "name": "redacted-195"
+        },
+        {
+          "url": "https://redacted.invalid/194",
+          "name": "redacted-195"
+        }
+      ],
+      "nextAlbum": null,
+      "lastAlbum": null,
+      "images": [],
+      "path": "/redacted/196",
+      "qualityProfileId": 1,
+      "metadataProfileId": 1,
+      "monitored": false,
+      "monitorNewItems": "new",
+      "genres": [
+        "redacted-114",
+        "redacted-116",
+        "redacted-115",
+        "redacted-197",
+        "redacted-198"
+      ],
+      "cleanName": "redacted-124",
+      "sortName": "redacted-124",
+      "tags": [],
+      "added": "2026-12-07T16:54:06Z",
+      "ratings": {
+        "votes": 22,
+        "value": 9.1
+      },
+      "id": 1
+    },
+    "images": [
+      {
+        "coverType": "cover",
+        "url": "/MediaCover/Albums/18/cover.jpg?lastWrite=639322592814610059",
+        "remoteUrl": "https://redacted.invalid/231.jpg",
+        "extension": "redacted-200"
+      }
+    ],
+    "links": [],
+    "statistics": {
+      "trackFileCount": 0,
+      "trackCount": 1,
+      "totalTrackCount": 1,
+      "sizeOnDisk": 0,
+      "percentOfTracks": 0
+    },
+    "id": 18
+  },
+  {
+    "title": "redacted-232",
+    "disambiguation": "",
+    "overview": "",
+    "artistId": 1,
+    "foreignAlbumId": "redacted-233",
+    "monitored": true,
+    "anyReleaseOk": true,
+    "profileId": 1,
+    "duration": 4166000,
+    "albumType": "Album",
+    "secondaryTypes": [
+      "Live"
+    ],
+    "ratings": {
+      "votes": 1,
+      "value": 2.0
+    },
+    "releaseDate": "2025-07-04T00:00:00Z",
+    "releases": [
+      {
+        "id": 121,
+        "albumId": 24,
+        "foreignReleaseId": "redacted-234",
+        "title": "redacted-232",
+        "status": "redacted-4",
+        "duration": 4166000,
+        "trackCount": 13,
+        "mediumCount": 1,
+        "media": [
+          {
+            "mediumNumber": 1,
+            "mediumName": "",
+            "mediumFormat": "redacted-23"
+          }
+        ],
+        "disambiguation": "",
+        "country": [],
+        "label": [
+          "redacted-235"
+        ],
+        "format": "redacted-23",
+        "monitored": true
+      }
+    ],
+    "genres": [],
+    "mediumCount": 1,
+    "media": [
+      {
+        "mediumNumber": 1,
+        "mediumName": "",
+        "mediumFormat": "redacted-23"
+      }
+    ],
+    "artist": {
+      "status": "continuing",
+      "ended": false,
+      "artistName": "redacted-121",
+      "foreignArtistId": "redacted-122",
+      "tadbId": 0,
+      "discogsId": 0,
+      "artistType": "Group",
+      "disambiguation": "",
+      "links": [
+        {
+          "url": "http://redacted.invalid/123",
+          "name": "redacted-124"
+        },
+        {
+          "url": "http://redacted.invalid/125",
+          "name": "redacted-126"
+        },
+        {
+          "url": "https://redacted.invalid/127",
+          "name": "redacted-128"
+        },
+        {
+          "url": "https://redacted.invalid/129",
+          "name": "redacted-130"
+        },
+        {
+          "url": "https://redacted.invalid/131",
+          "name": "redacted-132"
+        },
+        {
+          "url": "https://redacted.invalid/133",
+          "name": "imdb"
+        },
+        {
+          "url": "https://redacted.invalid/134",
+          "name": "redacted-135"
+        },
+        {
+          "url": "https://redacted.invalid/136",
+          "name": "redacted-137"
+        },
+        {
+          "url": "https://redacted.invalid/138",
+          "name": "redacted-139"
+        },
+        {
+          "url": "https://redacted.invalid/140",
+          "name": "redacted-141"
+        },
+        {
+          "url": "https://redacted.invalid/142",
+          "name": "redacted-143"
+        },
+        {
+          "url": "http://redacted.invalid/144",
+          "name": "redacted-145"
+        },
+        {
+          "url": "https://redacted.invalid/146",
+          "name": "redacted-147"
+        },
+        {
+          "url": "https://redacted.invalid/148",
+          "name": "redacted-149"
+        },
+        {
+          "url": "https://redacted.invalid/150",
+          "name": "redacted-151"
+        },
+        {
+          "url": "https://redacted.invalid/152",
+          "name": "redacted-153"
+        },
+        {
+          "url": "https://redacted.invalid/154",
+          "name": "redacted-155"
+        },
+        {
+          "url": "https://redacted.invalid/156",
+          "name": "redacted-157"
+        },
+        {
+          "url": "https://redacted.invalid/158",
+          "name": "redacted-159"
+        },
+        {
+          "url": "https://redacted.invalid/160",
+          "name": "redacted-161"
+        },
+        {
+          "url": "https://redacted.invalid/162",
+          "name": "redacted-163"
+        },
+        {
+          "url": "https://redacted.invalid/164",
+          "name": "redacted-165"
+        },
+        {
+          "url": "https://redacted.invalid/166",
+          "name": "redacted-167"
+        },
+        {
+          "url": "https://redacted.invalid/168",
+          "name": "redacted-169"
+        },
+        {
+          "url": "https://redacted.invalid/170",
+          "name": "redacted-171"
+        },
+        {
+          "url": "https://redacted.invalid/172",
+          "name": "redacted-173"
+        },
+        {
+          "url": "https://redacted.invalid/174",
+          "name": "redacted-175"
+        },
+        {
+          "url": "https://redacted.invalid/176",
+          "name": "redacted-132"
+        },
+        {
+          "url": "https://redacted.invalid/177",
+          "name": "redacted-178"
+        },
+        {
+          "url": "https://redacted.invalid/179",
+          "name": "redacted-180"
+        },
+        {
+          "url": "http://redacted.invalid/181",
+          "name": "redacted-182"
+        },
+        {
+          "url": "https://redacted.invalid/183",
+          "name": "redacted-184"
+        },
+        {
+          "url": "https://redacted.invalid/185",
+          "name": "redacted-186"
+        },
+        {
+          "url": "https://redacted.invalid/187",
+          "name": "redacted-188"
+        },
+        {
+          "url": "https://redacted.invalid/189",
+          "name": "redacted-190"
+        },
+        {
+          "url": "https://redacted.invalid/191",
+          "name": "redacted-190"
+        },
+        {
+          "url": "https://redacted.invalid/192.jpg",
+          "name": "redacted-193"
+        },
+        {
+          "url": "https://redacted.invalid/194",
+          "name": "redacted-195"
+        },
+        {
+          "url": "https://redacted.invalid/194",
+          "name": "redacted-195"
+        }
+      ],
+      "nextAlbum": null,
+      "lastAlbum": null,
+      "images": [],
+      "path": "/redacted/196",
+      "qualityProfileId": 1,
+      "metadataProfileId": 1,
+      "monitored": false,
+      "monitorNewItems": "new",
+      "genres": [
+        "redacted-114",
+        "redacted-116",
+        "redacted-115",
+        "redacted-197",
+        "redacted-198"
+      ],
+      "cleanName": "redacted-124",
+      "sortName": "redacted-124",
+      "tags": [],
+      "added": "2026-12-07T16:54:06Z",
+      "ratings": {
+        "votes": 22,
+        "value": 9.1
+      },
+      "id": 1
+    },
+    "images": [
+      {
+        "coverType": "cover",
+        "url": "/MediaCover/Albums/24/cover.jpg?lastWrite=639322592835405847",
+        "remoteUrl": "https://redacted.invalid/236.jpg",
+        "extension": "redacted-200"
+      }
+    ],
+    "links": [],
+    "statistics": {
+      "trackFileCount": 0,
+      "trackCount": 13,
+      "totalTrackCount": 13,
+      "sizeOnDisk": 0,
+      "percentOfTracks": 0
+    },
+    "id": 24
+  }
+]

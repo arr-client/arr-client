@@ -315,5 +315,137 @@
   "listSeparator": ", ",
   "@listSeparator": {
     "description": "Between the items of a list on one line."
+  },
+  "artistTypeFact": "Type",
+  "@artistTypeFact": {
+    "description": "Name of the fact that says whether an artist is a group, a person or another kind."
+  },
+  "artistStatusFact": "Status",
+  "@artistStatusFact": {
+    "description": "Name of the fact that says whether an artist is still active."
+  },
+  "artistStatusContinuing": "Continuing",
+  "@artistStatusContinuing": {
+    "description": "The artist is still active."
+  },
+  "artistStatusEnded": "Ended",
+  "@artistStatusEnded": {
+    "description": "The artist has ended."
+  },
+  "genresFact": "Genres",
+  "@genresFact": {
+    "description": "Name of the fact that lists the genres of an artist."
+  },
+  "ratingFact": "Rating",
+  "@ratingFact": {
+    "description": "Name of the fact that gives the rating of an artist out of ten."
+  },
+  "ratingValue": "{value} out of 10, {votes, plural, one{1 vote} other{{votes} votes}}",
+  "@ratingValue": {
+    "description": "The rating of an artist and how many votes it has.",
+    "placeholders": {
+      "value": {"type": "String"},
+      "votes": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "ratingValueOnly": "{value} out of 10",
+  "@ratingValueOnly": {
+    "description": "The rating of an artist when the server sends no number of votes.",
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  },
+  "nextAlbumFact": "Next album",
+  "@nextAlbumFact": {
+    "description": "Name of the fact that gives the next album of an artist."
+  },
+  "lastAlbumFact": "Last album",
+  "@lastAlbumFact": {
+    "description": "Name of the fact that gives the latest released album of an artist."
+  },
+  "albumWithDate": "{title}, {date}",
+  "@albumWithDate": {
+    "description": "An album and the day it is or was released.",
+    "placeholders": {
+      "title": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  },
+  "linksTitle": "Links",
+  "@linksTitle": {
+    "description": "Heading of the links of an artist to other sites."
+  },
+  "linkOpen": "Open {name} in the browser",
+  "@linkOpen": {
+    "description": "Spoken label of a link of an artist to another site.",
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "linkFailed": "The page {url} could not be opened",
+  "@linkFailed": {
+    "description": "Shown when a link of an artist could not be opened.",
+    "placeholders": {
+      "url": {"type": "String"}
+    }
+  },
+  "albumTracksOf": "{tracks, plural, one{{files} of 1 track} other{{files} of {tracks} tracks}}",
+  "@albumTracksOf": {
+    "description": "On an album row: the tracks that have a file of the tracks wanted.",
+    "placeholders": {
+      "files": {"type": "int", "format": "decimalPattern"},
+      "tracks": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "albumTracksUnwanted": "{count, plural, one{1 track, none wanted} other{{count} tracks, none wanted}}",
+  "@albumTracksUnwanted": {
+    "description": "On an album row that is not monitored: how many tracks the album has.",
+    "placeholders": {
+      "count": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "albumReleaseDate": "Released {date}",
+  "@albumReleaseDate": {
+    "description": "On an album row: the day it is or was released.",
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "albumMonitorSwitch": "Monitor {album}",
+  "@albumMonitorSwitch": {
+    "description": "Spoken label of the switch that monitors one album in the list of albums.",
+    "placeholders": {
+      "album": {"type": "String"}
+    }
+  },
+  "albumSearchTooltip": "Search for {album}",
+  "@albumSearchTooltip": {
+    "description": "Label of the button that searches for one album in the list of albums.",
+    "placeholders": {
+      "album": {"type": "String"}
+    }
+  },
+  "searchAlbumTitle": "Search for {album}?",
+  "@searchAlbumTitle": {
+    "description": "Title of the question before the server searches for one album.",
+    "placeholders": {
+      "album": {"type": "String"}
+    }
+  },
+  "searchAlbumTarget": "{artist}, {album}",
+  "@searchAlbumTarget": {
+    "description": "Names the artist and the album in the question before a search.",
+    "placeholders": {
+      "artist": {"type": "String"},
+      "album": {"type": "String"}
+    }
+  },
+  "searchAlbumConsequence": "The server searches its indexers for this album and may grab a release.",
+  "@searchAlbumConsequence": {
+    "description": "Says what the search of one album does."
+  },
+  "searchAlbumConfirm": "Search",
+  "@searchAlbumConfirm": {
+    "description": "Button that starts the search of one album."
   }
 }
