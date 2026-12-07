@@ -21,9 +21,12 @@ Readarr and Bookshelf have not been tried against a real server. Lidarr is not p
   tags (an empty value last), has quick filters for Monitored, Missing, Continuing and Ended, and
   filters by artist type, genre, metadata profile, quality profile and tag.
 - **An artist** shows its header, the monitored switch, **Search automatically** and **Interactive
-  search**, the overview, the quality profile, metadata profile, tags and path, the discography grouped
-  into albums, EPs, singles, broadcasts and other releases (newest first, each with its state), and the
-  history of the artist. The **More** menu has **Edit artist**, **Refresh metadata**, **Rescan files**
+  search**, the overview, its type, status, genres, rating, next and last album (what the server does not
+  send is left out), the quality profile, metadata profile, tags and path, a button for each link to
+  another site, the discography grouped into albums, EPs, singles, broadcasts and other releases (newest
+  first), and the history of the artist. Each album in the discography shows its secondary types (Live,
+  Compilation and so on), its release date, the tracks you have of the tracks wanted, and its state; its
+  own switch monitors that album, and its search button asks first and then searches for that album. The **More** menu has **Edit artist**, **Refresh metadata**, **Rescan files**
   and **Delete artist**.
 - **An album** shows its artist, the monitored switch, the same two searches, its tracks by disc with
   number, length and state, and its history. **Delete file** on a track asks first and deletes that file on

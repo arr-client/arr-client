@@ -28,6 +28,10 @@ final class Artist extends LibraryItem {
     this.totalTrackCount = 0,
     this.nextAlbum,
     this.lastAlbum,
+    this.nextAlbumTitle,
+    this.lastAlbumTitle,
+    this.links = const [],
+    this.ratings = const [],
   });
 
   final int? metadataProfileId;
@@ -51,4 +55,12 @@ final class Artist extends LibraryItem {
   final DateTime? nextAlbum;
 
   final DateTime? lastAlbum;
+
+  final String? nextAlbumTitle;
+
+  final String? lastAlbumTitle;
+
+  final List<ArtistLink> links;
+
+  final List<Rating> ratings;
 }
