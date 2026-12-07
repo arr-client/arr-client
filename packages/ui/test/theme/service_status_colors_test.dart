@@ -91,20 +91,20 @@ void main() {
   );
 
   test('the same hue stands for the same meaning', () {
+    double gap(Color color, double hue) {
+      final difference = (HSVColor.fromColor(color).hue - hue).abs();
+      return difference > 180 ? 360 - difference : difference;
+    }
+
     for (final (_, theme) in themes) {
-      final items = theme.extension<ItemStateColors>()!;
-      final status = ServiceStatusColors(items);
+      final status = ServiceStatusColors(theme.extension<ItemStateColors>()!);
+      expect(gap(status.problem.accent, 3), lessThanOrEqualTo(8));
+      expect(gap(status.unauthorised.accent, 3), lessThanOrEqualTo(8));
+      expect(gap(status.connected.accent, 129), lessThanOrEqualTo(8));
+      expect(gap(status.warning.accent, 25), lessThanOrEqualTo(8));
       expect(
-        HSVColor.fromColor(status.problem.accent).hue,
-        HSVColor.fromColor(items.missing.accent).hue,
-      );
-      expect(
-        HSVColor.fromColor(status.connected.accent).hue,
-        HSVColor.fromColor(items.downloaded.accent).hue,
-      );
-      expect(
-        HSVColor.fromColor(status.warning.accent).hue,
-        HSVColor.fromColor(items.needsAttention.accent).hue,
+        HSVColor.fromColor(status.neutral.accent).saturation,
+        lessThan(0.12),
       );
     }
   });

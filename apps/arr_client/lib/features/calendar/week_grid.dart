@@ -443,7 +443,7 @@ class GuideCell extends ConsumerWidget {
         ? counts.keys.first
         : event.status(now);
     final MarkerState marker = MarkerState.ofEvent(event, now);
-    final color = status?.tone(context).accent ?? marker.color(theme);
+    final color = status?.tone(context).accent ?? marker.color(context);
     final icon = status?.icon ?? marker.icon;
     final word = collapsed
         ? [

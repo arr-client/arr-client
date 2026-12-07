@@ -58,8 +58,8 @@ enum MarkerState {
     other => strings.calendarStatOther(count),
   };
 
-  Color color(ThemeData theme) {
-    final colors = theme.extension<ItemStateColors>() ?? ItemStateColors.light;
+  Color color(BuildContext context) {
+    final colors = ItemStateColors.ofContext(context);
     return switch (this) {
       missing => colors.missing.accent,
       downloaded => colors.downloaded.accent,
