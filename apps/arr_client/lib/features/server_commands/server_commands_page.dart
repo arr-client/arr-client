@@ -22,6 +22,17 @@ Future<void> openServerCommands(
   ),
 );
 
+List<({String id, String name})>? commandServicesOf(
+  Iterable<ActiveInstance> instances,
+) {
+  final services = [
+    for (final active in instances)
+      if (active.capability(CapabilityKind.command) is LibraryCommands)
+        (id: active.instance.id, name: active.instance.name),
+  ];
+  return services.isEmpty ? null : services;
+}
+
 extension LibraryCommandLook on LibraryCommand {
   String label(AppLocalizations strings) => switch (this) {
     LibraryCommand.refreshAll => strings.serverCommandRefreshAll,

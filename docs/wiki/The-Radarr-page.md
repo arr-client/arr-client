@@ -55,7 +55,7 @@ folder is not drawn: the movie list gives each movie its folder, but the app doe
 
 ## Server commands
 
-The **Server commands** row lists three commands that run on the server, not on the phone, and go on
+The **Server commands** row, the sync button in the movie library toolbar and the sync button of the calendar list three commands that run on the server, not on the phone, and go on
 if you close the screen. Each asks first and says what it costs.
 
 - **Update all** refreshes every movie from its metadata source and scans each movie folder. It can
