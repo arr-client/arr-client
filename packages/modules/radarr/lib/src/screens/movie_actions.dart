@@ -8,8 +8,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../l10n/generated/radarr_localizations.dart';
+import '../models/file_change.dart';
 import 'movie_actions_controller.dart';
 import 'movie_detail_controller.dart';
+import 'movie_file_edit_page.dart';
 import 'rename_page.dart';
 
 class MovieActions extends ConsumerWidget {
@@ -182,6 +184,69 @@ Future<void> deleteMovieFile(
     context,
     action: () => controller.deleteFile(file),
     acceptedMessage: strings.movieFileDeleted,
+    onRefresh: () {},
+    onGone: () {},
+  );
+}
+
+String _changeSummary(RadarrLocalizations strings, FileChange change) => [
+  if (change.quality case final quality?)
+    strings.movieFileQualityTo(quality.quality.name),
+  if (change.languages case final languages?)
+    strings.movieFileLanguagesTo(
+      languages
+          .map((language) => language.name)
+          .join(strings.movieListSeparator),
+    ),
+  if (change.releaseGroup case final group?)
+    strings.movieFileReleaseGroupTo(group),
+].join(strings.movieListSeparator);
+
+Future<void> editMovieFile(
+  BuildContext context,
+  WidgetRef ref,
+  MovieDetailSource source,
+  Movie movie,
+  MediaFile file,
+) async {
+  final strings = RadarrLocalizations.of(context);
+  final change = await Navigator.of(context).push<FileChange>(
+    MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (context) => MovieFileEditPage(source: source),
+    ),
+  );
+  if (change == null || !context.mounted) return;
+  final confirmed = await showConfirmDialog(
+    context,
+    title: strings.movieFileChangeConfirmTitle,
+    target: file.path,
+    consequence: strings.movieFileChangeConsequence(
+      _changeSummary(strings, change),
+      movie.title,
+    ),
+    confirmLabel: strings.movieFileChangeConfirm,
+    destructive: false,
+  );
+  if (!confirmed || !context.mounted) return;
+
+  final detail = ref.read(movieDetailProvider(source));
+  final stillListed = switch ((detail.movie, detail.files)) {
+    (ViewData(staleness: null), ViewData(:final value, staleness: null)) =>
+      value.any((now) => now.id == file.id && now.path == file.path),
+    _ => false,
+  };
+  if (!stillListed) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(strings.movieFileEditOutOfDate)));
+    return;
+  }
+  final controller = ref.read(movieActionsProvider(source).notifier);
+  if (ref.read(movieActionsProvider(source)).fileBusy) return;
+  await runAction<void>(
+    context,
+    action: () => controller.editFile(file, change),
+    acceptedMessage: strings.movieFileChangedDone,
     onRefresh: () {},
     onGone: () {},
   );

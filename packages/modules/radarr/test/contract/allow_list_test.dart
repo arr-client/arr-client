@@ -581,6 +581,94 @@ void main() {
     }
   });
 
+  test('permits changing a movie file by its id with quality, languages and '
+      'release group only, never a path', () {
+    final quality = {
+      'quality': {'id': 19, 'name': 'Bluray-2160p'},
+    };
+    final listed = [
+      for (final body in <Map<String, Object?>>[
+        {
+          'movieFileIds': [1],
+        },
+        {
+          'movieFileIds': [1],
+          'quality': quality,
+          'languages': [
+            {'id': 4, 'name': 'German'},
+          ],
+          'releaseGroup': 'GRP',
+        },
+        {
+          'movieFileIds': [1],
+          'releaseGroup': 'GRP',
+        },
+      ])
+        _send(HttpMethod.put, 'moviefile/editor', body: body),
+    ];
+    for (final request in listed) {
+      expect(allowList.permits(request), isTrue, reason: '${request.body}');
+    }
+    final unlisted = [
+      _send(HttpMethod.put, 'moviefile/editor', body: <String, Object?>{}),
+      _send(HttpMethod.put, 'moviefile/editor'),
+      _send(
+        HttpMethod.post,
+        'moviefile/editor',
+        body: {
+          'movieFileIds': [1],
+        },
+      ),
+      _send(
+        HttpMethod.put,
+        'moviefile/bulk',
+        body: {
+          'movieFileIds': [1],
+        },
+      ),
+      _send(
+        HttpMethod.put,
+        'moviefile/1',
+        body: {
+          'movieFileIds': [1],
+        },
+      ),
+      _send(
+        HttpMethod.put,
+        'moviefile/editor',
+        query: {
+          'path': ['/x'],
+        },
+        body: {
+          'movieFileIds': [1],
+        },
+      ),
+      for (final field in [
+        'path',
+        'relativePath',
+        'sceneName',
+        'edition',
+        'indexerFlags',
+        'movieId',
+      ])
+        _send(
+          HttpMethod.put,
+          'moviefile/editor',
+          body: {
+            'movieFileIds': [1],
+            field: 'x',
+          },
+        ),
+    ];
+    for (final request in unlisted) {
+      expect(
+        allowList.permits(request),
+        isFalse,
+        reason: '${request.method.name} ${request.path} ${request.body}',
+      );
+    }
+  });
+
   test('lists no write outside the library and its activity', () {
     for (final entry in allowList.entries) {
       if (entry.method == HttpMethod.get) continue;

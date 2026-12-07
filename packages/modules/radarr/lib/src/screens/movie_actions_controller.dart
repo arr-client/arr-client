@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
 
+import '../models/file_change.dart';
 import 'movie_detail_controller.dart';
 
 final class MovieActionsState {
@@ -12,6 +13,7 @@ final class MovieActionsState {
     this.savingMonitored = false,
     this.commands = const {},
     this.deletingFile = false,
+    this.editingFile = false,
   });
 
   final bool? monitored;
@@ -22,29 +24,40 @@ final class MovieActionsState {
 
   final bool deletingFile;
 
+  final bool editingFile;
+
+  bool get fileBusy => deletingFile || editingFile;
+
+  MovieActionsState _copy({
+    Object? monitored = _same,
+    bool? savingMonitored,
+    Map<CommandAction, CommandProgress>? commands,
+    bool? deletingFile,
+    bool? editingFile,
+  }) => MovieActionsState(
+    monitored: identical(monitored, _same)
+        ? this.monitored
+        : monitored as bool?,
+    savingMonitored: savingMonitored ?? this.savingMonitored,
+    commands: commands ?? this.commands,
+    deletingFile: deletingFile ?? this.deletingFile,
+    editingFile: editingFile ?? this.editingFile,
+  );
+
   MovieActionsState _monitoring(bool? monitored, {bool saving = false}) =>
-      MovieActionsState(
-        monitored: monitored,
-        savingMonitored: saving,
-        commands: commands,
-        deletingFile: deletingFile,
-      );
+      _copy(monitored: monitored, savingMonitored: saving);
 
   MovieActionsState _following(Map<CommandAction, CommandProgress> commands) =>
-      MovieActionsState(
-        monitored: monitored,
-        savingMonitored: savingMonitored,
-        commands: commands,
-        deletingFile: deletingFile,
-      );
+      _copy(commands: commands);
 
-  MovieActionsState _deleting(bool deletingFile) => MovieActionsState(
-    monitored: monitored,
-    savingMonitored: savingMonitored,
-    commands: commands,
-    deletingFile: deletingFile,
-  );
+  MovieActionsState _deleting(bool deletingFile) =>
+      _copy(deletingFile: deletingFile);
+
+  MovieActionsState _editing(bool editingFile) =>
+      _copy(editingFile: editingFile);
 }
+
+const Object _same = Object();
 
 final movieActionsProvider = NotifierProvider.autoDispose
     .family<MovieActionsController, MovieActionsState, MovieDetailSource>(
@@ -107,6 +120,22 @@ class MovieActionsController extends Notifier<MovieActionsState> {
         CommandAction.rescan => source.commands.rescan(target),
       },
     );
+  }
+
+  ServiceResult<void> editFile(MediaFile file, FileChange change) async {
+    state = state._editing(true);
+    final result = await source.files.edit(file, change);
+    if (!ref.mounted) return result;
+    if (result case Ok() || Err(error: NotFound() || OutcomeUnknown())) {
+      unawaited(
+        reload().whenComplete(() {
+          if (ref.mounted) state = state._editing(false);
+        }),
+      );
+    } else {
+      state = state._editing(false);
+    }
+    return result;
   }
 
   ServiceResult<void> deleteFile(MediaFile file) async {

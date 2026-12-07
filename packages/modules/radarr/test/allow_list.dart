@@ -246,4 +246,14 @@ final allowList = AllowList([
     }, closed: true),
   ),
   AllowedRequest.write(HttpMethod.delete, 'api/v3/moviefile/{id}'),
+  AllowedRequest.write(
+    HttpMethod.put,
+    'api/v3/moviefile/editor',
+    body: const BodyRule.jsonObject({
+      'movieFileIds': _nonEmpty,
+      'quality': _any,
+      'languages': _any,
+      'releaseGroup': _any,
+    }, closed: true),
+  ),
 ]);
