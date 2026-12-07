@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
+import 'package:ui/ui.dart';
 
 import '../../app/navigation_test.dart' show usePhone;
 import '../../app/support.dart';
@@ -164,10 +165,12 @@ class Search {
     int tmdb, {
     bool inLibrary = false,
     List<MediaImage> images = const [],
+    CandidateFacts facts = const CandidateFacts(),
   }) => AddCandidate(
     kind: MediaKind.movie,
     title: title,
     year: 1979,
+    facts: facts,
     overview: 'The crew of a ship answers a signal.',
     externalIds: ExternalIds(tmdbId: tmdb),
     images: images,
@@ -509,6 +512,151 @@ void main() {
       ),
       findsOneWidget,
     );
+    semantics.dispose();
+    await search.stop(tester);
+  });
+
+  testWidgets('a movie says its runtime, studio, certification, genres, '
+      'status and rating', (tester) async {
+    final search = await Search.start(tester, instances: {'Films': 'movies'});
+    await typeAndWait(tester, 'alien');
+    search['Films'].answer([
+      search.movie(
+        'Films',
+        'Alien',
+        1,
+        inLibrary: true,
+        facts: const CandidateFacts(
+          runtimeMinutes: 117,
+          studio: 'Brandywine',
+          certification: 'R',
+          genres: ['Horror', 'Science Fiction'],
+          movieStatus: MovieStatus.released,
+          rating: 8.1,
+          ratingSource: 'IMDb',
+        ),
+      ),
+      search.movie(
+        'Films',
+        'Alien Next',
+        2,
+        facts: const CandidateFacts(
+          runtimeMinutes: 61,
+          movieStatus: MovieStatus.inCinemas,
+        ),
+      ),
+      search.movie(
+        'Films',
+        'Alien Later',
+        3,
+        facts: const CandidateFacts(movieStatus: MovieStatus.announced),
+      ),
+      search.movie(
+        'Films',
+        'Alien Maybe',
+        4,
+        facts: const CandidateFacts(movieStatus: MovieStatus.tba),
+      ),
+      search.movie(
+        'Films',
+        'Alien Gone',
+        5,
+        facts: const CandidateFacts(
+          movieStatus: MovieStatus.deleted,
+          runtimeMinutes: 90,
+        ),
+      ),
+    ]);
+    await tester.pumpAndSettle();
+
+    expect(find.text('1979, Brandywine'), findsOneWidget);
+    expect(find.text('1 h 57 min, R, Horror, Science Fiction'), findsOneWidget);
+    expect(find.text('Released'), findsOneWidget);
+    expect(find.text('IMDb 8.1'), findsOneWidget);
+    expect(find.text('In Films'), findsOneWidget);
+    expect(find.text('1 h 1 min'), findsOneWidget);
+    expect(find.text('In cinemas'), findsOneWidget);
+    expect(find.text('Announced'), findsOneWidget);
+    final colors = ItemStateColors.ofContext(
+      tester.element(find.text('Alien Next')),
+    );
+    Color? chipColor(String word) => tester
+        .widgetList<DecoratedBox>(
+          find.ancestor(
+            of: find.text(word),
+            matching: find.byType(DecoratedBox),
+          ),
+        )
+        .map((box) => (box.decoration as BoxDecoration).color)
+        .firstWhere((color) => color != null, orElse: () => null);
+    expect(chipColor('In cinemas'), colors.onAir.container);
+    expect(chipColor('Announced'), colors.unreleased.container);
+    expect(chipColor('Released'), colors.unmonitored.container);
+    expect(chipColor('To be announced'), colors.unreleased.container);
+    final tba = find.ancestor(
+      of: find.text('To be announced'),
+      matching: find.byType(StateChip),
+    );
+    expect(
+      find.descendant(of: tba, matching: find.byIcon(Icons.hourglass_empty)),
+      findsOneWidget,
+    );
+    expect(find.text('Deleted'), findsNothing);
+    final gone = find.ancestor(
+      of: find.text('1 h 30 min'),
+      matching: find.byType(Column),
+    );
+    expect(
+      find.descendant(of: gone.first, matching: find.byType(StateChip)),
+      findsNothing,
+    );
+    final semantics = tester.ensureSemantics();
+    expect(
+      find.bySemanticsLabel(
+        RegExp(
+          'Alien.*Brandywine.*1 h 57 min.*Released.*IMDb 8.1.*In Films',
+          dotAll: true,
+        ),
+      ),
+      findsOneWidget,
+    );
+    semantics.dispose();
+    await search.stop(tester);
+  });
+
+  testWidgets('a movie with the facts fits a small phone at large text', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final semantics = tester.ensureSemantics();
+    final search = await Search.start(
+      tester,
+      instances: {'Films': 'movies'},
+      size: const Size(320, 640),
+    );
+    await typeAndWait(tester, 'alien');
+    search['Films'].answer([
+      search.movie(
+        'Films',
+        'A title long enough to need more than one line of a small phone',
+        1,
+        inLibrary: true,
+        facts: const CandidateFacts(
+          runtimeMinutes: 117,
+          studio: 'A studio with a long name',
+          certification: 'NC-17',
+          genres: ['Horror', 'Science Fiction', 'Thriller'],
+          movieStatus: MovieStatus.inCinemas,
+          rating: 8.1,
+          ratingSource: 'Metacritic',
+        ),
+      ),
+    ]);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    await expectAccessibleThroughout(tester);
     semantics.dispose();
     await search.stop(tester);
   });

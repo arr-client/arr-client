@@ -1364,6 +1364,92 @@ What only a person or a device can check (a physical phone, TalkBack, real index
 the release-key update path) is, as for Sonarr, not claimed by anything in this section
 ([the list](#sonarr-what-is-left-for-the-owner)).
 
+### Round 2: the adapters of the new Radarr work against real servers
+
+Verdict of round 2: **no defect found, no issue opened**. The work merged since round 1 that this round
+could reach without a device (the movie file card #394, the movie bulk actions #395, the queue state
+rule and Wanted of #400, the library filters of #390) read and wrote as designed on Radarr 5.6.0.8846
+and 7.0.3.10918, and the lookup facts of the queued #401 mirrored the server's records on both. Round
+1's [#235](https://github.com/arr-client/arr-client/issues/235) (a finished download Radarr will not
+import read "Downloading") is gone on both versions. Radarr stays **partly verified**: this round ran
+no release build, no screen and no device.
+
+Date: 2026-12-07, from about 10:40 UTC (the container clock). **How it differs from round 1**: no
+emulator and no APK. The app's own code ran in a throwaway Dart test (not committed) against live
+containers: the app's real HTTP client (`InstanceHttpClient`, the `X-Api-Key` header) behind the
+module's allow-list client, into the real `RadarrLibraryAdapter` (reads, `LibraryBulk`),
+`RadarrFiles`, `RadarrWantedAdapter`, `RadarrQueueAdapter`, `RadarrLookupAdapter` and the module's
+`probe`. Every result below was read back from the server by a separate plain request, not from the
+adapter's own answer, unless it says otherwise. Code under test: main at **a7332ae1** (it holds #394,
+#395, #400 and #390), plus, for the lookup rows only, the two library files of #401 at its head
+**b4b8b08e** laid over it for the run and removed again (#401 was not merged). #402 (Seerr's discover
+chips, merged while this round ran) is not Radarr and was not exercised.
+
+Servers, all throwaway: Radarr **5.6.0.8846** (`lscr.io/linuxserver/radarr:5.6.0.8846-ls224`) and
+**7.0.3.10918** (`7.0.3.10918-ls329`), one qBittorrent 4.4.5 (`4.4.5-r3-ls230`) for both (each Radarr
+with its own category and its own torrents), and nginx 1.31.10 serving made-up `.torrent` files.
+Containers, volumes, the network and the qBittorrent image were removed afterwards. The movies were the
+real public ones of round 1 (Nosferatu, Metropolis, Big Buck Bunny, Charade, Night of the Living Dead,
+Avengers: Doomsday as "Unreleased") with metadata from Radarr's own source; their files were 2-byte
+stand-ins named like releases, so there is no media info on any file. Releases were made with
+`release/push` (made-up torrents that nobody seeds, and one with payload already in the downloads
+folder). Radarr's quality profile "HD-1080p" was given upgrades and "Any" language for the grab of an
+upgrade.
+
+| Item | Check | Versions | Result |
+|---|---|---|---|
+| #394 File card | The card's reads of `GET moviefile` for a file: quality and its revision, size, languages, release group, cutoff flag, path, relative path, date added, score | 5.6, 7.0 | Pass: quality, path, relative path, size and the cutoff flag equal the server's record (a 720p file under a 1080p profile reads Below cutoff) |
+| #394 | The qualities and languages offered: 30 qualities on both, 46 languages on 5.6 and 59 on 7.0, none below id 0 | 5.6, 7.0 | Pass |
+| #394 | One change of quality (Bluray-1080p), language (German) and release group: `PUT moviefile/editor` with `movieFileIds` and exactly those three fields | 5.6 (202), 7.0 (200) | Pass: all three read back; path, relative path, scene name and size unchanged |
+| #394 | A change of the release group alone: only `movieFileIds` and `releaseGroup` were sent | 5.6 (202), 7.0 (200) | Pass: quality and languages unchanged |
+| #394 | `PUT moviefile/bulk` (a probe with an empty list, never sent by the app) | 5.6, 7.0 | 5.6: 404, the route is absent. 7.0: 500 "Sequence contains no elements", so the route exists. The app does not use it |
+| #394 | `PUT moviefile/editor` with no ids, and with an id that no file has: 500 on both versions; `DELETE moviefile/99999`: 404 on both | 5.6, 7.0 | Seen. The app shows the 500 as a server error and re-reads the file before every write, so the stale case does not arise from the card |
+| #395 Bulk | Monitoring off and on for two movies: `PUT movie/editor` with `movieIds` and `monitored` | 5.6 (202), 7.0 (200) | Pass: both movies changed and changed back; two other movies, the quality profile, tags and path of the changed ones untouched |
+| #395 | Rename files for two movies (Radarr's "rename movies" setting turned on first): `POST command` `RenameMovie` with `movieIds` | 5.6 (201), 7.0 (201) | Pass: the command completed ("All movie files renamed for Charade" on 5.6, "1 movie files renamed for Charade" on 7.0), the file names changed on the server and on disk |
+| #395 | Delete one movie with the import exclusion and no files: `DELETE movie/editor` with `movieIds`, `deleteFiles`, `addImportExclusion` | 5.6, 7.0 (200 on both) | Pass: the movie is gone, the app dropped only that movie from its saved list, the exclusion exists. **Seen**: on 5.6 the exclusion shows about one second after the 200 (a read at once found none; a second experiment on a fresh movie showed it after 1 s), on 7.0 at once. Not an app defect: the app does not read exclusions after a delete |
+| #395 | Delete three movies with `deleteFiles` true and no exclusion, one of them with a file | 5.6, 7.0 (200 on both) | Pass: all three gone, the other two movies kept, the file and its folder gone from disk, no exclusion added for them (5.6's list also held one exclusion from a separate experiment, noted above) |
+| #395 | Delete of an id the server does not know: `DELETE movie/editor` | 5.6, 7.0 | 500 on both; the app returns a server error (it does not take the 404 of a single delete for "gone") |
+| #400 Queue/state | A download stalled with no connections (status `warning`, tracked `downloading`, `errorMessage` "The download is stalled with no connections", no `statusMessages`) of a movie with no file | 5.6, 7.0 | Pass: the movie reads Needs attention in the library, on its own read, and in Wanted. This is the case of round 1's #235 turned the right way round |
+| #400 | A finished download Radarr will not import (status `completed`, tracked `importPending` with `trackedDownloadStatus` `warning`, reason "Unable to determine if file is a sample"; 5.6 adds "One or more movies expected in this release were not imported or missing") | 5.6, 7.0 | Pass: Needs attention; the list state equals the single-movie state |
+| #400 | A paused download (status `paused`, tracked `downloading`, no message) of a movie that has a file (an upgrade), which is also in Cutoff unmet | 5.6, 7.0 | Pass: Downloading in the library and in Wanted's Cutoff unmet; the unmonitored and unreleased states of the other movies unchanged |
+| #400 | The queue entry of a deleted movie: it stays in Radarr with no movie id (5.6: `importPending`, 7.0: `importBlocked`), and is not shown against any other movie | 5.6, 7.0 | Seen, as in round 1 |
+| #400 Wanted | Missing and Cutoff unmet: every order the app offers on that version (title, in cinemas, digital release, physical release, and "date added" on 5.6 or "last search" on 7.0), each ascending and descending, against the server's own answer for the same query | 5.6 (5 orders), 7.0 (5 orders) | Pass: the same movies in the same order in all 40 lists. The lists were short (three missing, two under the cutoff), so a tie could hide a wrong order |
+| #400 | Wanted with unmonitored movies included, and the missing count | 5.6, 7.0 | Pass: empty list as on the server (every movie was monitored); the count was 3 and the server's |
+| #390 Filters | For each of six movies: year, root folder, added bucket, genres, studio, certification, original language and release status as facets; the four quick filters (Missing, Downloaded, Released, Wanted) against the server's flags; the words searched (title, 3 to 34 alternate titles) and ids (TMDb and IMDb) | 5.6, 7.0 | Pass: every facet equals the record (the root folder is the folder the path starts with), the quick filters agree on all six movies on both versions, an alternate title of Nosferatu is among the searchable words |
+| #401 Lookup facts (head b4b8b08e, not merged) | Eight searches by title, `tmdb:` and `imdb:` (24 results, the first three of each read, 13 in all): runtime, studio, certification, genres, release status, rating with its source, info link; "Already added" with its ref kept after `find` | 5.6, 7.0 | Pass: all facts equal the server's record. An empty studio or a zero runtime reads as not given; IMDb preferred, TMDb when it is the only one (10.0 for an announced entry), none when the only rating is 0; Trakt, which 7.0 adds, is not chosen; a movie announced but not released reads Announced. Without #401 (main) a candidate has none of these facts |
+
+Not a finding, but seen: the paused torrent kept the stalled message in Radarr's queue for about a
+minute after qBittorrent paused it, until the monitored downloads were refreshed; the app shows what the
+server's queue says. A Wanted page carries no total (the app does not keep `totalRecords`); nothing in
+the lists above needed it.
+
+Defects of this round: none. The other defects of round 1 ([#236](https://github.com/arr-client/arr-client/issues/236),
+[#237](https://github.com/arr-client/arr-client/issues/237), [#242](https://github.com/arr-client/arr-client/issues/242))
+were fixed and closed after round 1 and were not re-checked in round 2 (the 7.0.3 health text of #242 was not run).
+
+#### Not run in round 2
+
+- **Every screen, the release build and any device**: this round ran adapters, not widgets. The file
+  card, the bulk dialogs, the tile states and the lookup tile lines were not looked at, and neither was
+  anything at 200% text, in the dark theme or with TalkBack.
+- **#394**: the file card's media details (video, audio, bit depth, dynamic range, subtitles, run time,
+  custom format names), because the files were stand-ins with no media info; a Proper or Repack revision
+  kept by an edit (the files were revision 1, so "kept" was only seen for revision 1); the delete of a
+  file from the card; a lost answer (`OutcomeUnknown`); the file history button.
+- **#395**: a delete with the files kept for a movie that has a file; a selection that mixes services or
+  kinds; the busy and refusal paths of the dialogs; the monitoring dialog's wording.
+- **#400**: a queue entry Radarr marks `importBlocked` or `failed` for a movie that still exists (the
+  only `importBlocked` seen belonged to a deleted movie), `failedPending`, an `importPending` entry with
+  no warning, and a movie with two entries at once (a transfer beside a blocked entry: the ranking is
+  covered by unit tests only); the percentage and the Search button of a tile; the header; a download
+  that actually transfers (the torrents had no source).
+- **#390**: saved filters (local only), the Filters sheet, search in the app's box, the added buckets
+  other than "last 7 days", the rating and runtime sorts, a library of any size.
+- **#401**: the lookup tile in the search screen; a Radarr search result for a movie that Radarr 5.6 or
+  7.0 gives no studio, runtime or rating and no other source than TMDb beyond the ones seen.
+- **#402**: Seerr's discover chips (not Radarr; no Seerr was started).
+- Everything in "Not run in round 1" that this list does not name, including Radarr 7.1 and develop.
+
 ## Radarr screens built since round 1: device checklist
 
 **Nobody has run this list.** Every box is unchecked and no result is recorded. The screens below were
@@ -1489,9 +1575,18 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
   already in the library marked as such. A profile without a Seerr offers no Discover. Themes: [ ], [ ],
   [ ]. TalkBack: [ ]. 200%: [ ].
 
+### Search and add
+
+- [ ] **Facts on a movie result.** Search for a movie by name. Each result shows its year and studio, its
+  runtime, certification and genres, a release status chip (To be announced, Announced, In cinemas or
+  Released: icon, word and colour) and one rating with the site that gave it (IMDb, else TMDb, else the
+  first the server sent); a result already in the library says where. A field the server did not send
+  is left out, not shown as zero. Themes: [ ], [ ], [ ]. TalkBack reads the title, then the facts, then
+  the library: [ ]. 200%: [ ].
+
 ### Not offered yet
 
-Collections and extras and richer lookup tile facts have no check here because the app does not
+Collections and extras have no check here because the app does not
 have them on `main`. A check is added with each. Server commands from the library toolbar and the
 calendar (#386) are not on `main` yet either.
 
