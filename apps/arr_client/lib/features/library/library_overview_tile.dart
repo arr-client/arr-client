@@ -75,11 +75,11 @@ class LibraryOverviewTile extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           child: TileFrame(
-            state: item.state,
+            state: tileState(item, downloadPercent),
             label: [
               item.title,
               if (item.year case final year?) tileYear(context, year),
-              tileStateWord(context, item.state, news),
+              tileStateWord(context, tileState(item, downloadPercent), news),
               tileStatusSpoken(context, item),
               if (news case SeriesNews(hasNew: true, :final newCount))
                 NewMarker.spoken(UiLocalizations.of(context), newCount),
@@ -132,7 +132,7 @@ class LibraryOverviewTile extends StatelessWidget {
                             ),
                           const SizedBox(height: 2),
                           TileStateLine(
-                            item.state,
+                            tileState(item, downloadPercent),
                             lines: lineCount,
                             caughtUp: news?.caughtUp ?? false,
                           ),

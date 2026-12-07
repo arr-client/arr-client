@@ -382,11 +382,11 @@ class LibraryGridTile extends StatelessWidget {
     final progress = tileProgress(item, display, downloading, downloadPercent);
     final searching = onSearch != null && selected == null;
     final tile = TileFrame(
-      state: item.state,
+      state: tileState(item, downloadPercent),
       label: [
         item.title,
         if (item.year case final year?) tileYear(context, year),
-        tileStateWord(context, item.state, news),
+        tileStateWord(context, tileState(item, downloadPercent), news),
         if (showsStatus) tileStatusSpoken(context, item),
         if (news case SeriesNews(hasNew: true, :final newCount))
           NewMarker.spoken(UiLocalizations.of(context), newCount),
@@ -440,7 +440,7 @@ class LibraryGridTile extends StatelessWidget {
                     style: theme.textTheme.bodyMedium,
                   ),
                 TileStateLine(
-                  item.state,
+                  tileState(item, downloadPercent),
                   lines: tileStateLines(context),
                   caughtUp: news?.caughtUp ?? false,
                 ),
@@ -610,14 +610,14 @@ class LibraryListTile extends StatelessWidget {
     ];
     final spokenDetails = [for (final line in lines) line.spoken];
     final tile = TileFrame(
-      state: item.state,
+      state: tileState(item, downloadPercent),
       label: [
         item.title,
         if (item.year case final year?) tileYear(context, year),
         ?factLabel ?? fact,
         ...spokenDetails,
         ?instanceName,
-        tileStateWord(context, item.state, news),
+        tileStateWord(context, tileState(item, downloadPercent), news),
         if (showsStatus) tileStatusSpoken(context, item),
         if (news case SeriesNews(hasNew: true, :final newCount))
           NewMarker.spoken(UiLocalizations.of(context), newCount),
@@ -678,7 +678,7 @@ class LibraryListTile extends StatelessWidget {
                         ),
                       ),
                     TileStateLine(
-                      item.state,
+                      tileState(item, downloadPercent),
                       caughtUp: news?.caughtUp ?? false,
                     ),
                     if (showsStatus)

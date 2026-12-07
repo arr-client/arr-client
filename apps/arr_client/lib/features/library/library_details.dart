@@ -286,6 +286,11 @@ TileProgress? progressOf(
   _ => null,
 };
 
+ItemState tileState(LibraryItem item, int? downloadPercent) =>
+    item is Movie && downloadPercent != null
+    ? ItemState.downloading
+    : item.state;
+
 TileProgress? tileProgress(
   LibraryItem item,
   LibraryDisplay display,

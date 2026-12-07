@@ -15,6 +15,7 @@ import '../server_commands/server_commands_page.dart';
 import 'library_active_filters.dart';
 import 'library_controller.dart';
 import 'library_display_data.dart';
+import 'library_details.dart' show tileState;
 import 'library_display_sheet.dart';
 import 'library_downloads.dart';
 import 'library_entry.dart';
@@ -527,7 +528,9 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
         detailNames[entry.instanceId] ?? const LibraryNames();
     VoidCallback? search(LibraryEntry entry) {
       if (!_rich || !display.shows(LibraryDetail.searchAction)) return null;
-      if (entry.item is Movie && entry.item.state != ItemState.missing) {
+      if (entry.item is Movie &&
+          tileState(entry.item, movieDownloads.of(entry.item.ref)) !=
+              ItemState.missing) {
         return null;
       }
       final source = state.source(entry.instanceId);

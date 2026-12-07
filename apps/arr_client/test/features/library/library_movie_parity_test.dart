@@ -712,6 +712,42 @@ void main() {
       });
     }
 
+    for (final layout in LibraryLayout.values) {
+      testWidgets('is replaced by the download of a missing movie that has '
+          'started downloading since the library was read in the '
+          '${layout.name}', (tester) async {
+        final app = await _start(tester);
+        final id = await _add(
+          app,
+          (id) => [
+            _movie('Missing One', instance: id, state: ItemState.missing),
+          ],
+        );
+        _queues['Films'] = FakeQueue()
+          ..items = [_queued(1, _ref(1, instance: id))];
+        await _layout(app, layout);
+        await _show(app, layout, {LibraryDetail.searchAction});
+        final semantics = tester.ensureSemantics();
+        await openLibrary(tester, app);
+        await pumpSome(tester);
+        await tester.pump(const Duration(seconds: 5));
+        await pumpSome(tester);
+
+        expect(find.byTooltip('Search for Missing One'), findsNothing);
+        expect(find.byType(LinearProgressIndicator), findsOneWidget);
+        expect(
+          find.bySemanticsLabel(RegExp(r'Missing One.*Downloading, 60%')),
+          findsOneWidget,
+        );
+        expect(
+          find.bySemanticsLabel(RegExp(r'Missing One.*Missing')),
+          findsNothing,
+        );
+        semantics.dispose();
+        await app.stop(tester);
+      });
+    }
+
     testWidgets('searches after the same confirmation as a search of the '
         'selection', (tester) async {
       final app = await start(tester, LibraryLayout.overview);
