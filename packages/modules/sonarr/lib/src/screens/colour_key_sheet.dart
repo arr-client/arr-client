@@ -26,16 +26,6 @@ const _order = [
   ItemState.unreleased,
 ];
 
-String _hint(SonarrLocalizations strings, ItemState state) => switch (state) {
-  ItemState.missing => strings.colourKeyMissing,
-  ItemState.downloading => strings.colourKeyDownloading,
-  ItemState.downloaded => strings.colourKeyDownloaded,
-  ItemState.partial => strings.colourKeyPartial,
-  ItemState.needsAttention => strings.colourKeyNeedsAttention,
-  ItemState.unmonitored => strings.colourKeyUnmonitored,
-  ItemState.unreleased => strings.colourKeyUnreleased,
-};
-
 class _ColourKeySheet extends StatelessWidget {
   const _ColourKeySheet();
 
@@ -65,7 +55,7 @@ class _ColourKeySheet extends StatelessWidget {
           for (final state in _order)
             Semantics(
               container: true,
-              label: '${state.stateLabel(ui)}. ${_hint(strings, state)}',
+              label: '${state.stateLabel(ui)}. ${state.stateHint(ui)}',
               child: ExcludeSemantics(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: _target),
@@ -82,7 +72,7 @@ class _ColourKeySheet extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.only(top: 2),
                           child: Text(
-                            _hint(strings, state),
+                            state.stateHint(ui),
                             style: theme.textTheme.bodySmall,
                           ),
                         ),

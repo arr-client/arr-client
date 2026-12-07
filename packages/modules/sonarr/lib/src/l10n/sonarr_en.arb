@@ -1564,33 +1564,5 @@
   "colourKey": "Colour key",
   "@colourKey": {
     "description": "Menu entry and heading of the colour key of a series."
-  },
-  "colourKeyMissing": "An episode that has aired and has no file, or a season or series with such episodes. Sonarr can search for it.",
-  "@colourKeyMissing": {
-    "description": "Colour key: what Missing means."
-  },
-  "colourKeyDownloading": "Sonarr has grabbed it and it is on its way, or it is in the queue.",
-  "@colourKeyDownloading": {
-    "description": "Colour key: what Downloading means."
-  },
-  "colourKeyDownloaded": "Every episode that has aired has a file. A complete series is green whether it continues or has ended; the airing status is written as a word.",
-  "@colourKeyDownloaded": {
-    "description": "Colour key: what Downloaded means."
-  },
-  "colourKeyPartial": "Some episodes that have aired have a file and some do not.",
-  "@colourKeyPartial": {
-    "description": "Colour key: what Partly downloaded means."
-  },
-  "colourKeyNeedsAttention": "A download failed or is blocked, or it needs a choice from you.",
-  "@colourKeyNeedsAttention": {
-    "description": "Colour key: what Needs attention means."
-  },
-  "colourKeyUnmonitored": "Sonarr is not looking for it. Files it already has are kept.",
-  "@colourKeyUnmonitored": {
-    "description": "Colour key: what Unmonitored means."
-  },
-  "colourKeyUnreleased": "It has not aired yet.",
-  "@colourKeyUnreleased": {
-    "description": "Colour key: what Unreleased means."
   }
 }

@@ -1,5 +1,6 @@
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
 
@@ -31,20 +32,58 @@ void main() {
     await _open(tester, screens, 1.0);
 
     expect(find.text('Colour key'), findsOneWidget);
-    for (final state in ItemState.values) {
-      final word = switch (state) {
-        ItemState.missing => 'Missing',
-        ItemState.downloading => 'Downloading',
-        ItemState.downloaded => 'Downloaded',
-        ItemState.partial => 'Partly downloaded',
-        ItemState.needsAttention => 'Needs attention',
-        ItemState.unmonitored => 'Unmonitored',
-        ItemState.unreleased => 'Unreleased',
-      };
-      expect(find.text(word), findsWidgets, reason: word);
-      expect(find.byIcon(state.stateIcon), findsWidgets, reason: word);
+    const key = {
+      ItemState.missing: (
+        'Missing',
+        'Monitored, has aired and has no file yet.',
+      ),
+      ItemState.downloading: (
+        'Downloading',
+        'At least one episode is being downloaded.',
+      ),
+      ItemState.downloaded: (
+        'Downloaded',
+        'Every monitored episode that has aired has a file.',
+      ),
+      ItemState.partial: (
+        'Partly downloaded',
+        'Some episodes have a file and some do not.',
+      ),
+      ItemState.needsAttention: (
+        'Needs attention',
+        'A download of this series failed or is blocked.',
+      ),
+      ItemState.unmonitored: (
+        'Unmonitored',
+        'Not monitored and nothing has a file. Nothing is searched for.',
+      ),
+      ItemState.unreleased: (
+        'Unreleased',
+        'Monitored and nothing has aired yet.',
+      ),
+    };
+    expect(key.keys.toSet(), ItemState.values.toSet());
+    for (final MapEntry(key: state, value: (word, sentence)) in key.entries) {
+      final sheet = find.byType(BottomSheet);
+      expect(
+        find.descendant(of: sheet, matching: find.text(word)),
+        findsOneWidget,
+        reason: word,
+      );
+      expect(
+        find.descendant(of: sheet, matching: find.text(sentence)),
+        findsOneWidget,
+        reason: word,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.byIcon(state.stateIcon),
+        ),
+        findsOneWidget,
+        reason: word,
+      );
     }
-    expect(find.textContaining('A complete series is green'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Close'));
     await tester.pumpAndSettle();
@@ -65,6 +104,7 @@ void main() {
   for (final (theme, mode) in [
     (ArrTheme.light(), 'light'),
     (ArrTheme.dark(), 'dark'),
+    (ArrTheme.dark(trueBlack: true), 'true black'),
   ]) {
     testWidgets('the colour key is accessible at 200% text on 320 dp, $mode', (
       tester,
