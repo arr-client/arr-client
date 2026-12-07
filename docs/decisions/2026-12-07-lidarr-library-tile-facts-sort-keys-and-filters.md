@@ -1,0 +1,12 @@
+---
+date: 2026-12-07
+title: "The Music library shows the status and the tracks on disk of each artist and sorts and filters as Lidarr's artist index does (#413, part 1)"
+---
+
+`readArtist` now keeps the status (`continuing` or `ended`, anything else unknown), the artist type, the genres, the album count, the track file count, the track count, the total track count, and the release dates of the next and last album, all from the recorded Lidarr 3.1.6.5079 `artist` answer (`statistics`, `status`, `artistType`, `genres`, `nextAlbum`, `lastAlbum`). Nothing was invented: a value the server omits reads as absent or zero.
+
+`LidarrLibraryAdapter` is a `LibraryOrdering`, as the Sonarr and Radarr adapters are. Sort keys: name, monitored status, quality profile, metadata profile, last album, next album, added, albums, tracks, track progress, size on disk, path, tags; an empty value sorts last. Quick filters: monitored and unmonitored (shared), missing tracks, continuing, ended. Facets: artist type, genre, metadata profile; the quality profile and the tags are the filters every library already has. The app has six new sort fields (`metadataProfile`, `lastAlbum`, `nextAlbum`, `albums`, `tracks`, `trackProgress`); the progress and status facts reuse `ProgressFact` and `StatusFact`, and the year is no longer offered for artists.
+
+A metadata profile facet holds the profile id, because a facet value is a string and cannot know the profile names. The filter sheet and the chips of the active filters name it from the options of the shown servers (`LibraryNames.metadataProfiles`), and a profile whose name cannot be read says so. Two Lidarr servers shown together that give the same id to different profiles would merge into one chip; the owner has one Lidarr, and the quality profile and tag filters, which carry the instance, are unaffected.
+
+The artist tile is the series tile with the unit changed: the status (icon and word, "Artist status: Ended" for a screen reader), a progress bar with tracks on disk over tracks wanted (the `Artist` state gives the colour, so a partly downloaded artist is orange, a missing one red, a downloading one purple, a downloaded one green), and in the Overview the number of albums. The Music library therefore gets the display options of the series library; the colour key sheet stays with series and movies. An artist that wants no tracks (nothing monitored) reads 100% in the state colour of its state, as a series without episodes does.

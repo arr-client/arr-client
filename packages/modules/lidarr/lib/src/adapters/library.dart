@@ -9,11 +9,12 @@ import '../lidarr_routes.dart';
 import '../models/json_fields.dart';
 import '../models/library_record.dart';
 import '../models/media_record.dart';
+import 'library_ordering.dart';
 import 'manage.dart';
 import 'monitor_options.dart';
 import 'queued_albums.dart';
 
-final class LidarrLibraryAdapter implements LibraryProvider {
+final class LidarrLibraryAdapter implements LibraryOrdering {
   LidarrLibraryAdapter(this._api, this._cache)
     : _writes = LidarrLibraryWrites(_api, _cache);
 
@@ -23,6 +24,25 @@ final class LidarrLibraryAdapter implements LibraryProvider {
 
   @override
   MediaKind get itemKind => MediaKind.artist;
+
+  @override
+  List<String> get sortFields => lidarrSortFields;
+
+  @override
+  List<String> get quickFilters => lidarrQuickFilters;
+
+  @override
+  LibraryFact? fact(String field, LibraryItem item, LibraryNames names) =>
+      lidarrFact(field, item, names);
+
+  @override
+  bool matches(String filter, LibraryItem item) => lidarrMatches(filter, item);
+
+  @override
+  List<String> get facetFields => lidarrFacetFields;
+
+  @override
+  Set<String> facet(String field, LibraryItem item) => lidarrFacet(field, item);
 
   @override
   List<MonitorOption> get monitorOptions => lidarrMonitorOptions;

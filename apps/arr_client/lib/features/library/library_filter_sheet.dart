@@ -193,10 +193,13 @@ class _FilterSheet extends ConsumerWidget {
         filterEntries(state.all, filters.withoutFacet(field), shownIds),
         field,
       );
+      final names = namesOf([
+        for (final source in state.shown) ...?source.options,
+      ]);
       final values = sortedFacetValues(strings, field, {
         ...present.keys,
         ...chosen,
-      });
+      }, names: names);
       return [
         heading(facetTitle(strings, field)),
         Wrap(
@@ -211,11 +214,11 @@ class _FilterSheet extends ConsumerWidget {
                 label: Text(
                   present.containsKey(value)
                       ? strings.libraryFacetOption(
-                          facetValueLabel(strings, field, value),
+                          facetValueLabel(strings, field, value, names: names),
                           counts[value] ?? 0,
                         )
                       : strings.libraryFacetUnavailable(
-                          facetValueLabel(strings, field, value),
+                          facetValueLabel(strings, field, value, names: names),
                         ),
                 ),
                 selected: chosen.contains(value),

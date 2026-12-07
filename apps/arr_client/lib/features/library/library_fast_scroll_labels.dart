@@ -20,12 +20,15 @@ enum FastScrollGroup {
     LibrarySortField.title ||
     LibrarySortField.network ||
     LibrarySortField.qualityProfile ||
+    LibrarySortField.metadataProfile ||
     LibrarySortField.path ||
     LibrarySortField.tags => letter,
     LibrarySortField.year => year,
     LibrarySortField.added ||
     LibrarySortField.nextAiring ||
     LibrarySortField.previousAiring ||
+    LibrarySortField.nextAlbum ||
+    LibrarySortField.lastAlbum ||
     LibrarySortField.digitalRelease ||
     LibrarySortField.inCinemas ||
     LibrarySortField.physicalRelease => month,

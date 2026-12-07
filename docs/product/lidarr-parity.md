@@ -14,9 +14,9 @@ Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merg
 
 | Status | Rows |
 |---|---|
-| Done | 42 |
-| Partial | 7 |
-| Missing | 19 |
+| Done | 45 |
+| Partial | 5 |
+| Missing | 18 |
 | Out of scope | 8 |
 | Total | 76 |
 
@@ -44,9 +44,9 @@ Left, in one place:
 |---|---|---|---|---|---|
 | Artist index: poster grid, list, overview | A Music tab with the three layouts of the shared library, per profile; artist artwork (poster, banner, fanart) loaded through the instance. | Done | `apps/arr_client/lib/app/navigation/destinations.dart` (`LibraryTab.music`); `packages/modules/lidarr/lib/src/models/media_record.dart` `readImages`; `apps/arr_client/lib/features/library/library_view_body.dart`; `packages/modules/lidarr/test/contract/library_test.dart` group artists | none | Shared layouts; the tiles show only state and size (see below). |
 | Artist state on each tile | Missing, Unmonitored, Downloading, Downloaded, Partly downloaded, from `statistics.trackCount` and `trackFileCount`, monitored and the queue. | Partial | `packages/modules/lidarr/lib/src/models/library_record.dart` `containerState`; `adapters/library.dart`; `test/contract/library_test.dart` | #411 | The album's release date is never read, so an unreleased album can read Missing; any queue entry reads Downloading, never Needs attention. |
-| Tile facts and progress: albums, tracks on disk of tracks, Continuing or Ended, progress bar | Not shown. The artist model keeps no counts, status or type. | Missing | `library_record.dart` `readArtist`; `packages/core/lib/src/models/artist.dart` | #413 | |
-| Sort keys of the artist index | Title, added, year (always empty for artists), size. | Partial | `apps/arr_client/lib/features/library/library_query.dart` (`common`) | #413 | Lidarr has no `LibraryOrdering`: no albums, tracks, progress, quality profile, metadata profile, last album, next album, tags. |
-| Quick and facet filters | State, quality profile, tag, text filter on the name; remembered. Not: monitored status, missing tracks, status, artist type, genre, metadata profile. | Partial | `library_query.dart`; `apps/arr_client/test/features/library/library_query_test.dart` | #413 | |
+| Tile facts and progress: albums, tracks on disk of tracks, Continuing or Ended, progress bar | Grid, list and Overview show the status (icon and word), a progress bar in the state colour with the tracks on disk of the tracks wanted, and in the Overview the number of albums; each is switched on or off in Display options. | Done | `packages/modules/lidarr/lib/src/models/library_record.dart` `readArtist`; `apps/arr_client/lib/features/library/library_details.dart` `progressOf`; `library_tiles.dart` `tileStatusWord`; `apps/arr_client/test/features/library/library_artist_test.dart` | none | |
+| Sort keys of the artist index | Name, monitored status, quality profile, metadata profile, last album, next album, added, albums, tracks, track progress, size on disk, path, tags; an empty value sorts last. | Done | `packages/modules/lidarr/lib/src/adapters/library_ordering.dart`; `packages/modules/lidarr/test/contract/library_ordering_test.dart`; `library_artist_test.dart` | none | `LidarrLibraryAdapter` is a `LibraryOrdering` as Sonarr and Radarr are. |
+| Quick and facet filters | Quick: monitored, unmonitored, missing tracks, continuing, ended. Facets: artist type, genre, metadata profile; quality profile and tags are the filters every library has; remembered and saved with the other filters. | Done | `library_ordering.dart` `lidarrMatches`, `lidarrFacet`; `apps/arr_client/lib/features/library/library_facets.dart`; `library_artist_test.dart` | none | A metadata profile facet holds the profile id and is named from the options of the shown servers. |
 | Fast scroll handle, saved filters | Shared. | Done | `library_fast_scroll.dart`, `saved_filters_data.dart` | none | Shared. |
 | Update library, RSS sync, Search all missing | Not offered: `LidarrCommandAdapter` is a `CommandProvider`, not `LibraryCommands`. | Missing | `packages/modules/lidarr/lib/src/adapters/manage.dart:120`; `apps/arr_client/lib/features/home/service_page.dart:163` | #417 | |
 | Select mode: edit quality profile, metadata profile, tags | `PUT artist/editor` with `artistIds`. | Done | `adapters/manage.dart` `bulkEdit`; `test/contract/edit_test.dart` group several artists; `apps/arr_client/lib/features/library/manage/bulk_edit_sheet.dart` | none | No root folder change (out of scope). |

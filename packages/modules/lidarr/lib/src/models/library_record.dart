@@ -103,8 +103,30 @@ Artist readArtist(JsonObject record, ItemRef ref, ItemState state) {
     path: optionalText(record, 'path'),
     sizeOnDisk: _sizeOnDisk(record),
     addedAt: optionalTime(record, 'added'),
+    status: switch (optionalText(record, 'status')) {
+      'continuing' => SeriesStatus.continuing,
+      'ended' => SeriesStatus.ended,
+      _ => SeriesStatus.unknown,
+    },
+    artistType: optionalText(record, 'artistType'),
+    genres: _genres(record),
+    albumCount: _statistic(record, 'albumCount'),
+    trackFileCount: _statistic(record, 'trackFileCount'),
+    trackCount: _statistic(record, 'trackCount'),
+    totalTrackCount: _statistic(record, 'totalTrackCount'),
+    nextAlbum: optionalTime(objectIn(record, 'nextAlbum'), 'releaseDate'),
+    lastAlbum: optionalTime(objectIn(record, 'lastAlbum'), 'releaseDate'),
   );
 }
+
+List<String> _genres(JsonObject record) => [
+  if (record['genres'] case final List<Object?> genres)
+    for (final genre in genres)
+      if (genre is String && genre.trim().isNotEmpty) genre.trim(),
+];
+
+int _statistic(JsonObject record, String field) =>
+    optionalNumber(objectIn(record, 'statistics'), field)?.toInt() ?? 0;
 
 Album readAlbum(
   JsonObject record, {

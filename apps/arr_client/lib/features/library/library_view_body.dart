@@ -118,7 +118,11 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
 
   bool get _series => widget.kind == MediaKind.series;
 
-  bool get _rich => _series || widget.kind == MediaKind.movie;
+  bool get _artists => widget.kind == MediaKind.artist;
+
+  bool get _rich => _series || _artists || widget.kind == MediaKind.movie;
+
+  bool get _showsStatus => _series || _artists;
 
   LibraryController get _controller =>
       ref.read(libraryProvider(widget.kind).notifier);
@@ -214,7 +218,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                   )
                 : null,
             onSelect: state.visible.isEmpty ? null : () => _select({}),
-            onLegend: _rich
+            onLegend: _series || widget.kind == MediaKind.movie
                 ? () => unawaited(showLibraryLegend(context, widget.kind))
                 : null,
             onServerCommands: commandServices == null
@@ -596,7 +600,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
           context,
           showsNews: widget.kind == MediaKind.series,
           showsFact: showsFact && state.ordering != null,
-          showsStatus: _series,
+          showsStatus: _showsStatus,
           showsDownload: movieDownloads.hasProgress,
           kind: widget.kind,
           display: display,
@@ -613,7 +617,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
             download: movieDownloads.of(entry.item.ref),
             fact: fact(entry),
             factLabel: factLabel(entry),
-            showsStatus: _series,
+            showsStatus: _showsStatus,
             display: display,
             names: namesFor(entry),
             onSearch: search(entry),
@@ -652,7 +656,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                 width,
                 showsInstance: showsInstance,
                 showsFact: showsFact,
-                showsStatus: _series,
+                showsStatus: _showsStatus,
                 kind: widget.kind,
                 display: display,
               ),
@@ -671,7 +675,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                 fact: fact(entry),
                 factLabel: factLabel(entry),
                 showsFact: showsFact,
-                showsStatus: _series,
+                showsStatus: _showsStatus,
                 display: display,
                 names: namesFor(entry),
                 onSearch: search(entry),

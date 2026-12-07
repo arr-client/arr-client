@@ -99,9 +99,15 @@ final class MovieStatusFact extends LibraryFact {
 }
 
 final class LibraryNames {
-  const LibraryNames({this.profiles = const {}, this.tags = const {}});
+  const LibraryNames({
+    this.profiles = const {},
+    this.tags = const {},
+    this.metadataProfiles = const {},
+  });
 
   final Map<int, String> profiles;
+
+  final Map<int, String> metadataProfiles;
 
   final Map<int, String> tags;
 }
@@ -120,6 +126,8 @@ const facetRootFolder = 'rootFolder';
 const facetSeasonCount = 'seasonCount';
 const facetAdded = 'added';
 const facetNextAiring = 'nextAiring';
+const facetArtistType = 'artistType';
+const facetMetadataProfile = 'metadataProfile';
 
 const addedBuckets = ['last7', 'last30', 'last365', 'older'];
 const nextAiringBuckets = ['next7', 'next30', 'later'];
