@@ -299,6 +299,30 @@ void main() {
     await _app.stop(tester);
   });
 
+  testWidgets('a selection behind the film waits for its turn at back', (
+    tester,
+  ) async {
+    final told = _recordBackHandling(tester);
+    await _start(tester);
+    await _choose(tester, 'Library');
+    await _tap(tester, find.text('Film 1'));
+    await tester.longPress(find.text('Film 2'));
+    await step(tester);
+    expect(find.byType(SelectionBar), findsOneWidget);
+
+    await _resize(tester, _phone);
+    expect(_screenOf(1), findsOneWidget);
+    await _back(tester);
+    expect(_screenOf(1), findsNothing);
+    expect(find.byType(SelectionBar), findsOneWidget);
+    expect(told.last, isTrue);
+
+    await _back(tester);
+    expect(find.byType(SelectionBar), findsNothing);
+    expect(told.last, isFalse);
+    await _app.stop(tester);
+  });
+
   testWidgets('choosing the destination again closes the film', (tester) async {
     await _start(tester);
     await _choose(tester, 'Library');
