@@ -1489,9 +1489,18 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
   already in the library marked as such. A profile without a Seerr offers no Discover. Themes: [ ], [ ],
   [ ]. TalkBack: [ ]. 200%: [ ].
 
+### Search and add
+
+- [ ] **Facts on a movie result.** Search for a movie by name. Each result shows its year and studio, its
+  runtime, certification and genres, a release status chip (To be announced, Announced, In cinemas or
+  Released: icon, word and colour) and one rating with the site that gave it (IMDb, else TMDb, else the
+  first the server sent); a result already in the library says where. A field the server did not send
+  is left out, not shown as zero. Themes: [ ], [ ], [ ]. TalkBack reads the title, then the facts, then
+  the library: [ ]. 200%: [ ].
+
 ### Not offered yet
 
-Collections and extras and richer lookup tile facts have no check here because the app does not
+Collections and extras have no check here because the app does not
 have them on `main`. A check is added with each. Server commands from the library toolbar and the
 calendar (#386) are not on `main` yet either.
 

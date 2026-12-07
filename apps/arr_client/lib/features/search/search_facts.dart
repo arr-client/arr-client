@@ -1,12 +1,15 @@
 import 'package:core/core.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
+import '../library/library_details.dart' show runtimeText;
 
 List<String> factDetails(CandidateFacts facts, int? year) => [
   if (year case final year?) '$year',
   ?facts.network,
+  ?facts.studio,
 ];
 
 class FactLines extends StatelessWidget {
@@ -23,9 +26,36 @@ class FactLines extends StatelessWidget {
     );
     final scaler = MediaQuery.textScalerOf(context);
     final about = [
+      if (facts.runtimeMinutes case final minutes?)
+        runtimeText(strings, Duration(minutes: minutes)),
+      ?facts.certification,
       if (facts.seasonCount case final count?) strings.searchSeasons(count),
       ...facts.genres,
     ];
+    final colors = ItemStateColors.ofContext(context);
+    final movie = switch (facts.movieStatus) {
+      MovieStatus.tba => (
+        Icons.hourglass_empty,
+        strings.searchMovieTba,
+        colors.unreleased,
+      ),
+      MovieStatus.announced => (
+        Icons.campaign_outlined,
+        strings.searchMovieAnnounced,
+        colors.unreleased,
+      ),
+      MovieStatus.inCinemas => (
+        Icons.theaters_outlined,
+        strings.searchMovieInCinemas,
+        colors.onAir,
+      ),
+      MovieStatus.released => (
+        Icons.event_available_outlined,
+        strings.searchMovieReleased,
+        colors.unmonitored,
+      ),
+      MovieStatus.deleted || MovieStatus.unknown => null,
+    };
     final (statusIcon, statusText) = switch (facts.status) {
       SeriesStatus.ended => (Icons.stop_circle_outlined, strings.searchEnded),
       SeriesStatus.upcoming => (Icons.schedule, strings.searchUpcoming),
@@ -49,11 +79,13 @@ class FactLines extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (about.isNotEmpty) Text(about.join(', '), style: quiet),
-        if (statusText != null || rating != null)
+        if (statusText != null || rating != null || movie != null)
           Wrap(
             spacing: 16,
             runSpacing: 4,
             children: [
+              if (movie != null)
+                StateChip(tone: movie.$3, icon: movie.$1, text: movie.$2),
               if (statusIcon != null && statusText != null)
                 mark(
                   statusIcon,
@@ -65,12 +97,7 @@ class FactLines extends StatelessWidget {
               if (rating != null)
                 mark(
                   Icons.star_outline,
-                  strings.searchRating(
-                    NumberFormat.decimalPatternDigits(
-                      locale: Localizations.localeOf(context).toString(),
-                      decimalDigits: 1,
-                    ).format(rating),
-                  ),
+                  _ratingText(context, strings, rating, facts.ratingSource),
                   theme.colorScheme.onSurfaceVariant,
                 ),
             ],
@@ -78,4 +105,19 @@ class FactLines extends StatelessWidget {
       ],
     );
   }
+}
+
+String _ratingText(
+  BuildContext context,
+  AppLocalizations strings,
+  double rating,
+  String? source,
+) {
+  final value = NumberFormat.decimalPatternDigits(
+    locale: Localizations.localeOf(context).toString(),
+    decimalDigits: rating > 10 ? 0 : 1,
+  ).format(rating);
+  return source == null
+      ? strings.searchRating(value)
+      : strings.searchRatingFrom(source, value);
 }
