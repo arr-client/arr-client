@@ -35,7 +35,8 @@ and token, test it, and go. It needs Android 8.0 or later.
 |---|---|---|
 | Libraries | Sonarr | Verified (4.0, and 5 beta best effort) |
 | Libraries | Radarr | Partly verified (5.6 to 7.0) |
-| Libraries | Lidarr, Readarr (and Bookshelf) | Unverified |
+| Libraries | Lidarr | Partly verified (2.0 to 3.1) |
+| Libraries | Readarr (and Bookshelf) | Unverified |
 | Requests | Seerr (Overseerr and Jellyseerr best effort) | Unverified |
 | Search and subtitles | Prowlarr, Bazarr | Unverified |
 | Real download progress (read only) | qBittorrent | Partly verified (4.4) |
