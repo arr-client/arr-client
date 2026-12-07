@@ -1,0 +1,6 @@
+---
+date: 2026-12-05
+title: "Sonarr episode files (#269) are managed from one list per series or season (`Manage episode files..."
+---
+
+Sonarr episode files (#269) are managed from one list per series or season (`Manage episode files` in the series menu and on a season), opened with `GET episodefile?seriesId=`. A selection can be changed with one `PUT episodefile/bulk` (a list of `{id, quality, languages, releaseGroup}`; each file keeps its own quality revision; only the fields the user changed are sent, so no path, relative path or scene name is ever written) or deleted with one `DELETE episodefile/bulk` (`{episodeFileIds}`), after a confirmation that names the files and the consequence; the delete reads the list again first and refuses when a selected file is no longer listed with the same path. The bulk PUT was tried on the pinned 4.0.0.748, 4.0.20.3014 and 5.0.0.3041 containers (the app uses only the bulk list, which all three versions accept). Qualities and languages come from `qualitydefinition` and `language` (ids below 0 are not offered). A failed bulk request keeps its files in the list, marked, with the selection; an unknown outcome reads the list again and does not mark them. Renaming, moving and path editing are not offered, and the single-file edit `PUT episodefile/{id}` is not used

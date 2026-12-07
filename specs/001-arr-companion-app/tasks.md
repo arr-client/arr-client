@@ -11,7 +11,7 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 ## Phase 1: Setup
 
 - [x] T001 Create pub workspace in `pubspec.yaml` (exact `environment.flutter` version, matching `.fvmrc`) with app and package skeletons per plan.md and `flutter_lints` as a root dev dependency (the existing root `analysis_options.yaml` includes it, so CI fails without it); extend `.gitignore`
-- [x] T002 Owner decision: confirm the immutable application id and developer verification registration (name is `arr-client`); record in `docs/decisions.md`
+- [x] T002 Owner decision: confirm the immutable application id and developer verification registration (name is `arr-client`); record in `docs/decisions/`
 - [x] T003 Create Android project in `apps/arr_client/android/` using the confirmed id, minSdk 26, compile/target 37, declaring `android.permission.INTERNET` in `src/main/AndroidManifest.xml` (the template adds it only to debug and profile builds)
 - [x] T004 [P] Check that every package is analyzed under the root `analysis_options.yaml` as `docs/standards/coding-standards.md` requires, with no package-level overrides
 - [x] T005 [P] Write `tool/check_dependencies.dart` enforcing plan.md allowed dependencies, with tests in `tool/test/`
@@ -111,7 +111,7 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 
 ## Phase 7: US5 Manage and choose releases (P2)
 
-- [ ] T084 [US5] After the first pre-release: add the `improve-codebase-architecture` and `codebase-design` skills from https://github.com/mattpocock/skills (MIT; `skills/engineering/`) to `.claude/skills/`, reviewed, pinned to a commit and with the license, plus `GLOSSARY.md` and `docs/adr/` (moving `docs/decisions.md` there and updating references)
+- [ ] T084 [US5] After the first pre-release: add the `improve-codebase-architecture` and `codebase-design` skills from https://github.com/mattpocock/skills (MIT; `skills/engineering/`) to `.claude/skills/`, reviewed, pinned to a commit and with the license, plus `GLOSSARY.md` and `docs/adr/` (moving `docs/decisions/` there and updating references)
 - [x] T085 [P] [US5] Write release, command, edit-preservation and bulk-edit tests in `packages/servarr/test/contract/`
 - [x] T086 [P] [US5] Write release, command, monitor, edit and delete contract tests in `packages/modules/radarr/test/contract/`
 - [x] T087 [P] [US5] Write release, command, season/episode monitor, seasonpass, edit and delete contract tests in `packages/modules/sonarr/test/contract/`

@@ -13,6 +13,7 @@ import '../module/result.dart';
 import '../module/service_failure.dart';
 import '../network/http_method.dart';
 import '../network/remote_client.dart';
+import '../network/response_limit.dart';
 import '../network/service_http_client.dart';
 import '../network/service_request.dart';
 import 'artwork_exception.dart';
@@ -227,7 +228,12 @@ ServiceRequest? _instanceRequest(String instancePath) {
       final value = equals < 0 ? '' : pair.substring(equals + 1);
       (query[Uri.decodeComponent(name)] ??= []).add(Uri.decodeComponent(value));
     }
-    return ServiceRequest(HttpMethod.get, segments.join('/'), query: query);
+    return ServiceRequest(
+      HttpMethod.get,
+      segments.join('/'),
+      query: query,
+      maxBytes: ResponseLimit.artwork,
+    );
   } on ArgumentError {
     return null;
   } on FormatException {

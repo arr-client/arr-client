@@ -559,7 +559,7 @@ Findings:
   same position as far as could be established; Seerr, qBittorrent likewise.
 - This repository ships no third-party logos today (a search finds none), has no asset checks in
   `.github/scripts/check_repo.py` (it checks links, task ids, labels, F-Droid metadata and integration
-  weights), and `docs/decisions.md` has no decision about logos. F-Droid inclusion also needs
+  weights), and `docs/decisions/` has no decision about logos. F-Droid inclusion also needs
   assets that are clearly free, which "GPL repository, no stated licence on the folder" is not.
 - The app already says it is a companion and not the services themselves; using a project's mark as
   a tile in an unaffiliated app is the usual "nominative use", but it is a legal judgement and not

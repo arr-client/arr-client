@@ -1091,7 +1091,7 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
   and Use season folders, leaving the rest at **No change**. Expect the confirmation to name the count
   and each change and to say that nothing on disk changes; afterwards Sonarr shows the new values and
   the path of every series is unchanged. Then try to select a series and a movie together and note what the app does: the library keeps a
-  selection to one service (see docs/decisions.md and
+  selection to one service (see docs/decisions/ and
   [#343](https://github.com/arr-client/arr-client/pull/343)). Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Bulk Monitoring (Season pass).** Select two series, **Monitoring**. Expect the eleven options
   (All episodes, Future episodes, Missing episodes, Existing episodes, Recent episodes, Pilot

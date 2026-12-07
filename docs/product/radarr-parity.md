@@ -4,7 +4,7 @@ Status: read of `main` at 29c5768f (2026-12-06), after the merged pull requests 
 
 ## 1. How this was made
 
-- Source read: `packages/modules/radarr` (adapters, api, models, screens, its contract and widget tests and the fixtures of both versions), `apps/arr_client/lib/features` (library, wanted, activity, calendar, home, status, statistics, server_commands, import_existing, import_lists, discover) and their tests, `docs/decisions.md`, `docs/wiki`, `docs/release-checks.md`, `docs/verification-matrix.md`, `git log`, the issues #235 to #372 and the open backlog #354.
+- Source read: `packages/modules/radarr` (adapters, api, models, screens, its contract and widget tests and the fixtures of both versions), `apps/arr_client/lib/features` (library, wanted, activity, calendar, home, status, statistics, server_commands, import_existing, import_lists, discover) and their tests, `docs/decisions/`, `docs/wiki`, `docs/release-checks.md`, `docs/verification-matrix.md`, `git log`, the issues #235 to #372 and the open backlog #354.
 - The format and the status words are those of [sonarr-parity.md](sonarr-parity.md): Done (the code on `main` delivers the row), Partial (some of it is on `main`; the Note says what is not), Missing (nothing on `main`), Out of scope (an owner decision or FR-019; the Note cites it).
 - "Shared" means code in `apps/arr_client`, `packages/core`, `packages/servarr` or `packages/ui` that the Radarr module feeds; its tests use fake modules, and the Radarr feed is tested in the module.
 - Work in progress that is not on `main` is Missing here and says which pull request or builder has it.
@@ -55,7 +55,7 @@ Left, in one place:
 | Select mode: edit monitoring, quality profile, tags | `PUT movie/editor` with `movieIds`. | Done | `manage.dart` `bulkEdit`; `test/contract/edit_test.dart` (bulk); `apps/arr_client/test/features/library/manage_movie_test.dart`; `bulk_edit_sheet.dart` | none | Root folder change is out of scope. |
 | Select mode: Monitoring, Rename, Delete as selection actions (`LibraryBulk`) | The movie library offers Edit, Monitoring (monitored or not monitored), Rename files and Delete beside Search; Rename is `RenameMovie`, Delete is `DELETE movie/editor` with the same acknowledgement as a series. Quality profile and tags stay in Edit. No root folder, path or move. | Done | `packages/modules/radarr/lib/src/adapters/manage.dart` (`bulkMonitoring`, `bulkRename`, `bulkDelete`); `packages/modules/radarr/test/contract/bulk_actions_test.dart`; `apps/arr_client/test/features/library/manage_movies_actions_test.dart` | #354 item 17 | Verified on Radarr 5.6.0.8846 and 7.0.3.10918 (decisions.md, 2026-12-07). |
 | Library read | One unpaged `GET movie`. | Partial | `packages/modules/radarr/lib/src/api/radarr_api.dart` `movies`; `apps/arr_client/integration_test/browse_test.dart` (2,000 and 10,000 movies on a fake server) | #229 (open) | No limit on a response body (core). |
-| Table view and column picker | Not offered on phones. | Out of scope | `docs/decisions.md` 2026-12-05 (#258) | none | Columns are sort keys and display options. |
+| Table view and column picker | Not offered on phones. | Out of scope | `docs/decisions/` 2026-12-05 (#258) | none | Columns are sort keys and display options. |
 
 ### Movie page
 
@@ -126,7 +126,7 @@ Left, in one place:
 
 | Radarr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
-| Edit the path of a movie, move files, change the root folder | Never offered; the path is shown and sorted only. | Out of scope | `docs/decisions.md` 2026-12-05 (#261, #268), 2026-12-06 (#349) | none | Owner decision. |
+| Edit the path of a movie, move files, change the root folder | Never offered; the path is shown and sorted only. | Out of scope | `docs/decisions/` 2026-12-05 (#261, #268), 2026-12-06 (#349) | none | Owner decision. |
 | Settings pages, custom formats, profiles, indexers, clients | Server configuration. | Out of scope | FR-019 | none | |
 
 ## 4. Open issues
