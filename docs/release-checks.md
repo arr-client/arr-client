@@ -1423,8 +1423,9 @@ minute after qBittorrent paused it, until the monitored downloads were refreshed
 server's queue says. A Wanted page carries no total (the app does not keep `totalRecords`); nothing in
 the lists above needed it.
 
-Defects of this round: none. The earlier ones stand as in round 1 ([#236](https://github.com/arr-client/arr-client/issues/236),
-[#237](https://github.com/arr-client/arr-client/issues/237), [#242](https://github.com/arr-client/arr-client/issues/242)).
+Defects of this round: none. The other defects of round 1 ([#236](https://github.com/arr-client/arr-client/issues/236),
+[#237](https://github.com/arr-client/arr-client/issues/237), [#242](https://github.com/arr-client/arr-client/issues/242))
+were fixed and closed after round 1 and were not re-checked in round 2 (the 7.0.3 health text of #242 was not run).
 
 #### Not run in round 2
 
