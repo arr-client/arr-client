@@ -28,6 +28,38 @@ final class SeerrDiscoveryAdapter implements DiscoveryProvider {
   }, page);
 
   @override
+  ServiceResult<List<DiscoveryFacet>> genres(DiscoveryMediaType mediaType) =>
+      readRecords(
+        _api,
+        'genres/${wireName(mediaType)}',
+        (object) => DiscoveryFacet(
+          kind: DiscoveryFacetKind.genre,
+          id: requireInt(object, 'id'),
+          name: requireString(object, 'name'),
+        ),
+      );
+
+  @override
+  ServiceResult<ResultPage<DiscoveryTitle>> browse(
+    DiscoveryMediaType mediaType,
+    DiscoveryFacet facet, {
+    int page = 1,
+  }) async {
+    final movies = mediaType == DiscoveryMediaType.movie;
+    final path = switch (facet.kind) {
+      DiscoveryFacetKind.genre =>
+        'discover/${movies ? 'movies' : 'tv'}/genre/${facet.id}',
+      DiscoveryFacetKind.network when !movies =>
+        'discover/tv/network/${facet.id}',
+      DiscoveryFacetKind.studio when movies =>
+        'discover/movies/studio/${facet.id}',
+      _ => null,
+    };
+    if (path == null) return const Err(Validation([]));
+    return _page(path, page, fallback: mediaType);
+  }
+
+  @override
   ServiceResult<ResultPage<DiscoveryTitle>> search(
     String term, {
     int page = 1,

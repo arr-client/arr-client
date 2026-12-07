@@ -421,6 +421,37 @@ void main() {
       expect(find.text('Die Heimreise'), findsNothing);
     });
 
+    testWidgets('open and close with three hundred long titles at 200% text '
+        'on 320 dp', (tester) async {
+      await _show(
+        tester,
+        _harness(
+          _bare({
+            'alternateTitles': [
+              for (var i = 0; i < 300; i++)
+                {
+                  'title':
+                      'Die außerordentlich lange Heimreise des Reisenden '
+                      'durch die weite Welt $i',
+                },
+            ],
+          }),
+        ),
+        width: narrowWidth,
+        scale: largestTextScale,
+      );
+
+      await _scrollTo(tester, find.text('Alternate titles (300)'));
+      await tester.tap(find.text('Alternate titles (300)'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Close'), findsOneWidget);
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      expect(find.text('Close'), findsNothing);
+    });
+
     testWidgets('are not offered when there are none', (tester) async {
       await _show(tester, _harness(_bare({'alternateTitles': <Object>[]})));
 
@@ -532,6 +563,75 @@ void main() {
         )..server.answers['api/v3/moviefile'] = jsonAnswer(<Object>[]);
         await _show(tester, harness, width: width, scale: scale, theme: theme);
 
+        await expectAccessibleThroughout(tester, bothThemes: false, pages: 80);
+        semantics.dispose();
+      });
+    }
+  }
+
+  for (final (width, scale) in [
+    (narrowWidth, largestTextScale),
+    (412.0, 1.0),
+  ]) {
+    for (final (theme, mode) in [
+      (ArrTheme.light(), 'light'),
+      (ArrTheme.dark(), 'dark'),
+      (ArrTheme.dark(trueBlack: true), 'true black'),
+    ]) {
+      testWidgets('the alternate titles sheet is accessible with long and '
+          'many titles at $scale x on $width dp, $mode', (tester) async {
+        final semantics = tester.ensureSemantics();
+        final harness = _harness(
+          _bare({
+            'alternateTitles': [
+              for (var i = 0; i < 12; i++)
+                {
+                  'title':
+                      'Die außerordentlich lange Heimreise des Reisenden '
+                      'durch die weite Welt $i',
+                },
+            ],
+          }),
+        );
+        await _show(tester, harness, width: width, scale: scale, theme: theme);
+        await _scrollTo(tester, find.text('Alternate titles (12)'));
+        await tester.tap(find.text('Alternate titles (12)'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Close'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await expectAccessibleThroughout(tester, bothThemes: false, pages: 80);
+        semantics.dispose();
+      });
+
+      testWidgets('the details are accessible with a long availability and '
+          'long tags at $scale x on $width dp, $mode', (tester) async {
+        final semantics = tester.ensureSemantics();
+        final harness = _harness(
+          _movie({
+            'status': 'tba',
+            'minimumAvailability': 'tba',
+            'tags': [1, 2],
+          }),
+        );
+        harness.server.answers['api/v3/tag'] = jsonAnswer([
+          {
+            'id': 1,
+            'label':
+                'an-extraordinarily-long-tag-without-any-place-to-break-'
+                'at-all-1',
+          },
+          {
+            'id': 2,
+            'label':
+                'another-extraordinarily-long-tag-without-any-place-to-'
+                'break-at-all-2',
+          },
+        ]);
+        await _show(tester, harness, width: width, scale: scale, theme: theme);
+
+        expect(find.text('To be announced'), findsWidgets);
+        await _scrollTo(tester, find.text('Tags'));
         await expectAccessibleThroughout(tester, bothThemes: false, pages: 80);
         semantics.dispose();
       });

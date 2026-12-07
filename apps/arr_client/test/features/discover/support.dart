@@ -60,6 +60,27 @@ class FakeSeerr implements DiscoveryProvider {
   }
 
   final searches = <String, Page>{};
+  Result<List<DiscoveryFacet>, ServiceFailure> genreAnswer = const Ok([]);
+  final browsed = <String, Page>{};
+
+  @override
+  ServiceResult<List<DiscoveryFacet>> genres(
+    DiscoveryMediaType mediaType,
+  ) async {
+    asked.add('genres ${mediaType.name}');
+    return genreAnswer;
+  }
+
+  @override
+  ServiceResult<ResultPage<DiscoveryTitle>> browse(
+    DiscoveryMediaType mediaType,
+    DiscoveryFacet facet, {
+    int page = 1,
+  }) async {
+    asked.add('browse ${facet.kind.name} ${facet.id}');
+    await gate?.future;
+    return browsed['${facet.kind.name} ${facet.id}'] ?? pageOf(const []);
+  }
 
   @override
   ServiceResult<ResultPage<DiscoveryTitle>> search(

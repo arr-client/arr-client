@@ -1183,6 +1183,11 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
   **Discover shows** shortcut. With one, a card has **Request** (not on a show that says
   **Requested**); it opens the Seerr request form and sends nothing itself. Themes: [ ], [ ], [ ].
   TalkBack: [ ]. 200%: [ ].
+- [ ] **Discover genres, networks and studios.** On Discover shows pick a genre chip, then a network
+  chip: each opens one shelf of that genre or network above the others, the chosen chip shows a
+  check mark, and picking it again closes the shelf. On Discover movies the chips are genres and
+  studios. With Seerr unreachable the strip says the genres could not be loaded and **Retry** reads
+  them again. Nothing is sent but reads. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Import lists.** **Import lists** on the Sonarr page lists each list with **Adds
   automatically** or **Does not add automatically**, its source, monitoring, search, series type,
   season folders and root folder; with no list it says so; nothing on it changes a list. Themes:
@@ -1484,6 +1489,15 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
   already in the library marked as such. A profile without a Seerr offers no Discover. Themes: [ ], [ ],
   [ ]. TalkBack: [ ]. 200%: [ ].
 
+### Search and add
+
+- [ ] **Facts on a movie result.** Search for a movie by name. Each result shows its year and studio, its
+  runtime, certification and genres, a release status chip (To be announced, Announced, In cinemas or
+  Released: icon, word and colour) and one rating with the site that gave it (IMDb, else TMDb, else the
+  first the server sent); a result already in the library says where. A field the server did not send
+  is left out, not shown as zero. Themes: [ ], [ ], [ ]. TalkBack reads the title, then the facts, then
+  the library: [ ]. 200%: [ ].
+
 ### Collections and extra files
 
 - [ ] **Collections.** Add two or more movies of one collection (for example two of a film series) and
@@ -1508,9 +1522,7 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Not offered yet
 
-Richer lookup tile facts have no check here because the app does not
-have them on `main`. A check is added with each. Server commands from the library toolbar and the
-calendar (#386) are not on `main` yet either.
+Server commands from the library toolbar and the calendar (#386) are not on `main` yet, so they have no check here.
 
 ## Local network permission: device checklist (#164, #27)
 

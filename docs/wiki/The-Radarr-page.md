@@ -60,6 +60,10 @@ A movie's page lists its **Extra files**, the files Radarr keeps beside the vide
 when its setting to import extra files is on: the file name, its kind from the extension, and the
 language when Radarr names one. A movie with none shows no heading. The list is read only.
 
+## The movie library
+
+Every movie tile has a coloured state with an icon and a word (Downloaded, Missing, Unmonitored, Not out yet, Downloading, Needs attention). A movie that is in the queue shows **Downloading** and its percent as it moves, even when the library was read before the download started, and it has no Search button then. With **Show search action** on, a missing movie has a Search button that asks before it searches. In the list, every row gets one more line for the percent while any movie is downloading, so the rows can grow once when a download starts and shrink when the queue is empty again.
+
 ## Statistics
 
 The **Statistics** row opens totals and charts for this Radarr. It reads the movie list once, and the

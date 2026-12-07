@@ -208,18 +208,82 @@ void main() {
           ItemRef(instanceId: 'x', kind: MediaKind.episode, remoteId: 9),
         ),
       ]);
-      expect(downloads.of(a), 80);
-      expect(downloads.of(b), 25);
+      expect(downloads.of(a)?.percent, 80);
+      expect(downloads.of(b)?.percent, 25);
       expect(downloads.of(_ref(3)), isNull);
-      expect(downloads.of(_ref(4)), isNull);
-      expect(downloads.percents, hasLength(2));
+      expect(downloads.of(_ref(4))?.effect, QueueEffect.needsAttention);
+      expect(downloads.of(_ref(4))?.isDownloading, isFalse);
+      expect(downloads.downloads, hasLength(3));
+      expect(downloads.hasProgress, isTrue);
+    });
+
+    test('read a failed release beside a transfer as the transfer, like the '
+        'adapters do', () {
+      final movie = _ref(1);
+      final queue = [
+        _queued(1, movie, state: TrackedState.failed),
+        _queued(2, movie, size: 1000, left: 500),
+      ];
+
+      final download = MovieDownloads.of(queue).of(movie)!;
+
+      expect(download.effect, QueueEffect.ofAll(queue));
+      expect(download.effect, QueueEffect.downloading);
+      expect(download.percent, 50);
+      expect(tileState(_movie('A'), download), ItemState.downloading);
+    });
+
+    test('read a failed release alone as needing attention, with no '
+        'percent', () {
+      final movie = _ref(1);
+      final queue = [_queued(1, movie, state: TrackedState.failed)];
+
+      final download = MovieDownloads.of(queue).of(movie)!;
+
+      expect(download.effect, QueueEffect.needsAttention);
+      expect(
+        tileState(_movie('A', state: ItemState.missing), download),
+        ItemState.needsAttention,
+      );
+      expect(progressOf(_movie('A'), 0, download), isNull);
+    });
+
+    test('take the state of a movie that has a file from its downloads', () {
+      final movie = _ref(1);
+      final have = _movie('A');
+      final transfer = MovieDownloads.of([_queued(1, movie)]).of(movie);
+      final failed = MovieDownloads.of([
+        _queued(1, movie, state: TrackedState.failed),
+      ]).of(movie);
+      final imported = MovieDownloads.of([
+        _queued(1, movie, state: TrackedState.imported),
+      ]).of(movie);
+
+      expect(tileState(have, null), ItemState.downloaded);
+      expect(tileState(have, transfer), ItemState.downloading);
+      expect(tileState(have, failed), ItemState.needsAttention);
+      expect(tileState(have, imported), ItemState.downloaded);
+    });
+
+    test('count only the entries of the same movie in the same instance', () {
+      final here = _ref(1, instance: 'x');
+      final there = _ref(1, instance: 'y');
+      final downloads = MovieDownloads.of([
+        _queued(1, here, size: 1000, left: 500),
+        _queued(2, there, size: 1000, left: 900),
+      ]);
+
+      expect(downloads.of(here)?.percent, 50);
+      expect(downloads.of(there)?.percent, 10);
+      expect(downloads.of(_ref(1, instance: 'z')), isNull);
+      expect(MovieDownloads.of([_queued(1, there)]).of(here), isNull);
     });
 
     test('keep a movie with an unknown size at none', () {
       final downloads = MovieDownloads.of([
         _queued(1, _ref(1), size: 0, left: 0),
       ]);
-      expect(downloads.of(_ref(1)), 0);
+      expect(downloads.of(_ref(1))?.percent, 0);
     });
 
     test('are equal when they hold the same percents', () {
@@ -228,8 +292,8 @@ void main() {
       expect(a, b);
       expect(a.hashCode, b.hashCode);
       expect(a, isNot(const MovieDownloads()));
-      expect(const MovieDownloads().isEmpty, isTrue);
-      expect(a.isEmpty, isFalse);
+      expect(const MovieDownloads().hasProgress, isFalse);
+      expect(a.hasProgress, isTrue);
     });
   });
 
@@ -274,7 +338,11 @@ void main() {
     });
 
     test('are a progress that knows it is a download', () {
-      final progress = progressOf(_movie('A'), 0, 42);
+      final progress = progressOf(
+        _movie('A'),
+        0,
+        const MovieDownload(effect: QueueEffect.downloading, percent: 42),
+      );
       expect(progress?.percent, 42);
       expect(progress?.isMovie, isTrue);
       expect(progress?.state, ItemState.downloading);
@@ -711,6 +779,116 @@ void main() {
         await app.stop(tester);
       });
     }
+
+    for (final layout in LibraryLayout.values) {
+      testWidgets('is replaced by the download of a missing movie that has '
+          'started downloading since the library was read in the '
+          '${layout.name}', (tester) async {
+        final app = await _start(tester);
+        final id = await _add(
+          app,
+          (id) => [
+            _movie('Missing One', instance: id, state: ItemState.missing),
+          ],
+        );
+        _queues['Films'] = FakeQueue()
+          ..items = [_queued(1, _ref(1, instance: id))];
+        await _layout(app, layout);
+        await _show(app, layout, {LibraryDetail.searchAction});
+        final semantics = tester.ensureSemantics();
+        await openLibrary(tester, app);
+        await pumpSome(tester);
+        await tester.pump(const Duration(seconds: 5));
+        await pumpSome(tester);
+
+        expect(find.byTooltip('Search for Missing One'), findsNothing);
+        expect(find.byType(LinearProgressIndicator), findsOneWidget);
+        expect(
+          find.bySemanticsLabel(RegExp(r'Missing One.*Downloading, 60%')),
+          findsOneWidget,
+        );
+        expect(
+          find.bySemanticsLabel(RegExp(r'Missing One.*Missing')),
+          findsNothing,
+        );
+        semantics.dispose();
+        await app.stop(tester);
+      });
+    }
+
+    Future<(TestApp, String)> startMissing(WidgetTester tester) async {
+      final app = await _start(tester);
+      final id = await _add(
+        app,
+        (id) => [_movie('Missing One', instance: id, state: ItemState.missing)],
+      );
+      await _layout(app, LibraryLayout.grid);
+      await _show(app, LibraryLayout.grid, {LibraryDetail.searchAction});
+      return (app, id);
+    }
+
+    testWidgets('stays when the queue read failed after it was read', (
+      tester,
+    ) async {
+      final (app, id) = await startMissing(tester);
+      _queues['Films'] = FakeQueue()
+        ..items = [_queued(1, _ref(1, instance: id))];
+      final semantics = tester.ensureSemantics();
+      await openLibrary(tester, app);
+      await pumpSome(tester);
+      await tester.pump(const Duration(seconds: 5));
+      await pumpSome(tester);
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+
+      _queues['Films']!.failure = const Unreachable();
+      await tester.pump(const Duration(seconds: 31));
+      await pumpSome(tester);
+
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.byTooltip('Search for Missing One'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp(r'Missing One.*Downloading')),
+        findsNothing,
+      );
+      semantics.dispose();
+      await app.stop(tester);
+    });
+
+    testWidgets('is replaced by Needs attention for a failed release and by '
+        'Downloading when a transfer is beside it', (tester) async {
+      final (app, id) = await startMissing(tester);
+      _queues['Films'] = FakeQueue()
+        ..items = [
+          _queued(1, _ref(1, instance: id), state: TrackedState.failed),
+        ];
+      final semantics = tester.ensureSemantics();
+      await openLibrary(tester, app);
+      await pumpSome(tester);
+      await tester.pump(const Duration(seconds: 5));
+      await pumpSome(tester);
+
+      expect(find.byTooltip('Search for Missing One'), findsNothing);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(
+        find.bySemanticsLabel(RegExp(r'Missing One.*Needs attention')),
+        findsOneWidget,
+      );
+
+      _queues['Films']!.items = [
+        _queued(1, _ref(1, instance: id), state: TrackedState.failed),
+        _queued(2, _ref(1, instance: id)),
+      ];
+      await tester.pump(const Duration(seconds: 31));
+      await pumpSome(tester);
+
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp(r'Missing One.*Downloading, 60%')),
+        findsOneWidget,
+      );
+      semantics.dispose();
+      await app.stop(tester);
+    });
 
     testWidgets('searches after the same confirmation as a search of the '
         'selection', (tester) async {

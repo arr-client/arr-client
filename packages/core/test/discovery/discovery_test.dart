@@ -38,6 +38,27 @@ class _Provider implements DiscoveryProvider {
   final asked = <String>[];
   final searches =
       <String, Result<ResultPage<DiscoveryTitle>, ServiceFailure>>{};
+  Result<List<DiscoveryFacet>, ServiceFailure> genreAnswer = const Ok([]);
+  final browsed =
+      <String, Result<ResultPage<DiscoveryTitle>, ServiceFailure>>{};
+
+  @override
+  ServiceResult<List<DiscoveryFacet>> genres(
+    DiscoveryMediaType mediaType,
+  ) async {
+    asked.add('genres ${mediaType.name}');
+    return genreAnswer;
+  }
+
+  @override
+  ServiceResult<ResultPage<DiscoveryTitle>> browse(
+    DiscoveryMediaType mediaType,
+    DiscoveryFacet facet, {
+    int page = 1,
+  }) async {
+    asked.add('browse ${mediaType.name} ${facet.kind.name} ${facet.id}');
+    return browsed['${facet.kind.name} ${facet.id}'] ?? const Err(NotFound());
+  }
 
   @override
   ServiceResult<ResultPage<DiscoveryTitle>> search(
@@ -449,6 +470,150 @@ void main() {
       expect(withLibrary.last.kind, DiscoveryShelfKind.becauseYouHave);
       expect(withLibrary.last.seeds, hasLength(1));
       expect(source.instanceId, 'seerr-1');
+    });
+
+    test('lists the genres and the networks of series', () async {
+      provider.genreAnswer = const Ok([
+        DiscoveryFacet(kind: DiscoveryFacetKind.genre, id: 18, name: 'Drama'),
+      ]);
+
+      final answer = await source.facets();
+
+      final facets = (answer as Ok<List<DiscoveryFacet>, ServiceFailure>).value;
+      expect(facets.first.name, 'Drama');
+      expect(facets.skip(1), knownNetworks);
+      expect(provider.asked, ['genres series']);
+    });
+
+    test('lists the genres and the studios of films', () async {
+      provider.genreAnswer = const Ok([
+        DiscoveryFacet(kind: DiscoveryFacetKind.genre, id: 28, name: 'Action'),
+      ]);
+
+      final answer = await ProviderDiscoverySource(
+        provider,
+        mediaType: DiscoveryMediaType.movie,
+      ).facets();
+
+      final facets = (answer as Ok<List<DiscoveryFacet>, ServiceFailure>).value;
+      expect(facets.skip(1), knownStudios);
+      expect(provider.asked, ['genres movie']);
+    });
+
+    test('fails to list facets when the genres cannot be read', () async {
+      provider.genreAnswer = const Err(Unreachable());
+
+      final answer = await source.facets();
+
+      expect(answer, isA<Err<List<DiscoveryFacet>, ServiceFailure>>());
+    });
+
+    test('a facet shelf browses that facet, series only, not held', () async {
+      const facet = DiscoveryFacet(
+        kind: DiscoveryFacetKind.network,
+        id: 213,
+        name: 'Netflix',
+      );
+      provider.browsed['network 213'] = Ok(
+        _page([
+          _title(1),
+          _title(2, type: DiscoveryMediaType.movie),
+          _title(3, availability: Availability.available),
+        ]),
+      );
+
+      final answer = await source.load(
+        const DiscoveryShelfSpec(
+          id: 'facet-network-213',
+          kind: DiscoveryShelfKind.facet,
+          facet: facet,
+        ),
+      );
+
+      expect(
+        [
+          for (final entry
+              in (answer as Ok<List<DiscoveryEntry>, ServiceFailure>).value)
+            entry.tmdbId,
+        ],
+        [1],
+      );
+      expect(provider.asked, ['browse series network 213']);
+    });
+
+    test('a facet shelf without a facet is empty and asks nothing', () async {
+      final answer = await source.load(
+        const DiscoveryShelfSpec(id: 'f', kind: DiscoveryShelfKind.facet),
+      );
+
+      expect(
+        (answer as Ok<List<DiscoveryEntry>, ServiceFailure>).value,
+        isEmpty,
+      );
+      expect(provider.asked, isEmpty);
+    });
+
+    test('a facet shelf passes the failure on', () async {
+      final answer = await source.load(
+        const DiscoveryShelfSpec(
+          id: 'f',
+          kind: DiscoveryShelfKind.facet,
+          facet: DiscoveryFacet(
+            kind: DiscoveryFacetKind.genre,
+            id: 1,
+            name: 'A',
+          ),
+        ),
+      );
+
+      expect(answer, isA<Err<List<DiscoveryEntry>, ServiceFailure>>());
+    });
+
+    test('shelf specs differ by their facet', () {
+      const a = DiscoveryFacet(
+        kind: DiscoveryFacetKind.genre,
+        id: 1,
+        name: 'A',
+      );
+      const b = DiscoveryFacet(
+        kind: DiscoveryFacetKind.genre,
+        id: 2,
+        name: 'B',
+      );
+      const one = DiscoveryShelfSpec(
+        id: 'f',
+        kind: DiscoveryShelfKind.facet,
+        facet: a,
+      );
+
+      expect(
+        one,
+        const DiscoveryShelfSpec(
+          id: 'f',
+          kind: DiscoveryShelfKind.facet,
+          facet: a,
+        ),
+      );
+      expect(
+        one,
+        isNot(
+          const DiscoveryShelfSpec(
+            id: 'f',
+            kind: DiscoveryShelfKind.facet,
+            facet: b,
+          ),
+        ),
+      );
+      expect(
+        one.hashCode,
+        isNot(
+          const DiscoveryShelfSpec(
+            id: 'f',
+            kind: DiscoveryShelfKind.facet,
+            facet: b,
+          ).hashCode,
+        ),
+      );
     });
 
     test('missed it merges trending and popular series, no films', () async {

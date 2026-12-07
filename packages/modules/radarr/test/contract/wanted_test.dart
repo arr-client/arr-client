@@ -139,6 +139,25 @@ void main() {
         expect(found.last.state, state);
       });
 
+      test('reads a transfer beside a blocked import as downloading, as the '
+          'library and the tile do', () async {
+        final first = FakeRadarr.recordedQueue().first;
+        final harness = serving()
+          ..server.queue = [
+            {
+              ...first,
+              'id': 99,
+              'movieId': ids.first,
+              'trackedDownloadState': 'importBlocked',
+            },
+            {...first, 'movieId': ids.first},
+          ];
+
+        final found = await items(harness);
+
+        expect(found.first.state, ItemState.downloading);
+      });
+
       test('follows what the server says about a release', () async {
         final harness = serving([
           {...movies().first, 'hasFile': false, 'isAvailable': false},

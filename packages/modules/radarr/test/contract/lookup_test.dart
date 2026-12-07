@@ -109,6 +109,86 @@ void main() {
       expect(result.externalIds.foreignId, isNull);
     });
 
+    test('reads the facts a result shows from the lookup answer', () async {
+      final wire = records(fixture('lookup_new')).single;
+
+      final facts = (await _lookup(LookupHarness(), 'bunny')).single.facts;
+
+      expect(facts.runtimeMinutes, 8);
+      expect(facts.studio, wire['studio']);
+      expect(facts.certification, 'G');
+      expect(facts.genres, wire['genres']);
+      expect(facts.movieStatus, MovieStatus.released);
+      expect(facts.rating, 6.4);
+      expect(facts.ratingSource, 'IMDb');
+      expect(
+        facts.infoUrl,
+        Uri.https('www.themoviedb.org', '/movie/$bunnyTmdbId'),
+      );
+    });
+
+    test('takes the rating of TMDb when IMDb has none', () async {
+      final facts = (await _changed({
+        'ratings': {
+          'tmdb': {'votes': 3, 'value': 6.473},
+          'trakt': {'votes': 3, 'value': 7.0},
+        },
+      })).facts;
+
+      expect(facts.rating, 6.473);
+      expect(facts.ratingSource, 'TMDb');
+    });
+
+    test(
+      'names a rating of a source it does not know as the server does',
+      () async {
+        final facts = (await _changed({
+          'ratings': {
+            'imdb': {'votes': 0, 'value': 0},
+            'futureSource': {'votes': 3, 'value': 8.0},
+          },
+        })).facts;
+
+        expect(facts.rating, 8.0);
+        expect(facts.ratingSource, 'futureSource');
+      },
+    );
+
+    test(
+      'shows no fact for a zero, an empty text or an unknown status',
+      () async {
+        final facts = (await _changed({
+          'runtime': 0,
+          'studio': '',
+          'certification': null,
+          'genres': ['', 'Drama', 3],
+          'status': 'someFutureStatus',
+          'ratings': {
+            'tmdb': {'votes': 0, 'value': 0},
+          },
+        })).facts;
+
+        expect(facts.runtimeMinutes, isNull);
+        expect(facts.studio, isNull);
+        expect(facts.certification, isNull);
+        expect(facts.genres, ['Drama']);
+        expect(facts.movieStatus, MovieStatus.unknown);
+        expect(facts.rating, isNull);
+        expect(facts.ratingSource, isNull);
+      },
+    );
+
+    test('reads the facts of a movie the server found without most', () async {
+      final unknown = (await _lookup(LookupHarness(), 'big buck bunny')).last;
+
+      expect(unknown.facts.runtimeMinutes, isNull);
+      expect(unknown.facts.studio, isNull);
+      expect(unknown.facts.certification, isNull);
+      expect(unknown.facts.movieStatus, MovieStatus.announced);
+      expect(unknown.facts.rating, 10);
+      expect(unknown.facts.ratingSource, 'TMDb');
+    });
+
     test('leaves out what the server does not know', () async {
       final results = await _lookup(LookupHarness(), 'big buck bunny');
 

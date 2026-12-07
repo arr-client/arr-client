@@ -14,15 +14,14 @@ Status: read of `main` at 29c5768f (2026-12-06), after the merged pull requests 
 
 | Status | Rows |
 |---|---|
-| Done | 53 |
+| Done | 54 |
 | Partial | 3 |
-| Missing | 1 |
+| Missing | 0 |
 | Out of scope | 4 |
 | Total | 61 |
 
 Left, in one place:
 
-- Missing (1): richer lookup tile facts.
 - Partial (3): the library state of a movie is read at fetch (#366), the library search is the title filter only, and a library read is one unpaged `GET movie` (#229). Real-server verification is partial too (section 5).
 - Open follow-ups of merged work: #361 (header test gaps), #366 (library tiles), #369 (Wanted notes), #295 (mixed selections).
 
@@ -83,7 +82,7 @@ Left, in one place:
 | Lookup by title and TMDb id | Results with in-library items marked. | Done | `packages/modules/radarr/lib/src/adapters/lookup.dart`; `test/contract/lookup_test.dart`; `apps/arr_client/integration_test/search_add_test.dart` | none | |
 | Add with root folder, profile, monitor option, tags, search now, minimum availability | Last choices preselected; always sends a minimum availability. | Done | `lookup.dart` `addOptions`, `add`; `test/contract/add_test.dart`; `apps/arr_client/lib/features/search/add/add_form.dart` | none | |
 | Added elsewhere meanwhile | Says so and offers to open. | Done | `lookup.dart`; `add_test.dart` | none | |
-| Richer lookup tile facts | The result tile shows the title and year. | Missing | `packages/modules/radarr/lib/src/adapters/lookup.dart` `readCandidate` | #354 item 19 | Runtime, studio, ratings, genres and status are in the lookup answer and are not shown. |
+| Richer lookup tile facts | A movie result shows year, studio, runtime, certification, genres, release status chip (To be announced, Announced, In cinemas, Released: icon, word and colour from the shared state tokens), one rating with its site, and where it is already in the library. A field the server omits or sends as zero is left out. | Done | `packages/modules/radarr/lib/src/models/movie_record.dart` (`readCandidate`); `packages/core/lib/src/models/candidate_facts.dart`; `apps/arr_client/lib/features/search/search_facts.dart`; `packages/modules/radarr/test/contract/lookup_test.dart`, `versions_test.dart`; `apps/arr_client/test/features/search/search_screen_test.dart` | #354 item 19 | Read from the lookup answer of both versions; nothing is asked of the server that the lookup did not already return. |
 | Import existing movies | Unmapped folders of a root folder, each looked up by name, matched and added where it is. | Done | `packages/modules/radarr/lib/src/adapters/lookup.dart` (`RadarrLookupAdapter implements ExistingImport`); `packages/modules/radarr/test/contract/import_existing_test.dart`; `apps/arr_client/lib/features/import_existing/`; `apps/arr_client/test/features/import_existing/import_movies_test.dart`; #371 | #354 item 9 | Never types or edits the path and moves nothing. |
 | Import lists (read only) | The import lists the server holds, read from `GET importlist` with the quality profile named; no write. | Done | `packages/modules/radarr/lib/src/adapters/lookup.dart` (`ImportLists`); `apps/arr_client/lib/features/import_lists/import_lists_screen.dart`; `packages/modules/radarr/test/contract/import_lists_test.dart`; `apps/arr_client/test/features/import_lists/movie_import_lists_test.dart`; #376 | #354 item 16 | |
 | Discover movies (Seerr shelves) | Seerr shelves for movies (trending, upcoming, recommendations), with Request and Add; offered when the profile has a Seerr. | Done | `apps/arr_client/lib/features/discover/discover_page.dart`, `discover_data.dart`; `packages/core/lib/src/discovery/provider_discovery_source.dart`; `apps/arr_client/test/features/discover/discover_movies_test.dart`; `packages/core/test/discovery/discovery_test.dart`; #374 | #354 item 14 | |
@@ -131,7 +130,7 @@ Left, in one place:
 
 ## 4. Open issues
 
-- #354 the backlog: items 8 to 18 are done (#372, #371, #375, #368, #367, #374, #376, #394, #395 and the collections and extra files of item 18); item 19 is not started. #262 (server commands from the library toolbar and the calendar, for Radarr too) is open as #386 and is not counted here.
+- #354 the backlog: items 8 to 19 are done (#372, #371, #375, #368, #367, #374, #376, #394, #395, the lookup facts of item 19 and the collections and extra files of item 18); every item is done. #262 (server commands from the library toolbar and the calendar, for Radarr too) is open as #386 and is not counted here.
 - #361, #366, #369: leftover gaps of #360, #365 and #368.
 - #295: Wanted Monitor selected on a mixed Sonarr and Radarr profile.
 - #229: response bodies have no size limit (core).

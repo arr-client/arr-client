@@ -38,6 +38,8 @@ A card shows the poster, the title and, under it, the year, or on the third shel
 - **New and upcoming**: movies that have just come out or come out soon.
 - **Because you have these**: movies that resemble ones in your library, the most recommended first, each card saying which of your movies it follows.
 
+The **Browse** strip on Discover movies offers genres and a few well-known studios (Marvel, Disney, Pixar, Warner Bros., Universal, Paramount) in the same way.
+
 It needs a Seerr in the active profile in the same way: without one the **Discover movies** shortcut is not on the Radarr page. Movies you already have, and movies Seerr lists as available, are left out. A **Requested** chip marks a movie Seerr already has a request for, including one being downloaded.
 
 - Tap the card to open the movie in Seerr.

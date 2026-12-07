@@ -6,6 +6,7 @@ import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
 import '../home/dashboard/dashboard_logic.dart' show percentOf;
+import 'library_downloads.dart' show MovieDownload;
 import 'library_tiles.dart';
 import 'state_appearance.dart';
 
@@ -266,11 +267,10 @@ ItemState progressStateOf({
 TileProgress? progressOf(
   LibraryItem item, [
   int downloading = 0,
-  int? downloadPercent,
+  MovieDownload? download,
 ]) => switch (item) {
-  Movie() when downloadPercent != null => TileProgress.download(
-    downloadPercent,
-  ),
+  Movie() when download != null && download.isDownloading =>
+    TileProgress.download(download.percent),
   Series(:final episodeFileCount, :final episodeCount, :final monitored) =>
     TileProgress(
       files: episodeFileCount,
@@ -286,13 +286,22 @@ TileProgress? progressOf(
   _ => null,
 };
 
+ItemState tileState(LibraryItem item, MovieDownload? download) =>
+    item is Movie && download != null
+    ? switch (download.effect) {
+        QueueEffect.needsAttention => ItemState.needsAttention,
+        QueueEffect.downloading => ItemState.downloading,
+        QueueEffect.none => item.state,
+      }
+    : item.state;
+
 TileProgress? tileProgress(
   LibraryItem item,
   LibraryDisplay display,
   int downloading,
-  int? downloadPercent,
+  MovieDownload? download,
 ) => item is Movie
-    ? progressOf(item, 0, downloadPercent)
+    ? progressOf(item, 0, download)
     : display.shows(LibraryDetail.progress)
     ? progressOf(item, downloading)
     : null;
