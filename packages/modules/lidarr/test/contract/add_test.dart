@@ -81,6 +81,48 @@ void main() {
       });
     });
 
+    test('is posted with what it does with new albums', () async {
+      for (final wire in ['all', 'none', 'new']) {
+        final harness = Harness();
+
+        await ok(
+          harness.lookup.add(
+            _candidate(MediaKind.artist, _newArtist()),
+            AddChoices(
+              rootFolderId: 1,
+              qualityProfileId: 4,
+              metadataProfileId: 2,
+              monitorOptionId: 'all',
+              monitorNewItemsId: wire,
+              searchNow: false,
+            ),
+          ),
+        );
+
+        expect(_posted(harness)['monitorNewItems'], wire, reason: wire);
+      }
+    });
+
+    test('offers all, none and new for the new albums', () async {
+      final options = await ok(Harness().lookup.addOptions(MediaKind.artist));
+
+      expect(
+        [for (final option in options.monitorNewItemsOptions) option.id],
+        ['all', 'none', 'new'],
+      );
+    });
+
+    test('keeps the server\'s own choice when none is made', () async {
+      final harness = Harness();
+      final source = _newArtist();
+
+      await ok(
+        harness.lookup.add(_candidate(MediaKind.artist, source), _choices()),
+      );
+
+      expect(_posted(harness)['monitorNewItems'], source['monitorNewItems']);
+    });
+
     test('does not change the candidate', () async {
       final source = _newArtist();
       final before = jsonEncode(source);

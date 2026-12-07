@@ -214,17 +214,41 @@ final allowList = AllowList([
     body: const BodyRule.json(),
   ),
 
+  AllowedRequest.write(
+    HttpMethod.post,
+    'api/v1/artist',
+    body: const BodyRule.jsonObject({
+      'monitorNewItems': ParamRule.only({
+        'all',
+        'none',
+        'new',
+      }, required: false),
+    }),
+  ),
+  AllowedRequest.write(
+    HttpMethod.put,
+    'api/v1/artist/{id}',
+    body: const BodyRule.jsonObject({
+      'monitorNewItems': ParamRule.only({
+        'all',
+        'none',
+        'new',
+      }, required: false),
+    }),
+  ),
   for (final kind in ['artist', 'album']) ...[
-    AllowedRequest.write(
-      HttpMethod.post,
-      'api/v1/$kind',
-      body: const BodyRule.jsonObject({}),
-    ),
-    AllowedRequest.write(
-      HttpMethod.put,
-      'api/v1/$kind/{id}',
-      body: const BodyRule.jsonObject({}),
-    ),
+    if (kind == 'album') ...[
+      AllowedRequest.write(
+        HttpMethod.post,
+        'api/v1/album',
+        body: const BodyRule.jsonObject({}),
+      ),
+      AllowedRequest.write(
+        HttpMethod.put,
+        'api/v1/album/{id}',
+        body: const BodyRule.jsonObject({}),
+      ),
+    ],
     AllowedRequest.write(
       HttpMethod.delete,
       'api/v1/$kind/{id}',

@@ -447,5 +447,17 @@
   "searchAlbumConfirm": "Search",
   "@searchAlbumConfirm": {
     "description": "Button that starts the search of one album."
+  },
+  "monitorNewItemsAll": "All new albums",
+  "@monitorNewItemsAll": {
+    "description": "Choice of what an artist does with albums announced later: monitor them all."
+  },
+  "monitorNewItemsNone": "No new albums",
+  "@monitorNewItemsNone": {
+    "description": "Choice of what an artist does with albums announced later: monitor none."
+  },
+  "monitorNewItemsNew": "Only newer albums",
+  "@monitorNewItemsNew": {
+    "description": "Choice of what an artist does with albums announced later: monitor those released after the newest album it has."
   }
 }

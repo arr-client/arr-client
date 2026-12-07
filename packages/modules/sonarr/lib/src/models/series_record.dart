@@ -65,9 +65,7 @@ Series readSeries(JsonObject record, ItemRef ref, ItemState state) {
     certification: optionalText(record, 'certification'),
     seriesType: readSeriesType(record['seriesType']),
     seasonFolder: record['seasonFolder'] == true,
-    monitorNewItems:
-        MonitorNewItems.values.asNameMap()[record['monitorNewItems']] ??
-        MonitorNewItems.unknown,
+    monitorNewItems: MonitorNewItems.fromWire(record['monitorNewItems']),
     status:
         SeriesStatus.values.asNameMap()[record['status']] ??
         SeriesStatus.unknown,

@@ -231,6 +231,7 @@ void main() {
             'qualityProfileId': 2,
             'metadataProfileId': 2,
             'tags': [2],
+            if (fake.music) 'monitorNewItems': 'all',
             'monitored': true,
             'addOptions': {
               'monitor': monitorId,
