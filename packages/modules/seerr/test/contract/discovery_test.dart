@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -90,6 +92,159 @@ void main() {
       });
       expect(page.page, 3);
       expect(page.hasMore, isFalse);
+    });
+  });
+
+  group('genres and browsing', () {
+    const genre = DiscoveryFacet(
+      kind: DiscoveryFacetKind.genre,
+      id: 18,
+      name: 'Drama',
+    );
+    const network = DiscoveryFacet(
+      kind: DiscoveryFacetKind.network,
+      id: 213,
+      name: 'Netflix',
+    );
+    const studio = DiscoveryFacet(
+      kind: DiscoveryFacetKind.studio,
+      id: 420,
+      name: 'Marvel',
+    );
+
+    List<Object?> wireList(String name, Product product) =>
+        jsonDecode(fixture(name, product)) as List<Object?>;
+
+    for (final product in Product.values) {
+      group(product.label, () {
+        for (final type in DiscoveryMediaType.values) {
+          final movies = type == DiscoveryMediaType.movie;
+          final wire = movies ? 'movie' : 'tv';
+          test('lists the genres of ${type.name}', () async {
+            final http = FakeSeerr(product: product)
+              ..set(
+                'GET api/v1/genres/$wire',
+                ok(fixture('genres_$wire', product)),
+              );
+
+            final found = valueOf(await discovery(http).genres(type));
+
+            final recordedGenres = wireList('genres_$wire', product);
+            expect(found, hasLength(recordedGenres.length));
+            for (final (index, entry) in found.indexed) {
+              final raw = recordedGenres[index]! as Map<String, Object?>;
+              expect(entry.kind, DiscoveryFacetKind.genre);
+              expect(entry.id, raw['id']);
+              expect(entry.name, raw['name']);
+            }
+            expect(http.reads('genres/$wire'), hasLength(1));
+            expect(http.writes, isEmpty);
+          });
+
+          final browsed = [
+            (
+              genre,
+              movies ? 'discover/movies/genre/18' : 'discover/tv/genre/18',
+              movies ? 'discover_movies_genre' : 'discover_tv_genre',
+            ),
+            if (movies)
+              (studio, 'discover/movies/studio/420', 'discover_movies_studio')
+            else
+              (network, 'discover/tv/network/213', 'discover_tv_network'),
+          ];
+          for (final (facet, path, name) in browsed) {
+            test('browses ${type.name} by ${facet.kind.name}', () async {
+              final http = FakeSeerr(product: product)
+                ..set('GET api/v1/$path', ok(fixture(name, product)));
+
+              final page = valueOf(
+                await discovery(http).browse(type, facet, page: 2),
+              );
+
+              expect(http.reads(path).single.query, {
+                'page': ['2'],
+              });
+              final raw = _titles(name, product);
+              expect(page.items, hasLength(raw.length));
+              for (final (index, found) in page.items.indexed) {
+                _expectMatches(found, raw[index]);
+              }
+              expect(page.page, 2);
+              expect(http.writes, isEmpty);
+            });
+          }
+        }
+      });
+    }
+
+    test('refuses a network for films and a studio for series', () async {
+      final http = FakeSeerr();
+
+      expect(
+        failureOf(
+          await discovery(http).browse(DiscoveryMediaType.movie, network),
+        ),
+        isA<Validation>(),
+      );
+      expect(
+        failureOf(
+          await discovery(http).browse(DiscoveryMediaType.series, studio),
+        ),
+        isA<Validation>(),
+      );
+      expect(http.requests, isEmpty);
+    });
+
+    test('reports a failure of the genres', () async {
+      final http = FakeSeerr()
+        ..set('GET api/v1/genres/tv', answered(500, '{"message":"x"}'));
+
+      expect(
+        failureOf(await discovery(http).genres(DiscoveryMediaType.series)),
+        isA<ServerError>(),
+      );
+    });
+
+    test('reports genres that are not a list', () async {
+      final http = FakeSeerr()..set('GET api/v1/genres/tv', ok('{"a":1}'));
+
+      expect(
+        failureOf(await discovery(http).genres(DiscoveryMediaType.series)),
+        isA<MalformedResponse>(),
+      );
+    });
+
+    test('reports genres that are not JSON', () async {
+      final http = FakeSeerr()..set('GET api/v1/genres/tv', ok('nope'));
+
+      expect(
+        failureOf(await discovery(http).genres(DiscoveryMediaType.series)),
+        isA<MalformedResponse>(),
+      );
+    });
+
+    test('reports a genre without a name', () async {
+      final http = FakeSeerr()..set('GET api/v1/genres/tv', ok('[{"id":1}]'));
+
+      expect(
+        failureOf(await discovery(http).genres(DiscoveryMediaType.series)),
+        isA<MalformedResponse>(),
+      );
+    });
+
+    test('reports a failure of a browse', () async {
+      final http = FakeSeerr()
+        ..set(
+          'GET api/v1/discover/tv/genre/18',
+          answered(404, '{"status":404,"message":"Not found"}'),
+        );
+
+      expect(
+        failureOf(
+          await discovery(http).browse(DiscoveryMediaType.series, genre),
+        ),
+        isA<NotFound>(),
+      );
     });
   });
 

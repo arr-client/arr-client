@@ -69,3 +69,21 @@ final discoverShelfProvider = FutureProvider.autoDispose
       if (answer is Err) link.close();
       return answer;
     });
+
+typedef FacetsAnswer = Result<List<DiscoveryFacet>, ServiceFailure>;
+
+final discoverFacetsProvider = FutureProvider.autoDispose
+    .family<FacetsAnswer, DiscoverySource>((ref, source) async {
+      final link = ref.keepAlive();
+      final timer = Timer(ref.read(discoverCacheTtlProvider), link.close);
+      ref.onDispose(timer.cancel);
+      final FacetsAnswer answer;
+      try {
+        answer = await source.facets();
+      } on Object {
+        link.close();
+        return const Err(MalformedResponse());
+      }
+      if (answer is Err) link.close();
+      return answer;
+    });
