@@ -108,6 +108,9 @@ const commandFixtures = {
   'RefreshAlbum': 'manage_command_refresh_album',
   'RescanFolders': 'manage_command_rescan',
   'ManualImport': 'activity_command_manualimport',
+  'RssSync': 'library_command_rss_sync',
+  'MissingAlbumSearch': 'library_command_missing_search',
+  'RenameArtist': 'rename_command_artist',
 };
 
 class FakeLidarr implements ServiceHttpClient {
@@ -149,6 +152,8 @@ class FakeLidarr implements ServiceHttpClient {
   final albumsById = records('album_lookup_new');
 
   Map<String, Object?> command = record('manage_command_status');
+
+  List<Map<String, Object?>> commandList = records('library_command_running');
 
   static const addedId = 42;
 
@@ -210,8 +215,20 @@ class FakeLidarr implements ServiceHttpClient {
           exists: 'album_add_exists',
         );
       case (HttpMethod.post, 'command'):
-        final name = (sentBody(request)! as Map<String, Object?>)['name'];
-        return ok(jsonEncode(record(commandFixtures[name]!)), 201);
+        final sent = sentBody(request)! as Map<String, Object?>;
+        final name = sent['name'];
+        final wholeLibrary =
+            name == 'RefreshArtist' && !sent.containsKey('artistIds');
+        return ok(
+          jsonEncode(
+            record(
+              wholeLibrary
+                  ? 'library_command_refresh_all'
+                  : commandFixtures[name]!,
+            ),
+          ),
+          201,
+        );
       case (HttpMethod.post, 'release'):
         return ok(jsonEncode(sentBody(request)));
       case (HttpMethod.post, 'manualimport'):
@@ -227,9 +244,24 @@ class FakeLidarr implements ServiceHttpClient {
           202,
         );
       case (HttpMethod.post, 'albumstudio'):
-        return ok('{}', 202);
-      case (HttpMethod.put, 'album/monitor' || 'artist/editor'):
+        return ok(
+          File('test/fixtures/$recordedVersion/albumstudio_accepted.json')
+              .readAsStringSync(),
+          202,
+        );
+      case (HttpMethod.put, 'artist/editor'):
+        return ok(
+          File('test/fixtures/$recordedVersion/editor_accepted.json')
+              .readAsStringSync(),
+          202,
+        );
+      case (HttpMethod.put, 'album/monitor'):
         return ok('[]', 202);
+      case (HttpMethod.delete, 'artist/editor'):
+        return ok(
+          File('test/fixtures/$recordedVersion/delete_editor_accepted.json')
+              .readAsStringSync(),
+        );
       case (HttpMethod.delete, 'queue/bulk' || 'blocklist/bulk'):
         return ok('{}');
     }
@@ -440,6 +472,7 @@ class FakeLidarr implements ServiceHttpClient {
         return _json(record('system_status'));
     }
     if (path == 'command/${command['id']}') return _json(command);
+    if (path == 'command') return _json(commandList);
     if (RegExp(r'^(artist|album)/(\d+)$').firstMatch(path) case final match?) {
       final held = match[1] == 'artist' ? artists : albums;
       final found = held.where((item) => item['id'] == int.parse(match[2]!));

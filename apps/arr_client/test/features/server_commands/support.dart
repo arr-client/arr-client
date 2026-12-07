@@ -98,11 +98,23 @@ ServerTask serverTask(
 }) => ServerTask(id: id, name: command.name, status: status);
 
 class CommandsModule extends FakeModule {
-  CommandsModule(this.commands, {bool movies = false})
+  CommandsModule(this.commands, {bool movies = false, bool music = false})
     : super(
-        movies ? 'films' : 'shows',
-        itemKind: movies ? MediaKind.movie : MediaKind.series,
-        category: movies ? ModuleCategory.movies : ModuleCategory.series,
+        music
+            ? 'songs'
+            : movies
+            ? 'films'
+            : 'shows',
+        itemKind: music
+            ? MediaKind.artist
+            : movies
+            ? MediaKind.movie
+            : MediaKind.series,
+        category: music
+            ? ModuleCategory.music
+            : movies
+            ? ModuleCategory.movies
+            : ModuleCategory.series,
         offers: {CapabilityKind.command},
       );
 
@@ -125,15 +137,20 @@ class CommandsHarness {
     WidgetTester tester, {
     Size size = const Size(400, 900),
     bool movies = false,
+    bool music = false,
   }) async {
     tester.view
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final commands = FakeLibraryCommands();
-    final module = CommandsModule(commands, movies: movies);
+    final module = CommandsModule(commands, movies: movies, music: music);
     final app = await TestApp.start(tester, modules: [module]);
-    final name = movies ? 'Films' : 'Shows';
+    final name = music
+        ? 'Songs'
+        : movies
+        ? 'Films'
+        : 'Shows';
     final id = await app.add(module, name);
     return CommandsHarness._(app, commands, id, name);
   }

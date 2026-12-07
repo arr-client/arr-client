@@ -44,6 +44,28 @@ AllowedRequest _command(
   }),
 );
 
+AllowedRequest _closedCommand(String name, List<String> targets) =>
+    AllowedRequest.write(
+      HttpMethod.post,
+      'api/v1/command',
+      body: BodyRule.jsonObject({
+        'name': ParamRule.only({name}),
+        for (final target in targets) target: _nonEmpty,
+      }, closed: true),
+    );
+
+AllowedRequest _wholeLibraryCommand(
+  String name, [
+  Map<String, ParamRule> fields = const {},
+]) => AllowedRequest.write(
+  HttpMethod.post,
+  'api/v1/command',
+  body: BodyRule.jsonObject({
+    'name': ParamRule.only({name}),
+    ...fields,
+  }, closed: true),
+);
+
 final allowList = AllowList([
   for (final path in [
     'system/status',
@@ -111,6 +133,7 @@ final allowList = AllowList([
   AllowedRequest.read('api/v1/blocklist', query: {..._paging}),
   AllowedRequest.read('api/v1/release', query: {'albumId': _nonEmpty}),
   AllowedRequest.read('api/v1/release', query: {'artistId': _nonEmpty}),
+  AllowedRequest.read('api/v1/command'),
   AllowedRequest.read('api/v1/command/{id}'),
   AllowedRequest.read(
     'api/v1/manualimport',
@@ -199,6 +222,12 @@ final allowList = AllowList([
   _command('AlbumSearch', ['albumIds']),
   _command('ArtistSearch', ['artistId']),
   _command('RefreshArtist', ['artistIds']),
+  _wholeLibraryCommand('RefreshArtist'),
+  _wholeLibraryCommand('RssSync'),
+  _wholeLibraryCommand('MissingAlbumSearch', {
+    'monitored': ParamRule.only({'true'}),
+  }),
+  _closedCommand('RenameArtist', ['artistIds']),
   _command('RefreshAlbum', ['albumId']),
   _command(
     'RescanFolders',
@@ -237,6 +266,15 @@ final allowList = AllowList([
     body: const BodyRule.jsonObject({'artistIds': _nonEmpty}),
   ),
 
+  AllowedRequest.write(
+    HttpMethod.delete,
+    'api/v1/artist/editor',
+    body: const BodyRule.jsonObject({
+      'artistIds': _nonEmpty,
+      'deleteFiles': _statedFlag,
+      'addImportListExclusion': _statedFlag,
+    }, closed: true),
+  ),
   AllowedRequest.write(
     HttpMethod.put,
     'api/v1/album/monitor',

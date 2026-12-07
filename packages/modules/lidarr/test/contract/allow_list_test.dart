@@ -56,6 +56,26 @@ void main() {
           'addNewArtists': false,
         },
       ),
+      for (final body in <Map<String, Object?>>[
+        {'name': 'RefreshArtist'},
+        {'name': 'RssSync'},
+        {'name': 'MissingAlbumSearch', 'monitored': true},
+        {
+          'name': 'RenameArtist',
+          'artistIds': [1, 2],
+        },
+      ])
+        _send(HttpMethod.post, 'command', body: body),
+      _send(HttpMethod.get, 'command'),
+      _send(
+        HttpMethod.delete,
+        'artist/editor',
+        body: {
+          'artistIds': [1, 2],
+          'deleteFiles': false,
+          'addImportListExclusion': true,
+        },
+      ),
       for (final kind in ['artist', 'album'])
         _send(
           HttpMethod.get,
@@ -88,11 +108,24 @@ void main() {
       _send(HttpMethod.delete, 'rootfolder/1'),
       _send(HttpMethod.put, 'qualitydefinition/1', body: <String, Object?>{}),
       _send(HttpMethod.post, 'system/restart'),
-      for (final name in ['ApplicationUpdate', 'Backup', 'RssSync'])
+      for (final name in ['ApplicationUpdate', 'Backup', 'RenameFiles'])
         _send(HttpMethod.post, 'command', body: {'name': name}),
       for (final body in <Map<String, Object?>>[
-        {'name': 'RefreshArtist'},
         {'name': 'RefreshArtist', 'artistIds': <int>[]},
+        {'name': 'RefreshArtist', 'monitored': true},
+        {
+          'name': 'RssSync',
+          'artistIds': [1],
+        },
+        {'name': 'MissingAlbumSearch'},
+        {'name': 'MissingAlbumSearch', 'monitored': false},
+        {'name': 'MissingAlbumSearch', 'monitored': true, 'artistId': 1},
+        {'name': 'RenameArtist'},
+        {
+          'name': 'RenameArtist',
+          'artistIds': [1],
+          'files': <int>[],
+        },
         {'name': 'RefreshAlbum'},
         {'name': 'RefreshAlbum', 'albumId': null},
         {'name': 'AlbumSearch', 'albumIds': <int>[]},
@@ -113,6 +146,26 @@ void main() {
       _send(HttpMethod.get, 'release'),
       _send(HttpMethod.get, 'queue'),
       _send(HttpMethod.delete, 'artist/1'),
+      _send(HttpMethod.delete, 'artist/editor'),
+      _send(
+        HttpMethod.delete,
+        'artist/editor',
+        body: {
+          'artistIds': [1],
+          'deleteFiles': true,
+        },
+      ),
+      _send(
+        HttpMethod.delete,
+        'artist/editor',
+        body: {
+          'artistIds': [1],
+          'deleteFiles': true,
+          'addImportListExclusion': true,
+          'monitored': false,
+        },
+      ),
+      _send(HttpMethod.post, 'command/1'),
       _send(
         HttpMethod.delete,
         'album/1',

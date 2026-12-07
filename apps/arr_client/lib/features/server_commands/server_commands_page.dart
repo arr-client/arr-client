@@ -40,17 +40,19 @@ extension LibraryCommandLook on LibraryCommand {
     LibraryCommand.searchMissing => strings.serverCommandSearchMissing,
   };
 
-  String hint(AppLocalizations strings, {bool movies = false}) =>
+  String hint(AppLocalizations strings, {ModuleCategory? category}) =>
       switch (this) {
-        LibraryCommand.refreshAll =>
-          movies
-              ? strings.serverCommandRefreshAllHintMovies
-              : strings.serverCommandRefreshAllHint,
+        LibraryCommand.refreshAll => switch (category) {
+          ModuleCategory.movies => strings.serverCommandRefreshAllHintMovies,
+          ModuleCategory.music => strings.serverCommandRefreshAllHintMusic,
+          _ => strings.serverCommandRefreshAllHint,
+        },
         LibraryCommand.rssSync => strings.serverCommandRssSyncHint,
-        LibraryCommand.searchMissing =>
-          movies
-              ? strings.serverCommandSearchMissingHintMovies
-              : strings.serverCommandSearchMissingHint,
+        LibraryCommand.searchMissing => switch (category) {
+          ModuleCategory.movies => strings.serverCommandSearchMissingHintMovies,
+          ModuleCategory.music => strings.serverCommandSearchMissingHintMusic,
+          _ => strings.serverCommandSearchMissingHint,
+        },
       };
 
   IconData get icon => switch (this) {
@@ -159,11 +161,9 @@ class ServerCommandTiles extends ConsumerWidget {
   }
 }
 
-bool _isMovies(WidgetRef ref, String instanceId) => ref.watch(
+ModuleCategory? _categoryOf(WidgetRef ref, String instanceId) => ref.watch(
   scopeProvider.select(
-    (scope) =>
-        scope?.instance(instanceId)?.module.descriptor.category ==
-        ModuleCategory.movies,
+    (scope) => scope?.instance(instanceId)?.module.descriptor.category,
   ),
 );
 
@@ -183,7 +183,7 @@ class _Tile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
     final state = ref.watch(serverCommandsProvider(instanceId));
-    final movies = _isMovies(ref, instanceId);
+    final category = _categoryOf(ref, instanceId);
     final phase = state.phase(command);
     final busy = phase.busy;
     final run = state.runs[command];
@@ -216,11 +216,11 @@ class _Tile extends ConsumerWidget {
           contentPadding: EdgeInsets.zero,
           leading: Icon(command.icon),
           title: Text(title),
-          subtitle: Text(command.hint(strings, movies: movies)),
+          subtitle: Text(command.hint(strings, category: category)),
           enabled: !busy,
           onTap: busy
               ? null
-              : () => unawaited(_run(context, ref, strings, title, movies)),
+              : () => unawaited(_run(context, ref, strings, title, category)),
         ),
         ?_status(context, phase, title, detail),
       ],
@@ -289,12 +289,12 @@ class _Tile extends ConsumerWidget {
     WidgetRef ref,
     AppLocalizations strings,
     String title,
-    bool movies,
+    ModuleCategory? category,
   ) async {
     final controller = ref.read(serverCommandsProvider(instanceId).notifier);
     if (!controller.beginAsking(command)) return;
     try {
-      await _ask(context, controller, strings, title, movies);
+      await _ask(context, controller, strings, title, category);
     } finally {
       controller.endAsking(command);
     }
@@ -305,7 +305,7 @@ class _Tile extends ConsumerWidget {
     ServerCommandsController controller,
     AppLocalizations strings,
     String title,
-    bool movies,
+    ModuleCategory? category,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
     final String body;
@@ -313,18 +313,28 @@ class _Tile extends ConsumerWidget {
     final String heading;
     switch (command) {
       case LibraryCommand.refreshAll:
-        heading = movies
-            ? strings.serverCommandRefreshAllTitleMovies
-            : strings.serverCommandRefreshAllTitle;
-        body = movies
-            ? strings.serverCommandRefreshAllBodyMovies(name)
-            : strings.serverCommandRefreshAllBody(name);
+        (heading, body) = switch (category) {
+          ModuleCategory.movies => (
+            strings.serverCommandRefreshAllTitleMovies,
+            strings.serverCommandRefreshAllBodyMovies(name),
+          ),
+          ModuleCategory.music => (
+            strings.serverCommandRefreshAllTitleMusic,
+            strings.serverCommandRefreshAllBodyMusic(name),
+          ),
+          _ => (
+            strings.serverCommandRefreshAllTitle,
+            strings.serverCommandRefreshAllBody(name),
+          ),
+        };
         confirm = strings.serverCommandRefreshAllConfirm;
       case LibraryCommand.rssSync:
         heading = strings.serverCommandRssSyncTitle;
-        body = movies
-            ? strings.serverCommandRssSyncBodyMovies(name)
-            : strings.serverCommandRssSyncBody(name);
+        body = switch (category) {
+          ModuleCategory.movies => strings.serverCommandRssSyncBodyMovies(name),
+          ModuleCategory.music => strings.serverCommandRssSyncBodyMusic(name),
+          _ => strings.serverCommandRssSyncBody(name),
+        };
         confirm = strings.serverCommandRssSyncConfirm;
       case LibraryCommand.searchMissing:
         final count = await controller.missingCount();
@@ -332,28 +342,34 @@ class _Tile extends ConsumerWidget {
         if (count == 0) {
           messenger.showSnackBar(
             SnackBar(
-              content: Text(
-                movies
-                    ? strings.serverCommandSearchMissingBodyNoneMovies(name)
-                    : strings.serverCommandSearchMissingBodyNone(name),
-              ),
+              content: Text(switch (category) {
+                ModuleCategory.movies =>
+                  strings.serverCommandSearchMissingBodyNoneMovies(name),
+                ModuleCategory.music =>
+                  strings.serverCommandSearchMissingBodyNoneMusic(name),
+                _ => strings.serverCommandSearchMissingBodyNone(name),
+              }),
             ),
           );
           return;
         }
-        heading = movies
-            ? strings.serverCommandSearchMissingTitleMovies
-            : strings.serverCommandSearchMissingTitle;
-        body = switch ((count, movies)) {
-          (null, true) => strings.serverCommandSearchMissingBodyUnknownMovies(
-            name,
-          ),
-          (null, false) => strings.serverCommandSearchMissingBodyUnknown(name),
-          (final count?, true) => strings.serverCommandSearchMissingBodyMovies(
-            count,
-            name,
-          ),
-          (final count?, false) => strings.serverCommandSearchMissingBody(
+        heading = switch (category) {
+          ModuleCategory.movies =>
+            strings.serverCommandSearchMissingTitleMovies,
+          ModuleCategory.music => strings.serverCommandSearchMissingTitleMusic,
+          _ => strings.serverCommandSearchMissingTitle,
+        };
+        body = switch ((count, category)) {
+          (null, ModuleCategory.movies) =>
+            strings.serverCommandSearchMissingBodyUnknownMovies(name),
+          (null, ModuleCategory.music) =>
+            strings.serverCommandSearchMissingBodyUnknownMusic(name),
+          (null, _) => strings.serverCommandSearchMissingBodyUnknown(name),
+          (final count?, ModuleCategory.movies) =>
+            strings.serverCommandSearchMissingBodyMovies(count, name),
+          (final count?, ModuleCategory.music) =>
+            strings.serverCommandSearchMissingBodyMusic(count, name),
+          (final count?, _) => strings.serverCommandSearchMissingBody(
             count,
             name,
           ),

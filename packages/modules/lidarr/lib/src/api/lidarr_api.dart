@@ -120,19 +120,71 @@ final class LidarrApi {
         body: JsonBody({'albumIds': ids, 'monitored': monitored}),
       );
 
-  ServiceResult<void> albumStudio(int id, {required String monitor}) => _write(
-    HttpMethod.post,
-    'albumstudio',
+  ServiceResult<void> albumStudio(List<int> ids, {required String monitor}) =>
+      _write(
+        HttpMethod.post,
+        'albumstudio',
+        body: JsonBody({
+          'artist': [
+            for (final id in ids) {'id': id},
+          ],
+          'monitoringOptions': {'monitor': monitor},
+        }),
+        classify: (error) => switch (error.failure) {
+          _ when ids.length == 1 && _saysNoSuchRecord(error) =>
+            const NotFound(),
+          NotFound() => const ServerError(statusCode: 404),
+          final failure => failure,
+        },
+      );
+
+  ServiceResult<void> deleteArtists(
+    List<int> ids, {
+    required bool deleteFiles,
+    required bool addImportListExclusion,
+  }) => _write(
+    HttpMethod.delete,
+    'artist/editor',
     body: JsonBody({
-      'artist': [
-        {'id': id},
-      ],
-      'monitoringOptions': {'monitor': monitor},
+      'artistIds': ids,
+      'deleteFiles': deleteFiles,
+      'addImportListExclusion': addImportListExclusion,
     }),
     classify: (error) => switch (error.failure) {
-      _ when _saysNoSuchRecord(error) => const NotFound(),
       NotFound() => const ServerError(statusCode: 404),
       final failure => failure,
+    },
+  );
+
+  ServiceResult<List<ServerTask>> commandTasks() => shared.read(
+    'command',
+    (json) => [
+      for (final record in asObjects(json))
+        ServerTask(
+          id: requireInt(record, 'id'),
+          name: requireText(record, 'name'),
+          label: optionalText(record, 'commandName'),
+          status:
+              CommandStatus.values.asNameMap()[optionalText(
+                record,
+                'status',
+              )] ??
+              CommandStatus.unknown,
+          queued: optionalTime(record, 'queued'),
+          started: optionalTime(record, 'started'),
+        ),
+    ],
+  );
+
+  ServiceResult<int> missingAlbumCount() => shared.read(
+    'wanted/missing',
+    (json) => requireInt(asObject(json), 'totalRecords'),
+    query: {
+      'page': ['1'],
+      'pageSize': ['1'],
+      'sortKey': ['releaseDate'],
+      'sortDirection': ['descending'],
+      'monitored': ['true'],
     },
   );
 
