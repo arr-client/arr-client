@@ -42,6 +42,7 @@ extension LibraryDetailLook on LibraryDetail {
     LibraryDetail.inCinemas => strings.libraryDisplayInCinemas,
     LibraryDetail.digitalRelease => strings.libraryDisplayDigitalRelease,
     LibraryDetail.physicalRelease => strings.libraryDisplayPhysicalRelease,
+    LibraryDetail.albums => strings.libraryDisplayAlbums,
   };
 }
 
@@ -102,7 +103,9 @@ class LibraryDisplaySheet extends ConsumerWidget {
           ],
           const SizedBox(height: 8),
           for (final detail in LibraryDisplay.offered(layout, kind: kind))
-            if (detail != LibraryDetail.progress || kind == MediaKind.series)
+            if (detail != LibraryDetail.progress ||
+                kind == MediaKind.series ||
+                kind == MediaKind.artist)
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(detail.label(strings)),

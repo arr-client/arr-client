@@ -96,6 +96,15 @@ List<DetailLine> detailLines(
         ),
         _ => null,
       },
+      LibraryDetail.albums => switch (item) {
+        Artist(:final albumCount) => DetailLine(
+          detail: detail,
+          icon: Icons.album_outlined,
+          text: strings.libraryFactAlbums(albumCount),
+          spoken: strings.libraryFactAlbums(albumCount),
+        ),
+        _ => null,
+      },
       LibraryDetail.path => switch (item.path) {
         final path? when path.isNotEmpty => DetailLine(
           detail: detail,
@@ -230,6 +239,7 @@ final class TileProgress {
     required this.episodes,
     required this.downloading,
     required this.state,
+    this.tracks = false,
   }) : _percent = null;
 
   const TileProgress.download(int percent)
@@ -237,12 +247,14 @@ final class TileProgress {
       episodes = 0,
       downloading = 1,
       state = ItemState.downloading,
+      tracks = false,
       _percent = percent;
 
   final int files;
   final int episodes;
   final int downloading;
   final ItemState state;
+  final bool tracks;
   final int? _percent;
 
   bool get isMovie => _percent != null;
@@ -283,6 +295,14 @@ TileProgress? progressOf(
         monitored: monitored,
       ),
     ),
+  Artist(:final trackFileCount, :final trackCount, :final state) =>
+    TileProgress(
+      files: trackFileCount,
+      episodes: trackCount,
+      downloading: 0,
+      state: state,
+      tracks: true,
+    ),
   _ => null,
 };
 
@@ -311,6 +331,13 @@ String progressSpoken(BuildContext context, TileProgress progress) {
   if (progress.isMovie) {
     return strings.libraryFactMovieDownloading(progress.percent);
   }
+  if (progress.tracks) {
+    return strings.libraryFactTrackProgress(
+      progress.percent,
+      progress.files,
+      progress.episodes,
+    );
+  }
   return progress.downloading > 0
       ? strings.libraryFactProgressDownloading(
           progress.percent,
@@ -329,6 +356,13 @@ String progressShort(BuildContext context, TileProgress progress) {
   final strings = AppLocalizations.of(context);
   if (progress.isMovie) {
     return strings.libraryFactMovieDownloadingShort(progress.percent);
+  }
+  if (progress.tracks) {
+    return strings.libraryFactTrackProgressShort(
+      progress.percent,
+      progress.files,
+      progress.episodes,
+    );
   }
   return progress.downloading > 0
       ? strings.libraryFactProgressShortDownloading(

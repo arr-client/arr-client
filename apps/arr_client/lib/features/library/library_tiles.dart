@@ -200,15 +200,22 @@ String? tileStatusWord(BuildContext context, LibraryItem item) {
       SeriesStatus.deleted => strings.libraryStatusDeleted,
       SeriesStatus.unknown => null,
     },
+    Artist(:final status) => switch (status) {
+      SeriesStatus.continuing => strings.libraryStatusContinuing,
+      SeriesStatus.ended => strings.libraryStatusEnded,
+      _ => null,
+    },
     _ => null,
   };
 }
 
 String? tileStatusSpoken(BuildContext context, LibraryItem item) {
   final word = tileStatusWord(context, item);
-  return word == null
-      ? null
-      : AppLocalizations.of(context).libraryStatusSpoken(word);
+  if (word == null) return null;
+  final strings = AppLocalizations.of(context);
+  return item is Artist
+      ? strings.libraryStatusSpokenArtist(word)
+      : strings.libraryStatusSpoken(word);
 }
 
 double tileStatusHeight(BuildContext context) => math.max(
@@ -226,14 +233,18 @@ class TileStatusLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final word = tileStatusWord(context, item);
-    final series = item;
-    if (word == null || series is! Series) return const SizedBox.shrink();
+    final status = switch (item) {
+      Series(:final status) => status,
+      Artist(:final status) => status,
+      _ => null,
+    };
+    if (word == null || status == null) return const SizedBox.shrink();
     final theme = Theme.of(context);
     final colour = theme.colorScheme.onSurfaceVariant;
     return Row(
       children: [
         Icon(
-          tileStatusIcon(series.status),
+          tileStatusIcon(status),
           size: tileIconSize(context),
           color: colour,
         ),

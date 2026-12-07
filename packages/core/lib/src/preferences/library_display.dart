@@ -25,6 +25,7 @@ enum LibraryDetail {
   inCinemas,
   digitalRelease,
   physicalRelease,
+  albums,
 }
 
 @immutable
@@ -62,6 +63,18 @@ final class LibraryDisplay {
     LibraryDetail.previousAiring,
     LibraryDetail.added,
     LibraryDetail.seasons,
+    LibraryDetail.path,
+    LibraryDetail.size,
+    LibraryDetail.tags,
+    LibraryDetail.progress,
+    LibraryDetail.searchAction,
+  ];
+
+  static const _artistOverviewDetails = [
+    LibraryDetail.monitored,
+    LibraryDetail.qualityProfile,
+    LibraryDetail.albums,
+    LibraryDetail.added,
     LibraryDetail.path,
     LibraryDetail.size,
     LibraryDetail.tags,
@@ -121,6 +134,8 @@ final class LibraryDisplay {
           LibraryLayout.list => _movieListDetails,
           LibraryLayout.overview => _movieOverviewDetails,
         }
+      : kind == MediaKind.artist && layout == LibraryLayout.overview
+      ? _artistOverviewDetails
       : switch (layout) {
           LibraryLayout.grid => _gridDetails,
           LibraryLayout.list => _listDetails,
@@ -160,6 +175,15 @@ final class LibraryDisplay {
             shown: {LibraryDetail.title, LibraryDetail.progress},
           ),
           LibraryLayout.list => const LibraryDisplay(),
+          LibraryLayout.overview when kind == MediaKind.artist =>
+            const LibraryDisplay(
+              shown: {
+                LibraryDetail.monitored,
+                LibraryDetail.qualityProfile,
+                LibraryDetail.albums,
+                LibraryDetail.progress,
+              },
+            ),
           LibraryLayout.overview => const LibraryDisplay(
             shown: {
               LibraryDetail.monitored,
