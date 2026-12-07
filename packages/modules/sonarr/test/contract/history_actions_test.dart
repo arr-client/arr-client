@@ -218,6 +218,70 @@ void main() {
       });
     });
 
+    test(
+      'removes a long list in requests of 200, one after the other',
+      () async {
+        final harness = ActivityHarness();
+        final ids = [for (var id = 1; id <= 450; id++) id];
+
+        await ok(harness.history.unblock(ids));
+
+        final requests = harness.activity.requests;
+        expect(requests.map((request) => request.path).toSet(), {
+          'api/v3/blocklist/bulk',
+        });
+        expect(
+          [
+            for (final request in requests)
+              ((sentBody(request)! as Map)['ids']! as List).length,
+          ],
+          [200, 200, 50],
+        );
+        expect([
+          for (final request in requests)
+            ...((sentBody(request)! as Map)['ids']! as List),
+        ], ids);
+      },
+    );
+
+    test('a last single id goes to the single endpoint', () async {
+      final harness = ActivityHarness();
+
+      await ok(harness.history.unblock([for (var id = 1; id <= 201; id++) id]));
+
+      final requests = harness.activity.requests;
+      expect(requests.map((request) => request.path), [
+        'api/v3/blocklist/bulk',
+        'api/v3/blocklist/201',
+      ]);
+    });
+
+    test('a failure stops the rest and is not retried', () async {
+      final harness = ActivityHarness();
+      harness.activity.writeAnswer = FakeSonarr.body(
+        '',
+        status: 500,
+        write: true,
+      );
+
+      expect(
+        await failureOf(
+          harness.history.unblock([for (var id = 1; id <= 450; id++) id]),
+        ),
+        isA<ServiceFailure>(),
+      );
+
+      expect(harness.activity.requests, hasLength(1));
+    });
+
+    test('says how many the server has', () async {
+      final harness = ActivityHarness();
+
+      final page = await ok(harness.history.blocklist());
+
+      expect(page.total, harness.activity.blocked.length);
+    });
+
     test('removing nothing asks nothing', () async {
       final harness = ActivityHarness();
 

@@ -428,6 +428,7 @@ const _commandNames = {
   'RefreshMovie',
   'RefreshSeries',
   'RenameFiles',
+  'RenameMovie',
   'RenameSeries',
   'RescanFolders',
   'RescanMovie',

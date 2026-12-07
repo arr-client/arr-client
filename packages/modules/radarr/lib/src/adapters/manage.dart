@@ -1,9 +1,39 @@
 import 'package:core/core.dart';
+import 'package:flutter/widgets.dart';
 
 import '../api/radarr_api.dart';
+import '../l10n/generated/radarr_localizations.dart';
 import 'system.dart';
 
-mixin RadarrLibraryWrites implements LibraryProvider {
+const _monitoredId = 'monitored';
+const _unmonitoredId = 'unmonitored';
+
+const _bulkMonitorOptions = [
+  MonitorOption(
+    id: _monitoredId,
+    label: _monitoredLabel,
+    description: _monitoredDescription,
+  ),
+  MonitorOption(
+    id: _unmonitoredId,
+    label: _unmonitoredLabel,
+    description: _unmonitoredDescription,
+  ),
+];
+
+String _monitoredLabel(BuildContext context) =>
+    RadarrLocalizations.of(context).bulkMonitoredLabel;
+
+String _monitoredDescription(BuildContext context) =>
+    RadarrLocalizations.of(context).bulkMonitoredDescription;
+
+String _unmonitoredLabel(BuildContext context) =>
+    RadarrLocalizations.of(context).bulkUnmonitoredLabel;
+
+String _unmonitoredDescription(BuildContext context) =>
+    RadarrLocalizations.of(context).bulkUnmonitoredDescription;
+
+mixin RadarrLibraryWrites implements LibraryBulk {
   RadarrApi get api;
 
   InstanceContext get context;
@@ -37,6 +67,65 @@ mixin RadarrLibraryWrites implements LibraryProvider {
           changes: changes,
         )
       : const Err(Validation([]));
+
+  @override
+  List<MonitorOption> get bulkMonitorOptions => _bulkMonitorOptions;
+
+  @override
+  ServiceResult<void> bulkMonitoring(
+    List<ItemRef> refs,
+    String optionId,
+  ) async {
+    final monitored = switch (optionId) {
+      _monitoredId => true,
+      _unmonitoredId => false,
+      _ => throw ArgumentError.value(optionId, 'optionId', 'not an option'),
+    };
+    return _ownMovies(refs)
+        ? await api.shared.bulkEdit(
+            'movie/editor',
+            idsField: 'movieIds',
+            ids: [for (final ref in refs) ref.remoteId],
+            changes: BulkEdit(monitored: monitored),
+          )
+        : const Err(Validation([]));
+  }
+
+  @override
+  ServiceResult<void> bulkRename(List<ItemRef> refs) async {
+    if (!_ownMovies(refs)) return const Err(Validation([]));
+    return switch (await api.shared.startCommand('RenameMovie', {
+      'movieIds': [for (final ref in refs) ref.remoteId],
+    })) {
+      Ok() => const Ok(null),
+      Err(:final error) => Err(error),
+    };
+  }
+
+  @override
+  ServiceResult<void> bulkDelete(
+    List<ItemRef> refs, {
+    required bool deleteFiles,
+    required bool addImportExclusion,
+  }) async {
+    if (!_ownMovies(refs)) return const Err(Validation([]));
+    final ids = [for (final ref in refs) ref.remoteId];
+    final deleted = await api.deleteMovies(
+      ids,
+      deleteFiles: deleteFiles,
+      addImportExclusion: addImportExclusion,
+    );
+    if (deleted is Ok) {
+      for (final id in ids) {
+        await context.cache.remove(MediaKind.movie, id);
+      }
+    }
+    return deleted;
+  }
+
+  bool _ownMovies(List<ItemRef> refs) =>
+      refs.isNotEmpty &&
+      refs.every((ref) => _isMovie(ref, context.instance.id));
 
   @override
   ServiceResult<void> delete(

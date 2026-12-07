@@ -2,6 +2,8 @@ part of '../servarr_client.dart';
 
 const _blocklistPageSize = 50;
 
+const _unblockBatchSize = 200;
+
 mixin _ServarrActivity {
   ServarrClient get _client;
 
@@ -58,6 +60,7 @@ mixin _ServarrActivity {
         items: read.records,
         page: page,
         hasMore: page * read.pageSize < read.totalRecords,
+        total: read.totalRecords,
       );
     },
     query: {
@@ -69,15 +72,27 @@ mixin _ServarrActivity {
     },
   );
 
-  ServiceResult<void> unblock(List<int> entryIds) async => switch (entryIds) {
-    [] => const Ok(null),
-    [final id] => await _write(HttpMethod.delete, 'blocklist/$id'),
-    _ => await _write(
-      HttpMethod.delete,
-      'blocklist/bulk',
-      body: JsonBody({'ids': entryIds}),
-    ),
-  };
+  ServiceResult<void> unblock(List<int> entryIds) async {
+    if (entryIds.isEmpty) return const Ok(null);
+    if (entryIds.length == 1) {
+      return _write(HttpMethod.delete, 'blocklist/${entryIds.single}');
+    }
+    for (var start = 0; start < entryIds.length; start += _unblockBatchSize) {
+      final batch = entryIds.sublist(
+        start,
+        min(start + _unblockBatchSize, entryIds.length),
+      );
+      final result = batch.length == 1
+          ? await _write(HttpMethod.delete, 'blocklist/${batch.single}')
+          : await _write(
+              HttpMethod.delete,
+              'blocklist/bulk',
+              body: JsonBody({'ids': batch}),
+            );
+      if (result case Err()) return result;
+    }
+    return const Ok(null);
+  }
 
   ServiceResult<List<ManualImportCandidate>> importCandidates(
     QueueItem item, {
