@@ -204,6 +204,35 @@ void main() {
     await app.stop(tester);
   });
 
+  testWidgets('says what a hotspot or tether means when the network is not '
+      'covered', (tester) async {
+    final (app, films) = await start(tester);
+    films.answer = () async => const Err(Unreachable(networkNotCovered: true));
+    await openForm(tester);
+    await fill(tester);
+    final hint = find.textContaining('hotspot or USB tether');
+
+    await press(tester, button('Test connection'));
+
+    expect(find.text('No answer'), findsOneWidget);
+    expect(hint, findsOneWidget);
+    await app.stop(tester);
+  });
+
+  testWidgets('says nothing of a hotspot when the network is covered', (
+    tester,
+  ) async {
+    final (app, films) = await start(tester);
+    films.answer = () async => const Err(Unreachable());
+    await openForm(tester);
+    await fill(tester);
+
+    await press(tester, button('Test connection'));
+
+    expect(find.textContaining('hotspot'), findsNothing);
+    await app.stop(tester);
+  });
+
   testWidgets('says how to ask for http only if no scheme was typed', (
     tester,
   ) async {

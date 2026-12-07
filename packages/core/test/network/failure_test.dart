@@ -460,6 +460,58 @@ void main() {
     expectFailure<Unreachable>(await client.send(get()));
   });
 
+  test(
+    'a timeout on a network the permission does not cover says so',
+    () async {
+      final server = await RawServer.start();
+      final client = clientFor(
+        settingsFor(server.url()),
+        permission: FakePermission(LocalNetworkPermissionState.notCovered),
+        timeout: _timeout,
+      );
+
+      final failure = expectFailure<Unreachable>(await client.send(get()));
+
+      expect(failure.networkNotCovered, isTrue);
+    },
+  );
+
+  for (final state in [
+    LocalNetworkPermissionState.notRequired,
+    LocalNetworkPermissionState.granted,
+  ]) {
+    test(
+      'a timeout with the permission ${state.name} does not say so',
+      () async {
+        final server = await RawServer.start();
+        final client = clientFor(
+          settingsFor(server.url()),
+          permission: FakePermission(state),
+          timeout: _timeout,
+        );
+
+        final failure = expectFailure<Unreachable>(await client.send(get()));
+
+        expect(failure.networkNotCovered, isFalse);
+      },
+    );
+  }
+
+  test('a refused connection never says the network is not covered', () async {
+    final socket = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    final url = Uri.parse('http://127.0.0.1:${socket.port}');
+    await socket.close();
+    final client = clientFor(
+      settingsFor(url),
+      permission: FakePermission(LocalNetworkPermissionState.notCovered),
+      timeout: _timeout,
+    );
+
+    final failure = expectFailure<Unreachable>(await client.send(get()));
+
+    expect(failure.networkNotCovered, isFalse);
+  });
+
   for (final (method, matcher) in [
     (HttpMethod.get, isA<Unreachable>()),
     (HttpMethod.post, isA<OutcomeUnknown>()),

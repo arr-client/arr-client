@@ -13,6 +13,7 @@ import 'dynamic_color_support.dart';
 import 'localization.dart';
 import 'lock/lock_gate.dart';
 import 'navigation/router.dart';
+import 'platform/local_network_gate.dart';
 import 'providers.dart';
 import 'slots/detail_refresh.dart';
 import 'slots/detail_slots.dart';
@@ -110,7 +111,10 @@ class _ArrClientAppState extends State<ArrClientApp> {
                           onRefresh: (item) => ref
                               .read(detailRefreshProvider(item).notifier)
                               .ask(),
-                          child: ListDetailBackScope(child: child!),
+                          child: LocalNetworkGate(
+                            navigatorKey: _router.routerDelegate.navigatorKey,
+                            child: ListDetailBackScope(child: child!),
+                          ),
                         ),
                       ),
                     ),

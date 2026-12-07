@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:platform_local_network/platform_local_network.dart';
 
 const notRequired = LocalNetworkPermissionState.notRequired;
+const notCovered = LocalNetworkPermissionState.notCovered;
 const granted = LocalNetworkPermissionState.granted;
 const denied = LocalNetworkPermissionState.denied;
 
@@ -198,14 +199,42 @@ void main() {
       expect(platform.requests, 0);
     });
 
-    test('without Wi-Fi or Ethernet', () async {
+    test('without Wi-Fi or Ethernet, a local address is not covered', () async {
+      platform.value = snapshotWith(lanRoutes: null);
+      names['media.example.org'] = ['93.184.216.34'];
+      names['nas.example.org'] = ['192.168.1.20'];
+
+      expect(await permission.status('192.168.1.10'), notCovered);
+      expect(await permission.status('nas.local'), notCovered);
+      expect(await permission.status('nas.example.org'), notCovered);
+      expect(await permission.status('media.example.org'), notRequired);
+      expect(await permission.status('8.8.8.8'), notRequired);
+    });
+
+    test('without Wi-Fi or Ethernet, a request does not prompt', () async {
       platform.value = snapshotWith(lanRoutes: null);
 
-      expect(await permission.status('192.168.1.10'), notRequired);
-      expect(await permission.status('nas.local'), notRequired);
-      expect(await permission.status('media.example.org'), notRequired);
-      expect(looked, isEmpty);
+      expect(await permission.request('192.168.1.10'), notCovered);
+      expect(platform.requests, 0);
     });
+
+    test('before Android 17, nothing is covered or needed', () async {
+      platform.value = const LocalNetworkSnapshot.notEnforced();
+
+      expect(await permission.status('192.168.1.10'), notRequired);
+    });
+
+    test(
+      'without Wi-Fi, a VPN that carries the address needs nothing',
+      () async {
+        platform.value = snapshotWith(
+          lanRoutes: null,
+          vpnRoutes: [route('0.0.0.0/0')],
+        );
+
+        expect(await permission.status('192.168.1.10'), notRequired);
+      },
+    );
   });
 
   group('with a VPN', () {

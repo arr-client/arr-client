@@ -41,8 +41,11 @@ sub-paths, basic authentication and login pages in front of a service, see
 The message says what happened: no answer, key rejected, not that kind of server, and so on. The
 [connections page](https://github.com/arr-client/arr-client/blob/main/docs/user/connections.md#when-a-test-or-connection-fails)
 lists them. After a rejected key or login the app stops trying that service until you edit it or
-press **Retry**. From Android 17 it also asks before connecting to local addresses; see
+press **Retry**. From Android 17 it also asks before connecting to local addresses, when you open the
+app with such a service saved, when you add one, or when you test one; see
 [the permission](https://github.com/arr-client/arr-client/blob/main/docs/user/connections.md#local-network-permission).
+A server on the phone's own hotspot or USB tether is not covered: the app cannot tell whether
+Android requires the permission there, so put the phone and the server on one Wi-Fi network.
 
 When a screen shows "The server did not answer" or a server error, it reads again by itself: when you come
 back to the app, when the phone's network changes or returns, and once a minute while the message is shown
