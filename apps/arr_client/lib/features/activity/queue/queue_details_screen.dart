@@ -166,7 +166,7 @@ class _Entry extends ConsumerWidget {
         padding: EdgeInsets.all(constraints.maxWidth < 600 ? 16 : 24),
         children: [
           Text(queueName(strings, item), style: theme.textTheme.titleLarge),
-          if (item.movie != null) ...[
+          if (queueIsNamed(item)) ...[
             const SizedBox(height: 4),
             Text(queueTitle(strings, item)),
           ],
@@ -269,10 +269,11 @@ class _Entry extends ConsumerWidget {
             fact(strings.queueProtocol, protocol),
           if (item.details case final details?) ...[
             if (details.seriesTitle case final title?)
-              fact(
-                item.movie == null ? strings.queueSeries : strings.queueMovie,
-                title,
-              ),
+              fact(switch (item) {
+                QueueItem(movie: != null) => strings.queueMovie,
+                QueueItem(album: != null) => strings.queueArtist,
+                _ => strings.queueSeries,
+              }, title),
             if (details.indexer case final indexer?)
               fact(strings.queueIndexer, indexer),
             if (details.languages.isNotEmpty)

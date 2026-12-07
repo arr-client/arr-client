@@ -464,6 +464,10 @@ Widget? _thumbnail(ItemRef ref, List<MediaImage> images, String title) =>
         images: images,
         title: title,
       ),
+      MediaKind.album when images.isNotEmpty => CoverThumbnail(
+        instanceId: ref.instanceId,
+        images: images,
+      ),
       _ when images.isNotEmpty => PosterThumbnail(
         instanceId: ref.instanceId,
         kind: ref.kind,

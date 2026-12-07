@@ -183,6 +183,7 @@ QueueItem entry(
   int size = 0,
   QueueDetails? details,
   QueueMovie? movie,
+  QueueAlbum? album,
 }) {
   final delayed = status == QueueStatus.delayed;
   return QueueItem(
@@ -210,6 +211,7 @@ QueueItem entry(
     size: size,
     details: details,
     movie: movie,
+    album: album,
   );
 }
 

@@ -30,6 +30,38 @@ class EpisodeThumbnail extends ConsumerWidget {
   );
 }
 
+class CoverThumbnail extends ConsumerWidget {
+  const CoverThumbnail({
+    required this.instanceId,
+    required this.images,
+    this.width = 56,
+    super.key,
+  });
+
+  final String instanceId;
+  final List<MediaImage> images;
+
+  final double width;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => SizedBox.square(
+    dimension: width,
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(4),
+      child: ArtworkPoster(
+        kind: MediaKind.album,
+        images: images,
+        artwork: ref
+            .watch(scopeProvider)
+            ?.instance(instanceId)
+            ?.context
+            .artwork,
+        width: width,
+      ),
+    ),
+  );
+}
+
 class StateLeading extends StatelessWidget {
   const StateLeading({
     required this.badge,

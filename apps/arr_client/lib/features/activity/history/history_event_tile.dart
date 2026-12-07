@@ -115,9 +115,10 @@ class HistoryEventTile extends StatelessWidget {
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (event.itemRef?.kind == MediaKind.movie)
+            if (event.itemRef?.kind case final kind?
+                when kind == MediaKind.movie || kind == MediaKind.album)
               if (serverText(event.seriesTitle) case final name?)
-                Text(strings.historyDetailMovie(name)),
+                Text(historySubjectLine(strings, kind, name)),
             if (episodeLabel != null) Text(episodeLabel),
             if (serverText(event.sourceTitle) case final title?) Text(title),
             Text(

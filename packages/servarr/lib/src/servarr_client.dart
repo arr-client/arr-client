@@ -78,6 +78,7 @@ final class ServarrClient with _ServarrActivity, _ServarrManage {
     QueueEpisode? Function(JsonObject record)? episode,
     QueueDetails? Function(JsonObject record)? details,
     QueueMovie? Function(JsonObject record)? movie,
+    QueueAlbum? Function(JsonObject record)? album,
   }) async {
     final items = <int, QueueItem>{};
     for (var number = 1; ; number++) {
@@ -91,6 +92,7 @@ final class ServarrClient with _ServarrActivity, _ServarrManage {
             episode: episode,
             details: details,
             movie: movie,
+            album: album,
           ),
         ),
         query: {

@@ -11,6 +11,7 @@ QueueItem queueItem(
   QueueEpisode? Function(JsonObject record)? episode,
   QueueDetails? Function(JsonObject record)? details,
   QueueMovie? Function(JsonObject record)? movie,
+  QueueAlbum? Function(JsonObject record)? album,
 }) {
   final status = switch (record['status']) {
     'delay' => QueueStatus.delayed,
@@ -47,6 +48,7 @@ QueueItem queueItem(
     size: size.toInt(),
     details: details?.call(record),
     movie: movie?.call(record),
+    album: album?.call(record),
     needsManualImport:
         status == QueueStatus.completed && severity == QueueSeverity.warning,
   );

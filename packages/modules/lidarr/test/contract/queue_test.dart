@@ -45,6 +45,51 @@ void main() {
     expect(item.protocol, DownloadProtocol.torrent);
   });
 
+  test('asks for the artist and the album of each download', () async {
+    final harness = Harness();
+
+    await _queue(harness);
+
+    final query = harness.server.requests.single.query;
+    expect(query['includeArtist'], ['true']);
+    expect(query['includeAlbum'], ['true']);
+  });
+
+  test('names the artist and album, with the cover and the details', () async {
+    final raw = _failedImport();
+    final artist = raw['artist']! as Map<String, Object?>;
+    final album = raw['album']! as Map<String, Object?>;
+
+    final item = (await _queue(Harness()))[raw['id']]!;
+
+    expect(item.album?.title, album['title']);
+    expect(item.album?.artist, artist['artistName']);
+    expect(item.album?.label, '${artist['artistName']} - ${album['title']}');
+    expect(item.album?.images.map((image) => image.type), [
+      MediaImageType.cover,
+      MediaImageType.other,
+    ]);
+    expect(item.details?.indexer, raw['indexer']);
+    expect(item.details?.customFormatScore, raw['customFormatScore']);
+    expect(item.details?.added, DateTime.parse(raw['added']! as String));
+    expect(
+      item.details?.estimatedCompletion,
+      DateTime.parse(raw['estimatedCompletionTime']! as String),
+    );
+    expect(item.details?.outputPath, raw['outputPath']);
+    expect(item.details?.seriesTitle, artist['artistName']);
+  });
+
+  test('a download no artist matches has no album to name', () async {
+    final raw = _unmatched();
+
+    final item = (await _queue(Harness()))[raw['id']]!;
+
+    expect(item.album, isNull);
+    expect(item.details?.seriesTitle, isNull);
+    expect(item.title, raw['title']);
+  });
+
   test('a download no artist matches names nothing', () async {
     final raw = _unmatched();
 
@@ -53,6 +98,19 @@ void main() {
     expect(item.itemRef, isNull);
     expect(item.parent, isNull);
     expect(item.needsManualImport, isFalse);
+  });
+
+  test('a finished download no artist matches still offers import', () async {
+    final harness = Harness();
+    final id = _unmatched()['id']! as int;
+    byId(harness.server.queue, id)
+      ..['status'] = 'completed'
+      ..['trackedDownloadStatus'] = 'warning';
+
+    final item = (await _queue(harness))[id]!;
+
+    expect(item.album, isNull);
+    expect(item.needsManualImport, isTrue);
   });
 
   test('a download that could not be imported awaits help', () async {

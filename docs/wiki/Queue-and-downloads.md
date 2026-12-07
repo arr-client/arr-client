@@ -13,6 +13,8 @@ read; nothing is changed in it. Open an entry to see the reasons the server give
 
 A Radarr entry shows the movie with its year and its poster, with the release name under it; the details also give the indexer, the languages and the custom format score. A download Radarr has not matched to a movie shows the release name and no poster.
 
+A Lidarr entry shows the artist and album with the album cover, with the release name under it; the details also give the indexer and the custom format score. A download Lidarr has not matched to an artist shows the release name and no cover.
+
 - **Grab now** takes a delayed release at once.
 - **Remove**, for one entry or a selection, asks first. You choose whether the download and its files
   are also removed from the download client, whether the release is blocklisted, and whether the

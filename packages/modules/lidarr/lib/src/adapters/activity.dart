@@ -120,7 +120,7 @@ final class LidarrHistoryAdapter implements HistoryProvider {
     int page = 1,
     bool withEpisodes = false,
   }) async {
-    if (target == null) return _api.shared.history(page: page);
+    if (target == null) return _api.allHistory(page: page);
     final ref = target.item;
     if (ref.instanceId == _api.instanceId && target.seasonNumber == null) {
       switch (ref.kind) {
