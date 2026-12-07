@@ -278,10 +278,33 @@ void main() {
       ];
       await wanted.pump(tester);
 
-      expect(find.textContaining('Aired '), findsOneWidget);
-      expect(find.text('Missing'), findsNWidgets(2));
+      expect(find.textContaining(RegExp(r'[345] Mar')), findsOneWidget);
+      expect(find.text('Missing'), findsOneWidget);
       final icon = tester.widget<Icon>(find.byIcon(Icons.error_outline));
       expect(icon.color, isNotNull);
+      await wanted.stop(tester);
+    });
+
+    testWidgets('of the missing list has no footer word and says it aloud', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final wanted = await _start(tester);
+      wanted.server('Shows').missing = [
+        [wanted.episode('Shows', 1)],
+      ];
+      await wanted.pump(tester);
+
+      final row = find.ancestor(
+        of: find.text('S01E01 · Pilot'),
+        matching: find.byType(ListTile),
+      );
+      expect(
+        find.descendant(of: row, matching: find.text('Missing')),
+        findsNothing,
+      );
+      expect(tester.getSemantics(row).label, contains('Missing'));
+      semantics.dispose();
       await wanted.stop(tester);
     });
 
@@ -315,7 +338,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('SDTV'), findsOneWidget);
-      expect(find.text('Downloaded'), findsNWidgets(2));
+      expect(find.text('Downloaded'), findsNothing);
       await wanted.stop(tester);
     });
   });

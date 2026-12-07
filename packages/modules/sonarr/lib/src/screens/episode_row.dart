@@ -133,9 +133,13 @@ class _EpisodeRowState extends ConsumerState<EpisodeRow> {
           )
         : null;
     final aired = episode.airDateUtc;
-    final airText =
+    final dated =
         aired != null &&
-            (episode.seriesType != SeriesType.daily || episode.airDay == null)
+        (episode.seriesType != SeriesType.daily || episode.airDay == null);
+    final airShown = dated
+        ? formatCompactWhen(context, aired, now: DateTime.now())
+        : null;
+    final airText = dated
         ? showRelativeDates(context)
               ? strings.airedRelative(
                   formatDay(context, aired),
@@ -188,6 +192,14 @@ class _EpisodeRowState extends ConsumerState<EpisodeRow> {
           : () => unawaited(_search()),
     );
     final wide = MediaQuery.textScalerOf(context).scale(14) > 14 * 1.3;
+    final showWord =
+        wide ||
+        look.tone.needsWord ||
+        status == EpisodeRowStatus.grabbed ||
+        (status == EpisodeRowStatus.queued && episode.queueProgress != null);
+    final quality = status == EpisodeRowStatus.downloaded && !wide
+        ? episode.file?.quality?.name
+        : null;
     return SwipeActions(
       dismissKey: ValueKey(episode.ref),
       start: searchAction,
@@ -225,11 +237,21 @@ class _EpisodeRowState extends ConsumerState<EpisodeRow> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ArtworkThumbnail(
-                          images: [...episode.images, ...widget.seriesImages],
-                          artwork: widget.sources.artwork,
-                          title: widget.seriesTitle,
-                          width: wide ? 40 : 80,
+                        StateThumbnail(
+                          thumbnail: ArtworkThumbnail(
+                            images: [...episode.images, ...widget.seriesImages],
+                            artwork: widget.sources.artwork,
+                            title: widget.seriesTitle,
+                            width: wide ? 40 : 80,
+                          ),
+                          badge: wide
+                              ? const SizedBox.shrink()
+                              : StateBadge(
+                                  tone: tone,
+                                  icon: look.icon,
+                                  word: look.text,
+                                  announce: false,
+                                ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -242,17 +264,19 @@ class _EpisodeRowState extends ConsumerState<EpisodeRow> {
                               ),
                               if (numbering != code) Text(numbering),
                               ?(scene == null ? null : Text(scene)),
-                              ?(airText == null ? null : Text(airText)),
+                              ?(airShown == null ? null : Text(airShown)),
                               const SizedBox(height: 4),
                               Wrap(
                                 spacing: 8,
                                 runSpacing: 4,
                                 children: [
-                                  StateChip(
-                                    tone: tone,
-                                    icon: look.icon,
-                                    text: look.text,
-                                  ),
+                                  if (showWord)
+                                    StateChip(
+                                      tone: tone,
+                                      icon: look.icon,
+                                      text: look.text,
+                                    ),
+                                  if (quality != null) Text(quality),
                                   if (widget.isNew) const NewMarker(),
                                   for (final marker in markers)
                                     RowMarkerChip(marker),

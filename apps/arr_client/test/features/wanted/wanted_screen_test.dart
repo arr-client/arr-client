@@ -28,8 +28,8 @@ void main() {
     ];
     expect(order, [...order]..sort());
     expect(find.text('S01E03 · Pilot'), findsOneWidget);
-    expect(find.textContaining('Aired '), findsOneWidget);
-    expect(find.text('Missing'), findsNWidgets(4));
+    expect(find.textContaining(RegExp(r'[345] Mar')), findsOneWidget);
+    expect(find.text('Missing'), findsNWidgets(3));
     await wanted.stop(tester);
   });
 
@@ -208,7 +208,7 @@ void main() {
       _searchButton('The Show Tuesday, December 1, 2026 · S01E136'),
       findsOneWidget,
     );
-    expect(find.textContaining('Aired '), findsNothing);
+    expect(find.textContaining(RegExp(r'[345] Mar')), findsNothing);
     await wanted.stop(tester);
   });
 
