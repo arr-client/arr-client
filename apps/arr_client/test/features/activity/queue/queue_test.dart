@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 
+import '../../../app/back_support.dart';
 import '../../../app/support.dart';
 import 'support.dart';
 
@@ -692,6 +693,30 @@ void main() {
     expect(find.text('A film'), findsOneWidget);
     await app.stop(tester);
   });
+
+  for (final cover in covers) {
+    testWidgets('back is kept by the selection after ${cover.name} closes', (
+      tester,
+    ) async {
+      final told = recordBackHandling(tester);
+      await start(tester);
+      films.items = [entry(1, 'A film'), entry(2, 'Another film')];
+      await open(tester);
+      await tester.longPress(find.text('A film'));
+      await step(tester);
+      expect(find.text('1 selected'), findsOneWidget);
+      expect(told.last, isTrue);
+
+      await coverAndClose(tester, find.text('Another film'), cover);
+
+      expect(told.last, isTrue);
+      await tester.binding.handlePopRoute();
+      await step(tester);
+      expect(find.text('1 selected'), findsNothing);
+      expect(told.last, isFalse);
+      await app.stop(tester);
+    });
+  }
 
   testWidgets('entries that leave while confirming are not sent', (
     tester,

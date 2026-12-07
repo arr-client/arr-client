@@ -3,11 +3,13 @@ library;
 import 'package:arr_client/app/localization.dart';
 import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/calendar/today.dart';
+import 'package:arr_client/features/library/library_request.dart';
 import 'package:arr_client/features/statistics/statistics_screen.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
@@ -18,9 +20,9 @@ final noon = DateTime(2026, 11, 26, 12);
 
 class StatsServer {
   StatsServer({MediaKind kind = MediaKind.series})
-    : library = FakeLibrary(itemKind: kind);
+    : library = OrderedLibrary(itemKind: kind);
 
-  final FakeLibrary library;
+  final OrderedLibrary library;
   final aired = <CalendarEvent>[];
   final history = <HistoryEvent>[];
 
@@ -32,6 +34,25 @@ class StatsServer {
   DateTime? calendarFrom;
   DateTime? calendarTo;
   DateTime? historySince;
+}
+
+class OrderedLibrary extends FakeLibrary implements LibraryOrdering {
+  OrderedLibrary({super.itemKind});
+
+  Set<String> facets = {
+    facetStatus,
+    facetSeriesType,
+    facetNetwork,
+    facetGenre,
+    facetStudio,
+    facetMovieStatus,
+  };
+
+  @override
+  List<String> get facetFields => [...facets];
+
+  @override
+  List<String> get quickFilters => const ['missing', 'downloaded'];
 }
 
 class _Calendar implements CalendarProvider {
@@ -74,18 +95,16 @@ class _History implements HistoryProvider {
 }
 
 class StatsModule extends FakeModule {
-  StatsModule(this.server, {bool movies = false})
+  StatsModule(this.server, {bool movies = false, bool wanted = false})
     : super(
         movies ? 'films' : 'shows',
         itemKind: movies ? MediaKind.movie : MediaKind.series,
         category: movies ? ModuleCategory.movies : ModuleCategory.series,
-        offers: movies
-            ? {CapabilityKind.library}
-            : {
-                CapabilityKind.library,
-                CapabilityKind.calendar,
-                CapabilityKind.history,
-              },
+        offers: {
+          CapabilityKind.library,
+          if (wanted) CapabilityKind.wanted,
+          if (!movies) ...{CapabilityKind.calendar, CapabilityKind.history},
+        },
       );
 
   final StatsServer server;
@@ -167,6 +186,7 @@ class StatsHarness {
     WidgetTester tester, {
     Size size = const Size(400, 4000),
     bool movies = false,
+    bool wanted = false,
   }) async {
     tester.view
       ..physicalSize = size
@@ -175,11 +195,35 @@ class StatsHarness {
     final server = StatsServer(
       kind: movies ? MediaKind.movie : MediaKind.series,
     );
-    final module = StatsModule(server, movies: movies);
+    final module = StatsModule(server, movies: movies, wanted: wanted);
     final app = await TestApp.start(tester, modules: [module]);
     final id = await app.add(module, movies ? 'Films' : 'Shows');
     return StatsHarness._(app, server, id);
   }
+
+  late final GoRouter router = GoRouter(
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, state) => StatisticsScreen(instanceId: id),
+      ),
+      GoRoute(
+        path: '/library',
+        builder: (context, state) => const Text('library page'),
+      ),
+      GoRoute(
+        path: '/more/wanted',
+        builder: (context, state) => const Text('wanted page'),
+      ),
+    ],
+  );
+
+  String get location =>
+      router.routerDelegate.currentConfiguration.uri.toString();
+
+  LibraryRequest? requested(WidgetTester tester) =>
+      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
+          .read(libraryRequestProvider);
 
   Future<void> pump(
     WidgetTester tester, {
@@ -193,7 +237,8 @@ class StatsHarness {
           clockProvider.overrideWithValue(() => noon),
         ],
         retry: (_, _) => null,
-        child: MaterialApp(
+        child: MaterialApp.router(
+          routerConfig: router,
           theme: ArrTheme.light(),
           darkTheme: ArrTheme.dark(trueBlack: trueBlack),
           localizationsDelegates: appLocalizationsDelegates,
@@ -203,7 +248,6 @@ class StatsHarness {
                 .copyWith(textScaler: TextScaler.linear(textScale)),
             child: child!,
           ),
-          home: StatisticsScreen(instanceId: id),
         ),
       ),
     );

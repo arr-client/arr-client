@@ -387,6 +387,8 @@ class ListBack extends StatefulWidget {
 class _ListBackState extends State<ListBack> {
   _ListScope? _scope;
 
+  Set<Object>? _open;
+
   bool get _takes => widget.active && !(_scope?.hidden ?? false);
 
   void _hold() {
@@ -396,12 +398,18 @@ class _ListBackState extends State<ListBack> {
     } else {
       holds?.remove(this);
     }
+    if (_takes) {
+      _open?.add(this);
+    } else {
+      _open?.remove(this);
+    }
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _scope = context.dependOnInheritedWidgetOfExactType<_ListScope>();
+    _open = context.getInheritedWidgetOfExactType<_BackScope>()?.open;
     _hold();
   }
 
@@ -414,6 +422,7 @@ class _ListBackState extends State<ListBack> {
   @override
   void dispose() {
     _scope?.state._holds.remove(this);
+    _open?.remove(this);
     super.dispose();
   }
 

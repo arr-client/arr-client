@@ -42,15 +42,22 @@ quality profile and tag names, and nothing else; pull down or use the refresh bu
   (monitored movies that are out and have no file, and how complete the wanted ones are), downloading
   and needs attention (the same states the library shows), not out yet
   (monitored, no file, not available yet), unmonitored (no file, not watched for) and the size on disk
-  with the average size of a file.
+  with the average size of a file. Each total is a button: Movies and Size on disk open the library of
+  this Radarr, On disk, Downloading, Needs attention, Not out yet and Unmonitored open it with that
+  state chosen, and Missing opens the Wanted list.
 - **Movies by state** (On disk, Missing, Downloading, Needs attention, Not out yet, Unmonitored) and **by release status**
   (Announced, To be announced, In cinemas, Released, Deleted).
-- The number of movies and the space they take by **quality profile**, by **decade** (oldest first),
-  by **genre** and by **studio** (the eight biggest, the rest as Other), and by **tag**. **File
-  quality** counts the movie files and their size by the quality Radarr reports for each file.
+- The number of movies by **release status**, **quality profile**, **genre**, **studio** and **tag**,
+  each as a ring chart of the eight biggest and the rest as Other, with a legend that gives each slice
+  a word, a count and a percent. **Decade** (oldest first) and **file quality** (movie files by the
+  quality Radarr reports for each file) are bar charts, because there are many values or the order
+  matters. Movies by state keep their state colours.
 
-Every chart has a sentence that says what it shows and a **Show as table** button that swaps it for a
-table of the same numbers. State is always a word and an icon as well as a colour. Size by root
+Tap a slice, a bar or a legend row to open the library of this Radarr with that value chosen (for
+example **Open 12 movies in Drama**). It shows as a chip you can clear and it is not saved over your
+own filters. Decade, file quality, Other and an Unknown status have no library filter, so they are not
+buttons. **Show as table** swaps a chart for a table of the same numbers. State is always a word and
+an icon as well as a colour. Size by root
 folder is not drawn: the movie list gives each movie its folder, but the app does not read it.
 
 ## Server commands

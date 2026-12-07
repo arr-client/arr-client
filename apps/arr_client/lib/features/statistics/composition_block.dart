@@ -6,7 +6,7 @@ import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
 import 'chart_cards.dart';
-import 'chart_parts.dart';
+import 'stat_links.dart';
 import 'statistics_logic.dart';
 
 class CompositionBlock extends StatelessWidget {
@@ -14,106 +14,96 @@ class CompositionBlock extends StatelessWidget {
     required this.stats,
     required this.profiles,
     required this.tags,
+    this.links,
     super.key,
   });
 
   final LibraryStats stats;
   final Map<int, String> profiles;
   final Map<int, String> tags;
+  final StatLinks? links;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final colors = ItemStateColors.ofContext(context);
-    final total = stats.seriesCount;
 
-    Part part(String label, int count, IconData icon, StateTone tone, int of) =>
-        statPart(context, label, count, icon, tone, of);
-
-    Widget composition(String title, List<Part> parts) =>
-        partsCard(context, title, parts);
+    StatLine line(String label, int count, VoidCallback? open) => StatLine(
+      label: label,
+      count: count,
+      open: open,
+      openLabel: open == null ? null : strings.statsOpenSeriesIn(count, label),
+    );
 
     final statuses = [
-      (
-        SeriesStatus.continuing,
-        strings.statsStatusContinuing,
-        Icons.play_circle_outline,
-        colors.onAir,
-      ),
-      (
-        SeriesStatus.ended,
-        strings.statsStatusEnded,
-        Icons.stop_circle_outlined,
-        colors.unmonitored,
-      ),
-      (
-        SeriesStatus.upcoming,
-        strings.statsStatusUpcoming,
-        Icons.schedule,
-        colors.unreleased,
-      ),
-      (
-        SeriesStatus.deleted,
-        strings.statsStatusDeleted,
-        Icons.delete_outline,
-        colors.missing,
-      ),
-      (
-        SeriesStatus.unknown,
-        strings.statsStatusUnknown,
-        Icons.help_outline,
-        colors.partial,
-      ),
+      (SeriesStatus.continuing, strings.statsStatusContinuing),
+      (SeriesStatus.ended, strings.statsStatusEnded),
+      (SeriesStatus.upcoming, strings.statsStatusUpcoming),
+      (SeriesStatus.deleted, strings.statsStatusDeleted),
+      (SeriesStatus.unknown, strings.statsStatusUnknown),
     ];
     final types = [
-      (
-        SeriesType.standard,
-        strings.statsTypeStandard,
-        Icons.tv,
-        colors.unreleased,
-      ),
-      (SeriesType.daily, strings.statsTypeDaily, Icons.today, colors.partial),
-      (
-        SeriesType.anime,
-        strings.statsTypeAnime,
-        Icons.animation,
-        colors.downloading,
-      ),
-      (
-        SeriesType.unknown,
-        strings.statsTypeUnknown,
-        Icons.help_outline,
-        colors.unmonitored,
-      ),
+      (SeriesType.standard, strings.statsTypeStandard),
+      (SeriesType.daily, strings.statsTypeDaily),
+      (SeriesType.anime, strings.statsTypeAnime),
+      (SeriesType.unknown, strings.statsTypeUnknown),
     ];
+    final missing = links?.openWanted;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        composition(strings.statsChartStatus, [
-          for (final (key, label, icon, tone) in statuses)
-            part(label, stats.byStatus[key] ?? 0, icon, tone, total),
-        ]),
-        composition(strings.statsChartType, [
-          for (final (key, label, icon, tone) in types)
-            part(label, stats.byType[key] ?? 0, icon, tone, total),
-        ]),
-        composition(strings.statsChartEpisodes, [
-          part(
+        linesCard(
+          context,
+          title: strings.statsChartStatus,
+          countHeading: strings.statsColSeries,
+          lines: [
+            for (final (key, label) in statuses)
+              line(
+                label,
+                stats.byStatus[key] ?? 0,
+                key == SeriesStatus.unknown
+                    ? null
+                    : links?.facet(facetStatus, key.name),
+              ),
+          ],
+        ),
+        linesCard(
+          context,
+          title: strings.statsChartType,
+          countHeading: strings.statsColSeries,
+          lines: [
+            for (final (key, label) in types)
+              line(
+                label,
+                stats.byType[key] ?? 0,
+                key == SeriesType.unknown
+                    ? null
+                    : links?.facet(facetSeriesType, key.name),
+              ),
+          ],
+        ),
+        partsCard(context, strings.statsChartEpisodes, [
+          statPart(
+            context,
             strings.statsEpisodeDownloaded,
             stats.downloadedEpisodes,
             ItemState.downloaded.stateIcon,
             colors.downloaded,
             stats.totalEpisodes,
           ),
-          part(
+          statPart(
+            context,
             strings.statsEpisodeMissing,
             stats.missing,
             ItemState.missing.stateIcon,
             colors.missing,
             stats.totalEpisodes,
+            open: missing,
+            openLabel: strings.statsOpenWanted(stats.missing),
           ),
-          part(
+          statPart(
+            context,
             strings.statsEpisodeNotWanted,
             stats.notWanted,
             Icons.hourglass_empty,
@@ -126,24 +116,28 @@ class CompositionBlock extends StatelessWidget {
           strings.statsChartProfiles,
           stats.byProfile,
           (key) => profiles[key] ?? strings.statsUnnamedProfile(key as int),
+          (key) => links?.profile(key as int),
         ),
         _ranked(
           context,
           strings.statsChartTags,
           stats.byTag,
           (key) => tags[key] ?? strings.statsUnnamedTag(key as int),
+          (key) => links?.tag(key as int),
         ),
         _ranked(
           context,
           strings.statsChartNetworks,
           stats.byNetwork,
           (key) => '$key',
+          (key) => links?.facet(facetNetwork, key as String),
         ),
         _ranked(
           context,
           strings.statsChartGenres,
           stats.byGenre,
           (key) => '$key',
+          (key) => links?.facet(facetGenre, key as String),
         ),
       ],
     );
@@ -154,6 +148,7 @@ class CompositionBlock extends StatelessWidget {
     String title,
     List<StatGroup> groups,
     String Function(Object key) name,
+    VoidCallback? Function(Object key) open,
   ) {
     final strings = AppLocalizations.of(context);
     return rankedCard(
@@ -161,7 +156,8 @@ class CompositionBlock extends StatelessWidget {
       title: title,
       groups: groups,
       name: name,
-      value: strings.statsGroupValue,
+      open: open,
+      openLabel: strings.statsOpenSeriesIn,
       countHeading: strings.statsColSeries,
     );
   }

@@ -59,7 +59,7 @@ final class AppServices {
     required this.cache,
     required this.seen,
     required SecretStore secrets,
-    required NetworkConnectivity connectivity,
+    required this.connectivity,
     required this.localNetwork,
     required this.sharer,
     required SetupDocuments documents,
@@ -167,6 +167,7 @@ final class AppServices {
   final ModuleRegistry modules;
 
   final LocalNetworkPermission localNetwork;
+  final NetworkConnectivity connectivity;
 
   final TextSharer sharer;
 
