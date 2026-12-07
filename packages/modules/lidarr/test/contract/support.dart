@@ -717,6 +717,28 @@ Future<ServiceFailure> failureOf<T>(ServiceResult<T> result) async =>
 Future<void> expectProgrammingError(Future<Object?> Function() call) =>
     expectLater(Future.sync(call), throwsArgumentError);
 
+const stalledEntry = 1716249509;
+
+const failedImportEntry = 2038052647;
+
+const otherAlbumEntry = 248323084;
+
+void keepQueue(FakeLidarr server, Set<int> ids) =>
+    server.queue.removeWhere((entry) => !ids.contains(entry['id']));
+
+void makeHealthy(Map<String, Object?> entry) {
+  entry['status'] = 'downloading';
+  entry['errorMessage'] = null;
+  entry['trackedDownloadStatus'] = 'ok';
+  entry['trackedDownloadState'] = 'downloading';
+  entry['statusMessages'] = <Object?>[];
+}
+
+String writtenDay(DateTime day) =>
+    '${day.year.toString().padLeft(4, '0')}-'
+    '${day.month.toString().padLeft(2, '0')}-'
+    '${day.day.toString().padLeft(2, '0')}T00:00:00Z';
+
 final writeFailures = <String, (Result<ServiceResponse, HttpError>, Type)>{
   'an unreachable server': (const Err(HttpError(Unreachable())), Unreachable),
   'a rejected key': (FakeLidarr.body('', status: 401), AuthFailed),

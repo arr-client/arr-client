@@ -119,10 +119,20 @@ void main() {
   testWidgets('a track without a file shows as downloading while its album is '
       'queued', (tester) async {
     _tall(tester);
+    server.queue.forEach(makeHealthy);
     await screens.open(tester, _route(screens, albumRef(1)));
 
     expect(find.text('Downloading'), findsNWidgets(3));
     expect(find.text('Downloaded'), findsNWidgets(3));
+  });
+
+  testWidgets('a track without a file needs attention while the download of '
+      'its album is stuck', (tester) async {
+    _tall(tester);
+    await screens.open(tester, _route(screens, albumRef(1)));
+
+    expect(find.text('Needs attention'), findsNWidgets(3));
+    expect(find.text('Downloading'), findsNothing);
   });
 
   testWidgets('the tracks of several discs are under a heading for each', (
