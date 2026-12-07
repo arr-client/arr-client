@@ -20,7 +20,7 @@ def check(files, read):
             what = "docstring" if comment.docstring else "comment"
             errors.append(
                 f"{path}:{line}: {what} not allowed: {first[:60]!r}. Remove it: names and tests carry meaning, "
-                "and the reason goes in the pull request description or docs/decisions.md. "
+                "and the reason goes in the pull request description or a file in docs/decisions/. "
                 "To strip a whole file: python3 tool/strip_comments.py PATH"
             )
     return errors
