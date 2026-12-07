@@ -78,11 +78,18 @@ void main() {
     );
   });
 
-  test('a queued album shows as downloading', () async {
-    final missing = (await ok(Harness().wanted.missing())).items;
+  test('a queued album shows as downloading, or needs attention', () async {
+    final stuck = (await ok(Harness().wanted.missing())).items;
+    final harness = Harness();
+    harness.server.queue.forEach(makeHealthy);
+    final moving = (await ok(harness.wanted.missing())).items;
 
     expect(
-      missing.map((item) => item.state),
+      stuck.map((item) => item.state),
+      everyElement(ItemState.needsAttention),
+    );
+    expect(
+      moving.map((item) => item.state),
       everyElement(ItemState.downloading),
     );
   });

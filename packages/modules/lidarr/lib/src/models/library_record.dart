@@ -5,33 +5,79 @@ import 'package:core/core.dart';
 import 'json_fields.dart';
 import 'media_record.dart';
 
-ItemState containerState(JsonObject record, {required bool downloading}) {
+ItemState artistState(
+  JsonObject record, {
+  required QueueEffect queue,
+  required DateTime now,
+}) {
+  final last = optionalTime(objectIn(record, 'lastAlbum'), 'releaseDate');
+  final next = optionalTime(objectIn(record, 'nextAlbum'), 'releaseDate');
+  final released = switch ((last, next)) {
+    (final DateTime last, _) when !_comesLater(last, now) => true,
+    (_, final DateTime next) when _comesLater(next, now) => false,
+    _ => _wanted(record) > 0,
+  };
+  return _containerState(record, queue: queue, released: released);
+}
+
+ItemState albumState(
+  JsonObject record, {
+  required QueueEffect queue,
+  required DateTime now,
+}) {
+  final date = optionalTime(record, 'releaseDate');
+  return _containerState(
+    record,
+    queue: queue,
+    released: date == null ? _wanted(record) > 0 : !_comesLater(date, now),
+  );
+}
+
+ItemState _containerState(
+  JsonObject record, {
+  required QueueEffect queue,
+  required bool released,
+}) {
   final statistics = objectIn(record, 'statistics');
-  final wanted = optionalNumber(statistics, 'trackCount') ?? 0;
+  final wanted = _wanted(record);
   final present = optionalNumber(statistics, 'trackFileCount') ?? 0;
   return ItemState.resolve(
-    downloading: downloading,
+    downloading: queue == QueueEffect.downloading,
+    needsAttention: queue == QueueEffect.needsAttention,
     allWantedPresent: wanted > 0 && present >= wanted,
     anyPresent: present > 0,
     monitored: record['monitored'] == true,
-    released: wanted > 0,
+    released: released,
   );
+}
+
+num _wanted(JsonObject record) =>
+    optionalNumber(objectIn(record, 'statistics'), 'trackCount') ?? 0;
+
+bool _comesLater(DateTime written, DateTime now) {
+  final today = now.toLocal();
+  return DateTime(
+    written.year,
+    written.month,
+    written.day,
+  ).isAfter(DateTime(today.year, today.month, today.day));
 }
 
 ItemState trackState(
   JsonObject record, {
   required JsonObject album,
-  required bool albumQueued,
+  required QueueEffect queue,
   required DateTime now,
 }) {
   final hasFile = record['hasFile'] == true;
   final released = optionalTime(album, 'releaseDate');
   return ItemState.resolve(
-    downloading: albumQueued && !hasFile,
+    downloading: queue == QueueEffect.downloading && !hasFile,
+    needsAttention: queue == QueueEffect.needsAttention && !hasFile,
     allWantedPresent: hasFile,
     anyPresent: hasFile,
     monitored: album['monitored'] == true,
-    released: released != null && !released.isAfter(now),
+    released: released != null && !_comesLater(released, now),
   );
 }
 

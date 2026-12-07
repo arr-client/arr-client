@@ -106,6 +106,7 @@ class Screens {
           retry: (_, _) => null,
           child: MaterialApp.router(
             theme: theme,
+            darkTheme: ArrTheme.dark(),
             localizationsDelegates: const [
               LidarrLocalizations.delegate,
               ...uiLocalizationsDelegates,
