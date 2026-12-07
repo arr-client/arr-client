@@ -122,8 +122,6 @@ class _SizeCard extends StatelessWidget {
             percentText(context, percentOf(row.size, total)),
           ),
           color: palette.at(0),
-          open: links?.library(LibraryFilters(text: row.title)),
-          openLabel: strings.statsTileOpen(row.title),
         ),
     ];
     return ChartCard(

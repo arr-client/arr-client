@@ -36,6 +36,12 @@ enum LibrarySortField {
 
   static LibrarySortField of(String name) => values.asNameMap()[name] ?? title;
 
+  static LibrarySortField resolve(String name, List<LibrarySortField> offered) {
+    final field = of(name);
+    if (offered.contains(field)) return field;
+    return offered.contains(title) ? title : offered.firstOrNull ?? title;
+  }
+
   static List<LibrarySortField> offered(LibraryOrdering? ordering) {
     if (ordering == null) return common;
     final byName = values.asNameMap();
@@ -48,6 +54,7 @@ enum LibrarySortField {
     qualityProfile,
     metadataProfile,
     nextAiring,
+    nextAlbum,
     path,
     tags,
   }.contains(this);
@@ -95,8 +102,11 @@ List<LibraryEntry> sortEntries(
   List<LibraryEntry> entries,
   LibrarySort sort, {
   LibraryNames Function(String instanceId)? names,
+  List<LibrarySortField>? offered,
 }) {
-  final field = LibrarySortField.of(sort.field);
+  final field = offered == null
+      ? LibrarySortField.of(sort.field)
+      : LibrarySortField.resolve(sort.field, offered);
   final sign = sort.ascending ? 1 : -1;
   final facts = field == LibrarySortField.title
       ? const <LibraryFact?>[]

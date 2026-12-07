@@ -95,9 +95,11 @@ class _EditSheetState extends ConsumerState<EditSheet> {
       minimumAvailability: item is Movie
           ? changed(_minimumAvailability, item.minimumAvailability)
           : null,
-      monitorNewItems: item is Series
-          ? changed(_monitorNewItems, item.monitorNewItems)
-          : null,
+      monitorNewItems: switch (item) {
+        Series(:final monitorNewItems) || Artist(:final monitorNewItems) =>
+          changed(_monitorNewItems, monitorNewItems),
+        _ => null,
+      },
     );
   }
 
@@ -409,6 +411,17 @@ class _EditSheetState extends ConsumerState<EditSheet> {
           value: _metadataProfileId ?? _metadataOf(item),
           items: metadata,
           set: (value) => _metadataProfileId = value,
+        ),
+      if (item is Artist && item.monitorNewItems != MonitorNewItems.unknown)
+        choice<MonitorNewItems>(
+          label: strings.addMonitorNewAlbums,
+          value: _monitorNewItems ?? item.monitorNewItems,
+          items: {
+            MonitorNewItems.all: strings.editMonitorNewAlbumsAll,
+            MonitorNewItems.none: strings.editMonitorNewAlbumsNone,
+            MonitorNewItems.newOnes: strings.editMonitorNewAlbumsNew,
+          },
+          set: (value) => _monitorNewItems = value,
         ),
       if (item is Series) ...[
         choice<SeriesType>(

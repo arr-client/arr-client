@@ -4051,7 +4051,7 @@
   "@statsTileMonitoredArtistsDetail": {"description": "Under the number of monitored artists.", "placeholders": {"percent": {"type": "String"}}},
   "statsTileAlbums": "Albums",
   "@statsTileAlbums": {"description": "Label of the number of albums in the library."},
-  "statsTileAlbumsDetail": "{count, plural, one{1 track in all} other{{count} tracks in all}}",
+  "statsTileAlbumsDetail": "{count, plural, one{1 track in monitored albums} other{{count} tracks in monitored albums}}",
   "@statsTileAlbumsDetail": {"description": "Under the number of albums: the tracks the server knows of in monitored albums.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
   "statsTileTracksOnDisk": "Tracks on disk",
   "@statsTileTracksOnDisk": {"description": "Label of the number of tracks that have a file."},
@@ -4100,5 +4100,13 @@
   "musicDashStatMissing": "Missing tracks",
   "@musicDashStatMissing": {"description": "Label of the number of tracks of monitored albums that have no file."},
   "musicDashMissingLink": "Missing albums",
-  "@musicDashMissingLink": {"description": "Button on the page of a Lidarr service that opens the missing albums."}
+  "@musicDashMissingLink": {"description": "Button on the page of a Lidarr service that opens the missing albums."},
+  "addMonitorNewAlbums": "Monitor new albums",
+  "@addMonitorNewAlbums": {"description": "Label of the choice of what to do with albums announced after an artist is added or edited."},
+  "editMonitorNewAlbumsAll": "All new albums",
+  "@editMonitorNewAlbumsAll": {"description": "Choice of what an artist does with albums announced later: monitor them all."},
+  "editMonitorNewAlbumsNone": "No new albums",
+  "@editMonitorNewAlbumsNone": {"description": "Choice of what an artist does with albums announced later: monitor none."},
+  "editMonitorNewAlbumsNew": "Only newer albums",
+  "@editMonitorNewAlbumsNew": {"description": "Choice of what an artist does with albums announced later: monitor those released after the newest album it has."}
 }

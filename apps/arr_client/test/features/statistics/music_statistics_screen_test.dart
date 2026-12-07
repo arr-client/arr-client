@@ -67,7 +67,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.bySemanticsLabel('Albums: 7, 66 tracks in all'),
+      find.bySemanticsLabel('Albums: 7, 66 tracks in monitored albums'),
       findsOneWidget,
     );
     expect(
@@ -208,7 +208,12 @@ void main() {
           facetArtistType: {'Group'},
         },
       ),
-      'Open Artist 2': const LibraryFilters(text: 'Artist 2'),
+      'Open the artists with 44 tracks on disk': const LibraryFilters(
+        states: {ItemState.downloaded, ItemState.partial},
+      ),
+      'Open the artists with 22 missing tracks': const LibraryFilters(
+        quick: 'missing',
+      ),
     };
     for (final MapEntry(key: label, value: filters) in cases.entries) {
       await _tap(tester, find.bySemanticsLabel(label).first);

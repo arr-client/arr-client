@@ -252,7 +252,7 @@ List<PopupMenuEntry<T>> _sortEntries<T>(
   LibrarySort sort,
   List<LibrarySortField> fields,
 ) {
-  final current = LibrarySortField.of(sort.field);
+  final current = LibrarySortField.resolve(sort.field, fields);
   return [
     for (final field in fields)
       CheckedPopupMenuItem<T>(

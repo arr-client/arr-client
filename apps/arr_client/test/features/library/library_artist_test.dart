@@ -340,6 +340,31 @@ void main() {
       await app.stop(tester);
     });
 
+    testWidgets('a stored year sort shows the title as the one in use', (
+      tester,
+    ) async {
+      final (app, _) = await _start(tester, const Size(400, 800));
+      await app.services.preferences.saveView(
+        await app.activeProfile,
+        MediaKind.artist,
+        const LibraryView(sort: LibrarySort(field: 'year')),
+      );
+      await openLibrary(tester, app);
+      await pumpSome(tester);
+
+      await tester.tap(find.byTooltip('Sort'));
+      await tester.pumpAndSettle();
+      final ticked = [
+        for (final item in tester.widgetList<CheckedPopupMenuItem<LibrarySort>>(
+          find.byType(CheckedPopupMenuItem<LibrarySort>),
+        ))
+          if (item.checked && item.value!.field != 'year') item.value!.field,
+      ];
+
+      expect(ticked, contains('title'));
+      await app.stop(tester);
+    });
+
     testWidgets('the chips narrow the artists by status and missing tracks', (
       tester,
     ) async {
@@ -439,15 +464,21 @@ void main() {
     });
 
     for (final layout in LibraryLayout.values) {
-      for (final (width, scale) in [(320.0, 2.0), (412.0, 1.0)]) {
+      for (final (width, scale, trueBlack) in [
+        (320.0, 2.0, false),
+        (412.0, 1.0, false),
+        (320.0, 2.0, true),
+      ]) {
         testWidgets('names the status, the albums and the tracks in the '
-            '${layout.name} at $scale x on $width dp', (tester) async {
+            '${layout.name} at $scale x on $width dp'
+            '${trueBlack ? ' in true black' : ''}', (tester) async {
           final (app, _) = await _start(
             tester,
             Size(width, 900),
             items: (id) => _artists(id).take(2).toList(),
           );
           useTextScale(tester, scale);
+          await app.services.preferences.setTrueBlack(trueBlack);
           if (layout != LibraryLayout.grid) {
             await app.services.preferences.saveView(
               await app.activeProfile,
