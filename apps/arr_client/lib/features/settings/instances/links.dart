@@ -11,6 +11,7 @@ import '../../../app/composition.dart';
 import '../../../app/providers.dart';
 import '../../../app/screens/message_page.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
+import '../../onboarding/category_label.dart';
 import 'change_instance.dart';
 
 const _none = '';
@@ -39,8 +40,11 @@ class _InstanceLinksScreenState extends ConsumerState<InstanceLinksScreen> {
           message: strings.instanceRemoved,
         );
       case AsyncData(value: final saved?):
-        if (modules[saved.instance.serviceType]?.descriptor.category !=
-            ModuleCategory.subtitles) {
+        if (modules[saved.instance.serviceType]
+                ?.descriptor
+                .category
+                .linksToTargets !=
+            true) {
           return MessagePage(message: strings.pageUnknown);
         }
         final linkedIds = {
@@ -100,9 +104,7 @@ class _InstanceLinksScreenState extends ConsumerState<InstanceLinksScreen> {
                       child: Semantics(
                         header: true,
                         child: Text(
-                          category == ModuleCategory.movies
-                              ? strings.categoryMovies
-                              : strings.categorySeries,
+                          categoryLabel(strings, category),
                           style: Theme.of(context).textTheme.titleSmall,
                         ),
                       ),

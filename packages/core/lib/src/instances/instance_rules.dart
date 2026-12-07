@@ -53,5 +53,4 @@ Credential withSession(Credential credential, String? sessionCookie) =>
       sessionCookie: sessionCookie,
     );
 
-bool isSubtitleTarget(ModuleCategory category) =>
-    category == ModuleCategory.movies || category == ModuleCategory.series;
+bool isSubtitleTarget(ModuleCategory category) => category.isLinkTarget;
