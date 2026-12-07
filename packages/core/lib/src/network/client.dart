@@ -223,7 +223,14 @@ final class InstanceHttpClient implements ServiceHttpClient {
           uri,
           headers,
           body,
+          request.maxBytes,
           wait: isRead ? request.timeout : null,
+        );
+      } on _ResponseTooLarge {
+        return _failed(
+          request,
+          isRead ? const MalformedResponse() : const OutcomeUnknown(),
+          cause: 'the answer is over ${request.maxBytes} bytes',
         );
       } on DioException catch (error) {
         if (error.error case CertificateRefusal(:final failure)) {
@@ -274,7 +281,8 @@ final class InstanceHttpClient implements ServiceHttpClient {
     HttpMethod method,
     Uri uri,
     Map<String, String> headers,
-    Uint8List? body, {
+    Uint8List? body,
+    int maxBytes, {
     Duration? wait,
   }) async {
     final cancel = CancelToken();
@@ -284,7 +292,7 @@ final class InstanceHttpClient implements ServiceHttpClient {
       cancel.cancel,
     );
     try {
-      final response = await client.requestUri<Uint8List>(
+      final response = await client.requestUri<ResponseBody>(
         uri,
         data: body,
         cancelToken: cancel,
@@ -292,12 +300,52 @@ final class InstanceHttpClient implements ServiceHttpClient {
           method: method.name.toUpperCase(),
           headers: {...headers},
           receiveTimeout: wait,
+          responseType: ResponseType.stream,
         ),
       );
+      final stream = response.data!.stream;
+      final declared = int.tryParse(
+        response.headers.value('content-length') ?? '',
+      );
+      if (declared != null && declared > maxBytes) {
+        await stream.listen(null).cancel();
+        throw const _ResponseTooLarge();
+      }
+      final bytes = BytesBuilder(copy: false);
+      final options = response.requestOptions;
+      try {
+        await for (final chunk in stream.timeout(
+          wait ?? _timeout,
+          onTimeout: (sink) => sink.addError(
+            DioException.receiveTimeout(
+              timeout: wait ?? _timeout,
+              requestOptions: options,
+            ),
+          ),
+        )) {
+          if (cancel.isCancelled) {
+            throw DioException.requestCancelled(
+              requestOptions: options,
+              reason: cancel.cancelError,
+            );
+          }
+          bytes.add(chunk);
+          if (bytes.length > maxBytes) {
+            cancel.cancel();
+            throw const _ResponseTooLarge();
+          }
+        }
+      } on _ResponseTooLarge {
+        rethrow;
+      } on DioException {
+        rethrow;
+      } on Object catch (error) {
+        throw DioException(requestOptions: options, error: error);
+      }
       return ServiceResponse(
         statusCode: response.statusCode!,
         headers: response.headers.map,
-        bytes: response.data ?? Uint8List(0),
+        bytes: bytes.takeBytes(),
       );
     } finally {
       deadline.cancel();
@@ -434,6 +482,10 @@ final class InstanceHttpClient implements ServiceHttpClient {
     );
     return Err(HttpError(failure, response: response));
   }
+}
+
+final class _ResponseTooLarge implements Exception {
+  const _ResponseTooLarge();
 }
 
 enum _Fault {

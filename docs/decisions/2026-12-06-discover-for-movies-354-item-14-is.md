@@ -1,0 +1,6 @@
+---
+date: 2026-12-06
+title: "Discover for movies (#354 item 14) is the series Discover with the media type as a parameter"
+---
+
+Discover for movies (#354 item 14) is the series Discover with the media type as a parameter: `ProviderDiscoverySource(mediaType: movie)` reads `discover/trending` and `discover/movies` for Missed it, `discover/movies/upcoming` for New and upcoming and `movie/{id}/recommendations` for Because you have, and `libraryOfMovies` holds by TMDB id and by title and year. Every one of those reads and the movie POST `request` already have recorded fixtures of Seerr 3.5.2 (`discover_trending`, `discover_movies`, `discover_movies_upcoming`, `movie_*`, `request_created_movie`) and rows in the Seerr allow-list, so no new read or write was added and nothing was invented. The Radarr page offers Discover movies only when the profile has a Seerr; the Request button opens the same request form of the Seerr (quota and permission rules, busy flag, never retried, a warning before sending again after an unknown outcome), and a movie that Seerr lists as available is left out like a movie in the library; pending, approved and processing ones carry the Requested chip. Add looks the movie up in Radarr by `tmdb:{id}` and opens the add form. Genre shelves stay with #311
