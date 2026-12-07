@@ -14,3 +14,4 @@ album the person asked for was never searched for.
 - `monitor: "specificAlbum"` is not used: both versions refuse it with 400.
 - An artist added on its own is sent as before, without `albumsToMonitor`.
 - An album of an artist the server already has leaves the artist as it is.
+- Only the 3.1.6.5079 lookup fixtures are recorded; the 2.0.7.3849 result comes from the hand check of round 1 and has no recorded fixture.
