@@ -10,6 +10,7 @@ import '../../app/navigation/destinations.dart';
 import '../../app/navigation/locations.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
+import '../import_existing/import_text.dart';
 import '../server_commands/server_commands_page.dart';
 import '../settings/instances/status.dart';
 import 'active_downloads_section.dart';
@@ -133,7 +134,17 @@ class ServicePage extends ConsumerWidget {
               context.push<void>(collections.collectionsRoute.location),
             ),
           ),
-      if (dashboard && active.capability(CapabilityKind.lookup) is ImportLists)
+      if (active.capability(CapabilityKind.lookup) case final ExistingImport _)
+        if (descriptor.category == ModuleCategory.music)
+          (
+            Icons.drive_folder_upload_outlined,
+            ImportText(strings, MediaKind.artist).link,
+            () => unawaited(
+              context.push<void>(instanceImportLocation(instanceId)),
+            ),
+          ),
+      if ((dashboard || descriptor.category == ModuleCategory.music) &&
+          active.capability(CapabilityKind.lookup) is ImportLists)
         (
           Icons.list_alt_outlined,
           strings.importListsTitle,

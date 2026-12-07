@@ -175,6 +175,14 @@ final allowList = AllowList([
     query: {'artistId': _any, 'albumId': _any, 'trackFileIds': _any},
   ),
   AllowedRequest.read('api/v1/metadataprofile'),
+  AllowedRequest.read('api/v1/importlist'),
+  AllowedRequest.read(
+    'api/v1/filesystem',
+    query: {
+      'path': _nonEmpty,
+      'includeFiles': ParamRule.only({'false'}),
+    },
+  ),
   AllowedRequest.read('api/v1/artist/lookup', query: {'term': _nonEmpty}),
   AllowedRequest.read('api/v1/album/lookup', query: {'term': _nonEmpty}),
   AllowedRequest.read(
@@ -240,6 +248,11 @@ final allowList = AllowList([
     HttpMethod.post,
     'api/v1/artist',
     body: const BodyRule.jsonObject({
+      'foreignArtistId': _nonEmpty,
+      'rootFolderPath': _nonEmpty,
+      'qualityProfileId': _nonEmpty,
+      'addOptions': _nonEmpty,
+      'path': _any,
       'monitorNewItems': ParamRule.only({
         'all',
         'none',

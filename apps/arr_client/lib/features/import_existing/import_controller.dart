@@ -154,16 +154,17 @@ class ImportController extends Notifier<ImportState> {
       if (_stale(generation, active)) return;
       switch (answer) {
         case Ok(:final value):
-          final clearOnly = provider.itemKinds.contains(MediaKind.movie);
+          final clearOnly = !provider.itemKinds.contains(MediaKind.series);
+          final found = _ofKind(provider, value);
           final (:best, :kind) = bestMatch(
             next.folder.name,
-            value,
+            found,
             unclearIsGuess: clearOnly,
           );
           _update(
             path,
             (row) => row.copy(
-              lookup: LookupDone(value),
+              lookup: LookupDone(found),
               chosen: best,
               kind: kind,
               needsChoice: kind == MatchKind.guess && best != null && clearOnly,
@@ -174,6 +175,17 @@ class ImportController extends Notifier<ImportState> {
           _update(path, (row) => row.copy(lookup: LookupFailed(error)));
       }
     }
+  }
+
+  static List<AddCandidate> _ofKind(
+    ExistingImport provider,
+    List<AddCandidate> candidates,
+  ) {
+    final kind = provider.itemKinds.first;
+    return [
+      for (final candidate in candidates)
+        if (candidate.kind == kind) candidate,
+    ];
   }
 
   void _update(String path, ImportRow Function(ImportRow row) change) {
@@ -218,7 +230,10 @@ class ImportController extends Notifier<ImportState> {
     final target = importTarget(ref.read(scopeProvider), instanceId);
     if (target == null) return const Err(NotFound());
     try {
-      return await target.$2.lookup(term);
+      return switch (await target.$2.lookup(term)) {
+        Ok(:final value) => Ok(_ofKind(target.$2, value)),
+        final failed => failed,
+      };
     } catch (error) {
       return const Err(MalformedResponse());
     }

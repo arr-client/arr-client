@@ -54,11 +54,20 @@ Readarr and Bookshelf have not been tried against a real server. Lidarr is not p
   quality; the blocklist filters by protocol.
 - **Manual import** works for music (see [The queue and downloads](Queue-and-downloads)). Lidarr deletes
   the file each chosen track already has, with its lyrics and other extra files.
+- **Import existing artists** is on the Lidarr page. It lists the folders of each root folder that are not
+  an artist yet, looks each up as an artist by its name and ticks only a folder with one clear match. A
+  folder with several artists of that name, or with none, is marked and is not ticked; you can change the
+  match or leave it out. The choices you make once (quality profile, metadata profile, monitor option, what
+  to do with new albums, tags, whether to search) apply to every artist you add. Each artist is added
+  pointing at the folder it was found in. Nothing is moved, copied, renamed or deleted, and Lidarr scans
+  each folder afterwards. The result says how many were added and which were not, with the reason.
+- **Import lists** is on the Lidarr page and read only: each list with its source, whether it adds by
+  itself, what it monitors, whether it searches and its quality and metadata profiles. They are changed in
+  Lidarr.
 
 What Lidarr's page in the app does not have yet, which Radarr's and Sonarr's have: a service page with a
 dashboard and statistics, the status, scheduled tasks, updates and events screens, server commands such as
-"Update all" and "Search all missing", rename and retag, importing the artists already in a root folder,
-and choosing an album's edition.
+"Update all" and "Search all missing", rename and retag, and choosing an album's edition.
 
 Known problems, from the check above: an album added together with a new artist can end up unmonitored
 ([#425](https://github.com/arr-client/arr-client/issues/425)); a search fails as a whole when only

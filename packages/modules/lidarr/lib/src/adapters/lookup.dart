@@ -8,7 +8,8 @@ import '../models/library_record.dart';
 import '../models/media_record.dart';
 import 'monitor_options.dart';
 
-final class LidarrLookupAdapter implements PartialLookup {
+final class LidarrLookupAdapter
+    implements PartialLookup, ExistingImport, ImportLists {
   LidarrLookupAdapter(this._api);
 
   final LidarrApi _api;
@@ -72,6 +73,168 @@ final class LidarrLookupAdapter implements PartialLookup {
   ServiceResult<ItemRef> add(AddCandidate candidate, AddChoices choices) {
     _requireAddable(candidate.kind);
     return _add(candidate, choices);
+  }
+
+  @override
+  ServiceResult<List<ImportRoot>> importRoots() async {
+    final List<JsonObject> roots;
+    switch (await _api.rootFolders()) {
+      case Err(:final error):
+        return Err(error);
+      case Ok(:final value):
+        roots = value;
+    }
+    final Set<String> mapped;
+    switch (await _api.artists()) {
+      case Err(:final error):
+        return Err(error);
+      case Ok(:final value):
+        mapped = {
+          for (final artist in value)
+            if (optionalText(artist, 'path') case final path?) _trimmed(path),
+        };
+    }
+    final found = <ImportRoot>[];
+    for (final record in roots) {
+      final int id;
+      final String path;
+      try {
+        id = requireInt(record, 'id');
+        path = requireText(record, 'path');
+      } on FormatException {
+        return const Err(MalformedResponse());
+      }
+      final accessible = record['accessible'] != false;
+      final List<UnmappedFolder> folders;
+      if (accessible) {
+        switch (await _api.folders(_listed(path))) {
+          case Err(:final error):
+            return Err(error);
+          case Ok(:final value):
+            try {
+              folders = [
+                for (final directory in value)
+                  if (!mapped.contains(
+                    _trimmed(requireText(directory, 'path')),
+                  ))
+                    UnmappedFolder(
+                      name: requireText(directory, 'name'),
+                      path: requireText(directory, 'path'),
+                      relativePath: requireText(directory, 'name'),
+                    ),
+              ];
+            } on FormatException {
+              return const Err(MalformedResponse());
+            }
+        }
+      } else {
+        folders = const [];
+      }
+      found.add(
+        ImportRoot(
+          id: id,
+          path: path,
+          accessible: accessible,
+          freeSpace: switch (record['freeSpace']) {
+            final int value when value >= 0 => value,
+            _ => null,
+          },
+          folders: folders,
+        ),
+      );
+    }
+    return Ok(found);
+  }
+
+  @override
+  ServiceResult<ItemRef> addExisting(
+    AddCandidate candidate,
+    AddChoices choices,
+    UnmappedFolder folder,
+  ) async {
+    if (candidate.kind != MediaKind.artist) {
+      throw ArgumentError.value(candidate.kind, 'kind', 'Folders hold artists');
+    }
+    final List<ImportRoot> roots;
+    switch (await importRoots()) {
+      case Ok(:final value):
+        roots = value;
+      case Err(:final error):
+        return Err(error);
+    }
+    final root = roots.where((r) => r.id == choices.rootFolderId).firstOrNull;
+    if (root == null) return const Err(Validation([]));
+    if (!root.folders.any((f) => f.path == folder.path)) {
+      return const Err(Conflict());
+    }
+    final JsonObject record;
+    switch (await _record(candidate)) {
+      case Ok(:final value):
+        record = value;
+      case Err(:final error):
+        return Err(error);
+    }
+    if (optionalPositive(record, 'id') != null) return const Err(Conflict());
+    final JsonObject artist;
+    switch (await _newArtist(
+      record,
+      choices,
+      search: choices.searchNow,
+      path: folder.path,
+    )) {
+      case Ok(:final value):
+        artist = value;
+      case Err(:final error):
+        return Err(error);
+    }
+    return switch (await _api.addArtist(artist, folderTaken: true)) {
+      Ok(:final value) => Ok(_api.artistRef(value)),
+      Err(:final error) => Err(error),
+    };
+  }
+
+  @override
+  ServiceResult<List<ImportList>> importLists() async {
+    final List<JsonObject> records;
+    switch (await _api.importLists()) {
+      case Err(:final error):
+        return Err(error);
+      case Ok(:final value):
+        records = value;
+    }
+    final qualities = <int, String>{};
+    final metadata = <int, String>{};
+    if (records.isNotEmpty) {
+      final (qualityAnswer, metadataAnswer) = await (
+        _api.qualityProfiles(),
+        _api.metadataProfiles(),
+      ).wait;
+      _named(qualityAnswer, qualities);
+      _named(metadataAnswer, metadata);
+    }
+    try {
+      return Ok([
+        for (final record in records)
+          ImportList(
+            id: requireInt(record, 'id'),
+            name: requireText(record, 'name'),
+            implementation: optionalText(record, 'implementationName'),
+            kind:
+                ImportListKind.values.asNameMap()[record['listType']] ??
+                ImportListKind.unknown,
+            addsAutomatically: record['enableAutomaticAdd'] == true,
+            searchesForMissing: record['shouldSearch'] == true,
+            monitor: lidarrListMonitorOptions
+                .where((option) => option.id == record['shouldMonitor'])
+                .firstOrNull,
+            rootFolder: optionalText(record, 'rootFolderPath'),
+            qualityProfile: qualities[record['qualityProfileId']],
+            metadataProfile: metadata[record['metadataProfileId']],
+          ),
+      ]);
+    } on FormatException {
+      return const Err(MalformedResponse());
+    }
   }
 
   ServiceResult<AddCandidate> _find(AddCandidate candidate) async {
@@ -170,6 +333,7 @@ final class LidarrLookupAdapter implements PartialLookup {
     AddChoices choices, {
     required bool search,
     List<String> albumsToMonitor = const [],
+    String? path,
   }) async {
     final String rootFolder;
     switch (await _rootFolderPath(choices.rootFolderId)) {
@@ -181,6 +345,7 @@ final class LidarrLookupAdapter implements PartialLookup {
     return Ok({
       ...record,
       'rootFolderPath': rootFolder,
+      'path': ?path,
       'qualityProfileId': choices.qualityProfileId,
       'metadataProfileId': ?choices.metadataProfileId,
       'tags': choices.tagIds.toList(),
@@ -255,6 +420,33 @@ final class LidarrLookupAdapter implements PartialLookup {
     );
   }
 }
+
+void _named(
+  Result<List<JsonObject>, ServiceFailure> answer,
+  Map<int, String> into,
+) {
+  if (answer case Ok(:final value)) {
+    for (final profile in value) {
+      if (profile['id'] case final int id) {
+        if (optionalText(profile, 'name') case final name?) into[id] = name;
+      }
+    }
+  }
+}
+
+String _trimmed(String path) {
+  var end = path.length;
+  while (end > 1 && (path[end - 1] == '/' || path[end - 1] == r'\')) {
+    end--;
+  }
+  return path.substring(0, end);
+}
+
+String _listed(String root) => switch (root) {
+  _ when root.endsWith('/') || root.endsWith(r'\') => root,
+  _ when root.contains(r'\') => '$root\\',
+  _ => '$root/',
+};
 
 String _foreignIdField(MediaKind kind) =>
     kind == MediaKind.artist ? 'foreignArtistId' : 'foreignAlbumId';

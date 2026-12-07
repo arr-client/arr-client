@@ -18,6 +18,12 @@ final lidarrMonitorNewItemsOptions = List<MonitorOption>.unmodifiable([
   _option('new', (strings) => strings.monitorNewItemsNew),
 ]);
 
+final lidarrListMonitorOptions = List<MonitorOption>.unmodifiable([
+  _option('none', (strings) => strings.listMonitorNone),
+  _option('specificAlbum', (strings) => strings.listMonitorSpecificAlbum),
+  _option('entireArtist', (strings) => strings.listMonitorEntireArtist),
+]);
+
 MonitorOption _option(
   String id,
   String Function(LidarrLocalizations strings) label,

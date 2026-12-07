@@ -471,5 +471,17 @@
   "monitorNewItemsNew": "Only newer albums",
   "@monitorNewItemsNew": {
     "description": "Choice of what an artist does with albums announced later: monitor those released after the newest album it has."
+  },
+  "listMonitorNone": "Nothing",
+  "@listMonitorNone": {
+    "description": "What an import list monitors when it adds an artist: nothing."
+  },
+  "listMonitorSpecificAlbum": "Only the listed album",
+  "@listMonitorSpecificAlbum": {
+    "description": "What an import list monitors when it adds an artist: only the album the list names."
+  },
+  "listMonitorEntireArtist": "All albums",
+  "@listMonitorEntireArtist": {
+    "description": "What an import list monitors when it adds an artist: every album of the artist."
   }
 }

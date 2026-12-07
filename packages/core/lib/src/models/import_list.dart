@@ -7,6 +7,8 @@ enum ImportListKind {
   trakt,
   simkl,
   tmdb,
+  lastFm,
+  spotify,
   other,
   advanced,
   unknown,
@@ -26,6 +28,7 @@ final class ImportList {
     this.rootFolder,
     this.enabled = true,
     this.qualityProfile,
+    this.metadataProfile,
   });
 
   final int id;
@@ -51,4 +54,6 @@ final class ImportList {
   final String? rootFolder;
 
   final String? qualityProfile;
+
+  final String? metadataProfile;
 }
