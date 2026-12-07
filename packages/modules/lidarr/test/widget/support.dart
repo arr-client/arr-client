@@ -65,6 +65,8 @@ class Screens {
 
   ThemeData theme = ArrTheme.light();
 
+  ThemeData darkTheme = ArrTheme.dark();
+
   FakeLidarr get server => harness.server;
 
   final artworkAllowed = ValueNotifier(true);
@@ -106,7 +108,7 @@ class Screens {
           retry: (_, _) => null,
           child: MaterialApp.router(
             theme: theme,
-            darkTheme: ArrTheme.dark(),
+            darkTheme: darkTheme,
             localizationsDelegates: const [
               LidarrLocalizations.delegate,
               ...uiLocalizationsDelegates,

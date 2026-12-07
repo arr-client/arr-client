@@ -14,9 +14,9 @@ Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merg
 
 | Status | Rows |
 |---|---|
-| Done | 45 |
+| Done | 47 |
 | Partial | 5 |
-| Missing | 18 |
+| Missing | 16 |
 | Out of scope | 8 |
 | Total | 76 |
 
@@ -60,9 +60,9 @@ Left, in one place:
 | Lidarr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
 | Artist detail: banner, cover, overview, state, size on disk, quality profile, metadata profile, tags, path | Read only sections. | Done | `packages/modules/lidarr/lib/src/screens/artist_detail.dart`; `test/widget/artist_screens_test.dart` | none | |
-| Albums of the artist, grouped by type, newest first | Albums, EPs, Singles, Broadcasts, Other; each row with cover, year, state. | Done | `artist_detail.dart` `_albums`, `_AlbumRow`; `screens/labels.dart`; `artist_screens_test.dart` ("albums of one type are listed newest first") | none | Secondary types (Live, Compilation, Soundtrack) are not shown (#413). |
-| Per-album monitor switch, search button, tracks on disk of tracks, release date on the artist page | Not on the row; monitoring and search are on the album page only. | Missing | `artist_detail.dart:297-330` | #413 | |
-| Header facts: status, type, genres, links (MusicBrainz and others), next and last album, rating | Not shown. | Missing | `artist_detail.dart:208-241` `_facts`; `library_record.dart` `readArtist` | #413 | |
+| Albums of the artist, grouped by type, newest first | Albums, EPs, Singles, Broadcasts, Other; each row with cover, secondary types (Live, Compilation, Remix and the others the server sends), release date, tracks on disk of tracks wanted, and the state in a word, an icon and its colour. | Done | `packages/modules/lidarr/lib/src/screens/album_row.dart`; `artist_detail.dart` `_albums`; `screens/labels.dart`; `packages/modules/lidarr/test/widget/artist_page_test.dart`; `test/contract/artist_facts_test.dart` (recorded `album_secondary_types.json`) | none | |
+| Per-album monitor switch, search button, tracks on disk of tracks, release date on the artist page | Each row has a switch (`PUT album/monitor`, busy before the answer, read again when the outcome is unknown) and a search button that asks first and then sends `AlbumSearch` for that album. | Done | `album_row.dart`, `album_row_controller.dart`; `artist_page_test.dart` groups the switch of a row, the search button of a row | none | |
+| Header facts: status, type, genres, links (MusicBrainz and others), next and last album, rating | Type, status, genres, rating, next and last album in the facts; a button for each link the server sends (a web address only); a value the server omits is left out. | Done | `artist_detail.dart` `_facts`; `artist_links.dart`; `library_record.dart` `readArtist`; `artist_page_test.dart`; `artist_facts_test.dart` | none | |
 | Monitored switch, search automatically, refresh metadata, rescan files | Each reverts with the reason on refusal; commands followed to their outcome. | Done | `screens/lidarr_actions.dart`, `lidarr_actions_controller.dart`; `adapters/manage.dart`; `test/widget/artist_actions_test.dart`; `test/contract/command_test.dart`, `monitor_test.dart` | none | |
 | Monitor option of an artist (All, Future, Missing, Existing, First, Latest, None) | `POST albumstudio` after a confirmation in the edit sheet. | Done | `adapters/manage.dart` `applyMonitorOption`; `adapters/monitor_options.dart`; `apps/arr_client/lib/features/library/manage/edit_sheet.dart`; `test/contract/monitor_test.dart` group monitoring option | none | |
 | Edit quality profile, metadata profile, tags | Whole record read again, only the changed fields sent. | Done | `adapters/manage.dart` `edit`; `edit_sheet.dart`; `test/contract/edit_test.dart` group an artist | none | No path field. |

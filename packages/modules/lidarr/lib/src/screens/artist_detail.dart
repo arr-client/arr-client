@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../l10n/generated/lidarr_localizations.dart';
-import '../lidarr_routes.dart';
+import 'album_row.dart';
+import 'artist_links.dart';
 import 'detail_parts.dart';
 import 'labels.dart';
 import 'lidarr_actions.dart';
@@ -113,7 +113,7 @@ class _ArtistBody extends ConsumerWidget {
     };
     final titles = {for (final album in list) album.ref: album.title};
     final overview = artist.overview;
-    final facts = _facts(strings, options);
+    final facts = _facts(context, strings, options);
 
     return DetailScroll(
       slivers: [
@@ -135,6 +135,10 @@ class _ArtistBody extends ConsumerWidget {
             if (facts.isNotEmpty) ...[
               SectionTitle(strings.details),
               FactList(facts),
+            ],
+            if (artist.links.isNotEmpty) ...[
+              SectionTitle(strings.linksTitle),
+              ArtistLinks(artist.links),
             ],
           ],
         ),
@@ -191,8 +195,13 @@ class _ArtistBody extends ConsumerWidget {
 
   Widget _rows(List<Album> albums) => SliverList.builder(
     itemCount: albums.length,
-    itemBuilder: (context, index) =>
-        _AlbumRow(sources: sources, album: albums[index]),
+    itemBuilder: (context, index) => AlbumRow(
+      sources: sources,
+      album: albums[index],
+      artist: artist.ref,
+      artistTitle: artist.title,
+      isStale: isStale,
+    ),
   );
 
   static int _newestFirst(Album a, Album b) {
@@ -206,6 +215,7 @@ class _ArtistBody extends ConsumerWidget {
   }
 
   List<(String, String)> _facts(
+    BuildContext context,
     LidarrLocalizations strings,
     List<ServerOption> options,
   ) {
@@ -225,7 +235,45 @@ class _ArtistBody extends ConsumerWidget {
       for (final id in artist.tagIds) ?option(ServerOptionKind.tag, id),
     ]..sort();
 
+    final genres = artist.genres.join(strings.listSeparator);
+    final rating = artist.ratings.firstOrNull;
+    final status = switch (artist.status) {
+      SeriesStatus.continuing => strings.artistStatusContinuing,
+      SeriesStatus.ended => strings.artistStatusEnded,
+      _ => null,
+    };
+    String? album(String? title, DateTime? date) {
+      final day = date == null
+          ? null
+          : formatDay(context, DateTime(date.year, date.month, date.day));
+      return switch ((title, day)) {
+        (final title?, final day?) => strings.albumWithDate(title, day),
+        (final title?, null) => title,
+        (null, final day?) => day,
+        _ => null,
+      };
+    }
+
+    final next = album(artist.nextAlbumTitle, artist.nextAlbum);
+    final last = album(artist.lastAlbumTitle, artist.lastAlbum);
+
     return [
+      if (artist.artistType case final type?) (strings.artistTypeFact, type),
+      if (status != null) (strings.artistStatusFact, status),
+      if (genres.isNotEmpty) (strings.genresFact, genres),
+      if (rating != null)
+        (
+          strings.ratingFact,
+          switch (rating.votes) {
+            final votes? => strings.ratingValue(
+              rating.value.toStringAsFixed(1),
+              votes,
+            ),
+            null => strings.ratingValueOnly(rating.value.toStringAsFixed(1)),
+          },
+        ),
+      if (next != null) (strings.nextAlbumFact, next),
+      if (last != null) (strings.lastAlbumFact, last),
       if (quality != null) (strings.qualityProfile, quality),
       if (metadata != null) (strings.metadataProfile, metadata),
       if (tags.isNotEmpty) (strings.tags, tags.join(strings.listSeparator)),
@@ -292,36 +340,4 @@ class _Header extends StatelessWidget {
       },
     );
   }
-}
-
-class _AlbumRow extends StatelessWidget {
-  const _AlbumRow({required this.sources, required this.album});
-
-  final LidarrSources sources;
-  final Album album;
-
-  @override
-  Widget build(BuildContext context) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    leading: Artwork(
-      images: album.images,
-      types: const [MediaImageType.cover],
-      loader: sources.artwork,
-      width: 48,
-      aspectRatio: 1,
-      placeholder: Icons.album_outlined,
-    ),
-    title: Text(album.title),
-    subtitle: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (album.year case final year?) Text('$year'),
-        ItemStateLine(album.state),
-        if (!album.monitored && album.state != ItemState.unmonitored)
-          const MonitoredLine(monitored: false),
-      ],
-    ),
-    trailing: const Icon(Icons.chevron_right),
-    onTap: () => unawaited(context.push<void>(itemRoute(album.ref).location)),
-  );
 }

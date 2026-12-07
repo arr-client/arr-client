@@ -116,7 +116,35 @@ Artist readArtist(JsonObject record, ItemRef ref, ItemState state) {
     totalTrackCount: _statistic(record, 'totalTrackCount'),
     nextAlbum: optionalTime(objectIn(record, 'nextAlbum'), 'releaseDate'),
     lastAlbum: optionalTime(objectIn(record, 'lastAlbum'), 'releaseDate'),
+    nextAlbumTitle: optionalText(objectIn(record, 'nextAlbum'), 'title'),
+    lastAlbumTitle: optionalText(objectIn(record, 'lastAlbum'), 'title'),
+    links: _links(record),
+    ratings: _ratings(record),
   );
+}
+
+List<ArtistLink> _links(JsonObject record) => [
+  if (record['links'] case final List<Object?> links)
+    for (final link in links)
+      if (link is JsonObject)
+        if (optionalText(link, 'name') case final name?)
+          if (Uri.tryParse(optionalText(link, 'url') ?? '') case final url?
+              when url.hasAuthority &&
+                  (url.scheme == 'https' || url.scheme == 'http'))
+            ArtistLink(name: name, url: url),
+];
+
+List<Rating> _ratings(JsonObject record) {
+  final ratings = objectIn(record, 'ratings');
+  final value = optionalNumber(ratings, 'value');
+  if (value == null || value <= 0) return const [];
+  return [
+    Rating(
+      source: '',
+      value: value.toDouble(),
+      votes: optionalPositive(ratings, 'votes'),
+    ),
+  ];
 }
 
 List<String> _genres(JsonObject record) => [
@@ -152,6 +180,14 @@ Album readAlbum(
     parentTitle: artistName,
     albumType: optionalText(record, 'albumType'),
     releaseDate: released,
+    secondaryTypes: [
+      if (record['secondaryTypes'] case final List<Object?> types)
+        for (final type in types)
+          if (type is String && type.trim().isNotEmpty) type.trim(),
+    ],
+    trackFileCount: _statistic(record, 'trackFileCount'),
+    trackCount: _statistic(record, 'trackCount'),
+    totalTrackCount: _statistic(record, 'totalTrackCount'),
   );
 }
 
