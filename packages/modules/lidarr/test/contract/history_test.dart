@@ -39,7 +39,8 @@ void main() {
       ('trackFileImported', HistoryEventType.imported),
       ('downloadFailed', HistoryEventType.failed),
       ('trackFileDeleted', HistoryEventType.deleted),
-      ('albumImportIncomplete', HistoryEventType.other),
+      ('albumImportIncomplete', HistoryEventType.importIncomplete),
+      ('downloadImported', HistoryEventType.downloadImported),
     ]) {
       test('$word is ${type.name}', () async {
         final raw = _event(word);

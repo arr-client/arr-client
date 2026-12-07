@@ -407,6 +407,31 @@ void main() {
     await app.stop(tester);
   });
 
+  testWidgets('names the two Lidarr imports and stays accessible', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final handle = tester.ensureSemantics();
+    useScreen(tester, const Size(320, 900));
+    module.of('Cellar').pages = [
+      [
+        grab(2, day: 8, type: HistoryEventType.downloadImported),
+        grab(1, day: 7, type: HistoryEventType.importIncomplete),
+      ],
+    ];
+    final (app, _) = await startWith(tester, module, ['Cellar']);
+    await openHistoryTab(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Download imported'), findsOneWidget);
+    expect(find.text('Import incomplete'), findsOneWidget);
+    expect(find.text('Other event'), findsNothing);
+    await expectAccessibleThroughout(tester);
+    handle.dispose();
+    await app.stop(tester);
+  });
+
   testWidgets('fits a narrow screen with large text', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);

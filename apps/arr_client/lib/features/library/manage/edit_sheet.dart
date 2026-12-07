@@ -142,6 +142,35 @@ class _EditSheetState extends ConsumerState<EditSheet> {
     if (discard == true && mounted) Navigator.pop(context);
   }
 
+  Future<bool> _confirmMetadataProfile(LibraryItem item, int profileId) async {
+    final strings = AppLocalizations.of(context);
+    final profile = [
+      for (final option in _options ?? const <ServerOption>[])
+        if (option.kind == ServerOptionKind.metadataProfile &&
+            option.id == profileId)
+          option.label,
+    ].firstOrNull;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: Text(strings.editMetadataTitle),
+        content: Text(strings.editMetadataBody(itemName(item), profile ?? '')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(strings.editKeepEditing),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(strings.editMetadataConfirm),
+          ),
+        ],
+      ),
+    );
+    return confirmed == true && mounted;
+  }
+
   Future<Result<void, ServiceFailure>> _send(
     ServiceResult<void> Function() change,
   ) async {
@@ -177,6 +206,11 @@ class _EditSheetState extends ConsumerState<EditSheet> {
     final route = ModalRoute.of(context);
     final name = widget.instance.instance.name;
     final title = itemName(item);
+
+    final profile = changes.metadataProfileId;
+    if (item is Artist && profile != null) {
+      if (!await _confirmMetadataProfile(item, profile)) return;
+    }
 
     final result = await _send(() => widget.library.edit(widget.item, changes));
     if (mounted) {
