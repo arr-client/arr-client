@@ -14,6 +14,7 @@ import '../activity/queue/queue_watch.dart';
 import '../server_commands/server_commands_page.dart';
 import 'library_active_filters.dart';
 import 'library_controller.dart';
+import 'library_details.dart' show tileState;
 import 'library_display_data.dart';
 import 'library_display_sheet.dart';
 import 'library_downloads.dart';
@@ -529,7 +530,9 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
         detailNames[entry.instanceId] ?? const LibraryNames();
     VoidCallback? search(LibraryEntry entry) {
       if (!_rich || !display.shows(LibraryDetail.searchAction)) return null;
-      if (entry.item is Movie && entry.item.state != ItemState.missing) {
+      if (entry.item is Movie &&
+          tileState(entry.item, movieDownloads.of(entry.item.ref)) !=
+              ItemState.missing) {
         return null;
       }
       final source = state.source(entry.instanceId);
@@ -576,7 +579,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
             names: namesFor(entry),
             news: newsOf(entry),
             downloading: downloads.of(entry.item.ref),
-            downloadPercent: movieDownloads.of(entry.item.ref),
+            download: movieDownloads.of(entry.item.ref),
             instanceName: showsInstance ? names[entry.instanceId] : null,
             onTap: tap(entry),
             onLongPress: longPress(entry),
@@ -594,7 +597,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
           showsNews: widget.kind == MediaKind.series,
           showsFact: showsFact && state.ordering != null,
           showsStatus: _series,
-          showsDownload: !movieDownloads.isEmpty,
+          showsDownload: movieDownloads.hasProgress,
           kind: widget.kind,
           display: display,
         ),
@@ -607,7 +610,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
             artwork: artwork[entry.instanceId]!,
             news: newsOf(entry),
             downloading: downloads.of(entry.item.ref),
-            downloadPercent: movieDownloads.of(entry.item.ref),
+            download: movieDownloads.of(entry.item.ref),
             fact: fact(entry),
             factLabel: factLabel(entry),
             showsStatus: _series,
@@ -664,7 +667,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                 width: width,
                 news: newsOf(entry),
                 downloading: downloads.of(entry.item.ref),
-                downloadPercent: movieDownloads.of(entry.item.ref),
+                download: movieDownloads.of(entry.item.ref),
                 fact: fact(entry),
                 factLabel: factLabel(entry),
                 showsFact: showsFact,
