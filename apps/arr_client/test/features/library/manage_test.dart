@@ -684,6 +684,135 @@ void main() {
     });
   });
 
+  group('an artist', () {
+    const metadataOptions = [
+      ServerOption(
+        kind: ServerOptionKind.qualityProfile,
+        id: 1,
+        label: 'Lossless',
+      ),
+      ServerOption(kind: ServerOptionKind.qualityProfile, id: 2, label: 'Any'),
+      ServerOption(
+        kind: ServerOptionKind.metadataProfile,
+        id: 1,
+        label: 'Standard',
+      ),
+      ServerOption(
+        kind: ServerOptionKind.metadataProfile,
+        id: 2,
+        label: 'None',
+      ),
+      ServerOption(
+        kind: ServerOptionKind.metadataProfile,
+        id: 3,
+        label: 'A profile with a name that needs several lines',
+      ),
+    ];
+
+    Future<(String, ItemRef)> addArtist(
+      WidgetTester tester, {
+      Size size = const Size(400, 800),
+      String name = 'Portishead',
+    }) async {
+      await start(tester, size);
+      final library = libraries['Music'] = ManagedLibrary(
+        itemKind: MediaKind.artist,
+        serverOptions: metadataOptions,
+      );
+      commandsOf['Music'] = FakeCommands();
+      final id = await app.add(module, 'Music');
+      final ref = ItemRef(instanceId: id, kind: MediaKind.artist, remoteId: 3);
+      library.items = [
+        Artist(
+          ref: ref,
+          title: name,
+          sortTitle: name.toLowerCase(),
+          monitored: true,
+          state: ItemState.downloaded,
+          qualityProfileId: 1,
+          metadataProfileId: 1,
+        ),
+      ];
+      await app.pump(tester);
+      navigatorOf(id).openEdit(ref).ignore();
+      await tester.pumpAndSettle();
+      return (id, ref);
+    }
+
+    testWidgets('is warned before a metadata profile removes albums', (
+      tester,
+    ) async {
+      final (_, ref) = await addArtist(tester);
+      final library = libraries['Music']!;
+
+      await choose(tester, 'Metadata profile', 'None');
+      await tap(tester, button('Save changes'));
+
+      expect(find.text('Change the metadata profile?'), findsOneWidget);
+      expect(
+        find.textContaining(
+          'Lidarr removes the albums of Portishead that the profile None '
+          'does not include',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('does not bring them back'), findsOneWidget);
+      expect(library.edits, isEmpty);
+
+      await tap(tester, button('Keep editing'));
+
+      expect(library.edits, isEmpty);
+      expect(find.text('Edit Portishead'), findsOneWidget);
+
+      await tap(tester, button('Save changes'));
+      await tap(tester, button('Change profile'));
+
+      final (sent, changes) = library.edits.single;
+      expect(sent, ref);
+      expect(changes.metadataProfileId, 2);
+      await app.stop(tester);
+    });
+
+    testWidgets('is not asked anything for another change', (tester) async {
+      await addArtist(tester);
+      final library = libraries['Music']!;
+
+      await choose(tester, 'Quality profile', 'Any');
+      await tap(tester, button('Save changes'));
+
+      expect(find.text('Change the metadata profile?'), findsNothing);
+      expect(library.edits.single.$2.qualityProfileId, 2);
+      expect(library.edits.single.$2.metadataProfileId, isNull);
+      await app.stop(tester);
+    });
+
+    testWidgets('has a warning that fits 320 dp at large text', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final semantics = tester.ensureSemantics();
+      await addArtist(
+        tester,
+        size: const Size(320, 640),
+        name: 'An artist whose name is long enough to need two lines',
+      );
+
+      await choose(
+        tester,
+        'Metadata profile',
+        'A profile with a name that needs several lines',
+      );
+      await tap(tester, button('Save changes'));
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Change the metadata profile?'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Change profile')), findsOneWidget);
+      await expectAccessibleThroughout(tester);
+      await tap(tester, button('Keep editing'));
+      semantics.dispose();
+      await app.stop(tester);
+    });
+  });
+
   group('several at once', () {
     testWidgets('changes those selected after naming them', (tester) async {
       await start(tester);
