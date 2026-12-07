@@ -1520,10 +1520,6 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
   extension and the language when Radarr names one; a movie with none shows no heading; a refused read says
   so with **Retry extra files**. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 
-### Not offered yet
-
-Server commands from the library toolbar and the calendar (#386) are not on `main` yet, so they have no check here.
-
 ## Local network permission: device checklist (#164, #27)
 
 **Nobody has run this list.** The asking and the wording were tested at Dart level with the platform
