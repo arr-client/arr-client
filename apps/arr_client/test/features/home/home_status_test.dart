@@ -184,7 +184,7 @@ void main() {
       for (var i = 1; i <= 6; i++) entry(i, 'Download $i'),
     ];
     home.server('Shows').queue.items = [
-      entry(1, 'Broken', severity: QueueSeverity.error),
+      entry(1, 'Broken', status: QueueStatus.failed),
     ];
 
     await home.pump(tester);
