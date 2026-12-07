@@ -607,6 +607,30 @@ void main() {
       expect(server.calls, isEmpty);
     });
 
+    test('closed with the services drops a write that comes late', () async {
+      final id = await world.add('First', server.url);
+      final context = world.active(id).context;
+
+      await registry().close();
+      await world.database.close();
+
+      await context.cache.replace(MediaKind.movie, []);
+      await context.cache.put(
+        CacheEntry(
+          instanceId: id,
+          kind: MediaKind.movie,
+          remoteId: 1,
+          sortTitle: 'one',
+          state: ItemState.missing,
+          monitored: true,
+          rawJson: '{}',
+          fetchedAt: DateTime.utc(2026),
+        ),
+      );
+      await context.cache.remove(MediaKind.movie, 1);
+      await context.cache.replaceOptions([]);
+    });
+
     test('keeps its connection state until it is edited', () async {
       final id = await world.add('First', server.url);
       final before = world.active(id);
