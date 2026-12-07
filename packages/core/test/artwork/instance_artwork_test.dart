@@ -7,11 +7,32 @@ import '../network/certificates.dart';
 import '../network/support.dart';
 import 'support.dart';
 
+final class _Recording implements ServiceHttpClient {
+  final requests = <ServiceRequest>[];
+
+  @override
+  Future<Result<ServiceResponse, HttpError>> send(
+    ServiceRequest request,
+  ) async {
+    requests.add(request);
+    return Ok(ServiceResponse(statusCode: 200, bytes: onePixel));
+  }
+}
+
 void main() {
   setUpImages();
 
   ArtworkLoader loaderFor(ConnectionSettings settings) =>
       cacheIn(temporaryDirectory()).loaderFor('radarr-1', clientFor(settings));
+
+  test('is asked for under the artwork size limit', () async {
+    final client = _Recording();
+    final loader = cacheIn(temporaryDirectory()).loaderFor('radarr-1', client);
+
+    await widthOf(loader.image(instanceImage('/api/v3/mediacover/1/p.jpg')));
+
+    expect(client.requests.single.maxBytes, ResponseLimit.artwork);
+  });
 
   test('is read under the address with the credential and query', () async {
     final server = await pictureServer(twoPixels);
