@@ -14,8 +14,8 @@ Status: read of `main` at 29c5768f (2026-12-06), after the merged pull requests 
 
 | Status | Rows |
 |---|---|
-| Done | 50 |
-| Partial | 4 |
+| Done | 51 |
+| Partial | 3 |
 | Missing | 3 |
 | Out of scope | 4 |
 | Total | 61 |
@@ -23,7 +23,7 @@ Status: read of `main` at 29c5768f (2026-12-06), after the merged pull requests 
 Left, in one place:
 
 - Missing (3): `LibraryBulk` for movies (Monitoring, Rename, Delete as one selection action), collections and extras (read only), richer lookup tile facts.
-- Partial (4): the library state of a movie is read at fetch (#366), the library search is the title filter only, a library read is one unpaged `GET movie` (#229), and the movie file card (custom formats, release group, scene name and `PUT moviefile/bulk` are not built). Real-server verification is partial too (section 5).
+- Partial (3): the library state of a movie is read at fetch (#366), the library search is the title filter only, and a library read is one unpaged `GET movie` (#229). Real-server verification is partial too (section 5).
 - Open follow-ups of merged work: #361 (header test gaps), #366 (library tiles), #369 (Wanted notes), #295 (mixed selections).
 
 ## 3. Feature by feature
@@ -68,7 +68,7 @@ Left, in one place:
 | Edit quality profile, tags, minimum availability | Whole record read again, only the changed fields sent. | Done | `manage.dart` `edit`; `apps/arr_client/lib/features/library/manage/edit_sheet.dart`; `edit_test.dart` ("keeps every other field", "applies to the movie as the server has it now") | none | No path field. |
 | Delete movie | Dialog names folder, file count, size; files and import exclusion off by default. | Done | `radarr_api.dart` `deleteMovie`; `delete_dialog.dart`; `test/contract/delete_test.dart`; `apps/arr_client/test/features/library/manage_movie_test.dart`; #357 | #351 (closed) | |
 | Delete the movie file | Confirmation, `DELETE moviefile/{id}`. | Done | `radarr_api.dart` `deleteMovieFile`; `movie_actions.dart`; `delete_test.dart`; `movie_actions_test.dart` | none | |
-| Movie file card: media info, languages, custom formats, release group, scene name, `PUT moviefile/bulk` | The file section shows quality, size, languages and codecs. | Partial | `packages/modules/radarr/lib/src/models/media_file_record.dart` reads path, size, quality, languages, video and audio only | #354 item 11 | Not built: custom formats, release group, scene name and `PUT moviefile/bulk`. No path edit (out of scope). |
+| Movie file card: media info, languages, custom formats, release group, scene name, change through `PUT moviefile/editor` | The file card shows quality and whether the cutoff is met (icon and words), size, languages, video and audio, audio languages, subtitles, run time, release group, scene name, custom formats and score, date added, file name and path; it leads to the history and can change quality, languages and release group after a confirmation. | Done | `movie_file_card.dart`; `movie_file_edit_page.dart`; `movie_actions.dart` `editMovieFile`; `files.dart` `edit`; `test/contract/file_card_test.dart`; `test/widget/movie_actions_test.dart`; `test/widget/accessibility_test.dart` | none | `PUT moviefile/bulk` is not on 5.6.0.8846 (404), so the one write is `PUT moviefile/editor`, which both pinned versions answer. No path edit (out of scope). |
 | Rename preview and run | Preview of what Radarr would rename (`GET rename?movieId=`), then `RenameFiles` for the chosen files. | Done | `packages/modules/radarr/lib/src/adapters/files.dart`, `models/rename_preview.dart`, `screens/rename_page.dart`; `packages/modules/radarr/test/contract/rename_test.dart`, `rename_diff_test.dart`, `test/widget/rename_test.dart`; #375 | #354 item 10 | Renames files only; nothing is moved or edited by path. |
 | Interactive search | Title, indexer, size, age, quality, languages, seeders, score, rejections; sort and filter; grab of a rejected release confirms. | Done | `RadarrReleaseAdapter` (`GET release?movieId=`); `test/contract/release_test.dart`; `apps/arr_client/test/features/library/releases` | none | |
 | Saved data while the server is down, item deleted elsewhere, same title in two instances | Age shown, actions off; item gone leaves the list. | Done | `adapters/library.dart`; `movie_detail_test.dart`; `movie_actions_test.dart`; `library_test.dart` group cache | none | |

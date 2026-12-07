@@ -1462,6 +1462,15 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
   files renamed on the server, and the preview read again before anything is sent. A movie with nothing
   to rename says so. Nothing is moved to another folder. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 
+### Movie file card
+
+- [ ] **Movie file card.** Open a movie that has a file. Expect its quality, a cutoff line (Cutoff met or
+  Below cutoff, each with an icon and a word), size, languages, video and audio, release group, scene name,
+  custom formats with their score and the date added; **File history** opens the history of the movie.
+  **Change quality, language or release group** opens a form, then a confirmation that names the file and
+  says nothing on disk is touched, moved or renamed; after it the card shows the new values. There is no
+  field for a path. **Delete file** asks first. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+
 ### Discover
 
 - [ ] **Discover movies.** With a Seerr linked to the profile, open Discover from the Radarr page.
@@ -1471,9 +1480,8 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Not offered yet
 
-`LibraryBulk` selection actions, collections and extras, richer lookup tile facts and the rest of the
-movie file card (custom formats, release group, scene name) have no check here because the app does not
-have them on `main`. A check is added with each. Server commands from the library toolbar and the
+`LibraryBulk` selection actions, collections and extras, and richer lookup tile facts have no check here
+because the app does not have them on `main`. A check is added with each. Server commands from the library toolbar and the
 calendar (#386) are not on `main` yet either.
 
 ## How to run them

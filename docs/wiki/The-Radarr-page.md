@@ -104,6 +104,12 @@ time, up to 500).
 
 These pages are reached from the **Status** row among the shortcuts below the dashboard.
 
+## The file of a movie
+
+The **File** section of a movie is a card. It shows the quality and, in words with an icon and a colour, whether the file reaches the cutoff of the quality profile (**Cutoff met**) or is below it and an upgrade is wanted. Below it are the size, languages, video, audio and audio languages, subtitles, run time, release group, scene name, custom formats with their score, when the file was added, its name and its path. A detail the server does not report is not shown. The path is shown only to read: the app never edits a path and never moves a file.
+
+**File history** opens the history of the movie. **Change quality, language or release group** opens a form: choose a quality, type a release group (leave it empty to keep it) and, with **Change languages**, tick the languages the file should have. Nothing is sent until you tick or type something, and a language change needs at least one language. **Review changes** then asks you to confirm, naming the file and what will be set; only what the server records about the file changes, and the file on disk is not touched, moved or renamed. One request sets the change and the app reads the file again. If the answer is lost, the app does not send it again: it reads the file so that you can see what the server holds. If the file listed by the server is no longer the one you confirmed, nothing is sent. **Delete file** asks first and names the file.
+
 ## Rename files
 
 **More**, then **Rename files** (in the menu of a movie) asks the server which of the movie's files it would rename to match its naming settings, and lists them: the current name and the name the server would give it, with the part that changes marked (struck through in the old name, bold and underlined in the new one, each with a colour). Every file is ticked; untick the ones to leave alone, or use **Select all** and **Clear selection**. When nothing differs the screen says "Nothing to rename". If Radarr's setting to rename movies is off, the server lists nothing.

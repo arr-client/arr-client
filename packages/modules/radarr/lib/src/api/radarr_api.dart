@@ -119,6 +119,23 @@ final class RadarrApi {
 
   ServiceResult<void> deleteMovieFile(int id) => _delete('moviefile/$id');
 
+  ServiceResult<void> editMovieFile(JsonObject change) async {
+    final request = ServiceRequest(
+      HttpMethod.put,
+      '$_apiPath/moviefile/editor',
+      body: JsonBody(change),
+    );
+    return switch (await _http.send(request)) {
+      Ok() => const Ok(null),
+      Err(:final error) => Err(error.failure),
+    };
+  }
+
+  ServiceResult<List<JsonObject>> qualityDefinitions() =>
+      _get('qualitydefinition', _objects);
+
+  ServiceResult<List<JsonObject>> languages() => _get('language', _objects);
+
   ServiceResult<List<QueueItem>> queue() => shared.queue();
 
   ServiceResult<ResultPage<HistoryEvent>> historyPage({

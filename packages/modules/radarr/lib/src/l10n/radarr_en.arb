@@ -106,6 +106,154 @@
   "@movieFileChanged": {
     "description": "The confirmed file is no longer the one the server lists, or the list cannot be relied on."
   },
+  "movieFileName": "File name",
+  "@movieFileName": {
+    "description": "Label of the file name relative to the movie folder."
+  },
+  "movieFileCutoff": "Cutoff",
+  "@movieFileCutoff": {
+    "description": "Label of whether the file reaches the quality cutoff of the profile."
+  },
+  "movieFileCutoffMet": "Cutoff met",
+  "@movieFileCutoffMet": {
+    "description": "The file reaches the quality cutoff."
+  },
+  "movieFileCutoffNotMet": "Below cutoff, an upgrade is wanted",
+  "@movieFileCutoffNotMet": {
+    "description": "The file is below the quality cutoff, so the server looks for an upgrade."
+  },
+  "movieFileBitDepth": "{bits}-bit",
+  "@movieFileBitDepth": {
+    "description": "Video bit depth.",
+    "placeholders": {
+      "bits": {
+        "type": "int"
+      }
+    }
+  },
+  "movieFileAudioLanguages": "Audio languages",
+  "@movieFileAudioLanguages": {
+    "description": "Label of the languages of the audio streams in the file."
+  },
+  "movieFileSubtitles": "Subtitles",
+  "@movieFileSubtitles": {
+    "description": "Label of the subtitle languages in the file."
+  },
+  "movieFileRunTime": "Run time",
+  "@movieFileRunTime": {
+    "description": "Label of the run time of the file."
+  },
+  "movieFileReleaseGroup": "Release group",
+  "@movieFileReleaseGroup": {
+    "description": "Label."
+  },
+  "movieFileSceneName": "Scene name",
+  "@movieFileSceneName": {
+    "description": "Label of the name the release had when it was grabbed."
+  },
+  "movieFileCustomFormats": "Custom formats",
+  "@movieFileCustomFormats": {
+    "description": "Label of the custom formats the file matches."
+  },
+  "movieFileCustomFormatScore": "Custom format score",
+  "@movieFileCustomFormatScore": {
+    "description": "Label of the score of the custom formats the file matches."
+  },
+  "movieFileDateAdded": "Added",
+  "@movieFileDateAdded": {
+    "description": "Label of when the file was added."
+  },
+  "movieFileHistory": "File history",
+  "@movieFileHistory": {
+    "description": "Button that opens the history of the movie."
+  },
+  "movieFileChange": "Change quality, language or release group",
+  "@movieFileChange": {
+    "description": "Button that opens the form for changing the file."
+  },
+  "movieFileChangeTitle": "Change file",
+  "@movieFileChangeTitle": {
+    "description": "Title of the form for changing the movie file."
+  },
+  "movieFileKeepQuality": "Keep current quality",
+  "@movieFileKeepQuality": {
+    "description": "Choice of the quality field that leaves the quality of the file as it is."
+  },
+  "movieFileChangeLanguages": "Change languages",
+  "@movieFileChangeLanguages": {
+    "description": "Switch that lets the form replace the languages of the file."
+  },
+  "movieFileNoLanguageChosen": "Choose at least one language",
+  "@movieFileNoLanguageChosen": {
+    "description": "Shown while languages are to be changed and none is chosen."
+  },
+  "movieFileReleaseGroupHint": "Leave empty to keep the current release group",
+  "@movieFileReleaseGroupHint": {
+    "description": "Hint of the release group field."
+  },
+  "movieFileReviewChanges": "Review changes",
+  "@movieFileReviewChanges": {
+    "description": "Button that asks to confirm the changes of the form."
+  },
+  "movieFileChoicesNotLoaded": "The qualities and languages could not be loaded.",
+  "@movieFileChoicesNotLoaded": {
+    "description": "Shown in the form for changing the file when the lists of qualities and languages cannot be read."
+  },
+  "movieFileChangeConfirmTitle": "Change this file?",
+  "@movieFileChangeConfirmTitle": {
+    "description": "Title of the dialog that confirms changing the movie file."
+  },
+  "movieFileChangeConfirm": "Change file",
+  "@movieFileChangeConfirm": {
+    "description": "Confirm button of the dialog that confirms changing the movie file."
+  },
+  "movieFileChangeConsequence": "The server sets the {changes} of this file of {title}. Only what the server records about the file changes: the file on disk is not touched, moved or renamed, and the cutoff is judged again with the new quality.",
+  "@movieFileChangeConsequence": {
+    "description": "What changing the file does; changes lists what is set and title is the movie's.",
+    "placeholders": {
+      "changes": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "movieFileQualityTo": "quality to {quality}",
+  "@movieFileQualityTo": {
+    "description": "Part of the list of changes in the confirmation.",
+    "placeholders": {
+      "quality": {
+        "type": "String"
+      }
+    }
+  },
+  "movieFileLanguagesTo": "languages to {languages}",
+  "@movieFileLanguagesTo": {
+    "description": "Part of the list of changes in the confirmation.",
+    "placeholders": {
+      "languages": {
+        "type": "String"
+      }
+    }
+  },
+  "movieFileReleaseGroupTo": "release group to {group}",
+  "@movieFileReleaseGroupTo": {
+    "description": "Part of the list of changes in the confirmation.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "movieFileChangedDone": "The file was changed",
+  "@movieFileChangedDone": {
+    "description": "The server accepted the change of the file."
+  },
+  "movieFileEditOutOfDate": "Nothing was changed: the file could no longer be confirmed. Check it and try again.",
+  "@movieFileEditOutOfDate": {
+    "description": "The file the form was opened for is no longer the one the server lists, or the list cannot be relied on."
+  },
   "movieCast": "Cast",
   "@movieCast": {
     "description": "Heading."
