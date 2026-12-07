@@ -73,6 +73,14 @@ class SetupBackup {
       return const Err(BackupProblem.tooLarge);
     }
     final payload = jsonDecode(text) as Object?;
+    if (payload is Map<String, Object?> &&
+        (payload['instances'] as List<Object?>).any(
+          (instance) => !_modules.containsKey(
+            (instance as Map<String, Object?>)['serviceType'],
+          ),
+        )) {
+      return const Err(BackupProblem.unsupportedService);
+    }
     if (_content(payload, withCredentials: withCredentials) == null) {
       return const Err(BackupProblem.invalidContent);
     }
@@ -205,6 +213,19 @@ class SetupBackup {
       }
       return const Ok(null);
     });
+  }
+
+  Future<List<({String name, String serviceType})>>
+  unsupportedInstances() async {
+    final found = <({String name, String serviceType})>[];
+    for (final profile in await _profiles.profiles()) {
+      for (final instance in await _profiles.instances(profile.id)) {
+        if (!_modules.containsKey(instance.serviceType)) {
+          found.add((name: instance.name, serviceType: instance.serviceType));
+        }
+      }
+    }
+    return found;
   }
 
   Future<Map<String, Object?>> _payload(bool withCredentials) async {

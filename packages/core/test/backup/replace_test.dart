@@ -507,7 +507,7 @@ void main() {
             ..where((row) => row.id.equals(local.id)))
           .write(const InstancesCompanion(serviceType: Value('gone')));
 
-      await expectProblem(BackupProblem.invalidContent);
+      await expectProblem(BackupProblem.unsupportedService);
     });
   });
 }

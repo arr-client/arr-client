@@ -10,6 +10,7 @@ String exportProblemText(AppLocalizations strings, BackupProblem problem) =>
       BackupProblem.tooLarge => strings.exportTooLarge,
       BackupProblem.unreadableRecord => strings.exportUnreadable,
       BackupProblem.invalidContent => strings.exportInvalid,
+      BackupProblem.unsupportedService => strings.exportInvalid,
       BackupProblem.notASetupFile ||
       BackupProblem.newerVersion ||
       BackupProblem.unsupportedEncryption ||
@@ -29,5 +30,6 @@ String importProblemText(AppLocalizations strings, BackupProblem problem) =>
       BackupProblem.unreadableRecord => strings.importUnreadable,
       BackupProblem.outdatedPreview => strings.importOutdated,
       BackupProblem.passphraseRequired ||
+      BackupProblem.unsupportedService ||
       BackupProblem.passphraseTooShort => strings.importFailed,
     };
