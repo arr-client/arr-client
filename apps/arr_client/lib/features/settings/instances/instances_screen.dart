@@ -157,7 +157,7 @@ class _InstanceListState extends ConsumerState<_InstanceList> {
                   value: _Action.rename,
                   child: Text(strings.serviceRename),
                 ),
-                if (module.descriptor.category == ModuleCategory.subtitles)
+                if (module.descriptor.category.linksToTargets)
                   PopupMenuItem(
                     value: _Action.links,
                     child: Text(strings.serviceLinks),

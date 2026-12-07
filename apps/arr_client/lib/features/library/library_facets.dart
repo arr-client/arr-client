@@ -5,6 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
 
+const numericFacets = {facetYear, facetSeasonCount};
+
+const orderedFacets = {
+  facetAdded: addedBuckets,
+  facetNextAiring: nextAiringBuckets,
+};
+
 String facetTitle(AppLocalizations strings, String field) => switch (field) {
   facetNetwork => strings.libraryFilterNetwork,
   facetGenre => strings.libraryFilterGenre,
@@ -15,6 +22,11 @@ String facetTitle(AppLocalizations strings, String field) => switch (field) {
   facetCertification => strings.libraryFilterCertification,
   facetCollection => strings.libraryFilterCollection,
   facetStatus => strings.libraryFilterSeriesStatus,
+  facetYear => strings.libraryFilterYear,
+  facetRootFolder => strings.libraryFilterRootFolder,
+  facetSeasonCount => strings.libraryFilterSeasonCount,
+  facetAdded => strings.libraryFilterAdded,
+  facetNextAiring => strings.libraryFilterNextAiring,
   _ => field,
 };
 
@@ -27,6 +39,13 @@ String facetValueLabel(AppLocalizations strings, String field, String value) =>
       (facetStatus, 'ended') => strings.statsStatusEnded,
       (facetStatus, 'upcoming') => strings.statsStatusUpcoming,
       (facetStatus, 'deleted') => strings.statsStatusDeleted,
+      (facetAdded, 'last7') => strings.libraryAddedLast7,
+      (facetAdded, 'last30') => strings.libraryAddedLast30,
+      (facetAdded, 'last365') => strings.libraryAddedLast365,
+      (facetAdded, 'older') => strings.libraryAddedOlder,
+      (facetNextAiring, 'next7') => strings.libraryNextAiringNext7,
+      (facetNextAiring, 'next30') => strings.libraryNextAiringNext30,
+      (facetNextAiring, 'later') => strings.libraryNextAiringLater,
       (facetMovieStatus, _) => strings.libraryMovieStatus(value),
       _ => value,
     };
@@ -54,6 +73,15 @@ List<String> sortedFacetValues(
   Iterable<String> values,
 ) {
   final list = values.toList();
+  if (orderedFacets[field] case final order?) {
+    list.sort((a, b) => order.indexOf(a).compareTo(order.indexOf(b)));
+    return list;
+  }
+  if (numericFacets.contains(field)) {
+    list.sort((a, b) => (int.tryParse(b) ?? 0).compareTo(int.tryParse(a) ?? 0));
+    if (field == facetSeasonCount) return list.reversed.toList();
+    return list;
+  }
   list.sort(
     (a, b) => facetValueLabel(
       strings,

@@ -81,4 +81,17 @@ final class Series extends LibraryItem {
   final int episodeCount;
 
   final int totalEpisodeCount;
+
+  @override
+  List<String> get searchTitles => [
+    title,
+    for (final alternate in alternateTitles) alternate.title,
+  ];
+
+  @override
+  List<String> get searchIds => [
+    if (ids.tvdb != null) '${ids.tvdb}',
+    if (ids.tmdb != null) '${ids.tmdb}',
+    ?ids.imdb,
+  ];
 }

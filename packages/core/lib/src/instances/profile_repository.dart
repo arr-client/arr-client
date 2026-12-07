@@ -670,7 +670,7 @@ class ProfileRepository {
     }
 
     if (draft.links.isEmpty) return null;
-    if (module.category != ModuleCategory.subtitles) return RuleViolation.link;
+    if (!module.category.linksToTargets) return RuleViolation.link;
     final linked = <ModuleCategory>{};
     for (final link in draft.links) {
       final target = siblings.where((s) => s.id == link.instanceId).firstOrNull;

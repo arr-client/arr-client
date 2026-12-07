@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/navigation/locations.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
+import 'category_label.dart';
 
 class ServicePickerScreen extends ConsumerWidget {
   const ServicePickerScreen({super.key});
@@ -35,23 +36,13 @@ class ServicePickerScreen extends ConsumerWidget {
             ListTile(
               leading: Icon(module.descriptor.icon),
               title: Text(module.descriptor.displayName),
-              subtitle: Text(_category(strings, module.descriptor.category)),
+              subtitle: Text(
+                categoryLabel(strings, module.descriptor.category),
+              ),
               onTap: () => unawaited(add(module)),
             ),
         ],
       ),
     );
   }
-
-  static String _category(AppLocalizations strings, ModuleCategory category) =>
-      switch (category) {
-        ModuleCategory.movies => strings.categoryMovies,
-        ModuleCategory.series => strings.categorySeries,
-        ModuleCategory.music => strings.categoryMusic,
-        ModuleCategory.books => strings.categoryBooks,
-        ModuleCategory.subtitles => strings.categorySubtitles,
-        ModuleCategory.indexers => strings.categoryIndexers,
-        ModuleCategory.requests => strings.categoryRequests,
-        ModuleCategory.downloadClient => strings.categoryDownloadClient,
-      };
 }

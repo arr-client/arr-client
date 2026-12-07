@@ -208,7 +208,7 @@ List<LibraryEntry> filterEntries(
   }
   bool passes(LibraryEntry entry) {
     final item = entry.item;
-    if (text.isNotEmpty && !entry.titleKey.contains(text)) return false;
+    if (text.isNotEmpty && !entry.matchesText(text)) return false;
     if (states.isNotEmpty && !states.contains(item.state)) return false;
     if (monitored != null && item.monitored != monitored) return false;
     if (quick != null && !(entry.ordering?.matches(quick, item) ?? true)) {
