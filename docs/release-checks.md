@@ -1550,7 +1550,7 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
 - [ ] **Movie queue.** With a Radarr download in the queue, the queue row, the Downloading block on the
   dashboard and Home show the movie's poster and title with the release name beneath; the entry's details
   say Movie and show the indexer, languages and custom format score; an entry whose movie Radarr no longer
-  has keeps the release name and no poster. Tapping a download notification opens that entry. Themes: [ ],
+  has keeps the release name and no poster. Tapping a download-problem notification opens that entry. Themes: [ ],
   [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Wanted dates and calendar posters.** A movie row on Wanted shows its release date; a movie on the
   calendar shows its poster (a placeholder when third-party artwork is off). Themes: [ ], [ ], [ ].

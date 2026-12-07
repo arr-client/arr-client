@@ -1,2 +1,2 @@
-New for Radarr: Radarr page, movie library with sort, filters and Overview, movie page with file card, collections and extra files, movie queue with poster, bulk edit, rename, import, Wanted dates, statistics, status, commands. Discover movies and genre browse (needs Seerr). Notifications open the queue entry.
+New for Radarr: Radarr page, movie library with sort, filters and Overview, movie page with file card, collections and extra files, movie queue with poster, bulk edit, rename, import, Wanted dates, statistics, status, commands. Discover movies and genre browse (needs Seerr). A download-problem notification opens its queue entry.
 Not run on a phone or TalkBack. Beta, one user.
