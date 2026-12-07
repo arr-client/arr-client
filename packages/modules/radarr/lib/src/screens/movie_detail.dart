@@ -11,6 +11,7 @@ import 'movie_actions_controller.dart';
 import 'movie_detail_controller.dart';
 import 'movie_detail_header.dart';
 import 'movie_detail_sections.dart';
+import 'movie_file_card.dart';
 import 'movie_header_parts.dart';
 import 'movie_links.dart';
 
@@ -103,7 +104,7 @@ class _Content extends ConsumerWidget {
       _ => false,
     };
     final deleting = ref.watch(
-      movieActionsProvider(source).select((state) => state.deletingFile),
+      movieActionsProvider(source).select((state) => state.fileBusy),
     );
     final screen = context;
     final listed = switch (state.files) {
@@ -171,6 +172,13 @@ class _Content extends ConsumerWidget {
                     : (file) => unawaited(
                         deleteMovieFile(screen, ref, source, movie, file),
                       ),
+                onEdit: listed == null || isStale || deleting
+                    ? null
+                    : (file) => unawaited(
+                        editMovieFile(screen, ref, source, movie, file),
+                      ),
+                onHistory: () =>
+                    unawaited(source.instance.navigator.openHistory(movie.ref)),
               ),
             ),
             inset(DetailSlot(DetailSlotName.subtitles, item: movie.ref)),

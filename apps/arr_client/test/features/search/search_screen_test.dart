@@ -551,6 +551,21 @@ void main() {
         3,
         facts: const CandidateFacts(movieStatus: MovieStatus.announced),
       ),
+      search.movie(
+        'Films',
+        'Alien Maybe',
+        4,
+        facts: const CandidateFacts(movieStatus: MovieStatus.tba),
+      ),
+      search.movie(
+        'Films',
+        'Alien Gone',
+        5,
+        facts: const CandidateFacts(
+          movieStatus: MovieStatus.deleted,
+          runtimeMinutes: 90,
+        ),
+      ),
     ]);
     await tester.pumpAndSettle();
 
@@ -577,6 +592,24 @@ void main() {
     expect(chipColor('In cinemas'), colors.onAir.container);
     expect(chipColor('Announced'), colors.unreleased.container);
     expect(chipColor('Released'), colors.unmonitored.container);
+    expect(chipColor('To be announced'), colors.unreleased.container);
+    final tba = find.ancestor(
+      of: find.text('To be announced'),
+      matching: find.byType(StateChip),
+    );
+    expect(
+      find.descendant(of: tba, matching: find.byIcon(Icons.hourglass_empty)),
+      findsOneWidget,
+    );
+    expect(find.text('Deleted'), findsNothing);
+    final gone = find.ancestor(
+      of: find.text('1 h 30 min'),
+      matching: find.byType(Column),
+    );
+    expect(
+      find.descendant(of: gone.first, matching: find.byType(StateChip)),
+      findsNothing,
+    );
     final semantics = tester.ensureSemantics();
     expect(
       find.bySemanticsLabel(

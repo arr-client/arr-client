@@ -185,6 +185,31 @@ class VersionHarness extends Harness {
   CommandProvider get commands => _capability();
 }
 
+void _expectFacts(CandidateFacts facts, Map<String, Object?> wire) {
+  expect(facts.movieStatus.name, wire['status']);
+  expect(facts.genres, wire['genres']);
+  expect(
+    facts.runtimeMinutes,
+    (wire['runtime']! as int) > 0 ? wire['runtime'] : isNull,
+  );
+  expect(
+    facts.studio,
+    (wire['studio']! as String).isNotEmpty ? wire['studio'] : isNull,
+  );
+  expect(facts.certification, wire['certification']);
+  final ratings = (wire['ratings']! as Map<String, Object?>)
+      .cast<String, Map<String, Object?>>();
+  const names = {'imdb': 'IMDb', 'tmdb': 'TMDb'};
+  final source = [
+    'imdb',
+    'tmdb',
+    ...ratings.keys,
+  ].firstWhere((key) => ((ratings[key]?['value'] ?? 0) as num) > 0);
+  expect(facts.rating, (ratings[source]!['value']! as num).toDouble());
+  expect(facts.ratingSource, names[source] ?? source);
+  expect(facts.infoUrl?.host, 'www.themoviedb.org');
+}
+
 void main() {
   for (final version in _versions) {
     group('Radarr $version', () {
@@ -361,26 +386,22 @@ void main() {
         final found = await succeed(harness.lookup.lookup('nosferatu'));
         final raw = server.list('lookup_term');
 
+        expect(found, hasLength(raw.length));
         for (final (index, candidate) in found.indexed) {
-          final facts = candidate.facts;
-          final wire = raw[index];
-          expect(facts.movieStatus.name, wire['status']);
-          expect(facts.genres, wire['genres']);
-          expect(
-            facts.runtimeMinutes,
-            (wire['runtime'] as int) > 0 ? wire['runtime'] : isNull,
-          );
-          expect(
-            facts.studio,
-            (wire['studio'] as String).isNotEmpty ? wire['studio'] : isNull,
-          );
-          expect(facts.certification, wire['certification']);
-          expect(facts.rating, isNotNull);
-          expect(facts.ratingSource, isNotNull);
-          expect(facts.infoUrl?.host, 'www.themoviedb.org');
+          _expectFacts(candidate.facts, raw[index]);
         }
         expect(found.any((c) => c.facts.runtimeMinutes != null), isTrue);
         expect(found.any((c) => c.facts.certification != null), isTrue);
+        expect(found.every((c) => c.facts.ratingSource != null), isTrue);
+      });
+
+      test('a search by id reads the facts of that movie', () async {
+        final found = await succeed(harness.lookup.lookup('tmdb:653'));
+        final raw = server.list('lookup_tmdb');
+
+        expect(found, hasLength(1));
+        _expectFacts(found.single.facts, raw.single);
+        expect(found.single.facts.runtimeMinutes, raw.single['runtime']);
       });
 
       test('the add options', () async {
