@@ -1,0 +1,29 @@
+{
+  "name": "redacted-1",
+  "commandName": "redacted-2",
+  "body": {
+    "artistIds": [
+      1,
+      2
+    ],
+    "sendUpdatesToClient": true,
+    "requiresDiskAccess": true,
+    "updateScheduledTask": true,
+    "isExclusive": false,
+    "isTypeExclusive": false,
+    "isLongRunning": false,
+    "name": "redacted-1",
+    "trigger": "manual",
+    "suppressMessages": false
+  },
+  "priority": "normal",
+  "status": "started",
+  "result": "unknown",
+  "queued": "2026-12-07T20:41:05Z",
+  "started": "2026-12-07T20:41:05Z",
+  "trigger": "manual",
+  "stateChangeTime": "2026-12-07T20:41:05Z",
+  "sendUpdatesToClient": true,
+  "updateScheduledTask": true,
+  "id": 1
+}

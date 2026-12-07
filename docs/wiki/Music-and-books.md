@@ -40,8 +40,13 @@ Readarr and Bookshelf have not been tried against a real server. Lidarr is not p
   restore them.
 - **Delete** an artist or an album names it; Delete files and the import list exclusion start off, and
   cancelling sends nothing.
-- **Select** several artists in the library to change their monitoring, quality profile and tags, or to
-  search for them. There is no rename or delete for a selection of artists.
+- **Select** several artists in the library to set their monitoring (all, future, missing, existing,
+  first or latest album, none), change their quality profile and tags, rename their files, delete them
+  or search for them. Delete names the titles, files and size, starts with Delete files and the import
+  list exclusion off, and needs a tick before it is sent. Rename asks first and has no preview yet.
+- **Server commands** "Update all" (refreshes every artist), "RSS sync" and "Search all missing" (every
+  monitored missing album, with the count) are on the service page and the library. Each asks first, shows
+  its progress and outcome, and shows as running when the server already runs it.
 - Search finds artists and albums to add, as in [Finding and adding titles](Finding-and-adding-titles). An
   artist is added with a root folder, a quality profile, a metadata profile, a monitor option, what to
   do with new albums, tags and whether Lidarr searches for the missing albums; an album of an artist you do not have adds the artist
@@ -66,8 +71,8 @@ Readarr and Bookshelf have not been tried against a real server. Lidarr is not p
   Lidarr.
 
 What Lidarr's page in the app does not have yet, which Radarr's and Sonarr's have: a service page with a
-dashboard and statistics, the status, scheduled tasks, updates and events screens, server commands such as
-"Update all" and "Search all missing", rename and retag, and choosing an album's edition.
+dashboard and statistics, the status, scheduled tasks, updates and events screens, rename and retag with a
+preview, and choosing an album's edition.
 
 Known problems, from the check above: an album added together with a new artist can end up unmonitored
 ([#425](https://github.com/arr-client/arr-client/issues/425)); a search fails as a whole when only
