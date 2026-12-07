@@ -64,7 +64,7 @@ final class AddDraft {
         : minimumAvailabilityChoices.contains(remembered?.minimumAvailability)
         ? remembered?.minimumAvailability
         : MinimumAvailability.released,
-    monitorNewItemsId: kind == MediaKind.series
+    monitorNewItemsId: kind == MediaKind.series || kind == MediaKind.artist
         ? remembered?.monitorNewItemsId
         : null,
     searchForCutoffUnmet:
@@ -146,7 +146,9 @@ final class AddDraft {
       monitorOptionId: monitors.contains(monitorOptionId)
           ? monitorOptionId
           : monitors.firstOrNull,
-      monitorNewItemsId: kind != MediaKind.series || newItems.isEmpty
+      monitorNewItemsId:
+          (kind != MediaKind.series && kind != MediaKind.artist) ||
+              newItems.isEmpty
           ? null
           : newItems.contains(monitorNewItemsId)
           ? monitorNewItemsId

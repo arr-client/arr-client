@@ -35,6 +35,49 @@ void main() {
       });
     });
 
+    test(
+      'sends what it does with new albums, as the server names it',
+      () async {
+        final harness = Harness();
+        harness.server.artists
+          ..clear()
+          ..addAll(records('artist_monitor_new'));
+        final id = harness.server.artists.single['id']! as int;
+        final before = {...harness.server.artists.single};
+
+        for (final (choice, wire) in [
+          (MonitorNewItems.newOnes, 'new'),
+          (MonitorNewItems.all, 'all'),
+          (MonitorNewItems.none, 'none'),
+        ]) {
+          await ok(
+            harness.library.edit(
+              artistRef(id),
+              ItemEdit(monitorNewItems: choice),
+            ),
+          );
+
+          expect(sentBody(harness.server.writes.last), {
+            ...before,
+            'monitorNewItems': wire,
+          });
+        }
+      },
+    );
+
+    test('sends nothing for a choice it does not know', () async {
+      final harness = Harness();
+
+      await ok(
+        harness.library.edit(
+          artistRef(1),
+          const ItemEdit(monitorNewItems: MonitorNewItems.unknown),
+        ),
+      );
+
+      expect(harness.server.writes, isEmpty);
+    });
+
     test('leaves out what an artist does not have', () async {
       final harness = Harness();
       final before = {...byId(harness.server.artists, 1)};
@@ -84,6 +127,7 @@ void main() {
         harness.library.edit(
           albumRef(2),
           const ItemEdit(
+            monitorNewItems: MonitorNewItems.newOnes,
             qualityProfileId: 1,
             metadataProfileId: 2,
             tagIds: {1},

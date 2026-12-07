@@ -50,6 +50,34 @@ void main() {
       expect(artist.lastAlbumTitle, isNotNull);
     });
 
+    test(
+      'the new-item choice of new is read, and unknown ones are not',
+      () async {
+        final harness = Harness();
+        harness.server.artists
+          ..clear()
+          ..addAll(records('artist_monitor_new'));
+        final raw = harness.server.artists.single;
+        expect(raw['monitorNewItems'], 'new');
+
+        final artist = await _artist(harness);
+        expect(artist.monitorNewItems, MonitorNewItems.newOnes);
+
+        raw['monitorNewItems'] = 'something';
+        expect(
+          (await _artist(harness)).monitorNewItems,
+          MonitorNewItems.unknown,
+        );
+        for (final (wire, choice) in [
+          ('all', MonitorNewItems.all),
+          ('none', MonitorNewItems.none),
+        ]) {
+          raw['monitorNewItems'] = wire;
+          expect((await _artist(harness)).monitorNewItems, choice);
+        }
+      },
+    );
+
     test('leave out what the server omits', () async {
       final harness = Harness();
       final raw = byId(harness.server.artists, 1)
