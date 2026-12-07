@@ -1,5 +1,6 @@
 import '../models/availability.dart';
 import '../models/discovery_category.dart';
+import '../models/discovery_facet.dart';
 import '../models/discovery_media_type.dart';
 import '../models/discovery_ref.dart';
 import '../models/discovery_title.dart';
@@ -59,7 +60,27 @@ final class ProviderDiscoverySource implements DiscoverySource {
         DiscoveryShelfKind.upcoming => _upcoming(),
         DiscoveryShelfKind.becauseYouHave => _because(spec.seeds),
         DiscoveryShelfKind.becauseYouWatched => Future.value(const Ok([])),
+        DiscoveryShelfKind.facet => _browse(spec.facet),
       };
+
+  @override
+  ServiceResult<List<DiscoveryFacet>> facets() async {
+    final movies = mediaType == DiscoveryMediaType.movie;
+    final own = movies ? knownStudios : knownNetworks;
+    return switch (await _provider.genres(mediaType)) {
+      Ok(:final value) => Ok([...value, ...own]),
+      Err(:final error) => Err(error),
+    };
+  }
+
+  ServiceResult<List<DiscoveryEntry>> _browse(DiscoveryFacet? facet) async {
+    if (facet == null) return const Ok([]);
+    final answer = await _provider.browse(mediaType, facet);
+    return switch (answer) {
+      Ok(:final value) => Ok(_titles(value)),
+      Err(:final error) => Err(error),
+    };
+  }
 
   ServiceResult<List<DiscoveryEntry>> _missed() async {
     final answers = await Future.wait([
