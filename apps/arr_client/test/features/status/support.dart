@@ -217,19 +217,22 @@ class StatusHarness {
     bool movies = false,
     bool music = false,
     bool dashboard = false,
+    FakeModule? using,
   }) async {
     tester.view
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final server = StatusServer();
-    final module = StatusModule(
-      server,
-      plain: plain,
-      movies: movies,
-      music: music,
-      dashboard: dashboard,
-    );
+    final module =
+        using ??
+        StatusModule(
+          server,
+          plain: plain,
+          movies: movies,
+          music: music,
+          dashboard: dashboard,
+        );
     final app = await TestApp.start(tester, modules: [module]);
     final id = await app.add(
       module,

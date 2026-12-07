@@ -36,6 +36,8 @@ class _Server extends FakeLidarr {
 
   bool offline = false;
 
+  int? status;
+
   @override
   Future<Result<ServiceResponse, HttpError>> send(
     ServiceRequest request,
@@ -45,6 +47,9 @@ class _Server extends FakeLidarr {
     if (request.method != HttpMethod.get) fail('a write: $path');
     if (request.body != null) fail('a body on a read: $path');
     if (offline) return const Err(HttpError(Unreachable()));
+    if (status != null) {
+      return FakeLidarr.body('{"message":"x"}', status: status!);
+    }
     final stem = path == 'log'
         ? 'log?${request.query['level']?.single ?? 'all'}'
         : path;
@@ -504,5 +509,44 @@ void main() {
     expect(await failureOf(reports.health()), isA<Unreachable>());
     expect(await failureOf(reports.diskSpace()), isA<Unreachable>());
     expect(server.requests, hasLength(8));
+  });
+
+  for (final (code, type) in [
+    (401, AuthFailed),
+    (403, Forbidden),
+    (404, NotFound),
+    (500, ServerError),
+    (504, ServerError),
+  ]) {
+    test('a $code answer fails every read as $type', () async {
+      final server = _Server()..status = code;
+      final reports = _reports(server);
+      final failures = [
+        await failureOf(reports.systemStatus()),
+        await failureOf(reports.rootFolders()),
+        await failureOf(reports.tasks()),
+        await failureOf(reports.scheduledTasks()),
+        await failureOf(reports.updates()),
+        await failureOf(reports.events()),
+        await failureOf(reports.health()),
+        await failureOf(reports.diskSpace()),
+      ];
+
+      expect(failures.map((failure) => failure.runtimeType), [
+        for (var i = 0; i < failures.length; i++) type,
+      ]);
+      expect(server.requests, hasLength(8));
+    });
+  }
+
+  test('a rejected key on one read does not hide the others', () async {
+    final server = _Server();
+    final reports = _reports(server);
+
+    expect(await ok(reports.updates()), isNotEmpty);
+    server.status = 401;
+    expect(await failureOf(reports.updates()), isA<AuthFailed>());
+    server.status = null;
+    expect(await ok(reports.updates()), isNotEmpty);
   });
 }
