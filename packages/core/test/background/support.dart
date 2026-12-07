@@ -104,15 +104,24 @@ class FakeServer {
     String title,
     QueueSeverity severity, {
     String? downloadId,
+    QueueStatus status = QueueStatus.downloading,
+    TrackedState trackedState = TrackedState.downloading,
+    List<String>? messages,
   }) {
     queue.removeWhere((item) => item.id == id);
     queue.add(
       QueueItem(
         id: id,
         title: title,
-        status: QueueStatus.downloading,
-        trackedState: TrackedState.downloading,
+        status: status,
+        trackedState: trackedState,
         severity: severity,
+        messages:
+            messages ??
+            (severity == QueueSeverity.warning ||
+                    severity == QueueSeverity.error
+                ? const ['Problem']
+                : const []),
         progress: 0.5,
         sizeLeft: 1,
         protocol: DownloadProtocol.torrent,
