@@ -1,0 +1,29 @@
+{
+  "name": "RenameMovie",
+  "commandName": "Rename Movie",
+  "body": {
+    "movieIds": [
+      1,
+      2
+    ],
+    "sendUpdatesToClient": true,
+    "requiresDiskAccess": true,
+    "updateScheduledTask": true,
+    "isLongRunning": false,
+    "isExclusive": false,
+    "isTypeExclusive": false,
+    "name": "RenameMovie",
+    "trigger": "manual",
+    "suppressMessages": false
+  },
+  "priority": "normal",
+  "status": "started",
+  "result": "unknown",
+  "queued": "2026-12-07T03:54:34Z",
+  "started": "2026-12-07T03:54:34Z",
+  "trigger": "manual",
+  "stateChangeTime": "2026-12-07T03:54:34Z",
+  "sendUpdatesToClient": true,
+  "updateScheduledTask": true,
+  "id": 5
+}

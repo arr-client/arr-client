@@ -14,15 +14,15 @@ Status: read of `main` at 29c5768f (2026-12-06), after the merged pull requests 
 
 | Status | Rows |
 |---|---|
-| Done | 50 |
+| Done | 51 |
 | Partial | 4 |
-| Missing | 3 |
+| Missing | 2 |
 | Out of scope | 4 |
 | Total | 61 |
 
 Left, in one place:
 
-- Missing (3): `LibraryBulk` for movies (Monitoring, Rename, Delete as one selection action), collections and extras (read only), richer lookup tile facts.
+- Missing (2): collections and extras (read only), richer lookup tile facts.
 - Partial (4): the library state of a movie is read at fetch (#366), the library search is the title filter only, a library read is one unpaged `GET movie` (#229), and the movie file card (custom formats, release group, scene name and `PUT moviefile/bulk` are not built). Real-server verification is partial too (section 5).
 - Open follow-ups of merged work: #361 (header test gaps), #366 (library tiles), #369 (Wanted notes), #295 (mixed selections).
 
@@ -53,7 +53,7 @@ Left, in one place:
 | Header search over alternate titles and ids | Title filter only. | Partial | `library_toolbar.dart` | #354 (open) | No search by alternate title, TMDb or IMDb id inside the library. |
 | Update all, RSS sync, Search all missing | Three confirmed buttons with progress; Radarr names are `RefreshMovie`, `RssSync`, `MissingMoviesSearch`. | Done | `apps/arr_client/lib/features/server_commands/`; `packages/modules/radarr/lib/src/adapters/manage.dart` (`LibraryCommands`); `test/contract/library_commands_test.dart`; `apps/arr_client/test/features/server_commands/server_commands_movies_test.dart`; #372 | #354 item 15 | |
 | Select mode: edit monitoring, quality profile, tags | `PUT movie/editor` with `movieIds`. | Done | `manage.dart` `bulkEdit`; `test/contract/edit_test.dart` (bulk); `apps/arr_client/test/features/library/manage_movie_test.dart`; `bulk_edit_sheet.dart` | none | Root folder change is out of scope. |
-| Select mode: Monitoring, Rename, Delete as selection actions (`LibraryBulk`) | The movie library has the edit sheet only; `LibraryBulk` is implemented by Sonarr only. | Missing | `packages/core/lib/src/module/capabilities/library_bulk.dart` has one implementer, `packages/modules/sonarr/lib/src/adapters/library.dart` | #354 item 17 | Wait for the real-server check of bulk edit, then add. |
+| Select mode: Monitoring, Rename, Delete as selection actions (`LibraryBulk`) | The movie library offers Edit, Monitoring (monitored or not monitored), Rename files and Delete beside Search; Rename is `RenameMovie`, Delete is `DELETE movie/editor` with the same acknowledgement as a series. Quality profile and tags stay in Edit. No root folder, path or move. | Done | `packages/modules/radarr/lib/src/adapters/manage.dart` (`bulkMonitoring`, `bulkRename`, `bulkDelete`); `packages/modules/radarr/test/contract/bulk_actions_test.dart`; `apps/arr_client/test/features/library/manage_movies_actions_test.dart` | #354 item 17 | Verified on Radarr 5.6.0.8846 and 7.0.3.10918 (decisions.md, 2026-12-07). |
 | Library read | One unpaged `GET movie`. | Partial | `packages/modules/radarr/lib/src/api/radarr_api.dart` `movies`; `apps/arr_client/integration_test/browse_test.dart` (2,000 and 10,000 movies on a fake server) | #229 (open) | No limit on a response body (core). |
 | Table view and column picker | Not offered on phones. | Out of scope | `docs/decisions.md` 2026-12-05 (#258) | none | Columns are sort keys and display options. |
 

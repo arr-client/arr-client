@@ -150,7 +150,6 @@ void main() {
       for (final name in [
         'ApplicationUpdate',
         'Backup',
-        'RenameMovie',
         'CheckHealth',
         'RescanMovie',
         'MoviesSearch',
@@ -208,13 +207,6 @@ void main() {
         query: {
           'deleteFiles': ['false'],
           'addImportListExclusion': ['true'],
-        },
-      ),
-      _send(
-        HttpMethod.delete,
-        'movie/editor',
-        body: {
-          'movieIds': [1],
         },
       ),
       _send(HttpMethod.get, 'queue'),
@@ -466,10 +458,6 @@ void main() {
         },
         {
           'name': 'RenameMovie',
-          'movieIds': [1],
-        },
-        {
-          'name': 'RenameMovie',
           'movieId': 1,
           'files': [1],
         },
@@ -500,6 +488,89 @@ void main() {
           'files': [1],
         },
       ),
+    ];
+    for (final request in unlisted) {
+      expect(
+        allowList.permits(request),
+        isFalse,
+        reason: '${request.method.name} ${request.path} ${request.body}',
+      );
+    }
+  });
+
+  test('permits the bulk delete and RenameMovie with their fields only', () {
+    Map<String, Object?> deletion() => {
+      'movieIds': [1, 2],
+      'deleteFiles': false,
+      'addImportExclusion': true,
+    };
+    final listed = [
+      _send(HttpMethod.delete, 'movie/editor', body: deletion()),
+      _send(
+        HttpMethod.delete,
+        'movie/editor',
+        body: deletion()..['deleteFiles'] = true,
+      ),
+      _send(
+        HttpMethod.post,
+        'command',
+        body: {
+          'name': 'RenameMovie',
+          'movieIds': [1, 2],
+        },
+      ),
+    ];
+    for (final request in listed) {
+      expect(allowList.permits(request), isTrue, reason: '${request.body}');
+    }
+    final unlisted = [
+      for (final field in deletion().keys)
+        _send(
+          HttpMethod.delete,
+          'movie/editor',
+          body: deletion()..remove(field),
+        ),
+      for (final extra in ['path', 'rootFolderPath', 'tags', 'monitored'])
+        _send(
+          HttpMethod.delete,
+          'movie/editor',
+          body: deletion()..[extra] = 'x',
+        ),
+      _send(
+        HttpMethod.delete,
+        'movie/editor',
+        body: deletion()..['deleteFiles'] = 'yes',
+      ),
+      _send(
+        HttpMethod.delete,
+        'movie/editor',
+        body: deletion()..['movieIds'] = <int>[],
+      ),
+      _send(
+        HttpMethod.delete,
+        'movie/editor',
+        query: {
+          'deleteFiles': ['true'],
+        },
+        body: deletion(),
+      ),
+      _send(HttpMethod.delete, 'movie/editor'),
+      for (final body in <Map<String, Object?>>[
+        {'name': 'RenameMovie'},
+        {'name': 'RenameMovie', 'movieIds': <int>[]},
+        {
+          'name': 'RenameMovie',
+          'movieIds': [1],
+          'path': '/x',
+        },
+        {
+          'name': 'RenameMovie',
+          'movieIds': [1],
+          'files': [1],
+        },
+        {'name': 'RenameMovie', 'movieId': 1},
+      ])
+        _send(HttpMethod.post, 'command', body: body),
     ];
     for (final request in unlisted) {
       expect(
