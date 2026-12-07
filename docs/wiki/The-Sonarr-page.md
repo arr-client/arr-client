@@ -37,6 +37,7 @@ Upcoming or Deleted, each with an icon and a word; tap it for what it means), th
 disk with the number of episode files, and the previous and next airing (tap one to switch between
 "in 3 days" and the exact date). **Links** opens TheTVDB, IMDb, TheMovieDB, TVmaze, Trakt or
 MDBList in your browser; the app never contacts those sites itself and no link carries a key.
+**More actions** on a series has a **Colour key** that names every state colour (Missing, Downloading, Downloaded, Partly downloaded, Needs attention, Unmonitored, Unreleased) with its icon and what it means. A complete series is green whether it continues or has ended; the Continuing or Ended word says which.
 **Alternate titles** lists the other names with their season and source. A long plot folds with
 **More**. **Show more details** adds genres, original language, series type, quality profile, tags
 and the path; the path is shown only, it cannot be edited here.
