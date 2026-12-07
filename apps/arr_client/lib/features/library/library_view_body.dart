@@ -36,6 +36,7 @@ import 'manage/bulk_dispatch.dart' show selectionAfterSent;
 import 'manage/search_progress.dart';
 import 'manage/selection_actions.dart';
 import 'manage/selection_bar.dart';
+import 'saved_filter_row.dart';
 
 double _gridPosterWidth(PosterSize size) => switch (size) {
   PosterSize.small => 80,
@@ -225,6 +226,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
             selected: quickSelected(view.filters),
             onChoose: _controller.chooseQuick,
           ),
+        if (selected == null) SavedFilterRow(kind: widget.kind),
         if (selected == null)
           if (activeFilters(state, strings) case final active
               when active.isNotEmpty)

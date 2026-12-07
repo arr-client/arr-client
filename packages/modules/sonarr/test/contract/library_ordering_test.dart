@@ -136,7 +136,8 @@ void main() {
           facetCertification,
           facetRootFolder,
           facetSeasonCount,
-          facetAddedYear,
+          facetAdded,
+          facetNextAiring,
         ]);
         for (final MapEntry(key: id, value: item) in series.entries) {
           final record = raw[id]!;
@@ -179,9 +180,16 @@ void main() {
           expect(ordering.facet(facetSeasonCount, item), {
             '${_stats(record)['seasonCount']}',
           });
-          expect(ordering.facet(facetAddedYear, item), {
-            '${_date(record['added'])!.year}',
+          expect(ordering.facet(facetAdded, item), {
+            addedBucket(_date(record['added']), DateTime.now())!,
           });
+          final next = _date(record['nextAiring']);
+          expect(
+            ordering.facet(facetNextAiring, item),
+            next == null
+                ? <String>{}
+                : {nextAiringBucket(next, DateTime.now())!},
+          );
         }
       });
 

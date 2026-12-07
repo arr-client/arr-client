@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,13 +15,15 @@ class SavedFiltersNotifier extends Notifier<SavedFilters> {
 
   String? _profile;
 
+  Future<void> _loading = Future.value();
+
   @override
   SavedFilters build() {
     final profile = ref.watch(
       scopeProvider.select((scope) => scope?.profileId),
     );
     _profile = profile;
-    if (profile != null) unawaited(_load(profile));
+    _loading = profile == null ? Future.value() : _load(profile);
     return const SavedFilters();
   }
 
@@ -42,10 +42,17 @@ class SavedFiltersNotifier extends Notifier<SavedFilters> {
     if (saved != state) state = saved;
   }
 
-  Future<void> save(String name, LibraryFilters filters) =>
-      _set(state.saving(SavedFilter(name: name.trim(), filters: filters)));
+  Future<void> save(String name, LibraryFilters filters) async {
+    await _loading;
+    if (!ref.mounted) return;
+    await _set(state.saving(SavedFilter(name: name.trim(), filters: filters)));
+  }
 
-  Future<void> remove(String name) => _set(state.removing(name));
+  Future<void> remove(String name) async {
+    await _loading;
+    if (!ref.mounted) return;
+    await _set(state.removing(name));
+  }
 
   Future<void> _set(SavedFilters filters) async {
     state = filters;

@@ -110,7 +110,7 @@ void main() {
           facetCollection,
           facetYear,
           facetRootFolder,
-          facetAddedYear,
+          facetAdded,
         ]);
       });
 
@@ -122,8 +122,8 @@ void main() {
           expect(ordering.facet(facetRootFolder, movie), {
             path.substring(0, path.lastIndexOf('/')),
           });
-          expect(ordering.facet(facetAddedYear, movie), {
-            '${_date(record['added'])!.year}',
+          expect(ordering.facet(facetAdded, movie), {
+            addedBucket(_date(record['added']), DateTime.now())!,
           });
         }
       });

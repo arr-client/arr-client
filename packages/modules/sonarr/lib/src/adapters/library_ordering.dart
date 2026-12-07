@@ -35,7 +35,8 @@ const sonarrFacetFields = [
   facetCertification,
   facetRootFolder,
   facetSeasonCount,
-  facetAddedYear,
+  facetAdded,
+  facetNextAiring,
 ];
 
 Set<String> sonarrFacet(String field, LibraryItem item) {
@@ -63,8 +64,10 @@ Set<String> sonarrFacet(String field, LibraryItem item) {
       return _texts([item.rootFolder]);
     case facetSeasonCount:
       return _numbers([item.seasonCount]);
-    case facetAddedYear:
-      return _numbers([item.addedAt?.year]);
+    case facetNextAiring:
+      return _texts([nextAiringBucket(item.nextAiring, DateTime.now())]);
+    case facetAdded:
+      return _texts([addedBucket(item.addedAt, DateTime.now())]);
   }
   return const {};
 }

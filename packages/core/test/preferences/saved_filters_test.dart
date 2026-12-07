@@ -78,6 +78,17 @@ void main() {
       expect(applied.monitored, isTrue);
     });
 
+    test('toggling applies it when off and clears it when on', () {
+      const text = LibraryFilters(text: 'dark');
+      final on = _anime.toggledOn(text);
+      expect(on.facets, _anime.filters.facets);
+      expect(_anime.isOn(on), isTrue);
+      expect(_anime.isOn(text), isFalse);
+      final off = _anime.toggledOn(on);
+      expect(off, text);
+      expect(_anime.isOn(on.withFacet('genre', {'Drama'})), isFalse);
+    });
+
     test('it needs a state, monitoring, quick filter or facet to be kept', () {
       expect(_anime.hasCriteria, isTrue);
       expect(

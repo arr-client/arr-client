@@ -1,13 +1,27 @@
 library;
 
+import 'package:arr_client/app/providers.dart';
+import 'package:arr_client/features/library/saved_filters_data.dart';
 import 'package:core/core.dart';
+import 'package:drift/drift.dart'
+    show ApplyInterceptor, QueryExecutor, QueryInterceptor;
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 
 import '../../app/support.dart';
 import 'library_screen_test.dart'
-    show addServer, closeSheet, movie, openFilters, openLibrary, shown, start;
+    show
+        addServer,
+        closeSheet,
+        films,
+        movie,
+        openFilters,
+        openLibrary,
+        shown,
+        start;
 import 'ordering_support.dart';
 
 const _titles = ['Alpha', 'Beta', 'Delta', 'Gamma'];
@@ -59,7 +73,12 @@ ScriptedOrdering _shows() => ScriptedOrdering(
   },
 );
 
-Finder _option(String text) => find.widgetWithText(FilterChip, text);
+Finder _option(String text) => find.descendant(
+  of: find.byType(BottomSheet),
+  matching: find.widgetWithText(FilterChip, text),
+);
+
+Finder _rowChip(String text) => find.widgetWithText(FilterChip, text);
 
 Future<void> _pick(WidgetTester tester, String text) async {
   await tester.ensureVisible(_option(text));
@@ -91,6 +110,20 @@ Future<void> _saveAs(WidgetTester tester, String name) async {
 Future<SavedFilters> _stored(TestApp app) async {
   final home = await app.activeProfile;
   return app.services.preferences.savedFilters(home, MediaKind.movie);
+}
+
+class _SlowReads extends QueryInterceptor {
+  var delay = false;
+
+  @override
+  Future<List<Map<String, Object?>>> runSelect(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) async {
+    if (delay) await Future<void>.delayed(const Duration(milliseconds: 200));
+    return executor.runSelect(statement, args);
+  }
 }
 
 void main() {
@@ -128,6 +161,57 @@ void main() {
     await _pick(tester, '/anime, 2');
     await closeSheet(tester);
     expect(shown(tester, _titles), ['Beta', 'Gamma']);
+    await app.stop(tester);
+  });
+
+  testWidgets('added and next airing are offered as ranges in order', (
+    tester,
+  ) async {
+    final app = await start(tester);
+    await addServer(
+      app,
+      'Shows',
+      ScriptedOrdering(
+        items: [movie('Alpha'), movie('Beta'), movie('Gamma')],
+        facetNames: const [facetAdded, facetNextAiring],
+        facets: {
+          facetAdded: {
+            'Alpha': {'older'},
+            'Beta': {'last7'},
+            'Gamma': {'last7'},
+          },
+          facetNextAiring: {
+            'Alpha': {'later'},
+            'Beta': {'next7'},
+          },
+        },
+      ),
+    );
+    await openLibrary(tester, app);
+    await openFilters(tester);
+
+    expect(find.text('Added'), findsOneWidget);
+    expect(find.text('Next airing'), findsOneWidget);
+    final labels = [
+      'In the last 7 days, 2',
+      'Over a year ago, 1',
+      'Within 7 days, 1',
+      'Later than 30 days, 1',
+    ];
+    for (final label in labels) {
+      expect(_option(label), findsOneWidget, reason: label);
+    }
+    int position(String label) {
+      final at = tester.getTopLeft(_option(label));
+      return (at.dy * 10000 + at.dx).round();
+    }
+
+    expect(position(labels[0]) < position(labels[1]), isTrue);
+    expect(position(labels[2]) < position(labels[3]), isTrue);
+
+    await _pick(tester, labels[0]);
+    await closeSheet(tester);
+    expect(shown(tester, ['Alpha', 'Beta', 'Gamma']), ['Beta', 'Gamma']);
     await app.stop(tester);
   });
 
@@ -310,56 +394,165 @@ void main() {
     await again.stop(tester);
   });
 
-  for (final scale in [1.0, 2.0]) {
-    testWidgets('the saved filters are accessible at 320 dp, '
-        '${scale * 100}% text', (tester) async {
-      final app = await start(tester, const Size(320, 640));
-      final semantics = tester.ensureSemantics();
-      tester.platformDispatcher.textScaleFactorTestValue = scale;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      final home = await app.activeProfile;
-      await addServer(app, 'Shows', _shows());
-      await app.services.preferences.saveSavedFilters(
-        home,
-        MediaKind.movie,
-        const SavedFilters([
-          SavedFilter(
-            name: 'Anime on Crunchyroll that are missing',
-            filters: LibraryFilters(
-              states: {ItemState.missing},
-              facets: {
-                facetNetwork: {'Crunchyroll'},
-              },
-            ),
-          ),
-        ]),
-      );
-      await openLibrary(tester, app);
-      await openFilters(tester);
-      await _pick(tester, 'Anime, 2');
-      await tester.ensureVisible(find.text('Save these filters'));
-      await tester.pumpAndSettle();
-      await expectAccessibleThroughout(tester);
-      expect(
-        tester
-            .getSize(
-              find.byTooltip(
-                'Delete saved filter Anime on Crunchyroll that are missing',
-              ),
-            )
-            .height,
-        greaterThanOrEqualTo(48),
-      );
-      expect(tester.takeException(), isNull);
-
-      await tester.tap(find.text('Save these filters'));
-      await tester.pumpAndSettle();
-      await tester.enterText(_nameField, 'Mine');
-      await tester.pumpAndSettle();
-      await expectAccessibleThroughout(tester);
-      expect(tester.takeException(), isNull);
-      semantics.dispose();
-      await app.stop(tester);
+  testWidgets('a save before the stored list is read keeps the stored list', (
+    tester,
+  ) async {
+    final slow = _SlowReads();
+    final app = await TestApp.start(
+      tester,
+      modules: [films],
+      database: NativeDatabase.memory().interceptWith(slow),
+    );
+    final home = await app.activeProfile;
+    await app.services.preferences.saveSavedFilters(
+      home,
+      MediaKind.movie,
+      const SavedFilters([
+        SavedFilter(name: 'A', filters: LibraryFilters(monitored: true)),
+      ]),
+    );
+    final container = ProviderContainer(
+      overrides: [appServicesProvider.overrideWithValue(app.services)],
+    );
+    addTearDown(container.dispose);
+    container.listen(scopeProvider, (_, _) {});
+    await tester.runAsync(() async {
+      while (container.read(scopeProvider) == null) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
     });
+    slow.delay = true;
+    await tester.runAsync(() async {
+      container.listen(savedFiltersProvider(MediaKind.movie), (_, _) {});
+      await container
+          .read(savedFiltersProvider(MediaKind.movie).notifier)
+          .save('B', const LibraryFilters(monitored: false));
+    });
+
+    slow.delay = false;
+    final names = [for (final item in (await _stored(app)).items) item.name];
+    expect(names, ['A', 'B']);
+    await app.stop(tester);
+  });
+
+  testWidgets('the chip row of the library applies and clears a saved filter', (
+    tester,
+  ) async {
+    final app = await start(tester);
+    final home = await app.activeProfile;
+    await addServer(app, 'Shows', _shows());
+    await app.services.preferences.saveSavedFilters(
+      home,
+      MediaKind.movie,
+      const SavedFilters([
+        SavedFilter(
+          name: 'Anime',
+          filters: LibraryFilters(
+            facets: {
+              facetSeriesType: {'anime'},
+            },
+          ),
+        ),
+      ]),
+    );
+    await openLibrary(tester, app);
+    final chip = _rowChip('Anime');
+    expect(chip, findsOneWidget);
+    expect(tester.widget<FilterChip>(chip).selected, isFalse);
+    expect(shown(tester, _titles), _titles);
+
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilterChip>(chip).selected, isTrue);
+    expect(shown(tester, _titles), ['Beta', 'Gamma']);
+
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilterChip>(chip).selected, isFalse);
+    expect(shown(tester, _titles), _titles);
+    final view = await app.services.preferences.view(home, MediaKind.movie);
+    expect(view.filters.facets, isEmpty);
+    await app.stop(tester);
+  });
+
+  testWidgets('a saved chip in the sheet clears its filter when tapped again', (
+    tester,
+  ) async {
+    final app = await start(tester);
+    await addServer(app, 'Shows', _shows());
+    await openLibrary(tester, app);
+    await openFilters(tester);
+    await _pick(tester, 'Anime, 2');
+    await _saveAs(tester, 'Anime');
+    expect(tester.widget<FilterChip>(_option('Anime')).selected, isTrue);
+
+    await _tap(tester, _option('Anime'));
+    expect(tester.widget<FilterChip>(_option('Anime')).selected, isFalse);
+    await closeSheet(tester);
+    expect(shown(tester, _titles), _titles);
+    await app.stop(tester);
+  });
+
+  for (final (scale, trueBlack) in [(1.0, false), (2.0, false), (2.0, true)]) {
+    testWidgets(
+      'the saved filters are accessible at 320 dp, ${scale * 100}% text'
+      '${trueBlack ? ', true black' : ''}',
+      (tester) async {
+        final app = await start(tester, const Size(320, 640));
+        final semantics = tester.ensureSemantics();
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        if (trueBlack) {
+          await app.services.preferences.setThemeMode(AppThemeMode.dark);
+          await app.services.preferences.setTrueBlack(true);
+        }
+        final home = await app.activeProfile;
+        await addServer(app, 'Shows', _shows());
+        await app.services.preferences.saveSavedFilters(
+          home,
+          MediaKind.movie,
+          const SavedFilters([
+            SavedFilter(
+              name: 'Anime on Crunchyroll that are missing',
+              filters: LibraryFilters(
+                states: {ItemState.missing},
+                facets: {
+                  facetNetwork: {'Crunchyroll'},
+                },
+              ),
+            ),
+          ]),
+        );
+        await openLibrary(tester, app);
+        await expectAccessibleThroughout(tester, bothThemes: !trueBlack);
+        expect(tester.takeException(), isNull);
+
+        await openFilters(tester);
+        await _pick(tester, 'Anime, 2');
+        await tester.ensureVisible(find.text('Save these filters'));
+        await tester.pumpAndSettle();
+        await expectAccessibleThroughout(tester, bothThemes: !trueBlack);
+        expect(
+          tester
+              .getSize(
+                find.byTooltip(
+                  'Delete saved filter Anime on Crunchyroll that are missing',
+                ),
+              )
+              .height,
+          greaterThanOrEqualTo(48),
+        );
+        expect(tester.takeException(), isNull);
+
+        await tester.tap(find.text('Save these filters'));
+        await tester.pumpAndSettle();
+        await tester.enterText(_nameField, 'Mine');
+        await tester.pumpAndSettle();
+        await expectAccessibleThroughout(tester, bothThemes: !trueBlack);
+        expect(tester.takeException(), isNull);
+        semantics.dispose();
+        await app.stop(tester);
+      },
+    );
   }
 }

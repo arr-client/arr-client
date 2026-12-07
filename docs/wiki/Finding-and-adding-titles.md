@@ -24,10 +24,11 @@ example "Next airing 12/20/2026". A row of chips above the list narrows it the w
 filters do: All, Monitored, Unmonitored, Continuing, Ended and Missing (series with episodes that
 have no file). One chip is on at a time. The **Filters** sheet also narrows a Sonarr library by
 network, genre, series type (standard, daily, anime), original language, series status
-(continuing, ended, upcoming, deleted), year, certification, root folder, number of seasons and the
-year it was added, besides state, monitoring, quality profile and tags. A Radarr library has genre,
-studio, certification, original language, movie status, collection, year, root folder and the year
-added. Each
+(continuing, ended, upcoming, deleted), year, certification, root folder, number of seasons, when it was added (last 7 days,
+last 30 days, last year, older) and when the next episode airs (within 7 days, within 30 days, later),
+besides state, monitoring, quality profile and tags. A Radarr library has genre,
+studio, certification, original language, movie status, collection, year, root folder and when it
+was added. Each
 choice shows how many series it would leave. Choices of one kind add up (any of them), and the
 kinds apply together. Each filter in use is a chip under the quick chips; its cross removes just that
 one. A value no series has now is not offered, and a saved one that vanished says "unavailable" and
@@ -35,8 +36,7 @@ hides nothing. The filters are kept for the profile. When nothing matches, **Cle
 the library back. Movies, music and books keep the four sorts above.
 
 When a combination of state, monitoring, quick filter and field filters is one you use often, **Save
-these filters** in the **Filters** sheet asks for a name and keeps it under **Saved filters**. Tap
-its chip to apply it (it replaces the state, monitoring, quick and field filters, and keeps the title
+these filters** in the **Filters** sheet asks for a name and keeps it under **Saved filters**. Its chip appears under the quick chips. Tap it to apply it and tap it again to clear it (it replaces the state, monitoring, quick and field filters, and keeps the title
 you typed), or the bin beside it to delete it. A name already in use is replaced. Saved filters stay
 on the device for the profile, are never sent to the server, and leave out the quality profile and
 tag choices because those belong to one server.

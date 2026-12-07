@@ -118,7 +118,28 @@ const facetCollection = 'collection';
 const facetYear = 'year';
 const facetRootFolder = 'rootFolder';
 const facetSeasonCount = 'seasonCount';
-const facetAddedYear = 'added';
+const facetAdded = 'added';
+const facetNextAiring = 'nextAiring';
+
+const addedBuckets = ['last7', 'last30', 'last365', 'older'];
+const nextAiringBuckets = ['next7', 'next30', 'later'];
+
+String? addedBucket(DateTime? when, DateTime now) {
+  if (when == null) return null;
+  final days = now.difference(when).inDays;
+  if (days < 7) return 'last7';
+  if (days < 30) return 'last30';
+  if (days < 365) return 'last365';
+  return 'older';
+}
+
+String? nextAiringBucket(DateTime? when, DateTime now) {
+  if (when == null) return null;
+  final days = when.difference(now).inHours / 24;
+  if (days <= 7) return 'next7';
+  if (days <= 30) return 'next30';
+  return 'later';
+}
 
 abstract interface class LibraryOrdering implements LibraryProvider {
   List<String> get sortFields;

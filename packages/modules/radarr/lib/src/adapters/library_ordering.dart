@@ -31,7 +31,7 @@ const radarrFacetFields = [
   facetCollection,
   facetYear,
   facetRootFolder,
-  facetAddedYear,
+  facetAdded,
 ];
 
 Set<String> radarrFacet(String field, LibraryItem item) {
@@ -53,8 +53,8 @@ Set<String> radarrFacet(String field, LibraryItem item) {
       return _numbers([item.year]);
     case facetRootFolder:
       return _texts([item.rootFolder]);
-    case facetAddedYear:
-      return _numbers([item.addedAt?.year]);
+    case facetAdded:
+      return _texts([addedBucket(item.addedAt, DateTime.now())]);
   }
   return const {};
 }

@@ -20,6 +20,11 @@ final class SavedFilter {
   SavedFilter named(String value) =>
       SavedFilter(name: value, filters: appliedTo(const LibraryFilters()));
 
+  bool isOn(LibraryFilters current) => appliedTo(current) == current;
+
+  LibraryFilters toggledOn(LibraryFilters current) =>
+      isOn(current) ? LibraryFilters(text: current.text) : appliedTo(current);
+
   LibraryFilters appliedTo(LibraryFilters current) => LibraryFilters(
     text: current.text,
     states: filters.states,

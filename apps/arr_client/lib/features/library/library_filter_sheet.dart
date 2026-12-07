@@ -99,9 +99,9 @@ class _FilterSheet extends ConsumerWidget {
                   child: FilterChip(
                     label: Text(item.name),
                     tooltip: strings.libraryApplySavedFilter(item.name),
-                    selected: item.appliedTo(filters) == filters,
+                    selected: item.isOn(filters),
                     onSelected: (_) =>
-                        controller.setFilters(item.appliedTo(filters)),
+                        controller.setFilters(item.toggledOn(filters)),
                   ),
                 ),
               ),
