@@ -99,6 +99,9 @@ class FakeControlledActivity extends FakeActivity implements HistoryControls {
   var choiceFailure = false;
 
   @override
+  var kinds = historyFilterKinds;
+
+  @override
   ServiceResult<ResultPage<HistoryEvent>> historyFiltered(
     HistoryFilter filter, {
     int page = 1,

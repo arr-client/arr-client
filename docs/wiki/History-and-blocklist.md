@@ -6,9 +6,9 @@
 renamed, file deleted. An entry shows details such as the indexer, download client, release group
 and the server's message. A title's detail screen has its own history. Older events load on request.
 
-**Sonarr and Radarr history** can be filtered. Chips above the list choose one kind of event: All,
-Grabbed, Imported, Download failed, File deleted, File renamed or Download ignored, each with its icon
-and its word. **Filters** opens a sheet with quality and language, and for Sonarr series. Choices of
+**Sonarr, Radarr and Lidarr history** can be filtered. Chips above the list choose one kind of event: All,
+Grabbed, Imported, Download failed, File deleted, File renamed or Download ignored (and, for Lidarr, File retagged), each with its icon
+and its word. **Filters** opens a sheet with quality and language (Lidarr: quality only), and for Sonarr series. Choices of
 one kind add up, and the kinds apply together. A change of filter starts again from the newest
 event. Services that cannot filter are hidden while a filter is in use, and so is Radarr while a
 Sonarr series is chosen. Neither server can filter by date, so there is no date range. Tap an event
@@ -27,7 +27,8 @@ the same download, such as the other episodes of a season pack, are marked with 
 asks first, and removing an entry means the server may grab that release again.
 
 For Sonarr, **Filters** narrows the list by series and by protocol (torrent or Usenet); for Radarr,
-by protocol. A Radarr entry names its movie.
+by protocol, and so for Lidarr, which cannot filter the blocklist itself, so the choice is applied to each
+page that is read. A Radarr entry names its movie.
 
 The list is read 50 entries at a time. **Select**, then **Select all 120** (the number is how many the
 server has, after the filter) reads the rest first, showing how far it is ("Reading 50 of 120") with a

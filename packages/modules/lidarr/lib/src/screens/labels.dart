@@ -87,6 +87,10 @@ String trackLength(LidarrLocalizations strings, Duration duration) {
     label: strings.eventIgnored,
     icon: Icons.do_not_disturb_on_outlined,
   ),
+  HistoryEventType.retagged => (
+    label: strings.eventRetagged,
+    icon: Icons.sell_outlined,
+  ),
   HistoryEventType.downloadImported => (
     label: strings.eventDownloadImported,
     icon: Icons.download_done,

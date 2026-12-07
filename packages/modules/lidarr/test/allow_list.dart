@@ -15,6 +15,13 @@ const _paging = {
   'sortDirection': _any,
 };
 
+const _wantedSorts = ParamRule.only({
+  'releaseDate',
+  'albums.title',
+  'artists.sortName',
+  'lastSearchTime',
+});
+
 const _embedded = {'includeArtist': _flag, 'includeAlbum': _flag};
 
 const _queueRemoval = {
@@ -72,7 +79,15 @@ final allowList = AllowList([
       ..._paging,
       ..._embedded,
       'includeTrack': _flag,
-      'eventType': _any,
+      'eventType': ParamRule.only({
+        '1',
+        '3',
+        '4',
+        '5',
+        '6',
+        '9',
+        '10',
+      }, required: false),
       'albumId': _any,
       'downloadId': _any,
       'artistIds': _any,
@@ -91,7 +106,14 @@ final allowList = AllowList([
   for (final list in ['missing', 'cutoff'])
     AllowedRequest.read(
       'api/v1/wanted/$list',
-      query: {..._paging, 'includeArtist': _flag, 'monitored': _flag},
+      query: {
+        'page': _any,
+        'pageSize': _any,
+        'sortKey': _wantedSorts,
+        'sortDirection': ParamRule.only({'ascending', 'descending'}),
+        'includeArtist': _flag,
+        'monitored': _flag,
+      },
     ),
   AllowedRequest.read(
     'api/v1/queue',
@@ -243,7 +265,7 @@ final allowList = AllowList([
     body: const BodyRule.jsonObject({
       'albumIds': _nonEmpty,
       'monitored': _statedFlag,
-    }),
+    }, closed: true),
   ),
   AllowedRequest.write(
     HttpMethod.post,

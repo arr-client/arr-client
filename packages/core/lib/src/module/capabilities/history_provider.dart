@@ -1,5 +1,6 @@
 import '../../models/blocklist_entry.dart';
 import '../../models/history_event.dart';
+import '../../models/history_event_type.dart';
 import '../../models/history_view.dart';
 import '../../models/media_target.dart';
 import '../../models/result_page.dart';
@@ -25,6 +26,8 @@ abstract interface class HistoryProvider implements Capability {
 }
 
 abstract interface class HistoryControls implements HistoryProvider {
+  List<HistoryEventType> get kinds;
+
   ServiceResult<ResultPage<HistoryEvent>> historyFiltered(
     HistoryFilter filter, {
     int page = 1,
