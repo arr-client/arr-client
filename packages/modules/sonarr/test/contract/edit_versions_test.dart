@@ -55,7 +55,7 @@ void main() {
           expect(item.monitored, raw['monitored']);
           expect(item.seriesType.name, raw['seriesType']);
           expect(item.seasonFolder, raw['seasonFolder']);
-          expect(item.monitorNewItems.name, raw['monitorNewItems']);
+          expect(item.monitorNewItems.wire, raw['monitorNewItems']);
           expect(item.qualityProfileId, raw['qualityProfileId']);
           expect(item.tagIds, (raw['tags']! as List<Object?>).toSet());
           expect(item.path, raw['path']);

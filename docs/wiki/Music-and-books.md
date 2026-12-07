@@ -34,8 +34,8 @@ Readarr and Bookshelf have not been tried against a real server. Lidarr is not p
 - **Monitoring.** The monitored switches of an artist and of an album change that one thing. A monitor
   option (All albums, Future albums, Missing albums, Existing albums, First album, Latest album, None) is
   chosen when an artist is added and can be applied again to an artist afterwards.
-- **Edit artist** changes the quality profile, the metadata profile and the tags; only the fields you
-  change are sent. There is no path or root folder field and nothing is moved. Take care with the metadata
+- **Edit artist** changes the quality profile, the metadata profile, the tags and **Monitor new albums**
+  (all new albums, no new albums, or only newer albums); only the fields you change are sent. There is no path or root folder field and nothing is moved. Take care with the metadata
   profile: Lidarr removes the albums a stricter profile does not allow, and changing it back does not
   restore them.
 - **Delete** an artist or an album names it; Delete files and the import list exclusion start off, and
@@ -48,8 +48,8 @@ Readarr and Bookshelf have not been tried against a real server. Lidarr is not p
   monitored missing album, with the count) are on the service page and the library. Each asks first, shows
   its progress and outcome, and shows as running when the server already runs it.
 - Search finds artists and albums to add, as in [Finding and adding titles](Finding-and-adding-titles). An
-  artist is added with a root folder, a quality profile, a metadata profile, a monitor option, tags and
-  whether Lidarr searches for the missing albums; an album of an artist you do not have adds the artist
+  artist is added with a root folder, a quality profile, a metadata profile, a monitor option, what to
+  do with new albums, tags and whether Lidarr searches for the missing albums; an album of an artist you do not have adds the artist
   too. Adding an artist or album the service already has applies only the search choice; it keeps its own
   settings. For a new artist, the search starts after the artist has been scanned.
 - The queue, history, blocklist, wanted lists, calendar and notifications work as for movies and series.

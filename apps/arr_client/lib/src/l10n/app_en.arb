@@ -4054,5 +4054,13 @@
   "libraryFilterMetadataProfile": "Metadata profile",
   "@libraryFilterMetadataProfile": {"description": "Heading of a filter by metadata profile."},
   "libraryFilterUnknownMetadataProfile": "Unavailable profile {id}",
-  "@libraryFilterUnknownMetadataProfile": {"description": "A chosen metadata profile whose name cannot be read now.", "placeholders": {"id": {"type": "String"}}}
+  "@libraryFilterUnknownMetadataProfile": {"description": "A chosen metadata profile whose name cannot be read now.", "placeholders": {"id": {"type": "String"}}},
+  "addMonitorNewAlbums": "Monitor new albums",
+  "@addMonitorNewAlbums": {"description": "Label of the choice of what to do with albums announced after an artist is added or edited."},
+  "editMonitorNewAlbumsAll": "All new albums",
+  "@editMonitorNewAlbumsAll": {"description": "Choice of what an artist does with albums announced later: monitor them all."},
+  "editMonitorNewAlbumsNone": "No new albums",
+  "@editMonitorNewAlbumsNone": {"description": "Choice of what an artist does with albums announced later: monitor none."},
+  "editMonitorNewAlbumsNew": "Only newer albums",
+  "@editMonitorNewAlbumsNew": {"description": "Choice of what an artist does with albums announced later: monitor those released after the newest album it has."}
 }

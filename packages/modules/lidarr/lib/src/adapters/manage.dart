@@ -88,6 +88,7 @@ final class LidarrLibraryWrites {
           qualityProfileId: isArtist ? changes.qualityProfileId : null,
           metadataProfileId: isArtist ? changes.metadataProfileId : null,
           tagIds: isArtist ? changes.tagIds : null,
+          monitorNewItems: isArtist ? changes.monitorNewItems : null,
         ),
       ),
     );

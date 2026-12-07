@@ -119,7 +119,7 @@ mixin _ServarrManage on _ServarrActivity {
       'seasonFolder': ?changes.seasonFolder,
       if (changes.monitorNewItems case final newItems?
           when newItems != MonitorNewItems.unknown)
-        'monitorNewItems': newItems.name,
+        'monitorNewItems': newItems.wire,
       if (changes.minimumAvailability case final availability?
           when availability != MinimumAvailability.unknown)
         'minimumAvailability': availability.name,
@@ -143,7 +143,7 @@ mixin _ServarrManage on _ServarrActivity {
       'seasonFolder': ?changes.seasonFolder,
       if (changes.monitorNewItems case final newItems?
           when newItems != MonitorNewItems.unknown)
-        'monitorNewItems': newItems.name,
+        'monitorNewItems': newItems.wire,
       if (tags != null &&
           (tags.isNotEmpty || changes.tagChange == TagChange.replace)) ...{
         'tags': tags.toList(),

@@ -76,6 +76,10 @@ void main() {
           'addImportListExclusion': true,
         },
       ),
+      for (final choice in ['all', 'none', 'new']) ...[
+        _send(HttpMethod.post, 'artist', body: {'monitorNewItems': choice}),
+        _send(HttpMethod.put, 'artist/1', body: {'monitorNewItems': choice}),
+      ],
       for (final kind in ['artist', 'album'])
         _send(
           HttpMethod.get,
@@ -166,6 +170,12 @@ void main() {
         },
       ),
       _send(HttpMethod.post, 'command/1'),
+      for (final method in [HttpMethod.post, HttpMethod.put])
+        _send(
+          method,
+          method == HttpMethod.post ? 'artist' : 'artist/1',
+          body: {'monitorNewItems': 'latest'},
+        ),
       _send(
         HttpMethod.delete,
         'album/1',

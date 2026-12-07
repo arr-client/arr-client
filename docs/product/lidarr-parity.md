@@ -14,15 +14,15 @@ Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merg
 
 | Status | Rows |
 |---|---|
-| Done | 51 |
-| Partial | 5 |
-| Missing | 12 |
+| Done | 54 |
+| Partial | 4 |
+| Missing | 10 |
 | Out of scope | 8 |
 | Total | 76 |
 
 Left, in one place:
 
-- P1, blockers for a Lidarr release: #411 (an unreleased album reads Missing, a stuck download reads Downloading), #412 (queue, history, blocklist, calendar and Home do not name the album or show its cover), #413 (the library and the artist page show no track progress, status, per-album monitor or search), #414 (Lidarr is not verified on a real server; no release notes, no device checklist, a stale wiki page).
+- P1, blockers for a Lidarr release: #411 (an unreleased album reads Missing, a stuck download reads Downloading), #412 (queue, history, blocklist, calendar and Home do not name the album or show its cover), #414 (Lidarr is not verified on a real server; no release notes, no device checklist, a stale wiki page).
 - P2: #415 (lookup tiles cannot tell two artists of one name apart), #416 (album page facts, track file card, change a file's quality, edition), #418 (rename and retag), #420 (service page dashboard and statistics), #421 (status, tasks, updates, events), #422 (import existing artists; import lists are P3 inside it).
 - Already fine and not to be redone: manual import for music (deletion warning, album, release and track pickers, #110 and #136 closed), interactive search, add of an artist and of an album of a new artist, edit and delete of an artist, delete of a track file, offline cache, calendar of releases, Wanted lists.
 
@@ -66,7 +66,7 @@ Left, in one place:
 | Monitored switch, search automatically, refresh metadata, rescan files | Each reverts with the reason on refusal; commands followed to their outcome. | Done | `screens/lidarr_actions.dart`, `lidarr_actions_controller.dart`; `adapters/manage.dart`; `test/widget/artist_actions_test.dart`; `test/contract/command_test.dart`, `monitor_test.dart` | none | |
 | Monitor option of an artist (All, Future, Missing, Existing, First, Latest, None) | `POST albumstudio` after a confirmation in the edit sheet. | Done | `adapters/manage.dart` `applyMonitorOption`; `adapters/monitor_options.dart`; `apps/arr_client/lib/features/library/manage/edit_sheet.dart`; `test/contract/monitor_test.dart` group monitoring option | none | |
 | Edit quality profile, metadata profile, tags | Whole record read again, only the changed fields sent. | Done | `adapters/manage.dart` `edit`; `edit_sheet.dart`; `test/contract/edit_test.dart` group an artist | none | No path field. |
-| Edit: monitor new albums | Not offered: `ItemEdit.monitorNewItems` exists, the Lidarr adapter drops it. | Missing | `packages/core/lib/src/models/item_edit.dart:14`; `adapters/manage.dart:46-58` | #413 | |
+| Edit: monitor new albums | All new albums, No new albums or Only newer albums (`monitorNewItems` `all`, `none`, `new`); the whole record is read again and only the changed fields sent. | Done | `adapters/manage.dart` `edit`; `edit_sheet.dart`; `test/contract/edit_test.dart`; `apps/arr_client/test/features/library/manage_artist_test.dart` | none | |
 | Delete artist | Dialog names folder, file count, size; files and import list exclusion off by default. | Done | `adapters/manage.dart` `delete`; `lidarr_api.dart` `delete`; `apps/arr_client/lib/features/library/manage/delete_dialog.dart`; `test/contract/delete_test.dart` | none | |
 | Artist history | History of the artist on the page, and all of it from Show all. | Done | `adapters/activity.dart` `LidarrHistoryAdapter.history`; `test/contract/history_test.dart` | none | |
 | Interactive search for an artist | Release list with grab; a rejected release asks first. | Done | `adapters/manage.dart` `LidarrReleaseAdapter`; `test/contract/release_test.dart`; `apps/arr_client/lib/features/library/releases` | none | |
@@ -87,7 +87,7 @@ Left, in one place:
 | Album history | Paged history of the album. | Done | `lidarr_api.dart` `albumHistory`; `history_test.dart` | none | |
 | Preview rename and retag, run them | Not offered. | Missing | `adapters/manage.dart`; `screens/lidarr_actions.dart:223-304` | #418 | |
 | Saved data while the server is down, item deleted elsewhere | Age shown, actions off; an item that is gone leaves the screen. | Done | `screens/cached_item_controller.dart`; `artist_screens_test.dart` ("what was saved stays", "an artist found gone"); `test/contract/library_test.dart` | none | |
-| Accessibility of the screens | Both screens at 320 dp and 200% text. | Partial | `test/widget/artist_screens_test.dart` ("both screens fit a small phone at twice the text size") | #414 | No `expectAccessibleThroughout` in light, dark and true black as for Radarr (#239). |
+| Accessibility of the screens | The artist page with its album rows, the edit sheet and the artist library (grid, list, overview) at 320 dp and 200% text, in light, dark and true black. | Done | `test/widget/artist_screens_test.dart`; `test/widget/artist_page_test.dart` group the page at 320 dp and twice the text size; `apps/arr_client/test/features/library/manage_artist_test.dart`, `library_artist_test.dart` (`expectAccessibleThroughout`) | none | |
 
 ### Add and discover
 
@@ -96,7 +96,7 @@ Left, in one place:
 | Lookup of artists and albums by name and by `lidarr:` MusicBrainz id | Both lookups at once; results with in-library items marked. | Done | `packages/modules/lidarr/lib/src/adapters/lookup.dart`; `test/contract/lookup_test.dart`; `apps/arr_client/test/features/search/search_screen_test.dart` | none | |
 | Lookup tile facts: disambiguation, type, status, genres, rating, track count | Name, overview, cover and, for an album, year and artist. | Partial | `lookup.dart` `_candidate` | #415 | Two artists of one name look alike. |
 | Add artist: root folder, quality profile, metadata profile, monitor option, tags, search for missing albums | Last choices preselected; the search choice is off by default. | Done | `lookup.dart` `addOptions`, `_newArtist`; `test/contract/add_test.dart`; `apps/arr_client/lib/features/search/add/add_form.dart`; `apps/arr_client/test/features/search/add_test.dart` | none | decisions 2026-12-01 (immediate search). |
-| Add: monitor new albums | Not offered. | Missing | `lookup.dart:164` | #413 | |
+| Add: monitor new albums | The add form offers all, none and new and sends `monitorNewItems` with the artist. | Done | `lookup.dart` `_newArtist`, `monitor_options.dart`; `add_form.dart`; `test/contract/add_test.dart`; `apps/arr_client/test/features/search/add_test.dart` | none | |
 | Add an album of a new artist | Adds the artist with the chosen monitor option and `albumsToMonitor` holding the album, so the album stays monitored after Lidarr refreshes the artist; the sheet says the search starts after the scan. | Done | `lookup.dart` `_addAlbum`; `add_test.dart` group an album; `docs/decisions/2026-11-26-adding-an-album-of-a-new-artist.md`; `docs/decisions/2026-12-07-lidarr-new-artist-album-stays-monitored.md` | none | |
 | Added elsewhere meanwhile | Says so and offers to open. | Done | `lookup.dart` `_add`; `lidarr_api.dart` `_refusedBy`; `add_test.dart` group failures | none | |
 | Import existing artists (Library Import) | Not offered: no `ExistingImport`; `unmappedFolders` is not read. | Missing | `lookup.dart:11`; `lidarr_api.dart:86` | #422 | Owner: import existing library is in scope. |

@@ -32,9 +32,12 @@ final class Artist extends LibraryItem {
     this.lastAlbumTitle,
     this.links = const [],
     this.ratings = const [],
+    this.monitorNewItems = MonitorNewItems.unknown,
   });
 
   final int? metadataProfileId;
+
+  final MonitorNewItems monitorNewItems;
 
   final List<Album> albums;
 
