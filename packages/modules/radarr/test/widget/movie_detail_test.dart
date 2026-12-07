@@ -162,7 +162,7 @@ void main() {
       'Bluray-1080p',
       '20.8 MiB',
       'English',
-      'x264 1920x1080',
+      'x264 1920x1080, 8-bit',
       'AC3 5.1',
       'Cast',
       'Ada Actor',

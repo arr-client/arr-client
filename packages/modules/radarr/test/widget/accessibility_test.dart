@@ -34,9 +34,37 @@ const _credits = [
   {'personName': 'Nat Nameless', 'type': 'crew'},
 ];
 
+Map<String, Object?> _richFile() => {
+  ...records(fixture('moviefile')).singleWhere((file) => file['movieId'] == 1),
+  'releaseGroup': 'SomeVeryLongReleaseGroupNameThatKeepsGoing',
+  'sceneName': 'The.Long.Voyage.Home.And.Other.Stories.2008.1080p.BluRay-GRP',
+  'customFormats': [
+    {'id': 1, 'name': 'Remux Tier'},
+    {'id': 2, 'name': 'HDR10 Plus Dolby Vision Profile Eight'},
+  ],
+  'customFormatScore': 175,
+  'qualityCutoffNotMet': true,
+};
+
 FakeRadarr _server([String? title]) => FakeRadarr()
   ..answers['api/v3/movie/1'] = jsonAnswer(_movie(title))
-  ..answers['api/v3/credit'] = jsonAnswer(_credits);
+  ..answers['api/v3/moviefile'] = jsonAnswer([_richFile()])
+  ..answers['api/v3/qualitydefinition'] = jsonAnswer(
+    fixture('qualitydefinition'),
+  )
+  ..answers['api/v3/language'] = jsonAnswer(fixture('language'))
+  ..answers['api/v3/credit'] = jsonAnswer(_credits)
+  ..answers['api/v3/extrafile'] = jsonAnswer(<Object>[]);
+
+Future<void> _reach(WidgetTester tester, Finder target) async {
+  await tester.scrollUntilVisible(
+    target,
+    100,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.ensureVisible(target);
+  await tester.pumpAndSettle();
+}
 
 Future<void> _screen(WidgetTester tester) => expectAccessibleThroughout(tester);
 
@@ -119,6 +147,64 @@ void main() {
         await tester.tap(find.byTooltip('More actions'));
         await tester.pumpAndSettle();
         expect(find.text('Edit movie'), findsOneWidget);
+        await expectAccessible(tester);
+        semantics.dispose();
+      });
+
+      testWidgets('the file card below the cutoff, with its details', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        await show(tester, width: width, scale: scale);
+        await _reach(tester, find.text('Below cutoff, an upgrade is wanted'));
+        expect(find.text('Below cutoff, an upgrade is wanted'), findsOneWidget);
+        await _reach(
+          tester,
+          find.text('Remux Tier, HDR10 Plus Dolby Vision Profile Eight'),
+        );
+        expect(
+          find.text('Remux Tier, HDR10 Plus Dolby Vision Profile Eight'),
+          findsOneWidget,
+        );
+        await _screen(tester);
+        semantics.dispose();
+      });
+
+      testWidgets('the form that changes the file', (tester) async {
+        final semantics = tester.ensureSemantics();
+        await show(tester, width: width, scale: scale);
+        final change = find.text('Change quality, language or release group');
+        await _reach(tester, change);
+        await tester.tap(change);
+        await tester.pumpAndSettle();
+        expect(find.text('Review changes'), findsOneWidget);
+        await tester.tap(find.byType(SwitchListTile));
+        await tester.pumpAndSettle();
+        expect(find.text('Choose at least one language'), findsOneWidget);
+        await expectAccessibleThroughout(
+          tester,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView).last,
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        semantics.dispose();
+      });
+
+      testWidgets('the confirmation of a change to the file', (tester) async {
+        final semantics = tester.ensureSemantics();
+        await show(tester, width: width, scale: scale);
+        final change = find.text('Change quality, language or release group');
+        await _reach(tester, change);
+        await tester.tap(change);
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), 'NEWGRP');
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Review changes'));
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsOneWidget);
         await expectAccessible(tester);
         semantics.dispose();
       });

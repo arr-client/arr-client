@@ -24,6 +24,7 @@ final class MediaFile {
     this.audioLanguages,
     this.subtitles,
     this.mediaRunTime,
+    this.qualityRevision,
   });
 
   final int id;
@@ -65,4 +66,6 @@ final class MediaFile {
   final String? subtitles;
 
   final String? mediaRunTime;
+
+  final Map<String, Object?>? qualityRevision;
 }

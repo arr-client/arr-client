@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 
 import '../api/radarr_api.dart';
 import '../models/collection_record.dart';
+import '../models/file_change.dart';
 import '../models/rename_preview.dart';
 
 final class RadarrFiles {
@@ -49,6 +50,29 @@ final class RadarrFiles {
           return const Err(MalformedResponse());
         }
     }
+  }
+
+  ServiceResult<FileChoices> choices() async {
+    final List<JsonObject> definitions;
+    switch (await _api.qualityDefinitions()) {
+      case Err(:final error):
+        return Err(error);
+      case Ok(:final value):
+        definitions = value;
+    }
+    switch (await _api.languages()) {
+      case Err(:final error):
+        return Err(error);
+      case Ok(:final value):
+        return Ok(readFileChoices(definitions, value));
+    }
+  }
+
+  ServiceResult<void> edit(MediaFile file, FileChange change) {
+    if (change.isEmpty) {
+      throw ArgumentError.value(change, 'change', 'nothing to change');
+    }
+    return _api.editMovieFile(fileChange(file, change));
   }
 
   int _movieId(ItemRef movie) {
