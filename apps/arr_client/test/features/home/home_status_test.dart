@@ -237,7 +237,9 @@ void main() {
     await home.stop(tester);
   });
 
-  testWidgets('reads the queues on every screen, for the badge', (tester) async {
+  testWidgets('reads the queues on every screen, for the badge', (
+    tester,
+  ) async {
     final home = await HomeHarness.start(
       tester,
       now: noon,
