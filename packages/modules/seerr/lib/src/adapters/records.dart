@@ -1,5 +1,7 @@
 library;
 
+import 'dart:convert';
+
 import 'package:core/core.dart';
 
 import '../api/refusals.dart';
@@ -22,14 +24,14 @@ int requireInt(JsonObject object, String field) => switch (object[field]) {
   _ => throw const FormatException('A number is missing'),
 };
 
-String _requireString(JsonObject object, String field) =>
+String requireString(JsonObject object, String field) =>
     switch (object[field]) {
       final String value => value,
       _ => throw const FormatException('A text is missing'),
     };
 
 DateTime _requireTime(JsonObject object, String field) =>
-    DateTime.parse(_requireString(object, field));
+    DateTime.parse(requireString(object, field));
 
 Result<T, ServiceFailure> reading<T>(T Function() read) {
   try {
@@ -54,6 +56,23 @@ ServiceResult<T> readRecord<T>(
   Ok(:final value) => decode(value, read),
 };
 
+ServiceResult<List<T>> readRecords<T>(
+  SeerrApi api,
+  String path,
+  T Function(JsonObject object) read,
+) async => switch (await api.read(path)) {
+  Err(:final error) => Err(error.failure),
+  Ok(:final value) => reading(() {
+    final Object? list;
+    try {
+      list = jsonDecode(value.text);
+    } on FormatException {
+      throw const FormatException('Not JSON');
+    }
+    return [for (final entry in asObjects(list)) read(entry)];
+  }),
+};
+
 DiscoveryMediaType? mediaTypeOf(Object? name) => switch (name) {
   'movie' => DiscoveryMediaType.movie,
   'tv' => DiscoveryMediaType.series,
@@ -66,7 +85,7 @@ String wireName(DiscoveryMediaType type) => switch (type) {
 };
 
 String titleName(JsonObject object, DiscoveryMediaType type) =>
-    _requireString(object, type == DiscoveryMediaType.movie ? 'title' : 'name');
+    requireString(object, type == DiscoveryMediaType.movie ? 'title' : 'name');
 
 DiscoveryTitle discoveryTitle(
   JsonObject object,
@@ -206,7 +225,7 @@ Issue issueRecord(
         IssueComment(
           id: requireInt(comment, 'id'),
           author: serviceUser(comment['user']),
-          message: _requireString(comment, 'message'),
+          message: requireString(comment, 'message'),
           createdAt: _requireTime(comment, 'createdAt'),
         ),
   ],

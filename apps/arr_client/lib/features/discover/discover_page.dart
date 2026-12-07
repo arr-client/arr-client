@@ -16,6 +16,7 @@ import '../home/home_section.dart';
 import '../search/add_request.dart';
 import 'discover_card.dart';
 import 'discover_data.dart';
+import 'discover_facets.dart';
 
 class DiscoverPage extends ConsumerWidget {
   const DiscoverPage({required this.instanceId, super.key});
@@ -42,6 +43,7 @@ class DiscoverPage extends ConsumerWidget {
     void refresh() {
       ref
         ..invalidate(discoverShelfProvider)
+        ..invalidate(discoverFacetsProvider)
         ..invalidate(discoverLibraryProvider(libraryKey));
     }
 
@@ -109,7 +111,7 @@ Widget _failed(
   ),
 );
 
-class _Shelves extends StatelessWidget {
+class _Shelves extends StatefulWidget {
   const _Shelves({
     required this.instanceId,
     required this.mediaType,
@@ -125,29 +127,56 @@ class _Shelves extends StatelessWidget {
   final Future<void> Function() onRefresh;
 
   @override
+  State<_Shelves> createState() => _ShelvesState();
+}
+
+class _ShelvesState extends State<_Shelves> {
+  DiscoveryFacet? _facet;
+
+  void _pick(DiscoveryFacet facet) =>
+      setState(() => _facet = _facet == facet ? null : facet);
+
+  @override
   Widget build(BuildContext context) {
-    final specs = source.shelves(library.seeds);
+    final source = widget.source;
+    final facet = _facet;
+    final specs = [
+      if (facet != null)
+        DiscoveryShelfSpec(
+          id: 'facet-${facet.kind.name}-${facet.id}',
+          kind: DiscoveryShelfKind.facet,
+          facet: facet,
+        ),
+      ...source.shelves(widget.library.seeds),
+    ];
     return LayoutBuilder(
       builder: (context, constraints) {
         final margin = screenMargin(constraints.maxWidth);
         return ListTileTheme.merge(
           contentPadding: EdgeInsets.symmetric(horizontal: margin),
           child: RefreshIndicator(
-            onRefresh: onRefresh,
+            onRefresh: widget.onRefresh,
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 SliverSafeArea(
                   sliver: SliverList.builder(
-                    itemCount: specs.length,
-                    itemBuilder: (context, index) => ShelfView(
-                      key: ValueKey(specs[index].id),
-                      instanceId: instanceId,
-                      mediaType: mediaType,
-                      source: source,
-                      spec: specs[index],
-                      holdings: library.holdings,
-                    ),
+                    itemCount: specs.length + 1,
+                    itemBuilder: (context, index) => index == 0
+                        ? DiscoverFacetBar(
+                            source: source,
+                            mediaType: widget.mediaType,
+                            selected: facet,
+                            onPick: _pick,
+                          )
+                        : ShelfView(
+                            key: ValueKey(specs[index - 1].id),
+                            instanceId: widget.instanceId,
+                            mediaType: widget.mediaType,
+                            source: source,
+                            spec: specs[index - 1],
+                            holdings: widget.library.holdings,
+                          ),
                   ),
                 ),
               ],
@@ -159,8 +188,9 @@ class _Shelves extends StatelessWidget {
   }
 }
 
-String shelfTitle(AppLocalizations strings, DiscoveryShelfKind kind) =>
-    switch (kind) {
+String shelfTitle(AppLocalizations strings, DiscoveryShelfSpec spec) =>
+    switch (spec.kind) {
+      DiscoveryShelfKind.facet => spec.facet?.name ?? '',
       DiscoveryShelfKind.missedIt => strings.discoverMissedIt,
       DiscoveryShelfKind.upcoming => strings.discoverUpcoming,
       DiscoveryShelfKind.becauseYouHave ||
@@ -169,9 +199,13 @@ String shelfTitle(AppLocalizations strings, DiscoveryShelfKind kind) =>
 
 String shelfNote(
   AppLocalizations strings,
-  DiscoveryShelfKind kind, {
+  DiscoveryShelfSpec spec, {
   bool movies = false,
-}) => switch (kind) {
+}) => switch (spec.kind) {
+  DiscoveryShelfKind.facet =>
+    movies
+        ? strings.discoverFacetShelfNoteMovies(spec.facet?.name ?? '')
+        : strings.discoverFacetShelfNote(spec.facet?.name ?? ''),
   DiscoveryShelfKind.missedIt =>
     movies ? strings.discoverMissedItNoteMovies : strings.discoverMissedItNote,
   DiscoveryShelfKind.upcoming =>
@@ -205,7 +239,7 @@ class ShelfView extends ConsumerWidget {
     final strings = AppLocalizations.of(context);
     final key = (source, spec);
     final answer = ref.watch(discoverShelfProvider(key));
-    final title = shelfTitle(strings, spec.kind);
+    final title = shelfTitle(strings, spec);
     final Widget content;
     switch (answer) {
       case AsyncData(value: Ok(:final value)):
@@ -273,7 +307,7 @@ class ShelfView extends ConsumerWidget {
           child: Text(
             shelfNote(
               strings,
-              spec.kind,
+              spec,
               movies: mediaType == DiscoveryMediaType.movie,
             ),
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(

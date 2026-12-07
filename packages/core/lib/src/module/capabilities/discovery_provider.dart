@@ -1,4 +1,6 @@
 import '../../models/discovery_category.dart';
+import '../../models/discovery_facet.dart';
+import '../../models/discovery_media_type.dart';
 import '../../models/discovery_ref.dart';
 import '../../models/discovery_title.dart';
 import '../../models/result_page.dart';
@@ -16,6 +18,14 @@ abstract interface class DiscoveryProvider implements Capability {
 
   ServiceResult<ResultPage<DiscoveryTitle>> related(
     DiscoveryRef ref, {
+    int page = 1,
+  });
+
+  ServiceResult<List<DiscoveryFacet>> genres(DiscoveryMediaType mediaType);
+
+  ServiceResult<ResultPage<DiscoveryTitle>> browse(
+    DiscoveryMediaType mediaType,
+    DiscoveryFacet facet, {
     int page = 1,
   });
 
