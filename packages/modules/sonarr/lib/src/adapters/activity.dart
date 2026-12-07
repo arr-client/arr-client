@@ -133,7 +133,7 @@ final class SonarrHistoryAdapter implements HistoryControls {
     HistoryFilter filter, {
     int page = 1,
     bool withEpisodes = false,
-  }) async => _unknownKind(filter)
+  }) async => filter.eventType == HistoryEventType.retagged
       ? Ok(ResultPage(items: const [], page: page, hasMore: false))
       : _api.historyWithEpisodes(page: page, filter: filter);
 
@@ -142,9 +142,6 @@ final class SonarrHistoryAdapter implements HistoryControls {
     BlocklistFilter filter, {
     int page = 1,
   }) => _api.blocklistFiltered(filter, page: page);
-
-  bool _unknownKind(HistoryFilter filter) =>
-      filter.eventType != null && !kinds.contains(filter.eventType);
 
   @override
   ServiceResult<HistoryChoices> choices() => _api.historyChoices();

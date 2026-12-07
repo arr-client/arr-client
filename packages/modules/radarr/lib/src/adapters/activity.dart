@@ -35,8 +35,7 @@ final class RadarrHistoryAdapter implements HistoryControls {
     int page = 1,
     bool withEpisodes = false,
   }) async =>
-      filter.series.isNotEmpty ||
-          (filter.eventType != null && !kinds.contains(filter.eventType))
+      filter.series.isNotEmpty || filter.eventType == HistoryEventType.retagged
       ? Ok(ResultPage(items: const [], page: page, hasMore: false))
       : _api.historyPage(page: page, filter: filter);
 

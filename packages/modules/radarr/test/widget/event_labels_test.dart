@@ -27,7 +27,8 @@ void main() {
 
     final names = {
       for (final type in HistoryEventType.values)
-        type: movieEventLook(strings, type).$1,
+        if (type != HistoryEventType.retagged)
+          type: movieEventLook(strings, type).$1,
     };
 
     expect(names[HistoryEventType.ignored], 'Download ignored');
