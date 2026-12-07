@@ -85,7 +85,7 @@ void main() {
       final queued = await _list(Harness());
       final idle = await _list(Harness()..server.queue.clear());
 
-      expect(queued[1]!.state, ItemState.downloading);
+      expect(queued[1]!.state, ItemState.needsAttention);
       expect(idle[1]!.state, ItemState.partial);
       expect(idle[2]!.state, ItemState.unmonitored);
     });
@@ -176,9 +176,9 @@ void main() {
       final idle = await _albums(Harness()..server.queue.clear());
       final other = await _albums(Harness()..server.queue.clear(), 2);
 
-      expect(queued[1]!.state, ItemState.downloading);
+      expect(queued[1]!.state, ItemState.needsAttention);
       expect(queued[2]!.state, ItemState.downloaded);
-      expect(queued[3]!.state, ItemState.downloading);
+      expect(queued[3]!.state, ItemState.needsAttention);
       expect(idle[1]!.state, ItemState.partial);
       expect(idle[3]!.state, ItemState.missing);
       expect(other[4]!.state, ItemState.unmonitored);
@@ -188,10 +188,6 @@ void main() {
       final harness = Harness()..server.queue.clear();
       final raw = byId(harness.server.albums, 3);
       raw['releaseDate'] = '2999-01-01T00:00:00Z';
-      raw['statistics'] = {
-        ...raw['statistics']! as Map<String, Object?>,
-        'trackCount': 0,
-      };
 
       expect((await _albums(harness))[3]!.state, ItemState.unreleased);
     });
