@@ -8,14 +8,18 @@ void expectTextFits(Finder text) {
   for (final element in text.evaluate()) {
     final paragraph = element.renderObject;
     if (paragraph is! RenderParagraph) continue;
-    final length = paragraph.text.toPlainText().length;
-    final boxes = paragraph.getBoxesForSelection(
-      TextSelection(baseOffset: 0, extentOffset: length),
-    );
-    final widest = boxes.fold<double>(
+    final painter = TextPainter(
+      text: paragraph.text,
+      textDirection: paragraph.textDirection,
+      textScaler: paragraph.textScaler,
+      maxLines: paragraph.maxLines,
+      locale: paragraph.locale,
+    )..layout(maxWidth: paragraph.size.width);
+    final widest = painter.computeLineMetrics().fold<double>(
       0,
-      (widest, box) => box.right > widest ? box.right : widest,
+      (widest, line) => line.width > widest ? line.width : widest,
     );
+    painter.dispose();
     expect(
       widest,
       lessThanOrEqualTo(paragraph.size.width + 0.5),

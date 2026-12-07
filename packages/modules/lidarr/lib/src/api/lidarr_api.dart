@@ -104,8 +104,60 @@ final class LidarrApi {
         query: {..._ofArtist(artistId), ..._embedded},
       );
 
-  ServiceResult<ResultPage<HistoryEvent>> allHistory({required int page}) =>
-      shared.history(page: page, filter: _embedded);
+  ServiceResult<ResultPage<HistoryEvent>> allHistory({
+    required int page,
+    HistoryFilter filter = const HistoryFilter(),
+  }) => shared.history(
+    page: page,
+    filter: {..._embedded, ..._historyQuery(filter)},
+  );
+
+  ServiceResult<ResultPage<BlocklistEntry>> blocklistFiltered(
+    BlocklistFilter filter, {
+    required int page,
+  }) async => switch (await shared.blocklist(page: page)) {
+    Ok(:final value) => Ok(
+      ResultPage(
+        items: [
+          for (final entry in value.items)
+            if (filter.matches(entry)) entry,
+        ],
+        page: value.page,
+        hasMore: value.hasMore,
+        total: value.total,
+      ),
+    ),
+    Err(:final error) => Err(error),
+  };
+
+  ServiceResult<HistoryChoices> historyChoices() async =>
+      switch (await shared.importChoices()) {
+        Err(:final error) => Err(error),
+        Ok(value: final choices) => Ok(
+          HistoryChoices(
+            qualities: [
+              for (final quality in choices.qualities)
+                (id: quality.id, name: quality.name),
+            ],
+          ),
+        ),
+      };
+
+  static const eventTypeIds = {
+    HistoryEventType.grabbed: 1,
+    HistoryEventType.imported: 3,
+    HistoryEventType.failed: 4,
+    HistoryEventType.deleted: 5,
+    HistoryEventType.renamed: 6,
+    HistoryEventType.retagged: 9,
+    HistoryEventType.ignored: 10,
+  };
+
+  static Map<String, List<String>> _historyQuery(HistoryFilter filter) => {
+    if (eventTypeIds[filter.eventType] case final id?) 'eventType': ['$id'],
+    if (filter.qualities.isNotEmpty)
+      'quality': [for (final id in filter.qualities) '$id'],
+  };
 
   ServiceResult<ResultPage<HistoryEvent>> albumHistory(
     int albumId, {

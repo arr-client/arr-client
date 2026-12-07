@@ -130,6 +130,7 @@ Album readAlbum(
     parentTitle: artistName,
     albumType: optionalText(record, 'albumType'),
     releaseDate: released,
+    lastSearchTime: optionalTime(record, 'lastSearchTime'),
   );
 }
 

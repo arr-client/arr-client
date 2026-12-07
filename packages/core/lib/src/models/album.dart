@@ -19,12 +19,15 @@ final class Album extends LibraryItem {
     super.parentTitle,
     this.albumType,
     this.releaseDate,
+    this.lastSearchTime,
     this.tracks = const [],
   });
 
   final String? albumType;
 
   final DateTime? releaseDate;
+
+  final DateTime? lastSearchTime;
 
   final List<Track> tracks;
 }

@@ -109,10 +109,36 @@ final class LidarrQueueAdapter implements QueueProvider {
   };
 }
 
-final class LidarrHistoryAdapter implements HistoryProvider {
+final class LidarrHistoryAdapter implements HistoryControls {
   LidarrHistoryAdapter(this._api);
 
   final LidarrApi _api;
+
+  @override
+  List<HistoryEventType> get kinds => LidarrApi.eventTypeIds.keys.toList();
+
+  @override
+  ServiceResult<ResultPage<HistoryEvent>> historyFiltered(
+    HistoryFilter filter, {
+    int page = 1,
+    bool withEpisodes = false,
+  }) async =>
+      filter.series.isNotEmpty ||
+          filter.languages.isNotEmpty ||
+          (filter.eventType != null && !kinds.contains(filter.eventType))
+      ? Ok(ResultPage(items: const [], page: page, hasMore: false))
+      : _api.allHistory(page: page, filter: filter);
+
+  @override
+  ServiceResult<ResultPage<BlocklistEntry>> blocklistFiltered(
+    BlocklistFilter filter, {
+    int page = 1,
+  }) async => filter.series.isNotEmpty
+      ? Ok(ResultPage(items: const [], page: page, hasMore: false))
+      : _api.blocklistFiltered(filter, page: page);
+
+  @override
+  ServiceResult<HistoryChoices> choices() => _api.historyChoices();
 
   @override
   ServiceResult<ResultPage<HistoryEvent>> history({

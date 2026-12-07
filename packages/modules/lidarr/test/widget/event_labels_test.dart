@@ -31,6 +31,7 @@ void main() {
     };
 
     expect(names[HistoryEventType.ignored], 'Download ignored');
+    expect(names[HistoryEventType.retagged], 'File retagged');
     expect(names[HistoryEventType.other], 'Other event');
     expect(names.values.toSet(), hasLength(names.length));
   });

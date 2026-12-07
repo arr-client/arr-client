@@ -92,6 +92,9 @@ final class SonarrHistoryAdapter implements HistoryControls {
   final SonarrApi _api;
 
   @override
+  List<HistoryEventType> get kinds => historyFilterKinds;
+
+  @override
   ServiceResult<ResultPage<HistoryEvent>> history({
     MediaTarget? target,
     int page = 1,
@@ -130,13 +133,18 @@ final class SonarrHistoryAdapter implements HistoryControls {
     HistoryFilter filter, {
     int page = 1,
     bool withEpisodes = false,
-  }) => _api.historyWithEpisodes(page: page, filter: filter);
+  }) async => _unknownKind(filter)
+      ? Ok(ResultPage(items: const [], page: page, hasMore: false))
+      : _api.historyWithEpisodes(page: page, filter: filter);
 
   @override
   ServiceResult<ResultPage<BlocklistEntry>> blocklistFiltered(
     BlocklistFilter filter, {
     int page = 1,
   }) => _api.blocklistFiltered(filter, page: page);
+
+  bool _unknownKind(HistoryFilter filter) =>
+      filter.eventType != null && !kinds.contains(filter.eventType);
 
   @override
   ServiceResult<HistoryChoices> choices() => _api.historyChoices();

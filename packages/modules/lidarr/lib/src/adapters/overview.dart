@@ -74,35 +74,91 @@ final class LidarrCalendarAdapter implements CalendarProvider {
   }
 }
 
-final class LidarrWantedAdapter implements WantedProvider {
-  LidarrWantedAdapter(this._api);
+final class LidarrWantedAdapter implements WantedControls {
+  LidarrWantedAdapter(this._api, this._instanceId);
 
   final LidarrApi _api;
+  final String _instanceId;
+
+  @override
+  final sorts = const [
+    WantedSort.releaseDate,
+    WantedSort.title,
+    WantedSort.artist,
+    WantedSort.lastSearch,
+  ];
+
+  @override
+  Set<MediaKind> get monitorable => const {MediaKind.album};
 
   @override
   ServiceResult<ResultPage<LibraryItem>> missing({int page = 1}) =>
-      _read((wanted) => wanted.missing(page: page));
+      missingBy(const WantedQuery(), page: page);
 
   @override
   ServiceResult<ResultPage<LibraryItem>> cutoffUnmet({int page = 1}) =>
-      _read((wanted) => wanted.cutoffUnmet(page: page));
+      cutoffUnmetBy(const WantedQuery(), page: page);
+
+  @override
+  ServiceResult<ResultPage<LibraryItem>> missingBy(
+    WantedQuery query, {
+    int page = 1,
+  }) =>
+      _read(query, (wanted, extra) => wanted.missing(page: page, query: extra));
+
+  @override
+  ServiceResult<ResultPage<LibraryItem>> cutoffUnmetBy(
+    WantedQuery query, {
+    int page = 1,
+  }) => _read(
+    query,
+    (wanted, extra) => wanted.cutoffUnmet(page: page, query: extra),
+  );
+
+  @override
+  ServiceResult<void> setMonitored(List<ItemRef> items, bool monitored) {
+    if (items.isEmpty) throw ArgumentError.value(items, 'items', 'is empty');
+    for (final ref in items) {
+      if (ref.instanceId != _instanceId || ref.kind != MediaKind.album) {
+        throw ArgumentError.value(ref, 'items', 'not an album of this one');
+      }
+    }
+    return _api.monitorAlbums([
+      for (final ref in items) ref.remoteId,
+    ], monitored: monitored);
+  }
 
   ServiceResult<ResultPage<LibraryItem>> _read(
-    ServiceResult<ResultPage<LibraryItem>> Function(ServarrWanted wanted) list,
+    WantedQuery query,
+    ServiceResult<ResultPage<LibraryItem>> Function(
+      ServarrWanted wanted,
+      Map<String, List<String>> query,
+    )
+    list,
   ) async => switch (await _queued(_api)) {
     Err(:final error) => Err(error),
     Ok(value: final queued) => await list(
       ServarrWanted(
         _api.shared,
         item: (record) => _album(record, queued: queued),
-        query: const {
-          ..._includeArtist,
-          'sortKey': ['releaseDate'],
-          'sortDirection': ['descending'],
-        },
+        query: _includeArtist,
       ),
+      {
+        ..._order(query),
+        'monitored': ['${query.monitored}'],
+      },
     ),
   };
+
+  Map<String, List<String>> _order(WantedQuery query) {
+    final supported = sorts.contains(query.sort);
+    return {
+      'sortKey': [_sortKey(supported ? query.sort : WantedSort.releaseDate)],
+      'sortDirection': [
+        supported && query.ascending ? 'ascending' : 'descending',
+      ],
+    };
+  }
 
   Album _album(JsonObject record, {required QueueEffects queued}) {
     final id = requireInt(record, 'id');
@@ -119,6 +175,13 @@ final class LidarrWantedAdapter implements WantedProvider {
     );
   }
 }
+
+String _sortKey(WantedSort sort) => switch (sort) {
+  WantedSort.title => 'albums.title',
+  WantedSort.artist => 'artists.sortName',
+  WantedSort.lastSearch => 'lastSearchTime',
+  _ => 'releaseDate',
+};
 
 Future<Result<QueueEffects, ServiceFailure>> _queued(LidarrApi api) async =>
     switch (await api.queue()) {
