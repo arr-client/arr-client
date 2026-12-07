@@ -20,6 +20,7 @@ import 'library_sort.dart';
 import 'library_view.dart';
 import 'preferences.dart';
 import 'preferences_json.dart';
+import 'saved_filters.dart';
 
 class PreferencesRepository {
   static const _wantedLibrary = 'wanted';
@@ -241,6 +242,49 @@ class PreferencesRepository {
   static bool _isDisplay(ViewPreferenceRow row) =>
       row.library.endsWith(_displaySuffix);
 
+  static const _savedSuffix = '-saved';
+
+  static String _savedLibrary(MediaKind library) =>
+      '${library.name}$_savedSuffix';
+
+  static bool _isSaved(ViewPreferenceRow row) =>
+      row.library.endsWith(_savedSuffix);
+
+  Future<SavedFilters> savedFilters(String profileId, MediaKind library) async {
+    final row =
+        await (_database.select(_database.viewPreferences)..where(
+              (row) =>
+                  row.profileId.equals(profileId) &
+                  row.library.equals(_savedLibrary(library)),
+            ))
+            .getSingleOrNull();
+    if (row == null) return const SavedFilters();
+    return SavedFilters.fromJson(decodeObject(row.filters));
+  }
+
+  Future<void> saveSavedFilters(
+    String profileId,
+    MediaKind library,
+    SavedFilters filters,
+  ) => _database
+      .into(_database.viewPreferences)
+      .insertOnConflictUpdate(
+        _savedRow(profileId, _savedLibrary(library), filters),
+      );
+
+  ViewPreferencesCompanion _savedRow(
+    String profileId,
+    String library,
+    SavedFilters filters,
+  ) => ViewPreferencesCompanion(
+    profileId: Value(profileId),
+    library: Value(library),
+    layout: Value(LibraryLayout.grid.name),
+    sort: Value(encodeSort(const LibrarySort())),
+    filters: Value(jsonEncode(filters.toJson())),
+    instanceScope: const Value(null),
+  );
+
   Future<LibraryDisplays> libraryDisplays(
     String profileId,
     MediaKind library,
@@ -338,7 +382,7 @@ class PreferencesRepository {
             }
             continue;
           }
-          if (_isDisplay(row)) continue;
+          if (_isDisplay(row) || _isSaved(row)) continue;
           final view = _view(row);
           final without = view.mapInstances(
             (id) => id == instanceId ? null : id,
@@ -379,6 +423,18 @@ class PreferencesRepository {
                 toProfileId,
                 row.library,
                 LibraryDisplays.fromJson(decodeObject(row.filters)),
+              ),
+            );
+        continue;
+      }
+      if (_isSaved(row)) {
+        await _database
+            .into(_database.viewPreferences)
+            .insertOnConflictUpdate(
+              _savedRow(
+                toProfileId,
+                row.library,
+                SavedFilters.fromJson(decodeObject(row.filters)),
               ),
             );
         continue;

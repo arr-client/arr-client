@@ -9,6 +9,7 @@ import 'library_facets.dart';
 import 'library_query.dart';
 import 'library_source.dart';
 import 'library_state.dart';
+import 'saved_filters_data.dart';
 import 'state_appearance.dart';
 
 Future<void> showLibraryFilters(BuildContext context, MediaKind kind) =>
@@ -53,6 +54,8 @@ class _FilterSheet extends ConsumerWidget {
     final filters = view.filters;
     final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final saved = ref.watch(savedFiltersProvider(kind));
+    final savedController = ref.read(savedFiltersProvider(kind).notifier);
 
     void apply({
       Set<ItemState>? states,
@@ -81,6 +84,54 @@ class _FilterSheet extends ConsumerWidget {
         child: Text(text, style: theme.textTheme.titleSmall),
       ),
     );
+
+    List<Widget> savedSection() {
+      final current = SavedFilter(name: '', filters: filters);
+      if (saved.isEmpty && !current.hasCriteria) return const [];
+      return [
+        heading(strings.librarySavedFilters),
+        for (final item in saved.items)
+          Row(
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FilterChip(
+                    label: Text(item.name),
+                    tooltip: strings.libraryApplySavedFilter(item.name),
+                    selected: item.appliedTo(filters) == filters,
+                    onSelected: (_) =>
+                        controller.setFilters(item.appliedTo(filters)),
+                  ),
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.delete_outline),
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                tooltip: strings.libraryDeleteSavedFilter(item.name),
+                onPressed: () => savedController.remove(item.name),
+              ),
+            ],
+          ),
+        if (current.hasCriteria)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.bookmark_add_outlined),
+              label: Text(strings.librarySaveFilters),
+              onPressed: () async {
+                final name = await showDialog<String>(
+                  context: context,
+                  builder: (context) => const _SaveFiltersDialog(),
+                );
+                if (name != null) {
+                  await savedController.save(name, current.named(name).filters);
+                }
+              },
+            ),
+          ),
+      ];
+    }
 
     List<Widget> options({
       required String title,
@@ -199,6 +250,7 @@ class _FilterSheet extends ConsumerWidget {
                     style: theme.textTheme.titleLarge,
                   ),
                 ),
+                ...savedSection(),
                 heading(strings.libraryFilterState),
                 Wrap(
                   spacing: 8,
@@ -280,6 +332,54 @@ class _FilterSheet extends ConsumerWidget {
         );
       },
     );
+  }
+}
+
+class _SaveFiltersDialog extends StatefulWidget {
+  const _SaveFiltersDialog();
+
+  @override
+  State<_SaveFiltersDialog> createState() => _SaveFiltersDialogState();
+}
+
+class _SaveFiltersDialogState extends State<_SaveFiltersDialog> {
+  final _name = TextEditingController();
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(strings.librarySaveFiltersTitle),
+      content: TextField(
+        controller: _name,
+        autofocus: true,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: InputDecoration(labelText: strings.librarySaveFiltersName),
+        onChanged: (_) => setState(() {}),
+        onSubmitted: (_) => _submit(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(UiLocalizations.of(context).cancel),
+        ),
+        FilledButton(
+          onPressed: _name.text.trim().isEmpty ? null : _submit,
+          child: Text(strings.save),
+        ),
+      ],
+    );
+  }
+
+  void _submit() {
+    final name = _name.text.trim();
+    if (name.isNotEmpty) Navigator.pop(context, name);
   }
 }
 

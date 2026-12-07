@@ -31,6 +31,11 @@ const sonarrFacetFields = [
   facetSeriesType,
   facetLanguage,
   facetStatus,
+  facetYear,
+  facetCertification,
+  facetRootFolder,
+  facetSeasonCount,
+  facetAddedYear,
 ];
 
 Set<String> sonarrFacet(String field, LibraryItem item) {
@@ -50,6 +55,16 @@ Set<String> sonarrFacet(String field, LibraryItem item) {
       return item.status == SeriesStatus.unknown
           ? const {}
           : {item.status.name};
+    case facetYear:
+      return _numbers([item.year]);
+    case facetCertification:
+      return _texts([item.certification]);
+    case facetRootFolder:
+      return _texts([item.rootFolder]);
+    case facetSeasonCount:
+      return _numbers([item.seasonCount]);
+    case facetAddedYear:
+      return _numbers([item.addedAt?.year]);
   }
   return const {};
 }
@@ -57,6 +72,11 @@ Set<String> sonarrFacet(String field, LibraryItem item) {
 Set<String> _texts(Iterable<String?> values) => {
   for (final value in values)
     if (value != null && value.trim().isNotEmpty) value.trim(),
+};
+
+Set<String> _numbers(Iterable<int?> values) => {
+  for (final value in values)
+    if (value != null) '$value',
 };
 
 LibraryFact? sonarrFact(String field, LibraryItem item, LibraryNames names) {

@@ -72,4 +72,19 @@ sealed class LibraryItem {
   final ItemRef? parent;
 
   final String? parentTitle;
+
+  List<String> get searchTitles => [title];
+
+  List<String> get searchIds => const [];
+
+  String? get rootFolder {
+    final value = path;
+    if (value == null) return null;
+    final trimmed = value.endsWith('/') || value.endsWith(r'\')
+        ? value.substring(0, value.length - 1)
+        : value;
+    final cut = trimmed.lastIndexOf(RegExp(r'[/\\]'));
+    if (cut < 0) return null;
+    return cut == 0 ? trimmed.substring(0, 1) : trimmed.substring(0, cut);
+  }
 }

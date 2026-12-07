@@ -108,7 +108,41 @@ void main() {
           facetLanguage,
           facetMovieStatus,
           facetCollection,
+          facetYear,
+          facetRootFolder,
+          facetAddedYear,
         ]);
+      });
+
+      test('year, root folder and year added are facets of the movie', () {
+        for (final MapEntry(key: id, value: movie) in movies.entries) {
+          final record = raw[id]!;
+          final path = record['path']! as String;
+          expect(ordering.facet(facetYear, movie), {'${record['year']}'});
+          expect(ordering.facet(facetRootFolder, movie), {
+            path.substring(0, path.lastIndexOf('/')),
+          });
+          expect(ordering.facet(facetAddedYear, movie), {
+            '${_date(record['added'])!.year}',
+          });
+        }
+      });
+
+      test('the search reads alternate titles and ids from the movie', () {
+        for (final MapEntry(key: id, value: movie) in movies.entries) {
+          final record = raw[id]!;
+          expect(movie.searchTitles, [
+            record['title'],
+            for (final alternate in record['alternateTitles']! as List<Object?>)
+              (alternate! as Map<String, Object?>)['title'],
+          ]);
+          expect(movie.searchIds, [
+            if (record['tmdbId'] case final int tmdb when tmdb > 0) '$tmdb',
+            if (record['imdbId'] case final String imdb
+                when imdb.startsWith('tt'))
+              imdb,
+          ]);
+        }
       });
 
       test('the movie carries what the library reads', () {

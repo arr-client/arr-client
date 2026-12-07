@@ -72,4 +72,16 @@ final class Movie extends LibraryItem {
   final bool? available;
 
   final DateTime? lastSearchTime;
+
+  @override
+  List<String> get searchTitles => [
+    title,
+    for (final alternate in alternateTitles) alternate.title,
+  ];
+
+  @override
+  List<String> get searchIds => [
+    if (ids.tmdb != null) '${ids.tmdb}',
+    ?ids.imdb,
+  ];
 }

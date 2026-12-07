@@ -115,6 +115,10 @@ const facetMovieStatus = 'movieStatus';
 const facetStudio = 'studio';
 const facetCertification = 'certification';
 const facetCollection = 'collection';
+const facetYear = 'year';
+const facetRootFolder = 'rootFolder';
+const facetSeasonCount = 'seasonCount';
+const facetAddedYear = 'added';
 
 abstract interface class LibraryOrdering implements LibraryProvider {
   List<String> get sortFields;
