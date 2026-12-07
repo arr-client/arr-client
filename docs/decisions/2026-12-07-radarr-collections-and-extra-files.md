@@ -46,3 +46,5 @@ What the app does:
 - The collections screen is a module route (`radarr/collections`), reached from a shortcut that appears when
   the library adapter implements `MovieCollectionsEntry`; the Radarr module now registers two screens, so the
   widget tests take `routes().first` for the movie page.
+- The Collections shortcut shows on every Radarr instance. On a server without `GET collection` the screen shows
+  the error with a retry and nothing else.

@@ -48,6 +48,8 @@ class _Radarr extends FakeRadarr {
 
   Completer<void>? holdMonitor;
 
+  Completer<void>? holdCommand;
+
   var commandStatus = 'completed';
 
   var commandResult = 'successful';
@@ -101,6 +103,7 @@ class _Radarr extends FakeRadarr {
     }
     if (key == 'POST command') {
       requests.add(request);
+      await holdCommand?.future;
       if (addOnCommand) _addMissing();
       return commandAnswer ?? replyJson(_command('queued'), status: 201);
     }
@@ -467,7 +470,10 @@ void main() {
       expect(server.reads, greaterThan(before));
     });
 
-    testWidgets('a double tap on the button asks once', (tester) async {
+    testWidgets('a second tap while the command is in flight sends nothing', (
+      tester,
+    ) async {
+      server.holdCommand = Completer<void>();
       await open(tester);
 
       await tester.tap(find.text('Add 3 missing movies'));
@@ -478,11 +484,17 @@ void main() {
           matching: find.text('Add movies'),
         ),
       );
-      await tester.tap(find.text('Add movies'), warnIfMissed: false);
-      await tester.pump();
-      await settle(tester);
+      await tester.pump(const Duration(seconds: 1));
 
+      final button = find.widgetWithText(FilledButton, 'Add 3 missing movies');
+      expect(tester.widget<FilledButton>(button).onPressed, isNull);
+      await tester.tap(button, warnIfMissed: false);
+      await tester.pump();
       expect(server.writes, ['POST command']);
+
+      server.holdCommand!.complete();
+      await settle(tester);
+      expect(server.writes.where((w) => w == 'POST command'), hasLength(1));
     });
   });
 
