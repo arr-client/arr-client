@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/ui_localizations.dart';
+import 'auto_retry.dart';
 import 'failure_message.dart';
 import 'screen_margin.dart';
 import 'view_state.dart';
@@ -56,7 +57,7 @@ class _StaleNoticeState extends State<StaleNotice> {
     final l10n = UiLocalizations.of(context);
     final theme = Theme.of(context);
     final failure = widget.staleness.failure;
-    return LayoutBuilder(
+    final notice = LayoutBuilder(
       builder: (context, constraints) => Material(
         color: theme.colorScheme.surfaceContainerHigh,
         child: Padding(
@@ -101,5 +102,8 @@ class _StaleNoticeState extends State<StaleNotice> {
         ),
       ),
     );
+    return failure == null
+        ? notice
+        : AutoRetry(failure: failure, onRetry: widget.onRetry, child: notice);
   }
 }

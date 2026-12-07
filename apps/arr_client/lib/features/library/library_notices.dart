@@ -78,40 +78,44 @@ class _FailureNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return LayoutBuilder(
-      builder: (context, constraints) => Material(
-        color: theme.colorScheme.surfaceContainerHigh,
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: screenMargin(constraints.maxWidth),
-            vertical: 8,
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(Icons.error_outline, color: theme.colorScheme.error),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (name case final name?)
-                      Text(name, style: theme.textTheme.titleSmall),
-                    Semantics(
-                      liveRegion: true,
-                      child: Text(failureMessage(context, failure)),
-                    ),
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: TextButton(
-                        onPressed: onRetry,
-                        child: Text(UiLocalizations.of(context).retry),
+    return AutoRetry(
+      failure: failure,
+      onRetry: onRetry,
+      child: LayoutBuilder(
+        builder: (context, constraints) => Material(
+          color: theme.colorScheme.surfaceContainerHigh,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: screenMargin(constraints.maxWidth),
+              vertical: 8,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.error_outline, color: theme.colorScheme.error),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (name case final name?)
+                        Text(name, style: theme.textTheme.titleSmall),
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(failureMessage(context, failure)),
                       ),
-                    ),
-                  ],
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: TextButton(
+                          onPressed: onRetry,
+                          child: Text(UiLocalizations.of(context).retry),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
