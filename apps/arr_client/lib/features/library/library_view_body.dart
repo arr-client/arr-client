@@ -309,13 +309,10 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
   }
 
   List<({String id, String name})>? _commandServices(LibraryState state) {
-    if (!_series) return null;
-    final services = [
-      for (final source in state.shown)
-        if (source.active.capability(CapabilityKind.command) is LibraryCommands)
-          (id: source.id, name: source.name),
-    ];
-    return services.isEmpty ? null : services;
+    if (widget.kind != MediaKind.series && widget.kind != MediaKind.movie) {
+      return null;
+    }
+    return commandServicesOf([for (final source in state.shown) source.active]);
   }
 
   Widget _selectionBar(LibraryState state, Set<ItemRef> selected) {

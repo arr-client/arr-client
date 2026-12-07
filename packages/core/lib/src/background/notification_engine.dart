@@ -7,6 +7,7 @@ import '../models/health_level.dart';
 import '../models/history_event.dart';
 import '../models/history_event_type.dart';
 import '../models/media_request.dart';
+import '../models/queue_effect.dart';
 import '../models/queue_item.dart';
 import '../models/queue_severity.dart';
 import '../models/request_status.dart';
@@ -271,12 +272,10 @@ class NotificationEngine {
     final id = instance.instance.id;
     final found = <String, (ConditionSeverity, Notice)>{};
     for (final item in items ?? const <QueueItem>[]) {
-      final severity = switch (item.severity) {
-        QueueSeverity.warning => ConditionSeverity.warning,
-        QueueSeverity.error => ConditionSeverity.error,
-        QueueSeverity.ok || QueueSeverity.unknown => null,
-      };
-      if (severity == null) continue;
+      if (QueueEffect.of(item) != QueueEffect.needsAttention) continue;
+      final severity = QueueEffect.severityOf(item) == QueueSeverity.error
+          ? ConditionSeverity.error
+          : ConditionSeverity.warning;
       final key = item.downloadId == null
           ? 'queue:${item.id}'
           : 'download:${item.downloadId}';

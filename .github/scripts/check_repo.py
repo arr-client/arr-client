@@ -23,6 +23,24 @@ for tasks in root.glob("specs/*/tasks.md"):
     if len(ids) != len(set(ids)):
         errors.append(f"{tasks.relative_to(root)}: duplicate task ids")
 
+for record in sorted((root / "docs" / "decisions").glob("*.md")):
+    if record.name == "README.md":
+        continue
+    name = record.relative_to(root).as_posix()
+    parts = re.match(r"---\n(.*?)\n---\n(.*)\Z", record.read_text(encoding="utf-8"), re.S)
+    if not parts:
+        errors.append(f"{name}: no front matter (date and title between --- lines)")
+        continue
+    fields = dict(re.findall(r"^(\w+): ?(.*)$", parts.group(1), re.M))
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", fields.get("date", "")):
+        errors.append(f"{name}: date must be YYYY-MM-DD")
+    elif not record.name.startswith(fields["date"] + "-"):
+        errors.append(f"{name}: the file name must start with its date {fields['date']}-")
+    if not fields.get("title", "").strip().strip('"'):
+        errors.append(f"{name}: title is empty")
+    if not parts.group(2).strip():
+        errors.append(f"{name}: the decision text is empty")
+
 labels = {item["name"] for item in json.loads((root / ".github/labels.json").read_text())}
 used = set()
 for form in root.glob(".github/ISSUE_TEMPLATE/*.yml"):

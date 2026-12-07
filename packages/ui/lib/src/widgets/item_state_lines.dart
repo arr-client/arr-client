@@ -15,6 +15,16 @@ extension ItemStateLook on ItemState {
     ItemState.missing => strings.stateMissing,
   };
 
+  String stateHint(UiLocalizations strings) => switch (this) {
+    ItemState.downloading => strings.stateHintDownloading,
+    ItemState.needsAttention => strings.stateHintNeedsAttention,
+    ItemState.downloaded => strings.stateHintDownloaded,
+    ItemState.partial => strings.stateHintPartial,
+    ItemState.unmonitored => strings.stateHintUnmonitored,
+    ItemState.unreleased => strings.stateHintUnreleased,
+    ItemState.missing => strings.stateHintMissing,
+  };
+
   IconData get stateIcon => switch (this) {
     ItemState.downloading => Icons.downloading,
     ItemState.needsAttention => Icons.warning_amber,

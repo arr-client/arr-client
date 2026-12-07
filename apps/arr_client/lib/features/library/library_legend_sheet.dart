@@ -148,18 +148,6 @@ const _movieLegendOrder = [
   ItemState.unreleased,
 ];
 
-extension _StateHint on ItemState {
-  String hint(AppLocalizations strings) => switch (this) {
-    ItemState.downloading => strings.libraryLegendDownloading,
-    ItemState.needsAttention => strings.libraryLegendNeedsAttention,
-    ItemState.downloaded => strings.libraryLegendDownloaded,
-    ItemState.partial => strings.libraryLegendPartial,
-    ItemState.unmonitored => strings.libraryLegendUnmonitored,
-    ItemState.unreleased => strings.libraryLegendUnreleased,
-    ItemState.missing => strings.libraryLegendMissing,
-  };
-}
-
 const _legendOrder = [
   ItemState.missing,
   ItemState.downloading,
@@ -211,7 +199,9 @@ class LibraryLegendSheet extends ConsumerWidget {
                 text: state.label(strings),
               ),
               word: state.label(strings),
-              hint: movies ? state.movieHint(strings) : state.hint(strings),
+              hint: movies
+                  ? state.movieHint(strings)
+                  : state.stateHint(UiLocalizations.of(context)),
             ),
           if (!movies) ...[
             _KeyRow(

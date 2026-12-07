@@ -1,0 +1,6 @@
+---
+date: 2026-12-05
+title: "Editing a Sonarr series (#268) sends the whole series as the server has it, read again just befor..."
+---
+
+Editing a Sonarr series (#268) sends the whole series as the server has it, read again just before, with only the fields the user changed: monitored, monitor new seasons (`monitorNewItems`, `all` or `none`, shown only where the server sends it), series type, season folders, quality profile and tags. The path is read-only with its reason in words and `moveFiles` is never sent, so a series is never moved or renamed from the app (owner decision); the language profile of 4.0.0, 4.0.20 and 5.0 is a legacy field the servers keep and the whole-record write preserves, so it is not offered. A change on a real 4.0.20.3014 changed exactly the five fields edited; the path, seasons and quality profile stayed. Closing an edit that has changes asks first; no change sends nothing. Deleting names the series, its folder, its episode file count and size from `statistics`, keeps both choices off, says in words that the files and the folder are permanently deleted when the files choice is on (verified: the folder goes, asynchronously, only with `deleteFiles=true`), and a 409 now carries the server's message as a 400 does
