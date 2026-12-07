@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/ui_localizations.dart';
+import 'auto_retry.dart';
 import 'failure_message.dart';
 import 'item_gone_view.dart';
 import 'stale_notice.dart';
@@ -47,13 +48,17 @@ class StateScaffold<T> extends StatelessWidget {
       ViewData(
         staleness: Staleness(failure: NotFound()),
       ) when itemId != null => ItemGoneView(itemId: itemId, onGone: onGone),
-      ViewError(:final failure) => StateMessage(
-        icon: Icons.error_outline,
-        message: failureMessage(context, failure),
-        announce: true,
-        action: FilledButton(
-          onPressed: onRetry,
-          child: Text(UiLocalizations.of(context).retry),
+      ViewError(:final failure) => AutoRetry(
+        failure: failure,
+        onRetry: onRetry,
+        child: StateMessage(
+          icon: Icons.error_outline,
+          message: failureMessage(context, failure),
+          announce: true,
+          action: FilledButton(
+            onPressed: onRetry,
+            child: Text(UiLocalizations.of(context).retry),
+          ),
         ),
       ),
       ViewData(:final value, :final staleness) => _data(

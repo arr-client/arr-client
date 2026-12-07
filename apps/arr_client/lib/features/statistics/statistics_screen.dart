@@ -15,6 +15,7 @@ import '../home/home_section.dart';
 import 'activity_block.dart';
 import 'composition_block.dart';
 import 'movie_statistics_screen.dart';
+import 'stat_links.dart';
 import 'statistics_data.dart';
 import 'statistics_logic.dart';
 import 'totals_block.dart';
@@ -103,6 +104,15 @@ class _SeriesStatisticsScreenState
       events: events,
       history: imports,
     );
+    final links =
+        active != null && active.capabilities.contains(CapabilityKind.library)
+        ? StatLinks.of(
+            context: context,
+            ref: ref,
+            active: active,
+            kind: MediaKind.series,
+          )
+        : null;
     final names = options?.firstOrNull?.value ?? const <ServerOption>[];
     Map<int, String> named(ServerOptionKind kind) => {
       for (final option in names)
@@ -183,7 +193,7 @@ class _SeriesStatisticsScreenState
                               if (stats.seriesCount == 0)
                                 Text(strings.statsEmptyLibrary)
                               else
-                                TotalsBlock(stats: stats),
+                                TotalsBlock(stats: stats, links: links),
                             ],
                             if (events != null || imports != null) ...[
                               const SizedBox(height: 16),
@@ -201,6 +211,7 @@ class _SeriesStatisticsScreenState
                               heading(strings.statsLibraryHeading),
                               CompositionBlock(
                                 stats: stats,
+                                links: links,
                                 profiles: named(
                                   ServerOptionKind.qualityProfile,
                                 ),

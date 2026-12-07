@@ -190,18 +190,29 @@ The **Statistics** button opens totals and charts for this Sonarr.
 
 - **Totals**: series (monitored and complete), seasons (not counting specials), episodes (and how many are
   monitored), episode files (and the share of all episodes), missing episodes (and how complete the
-  wanted ones are) and the size on disk with the average size of a file.
+  wanted ones are) and the size on disk with the average size of a file. Each total is a button (it
+  shows a small arrow): the others open the library of this Sonarr, and **Missing** opens the Wanted list.
 - **Activity over time**: choose 7, 30 or 90 days. One chart sets the episodes that aired against the
   ones that are downloaded now (outline and solid bars, a day each, a week each for 90 days). A second
   chart shows how much was downloaded, from the files Sonarr imported, with the size Sonarr reports for
   each. Where Sonarr gives no size the chart counts files instead and says so.
-- **Library**: series by status (Continuing, Ended, Upcoming, Deleted), by type (Standard, Daily, Anime),
-  episodes by state (Downloaded, Missing, Unaired or unmonitored), and the number of series and the
-  space they take by quality profile, tag, network and genre (the eight biggest).
+- **Library**: series by status (Continuing, Ended, Upcoming, Deleted) and by type (Standard, Daily,
+  Anime), and series by quality profile, tag, network and genre, each as a ring (donut) chart of the
+  eight biggest and the rest as **Other**, with a legend beside or under it that gives each slice a
+  word, a count and a percent. Episodes by state (Downloaded, Missing, Unaired or unmonitored) keep
+  their state colours (red, green and blue-grey) because they are states; the other charts use a
+  separate set of colours that mean nothing by themselves. For tags and genres a series can be in
+  several slices, so the percent is of the slices, not of the series.
 
-Every chart has a sentence that says what it shows, and **Show as table** swaps it for a table of the
-same numbers, which a screen reader reads row by row. State is always a word and an icon as well as
-a colour. The screen reads the series list, the calendar and the history once when opened; changing
+Tap a slice or a legend row (for example Drama) to open the library of this Sonarr with only that
+value chosen. The choice shows as a chip above the list, and you clear it with the chip. It is
+temporary: your saved filters come back the next time the app starts, and changing the sort or the
+layout does not save the chosen value. A slice that the library has no filter for (Other, or an
+Unknown status) is not a button and shows no arrow.
+
+**Show as table** swaps a chart for a table of the same numbers, which a screen reader reads row by
+row; each legend row is also read as one sentence, "Open 12 series in Drama". State is always a word
+and an icon as well as a colour. The screen reads the series list, the calendar and the history once when opened; changing
 the days does not read again. Pull down to read again.
 
 ## Status

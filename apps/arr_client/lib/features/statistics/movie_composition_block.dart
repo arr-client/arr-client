@@ -8,6 +8,7 @@ import '../../src/l10n/generated/app_localizations.dart';
 import 'chart_cards.dart';
 import 'chart_parts.dart';
 import 'movie_statistics_logic.dart';
+import 'stat_links.dart';
 import 'statistics_logic.dart';
 
 class MovieCompositionBlock extends StatelessWidget {
@@ -15,12 +16,14 @@ class MovieCompositionBlock extends StatelessWidget {
     required this.stats,
     required this.profiles,
     required this.tags,
+    this.links,
     super.key,
   });
 
   final MovieStats stats;
   final Map<int, String> profiles;
   final Map<int, String> tags;
+  final StatLinks? links;
 
   @override
   Widget build(BuildContext context) {
@@ -28,61 +31,47 @@ class MovieCompositionBlock extends StatelessWidget {
     final colors = ItemStateColors.ofContext(context);
     final total = stats.movieCount;
 
-    Part part(String label, int count, IconData icon, StateTone tone, int of) =>
-        statPart(context, label, count, icon, tone, of);
+    Part state(
+      String label,
+      int count,
+      ItemState item,
+      StateTone tone, {
+      Set<ItemState>? among,
+    }) => statPart(
+      context,
+      label,
+      count,
+      item.stateIcon,
+      tone,
+      total,
+      open: links?.state(among ?? {item}),
+      openLabel: strings.statsOpenMoviesIn(count, label),
+    );
 
     final statuses = [
-      (
-        MovieStatus.announced,
-        strings.statsMovieStatusAnnounced,
-        Icons.campaign_outlined,
-        colors.unreleased,
-      ),
-      (
-        MovieStatus.tba,
-        strings.statsMovieStatusTba,
-        Icons.schedule,
-        colors.partial,
-      ),
-      (
-        MovieStatus.inCinemas,
-        strings.statsMovieStatusInCinemas,
-        Icons.theaters_outlined,
-        colors.onAir,
-      ),
-      (
-        MovieStatus.released,
-        strings.statsMovieStatusReleased,
-        Icons.check_circle_outline,
-        colors.downloaded,
-      ),
-      (
-        MovieStatus.deleted,
-        strings.statsMovieStatusDeleted,
-        Icons.delete_outline,
-        colors.missing,
-      ),
-      (
-        MovieStatus.unknown,
-        strings.statsMovieStatusUnknown,
-        Icons.help_outline,
-        colors.unmonitored,
-      ),
+      (MovieStatus.announced, strings.statsMovieStatusAnnounced),
+      (MovieStatus.tba, strings.statsMovieStatusTba),
+      (MovieStatus.inCinemas, strings.statsMovieStatusInCinemas),
+      (MovieStatus.released, strings.statsMovieStatusReleased),
+      (MovieStatus.deleted, strings.statsMovieStatusDeleted),
+      (MovieStatus.unknown, strings.statsMovieStatusUnknown),
     ];
 
     Widget ranked(
       String title,
       List<StatGroup> groups,
       String Function(Object key) name, {
+      VoidCallback? Function(Object key)? open,
       bool files = false,
+      bool bars = false,
     }) => rankedCard(
       context,
       title: title,
       groups: groups,
       name: name,
-      value: files
-          ? strings.statsGroupValueFiles
-          : strings.statsGroupValueMovies,
+      open: open,
+      bars: bars,
+      openLabel: strings.statsOpenMoviesIn,
       countHeading: files ? strings.statsColFiles : strings.statsColMovies,
     );
 
@@ -90,75 +79,99 @@ class MovieCompositionBlock extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         partsCard(context, strings.statsChartMovieStates, [
-          part(
+          state(
             strings.statsMovieOnDisk,
             stats.onDisk,
-            ItemState.downloaded.stateIcon,
+            ItemState.downloaded,
             colors.downloaded,
-            total,
+            among: {ItemState.downloaded, ItemState.partial},
           ),
-          part(
+          state(
             strings.statsMovieMissing,
             stats.missing,
-            ItemState.missing.stateIcon,
+            ItemState.missing,
             colors.missing,
-            total,
           ),
-          part(
+          state(
             strings.statsMovieDownloading,
             stats.downloading,
-            ItemState.downloading.stateIcon,
+            ItemState.downloading,
             colors.downloading,
-            total,
           ),
-          part(
+          state(
             strings.statsMovieNeedsAttention,
             stats.needsAttention,
-            ItemState.needsAttention.stateIcon,
+            ItemState.needsAttention,
             colors.needsAttention,
-            total,
           ),
-          part(
+          state(
             strings.statsMovieNotReleased,
             stats.notReleased,
-            ItemState.unreleased.stateIcon,
+            ItemState.unreleased,
             colors.unreleased,
-            total,
           ),
-          part(
+          state(
             strings.statsMovieUnmonitored,
             stats.unmonitored,
-            ItemState.unmonitored.stateIcon,
+            ItemState.unmonitored,
             colors.unmonitored,
-            total,
           ),
         ]),
-        partsCard(context, strings.statsChartMovieStatus, [
-          for (final (key, label, icon, tone) in statuses)
-            part(label, stats.byStatus[key] ?? 0, icon, tone, total),
-        ]),
+        linesCard(
+          context,
+          title: strings.statsChartMovieStatus,
+          countHeading: strings.statsColMovies,
+          lines: [
+            for (final (key, label) in statuses)
+              StatLine(
+                label: label,
+                count: stats.byStatus[key] ?? 0,
+                open: key == MovieStatus.unknown
+                    ? null
+                    : links?.facet(facetMovieStatus, key.name),
+                openLabel: strings.statsOpenMoviesIn(
+                  stats.byStatus[key] ?? 0,
+                  label,
+                ),
+              ),
+          ],
+        ),
         ranked(
           strings.statsChartProfiles,
           stats.byProfile,
           (key) => profiles[key] ?? strings.statsUnnamedProfile(key as int),
+          open: (key) => links?.profile(key as int),
         ),
         ranked(
           strings.statsChartQualities,
           stats.byQuality,
           (key) => '$key',
           files: true,
+          bars: true,
         ),
         ranked(
           strings.statsChartDecades,
           stats.byDecade,
           (key) => strings.statsDecade(key as int),
+          bars: true,
         ),
-        ranked(strings.statsChartGenres, stats.byGenre, (key) => '$key'),
-        ranked(strings.statsChartStudios, stats.byStudio, (key) => '$key'),
+        ranked(
+          strings.statsChartGenres,
+          stats.byGenre,
+          (key) => '$key',
+          open: (key) => links?.facet(facetGenre, key as String),
+        ),
+        ranked(
+          strings.statsChartStudios,
+          stats.byStudio,
+          (key) => '$key',
+          open: (key) => links?.facet(facetStudio, key as String),
+        ),
         ranked(
           strings.statsChartTags,
           stats.byTag,
           (key) => tags[key] ?? strings.statsUnnamedTag(key as int),
+          open: (key) => links?.tag(key as int),
         ),
       ],
     );

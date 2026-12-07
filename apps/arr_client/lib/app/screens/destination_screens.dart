@@ -17,6 +17,7 @@ import '../../features/home/profile_switcher.dart';
 import '../../features/home/refresh_home.dart';
 import '../../features/home/unreachable_offer.dart';
 import '../../features/library/library_controller.dart';
+import '../../features/library/library_request.dart';
 import '../../features/library/library_view_body.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/wanted/wanted_screen.dart';
@@ -74,11 +75,43 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class LibraryScreen extends ConsumerWidget {
+class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LibraryScreen> createState() => _LibraryScreenState();
+}
+
+class _LibraryScreenState extends ConsumerState<LibraryScreen> {
+  MediaKind? _requested;
+  String? _visit;
+  var _seen = 0;
+  var _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual(libraryRequestProvider, (_, request) {
+      if (request == null || request.consumed || request.serial <= _seen) {
+        return;
+      }
+      _seen = request.serial;
+      void take() {
+        _requested = request.kind;
+        _visit = '${request.serial}';
+      }
+
+      if (_ready) {
+        setState(take);
+      } else {
+        take();
+      }
+    }, fireImmediately: true);
+    _ready = true;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final tabs = Navigation.of(ref.watch(scopeProvider)).libraryTabs;
     final kinds = [
@@ -92,6 +125,10 @@ class LibraryScreen extends ConsumerWidget {
     ];
     final list = _Tabbed(
       title: strings.navLibrary,
+      initialIndex: _requested == null
+          ? 0
+          : kinds.indexOf(_requested!).clamp(0, kinds.length),
+      visit: _visit,
       actions: [
         if (kinds.isNotEmpty)
           Builder(
