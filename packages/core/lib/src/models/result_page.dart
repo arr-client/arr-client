@@ -3,6 +3,7 @@ final class ResultPage<T> {
     required this.items,
     required this.page,
     required this.hasMore,
+    this.total,
   });
 
   final List<T> items;
@@ -10,4 +11,6 @@ final class ResultPage<T> {
   final int page;
 
   final bool hasMore;
+
+  final int? total;
 }

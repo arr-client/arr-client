@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import 'queue_controller.dart';
+import 'seen_alerts_controller.dart';
 
 final queueViewProvider = NotifierProvider<QueueViewController, QueueView>(
   QueueViewController.new,
@@ -15,10 +16,11 @@ final queueViewProvider = NotifierProvider<QueueViewController, QueueView>(
 
 final queueAlertsProvider = Provider<QueueAlerts>((ref) {
   final queues = ref.watch(queueProvider).queues;
-  return QueueAlerts.of([
+  final seen = ref.watch(seenAlertsProvider);
+  return QueueAlerts.ofQueues({
     for (final queue in queues)
-      if (!queue.isStale) ...?queue.items,
-  ]);
+      if (!queue.isStale) queue.instance.instance.id: queue.items ?? const [],
+  }, seen: seen);
 });
 
 QueueControls? queueControls(ActiveInstance instance) =>

@@ -193,39 +193,32 @@ void main() {
     await app.stop(tester);
   });
 
-  testWidgets('reads again every few seconds, only while visible', (
+  testWidgets('reads again every few seconds, on every screen, for the badge', (
     tester,
   ) async {
     await start(tester);
     films.items = [entry(1, 'A film')];
     await app.pump(tester);
     await go(tester, 'More');
-    final before = films.reads;
-    await tester.pump(interval * 3);
-    expect(films.reads, before, reason: 'neither Home nor Activity is shown');
+    var before = films.reads;
+    await tester.pump(interval);
+    expect(films.reads, before + 1, reason: 'the badge needs it on More');
+    await tester.pump(interval);
+    expect(films.reads, before + 2);
 
     await go(tester, 'Activity');
+    before = films.reads;
+    await tester.pump(interval);
     expect(films.reads, before + 1);
-    await tester.pump(interval);
-    await tester.pump(interval);
-    expect(films.reads, before + 3);
-
-    await go(tester, 'More');
-    await tester.pump(interval * 3);
-    expect(films.reads, before + 3, reason: 'another destination');
-
-    await go(tester, 'Activity');
-    expect(films.reads, before + 4, reason: 'read at once on return');
 
     await tester.tap(find.text('History'));
     await step(tester);
-    final onHistory = films.reads;
-    await tester.pump(interval * 3);
-    expect(films.reads, onHistory, reason: 'another tab');
+    before = films.reads;
+    await tester.pump(interval);
+    expect(films.reads, before + 1, reason: 'the badge needs it on History');
 
     await tester.tap(find.text('Queue'));
     await step(tester);
-    expect(films.reads, onHistory + 1);
     await app.stop(tester);
     final stopped = films.reads;
     await tester.pump(interval * 3);
@@ -409,6 +402,16 @@ void main() {
     expect(find.text('Warning · Downloading'), findsOneWidget);
     expect(find.text('Error · Failed'), findsOneWidget);
     expect(find.text('Warning · Download client unavailable'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Waiting as a fallback'),
+      100,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     expect(find.text('Waiting as a fallback'), findsOneWidget);
     await app.stop(tester);
   });
@@ -432,6 +435,16 @@ void main() {
     await open(tester);
 
     expect(tester.takeException(), isNull);
+    await tester.scrollUntilVisible(
+      find.text('Stalled'),
+      100,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     expect(find.text('Warning · Download client warning'), findsOneWidget);
     await expectAccessibleThroughout(tester);
 

@@ -12,6 +12,7 @@ void main() {
     const certificate = CertificateInfo(sha256: '00');
     const failures = <ServiceFailure>[
       Unreachable(),
+      Unreachable(networkNotCovered: true),
       DnsFailure(),
       CertificateUntrusted(certificate),
       CertificateChanged(certificate),
@@ -53,6 +54,13 @@ void main() {
       contains('login.example.test'),
     );
     expect(message(const UnsupportedVersion(version: '3.2')), contains('3.2'));
+    expect(
+      message(const Unreachable(networkNotCovered: true)),
+      allOf(
+        startsWith(message(const Unreachable())),
+        contains('hotspot or USB tether'),
+      ),
+    );
     expect(
       message(const Conflict(['Series is being moved'])),
       endsWith(':\nSeries is being moved'),

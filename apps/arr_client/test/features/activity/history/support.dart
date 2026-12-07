@@ -16,6 +16,10 @@ class FakeActivity implements HistoryProvider {
 
   ServiceFailure? failure;
 
+  var reportTotal = false;
+
+  int? totalOverride;
+
   Completer<void>? readGate;
 
   Completer<void>? writeGate;
@@ -66,6 +70,10 @@ class FakeActivity implements HistoryProvider {
         items: pages[page - 1],
         page: page,
         hasMore: page < pages.length,
+        total: reportTotal
+            ? totalOverride ??
+                  pages.fold<int>(0, (sum, one) => sum + one.length)
+            : null,
       ),
     );
   }

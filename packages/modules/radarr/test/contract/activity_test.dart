@@ -338,6 +338,50 @@ void main() {
       });
     });
 
+    test(
+      'removes a long list in requests of 200, one after the other',
+      () async {
+        final activity = Activity();
+        final ids = [for (var id = 1; id <= 450; id++) id];
+
+        await succeed(activity.history.unblock(ids));
+
+        final writes = activity.server.writes;
+        expect(writes.map((request) => request.path).toSet(), {
+          'api/v3/blocklist/bulk',
+        });
+        expect(
+          [
+            for (final request in writes)
+              ((sent(request)! as Map)['ids']! as List).length,
+          ],
+          [200, 200, 50],
+        );
+      },
+    );
+
+    test('a failure stops the rest and is not retried', () async {
+      final activity = Activity()
+        ..server.writesFail = failedAnswer(const OutcomeUnknown());
+
+      expect(
+        await failureOf(
+          activity.history.unblock([for (var id = 1; id <= 450; id++) id]),
+        ),
+        isA<OutcomeUnknown>(),
+      );
+
+      expect(activity.server.writes, hasLength(1));
+    });
+
+    test('says how many the server has', () async {
+      final activity = Activity();
+
+      final page = await succeed(activity.history.blocklist());
+
+      expect(page.total, isNotNull);
+    });
+
     test('removes nothing for no entries', () async {
       final activity = Activity();
 

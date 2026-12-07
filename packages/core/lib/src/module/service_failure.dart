@@ -7,9 +7,14 @@ sealed class ServiceFailure {
 }
 
 final class Unreachable extends ServiceFailure {
-  const Unreachable({this.connectionFailed = false});
+  const Unreachable({
+    this.connectionFailed = false,
+    this.networkNotCovered = false,
+  });
 
   final bool connectionFailed;
+
+  final bool networkNotCovered;
 }
 
 final class DnsFailure extends ServiceFailure {

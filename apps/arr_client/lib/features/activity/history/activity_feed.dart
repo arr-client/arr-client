@@ -27,6 +27,7 @@ final class FeedSource<T> {
     this.failure,
     this.refreshing = true,
     this.hasMore = false,
+    this.total,
     this.loadingMore = false,
     this.moreFailure,
   });
@@ -42,6 +43,8 @@ final class FeedSource<T> {
   final bool refreshing;
 
   final bool hasMore;
+
+  final int? total;
 
   final bool loadingMore;
 
@@ -127,6 +130,7 @@ abstract class ActivityFeed<T> extends Notifier<FeedState<T>> {
         ..failure = null
         ..moreFailure = null
         ..page = 0
+        ..total = null
         ..hasMore = false;
       unawaited(_read(feed));
     }
@@ -206,6 +210,7 @@ abstract class ActivityFeed<T> extends Notifier<FeedState<T>> {
           ..fetchedAt = DateTime.now()
           ..failure = null
           ..page = 1
+          ..total = value.total
           ..hasMore = value.hasMore;
       case Err(:final error):
         feed.failure = error;
@@ -236,6 +241,7 @@ abstract class ActivityFeed<T> extends Notifier<FeedState<T>> {
         feed
           ..items = _newestFirst([...items, ...value.items])
           ..page = page
+          ..total = value.total ?? feed.total
           ..hasMore = value.hasMore;
       case Err(:final error):
         feed.moreFailure = error;
@@ -378,6 +384,7 @@ final class _Feed<T> {
   var refreshing = true;
   var page = 0;
   var hasMore = false;
+  int? total;
   var loadingMore = false;
   ServiceFailure? moreFailure;
 
@@ -392,6 +399,7 @@ final class _Feed<T> {
     failure: failure,
     refreshing: refreshing,
     hasMore: hasMore,
+    total: total,
     loadingMore: loadingMore,
     moreFailure: moreFailure,
   );

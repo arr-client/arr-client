@@ -200,6 +200,7 @@ void main() {
   InstanceSession session({
     ProfileRepository? through,
     ApiKeyHeader header = apiKeyHeader,
+    SharedSignIns? signIns,
   }) {
     final session = InstanceSession(
       profiles: through ?? profiles,
@@ -210,6 +211,7 @@ void main() {
       localNetwork: FakePermission(),
       timeout: const Duration(seconds: 10),
       now: () => now,
+      signIns: signIns,
     );
     addTearDown(session.close);
     return session;
@@ -1016,6 +1018,70 @@ void main() {
       handler.answered = () => edit(credential: _entered);
 
       expectOk(await session().send(_read()));
+    });
+  });
+
+  group('sign-ins to an old and a new address at once', () {
+    test('the old ending later leaves the failed new one recorded', () async {
+      final other = await _Service.start()
+        ..fixed['auth/login'] = 502;
+      final shared = SharedSignIns();
+      final reached = Completer<void>();
+      final release = Completer<void>();
+      handler.answered = () async {
+        handler.answered = null;
+        reached.complete();
+        await release.future;
+      };
+      final oldOne = session(signIns: shared).send(_read());
+      await reached.future;
+      await edit(url: other.server.url());
+
+      final newOne = session(signIns: shared);
+      expectFailure<Unreachable>(await newOne.send(_read()));
+      expect(other.logins, hasLength(1));
+
+      release.complete();
+      await oldOne;
+      expectFailure<Unreachable>(await newOne.send(_read()));
+
+      expect(other.logins, hasLength(1));
+    });
+  });
+
+  group('a write queued behind a sign-in', () {
+    test('is refused as unreachable once the edit drops the account', () async {
+      final shared = SharedSignIns();
+      final reached = Completer<void>();
+      final release = Completer<void>();
+      handler.answered = () async {
+        handler.answered = null;
+        reached.complete();
+        await release.future;
+      };
+      final first = session(signIns: shared).send(_read());
+      await reached.future;
+      final queued = session(signIns: shared).send(_write());
+      await pumpEventQueue();
+      await edit(
+        authKind: AuthKind.apiKey,
+        credential: const Credential(apiKey: apiKey),
+      );
+      service.fixed['torrents'] = 200;
+
+      release.complete();
+      await first;
+
+      expectFailure<Unreachable>(await queued);
+    });
+
+    test('a direct login without a sign-in still throws', () async {
+      await edit(
+        authKind: AuthKind.apiKey,
+        credential: const Credential(apiKey: apiKey),
+      );
+
+      expect(session().login(), throwsStateError);
     });
   });
 
