@@ -14,15 +14,15 @@ Status: read of `main` at 29c5768f (2026-12-06), after the merged pull requests 
 
 | Status | Rows |
 |---|---|
-| Done | 47 |
+| Done | 50 |
 | Partial | 4 |
-| Missing | 6 |
+| Missing | 3 |
 | Out of scope | 4 |
 | Total | 61 |
 
 Left, in one place:
 
-- Missing (6): Discover movies (#374), movie rename (#375), import lists (read only, #376), `LibraryBulk` for movies (Monitoring, Rename, Delete as one selection action), collections and extras (read only), richer lookup tile facts.
+- Missing (3): `LibraryBulk` for movies (Monitoring, Rename, Delete as one selection action), collections and extras (read only), richer lookup tile facts.
 - Partial (4): the library state of a movie is read at fetch (#366), the library search is the title filter only, a library read is one unpaged `GET movie` (#229), and the movie file card (custom formats, release group, scene name and `PUT moviefile/bulk` are not built). Real-server verification is partial too (section 5).
 - Open follow-ups of merged work: #361 (header test gaps), #366 (library tiles), #369 (Wanted notes), #295 (mixed selections).
 
@@ -69,7 +69,7 @@ Left, in one place:
 | Delete movie | Dialog names folder, file count, size; files and import exclusion off by default. | Done | `radarr_api.dart` `deleteMovie`; `delete_dialog.dart`; `test/contract/delete_test.dart`; `apps/arr_client/test/features/library/manage_movie_test.dart`; #357 | #351 (closed) | |
 | Delete the movie file | Confirmation, `DELETE moviefile/{id}`. | Done | `radarr_api.dart` `deleteMovieFile`; `movie_actions.dart`; `delete_test.dart`; `movie_actions_test.dart` | none | |
 | Movie file card: media info, languages, custom formats, release group, scene name, `PUT moviefile/bulk` | The file section shows quality, size, languages and codecs. | Partial | `packages/modules/radarr/lib/src/models/media_file_record.dart` reads path, size, quality, languages, video and audio only | #354 item 11 | Not built: custom formats, release group, scene name and `PUT moviefile/bulk`. No path edit (out of scope). |
-| Rename preview and run | No rename screen for movies on `main`. | Missing | none; another builder has it | #354 item 10 | Check bodies on 5.6 and 7.0.3 first. |
+| Rename preview and run | Preview of what Radarr would rename (`GET rename?movieId=`), then `RenameFiles` for the chosen files. | Done | `packages/modules/radarr/lib/src/adapters/files.dart`, `models/rename_preview.dart`, `screens/rename_page.dart`; `packages/modules/radarr/test/contract/rename_test.dart`, `rename_diff_test.dart`, `test/widget/rename_test.dart`; #375 | #354 item 10 | Renames files only; nothing is moved or edited by path. |
 | Interactive search | Title, indexer, size, age, quality, languages, seeders, score, rejections; sort and filter; grab of a rejected release confirms. | Done | `RadarrReleaseAdapter` (`GET release?movieId=`); `test/contract/release_test.dart`; `apps/arr_client/test/features/library/releases` | none | |
 | Saved data while the server is down, item deleted elsewhere, same title in two instances | Age shown, actions off; item gone leaves the list. | Done | `adapters/library.dart`; `movie_detail_test.dart`; `movie_actions_test.dart`; `library_test.dart` group cache | none | |
 | Collections and extras | Only the collection name in the header and the add choice "Movie and collection". | Missing | `movie_detail_header.dart`, `lookup.dart` | #354 item 18 | No collection screen, no extra files list. |
@@ -85,8 +85,8 @@ Left, in one place:
 | Added elsewhere meanwhile | Says so and offers to open. | Done | `lookup.dart`; `add_test.dart` | none | |
 | Richer lookup tile facts | The result tile shows the title and year. | Missing | `packages/modules/radarr/lib/src/adapters/lookup.dart` `readCandidate` | #354 item 19 | Runtime, studio, ratings, genres and status are in the lookup answer and are not shown. |
 | Import existing movies | Unmapped folders of a root folder, each looked up by name, matched and added where it is. | Done | `packages/modules/radarr/lib/src/adapters/lookup.dart` (`RadarrLookupAdapter implements ExistingImport`); `packages/modules/radarr/test/contract/import_existing_test.dart`; `apps/arr_client/lib/features/import_existing/`; `apps/arr_client/test/features/import_existing/import_movies_test.dart`; #371 | #354 item 9 | Never types or edits the path and moves nothing. |
-| Import lists (read only) | The Sonarr screen reads `GET importlist`; Radarr does not offer it. | Missing | `apps/arr_client/lib/features/import_lists/` is wired for Sonarr only | #354 item 16 | |
-| Discover movies (Seerr shelves) | Discover is for shows. | Missing | `apps/arr_client/lib/features/discover/`; in progress with another builder | #354 item 14 | |
+| Import lists (read only) | The import lists the server holds, read from `GET importlist` with the quality profile named; no write. | Done | `packages/modules/radarr/lib/src/adapters/lookup.dart` (`ImportLists`); `apps/arr_client/lib/features/import_lists/import_lists_screen.dart`; `packages/modules/radarr/test/contract/import_lists_test.dart`; `apps/arr_client/test/features/import_lists/movie_import_lists_test.dart`; #376 | #354 item 16 | |
+| Discover movies (Seerr shelves) | Seerr shelves for movies (trending, upcoming, recommendations), with Request and Add; offered when the profile has a Seerr. | Done | `apps/arr_client/lib/features/discover/discover_page.dart`, `discover_data.dart`; `packages/core/lib/src/discovery/provider_discovery_source.dart`; `apps/arr_client/test/features/discover/discover_movies_test.dart`; `packages/core/test/discovery/discovery_test.dart`; #374 | #354 item 14 | |
 | Add import lists, exclusions, root folders | Server configuration. | Out of scope | FR-019 | none | |
 
 ### Activity
@@ -131,7 +131,7 @@ Left, in one place:
 
 ## 4. Open issues
 
-- #354 the backlog: items 8, 12, 13, 15 are done (#372, #368, #367); item 9 is done (#371); items 10, 14 and 16 are with other builders (#375, #374, #376); items 11 (partly), 17, 18, 19 are not started.
+- #354 the backlog: items 8 to 16 are done (#372, #371, #375, #368, #367, #374, #376); items 11 (partly), 17, 18, 19 are not started. #262 (server commands from the library toolbar and the calendar, for Radarr too) is open as #386 and is not counted here.
 - #361, #366, #369: leftover gaps of #360, #365 and #368.
 - #295: Wanted Monitor selected on a mixed Sonarr and Radarr profile.
 - #229: response bodies have no size limit (core).

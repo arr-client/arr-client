@@ -38,6 +38,9 @@ final class RadarrApi {
   ServiceResult<List<JsonObject>> movieFiles(int movieId) =>
       _get('moviefile', _objects, query: _ofMovie(movieId));
 
+  ServiceResult<List<JsonObject>> renamePreview(int movieId) =>
+      _get('rename', _objects, query: _ofMovie(movieId));
+
   ServiceResult<List<JsonObject>> credits(int movieId) =>
       _get('credit', _objects, query: _ofMovie(movieId));
 
@@ -71,6 +74,11 @@ final class RadarrApi {
   );
 
   ServiceResult<List<JsonObject>> updates() => _get('update', _objects);
+
+  ServiceResult<List<JsonObject>> importLists() => _get('importlist', _objects);
+
+  ServiceResult<List<JsonObject>> qualityProfiles() =>
+      _get('qualityprofile', _objects);
 
   ServiceResult<JsonObject> log({
     required String? level,

@@ -9,7 +9,7 @@ Open a Radarr service from its tile on Home. Its page shows, from the top:
   here; they are in the Health list below.
 - **Upcoming releases**: a row of cards for the next releases in the coming 30 days, soonest first,
   starting today. A movie with three dates (in cinemas, digital, physical) has a card for each. Each
-  card has the poster, the kind and day of the release, the title and a state. A release that has not
+  card has the poster with a round state icon on it, the kind and a short day of the release ("In cinemas, Tomorrow", "Digital release, Mon 30"), and the title; the state word is written only for Unreleased, Unmonitored and Needs attention, as the colour and icon of the others say it. A release that has not
   come out yet is Unreleased even when Radarr already wants the movie; once its day has come a movie
   without a file is Missing. Tap a card for the movie. **Open calendar** leads to the calendar.
 - **Downloading now**: what is in the queue of this Radarr and is under way, with a bar and the
@@ -24,6 +24,8 @@ Open a Radarr service from its tile on Home. Its page shows, from the top:
 - **Your movies**: how many movies are in the library, how many are monitored, how many are on disk
   (with their size), missing and downloading.
 - **Missing movies** opens the list of what Radarr wants. **Downloading** opens the queue.
+
+When the profile has a Seerr, a **Discover movies** shortcut opens popular, trending and upcoming movies you do not have, with a Request button (see [Discover shows](Discover-shows)); without a Seerr it is not shown.
 
 The shortcuts below the page (Library, Calendar, History, Search and add, Status and the others) are the
 same as before. Nothing on this page changes the server and no path is editable.
@@ -40,15 +42,22 @@ quality profile and tag names, and nothing else; pull down or use the refresh bu
   (monitored movies that are out and have no file, and how complete the wanted ones are), downloading
   and needs attention (the same states the library shows), not out yet
   (monitored, no file, not available yet), unmonitored (no file, not watched for) and the size on disk
-  with the average size of a file.
+  with the average size of a file. Each total is a button: Movies and Size on disk open the library of
+  this Radarr, On disk, Downloading, Needs attention, Not out yet and Unmonitored open it with that
+  state chosen, and Missing opens the Wanted list.
 - **Movies by state** (On disk, Missing, Downloading, Needs attention, Not out yet, Unmonitored) and **by release status**
   (Announced, To be announced, In cinemas, Released, Deleted).
-- The number of movies and the space they take by **quality profile**, by **decade** (oldest first),
-  by **genre** and by **studio** (the eight biggest, the rest as Other), and by **tag**. **File
-  quality** counts the movie files and their size by the quality Radarr reports for each file.
+- The number of movies by **release status**, **quality profile**, **genre**, **studio** and **tag**,
+  each as a ring chart of the eight biggest and the rest as Other, with a legend that gives each slice
+  a word, a count and a percent. **Decade** (oldest first) and **file quality** (movie files by the
+  quality Radarr reports for each file) are bar charts, because there are many values or the order
+  matters. Movies by state keep their state colours.
 
-Every chart has a sentence that says what it shows and a **Show as table** button that swaps it for a
-table of the same numbers. State is always a word and an icon as well as a colour. Size by root
+Tap a slice, a bar or a legend row to open the library of this Radarr with that value chosen (for
+example **Open 12 movies in Drama**). It shows as a chip you can clear and it is not saved over your
+own filters. Decade, file quality, Other and an Unknown status have no library filter, so they are not
+buttons. **Show as table** swaps a chart for a table of the same numbers. State is always a word and
+an icon as well as a colour. Size by root
 folder is not drawn: the movie list gives each movie its folder, but the app does not read it.
 
 ## Server commands
@@ -95,6 +104,12 @@ time, up to 500).
 
 These pages are reached from the **Status** row among the shortcuts below the dashboard.
 
+## Rename files
+
+**More**, then **Rename files** (in the menu of a movie) asks the server which of the movie's files it would rename to match its naming settings, and lists them: the current name and the name the server would give it, with the part that changes marked (struck through in the old name, bold and underlined in the new one, each with a colour). Every file is ticked; untick the ones to leave alone, or use **Select all** and **Clear selection**. When nothing differs the screen says "Nothing to rename". If Radarr's setting to rename movies is off, the server lists nothing.
+
+**Rename N files** asks you to confirm: the server renames the files on its own disk to match its naming settings, and the app cannot undo it. Before anything is sent the app reads the preview again; if the server now lists other names, nothing is renamed and the screen says the preview is out of date, with **Check again**. Then one request renames the ticked files and the screen follows it (waiting, renaming, done or failed, each with an icon and words) and reads the list again. If the answer to the request is lost, the app does not send it again: it reads the list again so that you can see what is left. The app never changes a movie's path and never moves files to another movie or root folder; that stays on the server.
+
 ## Import existing movies
 
 **Import existing movies** among the shortcuts of a Radarr lists the folders of a root folder that
@@ -119,3 +134,14 @@ result that the server never confirmed is read again from its list of unmapped f
 that has left it is shown as **Not listed any more** (it may have been added, check the library),
 counted apart from the added ones and never sent again. **Retry** adds again only those that were not added, and
 nothing is ever sent again by itself.
+
+## Import lists
+
+**Import lists** among the shortcuts shows the lists you set up in Radarr (TMDb, Trakt, Plex, Simkl,
+StevenLu, custom and the others), read only, one row each. A row says in words, with an icon and a
+colour, whether the list **Adds automatically**, **Does not add automatically** or is **Disabled**, and
+gives its name, what kind of list it is, what Radarr monitors for the movies it adds (Movie only, Movie
+and collection or None), whether it searches when a movie is added, its quality profile and the root
+folder it adds to. The app reads nothing else of a list: no address, token or other setting, and no
+exclusions. Radarr does not report when a list last synced, so the page shows no sync time. Lists are
+changed in Radarr; there is no way here to add, edit, delete or sync one.

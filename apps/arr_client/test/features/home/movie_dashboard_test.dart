@@ -115,18 +115,9 @@ void main() {
     expect(find.text('Heat'), findsOneWidget);
     expect(find.text('Alien'), findsOneWidget);
     expect(find.text('Old One'), findsNothing);
-    expect(
-      find.textContaining('In cinemas, Friday, November 27'),
-      findsWidgets,
-    );
-    expect(
-      find.textContaining('Digital release, Monday, November 30'),
-      findsWidgets,
-    );
-    expect(
-      find.textContaining('Physical release, Saturday, December 5'),
-      findsWidgets,
-    );
+    expect(find.textContaining('In cinemas, Tomorrow'), findsWidgets);
+    expect(find.textContaining('Digital release, Mon 30'), findsWidgets);
+    expect(find.textContaining('Physical release, Sat 5 Dec'), findsWidgets);
     expect(
       tester.getTopLeft(find.text('Dune')).dx,
       lessThan(tester.getTopLeft(find.text('Heat')).dx),
@@ -255,6 +246,49 @@ void main() {
     ]) {
       _expectCount('This week', word, count);
     }
+    await home.stop(tester);
+  });
+
+  testWidgets('counts the unmonitored releases of the week too', (
+    tester,
+  ) async {
+    final home = await _open(
+      tester,
+      seed: (home) => home
+        ..premiere(
+          'Films',
+          'A',
+          DateTime(2026, 11, 23),
+          state: ItemState.downloaded,
+        )
+        ..premiere('Films', 'B', DateTime(2026, 11, 24), id: 2)
+        ..premiere(
+          'Films',
+          'C',
+          DateTime(2026, 11, 24),
+          id: 3,
+          state: ItemState.unmonitored,
+        )
+        ..premiere(
+          'Films',
+          'D',
+          DateTime(2026, 11, 25),
+          id: 4,
+          state: ItemState.unmonitored,
+        )
+        ..premiere(
+          'Films',
+          'E',
+          DateTime(2026, 11, 27),
+          id: 5,
+          state: ItemState.unreleased,
+        ),
+    );
+
+    expect(
+      find.text('Downloaded 1 of 4 released this week, 25%.'),
+      findsOneWidget,
+    );
     await home.stop(tester);
   });
 
@@ -491,7 +525,7 @@ void main() {
     expect(find.text('Recently added'), findsOneWidget);
     expect(find.text('Dune'), findsOneWidget);
     expect(find.text('Long Ago'), findsNothing);
-    expect(find.textContaining('Arrived Thursday, November 26'), findsWidgets);
+    expect(find.text('Today 8:00 AM'), findsWidgets);
     await home.stop(tester);
   });
 

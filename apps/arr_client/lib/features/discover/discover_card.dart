@@ -67,7 +67,9 @@ class DiscoverCard extends StatelessWidget {
                         children: [
                           PosterThumbnail(
                             instanceId: artworkInstanceId,
-                            kind: MediaKind.series,
+                            kind: entry.mediaType == DiscoveryMediaType.movie
+                                ? MediaKind.movie
+                                : MediaKind.series,
                             images: [?entry.poster],
                             title: entry.title,
                             width: discoverCardWidth,
@@ -132,7 +134,9 @@ class DiscoverCard extends StatelessWidget {
                   button: true,
                   enabled: !adding,
                   label: adding
-                      ? strings.discoverLookingUpLabel(entry.title)
+                      ? (entry.mediaType == DiscoveryMediaType.movie
+                            ? strings.discoverLookingUpLabelRadarr(entry.title)
+                            : strings.discoverLookingUpLabel(entry.title))
                       : strings.discoverAddLabel(entry.title),
                   excludeSemantics: true,
                   onTap: adding ? null : onAdd,

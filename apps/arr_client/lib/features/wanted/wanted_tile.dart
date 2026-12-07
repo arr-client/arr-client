@@ -97,11 +97,6 @@ class WantedTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final title = Text(_title(strings, item));
-    final subtitle = _Details(
-      item: item,
-      kind: kind,
-      tracksLastSearch: tracksLastSearch,
-    );
     final subject = item;
     final thumbnail = switch (subject) {
       Episode() => EpisodeThumbnail(
@@ -116,6 +111,23 @@ class WantedTile extends StatelessWidget {
       ),
       _ => null,
     };
+    final subtitle = _Details(
+      item: item,
+      kind: kind,
+      tracksLastSearch: tracksLastSearch,
+      badged: thumbnail != null,
+    );
+    final leading = thumbnail == null
+        ? null
+        : StateLeading(
+            thumbnail: thumbnail,
+            width: subject is Episode ? 72 : 40,
+            badge: StateBadge.item(
+              context,
+              item.state,
+              announce: !item.state.needsWord,
+            ),
+          );
     if (selected case final selected?) {
       return StateAccent(
         state: item.state,
@@ -126,7 +138,7 @@ class WantedTile extends StatelessWidget {
           onChanged: canSearch ? (_) => onToggle() : null,
           title: title,
           subtitle: subtitle,
-          secondary: thumbnail,
+          secondary: leading,
         ),
       );
     }
@@ -153,7 +165,7 @@ class WantedTile extends StatelessWidget {
         state: item.state,
         child: ListTile(
           tileColor: StateAccent.tint(context, item.state),
-          leading: thumbnail,
+          leading: leading,
           title: title,
           subtitle: subtitle,
           onTap: onOpen,
@@ -171,16 +183,20 @@ class WantedTile extends StatelessWidget {
   }
 }
 
+(String, String) _same(String text) => (text, text);
+
 class _Details extends StatelessWidget {
   const _Details({
     required this.item,
     required this.kind,
     required this.tracksLastSearch,
+    required this.badged,
   });
 
   final LibraryItem item;
   final WantedKind kind;
   final bool tracksLastSearch;
+  final bool badged;
 
   @override
   Widget build(BuildContext context) {
@@ -190,48 +206,63 @@ class _Details extends StatelessWidget {
       Movie(:final file) || Episode(:final file) => file?.quality?.name,
       _ => null,
     };
-    final lines = [
+    final lines = <(String, String)>[
       if (item is Episode) ...[
-        [
-          _number(context, strings, item),
-          if (item.title.isNotEmpty) item.title,
-        ].join(' · '),
+        _same(
+          [
+            _number(context, strings, item),
+            if (item.title.isNotEmpty) item.title,
+          ].join(' · '),
+        ),
         if (item.airDateUtc case final aired?
             when item.seriesType != SeriesType.daily || item.airDay == null)
-          strings.wantedAired(formatDay(context, aired)),
+          (
+            formatCompactWhen(
+              context,
+              aired,
+              now: DateTime.now(),
+              withTime: false,
+            ),
+            strings.wantedAired(formatDay(context, aired)),
+          ),
       ] else ...[
-        ?item.parentTitle,
-        if (item.year case final year?) '$year',
+        if (item.parentTitle case final parent?) _same(parent),
+        if (item.year case final year?) _same('$year'),
       ],
       if (kind == WantedKind.cutoffUnmet)
-        ?switch ((quality, item)) {
-          (final quality?, Episode(:final qualityCutoff?)) =>
-            strings.wantedQualityCutoff(quality, qualityCutoff),
-          (null, Episode(:final qualityCutoff?)) => strings.wantedCutoffOnly(
-            qualityCutoff,
-          ),
-          (final quality, _) => quality,
-        },
+        if (switch ((quality, item)) {
+              (final quality?, Episode(:final qualityCutoff?)) =>
+                strings.wantedQualityCutoff(quality, qualityCutoff),
+              (null, Episode(:final qualityCutoff?)) =>
+                strings.wantedCutoffOnly(qualityCutoff),
+              (final quality, _) => quality,
+            }
+            case final cutoff?)
+          _same(cutoff),
       if (switch (item) {
         Episode() => true,
         Movie(:final lastSearchTime) =>
           lastSearchTime != null || tracksLastSearch,
         _ => false,
       })
-        lastSearchedLabel(context, strings, switch (item) {
-          Episode(:final lastSearchTime) ||
-          Movie(:final lastSearchTime) => lastSearchTime,
-          _ => null,
-        }, DateTime.now()),
+        _same(
+          lastSearchedLabel(context, strings, switch (item) {
+            Episode(:final lastSearchTime) ||
+            Movie(:final lastSearchTime) => lastSearchTime,
+            _ => null,
+          }, DateTime.now()),
+        ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final line in lines) Text(line),
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: ItemStateLine(item.state),
-        ),
+        for (final (shown, spoken) in lines)
+          Text(shown, semanticsLabel: spoken),
+        if (!badged || item.state.needsWord)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: ItemStateLine(item.state),
+          ),
       ],
     );
   }

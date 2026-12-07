@@ -1,5 +1,6 @@
 library;
 
+import 'package:arr_client/features/home/dashboard/dashboard_card.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,6 +41,9 @@ Future<HomeHarness> _open(
   return home;
 }
 
+Finder _badge(String word) =>
+    find.byWidgetPredicate((w) => w is Tooltip && w.message == word);
+
 void main() {
   testWidgets('shows what is on air now and what airs next', (tester) async {
     final home = await _open(
@@ -77,7 +81,8 @@ void main() {
     expect(find.text('On air now'), findsOneWidget);
     expect(find.textContaining('Since 11:45'), findsOneWidget);
     expect(find.text('Slow Horses - S06E02'), findsOneWidget);
-    expect(find.textContaining('Next '), findsNWidgets(2));
+    expect(find.text('Today 9:00 PM'), findsOneWidget);
+    expect(find.text('Tomorrow 8:00 PM'), findsOneWidget);
     expect(find.text('Andor - S02E03'), findsOneWidget);
     expect(find.text('Severance - S03E01'), findsOneWidget);
     expect(find.text('Already Over - S01E01'), findsNothing);
@@ -162,7 +167,84 @@ void main() {
     expect(find.text('New for you'), findsOneWidget);
     expect(find.text('Andor - S02E03'), findsOneWidget);
     expect(find.text('Long Ago - S01E01'), findsNothing);
-    expect(find.text('Downloaded'), findsWidgets);
+    expect(find.text('Today 8:00 AM'), findsOneWidget);
+    await home.stop(tester);
+  });
+
+  testWidgets('a downloaded card says it by colour and icon, not by a footer', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final home = await _open(
+      tester,
+      seed: (home) =>
+          home.imported('Shows', 'Andor - S02E03', DateTime(2026, 11, 26, 8)),
+    );
+
+    final card = find.ancestor(
+      of: find.text('Andor - S02E03'),
+      matching: find.byType(DashboardCard),
+    );
+    expect(
+      find.descendant(of: card, matching: find.text('Downloaded')),
+      findsNothing,
+    );
+    expect(
+      find.descendant(of: card, matching: _badge('Downloaded')),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.check_circle), findsWidgets);
+    expect(
+      find.bySemanticsLabel(
+        RegExp(
+          r'^Andor - S02E03, Arrived Thursday, November 26, 2026.*, Downloaded$',
+        ),
+      ),
+      findsOneWidget,
+    );
+    semantics.dispose();
+    await home.stop(tester);
+  });
+
+  testWidgets('a card of an ambiguous state keeps the word', (tester) async {
+    final home = await _open(
+      tester,
+      seed: (home) => home.airing(
+        'Shows',
+        'Andor - S02E03',
+        DateTime(2026, 11, 26, 21),
+        state: ItemState.unreleased,
+      ),
+    );
+
+    expect(find.text('Not yet aired'), findsOneWidget);
+    expect(find.text('Today 9:00 PM'), findsOneWidget);
+    await home.stop(tester);
+  });
+
+  testWidgets('the next air date reads short and speaks in full', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final home = await _open(
+      tester,
+      seed: (home) => home.airing(
+        'Shows',
+        'Severance - S03E01',
+        DateTime(2026, 12, 8, 12),
+        state: ItemState.unreleased,
+      ),
+    );
+
+    expect(find.text('Tue 8 Dec'), findsOneWidget);
+    expect(find.textContaining('Next'), findsNothing);
+    expect(
+      find.bySemanticsLabel(
+        RegExp(r'^Severance - S03E01, Tuesday, December 8, 2026, 12:00 PM, '),
+      ),
+      findsOneWidget,
+    );
+    semantics.dispose();
     await home.stop(tester);
   });
 
@@ -211,6 +293,81 @@ void main() {
       ('Aired', '3'),
       ('Downloaded', '2'),
       ('Missing', '1'),
+    ]) {
+      final stat = find.ancestor(
+        of: find.text(word),
+        matching: find.byType(MergeSemantics),
+      );
+      expect(
+        find.descendant(of: stat.first, matching: find.text(count)),
+        findsOneWidget,
+        reason: word,
+      );
+    }
+    await home.stop(tester);
+  });
+
+  testWidgets('counts every episode that aired, monitored or not', (
+    tester,
+  ) async {
+    final home = await _open(
+      tester,
+      names: const ['Shows', 'Anime'],
+      seed: (home) {
+        var id = 0;
+        void add(
+          String name,
+          DateTime at,
+          ItemState state, {
+          bool monitored = true,
+        }) {
+          id++;
+          home.airing(
+            name,
+            'Episode $id',
+            at,
+            id: id,
+            state: state,
+            monitored: monitored,
+          );
+        }
+
+        add('Shows', DateTime(2026, 11, 22, 20), ItemState.downloaded);
+        add('Shows', DateTime(2026, 11, 23, 20), ItemState.downloaded);
+        add('Shows', DateTime(2026, 11, 24, 23, 30), ItemState.downloaded);
+        add('Shows', DateTime(2026, 11, 25, 0, 30), ItemState.downloaded);
+        add('Shows', DateTime(2026, 11, 25, 20), ItemState.downloaded);
+        add('Shows', DateTime(2026, 11, 26, 8), ItemState.downloaded);
+        for (final day in [22, 23, 25]) {
+          add(
+            'Shows',
+            DateTime(2026, 11, day, 21),
+            ItemState.downloaded,
+            monitored: false,
+          );
+        }
+        add('Shows', DateTime(2026, 11, 24, 21), ItemState.missing);
+        add('Shows', DateTime(2026, 11, 26, 9), ItemState.missing);
+        add(
+          'Shows',
+          DateTime(2026, 11, 25, 22),
+          ItemState.unmonitored,
+          monitored: false,
+        );
+        add('Shows', DateTime(2026, 11, 26, 21), ItemState.unreleased);
+        add('Anime', DateTime(2026, 11, 24, 20), ItemState.downloaded);
+        add('Anime', DateTime(2026, 11, 24, 21), ItemState.missing);
+      },
+    );
+
+    expect(
+      find.text('Downloaded 9 of 12 aired this week, 75%.'),
+      findsOneWidget,
+    );
+    for (final (word, count) in [
+      ('Aired', '12'),
+      ('Downloaded', '9'),
+      ('Missing', '2'),
     ]) {
       final stat = find.ancestor(
         of: find.text(word),

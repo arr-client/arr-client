@@ -21,10 +21,10 @@ did not choose included, and may delete the download folder past the recycle bin
 - [Getting started](Getting-started): add a service, profiles, HTTP and HTTPS, certificates
 - [The Sonarr page](The-Sonarr-page): on air now and next, downloading, new, the week, a series,
   episode files, rename, server commands, import, statistics and status
-- [The Radarr page](The-Radarr-page): the dashboard, statistics, server commands, status, health, disks, tasks, updates and events
+- [The Radarr page](The-Radarr-page): the dashboard, statistics, server commands, status, import, import lists, rename, health, disks, tasks, updates and events
 - [Finding and adding titles](Finding-and-adding-titles)
 - [Wanted](Wanted)
-- [Discover shows](Discover-shows) (Sonarr, with Seerr)
+- [Discover shows and movies](Discover-shows) (Sonarr and Radarr, with Seerr)
 - [The calendar](Calendar)
 - [The queue and downloads](Queue-and-downloads), including manual import
 - [History and blocklist](History-and-blocklist)

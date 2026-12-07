@@ -728,6 +728,244 @@ void main() {
       );
     });
   });
+
+  group('the source over a provider for movies', () {
+    late _Provider provider;
+    late ProviderDiscoverySource source;
+
+    setUp(() {
+      provider = _Provider();
+      source = ProviderDiscoverySource(
+        provider,
+        requests: _Requests('seerr-1'),
+        mediaType: DiscoveryMediaType.movie,
+      );
+    });
+
+    const movie = DiscoveryMediaType.movie;
+
+    test('missed it merges trending and popular movies, no series', () async {
+      provider.pages[DiscoveryCategory.trending] = Ok(
+        _page([_title(1, type: movie), _title(2)]),
+      );
+      provider.pages[DiscoveryCategory.popularMovies] = Ok(
+        _page([_title(1, type: movie), _title(3, type: movie)]),
+      );
+
+      final answer = await source.load(
+        const DiscoveryShelfSpec(
+          id: 'missed',
+          kind: DiscoveryShelfKind.missedIt,
+        ),
+      );
+
+      final entries =
+          (answer as Ok<List<DiscoveryEntry>, ServiceFailure>).value;
+      expect([for (final entry in entries) entry.tmdbId], [1, 3]);
+      expect(entries.every((entry) => entry.mediaType == movie), isTrue);
+      expect(provider.asked, ['trending', 'popularMovies']);
+    });
+
+    test('upcoming reads upcoming movies only', () async {
+      provider.pages[DiscoveryCategory.upcomingMovies] = Ok(
+        _page([_title(5, type: movie), _title(6)]),
+      );
+
+      final answer = await source.load(
+        const DiscoveryShelfSpec(
+          id: 'upcoming',
+          kind: DiscoveryShelfKind.upcoming,
+        ),
+      );
+
+      expect(
+        [
+          for (final entry
+              in (answer as Ok<List<DiscoveryEntry>, ServiceFailure>).value)
+            entry.tmdbId,
+        ],
+        [5],
+      );
+      expect(provider.asked, ['upcomingMovies']);
+    });
+
+    test('hides available movies and marks requested ones', () async {
+      provider.pages[DiscoveryCategory.upcomingMovies] = Ok(
+        _page([
+          _title(1, type: movie, availability: Availability.available),
+          _title(2, type: movie, requestStatus: RequestStatus.pending),
+          _title(3, type: movie),
+        ]),
+      );
+
+      final answer = await source.load(
+        const DiscoveryShelfSpec(
+          id: 'upcoming',
+          kind: DiscoveryShelfKind.upcoming,
+        ),
+      );
+
+      final entries =
+          (answer as Ok<List<DiscoveryEntry>, ServiceFailure>).value;
+      expect([for (final entry in entries) entry.tmdbId], [2, 3]);
+      expect([for (final entry in entries) entry.requested], [true, false]);
+    });
+
+    test('because you have asks for movie recommendations', () async {
+      final asked = <DiscoveryRef>[];
+      final recording = _Recording(provider, asked);
+      final recommending = ProviderDiscoverySource(recording, mediaType: movie);
+      provider.recommendations[1] = Ok(
+        _page([_title(10, type: movie), _title(11)]),
+      );
+
+      final answer = await recommending.load(
+        const DiscoveryShelfSpec(
+          id: 'because-you-have',
+          kind: DiscoveryShelfKind.becauseYouHave,
+          seeds: [DiscoverySeed(title: 'A', tmdbId: 1)],
+        ),
+      );
+
+      expect(asked.single, const DiscoveryRef(mediaType: movie, tmdbId: 1));
+      expect(
+        [
+          for (final entry
+              in (answer as Ok<List<DiscoveryEntry>, ServiceFailure>).value)
+            entry.tmdbId,
+        ],
+        [10],
+      );
+    });
+
+    test('finds the TMDB id of a library movie by title and year', () async {
+      provider.searches['Heat'] = Ok(
+        _page([
+          _title(60, name: 'Heat', year: 1995),
+          _title(61, type: movie, name: 'Heat', year: 1995),
+        ]),
+      );
+      provider.recommendations[61] = Ok(_page([_title(62, type: movie)]));
+
+      final answer = await source.load(
+        const DiscoveryShelfSpec(
+          id: 'because-you-have',
+          kind: DiscoveryShelfKind.becauseYouHave,
+          seeds: [DiscoverySeed(title: 'Heat', year: 1995)],
+        ),
+      );
+
+      expect(provider.asked, ['search Heat', 'related 61']);
+      expect(
+        (answer as Ok<List<DiscoveryEntry>, ServiceFailure>).value,
+        hasLength(1),
+      );
+    });
+
+    test('opens the request screen of the same service for a movie', () {
+      final route = source.requestRoute(
+        const DiscoveryEntry(tmdbId: 7, mediaType: movie, title: 'Movie 7'),
+      );
+
+      expect(
+        route?.location,
+        '/instances/seerr-1/seerr/titles/movie/7/request?is4k=false',
+      );
+    });
+  });
+
+  group('the library of movies', () {
+    Movie held(
+      int id,
+      String name, {
+      int? tmdb,
+      int? year,
+      bool monitored = true,
+      DateTime? added,
+    }) => Movie(
+      ref: ItemRef(instanceId: 'radarr-1', kind: MediaKind.movie, remoteId: id),
+      title: name,
+      sortTitle: name.toLowerCase(),
+      monitored: monitored,
+      state: ItemState.downloaded,
+      year: year,
+      addedAt: added,
+      ids: MovieIds(tmdb: tmdb),
+    );
+
+    test('holds by TMDB id and by title and year', () {
+      final library = libraryOfMovies([
+        held(1, 'Heat', tmdb: 949, year: 1995),
+        held(2, 'No Ids', year: 2001),
+      ]);
+
+      DiscoveryEntry entry(int id, String name, int? year) => DiscoveryEntry(
+        tmdbId: id,
+        mediaType: DiscoveryMediaType.movie,
+        title: name,
+        year: year,
+      );
+
+      expect(library.holdings.holds(entry(949, 'Other', 2000)), isTrue);
+      expect(library.holdings.holds(entry(1, 'No Ids', 2001)), isTrue);
+      expect(library.holdings.holds(entry(1, 'No Ids', 1999)), isFalse);
+      expect(library.holdings.holds(entry(2, 'Fresh', 2020)), isFalse);
+    });
+
+    test('seeds start with monitored, newest first, and skip series', () {
+      final library = libraryOfMovies([
+        held(1, 'Old', tmdb: 1, added: DateTime(2020)),
+        held(
+          2,
+          'Unmonitored',
+          tmdb: 2,
+          monitored: false,
+          added: DateTime(2026),
+        ),
+        held(3, 'New', tmdb: 3, added: DateTime(2025)),
+        Series(
+          ref: const ItemRef(
+            instanceId: 's',
+            kind: MediaKind.series,
+            remoteId: 9,
+          ),
+          title: 'A Show',
+          sortTitle: 'a show',
+          monitored: true,
+          state: ItemState.downloaded,
+          ids: const SeriesIds(tmdb: 9),
+        ),
+      ]);
+
+      expect(
+        [for (final seed in library.seeds) seed.title],
+        ['New', 'Old', 'Unmonitored'],
+      );
+      expect(library.holdings.tmdbIds, {1, 2, 3});
+    });
+  });
+}
+
+class _Recording implements DiscoveryProvider {
+  _Recording(this._inner, this.refs);
+
+  final _Provider _inner;
+  final List<DiscoveryRef> refs;
+
+  @override
+  ServiceResult<ResultPage<DiscoveryTitle>> related(
+    DiscoveryRef ref, {
+    int page = 1,
+  }) {
+    refs.add(ref);
+    return _inner.related(ref, page: page);
+  }
+
+  @override
+  ModuleRoute entryRoute() => _inner.entryRoute();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _Requests implements RequestProvider {

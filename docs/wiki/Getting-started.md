@@ -44,6 +44,11 @@ lists them. After a rejected key or login the app stops trying that service unti
 press **Retry**. From Android 17 it also asks before connecting to local addresses; see
 [the permission](https://github.com/arr-client/arr-client/blob/main/docs/user/connections.md#local-network-permission).
 
+When a screen shows "The server did not answer" or a server error, it reads again by itself: when you come
+back to the app, when the phone's network changes or returns, and once a minute while the message is shown
+(never twice within 15 seconds). **Retry** still works at once. Only reading is repeated; nothing you
+asked the server to change is ever sent again by itself, and a rejected key or a missing item is not retried.
+
 ## Profiles
 
 A service has one address. To use another address when away from home, make a second profile and

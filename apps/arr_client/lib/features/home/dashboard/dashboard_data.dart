@@ -31,5 +31,5 @@ class _Week extends CalendarReadNotifier<CalendarEvent> {
 
   @override
   ServiceResult<List<CalendarEvent>> read(CalendarProvider provider) =>
-      provider.events(key.from, key.to);
+      provider.events(key.from, key.to, unmonitored: true);
 }

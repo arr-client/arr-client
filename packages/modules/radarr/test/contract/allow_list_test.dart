@@ -337,6 +337,179 @@ void main() {
     }
   });
 
+  test('permits the import lists read and nothing that changes a list', () {
+    expect(allowList.permits(_send(HttpMethod.get, 'importlist')), isTrue);
+    final refused = [
+      _send(
+        HttpMethod.get,
+        'importlist',
+        query: {
+          'x': ['1'],
+        },
+      ),
+      _send(HttpMethod.get, 'importlist/1'),
+      _send(HttpMethod.get, 'importlist/schema'),
+      _send(HttpMethod.get, 'importlist/movie'),
+      _send(HttpMethod.get, 'exclusions'),
+      _send(HttpMethod.get, 'importlistexclusion'),
+      _send(HttpMethod.post, 'importlist', body: {'name': 'x'}),
+      _send(HttpMethod.post, 'importlist/test', body: {'name': 'x'}),
+      _send(HttpMethod.post, 'importlist/testall'),
+      _send(HttpMethod.post, 'importlist/movie', body: {'tmdbId': 1}),
+      _send(HttpMethod.put, 'importlist/1', body: {'id': 1}),
+      _send(
+        HttpMethod.put,
+        'importlist/bulk',
+        body: {
+          'ids': [1],
+        },
+      ),
+      _send(HttpMethod.delete, 'importlist/1'),
+      _send(
+        HttpMethod.delete,
+        'importlist/bulk',
+        body: {
+          'ids': [1],
+        },
+      ),
+      _send(HttpMethod.post, 'exclusions', body: {'tmdbId': 1}),
+      _send(HttpMethod.delete, 'exclusions/1'),
+      _send(HttpMethod.post, 'command', body: {'name': 'ImportListSync'}),
+    ];
+    for (final request in refused) {
+      expect(
+        allowList.permits(request),
+        isFalse,
+        reason: '${request.method.name} ${request.path} ${request.query}',
+      );
+    }
+  });
+
+  test('permits the rename preview and RenameFiles with a movie and its '
+      'files only', () {
+    final listed = [
+      _send(
+        HttpMethod.get,
+        'rename',
+        query: {
+          'movieId': ['1'],
+        },
+      ),
+      _send(
+        HttpMethod.post,
+        'command',
+        body: {
+          'name': 'RenameFiles',
+          'movieId': 1,
+          'files': [1, 2],
+        },
+      ),
+    ];
+    for (final request in listed) {
+      expect(allowList.permits(request), isTrue, reason: '${request.body}');
+    }
+    final unlisted = [
+      _send(HttpMethod.get, 'rename'),
+      _send(
+        HttpMethod.get,
+        'rename',
+        query: {
+          'movieId': [''],
+        },
+      ),
+      _send(
+        HttpMethod.get,
+        'rename',
+        query: {
+          'movieId': ['1'],
+          'path': ['/elsewhere'],
+        },
+      ),
+      _send(HttpMethod.post, 'rename', body: {'movieId': 1}),
+      _send(HttpMethod.put, 'rename', body: {'movieId': 1}),
+      _send(HttpMethod.delete, 'rename'),
+      for (final body in <Map<String, Object?>>[
+        {'name': 'RenameFiles'},
+        {'name': 'RenameFiles', 'movieId': 1},
+        {
+          'name': 'RenameFiles',
+          'files': [1],
+        },
+        {'name': 'RenameFiles', 'movieId': 1, 'files': <int>[]},
+        {
+          'name': 'RenameFiles',
+          'movieId': null,
+          'files': [1],
+        },
+        {
+          'name': 'RenameFiles',
+          'seriesId': 1,
+          'files': [1],
+        },
+        {
+          'name': 'RenameFiles',
+          'movieId': 1,
+          'files': [1],
+          'path': '/x',
+        },
+        {
+          'name': 'RenameFiles',
+          'movieId': 1,
+          'files': [1],
+          'newPath': 'x',
+        },
+        {
+          'name': 'RenameFiles',
+          'movieId': 1,
+          'files': [1],
+          'extra': true,
+        },
+        {
+          'name': 'RenameMovie',
+          'movieIds': [1],
+        },
+        {
+          'name': 'RenameMovie',
+          'movieId': 1,
+          'files': [1],
+        },
+        {
+          'name': 'MoveFiles',
+          'movieId': 1,
+          'files': [1],
+        },
+        {
+          'name': 'MoveMovie',
+          'movieIds': [1],
+        },
+        {
+          'name': 'RenameFolders',
+          'movieIds': [1],
+        },
+      ])
+        _send(HttpMethod.post, 'command', body: body),
+      _send(
+        HttpMethod.post,
+        'command',
+        query: {
+          'path': ['/x'],
+        },
+        body: {
+          'name': 'RenameFiles',
+          'movieId': 1,
+          'files': [1],
+        },
+      ),
+    ];
+    for (final request in unlisted) {
+      expect(
+        allowList.permits(request),
+        isFalse,
+        reason: '${request.method.name} ${request.path} ${request.body}',
+      );
+    }
+  });
+
   test('lists no write outside the library and its activity', () {
     for (final entry in allowList.entries) {
       if (entry.method == HttpMethod.get) continue;

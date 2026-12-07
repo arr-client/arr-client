@@ -84,75 +84,35 @@ class _ReleaseCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
     final kind = releaseKindLabel(strings, event.dateKind) ?? '';
-    final when = strings.movieDashReleaseOn(
+    final now = ref.read(clockProvider)();
+    final spoken = strings.movieDashReleaseOn(
       kind,
-      formatDay(context, dayOf(event.date)),
+      formatSpokenWhen(context, event.date, withTime: false),
     );
     final state = releaseState(event, today);
-    final tone = state.tone(context);
-    return DashboardCard(
-      tone: tone,
+    return StateCard(
+      tone: state.tone(context),
       width: _cardWidth,
       label: strings.dashboardCardLabel(
         event.title,
-        when,
+        spoken,
         state.stateLabel(UiLocalizations.of(context)),
       ),
       onTap: () => openItem(context, ref, event.itemRef, event.title),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.only(
-              start: StateAccent.barWidth,
-            ),
-            child: PosterThumbnail(
-              instanceId: event.itemRef.instanceId,
-              kind: MediaKind.movie,
-              images: event.images,
-              title: event.title,
-              width: _cardWidth - StateAccent.barWidth,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(
-              start: StateAccent.barWidth,
-            ),
-            child: DashboardRibbon(
-              tone: ItemState.unreleased.tone(context),
-              icon: ItemState.unreleased.stateIcon,
-              text: when,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              8 + StateAccent.barWidth,
-              8,
-              8,
-              4,
-            ),
-            child: Text(
-              event.title,
-              style: Theme.of(context).textTheme.titleSmall,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          const Spacer(),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              8 + StateAccent.barWidth,
-              4,
-              8,
-              12,
-            ),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: ItemStateLine(state),
-            ),
-          ),
-        ],
+      title: event.title,
+      when: strings.movieDashReleaseOn(
+        kind,
+        formatCompactWhen(context, event.date, now: now, withTime: false),
       ),
+      thumbnail: PosterThumbnail(
+        instanceId: event.itemRef.instanceId,
+        kind: MediaKind.movie,
+        images: event.images,
+        title: event.title,
+        width: _cardWidth - StateAccent.barWidth,
+      ),
+      badge: StateBadge.item(context, state, announce: false),
+      word: state.needsWord ? ItemStateLine(state) : null,
     );
   }
 }

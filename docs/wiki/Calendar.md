@@ -22,7 +22,9 @@ chooses which services are shown.
 ## What an episode says
 
 Every Sonarr episode shows one of six statuses, each with an icon, a word and a colour. The colour is
-never the only sign. They are tested in this order, and the first that fits wins:
+never the only sign. A row has the picture with a round status icon on it and the tinted row says the
+rest; the word is written under the title only for On air now, Not yet aired and Unmonitored, and a
+screen reader reads it for every status together with the full date. They are tested in this order, and the first that fits wins:
 
 1. Downloaded: the episode has a file.
 2. Downloading: the episode is in the queue, or Sonarr has grabbed it.

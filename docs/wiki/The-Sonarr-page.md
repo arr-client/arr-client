@@ -4,9 +4,11 @@ Open a Sonarr service from its tile on Home. Its page shows, from the top:
 
 - **Now and next**: a row of cards for what is on air at this moment and what airs next, soonest
   first. An episode is on air from its air time until its runtime is over (an hour when Sonarr does
-  not know the runtime). Each card has a picture, the time, the title and the state of the episode:
-  Downloaded, Downloading, Missing, Not aired yet and so on. The state is always a word with an icon
-  and a colour. Tap a card for the episode. **Open calendar** leads to the calendar.
+  not know the runtime). Each card has a picture, a short time ("Today 21:00", "Tomorrow 20:00", "Tue 8 Dec") and
+  the title. The state is a coloured card and a round icon on the picture (Downloaded green,
+  Downloading purple, Missing red); the word is written only where colour and icon could be read two
+  ways (Not yet aired, Unmonitored, Needs attention), and the icon says it aloud and as a tooltip.
+  The colour key sheet lists every state. Tap a card for the episode. **Open calendar** leads to the calendar.
 - **Downloading now**: what is in the queue of this Sonarr, with a bar and the percentage. Tap a
   card for the queue entry.
 - **New for you**: the episodes that arrived in the last 7 days, newest first. The app does not know
@@ -188,18 +190,29 @@ The **Statistics** button opens totals and charts for this Sonarr.
 
 - **Totals**: series (monitored and complete), seasons (not counting specials), episodes (and how many are
   monitored), episode files (and the share of all episodes), missing episodes (and how complete the
-  wanted ones are) and the size on disk with the average size of a file.
+  wanted ones are) and the size on disk with the average size of a file. Each total is a button (it
+  shows a small arrow): the others open the library of this Sonarr, and **Missing** opens the Wanted list.
 - **Activity over time**: choose 7, 30 or 90 days. One chart sets the episodes that aired against the
   ones that are downloaded now (outline and solid bars, a day each, a week each for 90 days). A second
   chart shows how much was downloaded, from the files Sonarr imported, with the size Sonarr reports for
   each. Where Sonarr gives no size the chart counts files instead and says so.
-- **Library**: series by status (Continuing, Ended, Upcoming, Deleted), by type (Standard, Daily, Anime),
-  episodes by state (Downloaded, Missing, Unaired or unmonitored), and the number of series and the
-  space they take by quality profile, tag, network and genre (the eight biggest).
+- **Library**: series by status (Continuing, Ended, Upcoming, Deleted) and by type (Standard, Daily,
+  Anime), and series by quality profile, tag, network and genre, each as a ring (donut) chart of the
+  eight biggest and the rest as **Other**, with a legend beside or under it that gives each slice a
+  word, a count and a percent. Episodes by state (Downloaded, Missing, Unaired or unmonitored) keep
+  their state colours (red, green and blue-grey) because they are states; the other charts use a
+  separate set of colours that mean nothing by themselves. For tags and genres a series can be in
+  several slices, so the percent is of the slices, not of the series.
 
-Every chart has a sentence that says what it shows, and **Show as table** swaps it for a table of the
-same numbers, which a screen reader reads row by row. State is always a word and an icon as well as
-a colour. The screen reads the series list, the calendar and the history once when opened; changing
+Tap a slice or a legend row (for example Drama) to open the library of this Sonarr with only that
+value chosen. The choice shows as a chip above the list, and you clear it with the chip. It is
+temporary: your saved filters come back the next time the app starts, and changing the sort or the
+layout does not save the chosen value. A slice that the library has no filter for (Other, or an
+Unknown status) is not a button and shows no arrow.
+
+**Show as table** swaps a chart for a table of the same numbers, which a screen reader reads row by
+row; each legend row is also read as one sentence, "Open 12 series in Drama". State is always a word
+and an icon as well as a colour. The screen reads the series list, the calendar and the history once when opened; changing
 the days does not read again. Pull down to read again.
 
 ## Status

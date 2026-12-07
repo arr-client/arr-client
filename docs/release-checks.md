@@ -1450,11 +1450,31 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
   add. Expect each movie to be added where its folder is, nothing to be moved, no field to type a path.
   Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 
+- [ ] **Import lists.** Open **Import lists** among the shortcuts. Expect one read-only row for each list
+  Radarr has: name, kind, Adds automatically, Does not add automatically or Disabled (word, icon and
+  colour), monitoring, quality profile and root folder; no address, token or setting is shown and nothing
+  can be changed. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+
+### Rename
+
+- [ ] **Rename files.** On a movie whose file name differs from the server's naming settings, open
+  **More**, then **Rename files**. Expect the current and the new name of each file, a confirmation, the
+  files renamed on the server, and the preview read again before anything is sent. A movie with nothing
+  to rename says so. Nothing is moved to another folder. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+
+### Discover
+
+- [ ] **Discover movies.** With a Seerr linked to the profile, open Discover from the Radarr page.
+  Expect shelves of trending, upcoming and recommended movies, a card with Request and Add, and a movie
+  already in the library marked as such. A profile without a Seerr offers no Discover. Themes: [ ], [ ],
+  [ ]. TalkBack: [ ]. 200%: [ ].
+
 ### Not offered yet
 
-Movie rename, Discover movies, import lists, `LibraryBulk` selection actions, collections and extras and
-the movie file card have no check here because the app does not have them on `main`. A check is added
-with each.
+`LibraryBulk` selection actions, collections and extras, richer lookup tile facts and the rest of the
+movie file card (custom formats, release group, scene name) have no check here because the app does not
+have them on `main`. A check is added with each. Server commands from the library toolbar and the
+calendar (#386) are not on `main` yet either.
 
 ## How to run them
 

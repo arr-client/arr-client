@@ -4,6 +4,7 @@ library;
 import 'package:arr_client/features/calendar/calendar_screen.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'device_zone.dart';
 import 'support.dart';
@@ -49,7 +50,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('On air now'), findsOneWidget);
-      expect(find.text('Missing'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate((w) => w is Tooltip && w.message == 'Missing'),
+        findsOneWidget,
+      );
       expect(find.text('Not yet aired'), findsOneWidget);
       await calendar.stop(tester);
     });
