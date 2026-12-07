@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 
+import '../../app/back_support.dart';
+import '../../app/navigation_test.dart' show open;
 import 'support.dart';
 
 Finder _searchButton(String title) => find.byTooltip('Search for $title');
@@ -539,6 +541,40 @@ void main() {
     expect(find.text('1 selected'), findsNothing);
     await wanted.stop(tester);
   });
+
+  for (final cover in covers) {
+    testWidgets('back is kept by the selection after ${cover.name} closes', (
+      tester,
+    ) async {
+      final told = recordBackHandling(tester);
+      final wanted = await WantedHarness.start(tester, names: ['Films']);
+      wanted.server('Films').missing = [
+        [wanted.movie('Films', 1), wanted.movie('Films', 2)],
+      ];
+      await wanted.app.pump(tester);
+      await open(tester, 'More');
+      await tester.tap(find.text('Wanted'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Select'));
+      await tester.pump();
+      await tester.tap(find.text('Film 1'));
+      await tester.pump();
+      expect(find.text('1 selected'), findsOneWidget);
+      expect(told.last, isTrue);
+
+      await coverAndClose(tester, find.text('Film 2'), cover);
+
+      expect(told.last, isTrue);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('1 selected'), findsNothing);
+      expect(find.text('Select'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Select'), findsNothing);
+      await wanted.stop(tester);
+    });
+  }
 
   testWidgets('an item found gone leaves the list, with its series', (
     tester,

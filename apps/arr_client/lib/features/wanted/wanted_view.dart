@@ -302,11 +302,9 @@ class _WantedViewState extends ConsumerState<WantedView>
       }
     }
 
-    return PopScope(
-      canPop: selected == null || !_shown,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && _shown) _select(null);
-      },
+    return ListBack(
+      active: selected != null && _shown,
+      onBack: () => _select(null),
       child: RefreshIndicator(
         onRefresh: controller.reload,
         child: ListView.builder(
