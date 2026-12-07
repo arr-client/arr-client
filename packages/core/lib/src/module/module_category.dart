@@ -1,17 +1,29 @@
 enum ModuleCategory {
-  movies,
+  movies(label: 'Movies', isLinkTarget: true),
 
-  series,
+  series(label: 'Series', isLinkTarget: true),
 
-  music,
+  music(label: 'Music'),
 
-  books,
+  books(label: 'Books'),
 
-  indexers,
+  indexers(label: 'Indexer search'),
 
-  subtitles,
+  subtitles(label: 'Subtitles', linksToTargets: true),
 
-  requests,
+  requests(label: 'Requests'),
 
-  downloadClient,
+  downloadClient(label: 'Download progress');
+
+  const ModuleCategory({
+    required this.label,
+    this.isLinkTarget = false,
+    this.linksToTargets = false,
+  });
+
+  final String label;
+
+  final bool isLinkTarget;
+
+  final bool linksToTargets;
 }

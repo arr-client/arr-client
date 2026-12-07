@@ -253,7 +253,7 @@ final class _Reader {
     Map<String, BackupInstance> instances,
   ) {
     if (instance.links.isEmpty) return;
-    if (_modules[instance.serviceType]!.category != ModuleCategory.subtitles) {
+    if (!_modules[instance.serviceType]!.category.linksToTargets) {
       _refuse();
     }
     final linked = <ModuleCategory>{};
