@@ -1,0 +1,52 @@
+{
+  "name": "ManualImport",
+  "commandName": "Manual Import",
+  "body": {
+    "files": [
+      {
+        "path": "/redacted/86.mp3",
+        "artistId": 1,
+        "albumId": 2,
+        "albumReleaseId": 27,
+        "trackIds": [
+          292
+        ],
+        "quality": {
+          "quality": {
+            "id": 22,
+            "name": "MP3-128"
+          },
+          "revision": {
+            "version": 1,
+            "real": 0,
+            "isRepack": false
+          }
+        },
+        "downloadId": "ABCDEF0000000000000000000000000000000001",
+        "disableReleaseSwitching": false
+      }
+    ],
+    "sendUpdatesToClient": true,
+    "requiresDiskAccess": true,
+    "importMode": "redacted-87",
+    "replaceExistingFiles": false,
+    "updateScheduledTask": true,
+    "completionMessage": "redacted-88",
+    "isExclusive": false,
+    "isTypeExclusive": false,
+    "isLongRunning": false,
+    "name": "ManualImport",
+    "trigger": "manual",
+    "suppressMessages": false
+  },
+  "priority": "normal",
+  "status": "started",
+  "result": "unknown",
+  "queued": "2026-12-07T22:56:56Z",
+  "started": "2026-12-07T22:56:56Z",
+  "trigger": "manual",
+  "stateChangeTime": "2026-12-07T22:56:56Z",
+  "sendUpdatesToClient": true,
+  "updateScheduledTask": true,
+  "id": 22
+}
