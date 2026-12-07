@@ -1,0 +1,6 @@
+---
+date: 2026-12-06
+title: "The Radarr movie header (#350) shows Radarr's own `status` (To be announced, Announced, In cinema..."
+---
+
+The Radarr movie header (#350) shows Radarr's own `status` (To be announced, Announced, In cinemas, Released, Deleted) as a chip with icon and word and its meaning on tap, read from the `status` field only: Radarr derives it from the release dates on the server, `isAvailable` already feeds the movie state (Unreleased), and an unknown or missing status shows no chip, so nothing is invented from dates. Original language, collection, minimum availability and tags are shown only when sent. The links follow decision 263: TMDb `/movie/{id}`, IMDb `/title/tt{digits}/` and Trakt `/search/tmdb/{id}?id_type=movie` from a positive numeric TMDb id or a well formed IMDb id; the trailer is `https://www.youtube.com/watch?v=` with the `youTubeTrailerId` only when it is exactly 11 characters of letters, digits, `_` and `-`, and the `website` field is not linked. A movie that is Missing (monitored, available, no file) also shows a red Missing line with icon and word in the file section. In cinemas uses the on-air tone and Released the unmonitored grey. No write and no allow-list change

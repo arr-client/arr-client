@@ -10,7 +10,7 @@ SCRIPT = pathlib.Path(__file__).with_name("check_repo.py")
 
 
 class CheckRepoWeightsTest(unittest.TestCase):
-    def check(self, weights, files=("a_test.dart",)):
+    def check(self, weights, files=("a_test.dart",), decisions=None):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         root = pathlib.Path(directory.name)
@@ -20,6 +20,10 @@ class CheckRepoWeightsTest(unittest.TestCase):
         (root / ".github/labels.json").write_text("[]")
         (root / ".github/labeler.yml").write_text("")
         (root / ".github/scripts/integration_weights.json").write_text(json.dumps(weights))
+        for name, text in (decisions or {}).items():
+            record = root / "docs/decisions" / name
+            record.parent.mkdir(parents=True, exist_ok=True)
+            record.write_text(text)
         for file in files:
             path = root / "apps/arr_client/integration_test" / file
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -45,6 +49,28 @@ class CheckRepoWeightsTest(unittest.TestCase):
             status, out = self.check({"integration_test/a_test.dart": bad})
             self.assertEqual(status, 1, bad)
             self.assertIn("must be a positive number", out)
+
+    weights = {"integration_test/a_test.dart": 1}
+    good = '---\ndate: 2026-12-07\ntitle: "One thing"\n---\n\nText.\n'
+
+    def run_with(self, decisions):
+        return self.check(self.weights, decisions=decisions)
+
+    def test_a_complete_record_passes(self):
+        self.assertEqual(self.run_with({"2026-12-07-one.md": self.good, "README.md": "x"})[0], 0)
+
+    def test_a_record_missing_a_field_fails(self):
+        bad = {
+            "2026-12-07-a.md": "Text only",
+            "2026-12-07-b.md": '---\ndate: 7 Dec\ntitle: "T"\n---\n\nText\n',
+            "2026-12-08-c.md": self.good,
+            "2026-12-07-d.md": '---\ndate: 2026-12-07\ntitle: ""\n---\n\nText\n',
+            "2026-12-07-e.md": '---\ndate: 2026-12-07\ntitle: "T"\n---\n\n',
+        }
+        status, out = self.run_with(bad)
+        self.assertEqual(status, 1)
+        for name in bad:
+            self.assertIn(name, out)
 
 
 if __name__ == "__main__":
