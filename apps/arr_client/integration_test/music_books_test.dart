@@ -798,6 +798,10 @@ void main() {
       await app.tap(find.widgetWithText(FilterChip, 'travel'));
       fake.parentRecord(1)['discogsNote'] = 'changed elsewhere';
       await app.tap(app.button(strings.editSave));
+      if (music) {
+        await app.waitFor(find.text(strings.editMetadataTitle));
+        await app.tap(app.button(strings.editMetadataConfirm));
+      }
       final edit = await app.expectWrite(
         fake,
         'PUT ${fake.parent}/1',
