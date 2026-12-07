@@ -9,13 +9,13 @@ Android 8.0 or later. There is no iOS, desktop or web version.
 The minimums below are what the app enforces and aims to support. **Only Sonarr is verified.** The
 [verification matrix](../verification-matrix.md), which records what has been checked, marks Sonarr
 verified (4.0.0.748 and 5.0.0.3041, in seven rounds on an emulator; what only a person can check is
-listed and not claimed), Radarr and qBittorrent partly verified and every other row unverified.
+listed and not claimed), Radarr, Lidarr and qBittorrent partly verified and every other row unverified.
 
 | Service | Minimum | Newer-version notice above | Status |
 |---|---|---|---|
 | Sonarr | 4.0 | 4.0.20.3014 | Verified |
 | Radarr | 5.6 | 7.0.3.10918 | Partly verified |
-| Lidarr | 2.0 | 3.1.6.5079 | Unverified |
+| Lidarr | 2.0 | 3.1.6.5079 | Partly verified |
 | Readarr | 0.4 | 0.4.21.182 | Unverified |
 | Prowlarr | 1.0 | 3.1.0.5799 | Unverified |
 | Bazarr | 1.5 | 1.6.2 | Unverified |
