@@ -31,11 +31,13 @@ class _Downloads extends ConsumerWidget {
 
   final String? instanceId;
 
-  static int _rank(QueueItem item) => switch (item.severity) {
-    QueueSeverity.error => 0,
-    QueueSeverity.warning => 1,
-    QueueSeverity.ok || QueueSeverity.unknown => 2,
-  };
+  static int _rank(QueueItem item) =>
+      QueueEffect.of(item) != QueueEffect.needsAttention
+      ? 2
+      : switch (queueShownSeverity(item)) {
+          QueueSeverity.error => 0,
+          _ => 1,
+        };
 
   static List<(InstanceQueue, QueueItem)> _worstFirst(
     List<(InstanceQueue, QueueItem)> rows,
