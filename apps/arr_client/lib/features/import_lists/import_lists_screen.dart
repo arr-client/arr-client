@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
+import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../status/status_row.dart';
 import '../status/status_section.dart';
@@ -21,6 +22,13 @@ class ImportListsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
+    final movies = ref.watch(
+      scopeProvider.select(
+        (scope) =>
+            scope?.instance(instanceId)?.module.descriptor.category ==
+            ModuleCategory.movies,
+      ),
+    );
     return SystemPage(
       instanceId: instanceId,
       title: strings.importListsTitle,
@@ -33,7 +41,9 @@ class ImportListsScreen extends ConsumerWidget {
             padding: margin.add(const EdgeInsets.only(top: 8)),
             sliver: SliverToBoxAdapter(
               child: Text(
-                strings.importListsNote,
+                movies
+                    ? strings.importListsNoteMovies
+                    : strings.importListsNote,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ),
@@ -46,10 +56,19 @@ class ImportListsScreen extends ConsumerWidget {
                 ref.read(importListsProvider(instanceId).notifier).reload(),
               ),
               body: (context, lists) {
-                if (lists.isEmpty) return Text(strings.importListsNone);
+                if (lists.isEmpty) {
+                  return Text(
+                    movies
+                        ? strings.importListsNoneMovies
+                        : strings.importListsNone,
+                  );
+                }
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [for (final list in lists) ImportListRow(list)],
+                  children: [
+                    for (final list in lists)
+                      ImportListRow(list, movies: movies),
+                  ],
                 );
               },
             ),
@@ -61,15 +80,22 @@ class ImportListsScreen extends ConsumerWidget {
 }
 
 class ImportListRow extends StatelessWidget {
-  const ImportListRow(this.list, {super.key});
+  const ImportListRow(this.list, {this.movies = false, super.key});
 
   final ImportList list;
+  final bool movies;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final tones = ServiceStatusColors.of(context);
-    final (tone, icon, word) = list.addsAutomatically
+    final (tone, icon, word) = !list.enabled
+        ? (
+            tones.warning,
+            Icons.pause_circle_outline,
+            strings.importListDisabled,
+          )
+        : list.addsAutomatically
         ? (tones.connected, Icons.sync, strings.importListAuto)
         : (tones.neutral, Icons.sync_disabled, strings.importListManual);
     final lines = [
@@ -77,15 +103,26 @@ class ImportListRow extends StatelessWidget {
         list.implementation ?? _kindWord(strings, list.kind),
       ),
       if (list.monitor case final monitor?)
-        strings.importListMonitor(monitor.label(context)),
-      list.searchesForMissing
-          ? strings.importListSearches
-          : strings.importListNoSearch,
-      if (_typeWord(strings, list.seriesType) case final type?)
-        strings.importListType(type),
-      list.seasonFolders
-          ? strings.importListSeasonFolders
-          : strings.importListNoSeasonFolders,
+        movies
+            ? strings.importListMonitorMovies(monitor.label(context))
+            : strings.importListMonitor(monitor.label(context)),
+      if (movies)
+        list.searchesForMissing
+            ? strings.importListSearchesMovies
+            : strings.importListNoSearchMovies
+      else
+        list.searchesForMissing
+            ? strings.importListSearches
+            : strings.importListNoSearch,
+      if (list.seriesType case final seriesType?)
+        if (_typeWord(strings, seriesType) case final type?)
+          strings.importListType(type),
+      if (list.seasonFolders case final folders?)
+        folders
+            ? strings.importListSeasonFolders
+            : strings.importListNoSeasonFolders,
+      if (list.qualityProfile case final profile?)
+        strings.importListProfile(profile),
       if (list.rootFolder case final root?) strings.importListRoot(root),
     ];
     return StatusRow(
@@ -105,6 +142,7 @@ String _kindWord(AppLocalizations strings, ImportListKind kind) =>
       ImportListKind.plex => strings.importListKindPlex,
       ImportListKind.trakt => strings.importListKindTrakt,
       ImportListKind.simkl => strings.importListKindSimkl,
+      ImportListKind.tmdb => strings.importListKindTmdb,
       ImportListKind.other => strings.importListKindOther,
       ImportListKind.advanced => strings.importListKindAdvanced,
       ImportListKind.unknown => strings.importListKindUnknown,
