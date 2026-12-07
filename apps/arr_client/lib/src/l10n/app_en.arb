@@ -2364,6 +2364,8 @@
   "@searchNothingFromRest": {"description": "No results of one type, and a service that could have had some failed.", "placeholders": {"term": {"type": "String"}}},
   "searchFailed": "{name} could not be searched",
   "@searchFailed": {"description": "A service failed to answer a search.", "placeholders": {"name": {"type": "String"}}},
+  "searchPartFailed": "{kinds} of {name} could not be searched",
+  "@searchPartFailed": {"description": "One part of a service's search failed while the other part answered; kinds names the part, for example Albums.", "placeholders": {"kinds": {"type": "String"}, "name": {"type": "String"}}},
   "searchRatingFrom": "{source} {value}",
   "@searchRatingFrom": {"description": "The rating of a movie found by the search, with the site that gave it.", "placeholders": {"source": {"type": "String"}, "value": {"type": "String"}}},
   "searchMovieTba": "To be announced",

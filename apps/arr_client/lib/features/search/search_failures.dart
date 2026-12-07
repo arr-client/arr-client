@@ -2,8 +2,6 @@ import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
-import '../../src/l10n/generated/app_localizations.dart';
-
 class SearchFailures extends StatelessWidget {
   const SearchFailures({
     required this.failures,
@@ -36,8 +34,8 @@ class SearchFailures extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (final (name, failure) in failures)
-                        _Failure(name: name, failure: failure),
+                      for (final (title, failure) in failures)
+                        _Failure(title: title, failure: failure),
                     ],
                   ),
                 ),
@@ -56,9 +54,9 @@ class SearchFailures extends StatelessWidget {
 }
 
 class _Failure extends StatelessWidget {
-  const _Failure({required this.name, required this.failure});
+  const _Failure({required this.title, required this.failure});
 
-  final String name;
+  final String title;
   final ServiceFailure failure;
 
   @override
@@ -78,10 +76,7 @@ class _Failure extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    AppLocalizations.of(context).searchFailed(name),
-                    style: theme.textTheme.titleSmall,
-                  ),
+                  Text(title, style: theme.textTheme.titleSmall),
                   Text(failureMessage(context, failure)),
                 ],
               ),

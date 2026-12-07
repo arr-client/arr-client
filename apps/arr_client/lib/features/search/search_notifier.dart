@@ -96,10 +96,15 @@ class SearchNotifier extends Notifier<SearchState> {
       CapabilityKind.lookup,
       only: only,
       kinds: (lookup) => lookup.itemKinds,
-      read: (lookup) => lookup.lookup(term),
+      read: (lookup) => lookupFound(lookup, term),
       hits: (id, found) => [
-        for (final candidate in found) SearchHit.fromLookup(id, candidate),
+        for (final candidate in found.candidates)
+          SearchHit.fromLookup(id, candidate),
       ],
+      partial: (found) => switch (found.failure) {
+        final failure? => (failure: failure, kinds: found.failedKinds),
+        null => null,
+      },
     );
     _askFor(
       scope,
@@ -120,6 +125,7 @@ class SearchNotifier extends Notifier<SearchState> {
     required Set<MediaKind> Function(T provider) kinds,
     required ServiceResult<R> Function(T provider) read,
     required List<SearchHit> Function(String instanceId, R value) hits,
+    SearchFailure? Function(R value)? partial,
   }) {
     final offered = <String, Set<MediaKind>>{};
     final answered = <String>{};
@@ -152,6 +158,9 @@ class SearchNotifier extends Notifier<SearchState> {
             case Ok(:final value):
               failures.remove(source);
               found = mergeHits(found, hits(id, value));
+              if (partial?.call(value) case final part?) {
+                failures[source] = part;
+              }
             case Err(:final error):
               failures[source] = (failure: error, kinds: its);
           }

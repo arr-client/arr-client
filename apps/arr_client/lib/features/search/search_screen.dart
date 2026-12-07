@@ -122,11 +122,30 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         ? label(kind)
         : strings.searchTabCount(label(kind), state.of(kind).length);
 
+    bool wholeFailed(
+      CapabilityKind capability,
+      String id,
+      Set<MediaKind> kinds,
+    ) =>
+        capability != CapabilityKind.lookup ||
+        scope
+            .providers(CapabilityKind.lookup)
+            .where((entry) => entry.$1.instance.id == id)
+            .every((entry) => kinds.containsAll(entry.$2.itemKinds));
+
     final failures = [
-      for (final MapEntry(key: (_, id), value: failed)
+      for (final MapEntry(key: (capability, id), value: failed)
           in state.failures.entries)
         if (scope.instance(id) case final active?)
-          (active.instance.name, failed.failure),
+          (
+            wholeFailed(capability, id, failed.kinds)
+                ? strings.searchFailed(active.instance.name)
+                : strings.searchPartFailed(
+                    [for (final kind in failed.kinds) label(kind)].join(', '),
+                    active.instance.name,
+                  ),
+            failed.failure,
+          ),
     ];
 
     return DefaultTabController(

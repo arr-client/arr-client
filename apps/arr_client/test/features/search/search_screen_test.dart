@@ -33,25 +33,40 @@ class Server {
     Ok(ResultPage(items: found, page: 1, hasMore: false)),
   );
 
+  void answerPartly(
+    List<AddCandidate> found,
+    Set<MediaKind> failed, [
+    ServiceFailure failure = const ServerError(),
+  ]) => asked.last._answer.complete(
+    Ok(LookupFound(found, failure: failure, failedKinds: failed)),
+  );
+
   void fail([ServiceFailure failure = const Unreachable()]) =>
       asked.last._answer.complete(Err(failure));
 }
 
-class _Lookup implements LookupProvider {
-  _Lookup(this.server, this.kind);
+class _Lookup implements PartialLookup {
+  _Lookup(this.server, this.itemKinds);
 
   final Server server;
-  final MediaKind kind;
 
   @override
-  Set<MediaKind> get itemKinds => {kind};
+  final Set<MediaKind> itemKinds;
 
   @override
-  ServiceResult<List<AddCandidate>> lookup(String term) async {
+  ServiceResult<List<AddCandidate>> lookup(String term) async =>
+      switch (await lookupFound(term)) {
+        Ok(:final value) => Ok(value.candidates),
+        Err(:final error) => Err(error),
+      };
+
+  @override
+  ServiceResult<LookupFound> lookupFound(String term) async {
     final question = Question(term);
     server.asked.add(question);
     return switch (await question._answer.future) {
-      Ok(:final value) => Ok(value as List<AddCandidate>),
+      Ok(:final value) when value is LookupFound => Ok(value),
+      Ok(:final value) => Ok(LookupFound(value as List<AddCandidate>)),
       Err(:final error) => Err(error),
     };
   }
@@ -90,18 +105,25 @@ class _Discovery implements DiscoveryProvider {
 }
 
 class SearchModule extends FakeModule {
-  SearchModule(super.id, this.servers, {super.itemKind, bool discovery = false})
-    : super(
-        offers: {discovery ? CapabilityKind.discovery : CapabilityKind.lookup},
-      );
+  SearchModule(
+    super.id,
+    this.servers, {
+    super.itemKind,
+    this.itemKinds,
+    bool discovery = false,
+  }) : super(
+         offers: {discovery ? CapabilityKind.discovery : CapabilityKind.lookup},
+       );
 
   final Map<String, Server> servers;
+
+  final Set<MediaKind>? itemKinds;
 
   @override
   T? capability<T extends Capability>(InstanceContext context) {
     final server = servers.putIfAbsent(context.instance.name, Server.new);
     final Capability? found = switch (T) {
-      const (LookupProvider) => _Lookup(server, itemKind),
+      const (LookupProvider) => _Lookup(server, itemKinds ?? {itemKind}),
       const (DiscoveryProvider) => _Discovery(server, context.instance.id),
       _ => null,
     };
@@ -142,6 +164,12 @@ class Search {
       'requests': SearchModule('requests', servers, discovery: true),
       for (final kind in _musicAndBooks)
         kind.name: SearchModule(kind.name, servers, itemKind: kind),
+      'music': SearchModule(
+        'music',
+        servers,
+        itemKind: MediaKind.artist,
+        itemKinds: {MediaKind.artist, MediaKind.album},
+      ),
     };
     final app = await TestApp.start(tester, modules: modules.values);
     final search = Search._(app, servers, modules);
@@ -444,6 +472,47 @@ void main() {
     expect(find.text('In Films 4K'), findsOneWidget);
     expect(find.text('Films 4K could not be searched'), findsNothing);
     expect(find.text('Shows could not be searched'), findsOneWidget);
+    await search.stop(tester);
+  });
+
+  testWidgets('a service whose album search failed still gives its artists', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final semantics = tester.ensureSemantics();
+    final search = await Search.start(
+      tester,
+      instances: {'Music': 'music'},
+      size: const Size(320, 640),
+    );
+    await typeAndWait(tester, 'bonobo');
+    search['Music'].answerPartly(
+      [
+        AddCandidate(
+          kind: MediaKind.artist,
+          title: 'Bonobo',
+          externalIds: const ExternalIds(musicBrainzId: '1'),
+          sourceByInstance: {search.ids['Music']!: const {}},
+        ),
+      ],
+      {MediaKind.album},
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bonobo'), findsOneWidget);
+    expect(find.text('Albums of Music could not be searched'), findsOneWidget);
+    expect(find.text('Music could not be searched'), findsNothing);
+    expect(find.byTooltip('Retry'), findsOneWidget);
+    await expectAccessibleThroughout(tester);
+    await tester.tap(find.byTooltip('Retry'));
+    await step(tester);
+    expect(search['Music'].terms, ['bonobo', 'bonobo']);
+    search['Music'].answer(const []);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('could not be searched'), findsNothing);
+    expect(find.text('Bonobo'), findsOneWidget);
+    semantics.dispose();
     await search.stop(tester);
   });
 

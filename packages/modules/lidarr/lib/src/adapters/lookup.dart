@@ -8,7 +8,7 @@ import '../models/library_record.dart';
 import '../models/media_record.dart';
 import 'monitor_options.dart';
 
-final class LidarrLookupAdapter implements LookupProvider {
+final class LidarrLookupAdapter implements PartialLookup {
   LidarrLookupAdapter(this._api);
 
   final LidarrApi _api;
@@ -17,31 +17,43 @@ final class LidarrLookupAdapter implements LookupProvider {
   Set<MediaKind> get itemKinds => const {MediaKind.artist, MediaKind.album};
 
   @override
-  ServiceResult<List<AddCandidate>> lookup(String term) async {
-    if (term.trim().isEmpty) return const Ok([]);
+  ServiceResult<List<AddCandidate>> lookup(String term) async =>
+      switch (await lookupFound(term)) {
+        Ok(:final value) => Ok(value.candidates),
+        Err(:final error) => Err(error),
+      };
+
+  @override
+  ServiceResult<LookupFound> lookupFound(String term) async {
+    if (term.trim().isEmpty) return const Ok(LookupFound([]));
     final (artists, albums) = await (
       _search(MediaKind.artist, term),
       _search(MediaKind.album, term),
     ).wait;
     final found = <AddCandidate>[];
+    ServiceFailure? failure;
+    final failed = <MediaKind>{};
     for (final (kind, result) in [
       (MediaKind.artist, artists),
       (MediaKind.album, albums),
     ]) {
       switch (result) {
         case Err(:final error):
-          return Err(error);
+          failure ??= error;
+          failed.add(kind);
         case Ok(:final value):
           try {
             found.addAll([
               for (final record in value) _candidate(kind, record),
             ]);
           } on FormatException {
-            return const Err(MalformedResponse());
+            failure ??= const MalformedResponse();
+            failed.add(kind);
           }
       }
     }
-    return Ok(found);
+    if (failed.length == 2) return Err(failure!);
+    return Ok(LookupFound(found, failure: failure, failedKinds: failed));
   }
 
   @override
