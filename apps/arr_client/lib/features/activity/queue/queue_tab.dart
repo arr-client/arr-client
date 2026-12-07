@@ -448,12 +448,11 @@ class _QueueRow extends StatelessWidget {
       clientProgress: clientProgress,
     );
     final images = queueImages(item);
-    final itemRef = item.itemRef;
-    final thumbnail = images == null || itemRef == null
+    final thumbnail = images == null
         ? null
         : StateLeading(
             thumbnail: EpisodeThumbnail(
-              instanceId: itemRef.instanceId,
+              instanceId: queue.instance.instance.id,
               images: images,
               title: queueName(strings, item),
             ),

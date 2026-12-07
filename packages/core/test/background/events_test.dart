@@ -164,6 +164,7 @@ void main() {
 
       expect(notice.title, 'Dune.2021.1080p');
       expect(notice.subject, 'Dune (2021)');
+      expect(notice.queueId, 1);
     });
 
     test('name the movie of a failure in the history', () async {

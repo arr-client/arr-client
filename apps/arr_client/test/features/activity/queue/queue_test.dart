@@ -184,6 +184,11 @@ void main() {
         movie: const QueueMovie(title: 'Dune', year: 2021),
       ),
       entry(2, 'Unmatched.Release.2020'),
+      entry(
+        3,
+        'Placeholder.2022.1080p',
+        movie: const QueueMovie(title: 'Placeholder', year: 2022),
+      ),
     ];
 
     await open(tester);
@@ -196,6 +201,11 @@ void main() {
     );
     expect(
       find.descendant(of: row, matching: find.byType(ArtworkThumbnail)),
+      findsOneWidget,
+    );
+    final placeholder = find.widgetWithText(ListTile, 'Placeholder (2022)');
+    expect(
+      find.descendant(of: placeholder, matching: find.byType(ArtworkThumbnail)),
       findsOneWidget,
     );
     final unknown = find.widgetWithText(ListTile, 'Unmatched.Release.2020');
@@ -269,10 +279,13 @@ void main() {
     films.items = [
       entry(
         1,
-        'Dune.2021.1080p.WEB-DL',
-        movie: const QueueMovie(title: 'Dune', year: 2021),
+        'A.Very.Long.Release.Name.Of.A.Film.2021.2160p.UHD.BluRay.x265-GROUP',
+        movie: const QueueMovie(
+          title: 'A very long title of a movie with a long second part',
+          year: 2021,
+        ),
         details: const QueueDetails(
-          seriesTitle: 'Dune',
+          seriesTitle: 'A very long title of a movie with a long second part',
           indexer: 'An Indexer',
           languages: ['English'],
           customFormatScore: 25,
@@ -285,7 +298,7 @@ void main() {
     expect(tester.takeException(), isNull);
     await expectAccessibleThroughout(tester);
 
-    await tester.tap(find.text('Dune (2021)'));
+    await tester.tap(find.textContaining('A very long title of a movie'));
     await step(tester);
 
     expect(tester.takeException(), isNull);

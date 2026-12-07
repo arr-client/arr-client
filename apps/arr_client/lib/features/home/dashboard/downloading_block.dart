@@ -122,6 +122,7 @@ class _DownloadCell extends StatelessWidget {
         context.push<void>(queueEntryLocation(instanceId, item.id)),
       ),
       title: title,
+      subtitle: item.movie == null ? null : queueTitle(strings, item),
       when: detail,
       thumbnail: artwork
           ? EpisodeThumbnail(

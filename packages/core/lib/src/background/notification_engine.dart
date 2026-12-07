@@ -287,6 +287,7 @@ class NotificationEngine {
           instanceId: id,
           title: item.title,
           subject: item.movie?.label,
+          queueId: item.id,
           itemRef: item.itemRef,
           downloadId: item.downloadId,
         ),

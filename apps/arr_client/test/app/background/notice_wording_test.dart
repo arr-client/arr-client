@@ -173,6 +173,21 @@ void main() {
     expect(await body(null), 'Dune.2021.1080p');
   });
 
+  test('a download problem opens the entry it is about', () async {
+    final instance = await _instance();
+
+    final shown = await wordNotice(
+      DownloadProblemNotice(instanceId: 'a', title: 'A.Film', queueId: 9),
+      instance,
+      strings,
+    );
+
+    expect(
+      shown.payload,
+      '/instances/${instance.instance.id}/open/queue?queue=9',
+    );
+  });
+
   test('an import names the movie where the history gives it', () async {
     final instance = await _instance();
     Future<String> body({

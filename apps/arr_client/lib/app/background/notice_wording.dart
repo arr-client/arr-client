@@ -71,7 +71,15 @@ Future<ShownNotification> wordNotice(
     title: words.title,
     body: words.body,
     instanceName: instance.instance.name,
-    payload: notificationLocation(id, words.place, item: words.item),
+    payload: notificationLocation(
+      id,
+      words.place,
+      item: words.item,
+      queueId: switch (notice) {
+        DownloadProblemNotice(:final queueId) => queueId,
+        _ => null,
+      },
+    ),
   );
 }
 

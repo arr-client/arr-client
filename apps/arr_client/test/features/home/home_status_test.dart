@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+import 'package:ui/testing/accessibility.dart';
 import 'package:url_launcher_platform_interface/link.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
@@ -353,4 +354,61 @@ void main() {
     semantics.dispose();
     await home.stop(tester);
   });
+
+  for (final (name, dark, black) in [
+    ('light', false, false),
+    ('dark', true, false),
+    ('true black', true, true),
+  ]) {
+    testWidgets('the downloads list names movies and is accessible at 320 dp '
+        'and 200% text, $name', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = dark
+          ? Brightness.dark
+          : Brightness.light;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final semantics = tester.ensureSemantics();
+      final home = await HomeHarness.start(
+        tester,
+        now: noon,
+        size: const Size(320, 568),
+      );
+      home.server('Films').queue.items = [
+        entry(
+          1,
+          'A.Very.Long.Release.Name.Of.A.Film.2026.2160p.UHD.BluRay.x265',
+          movie: const QueueMovie(
+            title: 'A very long title of a movie with a long second part',
+            year: 2026,
+          ),
+        ),
+      ];
+
+      await home.pump(tester, textScale: 2, trueBlack: black);
+
+      expect(tester.takeException(), isNull);
+      await tester.scrollUntilVisible(
+        find.textContaining('A very long title of a movie'),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(CustomScrollView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await expectAccessibleThroughout(
+        tester,
+        scrollable: find
+            .descendant(
+              of: find.byType(CustomScrollView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      semantics.dispose();
+      await home.stop(tester);
+    });
+  }
 }

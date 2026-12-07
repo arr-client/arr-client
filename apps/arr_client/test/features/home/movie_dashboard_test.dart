@@ -530,7 +530,7 @@ void main() {
     );
 
     expect(find.text('Dune (2021)'), findsOneWidget);
-    expect(find.text('Dune.2021.1080p'), findsNothing);
+    expect(find.text('Dune.2021.1080p'), findsOneWidget);
     expect(find.text('Unmatched.2020.1080p'), findsOneWidget);
     expect(find.byType(ArtworkThumbnail), findsOneWidget);
     await home.stop(tester);
@@ -949,6 +949,14 @@ void main() {
               status: QueueStatus.completed,
               trackedState: TrackedState.importBlocked,
               severity: QueueSeverity.warning,
+            ),
+            entry(
+              3,
+              'A.Very.Long.Release.Name.Of.A.Film.2026.2160p.UHD.BluRay.x265',
+              movie: const QueueMovie(
+                title: 'A very long title of a movie with a long second part',
+                year: 2026,
+              ),
             ),
           ];
           home.server('Films').issues = const [
