@@ -123,6 +123,16 @@ class ServicePage extends ConsumerWidget {
             context.push<void>(serviceDiscoverLocation(instanceId)),
           ),
         ),
+      if (movieBoard)
+        if (active.capability(CapabilityKind.library)
+            case final MovieCollectionsEntry collections)
+          (
+            Icons.collections_bookmark_outlined,
+            strings.serviceCollections,
+            () => unawaited(
+              context.push<void>(collections.collectionsRoute.location),
+            ),
+          ),
       if (dashboard && active.capability(CapabilityKind.lookup) is ImportLists)
         (
           Icons.list_alt_outlined,

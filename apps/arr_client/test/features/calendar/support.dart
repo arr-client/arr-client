@@ -169,6 +169,7 @@ class CalendarHarness {
     EpisodeSlot? slot,
     Set<int>? tags,
     bool onlyWhenUnmonitored = false,
+    List<MediaImage> images = const [],
   }) =>
       (onlyWhenUnmonitored
               ? server(name).unmonitoredReleases
@@ -187,10 +188,17 @@ class CalendarHarness {
               state: state,
               slot: slot,
               tagIds: tags,
+              images: images,
             ),
           );
 
-  void imported(String name, String title, DateTime at, {int? id = 1}) {
+  void imported(
+    String name,
+    String title,
+    DateTime at, {
+    int? id = 1,
+    List<MediaImage> images = const [],
+  }) {
     final local = at.toLocal();
     (server(name).imports[DateTime(local.year, local.month, local.day)] ??= [])
         .add(
@@ -205,6 +213,7 @@ class CalendarHarness {
                     remoteId: id,
                   ),
             quality: const Quality(id: 7, name: 'WEBDL-1080p'),
+            images: images,
           ),
         );
   }

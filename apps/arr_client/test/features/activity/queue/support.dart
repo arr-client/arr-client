@@ -182,6 +182,7 @@ QueueItem entry(
   double? progress,
   int size = 0,
   QueueDetails? details,
+  QueueMovie? movie,
 }) {
   final delayed = status == QueueStatus.delayed;
   return QueueItem(
@@ -208,6 +209,7 @@ QueueItem entry(
     episode: episode,
     size: size,
     details: details,
+    movie: movie,
   );
 }
 

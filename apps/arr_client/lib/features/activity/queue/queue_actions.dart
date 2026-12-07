@@ -58,10 +58,10 @@ Future<void> removeQueueEntries(
       for (final item in batch.items)
         named
             ? strings.queueTitleOnInstance(
-                queueTitle(strings, item),
+                queueName(strings, item),
                 batch.queue.instance.instance.name,
               )
-            : queueTitle(strings, item),
+            : queueName(strings, item),
   ];
   final hasDownload = !entries.every(isWaitingRelease);
   var options = const RemoveOptions(

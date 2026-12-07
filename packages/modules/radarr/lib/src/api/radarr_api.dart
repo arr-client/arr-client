@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:servarr/servarr.dart';
 
 import '../models/json_fields.dart';
+import '../models/queue_record.dart';
 
 const _apiPath = 'api/v3';
 
@@ -37,6 +38,26 @@ final class RadarrApi {
 
   ServiceResult<List<JsonObject>> movieFiles(int movieId) =>
       _get('moviefile', _objects, query: _ofMovie(movieId));
+
+  ServiceResult<List<JsonObject>> collections() => _get('collection', _objects);
+
+  ServiceResult<List<JsonObject>> extraFiles(int movieId) =>
+      _get('extrafile', _objects, query: _ofMovie(movieId));
+
+  ServiceResult<void> setCollectionsMonitored(
+    List<int> ids, {
+    required bool monitored,
+  }) async {
+    final request = ServiceRequest(
+      HttpMethod.put,
+      '$_apiPath/collection',
+      body: JsonBody({'collectionIds': ids, 'monitored': monitored}),
+    );
+    return switch (await _http.send(request)) {
+      Ok() => const Ok(null),
+      Err(:final error) => Err(error.failure),
+    };
+  }
 
   ServiceResult<List<JsonObject>> renamePreview(int movieId) =>
       _get('rename', _objects, query: _ofMovie(movieId));
@@ -153,7 +174,13 @@ final class RadarrApi {
 
   ServiceResult<List<JsonObject>> languages() => _get('language', _objects);
 
-  ServiceResult<List<QueueItem>> queue() => shared.queue();
+  ServiceResult<List<QueueItem>> queue() => shared.queue(
+    query: const {
+      'includeMovie': ['true'],
+    },
+    details: queueDetails,
+    movie: queueMovie,
+  );
 
   ServiceResult<ResultPage<HistoryEvent>> historyPage({
     required int page,

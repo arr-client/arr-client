@@ -6,6 +6,7 @@ import '../models/availability.dart';
 import '../models/health_level.dart';
 import '../models/history_event.dart';
 import '../models/history_event_type.dart';
+import '../models/media_kind.dart';
 import '../models/media_request.dart';
 import '../models/queue_effect.dart';
 import '../models/queue_item.dart';
@@ -285,6 +286,8 @@ class NotificationEngine {
         DownloadProblemNotice(
           instanceId: id,
           title: item.title,
+          subject: item.movie?.label,
+          queueId: item.id,
           itemRef: item.itemRef,
           downloadId: item.downloadId,
         ),
@@ -302,6 +305,7 @@ class NotificationEngine {
               DownloadProblemNotice(
                 instanceId: id,
                 title: event.sourceTitle,
+                subject: _movieOf(event),
                 itemRef: event.itemRef,
                 downloadId: event.downloadId,
               ),
@@ -654,3 +658,9 @@ final class _Requests {
     return {for (final request in all) request.id: request}.values.toList();
   }
 }
+
+String? _movieOf(HistoryEvent event) =>
+    event.itemRef?.kind == MediaKind.movie &&
+        (event.seriesTitle ?? '').isNotEmpty
+    ? event.seriesTitle
+    : null;

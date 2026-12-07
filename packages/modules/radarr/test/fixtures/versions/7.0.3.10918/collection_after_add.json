@@ -1,0 +1,301 @@
+[
+  {
+    "title": "redacted-1",
+    "sortTitle": "redacted-2",
+    "tmdbId": 10194,
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/3.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/4.jpg"
+      }
+    ],
+    "overview": "redacted-5",
+    "monitored": true,
+    "rootFolderPath": "/redacted/6",
+    "qualityProfileId": 4,
+    "searchOnAdd": false,
+    "minimumAvailability": "released",
+    "movies": [
+      {
+        "tmdbId": 862,
+        "imdbId": "tt0114709",
+        "title": "redacted-7",
+        "cleanTitle": "redacted-8",
+        "sortTitle": "redacted-9",
+        "status": "released",
+        "overview": "redacted-10",
+        "runtime": 81,
+        "images": [
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://redacted.invalid/11.jpg"
+          },
+          {
+            "coverType": "fanart",
+            "remoteUrl": "https://redacted.invalid/12.jpg"
+          }
+        ],
+        "year": 1995,
+        "ratings": {
+          "imdb": {
+            "votes": 1206477,
+            "value": 8.3,
+            "type": "user"
+          },
+          "tmdb": {
+            "votes": 20814,
+            "value": 7.99,
+            "type": "user"
+          },
+          "metacritic": {
+            "votes": 0,
+            "value": 96,
+            "type": "user"
+          },
+          "rottenTomatoes": {
+            "votes": 0,
+            "value": 100,
+            "type": "user"
+          },
+          "trakt": {
+            "votes": 32267,
+            "value": 8.35256,
+            "type": "user"
+          }
+        },
+        "genres": [
+          "redacted-13",
+          "redacted-14",
+          "redacted-15",
+          "redacted-16"
+        ],
+        "folder": "redacted-17",
+        "isExisting": true,
+        "isExcluded": false
+      },
+      {
+        "tmdbId": 863,
+        "imdbId": "tt0120363",
+        "title": "redacted-18",
+        "cleanTitle": "redacted-19",
+        "sortTitle": "redacted-20",
+        "status": "released",
+        "overview": "redacted-21",
+        "runtime": 92,
+        "images": [
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://redacted.invalid/22.jpg"
+          },
+          {
+            "coverType": "fanart",
+            "remoteUrl": "https://redacted.invalid/23.jpg"
+          }
+        ],
+        "year": 1999,
+        "ratings": {
+          "imdb": {
+            "votes": 688756,
+            "value": 7.9,
+            "type": "user"
+          },
+          "tmdb": {
+            "votes": 15597,
+            "value": 7.623,
+            "type": "user"
+          },
+          "metacritic": {
+            "votes": 0,
+            "value": 88,
+            "type": "user"
+          },
+          "rottenTomatoes": {
+            "votes": 0,
+            "value": 100,
+            "type": "user"
+          },
+          "trakt": {
+            "votes": 22665,
+            "value": 7.98407,
+            "type": "user"
+          }
+        },
+        "genres": [
+          "redacted-15",
+          "redacted-14",
+          "redacted-13"
+        ],
+        "folder": "redacted-24",
+        "isExisting": true,
+        "isExcluded": false
+      },
+      {
+        "tmdbId": 10193,
+        "imdbId": "tt0435761",
+        "title": "redacted-25",
+        "cleanTitle": "redacted-26",
+        "sortTitle": "redacted-27",
+        "status": "released",
+        "overview": "redacted-28",
+        "runtime": 103,
+        "images": [
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://redacted.invalid/29.jpg"
+          },
+          {
+            "coverType": "fanart",
+            "remoteUrl": "https://redacted.invalid/30.jpg"
+          }
+        ],
+        "year": 2010,
+        "ratings": {
+          "imdb": {
+            "votes": 998195,
+            "value": 8.3,
+            "type": "user"
+          },
+          "tmdb": {
+            "votes": 16530,
+            "value": 7.819,
+            "type": "user"
+          },
+          "metacritic": {
+            "votes": 0,
+            "value": 92,
+            "type": "user"
+          },
+          "rottenTomatoes": {
+            "votes": 0,
+            "value": 98,
+            "type": "user"
+          },
+          "trakt": {
+            "votes": 25037,
+            "value": 8.17734,
+            "type": "user"
+          }
+        },
+        "genres": [
+          "redacted-15",
+          "redacted-13",
+          "redacted-14"
+        ],
+        "folder": "redacted-31",
+        "isExisting": true,
+        "isExcluded": false
+      },
+      {
+        "tmdbId": 301528,
+        "imdbId": "tt1979376",
+        "title": "redacted-32",
+        "cleanTitle": "redacted-33",
+        "sortTitle": "redacted-34",
+        "status": "released",
+        "overview": "redacted-35",
+        "runtime": 100,
+        "images": [
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://redacted.invalid/36.jpg"
+          },
+          {
+            "coverType": "fanart",
+            "remoteUrl": "https://redacted.invalid/37.jpg"
+          }
+        ],
+        "year": 2019,
+        "ratings": {
+          "imdb": {
+            "votes": 334332,
+            "value": 7.6,
+            "type": "user"
+          },
+          "tmdb": {
+            "votes": 11207,
+            "value": 7.458,
+            "type": "user"
+          },
+          "metacritic": {
+            "votes": 0,
+            "value": 84,
+            "type": "user"
+          },
+          "trakt": {
+            "votes": 19674,
+            "value": 7.72908,
+            "type": "user"
+          }
+        },
+        "genres": [
+          "redacted-13",
+          "redacted-14",
+          "redacted-15",
+          "redacted-16"
+        ],
+        "folder": "redacted-38",
+        "isExisting": true,
+        "isExcluded": false
+      },
+      {
+        "tmdbId": 1084244,
+        "imdbId": "tt29355505",
+        "title": "redacted-39",
+        "cleanTitle": "redacted-40",
+        "sortTitle": "redacted-41",
+        "status": "released",
+        "overview": "redacted-42",
+        "runtime": 102,
+        "images": [
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://redacted.invalid/43.jpg"
+          },
+          {
+            "coverType": "fanart",
+            "remoteUrl": "https://redacted.invalid/44.jpg"
+          }
+        ],
+        "year": 2026,
+        "ratings": {
+          "imdb": {
+            "votes": 110891,
+            "value": 7.3,
+            "type": "user"
+          },
+          "tmdb": {
+            "votes": 2962,
+            "value": 8.225,
+            "type": "user"
+          },
+          "metacritic": {
+            "votes": 0,
+            "value": 73,
+            "type": "user"
+          },
+          "trakt": {
+            "votes": 4578,
+            "value": 8.23875,
+            "type": "user"
+          }
+        },
+        "genres": [
+          "redacted-15",
+          "redacted-13",
+          "redacted-14",
+          "redacted-16"
+        ],
+        "folder": "redacted-45",
+        "isExisting": true,
+        "isExcluded": false
+      }
+    ],
+    "missingMovies": 0,
+    "tags": [],
+    "id": 1
+  }
+]

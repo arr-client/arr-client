@@ -13,7 +13,8 @@ Open a Radarr service from its tile on Home. Its page shows, from the top:
   come out yet is Unreleased even when Radarr already wants the movie; once its day has come a movie
   without a file is Missing. Tap a card for the movie. **Open calendar** leads to the calendar.
 - **Downloading now**: what is in the queue of this Radarr and is under way, with a bar and the
-  percentage. Downloads that need attention are in their own list above, not here.
+  percentage, each with the movie's poster and name. Downloads that need attention are in their own list
+  above, not here.
 - **Recently added**: the movies that arrived in the last 7 days, newest first, with their posters.
 - **This week**: the releases of this week (the first day of the week is the one you chose in the
   display settings): how many are Downloaded, Missing and Coming, a sentence that tells it with the
@@ -32,6 +33,33 @@ same as before. Nothing on this page changes the server and no path is editable.
 
 Each part reads on its own: if one cannot be read it says so and offers **Retry**, and the others
 stay. Pull down, or use the refresh button, to read everything again.
+
+## Collections and extra files
+
+**Collections** among the shortcuts of the Radarr page lists the collections Radarr knows from the movies
+in your library (a film series, for example). Each card shows the poster, how many of its movies the
+library has, how many are missing (a movie on Radarr's exclusion list is not counted), and whether the
+collection is monitored, always with an icon and a word. **Movies** opens the list of the collection, each
+movie with its year, runtime, release status and whether it is in the library.
+
+- **Monitored** is Radarr's own setting for the collection: when it is on, Radarr adds the movies of the
+  collection that you do not have the next time it refreshes collections, with the quality profile, root
+  folder and minimum availability set for the collection. Turning it on or off changes that one setting and
+  nothing else; the app reads the collections again to show what Radarr now holds.
+- **Add N missing movies** appears on a monitored collection that lacks movies. It asks first, names the
+  count and the collection and says whether Radarr will search for them, then tells Radarr to refresh that
+  collection. Radarr 5.6 and 7.0 both add the movies then. The app does not trust the command's own
+  answer alone: it reads the collections again and says how many movies arrived ("Added 3 movies", "Added
+  1 of 3 movies. The server may still be adding the rest", or that none is in the library yet). It never
+  sends the request a second time by itself. On a collection that is not monitored there is no button,
+  because Radarr adds nothing for it; turn **Monitored** on first.
+
+The app does not change the root folder, quality profile, tags or path of a collection, and nothing is
+moved.
+
+A movie's page lists its **Extra files**, the files Radarr keeps beside the video (subtitles, for example)
+when its setting to import extra files is on: the file name, its kind from the extension, and the
+language when Radarr names one. A movie with none shows no heading. The list is read only.
 
 ## The movie library
 

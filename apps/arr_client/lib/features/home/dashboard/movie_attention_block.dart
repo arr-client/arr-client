@@ -86,7 +86,7 @@ class _StuckRow extends StatelessWidget {
       state: state,
       child: ListTile(
         minTileHeight: 48,
-        title: Text(queueTitle(strings, item)),
+        title: Text(queueName(strings, item)),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

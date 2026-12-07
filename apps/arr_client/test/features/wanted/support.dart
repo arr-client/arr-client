@@ -205,6 +205,10 @@ class WantedHarness {
     ItemState state = ItemState.missing,
     DateTime? lastSearchTime,
     bool monitored = true,
+    DateTime? inCinemas,
+    DateTime? digitalRelease,
+    DateTime? physicalRelease,
+    List<MediaImage> images = const [],
   }) => Movie(
     ref: ItemRef(instanceId: ids[name]!, kind: MediaKind.movie, remoteId: id),
     title: title ?? 'Film $id',
@@ -213,6 +217,10 @@ class WantedHarness {
     monitored: monitored,
     state: state,
     lastSearchTime: lastSearchTime,
+    inCinemas: inCinemas,
+    digitalRelease: digitalRelease,
+    physicalRelease: physicalRelease,
+    images: images,
   );
 
   Episode episode(

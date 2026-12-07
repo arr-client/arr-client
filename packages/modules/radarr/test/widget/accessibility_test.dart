@@ -53,7 +53,8 @@ FakeRadarr _server([String? title]) => FakeRadarr()
     fixture('qualitydefinition'),
   )
   ..answers['api/v3/language'] = jsonAnswer(fixture('language'))
-  ..answers['api/v3/credit'] = jsonAnswer(_credits);
+  ..answers['api/v3/credit'] = jsonAnswer(_credits)
+  ..answers['api/v3/extrafile'] = jsonAnswer(<Object>[]);
 
 Future<void> _reach(WidgetTester tester, Finder target) async {
   await tester.scrollUntilVisible(
@@ -61,7 +62,7 @@ Future<void> _reach(WidgetTester tester, Finder target) async {
     100,
     scrollable: find.byType(Scrollable).first,
   );
-  await tester.ensureVisible(target);
+  await Scrollable.ensureVisible(tester.element(target), alignment: 0.5);
   await tester.pumpAndSettle();
 }
 
@@ -85,7 +86,7 @@ void main() {
       cache: context.cache,
       logger: context.logger,
     );
-    final screen = RadarrModule().routes().single;
+    final screen = RadarrModule().routes().first;
     await tester.pumpWidget(
       ProviderScope(
         retry: (_, _) => null,

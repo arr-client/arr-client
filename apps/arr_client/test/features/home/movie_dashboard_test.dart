@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
 
+import '../../text_fits.dart';
 import '../activity/queue/support.dart' show entry, step;
 import 'service_tiles_test.dart' show location, noon, tile;
 import 'support.dart';
@@ -514,6 +515,28 @@ void main() {
     await home.stop(tester);
   });
 
+  testWidgets('a download names its movie and shows its poster', (
+    tester,
+  ) async {
+    final home = await _open(
+      tester,
+      seed: (home) => home.server('Films').queue.items = [
+        entry(
+          1,
+          'Dune.2021.1080p',
+          movie: const QueueMovie(title: 'Dune', year: 2021),
+        ),
+        entry(2, 'Unmatched.2020.1080p'),
+      ],
+    );
+
+    expect(find.text('Dune (2021)'), findsOneWidget);
+    expect(find.text('Dune.2021.1080p'), findsOneWidget);
+    expect(find.text('Unmatched.2020.1080p'), findsOneWidget);
+    expect(find.byType(ArtworkThumbnail), findsOneWidget);
+    await home.stop(tester);
+  });
+
   testWidgets('shows the movies that arrived in the last days', (tester) async {
     final home = await _open(
       tester,
@@ -707,6 +730,31 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(location(tester), '/services/${home.ids['Films']}/statistics');
+    await home.stop(tester);
+  });
+
+  testWidgets('has no Collections row for a server without them', (
+    tester,
+  ) async {
+    final home = await _open(tester);
+
+    expect(find.widgetWithText(ListTile, 'Collections'), findsNothing);
+    await home.stop(tester);
+  });
+
+  testWidgets('offers a Collections row to a server that has them', (
+    tester,
+  ) async {
+    final home = await _open(
+      tester,
+      seed: (home) =>
+          home.server('Films').library = CollectionsLibrary(home.ids['Films']!),
+    );
+
+    final row = find.widgetWithText(ListTile, 'Collections');
+    expect(row, findsOneWidget);
+    expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
+    expect(find.byIcon(Icons.collections_bookmark_outlined), findsOneWidget);
     await home.stop(tester);
   });
 
@@ -928,6 +976,14 @@ void main() {
               trackedState: TrackedState.importBlocked,
               severity: QueueSeverity.warning,
             ),
+            entry(
+              3,
+              'A.Very.Long.Release.Name.Of.A.Film.2026.2160p.UHD.BluRay.x265',
+              movie: const QueueMovie(
+                title: 'A very long title of a movie with a long second part',
+                year: 2026,
+              ),
+            ),
           ];
           home.server('Films').issues = const [
             HealthIssue(
@@ -946,6 +1002,18 @@ void main() {
             .surface,
         black ? const Color(0xFF000000) : isNot(const Color(0xFF000000)),
       );
+      await tester.scrollUntilVisible(
+        find.textContaining('A.Very.Long.Release.Name'),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(CustomScrollView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expectTextFits(find.textContaining('A very long title of a movie'));
+      expectTextFits(find.textContaining('A.Very.Long.Release.Name'));
       await expectAccessibleThroughout(
         tester,
         scrollable: find

@@ -14,6 +14,7 @@ class NotificationOpenPage extends StatefulWidget {
     required this.place,
     required this.scope,
     this.item,
+    this.queueId,
     super.key,
   });
 
@@ -23,6 +24,8 @@ class NotificationOpenPage extends StatefulWidget {
   final ProfileScope? scope;
 
   final ItemRef? item;
+
+  final int? queueId;
 
   @override
   State<NotificationOpenPage> createState() => _NotificationOpenPageState();
@@ -47,6 +50,10 @@ class _NotificationOpenPageState extends State<NotificationOpenPage> {
     final screen = switch (place) {
       NotificationPlace.item => switch (widget.item) {
         final item? => itemLocation(instance, item, ''),
+        null => null,
+      },
+      NotificationPlace.queue => switch (widget.queueId) {
+        final queueId? => queueEntryLocation(instance.instance.id, queueId),
         null => null,
       },
       NotificationPlace.requests =>

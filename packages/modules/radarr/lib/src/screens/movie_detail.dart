@@ -11,6 +11,7 @@ import 'movie_actions_controller.dart';
 import 'movie_detail_controller.dart';
 import 'movie_detail_header.dart';
 import 'movie_detail_sections.dart';
+import 'movie_extras.dart';
 import 'movie_file_card.dart';
 import 'movie_header_parts.dart';
 import 'movie_links.dart';
@@ -28,6 +29,7 @@ class MovieDetailScreen extends ConsumerWidget {
     final controller = ref.read(provider.notifier);
     Future<void> refresh() {
       DetailSlotScope.refresh(context, source.item);
+      ref.invalidate(extraFilesProvider(source));
       return ref.read(provider.notifier).refresh();
     }
 
@@ -182,6 +184,7 @@ class _Content extends ConsumerWidget {
               ),
             ),
             inset(DetailSlot(DetailSlotName.subtitles, item: movie.ref)),
+            inset(MovieExtras(source: source, offline: offline)),
             inset(
               MovieCredits(
                 state: state.credits,

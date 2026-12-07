@@ -5,6 +5,7 @@ import '../allow_list.dart';
 
 const _writable = {
   'blocklist',
+  'collection',
   'command',
   'history',
   'manualimport',
@@ -580,6 +581,106 @@ void main() {
       );
     }
   });
+
+  test(
+    'permits the collection reads, one monitor write and RefreshCollections',
+    () {
+      final listed = [
+        _send(HttpMethod.get, 'collection'),
+        _send(
+          HttpMethod.get,
+          'extrafile',
+          query: {
+            'movieId': ['1'],
+          },
+        ),
+        for (final monitored in [true, false])
+          _send(
+            HttpMethod.put,
+            'collection',
+            body: {
+              'collectionIds': [1],
+              'monitored': monitored,
+            },
+          ),
+        _send(
+          HttpMethod.post,
+          'command',
+          body: {
+            'name': 'RefreshCollections',
+            'collectionIds': [1],
+          },
+        ),
+      ];
+      for (final request in listed) {
+        expect(
+          allowList.permits(request),
+          isTrue,
+          reason: '${request.method.name} ${request.path} ${request.body}',
+        );
+      }
+    },
+  );
+
+  test(
+    'refuses every other write to a collection, and an extra file write',
+    () {
+      final unlisted = [
+        _send(HttpMethod.get, 'extrafile'),
+        _send(
+          HttpMethod.get,
+          'collection',
+          query: {
+            'x': ['1'],
+          },
+        ),
+        _send(HttpMethod.put, 'collection/1', body: {'monitored': true}),
+        _send(HttpMethod.post, 'collection', body: {'title': 'x'}),
+        _send(HttpMethod.delete, 'collection/1'),
+        _send(HttpMethod.put, 'extrafile/1', body: <String, Object?>{}),
+        _send(HttpMethod.delete, 'extrafile/1'),
+        for (final body in <Map<String, Object?>>[
+          {'collectionIds': <int>[], 'monitored': true},
+          {
+            'collectionIds': [1],
+          },
+          {'monitored': true},
+          {
+            'collectionIds': [1],
+            'monitored': true,
+            'rootFolderPath': '/data',
+          },
+          {
+            'collectionIds': [1],
+            'monitored': true,
+            'qualityProfileId': 1,
+          },
+          {
+            'collectionIds': [1],
+            'monitored': 'yes',
+          },
+        ])
+          _send(HttpMethod.put, 'collection', body: body),
+        for (final body in <Map<String, Object?>>[
+          {'name': 'RefreshCollections'},
+          {'name': 'RefreshCollections', 'collectionIds': <int>[]},
+          {
+            'name': 'RefreshCollections',
+            'collectionIds': [1],
+            'path': '/x',
+          },
+        ])
+          _send(HttpMethod.post, 'command', body: body),
+      ];
+      for (final request in unlisted) {
+        expect(
+          allowList.permits(request),
+          isFalse,
+          reason: '${request.method.name} ${request.path} ${request.body}',
+        );
+      }
+    },
+  );
 
   test('permits changing a movie file by its id with quality, languages and '
       'release group only, never a path', () {

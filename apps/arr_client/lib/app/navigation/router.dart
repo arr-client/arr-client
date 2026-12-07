@@ -282,6 +282,7 @@ GoRouter createRouter(ModuleRegistry modules) {
             place: place,
             scope: ref.watch(scopeProvider),
             item: itemQueryRef(active.instance.id, state.uri.queryParameters),
+            queueId: int.tryParse(state.uri.queryParameters['queue'] ?? ''),
           ),
         );
       }),

@@ -102,7 +102,18 @@ class VersionServer extends FakeRadarr {
               : const <Object>[],
         );
       case 'queue':
-        return jsonAnswer(data('queue'));
+        final queue = page('queue');
+        if (query['includeMovie']?.single != 'true') return jsonAnswer(queue);
+        return jsonAnswer({
+          ...queue,
+          'records': [
+            for (final record in pageRows('queue'))
+              if (record['movieId'] case final int id when id > 0)
+                {...record, 'movie': movieById(id)}
+              else
+                record,
+          ],
+        });
       case 'history':
         return jsonAnswer(
           query.containsKey('eventType')
@@ -183,6 +194,31 @@ class VersionHarness extends Harness {
   HealthProvider get health => _capability();
   ReleaseProvider get releases => _capability();
   CommandProvider get commands => _capability();
+}
+
+void _expectFacts(CandidateFacts facts, Map<String, Object?> wire) {
+  expect(facts.movieStatus.name, wire['status']);
+  expect(facts.genres, wire['genres']);
+  expect(
+    facts.runtimeMinutes,
+    (wire['runtime']! as int) > 0 ? wire['runtime'] : isNull,
+  );
+  expect(
+    facts.studio,
+    (wire['studio']! as String).isNotEmpty ? wire['studio'] : isNull,
+  );
+  expect(facts.certification, wire['certification']);
+  final ratings = (wire['ratings']! as Map<String, Object?>)
+      .cast<String, Map<String, Object?>>();
+  const names = {'imdb': 'IMDb', 'tmdb': 'TMDb'};
+  final source = [
+    'imdb',
+    'tmdb',
+    ...ratings.keys,
+  ].firstWhere((key) => ((ratings[key]?['value'] ?? 0) as num) > 0);
+  expect(facts.rating, (ratings[source]!['value']! as num).toDouble());
+  expect(facts.ratingSource, names[source] ?? source);
+  expect(facts.infoUrl?.host, 'www.themoviedb.org');
 }
 
 void main() {
@@ -357,6 +393,28 @@ void main() {
         expect(byId.single.externalIds.tmdbId, 653);
       });
 
+      test('a search reads the facts of every movie it finds', () async {
+        final found = await succeed(harness.lookup.lookup('nosferatu'));
+        final raw = server.list('lookup_term');
+
+        expect(found, hasLength(raw.length));
+        for (final (index, candidate) in found.indexed) {
+          _expectFacts(candidate.facts, raw[index]);
+        }
+        expect(found.any((c) => c.facts.runtimeMinutes != null), isTrue);
+        expect(found.any((c) => c.facts.certification != null), isTrue);
+        expect(found.every((c) => c.facts.ratingSource != null), isTrue);
+      });
+
+      test('a search by id reads the facts of that movie', () async {
+        final found = await succeed(harness.lookup.lookup('tmdb:653'));
+        final raw = server.list('lookup_tmdb');
+
+        expect(found, hasLength(1));
+        _expectFacts(found.single.facts, raw.single);
+        expect(found.single.facts.runtimeMinutes, raw.single['runtime']);
+      });
+
       test('the add options', () async {
         final options = await succeed(
           harness.lookup.addOptions(MediaKind.movie),
@@ -411,6 +469,32 @@ void main() {
           expect(going.progress, 0);
         },
       );
+
+      test('the queue names each movie and carries its poster, indexer, languages and score', () async {
+        final raw = server.pageRows('queue');
+
+        final queue = await succeed(harness.queue.queue());
+
+        expect(server.requests.last.query['includeMovie'], ['true']);
+        for (final record in raw) {
+          final movie = server.movieById(record['movieId']! as int);
+          final item = queue.singleWhere((i) => i.id == record['id']);
+          expect(item.movie?.title, movie['title']);
+          expect(item.movie?.year, movie['year']);
+          expect(item.movie?.images, isNotEmpty);
+          expect(item.details?.seriesTitle, movie['title']);
+          expect(item.details?.indexer, record['indexer']);
+          expect(item.details?.customFormatScore, record['customFormatScore']);
+          expect(item.details?.languages, [
+            for (final language in record['languages']! as List<Object?>)
+              (language! as Map)['name'],
+          ]);
+          expect(
+            item.details?.added,
+            DateTime.parse(record['added']! as String).toUtc(),
+          );
+        }
+      });
 
       test('the history holds every kind of event', () async {
         final raw = server.pageRows('history');

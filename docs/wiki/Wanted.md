@@ -8,7 +8,7 @@ cannot be read it says so and offers **Retry**, and the others stay. **Show more
 part of a long list.
 
 Each row shows the picture with a round state icon on it, the title (for an episode the series, `S02E05` and the episode title; for
-a movie the title and year), when an episode aired in a short form ("Yesterday", "Fri 4", "Tue 24 Nov"), the quality against the cutoff on the second tab,
+a movie the title and year), when an episode aired in a short form ("Yesterday", "Fri 4", "Tue 24 Nov"), for a movie one release date with its kind in words ("Digital release: 20 Mar 2019"; the date the list is sorted by when it is sorted by In cinemas, Digital release or Physical release, otherwise the Digital release, else the Physical release, else the In cinemas date; "Upcoming Digital release: ..." while it is still to come; nothing when the movie has no known date), the quality against the cutoff on the second tab,
 and when it was last searched: **Last searched 3 days ago**, or **Never searched**. Sonarr always
 says so. Radarr says so from version 7.0; version 5.6 does not record a search time for movies (versions in
 between were not checked), so rows of an older Radarr say nothing about it unless the movie carries a

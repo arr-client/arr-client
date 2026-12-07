@@ -53,6 +53,7 @@ class QueueEntrySummary extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (item.movie != null) Text(queueTitle(strings, item)),
         if (numbering != null) Text(numbering),
         const SizedBox(height: 4),
         Row(

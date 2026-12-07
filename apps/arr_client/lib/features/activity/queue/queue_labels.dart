@@ -13,6 +13,12 @@ export 'waiting_release.dart' show isWaitingRelease;
 String queueTitle(AppLocalizations strings, QueueItem item) =>
     item.title.isEmpty ? strings.queueUntitled : item.title;
 
+String queueName(AppLocalizations strings, QueueItem item) =>
+    item.movie?.label ?? queueTitle(strings, item);
+
+List<MediaImage>? queueImages(QueueItem item) =>
+    item.episode?.images ?? item.movie?.images;
+
 String queueStateLabel(AppLocalizations strings, QueueItem item) =>
     switch (item.trackedState) {
       TrackedState.importPending => strings.queueImportPending,

@@ -77,6 +77,7 @@ final class ServarrClient with _ServarrActivity, _ServarrManage {
     Map<String, List<String>> query = const {},
     QueueEpisode? Function(JsonObject record)? episode,
     QueueDetails? Function(JsonObject record)? details,
+    QueueMovie? Function(JsonObject record)? movie,
   }) async {
     final items = <int, QueueItem>{};
     for (var number = 1; ; number++) {
@@ -89,6 +90,7 @@ final class ServarrClient with _ServarrActivity, _ServarrManage {
             refs(record),
             episode: episode,
             details: details,
+            movie: movie,
           ),
         ),
         query: {
