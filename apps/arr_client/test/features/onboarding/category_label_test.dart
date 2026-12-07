@@ -10,15 +10,18 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final strings = lookupAppLocalizations(const Locale('en'));
 
-  test('the translated English text of every category equals its core label', () {
-    for (final category in ModuleCategory.values) {
-      expect(
-        categoryLabel(strings, category),
-        category.label,
-        reason: '$category',
-      );
-    }
-  });
+  test(
+    'the translated English text of every category equals its core label',
+    () {
+      for (final category in ModuleCategory.values) {
+        expect(
+          categoryLabel(strings, category),
+          category.label,
+          reason: '$category',
+        );
+      }
+    },
+  );
 
   test('a category without a translation shows its core label '
       '(a stand-in: an enum cannot gain a value in a test)', () {
