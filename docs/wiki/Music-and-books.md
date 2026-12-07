@@ -52,11 +52,14 @@ Readarr and Bookshelf have not been tried against a real server. Lidarr is not p
   only monitored or only unmonitored albums, says when each album was last searched, and monitors or
   unmonitors the albums you select. History filters by kind of event (including File retagged) and by
   quality; the blocklist filters by protocol.
+- **Status** is on the service page: the version, branch, database and run time, the health problems, disk
+  space, the root folders with their free space, and from it the scheduled tasks, the updates and the events
+  with a level filter. It is read only; nothing is restarted, updated or backed up from the app.
 - **Manual import** works for music (see [The queue and downloads](Queue-and-downloads)). Lidarr deletes
   the file each chosen track already has, with its lyrics and other extra files.
 
 What Lidarr's page in the app does not have yet, which Radarr's and Sonarr's have: a service page with a
-dashboard and statistics, the status, scheduled tasks, updates and events screens, server commands such as
+dashboard and statistics, server commands such as
 "Update all" and "Search all missing", rename and retag, importing the artists already in a root folder,
 and choosing an album's edition.
 

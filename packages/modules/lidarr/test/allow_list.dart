@@ -54,6 +54,9 @@ AllowedRequest _command(
 final allowList = AllowList([
   for (final path in [
     'system/status',
+    'system/task',
+    'update',
+    'command',
     'health',
     'diskspace',
     'qualityprofile',
@@ -63,6 +66,16 @@ final allowList = AllowList([
     'qualitydefinition',
   ])
     AllowedRequest.read('api/v1/$path'),
+  AllowedRequest.read(
+    'api/v1/log',
+    query: {
+      'page': _any,
+      'pageSize': _any,
+      'sortKey': ParamRule.only({'time'}),
+      'sortDirection': ParamRule.only({'descending'}),
+      'level': ParamRule.only({'info', 'warn', 'error'}, required: false),
+    },
+  ),
   AllowedRequest.read(
     'api/v1/calendar',
     query: {
