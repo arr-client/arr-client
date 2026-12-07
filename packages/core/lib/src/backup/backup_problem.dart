@@ -17,5 +17,7 @@ enum BackupProblem {
 
   unreadableRecord,
 
+  unsupportedService,
+
   outdatedPreview,
 }
