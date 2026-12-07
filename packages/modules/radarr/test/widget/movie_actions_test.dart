@@ -59,6 +59,11 @@ class _Navigator extends Fake implements AppNavigator {
   @override
   Future<void> openEdit(ItemRef ref) => _open('edit', ref);
 
+  final histories = <ItemRef>[];
+
+  @override
+  Future<void> openHistory(ItemRef ref) async => histories.add(ref);
+
   @override
   Future<bool> openDelete(ItemRef ref) async {
     await _open('delete', ref);
@@ -119,7 +124,12 @@ _Radarr _server() => _Radarr()
   ..answers['api/v3/moviefile'] = jsonAnswer([_file()])
   ..routes['PUT movie/1'] = replyJson(_movie(), status: 202)
   ..routes['POST command'] = replyJson(_command('queued'), status: 201)
-  ..routes['DELETE moviefile/${_file()['id']}'] = reply('');
+  ..routes['DELETE moviefile/${_file()['id']}'] = reply('')
+  ..routes['PUT moviefile/editor'] = replyJson([_file()], status: 202)
+  ..answers['api/v3/qualitydefinition'] = jsonAnswer(
+    fixture('qualitydefinition'),
+  )
+  ..answers['api/v3/language'] = jsonAnswer(fixture('language'));
 
 void main() {
   late _Radarr server;
@@ -655,6 +665,21 @@ void main() {
           await tester.tap(find.widgetWithText(FilledButton, 'Delete file'));
         },
       ),
+      (
+        'change file',
+        'PUT moviefile/editor',
+        (tester) async {
+          await tester.tap(
+            find.text('Change quality, language or release group'),
+          );
+          await tester.pumpAndSettle();
+          await tester.enterText(find.byType(TextField), 'NEWGRP');
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Review changes'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.widgetWithText(FilledButton, 'Change file'));
+        },
+      ),
     ];
 
     for (final (name, key, act) in actions) {
@@ -803,6 +828,280 @@ void main() {
     });
   });
 
+  group('the file card', () {
+    final change = 'Change quality, language or release group';
+
+    Map<String, Object?> rich() => {
+      ..._file(),
+      'releaseGroup': 'GROUPX',
+      'sceneName': 'The.Long.Voyage.Home.2008.1080p.BluRay-GROUPX',
+      'customFormats': [
+        {'id': 1, 'name': 'Remux Tier'},
+        {'id': 2, 'name': 'HDR10'},
+      ],
+      'customFormatScore': 175,
+      'qualityCutoffNotMet': true,
+      'relativePath': 'voyage.mkv',
+    };
+
+    testWidgets('shows the details of the file and its cutoff in words', (
+      tester,
+    ) async {
+      server.answers['api/v3/moviefile'] = jsonAnswer([rich()]);
+
+      await open(tester);
+
+      for (final text in [
+        'Release group',
+        'GROUPX',
+        'Scene name',
+        'The.Long.Voyage.Home.2008.1080p.BluRay-GROUPX',
+        'Custom formats',
+        'Remux Tier, HDR10',
+        'Custom format score',
+        '175',
+        'Added',
+        'File name',
+        'voyage.mkv',
+        'Below cutoff, an upgrade is wanted',
+      ]) {
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
+      expect(find.byIcon(Icons.warning_amber), findsOneWidget);
+    });
+
+    testWidgets('says the cutoff is met, with its own icon', (tester) async {
+      await open(tester);
+
+      expect(find.text('Cutoff met'), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle), findsWidgets);
+    });
+
+    testWidgets('leads to the history of the movie', (tester) async {
+      await open(tester);
+
+      await tester.tap(find.text('File history'));
+
+      expect(navigator.histories, [movieRef(1)]);
+      expect(server.writes, isEmpty);
+    });
+
+    Future<void> fillAndReview(
+      WidgetTester tester, {
+      String group = 'NEWGRP',
+    }) async {
+      await tester.tap(find.text(change));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), group);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Review changes'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> confirm(WidgetTester tester) async {
+      await tester.tap(find.widgetWithText(FilledButton, 'Change file'));
+      await tester.pumpAndSettle();
+    }
+
+    final put = 'PUT moviefile/editor';
+
+    testWidgets('asks first, naming the file and what is set; cancelling '
+        'sends nothing', (tester) async {
+      await open(tester);
+
+      await fillAndReview(tester);
+
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text(_path),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('sets the release group to NEWGRP'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('not touched, moved or renamed'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(server.writes, isEmpty);
+    });
+
+    testWidgets('offers nothing to send until something is changed', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.tap(find.text(change));
+      await tester.pumpAndSettle();
+
+      expect(button(tester, 'Review changes').onPressed, isNull);
+
+      await tester.tap(find.byType(SwitchListTile));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Choose at least one language'), findsOneWidget);
+      expect(button(tester, 'Review changes').onPressed, isNull);
+
+      await tester.tap(find.text('German'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Choose at least one language'), findsNothing);
+      expect(button(tester, 'Review changes').onPressed, isNotNull);
+    });
+
+    testWidgets('changes the file once and reads the files again', (
+      tester,
+    ) async {
+      await open(tester);
+      final reads = server.count('GET moviefile');
+      server.answers['api/v3/moviefile'] = jsonAnswer([
+        {..._file(), 'releaseGroup': 'NEWGRP'},
+      ]);
+
+      await fillAndReview(tester);
+      await confirm(tester);
+
+      expect(server.writes, [put]);
+      final sent = server.requests.singleWhere(
+        (request) => request.method == HttpMethod.put,
+      );
+      expect(sentBody(sent), {
+        'movieFileIds': [_file()['id']],
+        'releaseGroup': 'NEWGRP',
+      });
+      expect(find.text('The file was changed'), findsOneWidget);
+      expect(find.text('NEWGRP'), findsOneWidget);
+      expect(server.count('GET moviefile'), reads + 1);
+    });
+
+    testWidgets('keeps every control of the file off while the change is '
+        'on its way, and sends it once', (tester) async {
+      await open(tester);
+      final answered = server.held[put] = Completer<void>();
+
+      await fillAndReview(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Change file'));
+      await step(tester);
+
+      expect(button(tester, change).onPressed, isNull);
+      expect(button(tester, 'Delete file').onPressed, isNull);
+      expect(find.text('The file was changed'), findsNothing);
+      expect(server.writes, [put]);
+
+      answered.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text('The file was changed'), findsOneWidget);
+      expect(button(tester, change).onPressed, isNotNull);
+      expect(server.writes, [put]);
+    });
+
+    testWidgets('with an unknown outcome, says so, looks and does not send '
+        'again', (tester) async {
+      server.routes[put] = failedAnswer(const OutcomeUnknown());
+      await open(tester);
+      final reads = server.count('GET moviefile');
+
+      await fillAndReview(tester);
+      await confirm(tester);
+
+      expect(find.textContaining('may or may not'), findsOneWidget);
+      expect(find.text('The file was changed'), findsNothing);
+      expect(server.writes, [put]);
+      expect(server.count('GET moviefile'), reads + 1);
+      expect(button(tester, change).onPressed, isNotNull);
+    });
+
+    for (final (name, failure, status, text) in [
+      ('a refusal', const Forbidden(), 403, 'does not allow'),
+      (
+        'a validation message',
+        const Validation(['Languages are invalid']),
+        400,
+        'Languages are invalid',
+      ),
+      ('a server error', const ServerError(statusCode: 500), 500, '500'),
+      ('a lost connection', const Unreachable(), null, 'did not answer'),
+    ]) {
+      testWidgets('$name says why, leaves the file and sends once', (
+        tester,
+      ) async {
+        server.routes[put] = failedAnswer(failure, status: status);
+        await open(tester);
+
+        await fillAndReview(tester);
+        await confirm(tester);
+
+        expect(find.textContaining(text), findsOneWidget);
+        expect(find.text('The file was changed'), findsNothing);
+        expect(button(tester, change).onPressed, isNotNull);
+        expect(server.writes, [put]);
+      });
+    }
+
+    testWidgets('changes nothing when the file changed meanwhile', (
+      tester,
+    ) async {
+      await open(tester);
+      await fillAndReview(tester);
+      server.answers['api/v3/moviefile'] = jsonAnswer([
+        {..._file(), 'id': 99, 'path': '/media/movies/voyage/better.mkv'},
+      ]);
+      final refresh = tester.widget<RefreshIndicator>(
+        find.byType(RefreshIndicator, skipOffstage: false),
+      );
+      await refresh.onRefresh();
+      await tester.pumpAndSettle();
+
+      await confirm(tester);
+
+      expect(server.writes, isEmpty);
+      expect(find.textContaining('Nothing was changed'), findsOneWidget);
+    });
+
+    testWidgets('says why when the qualities cannot be read, and offers '
+        'a retry', (tester) async {
+      server.answers['api/v3/qualitydefinition'] = failedAnswer(
+        const ServerError(statusCode: 500),
+        status: 500,
+      );
+      await open(tester);
+
+      await tester.tap(find.text(change));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('qualities and languages could not be loaded'),
+        findsOneWidget,
+      );
+      expect(find.text('Review changes'), findsNothing);
+      server.answers['api/v3/qualitydefinition'] = jsonAnswer(
+        fixture('qualitydefinition'),
+      );
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      expect(find.text('Review changes'), findsOneWidget);
+      expect(server.writes, isEmpty);
+    });
+
+    testWidgets('is not offered for a file that was not listed', (
+      tester,
+    ) async {
+      server.answers['api/v3/moviefile'] = failedAnswer(
+        const ServerError(statusCode: 500),
+        status: 500,
+      );
+
+      await open(tester);
+
+      expect(button(tester, change).onPressed, isNull);
+    });
+  });
+
   testWidgets('with saved data only, nothing can be changed', (tester) async {
     harness = Harness(server);
     await succeed(harness.library.item(movieRef(1)));
@@ -815,6 +1114,7 @@ void main() {
       'Search automatically',
       'Interactive search',
       'Delete file',
+      'Change quality, language or release group',
     ]) {
       expect(button(tester, label).onPressed, isNull, reason: label);
     }
