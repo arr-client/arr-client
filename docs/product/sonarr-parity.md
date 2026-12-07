@@ -139,7 +139,7 @@ Refs are repository paths or pull requests. `Story` is the GitHub issue; `none` 
 | Sonarr page or feature | What Sonarr does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
 | Missing and Cutoff unmet lists, search selected, search all | Tables with confirmation. | Done | `features/wanted/*` | none | |
-| Sort, last searched column, monitored filter, monitor or unmonitor selected | Table and toolbar. | Done | `wanted/wanted_query.dart` (`WantedSort.lastSearch`), `wanted_monitor.dart`; #292, #343 | #274 (closed) | A selection across services reports each service (#295, open for the wiki and tasks.md lines; #337, open). |
+| Sort, last searched column, monitored filter, monitor or unmonitor selected | Table and toolbar. | Done | `wanted/wanted_query.dart` (`WantedSort.lastSearch`), `wanted_monitor.dart`; #292, #343 | #274 (closed) | A selection across services reports each service (#295, #337). |
 
 ### Interactive search
 
