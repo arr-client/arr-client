@@ -131,7 +131,7 @@ edits the path of a series.
 
 ## Server commands
 
-**Server commands** (on the Sonarr page, and the sync button in the library toolbar) lists three
+**Server commands** (on the Sonarr page, the sync button in the library toolbar and the sync button of the calendar) lists three
 things Sonarr's own toolbars offer. They run on the server, not on the phone, and keep going if you
 close the screen. Each one asks first and says what it does and what it costs:
 

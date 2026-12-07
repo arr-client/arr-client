@@ -80,6 +80,77 @@ void main() {
       expect(await check(), isEmpty);
     });
 
+    test('follow the shared rule, not the server severity', () async {
+      server
+        ..download(
+          1,
+          'Purple',
+          QueueSeverity.warning,
+          downloadId: 'a',
+          messages: [],
+        )
+        ..download(
+          2,
+          'Failed',
+          QueueSeverity.ok,
+          downloadId: 'b',
+          status: QueueStatus.failed,
+        )
+        ..download(
+          3,
+          'Stalled',
+          QueueSeverity.ok,
+          downloadId: 'c',
+          status: QueueStatus.warning,
+          messages: ['No connections'],
+        )
+        ..download(
+          4,
+          'Blocked',
+          QueueSeverity.ok,
+          downloadId: 'd',
+          trackedState: TrackedState.importBlocked,
+        )
+        ..download(
+          5,
+          'Imported',
+          QueueSeverity.error,
+          downloadId: 'e',
+          trackedState: TrackedState.imported,
+        );
+
+      expect(
+        await check(),
+        unorderedEquals([
+          'problem Failed',
+          'problem Stalled',
+          'problem Blocked',
+        ]),
+      );
+    });
+
+    test('notify again when a stalled download then fails', () async {
+      server.download(
+        1,
+        'Slow',
+        QueueSeverity.ok,
+        downloadId: 'a',
+        status: QueueStatus.warning,
+        messages: ['No connections'],
+      );
+      expect(await check(), ['problem Slow']);
+
+      server.download(
+        1,
+        'Slow',
+        QueueSeverity.ok,
+        downloadId: 'a',
+        status: QueueStatus.failed,
+      );
+
+      expect(await check(), ['problem Slow']);
+    });
+
     test('are failures in the history', () async {
       server.failed('Gone', downloadId: 'a');
 

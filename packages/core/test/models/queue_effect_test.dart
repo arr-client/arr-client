@@ -182,6 +182,15 @@ void main() {
           reason: '$severity',
         );
       }
+      for (final tracked in [TrackedState.failed, TrackedState.failedPending]) {
+        for (final severity in QueueSeverity.values) {
+          expect(
+            shown(_entry(tracked, severity: severity)),
+            QueueSeverity.error,
+            reason: '$tracked $severity',
+          );
+        }
+      }
       expect(
         shown(
           _entry(TrackedState.downloading, severity: QueueSeverity.unknown),
