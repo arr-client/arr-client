@@ -110,13 +110,19 @@ class _NewCard extends ConsumerWidget {
         item.importedAt,
         now: ref.read(clockProvider)(),
       ),
-      thumbnail: PosterThumbnail(
-        instanceId: instanceId,
-        kind: kind,
-        images: item.images,
-        title: item.title,
-        width: _cardWidth - StateAccent.barWidth,
-      ),
+      thumbnail: kind == MediaKind.album
+          ? CoverThumbnail(
+              instanceId: instanceId,
+              images: item.images,
+              width: _cardWidth - StateAccent.barWidth,
+            )
+          : PosterThumbnail(
+              instanceId: instanceId,
+              kind: kind,
+              images: item.images,
+              title: item.title,
+              width: _cardWidth - StateAccent.barWidth,
+            ),
       badge: StateBadge.item(context, ItemState.downloaded, announce: false),
     );
   }

@@ -112,7 +112,10 @@ class _Week extends StatelessWidget {
                     strings.movieDashWeekComing(week.coming),
                     style: theme.textTheme.bodyMedium,
                   ),
-                if (week.total > 0)
+                if (week.kind(CalendarDateKind.inCinemas) +
+                        week.kind(CalendarDateKind.digitalRelease) +
+                        week.kind(CalendarDateKind.physicalRelease) >
+                    0)
                   Text(
                     strings.movieDashWeekKinds(
                       week.kind(CalendarDateKind.inCinemas),
