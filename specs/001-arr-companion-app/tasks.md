@@ -135,6 +135,7 @@ files and no dependency on an unfinished task in the same phase. Unmarked tasks 
 - [x] T102 [US6] Extend Home with independent per-instance upcoming, downloaded today, recently added, active downloads (library queue), health and disk sections in `apps/arr_client/lib/features/home/`
 - [x] T103 [US6] Implement agenda and month calendar with filters, device time zone and the downloaded-today view with earlier days in `apps/arr_client/lib/features/calendar/`
 - [x] T104 [US6] Implement wanted lists with single, selected and all search in `apps/arr_client/lib/features/wanted/`
+- [x] T173 [US6] Add sort, last searched, the monitored filter and Monitor or Unmonitor selected to the wanted lists for Sonarr and Radarr, with one request and one result line per service and nothing dropped silently from a selection of several services, in `apps/arr_client/lib/features/wanted/` and `packages/modules/{sonarr,radarr}/lib/src/adapters/overview.dart` (#274, #295, #337)
 - [x] T105 [US6] Add US6 integration test, asserting every Home section and including one unreachable instance, in `apps/arr_client/integration_test/overview_test.dart`
 - [x] T169 [US6] Show the six Sonarr statuses with a legend, the premiere, finale, special and numbering markers and the calendar options in `apps/arr_client/lib/features/calendar/`, with the slot and marker reading in `packages/modules/sonarr/lib/src/models/episode_slot_record.dart` (#270)
 
