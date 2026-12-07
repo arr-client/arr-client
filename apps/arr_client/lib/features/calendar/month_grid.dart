@@ -214,7 +214,7 @@ class DayMarkers extends StatelessWidget {
                 Icon(
                   state.icon,
                   size: scaler.scale(10),
-                  color: state.color(theme),
+                  color: state.color(context),
                 ),
                 Text(
                   material.formatDecimal(stats[state]),

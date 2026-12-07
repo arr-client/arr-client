@@ -11,7 +11,40 @@ double _ratio(Color a, Color b) {
   return (hi.computeLuminance() + 0.05) / (lo.computeLuminance() + 0.05);
 }
 
+double _hueGap(Color color, double hue) {
+  final gap = (HSVColor.fromColor(color).hue - hue).abs();
+  return gap > 180 ? 360 - gap : gap;
+}
+
 void main() {
+  for (final theme in [
+    ArrTheme.light(),
+    ArrTheme.dark(),
+    ArrTheme.dark(trueBlack: true),
+  ]) {
+    final colors = theme.extension<ItemStateColors>()!;
+    final reason = 'the ${theme.brightness} theme';
+
+    test('the hue of every state accent of $reason is its colour', () {
+      final hues = {
+        'missing': (colors.missing.accent, 3.0),
+        'downloading': (colors.downloading.accent, 257.0),
+        'downloaded': (colors.downloaded.accent, 129.0),
+        'partial': (colors.partial.accent, 42.0),
+        'needsAttention': (colors.needsAttention.accent, 25.0),
+        'unreleased': (colors.unreleased.accent, 209.0),
+        'onAir': (colors.onAir.accent, 47.0),
+      };
+      for (final MapEntry(:key, :value) in hues.entries) {
+        expect(_hueGap(value.$1, value.$2), lessThanOrEqualTo(8), reason: key);
+      }
+      expect(
+        HSVColor.fromColor(colors.unmonitored.accent).saturation,
+        lessThan(0.12),
+      );
+    });
+  }
+
   for (final theme in [
     ArrTheme.light(),
     ArrTheme.dark(),

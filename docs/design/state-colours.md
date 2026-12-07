@@ -9,6 +9,9 @@ palette and holds no colour: connected is Downloaded (green), warning is Needs a
 problem and unauthorised are Missing (red; the lock icon and the word say which), neutral is Unmonitored
 (grey). The same meaning has the same hue on every screen. True black reuses the dark tones.
 `packages/ui/test/theme/service_status_colors_test.dart` pins this in light, dark and true black.
+`packages/ui/test/theme/item_state_colors_test.dart` pins the hue of every accent (red, purple, green,
+amber, orange, blue-grey, yellow, and grey as low saturation) within 8 degrees in each theme, so a
+recoloured state fails a test. The calendar markers read the tones through `ItemStateColors.ofContext`.
 
 The colour only helps. A state is never told by colour alone: it always has the icon and the word, but
 the word is not always written on screen.

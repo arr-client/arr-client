@@ -42,7 +42,7 @@ class CalendarSummary extends StatelessWidget {
                       if (total[state] > 0)
                         _Legend(
                           icon: state.icon,
-                          color: state.color(theme),
+                          color: state.color(context),
                           text: state.label(strings, total[state]),
                           style: theme.textTheme.labelLarge,
                         ),
@@ -72,7 +72,7 @@ class _Chart extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final most = days.fold(0, (most, day) => math.max(most, day.total));
-    final fill = MarkerState.downloaded.color(theme);
+    final fill = MarkerState.downloaded.color(context);
     final outline = theme.colorScheme.onSurfaceVariant;
     return Semantics(
       container: true,

@@ -729,11 +729,11 @@ void main() {
         find.bySemanticsLabel(RegExp(r'Most on one day: 20\.')),
         findsOneWidget,
       );
-      final theme = Theme.of(tester.element(find.byType(Scaffold).first));
+      final context = tester.element(find.byType(Scaffold).first);
       final filled = find.byWidgetPredicate(
         (widget) =>
             widget is Container &&
-            widget.color == MarkerState.downloaded.color(theme),
+            widget.color == MarkerState.downloaded.color(context),
       );
       expect(filled, findsNWidgets(30));
       final heights = {
