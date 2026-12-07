@@ -214,11 +214,12 @@ DateTime? _known(DateTime? date) =>
       if (_known(date) case final date?) (order, word, date),
   ];
   if (known.isEmpty) return null;
-  final (_, word, date) = known.firstWhere(
+  final (_, word, release) = known.firstWhere(
     (entry) => entry.$1 == sort,
     orElse: () => known.first,
   );
-  final upcoming = date.toLocal().isAfter(now);
+  final date = DateTime(release.year, release.month, release.day);
+  final upcoming = date.isAfter(DateTime(now.year, now.month, now.day));
   final compact = formatCompactWhen(context, date, now: now, withTime: false);
   final spoken = formatDay(context, date);
   return upcoming

@@ -12,9 +12,9 @@ const _sorts = [
   WantedSort.physicalRelease,
 ];
 
-final _cinemas = DateTime.utc(2019, 1, 10, 12);
-final _digital = DateTime.utc(2019, 3, 20, 12);
-final _physical = DateTime.utc(2019, 5, 30, 12);
+final _cinemas = DateTime.utc(2019, 1, 10);
+final _digital = DateTime.utc(2019, 3, 20);
+final _physical = DateTime.utc(2019, 5, 30);
 
 Future<WantedHarness> _start(
   WidgetTester tester, {
@@ -154,7 +154,7 @@ void main() {
         tester,
         movies: [
           _film(
-            digital: DateTime.utc(2099, 3, 20, 12),
+            digital: DateTime.utc(2099, 3, 20),
             state: ItemState.unreleased,
           ),
         ],
@@ -186,7 +186,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       final wanted = await _start(
         tester,
-        movies: [_film(digital: DateTime.utc(2099, 3, 20, 12))],
+        movies: [_film(digital: DateTime.utc(2099, 3, 20))],
       );
       final future = _spoken(
         tester,
@@ -204,12 +204,7 @@ void main() {
         tester,
         movies: [
           _film(
-            digital: DateTime.utc(
-              tomorrow.year,
-              tomorrow.month,
-              tomorrow.day,
-              12,
-            ),
+            digital: DateTime.utc(tomorrow.year, tomorrow.month, tomorrow.day),
             state: ItemState.unreleased,
           ),
         ],
