@@ -27,7 +27,7 @@ String _noneLabel(BuildContext context) =>
 const _existsCode = 'MovieExistsValidator';
 const _pathCode = 'MoviePathValidator';
 
-final class RadarrLookupAdapter implements ExistingImport {
+final class RadarrLookupAdapter implements ExistingImport, ImportLists {
   RadarrLookupAdapter(this._api, this._instanceId);
 
   final RadarrApi _api;
@@ -200,6 +200,52 @@ final class RadarrLookupAdapter implements ExistingImport {
             : error.failure,
       ),
     };
+  }
+
+  @override
+  ServiceResult<List<ImportList>> importLists() async {
+    final List<JsonObject> records;
+    switch (await _api.importLists()) {
+      case Err(:final error):
+        return Err(error);
+      case Ok(:final value):
+        records = value;
+    }
+    final names = <int, String>{};
+    if (records.isNotEmpty) {
+      if (await _api.qualityProfiles() case Ok(:final value)) {
+        for (final profile in value) {
+          if (profile['id'] case final int id) {
+            if (optionalText(profile, 'name') case final name?) {
+              names[id] = name;
+            }
+          }
+        }
+      }
+    }
+    try {
+      return Ok([
+        for (final record in records)
+          ImportList(
+            id: requireInt(record, 'id'),
+            name: requireText(record, 'name'),
+            implementation: optionalText(record, 'implementationName'),
+            kind:
+                ImportListKind.values.asNameMap()[record['listType']] ??
+                ImportListKind.unknown,
+            enabled: record['enabled'] == true,
+            addsAutomatically: record['enableAuto'] == true,
+            searchesForMissing: record['searchOnAdd'] == true,
+            monitor: _monitorOptions
+                .where((option) => option.id == record['monitor'])
+                .firstOrNull,
+            rootFolder: optionalText(record, 'rootFolderPath'),
+            qualityProfile: names[record['qualityProfileId']],
+          ),
+      ]);
+    } on FormatException {
+      return const Err(MalformedResponse());
+    }
   }
 
   ServiceResult<JsonObject> _record(AddCandidate candidate) async {
