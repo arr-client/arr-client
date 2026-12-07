@@ -8,6 +8,7 @@ import 'package:ui/testing/accessibility.dart';
 import 'package:url_launcher_platform_interface/link.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
+import '../../text_fits.dart';
 import '../activity/queue/support.dart' show entry, go, step;
 import 'support.dart';
 
@@ -398,6 +399,8 @@ void main() {
             )
             .first,
       );
+      expectTextFits(find.textContaining('A very long title of a movie'));
+      expectTextFits(find.textContaining('A.Very.Long.Release.Name'));
       await expectAccessibleThroughout(
         tester,
         scrollable: find

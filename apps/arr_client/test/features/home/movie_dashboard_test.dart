@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
 
+import '../../text_fits.dart';
 import '../activity/queue/support.dart' show entry, step;
 import 'service_tiles_test.dart' show location, noon, tile;
 import 'support.dart';
@@ -976,6 +977,18 @@ void main() {
             .surface,
         black ? const Color(0xFF000000) : isNot(const Color(0xFF000000)),
       );
+      await tester.scrollUntilVisible(
+        find.textContaining('A.Very.Long.Release.Name'),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(CustomScrollView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expectTextFits(find.textContaining('A very long title of a movie'));
+      expectTextFits(find.textContaining('A.Very.Long.Release.Name'));
       await expectAccessibleThroughout(
         tester,
         scrollable: find

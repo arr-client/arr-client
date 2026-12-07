@@ -216,6 +216,30 @@ void main() {
     await app.stop(tester);
   });
 
+  testWidgets('about a download no longer in the queue opens its entry', (
+    tester,
+  ) async {
+    await start(tester);
+
+    await tap(tester, NotificationPlace.queue, queueId: 99999);
+
+    expect(find.byType(QueueDetailsScreen), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  testWidgets('with a queue entry that is not a number opens the Queue tab', (
+    tester,
+  ) async {
+    await start(tester);
+
+    notifications.tap('/instances/$id/open/queue?queue=abc');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(QueueDetailsScreen), findsNothing);
+    expect(isSelected(tester, 'Queue'), isTrue);
+    await app.stop(tester);
+  });
+
   for (final place in [NotificationPlace.home, NotificationPlace.requests]) {
     testWidgets('about ${place.name} opens the page of the service', (
       tester,

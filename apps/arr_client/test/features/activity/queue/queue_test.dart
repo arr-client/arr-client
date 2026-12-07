@@ -12,6 +12,7 @@ import 'package:ui/ui.dart';
 
 import '../../../app/back_support.dart';
 import '../../../app/support.dart';
+import '../../../text_fits.dart';
 import 'support.dart';
 
 const interval = Duration(seconds: 4);
@@ -296,6 +297,8 @@ void main() {
     await open(tester);
 
     expect(tester.takeException(), isNull);
+    expectTextFits(find.textContaining('A very long title of a movie'));
+    expectTextFits(find.textContaining('A.Very.Long.Release.Name'));
     await expectAccessibleThroughout(tester);
 
     await tester.tap(find.textContaining('A very long title of a movie'));
