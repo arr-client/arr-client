@@ -29,6 +29,9 @@ const radarrFacetFields = [
   facetLanguage,
   facetMovieStatus,
   facetCollection,
+  facetYear,
+  facetRootFolder,
+  facetAdded,
 ];
 
 Set<String> radarrFacet(String field, LibraryItem item) {
@@ -46,6 +49,12 @@ Set<String> radarrFacet(String field, LibraryItem item) {
       return item.status == MovieStatus.unknown ? const {} : {item.status.name};
     case facetCollection:
       return _texts([item.collection]);
+    case facetYear:
+      return _numbers([item.year]);
+    case facetRootFolder:
+      return _texts([item.rootFolder]);
+    case facetAdded:
+      return _texts([addedBucket(item.addedAt, DateTime.now())]);
   }
   return const {};
 }
@@ -53,6 +62,11 @@ Set<String> radarrFacet(String field, LibraryItem item) {
 Set<String> _texts(Iterable<String?> values) => {
   for (final value in values)
     if (value != null && value.trim().isNotEmpty) value.trim(),
+};
+
+Set<String> _numbers(Iterable<int?> values) => {
+  for (final value in values)
+    if (value != null) '$value',
 };
 
 LibraryFact? radarrFact(String field, LibraryItem item, LibraryNames names) {

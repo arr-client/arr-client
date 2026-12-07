@@ -132,6 +132,12 @@ void main() {
           facetSeriesType,
           facetLanguage,
           facetStatus,
+          facetYear,
+          facetCertification,
+          facetRootFolder,
+          facetSeasonCount,
+          facetAdded,
+          facetNextAiring,
         ]);
         for (final MapEntry(key: id, value: item) in series.entries) {
           final record = raw[id]!;
@@ -153,6 +159,55 @@ void main() {
             language is Map<String, Object?> ? {language['name']} : <String>{},
           );
           expect(ordering.facet('unknown', item), isEmpty);
+        }
+      });
+
+      test('year, certification, root folder, seasons and year added', () {
+        for (final MapEntry(key: id, value: item) in series.entries) {
+          final record = raw[id]!;
+          final certification = record['certification'];
+          final path = record['path']! as String;
+          expect(ordering.facet(facetYear, item), {'${record['year']}'});
+          expect(
+            ordering.facet(facetCertification, item),
+            certification is String && certification.isNotEmpty
+                ? {certification}
+                : <String>{},
+          );
+          expect(ordering.facet(facetRootFolder, item), {
+            path.substring(0, path.lastIndexOf('/')),
+          });
+          expect(ordering.facet(facetSeasonCount, item), {
+            '${_stats(record)['seasonCount']}',
+          });
+          expect(ordering.facet(facetAdded, item), {
+            addedBucket(_date(record['added']), DateTime.now())!,
+          });
+          final next = _date(record['nextAiring']);
+          expect(
+            ordering.facet(facetNextAiring, item),
+            next == null
+                ? <String>{}
+                : {nextAiringBucket(next, DateTime.now())!},
+          );
+        }
+      });
+
+      test('the search reads alternate titles and ids from the series', () {
+        for (final MapEntry(key: id, value: item) in series.entries) {
+          final record = raw[id]!;
+          expect(item.searchTitles, [
+            record['title'],
+            for (final alternate in record['alternateTitles']! as List<Object?>)
+              (alternate! as Map<String, Object?>)['title'],
+          ]);
+          expect(item.searchIds, [
+            if (record['tvdbId'] case final int tvdb when tvdb != 0) '$tvdb',
+            if (record['tmdbId'] case final int tmdb when tmdb != 0) '$tmdb',
+            if (record['imdbId'] case final String imdb
+                when imdb.startsWith('tt'))
+              imdb,
+          ]);
         }
       });
 
