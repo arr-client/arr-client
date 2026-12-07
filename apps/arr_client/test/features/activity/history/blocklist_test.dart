@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 
+import '../../../app/back_support.dart';
 import '../queue/support.dart';
 import 'support.dart';
 
@@ -380,6 +381,36 @@ void main() {
     expect(find.widgetWithText(AppBar, 'Blocklist'), findsOneWidget);
     await app.stop(tester);
   });
+
+  for (final cover in covers) {
+    testWidgets('back is kept by the selection after ${cover.name} closes', (
+      tester,
+    ) async {
+      useScreen(tester);
+      final told = recordBackHandling(tester);
+      module.of('Cellar').blocked = [
+        [blocked(1), blocked(2)],
+      ];
+      final (app, _) = await startWith(tester, module, ['Cellar']);
+      await openBlocklist(tester);
+      await tester.longPress(find.text('Release 1'));
+      await step(tester);
+      expect(find.text('1 selected'), findsOneWidget);
+      expect(told.last, isTrue);
+
+      await coverAndClose(tester, find.text('Release 2'), cover);
+
+      expect(told.last, isTrue);
+      await tester.binding.handlePopRoute();
+      await step(tester);
+      expect(find.text('1 selected'), findsNothing);
+      expect(find.widgetWithText(AppBar, 'Blocklist'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await step(tester);
+      expect(find.widgetWithText(AppBar, 'Blocklist'), findsNothing);
+      await app.stop(tester);
+    });
+  }
 
   testWidgets('nothing is removed on the strength of old entries', (
     tester,

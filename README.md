@@ -3,17 +3,18 @@
 A free, open-source mobile client for the *arr apps you host yourself. Android first, built with
 Flutter, GPL-3.0.
 
-> **Status: early development.** A first beta,
-> [v0.1.0-beta.1](https://github.com/arr-client/arr-client/releases/tag/v0.1.0-beta.1), can be
-> installed; most phones need the `arm64-v8a` APK. The guides under [Using the app](#using-the-app)
-> describe `main`, not the beta: the beta has, among other things, no notification settings, no
-> Lidarr or Readarr and no export or import. Its release notes do not list every difference. This is
-> a good time to join.
+> **Status: beta, in active development.** The latest pre-release is
+> [v0.3.0-beta.1](https://github.com/arr-client/arr-client/releases/tag/v0.3.0-beta.1); most phones
+> need the `arm64-v8a` APK. It is not on any app store. The work goes one service at a time: Sonarr
+> first, Radarr now, then the others. The guides under [Using the app](#using-the-app) describe
+> `main`, which is ahead of the beta.
 >
-> **Warning for the beta: check the download before you confirm a manual import.** The beta only says
-> that a file may be replaced. Radarr and Sonarr delete the replaced file with its subtitles and
-> other extra files (for good unless the server has a recycle bin), may remove the whole download,
-> files you did not choose included, and may delete the download folder past the recycle bin.
+> **What is checked, and what is not.** Sonarr is the only verified service, and that check covers
+> what v0.2.0-beta.1 could do. The Sonarr screens added in v0.3.0-beta.1 have not been run against a
+> real server or on a phone. Radarr and qBittorrent are partly verified. The other services are in
+> the app but unverified. Try anything that deletes, renames or imports on a library you can lose
+> first. The [release notes](docs/release-notes/v0.3.0-beta.1.md) and the
+> [verification matrix](docs/verification-matrix.md) have the details.
 
 arr-client is for **using** your services, not configuring them. Add each service with its address
 and token, test it, and go. It needs Android 8.0 or later.
@@ -28,18 +29,46 @@ and token, test it, and go. It needs Android 8.0 or later.
 - [Notifications](docs/user/notifications.md): what you can be told about, and the delivery limits
 - [Supported versions](docs/user/supported-versions.md): minimum versions and what is verified
 
-## Planned for 1.0
+## Services
 
-| Area | Services |
-|---|---|
-| Libraries | Sonarr, Radarr, Lidarr, Readarr (and Bookshelf) |
-| Requests | Seerr (Overseerr and Jellyseerr best effort) |
-| Search and subtitles | Prowlarr, Bazarr |
-| Real download progress (read only) | qBittorrent |
+| Area | Services | Status |
+|---|---|---|
+| Libraries | Sonarr | Verified (4.0, and 5 beta best effort) |
+| Libraries | Radarr | Partly verified (5.6 to 7.0) |
+| Libraries | Lidarr, Readarr (and Bookshelf) | Unverified |
+| Requests | Seerr (Overseerr and Jellyseerr best effort) | Unverified |
+| Search and subtitles | Prowlarr, Bazarr | Unverified |
+| Real download progress (read only) | qBittorrent | Partly verified (4.4) |
 
-Browse and search, add titles, handle the queue, pick releases, calendar, notifications without
-any third-party server, and switchable profiles. HTTP and HTTPS both work; an address typed without
-either is taken as HTTPS.
+Minimum versions are in [Supported versions](docs/user/supported-versions.md).
+
+## What it does
+
+- **A page for each service**, chosen on Home: for Sonarr, what is on air now and next, what is
+  downloading, what is new and the week ahead; for Radarr, upcoming releases, counts and what needs
+  attention.
+- **Library**: posters and artwork, colours by state (missing, downloading, downloaded), sort,
+  filters and a handle that jumps through a long list.
+- **Series and movies**: seasons, episodes and files, monitoring, edit one or several at once,
+  delete, and the server's own rename with a preview.
+- **Find and add**: search by title or id, every add option, import existing series and movies, and
+  Discover shelves with a Request button when the profile has a Seerr service.
+- **Calendar**: a month with status markers and a week laid out as a TV guide.
+- **Activity**: queue, history, blocklist, manual import and interactive search with the server's
+  rejections shown.
+- **Wanted**, **statistics**, server status, scheduled tasks and health.
+- **Notifications** made by the phone itself, without any third-party server.
+- **Profiles** you can switch between, with export and import.
+
+HTTP and HTTPS both work; an address typed without either is taken as HTTPS. Self-signed
+certificates, your own authority, reverse proxies, basic authentication and custom headers are
+supported.
+
+## What it does not do
+
+- It never moves files and never edits the path or root folder of something already in your library.
+- It does not update, restart or shut down your servers.
+- qBittorrent is only read. The app changes nothing in it.
 
 No analytics, no ads, no project-run servers.
 
@@ -64,6 +93,10 @@ setting up an emulator.
 - [Plan](specs/001-arr-companion-app/plan.md): how it is built
 - [Tasks](specs/001-arr-companion-app/tasks.md): the work, in order
 - [Constitution](.specify/memory/constitution.md): rules every change follows
+- [Verification matrix](docs/verification-matrix.md) and [release checks](docs/release-checks.md):
+  what has been checked, on which versions
+- [Release notes](docs/release-notes/): what each pre-release holds
+- [Design](docs/design/sonarr-ux-direction.md): the look the app is going for
 - [Wiki](https://github.com/arr-client/arr-client/wiki): guides
 
 ## Get involved

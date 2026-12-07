@@ -229,11 +229,9 @@ class _BlocklistScreenState extends ConsumerState<BlocklistScreen> {
       },
     );
 
-    return PopScope(
-      canPop: selected == null,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _select(null);
-      },
+    return ListBack(
+      active: selected != null,
+      onBack: () => _select(null),
       child: Scaffold(
         appBar: AppBar(
           title: Text(strings.moreBlocklist),
