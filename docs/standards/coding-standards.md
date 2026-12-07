@@ -81,4 +81,4 @@ See also the [UI standard](ui.md).
 
 - Public APIs of `core`, `ui` and `servarr` are named so that they need no doc comments.
 - Pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/).
-- A decision that is costly to reverse is recorded in `docs/decisions.md`.
+- A decision that is costly to reverse is recorded in `docs/decisions/`.

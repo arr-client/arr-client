@@ -1,5 +1,6 @@
 import 'http_method.dart';
 import 'request_body.dart';
+import 'response_limit.dart';
 
 final class ServiceRequest {
   ServiceRequest(
@@ -9,6 +10,7 @@ final class ServiceRequest {
     this.headers = const {},
     this.body,
     this.timeout,
+    this.maxBytes = ResponseLimit.api,
   }) {
     if (!_staysUnderAddress(path)) {
       throw ArgumentError('Not a relative path', 'path');
@@ -26,6 +28,8 @@ final class ServiceRequest {
   final RequestBody? body;
 
   final Duration? timeout;
+
+  final int maxBytes;
 
   static bool _staysUnderAddress(String path) {
     final segments = path.split('/');
