@@ -6,6 +6,7 @@ import 'package:servarr/servarr.dart';
 import '../api/lidarr_api.dart';
 import '../models/json_fields.dart';
 import '../models/library_record.dart';
+import '../models/media_record.dart';
 
 const _includeArtist = {
   'includeArtist': ['true'],
@@ -40,6 +41,7 @@ final class LidarrCalendarAdapter implements CalendarProvider {
         calendarEvents: (record) => _events(record, downloading: downloading),
         calendarQuery: _includeArtist,
         importTitle: _importTitle,
+        importImages: _importImages,
         historyQuery: const {
           ..._includeArtist,
           'includeAlbum': ['true'],
@@ -61,6 +63,7 @@ final class LidarrCalendarAdapter implements CalendarProvider {
         date: DateTime(released.year, released.month, released.day),
         dateKind: CalendarDateKind.releaseDate,
         state: containerState(record, downloading: downloading.contains(id)),
+        images: readImages(record['images']),
       ),
     ];
   }
@@ -116,6 +119,9 @@ Future<Result<Set<int>, ServiceFailure>> _queued(LidarrApi api) async =>
       Err(error: NotFound()) => const Err(ServerError(statusCode: 404)),
       Err(:final error) => Err(error),
     };
+
+List<MediaImage> _importImages(JsonObject record) =>
+    readImages(objectIn(record, 'album')['images']);
 
 String _importTitle(JsonObject record) {
   final album = optionalText(objectIn(record, 'album'), 'title');

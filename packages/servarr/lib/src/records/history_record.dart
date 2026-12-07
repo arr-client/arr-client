@@ -17,11 +17,7 @@ HistoryEvent historyEvent(
   episode: episode?.call(record),
   sourceTitle: optionalString(record, 'sourceTitle') ?? '',
   details: _details(record['data']),
-  seriesTitle: switch ((record['series'], record['movie'])) {
-    (final JsonObject series, _) => optionalString(series, 'title'),
-    (_, final JsonObject movie) => optionalString(movie, 'title'),
-    _ => null,
-  },
+  seriesTitle: embeddedSubject(record),
   quality: recordQuality(record['quality']),
   languages: recordNames(record['languages'], skip: 'Unknown'),
   customFormats: recordNames(record['customFormats']),
@@ -30,6 +26,20 @@ HistoryEvent historyEvent(
     _ => null,
   },
 );
+
+String? embeddedSubject(JsonObject record, {bool artistAlone = false}) {
+  String? title(Object? parent, String field) =>
+      parent is JsonObject ? optionalString(parent, field) : null;
+  final artist = title(record['artist'], 'artistName');
+  final album = title(record['album'], 'title');
+  return title(record['series'], 'title') ??
+      title(record['movie'], 'title') ??
+      switch ((artist, album)) {
+        (final artist?, final album?) => '$artist - $album',
+        (final artist?, null) => artistAlone ? artist : null,
+        _ => album,
+      };
+}
 
 List<String> recordNames(Object? json, {String? skip}) => switch (json) {
   final List<Object?> entries => [

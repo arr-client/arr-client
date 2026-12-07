@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:arr_client/app/app.dart';
+import 'package:arr_client/features/artwork/row_thumbnail.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -302,6 +303,138 @@ void main() {
     await expectAccessibleThroughout(tester);
 
     await tester.tap(find.textContaining('A very long title of a movie'));
+    await step(tester);
+
+    expect(tester.takeException(), isNull);
+    await expectAccessibleThroughout(tester);
+    semantics.dispose();
+    await app.stop(tester);
+  });
+
+  testWidgets('an album entry shows artist and album, its cover and the '
+      'release', (tester) async {
+    await start(tester);
+    films.items = [
+      entry(
+        1,
+        'Artist.Name-Album.Title-2020-FLAC',
+        itemRef: const ItemRef(
+          instanceId: 'films',
+          kind: MediaKind.album,
+          remoteId: 7,
+        ),
+        album: const QueueAlbum(title: 'Album Title', artist: 'Artist Name'),
+      ),
+      entry(2, 'Unmatched.Release-FLAC'),
+    ];
+
+    await open(tester);
+
+    final row = find.widgetWithText(ListTile, 'Artist Name - Album Title');
+    expect(row, findsOneWidget);
+    expect(
+      find.descendant(
+        of: row,
+        matching: find.text('Artist.Name-Album.Title-2020-FLAC'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: row, matching: find.byType(CoverThumbnail)),
+      findsOneWidget,
+    );
+    expect(tester.getSize(find.byType(CoverThumbnail)).aspectRatio, 1);
+    final unknown = find.widgetWithText(ListTile, 'Unmatched.Release-FLAC');
+    expect(unknown, findsOneWidget);
+    expect(
+      find.descendant(of: unknown, matching: find.byType(CoverThumbnail)),
+      findsNothing,
+    );
+    await app.stop(tester);
+  });
+
+  testWidgets('an album row is spoken with artist and album', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await start(tester);
+    films.items = [
+      entry(
+        1,
+        'Artist.Name-Album.Title-2020-FLAC',
+        album: const QueueAlbum(title: 'Album Title', artist: 'Artist Name'),
+      ),
+    ];
+
+    await open(tester);
+
+    final row = tester.getSemantics(find.text('Artist Name - Album Title'));
+    expect(row, isSemantics(isButton: true));
+    expect(row.label, contains('Artist Name - Album Title'));
+    expect(row.label, contains('Artist.Name-Album.Title-2020-FLAC'));
+    semantics.dispose();
+    await app.stop(tester);
+  });
+
+  testWidgets('the details of an album entry name the artist, indexer and '
+      'score', (tester) async {
+    await start(tester);
+    films.items = [
+      entry(
+        1,
+        'Artist.Name-Album.Title-2020-FLAC',
+        album: const QueueAlbum(title: 'Album Title', artist: 'Artist Name'),
+        details: const QueueDetails(
+          seriesTitle: 'Artist Name',
+          indexer: 'An Indexer',
+          customFormatScore: 25,
+        ),
+      ),
+    ];
+    await open(tester);
+
+    await tester.tap(find.text('Artist Name - Album Title'));
+    await step(tester);
+
+    expect(find.text('Artist Name - Album Title'), findsWidgets);
+    expect(find.text('Artist.Name-Album.Title-2020-FLAC'), findsOneWidget);
+    expect(find.text('Artist'), findsOneWidget);
+    expect(find.text('Artist Name'), findsOneWidget);
+    expect(find.text('Series'), findsNothing);
+    expect(find.text('An Indexer'), findsOneWidget);
+    expect(find.text('25'), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  testWidgets('an album row and its details pass at 320 dp and 200% text', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final semantics = tester.ensureSemantics();
+    await start(tester, size: const Size(320, 568));
+    films.items = [
+      entry(
+        1,
+        'A.Very.Long.Artist-A.Very.Long.Album.Title-2021-FLAC-GROUP',
+        album: const QueueAlbum(
+          title: 'Large Album With Long Title Parts',
+          artist: 'Four Long Name Bands',
+        ),
+        details: const QueueDetails(
+          seriesTitle: 'Four Long Name Bands',
+          indexer: 'An Indexer',
+          customFormatScore: 25,
+        ),
+      ),
+    ];
+
+    await open(tester);
+
+    expect(tester.takeException(), isNull);
+    expectTextFits(find.textContaining('Four Long Name'));
+    expectTextFits(find.textContaining('A.Very.Long.Artist'));
+    await expectAccessibleThroughout(tester);
+
+    await tester.tap(find.textContaining('Four Long Name'));
     await step(tester);
 
     expect(tester.takeException(), isNull);

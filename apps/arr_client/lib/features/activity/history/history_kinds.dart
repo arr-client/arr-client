@@ -5,6 +5,16 @@ import '../../../src/l10n/generated/app_localizations.dart';
 
 typedef HistoryKindStyle = ({String label, IconData icon, ItemState? state});
 
+String historySubjectLine(
+  AppLocalizations strings,
+  MediaKind? kind,
+  String name,
+) => switch (kind) {
+  MediaKind.movie => strings.historyDetailMovie(name),
+  MediaKind.album => strings.historyDetailAlbum(name),
+  _ => strings.historyDetailSeries(name),
+};
+
 HistoryKindStyle historyKindStyle(
   AppLocalizations strings,
   HistoryEventType type,

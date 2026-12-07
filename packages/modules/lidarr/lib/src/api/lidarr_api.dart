@@ -5,6 +5,7 @@ import 'package:servarr/servarr.dart';
 
 import '../models/json_fields.dart';
 import '../models/library_record.dart';
+import '../models/queue_record.dart';
 
 const _apiPath = 'api/v1';
 
@@ -92,17 +93,25 @@ final class LidarrApi {
   ServiceResult<int> addAlbum(JsonObject album) =>
       _add('album', album, existsCode: 'AlbumExistsValidator');
 
-  ServiceResult<List<QueueItem>> queue() => shared.queue();
+  ServiceResult<List<QueueItem>> queue() =>
+      shared.queue(query: _embedded, details: queueDetails, album: queueAlbum);
 
   ServiceResult<List<ServerOption>> options() => shared.options();
 
   ServiceResult<List<HistoryEvent>> artistHistory(int artistId) =>
-      shared.itemHistory('history/artist', query: _ofArtist(artistId));
+      shared.itemHistory(
+        'history/artist',
+        query: {..._ofArtist(artistId), ..._embedded},
+      );
+
+  ServiceResult<ResultPage<HistoryEvent>> allHistory({required int page}) =>
+      shared.history(page: page, filter: _embedded);
 
   ServiceResult<ResultPage<HistoryEvent>> albumHistory(
     int albumId, {
     required int page,
-  }) => shared.history(page: page, filter: _ofAlbum(albumId));
+  }) =>
+      shared.history(page: page, filter: {..._ofAlbum(albumId), ..._embedded});
 
   ServiceResult<void> monitorAlbums(List<int> ids, {required bool monitored}) =>
       _write(
@@ -190,6 +199,11 @@ final class LidarrApi {
         };
     }
   }
+
+  static const _embedded = {
+    'includeArtist': ['true'],
+    'includeAlbum': ['true'],
+  };
 
   static Map<String, List<String>> _ofArtist(int id) => {
     'artistId': ['$id'],

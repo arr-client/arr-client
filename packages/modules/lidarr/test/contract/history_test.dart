@@ -54,6 +54,50 @@ void main() {
       });
     }
 
+    test('asks for the artist and the album of each event', () async {
+      final harness = Harness();
+
+      await _history(harness);
+
+      final query = harness.server.requests.single.query;
+      expect(query['includeArtist'], ['true']);
+      expect(query['includeAlbum'], ['true']);
+    });
+
+    test('names the artist and album of each event', () async {
+      final events = await _history(Harness());
+
+      for (final raw in pageRecords('activity_history')) {
+        final artist = raw['artist']! as Map<String, Object?>;
+        final album = raw['album']! as Map<String, Object?>;
+        expect(
+          events[raw['id']]!.seriesTitle,
+          '${artist['artistName']} - ${album['title']}',
+        );
+      }
+    });
+
+    test('an event of an artist alone names no album', () async {
+      final harness = Harness();
+      final raw = harness.server.history.first..remove('album');
+
+      final event = (await _history(harness))[raw['id']]!;
+
+      expect(event.seriesTitle, isNull);
+    });
+
+    test('an event without its artist and album names nothing', () async {
+      final harness = Harness();
+      final raw = harness.server.history.first
+        ..remove('artist')
+        ..remove('album');
+
+      final event = (await _history(harness))[raw['id']]!;
+
+      expect(event.seriesTitle, isNull);
+      expect(event.sourceTitle, raw['sourceTitle']);
+    });
+
     test('trackFileRenamed is renamed', () async {
       final harness = Harness();
       final raw = harness.server.history.first
@@ -86,6 +130,12 @@ void main() {
       final request = harness.server.requests.single;
       expect(request.path, 'api/v1/history');
       expect(request.query['albumId'], ['2']);
+      expect(request.query['includeArtist'], ['true']);
+      expect(request.query['includeAlbum'], ['true']);
+      expect(
+        events.values.map((event) => event.seriesTitle),
+        everyElement(isNotNull),
+      );
       expect(events.keys, [
         for (final r in pageRecords('activity_history'))
           if (r['albumId'] == 2) r['id'],
@@ -101,7 +151,13 @@ void main() {
       expect(harness.asked, [line(HttpMethod.get, 'history/artist')]);
       expect(harness.server.requests.single.query, {
         'artistId': ['1'],
+        'includeArtist': ['true'],
+        'includeAlbum': ['true'],
       });
+      expect(
+        page.items.map((event) => event.seriesTitle),
+        everyElement(isNotNull),
+      );
       expect(page.items, hasLength(harness.server.history.length));
       expect(page.hasMore, isFalse);
       expect(next.items, isEmpty);
@@ -184,6 +240,15 @@ void main() {
       expect(entry.quality?.name, 'FLAC');
       expect(entry.reason, raw['message']);
       expect(entry.itemRef, albumRef(1));
+    });
+
+    test('names the artist of the entry', () async {
+      final raw = pageRecords('activity_blocklist').single;
+      final artist = raw['artist']! as Map<String, Object?>;
+
+      final entry = (await ok(Harness().history.blocklist())).items.single;
+
+      expect(entry.seriesTitle, artist['artistName']);
     });
 
     test('an entry of several albums names the artist', () async {

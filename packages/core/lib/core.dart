@@ -117,6 +117,7 @@ export 'src/models/monitor_option.dart';
 export 'src/models/movie_ids.dart';
 export 'src/models/movie_status.dart';
 export 'src/models/quality.dart';
+export 'src/models/queue_album.dart';
 export 'src/models/queue_details.dart';
 export 'src/models/queue_effect.dart';
 export 'src/models/queue_episode.dart';

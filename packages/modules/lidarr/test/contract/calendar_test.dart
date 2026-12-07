@@ -55,6 +55,18 @@ void main() {
       expect(event.title, contains(artist['artistName']! as String));
     });
 
+    test('carries the cover of the album', () async {
+      final raw = byId(records('overview_calendar'), 2);
+
+      final event = (await _events(Harness()))[albumRef(2)]!;
+
+      expect(event.images.map((image) => image.type), [
+        MediaImageType.cover,
+        MediaImageType.other,
+      ]);
+      expect(event.images, hasLength((raw['images']! as List).length));
+    });
+
     test('keeps a release on the day written, in any time zone', () async {
       final harness = Harness();
       byId(harness.server.calendar, 2)['releaseDate'] = '2003-03-05T00:00:00Z';
@@ -114,6 +126,18 @@ void main() {
       expect(query['sortDirection'], ['descending']);
     });
 
+    test('each album with its cover', () async {
+      final items = await ok(Harness().calendar.recentlyAdded());
+
+      expect(items, isNotEmpty);
+      for (final item in items) {
+        expect(item.images.map((image) => image.type), [
+          MediaImageType.cover,
+          MediaImageType.other,
+        ]);
+      }
+    });
+
     test('each album once, with its latest import', () async {
       final items = await ok(Harness().calendar.recentlyAdded());
 
@@ -159,6 +183,18 @@ void main() {
         items.map((item) => item.itemRef).toSet(),
         hasLength(items.length),
       );
+    });
+
+    test('with the cover of each album', () async {
+      final harness = Harness();
+      final day = DateTime.parse(_latestImport(2)['date']! as String).toLocal();
+
+      final items = await ok(harness.calendar.importedOn(day));
+
+      expect(items, isNotEmpty);
+      for (final item in items) {
+        expect(item.images, isNotEmpty);
+      }
     });
 
     test('nothing of a day without imports', () async {

@@ -14,10 +14,12 @@ String queueTitle(AppLocalizations strings, QueueItem item) =>
     item.title.isEmpty ? strings.queueUntitled : item.title;
 
 String queueName(AppLocalizations strings, QueueItem item) =>
-    item.movie?.label ?? queueTitle(strings, item);
+    item.movie?.label ?? item.album?.label ?? queueTitle(strings, item);
+
+bool queueIsNamed(QueueItem item) => item.movie != null || item.album != null;
 
 List<MediaImage>? queueImages(QueueItem item) =>
-    item.episode?.images ?? item.movie?.images;
+    item.episode?.images ?? item.movie?.images ?? item.album?.images;
 
 String queueStateLabel(AppLocalizations strings, QueueItem item) =>
     switch (item.trackedState) {

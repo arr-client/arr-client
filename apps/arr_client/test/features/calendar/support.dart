@@ -197,25 +197,23 @@ class CalendarHarness {
     String title,
     DateTime at, {
     int? id = 1,
+    MediaKind mediaKind = MediaKind.movie,
     List<MediaImage> images = const [],
   }) {
     final local = at.toLocal();
-    (server(name).imports[DateTime(local.year, local.month, local.day)] ??= [])
-        .add(
-          ImportedItem(
-            title: title,
-            importedAt: at.toUtc(),
-            itemRef: id == null
-                ? null
-                : ItemRef(
-                    instanceId: ids[name]!,
-                    kind: MediaKind.movie,
-                    remoteId: id,
-                  ),
-            quality: const Quality(id: 7, name: 'WEBDL-1080p'),
-            images: images,
-          ),
-        );
+    (server(
+      name,
+    ).imports[DateTime(local.year, local.month, local.day)] ??= []).add(
+      ImportedItem(
+        title: title,
+        importedAt: at.toUtc(),
+        itemRef: id == null
+            ? null
+            : ItemRef(instanceId: ids[name]!, kind: mediaKind, remoteId: id),
+        quality: const Quality(id: 7, name: 'WEBDL-1080p'),
+        images: images,
+      ),
+    );
   }
 
   Future<void> pump(
