@@ -37,7 +37,44 @@ final class LidarrLibraryWrites {
     if (!lidarrMonitorOptions.any((option) => option.id == optionId)) {
       throw ArgumentError.value(optionId, 'optionId', 'not an option');
     }
-    return _forgettingGone(ref, _api.albumStudio(id, monitor: optionId));
+    return _forgettingGone(ref, _api.albumStudio([id], monitor: optionId));
+  }
+
+  ServiceResult<void> bulkMonitoring(List<ItemRef> refs, String optionId) {
+    final ids = _artistIds(refs);
+    if (!lidarrMonitorOptions.any((option) => option.id == optionId)) {
+      throw ArgumentError.value(optionId, 'optionId', 'not an option');
+    }
+    return _api.albumStudio(ids, monitor: optionId);
+  }
+
+  ServiceResult<void> bulkRename(List<ItemRef> refs) async {
+    final started = await _api.shared.startCommand('RenameArtist', {
+      'artistIds': _artistIds(refs),
+    });
+    return switch (started) {
+      Ok() => const Ok(null),
+      Err(:final error) => Err(error),
+    };
+  }
+
+  ServiceResult<void> bulkDelete(
+    List<ItemRef> refs, {
+    required bool deleteFiles,
+    required bool addImportExclusion,
+  }) async {
+    final ids = _artistIds(refs);
+    final deleted = await _api.deleteArtists(
+      ids,
+      deleteFiles: deleteFiles,
+      addImportListExclusion: addImportExclusion,
+    );
+    if (deleted is Ok) {
+      for (final id in ids) {
+        await _cache.remove(MediaKind.artist, id);
+      }
+    }
+    return deleted;
   }
 
   ServiceResult<void> edit(ItemRef ref, ItemEdit changes) {
@@ -100,6 +137,11 @@ final class LidarrLibraryWrites {
       ? ref.remoteId
       : throw _unsupported(ref);
 
+  List<int> _artistIds(List<ItemRef> refs) {
+    if (refs.isEmpty) throw ArgumentError.value(refs, 'refs', 'is empty');
+    return [for (final ref in refs) _artistId(ref)];
+  }
+
   ServiceResult<void> _delete(ItemRef ref, ServiceResult<void> write) async {
     final result = await _forgettingGone(ref, write);
     if (result is Ok) await _cache.remove(ref.kind, ref.remoteId);
@@ -118,7 +160,7 @@ final class LidarrLibraryWrites {
   }
 }
 
-final class LidarrCommandAdapter implements CommandProvider {
+final class LidarrCommandAdapter implements LibraryCommands {
   LidarrCommandAdapter(this._api);
 
   final LidarrApi _api;
@@ -174,6 +216,43 @@ final class LidarrCommandAdapter implements CommandProvider {
   @override
   ServiceResult<Command> commandStatus(int commandId) =>
       _api.shared.commandStatus(commandId);
+
+  @override
+  Set<LibraryCommand> get libraryCommands => LibraryCommand.values.toSet();
+
+  @override
+  ServiceResult<Command> startLibraryCommand(LibraryCommand command) =>
+      switch (command) {
+        LibraryCommand.refreshAll => _api.shared.startWholeLibraryCommand(
+          'RefreshArtist',
+        ),
+        LibraryCommand.rssSync => _api.shared.startWholeLibraryCommand(
+          'RssSync',
+        ),
+        LibraryCommand.searchMissing => _api.shared.startWholeLibraryCommand(
+          'MissingAlbumSearch',
+          {'monitored': true},
+        ),
+      };
+
+  @override
+  ServiceResult<Map<LibraryCommand, ServerTask>>
+  runningLibraryCommands() async => switch (await _api.commandTasks()) {
+    Ok(:final value) => Ok({
+      for (final task in value)
+        if (task.isRunning) ?_named[task.name]: task,
+    }),
+    Err(:final error) => Err(error),
+  };
+
+  @override
+  ServiceResult<int> missingCount() => _api.missingAlbumCount();
+
+  static const _named = {
+    'RefreshArtist': LibraryCommand.refreshAll,
+    'RssSync': LibraryCommand.rssSync,
+    'MissingAlbumSearch': LibraryCommand.searchMissing,
+  };
 
   ServiceResult<Command> _rescan(int artistId) async {
     final String folder;

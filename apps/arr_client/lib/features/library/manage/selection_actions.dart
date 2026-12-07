@@ -241,6 +241,8 @@ Future<void> deleteSelection(
           files += item.episodeFileCount;
         case Movie(hasFile: true):
           files += 1;
+        case Artist():
+          files += item.trackFileCount;
         default:
       }
     }

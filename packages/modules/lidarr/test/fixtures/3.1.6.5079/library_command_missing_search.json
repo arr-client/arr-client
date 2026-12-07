@@ -1,0 +1,25 @@
+{
+  "name": "MissingAlbumSearch",
+  "commandName": "Missing Album Search",
+  "body": {
+    "sendUpdatesToClient": true,
+    "updateScheduledTask": true,
+    "requiresDiskAccess": false,
+    "isExclusive": false,
+    "isTypeExclusive": false,
+    "isLongRunning": false,
+    "name": "MissingAlbumSearch",
+    "trigger": "manual",
+    "suppressMessages": false
+  },
+  "priority": "normal",
+  "status": "started",
+  "result": "unknown",
+  "queued": "2026-12-07T20:39:23Z",
+  "started": "2026-12-07T20:39:23Z",
+  "trigger": "manual",
+  "stateChangeTime": "2026-12-07T20:39:23Z",
+  "sendUpdatesToClient": true,
+  "updateScheduledTask": true,
+  "id": 13
+}
