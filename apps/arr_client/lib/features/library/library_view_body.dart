@@ -92,7 +92,10 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final onScreen = TickerMode.valuesOf(context).enabled;
+    final onScreen =
+        TickerMode.valuesOf(context).enabled &&
+        ShellCurrent.of(context) &&
+        (ModalRoute.isCurrentOf(context) ?? true);
     if (onScreen && !_onScreen) _refreshIfOld();
     _onScreen = onScreen;
   }
