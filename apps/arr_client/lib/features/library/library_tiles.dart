@@ -9,6 +9,7 @@ import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
 import 'library_details.dart';
+import 'library_downloads.dart' show MovieDownload;
 import 'library_entry.dart';
 import 'state_appearance.dart';
 
@@ -276,7 +277,7 @@ class LibraryGridTile extends StatelessWidget {
     this.instanceName,
     this.news,
     this.downloading = 0,
-    this.downloadPercent,
+    this.download,
     this.showsFact = false,
     this.showsStatus = false,
     this.current = false,
@@ -293,7 +294,7 @@ class LibraryGridTile extends StatelessWidget {
 
   final int downloading;
 
-  final int? downloadPercent;
+  final MovieDownload? download;
 
   final bool showsFact;
 
@@ -379,14 +380,14 @@ class LibraryGridTile extends StatelessWidget {
         kind: item.ref.kind,
       ),
     );
-    final progress = tileProgress(item, display, downloading, downloadPercent);
+    final progress = tileProgress(item, display, downloading, download);
     final searching = onSearch != null && selected == null;
     final tile = TileFrame(
-      state: tileState(item, downloadPercent),
+      state: tileState(item, download),
       label: [
         item.title,
         if (item.year case final year?) tileYear(context, year),
-        tileStateWord(context, tileState(item, downloadPercent), news),
+        tileStateWord(context, tileState(item, download), news),
         if (showsStatus) tileStatusSpoken(context, item),
         if (news case SeriesNews(hasNew: true, :final newCount))
           NewMarker.spoken(UiLocalizations.of(context), newCount),
@@ -440,7 +441,7 @@ class LibraryGridTile extends StatelessWidget {
                     style: theme.textTheme.bodyMedium,
                   ),
                 TileStateLine(
-                  tileState(item, downloadPercent),
+                  tileState(item, download),
                   lines: tileStateLines(context),
                   caughtUp: news?.caughtUp ?? false,
                 ),
@@ -518,7 +519,7 @@ class LibraryListTile extends StatelessWidget {
     this.instanceName,
     this.news,
     this.downloading = 0,
-    this.downloadPercent,
+    this.download,
     this.showsStatus = false,
     this.current = false,
     this.display = _listDefaults,
@@ -539,7 +540,7 @@ class LibraryListTile extends StatelessWidget {
 
   final int downloading;
 
-  final int? downloadPercent;
+  final MovieDownload? download;
 
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
@@ -600,7 +601,7 @@ class LibraryListTile extends StatelessWidget {
         kind: item.ref.kind,
       ),
     );
-    final progress = tileProgress(item, display, downloading, downloadPercent);
+    final progress = tileProgress(item, display, downloading, download);
     final searching = onSearch != null && selected == null;
     final details = [
       if (item.year case final year?) tileYear(context, year),
@@ -610,14 +611,14 @@ class LibraryListTile extends StatelessWidget {
     ];
     final spokenDetails = [for (final line in lines) line.spoken];
     final tile = TileFrame(
-      state: tileState(item, downloadPercent),
+      state: tileState(item, download),
       label: [
         item.title,
         if (item.year case final year?) tileYear(context, year),
         ?factLabel ?? fact,
         ...spokenDetails,
         ?instanceName,
-        tileStateWord(context, tileState(item, downloadPercent), news),
+        tileStateWord(context, tileState(item, download), news),
         if (showsStatus) tileStatusSpoken(context, item),
         if (news case SeriesNews(hasNew: true, :final newCount))
           NewMarker.spoken(UiLocalizations.of(context), newCount),
@@ -678,7 +679,7 @@ class LibraryListTile extends StatelessWidget {
                         ),
                       ),
                     TileStateLine(
-                      tileState(item, downloadPercent),
+                      tileState(item, download),
                       caughtUp: news?.caughtUp ?? false,
                     ),
                     if (showsStatus)

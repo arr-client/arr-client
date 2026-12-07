@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import 'library_details.dart';
+import 'library_downloads.dart' show MovieDownload;
 import 'library_entry.dart';
 import 'library_tiles.dart';
 
@@ -23,7 +24,7 @@ class LibraryOverviewTile extends StatelessWidget {
     this.instanceName,
     this.news,
     this.downloading = 0,
-    this.downloadPercent,
+    this.download,
     this.current = false,
     super.key,
   });
@@ -41,7 +42,7 @@ class LibraryOverviewTile extends StatelessWidget {
   final String? instanceName;
   final SeriesNews? news;
   final int downloading;
-  final int? downloadPercent;
+  final MovieDownload? download;
   final bool current;
 
   static double posterWidth(PosterSize size) => switch (size) {
@@ -65,7 +66,7 @@ class LibraryOverviewTile extends StatelessWidget {
         kind: item.ref.kind,
       ),
     );
-    final progress = tileProgress(item, display, downloading, downloadPercent);
+    final progress = tileProgress(item, display, downloading, download);
     final plot = item.overview?.trim();
     final hasPlot = plot != null && plot.isNotEmpty;
     final searching = onSearch != null && selected == null;
@@ -75,11 +76,11 @@ class LibraryOverviewTile extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           child: TileFrame(
-            state: tileState(item, downloadPercent),
+            state: tileState(item, download),
             label: [
               item.title,
               if (item.year case final year?) tileYear(context, year),
-              tileStateWord(context, tileState(item, downloadPercent), news),
+              tileStateWord(context, tileState(item, download), news),
               tileStatusSpoken(context, item),
               if (news case SeriesNews(hasNew: true, :final newCount))
                 NewMarker.spoken(UiLocalizations.of(context), newCount),
@@ -132,7 +133,7 @@ class LibraryOverviewTile extends StatelessWidget {
                             ),
                           const SizedBox(height: 2),
                           TileStateLine(
-                            tileState(item, downloadPercent),
+                            tileState(item, download),
                             lines: lineCount,
                             caughtUp: news?.caughtUp ?? false,
                           ),
