@@ -247,7 +247,8 @@ final class InstanceSession implements ServiceHttpClient, SessionAuthenticator {
     }
     final handler = _handler;
     if (handler == null || !_signsIn(used)) {
-      throw StateError('The instance has no sign-in');
+      if (replace) throw StateError('The instance has no sign-in');
+      return const Err(Unreachable());
     }
     final cookie = used.credential?.sessionCookie;
     if (!replace && cookie != null && cookie != stale) return const Ok(null);
@@ -270,15 +271,22 @@ final class InstanceSession implements ServiceHttpClient, SessionAuthenticator {
       _client,
       ConnectionSettings.saved(used.instance, credential),
     );
+    final began = ++_signIns._ticks;
     final result = await _logIn(handler, used, credential, http);
+    final held = _signIns._failed[_instanceId];
+    final newer =
+        held != null && held.settings != settings && held.order > began;
     if (result case Err(:final error)
         when http.mayHaveSent && error is! AuthFailed) {
-      _signIns._failed[_instanceId] = (
-        settings: settings,
-        failure: error,
-        at: _now(),
-      );
-    } else {
+      if (!newer) {
+        _signIns._failed[_instanceId] = (
+          settings: settings,
+          failure: error,
+          at: _now(),
+          order: ++_signIns._ticks,
+        );
+      }
+    } else if (!newer) {
       _signIns._failed.remove(_instanceId);
     }
     return result;
@@ -377,10 +385,17 @@ final class InstanceSession implements ServiceHttpClient, SessionAuthenticator {
 final class SharedSignIns {
   final _underWay = <String, Future<void>>{};
 
+  var _ticks = 0;
+
   final _failed =
       <
         String,
-        ({_SignInSettings settings, ServiceFailure failure, DateTime at})
+        ({
+          _SignInSettings settings,
+          ServiceFailure failure,
+          DateTime at,
+          int order,
+        })
       >{};
 }
 
