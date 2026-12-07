@@ -1,0 +1,27 @@
+[
+  {
+    "title": "redacted-1",
+    "sortTitle": "redacted-2",
+    "tmdbId": 10194,
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/3.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/4.jpg"
+      }
+    ],
+    "overview": "redacted-5",
+    "monitored": false,
+    "rootFolderPath": "/redacted/6",
+    "qualityProfileId": 4,
+    "searchOnAdd": false,
+    "minimumAvailability": "released",
+    "movies": [],
+    "missingMovies": 0,
+    "tags": [],
+    "id": 1
+  }
+]

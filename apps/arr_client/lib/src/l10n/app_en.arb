@@ -3468,6 +3468,8 @@
   "@discoverAdd": {"description": "Button on a discovered show that opens the form to add it to Sonarr."},
   "discoverAddLabel": "Add {title} to your library",
   "@discoverAddLabel": {"description": "Read by screen readers for the Add button of a discovered show.", "placeholders": {"title": {"type": "String"}}},
+  "serviceCollections": "Collections",
+  "@serviceCollections": {"description": "Shortcut on the page of a Radarr to the collections of its movies."},
   "importListsTitle": "Import lists",
   "@importListsTitle": {"description": "Title of the screen, and of its button, that shows the lists Sonarr imports shows from."},
   "importListsHeading": "Lists",

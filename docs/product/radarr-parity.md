@@ -14,15 +14,14 @@ Status: read of `main` at 29c5768f (2026-12-06), after the merged pull requests 
 
 | Status | Rows |
 |---|---|
-| Done | 53 |
+| Done | 54 |
 | Partial | 3 |
-| Missing | 1 |
+| Missing | 0 |
 | Out of scope | 4 |
 | Total | 61 |
 
 Left, in one place:
 
-- Missing (1): collections and extras (read only).
 - Partial (3): the library state of a movie is read at fetch (#366), the library search is the title filter only, and a library read is one unpaged `GET movie` (#229). Real-server verification is partial too (section 5).
 - Open follow-ups of merged work: #361 (header test gaps), #366 (library tiles), #369 (Wanted notes), #295 (mixed selections).
 
@@ -72,7 +71,7 @@ Left, in one place:
 | Rename preview and run | Preview of what Radarr would rename (`GET rename?movieId=`), then `RenameFiles` for the chosen files. | Done | `packages/modules/radarr/lib/src/adapters/files.dart`, `models/rename_preview.dart`, `screens/rename_page.dart`; `packages/modules/radarr/test/contract/rename_test.dart`, `rename_diff_test.dart`, `test/widget/rename_test.dart`; #375 | #354 item 10 | Renames files only; nothing is moved or edited by path. |
 | Interactive search | Title, indexer, size, age, quality, languages, seeders, score, rejections; sort and filter; grab of a rejected release confirms. | Done | `RadarrReleaseAdapter` (`GET release?movieId=`); `test/contract/release_test.dart`; `apps/arr_client/test/features/library/releases` | none | |
 | Saved data while the server is down, item deleted elsewhere, same title in two instances | Age shown, actions off; item gone leaves the list. | Done | `adapters/library.dart`; `movie_detail_test.dart`; `movie_actions_test.dart`; `library_test.dart` group cache | none | |
-| Collections and extras | Only the collection name in the header and the add choice "Movie and collection". | Missing | `movie_detail_header.dart`, `lookup.dart` | #354 item 18 | No collection screen, no extra files list. |
+| Collections and extras | A Collections screen (a shortcut on the Radarr page) lists each collection with its poster, how many of its movies the library has, the movies missing and their release status, and whether it is monitored. The monitor switch sends `PUT collection` with `collectionIds` and `monitored` only. **Add N missing movies** (on a monitored collection) asks first, then sends `RefreshCollections` for that collection and reports from a second read how many arrived. A movie page lists its extra files (`GET extrafile?movieId=`, read only). | Done | `packages/modules/radarr/lib/src/adapters/collections.dart`, `adapters/files.dart` (`extraFiles`), `models/collection_record.dart`, `screens/collections_screen.dart`, `screens/movie_extras.dart`; `packages/modules/radarr/test/contract/collections_test.dart`, `allow_list_test.dart`; `test/widget/collections_test.dart`, `movie_extras_test.dart`; `apps/arr_client/test/features/home/movie_dashboard_test.dart` | #354 item 18 | Recorded on Radarr 5.6.0.8846 and 7.0.3.10918 (decisions 2026-12-07). Not built: opening a movie of a collection from the collection, a collection tag, root folder or quality profile edit (out of scope), the kind of an extra file (the servers report a `.txt` file as `subtitle`, so it is not shown), delete of an extra file. |
 | Subtitles slot and download progress slot | Shared slots on the movie page. | Done | `movie_detail.dart` (`DetailSlotName.subtitles`, `downloadProgress`); `apps/arr_client/test/app/slots/subtitles_slot_test.dart`; `movie_detail_test.dart` | none | Bazarr was run against real servers with Sonarr and 5.6 only. |
 | Accessibility of the movie screen | `expectAccessibleThroughout` in light, dark and true black, at 320 dp 200% text and 412 dp, over the screen, menu, no file, offline, failure and long titles. | Done | `packages/modules/radarr/test/widget/accessibility_test.dart`; #239 | #237 (closed) | |
 
@@ -131,7 +130,7 @@ Left, in one place:
 
 ## 4. Open issues
 
-- #354 the backlog: items 8 to 17 and 19 are done (#372, #371, #375, #368, #367, #374, #376, #394, #395 and the lookup facts of item 19); item 18 is not started. #262 (server commands from the library toolbar and the calendar, for Radarr too) is open as #386 and is not counted here.
+- #354 the backlog: items 8 to 19 are done (#372, #371, #375, #368, #367, #374, #376, #394, #395, the lookup facts of item 19 and the collections and extra files of item 18); every item is done. #262 (server commands from the library toolbar and the calendar, for Radarr too) is open as #386 and is not counted here.
 - #361, #366, #369: leftover gaps of #360, #365 and #368.
 - #295: Wanted Monitor selected on a mixed Sonarr and Radarr profile.
 - #229: response bodies have no size limit (core).

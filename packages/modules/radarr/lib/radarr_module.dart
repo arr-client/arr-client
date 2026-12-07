@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui/ui.dart';
 
 import 'src/adapters/activity.dart';
+import 'src/adapters/collections.dart';
 import 'src/adapters/files.dart';
 import 'src/adapters/library.dart';
 import 'src/adapters/lookup.dart';
@@ -15,6 +16,7 @@ import 'src/adapters/overview.dart';
 import 'src/adapters/system.dart';
 import 'src/api/radarr_api.dart';
 import 'src/movie_route.dart';
+import 'src/screens/collections_screen.dart';
 import 'src/screens/movie_detail.dart';
 import 'src/screens/movie_detail_controller.dart';
 
@@ -113,7 +115,21 @@ final class RadarrModule implements ServiceModule {
   @override
   List<ModuleScreen> routes() => const [
     ModuleScreen(path: movieDetailPattern, builder: _movieDetail),
+    ModuleScreen(path: collectionsPath, builder: _collections),
   ];
+}
+
+Widget _collections(
+  BuildContext context,
+  InstanceContext instance,
+  Map<String, String> parameters,
+) {
+  final api = RadarrApi(instance);
+  return CollectionsScreen(
+    instance: instance,
+    collections: RadarrCollections(api),
+    commands: RadarrCommandAdapter(api, instance.instance.id),
+  );
 }
 
 Widget _movieDetail(

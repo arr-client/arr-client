@@ -99,7 +99,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final instance = _instance(harness, navigator, artwork);
-    final screen = RadarrModule().routes().single;
+    final screen = RadarrModule().routes().first;
     await tester.pumpWidget(
       ProviderScope(
         retry: (_, _) => null,
@@ -138,7 +138,7 @@ void main() {
     final route = harness.library.detailRoute(movieRef(7));
 
     expect(route.location, '/instances/i1/radarr/movies/7');
-    expect(RadarrModule().routes().single.path, 'radarr/movies/:movieId');
+    expect(RadarrModule().routes().first.path, 'radarr/movies/:movieId');
   });
 
   testWidgets('shows what story 2 lists for a movie', (tester) async {

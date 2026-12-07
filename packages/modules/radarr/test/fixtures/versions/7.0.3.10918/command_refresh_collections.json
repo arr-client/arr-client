@@ -1,0 +1,29 @@
+{
+  "name": "RefreshCollections",
+  "commandName": "Refresh Collections",
+  "body": {
+    "collectionIds": [
+      1
+    ],
+    "sendUpdatesToClient": true,
+    "updateScheduledTask": false,
+    "isLongRunning": true,
+    "completionMessage": "redacted-1",
+    "requiresDiskAccess": false,
+    "isExclusive": false,
+    "isTypeExclusive": false,
+    "name": "RefreshCollections",
+    "trigger": "manual",
+    "suppressMessages": false
+  },
+  "priority": "normal",
+  "status": "started",
+  "result": "unknown",
+  "queued": "2026-12-07T09:04:04Z",
+  "started": "2026-12-07T09:04:04Z",
+  "trigger": "manual",
+  "stateChangeTime": "2026-12-07T09:04:04Z",
+  "sendUpdatesToClient": true,
+  "updateScheduledTask": false,
+  "id": 6
+}
