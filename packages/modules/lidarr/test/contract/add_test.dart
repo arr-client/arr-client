@@ -218,6 +218,7 @@ void main() {
       expect(sent['addOptions'], {
         'monitor': 'none',
         'searchForMissingAlbums': false,
+        'albumsToMonitor': [source['foreignAlbumId']],
       });
     });
 

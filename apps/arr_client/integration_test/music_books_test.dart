@@ -300,6 +300,7 @@ void main() {
       expect(owner['addOptions'], {
         'monitor': monitorId,
         fake.music ? 'searchForMissingAlbums' : 'searchForMissingBooks': false,
+        if (fake.music) 'albumsToMonitor': ['new-${fake.child}-1'],
       });
       await app.back();
     }

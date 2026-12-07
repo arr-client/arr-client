@@ -136,7 +136,13 @@ final class LidarrLookupAdapter implements PartialLookup {
     var artist = objectIn(record, 'artist');
     if (artist.isEmpty) return const Err(MalformedResponse());
     if (optionalPositive(artist, 'id') == null) {
-      switch (await _newArtist(artist, choices, search: false)) {
+      final foreignAlbumId = optionalText(record, 'foreignAlbumId');
+      switch (await _newArtist(
+        artist,
+        choices,
+        search: false,
+        albumsToMonitor: [?foreignAlbumId],
+      )) {
         case Ok(:final value):
           artist = value;
         case Err(:final error):
@@ -159,6 +165,7 @@ final class LidarrLookupAdapter implements PartialLookup {
     JsonObject record,
     AddChoices choices, {
     required bool search,
+    List<String> albumsToMonitor = const [],
   }) async {
     final String rootFolder;
     switch (await _rootFolderPath(choices.rootFolderId)) {
@@ -177,6 +184,7 @@ final class LidarrLookupAdapter implements PartialLookup {
       'addOptions': <String, Object?>{
         'monitor': choices.monitorOptionId,
         'searchForMissingAlbums': search,
+        if (albumsToMonitor.isNotEmpty) 'albumsToMonitor': albumsToMonitor,
       },
     });
   }
