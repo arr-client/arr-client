@@ -1,6 +1,7 @@
 library;
 
 import 'package:arr_client/app/background/notification_target.dart';
+import 'package:arr_client/features/activity/queue/queue_details_screen.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -55,6 +56,15 @@ void main() {
       }
     });
 
+    test('keeps the queue entry it names', () {
+      final location = notificationLocation(
+        'a-1',
+        NotificationPlace.queue,
+        queueId: 9,
+      );
+      expect(payloadLocation(location), location);
+    });
+
     test('keeps nothing but the item in its query', () {
       expect(
         payloadLocation('/instances/a/open/item?kind=movie&item=1&more=1'),
@@ -100,6 +110,7 @@ void main() {
     NotificationPlace place, {
     String? instance,
     int? item,
+    int? queueId,
   }) async {
     notifications.tap(
       notificationLocation(
@@ -112,6 +123,7 @@ void main() {
                 kind: MediaKind.movie,
                 remoteId: item,
               ),
+        queueId: queueId,
       ),
     );
     await tester.pumpAndSettle();
@@ -186,6 +198,44 @@ void main() {
     await tester.tap(find.widgetWithText(Tab, 'History'));
     await tester.pumpAndSettle();
     await tap(tester, NotificationPlace.queue);
+    expect(isSelected(tester, 'Queue'), isTrue);
+    await app.stop(tester);
+  });
+
+  testWidgets('about a download opens its queue entry, and back returns', (
+    tester,
+  ) async {
+    await start(tester);
+
+    await tap(tester, NotificationPlace.queue, queueId: 9);
+
+    expect(find.byType(QueueDetailsScreen), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  testWidgets('about a download no longer in the queue opens its entry', (
+    tester,
+  ) async {
+    await start(tester);
+
+    await tap(tester, NotificationPlace.queue, queueId: 99999);
+
+    expect(find.byType(QueueDetailsScreen), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  testWidgets('with a queue entry that is not a number opens the Queue tab', (
+    tester,
+  ) async {
+    await start(tester);
+
+    notifications.tap('/instances/$id/open/queue?queue=abc');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(QueueDetailsScreen), findsNothing);
     expect(isSelected(tester, 'Queue'), isTrue);
     await app.stop(tester);
   });

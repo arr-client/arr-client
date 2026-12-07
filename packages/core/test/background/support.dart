@@ -74,6 +74,7 @@ class FakeServer {
     HistoryEventType type,
     String title, {
     String? downloadId,
+    String? movieTitle,
     bool sameSecond = false,
   }) {
     if (!sameSecond) now = now.add(const Duration(seconds: 1));
@@ -83,6 +84,7 @@ class FakeServer {
       date: now,
       sourceTitle: title,
       downloadId: downloadId,
+      seriesTitle: movieTitle,
       itemRef: ItemRef(
         instanceId: name,
         kind: MediaKind.movie,
@@ -93,11 +95,24 @@ class FakeServer {
     return event;
   }
 
-  HistoryEvent imported(String title, {bool sameSecond = false}) =>
-      record(HistoryEventType.imported, title, sameSecond: sameSecond);
+  HistoryEvent imported(
+    String title, {
+    bool sameSecond = false,
+    String? movieTitle,
+  }) => record(
+    HistoryEventType.imported,
+    title,
+    sameSecond: sameSecond,
+    movieTitle: movieTitle,
+  );
 
-  HistoryEvent failed(String title, {String? downloadId}) =>
-      record(HistoryEventType.failed, title, downloadId: downloadId);
+  HistoryEvent failed(String title, {String? downloadId, String? movieTitle}) =>
+      record(
+        HistoryEventType.failed,
+        title,
+        downloadId: downloadId,
+        movieTitle: movieTitle,
+      );
 
   void download(
     int id,
@@ -107,6 +122,7 @@ class FakeServer {
     QueueStatus status = QueueStatus.downloading,
     TrackedState trackedState = TrackedState.downloading,
     List<String>? messages,
+    QueueMovie? movie,
   }) {
     queue.removeWhere((item) => item.id == id);
     queue.add(
@@ -126,6 +142,7 @@ class FakeServer {
         sizeLeft: 1,
         protocol: DownloadProtocol.torrent,
         downloadId: downloadId,
+        movie: movie,
       ),
     );
   }

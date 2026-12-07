@@ -121,6 +121,7 @@ export 'src/models/queue_details.dart';
 export 'src/models/queue_effect.dart';
 export 'src/models/queue_episode.dart';
 export 'src/models/queue_item.dart';
+export 'src/models/queue_movie.dart';
 export 'src/models/queue_severity.dart';
 export 'src/models/queue_status.dart';
 export 'src/models/queue_view.dart';

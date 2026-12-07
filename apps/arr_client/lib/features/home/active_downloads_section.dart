@@ -92,7 +92,7 @@ class _Downloads extends ConsumerWidget {
             child: ListTile(
               tileColor: StateAccent.tint(context, queueItemState(item)),
               title: Text(
-                queueTitle(strings, item),
+                queueName(strings, item),
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
               ),

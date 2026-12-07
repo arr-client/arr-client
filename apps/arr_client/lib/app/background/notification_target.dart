@@ -10,11 +10,18 @@ String notificationLocation(
   String instanceId,
   NotificationPlace place, {
   ItemRef? item,
+  int? queueId,
 }) => Uri(
   path: '/instances/$instanceId/open/${place.name}',
-  queryParameters: item == null
+  queryParameters: item == null && queueId == null
       ? null
-      : {'kind': item.kind.name, 'item': '${item.remoteId}'},
+      : {
+          if (item != null) ...{
+            'kind': item.kind.name,
+            'item': '${item.remoteId}',
+          },
+          if (queueId != null) 'queue': '$queueId',
+        },
 ).toString();
 
 final _id = RegExp(r'^[A-Za-z0-9_-]+$');
@@ -32,6 +39,7 @@ String? payloadLocation(String payload) {
         id,
         place,
         item: itemQueryRef(id, uri.queryParameters),
+        queueId: int.tryParse(uri.queryParameters['queue'] ?? ''),
       );
     }
   } on FormatException catch (_) {

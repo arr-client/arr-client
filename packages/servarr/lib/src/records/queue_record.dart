@@ -10,6 +10,7 @@ QueueItem queueItem(
   ServarrRefs refs, {
   QueueEpisode? Function(JsonObject record)? episode,
   QueueDetails? Function(JsonObject record)? details,
+  QueueMovie? Function(JsonObject record)? movie,
 }) {
   final status = switch (record['status']) {
     'delay' => QueueStatus.delayed,
@@ -45,6 +46,7 @@ QueueItem queueItem(
     episode: episode?.call(record),
     size: size.toInt(),
     details: details?.call(record),
+    movie: movie?.call(record),
     needsManualImport:
         status == QueueStatus.completed && severity == QueueSeverity.warning,
   );

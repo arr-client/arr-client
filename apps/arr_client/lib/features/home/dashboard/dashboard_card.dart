@@ -100,6 +100,7 @@ class StateCard extends StatelessWidget {
     required this.title,
     required this.badge,
     this.thumbnail,
+    this.subtitle,
     this.when,
     this.word,
     this.extra,
@@ -113,6 +114,7 @@ class StateCard extends StatelessWidget {
   final String title;
   final Widget badge;
   final Widget? thumbnail;
+  final String? subtitle;
   final String? when;
   final Widget? word;
   final Widget? extra;
@@ -157,6 +159,16 @@ class StateCard extends StatelessWidget {
                   )
                 : titleText,
           ),
+          if (subtitle case final subtitle?)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(inset, 4, 12, 0),
+              child: Text(
+                subtitle,
+                style: theme.textTheme.bodySmall,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           if (when case final date?)
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(inset, 4, 12, 0),

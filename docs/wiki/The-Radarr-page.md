@@ -13,7 +13,8 @@ Open a Radarr service from its tile on Home. Its page shows, from the top:
   come out yet is Unreleased even when Radarr already wants the movie; once its day has come a movie
   without a file is Missing. Tap a card for the movie. **Open calendar** leads to the calendar.
 - **Downloading now**: what is in the queue of this Radarr and is under way, with a bar and the
-  percentage. Downloads that need attention are in their own list above, not here.
+  percentage, each with the movie's poster and name. Downloads that need attention are in their own list
+  above, not here.
 - **Recently added**: the movies that arrived in the last 7 days, newest first, with their posters.
 - **This week**: the releases of this week (the first day of the week is the one you chose in the
   display settings): how many are Downloaded, Missing and Coming, a sentence that tells it with the

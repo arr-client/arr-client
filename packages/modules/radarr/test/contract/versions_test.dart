@@ -102,7 +102,18 @@ class VersionServer extends FakeRadarr {
               : const <Object>[],
         );
       case 'queue':
-        return jsonAnswer(data('queue'));
+        final queue = page('queue');
+        if (query['includeMovie']?.single != 'true') return jsonAnswer(queue);
+        return jsonAnswer({
+          ...queue,
+          'records': [
+            for (final record in pageRows('queue'))
+              if (record['movieId'] case final int id when id > 0)
+                {...record, 'movie': movieById(id)}
+              else
+                record,
+          ],
+        });
       case 'history':
         return jsonAnswer(
           query.containsKey('eventType')
@@ -458,6 +469,32 @@ void main() {
           expect(going.progress, 0);
         },
       );
+
+      test('the queue names each movie and carries its poster, indexer, languages and score', () async {
+        final raw = server.pageRows('queue');
+
+        final queue = await succeed(harness.queue.queue());
+
+        expect(server.requests.last.query['includeMovie'], ['true']);
+        for (final record in raw) {
+          final movie = server.movieById(record['movieId']! as int);
+          final item = queue.singleWhere((i) => i.id == record['id']);
+          expect(item.movie?.title, movie['title']);
+          expect(item.movie?.year, movie['year']);
+          expect(item.movie?.images, isNotEmpty);
+          expect(item.details?.seriesTitle, movie['title']);
+          expect(item.details?.indexer, record['indexer']);
+          expect(item.details?.customFormatScore, record['customFormatScore']);
+          expect(item.details?.languages, [
+            for (final language in record['languages']! as List<Object?>)
+              (language! as Map)['name'],
+          ]);
+          expect(
+            item.details?.added,
+            DateTime.parse(record['added']! as String).toUtc(),
+          );
+        }
+      });
 
       test('the history holds every kind of event', () async {
         final raw = server.pageRows('history');

@@ -75,7 +75,7 @@ class _Downloading extends ConsumerWidget {
                   key: ValueKey(item.id),
                   instanceId: instanceId,
                   item: item,
-                  artwork: !movies,
+                  artwork: !movies || item.movie != null,
                 ),
             ],
           ),
@@ -103,7 +103,7 @@ class _DownloadCell extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     final state = queueItemState(item);
     final tone = state.tone(context);
-    final title = queueTitle(strings, item);
+    final title = queueName(strings, item);
     final waiting = isWaitingRelease(item);
     final progress = [
       if (!waiting) queuePercent(context, item.progress),
@@ -122,11 +122,12 @@ class _DownloadCell extends StatelessWidget {
         context.push<void>(queueEntryLocation(instanceId, item.id)),
       ),
       title: title,
+      subtitle: item.movie == null ? null : queueTitle(strings, item),
       when: detail,
       thumbnail: artwork
           ? EpisodeThumbnail(
               instanceId: instanceId,
-              images: item.episode?.images ?? const [],
+              images: queueImages(item) ?? const [],
               title: title,
               width: _cellWidth - StateAccent.barWidth,
             )

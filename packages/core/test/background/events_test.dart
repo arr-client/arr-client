@@ -151,6 +151,39 @@ void main() {
       expect(await check(), ['problem Slow']);
     });
 
+    test('name the movie of a queue entry, not the release', () async {
+      server.download(
+        1,
+        'Dune.2021.1080p',
+        QueueSeverity.error,
+        downloadId: 'a',
+        movie: const QueueMovie(title: 'Dune', year: 2021),
+      );
+
+      final notice = (await world.check()).single as DownloadProblemNotice;
+
+      expect(notice.title, 'Dune.2021.1080p');
+      expect(notice.subject, 'Dune (2021)');
+      expect(notice.queueId, 1);
+    });
+
+    test('name the movie of a failure in the history', () async {
+      server.failed('Gone.2020', downloadId: 'a', movieTitle: 'Gone');
+
+      final notice = (await world.check()).single as DownloadProblemNotice;
+
+      expect(notice.title, 'Gone.2020');
+      expect(notice.subject, 'Gone');
+    });
+
+    test('have no subject where the movie is not known', () async {
+      server.failed('Gone', downloadId: 'a');
+
+      final notice = (await world.check()).single as DownloadProblemNotice;
+
+      expect(notice.subject, isNull);
+    });
+
     test('are failures in the history', () async {
       server.failed('Gone', downloadId: 'a');
 

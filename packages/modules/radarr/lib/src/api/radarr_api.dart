@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:servarr/servarr.dart';
 
 import '../models/json_fields.dart';
+import '../models/queue_record.dart';
 
 const _apiPath = 'api/v3';
 
@@ -173,7 +174,13 @@ final class RadarrApi {
 
   ServiceResult<List<JsonObject>> languages() => _get('language', _objects);
 
-  ServiceResult<List<QueueItem>> queue() => shared.queue();
+  ServiceResult<List<QueueItem>> queue() => shared.queue(
+    query: const {
+      'includeMovie': ['true'],
+    },
+    details: queueDetails,
+    movie: queueMovie,
+  );
 
   ServiceResult<ResultPage<HistoryEvent>> historyPage({
     required int page,

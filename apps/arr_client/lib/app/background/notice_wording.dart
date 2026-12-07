@@ -71,7 +71,15 @@ Future<ShownNotification> wordNotice(
     title: words.title,
     body: words.body,
     instanceName: instance.instance.name,
-    payload: notificationLocation(id, words.place, item: words.item),
+    payload: notificationLocation(
+      id,
+      words.place,
+      item: words.item,
+      queueId: switch (notice) {
+        DownloadProblemNotice(:final queueId) => queueId,
+        _ => null,
+      },
+    ),
   );
 }
 
@@ -86,18 +94,18 @@ Future<_Words> _words(
         channel: NotificationChannelId.imported,
         key: event.id,
         title: strings.notificationImported,
-        body: event.sourceTitle,
+        body: _importedName(event),
         place: event.itemRef == null
             ? NotificationPlace.history
             : NotificationPlace.item,
         item: event.itemRef,
       );
-    case DownloadProblemNotice(:final title, :final downloadId):
+    case DownloadProblemNotice(:final title, :final downloadId, :final subject):
       return (
         channel: NotificationChannelId.downloadProblem,
         key: downloadId ?? title,
         title: strings.notificationDownloadProblem,
-        body: title,
+        body: subject ?? title,
         place: NotificationPlace.queue,
         item: null,
       );
@@ -150,6 +158,12 @@ Future<_Words> _words(
       );
   }
 }
+
+String _importedName(HistoryEvent event) =>
+    event.itemRef?.kind == MediaKind.movie &&
+        (event.seriesTitle ?? '').isNotEmpty
+    ? event.seriesTitle!
+    : event.sourceTitle;
 
 Future<String> _requestTitle(
   MediaRequest request,
