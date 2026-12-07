@@ -62,7 +62,7 @@ Future<void> _reach(WidgetTester tester, Finder target) async {
     100,
     scrollable: find.byType(Scrollable).first,
   );
-  await tester.ensureVisible(target);
+  await Scrollable.ensureVisible(tester.element(target), alignment: 0.5);
   await tester.pumpAndSettle();
 }
 

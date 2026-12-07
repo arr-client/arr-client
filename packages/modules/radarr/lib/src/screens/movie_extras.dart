@@ -30,13 +30,7 @@ class MovieExtras extends ConsumerWidget {
     final result = read.value;
     switch (result) {
       case null:
-        if (read.hasError || offline) return const SizedBox.shrink();
-        return Padding(
-          padding: const EdgeInsets.only(top: 24),
-          child: LinearProgressIndicator(
-            semanticsLabel: UiLocalizations.of(context).loading,
-          ),
-        );
+        return const SizedBox.shrink();
       case Err(:final error):
         if (offline) return const SizedBox.shrink();
         return Column(
