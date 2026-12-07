@@ -72,13 +72,27 @@ asks only when a server needs it:
   a local one (such as a private or link-local address) and the traffic to that address does not go
   through a VPN.
 
-When you test such a connection, the app explains why and then Android asks. If you deny it, or
-revoke it later, the service reports **Local network access not allowed**. After a revoke, that
-message can take about a minute to appear. If Android no longer shows the question, allow it in the
-system settings.
+The app explains why and then Android asks, at the first of these:
 
-The app asks only during a connection test, never in the background. If you imported your setup on
-another phone and a local service reports this, open the service, test it, and allow access.
+- when you open the app and a saved service needs the permission (for example after you imported
+  your setup on another phone),
+- when a service that needs it is added or imported while the app is open,
+- when you test a connection that needs it.
+
+The app asks once each time it is started, and never in the background. If you choose **Cancel**,
+it does not ask again until the app is started again; the services then report **Local network
+access not allowed**, and testing one asks again. If you deny it, or revoke it later, the service
+reports the same, and after a revoke that message can take about a minute to appear. If Android no
+longer shows the question, allow it in the system settings.
+
+### A server on this phone's hotspot or USB tether
+
+The app counts only the Wi-Fi and Ethernet networks the phone is connected to. A server on the
+phone's own hotspot or USB tether is reached over an interface the app does not see, so the app
+cannot tell whether Android requires the permission there and does not ask. This has not been tried
+on a phone. If a local address gets no answer and the phone is on no Wi-Fi or Ethernet network, the
+message says so and adds that for a hotspot or tether the app cannot tell whether Android allows the
+connection. The way round it is to put the phone and the server on the same Wi-Fi network.
 
 ## When a test or connection fails
 

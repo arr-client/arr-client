@@ -20,11 +20,13 @@ FailureText testFailureText(
   FailureText text(String title, [String? message]) =>
       (title: title, message: message ?? shared());
   return switch (failure) {
-    Unreachable(:final connectionFailed) => text(
+    Unreachable(:final connectionFailed, :final networkNotCovered) => text(
       strings.testUnreachableTitle,
       [
         strings.testUnreachable,
         if (httpsAdded && connectionFailed) strings.testUnreachableHttpsAdded,
+        if (networkNotCovered)
+          UiLocalizations.of(context).failureUnreachableNotCovered,
       ].join('\n'),
     ),
     DnsFailure() => text(strings.testDnsTitle),

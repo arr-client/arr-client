@@ -1,1 +1,1 @@
-enum LocalNetworkPermissionState { notRequired, granted, denied }
+enum LocalNetworkPermissionState { notRequired, notCovered, granted, denied }

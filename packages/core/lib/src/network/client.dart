@@ -377,11 +377,12 @@ final class InstanceHttpClient implements ServiceHttpClient {
     required bool isRead,
     required bool first,
   }) async {
-    if ((fault == _Fault.connectTimeout || fault == _Fault.timeout) &&
-        await _isDenied(host)) {
+    final timedOut = fault == _Fault.connectTimeout || fault == _Fault.timeout;
+    final state = timedOut ? await _permissionState(host) : null;
+    if (state == LocalNetworkPermissionState.denied) {
       return const PermissionDenied();
     }
-    return switch (fault) {
+    final failure = switch (fault) {
       _Fault.dns => const DnsFailure(),
       _Fault.notConnected ||
       _Fault.connectTimeout => Unreachable(connectionFailed: first),
@@ -389,18 +390,25 @@ final class InstanceHttpClient implements ServiceHttpClient {
       _Fault.timeout || _Fault.overdue || _Fault.lost => const Unreachable(),
       _Fault.malformed => const MalformedResponse(),
     };
+    if (failure is Unreachable &&
+        state == LocalNetworkPermissionState.notCovered) {
+      return Unreachable(
+        connectionFailed: failure.connectionFailed,
+        networkNotCovered: true,
+      );
+    }
+    return failure;
   }
 
-  Future<bool> _isDenied(String host) async {
+  Future<LocalNetworkPermissionState?> _permissionState(String host) async {
     try {
-      return await _localNetwork.status(host) ==
-          LocalNetworkPermissionState.denied;
+      return await _localNetwork.status(host);
     } catch (error) {
       _log.log(
         LogLevel.warning,
         'Local network permission unknown (${error.runtimeType})',
       );
-      return false;
+      return null;
     }
   }
 

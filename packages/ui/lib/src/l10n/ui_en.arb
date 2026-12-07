@@ -140,7 +140,11 @@
   "@failureWritesRefused": {
     "description": "Error: reads work, writes rejected."
   },
-  "failureLocalNetworkPermission": "The app is not allowed to use the local network. Allow it in the system settings.",
+  "failureUnreachableNotCovered": "This device is on no Wi-Fi or Ethernet network. If the server is on this device's own hotspot or USB tether, the app cannot tell whether Android allows the connection, and may not be able to ask. Join the server's Wi-Fi network instead.",
+  "@failureUnreachableNotCovered": {
+    "description": "Added to the no-answer error when the address is local but the device is on no Wi-Fi or Ethernet network."
+  },
+  "failureLocalNetworkPermission":"The app is not allowed to use the local network. Allow it in the system settings.",
   "@failureLocalNetworkPermission": {
     "description": "Error: missing Android permission."
   },

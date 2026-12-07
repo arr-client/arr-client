@@ -21,6 +21,7 @@ import 'certificate_review.dart';
 import 'connection_tester.dart';
 import 'form_fields.dart';
 import 'instance_form_controller.dart';
+import 'local_network_explanation.dart';
 import 'test_result.dart';
 
 class InstanceFormScreen extends ConsumerWidget {
@@ -243,26 +244,7 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
 
   Future<bool> _explainLocalNetwork() async {
     if (!mounted) return false;
-    final strings = AppLocalizations.of(context);
-    final goOn = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: Text(strings.localNetworkTitle),
-        content: Text(strings.localNetworkExplanation),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(UiLocalizations.of(context).cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(strings.localNetworkContinue),
-          ),
-        ],
-      ),
-    );
-    return goOn ?? false;
+    return explainLocalNetwork(context);
   }
 
   TestStatus _asSeen(TestStatus status) {
