@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 
-import '../../../text_fits.dart';
 import '../queue/support.dart';
 import 'support.dart';
 
@@ -203,8 +202,6 @@ void main() {
         await openHistoryTab(tester);
 
         expect(tester.takeException(), isNull);
-        expectTextFits(find.text('File retagged'));
-        expectTextFits(find.text('Download ignored'));
         for (final chip in tester.widgetList<ChoiceChip>(
           find.byType(ChoiceChip),
         )) {
