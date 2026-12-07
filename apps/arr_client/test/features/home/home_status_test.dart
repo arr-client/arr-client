@@ -184,7 +184,7 @@ void main() {
       for (var i = 1; i <= 6; i++) entry(i, 'Download $i'),
     ];
     home.server('Shows').queue.items = [
-      entry(1, 'Broken', severity: QueueSeverity.error),
+      entry(1, 'Broken', status: QueueStatus.failed),
     ];
 
     await home.pump(tester);
@@ -208,9 +208,36 @@ void main() {
     await home.stop(tester);
   });
 
-  testWidgets('reads the queues on every screen, for the badge', (
+  testWidgets('ranks downloads by the shared rule, not the server severity', (
     tester,
   ) async {
+    final home = await HomeHarness.start(tester, now: noon);
+    home.server('Films').queue.items = [
+      entry(1, 'Plain'),
+      entry(2, 'Purple', severity: QueueSeverity.warning),
+      entry(
+        3,
+        'Stalled',
+        status: QueueStatus.warning,
+        messages: ['No connections'],
+      ),
+      entry(4, 'Failed', status: QueueStatus.failed),
+      entry(5, 'Blocked', trackedState: TrackedState.importBlocked),
+    ];
+
+    await home.pump(tester);
+
+    expect(rowsOf(tester, 'Active downloads'), [
+      'Failed',
+      'Stalled',
+      'Blocked',
+      'Plain',
+      'Purple',
+    ]);
+    await home.stop(tester);
+  });
+
+  testWidgets('reads the queues on every screen, for the badge', (tester) async {
     final home = await HomeHarness.start(
       tester,
       now: noon,

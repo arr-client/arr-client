@@ -31,7 +31,10 @@ enum QueueEffect {
         item.status == QueueStatus.failed &&
         (item.trackedState == TrackedState.downloading ||
             item.trackedState == TrackedState.unknown);
-    if (failing) return QueueSeverity.error;
+    final failed =
+        item.trackedState == TrackedState.failed ||
+        item.trackedState == TrackedState.failedPending;
+    if (failing || failed) return QueueSeverity.error;
     return switch (item.severity) {
       QueueSeverity.ok || QueueSeverity.unknown => QueueSeverity.warning,
       final shown => shown,

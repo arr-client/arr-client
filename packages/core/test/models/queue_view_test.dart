@@ -71,7 +71,7 @@ void main() {
         expect(shown, [4, 5, 6, 8]);
         expect(
           QueueAlerts.of(items),
-          const QueueAlerts(warnings: 3, errors: 1),
+          const QueueAlerts(warnings: 2, errors: 2),
         );
         expect(QueueAlerts.of(items).count, shown.length);
       },
