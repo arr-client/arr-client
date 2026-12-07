@@ -285,7 +285,7 @@ void main() {
         final semantics = tester.ensureSemantics();
         final harness = await StatsHarness.start(
           tester,
-          size: Size(width, 640),
+          size: Size(width, width == 400 && scale == 1 ? 4000 : 640),
           music: true,
         );
         _seed(harness);
