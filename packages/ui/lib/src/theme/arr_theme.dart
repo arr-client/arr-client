@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'chart_palette.dart';
 import 'item_state_colors.dart';
 
 const Color _seedColor = Color(0xFF006A6A);
@@ -11,7 +12,7 @@ abstract final class ArrTheme {
     assert(dynamicScheme?.brightness != Brightness.dark);
     return ThemeData(
       colorScheme: dynamicScheme ?? ColorScheme.fromSeed(seedColor: _seedColor),
-      extensions: const [ItemStateColors.light],
+      extensions: const [ItemStateColors.light, ChartPalette.light],
     );
   }
 
@@ -24,7 +25,7 @@ abstract final class ArrTheme {
           brightness: Brightness.dark,
         );
     return ThemeData(
-      extensions: const [ItemStateColors.dark],
+      extensions: const [ItemStateColors.dark, ChartPalette.dark],
       colorScheme: trueBlack
           ? scheme.copyWith(
               surface: _black,

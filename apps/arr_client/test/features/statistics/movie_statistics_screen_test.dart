@@ -79,16 +79,12 @@ void main() {
     _seed(harness);
     await harness.pump(tester);
 
-    expect(
-      find.text(
-        'Movies by state: On disk 3, Missing 2, Not out yet 1, Unmonitored 1.',
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.text('Movies by release status: Announced 1, Released 6.'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Movies by state:'), findsNothing);
+    expect(find.text('3 (42%)'), findsOneWidget);
+    expect(find.text('2 (28%)'), findsOneWidget);
+    expect(find.text('Announced'), findsOneWidget);
+    expect(find.text('Released'), findsOneWidget);
+    expect(find.text('6 (85%)'), findsWidgets);
     expect(find.text('HD-1080p'), findsOneWidget);
     expect(find.text('Any'), findsOneWidget);
     expect(find.text('classics'), findsOneWidget);
@@ -99,7 +95,6 @@ void main() {
     expect(find.text('A24'), findsWidgets);
     expect(find.text('Pixar'), findsWidgets);
     expect(find.text('Crime'), findsWidgets);
-    expect(find.text('2 files, 12.0 GiB'), findsWidgets);
     expect(find.textContaining('series'), findsNothing);
     expect(find.textContaining('episode'), findsNothing);
     await harness.stop(tester);
@@ -128,12 +123,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.bySemanticsLabel('Missing: 1, 0% complete'), findsOneWidget);
-    expect(
-      find.text(
-        'Movies by state: Missing 1, Downloading 1, Needs attention 1.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('1 (33%)'), findsNWidgets(3));
     semantics.dispose();
     await harness.stop(tester);
   });
@@ -220,7 +210,9 @@ void main() {
     await tester.tap(find.byTooltip('Refresh'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Movies by state: On disk 1.'), findsOneWidget);
+    expect(find.text('1 (100%)'), findsWidgets);
+    expect(find.text('Bluray-1080p'), findsNothing);
+    expect(find.text('SDTV'), findsOneWidget);
     await harness.stop(tester);
   });
 

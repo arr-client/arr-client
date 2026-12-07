@@ -8,6 +8,7 @@ import '../../app/composition.dart';
 import '../../app/providers.dart';
 import 'library_entry.dart';
 import 'library_query.dart';
+import 'library_request.dart';
 import 'library_source.dart';
 import 'library_state.dart';
 
@@ -29,6 +30,9 @@ class LibraryController extends Notifier<LibraryState> {
   late AppServices _services;
   String? _profileId;
   LibraryView? _view;
+  LibraryView? _saved;
+  LibraryView? _live;
+  LibraryRequest? _pending;
 
   var _sources = <String, _Instance>{};
 
@@ -42,16 +46,22 @@ class LibraryController extends Notifier<LibraryState> {
     _services = ref.watch(appServicesProvider);
     _profileId = null;
     _view = null;
+    _saved = null;
+    _live = null;
+    _pending = null;
     _sources = {};
     _sortedFrom = const [];
     _filteredFrom = const [];
     ref.listen(scopeProvider, (_, scope) => _apply(scope));
+    ref.listen(libraryRequestProvider, (_, request) => _offer(request));
     final removals = _services.cache.removals.listen(_remove);
     ref.onDispose(removals.cancel);
     final changes = _services.cache.changes.listen(_change);
     ref.onDispose(changes.cancel);
     scheduleMicrotask(() {
-      if (ref.mounted) _apply(ref.read(scopeProvider));
+      if (!ref.mounted) return;
+      _apply(ref.read(scopeProvider));
+      _offer(ref.read(libraryRequestProvider));
     });
     return const LibraryState();
   }
@@ -86,7 +96,49 @@ class LibraryController extends Notifier<LibraryState> {
     if (view == _view) return;
     _view = view;
     _publish();
-    unawaited(_save(view));
+    final saved = _saved;
+    final live = _live;
+    if (saved == null ||
+        live == null ||
+        view.filters != live.filters ||
+        view.instanceScope != live.instanceScope) {
+      _saved = null;
+      _live = null;
+      unawaited(_save(view));
+      return;
+    }
+    final kept = LibraryView(
+      layout: view.layout,
+      sort: view.sort,
+      filters: saved.filters,
+      instanceScope: saved.instanceScope,
+    );
+    _saved = kept;
+    unawaited(_save(kept));
+  }
+
+  void _offer(LibraryRequest? request) {
+    if (request == null || request.consumed || request.kind != kind) return;
+    _pending = request;
+    _takePending();
+  }
+
+  void _takePending() {
+    final request = _pending;
+    final view = _view;
+    if (request == null || view == null) return;
+    _pending = null;
+    request.consumed = true;
+    _saved ??= view;
+    final live = LibraryView(
+      layout: view.layout,
+      sort: view.sort,
+      filters: request.filters,
+      instanceScope: request.instanceId,
+    );
+    _live = live;
+    _view = live;
+    _publish();
   }
 
   void setFilters(LibraryFilters filters) {
@@ -158,6 +210,8 @@ class LibraryController extends Notifier<LibraryState> {
     if (scope == null) {
       _profileId = null;
       _view = null;
+      _saved = null;
+      _live = null;
       _sources = {};
       _publish();
       return;
@@ -165,6 +219,8 @@ class LibraryController extends Notifier<LibraryState> {
     if (scope.profileId != _profileId) {
       _profileId = scope.profileId;
       _view = null;
+      _saved = null;
+      _live = null;
       _sources = {};
       unawaited(_readView(scope.profileId));
     }
@@ -216,6 +272,7 @@ class LibraryController extends Notifier<LibraryState> {
     if (!ref.mounted || _profileId != profileId) return;
     _view = view;
     _publish();
+    _takePending();
     _dropUnresolved();
   }
 
