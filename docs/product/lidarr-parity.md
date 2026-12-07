@@ -14,9 +14,9 @@ Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merg
 
 | Status | Rows |
 |---|---|
-| Done | 39 |
+| Done | 42 |
 | Partial | 7 |
-| Missing | 22 |
+| Missing | 19 |
 | Out of scope | 8 |
 | Total | 76 |
 
@@ -68,7 +68,7 @@ Left, in one place:
 | Edit quality profile, metadata profile, tags | Whole record read again, only the changed fields sent. | Done | `adapters/manage.dart` `edit`; `edit_sheet.dart`; `test/contract/edit_test.dart` group an artist | none | No path field. |
 | Edit: monitor new albums | Not offered: `ItemEdit.monitorNewItems` exists, the Lidarr adapter drops it. | Missing | `packages/core/lib/src/models/item_edit.dart:14`; `adapters/manage.dart:46-58` | #413 | |
 | Delete artist | Dialog names folder, file count, size; files and import list exclusion off by default. | Done | `adapters/manage.dart` `delete`; `lidarr_api.dart` `delete`; `apps/arr_client/lib/features/library/manage/delete_dialog.dart`; `test/contract/delete_test.dart` | none | |
-| Artist history | History of the artist on the page, and all of it from Show all. | Done | `adapters/activity.dart` `LidarrHistoryAdapter.history`; `test/contract/history_test.dart` | none | The rows do not name the album (#412). |
+| Artist history | History of the artist on the page, and all of it from Show all. | Done | `adapters/activity.dart` `LidarrHistoryAdapter.history`; `test/contract/history_test.dart` | none | |
 | Interactive search for an artist | Release list with grab; a rejected release asks first. | Done | `adapters/manage.dart` `LidarrReleaseAdapter`; `test/contract/release_test.dart`; `apps/arr_client/lib/features/library/releases` | none | |
 | Edit the path of an artist, move files, change the root folder | Never offered; the path is shown only. | Out of scope | `docs/decisions/` 2026-12-05 (#261, #268) | none | Owner decision. |
 
@@ -109,13 +109,13 @@ Left, in one place:
 | Lidarr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
 | Queue with progress, time left, quality, client, state | Combined queue, unmatched downloads included (`includeUnknownArtistItems`). | Done | `packages/modules/lidarr/lib/src/adapters/activity.dart` `LidarrQueueAdapter`; `lidarr_api.dart` `queue`; `test/contract/queue_test.dart` | none | |
-| Queue entries name the artist and album with the cover | A row shows the release name only. | Missing | `lidarr_api.dart:95`; `packages/servarr/lib/src/records/queue_record.dart` | #412 | |
+| Queue entries name the artist and album with the cover | A row and its details show "Artist - Album" with the square album cover, the release name beneath, the indexer and the score; an entry no artist matches keeps the release name. | Done | `lidarr_api.dart` `queue`; `models/queue_record.dart`; `apps/arr_client/lib/features/activity/queue/queue_tab.dart`; `test/contract/queue_test.dart`; `apps/arr_client/test/features/activity/queue/queue_test.dart` | none | Lidarr sends no languages on a queue record. |
 | Needs attention (the one rule, filter, badge) | The shared `QueueEffect` rule on the queue tab. | Done | `packages/core` `QueueEffect`; `apps/arr_client/lib/features/activity/queue`; `test/contract/queue_test.dart` ("a download that could not be imported awaits help") | #336, #344 | The library, Wanted and calendar do not use it for Lidarr (#411). |
 | Remove (client copy, blocklist, skip redownload), several, grab now | Confirmed, sent once. | Done | `activity.dart` `remove`, `removeMany`, `grabNow`; `queue_test.dart` group actions | none | |
 | Manual import from a queue entry | Matches, rejections; album, release and track pickers cleared when the artist changes; reprocess after choosing an album; warning that each chosen track's file, lyrics and extra files are deleted, and that files not chosen may go with the download; files matched to different releases of one album refused. | Done | `activity.dart` `importCandidates`, `importRelease`, `canImport`, `reprocess`, `importFiles`; `test/contract/manual_import_test.dart`; `apps/arr_client/test/features/activity/manual_import/music_books_test.dart`; `docs/wiki/Music-and-books.md` | #110, #136 (closed) | Not run on a real server (#414). |
 | Manual import of any folder | Not offered: it needs a typed path. | Out of scope | `docs/decisions/` 2026-12-05 (#261, #268) | none | |
 | History overall and per artist and album; mark as failed | Newest first, event icons and words. | Done | `activity.dart` `LidarrHistoryAdapter`; `test/contract/history_test.dart`, `test/widget/event_labels_test.dart`; `apps/arr_client/test/features/activity/history/history_tab_test.dart` | none | |
-| History and Blocklist name the artist and album | Rows show the release name. | Missing | `packages/servarr/lib/src/records/history_record.dart:20`, `activity/blocklist_record.dart:18` | #412 | |
+| History and Blocklist name the artist and album | A history row and its sheet read "Album: Artist - Album"; a blocklist row names the artist. | Done | `packages/servarr/lib/src/records/history_record.dart` `embeddedSubject`; `activity/blocklist_record.dart`; `test/contract/history_test.dart`; `apps/arr_client/test/features/activity/history/history_albums_test.dart` | none | The server sends no album title with a blocklist record, so it names the artist only. |
 | History and Blocklist filters: event kind, quality, protocol | Not offered: no `HistoryControls`. | Missing | `activity.dart:112`; `apps/arr_client/lib/features/activity/history/history_controls.dart:15` | #419 | |
 | Blocklist, remove one or several | Shared. | Done | `activity.dart` `blocklist`, `unblock`; `history_test.dart` group blocklist | none | |
 
@@ -127,7 +127,7 @@ Left, in one place:
 | Wanted sort keys, monitored filter, last searched, Monitor selected | Fixed to release date, newest first; no other control. | Missing | `overview.dart:69,91-94`; `wanted_controller.dart:34-48` | #419 | |
 | Calendar of album releases (day, week, month, agenda) | One event per album at its release date, in device time; state colours; options and legend shared. | Done | `overview.dart` `LidarrCalendarAdapter`; `test/contract/calendar_test.dart`; `apps/arr_client/lib/features/calendar`; `apps/arr_client/test/features/calendar` | none | |
 | Calendar options: Show unmonitored | Sent to the server. | Done | `packages/servarr/lib/src/overview/servarr_calendar.dart` `events`; `calendar_test.dart` | none | Tag filter: Lidarr events carry no tags. |
-| Cover on calendar tiles and Home (Coming up, Recently added, Downloaded today) | Not shown. | Missing | `overview.dart:58-64`, `38-47` | #412 | |
+| Cover on calendar tiles and Home (Coming up, Recently added, Downloaded today) | The square album cover, with the state badge; the icon when there is no image. | Done | `adapters/overview.dart`; `apps/arr_client/lib/features/calendar/calendar_tiles.dart`; `test/contract/calendar_test.dart`; `apps/arr_client/test/features/calendar/calendar_covers_test.dart` | none | |
 | Downloaded today and recently added on Home (titles) | History since, `trackFileImported`; "Artist - Album" titles. | Done | `overview.dart` `_importTitle`; `calendar_test.dart` groups recently added, imported on a day | none | |
 | Service page dashboard | Plain shortcut list; no dashboard blocks. | Missing | `apps/arr_client/lib/features/home/service_page.dart:56-63` | #420 | Sonarr and Radarr have one. |
 | iCal feed address | Not offered. | Out of scope | owner decision: no iCal address | none | |
