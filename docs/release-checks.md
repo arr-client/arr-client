@@ -1183,6 +1183,11 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
   **Discover shows** shortcut. With one, a card has **Request** (not on a show that says
   **Requested**); it opens the Seerr request form and sends nothing itself. Themes: [ ], [ ], [ ].
   TalkBack: [ ]. 200%: [ ].
+- [ ] **Discover genres, networks and studios.** On Discover shows pick a genre chip, then a network
+  chip: each opens one shelf of that genre or network above the others, the chosen chip shows a
+  check mark, and picking it again closes the shelf. On Discover movies the chips are genres and
+  studios. With Seerr unreachable the strip says the genres could not be loaded and **Retry** reads
+  them again. Nothing is sent but reads. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Import lists.** **Import lists** on the Sonarr page lists each list with **Adds
   automatically** or **Does not add automatically**, its source, monitoring, search, series type,
   season folders and root folder; with no list it says so; nothing on it changes a list. Themes:
