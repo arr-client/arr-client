@@ -1,0 +1,89 @@
+[
+  {
+    "guid": "redacted-158",
+    "quality": {
+      "quality": {
+        "id": 1,
+        "name": "MP3-192"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 301,
+    "age": 6,
+    "ageHours": 156.93661401858333,
+    "ageMinutes": 9416.196841501667,
+    "size": 80000,
+    "indexerId": 1,
+    "indexer": "redacted-2",
+    "releaseHash": "",
+    "title": "redacted-85",
+    "discography": false,
+    "sceneSource": false,
+    "artistName": "redacted-4",
+    "albumTitle": "redacted-159",
+    "approved": true,
+    "temporarilyRejected": false,
+    "rejected": false,
+    "rejections": [],
+    "publishDate": "2026-12-01T10:00:00Z",
+    "downloadUrl": "http://redacted.invalid/157.torrent",
+    "downloadAllowed": true,
+    "releaseWeight": 0,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "magnetUrl": "",
+    "infoHash": "",
+    "seeders": 3,
+    "leechers": 1,
+    "protocol": "torrent"
+  },
+  {
+    "guid": "redacted-869",
+    "quality": {
+      "quality": {
+        "id": 22,
+        "name": "MP3-128"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 201,
+    "age": 6,
+    "ageHours": 156.93661421802778,
+    "ageMinutes": 9416.196853083333,
+    "size": 80000,
+    "indexerId": 1,
+    "indexer": "redacted-2",
+    "releaseHash": "",
+    "title": "redacted-1",
+    "discography": false,
+    "sceneSource": false,
+    "artistName": "redacted-4",
+    "albumTitle": "redacted-4",
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "rejections": [
+      "redacted-871",
+      "redacted-872"
+    ],
+    "publishDate": "2026-12-01T10:00:00Z",
+    "downloadUrl": "http://redacted.invalid/870.torrent",
+    "downloadAllowed": true,
+    "releaseWeight": 1,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "magnetUrl": "",
+    "infoHash": "",
+    "seeders": 3,
+    "leechers": 1,
+    "protocol": "torrent"
+  }
+]

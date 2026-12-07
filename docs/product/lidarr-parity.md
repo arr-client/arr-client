@@ -1,6 +1,6 @@
 # Lidarr parity: what Lidarr does, what the app does, what is left
 
-Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merged pull requests up to #410. Nothing was run, on a device or against a server: every row was checked by locating the code, and the test that covers it where there is one. Where a row says Done, the files named were found; the tests run against fakes and against recorded Lidarr 3.1.6.5079 values (the only version in `packages/modules/lidarr/test/fixtures`), not against a phone and not against a real server.
+Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merged pull requests up to #410. Nothing was run, on a device or against a server: every row was checked by locating the code, and the test that covers it where there is one. Where a row says Done, the files named were found; the tests run against fakes and against recorded Lidarr 3.1.6.5079 and 2.0.7.3849 values (the two versions in `packages/modules/lidarr/test/fixtures`), not against a phone and not against a real server.
 
 ## 1. How this was made
 
@@ -14,8 +14,8 @@ Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merg
 
 | Status | Rows |
 |---|---|
-| Done | 54 |
-| Partial | 4 |
+| Done | 55 |
+| Partial | 3 |
 | Missing | 10 |
 | Out of scope | 8 |
 | Total | 76 |
@@ -34,8 +34,8 @@ Left, in one place:
 |---|---|---|---|---|---|
 | Connect with the API key, name and version | Probe `api/v1/system/status`, port 8686, key in `X-Api-Key`. | Done | `packages/modules/lidarr/lib/lidarr_module.dart` (`probe`); `packages/modules/lidarr/test/contract/probe_test.dart` | none | |
 | Failure classes | Wrong service, rejected key, proxy page, rejected host name, no answer. | Done | `lidarr_module.dart` `_classify`, `_readStatus`; `probe_test.dart` | none | |
-| Minimum 2.0, tested 3.1.6.5079 | Older refused, newer allowed with a notice. | Done | `lidarr_module.dart` `_descriptor`, `_compareVersions`; `probe_test.dart` group version | none | Nothing shows that a 2.x server answers every read as the adapter expects (#414). |
-| Contract fixtures for each version | One recorded set, 3.1.6.5079. | Partial | `packages/modules/lidarr/test/fixtures/3.1.6.5079` | #414 | No 2.x fixtures; no second version. |
+| Minimum 2.0, tested 3.1.6.5079 | Older refused, newer allowed with a notice. | Done | `lidarr_module.dart` `_descriptor`, `_compareVersions`; `probe_test.dart` group version | none | A Lidarr 2.0.7.3849 answers every read and write of the module as the adapter expects (`versions_test.dart`, over its recordings); 2.0.0 to 2.0.6 and the 2.x line up to 3.1.6 were not run. |
+| Contract fixtures for each version | Recorded sets of 3.1.6.5079 and of 2.0.7.3849; the 2.0.7 set is read by `versions_test.dart` (every read, and every write against the closed allow-list). | Done | `packages/modules/lidarr/test/fixtures/3.1.6.5079`; `packages/modules/lidarr/test/fixtures/2.0.7.3849`; `packages/modules/lidarr/test/contract/versions_test.dart` | none | The differences seen are in the release checks; no reader needed a change. Versions between and below were not recorded. |
 | Real-server rounds, release notes, wiki, device checklist | None. The verification matrix says Unverified; no Lidarr section in the release checks; the Music wiki page says it is not in v0.1.0-beta.1. | Missing | `docs/verification-matrix.md` line 39; `docs/release-checks.md` (no Lidarr section); `docs/wiki/Music-and-books.md` | #414 | |
 
 ### Library
@@ -156,4 +156,4 @@ Left, in one place:
 
 ## 5. Verification: what is not verified
 
-Lidarr is unverified: the verification matrix says "Unverified, None" for 2.0 and no round on a real server is recorded in the release checks. Every Done row above rests on code and on tests against fakes or the recorded 3.1.6.5079 fixtures. Nothing was run on a release build, on a phone or with TalkBack. #414 asks for the rounds, the second fixture set, the release notes and the device checklist.
+Lidarr is unverified: the verification matrix says "Unverified, None" for 2.0 and no round on a real server is recorded in the release checks. Every Done row above rests on code and on tests against fakes or the recorded 3.1.6.5079 and 2.0.7.3849 fixtures. Nothing was run on a release build, on a phone or with TalkBack. #414 asks for the rounds, the release notes and the device checklist.
