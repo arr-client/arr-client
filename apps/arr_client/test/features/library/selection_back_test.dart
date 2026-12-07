@@ -1,38 +1,16 @@
 library;
 
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
+import '../../app/back_support.dart';
 import 'manage_test.dart'
     show addServer, app, button, openSelection, start, tap;
-
-List<bool> _recordBackHandling(WidgetTester tester) {
-  final told = <bool>[];
-  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-    SystemChannels.platform,
-    (call) async {
-      if (call.method == 'SystemNavigator.setFrameworkHandlesBack') {
-        told.add(call.arguments as bool);
-      }
-      return null;
-    },
-  );
-  addTearDown(
-    () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      SystemChannels.platform,
-      null,
-    ),
-  );
-  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-  return told;
-}
 
 void main() {
   testWidgets('back stays handled by the selection after a sheet closes', (
     tester,
   ) async {
-    final told = _recordBackHandling(tester);
+    final told = recordBackHandling(tester);
     await start(tester);
     await addServer('Films', ['Alpha', 'Beta']);
     await openSelection(tester);
@@ -54,4 +32,27 @@ void main() {
     expect(find.textContaining('selected'), findsNothing);
     await app.stop(tester);
   });
+
+  for (final cover in covers) {
+    testWidgets('back is kept by the selection after ${cover.name} closes', (
+      tester,
+    ) async {
+      final told = recordBackHandling(tester);
+      await start(tester);
+      await addServer('Films', ['Alpha', 'Beta']);
+      await openSelection(tester);
+      await tester.longPress(find.text('Alpha'));
+      await tester.pumpAndSettle();
+      expect(told.last, isTrue);
+
+      await coverAndClose(tester, find.text('Beta'), cover);
+
+      expect(told.last, isTrue);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.textContaining('selected'), findsNothing);
+      expect(told.last, isFalse);
+      await app.stop(tester);
+    });
+  }
 }
