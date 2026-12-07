@@ -100,6 +100,19 @@ void main() {
     expect(item.needsManualImport, isFalse);
   });
 
+  test('a finished download no artist matches still offers import', () async {
+    final harness = Harness();
+    final id = _unmatched()['id']! as int;
+    byId(harness.server.queue, id)
+      ..['status'] = 'completed'
+      ..['trackedDownloadStatus'] = 'warning';
+
+    final item = (await _queue(harness))[id]!;
+
+    expect(item.album, isNull);
+    expect(item.needsManualImport, isTrue);
+  });
+
   test('a download that could not be imported awaits help', () async {
     final raw = _failedImport();
 

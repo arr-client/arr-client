@@ -117,7 +117,58 @@ void main() {
       await calendar.pump(tester, textScale: 2);
 
       expect(tester.takeException(), isNull);
-      expectTextFits(find.textContaining('Four Long Name Bands'));
+      expectTextFits(
+        find.textContaining('Four Long Name Bands', skipOffstage: false),
+      );
+      await expectAccessibleThroughout(tester);
+      semantics.dispose();
+      await _finish(tester, calendar);
+    });
+  });
+
+  group('a long album title wraps in the week view and the month sheet', () {
+    void seed(CalendarHarness calendar) => calendar.release(
+      'Films',
+      'Four Long Name Bands - Large Album With Long Title Parts',
+      DateTime(2026, 11, 26),
+      mediaKind: MediaKind.album,
+      kind: CalendarDateKind.releaseDate,
+      images: _cover,
+    );
+
+    testWidgets('week', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final calendar = await CalendarHarness.start(
+        tester,
+        now: _noon,
+        size: const Size(320, 640),
+      );
+      seed(calendar);
+      await calendar.pump(tester, tab: CalendarTab.week, textScale: 2);
+
+      expect(tester.takeException(), isNull);
+      expectTextFits(
+        find.textContaining('Four Long Name Bands', skipOffstage: false),
+      );
+      await expectAccessibleThroughout(tester);
+      semantics.dispose();
+      await _finish(tester, calendar);
+    });
+
+    testWidgets('month list of the selected day', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final calendar = await CalendarHarness.start(
+        tester,
+        now: _noon,
+        size: const Size(320, 640),
+      );
+      seed(calendar);
+      await calendar.pump(tester, tab: CalendarTab.month, textScale: 2);
+
+      expect(tester.takeException(), isNull);
+      expectTextFits(
+        find.textContaining('Four Long Name Bands', skipOffstage: false),
+      );
       await expectAccessibleThroughout(tester);
       semantics.dispose();
       await _finish(tester, calendar);
@@ -185,7 +236,9 @@ void main() {
       await calendar.pump(tester, tab: CalendarTab.downloaded, textScale: 2);
 
       expect(tester.takeException(), isNull);
-      expectTextFits(find.textContaining('Four Long Name Bands'));
+      expectTextFits(
+        find.textContaining('Four Long Name Bands', skipOffstage: false),
+      );
       await expectAccessibleThroughout(tester);
       semantics.dispose();
       await _finish(tester, calendar);
