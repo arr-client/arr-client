@@ -124,7 +124,7 @@ final class LidarrApi {
         ],
         page: value.page,
         hasMore: value.hasMore,
-        total: value.total,
+        total: filter.isEmpty ? value.total : null,
       ),
     ),
     Err(:final error) => Err(error),

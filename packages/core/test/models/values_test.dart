@@ -17,6 +17,8 @@ void main() {
       'deleted',
       'ignored',
       'retagged',
+      'downloadImported',
+      'importIncomplete',
       'other',
     ]);
   });

@@ -102,5 +102,10 @@ String episodeTitle(SonarrLocalizations strings, Episode episode) =>
     icon: Icons.do_not_disturb_on_outlined,
   ),
   HistoryEventType.other ||
-  HistoryEventType.retagged => (label: strings.eventOther, icon: Icons.history),
+  HistoryEventType.retagged ||
+  HistoryEventType.downloadImported ||
+  HistoryEventType.importIncomplete => (
+    label: strings.eventOther,
+    icon: Icons.history,
+  ),
 };

@@ -91,5 +91,13 @@ String trackLength(LidarrLocalizations strings, Duration duration) {
     label: strings.eventRetagged,
     icon: Icons.sell_outlined,
   ),
+  HistoryEventType.downloadImported => (
+    label: strings.eventDownloadImported,
+    icon: Icons.download_done,
+  ),
+  HistoryEventType.importIncomplete => (
+    label: strings.eventImportIncomplete,
+    icon: Icons.warning_amber_outlined,
+  ),
   HistoryEventType.other => (label: strings.eventOther, icon: Icons.history),
 };

@@ -27,7 +27,9 @@ void main() {
 
     final names = {
       for (final type in HistoryEventType.values)
-        if (type != HistoryEventType.retagged)
+        if (type != HistoryEventType.retagged &&
+            type != HistoryEventType.downloadImported &&
+            type != HistoryEventType.importIncomplete)
           type: movieEventLook(strings, type).$1,
     };
 

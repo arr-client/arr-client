@@ -440,5 +440,7 @@ String _rating(RadarrLocalizations strings, Rating rating) {
     Icons.do_not_disturb_on_outlined,
   ),
   HistoryEventType.other ||
-  HistoryEventType.retagged => (strings.movieEventOther, Icons.history),
+  HistoryEventType.retagged ||
+  HistoryEventType.downloadImported ||
+  HistoryEventType.importIncomplete => (strings.movieEventOther, Icons.history),
 };

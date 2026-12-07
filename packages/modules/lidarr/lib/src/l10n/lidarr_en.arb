@@ -308,6 +308,14 @@
   "@eventRetagged": {
     "description": "History: the tags of a file were rewritten."
   },
+  "eventDownloadImported": "Download imported",
+  "@eventDownloadImported": {
+    "description": "History: Lidarr finished importing a download."
+  },
+  "eventImportIncomplete": "Import incomplete",
+  "@eventImportIncomplete": {
+    "description": "History: a download had fewer tracks than the album, so the import stopped."
+  },
   "eventOther": "Other event",
   "@eventOther": {
     "description": "History: something else."

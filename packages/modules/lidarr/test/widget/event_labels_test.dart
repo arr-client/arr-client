@@ -1,8 +1,8 @@
 import 'package:core/core.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lidarr/lidarr_module.dart';
 import 'package:lidarr/src/screens/labels.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('every kind of event has a name of its own', (tester) async {
@@ -32,7 +32,17 @@ void main() {
 
     expect(names[HistoryEventType.ignored], 'Download ignored');
     expect(names[HistoryEventType.retagged], 'File retagged');
+    expect(names[HistoryEventType.downloadImported], 'Download imported');
+    expect(names[HistoryEventType.importIncomplete], 'Import incomplete');
     expect(names[HistoryEventType.other], 'Other event');
     expect(names.values.toSet(), hasLength(names.length));
+    expect(
+      eventLook(strings, HistoryEventType.downloadImported).icon,
+      Icons.download_done,
+    );
+    expect(
+      eventLook(strings, HistoryEventType.importIncomplete).icon,
+      Icons.warning_amber_outlined,
+    );
   });
 }

@@ -177,6 +177,8 @@ void main() {
       'File renamed',
       'File deleted',
       'Download ignored',
+      'Download imported',
+      'Import incomplete',
       'Other event',
     ];
     final tops = [for (final it in labels) tester.getTopLeft(find.text(it)).dy];

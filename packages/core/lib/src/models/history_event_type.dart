@@ -12,6 +12,9 @@ enum HistoryEventType {
   ignored,
 
   retagged,
+  downloadImported,
+
+  importIncomplete,
 
   other,
 }

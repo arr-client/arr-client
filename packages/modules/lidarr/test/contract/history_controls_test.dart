@@ -259,6 +259,21 @@ void main() {
       expect(page.items, hasLength(1));
     });
 
+    test('does not claim the total of the unfiltered list', () async {
+      final harness = Harness();
+
+      final page = await ok(
+        _controls(harness).blocklistFiltered(
+          const BlocklistFilter(protocols: {DownloadProtocol.usenet}),
+        ),
+      );
+      final plain = await ok(harness.history.blocklist());
+
+      expect(page.items, isEmpty);
+      expect(page.total, isNull);
+      expect(plain.total, isNotNull);
+    });
+
     test('keeps whether there are more pages', () async {
       final harness = Harness();
       harness.server.blocklist

@@ -54,6 +54,16 @@ HistoryKindStyle historyKindStyle(
     icon: Icons.sell_outlined,
     state: null,
   ),
+  HistoryEventType.downloadImported => (
+    label: strings.historyDownloadImported,
+    icon: Icons.download_done,
+    state: ItemState.downloaded,
+  ),
+  HistoryEventType.importIncomplete => (
+    label: strings.historyImportIncomplete,
+    icon: Icons.warning_amber_outlined,
+    state: ItemState.needsAttention,
+  ),
   HistoryEventType.other => (
     label: strings.historyOther,
     icon: Icons.history,
