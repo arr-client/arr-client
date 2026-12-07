@@ -1406,6 +1406,12 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
   search is sent. Themes: [ ], [ ], [ ].
 - [ ] **Selection.** Select several movies: edit monitoring, quality profile and tags; the result is on
   the server. There is no root folder or path control.
+- [ ] **Selection actions.** Select two movies. **Monitoring** offers Monitored and Not monitored in
+  movie words and confirms first. **Rename files** confirms, says the server renames on disk and cannot
+  be undone from the app, and sends one request. **Delete** shows the count, the files and the size, has
+  Delete files and the exclusion off, needs the acknowledgement, and with Delete files on the files are
+  gone from the server. Nothing is sent twice; after an unknown answer the library is read again.
+  Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 
 ### Movie page
 
@@ -1471,7 +1477,7 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Not offered yet
 
-`LibraryBulk` selection actions, collections and extras, richer lookup tile facts and the rest of the
+Collections and extras, richer lookup tile facts and the rest of the
 movie file card (custom formats, release group, scene name) have no check here because the app does not
 have them on `main`. A check is added with each. Server commands from the library toolbar and the
 calendar (#386) are not on `main` yet either.

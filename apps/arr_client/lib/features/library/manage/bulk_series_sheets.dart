@@ -11,6 +11,7 @@ Future<String?> showMonitoringSheet(
   BuildContext context, {
   required List<BulkService> services,
   required List<MonitorOption> options,
+  bool seriesOnly = true,
   List<String> notSent = const [],
 }) => showModalBottomSheet<String>(
   context: context,
@@ -18,19 +19,25 @@ Future<String?> showMonitoringSheet(
   useRootNavigator: true,
   useSafeArea: true,
   showDragHandle: true,
-  builder: (context) =>
-      _MonitoringSheet(services: services, options: options, notSent: notSent),
+  builder: (context) => _MonitoringSheet(
+    services: services,
+    options: options,
+    seriesOnly: seriesOnly,
+    notSent: notSent,
+  ),
 );
 
 class _MonitoringSheet extends StatefulWidget {
   const _MonitoringSheet({
     required this.services,
     required this.options,
+    required this.seriesOnly,
     required this.notSent,
   });
 
   final List<BulkService> services;
   final List<MonitorOption> options;
+  final bool seriesOnly;
   final List<String> notSent;
 
   @override
@@ -61,7 +68,9 @@ class _MonitoringSheetState extends State<_MonitoringSheet> {
       ].join('\n'),
       consequence: [
         strings.bulkMonitoringWill(chosen.label(context), description ?? ''),
-        strings.bulkMonitoringConsequence,
+        widget.seriesOnly
+            ? strings.bulkMonitoringConsequence
+            : strings.bulkMonitoringConsequenceTitles,
       ].join('\n'),
       options: count == 1 ? null : Text(_titles.join('\n')),
       confirmLabel: strings.bulkMonitoringConfirm(count),
@@ -91,7 +100,11 @@ class _MonitoringSheetState extends State<_MonitoringSheet> {
           if (widget.options.isEmpty)
             Text(strings.bulkMonitoringNoOptions)
           else ...[
-            Text(strings.bulkMonitoringIntro),
+            Text(
+              widget.seriesOnly
+                  ? strings.bulkMonitoringIntro
+                  : strings.bulkMonitoringIntroTitles,
+            ),
             RadioGroup<String>(
               groupValue: _chosen,
               onChanged: (value) => setState(() => _chosen = value),
@@ -134,6 +147,7 @@ Future<BulkDeleteChoice?> showBulkDeleteDialog(
   required List<BulkService> services,
   required int files,
   required int bytes,
+  bool seriesOnly = true,
   List<String> notSent = const [],
 }) => showDialog<BulkDeleteChoice>(
   context: context,
@@ -141,6 +155,7 @@ Future<BulkDeleteChoice?> showBulkDeleteDialog(
     services: services,
     files: files,
     bytes: bytes,
+    seriesOnly: seriesOnly,
     notSent: notSent,
   ),
 );
@@ -150,12 +165,14 @@ class _BulkDeleteDialog extends StatefulWidget {
     required this.services,
     required this.files,
     required this.bytes,
+    required this.seriesOnly,
     required this.notSent,
   });
 
   final List<BulkService> services;
   final int files;
   final int bytes;
+  final bool seriesOnly;
   final List<String> notSent;
 
   @override
@@ -204,9 +221,17 @@ class _BulkDeleteDialogState extends State<_BulkDeleteDialog> {
             ),
           for (final line in widget.notSent) Text(line),
           const SizedBox(height: 8),
-          Text(strings.bulkDeleteTotals(count, widget.files, size)),
+          Text(
+            (widget.seriesOnly
+                ? strings.bulkDeleteTotals(count, widget.files, size)
+                : strings.bulkDeleteTotalsTitles(count, widget.files, size)),
+          ),
           const SizedBox(height: 8),
-          Text(strings.bulkDeleteConsequence(names)),
+          Text(
+            widget.seriesOnly
+                ? strings.bulkDeleteConsequence(names)
+                : strings.bulkDeleteConsequenceTitles(names),
+          ),
           const SizedBox(height: 8),
           Text(titles.join('\n')),
           const SizedBox(height: 8),
@@ -214,7 +239,9 @@ class _BulkDeleteDialogState extends State<_BulkDeleteDialog> {
             value: _deleteFiles,
             title: strings.deleteFiles,
             effect: _deleteFiles
-                ? strings.bulkDeleteFilesOn(widget.files, size)
+                ? (widget.seriesOnly
+                      ? strings.bulkDeleteFilesOn(widget.files, size)
+                      : strings.bulkDeleteFilesOnTitles(widget.files, size))
                 : strings.deleteFilesOff,
             set: (value) => _deleteFiles = value,
           ),

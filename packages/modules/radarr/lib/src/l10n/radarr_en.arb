@@ -12,6 +12,22 @@
   "@monitorNone": {
     "description": "Monitoring option when adding a movie: monitor nothing."
   },
+  "bulkMonitoredLabel": "Monitored",
+  "@bulkMonitoredLabel": {
+    "description": "Monitoring option when setting several movies at once: monitor them."
+  },
+  "bulkMonitoredDescription": "The server looks for these movies and downloads them when they are available",
+  "@bulkMonitoredDescription": {
+    "description": "What monitoring several movies at once does."
+  },
+  "bulkUnmonitoredLabel": "Not monitored",
+  "@bulkUnmonitoredLabel": {
+    "description": "Monitoring option when setting several movies at once: stop monitoring them."
+  },
+  "bulkUnmonitoredDescription": "The server stops looking for these movies. Files already on disk stay",
+  "@bulkUnmonitoredDescription": {
+    "description": "What no longer monitoring several movies at once does."
+  },
   "movieDetailTitle": "Movie",
   "@movieDetailTitle": {
     "description": "Title bar of the screen about one movie."
