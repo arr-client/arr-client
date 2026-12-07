@@ -340,6 +340,31 @@ void main() {
       await app.stop(tester);
     });
 
+    testWidgets('a stored year sort shows the title as the one in use', (
+      tester,
+    ) async {
+      final (app, _) = await _start(tester, const Size(400, 800));
+      await app.services.preferences.saveView(
+        await app.activeProfile,
+        MediaKind.artist,
+        const LibraryView(sort: LibrarySort(field: 'year')),
+      );
+      await openLibrary(tester, app);
+      await pumpSome(tester);
+
+      await tester.tap(find.byTooltip('Sort'));
+      await tester.pumpAndSettle();
+      final ticked = [
+        for (final item in tester.widgetList<CheckedPopupMenuItem<LibrarySort>>(
+          find.byType(CheckedPopupMenuItem<LibrarySort>),
+        ))
+          if (item.checked && item.value!.field != 'year') item.value!.field,
+      ];
+
+      expect(ticked, contains('title'));
+      await app.stop(tester);
+    });
+
     testWidgets('the chips narrow the artists by status and missing tracks', (
       tester,
     ) async {
