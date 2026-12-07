@@ -14,7 +14,7 @@ import 'manage.dart';
 import 'monitor_options.dart';
 import 'queued_albums.dart';
 
-final class LidarrLibraryAdapter implements LibraryOrdering {
+final class LidarrLibraryAdapter implements LibraryOrdering, LibraryBulk {
   LidarrLibraryAdapter(this._api, this._cache)
     : _writes = LidarrLibraryWrites(_api, _cache);
 
@@ -205,6 +205,28 @@ final class LidarrLibraryAdapter implements LibraryOrdering {
 
   @override
   ServiceResult<void> deleteFile(MediaFile file) => _writes.deleteFile(file);
+
+  @override
+  List<MonitorOption> get bulkMonitorOptions => lidarrMonitorOptions;
+
+  @override
+  ServiceResult<void> bulkMonitoring(List<ItemRef> refs, String optionId) =>
+      _writes.bulkMonitoring(refs, optionId);
+
+  @override
+  ServiceResult<void> bulkRename(List<ItemRef> refs) =>
+      _writes.bulkRename(refs);
+
+  @override
+  ServiceResult<void> bulkDelete(
+    List<ItemRef> refs, {
+    required bool deleteFiles,
+    required bool addImportExclusion,
+  }) => _writes.bulkDelete(
+    refs,
+    deleteFiles: deleteFiles,
+    addImportExclusion: addImportExclusion,
+  );
 
   @override
   ModuleRoute detailRoute(ItemRef ref) => itemRoute(ref);
