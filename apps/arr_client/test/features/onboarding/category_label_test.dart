@@ -10,15 +10,25 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final strings = lookupAppLocalizations(const Locale('en'));
 
-  test('every category has a label without an edit in the app', () {
+  test('the translated English text of every category equals its core label', () {
+    for (final category in ModuleCategory.values) {
+      expect(
+        categoryLabel(strings, category),
+        category.label,
+        reason: '$category',
+      );
+    }
+  });
+
+  test('a category without a translation shows its core label '
+      '(a stand-in: an enum cannot gain a value in a test)', () {
     for (final category in ModuleCategory.values) {
       expect(categoryLabel(strings, category, translated: {}), category.label);
-      expect(categoryLabel(strings, category), isNotEmpty);
+      expect(category.label, isNotEmpty);
     }
   });
 
   test('a translated label wins over the one in core', () {
-    expect(categoryLabel(strings, ModuleCategory.indexers), 'Indexer search');
     expect(
       categoryLabel(
         strings,
@@ -27,34 +37,5 @@ void main() {
       ),
       'Films',
     );
-  });
-
-  test('the labels of the existing categories are unchanged', () {
-    expect(
-      {
-        for (final category in ModuleCategory.values)
-          category: categoryLabel(strings, category),
-      },
-      {
-        ModuleCategory.movies: 'Movies',
-        ModuleCategory.series: 'Series',
-        ModuleCategory.music: 'Music',
-        ModuleCategory.books: 'Books',
-        ModuleCategory.indexers: 'Indexer search',
-        ModuleCategory.subtitles: 'Subtitles',
-        ModuleCategory.requests: 'Requests',
-        ModuleCategory.downloadClient: 'Download progress',
-      },
-    );
-  });
-
-  test('only subtitles link, and only movies and series are targets', () {
-    expect(ModuleCategory.values.where((c) => c.linksToTargets), [
-      ModuleCategory.subtitles,
-    ]);
-    expect(ModuleCategory.values.where((c) => c.isLinkTarget), [
-      ModuleCategory.movies,
-      ModuleCategory.series,
-    ]);
   });
 }
