@@ -1,0 +1,159 @@
+# Lidarr parity: what Lidarr does, what the app does, what is left
+
+Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merged pull requests up to #410. Nothing was run, on a device or against a server: every row was checked by locating the code, and the test that covers it where there is one. Where a row says Done, the files named were found; the tests run against fakes and against recorded Lidarr 3.1.6.5079 values (the only version in `packages/modules/lidarr/test/fixtures`), not against a phone and not against a real server.
+
+## 1. How this was made
+
+- Source read: `packages/modules/lidarr` (adapters, api, models, screens, contract and widget tests, fixtures), `packages/core/lib/src/module/capabilities` (the interfaces Sonarr and Radarr implement and Lidarr does not), `packages/servarr`, `apps/arr_client/lib/features` (library, wanted, activity, calendar, home, search, statistics, status, server_commands, import_existing, import_lists, discover), `docs/decisions/`, `docs/wiki/Music-and-books.md`, `docs/verification-matrix.md`, the issues (`gh issue list --state all`), and the Lidarr web UI as known from its API and frontend (`Artist/Index`, `Artist/Details`, `Album/Details`, `TrackFile`, `Wanted`, `Activity`, `Calendar`, `AddNewArtist`, `System`).
+- The format and the status words are those of [radarr-parity.md](radarr-parity.md) and [sonarr-parity.md](sonarr-parity.md): Done (the code on `main` delivers the row), Partial (some of it is on `main`; the Note says what is not), Missing (nothing on `main`), Out of scope (an owner decision or FR-019; the Note cites it).
+- "Shared" means code in `apps/arr_client`, `packages/core`, `packages/servarr` or `packages/ui` that the Lidarr module feeds; its tests use fake modules.
+- Rule for scope: the app is for using the services (constitution principle I, FR-019). The owner decision of 2026-12-05 (#261, #268) applies: no editing of a path and no moving of files; a server-side rename with a preview and a confirmation is allowed. No iCal address. Importing an existing library is in scope.
+- Every Missing and Partial row names the issue that carries it (#411 to #422, opened with this document).
+
+## 2. Summary
+
+| Status | Rows |
+|---|---|
+| Done | 39 |
+| Partial | 7 |
+| Missing | 22 |
+| Out of scope | 8 |
+| Total | 76 |
+
+Left, in one place:
+
+- P1, blockers for a Lidarr release: #411 (an unreleased album reads Missing, a stuck download reads Downloading), #412 (queue, history, blocklist, calendar and Home do not name the album or show its cover), #413 (the library and the artist page show no track progress, status, per-album monitor or search), #414 (Lidarr is not verified on a real server; no release notes, no device checklist, a stale wiki page).
+- P2: #415 (lookup tiles cannot tell two artists of one name apart), #416 (album page facts, track file card, change a file's quality, edition), #417 (server commands and selection actions), #418 (rename and retag), #419 (Wanted controls, History and Blocklist filters), #420 (service page dashboard and statistics), #421 (status, tasks, updates, events), #422 (import existing artists; import lists are P3 inside it).
+- Already fine and not to be redone: manual import for music (deletion warning, album, release and track pickers, #110 and #136 closed), interactive search, add of an artist and of an album of a new artist, edit and delete of an artist, delete of a track file, offline cache, calendar of releases, Wanted lists.
+
+## 3. Feature by feature
+
+### Connection and versions
+
+| Lidarr feature | What the app does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Connect with the API key, name and version | Probe `api/v1/system/status`, port 8686, key in `X-Api-Key`. | Done | `packages/modules/lidarr/lib/lidarr_module.dart` (`probe`); `packages/modules/lidarr/test/contract/probe_test.dart` | none | |
+| Failure classes | Wrong service, rejected key, proxy page, rejected host name, no answer. | Done | `lidarr_module.dart` `_classify`, `_readStatus`; `probe_test.dart` | none | |
+| Minimum 2.0, tested 3.1.6.5079 | Older refused, newer allowed with a notice. | Done | `lidarr_module.dart` `_descriptor`, `_compareVersions`; `probe_test.dart` group version | none | Nothing shows that a 2.x server answers every read as the adapter expects (#414). |
+| Contract fixtures for each version | One recorded set, 3.1.6.5079. | Partial | `packages/modules/lidarr/test/fixtures/3.1.6.5079` | #414 | No 2.x fixtures; no second version. |
+| Real-server rounds, release notes, wiki, device checklist | None. The verification matrix says Unverified; no Lidarr section in the release checks; the Music wiki page says it is not in v0.1.0-beta.1. | Missing | `docs/verification-matrix.md` line 39; `docs/release-checks.md` (no Lidarr section); `docs/wiki/Music-and-books.md` | #414 | |
+
+### Library
+
+| Lidarr feature | What the app does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Artist index: poster grid, list, overview | A Music tab with the three layouts of the shared library, per profile; artist artwork (poster, banner, fanart) loaded through the instance. | Done | `apps/arr_client/lib/app/navigation/destinations.dart` (`LibraryTab.music`); `packages/modules/lidarr/lib/src/models/media_record.dart` `readImages`; `apps/arr_client/lib/features/library/library_view_body.dart`; `packages/modules/lidarr/test/contract/library_test.dart` group artists | none | Shared layouts; the tiles show only state and size (see below). |
+| Artist state on each tile | Missing, Unmonitored, Downloading, Downloaded, Partly downloaded, from `statistics.trackCount` and `trackFileCount`, monitored and the queue. | Partial | `packages/modules/lidarr/lib/src/models/library_record.dart` `containerState`; `adapters/library.dart`; `test/contract/library_test.dart` | #411 | The album's release date is never read, so an unreleased album can read Missing; any queue entry reads Downloading, never Needs attention. |
+| Tile facts and progress: albums, tracks on disk of tracks, Continuing or Ended, progress bar | Not shown. The artist model keeps no counts, status or type. | Missing | `library_record.dart` `readArtist`; `packages/core/lib/src/models/artist.dart` | #413 | |
+| Sort keys of the artist index | Title, added, year (always empty for artists), size. | Partial | `apps/arr_client/lib/features/library/library_query.dart` (`common`) | #413 | Lidarr has no `LibraryOrdering`: no albums, tracks, progress, quality profile, metadata profile, last album, next album, tags. |
+| Quick and facet filters | State, quality profile, tag, text filter on the name; remembered. Not: monitored status, missing tracks, status, artist type, genre, metadata profile. | Partial | `library_query.dart`; `apps/arr_client/test/features/library/library_query_test.dart` | #413 | |
+| Fast scroll handle, saved filters | Shared. | Done | `library_fast_scroll.dart`, `saved_filters_data.dart` | none | Shared. |
+| Update library, RSS sync, Search all missing | Not offered: `LidarrCommandAdapter` is a `CommandProvider`, not `LibraryCommands`. | Missing | `packages/modules/lidarr/lib/src/adapters/manage.dart:120`; `apps/arr_client/lib/features/home/service_page.dart:163` | #417 | |
+| Select mode: edit quality profile, metadata profile, tags | `PUT artist/editor` with `artistIds`. | Done | `adapters/manage.dart` `bulkEdit`; `test/contract/edit_test.dart` group several artists; `apps/arr_client/lib/features/library/manage/bulk_edit_sheet.dart` | none | No root folder change (out of scope). |
+| Select mode: Monitoring, Rename, Delete on artists | Not offered: no `LibraryBulk`. | Missing | `adapters/library.dart:15`; `apps/arr_client/lib/features/library/manage/selection_actions.dart:106` | #417 | |
+| Search button on a Missing artist, search a selection | The confirmed selection search (`ArtistSearch` for one artist, `AlbumSearch` for albums). | Done | `adapters/manage.dart` `LidarrCommandAdapter.search`; `test/contract/command_test.dart` | none | One artist at a time; several artists are refused by the adapter. |
+| Library read and offline copy | One unpaged `GET artist` and the queue; the list is kept for offline use with its age; an artist deleted elsewhere leaves the list. | Done | `adapters/library.dart` `list`, `cachedList`; `test/contract/library_test.dart` group cache; `test/widget/artist_screens_test.dart` | none | Not tried at 2,000 artists (`apps/arr_client/integration_test/browse_test.dart` uses movies and series). |
+| Table view and column picker | Not offered on phones. | Out of scope | `docs/decisions/` 2026-12-05 (#258) | none | |
+
+### Artist page
+
+| Lidarr feature | What the app does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Artist detail: banner, cover, overview, state, size on disk, quality profile, metadata profile, tags, path | Read only sections. | Done | `packages/modules/lidarr/lib/src/screens/artist_detail.dart`; `test/widget/artist_screens_test.dart` | none | |
+| Albums of the artist, grouped by type, newest first | Albums, EPs, Singles, Broadcasts, Other; each row with cover, year, state. | Done | `artist_detail.dart` `_albums`, `_AlbumRow`; `screens/labels.dart`; `artist_screens_test.dart` ("albums of one type are listed newest first") | none | Secondary types (Live, Compilation, Soundtrack) are not shown (#413). |
+| Per-album monitor switch, search button, tracks on disk of tracks, release date on the artist page | Not on the row; monitoring and search are on the album page only. | Missing | `artist_detail.dart:297-330` | #413 | |
+| Header facts: status, type, genres, links (MusicBrainz and others), next and last album, rating | Not shown. | Missing | `artist_detail.dart:208-241` `_facts`; `library_record.dart` `readArtist` | #413 | |
+| Monitored switch, search automatically, refresh metadata, rescan files | Each reverts with the reason on refusal; commands followed to their outcome. | Done | `screens/lidarr_actions.dart`, `lidarr_actions_controller.dart`; `adapters/manage.dart`; `test/widget/artist_actions_test.dart`; `test/contract/command_test.dart`, `monitor_test.dart` | none | |
+| Monitor option of an artist (All, Future, Missing, Existing, First, Latest, None) | `POST albumstudio` after a confirmation in the edit sheet. | Done | `adapters/manage.dart` `applyMonitorOption`; `adapters/monitor_options.dart`; `apps/arr_client/lib/features/library/manage/edit_sheet.dart`; `test/contract/monitor_test.dart` group monitoring option | none | |
+| Edit quality profile, metadata profile, tags | Whole record read again, only the changed fields sent. | Done | `adapters/manage.dart` `edit`; `edit_sheet.dart`; `test/contract/edit_test.dart` group an artist | none | No path field. |
+| Edit: monitor new albums | Not offered: `ItemEdit.monitorNewItems` exists, the Lidarr adapter drops it. | Missing | `packages/core/lib/src/models/item_edit.dart:14`; `adapters/manage.dart:46-58` | #413 | |
+| Delete artist | Dialog names folder, file count, size; files and import list exclusion off by default. | Done | `adapters/manage.dart` `delete`; `lidarr_api.dart` `delete`; `apps/arr_client/lib/features/library/manage/delete_dialog.dart`; `test/contract/delete_test.dart` | none | |
+| Artist history | History of the artist on the page, and all of it from Show all. | Done | `adapters/activity.dart` `LidarrHistoryAdapter.history`; `test/contract/history_test.dart` | none | The rows do not name the album (#412). |
+| Interactive search for an artist | Release list with grab; a rejected release asks first. | Done | `adapters/manage.dart` `LidarrReleaseAdapter`; `test/contract/release_test.dart`; `apps/arr_client/lib/features/library/releases` | none | |
+| Edit the path of an artist, move files, change the root folder | Never offered; the path is shown only. | Out of scope | `docs/decisions/` 2026-12-05 (#261, #268) | none | Owner decision. |
+
+### Album page and tracks
+
+| Lidarr feature | What the app does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Album detail: cover, artist link, type, release date, state, size, overview | Read only sections. | Done | `packages/modules/lidarr/lib/src/screens/album_detail.dart`; `test/widget/artist_screens_test.dart` | none | |
+| Album facts: genres, rating, total length, tracks on disk of tracks, links, secondary types, disambiguation | Not shown. | Missing | `album_detail.dart:222-262`; `library_record.dart` `readAlbum` | #416 | |
+| Monitored switch, search automatically, interactive search, refresh, delete album | `PUT album/monitor`, `AlbumSearch`, `RefreshAlbum`, `DELETE album/{id}`. | Done | `adapters/manage.dart`; `test/contract/monitor_test.dart`, `command_test.dart`, `delete_test.dart`; `test/widget/artist_actions_test.dart` | none | |
+| Choose the edition (release) of an album | Not offered. | Missing | `library_record.dart` `readAlbum` (no `releases`) | #416 | |
+| Track list by disc with number, title, length, state | Tracks with a file read Downloaded, without a file Missing or Downloading, by the album's date and queue. | Done | `album_detail.dart` `_tracks`, `_TrackRow`; `adapters/library.dart` `_tracks`; `test/contract/library_test.dart` group tracks | none | |
+| Track file: quality, codec, size, path | Shown on the track row. | Partial | `models/media_record.dart` `readFile`; `album_detail.dart` `_TrackRow` | #416 | No bit rate, sample rate, bit depth, date added, release group, scene name, cutoff met. |
+| Change the quality of a track file | Not offered (`PUT trackfile/editor`). | Missing | `album_detail.dart`; `adapters/manage.dart` | #416 | |
+| Delete a track file | Confirmation naming the file; re-checks the list first. | Done | `screens/lidarr_actions.dart` `deleteTrackFile`; `lidarr_api.dart` `deleteTrackFile`; `test/contract/delete_test.dart`; `artist_screens_test.dart` | #136 (closed) | |
+| Album history | Paged history of the album. | Done | `lidarr_api.dart` `albumHistory`; `history_test.dart` | none | |
+| Preview rename and retag, run them | Not offered. | Missing | `adapters/manage.dart`; `screens/lidarr_actions.dart:223-304` | #418 | |
+| Saved data while the server is down, item deleted elsewhere | Age shown, actions off; an item that is gone leaves the screen. | Done | `screens/cached_item_controller.dart`; `artist_screens_test.dart` ("what was saved stays", "an artist found gone"); `test/contract/library_test.dart` | none | |
+| Accessibility of the screens | Both screens at 320 dp and 200% text. | Partial | `test/widget/artist_screens_test.dart` ("both screens fit a small phone at twice the text size") | #414 | No `expectAccessibleThroughout` in light, dark and true black as for Radarr (#239). |
+
+### Add and discover
+
+| Lidarr feature | What the app does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Lookup of artists and albums by name and by `lidarr:` MusicBrainz id | Both lookups at once; results with in-library items marked. | Done | `packages/modules/lidarr/lib/src/adapters/lookup.dart`; `test/contract/lookup_test.dart`; `apps/arr_client/test/features/search/search_screen_test.dart` | none | |
+| Lookup tile facts: disambiguation, type, status, genres, rating, track count | Name, overview, cover and, for an album, year and artist. | Partial | `lookup.dart` `_candidate` | #415 | Two artists of one name look alike. |
+| Add artist: root folder, quality profile, metadata profile, monitor option, tags, search for missing albums | Last choices preselected; the search choice is off by default. | Done | `lookup.dart` `addOptions`, `_newArtist`; `test/contract/add_test.dart`; `apps/arr_client/lib/features/search/add/add_form.dart`; `apps/arr_client/test/features/search/add_test.dart` | none | decisions 2026-12-01 (immediate search). |
+| Add: monitor new albums | Not offered. | Missing | `lookup.dart:164` | #413 | |
+| Add an album of a new artist | Adds the artist unmonitored-by-album as Lidarr does; the sheet says the search starts after the scan. | Done | `lookup.dart` `_addAlbum`; `add_test.dart` group an album; `docs/decisions/2026-11-26-adding-an-album-of-a-new-artist.md` | none | |
+| Added elsewhere meanwhile | Says so and offers to open. | Done | `lookup.dart` `_add`; `lidarr_api.dart` `_refusedBy`; `add_test.dart` group failures | none | |
+| Import existing artists (Library Import) | Not offered: no `ExistingImport`; `unmappedFolders` is not read. | Missing | `lookup.dart:11`; `lidarr_api.dart:86` | #422 | Owner: import existing library is in scope. |
+| Import lists (read only) | Not offered: no `ImportLists`. | Missing | `lookup.dart:11` | #422 | P3 inside the issue. |
+| Discover music | Not offered. | Out of scope | `apps/arr_client/lib/features/discover/discover_page.dart` | none | The discovery source is Seerr, which has no music catalogue; Lidarr has no discovery of its own. Revisit if a source appears. |
+| Add import lists, exclusions, root folders, metadata profiles | Server configuration. | Out of scope | FR-019 | none | |
+
+### Activity
+
+| Lidarr feature | What the app does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Queue with progress, time left, quality, client, state | Combined queue, unmatched downloads included (`includeUnknownArtistItems`). | Done | `packages/modules/lidarr/lib/src/adapters/activity.dart` `LidarrQueueAdapter`; `lidarr_api.dart` `queue`; `test/contract/queue_test.dart` | none | |
+| Queue entries name the artist and album with the cover | A row shows the release name only. | Missing | `lidarr_api.dart:95`; `packages/servarr/lib/src/records/queue_record.dart` | #412 | |
+| Needs attention (the one rule, filter, badge) | The shared `QueueEffect` rule on the queue tab. | Done | `packages/core` `QueueEffect`; `apps/arr_client/lib/features/activity/queue`; `test/contract/queue_test.dart` ("a download that could not be imported awaits help") | #336, #344 | The library, Wanted and calendar do not use it for Lidarr (#411). |
+| Remove (client copy, blocklist, skip redownload), several, grab now | Confirmed, sent once. | Done | `activity.dart` `remove`, `removeMany`, `grabNow`; `queue_test.dart` group actions | none | |
+| Manual import from a queue entry | Matches, rejections; album, release and track pickers cleared when the artist changes; reprocess after choosing an album; warning that each chosen track's file, lyrics and extra files are deleted, and that files not chosen may go with the download; files matched to different releases of one album refused. | Done | `activity.dart` `importCandidates`, `importRelease`, `canImport`, `reprocess`, `importFiles`; `test/contract/manual_import_test.dart`; `apps/arr_client/test/features/activity/manual_import/music_books_test.dart`; `docs/wiki/Music-and-books.md` | #110, #136 (closed) | Not run on a real server (#414). |
+| Manual import of any folder | Not offered: it needs a typed path. | Out of scope | `docs/decisions/` 2026-12-05 (#261, #268) | none | |
+| History overall and per artist and album; mark as failed | Newest first, event icons and words. | Done | `activity.dart` `LidarrHistoryAdapter`; `test/contract/history_test.dart`, `test/widget/event_labels_test.dart`; `apps/arr_client/test/features/activity/history/history_tab_test.dart` | none | |
+| History and Blocklist name the artist and album | Rows show the release name. | Missing | `packages/servarr/lib/src/records/history_record.dart:20`, `activity/blocklist_record.dart:18` | #412 | |
+| History and Blocklist filters: event kind, quality, protocol | Not offered: no `HistoryControls`. | Missing | `activity.dart:112`; `apps/arr_client/lib/features/activity/history/history_controls.dart:15` | #419 | |
+| Blocklist, remove one or several | Shared. | Done | `activity.dart` `blocklist`, `unblock`; `history_test.dart` group blocklist | none | |
+
+### Wanted, calendar, Home
+
+| Lidarr feature | What the app does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Wanted: missing and cutoff unmet; search one, several, all | With the count and the confirmation; each row names "Artist - Album" with state. | Done | `packages/modules/lidarr/lib/src/adapters/overview.dart` `LidarrWantedAdapter`; `test/contract/wanted_test.dart`; `apps/arr_client/lib/features/wanted`; `apps/arr_client/test/features/wanted/wanted_screen_test.dart` | none | |
+| Wanted sort keys, monitored filter, last searched, Monitor selected | Fixed to release date, newest first; no other control. | Missing | `overview.dart:69,91-94`; `wanted_controller.dart:34-48` | #419 | |
+| Calendar of album releases (day, week, month, agenda) | One event per album at its release date, in device time; state colours; options and legend shared. | Done | `overview.dart` `LidarrCalendarAdapter`; `test/contract/calendar_test.dart`; `apps/arr_client/lib/features/calendar`; `apps/arr_client/test/features/calendar` | none | |
+| Calendar options: Show unmonitored | Sent to the server. | Done | `packages/servarr/lib/src/overview/servarr_calendar.dart` `events`; `calendar_test.dart` | none | Tag filter: Lidarr events carry no tags. |
+| Cover on calendar tiles and Home (Coming up, Recently added, Downloaded today) | Not shown. | Missing | `overview.dart:58-64`, `38-47` | #412 | |
+| Downloaded today and recently added on Home (titles) | History since, `trackFileImported`; "Artist - Album" titles. | Done | `overview.dart` `_importTitle`; `calendar_test.dart` groups recently added, imported on a day | none | |
+| Service page dashboard | Plain shortcut list; no dashboard blocks. | Missing | `apps/arr_client/lib/features/home/service_page.dart:56-63` | #420 | Sonarr and Radarr have one. |
+| iCal feed address | Not offered. | Out of scope | owner decision: no iCal address | none | |
+
+### System and statistics
+
+| Lidarr feature | What the app does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Health and disk space | Read only, on Home and the service page. | Done | `lidarr_module.dart:89` (`ServarrHealth`); `packages/modules/lidarr/test/contract/health_test.dart` | none | |
+| Status, root folders, tasks, scheduled tasks, updates, events | Not offered: health is `ServarrHealth`, not `SystemReports`. | Missing | `lidarr_module.dart:89`; `service_page.dart:182-184` | #421 | Read only when built; no Test, Restart, Update or Backup. |
+| Statistics | None; the Statistics screen is movies and series. | Missing | `service_page.dart:173`; `apps/arr_client/lib/features/statistics/statistics_screen.dart:30-38` | #420 | |
+| Notifications: imported, needs attention, health | Shared engine fed by Lidarr's history, queue and health. | Done | `packages/core/lib/src/background/notification_engine.dart`; `apps/arr_client/integration_test/notifications_test.dart` | none | Fake only; Lidarr not run on a real server (#414). |
+| Writes limited to the allow-list | No server configuration written. | Done | `packages/modules/lidarr/test/allow_list.dart`, `test/contract/allow_list_test.dart` | none | FR-019. |
+
+### Out of scope
+
+| Lidarr feature | What the app does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Settings pages: media management, profiles, metadata profiles, custom formats, indexers, download clients, import list exclusions, tags, general, UI | Server configuration. | Out of scope | FR-019 | none | Quality and metadata profiles and tags are read for naming and choosing only. |
+| Restart, shutdown, backup, restore, update from the app | Not offered. | Out of scope | FR-019; `docs/decisions/` 2026-12-05 (the Sonarr system pages of #283) | none | |
+
+## 4. Open issues
+
+- #411, #412, #413, #414 (P1) and #415 to #422 (P2), opened with this document; none duplicates an open issue or a decision. The open issues #27, #114, #164 and #259 are not about Lidarr.
+- #110 and #136 (Lidarr manual import and guards on destructive actions) are closed and their rows are Done.
+
+## 5. Verification: what is not verified
+
+Lidarr is unverified: the verification matrix says "Unverified, None" for 2.0 and no round on a real server is recorded in the release checks. Every Done row above rests on code and on tests against fakes or the recorded 3.1.6.5079 fixtures. Nothing was run on a release build, on a phone or with TalkBack. #414 asks for the rounds, the second fixture set, the release notes and the device checklist.
