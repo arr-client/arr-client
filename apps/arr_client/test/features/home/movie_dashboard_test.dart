@@ -710,6 +710,31 @@ void main() {
     await home.stop(tester);
   });
 
+  testWidgets('has no Collections row for a server without them', (
+    tester,
+  ) async {
+    final home = await _open(tester);
+
+    expect(find.widgetWithText(ListTile, 'Collections'), findsNothing);
+    await home.stop(tester);
+  });
+
+  testWidgets('offers a Collections row to a server that has them', (
+    tester,
+  ) async {
+    final home = await _open(
+      tester,
+      seed: (home) =>
+          home.server('Films').library = CollectionsLibrary(home.ids['Films']!),
+    );
+
+    final row = find.widgetWithText(ListTile, 'Collections');
+    expect(row, findsOneWidget);
+    expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
+    expect(find.byIcon(Icons.collections_bookmark_outlined), findsOneWidget);
+    await home.stop(tester);
+  });
+
   testWidgets('has no Status row when the server does not report its system', (
     tester,
   ) async {

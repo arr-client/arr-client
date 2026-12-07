@@ -1,0 +1,29 @@
+[
+  {
+    "movieId": 1,
+    "movieFileId": 0,
+    "relativePath": "redacted-49.txt",
+    "extension": ".txt",
+    "languageTags": [],
+    "type": "subtitle",
+    "id": 1
+  },
+  {
+    "movieId": 1,
+    "movieFileId": 0,
+    "relativePath": "redacted-52.srt",
+    "extension": ".srt",
+    "languageTags": [],
+    "type": "subtitle",
+    "id": 3
+  },
+  {
+    "movieId": 1,
+    "movieFileId": 0,
+    "relativePath": "redacted-54.srt",
+    "extension": ".srt",
+    "languageTags": [],
+    "type": "subtitle",
+    "id": 2
+  }
+]

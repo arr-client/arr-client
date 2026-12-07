@@ -25,7 +25,7 @@ class FakeServer {
   var reportsDisks = true;
   var systemReports = false;
   final queue = FakeQueue();
-  final library = FakeLibrary(items: <LibraryItem>[]);
+  FakeLibrary library = FakeLibrary(items: <LibraryItem>[]);
 
   ServiceFailure? failure;
 
@@ -40,6 +40,16 @@ class FakeServer {
     final failure = this.failure;
     return failure == null ? Ok(value) : Err(failure);
   }
+}
+
+class CollectionsLibrary extends FakeLibrary implements MovieCollectionsEntry {
+  CollectionsLibrary(this.instanceId) : super(items: <LibraryItem>[]);
+
+  final String instanceId;
+
+  @override
+  ModuleRoute get collectionsRoute =>
+      ModuleRoute(instanceId: instanceId, path: 'radarr/collections');
 }
 
 class _Calendar implements CalendarProvider {

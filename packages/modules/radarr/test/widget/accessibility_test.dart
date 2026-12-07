@@ -58,7 +58,7 @@ void main() {
       cache: context.cache,
       logger: context.logger,
     );
-    final screen = RadarrModule().routes().single;
+    final screen = RadarrModule().routes().first;
     await tester.pumpWidget(
       ProviderScope(
         retry: (_, _) => null,

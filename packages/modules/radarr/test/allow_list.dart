@@ -204,6 +204,17 @@ final allowList = AllowList([
   _command('ManualImport', 'files'),
   _closedCommand('RenameFiles', ['movieId', 'files']),
   _closedCommand('RenameMovie', ['movieIds']),
+  _closedCommand('RefreshCollections', ['collectionIds']),
+  AllowedRequest.read('api/v3/collection'),
+  AllowedRequest.read('api/v3/extrafile', query: {'movieId': _nonEmpty}),
+  AllowedRequest.write(
+    HttpMethod.put,
+    'api/v3/collection',
+    body: const BodyRule.jsonObject({
+      'collectionIds': _nonEmpty,
+      'monitored': _statedFlag,
+    }, closed: true),
+  ),
   AllowedRequest.write(
     HttpMethod.post,
     'api/v3/manualimport',

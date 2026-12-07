@@ -1475,9 +1475,31 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
   already in the library marked as such. A profile without a Seerr offers no Discover. Themes: [ ], [ ],
   [ ]. TalkBack: [ ]. 200%: [ ].
 
+### Collections and extra files
+
+- [ ] **Collections.** Add two or more movies of one collection (for example two of a film series) and
+  open **Collections** among the shortcuts of the Radarr page. Expect a card for the collection with its
+  poster (or a placeholder when third-party artwork is off), "2 of 5 movies in the library", a "3 missing"
+  chip (icon, word and colour), Monitored or Not monitored with an icon, and the list of its movies, each
+  with In the library or Not in the library. Themes: [ ], [ ], [ ]. TalkBack reads each card as one block:
+  [ ]. 200%: [ ].
+- [ ] **Monitor a collection.** Turn the switch on and off. Expect one change in Radarr each time and the
+  card to show what Radarr now holds; refused or lost answers say so and the switch shows the server's
+  state after a re-read. Nothing is added by monitoring alone. Themes: [ ], [ ], [ ]. TalkBack: [ ].
+  200%: [ ].
+- [ ] **Add the missing movies.** On a monitored collection, **Add N missing movies** asks first, names the
+  count and the collection, and says whether Radarr will search. Confirm: Radarr adds them to its
+  library with the collection's profile and root folder; the app says how many arrived after reading
+  again. A second tap while it runs sends nothing. On a collection that is not monitored the button is
+  absent and a line says to monitor it. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Extra files.** On a movie with subtitle files beside its video (Radarr's setting to import extra
+  files on), the movie page lists them under **Extra files** with the file name, its kind from the
+  extension and the language when Radarr names one; a movie with none shows no heading; a refused read says
+  so with **Retry extra files**. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+
 ### Not offered yet
 
-Collections and extras, richer lookup tile facts and the rest of the
+Richer lookup tile facts and the rest of the
 movie file card (custom formats, release group, scene name) have no check here because the app does not
 have them on `main`. A check is added with each. Server commands from the library toolbar and the
 calendar (#386) are not on `main` yet either.

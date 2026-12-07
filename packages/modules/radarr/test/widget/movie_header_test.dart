@@ -57,7 +57,8 @@ Map<String, Object?> _bare([Map<String, Object?> changes = const {}]) => {
 Harness _harness(Map<String, Object?> movie) => Harness(
   FakeRadarr()
     ..answers['api/v3/movie/1'] = jsonAnswer(movie)
-    ..answers['api/v3/credit'] = jsonAnswer(<Object>[]),
+    ..answers['api/v3/credit'] = jsonAnswer(<Object>[])
+    ..answers['api/v3/extrafile'] = jsonAnswer(<Object>[]),
 );
 
 Future<void> _show(
@@ -77,7 +78,7 @@ Future<void> _show(
     cache: context.cache,
     logger: context.logger,
   );
-  final screen = RadarrModule().routes().single;
+  final screen = RadarrModule().routes().first;
   await tester.pumpWidget(
     ProviderScope(
       retry: (_, _) => null,

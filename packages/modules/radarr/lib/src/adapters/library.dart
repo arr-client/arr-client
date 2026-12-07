@@ -13,7 +13,7 @@ import 'queued_movies.dart';
 
 final class RadarrLibraryAdapter
     with RadarrLibraryWrites
-    implements LibraryOrdering, LibraryBulk {
+    implements LibraryOrdering, LibraryBulk, MovieCollectionsEntry {
   RadarrLibraryAdapter(this._api, this._context);
 
   final RadarrApi _api;
@@ -162,6 +162,10 @@ final class RadarrLibraryAdapter
         Ok(:final value) => _decode(() => value.map(readCredit).toList()),
         Err(:final error) => Err(error),
       };
+
+  @override
+  ModuleRoute get collectionsRoute =>
+      ModuleRoute(instanceId: _context.instance.id, path: collectionsPath);
 
   @override
   ModuleRoute detailRoute(ItemRef ref) => ModuleRoute(

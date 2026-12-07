@@ -3,6 +3,7 @@ library;
 import 'package:core/core.dart';
 
 import '../api/radarr_api.dart';
+import '../models/collection_record.dart';
 import '../models/rename_preview.dart';
 
 final class RadarrFiles {
@@ -35,6 +36,19 @@ final class RadarrFiles {
       'movieId': id,
       'files': fileIds,
     });
+  }
+
+  ServiceResult<List<ExtraFile>> extraFiles(ItemRef movie) async {
+    switch (await _api.extraFiles(_movieId(movie))) {
+      case Err(:final error):
+        return Err(error);
+      case Ok(:final value):
+        try {
+          return Ok(readExtraFiles(value));
+        } on FormatException {
+          return const Err(MalformedResponse());
+        }
+    }
   }
 
   int _movieId(ItemRef movie) {

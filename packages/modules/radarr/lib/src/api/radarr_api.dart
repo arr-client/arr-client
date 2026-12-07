@@ -38,6 +38,26 @@ final class RadarrApi {
   ServiceResult<List<JsonObject>> movieFiles(int movieId) =>
       _get('moviefile', _objects, query: _ofMovie(movieId));
 
+  ServiceResult<List<JsonObject>> collections() => _get('collection', _objects);
+
+  ServiceResult<List<JsonObject>> extraFiles(int movieId) =>
+      _get('extrafile', _objects, query: _ofMovie(movieId));
+
+  ServiceResult<void> setCollectionsMonitored(
+    List<int> ids, {
+    required bool monitored,
+  }) async {
+    final request = ServiceRequest(
+      HttpMethod.put,
+      '$_apiPath/collection',
+      body: JsonBody({'collectionIds': ids, 'monitored': monitored}),
+    );
+    return switch (await _http.send(request)) {
+      Ok() => const Ok(null),
+      Err(:final error) => Err(error.failure),
+    };
+  }
+
   ServiceResult<List<JsonObject>> renamePreview(int movieId) =>
       _get('rename', _objects, query: _ofMovie(movieId));
 

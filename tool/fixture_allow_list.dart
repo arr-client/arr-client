@@ -424,6 +424,7 @@ const _commandNames = {
   'RefreshArtist',
   'RefreshAuthor',
   'RefreshBook',
+  'RefreshCollections',
   'RefreshMonitoredDownloads',
   'RefreshMovie',
   'RefreshSeries',
