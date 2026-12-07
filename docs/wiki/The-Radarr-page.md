@@ -65,6 +65,14 @@ language when Radarr names one. A movie with none shows no heading. The list is 
 
 Every movie tile has a coloured state with an icon and a word (Downloaded, Missing, Unmonitored, Not out yet, Downloading, Needs attention). A movie that is in the queue shows **Downloading** and its percent as it moves, even when the library was read before the download started, and it has no Search button then. With **Show search action** on, a missing movie has a Search button that asks before it searches. In the list, every row gets one more line for the percent while any movie is downloading, so the rows can grow once when a download starts and shrink when the queue is empty again.
 
+The movie library sorts and filters the way Radarr's own does, see [Finding and adding titles](Finding-and-adding-titles): sort keys, quick filters, filters on genre, studio, certification, original language, movie status and collection, saved filters, and Grid, List and Overview layouts with display options and a colour key.
+
+## A movie
+
+The header of a movie shows only what Radarr sends: a status chip (To be announced, Announced, In cinemas or Released, with an icon and a word; tap it for what it means), the original language, the collection, the minimum availability, the tags and the alternate titles. Below it are the overview, genres, ratings, studio and release dates. Links open TMDb, IMDb, Trakt and the trailer. A movie that is out, monitored and without a file has a red **Missing** line. The movie page also has the monitored switch, **Search automatically**, refresh and rescan, the history, the cast and crew, and the interactive search with its rejections.
+
+**Edit** changes the quality profile, the minimum availability and the tags; only the fields you change are sent. There is no path or root folder field. **Delete** names the movie, its folder, the number of files and their size; **Delete files** and **Add import exclusion** start off, and cancelling sends nothing.
+
 ## Statistics
 
 The **Statistics** row opens totals and charts for this Radarr. It reads the movie list once, and the

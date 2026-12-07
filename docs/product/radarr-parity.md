@@ -1,6 +1,6 @@
 # Radarr parity: what Radarr does, what the app does, what is left
 
-Status: read of `main` at 29c5768f (2026-12-06), after the merged pull requests #240 to #372. It replaces `docs/radarr-gap-audit.md`, which was taken at e73e34e and was stale. Nothing was run on a device: every row was checked by locating the code and the test that covers it. Where a row says Done, the files named were found and the test exists; the tests run against fakes and against recorded Radarr 5.6.0.8846 and 7.0.3.10918 values, not against a phone.
+Status: read of `main` at 29c5768f (2026-12-06), after the merged pull requests #240 to #372, with the rows of #373 to #410 brought up to date on 2026-12-07. It replaces `docs/radarr-gap-audit.md`, which was taken at e73e34e and was stale. Nothing was run on a device: every row was checked by locating the code and the test that covers it. Where a row says Done, the files named were found and the test exists; the tests run against fakes and against recorded Radarr 5.6.0.8846 and 7.0.3.10918 values, not against a phone.
 
 ## 1. How this was made
 
@@ -14,16 +14,16 @@ Status: read of `main` at 29c5768f (2026-12-06), after the merged pull requests 
 
 | Status | Rows |
 |---|---|
-| Done | 54 |
-| Partial | 3 |
+| Done | 57 |
+| Partial | 0 |
 | Missing | 0 |
 | Out of scope | 4 |
 | Total | 61 |
 
 Left, in one place:
 
-- Partial (3): the library state of a movie is read at fetch (#366), the library search is the title filter only, and a library read is one unpaged `GET movie` (#229). Real-server verification is partial too (section 5).
-- Open follow-ups of merged work: #361 (header test gaps), #366 (library tiles), #369 (Wanted notes), #295 (mixed selections).
+- Partial: none. The library read is still one unpaged `GET movie`, now with the core size limit on an answer (#391).
+- Open follow-ups of merged work: none of #361, #366, #369, #295, #229 is open. #354 stays open only until its closing (every item is done).
 
 ## 3. Feature by feature
 
@@ -41,7 +41,7 @@ Left, in one place:
 | Radarr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
 | Poster grid, list and Overview | The three layouts of the series library, per profile, with display options (year, runtime, rating, certification and the three dates). | Done | `apps/arr_client/lib/features/library/library_view_body.dart` (`_rich`), `library_overview_tile.dart`, `library_display_sheet.dart`; `apps/arr_client/test/features/library/library_movie_parity_test.dart`; #365 | #348 (closed) | |
-| Movie state on each tile | Downloaded, Missing, Unreleased, Unmonitored, Downloading, Needs attention, from file, monitored, `isAvailable` and the queue rule. | Partial | `packages/modules/radarr/lib/src/models/movie_record.dart` `movieState`; `adapters/queued_movies.dart`; `test/contract/queue_state_test.dart`; `QueueEffect` in `packages/core`; #240 | #235 (closed), #366 (open) | The state is read at fetch, the progress is live: a movie that starts downloading after the fetch can show Missing with a bar (#366). |
+| Movie state on each tile | Downloaded, Missing, Unreleased, Unmonitored, Downloading, Needs attention, from file, monitored, `isAvailable` and the queue rule. | Done | `packages/modules/radarr/lib/src/models/movie_record.dart` `movieState`; `adapters/queued_movies.dart`; `test/contract/queue_state_test.dart`; `QueueEffect` in `packages/core`; #240 | #235 (closed), #366 (closed) | A movie that starts downloading after the fetch shows its download (#400). |
 | Live progress on a tile | Share of bytes arrived over the size of the queued releases. | Done | `apps/arr_client/lib/features/library/library_downloads.dart` (`MovieDownloads`); `library_movie_parity_test.dart`; #365 | #348 (closed) | |
 | Colour key and summary | Legend and totals (movies, monitored, on disk, missing, downloading, size). | Done | `library_legend_sheet.dart`; `library_movie_parity_test.dart` (colour key tests) | #348 (closed) | |
 | Search button on a Missing movie | Offered on Missing only, with the confirmation of a selection search. | Done | `library_tiles.dart`, `library_overview_tile.dart`; `library_movie_parity_test.dart` | #348 (closed) | |
@@ -49,11 +49,11 @@ Left, in one place:
 | Quick filters and facet filters | Monitored, Downloaded, Released, Wanted, Missing; genre, studio, certification, original language, movie status, collection. | Done | `library_quick_filters.dart`, `library_facets.dart`; `apps/arr_client/test/features/library/library_facet_filters_test.dart`; #362 | #349 (closed) | Named saved filters, year and root folder filters are not built. |
 | Filter by state, profile, tag; text filter; remembered | Shared library filters. | Done | `library_query.dart`; `library_query_test.dart`, `library_sort_filters_test.dart` | none | Shared. |
 | Fast scroll handle | Bubble follows the sort, including the movie keys. | Done | `library_fast_scroll.dart`, `library_fast_scroll_index.dart`; `library_fast_scroll_test.dart` | none | Shared. |
-| Header search over alternate titles and ids | Title filter only. | Partial | `library_toolbar.dart` | #354 (open) | No search by alternate title, TMDb or IMDb id inside the library. |
+| Header search over alternate titles and ids | The text field finds a title, an alternate title and a TMDb or IMDb id. | Done | `library_toolbar.dart`; #390 | #259, #354 | |
 | Update all, RSS sync, Search all missing | Three confirmed buttons with progress; Radarr names are `RefreshMovie`, `RssSync`, `MissingMoviesSearch`. | Done | `apps/arr_client/lib/features/server_commands/`; `packages/modules/radarr/lib/src/adapters/manage.dart` (`LibraryCommands`); `test/contract/library_commands_test.dart`; `apps/arr_client/test/features/server_commands/server_commands_movies_test.dart`; #372 | #354 item 15 | |
 | Select mode: edit monitoring, quality profile, tags | `PUT movie/editor` with `movieIds`. | Done | `manage.dart` `bulkEdit`; `test/contract/edit_test.dart` (bulk); `apps/arr_client/test/features/library/manage_movie_test.dart`; `bulk_edit_sheet.dart` | none | Root folder change is out of scope. |
 | Select mode: Monitoring, Rename, Delete as selection actions (`LibraryBulk`) | The movie library offers Edit, Monitoring (monitored or not monitored), Rename files and Delete beside Search; Rename is `RenameMovie`, Delete is `DELETE movie/editor` with the same acknowledgement as a series. Quality profile and tags stay in Edit. No root folder, path or move. | Done | `packages/modules/radarr/lib/src/adapters/manage.dart` (`bulkMonitoring`, `bulkRename`, `bulkDelete`); `packages/modules/radarr/test/contract/bulk_actions_test.dart`; `apps/arr_client/test/features/library/manage_movies_actions_test.dart` | #354 item 17 | Verified on Radarr 5.6.0.8846 and 7.0.3.10918 (decisions.md, 2026-12-07). |
-| Library read | One unpaged `GET movie`. | Partial | `packages/modules/radarr/lib/src/api/radarr_api.dart` `movies`; `apps/arr_client/integration_test/browse_test.dart` (2,000 and 10,000 movies on a fake server) | #229 (open) | No limit on a response body (core). |
+| Library read | One unpaged `GET movie`. | Done | `packages/modules/radarr/lib/src/api/radarr_api.dart` `movies`; `apps/arr_client/integration_test/browse_test.dart` (2,000 and 10,000 movies on a fake server) | #229 (closed) | The core client stops reading an answer over its size limit (#391). |
 | Table view and column picker | Not offered on phones. | Out of scope | `docs/decisions/` 2026-12-05 (#258) | none | Columns are sort keys and display options. |
 
 ### Movie page
@@ -130,11 +130,8 @@ Left, in one place:
 
 ## 4. Open issues
 
-- #354 the backlog: items 8 to 19 are done (#372, #371, #375, #368, #367, #374, #376, #394, #395, the lookup facts of item 19 and the collections and extra files of item 18); every item is done. #262 (server commands from the library toolbar and the calendar, for Radarr too) is open as #386 and is not counted here.
-- #361, #366, #369: leftover gaps of #360, #365 and #368.
-- #295: Wanted Monitor selected on a mixed Sonarr and Radarr profile.
-- #229: response bodies have no size limit (core).
+- #354 the backlog: items 8 to 19 are done (#372, #371, #375, #368, #367, #374, #376, #394, #395, the lookup facts of item 19 and the collections and extra files of item 18); every item is done. #262 (server commands from the library toolbar and the calendar) is in (#386).
 
 ## 5. Verification: what is not verified
 
-Radarr is partly verified: one round on real servers (5.6.0.8846 and 7.0.3.10918, an emulator, 2026-12-04) is recorded in [release-checks.md](../release-checks.md#radarr-against-real-servers), and it ran before every screen in section 3 that is newer than #240. The history and blocklist filters, Wanted controls and the calendar options were checked against throwaway containers of both versions by their authors (decisions.md). Nothing in the newer screens (dashboard, status, statistics, commands, Overview, ordering, import) was run on a release build, on a phone or with TalkBack: the device list is the Radarr section of the release checks, all boxes unchecked.
+Radarr is partly verified: round 1 on real servers (5.6.0.8846 and 7.0.3.10918, an emulator, 2026-12-04) and round 2 (2026-12-07, the adapters without a device) are recorded in [release-checks.md](../release-checks.md#radarr-against-real-servers), and it ran before every screen in section 3 that is newer than #240. The history and blocklist filters, Wanted controls and the calendar options were checked against throwaway containers of both versions by their authors (decisions.md). Nothing in the newer screens (dashboard, status, statistics, commands, Overview, ordering, import) was run on a release build, on a phone or with TalkBack: the device list is the Radarr section of the release checks, all boxes unchecked.

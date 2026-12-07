@@ -1469,6 +1469,29 @@ run the step.
 
 Do not read a box here as a result. A step that fails is a new issue, not an edit of this list.
 
+### Radarr: what is left to run
+
+All 29 steps below are unchecked. On a phone, with a release build of the tagged commit, a Radarr 7.0.3
+and a Radarr 5.6.0.8846, the order that covers the most with the fewest steps is:
+
+1. **Dashboard** and **Shortcuts**, then **Needs attention** (one movie whose download Radarr will not
+   import), then **Movie queue** with a download that transfers.
+2. **Layouts and display options**, **Ordering**, **Quick filters and facets**, **Live progress and
+   Search**.
+3. **Header and facts**, **Movie file card**, **Rename files**.
+4. **Selection** and **Selection actions**, then **Delete** on a movie you can lose.
+5. **Wanted**, **Wanted dates and calendar posters**, **History and blocklist filters**, **Calendar
+   options** (on 5.6 and on 7.0.3, for the Wanted sort keys).
+6. **Statistics**, **Status, scheduled tasks, updates, events**, **Server commands**.
+7. **Import existing movies**, **Import lists**, **Discover movies** (with a Seerr), **Facts on a movie
+   result**.
+8. **Collections**, **Monitor a collection**, **Add the missing movies** (on a collection you can lose),
+   **Extra files**.
+9. **TalkBack** and **200%** on every step that names them, once, on the phone.
+
+The steps that only a real server can answer, and that no widget test stands in for, are **Selection
+actions**, **Rename files**, **Movie file card** (the change), **Server commands** and **Delete**.
+
 ### Radarr page and dashboard
 
 - [ ] **Dashboard.** Open the Radarr tile on Home. Expect, from the top: Needs attention (only when
@@ -1524,6 +1547,14 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
   There is no date range. TalkBack: [ ]. 200%: [ ].
 - [ ] **Needs attention.** A download Radarr will not import (import blocked, failed, stalled client)
   reads Needs attention on the tile, the dashboard and the Activity badge, never Downloading.
+- [ ] **Movie queue.** With a Radarr download in the queue, the queue row, the Downloading block on the
+  dashboard and Home show the movie's poster and title with the release name beneath; the entry's details
+  say Movie and show the indexer, languages and custom format score; an entry whose movie Radarr no longer
+  has keeps the release name and no poster. Tapping a download-problem notification opens that entry. Themes: [ ],
+  [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Wanted dates and calendar posters.** A movie row on Wanted shows its release date; a movie on the
+  calendar shows its poster (a placeholder when third-party artwork is off). Themes: [ ], [ ], [ ].
+  TalkBack: [ ]. 200%: [ ].
 - [ ] **Calendar options.** **Show unmonitored** and a tag filter change the grid at once and are kept;
   a movie with three dates is on three days. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 
@@ -1537,7 +1568,8 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
   **Retry**; no control changes the server. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Server commands.** **Update all**, **RSS sync** and **Search all missing**, each asking first;
   the message started, already running, failed or outcome unknown; the button off while the command is
-  queued or running; the same command not sent twice. Use a small library. Themes: [ ], [ ], [ ].
+  queued or running; the same command not sent twice. The same three are offered by the sync button
+  of the movie library and of the calendar. Use a small library. Themes: [ ], [ ], [ ].
   TalkBack: [ ]. 200%: [ ].
 
 ### Import existing

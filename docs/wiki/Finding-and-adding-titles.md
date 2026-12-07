@@ -33,7 +33,14 @@ choice shows how many series it would leave. Choices of one kind add up (any of 
 kinds apply together. Each filter in use is a chip under the quick chips; its cross removes just that
 one. A value no series has now is not offered, and a saved one that vanished says "unavailable" and
 hides nothing. The filters are kept for the profile. When nothing matches, **Clear filters** brings
-the library back. Movies, music and books keep the four sorts above.
+the library back. Music and books keep the four sorts above.
+
+For Radarr movies the sort menu offers title, monitored status, added, year, size, rating, runtime, in
+cinemas, digital release, physical release, quality profile, tags and path; a movie with no value for
+the key comes last in both directions. The quick chips are All, Monitored, Downloaded, Released,
+Wanted and Missing. The movie library has the Grid, List and Overview layouts, the display options
+and the colour key described below for the Series tab (year, runtime, rating, certification and the
+release dates in place of the series facts), and a movie that is downloading shows a bar that moves.
 
 When a combination of state, monitoring, quick filter and field filters is one you use often, **Save
 these filters** in the **Filters** sheet asks for a name and keeps it under **Saved filters**. Its chip appears under the quick chips. Tap it to apply it and tap it again to clear it (it replaces the state, monitoring, quick and field filters, and keeps the title
@@ -54,7 +61,7 @@ over episodes, with the numbers beside it; the progress bar is a series option, 
 for movies). Each view keeps its own choices, for each profile, and
 **Use the defaults** puts them back. A fact a series has no value for (no network, no tags) is left
 out of its card. The search button asks first, as a search of a selection does, and then follows the
-search to its end. Movies, music and books keep the grid and the list.
+search to its end. Music and books keep the grid and the list.
 
 On a grid poster a bar along the bottom shows the episode progress, coloured by state, with the
 state icon and the count (`9/10`, or `9+2/10` when 2 more episodes are in the queue); the detailed
