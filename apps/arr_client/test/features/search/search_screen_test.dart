@@ -3,8 +3,11 @@ library;
 import 'dart:async';
 
 import 'package:arr_client/features/search/add_request.dart';
+import 'package:arr_client/features/search/search_facts.dart';
+import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:arr_client/features/search/search_notifier.dart';
 import 'package:core/core.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -569,6 +572,7 @@ void main() {
     expect(find.text('Ended'), findsOneWidget);
     expect(find.text('Rating 9.4'), findsOneWidget);
     expect(find.text('1 season'), findsOneWidget);
+    expect(find.text('Continuing'), findsNothing);
     expect(find.text('Upcoming'), findsOneWidget);
     expect(find.text('Ended'), findsOneWidget);
     expect(find.textContaining('Rating'), findsOneWidget);
@@ -791,6 +795,45 @@ void main() {
     expect(find.text('Album, Compilation, 13 tracks, Grunge'), findsOneWidget);
     expect(find.text('Rating 8.0'), findsOneWidget);
     await search.stop(tester);
+  });
+
+  testWidgets('the facts are one spoken sentence and nothing else', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: FactLines(
+            facts: CandidateFacts(
+              typeLabel: 'Group',
+              disambiguation: 'US grunge band',
+              genres: ['Grunge'],
+              status: SeriesStatus.continuing,
+              showsContinuing: true,
+              rating: 9.1,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final node = tester.getSemantics(find.byType(FactLines));
+    expect(node.label, 'Group, US grunge band, Grunge. Continuing. Rating 9.1');
+    final spoken = <String>[];
+    void collect(SemanticsNode node) {
+      if (node.label.isNotEmpty) spoken.add(node.label);
+      node.visitChildren((child) {
+        collect(child);
+        return true;
+      });
+    }
+
+    collect(node);
+    expect(spoken, ['Group, US grunge band, Grunge. Continuing. Rating 9.1']);
+    semantics.dispose();
   });
 
   testWidgets('the facts of an artist fit a small phone at large text', (

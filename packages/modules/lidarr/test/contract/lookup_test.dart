@@ -92,13 +92,28 @@ void main() {
     );
 
     test('tells artists of one name apart by disambiguation', () async {
-      final harness = Harness();
-      harness.server.artistLookup.first['disambiguation'] = 'US grunge band';
+      final raw = records('artist_lookup');
+      final found = (await ok(Harness().lookup.lookup(FakeLidarr.searchTerm)))
+          .where((candidate) => candidate.kind == MediaKind.artist)
+          .toList();
 
-      final found = (await ok(harness.lookup.lookup(FakeLidarr.searchTerm)))
-          .firstWhere((candidate) => candidate.kind == MediaKind.artist);
+      expect(raw[0]['disambiguation'], '');
+      expect(found[0].facts.disambiguation, isNull);
+      expect(raw[1]['disambiguation'], isNotEmpty);
+      expect(found[1].facts.disambiguation, raw[1]['disambiguation']);
+      expect(found[2].facts.disambiguation, raw[2]['disambiguation']);
+    });
 
-      expect(found.facts.disambiguation, 'US grunge band');
+    test('leaves out a rating of 0', () async {
+      final raw = records('artist_lookup');
+      final found = (await ok(Harness().lookup.lookup(FakeLidarr.searchTerm)))
+          .where((candidate) => candidate.kind == MediaKind.artist)
+          .toList();
+
+      expect((raw[1]['ratings']! as Map)['value'], 0);
+      expect(found[1].facts.rating, isNull);
+      expect(found[2].facts.rating, isNull);
+      expect(found[0].facts.rating, 9.1);
     });
 
     test('reads the facts of an album', () async {
