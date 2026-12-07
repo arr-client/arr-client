@@ -78,6 +78,12 @@ final class LidarrApi {
   ServiceResult<List<JsonObject>> albumFiles(int albumId) =>
       shared.read('trackfile', asObjects, query: _ofAlbum(albumId));
 
+  ServiceResult<List<JsonObject>> renamePreview(int artistId, {int? albumId}) =>
+      shared.read('rename', asObjects, query: _ofFiles(artistId, albumId));
+
+  ServiceResult<List<JsonObject>> retagPreview(int artistId, {int? albumId}) =>
+      shared.read('retag', asObjects, query: _ofFiles(artistId, albumId));
+
   ServiceResult<List<JsonObject>> lookupArtists(String term) =>
       shared.read('artist/lookup', asObjects, query: _ofTerm(term));
 
@@ -315,6 +321,11 @@ final class LidarrApi {
 
   static Map<String, List<String>> _ofAlbum(int id) => {
     'albumId': ['$id'],
+  };
+
+  static Map<String, List<String>> _ofFiles(int artistId, int? albumId) => {
+    ..._ofArtist(artistId),
+    if (albumId != null) ..._ofAlbum(albumId),
   };
 
   static Map<String, List<String>> _ofTerm(String term) => {

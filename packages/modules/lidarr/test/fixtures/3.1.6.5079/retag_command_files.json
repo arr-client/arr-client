@@ -1,0 +1,32 @@
+{
+  "name": "redacted-25",
+  "commandName": "redacted-26",
+  "body": {
+    "artistId": 1,
+    "files": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "sendUpdatesToClient": true,
+    "requiresDiskAccess": true,
+    "updateScheduledTask": true,
+    "isExclusive": false,
+    "isTypeExclusive": false,
+    "isLongRunning": false,
+    "name": "redacted-25",
+    "trigger": "manual",
+    "suppressMessages": false
+  },
+  "priority": "normal",
+  "status": "started",
+  "result": "unknown",
+  "queued": "2026-12-07T22:50:49Z",
+  "started": "2026-12-07T22:50:49Z",
+  "trigger": "manual",
+  "stateChangeTime": "2026-12-07T22:50:49Z",
+  "sendUpdatesToClient": true,
+  "updateScheduledTask": true,
+  "id": 12
+}
