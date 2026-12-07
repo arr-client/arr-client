@@ -136,7 +136,7 @@ class _Entry extends ConsumerWidget {
       final target? => itemLocation(
         queue.instance,
         target,
-        queueTitle(strings, item),
+        queueName(strings, item),
       ),
       null => null,
     };
@@ -165,7 +165,11 @@ class _Entry extends ConsumerWidget {
       builder: (context, constraints) => ListView(
         padding: EdgeInsets.all(constraints.maxWidth < 600 ? 16 : 24),
         children: [
-          Text(queueTitle(strings, item), style: theme.textTheme.titleLarge),
+          Text(queueName(strings, item), style: theme.textTheme.titleLarge),
+          if (item.movie != null) ...[
+            const SizedBox(height: 4),
+            Text(queueTitle(strings, item)),
+          ],
           const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -264,8 +268,11 @@ class _Entry extends ConsumerWidget {
           if (queueProtocolLabel(strings, item.protocol) case final protocol?)
             fact(strings.queueProtocol, protocol),
           if (item.details case final details?) ...[
-            if (details.seriesTitle case final series?)
-              fact(strings.queueSeries, series),
+            if (details.seriesTitle case final title?)
+              fact(
+                item.movie == null ? strings.queueSeries : strings.queueMovie,
+                title,
+              ),
             if (details.indexer case final indexer?)
               fact(strings.queueIndexer, indexer),
             if (details.languages.isNotEmpty)

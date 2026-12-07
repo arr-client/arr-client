@@ -93,7 +93,7 @@ Left, in one place:
 
 | Radarr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
-| Queue with progress, time left, quality, client, state | Combined queue. | Done | `packages/modules/radarr/lib/src/adapters/activity.dart`; `test/contract/queue_test.dart`, `activity_test.dart`; `apps/arr_client/test/features/activity/queue` | none | |
+| Queue with progress, time left, quality, client, state | Combined queue; each entry names the movie with its poster, and the details give indexer, languages and score (#405). | Done | `packages/modules/radarr/lib/src/adapters/activity.dart`; `test/contract/queue_test.dart`, `activity_test.dart`; `apps/arr_client/test/features/activity/queue` | none | |
 | Needs attention | One rule: import blocked, failed, stalled or erroring client, import pending with a warning. | Done | `QueueEffect` in `packages/core`; `queue_state_test.dart`; #240, #342, #356 | #235 (closed), #336, #344 | |
 | Remove (client copy, blocklist, skip redownload), several, grab now | Confirmed, sent once. | Done | `activity.dart` `remove`, `removeMany`, `grabNow`; `activity_test.dart` | none | |
 | Manual import | Matches, rejections, corrections; warning about what an import may delete. | Done | `activity.dart` `importCandidates`, `reprocess`, `importFiles`; `test/contract/imports_test.dart`, `import_mapping_test.dart`; `apps/arr_client/test/features/activity/manual_import` | #153 (closed) | |

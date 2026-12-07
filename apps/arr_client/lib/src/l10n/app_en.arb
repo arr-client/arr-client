@@ -1236,6 +1236,8 @@
   "@queueFilterStatus": {"description": "Heading of the status filters of the queue."},
   "queueLanguages": "Languages",
   "@queueLanguages": {"description": "Label of the languages of a queue entry."},
+  "queueMovie": "Movie",
+  "@queueMovie": {"description": "Label of the movie of a queue entry."},
   "queueSeries": "Series",
   "@queueSeries": {"description": "Label of the series of a queue entry."},
   "queueIncludeUnknown": "Include unknown series items",

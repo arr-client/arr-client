@@ -3,6 +3,7 @@ import 'item_ref.dart';
 import 'quality.dart';
 import 'queue_details.dart';
 import 'queue_episode.dart';
+import 'queue_movie.dart';
 import 'queue_severity.dart';
 import 'queue_status.dart';
 import 'tracked_state.dart';
@@ -28,6 +29,7 @@ final class QueueItem {
     this.episode,
     this.size = 0,
     this.details,
+    this.movie,
   }) : assert(progress >= 0 && progress <= 1, 'progress is from 0 to 1');
 
   static double progressFrom({required num size, required num sizeLeft}) {
@@ -73,4 +75,6 @@ final class QueueItem {
   final int size;
 
   final QueueDetails? details;
+
+  final QueueMovie? movie;
 }

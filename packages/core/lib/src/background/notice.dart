@@ -21,9 +21,12 @@ final class DownloadProblemNotice extends Notice {
     required this.title,
     this.itemRef,
     this.downloadId,
+    this.subject,
   });
 
   final String title;
+
+  final String? subject;
 
   final ItemRef? itemRef;
 

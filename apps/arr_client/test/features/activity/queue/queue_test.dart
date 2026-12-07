@@ -8,6 +8,7 @@ import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
+import 'package:ui/ui.dart';
 
 import '../../../app/back_support.dart';
 import '../../../app/support.dart';
@@ -164,6 +165,132 @@ void main() {
     expect(find.textContaining('S01E02'), findsNothing);
     expect(find.text('[Group] Anime - 01'), findsOneWidget);
     expect(module.of('Shows').askedWithEpisodes, everyElement(isTrue));
+    await app.stop(tester);
+  });
+
+  testWidgets('a movie entry shows the movie, its poster and the release', (
+    tester,
+  ) async {
+    await start(tester);
+    films.items = [
+      entry(
+        1,
+        'Dune.2021.1080p.WEB-DL',
+        itemRef: const ItemRef(
+          instanceId: 'films',
+          kind: MediaKind.movie,
+          remoteId: 7,
+        ),
+        movie: const QueueMovie(title: 'Dune', year: 2021),
+      ),
+      entry(2, 'Unmatched.Release.2020'),
+    ];
+
+    await open(tester);
+
+    final row = find.widgetWithText(ListTile, 'Dune (2021)');
+    expect(row, findsOneWidget);
+    expect(
+      find.descendant(of: row, matching: find.text('Dune.2021.1080p.WEB-DL')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: row, matching: find.byType(ArtworkThumbnail)),
+      findsOneWidget,
+    );
+    final unknown = find.widgetWithText(ListTile, 'Unmatched.Release.2020');
+    expect(
+      find.descendant(of: unknown, matching: find.byType(ArtworkThumbnail)),
+      findsNothing,
+    );
+    await app.stop(tester);
+  });
+
+  testWidgets('a movie row is spoken with the movie title', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await start(tester);
+    films.items = [
+      entry(1, 'Dune.2021.1080p', movie: const QueueMovie(title: 'Dune')),
+    ];
+
+    await open(tester);
+
+    final row = tester.getSemantics(find.text('Dune'));
+    expect(row, isSemantics(isButton: true));
+    expect(row.label, contains('Dune'));
+    expect(row.label, contains('Dune.2021.1080p'));
+    semantics.dispose();
+    await app.stop(tester);
+  });
+
+  testWidgets('the details of a movie entry name the movie, indexer, '
+      'languages and score', (tester) async {
+    await start(tester);
+    films.items = [
+      entry(
+        1,
+        'Dune.2021.1080p.WEB-DL',
+        movie: const QueueMovie(title: 'Dune', year: 2021),
+        details: const QueueDetails(
+          seriesTitle: 'Dune',
+          indexer: 'An Indexer',
+          languages: ['English'],
+          customFormatScore: 25,
+        ),
+        itemRef: const ItemRef(
+          instanceId: 'films',
+          kind: MediaKind.movie,
+          remoteId: 7,
+        ),
+      ),
+    ];
+    await open(tester);
+
+    await tester.tap(find.text('Dune (2021)'));
+    await step(tester);
+
+    expect(find.text('Dune (2021)'), findsWidgets);
+    expect(find.text('Dune.2021.1080p.WEB-DL'), findsOneWidget);
+    expect(find.text('Movie'), findsOneWidget);
+    expect(find.text('Series'), findsNothing);
+    expect(find.text('An Indexer'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+    expect(find.text('25'), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  testWidgets('a movie row and its details pass at 320 dp and 200% text', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final semantics = tester.ensureSemantics();
+    await start(tester, size: const Size(320, 568));
+    films.items = [
+      entry(
+        1,
+        'Dune.2021.1080p.WEB-DL',
+        movie: const QueueMovie(title: 'Dune', year: 2021),
+        details: const QueueDetails(
+          seriesTitle: 'Dune',
+          indexer: 'An Indexer',
+          languages: ['English'],
+          customFormatScore: 25,
+        ),
+      ),
+    ];
+
+    await open(tester);
+
+    expect(tester.takeException(), isNull);
+    await expectAccessibleThroughout(tester);
+
+    await tester.tap(find.text('Dune (2021)'));
+    await step(tester);
+
+    expect(tester.takeException(), isNull);
+    await expectAccessibleThroughout(tester);
+    semantics.dispose();
     await app.stop(tester);
   });
 

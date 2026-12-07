@@ -438,7 +438,7 @@ class _QueueRow extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     final state = queueItemState(item);
     final title = Text(
-      queueTitle(strings, item),
+      queueName(strings, item),
       maxLines: 3,
       overflow: TextOverflow.ellipsis,
     );
@@ -447,15 +447,15 @@ class _QueueRow extends StatelessWidget {
       instanceName: showInstance ? queue.instance.instance.name : null,
       clientProgress: clientProgress,
     );
-    final episode = item.episode;
+    final images = queueImages(item);
     final itemRef = item.itemRef;
-    final thumbnail = episode == null || itemRef == null
+    final thumbnail = images == null || itemRef == null
         ? null
         : StateLeading(
             thumbnail: EpisodeThumbnail(
               instanceId: itemRef.instanceId,
-              images: episode.images,
-              title: queueTitle(strings, item),
+              images: images,
+              title: queueName(strings, item),
             ),
             badge: StateBadge.item(context, state, announce: false),
           );
@@ -500,7 +500,7 @@ class _QueueRow extends StatelessWidget {
                 child: Text(
                   strings.queueGrabNow,
                   semanticsLabel: strings.queueGrabNowOf(
-                    queueTitle(strings, item),
+                    queueName(strings, item),
                   ),
                 ),
               ),

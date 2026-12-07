@@ -157,6 +157,51 @@ void main() {
     );
   });
 
+  test('a download problem names the movie where it is known', () async {
+    final instance = await _instance();
+    Future<String> body(String? subject) async => (await wordNotice(
+      DownloadProblemNotice(
+        instanceId: 'a',
+        title: 'Dune.2021.1080p',
+        subject: subject,
+      ),
+      instance,
+      strings,
+    )).body;
+
+    expect(await body('Dune (2021)'), 'Dune (2021)');
+    expect(await body(null), 'Dune.2021.1080p');
+  });
+
+  test('an import names the movie where the history gives it', () async {
+    final instance = await _instance();
+    Future<String> body({
+      String? movie,
+      MediaKind kind = MediaKind.movie,
+    }) async => (await wordNotice(
+      ImportedNotice(
+        instanceId: 'a',
+        event: HistoryEvent(
+          id: 1,
+          eventType: HistoryEventType.imported,
+          date: DateTime.utc(2026, 12, 1),
+          sourceTitle: 'Dune.2021.1080p',
+          seriesTitle: movie,
+          itemRef: ItemRef(instanceId: 'a', kind: kind, remoteId: 7),
+        ),
+      ),
+      instance,
+      strings,
+    )).body;
+
+    expect(await body(movie: 'Dune'), 'Dune');
+    expect(await body(), 'Dune.2021.1080p');
+    expect(
+      await body(movie: 'A Series', kind: MediaKind.episode),
+      'Dune.2021.1080p',
+    );
+  });
+
   test('a later notice about the same thing replaces the earlier', () async {
     final instance = await _instance();
     Future<int> id(String download) async => (await wordNotice(

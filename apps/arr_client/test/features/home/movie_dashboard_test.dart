@@ -514,6 +514,28 @@ void main() {
     await home.stop(tester);
   });
 
+  testWidgets('a download names its movie and shows its poster', (
+    tester,
+  ) async {
+    final home = await _open(
+      tester,
+      seed: (home) => home.server('Films').queue.items = [
+        entry(
+          1,
+          'Dune.2021.1080p',
+          movie: const QueueMovie(title: 'Dune', year: 2021),
+        ),
+        entry(2, 'Unmatched.2020.1080p'),
+      ],
+    );
+
+    expect(find.text('Dune (2021)'), findsOneWidget);
+    expect(find.text('Dune.2021.1080p'), findsNothing);
+    expect(find.text('Unmatched.2020.1080p'), findsOneWidget);
+    expect(find.byType(ArtworkThumbnail), findsOneWidget);
+    await home.stop(tester);
+  });
+
   testWidgets('shows the movies that arrived in the last days', (tester) async {
     final home = await _open(
       tester,

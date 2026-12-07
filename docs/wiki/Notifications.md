@@ -10,7 +10,8 @@ This is not in v0.1.0-beta.1.
 You can be told about imports, failed downloads, health problems (Sonarr, Radarr, Lidarr, Readarr,
 Prowlarr), new requests waiting for approval, and your own requests being approved, declined or
 available (Seerr). Bazarr and qBittorrent give none. Turning one on starts from what the server
-shows now. Android's settings have a channel for each kind. Tapping one opens the related screen.
+shows now. A Radarr import or download problem names the movie when Radarr knows it, and the release name
+when it does not. Android's settings have a channel for each kind. Tapping one opens the related screen.
 
 Delivery is not immediate and not guaranteed: the app checks at most every 15 minutes, Android
 decides when, battery saving can delay or stop checks, and only the active profile is checked.
