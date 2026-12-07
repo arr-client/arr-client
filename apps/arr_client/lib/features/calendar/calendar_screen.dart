@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
+import '../server_commands/server_commands_page.dart';
 import 'agenda_view.dart';
 import 'calendar_data.dart';
 import 'calendar_sheets.dart';
@@ -103,10 +105,23 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
       final date? when localDay(date).isBefore(today) => localDay(date),
       _ => today,
     };
+    final commandServices = commandServicesOf([
+      for (final (active, _)
+          in ref.watch(scopeProvider)?.providers(CapabilityKind.calendar) ??
+              const <(ActiveInstance, CalendarProvider)>[])
+        active,
+    ]);
     return Scaffold(
       appBar: AppBar(
         title: Text(strings.moreCalendar),
         actions: [
+          if (commandServices != null)
+            IconButton(
+              icon: const Icon(Icons.sync),
+              tooltip: strings.serverCommandsTitle,
+              onPressed: () =>
+                  unawaited(openServerCommands(context, commandServices)),
+            ),
           IconButton(
             icon: const Icon(Icons.legend_toggle),
             tooltip: strings.calendarLegend,

@@ -62,3 +62,7 @@ The options apply to Sonarr's episodes. Movies, albums and books are not changed
 In the Week view a daily show with episodes on several days is one wide cell, "Daily, 5 episodes", with
 a bar of the statuses. Tap the cell or the name of the show to open it into a cell for each day, and tap
 the name again to close it.
+
+## Server commands
+
+The sync button in the top bar of the calendar opens **Server commands** for each service the calendar shows: Update all, RSS sync and Search all missing. Each asks first, says how many it covers when the server tells it, and is refused while the same command is already running on that server. With several services, each has its own heading. The button is missing when no service in the profile can run them. See the Sonarr and Radarr pages for what each command does.
