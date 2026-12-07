@@ -7,6 +7,7 @@ import '../api/lidarr_api.dart';
 import '../models/json_fields.dart';
 import '../models/library_record.dart';
 import '../models/media_record.dart';
+import 'queued_albums.dart';
 
 const _includeArtist = {
   'includeArtist': ['true'],
@@ -23,7 +24,7 @@ final class LidarrCalendarAdapter implements CalendarProvider {
     DateTime to, {
     bool unmonitored = false,
   }) async => switch (await _queued(_api)) {
-    Ok(:final value) => _calendar(downloading: value).events(from, to),
+    Ok(:final value) => _calendar(queued: value).events(from, to),
     Err(:final error) => Err(error),
   };
 
@@ -35,10 +36,10 @@ final class LidarrCalendarAdapter implements CalendarProvider {
   ServiceResult<List<ImportedItem>> importedOn(DateTime day) =>
       _calendar().importedOn(day);
 
-  ServarrCalendar _calendar({Set<int> downloading = const {}}) =>
+  ServarrCalendar _calendar({QueueEffects queued = const {}}) =>
       ServarrCalendar(
         _api.shared,
-        calendarEvents: (record) => _events(record, downloading: downloading),
+        calendarEvents: (record) => _events(record, queued: queued),
         calendarQuery: _includeArtist,
         importTitle: _importTitle,
         importImages: _importImages,
@@ -51,7 +52,7 @@ final class LidarrCalendarAdapter implements CalendarProvider {
 
   List<CalendarEvent> _events(
     JsonObject record, {
-    required Set<int> downloading,
+    required QueueEffects queued,
   }) {
     final id = requireInt(record, 'id');
     final released = optionalTime(record, 'releaseDate');
@@ -62,8 +63,12 @@ final class LidarrCalendarAdapter implements CalendarProvider {
         title: _title(embeddedArtistName(record), requireText(record, 'title')),
         date: DateTime(released.year, released.month, released.day),
         dateKind: CalendarDateKind.releaseDate,
-        state: containerState(record, downloading: downloading.contains(id)),
         images: readImages(record['images']),
+        state: albumState(
+          record,
+          queue: queued[_api.albumRef(id)] ?? QueueEffect.none,
+          now: DateTime.now().toUtc(),
+        ),
       ),
     ];
   }
@@ -86,10 +91,10 @@ final class LidarrWantedAdapter implements WantedProvider {
     ServiceResult<ResultPage<LibraryItem>> Function(ServarrWanted wanted) list,
   ) async => switch (await _queued(_api)) {
     Err(:final error) => Err(error),
-    Ok(value: final downloading) => await list(
+    Ok(value: final queued) => await list(
       ServarrWanted(
         _api.shared,
-        item: (record) => _album(record, downloading: downloading),
+        item: (record) => _album(record, queued: queued),
         query: const {
           ..._includeArtist,
           'sortKey': ['releaseDate'],
@@ -99,23 +104,25 @@ final class LidarrWantedAdapter implements WantedProvider {
     ),
   };
 
-  Album _album(JsonObject record, {required Set<int> downloading}) {
+  Album _album(JsonObject record, {required QueueEffects queued}) {
     final id = requireInt(record, 'id');
     return readAlbum(
       record,
       ref: _api.albumRef(id),
       artist: _api.artistRef(requireInt(record, 'artistId')),
       artistName: embeddedArtistName(record),
-      state: containerState(record, downloading: downloading.contains(id)),
+      state: albumState(
+        record,
+        queue: queued[_api.albumRef(id)] ?? QueueEffect.none,
+        now: DateTime.now().toUtc(),
+      ),
     );
   }
 }
 
-Future<Result<Set<int>, ServiceFailure>> _queued(LidarrApi api) async =>
+Future<Result<QueueEffects, ServiceFailure>> _queued(LidarrApi api) async =>
     switch (await api.queue()) {
-      Ok(:final value) => Ok({
-        for (final item in value) ?item.itemRef?.remoteId,
-      }),
+      Ok(:final value) => Ok(albumEffects(value)),
       Err(error: NotFound()) => const Err(ServerError(statusCode: 404)),
       Err(:final error) => Err(error),
     };

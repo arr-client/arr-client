@@ -88,7 +88,7 @@ void main() {
       final queued = await _events(Harness());
       final idle = await _events(Harness()..server.queue.clear());
 
-      expect(queued[albumRef(1)]!.state, ItemState.downloading);
+      expect(queued[albumRef(1)]!.state, ItemState.needsAttention);
       expect(queued[albumRef(2)]!.state, ItemState.downloaded);
       expect(idle[albumRef(1)]!.state, ItemState.partial);
       expect(idle[albumRef(3)]!.state, ItemState.missing);

@@ -11,6 +11,7 @@ import '../models/library_record.dart';
 import '../models/media_record.dart';
 import 'manage.dart';
 import 'monitor_options.dart';
+import 'queued_albums.dart';
 
 final class LidarrLibraryAdapter implements LibraryProvider {
   LidarrLibraryAdapter(this._api, this._cache)
@@ -42,7 +43,7 @@ final class LidarrLibraryAdapter implements LibraryProvider {
       case Err(:final error):
         return Err(error);
     }
-    final downloading = {for (final item in queue) ?item.parent?.remoteId};
+    final effects = artistEffects(queue);
     return _reading(() async {
       final now = DateTime.now().toUtc();
       final items = <LibraryItem>[];
@@ -50,7 +51,9 @@ final class LidarrLibraryAdapter implements LibraryProvider {
       for (final record in records) {
         final (artist, entry) = _artist(
           record,
-          downloading: downloading.contains(record['id']),
+          queue:
+              effects[_api.artistRef(requireInt(record, 'id'))] ??
+              QueueEffect.none,
           now: now,
         );
         items.add(artist);
@@ -212,7 +215,7 @@ final class LidarrLibraryAdapter implements LibraryProvider {
     return _reading(() async {
       final (artist, entry) = _artist(
         record,
-        downloading: queue.any((item) => item.parent == ref),
+        queue: QueueEffect.ofAll(queue.where((item) => item.parent == ref)),
         now: DateTime.now().toUtc(),
       );
       await _cache.put(entry);
@@ -239,7 +242,7 @@ final class LidarrLibraryAdapter implements LibraryProvider {
       final (album, entry) = _album(
         record,
         artistName: embeddedArtistName(record),
-        downloading: queue.any((item) => item.itemRef == ref),
+        queue: QueueEffect.ofAll(queue.where((item) => item.itemRef == ref)),
         now: DateTime.now().toUtc(),
       );
       await _cache.put(entry);
@@ -279,11 +282,11 @@ final class LidarrLibraryAdapter implements LibraryProvider {
     List<JsonObject> records,
     List<QueueItem> queue,
   ) async {
-    final downloading = {for (final item in queue) ?item.itemRef?.remoteId};
+    final effects = albumEffects(queue);
     final now = DateTime.now().toUtc();
     final (read, artistEntry) = _artist(
       artist,
-      downloading: queue.any((item) => item.parent == parent),
+      queue: QueueEffect.ofAll(queue.where((item) => item.parent == parent)),
       now: now,
     );
     final items = <LibraryItem>[];
@@ -292,7 +295,9 @@ final class LidarrLibraryAdapter implements LibraryProvider {
       final (album, entry) = _album(
         record,
         artistName: read.title,
-        downloading: downloading.contains(record['id']),
+        queue:
+            effects[_api.albumRef(requireInt(record, 'id'))] ??
+            QueueEffect.none,
         now: now,
       );
       items.add(album);
@@ -347,13 +352,15 @@ final class LidarrLibraryAdapter implements LibraryProvider {
     List<JsonObject> files,
     List<QueueItem> queue,
   ) async {
-    final queued = queue.any((item) => item.itemRef == parent);
+    final queued = QueueEffect.ofAll(
+      queue.where((item) => item.itemRef == parent),
+    );
     final fileById = {for (final file in files) file['id']: file};
     final now = DateTime.now().toUtc();
     final (read, albumEntry) = _album(
       album,
       artistName: embeddedArtistName(album),
-      downloading: queued,
+      queue: queued,
       now: now,
     );
     final items = <LibraryItem>[];
@@ -369,7 +376,7 @@ final class LidarrLibraryAdapter implements LibraryProvider {
         album: parent,
         albumTitle: read.title,
         monitored: read.monitored,
-        state: trackState(record, album: album, albumQueued: queued, now: now),
+        state: trackState(record, album: album, queue: queued, now: now),
       );
       items.add(track);
       entries.add(_entry(track, record, now: now));
@@ -390,13 +397,13 @@ final class LidarrLibraryAdapter implements LibraryProvider {
 
   (Artist, CacheEntry) _artist(
     JsonObject record, {
-    required bool downloading,
+    required QueueEffect queue,
     required DateTime now,
   }) {
     final artist = readArtist(
       record,
       _api.artistRef(requireInt(record, 'id')),
-      containerState(record, downloading: downloading),
+      artistState(record, queue: queue, now: now),
     );
     return (artist, _entry(artist, record, now: now));
   }
@@ -404,7 +411,7 @@ final class LidarrLibraryAdapter implements LibraryProvider {
   (Album, CacheEntry) _album(
     JsonObject record, {
     required String? artistName,
-    required bool downloading,
+    required QueueEffect queue,
     required DateTime now,
   }) {
     final album = readAlbum(
@@ -412,7 +419,7 @@ final class LidarrLibraryAdapter implements LibraryProvider {
       ref: _api.albumRef(requireInt(record, 'id')),
       artist: _api.artistRef(requireInt(record, 'artistId')),
       artistName: artistName,
-      state: containerState(record, downloading: downloading),
+      state: albumState(record, queue: queue, now: now),
     );
     return (album, _entry(album, record, now: now));
   }
