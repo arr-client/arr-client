@@ -119,6 +119,12 @@ class _Lookup implements LookupProvider {
                 ),
                 MonitorOption(id: 'none', label: (_) => 'No new seasons'),
               ]
+            : kind == MediaKind.artist
+            ? [
+                MonitorOption(id: 'all', label: (_) => 'All new albums'),
+                MonitorOption(id: 'none', label: (_) => 'No new albums'),
+                MonitorOption(id: 'new', label: (_) => 'Only newer albums'),
+              ]
             : const [],
       ),
     );
@@ -698,6 +704,49 @@ void main() {
       await add.stop(tester);
     });
   }
+
+  testWidgets('an artist offers what to do with new albums and sends it', (
+    tester,
+  ) async {
+    final add = await _Add.start(
+      tester,
+      films: [],
+      others: ['Music'],
+      otherKind: MediaKind.artist,
+    );
+    await add.open(
+      tester,
+      add.candidate(searched: ['Music'], kind: MediaKind.artist),
+    );
+    await _openSheet(tester);
+
+    expect(find.text('Monitor new albums'), findsOneWidget);
+    expect(find.text('Monitor new seasons'), findsNothing);
+    expect(find.text('All new albums'), findsOneWidget);
+    await _choose(tester, 'All new albums', 'Only newer albums');
+    await _send(tester, 'Music');
+
+    final (_, choices) = add['Music'].added.single;
+    expect(choices.monitorNewItemsId, 'new');
+    final remembered = await add.remembered(tester, 'Music');
+    expect(remembered?.monitorNewItemsId, 'new');
+    await add.stop(tester);
+  });
+
+  testWidgets('an album has no choice of new albums', (tester) async {
+    final add = await _Add.start(tester, films: [], others: ['Music']);
+    await add.open(
+      tester,
+      add.candidate(searched: ['Music'], kind: MediaKind.album),
+    );
+    await _openSheet(tester);
+
+    expect(find.text('Monitor new albums'), findsNothing);
+    await _send(tester, 'Music');
+
+    expect(add['Music'].added.single.$2.monitorNewItemsId, isNull);
+    await add.stop(tester);
+  });
 
   testWidgets('a search chosen for an artist is not preselected for the next', (
     tester,

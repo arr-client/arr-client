@@ -12,6 +12,12 @@ final lidarrMonitorOptions = List<MonitorOption>.unmodifiable([
   _option('none', (strings) => strings.monitorNone),
 ]);
 
+final lidarrMonitorNewItemsOptions = List<MonitorOption>.unmodifiable([
+  _option('all', (strings) => strings.monitorNewItemsAll),
+  _option('none', (strings) => strings.monitorNewItemsNone),
+  _option('new', (strings) => strings.monitorNewItemsNew),
+]);
+
 MonitorOption _option(
   String id,
   String Function(LidarrLocalizations strings) label,

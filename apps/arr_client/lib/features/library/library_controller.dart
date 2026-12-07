@@ -464,6 +464,7 @@ class LibraryController extends Notifier<LibraryState> {
     final sort = view?.sort ?? const LibrarySort();
     final sortedFrom = [
       sort,
+      all.ordering,
       for (final source in shown) ...[source.entries, source.options],
     ];
     if (!_same(sortedFrom, _sortedFrom)) {
@@ -475,6 +476,7 @@ class LibraryController extends Notifier<LibraryState> {
         [for (final source in shown) ...?source.entries],
         sort,
         names: (instanceId) => names[instanceId] ?? const LibraryNames(),
+        offered: LibrarySortField.offered(all.ordering),
       );
     }
     final filters = view?.filters ?? const LibraryFilters();

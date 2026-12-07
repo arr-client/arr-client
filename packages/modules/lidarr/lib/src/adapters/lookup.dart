@@ -87,13 +87,17 @@ final class LidarrLookupAdapter implements PartialLookup {
     }
   }
 
-  ServiceResult<AddOptions> _addOptions() async => switch (await _api
-      .options()) {
-    Ok(:final value) => Ok(
-      AddOptions(serverOptions: value, monitorOptions: lidarrMonitorOptions),
-    ),
-    Err(:final error) => Err(error),
-  };
+  ServiceResult<AddOptions> _addOptions() async =>
+      switch (await _api.options()) {
+        Ok(:final value) => Ok(
+          AddOptions(
+            serverOptions: value,
+            monitorOptions: lidarrMonitorOptions,
+            monitorNewItemsOptions: lidarrMonitorNewItemsOptions,
+          ),
+        ),
+        Err(:final error) => Err(error),
+      };
 
   ServiceResult<ItemRef> _add(
     AddCandidate candidate,
@@ -180,6 +184,7 @@ final class LidarrLookupAdapter implements PartialLookup {
       'qualityProfileId': choices.qualityProfileId,
       'metadataProfileId': ?choices.metadataProfileId,
       'tags': choices.tagIds.toList(),
+      'monitorNewItems': ?choices.monitorNewItemsId,
       'monitored': true,
       'addOptions': <String, Object?>{
         'monitor': choices.monitorOptionId,
