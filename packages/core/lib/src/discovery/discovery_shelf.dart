@@ -1,3 +1,4 @@
+import '../models/discovery_facet.dart';
 import '../models/discovery_media_type.dart';
 import '../models/media_image.dart';
 import 'discovery_logic.dart';
@@ -7,6 +8,7 @@ enum DiscoveryShelfKind {
   upcoming,
   becauseYouHave,
   becauseYouWatched,
+  facet,
 }
 
 final class DiscoverySeed {
@@ -31,6 +33,7 @@ final class DiscoveryShelfSpec {
     required this.id,
     required this.kind,
     this.seeds = const [],
+    this.facet,
   });
 
   final String id;
@@ -39,18 +42,25 @@ final class DiscoveryShelfSpec {
 
   final List<DiscoverySeed> seeds;
 
+  final DiscoveryFacet? facet;
+
   @override
   bool operator ==(Object other) =>
       other is DiscoveryShelfSpec &&
       other.id == id &&
       other.kind == kind &&
+      other.facet == facet &&
       other.seeds.length == seeds.length &&
       [for (final seed in other.seeds) seed.tmdbId].join(',') ==
           [for (final seed in seeds) seed.tmdbId].join(',');
 
   @override
-  int get hashCode =>
-      Object.hash(id, kind, Object.hashAll([for (final s in seeds) s.tmdbId]));
+  int get hashCode => Object.hash(
+    id,
+    kind,
+    facet,
+    Object.hashAll([for (final s in seeds) s.tmdbId]),
+  );
 }
 
 final class DiscoveryEntry {

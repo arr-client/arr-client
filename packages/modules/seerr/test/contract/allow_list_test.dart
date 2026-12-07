@@ -29,6 +29,10 @@ const _paging = {
   'skip': ['0'],
 };
 
+const _first = {
+  'page': ['1'],
+};
+
 const _movie = {'mediaType': 'movie', 'mediaId': 19, 'is4k': false};
 
 void main() {
@@ -51,6 +55,12 @@ void main() {
       _get('discover/tv'),
       _get('discover/movies/upcoming'),
       _get('discover/tv/upcoming'),
+      _get('genres/tv'),
+      _get('genres/movie'),
+      _get('discover/tv/genre/18', query: _first),
+      _get('discover/movies/genre/28', query: _first),
+      _get('discover/tv/network/213', query: _first),
+      _get('discover/movies/studio/420', query: _first),
       _get('movie/19'),
       _get('tv/1100'),
       _get('tv/1100/season/1'),
@@ -93,6 +103,12 @@ void main() {
   test('refuses what changes configuration, users or media', () {
     final unlisted = [
       _get('settings/main'),
+      _get('genres/music'),
+      _get('discover/tv/studio/420'),
+      _get('discover/movies/network/213'),
+      _get('discover/tv/genre/18/extra'),
+      _post('genres/tv'),
+      _post('discover/tv/genre/18'),
       _get('settings/radarr'),
       _post('settings/main', {'cacheImages': true}),
       _post('settings/network', {'csrfProtection': false}),
