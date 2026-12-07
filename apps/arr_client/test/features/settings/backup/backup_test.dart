@@ -8,6 +8,7 @@ import 'package:core/core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/testing/accessibility.dart';
 
 import '../../../app/navigation_test.dart' show open, usePhone;
 import '../../../app/support.dart';
@@ -149,6 +150,10 @@ class _RefusingBackup implements SetupBackup {
       _real.export(passphrase: passphrase);
 
   @override
+  Future<List<({String name, String serviceType})>> unsupportedInstances() =>
+      _real.unsupportedInstances();
+
+  @override
   Future<Result<void, BackupProblem>> apply(ImportPreview preview) async {
     await gate.future;
     return Err(problem);
@@ -231,6 +236,45 @@ void main() {
       expect(text, isNot(contains('Films')));
       await app.stop(tester);
     });
+
+    for (final (width, scale) in [(400.0, 1.0), (320.0, 2.0)]) {
+      testWidgets('names a saved service the build lacks, at ${width.round()} '
+          'dp and ${scale}x text', (tester) async {
+        final semantics = tester.ensureSemantics();
+        final app = await _backup(tester);
+        tester.view.physicalSize = Size(width, 800);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await app.add(movies, 'Films');
+        final ghost = FakeModule('ghost', offers: {});
+        await ProfileRepository(
+          database: app.services.database,
+          secrets: MemorySecrets(),
+          log: app.services.log,
+          preferences: app.services.preferences,
+          modules: [ghost],
+        ).addInstance(
+          await app.activeProfile,
+          InstanceDraft(
+            name: 'Ghosts',
+            serviceType: ghost.id,
+            url: Uri.parse('http://server.invalid/'),
+            authKind: AuthKind.apiKey,
+          ),
+        );
+        await _tap(tester, find.text('Export setup'));
+
+        await _tap(tester, _button('Export'));
+
+        expect(app.documents.saved, isEmpty);
+        expect(find.textContaining('Ghosts (ghost)'), findsOneWidget);
+        expect(find.textContaining('Films'), findsNothing);
+        expect(find.textContaining('Remove them under Services'), findsOne);
+        await expectAccessibleThroughout(tester);
+        semantics.dispose();
+        await app.stop(tester);
+      });
+    }
 
     testWidgets('stays if no place is chosen, and says if it fails', (
       tester,

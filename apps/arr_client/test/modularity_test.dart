@@ -469,7 +469,11 @@ void main() {
       expect(switch (await services.backup.export()) {
         Err(:final error) => error,
         Ok() => null,
-      }, BackupProblem.invalidContent);
+      }, BackupProblem.unsupportedService);
+      expect(
+        (await services.backup.unsupportedInstances()).map((i) => i.name),
+        ['Samples', 'Samples'],
+      );
 
       await services.profiles.deleteInstance(lost);
       await services.profiles.deleteInstance(lostCopy.id);

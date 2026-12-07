@@ -83,6 +83,13 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
     final navigator = Navigator.of(context);
     try {
       switch (await services.backup.export(passphrase: passphrase)) {
+        case Err(error: BackupProblem.unsupportedService):
+          final unsupported = await services.backup.unsupportedInstances();
+          return strings.exportUnsupported(
+            unsupported
+                .map((found) => '${found.name} (${found.serviceType})')
+                .join(', '),
+          );
         case Err(:final error):
           return exportProblemText(strings, error);
         case Ok(:final value):
