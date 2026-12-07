@@ -153,8 +153,8 @@ class _WantedViewState extends ConsumerState<WantedView>
         _Controls(
           query: query,
           orders: offeredOrders(sortsOffered),
-          series: !controls.any(
-            (control) => control.monitorable.contains(MediaKind.movie),
+          series: controls.every(
+            (control) => control.monitorable.contains(MediaKind.episode),
           ),
           onChange: (next) =>
               unawaited(ref.read(wantedQueryProvider.notifier).change(next)),

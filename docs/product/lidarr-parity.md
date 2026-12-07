@@ -14,16 +14,16 @@ Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merg
 
 | Status | Rows |
 |---|---|
-| Done | 47 |
+| Done | 49 |
 | Partial | 5 |
-| Missing | 16 |
+| Missing | 14 |
 | Out of scope | 8 |
 | Total | 76 |
 
 Left, in one place:
 
 - P1, blockers for a Lidarr release: #411 (an unreleased album reads Missing, a stuck download reads Downloading), #412 (queue, history, blocklist, calendar and Home do not name the album or show its cover), #413 (the library and the artist page show no track progress, status, per-album monitor or search), #414 (Lidarr is not verified on a real server; no release notes, no device checklist, a stale wiki page).
-- P2: #415 (lookup tiles cannot tell two artists of one name apart), #416 (album page facts, track file card, change a file's quality, edition), #417 (server commands and selection actions), #418 (rename and retag), #419 (Wanted controls, History and Blocklist filters), #420 (service page dashboard and statistics), #421 (status, tasks, updates, events), #422 (import existing artists; import lists are P3 inside it).
+- P2: #415 (lookup tiles cannot tell two artists of one name apart), #416 (album page facts, track file card, change a file's quality, edition), #417 (server commands and selection actions), #418 (rename and retag), #420 (service page dashboard and statistics), #421 (status, tasks, updates, events), #422 (import existing artists; import lists are P3 inside it).
 - Already fine and not to be redone: manual import for music (deletion warning, album, release and track pickers, #110 and #136 closed), interactive search, add of an artist and of an album of a new artist, edit and delete of an artist, delete of a track file, offline cache, calendar of releases, Wanted lists.
 
 ## 3. Feature by feature
@@ -116,7 +116,7 @@ Left, in one place:
 | Manual import of any folder | Not offered: it needs a typed path. | Out of scope | `docs/decisions/` 2026-12-05 (#261, #268) | none | |
 | History overall and per artist and album; mark as failed | Newest first, event icons and words. | Done | `activity.dart` `LidarrHistoryAdapter`; `test/contract/history_test.dart`, `test/widget/event_labels_test.dart`; `apps/arr_client/test/features/activity/history/history_tab_test.dart` | none | |
 | History and Blocklist name the artist and album | A history row and its sheet read "Album: Artist - Album"; a blocklist row names the artist. | Done | `packages/servarr/lib/src/records/history_record.dart` `embeddedSubject`; `activity/blocklist_record.dart`; `test/contract/history_test.dart`; `apps/arr_client/test/features/activity/history/history_albums_test.dart` | none | The server sends no album title with a blocklist record, so it names the artist only. |
-| History and Blocklist filters: event kind, quality, protocol | Not offered: no `HistoryControls`. | Missing | `activity.dart:112`; `apps/arr_client/lib/features/activity/history/history_controls.dart:15` | #419 | |
+| History and Blocklist filters: event kind, quality, protocol | History filters by Grabbed, Imported, Download failed, File deleted, File renamed, File retagged and Download ignored (event numbers 1, 3, 4, 5, 6, 9, 10, read back from a throwaway 3.1.6.5079 server) and by quality; the Blocklist by protocol. | Done | `packages/modules/lidarr/lib/src/adapters/activity.dart` `LidarrHistoryAdapter` (`HistoryControls`); `lidarr_api.dart` `eventTypeIds`; `test/contract/history_controls_test.dart`; `apps/arr_client/test/features/activity/history/history_album_filters_test.dart` | none | No artist choice and no date range (the server takes none); Lidarr's blocklist ignores every filter, so the protocol is kept on the device, a page at a time. |
 | Blocklist, remove one or several | Shared. | Done | `activity.dart` `blocklist`, `unblock`; `history_test.dart` group blocklist | none | |
 
 ### Wanted, calendar, Home
@@ -124,7 +124,7 @@ Left, in one place:
 | Lidarr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
 | Wanted: missing and cutoff unmet; search one, several, all | With the count and the confirmation; each row names "Artist - Album" with state. | Done | `packages/modules/lidarr/lib/src/adapters/overview.dart` `LidarrWantedAdapter`; `test/contract/wanted_test.dart`; `apps/arr_client/lib/features/wanted`; `apps/arr_client/test/features/wanted/wanted_screen_test.dart` | none | |
-| Wanted sort keys, monitored filter, last searched, Monitor selected | Fixed to release date, newest first; no other control. | Missing | `overview.dart:69,91-94`; `wanted_controller.dart:34-48` | #419 | |
+| Wanted sort keys, monitored filter, last searched, Monitor selected | Sort by release date, album title, artist or last searched, either way; monitored or unmonitored; each row says when the album was last searched ("Never searched" otherwise) and its release date; select albums and Monitor or Unmonitor them, confirmed, one `PUT album/monitor`. | Done | `packages/modules/lidarr/lib/src/adapters/overview.dart` `LidarrWantedAdapter` (`WantedControls`); `test/contract/wanted_controls_test.dart`; `apps/arr_client/test/features/wanted/wanted_albums_test.dart` | none | No date-added sort: the album record carries no `added` field to show. Checked on 3.1.6.5079 only. |
 | Calendar of album releases (day, week, month, agenda) | One event per album at its release date, in device time; state colours; options and legend shared. | Done | `overview.dart` `LidarrCalendarAdapter`; `test/contract/calendar_test.dart`; `apps/arr_client/lib/features/calendar`; `apps/arr_client/test/features/calendar` | none | |
 | Calendar options: Show unmonitored | Sent to the server. | Done | `packages/servarr/lib/src/overview/servarr_calendar.dart` `events`; `calendar_test.dart` | none | Tag filter: Lidarr events carry no tags. |
 | Cover on calendar tiles and Home (Coming up, Recently added, Downloaded today) | The square album cover, with the state badge; the icon when there is no image. | Done | `adapters/overview.dart`; `apps/arr_client/lib/features/calendar/calendar_tiles.dart`; `test/contract/calendar_test.dart`; `apps/arr_client/test/features/calendar/calendar_covers_test.dart` | none | |

@@ -108,6 +108,21 @@ void main() {
       expect(query['languages'], ['1']);
     });
 
+    test('offers the six kinds, and shows nothing for retagged', () async {
+      final activity = Activity();
+
+      final page = await succeed(
+        _controls(activity).historyFiltered(
+          const HistoryFilter(eventType: HistoryEventType.retagged),
+        ),
+      );
+
+      expect(_controls(activity).kinds, historyFilterKinds);
+      expect(activity.server.requests, isEmpty);
+      expect(page.items, isEmpty);
+      expect(page.hasMore, isFalse);
+    });
+
     test('asks nothing when a series of another service is chosen', () async {
       final activity = Activity();
 

@@ -14,6 +14,8 @@ abstract interface class WantedProvider implements Capability {
 enum WantedSort {
   title,
   airDate,
+  releaseDate,
+  artist,
   inCinemas,
   digitalRelease,
   physicalRelease,
