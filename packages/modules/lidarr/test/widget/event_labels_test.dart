@@ -31,6 +31,8 @@ void main() {
     };
 
     expect(names[HistoryEventType.ignored], 'Download ignored');
+    expect(names[HistoryEventType.downloadImported], 'Download imported');
+    expect(names[HistoryEventType.importIncomplete], 'Import incomplete');
     expect(names[HistoryEventType.other], 'Other event');
     expect(names.values.toSet(), hasLength(names.length));
   });
