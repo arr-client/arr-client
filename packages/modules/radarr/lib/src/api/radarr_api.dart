@@ -170,6 +170,7 @@ final class RadarrApi {
           ],
           page: value.page,
           hasMore: value.hasMore,
+          total: value.total,
         ),
       ),
       Err() => result,

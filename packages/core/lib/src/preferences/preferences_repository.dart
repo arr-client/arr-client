@@ -29,6 +29,8 @@ class PreferencesRepository {
 
   static const _calendarOptionsLibrary = 'calendar-options';
 
+  static const _seenAlertsLibrary = 'alerts-seen';
+
   PreferencesRepository(this._database);
 
   final AppDatabase _database;
@@ -192,6 +194,50 @@ class PreferencesRepository {
         ),
       );
 
+  Future<Set<AlertMark>> seenAlerts(String profileId) async {
+    final row =
+        await (_database.select(_database.viewPreferences)..where(
+              (row) =>
+                  row.profileId.equals(profileId) &
+                  row.library.equals(_seenAlertsLibrary),
+            ))
+            .getSingleOrNull();
+    return row == null ? const {} : _marks(row);
+  }
+
+  Future<void> saveSeenAlerts(String profileId, Set<AlertMark> marks) =>
+      _database
+          .into(_database.viewPreferences)
+          .insertOnConflictUpdate(_seenAlertsRow(profileId, marks));
+
+  Set<AlertMark> _marks(ViewPreferenceRow row) {
+    final marks = decodeObject(row.filters)['marks'];
+    if (marks is! List<Object?>) return const {};
+    return {
+      for (final mark in marks)
+        if (mark case [final String instance, final int id, final String state])
+          AlertMark(instanceId: instance, itemId: id, state: state),
+    };
+  }
+
+  ViewPreferencesCompanion _seenAlertsRow(
+    String profileId,
+    Set<AlertMark> marks,
+  ) => ViewPreferencesCompanion(
+    profileId: Value(profileId),
+    library: const Value(_seenAlertsLibrary),
+    layout: Value(LibraryLayout.grid.name),
+    sort: Value(encodeSort(const LibrarySort())),
+    filters: Value(
+      jsonEncode({
+        'marks': [
+          for (final mark in marks) [mark.instanceId, mark.itemId, mark.state],
+        ],
+      }),
+    ),
+    instanceScope: const Value(null),
+  );
+
   Future<Set<EpisodeColumn>> episodeColumns(String profileId) async {
     final row =
         await (_database.select(_database.viewPreferences)..where(
@@ -319,36 +365,48 @@ class PreferencesRepository {
     },
   );
 
-  Future<void> removeInstanceFromViews(String instanceId) =>
-      _database.transaction(() async {
-        final rows = await _database.select(_database.viewPreferences).get();
-        for (final row in rows) {
-          if (row.library == _calendarOptionsLibrary) {
-            final options = CalendarOptions.fromJson(decodeObject(row.filters));
-            final without = _mapCalendarOptions(
-              options,
-              (id) => id == instanceId ? null : id,
-            );
-            if (without != options) {
-              await _database
-                  .into(_database.viewPreferences)
-                  .insertOnConflictUpdate(
-                    _calendarOptionsRow(row.profileId, without),
-                  );
-            }
-            continue;
-          }
-          if (_isDisplay(row)) continue;
-          final view = _view(row);
-          final without = view.mapInstances(
-            (id) => id == instanceId ? null : id,
-          );
-          if (without == view) continue;
+  Future<void> removeInstanceFromViews(
+    String instanceId,
+  ) => _database.transaction(() async {
+    final rows = await _database.select(_database.viewPreferences).get();
+    for (final row in rows) {
+      if (row.library == _calendarOptionsLibrary) {
+        final options = CalendarOptions.fromJson(decodeObject(row.filters));
+        final without = _mapCalendarOptions(
+          options,
+          (id) => id == instanceId ? null : id,
+        );
+        if (without != options) {
           await _database
-              .update(_database.viewPreferences)
-              .replace(_row(row.profileId, row.library, without));
+              .into(_database.viewPreferences)
+              .insertOnConflictUpdate(
+                _calendarOptionsRow(row.profileId, without),
+              );
         }
-      });
+        continue;
+      }
+      if (row.library == _seenAlertsLibrary) {
+        final marks = _marks(row);
+        final without = {
+          for (final mark in marks)
+            if (mark.instanceId != instanceId) mark,
+        };
+        if (without.length != marks.length) {
+          await _database
+              .into(_database.viewPreferences)
+              .insertOnConflictUpdate(_seenAlertsRow(row.profileId, without));
+        }
+        continue;
+      }
+      if (_isDisplay(row)) continue;
+      final view = _view(row);
+      final without = view.mapInstances((id) => id == instanceId ? null : id);
+      if (without == view) continue;
+      await _database
+          .update(_database.viewPreferences)
+          .replace(_row(row.profileId, row.library, without));
+    }
+  });
 
   Future<void> copyViews({
     required String fromProfileId,
@@ -369,6 +427,9 @@ class PreferencesRepository {
                 _mapCalendarOptions(options, (id) => instanceIds[id]),
               ),
             );
+        continue;
+      }
+      if (row.library == _seenAlertsLibrary) {
         continue;
       }
       if (_isDisplay(row)) {
