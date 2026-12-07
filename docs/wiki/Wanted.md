@@ -18,12 +18,14 @@ state, and a screen reader says the word. Tap a row to open the episode. The sea
 
 ## Sort and filter
 
-With Sonarr or Radarr in the list there are two buttons above it.
+With Sonarr, Radarr or Lidarr in the list there are two buttons above it.
 
 - **Sort**: Sonarr offers series A to Z or Z to A, air date newest or oldest first, and last searched,
   longest ago first or most recent first. Radarr offers title A to Z or Z to A, in cinemas, digital
   release and physical release (newest or oldest first), and last searched (Radarr 7.0 and later;
-  5.6 records no search time, so the order is not offered there).
+  5.6 records no search time, so the order is not offered there). Lidarr offers title A to Z or Z to A,
+  release date and last searched (newest or oldest first or longest ago first), and artist A to Z or
+  Z to A; there is no date-added order because an album record has no such date to show.
   **Added**, newest or oldest first, is offered for Radarr 5 only, because Radarr 7.0 ignores it on
   these lists and would answer in title order. With a Sonarr and a Radarr in the list the menu holds
   the orders of both, and a service that does not have the chosen order keeps its own default (air
@@ -42,8 +44,8 @@ Press and hold a row to start a selection, then tick more rows (or use **Select*
 - **Search selected**: asks first how many items it will search and on which service. The indexers are
   searched for each item and downloads may start. The question says how many of them are not
   released yet and how many are already downloading.
-- **Monitor selected** (on the Unmonitored filter) or **Unmonitor selected** (on Monitored), Sonarr
-  and Radarr: asks first, then tells the service to look for these episodes or movies again, or to
+- **Monitor selected** (on the Unmonitored filter) or **Unmonitor selected** (on Monitored), Sonarr,
+  Radarr and Lidarr: asks first, then tells the service to look for these episodes, movies or albums again, or to
   stop looking for them, in which case they leave this list. Files are never touched. When the
   selection reaches several services, the question has one line per service, and an item of a service
   that cannot do this (a service without these controls) is listed as not supported and not sent. Items that

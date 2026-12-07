@@ -17,6 +17,19 @@ bool hasHistoryControls(FeedState<Object?> feed) => feed.sources.any(
       source.instance.capability(CapabilityKind.history) is HistoryControls,
 );
 
+List<HistoryEventType> historyKinds(FeedState<Object?> feed) {
+  final offered = {
+    for (final source in feed.sources)
+      if (source.instance.capability(CapabilityKind.history)
+          case final HistoryControls controls)
+        ...controls.kinds,
+  };
+  return [
+    for (final type in HistoryEventType.values)
+      if (offered.contains(type)) type,
+  ];
+}
+
 class HistoryControlsBar extends ConsumerWidget {
   const HistoryControlsBar({super.key});
 
@@ -61,7 +74,7 @@ class HistoryControlsBar extends ConsumerWidget {
               spacing: 8,
               children: [
                 kind(null),
-                for (final type in historyFilterKinds) kind(type),
+                for (final type in historyKinds(feed)) kind(type),
               ],
             ),
           ),

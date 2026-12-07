@@ -223,6 +223,32 @@ class WantedHarness {
     images: images,
   );
 
+  Album album(
+    String name,
+    int id, {
+    String? title,
+    String? artist,
+    ItemState state = ItemState.missing,
+    DateTime? lastSearchTime,
+    DateTime? releaseDate,
+    bool monitored = true,
+  }) => Album(
+    ref: ItemRef(instanceId: ids[name]!, kind: MediaKind.album, remoteId: id),
+    title: title ?? 'Album $id',
+    sortTitle: title ?? 'album $id',
+    parent: ItemRef(
+      instanceId: ids[name]!,
+      kind: MediaKind.artist,
+      remoteId: 9,
+    ),
+    parentTitle: artist ?? 'Some Artist',
+    monitored: monitored,
+    state: state,
+    year: releaseDate?.year,
+    releaseDate: releaseDate,
+    lastSearchTime: lastSearchTime,
+  );
+
   Episode episode(
     String name,
     int id, {

@@ -228,7 +228,9 @@ class FakeLidarr implements ServiceHttpClient {
         );
       case (HttpMethod.post, 'albumstudio'):
         return ok('{}', 202);
-      case (HttpMethod.put, 'album/monitor' || 'artist/editor'):
+      case (HttpMethod.put, 'album/monitor'):
+        return ok(jsonEncode(records('manage_album_monitor')), 202);
+      case (HttpMethod.put, 'artist/editor'):
         return ok('[]', 202);
       case (HttpMethod.delete, 'queue/bulk' || 'blocklist/bulk'):
         return ok('{}');
@@ -292,9 +294,16 @@ class FakeLidarr implements ServiceHttpClient {
 
     List<Map<String, Object?>> events(List<Map<String, Object?>> all) {
       final types = numbers('eventType');
+      final qualities = numbers('quality');
       return [
         for (final event in all)
-          if (types == null || types.contains(eventNumber(event['eventType'])))
+          if ((types == null ||
+                  types.contains(eventNumber(event['eventType']))) &&
+              (qualities == null ||
+                  qualities.contains(
+                    ((event['quality']! as Map<String, Object?>)['quality']!
+                        as Map<String, Object?>)['id'],
+                  )))
             event,
       ];
     }

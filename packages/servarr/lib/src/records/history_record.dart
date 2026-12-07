@@ -68,6 +68,7 @@ HistoryEventType _eventType(Object? word) => switch (word) {
   'trackFileDeleted' ||
   'bookFileDeleted' => HistoryEventType.deleted,
   'downloadIgnored' => HistoryEventType.ignored,
+  'trackFileRetagged' => HistoryEventType.retagged,
   'downloadImported' => HistoryEventType.downloadImported,
   'albumImportIncomplete' => HistoryEventType.importIncomplete,
   _ => HistoryEventType.other,

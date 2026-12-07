@@ -9,6 +9,9 @@ final class RadarrHistoryAdapter implements HistoryControls {
   final RadarrApi _api;
 
   @override
+  List<HistoryEventType> get kinds => historyFilterKinds;
+
+  @override
   ServiceResult<ResultPage<HistoryEvent>> history({
     MediaTarget? target,
     int page = 1,
@@ -31,7 +34,8 @@ final class RadarrHistoryAdapter implements HistoryControls {
     HistoryFilter filter, {
     int page = 1,
     bool withEpisodes = false,
-  }) async => filter.series.isNotEmpty
+  }) async =>
+      filter.series.isNotEmpty || filter.eventType == HistoryEventType.retagged
       ? Ok(ResultPage(items: const [], page: page, hasMore: false))
       : _api.historyPage(page: page, filter: filter);
 

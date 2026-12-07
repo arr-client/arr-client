@@ -49,6 +49,11 @@ HistoryKindStyle historyKindStyle(
     icon: Icons.do_not_disturb_on_outlined,
     state: ItemState.unmonitored,
   ),
+  HistoryEventType.retagged => (
+    label: strings.historyRetagged,
+    icon: Icons.sell_outlined,
+    state: null,
+  ),
   HistoryEventType.downloadImported => (
     label: strings.historyDownloadImported,
     icon: Icons.download_done,

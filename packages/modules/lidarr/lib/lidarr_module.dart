@@ -85,7 +85,10 @@ final class LidarrModule implements ServiceModule {
       const (QueueProvider) => LidarrQueueAdapter(LidarrApi(context)),
       const (HistoryProvider) => LidarrHistoryAdapter(LidarrApi(context)),
       const (CalendarProvider) => LidarrCalendarAdapter(LidarrApi(context)),
-      const (WantedProvider) => LidarrWantedAdapter(LidarrApi(context)),
+      const (WantedProvider) => LidarrWantedAdapter(
+        LidarrApi(context),
+        context.instance.id,
+      ),
       const (HealthProvider) => ServarrHealth(LidarrApi(context).shared),
       _ => null,
     };
