@@ -27,8 +27,16 @@ the same download, such as the other episodes of a season pack, are marked with 
 asks first, and removing an entry means the server may grab that release again.
 
 For Sonarr, **Filters** narrows the list by series and by protocol (torrent or Usenet); for Radarr,
-by protocol. **Select**, then **Select all** and **Remove selected** clears everything the filter
-leaves. A Radarr entry names its movie.
+by protocol. A Radarr entry names its movie.
+
+The list is read 50 entries at a time. **Select**, then **Select all 120** (the number is how many the
+server has, after the filter) reads the rest first, showing how far it is ("Reading 50 of 120") with a
+**Cancel** button, and selects every entry once all are read. If you cancel, or a page cannot be read,
+nothing is selected and nothing is sent. At most the newest 2,000 entries are read this way; with more
+than that the button says "Select newest 2,000 of 5,000". **Remove selected** asks first, with the
+count, and sends the removal to each service in requests of at most 200 entries, one after the other,
+each sent once. If one request fails the rest are not sent, and the list is read again so that it
+shows what the server has.
 
 Releases get onto the blocklist when you mark a grab as failed, or remove a queue entry with
 **Block this release** switched on (see [The queue and downloads](Queue-and-downloads)).

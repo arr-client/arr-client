@@ -35,26 +35,81 @@ enum QueueStatusFilter {
   };
 }
 
-final class QueueAlerts {
-  const QueueAlerts({this.warnings = 0, this.errors = 0});
+final class AlertMark {
+  const AlertMark({
+    required this.instanceId,
+    required this.itemId,
+    required this.state,
+  });
 
-  factory QueueAlerts.of(Iterable<QueueItem> items) {
+  factory AlertMark.of(String instanceId, QueueItem item) => AlertMark(
+    instanceId: instanceId,
+    itemId: item.id,
+    state:
+        '${QueueEffect.severityOf(item).name}/${item.trackedState.name}/'
+        '${item.status.name}',
+  );
+
+  final String instanceId;
+
+  final int itemId;
+
+  final String state;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AlertMark &&
+      other.instanceId == instanceId &&
+      other.itemId == itemId &&
+      other.state == state;
+
+  @override
+  int get hashCode => Object.hash(instanceId, itemId, state);
+}
+
+final class QueueAlerts {
+  const QueueAlerts({this.warnings = 0, this.errors = 0, this.seen = 0});
+
+  factory QueueAlerts.of(
+    Iterable<QueueItem> items, {
+    String instanceId = '',
+    Set<AlertMark> seen = const {},
+  }) => QueueAlerts.ofQueues({instanceId: items}, seen: seen);
+
+  factory QueueAlerts.ofQueues(
+    Map<String, Iterable<QueueItem>> queues, {
+    Set<AlertMark> seen = const {},
+  }) {
     var warnings = 0;
     var errors = 0;
-    for (final item in items) {
-      if (QueueEffect.of(item) != QueueEffect.needsAttention) continue;
-      if (QueueEffect.severityOf(item) == QueueSeverity.error) {
-        errors++;
-      } else {
-        warnings++;
+    var hidden = 0;
+    for (final MapEntry(key: instanceId, value: items) in queues.entries) {
+      for (final item in items) {
+        if (QueueEffect.of(item) != QueueEffect.needsAttention) continue;
+        if (seen.contains(AlertMark.of(instanceId, item))) {
+          hidden++;
+        } else if (QueueEffect.severityOf(item) == QueueSeverity.error) {
+          errors++;
+        } else {
+          warnings++;
+        }
       }
     }
-    return QueueAlerts(warnings: warnings, errors: errors);
+    return QueueAlerts(warnings: warnings, errors: errors, seen: hidden);
   }
+
+  static Set<AlertMark> marksOf(Map<String, Iterable<QueueItem>> queues) => {
+    for (final MapEntry(key: instanceId, value: items) in queues.entries)
+      for (final item in items)
+        if (QueueEffect.of(item) == QueueEffect.needsAttention)
+          AlertMark.of(instanceId, item),
+  };
 
   final int warnings;
 
   final int errors;
+
+  final int seen;
 
   int get count => warnings + errors;
 
@@ -62,10 +117,11 @@ final class QueueAlerts {
   bool operator ==(Object other) =>
       other is QueueAlerts &&
       other.warnings == warnings &&
-      other.errors == errors;
+      other.errors == errors &&
+      other.seen == seen;
 
   @override
-  int get hashCode => Object.hash(warnings, errors);
+  int get hashCode => Object.hash(warnings, errors, seen);
 }
 
 final class QueueFilter {

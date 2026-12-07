@@ -889,6 +889,8 @@ void main() {
         expect(tester.takeException(), isNull);
         await expectAccessibleThroughout(tester, bothThemes: !trueBlack);
 
+        await tester.ensureVisible(find.textContaining('Filters:'));
+        await tester.pump();
         await openFilters(tester);
         expect(tester.takeException(), isNull);
         await expectAccessibleThroughout(
