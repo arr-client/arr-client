@@ -19,12 +19,12 @@ import '../library/manage_test.dart' show FakeCommands;
 import 'support.dart';
 
 class _ShowsModule extends FakeModule {
-  _ShowsModule(this.shelf, this.commands)
+  _ShowsModule(this.shelf, this.commands, {bool movies = false})
     : super(
-        'shows',
+        movies ? 'films' : 'shows',
         offers: {CapabilityKind.library, CapabilityKind.command},
-        itemKind: MediaKind.series,
-        category: ModuleCategory.series,
+        itemKind: movies ? MediaKind.movie : MediaKind.series,
+        category: movies ? ModuleCategory.movies : ModuleCategory.series,
         library: (context) => shelf,
       );
 
@@ -75,6 +75,37 @@ void main() {
       expect(find.text('Update all'), findsOneWidget);
       expect(find.text('RSS sync'), findsOneWidget);
       expect(find.text('Search all missing'), findsOneWidget);
+      expect(fake.started, isEmpty);
+      await app.stop(tester);
+    });
+
+    testWidgets('offers server commands of a movie library', (tester) async {
+      usePhone(tester, const Size(400, 800));
+      final fake = FakeLibraryCommands();
+      final library = FakeLibrary(itemKind: MediaKind.movie);
+      final module = _ShowsModule(library, fake, movies: true);
+      final app = await TestApp.start(tester, modules: [module]);
+      final id = await app.add(module, 'Films');
+      library.items = [
+        Movie(
+          ref: ItemRef(instanceId: id, kind: MediaKind.movie, remoteId: 1),
+          title: 'Alpha',
+          sortTitle: 'alpha',
+          monitored: true,
+          state: ItemState.downloaded,
+        ),
+      ];
+      await openLibrary(tester, app);
+      await pumpSome(tester);
+
+      await tester.tap(find.byTooltip('Server commands'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Update all'), findsOneWidget);
+      expect(
+        find.text('Search for every missing monitored movie.'),
+        findsOneWidget,
+      );
       expect(fake.started, isEmpty);
       await app.stop(tester);
     });

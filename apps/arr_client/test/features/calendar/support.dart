@@ -100,11 +100,17 @@ class _Details implements LibraryProvider {
 }
 
 class _CalendarModule extends FakeModule {
-  _CalendarModule()
+  _CalendarModule(this.commands)
     : super(
         'calendar',
-        offers: {CapabilityKind.calendar, CapabilityKind.library},
+        offers: {
+          CapabilityKind.calendar,
+          CapabilityKind.library,
+          if (commands.isNotEmpty) CapabilityKind.command,
+        },
       );
+
+  final Map<String, LibraryCommands> commands;
 
   final servers = <String, FakeServer>{};
 
@@ -114,6 +120,7 @@ class _CalendarModule extends FakeModule {
     final Capability? found = switch (T) {
       const (CalendarProvider) => _Calendar(server),
       const (LibraryProvider) => _Details(server, context.instance.id),
+      const (CommandProvider) => commands[context.instance.name],
       _ => null,
     };
     return found as T?;
@@ -138,12 +145,13 @@ class CalendarHarness {
     required DateTime now,
     List<String> names = const ['Films', 'Shows'],
     Size size = const Size(400, 800),
+    Map<String, LibraryCommands> commands = const {},
   }) async {
     tester.view
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final module = _CalendarModule();
+    final module = _CalendarModule(commands);
     final app = await TestApp.start(tester, modules: [module]);
     final ids = {for (final name in names) name: await app.add(module, name)};
     return CalendarHarness._(app, module, ids, now);
