@@ -111,7 +111,55 @@ AddCandidate readCandidate(JsonObject record, {required String instanceId}) =>
           ItemRef(instanceId: instanceId, kind: MediaKind.movie, remoteId: id),
       ],
       sourceByInstance: {instanceId: record},
+      facts: _candidateFacts(record),
     );
+
+CandidateFacts _candidateFacts(JsonObject record) {
+  final rating = _lookupRating(_ratings(record['ratings']));
+  final tmdb = _positive(record['tmdbId']);
+  return CandidateFacts(
+    runtimeMinutes: _positive(record['runtime']),
+    studio: optionalText(record, 'studio'),
+    certification: optionalText(record, 'certification'),
+    genres: switch (record['genres']) {
+      final List<Object?> list => [
+        for (final genre in list)
+          if (genre is String && genre.trim().isNotEmpty) genre,
+      ],
+      _ => const [],
+    },
+    movieStatus:
+        MovieStatus.values.asNameMap()[record['status']] ?? MovieStatus.unknown,
+    rating: rating?.value,
+    ratingSource: rating == null ? null : _sourceName(rating.source),
+    infoUrl: tmdb == null
+        ? null
+        : Uri.https('www.themoviedb.org', '/movie/$tmdb'),
+  );
+}
+
+const _preferredRatings = ['imdb', 'tmdb'];
+
+Rating? _lookupRating(List<Rating> ratings) {
+  final rated = [
+    for (final rating in ratings)
+      if (rating.value > 0) rating,
+  ];
+  for (final source in _preferredRatings) {
+    final match = rated.where((r) => r.source == source).firstOrNull;
+    if (match != null) return match;
+  }
+  return rated.firstOrNull;
+}
+
+String _sourceName(String source) => switch (source) {
+  'imdb' => 'IMDb',
+  'tmdb' => 'TMDb',
+  'trakt' => 'Trakt',
+  'metacritic' => 'Metacritic',
+  'rottenTomatoes' => 'Rotten Tomatoes',
+  _ => source,
+};
 
 int? libraryId(JsonObject record) => _positive(record['id']);
 

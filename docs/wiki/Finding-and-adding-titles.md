@@ -74,7 +74,10 @@ moves or renames files.
 1. Press the search button on Home, Library or Discover. It appears when a service in the profile can
    be searched.
 2. Type a name. Results come from every service that can look it up, with tabs by kind. A title you
-   already have says where, and opens there.
+   already have says where, and opens there. A movie from Radarr shows its year and studio, runtime,
+   certification and genres, its release status (To be announced, Announced, In cinemas or Released,
+   each with an icon, a word and a colour) and a rating with the site it comes from (IMDb, else TMDb).
+   A series shows its network, seasons, status and rating. A fact the server did not send is left out.
 3. Choose a title you do not have, then **Add**. Pick the service, root folder, quality profile and
    the options of that service (for example monitoring, series type, minimum availability or tags),
    then **Add to** the service. **Search for it now** makes the service look for releases at once.

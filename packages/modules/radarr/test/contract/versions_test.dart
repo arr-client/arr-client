@@ -357,6 +357,32 @@ void main() {
         expect(byId.single.externalIds.tmdbId, 653);
       });
 
+      test('a search reads the facts of every movie it finds', () async {
+        final found = await succeed(harness.lookup.lookup('nosferatu'));
+        final raw = server.list('lookup_term');
+
+        for (final (index, candidate) in found.indexed) {
+          final facts = candidate.facts;
+          final wire = raw[index];
+          expect(facts.movieStatus.name, wire['status']);
+          expect(facts.genres, wire['genres']);
+          expect(
+            facts.runtimeMinutes,
+            (wire['runtime'] as int) > 0 ? wire['runtime'] : isNull,
+          );
+          expect(
+            facts.studio,
+            (wire['studio'] as String).isNotEmpty ? wire['studio'] : isNull,
+          );
+          expect(facts.certification, wire['certification']);
+          expect(facts.rating, isNotNull);
+          expect(facts.ratingSource, isNotNull);
+          expect(facts.infoUrl?.host, 'www.themoviedb.org');
+        }
+        expect(found.any((c) => c.facts.runtimeMinutes != null), isTrue);
+        expect(found.any((c) => c.facts.certification != null), isTrue);
+      });
+
       test('the add options', () async {
         final options = await succeed(
           harness.lookup.addOptions(MediaKind.movie),
