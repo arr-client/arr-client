@@ -14,6 +14,10 @@ final class CandidateFacts {
     this.studio,
     this.certification,
     this.movieStatus = MovieStatus.unknown,
+    this.disambiguation,
+    this.typeLabel,
+    this.trackCount,
+    this.showsContinuing = false,
   });
 
   final String? network;
@@ -38,6 +42,14 @@ final class CandidateFacts {
 
   final MovieStatus movieStatus;
 
+  final String? disambiguation;
+
+  final String? typeLabel;
+
+  final int? trackCount;
+
+  final bool showsContinuing;
+
   bool get isEmpty =>
       network == null &&
       seasonCount == null &&
@@ -48,5 +60,8 @@ final class CandidateFacts {
       runtimeMinutes == null &&
       studio == null &&
       certification == null &&
-      movieStatus == MovieStatus.unknown;
+      movieStatus == MovieStatus.unknown &&
+      disambiguation == null &&
+      typeLabel == null &&
+      trackCount == null;
 }

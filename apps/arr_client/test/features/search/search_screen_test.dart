@@ -13,6 +13,7 @@ import 'package:ui/ui.dart';
 
 import '../../app/navigation_test.dart' show usePhone;
 import '../../app/support.dart';
+import '../../text_fits.dart';
 
 class Question {
   Question(this.term);
@@ -726,6 +727,111 @@ void main() {
 
     expect(tester.takeException(), isNull);
     await expectAccessibleThroughout(tester);
+    semantics.dispose();
+    await search.stop(tester);
+  });
+
+  testWidgets('an artist and an album say what tells them apart', (
+    tester,
+  ) async {
+    final search = await Search.start(tester, instances: {'Music': 'music'});
+    await typeAndWait(tester, 'nirvana');
+    search['Music'].answer([
+      AddCandidate(
+        kind: MediaKind.artist,
+        title: 'Nirvana',
+        externalIds: const ExternalIds(musicBrainzId: 'a'),
+        sourceByInstance: {search.ids['Music']!: const {}},
+        facts: const CandidateFacts(
+          typeLabel: 'Group',
+          disambiguation: 'US grunge band',
+          genres: ['Grunge'],
+          status: SeriesStatus.ended,
+          rating: 9.1,
+          showsContinuing: true,
+        ),
+      ),
+      AddCandidate(
+        kind: MediaKind.artist,
+        title: 'Nirvana',
+        externalIds: const ExternalIds(musicBrainzId: 'b'),
+        sourceByInstance: {search.ids['Music']!: const {}},
+        facts: const CandidateFacts(
+          typeLabel: 'Group',
+          disambiguation: '60s UK band',
+          status: SeriesStatus.continuing,
+          showsContinuing: true,
+        ),
+      ),
+      AddCandidate(
+        kind: MediaKind.album,
+        title: 'Nevermind',
+        parentTitle: 'Nirvana',
+        year: 1991,
+        externalIds: const ExternalIds(musicBrainzId: 'c'),
+        sourceByInstance: {search.ids['Music']!: const {}},
+        facts: const CandidateFacts(
+          typeLabel: 'Album, Compilation',
+          trackCount: 13,
+          genres: ['Grunge'],
+          rating: 8,
+        ),
+      ),
+    ]);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Group, US grunge band, Grunge'), findsOneWidget);
+    expect(find.text('Group, 60s UK band'), findsOneWidget);
+    expect(find.text('Ended'), findsOneWidget);
+    expect(find.text('Continuing'), findsOneWidget);
+    expect(find.text('Rating 9.1'), findsOneWidget);
+    await tester.tap(find.text('Albums (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nirvana, 1991'), findsOneWidget);
+    expect(find.text('Album, Compilation, 13 tracks, Grunge'), findsOneWidget);
+    expect(find.text('Rating 8.0'), findsOneWidget);
+    await search.stop(tester);
+  });
+
+  testWidgets('the facts of an artist fit a small phone at large text', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final semantics = tester.ensureSemantics();
+    final search = await Search.start(
+      tester,
+      instances: {'Music': 'music'},
+      size: const Size(320, 640),
+    );
+    await typeAndWait(tester, 'nirvana');
+    search['Music'].answer([
+      AddCandidate(
+        kind: MediaKind.artist,
+        title: 'An artist with a name that needs more than one line',
+        externalIds: const ExternalIds(musicBrainzId: 'a'),
+        sourceByInstance: {search.ids['Music']!: const {}},
+        facts: const CandidateFacts(
+          typeLabel: 'Orchestra',
+          disambiguation: 'A long note that tells two artists apart',
+          genres: ['Progressive rock', 'Experimental'],
+          status: SeriesStatus.continuing,
+          rating: 9.1,
+          showsContinuing: true,
+        ),
+      ),
+    ]);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expectTextFits(find.textContaining('An artist with'));
+    await expectAccessibleThroughout(tester);
+    expect(
+      find.bySemanticsLabel(
+        RegExp('Orchestra, A long note.*Continuing.*Rating 9.1', dotAll: true),
+      ),
+      findsOneWidget,
+    );
     semantics.dispose();
     await search.stop(tester);
   });

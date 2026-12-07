@@ -71,6 +71,66 @@ void main() {
       expect(found.sourceByInstance, {instanceId: raw});
     });
 
+    test(
+      'reads the facts of an artist, and leaves out what is missing',
+      () async {
+        final raw = records('artist_lookup');
+        final found = (await ok(Harness().lookup.lookup(FakeLidarr.searchTerm)))
+            .where((candidate) => candidate.kind == MediaKind.artist)
+            .toList();
+
+        expect(found[0].facts.typeLabel, raw[0]['artistType']);
+        expect(found[0].facts.genres, raw[0]['genres']);
+        expect(found[0].facts.status, SeriesStatus.continuing);
+        expect(found[0].facts.rating, 9.1);
+        expect(found[0].facts.showsContinuing, isTrue);
+        expect(found[0].facts.disambiguation, isNull);
+        expect(found[0].facts.trackCount, isNull);
+        expect(raw[2].containsKey('artistType'), isFalse);
+        expect(found[2].facts.typeLabel, isNull);
+      },
+    );
+
+    test('tells artists of one name apart by disambiguation', () async {
+      final harness = Harness();
+      harness.server.artistLookup.first['disambiguation'] = 'US grunge band';
+
+      final found = (await ok(harness.lookup.lookup(FakeLidarr.searchTerm)))
+          .firstWhere((candidate) => candidate.kind == MediaKind.artist);
+
+      expect(found.facts.disambiguation, 'US grunge band');
+    });
+
+    test('reads the facts of an album', () async {
+      final raw = records('album_lookup');
+      final found = (await ok(Harness().lookup.lookup(FakeLidarr.searchTerm)))
+          .where((candidate) => candidate.kind == MediaKind.album)
+          .toList();
+
+      expect(found[0].facts.typeLabel, 'Album, Compilation');
+      expect(found[1].facts.typeLabel, 'Album');
+      expect(found[0].facts.trackCount, 21);
+      expect(found[1].facts.trackCount, 12);
+      expect(found[2].facts.trackCount, 11);
+      expect(found[0].facts.rating, 8);
+      expect(found[0].facts.genres, raw[0]['genres']);
+      expect(found[0].facts.showsContinuing, isFalse);
+    });
+
+    test('leaves out a track count and a rating the server omits', () async {
+      final harness = Harness();
+      final album = harness.server.albumLookup.first
+        ..remove('releases')
+        ..['ratings'] = {'votes': 0, 'value': 0.0};
+
+      final found = (await ok(harness.lookup.lookup(FakeLidarr.searchTerm)))
+          .firstWhere((candidate) => candidate.kind == MediaKind.album);
+
+      expect(album.containsKey('releases'), isFalse);
+      expect(found.facts.trackCount, isNull);
+      expect(found.facts.rating, isNull);
+    });
+
     test('shows the public cover of what the library does not have', () async {
       final found = await ok(Harness().lookup.lookup(FakeLidarr.searchTerm));
 
