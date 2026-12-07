@@ -1378,6 +1378,26 @@ run the step.
 
 Do not read a box here as a result. A step that fails is a new issue, not an edit of this list.
 
+### Radarr: what is left to run
+
+All 22 steps below are unchecked. On a phone, with a release build of the tagged commit, a Radarr 7.0.3
+and a Radarr 5.6.0.8846, the order that covers the most with the fewest steps is:
+
+1. **Dashboard** and **Shortcuts**, then **Needs attention** (one movie whose download Radarr will not
+   import).
+2. **Layouts and display options**, **Ordering**, **Quick filters and facets**, **Live progress and
+   Search**.
+3. **Header and facts**, **Movie file card**, **Rename files**.
+4. **Selection** and **Selection actions**, then **Delete** on a movie you can lose.
+5. **Wanted**, **History and blocklist filters**, **Calendar options** (on 5.6 and on 7.0.3, for the
+   Wanted sort keys).
+6. **Statistics**, **Status, scheduled tasks, updates, events**, **Server commands**.
+7. **Import existing movies**, **Import lists**, **Discover movies** (with a Seerr).
+8. **TalkBack** and **200%** on every step that names them, once, on the phone.
+
+The steps that only a real server can answer, and that no widget test stands in for, are **Selection
+actions**, **Rename files**, **Movie file card** (the change), **Server commands** and **Delete**.
+
 ### Radarr page and dashboard
 
 - [ ] **Dashboard.** Open the Radarr tile on Home. Expect, from the top: Needs attention (only when
@@ -1446,7 +1466,8 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
   **Retry**; no control changes the server. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Server commands.** **Update all**, **RSS sync** and **Search all missing**, each asking first;
   the message started, already running, failed or outcome unknown; the button off while the command is
-  queued or running; the same command not sent twice. Use a small library. Themes: [ ], [ ], [ ].
+  queued or running; the same command not sent twice. The same three are offered by the sync button
+  of the movie library and of the calendar. Use a small library. Themes: [ ], [ ], [ ].
   TalkBack: [ ]. 200%: [ ].
 
 ### Import existing
@@ -1487,8 +1508,7 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 ### Not offered yet
 
 Collections and extras and richer lookup tile facts have no check here because the app does not
-have them on `main`. A check is added with each. Server commands from the library toolbar and the
-calendar (#386) are not on `main` yet either.
+have them on `main`. A check is added with each.
 
 ## Local network permission: device checklist (#164, #27)
 

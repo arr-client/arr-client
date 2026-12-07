@@ -55,7 +55,8 @@ The Calendar options button opens a sheet. The choices are kept for each profile
 - Premieres only: only the first episode of a series or of a season.
 - Tags: show only the shows with one of the chosen tags.
 
-The options apply to Sonarr's episodes. Movies, albums and books are not changed by them.
+Show unmonitored and Tags apply to Sonarr's episodes and to Radarr's movies; a movie with an in cinemas,
+a digital and a physical date is on three days. The other options apply to Sonarr's episodes. Albums and books are not changed by any of them.
 
 ## Daily shows in the week
 

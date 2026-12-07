@@ -1,0 +1,2 @@
+New for Radarr: a Radarr page, movie library with sort, filters, Overview and colour key, movie page with header facts and file card, bulk Monitoring, Rename and Delete, rename preview, import existing movies and import lists, Wanted controls, statistics, status and server commands, Discover movies (needs Seerr). Saved library filters.
+Not yet run on a phone or with TalkBack. Beta, one user.
