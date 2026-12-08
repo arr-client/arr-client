@@ -163,6 +163,14 @@ void main() {
     expect(find.text('Show as chart'), findsOneWidget);
     expect(find.text('Share'), findsOneWidget);
     expect(find.text('On disk'), findsWidgets);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('table-header')),
+        matching: find.text('Movies'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Episodes'), findsNothing);
     await tester.tap(find.text('Show as chart'));
     await tester.pumpAndSettle();
     expect(find.text('Show as chart'), findsNothing);

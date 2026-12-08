@@ -21,7 +21,7 @@ import 'new_for_you_block.dart';
 List<Widget> movieDashboard(BuildContext context, String instanceId) => [
   MovieAttentionBlock(instanceId: instanceId),
   MovieUpcomingBlock(instanceId: instanceId),
-  DownloadingBlock(instanceId: instanceId, movies: true),
+  DownloadingBlock(instanceId: instanceId, kind: MediaKind.movie),
   NewForYouBlock(
     instanceId: instanceId,
     kind: MediaKind.movie,

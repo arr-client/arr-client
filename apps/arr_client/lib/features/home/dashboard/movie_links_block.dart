@@ -2,6 +2,7 @@ library;
 
 import 'dart:async';
 
+import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,23 +19,23 @@ import '../../import_existing/import_text.dart';
 class MovieLinksBlock extends StatelessWidget {
   const MovieLinksBlock({
     required this.instanceId,
-    this.music = false,
+    this.kind = MediaKind.movie,
     super.key,
   });
 
   final String instanceId;
-  final bool music;
+  final MediaKind kind;
 
   @override
   Widget build(BuildContext context) =>
-      QueueWatch(child: _Links(instanceId, music));
+      QueueWatch(child: _Links(instanceId, kind));
 }
 
 class _Links extends ConsumerWidget {
-  const _Links(this.instanceId, this.music);
+  const _Links(this.instanceId, this.kind);
 
   final String instanceId;
-  final bool music;
+  final MediaKind kind;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -60,11 +61,11 @@ class _Links extends ConsumerWidget {
             FilledButton.tonalIcon(
               style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
               icon: const Icon(Icons.search_off_outlined),
-              label: Text(
-                music
-                    ? strings.musicDashMissingLink
-                    : strings.movieDashMissingLink,
-              ),
+              label: Text(switch (kind) {
+                MediaKind.album => strings.musicDashMissingLink,
+                MediaKind.book => strings.bookDashMissingLink,
+                _ => strings.movieDashMissingLink,
+              }),
               onPressed: () => context.go(moreLocation(MoreEntry.wanted)),
             ),
             FilledButton.tonalIcon(

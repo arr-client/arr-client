@@ -90,6 +90,62 @@ final class ReadarrApi {
   ServiceResult<List<JsonObject>> metadataProfiles() =>
       shared.read('metadataprofile', asObjects);
 
+  ServiceResult<JsonObject> systemStatus() =>
+      shared.read('system/status', asObject);
+
+  ServiceResult<List<JsonObject>> scheduledTasks() =>
+      shared.read('system/task', asObjects);
+
+  ServiceResult<List<JsonObject>> updates() => shared.read('update', asObjects);
+
+  ServiceResult<JsonObject> log({
+    required String? level,
+    required int page,
+    required int pageSize,
+  }) => shared.read(
+    'log',
+    asObject,
+    query: {
+      'page': ['$page'],
+      'pageSize': ['$pageSize'],
+      'sortKey': ['time'],
+      'sortDirection': ['descending'],
+      if (level != null) 'level': [level],
+    },
+  );
+
+  ServiceResult<List<ServerTask>> commandTasks() => shared.read(
+    'command',
+    (json) => [
+      for (final record in asObjects(json))
+        ServerTask(
+          id: requireInt(record, 'id'),
+          name: requireText(record, 'name'),
+          label: optionalText(record, 'commandName'),
+          status:
+              CommandStatus.values.asNameMap()[optionalText(
+                record,
+                'status',
+              )] ??
+              CommandStatus.unknown,
+          queued: optionalTime(record, 'queued'),
+          started: optionalTime(record, 'started'),
+        ),
+    ],
+  );
+
+  ServiceResult<int> missingBookCount() => shared.read(
+    'wanted/missing',
+    (json) => requireInt(asObject(json), 'totalRecords'),
+    query: {
+      'page': ['1'],
+      'pageSize': ['1'],
+      'sortKey': ['releaseDate'],
+      'sortDirection': ['descending'],
+      'monitored': ['true'],
+    },
+  );
+
   ServiceResult<int> addAuthor(JsonObject author) => _add('author', author);
 
   ServiceResult<int> addBook(JsonObject book) => _add('book', book);

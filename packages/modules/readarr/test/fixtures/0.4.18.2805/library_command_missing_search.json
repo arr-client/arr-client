@@ -1,0 +1,27 @@
+{
+  "name": "MissingBookSearch",
+  "commandName": "Missing Book Search",
+  "body": {
+    "sendUpdatesToClient": true,
+    "requiresDiskAccess": false,
+    "updateScheduledTask": true,
+    "isExclusive": false,
+    "isTypeExclusive": false,
+    "isLongRunning": false,
+    "name": "MissingBookSearch",
+    "trigger": "manual",
+    "suppressMessages": false,
+    "clientUserAgent": "redacted-2"
+  },
+  "priority": "normal",
+  "status": "started",
+  "result": "unknown",
+  "queued": "2026-12-08T18:30:45Z",
+  "started": "2026-12-08T18:30:45Z",
+  "trigger": "manual",
+  "clientUserAgent": "redacted-2",
+  "stateChangeTime": "2026-12-08T18:30:45Z",
+  "sendUpdatesToClient": true,
+  "updateScheduledTask": true,
+  "id": 4
+}

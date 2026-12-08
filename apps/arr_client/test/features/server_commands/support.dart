@@ -98,25 +98,35 @@ ServerTask serverTask(
 }) => ServerTask(id: id, name: command.name, status: status);
 
 class CommandsModule extends FakeModule {
-  CommandsModule(this.commands, {bool movies = false, bool music = false})
-    : super(
-        music
-            ? 'songs'
-            : movies
-            ? 'films'
-            : 'shows',
-        itemKind: music
-            ? MediaKind.artist
-            : movies
-            ? MediaKind.movie
-            : MediaKind.series,
-        category: music
-            ? ModuleCategory.music
-            : movies
-            ? ModuleCategory.movies
-            : ModuleCategory.series,
-        offers: {CapabilityKind.command},
-      );
+  CommandsModule(
+    this.commands, {
+    bool movies = false,
+    bool music = false,
+    bool books = false,
+  }) : super(
+         books
+             ? 'reads'
+             : music
+             ? 'songs'
+             : movies
+             ? 'films'
+             : 'shows',
+         itemKind: books
+             ? MediaKind.author
+             : music
+             ? MediaKind.artist
+             : movies
+             ? MediaKind.movie
+             : MediaKind.series,
+         category: books
+             ? ModuleCategory.books
+             : music
+             ? ModuleCategory.music
+             : movies
+             ? ModuleCategory.movies
+             : ModuleCategory.series,
+         offers: {CapabilityKind.command},
+       );
 
   final FakeLibraryCommands commands;
 
@@ -138,15 +148,23 @@ class CommandsHarness {
     Size size = const Size(400, 900),
     bool movies = false,
     bool music = false,
+    bool books = false,
   }) async {
     tester.view
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final commands = FakeLibraryCommands();
-    final module = CommandsModule(commands, movies: movies, music: music);
+    final module = CommandsModule(
+      commands,
+      movies: movies,
+      music: music,
+      books: books,
+    );
     final app = await TestApp.start(tester, modules: [module]);
-    final name = music
+    final name = books
+        ? 'Reads'
+        : music
         ? 'Songs'
         : movies
         ? 'Films'

@@ -55,6 +55,14 @@ AllowedRequest _command(
   }),
 );
 
+AllowedRequest _wholeLibraryCommand(String name) => AllowedRequest.write(
+  HttpMethod.post,
+  'api/v1/command',
+  body: BodyRule.jsonObject({
+    'name': ParamRule.only({name}),
+  }, closed: true),
+);
+
 final allowList = AllowList([
   for (final path in [
     'system/status',
@@ -65,6 +73,9 @@ final allowList = AllowList([
     'tag',
     'language',
     'qualitydefinition',
+    'system/task',
+    'update',
+    'command',
   ])
     AllowedRequest.read('api/v1/$path'),
   AllowedRequest.read(
@@ -131,6 +142,7 @@ final allowList = AllowList([
   AllowedRequest.read('api/v1/release', query: {'authorId': _nonEmpty}),
   AllowedRequest.read('api/v1/command'),
   AllowedRequest.read('api/v1/command/{id}'),
+  AllowedRequest.read('api/v1/log', query: {..._paging, 'level': _any}),
   AllowedRequest.read(
     'api/v1/manualimport',
     query: {
@@ -220,6 +232,9 @@ final allowList = AllowList([
     },
   ),
   _command('ManualImport', ['files']),
+  _wholeLibraryCommand('RefreshAuthor'),
+  _wholeLibraryCommand('RssSync'),
+  _wholeLibraryCommand('MissingBookSearch'),
   AllowedRequest.write(
     HttpMethod.post,
     'api/v1/manualimport',

@@ -45,12 +45,14 @@ extension LibraryCommandLook on LibraryCommand {
         LibraryCommand.refreshAll => switch (category) {
           ModuleCategory.movies => strings.serverCommandRefreshAllHintMovies,
           ModuleCategory.music => strings.serverCommandRefreshAllHintMusic,
+          ModuleCategory.books => strings.serverCommandRefreshAllHintBooks,
           _ => strings.serverCommandRefreshAllHint,
         },
         LibraryCommand.rssSync => strings.serverCommandRssSyncHint,
         LibraryCommand.searchMissing => switch (category) {
           ModuleCategory.movies => strings.serverCommandSearchMissingHintMovies,
           ModuleCategory.music => strings.serverCommandSearchMissingHintMusic,
+          ModuleCategory.books => strings.serverCommandSearchMissingHintBooks,
           _ => strings.serverCommandSearchMissingHint,
         },
       };
@@ -322,6 +324,10 @@ class _Tile extends ConsumerWidget {
             strings.serverCommandRefreshAllTitleMusic,
             strings.serverCommandRefreshAllBodyMusic(name),
           ),
+          ModuleCategory.books => (
+            strings.serverCommandRefreshAllTitleBooks,
+            strings.serverCommandRefreshAllBodyBooks(name),
+          ),
           _ => (
             strings.serverCommandRefreshAllTitle,
             strings.serverCommandRefreshAllBody(name),
@@ -333,6 +339,7 @@ class _Tile extends ConsumerWidget {
         body = switch (category) {
           ModuleCategory.movies => strings.serverCommandRssSyncBodyMovies(name),
           ModuleCategory.music => strings.serverCommandRssSyncBodyMusic(name),
+          ModuleCategory.books => strings.serverCommandRssSyncBodyBooks(name),
           _ => strings.serverCommandRssSyncBody(name),
         };
         confirm = strings.serverCommandRssSyncConfirm;
@@ -347,6 +354,8 @@ class _Tile extends ConsumerWidget {
                   strings.serverCommandSearchMissingBodyNoneMovies(name),
                 ModuleCategory.music =>
                   strings.serverCommandSearchMissingBodyNoneMusic(name),
+                ModuleCategory.books =>
+                  strings.serverCommandSearchMissingBodyNoneBooks(name),
                 _ => strings.serverCommandSearchMissingBodyNone(name),
               }),
             ),
@@ -357,6 +366,7 @@ class _Tile extends ConsumerWidget {
           ModuleCategory.movies =>
             strings.serverCommandSearchMissingTitleMovies,
           ModuleCategory.music => strings.serverCommandSearchMissingTitleMusic,
+          ModuleCategory.books => strings.serverCommandSearchMissingTitleBooks,
           _ => strings.serverCommandSearchMissingTitle,
         };
         body = switch ((count, category)) {
@@ -364,11 +374,15 @@ class _Tile extends ConsumerWidget {
             strings.serverCommandSearchMissingBodyUnknownMovies(name),
           (null, ModuleCategory.music) =>
             strings.serverCommandSearchMissingBodyUnknownMusic(name),
+          (null, ModuleCategory.books) =>
+            strings.serverCommandSearchMissingBodyUnknownBooks(name),
           (null, _) => strings.serverCommandSearchMissingBodyUnknown(name),
           (final count?, ModuleCategory.movies) =>
             strings.serverCommandSearchMissingBodyMovies(count, name),
           (final count?, ModuleCategory.music) =>
             strings.serverCommandSearchMissingBodyMusic(count, name),
+          (final count?, ModuleCategory.books) =>
+            strings.serverCommandSearchMissingBodyBooks(count, name),
           (final count?, _) => strings.serverCommandSearchMissingBody(
             count,
             name,

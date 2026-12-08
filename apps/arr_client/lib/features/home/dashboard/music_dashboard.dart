@@ -14,8 +14,8 @@ import 'new_for_you_block.dart';
 
 List<Widget> musicDashboard(BuildContext context, String instanceId) => [
   MovieAttentionBlock(instanceId: instanceId),
-  MovieUpcomingBlock(instanceId: instanceId, music: true),
-  DownloadingBlock(instanceId: instanceId, music: true),
+  MovieUpcomingBlock(instanceId: instanceId, kind: MediaKind.album),
+  DownloadingBlock(instanceId: instanceId, kind: MediaKind.album),
   NewForYouBlock(
     instanceId: instanceId,
     kind: MediaKind.album,
@@ -23,5 +23,5 @@ List<Widget> musicDashboard(BuildContext context, String instanceId) => [
   ),
   MovieWeekBlock(instanceId: instanceId),
   MusicStatsBlock(instanceId: instanceId),
-  MovieLinksBlock(instanceId: instanceId, music: true),
+  MovieLinksBlock(instanceId: instanceId, kind: MediaKind.album),
 ];

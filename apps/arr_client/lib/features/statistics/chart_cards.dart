@@ -30,7 +30,12 @@ Part statPart(
   openLabel: openLabel,
 );
 
-Widget partsCard(BuildContext context, String title, List<Part> parts) {
+Widget partsCard(
+  BuildContext context,
+  String title,
+  List<Part> parts, {
+  required String countHeading,
+}) {
   final strings = AppLocalizations.of(context);
   final shown = [
     for (final p in parts)
@@ -39,11 +44,7 @@ Widget partsCard(BuildContext context, String title, List<Part> parts) {
   return ChartCard(
     title: title,
     chart: CompositionChart(parts: shown),
-    columns: [
-      strings.statsColName,
-      strings.statsColCount,
-      strings.statsColShare,
-    ],
+    columns: [strings.statsColName, countHeading, strings.statsColShare],
     rows: [
       for (final p in shown) [p.label, countText(context, p.count), p.share],
     ],

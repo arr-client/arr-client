@@ -1,0 +1,142 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "time",
+  "sortDirection": "descending",
+  "totalRecords": 19,
+  "records": [
+    {
+      "time": "2026-12-08T18:30:45Z",
+      "level": "info",
+      "logger": "BookSearchService",
+      "message": "redacted-8",
+      "id": 19
+    },
+    {
+      "time": "2026-12-08T18:30:45Z",
+      "level": "info",
+      "logger": "BookSearchService",
+      "message": "redacted-56",
+      "id": 18
+    },
+    {
+      "time": "2026-12-08T18:30:45Z",
+      "level": "info",
+      "logger": "RssSyncService",
+      "message": "redacted-7",
+      "id": 17
+    },
+    {
+      "time": "2026-12-08T18:30:45Z",
+      "level": "info",
+      "logger": "DownloadDecisionMaker",
+      "message": "redacted-3",
+      "id": 16
+    },
+    {
+      "time": "2026-12-08T18:30:45Z",
+      "level": "warn",
+      "logger": "FetchAndParseRssService",
+      "message": "redacted-61",
+      "id": 15
+    },
+    {
+      "time": "2026-12-08T18:30:45Z",
+      "level": "info",
+      "logger": "RssSyncService",
+      "message": "redacted-62",
+      "id": 14
+    },
+    {
+      "time": "2026-12-08T18:30:45Z",
+      "level": "info",
+      "logger": "ImportApprovedBooks",
+      "message": "redacted-4",
+      "id": 13
+    },
+    {
+      "time": "2026-12-08T18:30:45Z",
+      "level": "info",
+      "logger": "TrackGroupingService",
+      "message": "redacted-65",
+      "id": 12
+    },
+    {
+      "time": "2026-12-08T18:30:45Z",
+      "level": "warn",
+      "logger": "DiskScanService",
+      "message": "redacted-67",
+      "id": 11
+    },
+    {
+      "time": "2026-12-08T18:30:45Z",
+      "level": "info",
+      "logger": "DiskScanService",
+      "message": "redacted-68",
+      "id": 10
+    },
+    {
+      "time": "2026-12-08T18:30:45Z",
+      "level": "info",
+      "logger": "RootFolderWatchingService",
+      "message": "redacted-70",
+      "id": 9
+    },
+    {
+      "time": "2026-12-08T18:29:57Z",
+      "level": "info",
+      "logger": "Microsoft.Hosting.Lifetime",
+      "message": "redacted-72",
+      "id": 8
+    },
+    {
+      "time": "2026-12-08T18:29:57Z",
+      "level": "info",
+      "logger": "Microsoft.Hosting.Lifetime",
+      "message": "redacted-73",
+      "id": 7
+    },
+    {
+      "time": "2026-12-08T18:29:57Z",
+      "level": "info",
+      "logger": "Microsoft.Hosting.Lifetime",
+      "message": "redacted-74",
+      "id": 6
+    },
+    {
+      "time": "2026-12-08T18:29:57Z",
+      "level": "info",
+      "logger": "MetadataProfileService",
+      "message": "redacted-76",
+      "id": 5
+    },
+    {
+      "time": "2026-12-08T18:29:57Z",
+      "level": "info",
+      "logger": "MetadataProfileService",
+      "message": "redacted-77",
+      "id": 4
+    },
+    {
+      "time": "2026-12-08T18:29:57Z",
+      "level": "info",
+      "logger": "QualityProfileService",
+      "message": "redacted-79",
+      "id": 3
+    },
+    {
+      "time": "2026-12-08T18:29:57Z",
+      "level": "info",
+      "logger": "UpdaterConfigProvider",
+      "message": "redacted-81",
+      "id": 2
+    },
+    {
+      "time": "2026-12-08T18:29:57Z",
+      "level": "info",
+      "logger": "Microsoft.Hosting.Lifetime",
+      "message": "redacted-82",
+      "id": 1
+    }
+  ]
+}
