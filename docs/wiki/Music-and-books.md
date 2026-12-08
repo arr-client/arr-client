@@ -4,11 +4,11 @@ Add Lidarr for music, and Readarr (or Bookshelf, added as Readarr) for books, as
 [Getting started](Getting-started). Readarr is retired by its authors; see
 [supported versions](https://github.com/arr-client/arr-client/blob/main/docs/user/supported-versions.md).
 
-How far each has been checked: Lidarr 2.0.7.3849 and 3.1.6.5079 were read and written by the app's own
-code against real servers in one round (no phone, no emulator, no screen); the record and what was not run
-are in the
+How far each has been checked: Lidarr 2.0.7.3849 and 3.1.6.5079 were checked against real servers in two
+rounds, the second with a look at most screens on an emulator (no phone, no TalkBack); the record and what
+was not run are in the
 [release checks](https://github.com/arr-client/arr-client/blob/main/docs/release-checks.md#lidarr-against-real-servers).
-Readarr and Bookshelf have not been tried against a real server. Lidarr is not part of a release yet.
+Readarr and Bookshelf have not been tried against a real server.
 
 ## Music (Lidarr)
 
@@ -89,11 +89,14 @@ Readarr and Bookshelf have not been tried against a real server. Lidarr is not p
 What Lidarr's page in the app does not have yet, which Radarr's and Sonarr's have: rename and retag with a
 preview, and choosing an album's edition.
 
-Known problems, from the check above: an album added together with a new artist can end up unmonitored
-([#425](https://github.com/arr-client/arr-client/issues/425)); a search fails as a whole when only
-Lidarr's album lookup fails ([#426](https://github.com/arr-client/arr-client/issues/426)); and a stalled
-download makes its artist and album read Downloading
-([#411](https://github.com/arr-client/arr-client/issues/411)).
+Known problems, from the checks above: an album added together with a new artist and monitor None is not
+in Wanted, because the artist stays unmonitored
+([#450](https://github.com/arr-client/arr-client/issues/450)); and an artist with many links shows them all
+above the albums ([#451](https://github.com/arr-client/arr-client/issues/451)). On Lidarr 2.0.7 the queue
+and recently added rows have no cover ([#448](https://github.com/arr-client/arr-client/issues/448)), Wanted
+reads "Never searched" for every album ([#449](https://github.com/arr-client/arr-client/issues/449)), and an
+artist waiting only for an unreleased album reads Missing
+([#452](https://github.com/arr-client/arr-client/issues/452)).
 
 ## Books (Readarr)
 
