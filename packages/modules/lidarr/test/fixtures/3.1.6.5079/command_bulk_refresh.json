@@ -1,0 +1,33 @@
+[
+  {
+    "name": "BulkRefreshArtist",
+    "commandName": "Bulk Refresh Artist",
+    "message": "redacted-1",
+    "body": {
+      "artistIds": [
+        1,
+        2
+      ],
+      "areNewArtists": true,
+      "sendUpdatesToClient": true,
+      "updateScheduledTask": false,
+      "requiresDiskAccess": false,
+      "isExclusive": false,
+      "isTypeExclusive": false,
+      "isLongRunning": false,
+      "name": "BulkRefreshArtist",
+      "trigger": "unspecified",
+      "suppressMessages": false
+    },
+    "priority": "normal",
+    "status": "started",
+    "result": "unknown",
+    "queued": "2026-12-08T12:33:04Z",
+    "started": "2026-12-08T12:33:04Z",
+    "trigger": "unspecified",
+    "stateChangeTime": "2026-12-08T12:33:04Z",
+    "sendUpdatesToClient": true,
+    "updateScheduledTask": false,
+    "id": 4
+  }
+]

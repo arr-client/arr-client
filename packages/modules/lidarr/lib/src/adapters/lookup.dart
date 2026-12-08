@@ -3,6 +3,7 @@ library;
 import 'package:core/core.dart';
 
 import '../api/lidarr_api.dart';
+import '../l10n/generated/lidarr_localizations.dart';
 import '../models/json_fields.dart';
 import '../models/library_record.dart';
 import '../models/media_record.dart';
@@ -320,24 +321,22 @@ final class LidarrLookupAdapter
     var artist = objectIn(record, 'artist');
     if (artist.isEmpty) return const Err(MalformedResponse());
     final foreignAlbumId = optionalText(record, 'foreignAlbumId');
+    final foreignArtistId = optionalText(artist, 'foreignArtistId');
     var held = optionalPositive(artist, 'id') != null;
-    if (!held && choices.searchNow) {
-      final foreignArtistId = optionalText(artist, 'foreignArtistId');
-      if (foreignArtistId == null || foreignAlbumId == null) {
-        return const Err(MalformedResponse());
-      }
-      switch (await _api.artistsByMusicBrainzId(foreignArtistId)) {
-        case Ok(:final value):
-          for (final found in value) {
-            if (found['foreignArtistId'] == foreignArtistId &&
-                optionalPositive(found, 'id') != null) {
-              artist = found;
-              held = true;
-              break;
-            }
-          }
+    if (!held &&
+        choices.searchNow &&
+        (foreignArtistId == null || foreignAlbumId == null)) {
+      return const Err(MalformedResponse());
+    }
+    if (foreignArtistId != null) {
+      switch (await _heldArtist(foreignArtistId)) {
         case Err(:final error):
           return Err(error);
+        case Ok(:final value):
+          if (value != null && !held) {
+            artist = value;
+            held = true;
+          }
       }
     }
     if (!held) {
@@ -379,6 +378,40 @@ final class LidarrLookupAdapter
       Ok() => Ok(AddedItem(added)),
       Err(:final error) => Ok(AddedItem(added, searchFailure: error)),
     };
+  }
+
+  ServiceResult<JsonObject?> _heldArtist(String foreignArtistId) async {
+    final JsonObject artist;
+    final int id;
+    switch (await _api.artistsByMusicBrainzId(foreignArtistId)) {
+      case Err(:final error):
+        return Err(error);
+      case Ok(:final value):
+        final found = value
+            .where(
+              (one) =>
+                  one['foreignArtistId'] == foreignArtistId &&
+                  optionalPositive(one, 'id') != null,
+            )
+            .firstOrNull;
+        if (found == null) return const Ok(null);
+        artist = found;
+        id = requireInt(found, 'id');
+    }
+    if (artist['addOptions'] is! JsonObject) return Ok(artist);
+    switch (await _api.commands()) {
+      case Err(:final error):
+        return Err(error);
+      case Ok(:final value):
+        if (!value.any((command) => _scans(command, id))) return Ok(artist);
+        final name = optionalText(artist, 'artistName') ?? '';
+        return Err(
+          NotReady(
+            (context) =>
+                LidarrLocalizations.of(context).albumAddWhileScanning(name),
+          ),
+        );
+    }
   }
 
   Future<int?> _albumId(String? foreignAlbumId) async {
@@ -501,6 +534,21 @@ void _named(
       }
     }
   }
+}
+
+bool _scans(JsonObject command, int artistId) {
+  if (!const {
+        'RefreshArtist',
+        'BulkRefreshArtist',
+        'RescanFolders',
+      }.contains(command['name']) ||
+      !const {'queued', 'started'}.contains(command['status'])) {
+    return false;
+  }
+  return switch (objectIn(command, 'body')['artistIds']) {
+    final List<Object?> ids when ids.isNotEmpty => ids.contains(artistId),
+    _ => true,
+  };
 }
 
 String _trimmed(String path) {

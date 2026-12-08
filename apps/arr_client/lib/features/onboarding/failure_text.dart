@@ -65,6 +65,7 @@ FailureText testFailureText(
     NotFound() ||
     Conflict() ||
     WritesRefused() ||
+    NotReady() ||
     OutcomeUnknown() => text(strings.testFailedTitle),
   };
 }

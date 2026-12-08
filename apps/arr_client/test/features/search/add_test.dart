@@ -1319,6 +1319,23 @@ void main() {
     await add.stop(tester);
   });
 
+  testWidgets('a service not ready says why and can be asked again', (
+    tester,
+  ) async {
+    final add = await _Add.start(tester);
+    add['Films'].addFailure = NotReady((_) => 'Still scanning; nothing sent.');
+    await add.open(tester);
+    await _openSheet(tester);
+    await _choose(tester, 'Any', 'HD');
+    await _send(tester, 'Films');
+
+    expect(find.text('Still scanning; nothing sent.'), findsOneWidget);
+    expect(find.text('HD'), findsOneWidget);
+    expect(_enabled(tester, 'Add to Films'), isTrue);
+    expect(add['Films'].added, hasLength(1));
+    await add.stop(tester);
+  });
+
   testWidgets('works at 200% text and says what its controls are', (
     tester,
   ) async {

@@ -1,7 +1,10 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:core/core.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lidarr/src/l10n/generated/lidarr_localizations.dart';
 
 import 'support.dart';
 
@@ -299,7 +302,7 @@ void main() {
       expect(body['addOptions'], {'searchForNewAlbum': false});
       final sent = body['artist']! as Map<String, Object?>;
       expect((sent['addOptions']! as Map)['searchForMissingAlbums'], isFalse);
-      expect(harness.asked, isNot(contains(line(HttpMethod.get, 'artist'))));
+      expect(harness.asked, isNot(contains(line(HttpMethod.get, 'command'))));
     });
 
     test('of a new artist asks whether the artist is there by now', () async {
@@ -458,6 +461,217 @@ void main() {
       return source;
     }
 
+    for (final version in ['2.0.7.3849', recordedVersion]) {
+      List<Map<String, Object?>> recorded(String name) => (jsonDecode(
+        File('test/fixtures/$version/$name.json').readAsStringSync(),
+      ) as List<Object?>).cast<Map<String, Object?>>();
+
+      group('of an artist as Lidarr $version reports it while scanning', () {
+        Map<String, Object?> scanned(Map<String, Object?> source) => {
+          ...recorded('artist_scanning').single,
+          'foreignArtistId':
+              (source['artist']! as Map<String, Object?>)['foreignArtistId'],
+        };
+
+        Map<String, Object?> running() =>
+            recorded('command_artist_scanning').single;
+
+        Harness scanning(
+          Map<String, Object?> source, {
+          List<Map<String, Object?>>? commands,
+        }) => _withoutIt()
+          ..server.artists.add(scanned(source))
+          ..server.commandList = commands ?? [running()];
+
+        for (final searchNow in [false, true]) {
+          for (final held in [false, true]) {
+            test('sends nothing, search $searchNow, held $held', () async {
+              final source = held ? ofHeldArtist() : _newAlbum();
+              final harness = scanning(source);
+
+              expect(
+                await failureOf(
+                  harness.lookup.add(
+                    _candidate(MediaKind.album, source),
+                    _choices(searchNow: searchNow),
+                  ),
+                ),
+                isA<NotReady>(),
+              );
+              expect(harness.server.writes, isEmpty);
+            });
+          }
+        }
+
+        testWidgets('says why, naming the artist', (tester) async {
+          final source = _newAlbum();
+          final failure = await failureOf(
+            scanning(source).lookup
+                .add(_candidate(MediaKind.album, source), _choices()),
+          );
+          late String said;
+
+          await tester.pumpWidget(
+            Localizations(
+              locale: const Locale('en'),
+              delegates: const [
+                LidarrLocalizations.delegate,
+                DefaultWidgetsLocalizations.delegate,
+              ],
+              child: Builder(
+                builder: (context) {
+                  said = (failure as NotReady).reason(context);
+                  return const SizedBox();
+                },
+              ),
+            ),
+          );
+
+          final name = recorded('artist_scanning').single['artistName'];
+          expect(said, startsWith('Lidarr is still scanning $name.'));
+          expect(said, contains('may stop monitoring'));
+          expect(said, contains('nothing was sent'));
+        });
+
+        test('is refused while it is refreshed with others', () async {
+          final source = _newAlbum();
+          final command = recorded('command_bulk_refresh').single;
+          final ids =
+              (command['body']! as Map<String, Object?>)['artistIds']!
+                  as List<Object?>;
+          final harness = scanning(source, commands: [command]);
+          harness.server.artists.last['id'] = ids.last;
+
+          expect(
+            await failureOf(
+              harness.lookup.add(
+                _candidate(MediaKind.album, source),
+                _choices(),
+              ),
+            ),
+            isA<NotReady>(),
+          );
+          expect(harness.server.writes, isEmpty);
+        });
+
+        for (final (cause, change) in <(String, Map<String, Object?>)>[
+          ('its scan is queued', {'status': 'queued'}),
+          ('its folder is scanned', {'name': 'RescanFolders'}),
+          (
+            'every artist is refreshed',
+            {
+              'body': {'artistIds': <int>[]},
+            },
+          ),
+          ('every folder is scanned', {'name': 'RescanFolders', 'body': {}}),
+        ]) {
+          test('is refused when $cause', () async {
+            final source = _newAlbum();
+            final harness = scanning(
+              source,
+              commands: [
+                {...running(), ...change},
+              ],
+            );
+
+            expect(
+              await failureOf(
+                harness.lookup.add(
+                  _candidate(MediaKind.album, source),
+                  _choices(),
+                ),
+              ),
+              isA<NotReady>(),
+            );
+            expect(harness.server.writes, isEmpty);
+          });
+        }
+
+        for (final (cause, change) in <(String, Map<String, Object?>?)>[
+          ('no command runs', null),
+          ('the scan has completed', {'status': 'completed'}),
+          ('the scan failed', {'status': 'failed'}),
+          ('another command runs', {'name': 'MissingAlbumSearch'}),
+          (
+            'another artist is scanned',
+            {
+              'body': {
+                'artistIds': [999],
+              },
+            },
+          ),
+        ]) {
+          test('is added when $cause', () async {
+            final source = _newAlbum();
+            final harness = scanning(
+              source,
+              commands: [
+                if (change != null) {...running(), ...change},
+              ],
+            );
+
+            await ok(
+              harness.lookup.add(
+                _candidate(MediaKind.album, source),
+                _choices(),
+              ),
+            );
+
+            expect(_posted(harness)['artist'], scanned(source));
+          });
+        }
+
+        test('is added once the scan has taken its options', () async {
+          final source = _newAlbum();
+          final harness = scanning(source);
+          harness.server.artists.last.remove('addOptions');
+
+          await ok(
+            harness.lookup.add(_candidate(MediaKind.album, source), _choices()),
+          );
+
+          expect(harness.server.writes, hasLength(1));
+          expect(
+            harness.asked,
+            isNot(contains(line(HttpMethod.get, 'command'))),
+          );
+        });
+
+        test('sends nothing when the commands cannot be read', () async {
+          final source = _newAlbum();
+          final harness = scanning(source)
+            ..server.overrides['command'] = FakeLidarr.body('', status: 500);
+
+          expect(
+            await failureOf(
+              harness.lookup.add(
+                _candidate(MediaKind.album, source),
+                _choices(),
+              ),
+            ),
+            isA<ServerError>(),
+          );
+          expect(harness.server.writes, isEmpty);
+        });
+      });
+    }
+
+    test('of an artist the server has is not added unread', () async {
+      final harness = _withoutIt()
+        ..server.overrides['artist'] = FakeLidarr.body('', status: 500);
+
+      expect(
+        await failureOf(
+          harness.lookup.add(
+            _candidate(MediaKind.album, ofHeldArtist()),
+            _choices(),
+          ),
+        ),
+        isA<ServerError>(),
+      );
+      expect(harness.server.writes, isEmpty);
+    });
+
     test('of an artist the server has is searched by command', () async {
       final harness = _withoutIt();
       final source = ofHeldArtist();
@@ -483,7 +697,7 @@ void main() {
         'name': 'AlbumSearch',
         'albumIds': [FakeLidarr.addedId],
       });
-      expect(harness.asked, isNot(contains(line(HttpMethod.get, 'artist'))));
+      expect(harness.asked, isNot(contains(line(HttpMethod.get, 'command'))));
     });
 
     for (final MapEntry(key: cause, value: (answer, expected))
