@@ -27,13 +27,13 @@ NotReady stillScanning(
   return NotReady((context) => say(LidarrLocalizations.of(context), name));
 }
 
-ServiceResult<void> monitorArtistsUnlessScanning(
+ServiceResult<void> changeArtistsUnlessScanning(
   LidarrApi api,
   List<int> artistIds,
   ServiceResult<void> Function() write,
 ) => _unlessScanning(api, () async => Ok(artistIds), write);
 
-ServiceResult<void> monitorAlbumsUnlessScanning(
+ServiceResult<void> changeAlbumsUnlessScanning(
   LidarrApi api,
   List<int> albumIds,
   ServiceResult<void> Function() write,
@@ -47,10 +47,7 @@ ServiceResult<void> _unlessScanning(
   Err(:final error) => Err(error),
   Ok(value: null) => await write(),
   Ok(value: final artist?) => Err(
-    stillScanning(
-      artist,
-      (strings, name) => strings.monitorWhileScanning(name),
-    ),
+    stillScanning(artist, (strings, name) => strings.changeWhileScanning(name)),
   ),
 };
 

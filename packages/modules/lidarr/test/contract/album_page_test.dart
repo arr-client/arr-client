@@ -269,6 +269,7 @@ void main() {
       );
 
       expect(harness.asked, [
+        line(HttpMethod.get, 'command'),
         line(HttpMethod.get, 'album/1'),
         line(HttpMethod.put, 'album/1'),
       ]);

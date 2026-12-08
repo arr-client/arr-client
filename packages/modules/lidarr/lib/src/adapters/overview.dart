@@ -135,7 +135,7 @@ final class LidarrWantedAdapter implements WantedControls {
       }
     }
     final ids = [for (final ref in items) ref.remoteId];
-    return monitorAlbumsUnlessScanning(
+    return changeAlbumsUnlessScanning(
       _api,
       ids,
       () => _api.monitorAlbums(ids, monitored: monitored),
