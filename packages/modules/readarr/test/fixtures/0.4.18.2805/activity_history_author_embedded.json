@@ -1,0 +1,62 @@
+[
+  {
+    "bookId": 1,
+    "authorId": 1,
+    "sourceTitle": "redacted-1",
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "EPUB"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityCutoffNotMet": false,
+    "date": "2026-01-02T00:00:00Z",
+    "downloadId": "redacted-2",
+    "eventType": "bookFileRetagged",
+    "data": {},
+    "author": {
+      "authorMetadataId": 1,
+      "status": "continuing",
+      "ended": false,
+      "authorName": "redacted-3",
+      "authorNameLastFirst": "redacted-4",
+      "foreignAuthorId": "redacted-5",
+      "titleSlug": "redacted-5",
+      "links": [],
+      "images": [],
+      "path": "/redacted/6",
+      "qualityProfileId": 1,
+      "metadataProfileId": 1,
+      "monitored": true,
+      "monitorNewItems": "all",
+      "genres": [],
+      "cleanName": "redacted-7",
+      "sortName": "redacted-8",
+      "sortNameLastFirst": "redacted-9",
+      "tags": [],
+      "added": "2026-01-01T00:00:00Z",
+      "ratings": {
+        "votes": 0,
+        "value": 0,
+        "popularity": 0
+      },
+      "statistics": {
+        "bookFileCount": 0,
+        "bookCount": 0,
+        "availableBookCount": 0,
+        "totalBookCount": 0,
+        "sizeOnDisk": 0,
+        "percentOfBooks": 0
+      },
+      "id": 1
+    },
+    "id": 1
+  }
+]

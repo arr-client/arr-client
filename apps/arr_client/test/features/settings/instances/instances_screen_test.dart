@@ -246,6 +246,37 @@ void main() {
     await app.stop(tester);
   });
 
+  testWidgets('says how many saved filters go with a service', (tester) async {
+    final (app, ids) = await openList(tester, ['Music', 'Shows']);
+    SavedFilter only(String name, String id) => SavedFilter(
+      name: name,
+      filters: LibraryFilters(
+        facets: {
+          facetMetadataProfile: {InstanceOptionId(id, 1).facetValue},
+        },
+      ),
+    );
+    await app.services.preferences.saveSavedFilters(
+      await app.activeProfile,
+      MediaKind.artist,
+      SavedFilters([only('One', ids.first), only('Two', ids.first)]),
+    );
+
+    await choose(tester, 'Shows', 'Remove');
+    expect(find.textContaining('saved filter'), findsNothing);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    await choose(tester, 'Music', 'Remove');
+    expect(
+      find.textContaining(
+        '2 saved filters that only filter by its metadata profiles are deleted.',
+      ),
+      findsOneWidget,
+    );
+    await app.stop(tester);
+  });
+
   testWidgets('reorders by the menu', (tester) async {
     final (app, _) = await openList(tester, ['A', 'B', 'C']);
 

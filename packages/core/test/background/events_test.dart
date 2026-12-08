@@ -176,6 +176,35 @@ void main() {
       expect(notice.subject, 'Gone');
     });
 
+    test('name the author and book of a queue entry', () async {
+      server.download(
+        1,
+        'A.Release.EPUB',
+        QueueSeverity.error,
+        downloadId: 'a',
+        book: const QueueBook(title: 'A Book', author: 'An Author'),
+      );
+
+      final notice = (await world.check()).single as DownloadProblemNotice;
+
+      expect(notice.title, 'A.Release.EPUB');
+      expect(notice.subject, 'An Author - A Book');
+    });
+
+    test('name the author and book of a failure in the history', () async {
+      server.record(
+        HistoryEventType.failed,
+        'A.Release.EPUB',
+        downloadId: 'a',
+        movieTitle: 'An Author - A Book',
+        kind: MediaKind.book,
+      );
+
+      final notice = (await world.check()).single as DownloadProblemNotice;
+
+      expect(notice.subject, 'An Author - A Book');
+    });
+
     test('have no subject where the movie is not known', () async {
       server.failed('Gone', downloadId: 'a');
 

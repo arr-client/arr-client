@@ -1,6 +1,7 @@
 library;
 
 import 'package:core/core.dart';
+import 'package:flutter/widgets.dart';
 
 import '../api/readarr_api.dart';
 import '../l10n/generated/readarr_localizations.dart';
@@ -9,13 +10,27 @@ import '../models/library_record.dart';
 import '../models/media_record.dart';
 import 'monitor_options.dart';
 
-final class ReadarrLookupAdapter implements LookupProvider {
+final readarrLookupHelp = Uri.https(
+  'github.com',
+  '/arr-client/arr-client/wiki/Music-and-books',
+).replace(fragment: 'when-a-book-search-finds-nothing-or-fails');
+
+String _emptyAnswerNote(BuildContext context) =>
+    ReadarrLocalizations.of(context).emptyAnswerMayBeMetadata;
+
+final class ReadarrLookupAdapter implements ExplainedLookup {
   ReadarrLookupAdapter(this._api);
 
   final ReadarrApi _api;
 
   @override
   Set<MediaKind> get itemKinds => const {MediaKind.author, MediaKind.book};
+
+  @override
+  LocalizedText get emptyAnswerNote => _emptyAnswerNote;
+
+  @override
+  Uri get helpPage => readarrLookupHelp;
 
   @override
   ServiceResult<List<AddCandidate>> lookup(String term) async {
@@ -236,6 +251,7 @@ final class ReadarrLookupAdapter implements LookupProvider {
       case Err(:final error):
         return Err(error);
       case Ok(:final value):
+        if (value.isEmpty) return const Err(NotFound(hint: _emptyAnswerNote));
         for (final result in value) {
           if (result[_resultField(kind)] case final JsonObject record
               when record[_foreignIdField(kind)] == id) {
@@ -279,8 +295,35 @@ final class ReadarrLookupAdapter implements LookupProvider {
         if (id != null) isAuthor ? _api.authorRef(id) : _api.bookRef(id),
       ],
       sourceByInstance: {_api.instanceId: record},
+      facts: _facts(isAuthor, record),
     );
   }
+}
+
+CandidateFacts _facts(bool isAuthor, JsonObject record) {
+  final rating = optionalNumber(objectIn(record, 'ratings'), 'value');
+  return CandidateFacts(
+    disambiguation: optionalText(record, 'disambiguation'),
+    rating: rating != null && rating > 0 ? rating.toDouble() : null,
+    ratingScale: 5,
+    status: isAuthor
+        ? switch (record['status']) {
+            'continuing' => SeriesStatus.continuing,
+            'ended' => SeriesStatus.ended,
+            _ => SeriesStatus.unknown,
+          }
+        : SeriesStatus.unknown,
+    showsContinuing: isAuthor,
+    series: isAuthor ? null : optionalText(record, 'seriesTitle'),
+    genres: switch (record['genres']) {
+      final List<Object?> list when !isAuthor => [
+        for (final genre in list)
+          if (genre is String && genre.trim().isNotEmpty) genre,
+      ],
+      _ => const [],
+    },
+    pageCount: isAuthor ? null : optionalPositive(record, 'pageCount'),
+  );
 }
 
 bool _scans(JsonObject command, int authorId) {

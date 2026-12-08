@@ -291,12 +291,21 @@ class _InstanceListState extends ConsumerState<_InstanceList> {
 
   Future<void> _remove(String id, String name) async {
     final strings = AppLocalizations.of(context);
-    final profiles = ref.read(appServicesProvider).profiles;
+    final services = ref.read(appServicesProvider);
+    final profiles = services.profiles;
+    var lost = 0;
+    final counted = await _save(() async {
+      lost = await services.preferences.savedFiltersLostWith(id);
+    });
+    if (!counted || !mounted) return;
+    final consequence = strings.removeServiceConsequence(widget.profile.name);
     final confirmed = await showConfirmDialog(
       context,
       title: strings.removeServiceTitle,
       target: name,
-      consequence: strings.removeServiceConsequence(widget.profile.name),
+      consequence: lost == 0
+          ? consequence
+          : '$consequence\n\n${strings.removeServiceSavedFilters(lost)}',
       confirmLabel: strings.removeService,
     );
     if (!confirmed || !mounted) return;

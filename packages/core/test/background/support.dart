@@ -76,6 +76,7 @@ class FakeServer {
     String? downloadId,
     String? movieTitle,
     bool sameSecond = false,
+    MediaKind kind = MediaKind.movie,
   }) {
     if (!sameSecond) now = now.add(const Duration(seconds: 1));
     final event = HistoryEvent(
@@ -85,11 +86,7 @@ class FakeServer {
       sourceTitle: title,
       downloadId: downloadId,
       seriesTitle: movieTitle,
-      itemRef: ItemRef(
-        instanceId: name,
-        kind: MediaKind.movie,
-        remoteId: _eventId,
-      ),
+      itemRef: ItemRef(instanceId: name, kind: kind, remoteId: _eventId),
     );
     events.add(event);
     return event;
@@ -123,6 +120,7 @@ class FakeServer {
     TrackedState trackedState = TrackedState.downloading,
     List<String>? messages,
     QueueMovie? movie,
+    QueueBook? book,
   }) {
     queue.removeWhere((item) => item.id == id);
     queue.add(
@@ -143,6 +141,7 @@ class FakeServer {
         protocol: DownloadProtocol.torrent,
         downloadId: downloadId,
         movie: movie,
+        book: book,
       ),
     );
   }

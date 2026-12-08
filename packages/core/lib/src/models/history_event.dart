@@ -1,5 +1,6 @@
 import 'history_event_type.dart';
 import 'item_ref.dart';
+import 'media_image.dart';
 import 'quality.dart';
 import 'queue_episode.dart';
 
@@ -18,6 +19,7 @@ final class HistoryEvent {
     this.languages = const [],
     this.customFormats = const [],
     this.customFormatScore,
+    this.images = const [],
   });
 
   final int id;
@@ -50,4 +52,6 @@ final class HistoryEvent {
   final List<String> customFormats;
 
   final int? customFormatScore;
+
+  final List<MediaImage> images;
 }

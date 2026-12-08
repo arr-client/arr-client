@@ -34,10 +34,8 @@ int activeFilterCount(LibraryState state) {
     filters.qualityProfiles.any(applies),
     filters.tags.any(applies),
     filters.quick != null,
-    ...[
-      for (final entry in filters.facets.entries)
-        if (entry.value.isNotEmpty) true,
-    ],
+    for (final field in filters.facets.keys)
+      shownFacetValues(state, field).isNotEmpty,
   ].where((on) => on).length;
 }
 
@@ -193,20 +191,23 @@ class _FilterSheet extends ConsumerWidget {
       final shownIds = {for (final source in state.shown) source.id};
       final present = facetCounts(state.all, field);
       final chosen = filters.facets[field] ?? const <String>{};
-      if (present.isEmpty && chosen.isEmpty) return const [];
+      final selected = shownFacetValues(state, field);
+      if (present.isEmpty && selected.isEmpty) return const [];
       final counts = facetCounts(
         filterEntries(state.all, filters.withoutFacet(field), shownIds),
         field,
       );
-      final names = namesOf([
-        for (final source in state.shown) ...?source.options,
-      ]);
       final values = sortedFacetValues(strings, field, {
         ...present.keys,
-        ...chosen,
-      }, names: names);
+        ...selected,
+      }, sources: state.sources);
       FilterChoice choice(String value) {
-        final name = facetValueLabel(strings, field, value, names: names);
+        final name = facetValueLabel(
+          strings,
+          field,
+          value,
+          sources: state.sources,
+        );
         return (
           id: value,
           name: name,
@@ -214,20 +215,60 @@ class _FilterSheet extends ConsumerWidget {
               ? strings.libraryFacetOption(name, counts[value] ?? 0)
               : strings.libraryFacetUnavailable(name),
           icon: facetValueIcon(field, value),
-          selected: chosen.contains(value),
+          selected: selected.contains(value),
           onSelected: (on) => controller.setFilters(
-            filters.withFacet(field, toggled(chosen, value, on)),
+            filters.withFacet(
+              field,
+              toggledFacet(
+                field,
+                chosen,
+                value,
+                on: on,
+                known: knownFacetValues(state, field),
+              ),
+            ),
           ),
         );
       }
 
+      final servers = instanceFacets.contains(field)
+          ? state.shown
+          : const <LibrarySource>[];
+      final serverIds = {for (final source in servers) source.id};
+      final groups = [
+        for (final source in servers)
+          (
+            source,
+            [
+              for (final value in values)
+                if (facetInstance(field, value) == source.id) value,
+            ],
+          ),
+        (
+          null,
+          [
+            for (final value in values)
+              if (!serverIds.contains(facetInstance(field, value))) value,
+          ],
+        ),
+      ];
       return [
         heading(facetTitle(strings, field)),
-        FilterChoices(
-          key: ValueKey('facet:$field'),
-          title: facetTitle(strings, field),
-          choices: [for (final value in values) choice(value)],
-        ),
+        for (final (source, found) in groups)
+          if (found.isNotEmpty) ...[
+            if (source != null && state.shown.length > 1)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(source.name, style: theme.textTheme.labelMedium),
+              ),
+            FilterChoices(
+              key: ValueKey(
+                source == null ? 'facet:$field' : 'facet:$field:${source.id}',
+              ),
+              title: facetTitle(strings, field),
+              choices: [for (final value in found) choice(value)],
+            ),
+          ],
       ];
     }
 

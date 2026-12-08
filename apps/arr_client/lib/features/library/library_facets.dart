@@ -4,6 +4,9 @@ import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
+import 'library_query.dart';
+import 'library_source.dart';
+import 'library_state.dart';
 
 const numericFacets = {facetYear, facetSeasonCount};
 
@@ -33,15 +36,59 @@ String facetTitle(AppLocalizations strings, String field) => switch (field) {
   _ => field,
 };
 
+Set<String> knownFacetValues(LibraryState state, String field) => {
+  ...facetCounts([
+    for (final source in state.sources) ...?source.entries,
+  ], field).keys,
+  if (field == facetMetadataProfile)
+    for (final source in state.sources)
+      for (final option in source.options ?? const <ServerOption>[])
+        if (option.kind == ServerOptionKind.metadataProfile)
+          InstanceOptionId(source.id, option.id).facetValue,
+};
+
+Set<String> shownFacetValues(LibraryState state, String field) {
+  final chosen = state.view?.filters.facets[field] ?? const <String>{};
+  if (chosen.isEmpty) return const {};
+  final shown = {for (final source in state.shown) source.id};
+  return {
+    for (final value in expandedFacet(
+      field,
+      chosen,
+      knownFacetValues(state, field),
+    ))
+      if (facetInstance(field, value) case final instanceId
+          when instanceId == null || shown.contains(instanceId))
+        value,
+  };
+}
+
+String _metadataProfileName(
+  AppLocalizations strings,
+  String value,
+  List<LibrarySource> sources,
+) {
+  final id = InstanceOptionId.ofFacetValue(value);
+  final optionId = id?.optionId ?? int.tryParse(value);
+  for (final source in sources) {
+    if (id != null && source.id != id.instanceId) continue;
+    for (final option in source.options ?? const <ServerOption>[]) {
+      if (option.kind == ServerOptionKind.metadataProfile &&
+          option.id == optionId) {
+        return option.label;
+      }
+    }
+  }
+  return strings.libraryFilterUnknownMetadataProfile('${optionId ?? value}');
+}
+
 String facetValueLabel(
   AppLocalizations strings,
   String field,
   String value, {
-  LibraryNames names = const LibraryNames(),
+  List<LibrarySource> sources = const [],
 }) => switch ((field, value)) {
-  (facetMetadataProfile, _) =>
-    names.metadataProfiles[int.tryParse(value)] ??
-        strings.libraryFilterUnknownMetadataProfile(value),
+  (facetMetadataProfile, _) => _metadataProfileName(strings, value, sources),
   (facetSeriesType, 'standard') => strings.statsTypeStandard,
   (facetSeriesType, 'daily') => strings.statsTypeDaily,
   (facetSeriesType, 'anime') => strings.statsTypeAnime,
@@ -81,7 +128,7 @@ List<String> sortedFacetValues(
   AppLocalizations strings,
   String field,
   Iterable<String> values, {
-  LibraryNames names = const LibraryNames(),
+  List<LibrarySource> sources = const [],
 }) {
   final list = values.toList();
   if (orderedFacets[field] case final order?) {
@@ -94,10 +141,10 @@ List<String> sortedFacetValues(
     return list;
   }
   list.sort(
-    (a, b) => facetValueLabel(strings, field, a, names: names)
+    (a, b) => facetValueLabel(strings, field, a, sources: sources)
         .toLowerCase()
         .compareTo(
-          facetValueLabel(strings, field, b, names: names).toLowerCase(),
+          facetValueLabel(strings, field, b, sources: sources).toLowerCase(),
         ),
   );
   return list;

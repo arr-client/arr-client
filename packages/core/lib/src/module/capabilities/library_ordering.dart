@@ -1,5 +1,6 @@
 import '../../models/library_item.dart';
 import '../../models/movie_status.dart';
+import '../../preferences/instance_option_id.dart';
 import 'library_provider.dart';
 
 sealed class LibraryFact {
@@ -129,6 +130,20 @@ const facetAdded = 'added';
 const facetNextAiring = 'nextAiring';
 const facetArtistType = 'artistType';
 const facetMetadataProfile = 'metadataProfile';
+
+const instanceFacets = {facetMetadataProfile};
+
+String? facetInstance(String field, String value) =>
+    instanceFacets.contains(field)
+    ? InstanceOptionId.ofFacetValue(value)?.instanceId
+    : null;
+
+bool facetValueCovers(String field, String wanted, String value) {
+  if (wanted == value) return true;
+  if (!instanceFacets.contains(field)) return false;
+  final bare = int.tryParse(wanted);
+  return bare != null && InstanceOptionId.ofFacetValue(value)?.optionId == bare;
+}
 
 const addedBuckets = ['last7', 'last30', 'last365', 'older'];
 const nextAiringBuckets = ['next7', 'next30', 'later'];
