@@ -393,8 +393,12 @@ class _SaveFiltersDialogState extends State<_SaveFiltersDialog> {
 
 @visibleForTesting
 bool filterOffers(MediaKind kind, ItemState state) => switch (state) {
-  ItemState.partial => kind != MediaKind.movie,
-  ItemState.needsAttention =>
-    kind == MediaKind.series || kind == MediaKind.episode,
+  ItemState.partial => kind != MediaKind.movie && kind != MediaKind.book,
+  ItemState.needsAttention => const {
+    MediaKind.series,
+    MediaKind.episode,
+    MediaKind.author,
+    MediaKind.book,
+  }.contains(kind),
   _ => true,
 };

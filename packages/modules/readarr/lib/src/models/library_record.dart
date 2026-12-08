@@ -8,7 +8,7 @@ import 'media_record.dart';
 ItemState authorState(JsonObject record, {required QueueEffect queue}) {
   final statistics = objectIn(record, 'statistics');
   final wanted = optionalNumber(statistics, 'bookCount') ?? 0;
-  final present = optionalNumber(statistics, 'bookFileCount') ?? 0;
+  final present = _booksOnDisk(statistics);
   return ItemState.resolve(
     downloading: queue == QueueEffect.downloading,
     needsAttention: queue == QueueEffect.needsAttention,
@@ -42,8 +42,39 @@ ItemState bookState(
 String? embeddedAuthorName(JsonObject book) =>
     optionalText(objectIn(book, 'author'), 'authorName');
 
+num _booksOnDisk(JsonObject statistics) =>
+    optionalNumber(statistics, 'availableBookCount') ??
+    optionalNumber(statistics, 'bookFileCount') ??
+    0;
+
+int _count(JsonObject statistics, String field) =>
+    optionalNumber(statistics, field)?.toInt() ?? 0;
+
+SeriesStatus _status(Object? wire) => switch (wire) {
+  'continuing' => SeriesStatus.continuing,
+  'ended' => SeriesStatus.ended,
+  _ => SeriesStatus.unknown,
+};
+
+List<String> _genres(Object? genres) => [
+  if (genres case final List<Object?> values) ...values.whereType<String>(),
+];
+
+List<Rating> _ratings(JsonObject record) {
+  final ratings = objectIn(record, 'ratings');
+  return [
+    if (optionalNumber(ratings, 'value') case final value? when value > 0)
+      Rating(
+        source: '',
+        value: value.toDouble(),
+        votes: optionalNumber(ratings, 'votes')?.toInt(),
+      ),
+  ];
+}
+
 Author readAuthor(JsonObject record, ItemRef ref, ItemState state) {
   final title = requireText(record, 'authorName');
+  final statistics = objectIn(record, 'statistics');
   return Author(
     ref: ref,
     title: title,
@@ -62,6 +93,16 @@ Author readAuthor(JsonObject record, ItemRef ref, ItemState state) {
     path: optionalText(record, 'path'),
     sizeOnDisk: _sizeOnDisk(record),
     addedAt: optionalTime(record, 'added'),
+    bookCount: _count(statistics, 'bookCount'),
+    availableBookCount: _booksOnDisk(statistics).toInt(),
+    totalBookCount: _count(statistics, 'totalBookCount'),
+    status: _status(record['status']),
+    genres: _genres(record['genres']),
+    ratings: _ratings(record),
+    bookFileCount: _count(statistics, 'bookFileCount'),
+    nextBook: optionalTime(objectIn(record, 'nextBook'), 'releaseDate'),
+    lastBook: optionalTime(objectIn(record, 'lastBook'), 'releaseDate'),
+    sortNameLastFirst: optionalText(record, 'sortNameLastFirst'),
   );
 }
 
@@ -71,6 +112,8 @@ Book readBook(
   required ItemRef author,
   required String? authorName,
   required ItemState state,
+  String? authorSortName,
+  int? qualityProfileId,
 }) {
   final title = requireText(record, 'title');
   return Book(
@@ -86,6 +129,12 @@ Book readBook(
     addedAt: optionalTime(record, 'added'),
     parent: author,
     parentTitle: authorName,
+    parentSortTitle: authorSortName,
+    qualityProfileId: qualityProfileId,
+    releaseDate: optionalTime(record, 'releaseDate'),
+    genres: _genres(record['genres']),
+    ratings: _ratings(record),
+    hasFile: _count(objectIn(record, 'statistics'), 'bookFileCount') > 0,
     seriesTitle: optionalText(record, 'seriesTitle'),
     editions: [
       if (record['editions'] case final List<Object?> editions)

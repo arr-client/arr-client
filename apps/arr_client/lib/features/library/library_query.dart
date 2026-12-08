@@ -30,7 +30,14 @@ enum LibrarySortField {
   nextAlbum,
   albums,
   tracks,
-  trackProgress;
+  trackProgress,
+  lastName,
+  nextBook,
+  lastBook,
+  books,
+  bookProgress,
+  author,
+  releaseDate;
 
   static const common = [title, added, year, size];
 
@@ -57,6 +64,9 @@ enum LibrarySortField {
     nextAlbum,
     path,
     tags,
+    lastName,
+    nextBook,
+    author,
   }.contains(this);
 }
 

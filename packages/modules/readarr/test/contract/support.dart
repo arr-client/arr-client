@@ -114,6 +114,7 @@ const commandFixtures = {
   'RefreshBook': 'manage_command_refresh_book',
   'RescanFolders': 'manage_command_rescan',
   'ManualImport': 'activity_command_manualimport',
+  'RenameAuthor': 'manage_command_rename_author',
 };
 
 class FakeReadarr implements ServiceHttpClient {

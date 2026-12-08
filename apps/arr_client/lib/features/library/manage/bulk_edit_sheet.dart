@@ -16,6 +16,7 @@ Future<BulkEdit?> showBulkEditSheet(
   required List<ServerOption>? options,
   List<String> notSent = const [],
   bool series = false,
+  bool authors = false,
 }) => showModalBottomSheet<BulkEdit>(
   context: context,
   isScrollControlled: true,
@@ -27,6 +28,7 @@ Future<BulkEdit?> showBulkEditSheet(
     notSent: notSent,
     options: options,
     series: series,
+    authors: authors,
   ),
 );
 
@@ -36,12 +38,14 @@ class _BulkEditSheet extends StatefulWidget {
     required this.notSent,
     required this.options,
     required this.series,
+    required this.authors,
   });
 
   final List<BulkService> services;
   final List<String> notSent;
   final List<ServerOption>? options;
   final bool series;
+  final bool authors;
 
   @override
   State<_BulkEditSheet> createState() => _BulkEditSheetState();
@@ -53,6 +57,8 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
   var _monitoring = _Monitoring.keep;
 
   var _qualityProfileId = 0;
+
+  var _metadataProfileId = 0;
 
   MonitorNewItems? _monitorNewItems;
   SeriesType? _seriesType;
@@ -78,6 +84,7 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
   bool get _changesSomething =>
       _monitoring != _Monitoring.keep ||
       _qualityProfileId != 0 ||
+      _metadataProfileId != 0 ||
       _changesTags ||
       _monitorNewItems != null ||
       _seriesType != null ||
@@ -92,6 +99,7 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
     final strings = AppLocalizations.of(context);
     final count = _titles.length;
     final qualities = _of(ServerOptionKind.qualityProfile);
+    final metadata = _of(ServerOptionKind.metadataProfile);
     final tags = _of(ServerOptionKind.tag);
     final names = [for (final id in _tagIds) tags[id] ?? '$id'].join(', ');
     final tagChange = _changesTags ? _tagChange : null;
@@ -104,7 +112,12 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
       qualityProfileId: _qualityProfileId == 0 ? null : _qualityProfileId,
       tagIds: tagChange == null ? null : Set.unmodifiable(_tagIds),
       tagChange: tagChange ?? TagChange.add,
-      monitorNewItems: widget.series ? _monitorNewItems : null,
+      metadataProfileId: widget.authors && _metadataProfileId != 0
+          ? _metadataProfileId
+          : null,
+      monitorNewItems: widget.series || widget.authors
+          ? _monitorNewItems
+          : null,
       seriesType: widget.series ? _seriesType : null,
       seasonFolder: widget.series ? _seasonFolder : null,
     );
@@ -113,10 +126,14 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
         monitored ? strings.bulkWillMonitor : strings.bulkWillNotMonitor,
       if (qualities[change.qualityProfileId] case final name?)
         strings.bulkWillUseProfile(name),
+      if (metadata[change.metadataProfileId] case final name?)
+        strings.bulkWillUseMetadataProfile(name),
       if (change.seriesType case final type?)
         strings.bulkWillSetSeriesType(_seriesTypeLabel(strings, type)),
       if (change.monitorNewItems case final newItems?)
-        newItems == MonitorNewItems.all
+        widget.authors
+            ? strings.bulkWillMonitorNewBooks(_newBooks(strings, newItems))
+            : newItems == MonitorNewItems.all
             ? strings.bulkWillMonitorNewAll
             : strings.bulkWillMonitorNewNone,
       if (change.seasonFolder case final folders?)
@@ -130,7 +147,7 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
           TagChange.replace when _tagIds.isEmpty => strings.bulkWillClearTags,
           TagChange.replace => strings.bulkWillReplaceTags(names),
         },
-      if (widget.series) strings.bulkFilesStay,
+      if (widget.series || widget.authors) strings.bulkFilesStay,
     ].join('\n');
 
     final confirmed = await showConfirmDialog(
@@ -144,13 +161,23 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
                 strings.bulkListed(service.titles.length, service.name),
               ...widget.notSent,
             ].join('\n'),
-      consequence: summary,
+      consequence: change.metadataProfileId == null
+          ? summary
+          : '$summary\n${strings.bulkMetadataProfileWarning}',
       options: count == 1 ? null : Text(_titles.join('\n')),
       confirmLabel: strings.bulkConfirm(count),
       destructive: false,
     );
     if (confirmed && mounted) Navigator.pop(context, change);
   }
+
+  static String _newBooks(AppLocalizations strings, MonitorNewItems choice) =>
+      switch (choice) {
+        MonitorNewItems.all => strings.editMonitorNewBooksAll,
+        MonitorNewItems.newOnes => strings.editMonitorNewBooksNew,
+        MonitorNewItems.none ||
+        MonitorNewItems.unknown => strings.editMonitorNewBooksNone,
+      };
 
   static String _seriesTypeLabel(AppLocalizations strings, SeriesType type) =>
       switch (type) {
@@ -165,6 +192,7 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
     final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final qualities = _of(ServerOptionKind.qualityProfile);
+    final metadata = _of(ServerOptionKind.metadataProfile);
     final tags = _of(ServerOptionKind.tag);
 
     Widget choice<T extends Object>({
@@ -260,6 +288,20 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
               set: (value) => _seasonFolder = value,
             ),
           ],
+          if (widget.authors)
+            optional<MonitorNewItems>(
+              label: strings.addMonitorNewBooks,
+              value: _monitorNewItems,
+              items: {
+                for (final choice in const [
+                  MonitorNewItems.all,
+                  MonitorNewItems.none,
+                  MonitorNewItems.newOnes,
+                ])
+                  choice: _newBooks(strings, choice),
+              },
+              set: (value) => _monitorNewItems = value,
+            ),
           if (qualities.isNotEmpty)
             choice<int>(
               label: strings.addQualityProfile,
@@ -267,6 +309,19 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
               items: {0: strings.bulkNoChange, ...qualities},
               set: (value) => _qualityProfileId = value,
             ),
+          if (widget.authors && metadata.isNotEmpty) ...[
+            choice<int>(
+              label: strings.addMetadataProfile,
+              value: _metadataProfileId,
+              items: {0: strings.bulkNoChange, ...metadata},
+              set: (value) => _metadataProfileId = value,
+            ),
+            if (_metadataProfileId != 0)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Text(strings.bulkMetadataProfileWarning),
+              ),
+          ],
           if (tags.isNotEmpty) ...[
             choice<int>(
               label: strings.addTags,

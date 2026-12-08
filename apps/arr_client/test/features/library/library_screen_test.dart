@@ -1071,11 +1071,17 @@ void main() {
     });
   }
 
-  test('Needs attention is offered for series and episodes only', () {
+  test('Needs attention is offered where a list can carry it', () {
+    const carrying = {
+      MediaKind.series,
+      MediaKind.episode,
+      MediaKind.author,
+      MediaKind.book,
+    };
     for (final kind in MediaKind.values) {
       expect(
         filterOffers(kind, ItemState.needsAttention),
-        kind == MediaKind.series || kind == MediaKind.episode,
+        carrying.contains(kind),
         reason: '$kind',
       );
     }

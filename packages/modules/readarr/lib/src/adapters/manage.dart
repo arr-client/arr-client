@@ -40,7 +40,47 @@ final class ReadarrLibraryWrites {
     if (!readarrMonitorOptions.any((option) => option.id == optionId)) {
       throw ArgumentError.value(optionId, 'optionId', 'not an option');
     }
-    return _forgettingGone(ref, _api.bookshelf(id, monitor: optionId));
+    return _forgettingGone(ref, _api.bookshelf([id], monitor: optionId));
+  }
+
+  ServiceResult<void> bulkMonitoring(List<ItemRef> refs, String optionId) {
+    final ids = _authorIds(refs);
+    if (!readarrMonitorOptions.any((option) => option.id == optionId)) {
+      throw ArgumentError.value(optionId, 'optionId', 'not an option');
+    }
+    return _api.bookshelf(ids, monitor: optionId);
+  }
+
+  ServiceResult<void> bulkRename(List<ItemRef> refs) async {
+    final started = await _api.shared.startCommand('RenameAuthor', {
+      'authorIds': _authorIds(refs),
+    });
+    return switch (started) {
+      Ok() => const Ok(null),
+      Err(:final error) => Err(error),
+    };
+  }
+
+  ServiceResult<void> bulkDelete(
+    List<ItemRef> refs, {
+    required bool deleteFiles,
+    required bool addImportExclusion,
+  }) async {
+    final ids = _authorIds(refs);
+    var deleted = 0;
+    for (final id in ids) {
+      final result = await _api.delete(
+        'author/$id',
+        deleteFiles: deleteFiles,
+        addImportListExclusion: addImportExclusion,
+      );
+      if (result case Err(:final error) when error is! NotFound) {
+        return Err(deleted == 0 ? error : const OutcomeUnknown());
+      }
+      deleted++;
+      await _cache.remove(MediaKind.author, id);
+    }
+    return const Ok(null);
   }
 
   ServiceResult<void> edit(ItemRef ref, ItemEdit changes) {
@@ -120,6 +160,11 @@ final class ReadarrLibraryWrites {
       ref.instanceId == _api.instanceId && ref.kind == MediaKind.author
       ? ref.remoteId
       : throw _unsupported(ref);
+
+  List<int> _authorIds(List<ItemRef> refs) {
+    if (refs.isEmpty) throw ArgumentError.value(refs, 'refs', 'is empty');
+    return [for (final ref in refs) _authorId(ref)];
+  }
 
   ServiceResult<void> _delete(ItemRef ref, ServiceResult<void> write) async {
     final result = await _forgettingGone(ref, write);

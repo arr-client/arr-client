@@ -1,0 +1,31 @@
+{
+  "name": "RenameAuthor",
+  "commandName": "Rename Author",
+  "body": {
+    "authorIds": [
+      1,
+      2
+    ],
+    "sendUpdatesToClient": true,
+    "requiresDiskAccess": true,
+    "updateScheduledTask": true,
+    "isExclusive": false,
+    "isTypeExclusive": false,
+    "isLongRunning": false,
+    "name": "RenameAuthor",
+    "trigger": "manual",
+    "suppressMessages": false,
+    "clientUserAgent": "redacted-3"
+  },
+  "priority": "normal",
+  "status": "started",
+  "result": "unknown",
+  "queued": "2026-12-08T20:41:48Z",
+  "started": "2026-12-08T20:41:48Z",
+  "trigger": "manual",
+  "clientUserAgent": "redacted-3",
+  "stateChangeTime": "2026-12-08T20:41:48Z",
+  "sendUpdatesToClient": true,
+  "updateScheduledTask": true,
+  "id": 2
+}

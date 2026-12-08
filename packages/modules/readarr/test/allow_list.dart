@@ -196,6 +196,7 @@ final allowList = AllowList([
       'addNewAuthors': ParamRule.only({'false'}),
     },
   ),
+  _command('RenameAuthor', ['authorIds']),
   _command('ManualImport', ['files']),
   AllowedRequest.write(
     HttpMethod.post,
@@ -223,7 +224,7 @@ final allowList = AllowList([
   AllowedRequest.write(
     HttpMethod.put,
     'api/v1/author/editor',
-    body: const BodyRule.jsonObject({'authorIds': _nonEmpty}),
+    body: const BodyRule.jsonObject({'authorIds': _nonEmpty, ..._newItems}),
   ),
 
   AllowedRequest.write(

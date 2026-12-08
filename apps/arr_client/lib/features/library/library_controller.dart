@@ -227,8 +227,9 @@ class LibraryController extends Notifier<LibraryState> {
 
     final sources = <String, _Instance>{};
     final toLoad = <_Instance>[];
-    for (final (active, provider) in scope.providers(CapabilityKind.library)) {
-      if (provider.itemKind != kind) continue;
+    for (final (active, library) in scope.providers(CapabilityKind.library)) {
+      final provider = _ofKind(library);
+      if (provider == null) continue;
       final id = active.instance.id;
       var instance = _sources[id];
       if (instance == null ||
@@ -262,6 +263,13 @@ class LibraryController extends Notifier<LibraryState> {
     }
   }
 
+  LibraryProvider? _ofKind(LibraryProvider library) {
+    if (library.itemKind == kind) return library;
+    if (library is! LibraryShelves) return null;
+    final shelf = library.shelf;
+    return shelf.itemKind == kind ? shelf : null;
+  }
+
   Future<void> _readView(String profileId) async {
     var view = const LibraryView();
     try {
@@ -293,20 +301,17 @@ class LibraryController extends Notifier<LibraryState> {
 
   void _remove(ItemRef gone) {
     final instance = _sources[gone.instanceId];
-    if (instance == null || gone.kind != kind) return;
+    if (instance == null) return;
+    final shelved = kind == MediaKind.book && gone.kind == MediaKind.author;
+    if (gone.kind != kind && !shelved) return;
     instance.removed.add(gone);
     final entries = instance.source.entries;
-    if (entries == null || !entries.any((entry) => entry.item.ref == gone)) {
-      return;
-    }
+    bool left(LibraryEntry entry) =>
+        shelved ? entry.item.parent != gone : entry.item.ref != gone;
+    if (entries == null || entries.every(left)) return;
     _update(
       instance,
-      instance.source.copyWith(
-        entries: [
-          for (final entry in entries)
-            if (entry.item.ref != gone) entry,
-        ],
-      ),
+      instance.source.copyWith(entries: entries.where(left).toList()),
     );
   }
 
@@ -369,7 +374,9 @@ class LibraryController extends Notifier<LibraryState> {
         Ok(:final value) => instance.source.copyWith(
           entries: _entries(instance, [
             for (final item in value)
-              if (!instance.removed.contains(item.ref)) item,
+              if (!instance.removed.contains(item.ref) &&
+                  !instance.removed.contains(item.parent))
+                item,
           ]),
           fetchedAt: () => null,
           failure: () => null,

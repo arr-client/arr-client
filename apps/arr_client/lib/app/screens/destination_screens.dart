@@ -16,6 +16,7 @@ import '../../features/home/home_body.dart';
 import '../../features/home/profile_switcher.dart';
 import '../../features/home/refresh_home.dart';
 import '../../features/home/unreachable_offer.dart';
+import '../../features/library/books_section.dart';
 import '../../features/library/library_controller.dart';
 import '../../features/library/library_request.dart';
 import '../../features/library/library_view_body.dart';
@@ -97,7 +98,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       }
       _seen = request.serial;
       void take() {
-        _requested = request.kind;
+        _requested = request.kind == MediaKind.book
+            ? MediaKind.author
+            : request.kind;
         _visit = '${request.serial}';
       }
 
@@ -137,7 +140,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               tooltip: strings.libraryRefresh,
               onPressed: () {
                 final kind = kinds[DefaultTabController.of(context).index];
-                unawaited(ref.read(libraryProvider(kind).notifier).refresh());
+                final shown = kind == MediaKind.author
+                    ? ref.read(booksSectionProvider)
+                    : kind;
+                unawaited(ref.read(libraryProvider(shown).notifier).refresh());
               },
             ),
           ),
@@ -152,7 +158,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             LibraryTab.books => strings.tabBooks,
           },
       ],
-      views: [for (final kind in kinds) LibraryViewBody(kind: kind)],
+      views: [
+        for (final kind in kinds)
+          kind == MediaKind.author
+              ? const BooksLibrary()
+              : LibraryViewBody(kind: kind),
+      ],
     );
     return DestinationPanes(destination: AppDestination.library, list: list);
   }

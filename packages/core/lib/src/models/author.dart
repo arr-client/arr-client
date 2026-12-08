@@ -20,6 +20,16 @@ final class Author extends LibraryItem {
     this.metadataProfileId,
     this.monitorNewItems = MonitorNewItems.unknown,
     this.books = const [],
+    this.bookCount = 0,
+    this.availableBookCount = 0,
+    this.totalBookCount = 0,
+    this.status = SeriesStatus.unknown,
+    this.genres = const [],
+    this.ratings = const [],
+    this.bookFileCount = 0,
+    this.nextBook,
+    this.lastBook,
+    this.sortNameLastFirst,
   });
 
   final int? metadataProfileId;
@@ -27,4 +37,24 @@ final class Author extends LibraryItem {
   final MonitorNewItems monitorNewItems;
 
   final List<Book> books;
+
+  final int bookCount;
+
+  final int availableBookCount;
+
+  final int totalBookCount;
+
+  final SeriesStatus status;
+
+  final List<String> genres;
+
+  final List<Rating> ratings;
+
+  final int bookFileCount;
+
+  final DateTime? nextBook;
+
+  final DateTime? lastBook;
+
+  final String? sortNameLastFirst;
 }

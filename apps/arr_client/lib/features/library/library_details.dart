@@ -105,6 +105,33 @@ List<DetailLine> detailLines(
         ),
         _ => null,
       },
+      LibraryDetail.books => switch (item) {
+        Author(:final totalBookCount) => DetailLine(
+          detail: detail,
+          icon: Icons.library_books_outlined,
+          text: strings.libraryFactBooks(totalBookCount),
+          spoken: strings.libraryFactBooks(totalBookCount),
+        ),
+        _ => null,
+      },
+      LibraryDetail.lastBook => switch (item) {
+        Author(lastBook: final at?) => DetailLine(
+          detail: detail,
+          icon: Icons.event_available_outlined,
+          text: strings.libraryFactLastBook(short(at)),
+          spoken: strings.libraryFactLastBook(short(at)),
+        ),
+        _ => null,
+      },
+      LibraryDetail.releaseDate => switch (item) {
+        Book(releaseDate: final at?) => DetailLine(
+          detail: detail,
+          icon: Icons.event_outlined,
+          text: strings.libraryFactReleaseDate(short(at)),
+          spoken: strings.libraryFactReleaseDate(short(at)),
+        ),
+        _ => null,
+      },
       LibraryDetail.path => switch (item.path) {
         final path? when path.isNotEmpty => DetailLine(
           detail: detail,
@@ -157,9 +184,11 @@ List<DetailLine> detailLines(
         }(),
         _ => null,
       },
-      LibraryDetail.rating => switch (movie == null
-          ? null
-          : ratingText(movie)) {
+      LibraryDetail.rating => switch (switch (item) {
+        Movie() => ratingText(item),
+        Book(:final ratings) => plainRating(ratings),
+        _ => null,
+      }) {
         final text? => DetailLine(
           detail: detail,
           icon: Icons.star_outline,
@@ -218,6 +247,12 @@ String runtimeText(AppLocalizations strings, Duration runtime) {
       : strings.libraryRuntimeMinutes(minutes);
 }
 
+String? plainRating(List<Rating> ratings) => ratings
+    .where((rating) => rating.value > 0)
+    .firstOrNull
+    ?.value
+    .toStringAsFixed(1);
+
 String? ratingText(Movie movie) {
   final rating = movie.ratings.where((rating) => rating.value > 0).firstOrNull;
   if (rating == null) return null;
@@ -240,6 +275,7 @@ final class TileProgress {
     required this.downloading,
     required this.state,
     this.tracks = false,
+    this.books = false,
   }) : _percent = null;
 
   const TileProgress.download(int percent)
@@ -248,6 +284,7 @@ final class TileProgress {
       downloading = 1,
       state = ItemState.downloading,
       tracks = false,
+      books = false,
       _percent = percent;
 
   final int files;
@@ -255,6 +292,7 @@ final class TileProgress {
   final int downloading;
   final ItemState state;
   final bool tracks;
+  final bool books;
   final int? _percent;
 
   bool get isMovie => _percent != null;
@@ -303,6 +341,14 @@ TileProgress? progressOf(
       state: state,
       tracks: true,
     ),
+  Author(:final availableBookCount, :final bookCount, :final state) =>
+    TileProgress(
+      files: availableBookCount,
+      episodes: bookCount,
+      downloading: 0,
+      state: state,
+      books: true,
+    ),
   _ => null,
 };
 
@@ -331,6 +377,13 @@ String progressSpoken(BuildContext context, TileProgress progress) {
   if (progress.isMovie) {
     return strings.libraryFactMovieDownloading(progress.percent);
   }
+  if (progress.books) {
+    return strings.libraryFactBookProgress(
+      progress.percent,
+      progress.files,
+      progress.episodes,
+    );
+  }
   if (progress.tracks) {
     return strings.libraryFactTrackProgress(
       progress.percent,
@@ -356,6 +409,13 @@ String progressShort(BuildContext context, TileProgress progress) {
   final strings = AppLocalizations.of(context);
   if (progress.isMovie) {
     return strings.libraryFactMovieDownloadingShort(progress.percent);
+  }
+  if (progress.books) {
+    return strings.libraryFactBookProgressShort(
+      progress.percent,
+      progress.files,
+      progress.episodes,
+    );
   }
   if (progress.tracks) {
     return strings.libraryFactTrackProgressShort(

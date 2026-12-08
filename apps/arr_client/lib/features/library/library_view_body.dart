@@ -120,9 +120,18 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
 
   bool get _artists => widget.kind == MediaKind.artist;
 
-  bool get _rich => _series || _artists || widget.kind == MediaKind.movie;
+  bool get _authors => widget.kind == MediaKind.author;
 
-  bool get _showsStatus => _series || _artists;
+  bool get _books => widget.kind == MediaKind.book;
+
+  bool get _rich =>
+      _series ||
+      _artists ||
+      _authors ||
+      _books ||
+      widget.kind == MediaKind.movie;
+
+  bool get _showsStatus => _series || _artists || _authors;
 
   LibraryController get _controller =>
       ref.read(libraryProvider(widget.kind).notifier);
@@ -217,7 +226,9 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                     showLibraryDisplay(context, widget.kind, view.layout),
                   )
                 : null,
-            onSelect: state.visible.isEmpty ? null : () => _select({}),
+            onSelect: _books || state.visible.isEmpty
+                ? null
+                : () => _select({}),
             onLegend: _series || widget.kind == MediaKind.movie
                 ? () => unawaited(showLibraryLegend(context, widget.kind))
                 : null,
@@ -471,6 +482,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
             MediaKind.series => strings.libraryNoSeries,
             MediaKind.artist => strings.libraryNoArtists,
             MediaKind.author => strings.libraryNoAuthors,
+            MediaKind.book => strings.libraryNoBooks,
             _ => strings.libraryNoMovies,
           },
         ),
@@ -495,7 +507,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     }
 
     VoidCallback? longPress(LibraryEntry entry) =>
-        selected == null ? () => _toggle(entry.item.ref) : null;
+        selected == null && !_books ? () => _toggle(entry.item.ref) : null;
 
     bool open(LibraryEntry entry) => panes?.shown == _paneId(entry);
 
@@ -564,12 +576,16 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     };
     LibraryFact? factFor(LibraryEntry entry) =>
         factOf(entry, field, options[entry.instanceId] ?? const LibraryNames());
-    String? fact(LibraryEntry entry) =>
-        factText(context, field, factFor(entry));
-    String? factLabel(LibraryEntry entry) =>
-        factText(context, field, factFor(entry), spoken: true);
+    String? fact(LibraryEntry entry) => field == LibrarySortField.author
+        ? null
+        : factText(context, field, factFor(entry));
+    String? factLabel(LibraryEntry entry) => field == LibrarySortField.author
+        ? null
+        : factText(context, field, factFor(entry), spoken: true);
     final showsFact =
-        field != LibrarySortField.title && field != LibrarySortField.year;
+        field != LibrarySortField.title &&
+        field != LibrarySortField.year &&
+        field != LibrarySortField.author;
     if (layout == LibraryLayout.overview) {
       return SliverList.builder(
         itemCount: entries.length,

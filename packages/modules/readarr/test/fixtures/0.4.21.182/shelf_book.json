@@ -1,0 +1,239 @@
+[
+  {
+    "title": "redacted-1",
+    "authorTitle": "redacted-2",
+    "seriesTitle": "redacted-3",
+    "authorId": 1,
+    "foreignBookId": "redacted-4",
+    "foreignEditionId": "redacted-5",
+    "titleSlug": "redacted-4",
+    "monitored": true,
+    "anyEditionOk": true,
+    "ratings": {
+      "votes": 5,
+      "value": 4.2,
+      "popularity": 21
+    },
+    "releaseDate": "1901-01-01T08:00:00Z",
+    "pageCount": 101,
+    "genres": [
+      "redacted-6"
+    ],
+    "images": [
+      {
+        "url": "/MediaCover/Books/1/cover.jpg",
+        "coverType": "cover",
+        "extension": "redacted-7",
+        "remoteUrl": "https://redacted.invalid/8.jpg"
+      }
+    ],
+    "links": [],
+    "statistics": {
+      "bookFileCount": 1,
+      "bookCount": 1,
+      "totalBookCount": 1,
+      "sizeOnDisk": 1000,
+      "percentOfBooks": 100
+    },
+    "added": "2026-01-10T12:00:00Z",
+    "grabbed": false,
+    "id": 1
+  },
+  {
+    "title": "redacted-9",
+    "authorTitle": "redacted-10",
+    "seriesTitle": "redacted-11",
+    "authorId": 1,
+    "foreignBookId": "redacted-12",
+    "foreignEditionId": "redacted-13",
+    "titleSlug": "redacted-12",
+    "monitored": true,
+    "anyEditionOk": true,
+    "ratings": {
+      "votes": 10,
+      "value": 3.9,
+      "popularity": 39
+    },
+    "releaseDate": "1905-06-01T08:00:00Z",
+    "pageCount": 102,
+    "genres": [
+      "redacted-6",
+      "redacted-14"
+    ],
+    "images": [
+      {
+        "url": "/MediaCover/Books/2/cover.jpg",
+        "coverType": "cover",
+        "extension": "redacted-7",
+        "remoteUrl": "https://redacted.invalid/15.jpg"
+      }
+    ],
+    "links": [],
+    "statistics": {
+      "bookFileCount": 0,
+      "bookCount": 1,
+      "totalBookCount": 1,
+      "sizeOnDisk": 0,
+      "percentOfBooks": 0
+    },
+    "added": "2026-02-10T12:00:00Z",
+    "grabbed": false,
+    "id": 2
+  },
+  {
+    "title": "redacted-16",
+    "authorTitle": "redacted-17",
+    "seriesTitle": "",
+    "authorId": 1,
+    "foreignBookId": "redacted-18",
+    "foreignEditionId": "redacted-19",
+    "titleSlug": "redacted-18",
+    "monitored": true,
+    "anyEditionOk": true,
+    "ratings": {
+      "votes": 15,
+      "value": 0,
+      "popularity": 0
+    },
+    "releaseDate": "2031-03-01T08:00:00Z",
+    "pageCount": 103,
+    "genres": [],
+    "images": [
+      {
+        "url": "/MediaCover/Books/3/cover.jpg",
+        "coverType": "cover",
+        "extension": "redacted-7",
+        "remoteUrl": "https://redacted.invalid/20.jpg"
+      }
+    ],
+    "links": [],
+    "statistics": {
+      "bookFileCount": 0,
+      "bookCount": 0,
+      "totalBookCount": 1,
+      "sizeOnDisk": 0,
+      "percentOfBooks": 0
+    },
+    "added": "2026-03-10T12:00:00Z",
+    "grabbed": false,
+    "id": 3
+  },
+  {
+    "title": "redacted-21",
+    "authorTitle": "redacted-22",
+    "seriesTitle": "",
+    "authorId": 2,
+    "foreignBookId": "redacted-23",
+    "foreignEditionId": "redacted-24",
+    "titleSlug": "redacted-23",
+    "monitored": false,
+    "anyEditionOk": true,
+    "ratings": {
+      "votes": 20,
+      "value": 3.5,
+      "popularity": 70
+    },
+    "releaseDate": "1875-01-01T08:00:00Z",
+    "pageCount": 104,
+    "genres": [
+      "redacted-25"
+    ],
+    "images": [
+      {
+        "url": "/MediaCover/Books/4/cover.jpg",
+        "coverType": "cover",
+        "extension": "redacted-7",
+        "remoteUrl": "https://redacted.invalid/26.jpg"
+      }
+    ],
+    "links": [],
+    "statistics": {
+      "bookFileCount": 0,
+      "bookCount": 0,
+      "totalBookCount": 1,
+      "sizeOnDisk": 0,
+      "percentOfBooks": 0
+    },
+    "added": "2026-04-10T12:00:00Z",
+    "grabbed": false,
+    "id": 4
+  },
+  {
+    "title": "redacted-27",
+    "authorTitle": "redacted-28",
+    "seriesTitle": "",
+    "authorId": 2,
+    "foreignBookId": "redacted-29",
+    "foreignEditionId": "redacted-30",
+    "titleSlug": "redacted-29",
+    "monitored": true,
+    "anyEditionOk": true,
+    "ratings": {
+      "votes": 25,
+      "value": 4.5,
+      "popularity": 112.5
+    },
+    "releaseDate": "1870-01-01T08:00:00Z",
+    "pageCount": 105,
+    "genres": [
+      "redacted-25",
+      "redacted-31"
+    ],
+    "images": [
+      {
+        "url": "/MediaCover/Books/5/cover.jpg",
+        "coverType": "cover",
+        "extension": "redacted-7",
+        "remoteUrl": "https://redacted.invalid/32.jpg"
+      }
+    ],
+    "links": [],
+    "statistics": {
+      "bookFileCount": 1,
+      "bookCount": 1,
+      "totalBookCount": 1,
+      "sizeOnDisk": 5000,
+      "percentOfBooks": 100
+    },
+    "added": "2026-05-10T12:00:00Z",
+    "grabbed": false,
+    "id": 5
+  },
+  {
+    "title": "redacted-33",
+    "authorTitle": "redacted-34",
+    "seriesTitle": "",
+    "authorId": 3,
+    "foreignBookId": "redacted-35",
+    "foreignEditionId": "redacted-36",
+    "titleSlug": "redacted-35",
+    "monitored": true,
+    "anyEditionOk": true,
+    "ratings": {
+      "votes": 30,
+      "value": 0,
+      "popularity": 0
+    },
+    "pageCount": 106,
+    "genres": [],
+    "images": [
+      {
+        "url": "/MediaCover/Books/6/cover.jpg",
+        "coverType": "cover",
+        "extension": "redacted-7",
+        "remoteUrl": "https://redacted.invalid/37.jpg"
+      }
+    ],
+    "links": [],
+    "statistics": {
+      "bookFileCount": 0,
+      "bookCount": 1,
+      "totalBookCount": 1,
+      "sizeOnDisk": 0,
+      "percentOfBooks": 0
+    },
+    "added": "2026-06-10T12:00:00Z",
+    "grabbed": false,
+    "id": 6
+  }
+]

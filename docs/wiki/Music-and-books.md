@@ -137,7 +137,24 @@ screen.
 
 ## Books (Readarr)
 
-- **Library** has a **Books** tab (authors and books).
+- **Library** has a **Books** tab with two views, **Authors** and **Books**; the app remembers which one you
+  used last. Both have a grid, a list and an overview, **Display options**, search, filters and saved filters,
+  and show each state with an icon and a word as well as a colour.
+- **Authors** show whether each author is Continuing or Ended and a progress bar with the books on disk of the
+  books wanted. They sort by first or last name, monitored status, quality profile, metadata profile, next
+  book, last book, date added, books, book progress, size on disk, rating, path and tags, and filter by
+  Monitored, Missing, Continuing, Ended, genre, metadata profile, quality profile and tag.
+- **Books** show each cover with its title, author, series and state, and open the book's page. They sort by
+  title, author, release date, date added, rating and size, and filter by monitored, missing, genre and
+  quality profile (that of the author).
+- **Select** several authors to set their monitoring (all, future, missing, existing, first or latest book,
+  none), change their quality profile, metadata profile, **Monitor new books** and tags, rename their files,
+  delete them or search for them. Delete names the titles, files and size, starts with Delete files and the
+  import list exclusion off, and needs a tick before it is sent. If renaming is turned off on the server,
+  renaming keeps the file names but can move files out of their book folders into the author folder. A new
+  metadata profile does not change the books at once: at the next refresh the server can add books, and remove
+  books without files that the profile leaves out. No path or root folder is changed. None of this has been
+  tried on a screen against a real server.
 - Search finds authors and books to add, as in [Finding and adding titles](Finding-and-adding-titles).
   Adding an author the service already has applies only the search choice; it keeps its own settings.
 - When you add a book of an author you do not have, the author is added too. **Monitor** starts as **Only

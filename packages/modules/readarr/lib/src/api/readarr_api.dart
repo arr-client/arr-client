@@ -42,6 +42,8 @@ final class ReadarrApi {
   ServiceResult<List<JsonObject>> books(int authorId) =>
       shared.read('book', asObjects, query: _ofAuthor(authorId));
 
+  ServiceResult<List<JsonObject>> allBooks() => shared.read('book', asObjects);
+
   ServiceResult<JsonObject> book(int id) => shared.read('book/$id', asObject);
 
   ServiceResult<List<JsonObject>> editions(int bookId) =>
@@ -130,17 +132,18 @@ final class ReadarrApi {
         classify: _classifyByIds,
       );
 
-  ServiceResult<void> bookshelf(int id, {required String monitor}) => _write(
-    HttpMethod.post,
-    'bookshelf',
-    body: JsonBody({
-      'authors': [
-        {'id': id},
-      ],
-      'monitoringOptions': {'monitor': monitor},
-    }),
-    classify: _classifyByIds,
-  );
+  ServiceResult<void> bookshelf(List<int> ids, {required String monitor}) =>
+      _write(
+        HttpMethod.post,
+        'bookshelf',
+        body: JsonBody({
+          'authors': [
+            for (final id in ids) {'id': id},
+          ],
+          'monitoringOptions': {'monitor': monitor},
+        }),
+        classify: _classifyByIds,
+      );
 
   ServiceResult<void> delete(
     String path, {

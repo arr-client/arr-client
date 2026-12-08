@@ -11,6 +11,7 @@ final class BulkEdit {
     this.monitorNewItems,
     this.seriesType,
     this.seasonFolder,
+    this.metadataProfileId,
   });
 
   final bool? monitored;
@@ -26,4 +27,6 @@ final class BulkEdit {
   final SeriesType? seriesType;
 
   final bool? seasonFolder;
+
+  final int? metadataProfileId;
 }
