@@ -160,6 +160,49 @@ void main() {
     await app.stop(tester);
   });
 
+  testWidgets('two servers may use one name for different choices', (
+    tester,
+  ) async {
+    ScriptedOrdering server(String title, int id) => ScriptedOrdering(
+      items: [movie(title)],
+      facetNames: const [facetMetadataProfile],
+      facets: {
+        facetMetadataProfile: {
+          title: {'$id'},
+        },
+      },
+      serverOptions: [
+        for (final kind in [
+          ServerOptionKind.metadataProfile,
+          ServerOptionKind.qualityProfile,
+          ServerOptionKind.tag,
+        ])
+          ServerOption(kind: kind, id: id, label: 'Standard'),
+      ],
+    );
+    final app = await start(tester);
+    await addServer(app, 'Home', server('Alpha', 1));
+    await addServer(app, 'Cabin', server('Beta', 2));
+    await openLibrary(tester, app);
+    await openFilters(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(_option('Standard, 1'), findsNWidgets(2));
+    expect(_option('Standard'), findsNWidgets(4));
+
+    await _tap(tester, _option('Standard, 1').last);
+    expect(tester.takeException(), isNull);
+    expect(
+      tester
+          .widgetList<FilterChip>(_option('Standard, 1'))
+          .where((chip) => chip.selected),
+      hasLength(1),
+    );
+    await closeSheet(tester);
+    expect(shown(tester, ['Alpha', 'Beta']), ['Beta']);
+    await app.stop(tester);
+  });
+
   testWidgets('the search box stays above the keyboard', (tester) async {
     final app = await start(tester, const Size(320, 640));
     await addServer(app, 'Shows', _many());

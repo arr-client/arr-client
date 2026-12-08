@@ -176,6 +176,7 @@ class _FilterSheet extends ConsumerWidget {
             choices: [
               for (final (id, label) in found)
                 (
+                  id: id,
                   name: label,
                   label: label,
                   icon: null,
@@ -207,6 +208,7 @@ class _FilterSheet extends ConsumerWidget {
       FilterChoice choice(String value) {
         final name = facetValueLabel(strings, field, value, names: names);
         return (
+          id: value,
           name: name,
           label: present.containsKey(value)
               ? strings.libraryFacetOption(name, counts[value] ?? 0)

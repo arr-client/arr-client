@@ -8,6 +8,7 @@ const collapsedChoiceCount = 12;
 const searchableChoiceCount = 30;
 
 typedef FilterChoice = ({
+  Object id,
   String name,
   String label,
   IconData? icon,
@@ -93,7 +94,7 @@ class _FilterChoicesState extends State<FilterChoices> {
           children: [
             for (final choice in shown)
               WrappingChip.filter(
-                key: ValueKey(choice.name),
+                key: ValueKey(choice.id),
                 avatar: switch (choice.icon) {
                   final icon? => ExcludeSemantics(child: Icon(icon)),
                   null => null,
