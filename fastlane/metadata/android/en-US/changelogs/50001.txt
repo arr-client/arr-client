@@ -1,2 +1,2 @@
-New for Lidarr: service page, music library sort and filters, artist page, named queue and calendar, Wanted and history filters, commands and bulk actions, statistics, status, import existing artists.
-Not run on a phone or TalkBack. Beta, one user.
+New for Lidarr: service page, library filters, artist and album pages, file quality and edition, rename and retag preview, named queue and calendar, commands, bulk actions, statistics, status, import. Fixes for 2.0.7 and album add; filter labels wrap.
+The newest screens and fixes were not run on an emulator. No phone or TalkBack. Beta, one user.

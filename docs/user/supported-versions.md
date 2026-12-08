@@ -195,9 +195,13 @@ on a phone, with TalkBack or at 200% text, and several actions were not tried on
 of the second round ([#448](https://github.com/arr-client/arr-client/issues/448),
 [#449](https://github.com/arr-client/arr-client/issues/449) and
 [#452](https://github.com/arr-client/arr-client/issues/452)) were fixed afterwards and tested against
-recordings, not looked at again on a screen. The
+recordings, not looked at again on a screen. Work merged after that look (rename and retag preview, album
+details and file cards, change of a file's quality and of an album's edition, search on an album add and the
+later fixes) was **not run on the emulator**; the
+[release checks](../release-checks.md#after-round-2-merged-without-an-emulator-run) say which of its requests
+were tried on a real server. The
 [release checks](../release-checks.md#round-2-the-lidarr-work-merged-since-round-1-and-a-first-look-at-the-screens)
-list what ran, the other defects and what did not run.
+list what ran in round 2, the defects it found and what did not run.
 
 ## How Sonarr series are numbered
 
