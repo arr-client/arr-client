@@ -212,6 +212,16 @@ The workflow signs the APKs with the key in the secrets of the `release` environ
 `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. It refuses to publish an APK that is unsigned or
 signed with a debug key.
 
+The release has one APK for each ABI, named `arr-client-<tag>-<sha>-<abi>.apk`, where `<sha>` is the
+first 7 characters of the tagged commit (for example `arr-client-v1.0.0-0a1b2c3-arm64-v8a.apk`), and
+`SHA256SUMS`, which lists them by those names. Releases up to v0.5.0-beta.1 keep the names
+`app-<abi>-release.apk`. In the release notes, tell the reader to check a download like this:
+
+```sh
+sha256sum --check --ignore-missing SHA256SUMS
+apksigner verify --print-certs arr-client-<tag>-<sha>-arm64-v8a.apk
+```
+
 ## License
 
 Contributions are accepted under GPL-3.0, the project's license.
