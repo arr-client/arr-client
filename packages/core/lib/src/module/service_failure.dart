@@ -4,6 +4,8 @@ import 'localized_text.dart';
 
 sealed class ServiceFailure {
   const ServiceFailure();
+
+  LocalizedText? get hint => null;
 }
 
 final class Unreachable extends ServiceFailure {
@@ -36,6 +38,7 @@ final class CertificateChanged extends ServiceFailure {
 final class AuthFailed extends ServiceFailure {
   const AuthFailed({this.hint, this.authKind});
 
+  @override
   final LocalizedText? hint;
 
   final AuthKind? authKind;
@@ -87,7 +90,10 @@ final class NotReady extends ServiceFailure {
 }
 
 final class NotFound extends ServiceFailure {
-  const NotFound();
+  const NotFound({this.hint});
+
+  @override
+  final LocalizedText? hint;
 }
 
 final class Conflict extends ServiceFailure {
@@ -97,17 +103,23 @@ final class Conflict extends ServiceFailure {
 }
 
 final class Validation extends ServiceFailure {
-  const Validation(this.messages);
+  const Validation(this.messages, {this.hint});
 
   final List<String> messages;
+
+  @override
+  final LocalizedText? hint;
 }
 
 final class ServerError extends ServiceFailure {
-  const ServerError({this.statusCode, this.message});
+  const ServerError({this.statusCode, this.message, this.hint});
 
   final int? statusCode;
 
   final String? message;
+
+  @override
+  final LocalizedText? hint;
 }
 
 final class MalformedResponse extends ServiceFailure {
