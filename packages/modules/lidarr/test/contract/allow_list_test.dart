@@ -135,6 +135,13 @@ void main() {
           'mbId': ['a'],
         },
       ),
+      _send(
+        HttpMethod.get,
+        'album',
+        query: {
+          'foreignAlbumId': ['b'],
+        },
+      ),
       _send(HttpMethod.get, 'importlist'),
       _send(
         HttpMethod.get,
@@ -323,6 +330,13 @@ void main() {
         'artist',
         query: {
           'mbId': [''],
+        },
+      ),
+      _send(
+        HttpMethod.get,
+        'album',
+        query: {
+          'foreignAlbumId': [''],
         },
       ),
       _send(HttpMethod.post, 'album', body: {..._newAlbum, 'bogus': 1}),

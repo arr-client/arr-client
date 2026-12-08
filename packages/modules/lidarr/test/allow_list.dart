@@ -267,10 +267,10 @@ final allowList = AllowList([
     query: {
       'artistId': _any,
       'albumIds': _any,
-      'foreignAlbumId': _any,
       'includeAllArtistAlbums': _flag,
     },
   ),
+  AllowedRequest.read('api/v1/album', query: {'foreignAlbumId': _nonEmpty}),
   AllowedRequest.read('api/v1/album/{id}'),
   AllowedRequest.read(
     'api/v1/track',
