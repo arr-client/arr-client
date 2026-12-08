@@ -5,6 +5,8 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:core/core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
 
 class FakePlugin implements Connectivity {
   List<ConnectivityResult> results = [ConnectivityResult.none];
@@ -129,6 +131,39 @@ void main() {
         {NetworkTransport.other},
       ]);
     });
+  });
+
+  testWidgets('a banner asks again for another network, not for the same one '
+      'reported again', (tester) async {
+    plugin.results = [ConnectivityResult.wifi];
+    var retries = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: UiLocalizations.localizationsDelegates,
+        home: AutoRetryScope(
+          policy: AutoRetryPolicy(
+            reconnected: connectivity.changes.map((_) {}),
+          ),
+          child: Material(
+            child: StaleNotice(
+              staleness: Staleness(
+                fetchedAt: DateTime(2026),
+                failure: const Unreachable(),
+              ),
+              onRetry: () => retries++,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    plugin.events.add([ConnectivityResult.wifi]);
+    await tester.pump();
+    expect(retries, 0);
+
+    plugin.events.add([ConnectivityResult.mobile]);
+    await tester.pump();
+    expect(retries, 1);
   });
 
   test('reads the platform channel by default', () async {
