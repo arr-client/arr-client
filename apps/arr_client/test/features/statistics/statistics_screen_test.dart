@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 
+import '../../text_fits.dart';
 import 'support.dart';
 
 const _gib = 1024 * 1024 * 1024;
@@ -254,4 +255,18 @@ void main() {
       await harness.stop(tester);
     });
   }
+
+  testWidgets('the range chips show whole labels at large text', (
+    tester,
+  ) async {
+    final harness = await StatsHarness.start(
+      tester,
+      size: const Size(320, 20000),
+    );
+    seedLibrary(harness);
+    await harness.pump(tester, textScale: 3);
+
+    expectChipLabelsFit(['7 days', '30 days']);
+    await harness.stop(tester);
+  });
 }

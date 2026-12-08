@@ -59,14 +59,14 @@ class _SubtitleTabViewState extends ConsumerState<SubtitleTabView>
                   SubtitleMediaType.movie,
                   SubtitleMediaType.episode,
                 ])
-                  ChoiceChip(
-                    label: Text(switch (type) {
+                  WrappingChip.choice(
+                    label: switch (type) {
                       SubtitleMediaType.movie => strings.movies,
                       SubtitleMediaType.episode
                           when widget.tab == SubtitleTab.browse =>
                         strings.series,
                       SubtitleMediaType.episode => strings.episodes,
-                    }),
+                    },
                     selected: _type == type,
                     onSelected: (_) => setState(() => _type = type),
                   ),

@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/testing/text_fits.dart';
 import 'package:ui/ui.dart';
 
 import '../contract/support.dart';
@@ -816,4 +817,32 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('shows the whole of each issue type at large text', (
+    tester,
+  ) async {
+    await openSeerr(
+      tester,
+      _server(),
+      at: 'seerr/titles/movie/19/issue',
+      size: const Size(320, 3000),
+      textScale: 3,
+    );
+
+    expectChipLabelsFit(['Video', 'Audio', 'Subtitles', 'Other']);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shows the whole of each browse chip at large text', (
+    tester,
+  ) async {
+    await openSeerr(
+      tester,
+      _server(),
+      size: const Size(320, 3000),
+      textScale: 3,
+    );
+
+    expectChipLabelsFit(['Trending']);
+  });
 }

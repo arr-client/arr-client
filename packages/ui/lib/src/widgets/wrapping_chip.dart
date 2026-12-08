@@ -12,6 +12,7 @@ class WrappingChip extends StatelessWidget {
     required this.onSelected,
     this.avatar,
     this.tooltip,
+    this.semanticsLabel,
     super.key,
   }) : _choice = true;
 
@@ -21,6 +22,7 @@ class WrappingChip extends StatelessWidget {
     required this.onSelected,
     this.avatar,
     this.tooltip,
+    this.semanticsLabel,
     super.key,
   }) : _choice = false;
 
@@ -33,6 +35,8 @@ class WrappingChip extends StatelessWidget {
   final Widget? avatar;
 
   final String? tooltip;
+
+  final String? semanticsLabel;
 
   final bool _choice;
 
@@ -69,7 +73,7 @@ class WrappingChip extends StatelessWidget {
         child: Builder(
           builder: (context) => DefaultTextStyle(
             style: DefaultTextStyle.of(context).style,
-            child: Text(label),
+            child: Text(label, semanticsLabel: semanticsLabel),
           ),
         ),
       );
