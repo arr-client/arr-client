@@ -115,7 +115,7 @@ Readarr and Bookshelf have not been tried against a real server.
   Lidarr.
 - **The Lidarr page** is a dashboard like the Radarr page: Needs attention (stuck downloads and server
   errors), Upcoming releases with the album covers, Downloading now with live progress, Recently added,
-  This week (what came out, how much is downloaded) and Your music (artists, monitored, albums, tracks on
+  This week (what came out, how much is downloaded, unmonitored albums included) and Your music (artists, monitored, albums, tracks on
   disk, missing tracks and downloading), then the shortcuts. Missing is red, downloading purple,
   downloaded green and needs attention orange, each with an icon and a word.
 - **Statistics** (from the Lidarr page) shows the totals, tracks on disk against missing tracks, artists by

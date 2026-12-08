@@ -224,8 +224,8 @@ class VersionServer extends FakeLidarr {
       case 'calendar':
         return json(
           one('unmonitored') == 'true'
-              ? 'overview_calendar_unmonitored'
-              : 'overview_calendar',
+              ? 'overview_calendar_with_unmonitored'
+              : 'overview_calendar_monitored_only',
         );
       case 'wanted/missing':
         return json(
@@ -742,15 +742,25 @@ void main() {
         });
 
         test('the calendar, with and without unmonitored albums', () async {
-          final from = DateTime.utc(1990);
+          final from = DateTime.utc(1980);
           final to = DateTime.utc(2030);
 
-          final events = await ok(harness.calendar.events(from, to));
+          final monitored = await ok(harness.calendar.events(from, to));
+          final every = await ok(
+            harness.calendar.events(from, to, unmonitored: true),
+          );
 
-          expect(events.map((e) => e.itemRef), [
-            for (final r in server.list('overview_calendar'))
-              albumRef(r['id']! as int),
+          expect(monitored.map((e) => e.itemRef), [albumRef(1), albumRef(3)]);
+          expect(every.map((e) => e.itemRef), [
+            for (final id in [5, 4, 2, 1, 3]) albumRef(id),
           ]);
+          expect(
+            [
+              for (final event in every)
+                if (event.state == ItemState.unmonitored) event.itemRef,
+            ],
+            [albumRef(5), albumRef(4)],
+          );
         });
 
         test('what was added lately', () async {
