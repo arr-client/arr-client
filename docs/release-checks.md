@@ -2039,8 +2039,8 @@ rename**, **Preview retag** and **Delete a track file**.
   **Interactive search**, the overview, type, status, genres, rating, next and last album where the server
   sends them, quality profile, metadata profile, tags, path, the links, the discography grouped by type
   with each album's secondary types, date, track count, state, monitor switch and search button, and the
-  history. More than six links are behind **Show N links**. The **More** menu has Edit artist, Refresh
-  metadata, Rescan files, Preview rename, Preview retag and Delete artist. A part that
+  history. More than six links are behind **Show N links**. The three-dot **More actions** button has Edit
+  artist, Refresh metadata, Rescan files, Preview rename, Preview retag and Delete artist. A part that
   cannot be read says so and offers **Retry**. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Album page.** Open an album. Expect a link to its artist, the monitored switch, the search and
   interactive search, Details (genres, rating, total length, tracks on disk, edition in use, disambiguation
@@ -2059,15 +2059,16 @@ rename**, **Preview retag** and **Delete a track file**.
   one that does not match. Cancelling sends nothing. After it the server uses the chosen edition, no file
   was moved, and the app shows which tracks still have a file. Use an album you can lose. Themes: [ ], [ ],
   [ ]. TalkBack: [ ]. 200%: [ ].
-- [ ] **Preview rename.** From the menu of an artist and of an album, with a file whose name differs from
-  Lidarr's naming format: each file shows its current and new path. Untick one and rename: it asks with the
-  count, shows progress and the outcome, and only the ticked files change on disk; with nothing to change it
-  says "Nothing to rename". If the files change on the server while the list is open, nothing is sent. Use
-  files you can lose. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
-- [ ] **Preview retag.** The same for **Preview retag**: each file shows the tags with their old and new
-  values; the question says the audio files are rewritten; after it the tags are changed and those files are
-  no longer listed ("Nothing to retag" when none is left). Use files you can lose. Themes: [ ], [ ], [ ].
+- [ ] **Preview rename.** From **More actions** on an artist and on an album, with files whose names differ
+  from Lidarr's naming format: each file shows its current and new path and starts ticked. Untick one and
+  rename: it asks with the count and says the app cannot undo it, shows progress and the outcome, and only
+  the ticked files change on disk; with nothing to change it says "Nothing to rename". If the files change on
+  the server while the list is open, nothing is sent. Use files you can lose. Themes: [ ], [ ], [ ].
   TalkBack: [ ]. 200%: [ ].
+- [ ] **Preview retag.** The same for **Preview retag**: each file shows the tags with their old and new
+  values and starts ticked; the question says the audio files are rewritten and that the app cannot undo it;
+  after it the tags of the ticked files are changed and they are no longer listed ("Nothing to retag" when
+  none is left). Use files you can lose. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Delete a track file.** On a track with a file, **Delete file** names the track, says the track
   stays in the library and that the server may download it again when its album is monitored, and asks
   first; cancelling sends nothing; after it the file is gone on the server. Themes: [ ], [ ], [ ].
@@ -2083,8 +2084,8 @@ rename**, **Preview retag** and **Delete a track file**.
   interactive search of an album and of an artist, expect each release with its quality, size, seeders,
   age and rejections ("Wrong album", "Release in queue already meets cutoff"); a rejected release asks again
   before it is grabbed. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
-- [ ] **Edit artist.** **More**, then **Edit artist**: quality profile, metadata profile, tags and Monitor
-  new albums; only the fields you change are sent. There is no path or root folder field. Changing the
+- [ ] **Edit artist.** The three-dot **More actions** button, then **Edit artist**: quality profile,
+  metadata profile, tags and Monitor new albums; only the fields you change are sent. There is no path or root folder field. Changing the
   metadata profile asks first and says that Lidarr removes albums; do not confirm it on an artist you
   cannot lose. Check on the server that nothing else of the artist changed. Themes: [ ], [ ], [ ].
   TalkBack: [ ]. 200%: [ ].
@@ -2141,8 +2142,9 @@ rename**, **Preview retag** and **Delete a track file**.
   says so and offers **Retry**. Themes: [ ], [ ], [ ]. TalkBack: [ ].
 - [ ] **Notifications.** After the switches are on, a failed or stuck Lidarr download and an import raise a
   notification that opens the right entry. TalkBack: [ ].
-- [ ] **Retry after a lost network.** With Lidarr unreachable, an error banner offers **Retry**. Changing to
-  another network reads again by itself; Android reporting the same network again does not. TalkBack: [ ].
+- [ ] **Retry after a lost network.** With Lidarr unreachable, an error banner offers **Retry**. It also reads
+  again by itself: every minute while it is shown, when you come back to the app, and when the phone changes
+  to another network. TalkBack: [ ].
 
 ### Statistics, status, import
 

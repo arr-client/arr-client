@@ -30,8 +30,8 @@ Readarr and Bookshelf have not been tried against a real server.
   another site (more than six are behind **Show N links**, N being how many there are; links of one name also say their site), the discography grouped into albums, EPs, singles, broadcasts and other releases (newest
   first), and the history of the artist. Each album in the discography shows its secondary types (Live,
   Compilation and so on), its release date, the tracks you have of the tracks wanted, and its state; its
-  own switch monitors that album, and its search button asks first and then searches for that album. The **More** menu has **Edit artist**, **Refresh metadata**, **Rescan files**
-  and **Delete artist**.
+  own switch monitors that album, and its search button asks first and then searches for that album. The three-dot **More actions** button has **Edit artist**, **Refresh
+  metadata**, **Rescan files**, **Preview rename**, **Preview retag** and **Delete artist**.
 - **An album** shows its artist, the monitored switch, the same two searches, its genres, rating, total
   length, how many of its tracks are on disk, the edition in use and a button for each link to another
   site (what the server does not send is left out), its tracks by disc with number, length and state, and
@@ -62,10 +62,11 @@ Readarr and Bookshelf have not been tried against a real server.
 - **Preview rename** and **Preview retag** are in the menu of an artist and of an album. Rename lists each
   file with its track, its path now and the path Lidarr would give it; Retag lists each file with the tags
   Lidarr would change (old and new value). Files that need no change are not listed, and an empty list
-  says "Nothing to rename" or "Nothing to retag". Tick the files, then Rename or Retag: the app asks first,
-  naming how many files (a retag says the audio files are rewritten), reads the preview again and sends
-  nothing if it changed, then shows the progress and reads the files again. You never type a path and the
-  app moves nothing itself: Lidarr renames by its own naming settings.
+  says "Nothing to rename" or "Nothing to retag". Every listed file starts ticked: untick the ones to leave
+  alone, then Rename or Retag. The app asks first, naming how many files (a retag says the audio files are
+  rewritten), reads the preview again and sends nothing if it changed, then shows the progress and reads the
+  files again. The app cannot undo a rename or a retag. You never type a path and the app moves nothing
+  itself: Lidarr renames by its own naming settings.
 - **Server commands** "Update all" (refreshes every artist), "RSS sync" and "Search all missing" (every
   monitored missing album, with the count) are on the service page and the library. Each asks first, shows
   its progress and outcome, and shows as running when the server already runs it.
