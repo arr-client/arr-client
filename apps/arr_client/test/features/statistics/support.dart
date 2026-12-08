@@ -39,21 +39,24 @@ class StatsServer {
 class OrderedLibrary extends FakeLibrary implements LibraryOrdering {
   OrderedLibrary({super.itemKind});
 
-  Set<String> facets = {
-    facetStatus,
-    facetSeriesType,
-    facetNetwork,
-    facetGenre,
-    facetStudio,
-    facetMovieStatus,
-    facetArtistType,
-  };
+  late Set<String> facets = itemKind == MediaKind.author
+      ? {}
+      : {
+          facetStatus,
+          facetSeriesType,
+          facetNetwork,
+          facetGenre,
+          facetStudio,
+          facetMovieStatus,
+          facetArtistType,
+        };
 
   @override
   List<String> get facetFields => [...facets];
 
   @override
-  List<String> get quickFilters => const ['missing', 'downloaded'];
+  List<String> get quickFilters =>
+      itemKind == MediaKind.author ? const [] : const ['missing', 'downloaded'];
 }
 
 class _Calendar implements CalendarProvider {

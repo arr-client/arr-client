@@ -74,7 +74,7 @@ class BookCompositionBlock extends StatelessWidget {
             open: missingBooksLink(links),
             openLabel: strings.statsOpenBooksMissing(stats.missingBooks),
           ),
-        ]),
+        ], countHeading: strings.statsColBooks),
         ranked(
           strings.statsChartAuthorProfiles,
           stats.byProfile,

@@ -10,9 +10,12 @@ import 'book_statistics_logic.dart';
 import 'stat_links.dart';
 import 'totals_block.dart';
 
-VoidCallback? missingBooksLink(StatLinks? links) =>
-    links?.quick('missing') ??
-    links?.state({ItemState.missing, ItemState.partial});
+VoidCallback? missingBooksLink(StatLinks? links) => links?.library(
+  const LibraryFilters(
+    monitored: true,
+    states: {ItemState.missing, ItemState.partial},
+  ),
+);
 
 class BookTotalsBlock extends StatelessWidget {
   const BookTotalsBlock({required this.stats, this.links, super.key});

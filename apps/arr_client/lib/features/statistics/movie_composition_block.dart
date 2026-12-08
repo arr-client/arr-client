@@ -116,7 +116,7 @@ class MovieCompositionBlock extends StatelessWidget {
             ItemState.unmonitored,
             colors.unmonitored,
           ),
-        ]),
+        ], countHeading: strings.statsColMovies),
         linesCard(
           context,
           title: strings.statsChartMovieStatus,

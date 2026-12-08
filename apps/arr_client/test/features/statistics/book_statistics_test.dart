@@ -94,6 +94,11 @@ Future<void> _tap(WidgetTester tester, Finder target) async {
   await tester.pumpAndSettle();
 }
 
+Finder _heading(String text) => find.descendant(
+  of: find.byKey(const ValueKey('table-header')),
+  matching: find.text(text),
+);
+
 void main() {
   test('counts books, not authors, and only monitored authors miss', () {
     final stats = BookStats.of(_shelf());
@@ -191,10 +196,21 @@ void main() {
     final toggle = find.text('Show as table').at(2);
     await _tap(tester, toggle);
 
-    expect(find.text('Books'), findsWidgets);
     expect(find.text('Size'), findsOneWidget);
     await _tap(tester, find.text('Show as chart'));
     expect(find.text('Show as chart'), findsNothing);
+    await harness.stop(tester);
+  });
+
+  testWidgets('the book chart table counts books', (tester) async {
+    final harness = await StatsHarness.start(tester, books: true);
+    _seed(harness);
+    await harness.pump(tester);
+
+    await _tap(tester, find.text('Show as table').first);
+
+    expect(_heading('Books'), findsOneWidget);
+    expect(find.text('Episodes'), findsNothing);
     await harness.stop(tester);
   });
 
@@ -209,7 +225,8 @@ void main() {
       'Authors: 4, in the library': const LibraryFilters(),
       'Monitored: 3, 75% of all authors': const LibraryFilters(monitored: true),
       'Missing books: 22, of monitored authors': const LibraryFilters(
-        quick: 'missing',
+        monitored: true,
+        states: {ItemState.missing, ItemState.partial},
       ),
       'Books on disk: 44, 66% of all books': const LibraryFilters(
         states: {ItemState.downloaded, ItemState.partial},
@@ -224,7 +241,8 @@ void main() {
         states: {ItemState.downloaded, ItemState.partial},
       ),
       'Open the authors with 22 missing books': const LibraryFilters(
-        quick: 'missing',
+        monitored: true,
+        states: {ItemState.missing, ItemState.partial},
       ),
     };
     for (final MapEntry(key: label, value: filters) in cases.entries) {
