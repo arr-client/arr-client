@@ -106,10 +106,12 @@ final class LidarrLibraryWrites {
     if (!_changesMonitoring(sent.monitored, sent.monitorNewItems)) {
       return _forgettingGone(ref, write());
     }
-    final unlessScanning = isArtist
-        ? monitorArtistsUnlessScanning
-        : monitorAlbumsUnlessScanning;
-    return _forgettingGone(ref, unlessScanning(_api, [ref.remoteId], write));
+    return _forgettingGone(
+      ref,
+      isArtist
+          ? monitorArtistsUnlessScanning(_api, [ref.remoteId], write)
+          : monitorAlbumsUnlessScanning(_api, [ref.remoteId], write),
+    );
   }
 
   ServiceResult<void> bulkEdit(List<ItemRef> refs, BulkEdit changes) {

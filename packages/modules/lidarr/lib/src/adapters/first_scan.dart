@@ -43,45 +43,60 @@ ServiceResult<void> _unlessScanning(
   LidarrApi api,
   ServiceResult<List<int>> Function() artistIds,
   ServiceResult<void> Function() write,
+) async => switch (await _waiting(api, artistIds)) {
+  Err(:final error) => Err(error),
+  Ok(value: null) => await write(),
+  Ok(value: final artist?) => Err(
+    stillScanning(
+      artist,
+      (strings, name) => strings.monitorWhileScanning(name),
+    ),
+  ),
+};
+
+ServiceResult<JsonObject?> _waiting(
+  LidarrApi api,
+  ServiceResult<List<int>> Function() artistIds,
 ) async {
-  final List<JsonObject> scans;
   switch (await api.commands()) {
     case Err(:final error):
       return Err(_ofAList(error));
     case Ok(:final value):
-      scans = value.where(_isScan).toList();
+      final scans = value.where(_isScan).toList();
+      return scans.isEmpty
+          ? const Ok(null)
+          : _waitingFor(api, scans, artistIds);
   }
-  if (scans.isEmpty) return write();
-  final Set<int> scanned;
+}
+
+ServiceResult<JsonObject?> _waitingFor(
+  LidarrApi api,
+  List<JsonObject> scans,
+  ServiceResult<List<int>> Function() artistIds,
+) async {
   switch (await artistIds()) {
     case Err(:final error):
       return Err(error);
     case Ok(:final value):
-      scanned = {
+      final scanned = {
         for (final id in value)
           if (scans.any((command) => scansArtist(command, id))) id,
       };
-  }
-  if (scanned.isEmpty) return write();
-  switch (await _artists(api, scanned)) {
-    case Err(:final error):
-      return Err(error);
-    case Ok(:final value):
-      final waiting = value
-          .where(
-            (artist) =>
-                scanned.contains(artist['id']) && awaitsFirstScan(artist),
-          )
-          .firstOrNull;
-      if (waiting == null) return write();
-      return Err(
-        stillScanning(
-          waiting,
-          (strings, name) => strings.monitorWhileScanning(name),
-        ),
-      );
+      return scanned.isEmpty ? const Ok(null) : _firstScanned(api, scanned);
   }
 }
+
+ServiceResult<JsonObject?> _firstScanned(LidarrApi api, Set<int> ids) async =>
+    switch (await _artists(api, ids)) {
+      Err(:final error) => Err(error),
+      Ok(:final value) => Ok(
+        value
+            .where(
+              (artist) => ids.contains(artist['id']) && awaitsFirstScan(artist),
+            )
+            .firstOrNull,
+      ),
+    };
 
 ServiceResult<List<int>> _artistsOf(LidarrApi api, List<int> albumIds) async {
   final artistIds = <int>[];
