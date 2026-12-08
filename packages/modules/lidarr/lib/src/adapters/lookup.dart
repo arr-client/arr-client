@@ -342,6 +342,8 @@ final class LidarrLookupAdapter
       case Err(:final error):
         return Err(error);
     }
+    final onlyTheAlbum =
+        albumsToMonitor.isNotEmpty && choices.monitorOptionId == 'none';
     return Ok({
       ...record,
       'rootFolderPath': rootFolder,
@@ -349,10 +351,10 @@ final class LidarrLookupAdapter
       'qualityProfileId': choices.qualityProfileId,
       'metadataProfileId': ?choices.metadataProfileId,
       'tags': choices.tagIds.toList(),
-      'monitorNewItems': ?choices.monitorNewItemsId,
+      'monitorNewItems': ?(onlyTheAlbum ? 'none' : choices.monitorNewItemsId),
       'monitored': true,
       'addOptions': <String, Object?>{
-        'monitor': choices.monitorOptionId,
+        'monitor': onlyTheAlbum ? 'future' : choices.monitorOptionId,
         'searchForMissingAlbums': search,
         if (albumsToMonitor.isNotEmpty) 'albumsToMonitor': albumsToMonitor,
       },

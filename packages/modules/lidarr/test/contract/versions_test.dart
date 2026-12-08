@@ -1076,8 +1076,9 @@ void main() {
             artist['rootFolderPath'],
             server.list('rootfolder').single['path'],
           );
+          expect(artist['monitorNewItems'], 'none');
           expect(artist['addOptions'], {
-            'monitor': 'none',
+            'monitor': 'future',
             'searchForMissingAlbums': false,
             'albumsToMonitor': [source['foreignAlbumId']],
           });

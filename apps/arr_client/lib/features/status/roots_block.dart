@@ -56,14 +56,17 @@ class RootRow extends StatelessWidget {
       final bytes? => strings.sysRootFree(formatBytes(context, bytes)),
       null => strings.sysRootFreeUnknown,
     };
-    final unmapped = strings.sysRootUnmapped(root.unmappedCount);
+    final unmapped = switch (root.unmappedCount) {
+      final count? => strings.sysRootUnmapped(count),
+      null => null,
+    };
     return StatusRow(
       colors: serviceColors(tone),
       icon: icon,
       word: word,
       title: root.path,
-      lines: [free, unmapped],
-      sentence: [word, root.path, free, unmapped].join('. '),
+      lines: [free, ?unmapped],
+      sentence: [word, root.path, free, ?unmapped].join('. '),
     );
   }
 }

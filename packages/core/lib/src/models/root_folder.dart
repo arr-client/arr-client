@@ -15,5 +15,5 @@ final class RootFolder {
 
   final int? freeSpace;
 
-  final int unmappedCount;
+  final int? unmappedCount;
 }
