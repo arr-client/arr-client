@@ -404,6 +404,28 @@ void main() {
     await add.stop(tester);
   });
 
+  testWidgets('a hint about signing in does not link to the guide', (
+    tester,
+  ) async {
+    final add = await _Add.start(
+      tester,
+      films: const [],
+      others: const ['Read'],
+      otherKind: MediaKind.book,
+    );
+    add['Read'].addFailure = AuthFailed(hint: (_) => 'Check the key.');
+    await add.open(
+      tester,
+      add.candidate(kind: MediaKind.book, searched: const ['Read']),
+    );
+    await _openSheet(tester);
+    await _send(tester, 'Read');
+
+    expect(find.textContaining('Check the key.'), findsOneWidget);
+    expect(find.text('Read about this in the user guide'), findsNothing);
+    await add.stop(tester);
+  });
+
   testWidgets('the details are shown before adding', (tester) async {
     final add = await _Add.start(tester);
     await add.open(tester);

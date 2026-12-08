@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -97,6 +98,19 @@ void main() {
       expect(facts.status, SeriesStatus.ended);
       expect(facts.disambiguation, 'the younger');
       expect(facts.rating, 3.5);
+    });
+
+    test('an author shows no genres, which are of books', () async {
+      final facts = (await _first(MediaKind.author, [
+        {
+          'author': {
+            ...found(records('search'), 'author').first,
+            'genres': ['Horror'],
+          },
+        },
+      ])).facts;
+
+      expect(facts.genres, isEmpty);
     });
 
     test('what the server leaves empty is left out', () async {
@@ -227,5 +241,17 @@ void main() {
 
     expect(lookup.helpPage.host, 'github.com');
     expect(lookup.helpPage.path, endsWith('/wiki/Music-and-books'));
+    final anchors = [
+      for (final line in File(
+        '../../../docs/wiki/Music-and-books.md',
+      ).readAsLinesSync())
+        if (line.startsWith('#'))
+          line
+              .replaceFirst(RegExp('^#+ '), '')
+              .toLowerCase()
+              .replaceAll(RegExp('[^a-z0-9 -]'), '')
+              .replaceAll(' ', '-'),
+    ];
+    expect(anchors, contains(lookup.helpPage.fragment));
   });
 }
