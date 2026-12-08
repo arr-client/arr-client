@@ -38,6 +38,7 @@ const _deletion = {
 const _lookedUpArtistFields = [
   'added',
   'artistName',
+  'artistMetadataId',
   'artistType',
   'cleanName',
   'disambiguation',
@@ -54,6 +55,7 @@ const _lookedUpArtistFields = [
   'ratings',
   'remotePoster',
   'sortName',
+  'statistics',
   'status',
   'tadbId',
 ];
