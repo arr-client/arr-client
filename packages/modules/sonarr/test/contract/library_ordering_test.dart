@@ -436,6 +436,24 @@ void main() {
     expect(ordering.fact('seasons', second, const LibraryNames()), isNull);
   });
 
+  test('a series has every release group of its files', () async {
+    final harness = Harness();
+    final ordering = harness.library as LibraryOrdering;
+    harness.server.series[0]['statistics'] = {
+      ...harness.server.series[0]['statistics']! as Map<String, Object?>,
+      'releaseGroups': ['NTb', 'FLUX', 'SubsPlease'],
+    };
+
+    final items = await ok(harness.library.list());
+    final first = items.firstWhere((item) => item.ref.remoteId == 1);
+
+    expect(ordering.facet(facetReleaseGroup, first), {
+      'NTb',
+      'FLUX',
+      'SubsPlease',
+    });
+  });
+
   test('a series whose statistics name no release group has none', () async {
     final harness = Harness();
     final ordering = harness.library as LibraryOrdering;

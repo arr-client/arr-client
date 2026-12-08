@@ -32,7 +32,7 @@ was added. Each
 choice shows how many series it would leave. Choices of one kind add up (any of them), and the
 kinds apply together. Each filter in use is a chip under the quick chips; its cross removes just that
 one. A value no series has now is not offered, and a saved one that vanished says "unavailable" and
-hides nothing. The filters are kept for the profile. When nothing matches, **Clear filters** brings
+hides nothing. A field with more than 12 values shows the first 12 and your choices, with **Show all** for the rest; one with more than 30 also has a **Search** box. The filters are kept for the profile. When nothing matches, **Clear filters** brings
 the library back. Music and books keep the four sorts above.
 
 For Radarr movies the sort menu offers title, monitored status, added, year, size, rating, runtime, in
