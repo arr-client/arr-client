@@ -191,10 +191,11 @@ Two rounds, on 2026-12-07 and 08 (UTC), checked Lidarr 2.0.7.3849 and 3.1.6.5079
 containers. The first ran the app's code without its screens. The second did that for the work added since,
 and looked at most screens once on an Android 36 emulator against 3.1.6.5079, and a few against
 2.0.7.3849, in the light theme at the default text size. Lidarr stays **partly verified**: nothing was run
-on a phone, with TalkBack or at 200% text, and several actions were not tried on screen. On 2.0.7, queue and
-recently added rows have no album cover ([#448](https://github.com/arr-client/arr-client/issues/448)) and
-Wanted reads "Never searched" for every album
-([#449](https://github.com/arr-client/arr-client/issues/449)). The
+on a phone, with TalkBack or at 200% text, and several actions were not tried on screen. Three 2.0.7 defects
+of the second round ([#448](https://github.com/arr-client/arr-client/issues/448),
+[#449](https://github.com/arr-client/arr-client/issues/449) and
+[#452](https://github.com/arr-client/arr-client/issues/452)) were fixed afterwards and tested against
+recordings, not looked at again on a screen. The
 [release checks](../release-checks.md#round-2-the-lidarr-work-merged-since-round-1-and-a-first-look-at-the-screens)
 list what ran, the other defects and what did not run.
 

@@ -189,6 +189,34 @@ void main() {
       expect((await _artists(harness))[1], ItemState.missing);
     });
 
+    test(
+      'that wants no track yet and has one to come reads unreleased',
+      () async {
+        final harness = _idle();
+        final raw = byId(harness.server.artists, 1);
+        _artistWithoutFiles(raw);
+        raw['statistics'] = {
+          ...raw['statistics']! as Map<String, Object?>,
+          'trackCount': 0,
+        };
+        raw['nextAlbum'] = {..._lastAlbum(harness), 'releaseDate': _future};
+
+        expect((await _artists(harness))[1], ItemState.unreleased);
+      },
+    );
+
+    test('that wants no track and has none to come reads missing', () async {
+      final harness = _idle();
+      final raw = byId(harness.server.artists, 1);
+      _artistWithoutFiles(raw);
+      raw['statistics'] = {
+        ...raw['statistics']! as Map<String, Object?>,
+        'trackCount': 0,
+      };
+
+      expect((await _artists(harness))[1], ItemState.missing);
+    });
+
     test('with an album to come and files reads partial', () async {
       final harness = _idle();
       _upcoming(harness);

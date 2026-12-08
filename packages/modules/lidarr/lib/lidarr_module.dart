@@ -20,6 +20,8 @@ export 'src/l10n/generated/lidarr_localizations.dart' show LidarrLocalizations;
 
 const _product = 'Lidarr';
 
+const _firstWithLastSearchTime = '2.6.3.4389';
+
 const _descriptor = ModuleDescriptor(
   displayName: _product,
   icon: IconData(0xf1fb, fontFamily: 'MaterialIcons'),
@@ -89,6 +91,7 @@ final class LidarrModule implements ServiceModule {
       const (WantedProvider) => LidarrWantedAdapter(
         LidarrApi(context),
         context.instance.id,
+        reportsLastSearch: _reportsLastSearch(context.instance.detectedVersion),
       ),
       const (HealthProvider) => LidarrSystemAdapter(LidarrApi(context)),
       _ => null,
@@ -153,6 +156,11 @@ Result<ProbeResult, ServiceFailure> _readStatus(ServiceResponse response) {
     ),
   );
 }
+
+bool _reportsLastSearch(String? version) =>
+    version != null &&
+    _versionPattern.hasMatch(version) &&
+    _compareVersions(version, _firstWithLastSearchTime) >= 0;
 
 int _compareVersions(String a, String b) {
   final left = a.split('.').map(int.parse).toList();

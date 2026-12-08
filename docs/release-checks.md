@@ -1896,8 +1896,14 @@ Recorded on 2026-12-07 (UTC) for [#414](https://github.com/arr-client/arr-client
 throwaway container of `lscr.io/linuxserver/lidarr:2.0.7.3849-ls153` with a throwaway qBittorrent 4.4.5, an
 nginx serving a fake Torznab feed and a made-up torrent, and generated MP3 stand-ins; the real metadata
 service answered the lookups. Every body was sanitised with `tool/sanitize_fixture.dart` and is in
-`packages/modules/lidarr/test/fixtures/2.0.7.3849` (67 files). The containers, volumes, network and the
+`packages/modules/lidarr/test/fixtures/2.0.7.3849` (68 files). The containers, volumes, network and the
 images were removed afterwards.
+
+One of the files, `artist_waiting_unreleased.json`, was recorded later, on 2026-12-08 (UTC), for
+[#452](https://github.com/arr-client/arr-client/issues/452), from another throwaway container of the same
+image: one artist added with the monitor option Latest, then the release date of the monitored album moved
+ahead by editing the server's database, as a stand-in for an announced album. It is the artist list after a
+restart, sanitised the same way; the container was removed afterwards.
 
 `packages/modules/lidarr/test/contract/versions_test.dart` runs the module's adapters over those
 recordings: the probe; the library (artists, albums, tracks, files, root folders, profiles, tags); search
@@ -1911,8 +1917,8 @@ closed allow-list, and each write is compared with the body the 3.1.6.5079 tests
 
 Differences between 2.0.7.3849 and 3.1.6.5079 seen in the recordings, none of which breaks the app:
 
-- An artist has no `lastAlbum` and no `nextAlbum`; the artist page leaves the two facts out (the reader
-  already treats them as optional).
+- In `artist.json` and `artist_1.json` an artist has no `lastAlbum` and no `nextAlbum`; the artist page leaves
+  the two facts out (the reader already treats them as optional). `artist_waiting_unreleased.json` has both.
 - An album has no `lastSearchTime` (the field is read as absent) and carries `grabbed`, which 3.1.6 does
   not; a Wanted list sorted by `lastSearchTime` is accepted by 2.0.7.3849 and answers 200.
 - A queue entry has no `added`, `trackFileCount`, `trackHasFileCount` or
@@ -1940,8 +1946,9 @@ Differences between 2.0.7.3849 and 3.1.6.5079 seen in the recordings, none of wh
 
 Not recorded and not claimed: a queue entry that downloads (the torrents had no peers), a failed or a
 blocked download client, history pages past one, the event kinds retagged, renamed and ignored, cutoff-unmet
-albums (the recording has none), an album with a release date to come, Lidarr 2.0.0 to 2.0.6, a Lidarr between 2.0.7
-and 3.1.6, and every screen, emulator or phone.
+albums (the recording has none), an album that was really announced (the one with a release date to come was
+made by editing the database), Lidarr 2.0.0 to 2.0.6, a Lidarr between 2.0.7 and 3.1.6, and every screen,
+emulator or phone.
 
 ## Lidarr screens: device checklist
 
