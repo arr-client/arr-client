@@ -1,0 +1,222 @@
+[
+  {
+    "artistId": 1,
+    "foreignTrackId": "redacted-946",
+    "foreignRecordingId": "redacted-947",
+    "trackFileId": 0,
+    "albumId": 1,
+    "explicit": false,
+    "absoluteTrackNumber": 1,
+    "trackNumber": "redacted-948",
+    "title": "redacted-949",
+    "duration": 282000,
+    "mediumNumber": 1,
+    "hasFile": false,
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    },
+    "grabbed": false,
+    "id": 1
+  },
+  {
+    "artistId": 1,
+    "foreignTrackId": "redacted-950",
+    "foreignRecordingId": "redacted-951",
+    "trackFileId": 0,
+    "albumId": 1,
+    "explicit": false,
+    "absoluteTrackNumber": 2,
+    "trackNumber": "redacted-952",
+    "title": "redacted-953",
+    "duration": 242360,
+    "mediumNumber": 1,
+    "hasFile": false,
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    },
+    "grabbed": false,
+    "id": 2
+  },
+  {
+    "artistId": 1,
+    "foreignTrackId": "redacted-954",
+    "foreignRecordingId": "redacted-955",
+    "trackFileId": 0,
+    "albumId": 1,
+    "explicit": false,
+    "absoluteTrackNumber": 3,
+    "trackNumber": "redacted-956",
+    "title": "redacted-957",
+    "duration": 264666,
+    "mediumNumber": 1,
+    "hasFile": false,
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    },
+    "grabbed": false,
+    "id": 3
+  },
+  {
+    "artistId": 1,
+    "foreignTrackId": "redacted-958",
+    "foreignRecordingId": "redacted-959",
+    "trackFileId": 0,
+    "albumId": 1,
+    "explicit": false,
+    "absoluteTrackNumber": 4,
+    "trackNumber": "redacted-960",
+    "title": "redacted-961",
+    "duration": 228306,
+    "mediumNumber": 1,
+    "hasFile": false,
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    },
+    "grabbed": false,
+    "id": 4
+  },
+  {
+    "artistId": 1,
+    "foreignTrackId": "redacted-962",
+    "foreignRecordingId": "redacted-963",
+    "trackFileId": 0,
+    "albumId": 1,
+    "explicit": false,
+    "absoluteTrackNumber": 5,
+    "trackNumber": "redacted-964",
+    "title": "redacted-965",
+    "duration": 240760,
+    "mediumNumber": 1,
+    "hasFile": false,
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    },
+    "grabbed": false,
+    "id": 5
+  },
+  {
+    "artistId": 1,
+    "foreignTrackId": "redacted-966",
+    "foreignRecordingId": "redacted-967",
+    "trackFileId": 0,
+    "albumId": 1,
+    "explicit": false,
+    "absoluteTrackNumber": 1,
+    "trackNumber": "redacted-968",
+    "title": "redacted-969",
+    "duration": 363000,
+    "mediumNumber": 2,
+    "hasFile": false,
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    },
+    "grabbed": false,
+    "id": 6
+  },
+  {
+    "artistId": 1,
+    "foreignTrackId": "redacted-970",
+    "foreignRecordingId": "redacted-971",
+    "trackFileId": 0,
+    "albumId": 1,
+    "explicit": false,
+    "absoluteTrackNumber": 2,
+    "trackNumber": "redacted-972",
+    "title": "redacted-973",
+    "duration": 255000,
+    "mediumNumber": 2,
+    "hasFile": false,
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    },
+    "grabbed": false,
+    "id": 7
+  },
+  {
+    "artistId": 1,
+    "foreignTrackId": "redacted-974",
+    "foreignRecordingId": "redacted-975",
+    "trackFileId": 0,
+    "albumId": 1,
+    "explicit": false,
+    "absoluteTrackNumber": 3,
+    "trackNumber": "redacted-976",
+    "title": "redacted-977",
+    "duration": 258000,
+    "mediumNumber": 2,
+    "hasFile": false,
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    },
+    "grabbed": false,
+    "id": 8
+  },
+  {
+    "artistId": 1,
+    "foreignTrackId": "redacted-978",
+    "foreignRecordingId": "redacted-979",
+    "trackFileId": 0,
+    "albumId": 1,
+    "explicit": false,
+    "absoluteTrackNumber": 4,
+    "trackNumber": "redacted-980",
+    "title": "redacted-981",
+    "duration": 302000,
+    "mediumNumber": 2,
+    "hasFile": false,
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    },
+    "grabbed": false,
+    "id": 9
+  },
+  {
+    "artistId": 1,
+    "foreignTrackId": "redacted-982",
+    "foreignRecordingId": "redacted-983",
+    "trackFileId": 0,
+    "albumId": 1,
+    "explicit": false,
+    "absoluteTrackNumber": 5,
+    "trackNumber": "redacted-984",
+    "title": "redacted-985",
+    "duration": 357000,
+    "mediumNumber": 2,
+    "hasFile": false,
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    },
+    "grabbed": false,
+    "id": 10
+  },
+  {
+    "artistId": 1,
+    "foreignTrackId": "redacted-986",
+    "foreignRecordingId": "redacted-987",
+    "trackFileId": 0,
+    "albumId": 1,
+    "explicit": false,
+    "absoluteTrackNumber": 6,
+    "trackNumber": "redacted-988",
+    "title": "redacted-989",
+    "duration": 239000,
+    "mediumNumber": 2,
+    "hasFile": false,
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    },
+    "grabbed": false,
+    "id": 11
+  }
+]

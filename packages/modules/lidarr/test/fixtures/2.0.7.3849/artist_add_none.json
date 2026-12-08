@@ -1,0 +1,257 @@
+{
+  "artistMetadataId": 4,
+  "status": "continuing",
+  "ended": false,
+  "artistName": "redacted-755",
+  "foreignArtistId": "redacted-756",
+  "tadbId": 0,
+  "discogsId": 0,
+  "artistType": "Person",
+  "disambiguation": "redacted-757",
+  "links": [
+    {
+      "url": "https://redacted.invalid/758",
+      "name": "redacted-36"
+    },
+    {
+      "url": "https://redacted.invalid/759",
+      "name": "redacted-11"
+    },
+    {
+      "url": "https://redacted.invalid/760",
+      "name": "redacted-13"
+    },
+    {
+      "url": "https://redacted.invalid/761",
+      "name": "redacted-26"
+    },
+    {
+      "url": "https://redacted.invalid/762",
+      "name": "redacted-11"
+    },
+    {
+      "url": "https://redacted.invalid/763",
+      "name": "redacted-22"
+    },
+    {
+      "url": "http://redacted.invalid/764",
+      "name": "redacted-28"
+    },
+    {
+      "url": "https://redacted.invalid/765",
+      "name": "redacted-30"
+    },
+    {
+      "url": "http://redacted.invalid/766",
+      "name": "redacted-48"
+    },
+    {
+      "url": "https://redacted.invalid/767",
+      "name": "redacted-50"
+    },
+    {
+      "url": "https://redacted.invalid/768",
+      "name": "redacted-18"
+    },
+    {
+      "url": "https://redacted.invalid/769",
+      "name": "redacted-24"
+    },
+    {
+      "url": "https://redacted.invalid/770",
+      "name": "redacted-474"
+    },
+    {
+      "url": "https://redacted.invalid/771",
+      "name": "redacted-772"
+    },
+    {
+      "url": "https://redacted.invalid/773",
+      "name": "redacted-61"
+    },
+    {
+      "url": "https://redacted.invalid/774",
+      "name": "redacted-287"
+    },
+    {
+      "url": "https://redacted.invalid/775",
+      "name": "redacted-52"
+    },
+    {
+      "url": "https://redacted.invalid/776",
+      "name": "redacted-40"
+    },
+    {
+      "url": "https://redacted.invalid/777",
+      "name": "redacted-292"
+    },
+    {
+      "url": "https://redacted.invalid/778",
+      "name": "redacted-69"
+    },
+    {
+      "url": "https://redacted.invalid/779",
+      "name": "redacted-780"
+    },
+    {
+      "url": "https://redacted.invalid/779",
+      "name": "redacted-780"
+    },
+    {
+      "url": "https://redacted.invalid/781",
+      "name": "redacted-782"
+    },
+    {
+      "url": "https://redacted.invalid/781",
+      "name": "redacted-782"
+    },
+    {
+      "url": "https://redacted.invalid/783",
+      "name": "redacted-32"
+    },
+    {
+      "url": "https://redacted.invalid/784",
+      "name": "redacted-71"
+    },
+    {
+      "url": "http://redacted.invalid/785",
+      "name": "redacted-65"
+    },
+    {
+      "url": "https://redacted.invalid/786",
+      "name": "redacted-38"
+    },
+    {
+      "url": "https://redacted.invalid/787",
+      "name": "redacted-788"
+    },
+    {
+      "url": "https://redacted.invalid/789",
+      "name": "imdb"
+    },
+    {
+      "url": "https://redacted.invalid/790",
+      "name": "redacted-42"
+    },
+    {
+      "url": "https://redacted.invalid/791",
+      "name": "redacted-54"
+    },
+    {
+      "url": "https://redacted.invalid/792",
+      "name": "redacted-78"
+    },
+    {
+      "url": "https://redacted.invalid/792",
+      "name": "redacted-78"
+    },
+    {
+      "url": "https://redacted.invalid/793",
+      "name": "redacted-61"
+    },
+    {
+      "url": "https://redacted.invalid/794",
+      "name": "redacted-61"
+    },
+    {
+      "url": "https://redacted.invalid/795",
+      "name": "redacted-61"
+    },
+    {
+      "url": "https://redacted.invalid/796",
+      "name": "redacted-78"
+    },
+    {
+      "url": "https://redacted.invalid/797",
+      "name": "redacted-71"
+    },
+    {
+      "url": "https://redacted.invalid/798",
+      "name": "redacted-71"
+    }
+  ],
+  "images": [
+    {
+      "url": "/MediaCover/3/fanart.jpg",
+      "coverType": "fanart",
+      "extension": "redacted-138",
+      "remoteUrl": "https://redacted.invalid/799.jpg"
+    },
+    {
+      "url": "/MediaCover/3/logo.png",
+      "coverType": "logo",
+      "extension": "redacted-317",
+      "remoteUrl": "https://redacted.invalid/800.png"
+    },
+    {
+      "url": "/MediaCover/3/poster.jpg",
+      "coverType": "poster",
+      "extension": "redacted-138",
+      "remoteUrl": "https://redacted.invalid/801.jpg"
+    }
+  ],
+  "path": "/redacted/802",
+  "qualityProfileId": 1,
+  "metadataProfileId": 1,
+  "monitored": false,
+  "monitorNewItems": "all",
+  "rootFolderPath": "/redacted/748",
+  "genres": [
+    "redacted-803",
+    "redacted-804",
+    "redacted-805",
+    "redacted-81",
+    "redacted-806",
+    "redacted-807",
+    "redacted-808",
+    "redacted-809",
+    "redacted-810",
+    "redacted-811",
+    "redacted-812",
+    "redacted-813",
+    "redacted-814",
+    "redacted-815",
+    "redacted-697",
+    "redacted-816",
+    "redacted-817",
+    "redacted-818",
+    "redacted-819",
+    "redacted-820",
+    "redacted-421",
+    "redacted-359",
+    "redacted-821",
+    "redacted-323",
+    "redacted-822",
+    "redacted-823",
+    "redacted-824",
+    "redacted-825",
+    "redacted-826",
+    "redacted-827",
+    "redacted-828",
+    "redacted-829",
+    "redacted-830"
+  ],
+  "cleanName": "redacted-831",
+  "sortName": "redacted-831",
+  "tags": [],
+  "added": "2026-12-07T22:58:52Z",
+  "addOptions": {
+    "searchForMissingAlbums": false,
+    "monitor": "redacted-324",
+    "albumsToMonitor": [],
+    "monitored": false
+  },
+  "ratings": {
+    "votes": 9,
+    "value": 9.8
+  },
+  "statistics": {
+    "albumCount": 0,
+    "trackFileCount": 0,
+    "trackCount": 0,
+    "totalTrackCount": 0,
+    "sizeOnDisk": 0,
+    "percentOfTracks": 0
+  },
+  "id": 3
+}

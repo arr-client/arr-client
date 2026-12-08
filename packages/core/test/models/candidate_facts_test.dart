@@ -14,6 +14,9 @@ void main() {
       const CandidateFacts(movieStatus: MovieStatus.released),
       const CandidateFacts(genres: ['Drama']),
       const CandidateFacts(rating: 7),
+      const CandidateFacts(disambiguation: 'US band'),
+      const CandidateFacts(typeLabel: 'Group'),
+      const CandidateFacts(trackCount: 12),
     ];
 
     for (final facts in withFact) {
