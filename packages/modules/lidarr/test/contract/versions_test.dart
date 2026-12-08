@@ -693,35 +693,44 @@ void main() {
 
         test('an album in the queue shows the cover sent as its url', () async {
           final raw = server.pageRows('activity_queue');
-          expect(_embeddedImages(raw.first).single, contains('url'));
-          expect(
-            _embeddedImages(raw.first).single,
-            isNot(contains('remoteUrl')),
-          );
+          for (final image in _embeddedImages(raw.first)) {
+            expect(image, contains('url'));
+            expect(image, isNot(contains('remoteUrl')));
+          }
 
           final items = await ok(harness.queue.queue());
 
-          for (final item in items.where((item) => item.album != null)) {
+          final withAlbum = items.where((item) => item.album != null);
+          expect(withAlbum, isNotEmpty);
+          for (final item in withAlbum) {
             final record = raw.singleWhere((r) => r['id'] == item.id);
-            final cover = item.album!.images.single;
-            expect(cover.type, MediaImageType.cover);
-            expect(cover.instancePath, isNull);
             expect(
-              cover.remoteUrl,
-              Uri.parse(_embeddedImages(record).single['url']! as String),
+              [
+                for (final image in item.album!.images)
+                  (image.type, image.instancePath, '${image.remoteUrl}'),
+              ],
+              [
+                for (final image in _embeddedImages(record))
+                  (
+                    image['coverType'] == 'cover'
+                        ? MediaImageType.cover
+                        : MediaImageType.other,
+                    null,
+                    image['url'],
+                  ),
+              ],
             );
           }
-          expect(items.where((item) => item.album != null), isNotEmpty);
         });
 
         test(
           'Recently added and Downloaded today show the cover too',
           () async {
             final raw = server.pageRows('overview_history_imports');
-            final covers = {
-              for (final record in raw)
-                Uri.parse(_embeddedImages(record).single['url']! as String),
-            };
+            final covers = [
+              for (final image in _embeddedImages(raw.first))
+                Uri.parse(image['url']! as String),
+            ];
             final day = DateTime.parse(raw.first['date']! as String).toLocal();
 
             for (final items in [
@@ -730,7 +739,7 @@ void main() {
             ]) {
               expect(items, isNotEmpty);
               for (final item in items) {
-                expect(covers, contains(item.images.single.remoteUrl));
+                expect(item.images.map((image) => image.remoteUrl), covers);
               }
             }
           },
@@ -763,6 +772,9 @@ void main() {
             expect(_wire(raw['nextAlbum'])['monitored'], isTrue);
             server.overrides['artist'] = server.answer(
               'artist_waiting_unreleased',
+            );
+            server.overrides['queue'] = FakeLidarr.body(
+              '{"page":1,"pageSize":10,"totalRecords":0,"records":[]}',
             );
 
             final artist = (await ok(harness.library.list())).single;
