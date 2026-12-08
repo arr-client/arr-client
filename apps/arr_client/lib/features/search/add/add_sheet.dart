@@ -182,7 +182,8 @@ class _AddSheetState extends ConsumerState<AddSheet> {
           ],
           if (optionsOf(options, ServerOptionKind.rootFolder).isEmpty ||
               optionsOf(options, ServerOptionKind.qualityProfile).isEmpty ||
-              options.monitorOptions.isEmpty) ...[
+              (options.monitorOptions.isEmpty &&
+                  options.monitorNewItemsOptions.isEmpty)) ...[
             _Problem(strings.addNothingToChoose(name)),
             const SizedBox(height: 16),
           ],
