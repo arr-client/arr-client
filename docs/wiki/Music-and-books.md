@@ -81,13 +81,12 @@ Readarr and Bookshelf have not been tried against a real server.
   the search cannot be started, or the app cannot tell whether it was, the app says so. While Lidarr is still
   scanning an artist that was just added, another album of that artist cannot be added: the scan may stop
   monitoring it, so the app says so and sends nothing. Wait for the scan to finish, then add the album, or
-  monitor it if Lidarr lists it by then. Monitoring an album on the artist's page during the scan is undone
-  by the scan too. Each result tells
+  monitor it if Lidarr lists it by then. Monitoring an album on the artist or album page during that first scan
+  is still undone by the scan. The refusal was checked against 3.1.6.5079 and 2.0.7.3849 with the app's own
+  requests, not on a screen. Each result tells
   itself apart: an artist shows its type, a note that separates artists of one name, genres, status and
   rating; an album shows its artist, year, type, number of tracks, genres and rating. What the server does
-  not send is left out. Adding a second album while Lidarr is still scanning the new artist of the first may
-  leave the second unmonitored ([#463](https://github.com/arr-client/arr-client/issues/463), not
-  reproduced); wait for the scan, or check it afterwards.
+  not send is left out.
 - The queue, history, blocklist, wanted lists, calendar and notifications work as for movies and series.
   Wanted lists albums and sorts them by title, release date or artist, shows only monitored or only
   unmonitored albums, and monitors or unmonitors the albums you select. On Lidarr 2.6.3 and later it also

@@ -1902,7 +1902,8 @@ phone.** All have automated tests. What each pull request records as tried on a 
 | 2.0.7 covers, search time, waiting artist ([#458](https://github.com/arr-client/arr-client/pull/458)) | 2.0.7.3849: one new recording of a waiting artist; the other two fixes use the earlier recordings | The three fixed screens |
 | Album added with monitor None ([#459](https://github.com/arr-client/arr-client/pull/459), [#450](https://github.com/arr-client/arr-client/issues/450)) | Both versions, by hand: the artist stays monitored and the album is in `wanted/missing` | A run of the app itself |
 | Artist links, unmapped folders, package link ([#459](https://github.com/arr-client/arr-client/pull/459)) | Nothing new | All of it |
-| **Search for it now** on an album add ([#462](https://github.com/arr-client/arr-client/pull/462)) | Both versions without an indexer: the three cases of an added album with search on, run with the app's own adapter through its allow list | The screen; a failed or lost search request; [#463](https://github.com/arr-client/arr-client/issues/463) |
+| **Search for it now** on an album add ([#462](https://github.com/arr-client/arr-client/pull/462)) | Both versions without an indexer: the three cases of an added album with search on, run with the app's own adapter through its allow list | The screen; a failed or lost search request |
+| No album add during an artist's first scan ([#469](https://github.com/arr-client/arr-client/pull/469), [#463](https://github.com/arr-client/arr-client/issues/463)) | Both versions: the loss reproduced, then the app's own adapter refused a second album during the scan and found it already there afterwards | The screen. Monitoring an album during that scan is still undone by Lidarr |
 | Artist poster with no listed image ([#466](https://github.com/arr-client/arr-client/pull/466)) | 2.0.7.3849: the server's answers at the poster address | The app showing it |
 | Wrapping filter chips ([#457](https://github.com/arr-client/arr-client/pull/457)); the same network is not a change ([#465](https://github.com/arr-client/arr-client/pull/465)) | Nothing | A device |
 
@@ -1986,21 +1987,20 @@ word and an icon as well as a colour. Write the date, device, Android version, L
 commit beside a box when you tick it; leave the box empty if you did not run the step.
 
 Do not read a box here as a result. A step that fails is a new issue, not an edit of this list. Known
-problems that a step can meet: [#463](https://github.com/arr-client/arr-client/issues/463) (a second album
-added while a new artist is still being scanned may end unmonitored; read from Lidarr's source, not
-reproduced) and [#420](https://github.com/arr-client/arr-client/issues/420) (Statistics has no albums by
-type).
+problems that a step can meet: monitoring an album from the artist or album page while Lidarr does the first
+scan of a new artist is undone by Lidarr when the scan ends, and
+[#420](https://github.com/arr-client/arr-client/issues/420) (Statistics has no albums by type).
 
 ### Lidarr: what is left to run
 
-All 34 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
+All 35 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
 and a Lidarr 2.0.7.3849, the order that covers the most with the fewest steps is:
 
 1. **Lidarr page**, **Music library**, **Sort, filter and display**, **Artist posters and covers**,
    **Artist page**, **Album page**, **Track file card**.
 2. **Monitoring**, **Search automatically and interactive search**.
-3. **Search and add an artist**, **Add an album**, **Search for it now**, then **Edit artist** and
-   **Delete** on an artist you can lose.
+3. **Search and add an artist**, **Add an album**, **Search for it now**, **Add an album during the first
+   scan**, then **Edit artist** and **Delete** on an artist you can lose.
 4. **Queue**, **Manual import** (one download that Lidarr will not import), **History and blocklist**.
 5. **Wanted**, **Calendar**, **Home and health**, **Notifications**, **Retry after a lost network**.
 6. **Selection**, **Selection actions**, **Server commands**.
@@ -2011,8 +2011,8 @@ and a Lidarr 2.0.7.3849, the order that covers the most with the fewest steps is
 9. **TalkBack** and **200%** on every step that names them, once, on the phone.
 
 The steps that only a real server can answer, and that no widget test stands in for, are **Monitoring**,
-**Add an album**, **Search for it now**, **Edit artist**, **Delete**, **Selection actions**, **Server
-commands**, **Manual import**, **Import existing artists**, **Change quality**, **Change edition**, **Preview
+**Add an album**, **Search for it now**, **Add an album during the first scan**, **Edit artist**, **Delete**,
+**Selection actions**, **Server commands**, **Manual import**, **Import existing artists**, **Change quality**, **Change edition**, **Preview
 rename**, **Preview retag** and **Delete a track file**.
 
 ### Lidarr page and library
@@ -2117,6 +2117,11 @@ rename**, **Preview retag** and **Delete a track file**.
   the library: the server's command list shows one search, for that album only (for the new artist after its
   scan, and none if the album is not released yet). With the switch off there is no search. Themes: [ ],
   [ ], [ ]. TalkBack: [ ].
+- [ ] **Add an album during the first scan.** Add an album of a new artist with many releases, then at once
+  add a second album of that artist. Expect the app to say that Lidarr is still scanning the artist and that
+  nothing was sent, and the server to hold no change for the second album. When the scan has finished, add it
+  again, or monitor it if Lidarr lists it by then, and expect it to stay monitored. Themes: [ ], [ ], [ ].
+  TalkBack: [ ]. 200%: [ ].
 
 ### Activity, Wanted, calendar
 
