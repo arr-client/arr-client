@@ -46,6 +46,7 @@ class OrderedLibrary extends FakeLibrary implements LibraryOrdering {
     facetGenre,
     facetStudio,
     facetMovieStatus,
+    facetArtistType,
   };
 
   @override
@@ -95,17 +96,36 @@ class _History implements HistoryProvider {
 }
 
 class StatsModule extends FakeModule {
-  StatsModule(this.server, {bool movies = false, bool wanted = false})
-    : super(
-        movies ? 'films' : 'shows',
-        itemKind: movies ? MediaKind.movie : MediaKind.series,
-        category: movies ? ModuleCategory.movies : ModuleCategory.series,
-        offers: {
-          CapabilityKind.library,
-          if (wanted) CapabilityKind.wanted,
-          if (!movies) ...{CapabilityKind.calendar, CapabilityKind.history},
-        },
-      );
+  StatsModule(
+    this.server, {
+    bool movies = false,
+    bool music = false,
+    bool wanted = false,
+  }) : super(
+         music
+             ? 'tunes'
+             : movies
+             ? 'films'
+             : 'shows',
+         itemKind: music
+             ? MediaKind.artist
+             : movies
+             ? MediaKind.movie
+             : MediaKind.series,
+         category: music
+             ? ModuleCategory.music
+             : movies
+             ? ModuleCategory.movies
+             : ModuleCategory.series,
+         offers: {
+           CapabilityKind.library,
+           if (wanted) CapabilityKind.wanted,
+           if (!movies && !music) ...{
+             CapabilityKind.calendar,
+             CapabilityKind.history,
+           },
+         },
+       );
 
   final StatsServer server;
 
@@ -186,6 +206,7 @@ class StatsHarness {
     WidgetTester tester, {
     Size size = const Size(400, 4000),
     bool movies = false,
+    bool music = false,
     bool wanted = false,
   }) async {
     tester.view
@@ -193,11 +214,27 @@ class StatsHarness {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final server = StatsServer(
-      kind: movies ? MediaKind.movie : MediaKind.series,
+      kind: music
+          ? MediaKind.artist
+          : movies
+          ? MediaKind.movie
+          : MediaKind.series,
     );
-    final module = StatsModule(server, movies: movies, wanted: wanted);
+    final module = StatsModule(
+      server,
+      movies: movies,
+      music: music,
+      wanted: wanted,
+    );
     final app = await TestApp.start(tester, modules: [module]);
-    final id = await app.add(module, movies ? 'Films' : 'Shows');
+    final id = await app.add(
+      module,
+      music
+          ? 'Tunes'
+          : movies
+          ? 'Films'
+          : 'Shows',
+    );
     return StatsHarness._(app, server, id);
   }
 

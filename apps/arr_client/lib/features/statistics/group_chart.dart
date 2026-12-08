@@ -15,8 +15,10 @@ final class ChartSlice {
     required this.color,
     this.open,
     this.openLabel,
+    this.valueText,
   });
 
+  final String? valueText;
   final String label;
   final int count;
   final String share;
@@ -194,7 +196,8 @@ class SliceRow extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final open = slice.open;
-    final value = strings.statsShare(slice.count, slice.share);
+    final value =
+        slice.valueText ?? strings.statsShare(slice.count, slice.share);
     return Semantics(
       container: true,
       button: open != null,
@@ -286,7 +289,9 @@ class BarRow extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final open = slice.open;
-    final value = strings.statsShare(slice.count, slice.share);
+    final large = MediaQuery.textScalerOf(context).scale(14) / 14 > 1.3;
+    final value =
+        slice.valueText ?? strings.statsShare(slice.count, slice.share);
     return Semantics(
       container: true,
       button: open != null,
@@ -306,31 +311,51 @@ class BarRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        slice.label,
-                        style: theme.textTheme.bodyLarge,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        value,
-                        textAlign: TextAlign.end,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                if (large) ...[
+                  Text(slice.label, style: theme.textTheme.bodyLarge),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          value,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
-                    ),
-                    if (open != null)
-                      Icon(
-                        Icons.chevron_right,
-                        color: theme.colorScheme.onSurfaceVariant,
+                      if (open != null)
+                        Icon(
+                          Icons.chevron_right,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                    ],
+                  ),
+                ] else
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          slice.label,
+                          style: theme.textTheme.bodyLarge,
+                        ),
                       ),
-                  ],
-                ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          value,
+                          textAlign: TextAlign.end,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                      if (open != null)
+                        Icon(
+                          Icons.chevron_right,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                    ],
+                  ),
                 const SizedBox(height: 4),
                 SizedBox(
                   height: 10,

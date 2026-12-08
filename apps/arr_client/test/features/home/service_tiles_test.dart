@@ -295,7 +295,7 @@ void main() {
           now: noon,
           names: const ['Films'],
           size: const Size(400, 1200),
-          category: ModuleCategory.music,
+          category: ModuleCategory.books,
           offers: _everything,
         );
         await home.pump(tester, overview: false);
@@ -319,7 +319,7 @@ void main() {
         now: noon,
         names: const ['Films'],
         size: const Size(400, 1200),
-        category: ModuleCategory.music,
+        category: ModuleCategory.books,
         offers: _everything,
       );
       await home.pump(tester, overview: false);
