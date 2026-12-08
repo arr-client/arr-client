@@ -64,13 +64,18 @@ final class AddDraft {
         : minimumAvailabilityChoices.contains(remembered?.minimumAvailability)
         ? remembered?.minimumAvailability
         : MinimumAvailability.released,
-    monitorNewItemsId: kind == MediaKind.series || kind == MediaKind.artist
+    monitorNewItemsId: _hasNewItems(kind)
         ? remembered?.monitorNewItemsId
         : null,
     searchForCutoffUnmet:
         kind == MediaKind.series && (remembered?.searchForCutoffUnmet ?? false),
     needsMetadataProfile: false,
   ).fitting(options);
+
+  static bool _hasNewItems(MediaKind kind) =>
+      kind == MediaKind.series ||
+      kind == MediaKind.artist ||
+      kind == MediaKind.album;
 
   final MediaKind kind;
   final int? rootFolderId;
@@ -145,10 +150,9 @@ final class AddDraft {
       ),
       monitorOptionId: monitors.contains(monitorOptionId)
           ? monitorOptionId
-          : monitors.firstOrNull,
-      monitorNewItemsId:
-          (kind != MediaKind.series && kind != MediaKind.artist) ||
-              newItems.isEmpty
+          : monitors.firstOrNull ??
+                (newItems.isEmpty ? null : monitorOptionId ?? ''),
+      monitorNewItemsId: !_hasNewItems(kind) || newItems.isEmpty
           ? null
           : newItems.contains(monitorNewItemsId)
           ? monitorNewItemsId
