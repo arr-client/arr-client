@@ -7,7 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
+import '../adapters/files.dart';
 import '../l10n/generated/lidarr_localizations.dart';
+import 'files_preview_page.dart';
 import 'labels.dart';
 import 'lidarr_actions_controller.dart';
 import 'lidarr_controllers.dart';
@@ -164,6 +166,32 @@ Future<void> _openFlow(
   await controller.reload();
 }
 
+ItemRef? _artistOf(WidgetRef ref, LidarrSources sources, ItemRef item) {
+  if (item.kind == MediaKind.artist) return item;
+  return switch (ref.read(albumProvider((sources, item)))) {
+    ViewData(:final value) => value.parent,
+    _ => null,
+  };
+}
+
+Future<void> _openFiles(
+  BuildContext context,
+  WidgetRef ref,
+  LidarrSources sources,
+  ItemRef item,
+  FileJob job,
+) async {
+  final artist = _artistOf(ref, sources, item);
+  if (artist == null) return;
+  await openFilesPreview(
+    context,
+    sources: sources,
+    job: job,
+    artist: artist,
+    album: item.kind == MediaKind.album ? item : null,
+  );
+}
+
 Future<void> _openDeleteFlow(
   BuildContext context,
   WidgetRef ref,
@@ -220,7 +248,7 @@ Future<void> deleteTrackFile(
   );
 }
 
-enum _MenuEntry { edit, refresh, rescan, delete }
+enum _MenuEntry { edit, refresh, rescan, previewRename, previewRetag, delete }
 
 class LidarrMenu extends ConsumerWidget {
   const LidarrMenu({
@@ -274,6 +302,20 @@ class LidarrMenu extends ConsumerWidget {
           key,
           CommandAction.rescan,
         ),
+        _MenuEntry.previewRename => _openFiles(
+          context,
+          ref,
+          sources,
+          item,
+          FileJob.rename,
+        ),
+        _MenuEntry.previewRetag => _openFiles(
+          context,
+          ref,
+          sources,
+          item,
+          FileJob.retag,
+        ),
         _MenuEntry.delete => _openDeleteFlow(
           context,
           ref,
@@ -295,6 +337,10 @@ class LidarrMenu extends ConsumerWidget {
             strings.rescanFiles,
             command: CommandAction.rescan,
           ),
+        if (_artistOf(ref, sources, item) != null) ...[
+          entry(_MenuEntry.previewRename, strings.previewRename),
+          entry(_MenuEntry.previewRetag, strings.previewRetag),
+        ],
         entry(
           _MenuEntry.delete,
           isAlbum ? strings.deleteAlbum : strings.deleteArtist,

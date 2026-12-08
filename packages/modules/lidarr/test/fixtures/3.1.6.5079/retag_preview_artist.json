@@ -1,0 +1,206 @@
+[
+  {
+    "artistId": 1,
+    "albumId": 13,
+    "trackNumbers": [
+      1
+    ],
+    "trackFileId": 1,
+    "path": "/redacted/7.mp3",
+    "changes": [
+      {
+        "field": "redacted-9",
+        "newValue": "redacted-10"
+      },
+      {
+        "field": "redacted-11",
+        "oldValue": "redacted-12",
+        "newValue": "redacted-13"
+      },
+      {
+        "field": "redacted-14",
+        "oldValue": "redacted-12",
+        "newValue": "redacted-13"
+      },
+      {
+        "field": "redacted-15",
+        "newValue": "redacted-16"
+      },
+      {
+        "field": "redacted-17",
+        "newValue": "1992-05-05"
+      },
+      {
+        "field": "redacted-18",
+        "newValue": "1992-05-05"
+      },
+      {
+        "field": "redacted-19",
+        "newValue": "redacted-20"
+      },
+      {
+        "field": "redacted-21",
+        "oldValue": "",
+        "newValue": "redacted-22"
+      },
+      {
+        "field": "redacted-23",
+        "oldValue": "redacted-12",
+        "newValue": "redacted-24"
+      }
+    ]
+  },
+  {
+    "artistId": 1,
+    "albumId": 13,
+    "trackNumbers": [
+      2
+    ],
+    "trackFileId": 2,
+    "path": "/redacted/5.mp3",
+    "changes": [
+      {
+        "field": "redacted-9",
+        "newValue": "redacted-10"
+      },
+      {
+        "field": "redacted-11",
+        "oldValue": "redacted-12",
+        "newValue": "redacted-13"
+      },
+      {
+        "field": "redacted-14",
+        "oldValue": "redacted-12",
+        "newValue": "redacted-13"
+      },
+      {
+        "field": "redacted-15",
+        "newValue": "redacted-16"
+      },
+      {
+        "field": "redacted-17",
+        "newValue": "1992-05-05"
+      },
+      {
+        "field": "redacted-18",
+        "newValue": "1992-05-05"
+      },
+      {
+        "field": "redacted-19",
+        "newValue": "redacted-20"
+      },
+      {
+        "field": "redacted-21",
+        "oldValue": "",
+        "newValue": "redacted-22"
+      },
+      {
+        "field": "redacted-23",
+        "oldValue": "redacted-12",
+        "newValue": "redacted-24"
+      }
+    ]
+  },
+  {
+    "artistId": 1,
+    "albumId": 13,
+    "trackNumbers": [
+      3
+    ],
+    "trackFileId": 3,
+    "path": "/redacted/3.mp3",
+    "changes": [
+      {
+        "field": "redacted-9",
+        "newValue": "redacted-10"
+      },
+      {
+        "field": "redacted-11",
+        "oldValue": "redacted-12",
+        "newValue": "redacted-13"
+      },
+      {
+        "field": "redacted-14",
+        "oldValue": "redacted-12",
+        "newValue": "redacted-13"
+      },
+      {
+        "field": "redacted-15",
+        "newValue": "redacted-16"
+      },
+      {
+        "field": "redacted-17",
+        "newValue": "1992-05-05"
+      },
+      {
+        "field": "redacted-18",
+        "newValue": "1992-05-05"
+      },
+      {
+        "field": "redacted-19",
+        "newValue": "redacted-20"
+      },
+      {
+        "field": "redacted-21",
+        "oldValue": "",
+        "newValue": "redacted-22"
+      },
+      {
+        "field": "redacted-23",
+        "oldValue": "redacted-12",
+        "newValue": "redacted-24"
+      }
+    ]
+  },
+  {
+    "artistId": 1,
+    "albumId": 13,
+    "trackNumbers": [
+      4
+    ],
+    "trackFileId": 4,
+    "path": "/redacted/1.mp3",
+    "changes": [
+      {
+        "field": "redacted-9",
+        "newValue": "redacted-10"
+      },
+      {
+        "field": "redacted-11",
+        "oldValue": "redacted-12",
+        "newValue": "redacted-13"
+      },
+      {
+        "field": "redacted-14",
+        "oldValue": "redacted-12",
+        "newValue": "redacted-13"
+      },
+      {
+        "field": "redacted-15",
+        "newValue": "redacted-16"
+      },
+      {
+        "field": "redacted-17",
+        "newValue": "1992-05-05"
+      },
+      {
+        "field": "redacted-18",
+        "newValue": "1992-05-05"
+      },
+      {
+        "field": "redacted-19",
+        "newValue": "redacted-20"
+      },
+      {
+        "field": "redacted-21",
+        "oldValue": "",
+        "newValue": "redacted-22"
+      },
+      {
+        "field": "redacted-23",
+        "oldValue": "redacted-12",
+        "newValue": "redacted-24"
+      }
+    ]
+  }
+]
