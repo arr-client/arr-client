@@ -8,6 +8,10 @@ How far each has been checked: Lidarr 2.0.7.3849 and 3.1.6.5079 were checked aga
 rounds, the second with a look at most screens on an emulator (no phone, no TalkBack); the record and what
 was not run are in the
 [release checks](https://github.com/arr-client/arr-client/blob/main/docs/release-checks.md#lidarr-against-real-servers).
+The rename and retag preview, the album details and file cards, changing a quality or an edition, search on
+an album add and several fixes came
+[after that look](https://github.com/arr-client/arr-client/blob/main/docs/release-checks.md#after-round-2-merged-without-an-emulator-run)
+and have not been run on an emulator or a phone.
 Readarr and Bookshelf have not been tried against a real server.
 
 ## Music (Lidarr)
@@ -26,8 +30,8 @@ Readarr and Bookshelf have not been tried against a real server.
   another site (more than six are behind **Show N links**, N being how many there are; links of one name also say their site), the discography grouped into albums, EPs, singles, broadcasts and other releases (newest
   first), and the history of the artist. Each album in the discography shows its secondary types (Live,
   Compilation and so on), its release date, the tracks you have of the tracks wanted, and its state; its
-  own switch monitors that album, and its search button asks first and then searches for that album. The **More** menu has **Edit artist**, **Refresh metadata**, **Rescan files**
-  and **Delete artist**.
+  own switch monitors that album, and its search button asks first and then searches for that album. The three-dot **More actions** button has **Edit artist**, **Refresh
+  metadata**, **Rescan files**, **Preview rename**, **Preview retag** and **Delete artist**.
 - **An album** shows its artist, the monitored switch, the same two searches, its genres, rating, total
   length, how many of its tracks are on disk, the edition in use and a button for each link to another
   site (what the server does not send is left out), its tracks by disc with number, length and state, and
@@ -58,16 +62,17 @@ Readarr and Bookshelf have not been tried against a real server.
 - **Preview rename** and **Preview retag** are in the menu of an artist and of an album. Rename lists each
   file with its track, its path now and the path Lidarr would give it; Retag lists each file with the tags
   Lidarr would change (old and new value). Files that need no change are not listed, and an empty list
-  says "Nothing to rename" or "Nothing to retag". Tick the files, then Rename or Retag: the app asks first,
-  naming how many files (a retag says the audio files are rewritten), reads the preview again and sends
-  nothing if it changed, then shows the progress and reads the files again. You never type a path and the
-  app moves nothing itself: Lidarr renames by its own naming settings.
+  says "Nothing to rename" or "Nothing to retag". Every listed file starts ticked: untick the ones to leave
+  alone, then Rename or Retag. The app asks first, naming how many files (a retag says the audio files are
+  rewritten), reads the preview again and sends nothing if it changed, then shows the progress and reads the
+  files again. The app cannot undo a rename or a retag. You never type a path and the app moves nothing
+  itself: Lidarr renames by its own naming settings.
 - **Server commands** "Update all" (refreshes every artist), "RSS sync" and "Search all missing" (every
   monitored missing album, with the count) are on the service page and the library. Each asks first, shows
   its progress and outcome, and shows as running when the server already runs it.
 - Search finds artists and albums to add, as in [Finding and adding titles](Finding-and-adding-titles). An
   artist is added with a root folder, a quality profile, a metadata profile, a monitor option, what to
-  do with new albums, tags and whether Lidarr searches for the missing albums; an album of an artist you do not have adds the artist
+  do with new albums, tags and **Search for it now**; an album of an artist you do not have adds the artist
   too. Adding an artist or album the service already has applies only the search choice; it keeps its own
   settings. When you add an album of a new artist, Lidarr monitors that album and the artist, and no other
   album of theirs; with the monitor option None, albums released later are not monitored either. **Search
@@ -76,8 +81,9 @@ Readarr and Bookshelf have not been tried against a real server.
   the search cannot be started, or the app cannot tell whether it was, the app says so. While Lidarr is still
   scanning an artist that was just added, another album of that artist cannot be added: the scan may stop
   monitoring it, so the app says so and sends nothing. Wait for the scan to finish, then add the album, or
-  monitor it if Lidarr lists it by then. Monitoring an album on the artist's page during the scan is undone
-  by the scan too. Each result tells
+  monitor it if Lidarr lists it by then. Monitoring an album on the artist or album page during that first scan
+  is still undone by the scan. The refusal was checked against 3.1.6.5079 and 2.0.7.3849 with the app's own
+  requests, not on a screen. Each result tells
   itself apart: an artist shows its type, a note that separates artists of one name, genres, status and
   rating; an album shows its artist, year, type, number of tracks, genres and rating. What the server does
   not send is left out.
@@ -111,7 +117,8 @@ Readarr and Bookshelf have not been tried against a real server.
   quality profile, the ten artists that take the most room, and artists by type and by tag. Each figure except the size bars opens
   the library filtered to it, and each chart can be shown as a table. It is worked out from the artist list
   the library already reads, so nothing more is asked of Lidarr. Albums by type is not shown: Lidarr gives
-  the albums of one artist at a time, so it would take a request per artist.
+  the albums of one artist at a time, so it would take a request per artist
+  ([#420](https://github.com/arr-client/arr-client/issues/420)).
 
 Lidarr 2.0.7 lists no images for the artists in its library, although it holds their posters. For an artist
 with no listed image the app asks the server for its poster, and shows the placeholder when there is none
