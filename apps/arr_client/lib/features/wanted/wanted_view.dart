@@ -156,6 +156,11 @@ class _WantedViewState extends ConsumerState<WantedView>
           series: controls.every(
             (control) => control.monitorable.contains(MediaKind.episode),
           ),
+          creatorsOf: {
+            for (final control in controls)
+              if (control.sorts.contains(WantedSort.artist))
+                ...control.monitorable,
+          },
           onChange: (next) =>
               unawaited(ref.read(wantedQueryProvider.notifier).change(next)),
         ),
@@ -326,12 +331,14 @@ class _Controls extends StatelessWidget {
     required this.query,
     required this.orders,
     required this.series,
+    required this.creatorsOf,
     required this.onChange,
   });
 
   final WantedQuery query;
   final List<(WantedSort, bool)> orders;
   final bool series;
+  final Set<MediaKind> creatorsOf;
   final void Function(WantedQuery query) onChange;
 
   @override
@@ -343,6 +350,7 @@ class _Controls extends StatelessWidget {
       query.sort,
       query.ascending,
       series: series,
+      creatorsOf: creatorsOf,
     );
     final shown = query.monitored
         ? strings.wantedFilterMonitored
@@ -367,6 +375,7 @@ class _Controls extends StatelessWidget {
                       sort,
                       ascending,
                       series: series,
+                      creatorsOf: creatorsOf,
                     ),
                     chosen: sort == query.sort && ascending == query.ascending,
                     choose: () => onChange(

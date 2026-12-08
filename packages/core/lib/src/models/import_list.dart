@@ -9,6 +9,8 @@ enum ImportListKind {
   tmdb,
   lastFm,
   spotify,
+  goodreads,
+  hardcover,
   other,
   advanced,
   unknown,

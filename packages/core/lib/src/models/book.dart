@@ -20,6 +20,8 @@ final class Book extends LibraryItem {
     this.seriesTitle,
     this.editions = const [],
     this.files = const [],
+    this.releaseDate,
+    this.lastSearchTime,
   });
 
   final String? seriesTitle;
@@ -27,4 +29,8 @@ final class Book extends LibraryItem {
   final List<Edition> editions;
 
   final List<MediaFile> files;
+
+  final DateTime? releaseDate;
+
+  final DateTime? lastSearchTime;
 }

@@ -15,6 +15,13 @@ const _paging = {
   'sortDirection': _any,
 };
 
+const _wantedSorts = ParamRule.only({
+  'releaseDate',
+  'books.title',
+  'authorMetadata.sortName',
+  'books.lastSearchTime',
+});
+
 const _embedded = {'includeAuthor': _flag, 'includeBook': _flag};
 
 const _queueRemoval = {
@@ -75,7 +82,15 @@ final allowList = AllowList([
     query: {
       ..._paging,
       ..._embedded,
-      'eventType': _any,
+      'eventType': ParamRule.only({
+        '1',
+        '3',
+        '4',
+        '5',
+        '6',
+        '9',
+        '10',
+      }, required: false),
       'bookId': _any,
       'downloadId': _any,
     },
@@ -87,7 +102,14 @@ final allowList = AllowList([
   for (final list in ['missing', 'cutoff'])
     AllowedRequest.read(
       'api/v1/wanted/$list',
-      query: {..._paging, 'includeAuthor': _flag, 'monitored': _flag},
+      query: {
+        'page': _any,
+        'pageSize': _any,
+        'sortKey': _wantedSorts,
+        'sortDirection': ParamRule.only({'ascending', 'descending'}),
+        'includeAuthor': _flag,
+        'monitored': _flag,
+      },
     ),
   AllowedRequest.read(
     'api/v1/queue',
@@ -142,6 +164,7 @@ final allowList = AllowList([
     query: {'authorId': _any, 'bookId': _any, 'bookFileIds': _any},
   ),
   AllowedRequest.read('api/v1/metadataprofile'),
+  AllowedRequest.read('api/v1/importlist'),
   AllowedRequest.read('api/v1/author/lookup', query: {'term': _nonEmpty}),
   AllowedRequest.read('api/v1/book/lookup', query: {'term': _nonEmpty}),
   AllowedRequest.read('api/v1/search', query: {'term': _nonEmpty}),
@@ -232,7 +255,7 @@ final allowList = AllowList([
     body: const BodyRule.jsonObject({
       'bookIds': _nonEmpty,
       'monitored': _statedFlag,
-    }),
+    }, closed: true),
   ),
   AllowedRequest.write(
     HttpMethod.post,

@@ -307,5 +307,11 @@
   "listSeparator": ", ",
   "@listSeparator": {
     "description": "Between the items of a list on one line."
-  }
+  },
+  "listMonitorNone": "Nothing",
+  "@listMonitorNone": {"description": "What an import list monitors: nothing."},
+  "listMonitorListedBook": "The listed book",
+  "@listMonitorListedBook": {"description": "What an import list monitors: the book on the list."},
+  "listMonitorEntireAuthor": "All books of the author",
+  "@listMonitorEntireAuthor": {"description": "What an import list monitors: everything by the author."}
 }

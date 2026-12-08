@@ -67,11 +67,7 @@ final class ReadarrCalendarAdapter implements CalendarProvider {
         dateKind: CalendarDateKind.releaseDate,
         images: readImages(record['images']),
         state: bookState(
-          {
-            ...record,
-            if (objectIn(record, 'author')['monitored'] == false)
-              'monitored': false,
-          },
+          _underItsAuthor(record),
           queue: queued[_api.bookRef(id)] ?? QueueEffect.none,
           now: DateTime.now().toUtc(),
         ),
@@ -80,35 +76,90 @@ final class ReadarrCalendarAdapter implements CalendarProvider {
   }
 }
 
-final class ReadarrWantedAdapter implements WantedProvider {
+final class ReadarrWantedAdapter implements WantedControls {
   ReadarrWantedAdapter(this._api);
 
   final ReadarrApi _api;
 
   @override
+  List<WantedSort> get sorts => const [
+    WantedSort.releaseDate,
+    WantedSort.title,
+    WantedSort.artist,
+    WantedSort.lastSearch,
+  ];
+
+  @override
+  Set<MediaKind> get monitorable => const {MediaKind.book};
+
+  @override
   ServiceResult<ResultPage<LibraryItem>> missing({int page = 1}) =>
-      _read((wanted) => wanted.missing(page: page));
+      missingBy(const WantedQuery(), page: page);
 
   @override
   ServiceResult<ResultPage<LibraryItem>> cutoffUnmet({int page = 1}) =>
-      _read((wanted) => wanted.cutoffUnmet(page: page));
+      cutoffUnmetBy(const WantedQuery(), page: page);
+
+  @override
+  ServiceResult<ResultPage<LibraryItem>> missingBy(
+    WantedQuery query, {
+    int page = 1,
+  }) =>
+      _read(query, (wanted, extra) => wanted.missing(page: page, query: extra));
+
+  @override
+  ServiceResult<ResultPage<LibraryItem>> cutoffUnmetBy(
+    WantedQuery query, {
+    int page = 1,
+  }) => _read(
+    query,
+    (wanted, extra) => wanted.cutoffUnmet(page: page, query: extra),
+  );
+
+  @override
+  ServiceResult<void> setMonitored(List<ItemRef> items, bool monitored) {
+    if (items.isEmpty) throw ArgumentError.value(items, 'items', 'is empty');
+    for (final ref in items) {
+      if (ref.instanceId != _api.instanceId || ref.kind != MediaKind.book) {
+        throw ArgumentError.value(ref, 'items', 'not a book of this one');
+      }
+    }
+    return _api.monitorBooks([
+      for (final ref in items) ref.remoteId,
+    ], monitored: monitored);
+  }
 
   ServiceResult<ResultPage<LibraryItem>> _read(
-    ServiceResult<ResultPage<LibraryItem>> Function(ServarrWanted wanted) list,
+    WantedQuery query,
+    ServiceResult<ResultPage<LibraryItem>> Function(
+      ServarrWanted wanted,
+      Map<String, List<String>> query,
+    )
+    list,
   ) async => switch (await _queued(_api)) {
     Err(:final error) => Err(error),
     Ok(value: final queued) => await list(
       ServarrWanted(
         _api.shared,
         item: (record) => _book(record, queued: queued),
-        query: const {
-          ..._includeAuthor,
-          'sortKey': ['releaseDate'],
-          'sortDirection': ['descending'],
-        },
+        query: _includeAuthor,
       ),
+      {
+        ..._order(query),
+        'monitored': ['${query.monitored}'],
+      },
     ),
   };
+
+  Map<String, List<String>> _order(WantedQuery query) {
+    final supported = sorts.contains(query.sort);
+    return {
+      'sortKey': [_sortKey(supported ? query.sort : WantedSort.releaseDate)],
+      'sortDirection': [
+        supported && query.ascending ? 'ascending' : 'descending',
+      ],
+    };
+  }
 
   Book _book(JsonObject record, {required QueueEffects queued}) {
     final id = requireInt(record, 'id');
@@ -118,13 +169,25 @@ final class ReadarrWantedAdapter implements WantedProvider {
       author: _api.authorRef(requireInt(record, 'authorId')),
       authorName: embeddedAuthorName(record),
       state: bookState(
-        record,
+        _underItsAuthor(record),
         queue: queued[_api.bookRef(id)] ?? QueueEffect.none,
         now: DateTime.now().toUtc(),
       ),
     );
   }
 }
+
+String _sortKey(WantedSort sort) => switch (sort) {
+  WantedSort.title => 'books.title',
+  WantedSort.artist => 'authorMetadata.sortName',
+  WantedSort.lastSearch => 'books.lastSearchTime',
+  _ => 'releaseDate',
+};
+
+JsonObject _underItsAuthor(JsonObject record) => {
+  ...record,
+  if (objectIn(record, 'author')['monitored'] == false) 'monitored': false,
+};
 
 Future<Result<QueueEffects, ServiceFailure>> _queued(ReadarrApi api) async =>
     switch (await api.queue()) {

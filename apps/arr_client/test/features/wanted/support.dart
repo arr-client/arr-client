@@ -249,6 +249,32 @@ class WantedHarness {
     lastSearchTime: lastSearchTime,
   );
 
+  Book book(
+    String name,
+    int id, {
+    String? title,
+    String? author,
+    ItemState state = ItemState.missing,
+    DateTime? lastSearchTime,
+    DateTime? releaseDate,
+    bool monitored = true,
+  }) => Book(
+    ref: ItemRef(instanceId: ids[name]!, kind: MediaKind.book, remoteId: id),
+    title: title ?? 'Book $id',
+    sortTitle: title ?? 'book $id',
+    parent: ItemRef(
+      instanceId: ids[name]!,
+      kind: MediaKind.author,
+      remoteId: 9,
+    ),
+    parentTitle: author ?? 'Some Author',
+    monitored: monitored,
+    state: state,
+    year: releaseDate?.year,
+    releaseDate: releaseDate,
+    lastSearchTime: lastSearchTime,
+  );
+
   Episode episode(
     String name,
     int id, {

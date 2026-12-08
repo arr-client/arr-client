@@ -12,8 +12,9 @@ The rename and retag preview, the album details and file cards, changing a quali
 an album add and several fixes came
 [after that look](https://github.com/arr-client/arr-client/blob/main/docs/release-checks.md#after-round-2-merged-without-an-emulator-run)
 and have not been run on an emulator or a phone.
-For Readarr and Bookshelf, only what the servers do with an added author or book was checked, on real
-servers with requests of the app's shape; no screen was tried against one.
+For Readarr and Bookshelf, what the servers do with an added author or book, and with the wanted lists,
+history, blocklist and import lists, was checked on real servers with requests of the app's shape; no
+screen was tried against one.
 
 ## Music (Lidarr)
 
@@ -155,6 +156,18 @@ screen.
   the book cover where there is one (notifications have no picture). A download the server has not matched
   to a book keeps its release name. Covers in the queue, history and the imports on Home come from the web
   address the server gives, so they are not shown with third-party artwork turned off.
+- **Wanted** lists books and sorts them by title, release date, author or when they were last searched,
+  shows only monitored or only unmonitored books, and monitors or unmonitors the books you select. Each
+  row gives the release date and when the book was last searched. The unmonitored list also holds the
+  books of an unmonitored author: monitoring such a book does not take it off that list until the author
+  is monitored.
+- **History** filters by kind of event and by quality, and the **blocklist** by protocol. Readarr filters
+  only the kind of event itself, so the app filters quality and protocol on the device, a page at a time:
+  a page may show nothing while **Show older** still finds more. With several services in a profile, the
+  quality filter matches the server's quality numbers, which services share for different qualities.
+- **Import lists** is on the Readarr page and read only: each list with its source (Goodreads, Hardcover
+  on Bookshelf, LazyLibrarian, another Readarr), whether it adds by itself, what it monitors, whether it
+  searches, its quality and metadata profiles and its folder. They are changed in Readarr.
 - A stuck, failed or blocked download reads **Needs attention** (orange) on its author and book, and a
   running one **Downloading** (purple). **Show unmonitored** on the calendar adds unmonitored books and
   the books of unmonitored authors.

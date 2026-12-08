@@ -86,6 +86,7 @@ String wantedOrderName(
   WantedSort sort,
   bool ascending, {
   bool series = false,
+  Set<MediaKind> creatorsOf = const {},
 }) => switch ((sort, ascending)) {
   (WantedSort.title, true) =>
     series ? strings.wantedSortSeriesAsc : strings.wantedSortTitleAsc,
@@ -95,8 +96,18 @@ String wantedOrderName(
   (WantedSort.airDate, true) => strings.wantedSortAirDateAsc,
   (WantedSort.releaseDate, false) => strings.wantedSortReleaseDateDesc,
   (WantedSort.releaseDate, true) => strings.wantedSortReleaseDateAsc,
-  (WantedSort.artist, true) => strings.wantedSortArtistAsc,
-  (WantedSort.artist, false) => strings.wantedSortArtistDesc,
+  (WantedSort.artist, true) =>
+    !creatorsOf.contains(MediaKind.book)
+        ? strings.wantedSortArtistAsc
+        : creatorsOf.contains(MediaKind.album)
+        ? strings.wantedSortCreatorAsc
+        : strings.wantedSortAuthorAsc,
+  (WantedSort.artist, false) =>
+    !creatorsOf.contains(MediaKind.book)
+        ? strings.wantedSortArtistDesc
+        : creatorsOf.contains(MediaKind.album)
+        ? strings.wantedSortCreatorDesc
+        : strings.wantedSortAuthorDesc,
   (WantedSort.inCinemas, false) => strings.wantedSortInCinemasDesc,
   (WantedSort.inCinemas, true) => strings.wantedSortInCinemasAsc,
   (WantedSort.digitalRelease, false) => strings.wantedSortDigitalDesc,

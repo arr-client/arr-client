@@ -148,7 +148,9 @@ class ServicePage extends ConsumerWidget {
               context.push<void>(instanceImportLocation(instanceId)),
             ),
           ),
-      if ((dashboard || descriptor.category == ModuleCategory.music) &&
+      if ((dashboard ||
+              descriptor.category == ModuleCategory.music ||
+              descriptor.category == ModuleCategory.books) &&
           active.capability(CapabilityKind.lookup) is ImportLists)
         (
           Icons.list_alt_outlined,
