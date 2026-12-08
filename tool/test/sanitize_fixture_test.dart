@@ -352,6 +352,26 @@ void main() {
       expect(FixtureSanitizer().sanitizeJson(input), input);
     });
 
+    test('keeps the kind and monitor words of an import list', () {
+      const input = {
+        'listType': 'lastFm',
+        'shouldMonitor': 'specificAlbum',
+        'monitorNewItems': 'new',
+      };
+      expect(FixtureSanitizer().sanitizeJson(input), input);
+    });
+
+    test('hides the name of an import list', () {
+      final output =
+          FixtureSanitizer().sanitizeJson({
+                'listType': 'spotify',
+                'name': 'My private list',
+              })!
+              as Map<String, Object?>;
+      expect(output['listType'], 'spotify');
+      expect(output['name'], isNot('My private list'));
+    });
+
     test('keeps cover URLs with either cache buster or none', () {
       for (final url in [
         '/MediaCover/1/poster.jpg?h=0123456789abcdef0123',

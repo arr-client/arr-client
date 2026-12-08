@@ -156,7 +156,7 @@ class _HomeModule extends FakeModule {
 }
 
 class HomeHarness {
-  HomeHarness._(this.app, this._module, this.ids, this.now);
+  HomeHarness._(this.app, this._module, this.ids, this.now, this.itemKind);
 
   final TestApp app;
   final _HomeModule _module;
@@ -164,6 +164,8 @@ class HomeHarness {
   final Map<String, String> ids;
 
   DateTime now;
+
+  final MediaKind itemKind;
 
   FakeServer server(String name) =>
       _module.servers.putIfAbsent(name, FakeServer.new);
@@ -174,6 +176,7 @@ class HomeHarness {
     List<String> names = const ['Films', 'Shows'],
     Size size = const Size(400, 4000),
     ModuleCategory category = ModuleCategory.movies,
+    MediaKind itemKind = MediaKind.movie,
     Set<CapabilityKind> offers = const {
       CapabilityKind.calendar,
       CapabilityKind.health,
@@ -187,11 +190,11 @@ class HomeHarness {
     final module = _HomeModule(offers, category);
     final app = await TestApp.start(tester, modules: [module]);
     final ids = {for (final name in names) name: await app.add(module, name)};
-    return HomeHarness._(app, module, ids, now);
+    return HomeHarness._(app, module, ids, now, itemKind);
   }
 
   ItemRef _ref(String name, int id) =>
-      ItemRef(instanceId: ids[name]!, kind: MediaKind.movie, remoteId: id);
+      ItemRef(instanceId: ids[name]!, kind: itemKind, remoteId: id);
 
   void release(String name, String title, DateTime date, {int id = 1}) =>
       server(name).releases.add(
@@ -218,6 +221,34 @@ class HomeHarness {
       date: date,
       dateKind: kind,
       state: state,
+    ),
+  );
+
+  void artist(
+    String name,
+    String title, {
+    int id = 1,
+    ItemState state = ItemState.missing,
+    bool monitored = true,
+    int albums = 0,
+    int files = 0,
+    int tracks = 0,
+    int size = 0,
+  }) => server(name).library.items.add(
+    Artist(
+      ref: ItemRef(
+        instanceId: ids[name]!,
+        kind: MediaKind.artist,
+        remoteId: id,
+      ),
+      title: title,
+      sortTitle: title,
+      monitored: monitored,
+      state: state,
+      albumCount: albums,
+      trackFileCount: files,
+      trackCount: tracks,
+      sizeOnDisk: size,
     ),
   );
 

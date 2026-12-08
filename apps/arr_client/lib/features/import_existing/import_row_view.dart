@@ -136,7 +136,7 @@ RowFacts rowFacts(
       icon: Icons.help_outline,
       word: strings.seriesImportStateCheck,
       tone: tones.warning,
-      detail: row.needsChoice ? strings.movieImportChooseHint : null,
+      detail: row.needsChoice ? ImportText(strings, kind).chooseHint : null,
     ),
   };
 }

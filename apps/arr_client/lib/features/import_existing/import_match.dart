@@ -55,6 +55,8 @@ bool inLibrary(AddCandidate candidate) => candidate.existingRefs.isNotEmpty;
 
 int? tvdbOf(AddCandidate candidate) => candidate.externalIds.tvdbId;
 
-int? identityOf(AddCandidate candidate) => candidate.kind == MediaKind.movie
-    ? candidate.externalIds.tmdbId
-    : candidate.externalIds.tvdbId;
+Object? identityOf(AddCandidate candidate) => switch (candidate.kind) {
+  MediaKind.movie => candidate.externalIds.tmdbId,
+  MediaKind.artist => candidate.externalIds.musicBrainzId,
+  _ => candidate.externalIds.tvdbId,
+};

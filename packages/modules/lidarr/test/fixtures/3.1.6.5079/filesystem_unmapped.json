@@ -1,0 +1,34 @@
+{
+  "parent": "/redacted/1",
+  "directories": [
+    {
+      "type": "redacted-2",
+      "name": "redacted-3",
+      "path": "/redacted/4",
+      "size": 0,
+      "lastModified": "2026-12-07T22:40:39Z"
+    },
+    {
+      "type": "redacted-2",
+      "name": "redacted-5",
+      "path": "/redacted/6",
+      "size": 0,
+      "lastModified": "2026-12-07T22:40:39Z"
+    },
+    {
+      "type": "redacted-2",
+      "name": "redacted-7",
+      "path": "/redacted/8",
+      "size": 0,
+      "lastModified": "2026-12-07T22:40:39Z"
+    },
+    {
+      "type": "redacted-2",
+      "name": "redacted-9",
+      "path": "/redacted/10",
+      "size": 0,
+      "lastModified": "2026-12-07T22:40:39Z"
+    }
+  ],
+  "files": []
+}

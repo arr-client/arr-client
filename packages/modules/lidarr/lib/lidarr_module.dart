@@ -4,7 +4,6 @@ import 'dart:convert';
 
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
-import 'package:servarr/servarr.dart';
 
 import 'src/adapters/activity.dart';
 import 'src/adapters/files.dart';
@@ -12,6 +11,7 @@ import 'src/adapters/library.dart';
 import 'src/adapters/lookup.dart';
 import 'src/adapters/manage.dart';
 import 'src/adapters/overview.dart';
+import 'src/adapters/system.dart';
 import 'src/api/lidarr_api.dart';
 import 'src/screens/lidarr_screens.dart';
 import 'src/screens/lidarr_sources.dart';
@@ -90,7 +90,7 @@ final class LidarrModule implements ServiceModule {
         LidarrApi(context),
         context.instance.id,
       ),
-      const (HealthProvider) => ServarrHealth(LidarrApi(context).shared),
+      const (HealthProvider) => LidarrSystemAdapter(LidarrApi(context)),
       _ => null,
     };
     return found as T?;

@@ -4,16 +4,18 @@ A free, open-source mobile client for the *arr apps you host yourself. Android f
 Flutter, GPL-3.0.
 
 > **Status: beta, in active development.** The latest pre-release is
-> [v0.3.0-beta.1](https://github.com/arr-client/arr-client/releases/tag/v0.3.0-beta.1); most phones
+> [v0.4.0-beta.1](https://github.com/arr-client/arr-client/releases/tag/v0.4.0-beta.1); most phones
 > need the `arm64-v8a` APK. It is not on any app store. The work goes one service at a time: Sonarr
-> first, Radarr now, then the others. The guides under [Using the app](#using-the-app) describe
-> `main`, which is ahead of the beta.
+> first, then Radarr, now Lidarr, then the others. The guides under [Using the app](#using-the-app)
+> describe `main`, which is ahead of the beta.
 >
 > **What is checked, and what is not.** Sonarr is the only verified service, and that check covers
-> what v0.2.0-beta.1 could do. The Sonarr screens added in v0.3.0-beta.1 have not been run against a
-> real server or on a phone. Radarr and qBittorrent are partly verified. The other services are in
-> the app but unverified. Try anything that deletes, renames or imports on a library you can lose
-> first. The [release notes](docs/release-notes/v0.3.0-beta.1.md) and the
+> what v0.2.0-beta.1 could do. The Sonarr screens added in v0.3.0-beta.1 and the Radarr screens
+> added in v0.4.0-beta.1 have not been run on a phone or on a release build; the new Radarr
+> requests were run as adapters against Radarr 5.6.0.8846 and 7.0.3.10918. Radarr and qBittorrent
+> are partly verified. In v0.4.0-beta.1 the other services are in the app but unverified. Try
+> anything that deletes, renames or imports on a library you can lose first. The
+> [release notes](docs/release-notes/v0.4.0-beta.1.md) and the
 > [verification matrix](docs/verification-matrix.md) have the details.
 
 arr-client is for **using** your services, not configuring them. Add each service with its address

@@ -12,56 +12,98 @@ class ImportText {
 
   bool get _movies => kind == MediaKind.movie;
 
-  String get link =>
-      _movies ? strings.movieImportLink : strings.seriesImportLink;
+  bool get _music => kind == MediaKind.artist;
 
-  String get title =>
-      _movies ? strings.movieImportTitle : strings.seriesImportTitle;
+  String get link => _music
+      ? strings.musicImportLink
+      : _movies
+      ? strings.movieImportLink
+      : strings.seriesImportLink;
 
-  String get intro =>
-      _movies ? strings.movieImportIntro : strings.seriesImportIntro;
+  String get title => _music
+      ? strings.musicImportTitle
+      : _movies
+      ? strings.movieImportTitle
+      : strings.seriesImportTitle;
 
-  String get optionsHeading => _movies
+  String get intro => _music
+      ? strings.musicImportIntro
+      : _movies
+      ? strings.movieImportIntro
+      : strings.seriesImportIntro;
+
+  String get optionsHeading => _music
+      ? strings.musicImportOptionsHeading
+      : _movies
       ? strings.movieImportOptionsHeading
       : strings.seriesImportOptionsHeading;
 
-  String noFolders(String root) => _movies
+  String noFolders(String root) => _music
+      ? strings.musicImportNoFolders(root)
+      : _movies
       ? strings.movieImportNoFolders(root)
       : strings.seriesImportNoFolders(root);
 
-  String get noRoot =>
-      _movies ? strings.movieImportNoRoot : strings.seriesImportNoRoot;
+  String get noRoot => _music
+      ? strings.musicImportNoRoot
+      : _movies
+      ? strings.movieImportNoRoot
+      : strings.seriesImportNoRoot;
 
-  String get duplicate => _movies
+  String get duplicate => _music
+      ? strings.musicImportStateDuplicate
+      : _movies
       ? strings.movieImportStateDuplicate
       : strings.seriesImportStateDuplicate;
 
-  String get chooseTitle => _movies
+  String get chooseTitle => _music
+      ? strings.musicImportChooseTitle
+      : _movies
       ? strings.movieImportChooseTitle
       : strings.seriesImportChooseTitle;
 
-  String get searchLabel => _movies
+  String get searchLabel => _music
+      ? strings.musicImportSearchLabel
+      : _movies
       ? strings.movieImportSearchLabel
       : strings.seriesImportSearchLabel;
 
-  String get noResults =>
-      _movies ? strings.movieImportNoResults : strings.seriesImportNoResults;
+  String get noResults => _music
+      ? strings.musicImportNoResults
+      : _movies
+      ? strings.movieImportNoResults
+      : strings.seriesImportNoResults;
 
-  String add(int count) =>
-      _movies ? strings.movieImportAdd(count) : strings.seriesImportAdd(count);
+  String add(int count) => _music
+      ? strings.musicImportAdd(count)
+      : _movies
+      ? strings.movieImportAdd(count)
+      : strings.seriesImportAdd(count);
 
-  String confirmTitle(int count) => _movies
+  String confirmTitle(int count) => _music
+      ? strings.musicImportConfirmTitle(count)
+      : _movies
       ? strings.movieImportConfirmTitle(count)
       : strings.seriesImportConfirmTitle(count);
 
-  String confirmBody(int count, String name) => _movies
+  String confirmBody(int count, String name) => _music
+      ? strings.musicImportConfirmBody(count, name)
+      : _movies
       ? strings.movieImportConfirmBody(count, name)
       : strings.seriesImportConfirmBody(count, name);
 
-  String get confirmSearches => _movies
+  String get confirmSearches => _music
+      ? strings.musicImportConfirmSearches
+      : _movies
       ? strings.movieImportConfirmSearches
       : strings.seriesImportConfirmSearches;
 
-  String get conflict =>
-      _movies ? strings.movieImportConflict : strings.seriesImportConflict;
+  String get chooseHint =>
+      _music ? strings.musicImportChooseHint : strings.movieImportChooseHint;
+
+  String get conflict => _music
+      ? strings.musicImportConflict
+      : _movies
+      ? strings.movieImportConflict
+      : strings.seriesImportConflict;
 }

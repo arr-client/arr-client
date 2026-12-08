@@ -16,6 +16,13 @@ const _writable = {
   'trackfile',
 };
 
+const _newArtist = <String, Object?>{
+  'foreignArtistId': 'a',
+  'rootFolderPath': '/music',
+  'qualityProfileId': 1,
+  'addOptions': {'monitor': 'none'},
+};
+
 ServiceRequest _send(
   HttpMethod method,
   String path, {
@@ -104,9 +111,23 @@ void main() {
         },
       ),
       for (final choice in ['all', 'none', 'new']) ...[
-        _send(HttpMethod.post, 'artist', body: {'monitorNewItems': choice}),
+        _send(
+          HttpMethod.post,
+          'artist',
+          body: {..._newArtist, 'monitorNewItems': choice},
+        ),
         _send(HttpMethod.put, 'artist/1', body: {'monitorNewItems': choice}),
       ],
+      _send(HttpMethod.post, 'artist', body: {..._newArtist, 'path': '/a/b'}),
+      _send(HttpMethod.get, 'importlist'),
+      _send(
+        HttpMethod.get,
+        'filesystem',
+        query: {
+          'path': ['/music/'],
+          'includeFiles': ['false'],
+        },
+      ),
       for (final kind in ['artist', 'album'])
         _send(
           HttpMethod.get,
@@ -118,6 +139,80 @@ void main() {
     ];
     for (final request in listed) {
       expect(allowList.permits(request), isTrue, reason: request.path);
+    }
+  });
+
+  test('permits the system reads only', () {
+    ServiceRequest log(Map<String, List<String>> query) =>
+        _send(HttpMethod.get, 'log', query: query);
+    Map<String, List<String>> page({String? level}) => {
+      'page': ['1'],
+      'pageSize': ['50'],
+      'sortKey': ['time'],
+      'sortDirection': ['descending'],
+      if (level != null) 'level': [level],
+    };
+    final listed = [
+      for (final path in [
+        'system/status',
+        'health',
+        'diskspace',
+        'rootfolder',
+        'command',
+        'system/task',
+        'update',
+      ])
+        _send(HttpMethod.get, path),
+      log(page()),
+      for (final level in ['info', 'warn', 'error']) log(page(level: level)),
+    ];
+    for (final request in listed) {
+      expect(
+        allowList.permits(request),
+        isTrue,
+        reason: '${request.path} ${request.query}',
+      );
+    }
+    final refused = [
+      for (final path in ['system/task', 'update', 'command', 'health'])
+        _send(
+          HttpMethod.get,
+          path,
+          query: {
+            'x': ['1'],
+          },
+        ),
+      log(page(level: 'trace')),
+      log({
+        ...page(),
+        'sortKey': ['message'],
+      }),
+      log({
+        ...page(),
+        'x': ['1'],
+      }),
+      _send(HttpMethod.get, 'log/file'),
+      _send(HttpMethod.get, 'log/file/update'),
+      _send(HttpMethod.get, 'system/logs/files'),
+      _send(HttpMethod.get, 'update/changelog'),
+      _send(HttpMethod.get, 'system/backup'),
+      _send(HttpMethod.post, 'system/task'),
+      _send(HttpMethod.put, 'update'),
+      _send(HttpMethod.post, 'log'),
+      _send(HttpMethod.delete, 'log'),
+      _send(HttpMethod.post, 'system/backup'),
+      _send(HttpMethod.post, 'system/restart'),
+      _send(HttpMethod.post, 'system/shutdown'),
+      _send(HttpMethod.post, 'command', body: {'name': 'ApplicationUpdate'}),
+      _send(HttpMethod.post, 'command', body: {'name': 'Backup'}),
+      _send(HttpMethod.post, 'command', body: {'name': 'DeleteLogFiles'}),
+    ];
+    for (final request in refused) {
+      expect(
+        allowList.permits(request),
+        isFalse,
+        reason: '${request.method.name} ${request.path} ${request.query}',
+      );
     }
   });
 
@@ -224,6 +319,75 @@ void main() {
       ],
       _send(HttpMethod.get, 'queue'),
       _send(HttpMethod.delete, 'artist/1'),
+      _send(HttpMethod.post, 'artist', body: <String, Object?>{}),
+      _send(HttpMethod.post, 'artist', body: {..._newArtist, 'bogus': 1}),
+      _send(
+        HttpMethod.post,
+        'artist',
+        body: {..._newArtist, 'moveFiles': true},
+      ),
+      _send(
+        HttpMethod.post,
+        'artist',
+        body: {..._newArtist}..remove('foreignArtistId'),
+      ),
+      _send(
+        HttpMethod.post,
+        'artist',
+        body: {..._newArtist}..remove('qualityProfileId'),
+      ),
+      _send(
+        HttpMethod.post,
+        'artist',
+        body: {..._newArtist}..remove('addOptions'),
+      ),
+      _send(
+        HttpMethod.post,
+        'artist',
+        body: {..._newArtist, 'path': '/a/b'}..remove('rootFolderPath'),
+      ),
+      _send(
+        HttpMethod.post,
+        'artist',
+        body: {..._newArtist, 'rootFolderPath': ''},
+      ),
+      _send(
+        HttpMethod.post,
+        'artist',
+        body: {..._newArtist}..remove('rootFolderPath'),
+      ),
+      _send(
+        HttpMethod.get,
+        'filesystem',
+        query: {
+          'path': ['/music/'],
+        },
+      ),
+      _send(
+        HttpMethod.get,
+        'filesystem',
+        query: {
+          'path': ['/music/'],
+          'includeFiles': ['true'],
+        },
+      ),
+      _send(
+        HttpMethod.get,
+        'filesystem',
+        query: {
+          'path': [''],
+          'includeFiles': ['false'],
+        },
+      ),
+      _send(HttpMethod.get, 'filesystem/type'),
+      _send(HttpMethod.get, 'filesystem/mediafiles'),
+      _send(HttpMethod.get, 'importlist/1'),
+      _send(HttpMethod.get, 'importlist/schema'),
+      _send(HttpMethod.get, 'importlistexclusion'),
+      for (final method in [HttpMethod.post, HttpMethod.put])
+        _send(method, 'importlist', body: <String, Object?>{'name': 'x'}),
+      _send(HttpMethod.post, 'importlist/test', body: <String, Object?>{}),
+      _send(HttpMethod.delete, 'importlist/1'),
       _send(HttpMethod.delete, 'artist/editor'),
       _send(
         HttpMethod.delete,

@@ -1,0 +1,41 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "time",
+  "sortDirection": "descending",
+  "totalRecords": 4,
+  "records": [
+    {
+      "time": "2026-12-07T22:40:22Z",
+      "level": "warn",
+      "logger": "DiskScanService",
+      "message": "redacted-124",
+      "id": 15
+    },
+    {
+      "time": "2026-12-07T22:40:19Z",
+      "exception": "redacted-128",
+      "exceptionType": "redacted-129",
+      "level": "error",
+      "logger": "CommandExecutor",
+      "message": "redacted-132",
+      "id": 12
+    },
+    {
+      "time": "2026-12-07T22:40:19Z",
+      "level": "warn",
+      "logger": "LidarrErrorPipeline",
+      "message": "redacted-134",
+      "id": 11
+    },
+    {
+      "time": "2026-12-07T22:40:19Z",
+      "exception": "redacted-135",
+      "exceptionType": "redacted-136",
+      "level": "warn",
+      "logger": "LidarrErrorPipeline",
+      "message": "redacted-137",
+      "id": 10
+    }
+  ]
+}

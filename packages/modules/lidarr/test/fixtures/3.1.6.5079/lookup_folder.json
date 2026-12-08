@@ -1,0 +1,611 @@
+[
+  {
+    "status": "continuing",
+    "ended": false,
+    "artistName": "redacted-7",
+    "foreignArtistId": "redacted-11",
+    "tadbId": 0,
+    "discogsId": 0,
+    "overview": "redacted-146",
+    "artistType": "Group",
+    "disambiguation": "",
+    "links": [
+      {
+        "url": "http://redacted.invalid/12",
+        "name": "redacted-13"
+      },
+      {
+        "url": "http://redacted.invalid/14",
+        "name": "redacted-15"
+      },
+      {
+        "url": "https://redacted.invalid/16",
+        "name": "redacted-17"
+      },
+      {
+        "url": "https://redacted.invalid/18",
+        "name": "redacted-19"
+      },
+      {
+        "url": "http://redacted.invalid/20",
+        "name": "redacted-21"
+      },
+      {
+        "url": "https://redacted.invalid/22",
+        "name": "imdb"
+      },
+      {
+        "url": "https://redacted.invalid/23",
+        "name": "redacted-24"
+      },
+      {
+        "url": "https://redacted.invalid/25",
+        "name": "redacted-26"
+      },
+      {
+        "url": "https://redacted.invalid/27",
+        "name": "redacted-28"
+      },
+      {
+        "url": "https://redacted.invalid/29",
+        "name": "redacted-30"
+      },
+      {
+        "url": "https://redacted.invalid/31",
+        "name": "redacted-32"
+      },
+      {
+        "url": "https://redacted.invalid/33",
+        "name": "redacted-34"
+      },
+      {
+        "url": "https://redacted.invalid/35",
+        "name": "redacted-36"
+      },
+      {
+        "url": "https://redacted.invalid/37",
+        "name": "redacted-38"
+      },
+      {
+        "url": "http://redacted.invalid/39",
+        "name": "redacted-40"
+      },
+      {
+        "url": "https://redacted.invalid/41",
+        "name": "redacted-42"
+      },
+      {
+        "url": "http://redacted.invalid/43",
+        "name": "redacted-44"
+      },
+      {
+        "url": "https://redacted.invalid/45",
+        "name": "redacted-46"
+      },
+      {
+        "url": "https://redacted.invalid/47",
+        "name": "redacted-48"
+      },
+      {
+        "url": "https://redacted.invalid/49",
+        "name": "redacted-50"
+      },
+      {
+        "url": "https://redacted.invalid/51",
+        "name": "redacted-52"
+      },
+      {
+        "url": "https://redacted.invalid/53",
+        "name": "redacted-54"
+      },
+      {
+        "url": "https://redacted.invalid/55",
+        "name": "redacted-56"
+      },
+      {
+        "url": "https://redacted.invalid/57",
+        "name": "redacted-58"
+      },
+      {
+        "url": "https://redacted.invalid/59",
+        "name": "redacted-60"
+      },
+      {
+        "url": "https://redacted.invalid/61",
+        "name": "redacted-62"
+      },
+      {
+        "url": "https://redacted.invalid/63",
+        "name": "redacted-64"
+      },
+      {
+        "url": "https://redacted.invalid/65",
+        "name": "redacted-66"
+      },
+      {
+        "url": "https://redacted.invalid/67",
+        "name": "redacted-68"
+      },
+      {
+        "url": "http://redacted.invalid/69",
+        "name": "redacted-70"
+      },
+      {
+        "url": "https://redacted.invalid/71",
+        "name": "redacted-72"
+      },
+      {
+        "url": "https://redacted.invalid/73",
+        "name": "redacted-74"
+      },
+      {
+        "url": "https://redacted.invalid/75",
+        "name": "redacted-62"
+      },
+      {
+        "url": "https://redacted.invalid/76",
+        "name": "redacted-77"
+      },
+      {
+        "url": "https://redacted.invalid/78",
+        "name": "redacted-79"
+      },
+      {
+        "url": "https://redacted.invalid/80",
+        "name": "redacted-81"
+      },
+      {
+        "url": "http://redacted.invalid/82",
+        "name": "redacted-83"
+      },
+      {
+        "url": "https://redacted.invalid/84",
+        "name": "redacted-85"
+      },
+      {
+        "url": "https://redacted.invalid/86",
+        "name": "redacted-87"
+      },
+      {
+        "url": "https://redacted.invalid/88",
+        "name": "redacted-89"
+      },
+      {
+        "url": "https://redacted.invalid/90",
+        "name": "redacted-91"
+      },
+      {
+        "url": "https://redacted.invalid/92",
+        "name": "redacted-93"
+      },
+      {
+        "url": "https://redacted.invalid/94",
+        "name": "redacted-95"
+      },
+      {
+        "url": "http://redacted.invalid/96",
+        "name": "redacted-97"
+      },
+      {
+        "url": "https://redacted.invalid/98",
+        "name": "redacted-99"
+      },
+      {
+        "url": "https://redacted.invalid/100",
+        "name": "redacted-101"
+      },
+      {
+        "url": "https://redacted.invalid/102",
+        "name": "redacted-103"
+      },
+      {
+        "url": "https://redacted.invalid/102",
+        "name": "redacted-103"
+      },
+      {
+        "url": "https://redacted.invalid/104",
+        "name": "redacted-105"
+      },
+      {
+        "url": "https://redacted.invalid/106",
+        "name": "redacted-107"
+      },
+      {
+        "url": "https://redacted.invalid/106",
+        "name": "redacted-107"
+      },
+      {
+        "url": "https://redacted.invalid/108",
+        "name": "redacted-109"
+      },
+      {
+        "url": "https://redacted.invalid/110",
+        "name": "redacted-101"
+      },
+      {
+        "url": "https://redacted.invalid/111",
+        "name": "redacted-112"
+      },
+      {
+        "url": "https://redacted.invalid/113",
+        "name": "redacted-114"
+      },
+      {
+        "url": "https://redacted.invalid/115",
+        "name": "redacted-116"
+      },
+      {
+        "url": "https://redacted.invalid/117",
+        "name": "redacted-56"
+      },
+      {
+        "url": "https://redacted.invalid/118",
+        "name": "redacted-103"
+      },
+      {
+        "url": "https://redacted.invalid/118",
+        "name": "redacted-103"
+      },
+      {
+        "url": "https://redacted.invalid/119",
+        "name": "redacted-13"
+      },
+      {
+        "url": "https://redacted.invalid/120",
+        "name": "redacted-107"
+      }
+    ],
+    "nextAlbum": null,
+    "lastAlbum": null,
+    "images": [
+      {
+        "coverType": "fanart",
+        "url": "/redacted/147.jpg",
+        "remoteUrl": "https://redacted.invalid/148.jpg",
+        "extension": "redacted-122"
+      },
+      {
+        "coverType": "banner",
+        "url": "/redacted/149.jpg",
+        "remoteUrl": "https://redacted.invalid/150.jpg",
+        "extension": "redacted-122"
+      },
+      {
+        "coverType": "poster",
+        "url": "/redacted/151.jpg",
+        "remoteUrl": "https://redacted.invalid/152.jpg",
+        "extension": "redacted-122"
+      },
+      {
+        "coverType": "clearlogo",
+        "url": "/redacted/153.png",
+        "remoteUrl": "https://redacted.invalid/154.png",
+        "extension": "redacted-125"
+      }
+    ],
+    "remotePoster": "https://redacted.invalid/152.jpg",
+    "qualityProfileId": 0,
+    "metadataProfileId": 0,
+    "monitored": false,
+    "monitorNewItems": "all",
+    "folder": "redacted-7",
+    "genres": [
+      "redacted-128",
+      "redacted-129",
+      "redacted-130",
+      "redacted-131",
+      "redacted-132",
+      "redacted-133",
+      "redacted-134",
+      "redacted-135",
+      "redacted-136",
+      "redacted-137",
+      "redacted-138",
+      "redacted-139",
+      "redacted-140",
+      "redacted-141",
+      "redacted-142",
+      "redacted-143",
+      "redacted-144",
+      "redacted-145"
+    ],
+    "tags": [],
+    "added": "0001-01-01T00:00:00Z",
+    "ratings": {
+      "votes": 80,
+      "value": 9.0
+    }
+  },
+  {
+    "status": "continuing",
+    "ended": false,
+    "artistName": "redacted-155",
+    "foreignArtistId": "redacted-156",
+    "tadbId": 0,
+    "discogsId": 0,
+    "disambiguation": "",
+    "links": [
+      {
+        "url": "https://redacted.invalid/157",
+        "name": "redacted-28"
+      }
+    ],
+    "nextAlbum": null,
+    "lastAlbum": null,
+    "images": [],
+    "qualityProfileId": 0,
+    "metadataProfileId": 0,
+    "monitored": false,
+    "monitorNewItems": "all",
+    "folder": "redacted-155",
+    "genres": [],
+    "tags": [],
+    "added": "0001-01-01T00:00:00Z",
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    }
+  },
+  {
+    "status": "continuing",
+    "ended": false,
+    "artistName": "redacted-158",
+    "foreignArtistId": "redacted-159",
+    "tadbId": 0,
+    "discogsId": 0,
+    "disambiguation": "redacted-160",
+    "links": [],
+    "nextAlbum": null,
+    "lastAlbum": null,
+    "images": [],
+    "qualityProfileId": 0,
+    "metadataProfileId": 0,
+    "monitored": false,
+    "monitorNewItems": "all",
+    "folder": "redacted-158",
+    "genres": [],
+    "tags": [],
+    "added": "0001-01-01T00:00:00Z",
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    }
+  },
+  {
+    "status": "continuing",
+    "ended": false,
+    "artistName": "redacted-161",
+    "foreignArtistId": "redacted-162",
+    "tadbId": 0,
+    "discogsId": 0,
+    "disambiguation": "",
+    "links": [
+      {
+        "url": "https://redacted.invalid/163",
+        "name": "redacted-46"
+      },
+      {
+        "url": "https://redacted.invalid/164",
+        "name": "redacted-56"
+      },
+      {
+        "url": "https://redacted.invalid/165",
+        "name": "redacted-93"
+      },
+      {
+        "url": "https://redacted.invalid/166",
+        "name": "redacted-109"
+      },
+      {
+        "url": "https://redacted.invalid/167",
+        "name": "redacted-107"
+      }
+    ],
+    "nextAlbum": null,
+    "lastAlbum": null,
+    "images": [],
+    "qualityProfileId": 0,
+    "metadataProfileId": 0,
+    "monitored": false,
+    "monitorNewItems": "all",
+    "folder": "redacted-161",
+    "genres": [],
+    "tags": [],
+    "added": "0001-01-01T00:00:00Z",
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    }
+  },
+  {
+    "status": "continuing",
+    "ended": false,
+    "artistName": "redacted-168",
+    "foreignArtistId": "redacted-169",
+    "tadbId": 0,
+    "discogsId": 0,
+    "artistType": "Group",
+    "disambiguation": "",
+    "links": [
+      {
+        "url": "https://redacted.invalid/170",
+        "name": "redacted-28"
+      },
+      {
+        "url": "https://redacted.invalid/171",
+        "name": "redacted-38"
+      },
+      {
+        "url": "https://redacted.invalid/172",
+        "name": "redacted-77"
+      }
+    ],
+    "nextAlbum": null,
+    "lastAlbum": null,
+    "images": [],
+    "qualityProfileId": 0,
+    "metadataProfileId": 0,
+    "monitored": false,
+    "monitorNewItems": "all",
+    "folder": "redacted-168",
+    "genres": [],
+    "tags": [],
+    "added": "0001-01-01T00:00:00Z",
+    "ratings": {
+      "votes": 1,
+      "value": 10.0
+    }
+  },
+  {
+    "status": "continuing",
+    "ended": false,
+    "artistName": "redacted-173",
+    "foreignArtistId": "redacted-174",
+    "tadbId": 0,
+    "discogsId": 0,
+    "artistType": "Group",
+    "disambiguation": "redacted-175",
+    "links": [
+      {
+        "url": "https://redacted.invalid/176",
+        "name": "redacted-77"
+      }
+    ],
+    "nextAlbum": null,
+    "lastAlbum": null,
+    "images": [],
+    "qualityProfileId": 0,
+    "metadataProfileId": 0,
+    "monitored": false,
+    "monitorNewItems": "all",
+    "folder": "redacted-173",
+    "genres": [],
+    "tags": [],
+    "added": "0001-01-01T00:00:00Z",
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    }
+  },
+  {
+    "status": "ended",
+    "ended": true,
+    "artistName": "redacted-177",
+    "foreignArtistId": "redacted-178",
+    "tadbId": 0,
+    "discogsId": 0,
+    "artistType": "Group",
+    "disambiguation": "redacted-179",
+    "links": [
+      {
+        "url": "https://redacted.invalid/180",
+        "name": "redacted-17"
+      },
+      {
+        "url": "https://redacted.invalid/181",
+        "name": "redacted-17"
+      },
+      {
+        "url": "https://redacted.invalid/182",
+        "name": "redacted-36"
+      }
+    ],
+    "nextAlbum": null,
+    "lastAlbum": null,
+    "images": [],
+    "qualityProfileId": 0,
+    "metadataProfileId": 0,
+    "monitored": false,
+    "monitorNewItems": "all",
+    "folder": "redacted-177",
+    "genres": [
+      "redacted-183"
+    ],
+    "tags": [],
+    "added": "0001-01-01T00:00:00Z",
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    }
+  },
+  {
+    "status": "continuing",
+    "ended": false,
+    "artistName": "redacted-184",
+    "foreignArtistId": "redacted-185",
+    "tadbId": 0,
+    "discogsId": 0,
+    "disambiguation": "redacted-186",
+    "links": [],
+    "nextAlbum": null,
+    "lastAlbum": null,
+    "images": [],
+    "qualityProfileId": 0,
+    "metadataProfileId": 0,
+    "monitored": false,
+    "monitorNewItems": "all",
+    "folder": "redacted-184",
+    "genres": [],
+    "tags": [],
+    "added": "0001-01-01T00:00:00Z",
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    }
+  },
+  {
+    "status": "continuing",
+    "ended": false,
+    "artistName": "redacted-187",
+    "foreignArtistId": "redacted-188",
+    "tadbId": 0,
+    "discogsId": 0,
+    "disambiguation": "",
+    "links": [],
+    "nextAlbum": null,
+    "lastAlbum": null,
+    "images": [],
+    "qualityProfileId": 0,
+    "metadataProfileId": 0,
+    "monitored": false,
+    "monitorNewItems": "all",
+    "folder": "redacted-187",
+    "genres": [],
+    "tags": [],
+    "added": "0001-01-01T00:00:00Z",
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    }
+  },
+  {
+    "status": "continuing",
+    "ended": false,
+    "artistName": "redacted-189",
+    "foreignArtistId": "redacted-190",
+    "tadbId": 0,
+    "discogsId": 0,
+    "disambiguation": "",
+    "links": [
+      {
+        "url": "https://redacted.invalid/191",
+        "name": "redacted-17"
+      }
+    ],
+    "nextAlbum": null,
+    "lastAlbum": null,
+    "images": [],
+    "qualityProfileId": 0,
+    "metadataProfileId": 0,
+    "monitored": false,
+    "monitorNewItems": "all",
+    "folder": "redacted-189",
+    "genres": [],
+    "tags": [],
+    "added": "0001-01-01T00:00:00Z",
+    "ratings": {
+      "votes": 1,
+      "value": 10.0
+    }
+  }
+]

@@ -10,10 +10,12 @@ import '../../app/navigation/destinations.dart';
 import '../../app/navigation/locations.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
+import '../import_existing/import_text.dart';
 import '../server_commands/server_commands_page.dart';
 import '../settings/instances/status.dart';
 import 'active_downloads_section.dart';
 import 'dashboard/movie_dashboard.dart';
+import 'dashboard/music_dashboard.dart';
 import 'dashboard/series_dashboard.dart';
 import 'downloaded_today_section.dart';
 import 'health_section.dart';
@@ -62,10 +64,14 @@ class ServicePage extends ConsumerWidget {
         descriptor.category == ModuleCategory.movies &&
         offered.contains(CapabilityKind.calendar) &&
         offered.contains(CapabilityKind.library);
-    final dashboard = seriesBoard || movieBoard;
+    final musicBoard =
+        descriptor.category == ModuleCategory.music &&
+        offered.contains(CapabilityKind.calendar) &&
+        offered.contains(CapabilityKind.library);
+    final dashboard = seriesBoard || movieBoard || musicBoard;
     Future<void> refresh() => seriesBoard
         ? refreshSeriesPage(context, ref, instanceId)
-        : movieBoard
+        : movieBoard || musicBoard
         ? refreshMoviePage(context, ref, instanceId)
         : refreshHome(ref);
 
@@ -133,7 +139,17 @@ class ServicePage extends ConsumerWidget {
               context.push<void>(collections.collectionsRoute.location),
             ),
           ),
-      if (dashboard && active.capability(CapabilityKind.lookup) is ImportLists)
+      if (active.capability(CapabilityKind.lookup) case final ExistingImport _)
+        if (descriptor.category == ModuleCategory.music)
+          (
+            Icons.drive_folder_upload_outlined,
+            ImportText(strings, MediaKind.artist).link,
+            () => unawaited(
+              context.push<void>(instanceImportLocation(instanceId)),
+            ),
+          ),
+      if ((dashboard || descriptor.category == ModuleCategory.music) &&
+          active.capability(CapabilityKind.lookup) is ImportLists)
         (
           Icons.list_alt_outlined,
           strings.importListsTitle,
@@ -170,7 +186,8 @@ class ServicePage extends ConsumerWidget {
             ]),
           ),
         ),
-      if (descriptor.category == ModuleCategory.movies &&
+      if ((descriptor.category == ModuleCategory.movies ||
+              descriptor.category == ModuleCategory.music) &&
           offered.contains(CapabilityKind.library))
         (
           Icons.insert_chart_outlined,
@@ -257,6 +274,8 @@ class ServicePage extends ConsumerWidget {
                           if (seriesBoard) ...seriesDashboard(instanceId),
                           if (movieBoard)
                             ...movieDashboard(context, instanceId),
+                          if (musicBoard)
+                            ...musicDashboard(context, instanceId),
                           HealthSection(instanceId: instanceId),
                           SliverToBoxAdapter(
                             child: Column(

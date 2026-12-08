@@ -67,12 +67,34 @@ Readarr and Bookshelf have not been tried against a real server. Lidarr is not p
   only monitored or only unmonitored albums, says when each album was last searched, and monitors or
   unmonitors the albums you select. History filters by kind of event (including File retagged) and by
   quality; the blocklist filters by protocol.
+- **Status** is on the service page: the version, branch, database and run time, the health problems, disk
+  space, the root folders with their free space, and from it the scheduled tasks, the updates and the events
+  with a level filter. It is read only; nothing is restarted, updated or backed up from the app.
 - **Manual import** works for music (see [The queue and downloads](Queue-and-downloads)). Lidarr deletes
   the file each chosen track already has, with its lyrics and other extra files.
+- **Import existing artists** is on the Lidarr page. It lists the folders of each root folder that are not
+  an artist yet, looks each up as an artist by its name and ticks only a folder with one clear match. A
+  folder with several artists of that name, or with none, is marked and is not ticked; you can change the
+  match or leave it out. The choices you make once (quality profile, metadata profile, monitor option, what
+  to do with new albums, tags, whether to search) apply to every artist you add. Each artist is added
+  pointing at the folder it was found in. Nothing is moved, copied, renamed or deleted, and Lidarr scans
+  each folder afterwards. The result says how many were added and which were not, with the reason.
+- **Import lists** is on the Lidarr page and read only: each list with its source, whether it adds by
+  itself, what it monitors, whether it searches and its quality and metadata profiles. They are changed in
+  Lidarr.
+- **The Lidarr page** is a dashboard like the Radarr page: Needs attention (stuck downloads and server
+  errors), Upcoming releases with the album covers, Downloading now with live progress, Recently added,
+  This week (what came out, how much is downloaded) and Your music (artists, monitored, albums, tracks on
+  disk, missing tracks and downloading), then the shortcuts. Missing is red, downloading purple,
+  downloaded green and needs attention orange, each with an icon and a word.
+- **Statistics** (from the Lidarr page) shows the totals, tracks on disk against missing tracks, artists by
+  quality profile, the ten artists that take the most room, and artists by type and by tag. Each figure except the size bars opens
+  the library filtered to it, and each chart can be shown as a table. It is worked out from the artist list
+  the library already reads, so nothing more is asked of Lidarr. Albums by type is not shown: Lidarr gives
+  the albums of one artist at a time, so it would take a request per artist.
 
-What Lidarr's page in the app does not have yet, which Radarr's and Sonarr's have: a service page with a
-dashboard and statistics, the status, scheduled tasks, updates and events screens, importing the artists already in a root folder,
-and choosing an album's edition.
+What Lidarr's page in the app does not have yet, which Radarr's and Sonarr's have: choosing an album's
+edition.
 
 Known problems, from the check above: an album added together with a new artist can end up unmonitored
 ([#425](https://github.com/arr-client/arr-client/issues/425)); a search fails as a whole when only

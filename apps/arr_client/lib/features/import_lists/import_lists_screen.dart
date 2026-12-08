@@ -22,13 +22,13 @@ class ImportListsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
-    final movies = ref.watch(
+    final category = ref.watch(
       scopeProvider.select(
-        (scope) =>
-            scope?.instance(instanceId)?.module.descriptor.category ==
-            ModuleCategory.movies,
+        (scope) => scope?.instance(instanceId)?.module.descriptor.category,
       ),
     );
+    final movies = category == ModuleCategory.movies;
+    final music = category == ModuleCategory.music;
     return SystemPage(
       instanceId: instanceId,
       title: strings.importListsTitle,
@@ -41,7 +41,9 @@ class ImportListsScreen extends ConsumerWidget {
             padding: margin.add(const EdgeInsets.only(top: 8)),
             sliver: SliverToBoxAdapter(
               child: Text(
-                movies
+                music
+                    ? strings.importListsNoteMusic
+                    : movies
                     ? strings.importListsNoteMovies
                     : strings.importListsNote,
                 style: Theme.of(context).textTheme.bodyMedium,
@@ -58,7 +60,9 @@ class ImportListsScreen extends ConsumerWidget {
               body: (context, lists) {
                 if (lists.isEmpty) {
                   return Text(
-                    movies
+                    music
+                        ? strings.importListsNoneMusic
+                        : movies
                         ? strings.importListsNoneMovies
                         : strings.importListsNone,
                   );
@@ -67,7 +71,7 @@ class ImportListsScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (final list in lists)
-                      ImportListRow(list, movies: movies),
+                      ImportListRow(list, movies: movies, music: music),
                   ],
                 );
               },
@@ -80,10 +84,16 @@ class ImportListsScreen extends ConsumerWidget {
 }
 
 class ImportListRow extends StatelessWidget {
-  const ImportListRow(this.list, {this.movies = false, super.key});
+  const ImportListRow(
+    this.list, {
+    this.movies = false,
+    this.music = false,
+    super.key,
+  });
 
   final ImportList list;
   final bool movies;
+  final bool music;
 
   @override
   Widget build(BuildContext context) {
@@ -103,10 +113,16 @@ class ImportListRow extends StatelessWidget {
         list.implementation ?? _kindWord(strings, list.kind),
       ),
       if (list.monitor case final monitor?)
-        movies
+        music
+            ? strings.importListMonitorMusic(monitor.label(context))
+            : movies
             ? strings.importListMonitorMovies(monitor.label(context))
             : strings.importListMonitor(monitor.label(context)),
-      if (movies)
+      if (music)
+        list.searchesForMissing
+            ? strings.importListSearchesMusic
+            : strings.importListNoSearchMusic
+      else if (movies)
         list.searchesForMissing
             ? strings.importListSearchesMovies
             : strings.importListNoSearchMovies
@@ -123,6 +139,8 @@ class ImportListRow extends StatelessWidget {
             : strings.importListNoSeasonFolders,
       if (list.qualityProfile case final profile?)
         strings.importListProfile(profile),
+      if (list.metadataProfile case final profile?)
+        strings.importListMetadataProfile(profile),
       if (list.rootFolder case final root?) strings.importListRoot(root),
     ];
     return StatusRow(
@@ -143,6 +161,8 @@ String _kindWord(AppLocalizations strings, ImportListKind kind) =>
       ImportListKind.trakt => strings.importListKindTrakt,
       ImportListKind.simkl => strings.importListKindSimkl,
       ImportListKind.tmdb => strings.importListKindTmdb,
+      ImportListKind.lastFm => strings.importListKindLastFm,
+      ImportListKind.spotify => strings.importListKindSpotify,
       ImportListKind.other => strings.importListKindOther,
       ImportListKind.advanced => strings.importListKindAdvanced,
       ImportListKind.unknown => strings.importListKindUnknown,
