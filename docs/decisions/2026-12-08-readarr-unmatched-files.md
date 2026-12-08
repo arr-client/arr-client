@@ -1,0 +1,34 @@
+---
+date: 2026-12-08
+title: "Readarr lists unmatched files, adds missing authors, imports a file where it is and deletes one (#485)"
+---
+
+The Readarr page has **Unmatched files** (`GET bookfile?unmapped=true`): name, folder, size and quality.
+
+Checked on throwaway containers of Readarr 0.4.18.2805 and Bookshelf 0.4.21.182 (removed afterwards), with
+`api.bookinfo.pro` as the metadata source and small made-up ebooks, comparing the checksum, inode,
+modification time and path of every file before and after. Tag writing and the recycle bin were at their
+defaults (no audio tags, no recycle bin), and no root folder was a Calibre library.
+
+- **A match** is `ManualImport` with `importMode` `auto`, `replaceExistingFiles` false and one file: the
+  listed path and quality, the author, book and edition. Nothing on disk changed, also with the file outside
+  the author's folder, beside a sidecar file, into a book that already had a file (on another edition), and
+  with **Delete empty folders** turned on. The other file of the book stayed linked. The chosen edition
+  became the monitored one. So the import is offered.
+- The command ends "successful" whether or not the file was linked, so the app reads the book's files
+  afterwards and says which it was.
+- **Add missing authors** is `RescanFolders` with `addNewAuthors` true and `filter` `matched`, for every root
+  folder. Readarr added an author and linked a file; nothing on disk changed. Bookshelf answered
+  "successful" having matched nothing while its metadata source answered 429, and did not look the same
+  unchanged files up again, so the app counts the files that left the list and claims nothing more.
+- **Delete** is `DELETE bookfile/{id}`. Only that file left the disk.
+- The module's adapter, through the write allow-list, then ran all four against both servers: the only
+  files gone afterwards were the two it deleted.
+
+Read from the source of both and not tried: a server set to write tags may rewrite the tags of a matched
+file, so both questions say so. A server with a recycle bin moves a deleted file there. A path outside every
+root folder would be moved into the author's folder by an import, and in a Calibre library Calibre manages
+the files. The app offers neither match nor delete for those two. The folders are read again before a
+match or a delete is sent, and nothing is sent unless the server still lists that id with that path.
+
+No path is typed. No screen was tried against a real server.

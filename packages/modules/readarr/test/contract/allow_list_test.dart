@@ -56,6 +56,22 @@ void main() {
           'addNewAuthors': false,
         },
       ),
+      _send(
+        HttpMethod.post,
+        'command',
+        body: {
+          'name': 'RescanFolders',
+          'addNewAuthors': true,
+          'filter': 'matched',
+        },
+      ),
+      _send(
+        HttpMethod.get,
+        'bookfile',
+        query: {
+          'unmapped': ['true'],
+        },
+      ),
       for (final kind in ['author', 'book'])
         _send(
           HttpMethod.get,
@@ -99,6 +115,21 @@ void main() {
         {'name': 'BookSearch', 'bookIds': <int>[]},
         {'name': 'AuthorSearch', 'authorId': null},
         {'name': 'RescanFolders', 'addNewAuthors': false},
+        {'name': 'RescanFolders', 'addNewAuthors': true},
+        {'name': 'RescanFolders', 'addNewAuthors': true, 'filter': 'none'},
+        {
+          'name': 'RescanFolders',
+          'addNewAuthors': true,
+          'filter': 'matched',
+          'folders': ['/typed'],
+        },
+        {
+          'name': 'ManualImport',
+          'files': [
+            {'path': '/books/a.epub'},
+          ],
+          'replaceExistingFiles': true,
+        },
         {
           'name': 'RescanFolders',
           'authorIds': [1],

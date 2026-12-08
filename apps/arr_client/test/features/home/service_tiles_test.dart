@@ -330,6 +330,34 @@ void main() {
       await home.stop(tester);
     });
 
+    for (final unmatched in [true, false]) {
+      testWidgets(
+        '${unmatched ? 'offers' : 'does not offer'} unmatched files',
+        (tester) async {
+          final home = await HomeHarness.start(
+            tester,
+            now: noon,
+            names: const ['Films'],
+            size: const Size(400, 1200),
+            category: ModuleCategory.books,
+            offers: _everything,
+          );
+          if (unmatched) {
+            home.server('Films').library = UnmappedLibrary(home.ids['Films']!);
+          }
+          await home.pump(tester, overview: false);
+          await tester.tap(tile('Films').first);
+          await tester.pumpAndSettle();
+
+          expect(
+            find.widgetWithText(ListTile, 'Unmatched files'),
+            unmatched ? findsOneWidget : findsNothing,
+          );
+          await home.stop(tester);
+        },
+      );
+    }
+
     testWidgets('offers only what the service provides', (tester) async {
       final home = await HomeHarness.start(
         tester,

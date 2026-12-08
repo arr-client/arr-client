@@ -12,8 +12,8 @@ The rename and retag preview, the album details and file cards, changing a quali
 an album add and several fixes came
 [after that look](https://github.com/arr-client/arr-client/blob/main/docs/release-checks.md#after-round-2-merged-without-an-emulator-run)
 and have not been run on an emulator or a phone.
-For Readarr and Bookshelf, only what the servers do with an added author or book was checked, on real
-servers with requests of the app's shape; no screen was tried against one.
+For Readarr and Bookshelf, only what the servers do with an added author or book and with unmatched files
+was checked, on real servers with requests of the app's shape; no screen was tried against one.
 
 ## Music (Lidarr)
 
@@ -162,5 +162,16 @@ screen.
   Calibre library removes the book's formats from Calibre. It deletes for good unless the server has a
   recycle bin, and may remove the whole download, files you did not choose included. Files matched to
   different editions of one book cannot be imported together.
+- **Unmatched files** is on the Readarr page. It lists the book files the server could not match, with name,
+  folder, size and quality. **Add missing authors** asks first, then has the server scan all its root folders
+  and add the authors it can match, with each root folder's profiles and monitoring; when the scan ends the
+  app says how many files left the list. A file can stay because the metadata source did not answer, and
+  some servers do not look a file up again until it changes.
+- **Match** on an unmatched file chooses the author, book and edition from those in your library, asks, and
+  imports the file where it is: it is not moved or renamed and no other file is deleted. The edition you
+  choose becomes the monitored one of the book. A server set to write tags may write them into the file.
+- **Delete file** on an unmatched file asks first, naming it. The server deletes it, or moves it to its
+  recycle bin if one is set.
+- A file in a Calibre library, or outside every root folder, can be neither matched nor deleted here.
 
 Back to [Home](Home).

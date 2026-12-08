@@ -4214,5 +4214,9 @@
   "editMonitorNewBooksNone": "No new books",
   "@editMonitorNewBooksNone": {"description": "Choice of what an author does with books listed later: monitor none."},
   "editMonitorNewBooksNew": "Only newer books",
-  "@editMonitorNewBooksNew": {"description": "Choice of what an author does with books listed later: monitor those released no earlier than the newest book already listed."}
+  "@editMonitorNewBooksNew": {"description": "Choice of what an author does with books listed later: monitor those released no earlier than the newest book already listed."},
+  "serviceUnmappedFiles": "Unmatched files",
+  "@serviceUnmappedFiles": {
+    "description": "Shortcut on a book service page to the files the server could not match."
+  }
 }

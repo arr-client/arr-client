@@ -53,6 +53,14 @@ final class ReadarrApi {
   ServiceResult<List<JsonObject>> bookFiles(int bookId) =>
       shared.read('bookfile', asObjects, query: _ofBook(bookId));
 
+  ServiceResult<List<JsonObject>> unmappedFiles() => shared.read(
+    'bookfile',
+    asObjects,
+    query: {
+      'unmapped': ['true'],
+    },
+  );
+
   ServiceResult<List<JsonObject>> search(String term) => shared.read(
     'search',
     asObjects,

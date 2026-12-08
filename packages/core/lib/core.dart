@@ -192,6 +192,7 @@ export 'src/module/capabilities/release_provider.dart';
 export 'src/module/capabilities/request_provider.dart';
 export 'src/module/capabilities/subtitle_provider.dart';
 export 'src/module/capabilities/system_reports.dart';
+export 'src/module/capabilities/unmapped_files_entry.dart';
 export 'src/module/capabilities/wanted_provider.dart';
 export 'src/module/capability.dart';
 export 'src/module/capability_kind.dart';

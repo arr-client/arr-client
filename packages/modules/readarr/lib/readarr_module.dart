@@ -11,9 +11,11 @@ import 'src/adapters/library.dart';
 import 'src/adapters/lookup.dart';
 import 'src/adapters/manage.dart';
 import 'src/adapters/overview.dart';
+import 'src/adapters/unmapped.dart';
 import 'src/api/readarr_api.dart';
 import 'src/screens/readarr_screens.dart';
 import 'src/screens/readarr_sources.dart';
+import 'src/screens/unmapped_files_screen.dart';
 
 export 'src/l10n/generated/readarr_localizations.dart'
     show ReadarrLocalizations;
@@ -104,6 +106,14 @@ final class ReadarrModule implements ServiceModule {
       navigator: context.navigator,
       removals: context.cache.removals,
     ),
+    (context) {
+      final api = ReadarrApi(context);
+      return UnmappedFilesScreen(
+        key: ValueKey(context.instance.id),
+        unmapped: ReadarrUnmapped(api),
+        commands: ReadarrCommandAdapter(api),
+      );
+    },
   );
 }
 
