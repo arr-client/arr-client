@@ -123,8 +123,6 @@ const libraryCommandFixtures = {
 };
 
 class FakeReadarr implements ServiceHttpClient {
-  List<Map<String, Object?>> commandList = records('library_command_running');
-
   final authors = records('author');
 
   final books = [...records('book_author_1'), ...records('book_author_2')];
@@ -160,6 +158,8 @@ class FakeReadarr implements ServiceHttpClient {
   List<Map<String, Object?>> searchById = records('search_existing');
 
   Map<String, Object?> command = record('manage_command_status');
+
+  List<Map<String, Object?>> commands = [];
 
   static const addedId = 99;
 
@@ -329,6 +329,8 @@ class FakeReadarr implements ServiceHttpClient {
     switch (path) {
       case 'author':
         return _json(authors);
+      case 'command':
+        return _json(commands);
       case 'book':
         final ids = numbers('bookIds');
         final authorId = number('authorId');
@@ -436,8 +438,6 @@ class FakeReadarr implements ServiceHttpClient {
         );
       case 'manualimport':
         return _json(manualImport);
-      case 'command':
-        return _json(commandList);
       case 'qualitydefinition':
         return _json(records('qualitydefinition'));
       case 'qualityprofile':

@@ -112,6 +112,84 @@ void main() {
     });
   });
 
+  group('unmonitored albums', () {
+    final from = DateTime.utc(1980);
+
+    Harness recorded() {
+      final harness = Harness();
+      harness.server.calendar
+        ..clear()
+        ..addAll(records('overview_calendar_with_unmonitored'));
+      harness.server.queue.clear();
+      return harness;
+    }
+
+    test('are asked for only when chosen', () async {
+      final harness = recorded();
+
+      await ok(harness.calendar.events(from, _to));
+      await ok(harness.calendar.events(from, _to, unmonitored: true));
+
+      final asked = [
+        for (final request in harness.server.requests)
+          if (request.path == 'api/v1/calendar') request.query,
+      ];
+      expect(asked.first, isNot(contains('unmonitored')));
+      expect(asked.last['unmonitored'], ['true']);
+      expect(asked.last['includeArtist'], ['true']);
+    });
+
+    test('come only when chosen, those of an artist too', () async {
+      final harness = recorded();
+
+      final monitored = await ok(harness.calendar.events(from, _to));
+      final every = await ok(
+        harness.calendar.events(from, _to, unmonitored: true),
+      );
+
+      expect(monitored.map((event) => event.itemRef), [
+        for (final record in records('overview_calendar_monitored_only'))
+          albumRef(record['id']! as int),
+      ]);
+      expect(every.map((event) => event.itemRef), [
+        for (final id in [5, 4, 2, 1, 3]) albumRef(id),
+      ]);
+    });
+
+    test('read Unmonitored, by the album or by its artist', () async {
+      final every = await ok(
+        recorded().calendar.events(from, _to, unmonitored: true),
+      );
+
+      expect(
+        {for (final event in every) event.itemRef: event.state},
+        {
+          albumRef(5): ItemState.unmonitored,
+          albumRef(4): ItemState.unmonitored,
+          albumRef(2): ItemState.unmonitored,
+          albumRef(1): ItemState.missing,
+          albumRef(3): ItemState.missing,
+        },
+      );
+    });
+
+    test('stay Downloaded when the files are there', () async {
+      final harness = Harness();
+      final artist =
+          byId(harness.server.calendar, 2)['artist']! as Map<String, Object?>;
+      artist['monitored'] = false;
+
+      final events = await ok(
+        harness.calendar.events(_from, _to, unmonitored: true),
+      );
+
+      expect(
+        events.singleWhere((event) => event.itemRef == albumRef(2)).state,
+        ItemState.downloaded,
+      );
+    });
+  });
+
   group('recently added', () {
     test('asks for imports with their artist and album', () async {
       final harness = Harness();

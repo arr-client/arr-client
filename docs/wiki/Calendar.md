@@ -49,8 +49,8 @@ only shown when Sonarr sends the file of the episode with the calendar; some old
 
 The Calendar options button opens a sheet. The choices are kept for each profile.
 
-- Show unmonitored episodes: off by default, as Sonarr's Monitored only. Turning it on asks Sonarr for
-  unmonitored episodes too.
+- Show unmonitored: off by default, as Sonarr's Monitored only. Turning it on asks Sonarr, Radarr and
+  Lidarr for unmonitored episodes, movies and albums too.
 - Collapse episodes of one show: one entry a day for each show, with the number of episodes and how many
   have each status. Tap it to see the episodes.
 - Show episode information: off shows only the show's name.
@@ -58,7 +58,10 @@ The Calendar options button opens a sheet. The choices are kept for each profile
 - Tags: show only the shows with one of the chosen tags.
 
 Show unmonitored and Tags apply to Sonarr's episodes and to Radarr's movies; a movie with an in cinemas,
-a digital and a physical date is on three days. The other options apply to Sonarr's episodes. Albums and books are not changed by any of them.
+a digital and a physical date is on three days. Show unmonitored applies to Lidarr's albums too: off
+leaves out an album that is not monitored and every album of an artist that is not monitored, and with it
+on such an album without files reads Unmonitored. Tags do not change albums. The other options apply to
+Sonarr's episodes. Books are not changed by any of them.
 
 ## Daily shows in the week
 

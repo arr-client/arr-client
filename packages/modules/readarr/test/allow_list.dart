@@ -30,6 +30,10 @@ const _deletion = {
 
 const _ids = BodyRule.jsonObject({'ids': _nonEmpty});
 
+const _newItems = {
+  'monitorNewItems': ParamRule.only({'all', 'none', 'new'}, required: false),
+};
+
 AllowedRequest _command(
   String name,
   List<String> targets, {
@@ -114,6 +118,7 @@ final allowList = AllowList([
   AllowedRequest.read('api/v1/blocklist', query: {..._paging}),
   AllowedRequest.read('api/v1/release', query: {'bookId': _nonEmpty}),
   AllowedRequest.read('api/v1/release', query: {'authorId': _nonEmpty}),
+  AllowedRequest.read('api/v1/command'),
   AllowedRequest.read('api/v1/command/{id}'),
   AllowedRequest.read('api/v1/log', query: {..._paging, 'level': _any}),
   AllowedRequest.read(
@@ -217,12 +222,12 @@ final allowList = AllowList([
     AllowedRequest.write(
       HttpMethod.post,
       'api/v1/$kind',
-      body: const BodyRule.jsonObject({}),
+      body: BodyRule.jsonObject({if (kind == 'author') ..._newItems}),
     ),
     AllowedRequest.write(
       HttpMethod.put,
       'api/v1/$kind/{id}',
-      body: const BodyRule.jsonObject({}),
+      body: BodyRule.jsonObject({if (kind == 'author') ..._newItems}),
     ),
     AllowedRequest.write(
       HttpMethod.delete,

@@ -61,6 +61,7 @@ Author readAuthor(JsonObject record, ItemRef ref, ItemState state) {
     images: readImages(record['images']),
     qualityProfileId: optionalPositive(record, 'qualityProfileId'),
     metadataProfileId: optionalPositive(record, 'metadataProfileId'),
+    monitorNewItems: MonitorNewItems.fromWire(record['monitorNewItems']),
     tagIds: {
       if (record['tags'] case final List<Object?> tags)
         ...tags.whereType<int>(),

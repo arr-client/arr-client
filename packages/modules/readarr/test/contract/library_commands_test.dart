@@ -62,7 +62,7 @@ void main() {
   for (final version in [recordedVersion, bookshelfVersion]) {
     test('says which of its commands $version still runs', () async {
       final harness = Harness()
-        ..server.commandList = records('library_command_running', version);
+        ..server.commands = records('library_command_running', version);
 
       final running = await ok(_commands(harness).runningLibraryCommands());
 
@@ -80,7 +80,7 @@ void main() {
 
   test('a queued update of the library is running', () async {
     final harness = Harness();
-    harness.server.commandList = [
+    harness.server.commands = [
       for (final entry in records('library_command_running'))
         if (entry['name'] == 'RefreshAuthor') {...entry, 'status': 'queued'},
     ];
@@ -91,7 +91,7 @@ void main() {
   });
 
   test('ignores finished commands', () async {
-    final harness = Harness()..server.commandList = records('command_list');
+    final harness = Harness()..server.commands = records('command_list');
 
     expect(await ok(_commands(harness).runningLibraryCommands()), isEmpty);
   });

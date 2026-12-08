@@ -53,6 +53,7 @@ final class ReadarrLibraryWrites {
             monitored: changes.monitored,
             qualityProfileId: changes.qualityProfileId,
             metadataProfileId: changes.metadataProfileId,
+            monitorNewItems: changes.monitorNewItems,
             tagIds: changes.tagIds,
           ),
         ),

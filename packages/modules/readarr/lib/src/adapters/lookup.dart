@@ -3,6 +3,7 @@ library;
 import 'package:core/core.dart';
 
 import '../api/readarr_api.dart';
+import '../l10n/generated/readarr_localizations.dart';
 import '../models/json_fields.dart';
 import '../models/library_record.dart';
 import '../models/media_record.dart';
@@ -45,7 +46,7 @@ final class ReadarrLookupAdapter implements LookupProvider {
   @override
   ServiceResult<AddOptions> addOptions(MediaKind kind) {
     _requireAddable(kind);
-    return _addOptions();
+    return _addOptions(kind);
   }
 
   @override
@@ -67,13 +68,19 @@ final class ReadarrLookupAdapter implements LookupProvider {
     }
   }
 
-  ServiceResult<AddOptions> _addOptions() async => switch (await _api
-      .options()) {
-    Ok(:final value) => Ok(
-      AddOptions(serverOptions: value, monitorOptions: readarrMonitorOptions),
-    ),
-    Err(:final error) => Err(error),
-  };
+  ServiceResult<AddOptions> _addOptions(MediaKind kind) async =>
+      switch (await _api.options()) {
+        Ok(:final value) => Ok(
+          AddOptions(
+            serverOptions: value,
+            monitorOptions: kind == MediaKind.book
+                ? readarrBookMonitorOptions
+                : readarrMonitorOptions,
+            monitorNewItemsOptions: readarrMonitorNewItemsOptions,
+          ),
+        ),
+        Err(:final error) => Err(error),
+      };
 
   ServiceResult<ItemRef> _add(
     AddCandidate candidate,
@@ -97,7 +104,10 @@ final class ReadarrLookupAdapter implements LookupProvider {
     AddChoices choices,
   ) async {
     final JsonObject author;
-    switch (await _newAuthor(record, choices, search: choices.searchNow)) {
+    switch (await _newAuthor(record, choices, {
+      'monitor': choices.monitorOptionId,
+      'searchForMissingBooks': choices.searchNow,
+    })) {
       case Ok(:final value):
         author = value;
       case Err(:final error):
@@ -112,8 +122,29 @@ final class ReadarrLookupAdapter implements LookupProvider {
   ServiceResult<ItemRef> _addBook(JsonObject record, AddChoices choices) async {
     var author = objectIn(record, 'author');
     if (author.isEmpty) return const Err(MalformedResponse());
-    if (optionalPositive(author, 'id') == null) {
-      switch (await _newAuthor(author, choices, search: false)) {
+    var held = optionalPositive(author, 'id') != null;
+    if (optionalText(author, 'foreignAuthorId') case final foreignAuthorId?) {
+      switch (await _heldAuthor(foreignAuthorId)) {
+        case Err(:final error):
+          return Err(error);
+        case Ok(:final value):
+          if (value != null && !held) {
+            author = value;
+            held = true;
+          }
+      }
+    }
+    if (!held) {
+      final everyBook = choices.monitorOptionId == 'all';
+      final foreignBookId = optionalText(record, 'foreignBookId');
+      if (!everyBook && foreignBookId == null) {
+        return const Err(MalformedResponse());
+      }
+      switch (await _newAuthor(author, choices, {
+        'monitor': everyBook ? 'all' : 'future',
+        'searchForMissingBooks': false,
+        if (!everyBook) 'booksToMonitor': [foreignBookId],
+      })) {
         case Ok(:final value):
           author = value;
         case Err(:final error):
@@ -132,11 +163,45 @@ final class ReadarrLookupAdapter implements LookupProvider {
     };
   }
 
+  ServiceResult<JsonObject?> _heldAuthor(String foreignAuthorId) async {
+    final JsonObject author;
+    final int id;
+    switch (await _api.authors()) {
+      case Err(:final error):
+        return Err(error);
+      case Ok(:final value):
+        final found = value
+            .where(
+              (one) =>
+                  one['foreignAuthorId'] == foreignAuthorId &&
+                  optionalPositive(one, 'id') != null,
+            )
+            .firstOrNull;
+        if (found == null) return const Ok(null);
+        author = found;
+        id = requireInt(found, 'id');
+    }
+    if (author['addOptions'] is! JsonObject) return Ok(author);
+    switch (await _api.commands()) {
+      case Err(:final error):
+        return Err(error);
+      case Ok(:final value):
+        if (!value.any((command) => _scans(command, id))) return Ok(author);
+        final name = optionalText(author, 'authorName') ?? '';
+        return Err(
+          NotReady(
+            (context) =>
+                ReadarrLocalizations.of(context).bookAddWhileScanning(name),
+          ),
+        );
+    }
+  }
+
   ServiceResult<JsonObject> _newAuthor(
     JsonObject record,
-    AddChoices choices, {
-    required bool search,
-  }) async {
+    AddChoices choices,
+    JsonObject addOptions,
+  ) async {
     final String rootFolder;
     switch (await _rootFolderPath(choices.rootFolderId)) {
       case Ok(:final value):
@@ -150,11 +215,9 @@ final class ReadarrLookupAdapter implements LookupProvider {
       'qualityProfileId': choices.qualityProfileId,
       'metadataProfileId': ?choices.metadataProfileId,
       'tags': choices.tagIds.toList(),
+      'monitorNewItems': ?choices.monitorNewItemsId,
       'monitored': true,
-      'addOptions': <String, Object?>{
-        'monitor': choices.monitorOptionId,
-        'searchForMissingBooks': search,
-      },
+      'addOptions': addOptions,
     });
   }
 
@@ -218,6 +281,23 @@ final class ReadarrLookupAdapter implements LookupProvider {
       sourceByInstance: {_api.instanceId: record},
     );
   }
+}
+
+bool _scans(JsonObject command, int authorId) {
+  if (!const {
+        'RefreshAuthor',
+        'BulkRefreshAuthor',
+        'RescanFolders',
+      }.contains(command['name']) ||
+      !const {'queued', 'started'}.contains(command['status'])) {
+    return false;
+  }
+  final body = objectIn(command, 'body');
+  if (body['authorId'] case final int one) return one == authorId;
+  return switch (body['authorIds']) {
+    final List<Object?> ids when ids.isNotEmpty => ids.contains(authorId),
+    _ => true,
+  };
 }
 
 String _resultField(MediaKind kind) =>

@@ -60,7 +60,15 @@ class AddSends extends Notifier<AddSendsState> {
     }
     if (result is Ok) {
       try {
-        await services.preferences.saveLastAddChoices(id, choices);
+        final previous = candidate.kind == MediaKind.book
+            ? await services.preferences.lastAddChoices(id)
+            : null;
+        await services.preferences.saveLastAddChoices(
+          id,
+          previous == null
+              ? choices
+              : choices.withMonitorOption(previous.monitorOptionId),
+        );
       } catch (error) {
         services.log.log(
           LogLevel.warning,

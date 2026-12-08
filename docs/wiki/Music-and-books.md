@@ -12,7 +12,8 @@ The rename and retag preview, the album details and file cards, changing a quali
 an album add and several fixes came
 [after that look](https://github.com/arr-client/arr-client/blob/main/docs/release-checks.md#after-round-2-merged-without-an-emulator-run)
 and have not been run on an emulator or a phone.
-Readarr and Bookshelf have not been tried against a real server.
+For Readarr and Bookshelf, only what the servers do with an added author or book was checked, on real
+servers with requests of the app's shape; no screen was tried against one.
 
 ## Music (Lidarr)
 
@@ -115,7 +116,7 @@ Readarr and Bookshelf have not been tried against a real server.
   Lidarr.
 - **The Lidarr page** is a dashboard like the Radarr page: Needs attention (stuck downloads and server
   errors), Upcoming releases with the album covers, Downloading now with live progress, Recently added,
-  This week (what came out, how much is downloaded) and Your music (artists, monitored, albums, tracks on
+  This week (what came out, how much is downloaded, unmonitored albums included) and Your music (artists, monitored, albums, tracks on
   disk, missing tracks and downloading), then the shortcuts. Missing is red, downloading purple,
   downloaded green and needs attention orange, each with an icon and a word.
 - **Statistics** (from the Lidarr page) shows the totals, tracks on disk against missing tracks, artists by
@@ -136,14 +137,24 @@ screen.
 - **Library** has a **Books** tab (authors and books).
 - Search finds authors and books to add, as in [Finding and adding titles](Finding-and-adding-titles).
   Adding an author the service already has applies only the search choice; it keeps its own settings.
+- When you add a book of an author you do not have, the author is added too. **Monitor** starts as **Only
+  this book**: Readarr monitors that book and the author, and no other book it lists for them. **All books**
+  monitors every book of the author. **Search for it now** searches for the one book you added. While Readarr
+  is still scanning an author that was just added, another book of that author cannot be added: the scan may
+  stop monitoring it, so the app says so and sends nothing. Wait for the scan to finish, then add the book,
+  or monitor it if Readarr lists it by then.
+- **Monitor new books** (all new books, no new books, or only newer books) is chosen when an author or a book
+  of a new author is added, and can be changed in **Edit author**. With all new books, a book Readarr lists
+  for the author later is monitored even if it is an old one.
 - The queue, history, blocklist, wanted lists, calendar and notifications work as for movies and
   series.
 - **The Readarr page** is a dashboard like the Lidarr page: Needs attention (stuck downloads and server
-  errors), Upcoming books with their covers, Downloading now with live progress, Recently added, This week
+  errors), Upcoming books, Downloading now with live progress, Recently added, This week
   and Your books (authors, monitored, books, books on disk with their size, missing books), then the
   shortcuts. Missing is red, downloading purple, downloaded green and needs attention orange, each with an
   icon and a word. Missing books counts the monitored authors, from the figures in the author list, so it
-  may differ from the Wanted list.
+  may differ from the Wanted list. A book card shows a cover only where the server read carries one
+  ([#478](https://github.com/arr-client/arr-client/issues/478)).
 - **Statistics** (from the Readarr page) shows the totals, books on disk against missing, authors by
   quality profile, the ten authors that take the most room and authors by tag. Each figure except the size
   bars opens the library filtered to it, and each chart can be shown as a table.

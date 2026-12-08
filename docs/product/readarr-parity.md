@@ -146,7 +146,7 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | Calendar option: Show unmonitored | The option is not sent. | Missing | `overview.dart` `events` drops `unmonitored` | #478 | |
 | Covers on the calendar and Home | Icons only. | Missing | `overview.dart` (no `images`) | #478 | |
 | Downloaded today and recently added (titles) | "Author - Book". | Done | `overview.dart` `_importTitle`; `calendar_test.dart` | none | |
-| Service page dashboard | Needs attention, upcoming books, downloading, recently added, this week and book counts. | Done | `features/home/dashboard/book_dashboard.dart`; `apps/arr_client/test/features/home/book_dashboard_test.dart` | #484 | |
+| Service page dashboard | Needs attention, upcoming books, downloading, recently added, this week and book counts. | Done | `features/home/dashboard/book_dashboard.dart`; `apps/arr_client/test/features/home/book_dashboard_test.dart` | #484 | Covers and download book names depend on the rows marked #478. |
 | iCal feed address | Not offered. | Out of scope | owner decision: no iCal address | none | |
 
 ### System, statistics and out of scope

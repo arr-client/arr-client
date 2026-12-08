@@ -59,14 +59,14 @@ final class ReadarrApi {
     },
   );
 
+  ServiceResult<List<JsonObject>> commands() =>
+      shared.read('command', asObjects);
+
   ServiceResult<List<JsonObject>> rootFolders() =>
       shared.read('rootfolder', asObjects);
 
   ServiceResult<JsonObject> systemStatus() =>
       shared.read('system/status', asObject);
-
-  ServiceResult<List<JsonObject>> commands() =>
-      shared.read('command', asObjects);
 
   ServiceResult<List<JsonObject>> scheduledTasks() =>
       shared.read('system/task', asObjects);
