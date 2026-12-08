@@ -1,4 +1,3 @@
-import 'instance_option_id.dart';
 import 'library_filters.dart';
 import 'library_layout.dart';
 import 'library_sort.dart';
@@ -20,25 +19,11 @@ final class LibraryView {
   final String? instanceScope;
 
   LibraryView mapInstances(String? Function(String instanceId) replace) {
-    Set<InstanceOptionId> mapped(Set<InstanceOptionId> ids) => {
-      for (final id in ids)
-        if (replace(id.instanceId) case final instanceId?)
-          InstanceOptionId(instanceId, id.optionId),
-    };
-
     final scope = instanceScope;
     return LibraryView(
       layout: layout,
       sort: sort,
-      filters: LibraryFilters(
-        text: filters.text,
-        states: filters.states,
-        monitored: filters.monitored,
-        qualityProfiles: mapped(filters.qualityProfiles),
-        tags: mapped(filters.tags),
-        quick: filters.quick,
-        facets: filters.facets,
-      ),
+      filters: filters.mapInstances(replace),
       instanceScope: scope == null ? null : replace(scope),
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../models/item_state.dart';
 import '../models/server_option.dart';
 import '../models/server_option_kind.dart';
+import '../module/capabilities/library_ordering.dart';
 import 'instance_option_id.dart';
 
 final class LibraryFilters {
@@ -65,6 +66,38 @@ final class LibraryFilters {
     tags: tags,
     facets: facets,
   );
+
+  LibraryFilters mapInstances(String? Function(String instanceId) replace) {
+    Set<InstanceOptionId> mapped(Set<InstanceOptionId> ids) => {
+      for (final id in ids)
+        if (replace(id.instanceId) case final instanceId?)
+          InstanceOptionId(instanceId, id.optionId),
+    };
+
+    String? mappedValue(String field, String value) {
+      final instanceId = facetInstance(field, value);
+      if (instanceId == null) return value;
+      final next = replace(instanceId);
+      if (next == null) return null;
+      final id = InstanceOptionId.ofFacetValue(value)!;
+      return InstanceOptionId(next, id.optionId).facetValue;
+    }
+
+    return LibraryFilters(
+      text: text,
+      states: states,
+      monitored: monitored,
+      qualityProfiles: mapped(qualityProfiles),
+      tags: mapped(tags),
+      quick: quick,
+      facets: {
+        for (final MapEntry(key: field, value: values) in facets.entries)
+          if ({for (final value in values) ?mappedValue(field, value)}
+              case final kept when kept.isNotEmpty)
+            field: kept,
+      },
+    );
+  }
 
   LibraryFilters withoutUnresolved(Map<String, List<ServerOption>> options) {
     Set<InstanceOptionId> resolved(

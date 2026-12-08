@@ -24,10 +24,19 @@ class SavedFiltersNotifier extends Notifier<SavedFilters> {
     );
     _profile = profile;
     _loading = profile == null ? Future.value() : _load(profile);
+    if (profile != null) {
+      final changes = ref
+          .watch(appServicesProvider)
+          .profiles
+          .changes
+          .listen((_) => _loading = _loading.then((_) => _load(profile)));
+      ref.onDispose(changes.cancel);
+    }
     return const SavedFilters();
   }
 
   Future<void> _load(String profile) async {
+    if (!ref.mounted) return;
     SavedFilters saved;
     try {
       saved = await ref
@@ -42,27 +51,30 @@ class SavedFiltersNotifier extends Notifier<SavedFilters> {
     if (saved != state) state = saved;
   }
 
-  Future<void> save(String name, LibraryFilters filters) async {
-    await _loading;
-    if (!ref.mounted) return;
-    await _set(state.saving(SavedFilter(name: name.trim(), filters: filters)));
-  }
+  Future<void> save(String name, LibraryFilters filters) => _change(
+    (saved) => saved.saving(SavedFilter(name: name.trim(), filters: filters)),
+  );
 
-  Future<void> remove(String name) async {
-    await _loading;
-    if (!ref.mounted) return;
-    await _set(state.removing(name));
-  }
+  Future<void> remove(String name) => _change((saved) => saved.removing(name));
 
-  Future<void> _set(SavedFilters filters) async {
-    state = filters;
+  Future<void> _change(SavedFilters Function(SavedFilters saved) change) {
     final profile = _profile;
-    if (profile == null) return;
+    if (profile == null) return Future.value();
+    return _loading = _loading.then((_) => _write(profile, change));
+  }
+
+  Future<void> _write(
+    String profile,
+    SavedFilters Function(SavedFilters saved) change,
+  ) async {
+    if (!ref.mounted) return;
     try {
-      await ref
+      final saved = await ref
           .read(appServicesProvider)
           .preferences
-          .saveSavedFilters(profile, kind, filters);
+          .updateSavedFilters(profile, kind, change);
+      if (!ref.mounted || _profile != profile) return;
+      if (saved != state) state = saved;
     } catch (error) {
       _warn('Saved filters could not be written', error);
     }
