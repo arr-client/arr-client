@@ -14,8 +14,8 @@ Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merg
 
 | Status | Rows |
 |---|---|
-| Done | 56 |
-| Partial | 4 |
+| Done | 57 |
+| Partial | 3 |
 | Missing | 8 |
 | Out of scope | 8 |
 | Total | 76 |
