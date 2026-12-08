@@ -6,6 +6,7 @@ import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
+import 'package:ui/ui.dart';
 
 import '../../text_fits.dart';
 import 'support.dart';
@@ -173,6 +174,56 @@ void main() {
       semantics.dispose();
       await _finish(tester, calendar);
     });
+  });
+
+  group('a book', () {
+    for (final imported in [false, true]) {
+      final what = imported ? 'imported today' : 'of the agenda';
+      testWidgets('$what shows its cover with the state badge and fits 320 dp '
+          'at 200% text', (tester) async {
+        final semantics = tester.ensureSemantics();
+        final calendar = await CalendarHarness.start(
+          tester,
+          now: _noon,
+          size: const Size(320, 640),
+        );
+        const name = 'An Author - A Large Book With Long Title Parts';
+        if (imported) {
+          calendar.imported(
+            'Films',
+            name,
+            DateTime(2026, 11, 26, 9, 15),
+            mediaKind: MediaKind.book,
+            images: _cover,
+          );
+        } else {
+          calendar.release(
+            'Films',
+            name,
+            DateTime(2026, 11, 26),
+            mediaKind: MediaKind.book,
+            kind: CalendarDateKind.releaseDate,
+            images: _cover,
+          );
+        }
+        await calendar.pump(
+          tester,
+          tab: imported ? CalendarTab.downloaded : CalendarTab.agenda,
+          textScale: 2,
+        );
+
+        expect(_posterIn(name), findsOneWidget);
+        expect(_coverIn(name), findsNothing);
+        expect(
+          find.descendant(of: _row(name), matching: find.byType(StateBadge)),
+          findsOneWidget,
+        );
+        expectTextFits(find.textContaining('An Author', skipOffstage: false));
+        await expectAccessibleThroughout(tester);
+        semantics.dispose();
+        await _finish(tester, calendar);
+      });
+    }
   });
 
   group('an album imported today', () {

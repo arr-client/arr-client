@@ -1,5 +1,7 @@
 import 'download_protocol.dart';
 import 'item_ref.dart';
+import 'media_image.dart';
+import 'media_kind.dart';
 import 'quality.dart';
 
 final class BlocklistEntry {
@@ -13,6 +15,8 @@ final class BlocklistEntry {
     this.protocol = DownloadProtocol.unknown,
     this.indexer,
     this.seriesTitle,
+    this.subjectKind,
+    this.images = const [],
   });
 
   final int id;
@@ -32,4 +36,8 @@ final class BlocklistEntry {
   final String? indexer;
 
   final String? seriesTitle;
+
+  final MediaKind? subjectKind;
+
+  final List<MediaImage> images;
 }

@@ -79,6 +79,7 @@ final class ServarrClient with _ServarrActivity, _ServarrManage {
     QueueDetails? Function(JsonObject record)? details,
     QueueMovie? Function(JsonObject record)? movie,
     QueueAlbum? Function(JsonObject record)? album,
+    QueueBook? Function(JsonObject record)? book,
   }) async {
     final items = <int, QueueItem>{};
     for (var number = 1; ; number++) {
@@ -93,6 +94,7 @@ final class ServarrClient with _ServarrActivity, _ServarrManage {
             details: details,
             movie: movie,
             album: album,
+            book: book,
           ),
         ),
         query: {
@@ -122,12 +124,18 @@ final class ServarrClient with _ServarrActivity, _ServarrManage {
     int page = 1,
     Map<String, List<String>> filter = const {},
     QueueEpisode? Function(JsonObject record)? episode,
+    List<MediaImage> Function(JsonObject record)? images,
   }) => read(
     'history',
     (json) {
       final paged = readPage(
         json,
-        (record) => historyEvent(record, refs(record), episode: episode),
+        (record) => historyEvent(
+          record,
+          refs(record),
+          episode: episode,
+          images: images,
+        ),
       );
       return ResultPage(
         items: paged.records,
@@ -150,9 +158,12 @@ final class ServarrClient with _ServarrActivity, _ServarrManage {
   ServiceResult<List<HistoryEvent>> itemHistory(
     String path, {
     required Map<String, List<String>> query,
+    List<MediaImage> Function(JsonObject record)? images,
+    JsonObject Function(JsonObject record)? completed,
   }) => read(path, (json) {
     final events = [
-      for (final record in asObjects(json)) historyEvent(record, refs(record)),
+      for (final record in asObjects(json).map(completed ?? (r) => r))
+        historyEvent(record, refs(record), images: images),
     ];
     return events..sort((a, b) {
       final byDate = b.date.compareTo(a.date);

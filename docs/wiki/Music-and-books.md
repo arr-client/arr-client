@@ -134,7 +134,13 @@ screen.
 - Search finds authors and books to add, as in [Finding and adding titles](Finding-and-adding-titles).
   Adding an author the service already has applies only the search choice; it keeps its own settings.
 - The queue, history, blocklist, wanted lists, calendar and notifications work as for movies and
-  series.
+  series. The queue, history, blocklist, calendar, Home and notifications name the author and book, with
+  the book cover where there is one (notifications have no picture). A download the server has not matched
+  to a book keeps its release name. Covers in the queue, history and the imports on Home come from the web
+  address the server gives, so they are not shown with third-party artwork turned off.
+- A stuck, failed or blocked download reads **Needs attention** (orange) on its author and book, and a
+  running one **Downloading** (purple). **Show unmonitored** on the calendar adds unmonitored books and
+  the books of unmonitored authors.
 - **Manual import** works for books (see [The queue and downloads](Queue-and-downloads)). Readarr deletes
   every file the chosen book already has, of any format or edition, with their extra files, and in a
   Calibre library removes the book's formats from Calibre. It deletes for good unless the server has a

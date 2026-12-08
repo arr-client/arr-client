@@ -4,6 +4,8 @@ import 'package:core/core.dart';
 import 'package:servarr/servarr.dart';
 
 import '../models/json_fields.dart';
+import '../models/media_record.dart';
+import '../models/queue_record.dart';
 
 const _apiPath = 'api/v1';
 
@@ -66,17 +68,51 @@ final class ReadarrApi {
 
   ServiceResult<int> addBook(JsonObject book) => _add('book', book);
 
-  ServiceResult<List<QueueItem>> queue() => shared.queue();
+  ServiceResult<List<QueueItem>> queue() =>
+      shared.queue(query: _embedded, details: queueDetails, book: queueBook);
 
   ServiceResult<List<ServerOption>> options() => shared.options();
 
-  ServiceResult<List<HistoryEvent>> authorHistory(int authorId) =>
-      shared.itemHistory('history/author', query: _ofAuthor(authorId));
+  ServiceResult<List<HistoryEvent>> authorHistory(int authorId) async {
+    final held = <Object?, JsonObject>{};
+    if (await books(authorId) case Ok(:final value)) {
+      for (final book in value) {
+        held[book['id']] = book;
+      }
+    }
+    return shared.itemHistory(
+      'history/author',
+      query: {..._ofAuthor(authorId), ..._embedded},
+      images: embeddedBookImages,
+      completed: (record) => {'book': ?held[record['bookId']], ...record},
+    );
+  }
+
+  ServiceResult<ResultPage<HistoryEvent>> allHistory({required int page}) =>
+      shared.history(page: page, filter: _embedded, images: embeddedBookImages);
 
   ServiceResult<ResultPage<HistoryEvent>> bookHistory(
     int bookId, {
     required int page,
-  }) => shared.history(page: page, filter: _ofBook(bookId));
+  }) => shared.history(
+    page: page,
+    filter: {..._ofBook(bookId), ..._embedded},
+    images: embeddedBookImages,
+  );
+
+  ServiceResult<List<HistoryEvent>> eventsSince(DateTime since) =>
+      shared.eventsSince(since, filter: _embedded);
+
+  ServiceResult<List<HistoryEvent>> importsSince(DateTime since) =>
+      shared.importsSince(since, filter: _embedded);
+
+  ServiceResult<List<JsonObject>> booksById(List<int> ids) => shared.read(
+    'book',
+    asObjects,
+    query: {
+      'bookIds': [for (final id in ids) '$id'],
+    },
+  );
 
   ServiceResult<void> monitorBooks(List<int> ids, {required bool monitored}) =>
       _write(
@@ -157,6 +193,11 @@ final class ReadarrApi {
         };
     }
   }
+
+  static const _embedded = {
+    'includeAuthor': ['true'],
+    'includeBook': ['true'],
+  };
 
   static Map<String, List<String>> _ofAuthor(int id) => {
     'authorId': ['$id'],

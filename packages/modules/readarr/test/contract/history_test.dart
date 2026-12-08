@@ -55,7 +55,9 @@ void main() {
     for (final (word, type) in [
       ('bookFileDeleted', HistoryEventType.deleted),
       ('bookFileRenamed', HistoryEventType.renamed),
-      ('bookImportIncomplete', HistoryEventType.other),
+      ('bookImportIncomplete', HistoryEventType.importIncomplete),
+      ('bookFileRetagged', HistoryEventType.retagged),
+      ('downloadImported', HistoryEventType.downloadImported),
     ]) {
       test('$word is ${type.name}', () async {
         final harness = Harness();
@@ -66,16 +68,6 @@ void main() {
         expect(event.eventType, type);
       });
     }
-
-    test('a whole download is not a second import', () async {
-      final harness = Harness();
-      final raw = harness.server.history.first
-        ..['eventType'] = 'downloadImported';
-
-      final event = (await _history(harness))[raw['id']]!;
-
-      expect(event.eventType, isNot(HistoryEventType.imported));
-    });
 
     test('keeps no address of an indexer', () async {
       final harness = Harness();
@@ -111,13 +103,58 @@ void main() {
       final page = await ok(harness.history.history(target: author()));
       final next = await ok(harness.history.history(target: author(), page: 2));
 
-      expect(harness.asked, [line(HttpMethod.get, 'history/author')]);
-      expect(harness.server.requests.single.query, {
+      expect(harness.asked, [
+        line(HttpMethod.get, 'book'),
+        line(HttpMethod.get, 'history/author'),
+      ]);
+      expect(harness.server.requests.last.query, {
         'authorId': ['1'],
+        ..._embedded,
       });
       expect(page.items, hasLength(harness.server.history.length));
       expect(page.hasMore, isFalse);
       expect(next.items, isEmpty);
+    });
+
+    test('names the author and book, with the cover', () async {
+      for (final (target, path) in [
+        (null, 'history'),
+        (book(19), 'history'),
+        (author(), 'history/author'),
+      ]) {
+        final harness = Harness();
+        final raw = pageRecords('activity_history')
+            .firstWhere((record) => record['bookId'] == 19);
+
+        final event = (await _history(harness, target: target))[raw['id']]!;
+
+        expect(event.seriesTitle, _subject(raw), reason: '$target');
+        expect(event.images.single.type, MediaImageType.cover);
+        final request = harness.server.requests.last;
+        expect(request.path, 'api/v1/$path');
+        expect(request.query['includeAuthor'], ['true']);
+        expect(request.query['includeBook'], ['true']);
+      }
+    });
+
+    test('of an author comes from the server without the books', () {
+      for (final version in [recordedVersion, bookshelfVersion]) {
+        final recorded = records('activity_history_author_embedded', version);
+
+        expect(recorded.single, contains('author'));
+        expect(recorded.single, isNot(contains('book')));
+        expect(recorded.single['eventType'], 'bookFileRetagged');
+      }
+    });
+
+    test('of an author whose books cannot be read still shows', () async {
+      final harness = Harness();
+      harness.server.overrides['book'] = FakeReadarr.body('', status: 500);
+
+      final events = await _history(harness, target: author());
+
+      expect(events, hasLength(harness.server.history.length));
+      expect(events.values.map((event) => event.seriesTitle).toSet(), {null});
     });
 
     test('is of authors and books only', () async {
@@ -163,6 +200,9 @@ void main() {
       final query = harness.server.requests.single.query;
       expect(DateTime.parse(query['date']!.single), since);
       expect(query.containsKey('eventType'), isFalse);
+      expect(query['includeAuthor'], ['true']);
+      expect(query['includeBook'], ['true']);
+      expect(events.first.seriesTitle, contains(' - '));
       final expected = records('activity_history_since')
           .where((r) => !DateTime.parse(r['date']! as String).isBefore(since))
           .map((r) => r['id']);
@@ -184,7 +224,7 @@ void main() {
 
       final page = await ok(harness.history.blocklist());
 
-      final request = harness.server.requests.single;
+      final request = harness.server.requests.first;
       expect(request.path, 'api/v1/blocklist');
       expect(request.query['page'], ['1']);
       expect(request.query['sortKey'], ['date']);
@@ -234,5 +274,64 @@ void main() {
 
       expect(harness.server.requests, isEmpty);
     });
+
+    test('names the author and book, with the cover', () async {
+      final harness = Harness();
+
+      final entry = (await ok(harness.history.blocklist())).items.single;
+
+      final raw = byId(records('book_author_1'), 19);
+      expect(entry.seriesTitle, '${_authorName()} - ${raw['title']}');
+      expect(entry.subjectKind, MediaKind.book);
+      expect(
+        entry.images.single.instancePath,
+        startsWith('api/v1/mediacover/book/19/'),
+      );
+      expect(harness.server.requests.last.query, {
+        'bookIds': ['19'],
+      });
+    });
+
+    test('names the other books when one of them is gone', () async {
+      final harness = Harness();
+      final first = harness.server.blocklist.single;
+      harness.server.blocklist.add({
+        ...first,
+        'id': 2,
+        'bookIds': [999],
+      });
+
+      final entries = (await ok(harness.history.blocklist())).items;
+
+      expect(entries.first.subjectKind, MediaKind.book);
+      expect(entries.first.seriesTitle, contains(' - '));
+      expect(entries.last.subjectKind, MediaKind.author);
+      expect(entries.last.seriesTitle, _authorName());
+      expect(entries.last.images, isEmpty);
+    });
+
+    test('keeps the author when the books cannot be read', () async {
+      final harness = Harness();
+      harness.server.overrides['book'] = const Err(HttpError(Unreachable()));
+
+      final entry = (await ok(harness.history.blocklist())).items.single;
+
+      expect(entry.seriesTitle, _authorName());
+      expect(entry.subjectKind, MediaKind.author);
+    });
   });
 }
+
+const _embedded = {
+  'includeAuthor': ['true'],
+  'includeBook': ['true'],
+};
+
+String _authorName() =>
+    (pageRecords('activity_blocklist').single['author']!
+            as Map<String, Object?>)['authorName']!
+        as String;
+
+String _subject(Map<String, Object?> raw) =>
+    '${(raw['author']! as Map<String, Object?>)['authorName']} - '
+    '${(raw['book']! as Map<String, Object?>)['title']}';

@@ -8,6 +8,7 @@ import 'package:ui/ui.dart';
 
 import '../../../app/navigation/locations.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
+import '../../artwork/row_thumbnail.dart';
 import '../../search/add/open_item.dart';
 import '../manual_import/manual_import_controller.dart' show importKind;
 import 'client_progress_controller.dart';
@@ -165,6 +166,18 @@ class _Entry extends ConsumerWidget {
       builder: (context, constraints) => ListView(
         padding: EdgeInsets.all(constraints.maxWidth < 600 ? 16 : 24),
         children: [
+          if (item.book case final book? when book.images.isNotEmpty) ...[
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: PosterThumbnail(
+                instanceId: queue.instance.instance.id,
+                kind: MediaKind.book,
+                images: book.images,
+                width: 96,
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
           Text(queueName(strings, item), style: theme.textTheme.titleLarge),
           if (queueIsNamed(item)) ...[
             const SizedBox(height: 4),
@@ -272,6 +285,7 @@ class _Entry extends ConsumerWidget {
               fact(switch (item) {
                 QueueItem(movie: != null) => strings.queueMovie,
                 QueueItem(album: != null) => strings.queueArtist,
+                QueueItem(book: != null) => strings.queueAuthor,
                 _ => strings.queueSeries,
               }, title),
             if (details.indexer case final indexer?)

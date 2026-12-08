@@ -11,6 +11,7 @@ import '../models/media_record.dart';
 import '../readarr_routes.dart';
 import 'manage.dart';
 import 'monitor_options.dart';
+import 'queued_books.dart';
 
 final class ReadarrLibraryAdapter implements LibraryProvider {
   ReadarrLibraryAdapter(this._api, this._cache)
@@ -42,7 +43,7 @@ final class ReadarrLibraryAdapter implements LibraryProvider {
       case Err(:final error):
         return Err(error);
     }
-    final downloading = {for (final item in queue) ?item.parent?.remoteId};
+    final effects = authorEffects(queue);
     return _reading(() async {
       final now = DateTime.now().toUtc();
       final items = <LibraryItem>[];
@@ -50,7 +51,9 @@ final class ReadarrLibraryAdapter implements LibraryProvider {
       for (final record in records) {
         final (author, entry) = _author(
           record,
-          downloading: downloading.contains(record['id']),
+          queue:
+              effects[_api.authorRef(requireInt(record, 'id'))] ??
+              QueueEffect.none,
           now: now,
         );
         items.add(author);
@@ -198,7 +201,7 @@ final class ReadarrLibraryAdapter implements LibraryProvider {
     return _reading(() async {
       final (author, entry) = _author(
         record,
-        downloading: queue.any((item) => item.parent == ref),
+        queue: QueueEffect.ofAll(queue.where((item) => item.parent == ref)),
         now: DateTime.now().toUtc(),
       );
       await _cache.put(entry);
@@ -232,7 +235,7 @@ final class ReadarrLibraryAdapter implements LibraryProvider {
       final (book, entry) = _book(
         {...record, 'editions': editions},
         authorName: embeddedAuthorName(record),
-        downloading: queue.any((item) => item.itemRef == ref),
+        queue: QueueEffect.ofAll(queue.where((item) => item.itemRef == ref)),
         now: DateTime.now().toUtc(),
       );
       await _cache.put(entry);
@@ -272,11 +275,11 @@ final class ReadarrLibraryAdapter implements LibraryProvider {
     List<JsonObject> records,
     List<QueueItem> queue,
   ) async {
-    final downloading = {for (final item in queue) ?item.itemRef?.remoteId};
+    final effects = bookEffects(queue);
     final now = DateTime.now().toUtc();
     final (read, authorEntry) = _author(
       author,
-      downloading: queue.any((item) => item.parent == parent),
+      queue: QueueEffect.ofAll(queue.where((item) => item.parent == parent)),
       now: now,
     );
     final items = <LibraryItem>[];
@@ -286,7 +289,7 @@ final class ReadarrLibraryAdapter implements LibraryProvider {
       final (book, entry) = _book(
         {...record, 'editions': ?await _cachedEditions(bookId)},
         authorName: read.title,
-        downloading: downloading.contains(bookId),
+        queue: effects[_api.bookRef(bookId)] ?? QueueEffect.none,
         now: now,
       );
       items.add(book);
@@ -316,13 +319,13 @@ final class ReadarrLibraryAdapter implements LibraryProvider {
 
   (Author, CacheEntry) _author(
     JsonObject record, {
-    required bool downloading,
+    required QueueEffect queue,
     required DateTime now,
   }) {
     final author = readAuthor(
       record,
       _api.authorRef(requireInt(record, 'id')),
-      authorState(record, downloading: downloading),
+      authorState(record, queue: queue),
     );
     return (author, _entry(author, record, now: now));
   }
@@ -330,7 +333,7 @@ final class ReadarrLibraryAdapter implements LibraryProvider {
   (Book, CacheEntry) _book(
     JsonObject record, {
     required String? authorName,
-    required bool downloading,
+    required QueueEffect queue,
     required DateTime now,
   }) {
     final book = readBook(
@@ -338,7 +341,7 @@ final class ReadarrLibraryAdapter implements LibraryProvider {
       ref: _api.bookRef(requireInt(record, 'id')),
       author: _api.authorRef(requireInt(record, 'authorId')),
       authorName: authorName,
-      state: bookState(record, downloading: downloading, now: now),
+      state: bookState(record, queue: queue, now: now),
     );
     return (book, _entry(book, record, now: now));
   }

@@ -452,13 +452,22 @@ class _QueueRow extends StatelessWidget {
     final thumbnail = images == null
         ? null
         : StateLeading(
-            thumbnail: item.album == null
-                ? EpisodeThumbnail(
-                    instanceId: instanceId,
-                    images: images,
-                    title: queueName(strings, item),
-                  )
-                : CoverThumbnail(instanceId: instanceId, images: images),
+            thumbnail: switch (item) {
+              QueueItem(album: != null) => CoverThumbnail(
+                instanceId: instanceId,
+                images: images,
+              ),
+              QueueItem(book: != null) => PosterThumbnail(
+                instanceId: instanceId,
+                kind: MediaKind.book,
+                images: images,
+              ),
+              _ => EpisodeThumbnail(
+                instanceId: instanceId,
+                images: images,
+                title: queueName(strings, item),
+              ),
+            },
             badge: StateBadge.item(context, state, announce: false),
           );
     if (selected case final selected?) {

@@ -16,5 +16,5 @@ BlocklistEntry blocklistEntry(JsonObject record, ServarrRefs refs) =>
       reason: optionalString(record, 'message'),
       protocol: recordProtocol(record['protocol']),
       indexer: optionalString(record, 'indexer'),
-      seriesTitle: embeddedSubject(record, artistAlone: true),
+      seriesTitle: embeddedSubject(record, creatorAlone: true),
     );

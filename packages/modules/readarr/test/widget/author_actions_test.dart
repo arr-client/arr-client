@@ -95,7 +95,7 @@ void main() {
         isFalse,
       );
       expect(find.text('The author is no longer monitored'), findsOneWidget);
-      expect(count('get book'), reads + 1);
+      expect(count('get book'), reads + 2);
     });
 
     testWidgets('a book is written on its own, and the author screen below '

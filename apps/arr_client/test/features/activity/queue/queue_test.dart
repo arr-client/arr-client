@@ -443,6 +443,111 @@ void main() {
     await app.stop(tester);
   });
 
+  final bookCover = [
+    MediaImage(
+      type: MediaImageType.cover,
+      remoteUrl: Uri.parse('https://images.invalid/book.jpg'),
+    ),
+  ];
+
+  testWidgets('a book entry shows author and book, its cover and the '
+      'release', (tester) async {
+    await start(tester);
+    films.items = [
+      entry(
+        1,
+        'Author.Name-Book.Title-EPUB',
+        itemRef: const ItemRef(
+          instanceId: 'films',
+          kind: MediaKind.book,
+          remoteId: 7,
+        ),
+        book: QueueBook(
+          title: 'Book Title',
+          author: 'Author Name',
+          images: bookCover,
+        ),
+      ),
+      entry(2, 'Unmatched.Release-EPUB'),
+    ];
+
+    await open(tester);
+
+    final row = find.widgetWithText(ListTile, 'Author Name - Book Title');
+    expect(
+      find.descendant(
+        of: row,
+        matching: find.text('Author.Name-Book.Title-EPUB'),
+      ),
+      findsOneWidget,
+    );
+    final cover = find.descendant(
+      of: row,
+      matching: find.byType(PosterThumbnail),
+    );
+    expect(cover, findsOneWidget);
+    expect(tester.getSize(cover).aspectRatio, lessThan(1));
+    final unknown = find.widgetWithText(ListTile, 'Unmatched.Release-EPUB');
+    expect(
+      find.descendant(of: unknown, matching: find.byType(PosterThumbnail)),
+      findsNothing,
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 11));
+    await app.stop(tester);
+  });
+
+  testWidgets('a book row and its details name the author, show the cover '
+      'and pass at 320 dp and 200% text', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final semantics = tester.ensureSemantics();
+    await start(tester, size: const Size(320, 568));
+    films.items = [
+      entry(
+        1,
+        'A.Very.Long.Author-A.Very.Long.Book.Title-EPUB-GROUP',
+        book: QueueBook(
+          title: 'A Large Book With Long Title Parts',
+          author: 'An Author With Several Names',
+          images: bookCover,
+        ),
+        details: const QueueDetails(
+          seriesTitle: 'An Author With Several Names',
+        ),
+      ),
+    ];
+
+    await open(tester);
+
+    expect(tester.takeException(), isNull);
+    expectTextFits(find.textContaining('An Author With'));
+    await expectAccessibleThroughout(tester);
+
+    await tester.tap(find.textContaining('An Author With'));
+    await step(tester);
+
+    expect(find.byType(PosterThumbnail), findsOneWidget);
+    expect(find.text('Series', skipOffstage: false), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('Author'),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(tester.takeException(), isNull);
+    await expectAccessibleThroughout(tester);
+    semantics.dispose();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 11));
+    await app.stop(tester);
+  });
+
   testWidgets('a row is a button to a screen reader, not a progress bar', (
     tester,
   ) async {
