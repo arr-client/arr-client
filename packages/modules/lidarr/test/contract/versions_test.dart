@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lidarr/lidarr_module.dart';
+import 'package:lidarr/src/adapters/album_editor.dart';
+import 'package:lidarr/src/api/lidarr_api.dart';
 
 import '../allow_list.dart';
 import 'support.dart';
@@ -101,6 +103,8 @@ class VersionServer extends FakeLidarr {
         return answer('activity_manualimport_reprocess', status: 202);
       case (HttpMethod.post, 'albumstudio'):
         return answer('albumstudio_accepted', status: 202, write: true);
+      case (HttpMethod.put, 'trackfile/editor'):
+        return FakeLidarr.body('', status: 202, write: true);
       case (HttpMethod.put, 'artist/editor'):
         return answer('editor_accepted', status: 202, write: true);
       case (HttpMethod.put, 'album/monitor'):
@@ -388,6 +392,52 @@ void main() {
             expect(album.totalTrackCount, stats['totalTrackCount']);
             expect(album.lastSearchTime, isNull);
             expect(album.parent, artistRef(1));
+          }
+        });
+
+        test('an album page has its facts and editions', () async {
+          for (final record in server.list('album_artist_1')) {
+            final album =
+                (await ok(harness.library.item(albumRef(record['id']! as int))))
+                    as Album;
+            final releases = (record['releases']! as List<Object?>)
+                .cast<Wire>();
+
+            expect(album.genres, record['genres']);
+            expect(
+              album.duration?.inMilliseconds ?? 0,
+              record['duration'] ?? 0,
+            );
+            expect(album.switchesEditions, record['anyReleaseOk']);
+            expect(album.editions.map((edition) => edition.id), [
+              for (final release in releases) release['id'],
+            ]);
+            expect(album.editions.map((edition) => edition.monitored), [
+              for (final release in releases) release['monitored'],
+            ]);
+          }
+        });
+
+        test('a track file has its facts', () async {
+          final raw = server.list('trackfile_album_2');
+
+          final files = await ok(harness.library.files(albumRef(2)));
+
+          expect(files, hasLength(raw.length));
+          for (final (index, file) in files.indexed) {
+            final media = _wire(raw[index]['mediaInfo']);
+            expect(file.audioCodec, media['audioCodec']);
+            expect(file.audioBitRate, media['audioBitRate']);
+            expect(file.audioSampleRate, media['audioSampleRate']);
+            expect(file.audioBitDepth, isNull);
+            expect(
+              file.qualityCutoffNotMet,
+              raw[index]['qualityCutoffNotMet'],
+            );
+            expect(
+              file.addedAt,
+              DateTime.parse(raw[index]['dateAdded']! as String),
+            );
           }
         });
 
@@ -951,6 +1001,52 @@ void main() {
           expect(sentBody(server.writes.single), {
             'albumIds': [2],
             'monitored': true,
+          });
+        });
+
+        test('the quality of a track file is changed', () async {
+          final editor = LidarrAlbumEditor(LidarrApi(harness.context));
+          final file = (await ok(harness.library.files(albumRef(2)))).first;
+          final choice = (await ok(editor.qualities()))
+              .singleWhere((choice) => choice.quality.name == 'FLAC');
+
+          await ok(editor.setQuality(albumRef(2), file, choice));
+
+          expect(sentBody(server.writes.single), {
+            'trackFileIds': [file.id],
+            'quality': {
+              'quality': choice.definition,
+              'revision': {'version': 1, 'real': 0, 'isRepack': false},
+            },
+          });
+        });
+
+        test('the edition of an album is changed', () async {
+          final before = server
+              .list('album_artist_1')
+              .firstWhere(
+                (album) => (album['releases']! as List<Object?>).length > 1,
+              );
+          final releases = (before['releases']! as List<Object?>).cast<Wire>();
+          final current = releases.singleWhere((r) => r['monitored'] == true);
+          final other = releases.firstWhere((r) => r['monitored'] != true);
+
+          await ok(
+            LidarrAlbumEditor(LidarrApi(harness.context)).setEdition(
+              albumRef(before['id']! as int),
+              editionId: other['id']! as int,
+              currentId: current['id']! as int,
+              switchesEditions: false,
+            ),
+          );
+
+          expect(sentBody(server.writes.single), {
+            ...before,
+            'anyReleaseOk': false,
+            'releases': [
+              for (final release in releases)
+                {...release, 'monitored': release['id'] == other['id']},
+            ],
           });
         });
 

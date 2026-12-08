@@ -249,6 +249,12 @@ class FakeLidarr implements ServiceHttpClient {
               .readAsStringSync(),
           202,
         );
+      case (HttpMethod.put, 'trackfile/editor'):
+        return ok(
+          File('test/fixtures/$recordedVersion/trackfile_editor_accepted.json')
+              .readAsStringSync(),
+          202,
+        );
       case (HttpMethod.put, 'artist/editor'):
         return ok(
           File('test/fixtures/$recordedVersion/editor_accepted.json')

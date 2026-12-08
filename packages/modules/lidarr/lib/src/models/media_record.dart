@@ -36,12 +36,12 @@ MediaImage? _image(JsonObject record) {
 
 MediaFile readFile(JsonObject record) {
   final media = objectIn(record, 'mediaInfo');
-  final audio = [
-    ?optionalText(media, 'audioCodec'),
-    if (optionalNumber(media, 'audioChannels') case final channels?
-        when channels > 0)
-      '${channels.toDouble()}',
-  ].join(' ');
+  final codec = optionalText(media, 'audioCodec');
+  final channels = switch (optionalNumber(media, 'audioChannels')) {
+    final channels? when channels > 0 => channels.toDouble(),
+    _ => null,
+  };
+  final audio = [?codec, if (channels != null) '$channels'].join(' ');
   return MediaFile(
     id: requireInt(record, 'id'),
     path: requireText(record, 'path'),
@@ -53,6 +53,19 @@ MediaFile readFile(JsonObject record) {
       ),
       _ => null,
     },
+    qualityRevision: switch (record['quality']) {
+      {'revision': final JsonObject revision} => revision,
+      _ => null,
+    },
+    qualityCutoffNotMet: record['qualityCutoffNotMet'] == true,
+    addedAt: optionalTime(record, 'dateAdded'),
+    releaseGroup: optionalText(record, 'releaseGroup'),
+    sceneName: optionalText(record, 'sceneName'),
     audio: audio.isEmpty ? null : audio,
+    audioCodec: codec,
+    audioChannels: channels,
+    audioBitRate: optionalText(media, 'audioBitRate'),
+    audioSampleRate: optionalText(media, 'audioSampleRate'),
+    audioBitDepth: optionalText(media, 'audioBits'),
   );
 }

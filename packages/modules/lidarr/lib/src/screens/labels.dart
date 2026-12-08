@@ -59,6 +59,26 @@ String trackLength(LidarrLocalizations strings, Duration duration) {
   );
 }
 
+String editionName(LidarrLocalizations strings, AlbumEdition edition) {
+  final title = edition.title.isEmpty
+      ? strings.untitledEdition
+      : edition.title;
+  return switch (edition.disambiguation) {
+    final disambiguation? => strings.editionTitled(title, disambiguation),
+    null => title,
+  };
+}
+
+String editionFacts(LidarrLocalizations strings, AlbumEdition edition) => [
+  ?edition.format,
+  if (edition.countries.isNotEmpty)
+    edition.countries.join(strings.listSeparator),
+  if (edition.labels.isNotEmpty) edition.labels.join(strings.listSeparator),
+  if (edition.trackCount > 0) strings.editionTracks(edition.trackCount),
+  if (edition.duration case final duration?) trackLength(strings, duration),
+  ?edition.status,
+].join(strings.separator);
+
 ({String label, IconData icon}) eventLook(
   LidarrLocalizations strings,
   HistoryEventType type,

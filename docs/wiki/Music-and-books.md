@@ -28,9 +28,20 @@ Readarr and Bookshelf have not been tried against a real server. Lidarr is not p
   Compilation and so on), its release date, the tracks you have of the tracks wanted, and its state; its
   own switch monitors that album, and its search button asks first and then searches for that album. The **More** menu has **Edit artist**, **Refresh metadata**, **Rescan files**
   and **Delete artist**.
-- **An album** shows its artist, the monitored switch, the same two searches, its tracks by disc with
-  number, length and state, and its history. **Delete file** on a track asks first and deletes that file on
+- **An album** shows its artist, the monitored switch, the same two searches, its genres, rating, total
+  length, how many of its tracks are on disk, the edition in use and a button for each link to another
+  site (what the server does not send is left out), its tracks by disc with number, length and state, and
+  its history.
+- **A track's file** has its own card: whether the quality cutoff is met (an icon and words), the quality,
+  audio codec, bit rate, sample rate, bit depth, channels, size, date added, release group and scene name
+  when Lidarr sends them, and the path. **Change quality** records another quality for the file; it asks
+  first, naming the file, and changes nothing on disk. **Delete file** asks first and deletes that file on
   the server; the track stays in the library.
+- **Change edition** chooses another edition (release) of the album from those Lidarr lists. It asks first,
+  because Lidarr then matches the album's files again: the files are not moved, but one that does not match
+  the new edition is no longer linked to a track, and the track shows as missing (a monitored album may be
+  downloaded again). A quality you set by hand can be lost. **Let Lidarr switch editions** is off to start
+  with, so your choice stays; with it on, Lidarr may switch back at once.
 - **Monitoring.** The monitored switches of an artist and of an album change that one thing. A monitor
   option (All albums, Future albums, Missing albums, Existing albums, First album, Latest album, None) is
   chosen when an artist is added and can be applied again to an artist afterwards.

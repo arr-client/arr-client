@@ -25,6 +25,11 @@ final class MediaFile {
     this.subtitles,
     this.mediaRunTime,
     this.qualityRevision,
+    this.audioCodec,
+    this.audioChannels,
+    this.audioBitRate,
+    this.audioSampleRate,
+    this.audioBitDepth,
   });
 
   final int id;
@@ -68,4 +73,14 @@ final class MediaFile {
   final String? mediaRunTime;
 
   final Map<String, Object?>? qualityRevision;
+
+  final String? audioCodec;
+
+  final double? audioChannels;
+
+  final String? audioBitRate;
+
+  final String? audioSampleRate;
+
+  final String? audioBitDepth;
 }

@@ -1,5 +1,6 @@
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lidarr/src/screens/track_file_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../contract/support.dart';
@@ -94,7 +95,7 @@ void main() {
     expect(find.textContaining('MP3-320'), findsNWidgets(3));
     expect(
       find.descendant(
-        of: find.widgetWithText(ListTile, '1. Song 1'),
+        of: find.byType(TrackFileCard).first,
         matching: find.text('/redacted/175.mp3'),
       ),
       findsOneWidget,

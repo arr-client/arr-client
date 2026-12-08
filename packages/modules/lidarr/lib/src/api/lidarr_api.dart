@@ -256,6 +256,26 @@ final class LidarrApi {
   ServiceResult<void> deleteTrackFile(int id) =>
       _write(HttpMethod.delete, 'trackfile/$id');
 
+  ServiceResult<List<JsonObject>> qualityDefinitions() =>
+      shared.read('qualitydefinition', asObjects);
+
+  ServiceResult<void> setTrackFileQuality(int id, JsonObject quality) => _write(
+    HttpMethod.put,
+    'trackfile/editor',
+    body: JsonBody({
+      'trackFileIds': [id],
+      'quality': quality,
+    }),
+    classify: (error) => switch (error.failure) {
+      _ when _saysNoSuchRecord(error) => const NotFound(),
+      NotFound() => const ServerError(statusCode: 404),
+      final failure => failure,
+    },
+  );
+
+  ServiceResult<void> updateAlbum(int id, JsonObject album) =>
+      _write(HttpMethod.put, 'album/$id', body: JsonBody(album));
+
   ServiceResult<void> _write(
     HttpMethod method,
     String path, {

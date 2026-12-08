@@ -1,11 +1,14 @@
 import 'package:core/core.dart';
 
+import '../adapters/album_editor.dart';
+
 final class LidarrSources {
   LidarrSources({
     required this.instanceId,
     required this.library,
     required this.history,
     required this.commands,
+    required this.editor,
     required this.artwork,
     required this.navigator,
     this.removals = const Stream.empty(),
@@ -18,6 +21,8 @@ final class LidarrSources {
   final HistoryProvider history;
 
   final CommandProvider commands;
+
+  final LidarrAlbumEditor editor;
 
   final ArtworkLoader artwork;
 

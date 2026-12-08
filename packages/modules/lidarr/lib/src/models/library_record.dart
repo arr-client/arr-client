@@ -148,11 +148,7 @@ List<Rating> _ratings(JsonObject record) {
   ];
 }
 
-List<String> _genres(JsonObject record) => [
-  if (record['genres'] case final List<Object?> genres)
-    for (final genre in genres)
-      if (genre is String && genre.trim().isNotEmpty) genre.trim(),
-];
+List<String> _genres(JsonObject record) => _texts(record['genres']);
 
 int _statistic(JsonObject record, String field) =>
     optionalNumber(objectIn(record, 'statistics'), field)?.toInt() ?? 0;
@@ -190,8 +186,46 @@ Album readAlbum(
     trackFileCount: _statistic(record, 'trackFileCount'),
     trackCount: _statistic(record, 'trackCount'),
     totalTrackCount: _statistic(record, 'totalTrackCount'),
+    disambiguation: optionalText(record, 'disambiguation'),
+    genres: _genres(record),
+    ratings: _ratings(record),
+    links: _links(record),
+    duration: _duration(record),
+    editions: readEditions(record),
+    switchesEditions: record['anyReleaseOk'] == true,
   );
 }
+
+Duration? _duration(JsonObject record) =>
+    switch (optionalPositive(record, 'duration')) {
+      final milliseconds? => Duration(milliseconds: milliseconds),
+      null => null,
+    };
+
+List<AlbumEdition> readEditions(JsonObject album) => [
+  if (album['releases'] case final List<Object?> releases)
+    for (final release in releases)
+      if (release is JsonObject)
+        if (optionalPositive(release, 'id') case final id?)
+          AlbumEdition(
+            id: id,
+            title: optionalText(release, 'title') ?? '',
+            monitored: release['monitored'] == true,
+            disambiguation: optionalText(release, 'disambiguation'),
+            format: optionalText(release, 'format'),
+            status: optionalText(release, 'status'),
+            countries: _texts(release['country']),
+            labels: _texts(release['label']),
+            trackCount: optionalPositive(release, 'trackCount') ?? 0,
+            duration: _duration(release),
+          ),
+];
+
+List<String> _texts(Object? json) => [
+  if (json is List<Object?>)
+    for (final value in json)
+      if (value is String && value.trim().isNotEmpty) value.trim(),
+];
 
 Track readTrack(
   JsonObject record, {
@@ -214,10 +248,7 @@ Track readTrack(
     parentTitle: albumTitle,
     trackNumber: optionalText(record, 'trackNumber') ?? '',
     discNumber: disc,
-    duration: switch (optionalPositive(record, 'duration')) {
-      final milliseconds? => Duration(milliseconds: milliseconds),
-      null => null,
-    },
+    duration: _duration(record),
     hasFile: record['hasFile'] == true,
     file: switch (record['trackFile']) {
       final JsonObject file => readFile(file),
