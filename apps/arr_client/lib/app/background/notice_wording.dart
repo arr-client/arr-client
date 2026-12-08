@@ -160,7 +160,8 @@ Future<_Words> _words(
 }
 
 String _importedName(HistoryEvent event) =>
-    event.itemRef?.kind == MediaKind.movie &&
+    (event.itemRef?.kind == MediaKind.movie ||
+            event.itemRef?.kind == MediaKind.book) &&
         (event.seriesTitle ?? '').isNotEmpty
     ? event.seriesTitle!
     : event.sourceTitle;

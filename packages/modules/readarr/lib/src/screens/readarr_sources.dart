@@ -15,7 +15,7 @@ final class ReadarrSources {
 
   final LibraryProvider library;
 
-  final HistoryProvider history;
+  final ServiceResult<ResultPage<HistoryEvent>> Function(ItemRef ref) history;
 
   final CommandProvider commands;
 

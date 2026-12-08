@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../../src/l10n/generated/app_localizations.dart';
+import '../../artwork/row_thumbnail.dart';
 import 'activity_feed.dart';
 import 'blocklist_removal.dart';
 import 'feed_list.dart';
@@ -361,8 +362,10 @@ class _EntryTile extends StatelessWidget {
         if (serverText(entry.reason) case final reason?)
           Text(strings.historyReason(reason)),
         if (serverText(entry.seriesTitle) case final name?)
-          Text(switch (entry.itemRef?.kind) {
+          Text(switch (entry.subjectKind ?? entry.itemRef?.kind) {
             MediaKind.movie => strings.historyDetailMovie(name),
+            MediaKind.book => strings.historyDetailBook(name),
+            MediaKind.author => strings.historyDetailAuthor(name),
             MediaKind.album ||
             MediaKind.artist => strings.historyDetailArtist(name),
             _ => strings.historyDetailSeries(name),
@@ -399,7 +402,14 @@ class _EntryTile extends StatelessWidget {
           child: ListTile(
             contentPadding: EdgeInsets.zero,
             titleAlignment: ListTileTitleAlignment.top,
-            leading: const Icon(Icons.block_outlined),
+            leading: switch (entry.itemRef) {
+              final ref? when entry.images.isNotEmpty => PosterThumbnail(
+                instanceId: ref.instanceId,
+                kind: MediaKind.book,
+                images: entry.images,
+              ),
+              _ => const Icon(Icons.block_outlined),
+            },
             title: title,
             subtitle: details,
             onLongPress: onToggle,

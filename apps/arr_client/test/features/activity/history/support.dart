@@ -184,6 +184,7 @@ HistoryEvent grab(
   List<String> customFormats = const [],
   int? score,
   Map<String, String> details = const {},
+  List<MediaImage> images = const [],
 }) => HistoryEvent(
   id: id,
   eventType: type,
@@ -197,6 +198,7 @@ HistoryEvent grab(
   customFormats: customFormats,
   customFormatScore: score,
   details: details,
+  images: images,
   itemRef: kind == null
       ? null
       : ItemRef(instanceId: 'any', kind: kind, remoteId: id),
@@ -211,6 +213,8 @@ BlocklistEntry blocked(
   String? indexer,
   String? series,
   ItemRef? ref,
+  MediaKind? subjectKind,
+  List<MediaImage> images = const [],
 }) => BlocklistEntry(
   id: id,
   sourceTitle: title ?? 'Release $id',
@@ -221,6 +225,8 @@ BlocklistEntry blocked(
   indexer: indexer,
   seriesTitle: series,
   itemRef: ref,
+  subjectKind: subjectKind,
+  images: images,
 );
 
 Future<(TestApp, List<String>)> startWith(

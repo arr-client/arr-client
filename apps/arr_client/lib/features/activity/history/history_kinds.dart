@@ -12,6 +12,7 @@ String historySubjectLine(
 ) => switch (kind) {
   MediaKind.movie => strings.historyDetailMovie(name),
   MediaKind.album => strings.historyDetailAlbum(name),
+  MediaKind.book => strings.historyDetailBook(name),
   _ => strings.historyDetailSeries(name),
 };
 
