@@ -58,7 +58,10 @@ The Calendar options button opens a sheet. The choices are kept for each profile
 - Tags: show only the shows with one of the chosen tags.
 
 Show unmonitored and Tags apply to Sonarr's episodes and to Radarr's movies; a movie with an in cinemas,
-a digital and a physical date is on three days. The other options apply to Sonarr's episodes. Albums and books are not changed by any of them.
+a digital and a physical date is on three days. Show unmonitored applies to Lidarr's albums too: off
+leaves out an album that is not monitored and every album of an artist that is not monitored, and with it
+on such an album without files reads Unmonitored. Tags do not change albums. The other options apply to
+Sonarr's episodes. Books are not changed by any of them.
 
 ## Daily shows in the week
 
