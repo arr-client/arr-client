@@ -115,6 +115,80 @@ void main() {
     }
   });
 
+  test('permits the system reads only', () {
+    ServiceRequest log(Map<String, List<String>> query) =>
+        _send(HttpMethod.get, 'log', query: query);
+    Map<String, List<String>> page({String? level}) => {
+      'page': ['1'],
+      'pageSize': ['50'],
+      'sortKey': ['time'],
+      'sortDirection': ['descending'],
+      if (level != null) 'level': [level],
+    };
+    final listed = [
+      for (final path in [
+        'system/status',
+        'health',
+        'diskspace',
+        'rootfolder',
+        'command',
+        'system/task',
+        'update',
+      ])
+        _send(HttpMethod.get, path),
+      log(page()),
+      for (final level in ['info', 'warn', 'error']) log(page(level: level)),
+    ];
+    for (final request in listed) {
+      expect(
+        allowList.permits(request),
+        isTrue,
+        reason: '${request.path} ${request.query}',
+      );
+    }
+    final refused = [
+      for (final path in ['system/task', 'update', 'command', 'health'])
+        _send(
+          HttpMethod.get,
+          path,
+          query: {
+            'x': ['1'],
+          },
+        ),
+      log(page(level: 'trace')),
+      log({
+        ...page(),
+        'sortKey': ['message'],
+      }),
+      log({
+        ...page(),
+        'x': ['1'],
+      }),
+      _send(HttpMethod.get, 'log/file'),
+      _send(HttpMethod.get, 'log/file/update'),
+      _send(HttpMethod.get, 'system/logs/files'),
+      _send(HttpMethod.get, 'update/changelog'),
+      _send(HttpMethod.get, 'system/backup'),
+      _send(HttpMethod.post, 'system/task'),
+      _send(HttpMethod.put, 'update'),
+      _send(HttpMethod.post, 'log'),
+      _send(HttpMethod.delete, 'log'),
+      _send(HttpMethod.post, 'system/backup'),
+      _send(HttpMethod.post, 'system/restart'),
+      _send(HttpMethod.post, 'system/shutdown'),
+      _send(HttpMethod.post, 'command', body: {'name': 'ApplicationUpdate'}),
+      _send(HttpMethod.post, 'command', body: {'name': 'Backup'}),
+      _send(HttpMethod.post, 'command', body: {'name': 'DeleteLogFiles'}),
+    ];
+    for (final request in refused) {
+      expect(
+        allowList.permits(request),
+        isFalse,
+        reason: '${request.method.name} ${request.path} ${request.query}',
+      );
+    }
+  });
+
   test('refuses what is not listed', () {
     final unlisted = [
       for (final path in [

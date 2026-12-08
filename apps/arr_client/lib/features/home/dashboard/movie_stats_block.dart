@@ -48,21 +48,18 @@ class _Counts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final margin =
-        ListTileTheme.of(context).contentPadding ??
-        const EdgeInsets.symmetric(horizontal: 16);
     final tiles = [
-      _Count(
+      CountTile(
         icon: Icons.movie_outlined,
         label: strings.movieDashStatMovies,
         count: stats.movies,
       ),
-      _Count(
+      CountTile(
         icon: Icons.bookmark_outline,
         label: strings.movieDashStatMonitored,
         count: stats.monitored,
       ),
-      _Count(
+      CountTile(
         state: ItemState.downloaded,
         label: strings.movieDashStatOnDisk,
         count: stats.onDisk,
@@ -70,17 +67,31 @@ class _Counts extends StatelessWidget {
           formatBytes(context, stats.sizeOnDisk),
         ),
       ),
-      _Count(
+      CountTile(
         state: ItemState.missing,
         label: strings.movieDashStatMissing,
         count: stats.missing,
       ),
-      _Count(
+      CountTile(
         state: ItemState.downloading,
         label: strings.movieDashStatDownloading,
         count: stats.downloading,
       ),
     ];
+    return CountGrid(tiles: tiles);
+  }
+}
+
+class CountGrid extends StatelessWidget {
+  const CountGrid({required this.tiles, super.key});
+
+  final List<Widget> tiles;
+
+  @override
+  Widget build(BuildContext context) {
+    final margin =
+        ListTileTheme.of(context).contentPadding ??
+        const EdgeInsets.symmetric(horizontal: 16);
     return Padding(
       padding: margin.add(const EdgeInsets.only(bottom: 8)),
       child: LayoutBuilder(
@@ -101,13 +112,14 @@ class _Counts extends StatelessWidget {
   }
 }
 
-class _Count extends StatelessWidget {
-  const _Count({
+class CountTile extends StatelessWidget {
+  const CountTile({
     required this.label,
     required this.count,
     this.state,
     this.icon,
     this.detail,
+    super.key,
   });
 
   final ItemState? state;

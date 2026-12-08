@@ -87,6 +87,33 @@ final class LidarrApi {
   ServiceResult<List<JsonObject>> rootFolders() =>
       shared.read('rootfolder', asObjects);
 
+  ServiceResult<JsonObject> systemStatus() =>
+      shared.read('system/status', asObject);
+
+  ServiceResult<List<JsonObject>> commands() =>
+      shared.read('command', asObjects);
+
+  ServiceResult<List<JsonObject>> scheduledTasks() =>
+      shared.read('system/task', asObjects);
+
+  ServiceResult<List<JsonObject>> updates() => shared.read('update', asObjects);
+
+  ServiceResult<JsonObject> log({
+    required String? level,
+    required int page,
+    required int pageSize,
+  }) => shared.read(
+    'log',
+    asObject,
+    query: {
+      'page': ['$page'],
+      'pageSize': ['$pageSize'],
+      'sortKey': ['time'],
+      'sortDirection': ['descending'],
+      if (level != null) 'level': [level],
+    },
+  );
+
   ServiceResult<List<JsonObject>> folders(String path) => shared.read(
     'filesystem',
     (json) => switch (asObject(json)['directories']) {
