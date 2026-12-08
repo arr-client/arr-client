@@ -25,22 +25,25 @@ class DownloadingBlock extends StatelessWidget {
   const DownloadingBlock({
     required this.instanceId,
     this.movies = false,
+    this.music = false,
     super.key,
   });
 
   final String instanceId;
   final bool movies;
+  final bool music;
 
   @override
   Widget build(BuildContext context) =>
-      QueueWatch(child: _Downloading(instanceId, movies));
+      QueueWatch(child: _Downloading(instanceId, movies, music));
 }
 
 class _Downloading extends ConsumerWidget {
-  const _Downloading(this.instanceId, this.movies);
+  const _Downloading(this.instanceId, this.movies, this.music);
 
   final String instanceId;
   final bool movies;
+  final bool music;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -50,11 +53,12 @@ class _Downloading extends ConsumerWidget {
     );
     if (queue == null) return const SliverToBoxAdapter();
     final items = queue.items;
+    final split = movies || music;
     final shown = [
       for (final item in [...?items])
-        if (!movies || QueueEffect.of(item) != QueueEffect.needsAttention) item,
+        if (!split || QueueEffect.of(item) != QueueEffect.needsAttention) item,
     ].take(dashboardCardLimit).toList();
-    if (movies && shown.isEmpty && (items?.isNotEmpty ?? false)) {
+    if (split && shown.isEmpty && (items?.isNotEmpty ?? false)) {
       return const SliverToBoxAdapter();
     }
 
@@ -75,7 +79,10 @@ class _Downloading extends ConsumerWidget {
                   key: ValueKey(item.id),
                   instanceId: instanceId,
                   item: item,
-                  artwork: !movies || item.movie != null,
+                  artwork: music
+                      ? item.album != null
+                      : !movies || item.movie != null,
+                  music: music,
                 ),
             ],
           ),
@@ -91,12 +98,14 @@ class _DownloadCell extends StatelessWidget {
     required this.instanceId,
     required this.item,
     required this.artwork,
+    required this.music,
     super.key,
   });
 
   final String instanceId;
   final QueueItem item;
   final bool artwork;
+  final bool music;
 
   @override
   Widget build(BuildContext context) {
@@ -124,14 +133,20 @@ class _DownloadCell extends StatelessWidget {
       title: title,
       subtitle: item.movie == null ? null : queueTitle(strings, item),
       when: detail,
-      thumbnail: artwork
-          ? EpisodeThumbnail(
+      thumbnail: !artwork
+          ? null
+          : music
+          ? CoverThumbnail(
+              instanceId: instanceId,
+              images: queueImages(item) ?? const [],
+              width: _cellWidth - StateAccent.barWidth,
+            )
+          : EpisodeThumbnail(
               instanceId: instanceId,
               images: queueImages(item) ?? const [],
               title: title,
               width: _cellWidth - StateAccent.barWidth,
-            )
-          : null,
+            ),
       badge: StateBadge.item(context, state, announce: false),
       extra: waiting
           ? null

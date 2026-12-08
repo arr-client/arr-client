@@ -15,6 +15,7 @@ import '../home/home_section.dart';
 import 'activity_block.dart';
 import 'composition_block.dart';
 import 'movie_statistics_screen.dart';
+import 'music_statistics_screen.dart';
 import 'stat_links.dart';
 import 'statistics_data.dart';
 import 'statistics_logic.dart';
@@ -27,16 +28,16 @@ class StatisticsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final movies = ref.watch(
+    final category = ref.watch(
       scopeProvider.select(
-        (scope) =>
-            scope?.instance(instanceId)?.module.descriptor.category ==
-            ModuleCategory.movies,
+        (scope) => scope?.instance(instanceId)?.module.descriptor.category,
       ),
     );
-    return movies
-        ? MovieStatisticsScreen(instanceId: instanceId)
-        : SeriesStatisticsScreen(instanceId: instanceId);
+    return switch (category) {
+      ModuleCategory.movies => MovieStatisticsScreen(instanceId: instanceId),
+      ModuleCategory.music => MusicStatisticsScreen(instanceId: instanceId),
+      _ => SeriesStatisticsScreen(instanceId: instanceId),
+    };
   }
 }
 

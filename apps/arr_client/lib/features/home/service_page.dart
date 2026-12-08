@@ -14,6 +14,7 @@ import '../server_commands/server_commands_page.dart';
 import '../settings/instances/status.dart';
 import 'active_downloads_section.dart';
 import 'dashboard/movie_dashboard.dart';
+import 'dashboard/music_dashboard.dart';
 import 'dashboard/series_dashboard.dart';
 import 'downloaded_today_section.dart';
 import 'health_section.dart';
@@ -62,10 +63,14 @@ class ServicePage extends ConsumerWidget {
         descriptor.category == ModuleCategory.movies &&
         offered.contains(CapabilityKind.calendar) &&
         offered.contains(CapabilityKind.library);
-    final dashboard = seriesBoard || movieBoard;
+    final musicBoard =
+        descriptor.category == ModuleCategory.music &&
+        offered.contains(CapabilityKind.calendar) &&
+        offered.contains(CapabilityKind.library);
+    final dashboard = seriesBoard || movieBoard || musicBoard;
     Future<void> refresh() => seriesBoard
         ? refreshSeriesPage(context, ref, instanceId)
-        : movieBoard
+        : movieBoard || musicBoard
         ? refreshMoviePage(context, ref, instanceId)
         : refreshHome(ref);
 
@@ -170,7 +175,8 @@ class ServicePage extends ConsumerWidget {
             ]),
           ),
         ),
-      if (descriptor.category == ModuleCategory.movies &&
+      if ((descriptor.category == ModuleCategory.movies ||
+              descriptor.category == ModuleCategory.music) &&
           offered.contains(CapabilityKind.library))
         (
           Icons.insert_chart_outlined,
@@ -257,6 +263,8 @@ class ServicePage extends ConsumerWidget {
                           if (seriesBoard) ...seriesDashboard(instanceId),
                           if (movieBoard)
                             ...movieDashboard(context, instanceId),
+                          if (musicBoard)
+                            ...musicDashboard(context, instanceId),
                           HealthSection(instanceId: instanceId),
                           SliverToBoxAdapter(
                             child: Column(

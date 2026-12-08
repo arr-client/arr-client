@@ -23,9 +23,14 @@ import 'movie_logic.dart';
 const _cardWidth = 128.0;
 
 class MovieUpcomingBlock extends ConsumerWidget {
-  const MovieUpcomingBlock({required this.instanceId, super.key});
+  const MovieUpcomingBlock({
+    required this.instanceId,
+    this.music = false,
+    super.key,
+  });
 
   final String instanceId;
+  final bool music;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -54,6 +59,7 @@ class MovieUpcomingBlock extends ConsumerWidget {
                   key: ValueKey((event.itemRef, event.dateKind)),
                   event: event,
                   today: today,
+                  music: music,
                 ),
             ],
           ),
@@ -75,10 +81,16 @@ class MovieUpcomingBlock extends ConsumerWidget {
 }
 
 class _ReleaseCard extends ConsumerWidget {
-  const _ReleaseCard({required this.event, required this.today, super.key});
+  const _ReleaseCard({
+    required this.event,
+    required this.today,
+    required this.music,
+    super.key,
+  });
 
   final CalendarEvent event;
   final DateTime today;
+  final bool music;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -104,13 +116,19 @@ class _ReleaseCard extends ConsumerWidget {
         kind,
         formatCompactWhen(context, event.date, now: now, withTime: false),
       ),
-      thumbnail: PosterThumbnail(
-        instanceId: event.itemRef.instanceId,
-        kind: MediaKind.movie,
-        images: event.images,
-        title: event.title,
-        width: _cardWidth - StateAccent.barWidth,
-      ),
+      thumbnail: music
+          ? CoverThumbnail(
+              instanceId: event.itemRef.instanceId,
+              images: event.images,
+              width: _cardWidth - StateAccent.barWidth,
+            )
+          : PosterThumbnail(
+              instanceId: event.itemRef.instanceId,
+              kind: MediaKind.movie,
+              images: event.images,
+              title: event.title,
+              width: _cardWidth - StateAccent.barWidth,
+            ),
       badge: StateBadge.item(context, state, announce: false),
       word: state.needsWord ? ItemStateLine(state) : null,
     );

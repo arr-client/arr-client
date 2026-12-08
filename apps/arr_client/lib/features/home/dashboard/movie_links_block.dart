@@ -16,18 +16,25 @@ import '../../import_existing/import_controller.dart';
 import '../../import_existing/import_text.dart';
 
 class MovieLinksBlock extends StatelessWidget {
-  const MovieLinksBlock({required this.instanceId, super.key});
+  const MovieLinksBlock({
+    required this.instanceId,
+    this.music = false,
+    super.key,
+  });
 
   final String instanceId;
+  final bool music;
 
   @override
-  Widget build(BuildContext context) => QueueWatch(child: _Links(instanceId));
+  Widget build(BuildContext context) =>
+      QueueWatch(child: _Links(instanceId, music));
 }
 
 class _Links extends ConsumerWidget {
-  const _Links(this.instanceId);
+  const _Links(this.instanceId, this.music);
 
   final String instanceId;
+  final bool music;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -53,7 +60,11 @@ class _Links extends ConsumerWidget {
             FilledButton.tonalIcon(
               style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
               icon: const Icon(Icons.search_off_outlined),
-              label: Text(strings.movieDashMissingLink),
+              label: Text(
+                music
+                    ? strings.musicDashMissingLink
+                    : strings.movieDashMissingLink,
+              ),
               onPressed: () => context.go(moreLocation(MoreEntry.wanted)),
             ),
             FilledButton.tonalIcon(
