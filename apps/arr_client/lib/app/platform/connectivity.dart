@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
@@ -13,9 +15,21 @@ final class DeviceNetworkConnectivity implements NetworkConnectivity {
       _status(await _plugin.checkConnectivity());
 
   @override
-  Stream<NetworkStatus> get changes => _plugin.onConnectivityChanged
-      .map(_status)
-      .distinct((a, b) => setEquals(a.transports, b.transports));
+  Stream<NetworkStatus> get changes => Stream.multi((listener) {
+    Set<NetworkTransport>? last;
+    unawaited(
+      current().then<void>(
+        (status) => last ??= status.transports,
+        onError: (Object _) {},
+      ),
+    );
+    final events = _plugin.onConnectivityChanged.map(_status).listen((status) {
+      if (setEquals(last, status.transports)) return;
+      last = status.transports;
+      listener.addSync(status);
+    }, onError: listener.addErrorSync);
+    listener.onCancel = events.cancel;
+  }, isBroadcast: true);
 
   static NetworkStatus _status(List<ConnectivityResult> results) =>
       NetworkStatus(Set.unmodifiable(results.map(_transport).nonNulls));
