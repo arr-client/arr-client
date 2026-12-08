@@ -51,17 +51,15 @@ Set<String> shownFacetValues(LibraryState state, String field) {
   final chosen = state.view?.filters.facets[field] ?? const <String>{};
   if (chosen.isEmpty) return const {};
   final shown = {for (final source in state.shown) source.id};
-  final hidden = {
-    for (final source in state.sources)
-      if (!shown.contains(source.id)) source.id,
-  };
   return {
     for (final value in expandedFacet(
       field,
       chosen,
       knownFacetValues(state, field),
     ))
-      if (!hidden.contains(facetInstance(field, value))) value,
+      if (facetInstance(field, value) case final instanceId
+          when instanceId == null || shown.contains(instanceId))
+        value,
   };
 }
 

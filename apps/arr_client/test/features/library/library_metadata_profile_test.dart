@@ -1,12 +1,21 @@
 library;
 
+import 'package:arr_client/features/settings/instances/change_instance.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/support.dart';
 import 'library_screen_test.dart'
-    show addServer, closeSheet, movie, openFilters, openLibrary, shown, start;
+    show
+        addServer,
+        closeSheet,
+        movie,
+        openFilters,
+        openLibrary,
+        pumpSome,
+        shown,
+        start;
 import 'ordering_support.dart';
 
 const _titles = ['Alpha', 'Beta', 'Delta', 'Gamma'];
@@ -45,6 +54,12 @@ Future<(String, String)> _servers(TestApp app) async => (
 );
 
 Finder _option(String text) => find.widgetWithText(FilterChip, text);
+
+LibraryFilters _only(String instanceId) => LibraryFilters(
+  facets: {
+    facetMetadataProfile: {InstanceOptionId(instanceId, 1).facetValue},
+  },
+);
 
 bool _selected(WidgetTester tester, Finder finder) =>
     tester.widget<FilterChip>(finder).selected;
@@ -132,6 +147,101 @@ void main() {
     });
     await app.stop(tester);
   });
+
+  testWidgets('the profile of a server out of scope is not listed', (
+    tester,
+  ) async {
+    final app = await start(tester);
+    final profile = await app.activeProfile;
+    final (home, cabin) = await _servers(app);
+    await app.services.preferences.saveView(
+      profile,
+      MediaKind.movie,
+      LibraryView(filters: _only(home), instanceScope: cabin),
+    );
+    await openLibrary(tester, app);
+
+    expect(shown(tester, _titles), ['Delta', 'Gamma']);
+    expect(find.textContaining('Metadata profile:'), findsNothing);
+    await openFilters(tester);
+    expect(_option('Live, 1'), findsOneWidget);
+    expect(find.textContaining('Standard'), findsNothing);
+    await app.stop(tester);
+  });
+
+  testWidgets('the profile of a disabled server is hidden and kept', (
+    tester,
+  ) async {
+    final app = await start(tester);
+    final profile = await app.activeProfile;
+    final (home, _) = await _servers(app);
+    await app.services.preferences.saveView(
+      profile,
+      MediaKind.movie,
+      LibraryView(filters: _only(home)),
+    );
+    await changeInstance(app.services.profiles, home, enabled: false);
+    await openLibrary(tester, app);
+
+    expect(shown(tester, _titles), ['Delta', 'Gamma']);
+    expect(find.textContaining('Metadata profile:'), findsNothing);
+    await openFilters(tester);
+    expect(_option('Live, 1'), findsOneWidget);
+    expect(find.textContaining('Unknown'), findsNothing);
+    expect(find.textContaining('profile 1'), findsNothing);
+    final view = await app.services.preferences.view(profile, MediaKind.movie);
+    expect(view.filters, _only(home));
+    await app.stop(tester);
+  });
+
+  for (final next in ['save', 'delete']) {
+    testWidgets('a filter lost with its server stays lost after a $next', (
+      tester,
+    ) async {
+      final app = await start(tester);
+      final profile = await app.activeProfile;
+      final (home, _) = await _servers(app);
+      Future<List<String>> names() async => [
+        for (final item in (await app.services.preferences.savedFilters(
+          profile,
+          MediaKind.movie,
+        )).items)
+          item.name,
+      ];
+      await app.services.preferences.saveSavedFilters(
+        profile,
+        MediaKind.movie,
+        SavedFilters([
+          SavedFilter(name: 'Gone', filters: _only(home)),
+          const SavedFilter(
+            name: 'Stays',
+            filters: LibraryFilters(monitored: true),
+          ),
+        ]),
+      );
+      await openLibrary(tester, app);
+      expect(_option('Gone'), findsOneWidget);
+
+      await app.services.profiles.deleteInstance(home);
+      await pumpSome(tester);
+      expect(_option('Gone'), findsNothing);
+      await openFilters(tester);
+      if (next == 'save') {
+        await _tap(tester, _option('Live, 1'));
+        await _tap(tester, find.text('Save these filters'));
+        await tester.enterText(find.byType(TextField).last, 'Mine');
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Save'));
+        await pumpSome(tester);
+        expect(await names(), ['Stays', 'Mine']);
+      } else {
+        await _tap(tester, find.byTooltip('Delete saved filter Stays'));
+        await pumpSome(tester);
+        expect(await names(), isEmpty);
+      }
+      await app.stop(tester);
+    });
+  }
 
   testWidgets('a stored bare id of one server reads as that profile', (
     tester,

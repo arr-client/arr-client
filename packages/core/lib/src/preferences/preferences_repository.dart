@@ -90,12 +90,16 @@ class PreferencesRepository {
             .getSingleOrNull();
     if (row == null) return const LibraryView();
 
+    final ids = await _instanceIds(profileId);
+    return _view(row).mapInstances((id) => ids.contains(id) ? id : null);
+  }
+
+  Future<Set<String>> _instanceIds(String profileId) async {
     final table = _database.instances;
     final query = _database.selectOnly(table)
       ..addColumns([table.id])
       ..where(table.profileId.equals(profileId));
-    final ids = {for (final one in await query.get()) one.read(table.id)!};
-    return _view(row).mapInstances((id) => ids.contains(id) ? id : null);
+    return {for (final one in await query.get()) one.read(table.id)!};
   }
 
   Future<void> saveView(
@@ -317,6 +321,29 @@ class PreferencesRepository {
       .insertOnConflictUpdate(
         _savedRow(profileId, _savedLibrary(library), filters),
       );
+
+  Future<SavedFilters> updateSavedFilters(
+    String profileId,
+    MediaKind library,
+    SavedFilters Function(SavedFilters saved) change,
+  ) => _database.transaction(() async {
+    final next = change(await savedFilters(profileId, library));
+    final ids = await _instanceIds(profileId);
+    final kept = next.mapInstances((id) => ids.contains(id) ? id : null);
+    await saveSavedFilters(profileId, library, kept);
+    return kept;
+  });
+
+  Future<int> savedFiltersLostWith(String instanceId) async {
+    var lost = 0;
+    for (final row in await _database.select(_database.viewPreferences).get()) {
+      if (!_isSaved(row)) continue;
+      final saved = SavedFilters.fromJson(decodeObject(row.filters));
+      final kept = saved.mapInstances((id) => id == instanceId ? null : id);
+      lost += saved.items.length - kept.items.length;
+    }
+    return lost;
+  }
 
   ViewPreferencesCompanion _savedRow(
     String profileId,

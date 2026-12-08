@@ -2248,6 +2248,11 @@
     "description": "What removing a service does.",
     "placeholders": { "profile": { "type": "String" } }
   },
+  "removeServiceSavedFilters": "{count, plural, one{{count} saved filter that only filters by its metadata profiles is deleted.} other{{count} saved filters that only filter by its metadata profiles are deleted.}}",
+  "@removeServiceSavedFilters": {
+    "description": "Added to what removing a service does, when saved library filters go with it.",
+    "placeholders": { "count": { "type": "int" } }
+  },
   "removeService": "Remove service",
   "@removeService": { "description": "Button that confirms removing a service." },
   "changeFailed": "The change could not be saved. Try again.",
