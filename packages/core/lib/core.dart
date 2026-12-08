@@ -51,6 +51,7 @@ export 'src/logging/secret_redactor.dart';
 export 'src/models/add_candidate.dart';
 export 'src/models/add_choices.dart';
 export 'src/models/add_options.dart';
+export 'src/models/album_edition.dart';
 export 'src/models/alternate_title.dart';
 export 'src/models/artist_link.dart';
 export 'src/models/availability.dart';

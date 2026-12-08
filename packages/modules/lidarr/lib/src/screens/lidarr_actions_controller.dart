@@ -16,6 +16,7 @@ final class LidarrActionsState {
     this.savingMonitored = false,
     this.commands = const {},
     this.deletingFile = false,
+    this.changing = false,
   });
 
   final bool? monitored;
@@ -26,12 +27,17 @@ final class LidarrActionsState {
 
   final bool deletingFile;
 
+  final bool changing;
+
+  bool get busy => deletingFile || changing;
+
   LidarrActionsState _monitoring(bool? monitored, {bool saving = false}) =>
       LidarrActionsState(
         monitored: monitored,
         savingMonitored: saving,
         commands: commands,
         deletingFile: deletingFile,
+        changing: changing,
       );
 
   LidarrActionsState _following(Map<CommandAction, CommandProgress> commands) =>
@@ -40,6 +46,7 @@ final class LidarrActionsState {
         savingMonitored: savingMonitored,
         commands: commands,
         deletingFile: deletingFile,
+        changing: changing,
       );
 
   LidarrActionsState _deleting(bool deletingFile) => LidarrActionsState(
@@ -47,6 +54,15 @@ final class LidarrActionsState {
     savingMonitored: savingMonitored,
     commands: commands,
     deletingFile: deletingFile,
+    changing: changing,
+  );
+
+  LidarrActionsState _changing(bool changing) => LidarrActionsState(
+    monitored: monitored,
+    savingMonitored: savingMonitored,
+    commands: commands,
+    deletingFile: deletingFile,
+    changing: changing,
   );
 }
 
@@ -63,6 +79,10 @@ class LidarrActionsController extends Notifier<LidarrActionsState> {
   late CommandFollower _tasks;
 
   ItemRef? _artist;
+
+  KeepAliveLink? _claim;
+
+  var _rereading = false;
 
   LidarrSources get _sources => key.$1;
   MediaTarget get _target => key.$2;
@@ -163,6 +183,39 @@ class LidarrActionsController extends Notifier<LidarrActionsState> {
       CommandAction.rescan => _sources.commands.rescan(_target),
     },
   );
+
+  bool claim() {
+    if (!ref.mounted || state.busy) return false;
+    _claim = ref.keepAlive();
+    state = state._changing(true);
+    return true;
+  }
+
+  void release() {
+    if (!_rereading) _release();
+  }
+
+  void _release() {
+    if (ref.mounted) state = state._changing(false);
+    _claim?.close();
+    _claim = null;
+  }
+
+  ServiceResult<void> change(ServiceResult<void> Function() send) async {
+    final result = await send();
+    if (!ref.mounted) return result;
+    if (result
+        case Ok() || Err(error: NotFound() || OutcomeUnknown() || Conflict())) {
+      _rereading = true;
+      unawaited(
+        reload().whenComplete(() {
+          _rereading = false;
+          _release();
+        }),
+      );
+    }
+    return result;
+  }
 
   ServiceResult<void> deleteFile(MediaFile file) async {
     final alive = ref.keepAlive();

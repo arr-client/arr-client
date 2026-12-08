@@ -82,7 +82,7 @@
   },
   "details": "Details",
   "@details": {
-    "description": "Heading of the facts about an artist."
+    "description": "Heading of the facts about an artist or album."
   },
   "albums": "Discography",
   "@albums": {
@@ -199,7 +199,7 @@
   },
   "path": "Path",
   "@path": {
-    "description": "Where the server stores an artist."
+    "description": "Where the server stores an artist or a track file."
   },
   "sizeOnDisk": "{size} on disk",
   "@sizeOnDisk": {
@@ -346,15 +346,15 @@
   },
   "genresFact": "Genres",
   "@genresFact": {
-    "description": "Name of the fact that lists the genres of an artist."
+    "description": "Name of the fact that lists the genres of an artist or album."
   },
   "ratingFact": "Rating",
   "@ratingFact": {
-    "description": "Name of the fact that gives the rating of an artist out of ten."
+    "description": "Name of the fact that gives the rating of an artist or album out of ten."
   },
   "ratingValue": "{value} out of 10, {votes, plural, one{1 vote} other{{votes} votes}}",
   "@ratingValue": {
-    "description": "The rating of an artist and how many votes it has.",
+    "description": "The rating of an artist or album and how many votes it has.",
     "placeholders": {
       "value": {"type": "String"},
       "votes": {"type": "int", "format": "decimalPattern"}
@@ -362,7 +362,7 @@
   },
   "ratingValueOnly": "{value} out of 10",
   "@ratingValueOnly": {
-    "description": "The rating of an artist when the server sends no number of votes.",
+    "description": "The rating of an artist or album when the server sends no number of votes.",
     "placeholders": {
       "value": {"type": "String"}
     }
@@ -385,7 +385,7 @@
   },
   "linksTitle": "Links",
   "@linksTitle": {
-    "description": "Heading of the links of an artist to other sites."
+    "description": "Heading of the links of an artist or album to other sites."
   },
   "linksShow": "{count, plural, one{Show 1 link} other{Show {count} links}}",
   "@linksShow": {
@@ -416,14 +416,14 @@
   },
   "linkOpen": "Open {name} in the browser",
   "@linkOpen": {
-    "description": "Spoken label of a link of an artist to another site.",
+    "description": "Spoken label of a link of an artist or album to another site.",
     "placeholders": {
       "name": {"type": "String"}
     }
   },
   "linkFailed": "The page {url} could not be opened",
   "@linkFailed": {
-    "description": "Shown when a link of an artist could not be opened.",
+    "description": "Shown when a link of an artist or album could not be opened.",
     "placeholders": {
       "url": {"type": "String"}
     }
@@ -498,6 +498,214 @@
   "monitorNewItemsNew": "Only newer albums",
   "@monitorNewItemsNew": {
     "description": "Choice of what an artist does with albums announced later: monitor those released after the newest album it has."
+  },
+  "disambiguationFact": "Disambiguation",
+  "@disambiguationFact": {
+    "description": "Name of the fact that tells an album apart from others of the same name."
+  },
+  "secondaryTypesFact": "Also",
+  "@secondaryTypesFact": {
+    "description": "Name of the fact that lists the further types of an album, such as compilation or live."
+  },
+  "totalLengthFact": "Total length",
+  "@totalLengthFact": {
+    "description": "Name of the fact that gives the playing time of an album."
+  },
+  "tracksOnDiskFact": "Tracks on disk",
+  "@tracksOnDiskFact": {
+    "description": "Name of the fact that says how many tracks of an album have a file."
+  },
+  "tracksOnDisk": "{tracks, plural, one{{files} of 1 track} other{{files} of {tracks} tracks}}",
+  "@tracksOnDisk": {
+    "description": "How many tracks of an album have a file, of how many it has.",
+    "placeholders": {
+      "files": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "tracks": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "editionFact": "Edition in use",
+  "@editionFact": {
+    "description": "Name of the fact that gives the edition of an album that the server matches files to."
+  },
+  "untitledEdition": "No title",
+  "@untitledEdition": {
+    "description": "An edition whose title the server does not know."
+  },
+  "editionTitled": "{title} ({disambiguation})",
+  "@editionTitled": {
+    "description": "The title of an edition and what tells it apart.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "disambiguation": {
+        "type": "String"
+      }
+    }
+  },
+  "editionTracks": "{count, plural, one{1 track} other{{count} tracks}}",
+  "@editionTracks": {
+    "description": "How many tracks an edition has.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "editionInUse": "In use",
+  "@editionInUse": {
+    "description": "Marks the edition the server uses now."
+  },
+  "changeEdition": "Change edition",
+  "@changeEdition": {
+    "description": "Button that chooses another edition of an album, the title of that page and the confirm button."
+  },
+  "editionSwitching": "Let Lidarr switch editions",
+  "@editionSwitching": {
+    "description": "Switch: whether the server may choose another edition by itself."
+  },
+  "editionSwitchingHint": "On: Lidarr may switch away from your choice to the edition that matches the files best.",
+  "@editionSwitchingHint": {
+    "description": "Explains the switch about the server choosing editions."
+  },
+  "reviewChange": "Review change",
+  "@reviewChange": {
+    "description": "Button that leads from a choice to its confirmation."
+  },
+  "editionConfirmTitle": "Change edition?",
+  "@editionConfirmTitle": {
+    "description": "Title of the question before the edition of an album is changed."
+  },
+  "editionConsequenceKept": "Lidarr will use the edition {edition} and keep it. It will re-match the files of this album: the files are not moved, but a file that does not match is no longer linked to a track. Such a track shows as missing, and if the album is monitored Lidarr may download it again. A quality set by hand on a file is lost.",
+  "@editionConsequenceKept": {
+    "description": "What changing the edition does when the server may not switch again by itself.",
+    "placeholders": {
+      "edition": {
+        "type": "String"
+      }
+    }
+  },
+  "editionConsequenceSwitching": "Lidarr will use the edition {edition}, but may switch again by itself, even at once. It will re-match the files of this album: the files are not moved, but a file that does not match is no longer linked to a track. Such a track shows as missing, and if the album is monitored Lidarr may download it again. A quality set by hand on a file is lost.",
+  "@editionConsequenceSwitching": {
+    "description": "What changing the edition does when the server may switch again by itself.",
+    "placeholders": {
+      "edition": {
+        "type": "String"
+      }
+    }
+  },
+  "editionChanged": "The edition was changed",
+  "@editionChanged": {
+    "description": "The server accepted the new edition."
+  },
+  "editionOutdated": "Nothing was changed: the album is no longer as shown. Check it and try again.",
+  "@editionOutdated": {
+    "description": "The album changed since the edition was chosen."
+  },
+  "qualityFact": "Quality",
+  "@qualityFact": {
+    "description": "Name of the fact that gives the quality of a track file, and label of the list of qualities."
+  },
+  "codecFact": "Audio codec",
+  "@codecFact": {
+    "description": "Name of a fact about a track file."
+  },
+  "bitRateFact": "Bit rate",
+  "@bitRateFact": {
+    "description": "Name of a fact about a track file."
+  },
+  "sampleRateFact": "Sample rate",
+  "@sampleRateFact": {
+    "description": "Name of a fact about a track file."
+  },
+  "bitDepthFact": "Bit depth",
+  "@bitDepthFact": {
+    "description": "Name of a fact about a track file."
+  },
+  "channelsFact": "Channels",
+  "@channelsFact": {
+    "description": "Name of a fact about a track file."
+  },
+  "sizeFact": "Size",
+  "@sizeFact": {
+    "description": "Name of a fact about a track file."
+  },
+  "addedFact": "Date added",
+  "@addedFact": {
+    "description": "Name of a fact about a track file."
+  },
+  "releaseGroupFact": "Release group",
+  "@releaseGroupFact": {
+    "description": "Name of a fact about a track file."
+  },
+  "sceneNameFact": "Scene name",
+  "@sceneNameFact": {
+    "description": "Name of a fact about a track file."
+  },
+  "cutoffMet": "Quality cutoff met",
+  "@cutoffMet": {
+    "description": "The quality of a file is good enough for the profile."
+  },
+  "cutoffNotMet": "Quality cutoff not met",
+  "@cutoffNotMet": {
+    "description": "The server may still upgrade the file."
+  },
+  "changeQuality": "Change quality",
+  "@changeQuality": {
+    "description": "Button that changes the quality recorded for a file, the title of that page and the confirm button."
+  },
+  "changeQualityOf": "Change the quality of the file of {track}",
+  "@changeQualityOf": {
+    "description": "Spoken label of the button that changes the quality of a track's file.",
+    "placeholders": {
+      "track": {
+        "type": "String"
+      }
+    }
+  },
+  "qualityNow": "Recorded now: {quality}",
+  "@qualityNow": {
+    "description": "The quality the server records for the file.",
+    "placeholders": {
+      "quality": {
+        "type": "String"
+      }
+    }
+  },
+  "qualitiesNotLoaded": "The qualities could not be loaded.",
+  "@qualitiesNotLoaded": {
+    "description": "Shown instead of the list of qualities, above the reason."
+  },
+  "qualityConfirmTitle": "Change quality?",
+  "@qualityConfirmTitle": {
+    "description": "Title of the question before the quality of a file is changed."
+  },
+  "qualityConsequence": "Lidarr will record the file of {track} as {quality}. The file itself is not changed or moved. Whether Lidarr looks for an upgrade follows the new quality.",
+  "@qualityConsequence": {
+    "description": "What changing the quality does.",
+    "placeholders": {
+      "track": {
+        "type": "String"
+      },
+      "quality": {
+        "type": "String"
+      }
+    }
+  },
+  "qualityChanged": "The quality was changed",
+  "@qualityChanged": {
+    "description": "The server accepted the new quality."
+  },
+  "qualityOutdated": "Nothing was changed: the file is no longer as shown. Check it and try again.",
+  "@qualityOutdated": {
+    "description": "The file changed since the quality was chosen."
   },
   "previewRename": "Preview rename",
   "@previewRename": {
