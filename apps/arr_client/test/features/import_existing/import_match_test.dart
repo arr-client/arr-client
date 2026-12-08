@@ -147,5 +147,22 @@ void main() {
       expect(identityOf(movie('A', tmdbId: 5)), 5);
       expect(identityOf(series('A', tvdbId: 6)), 6);
     });
+
+    test('an artist is known by its MusicBrainz id', () {
+      expect(identityOf(artist('A', mbid: 'abc')), 'abc');
+    });
+
+    test('several artists of one name are a guess, one is clear', () {
+      final many = [artist('Nirvana', mbid: 'a'), artist('Nirvana', mbid: 'b')];
+
+      expect(
+        bestMatch('Nirvana', many, unclearIsGuess: true).kind,
+        MatchKind.guess,
+      );
+      expect(
+        bestMatch('Nirvana', [many.first], unclearIsGuess: true).kind,
+        MatchKind.exact,
+      );
+    });
   });
 }

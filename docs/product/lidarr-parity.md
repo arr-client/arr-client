@@ -14,16 +14,16 @@ Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merg
 
 | Status | Rows |
 |---|---|
-| Done | 58 |
+| Done | 60 |
 | Partial | 3 |
-| Missing | 7 |
+| Missing | 5 |
 | Out of scope | 8 |
 | Total | 76 |
 
 Left, in one place:
 
 - P1, blockers for a Lidarr release: #411 (an unreleased album reads Missing, a stuck download reads Downloading), #412 (queue, history, blocklist, calendar and Home do not name the album or show its cover), #414 (Lidarr is not verified on a real server; no release notes, no device checklist, a stale wiki page).
-- P2: #416 (album page facts, track file card, change a file's quality, edition), #418 (rename and retag), #420 (statistics: albums by type; the service page dashboard is done), #422 (import existing artists; import lists are P3 inside it).
+- P2: #416 (album page facts, track file card, change a file's quality, edition), #418 (rename and retag), #420 (statistics: albums by type; the service page dashboard is done).
 - Already fine and not to be redone: manual import for music (deletion warning, album, release and track pickers, #110 and #136 closed), interactive search, add of an artist and of an album of a new artist, edit and delete of an artist, delete of a track file, offline cache, calendar of releases, Wanted lists.
 
 ## 3. Feature by feature
@@ -99,8 +99,8 @@ Left, in one place:
 | Add: monitor new albums | The add form offers all, none and new and sends `monitorNewItems` with the artist. | Done | `lookup.dart` `_newArtist`, `monitor_options.dart`; `add_form.dart`; `test/contract/add_test.dart`; `apps/arr_client/test/features/search/add_test.dart` | none | |
 | Add an album of a new artist | Adds the artist with the chosen monitor option and `albumsToMonitor` holding the album, so the album stays monitored after Lidarr refreshes the artist; the sheet says the search starts after the scan. | Done | `lookup.dart` `_addAlbum`; `add_test.dart` group an album; `docs/decisions/2026-11-26-adding-an-album-of-a-new-artist.md`; `docs/decisions/2026-12-07-lidarr-new-artist-album-stays-monitored.md` | none | |
 | Added elsewhere meanwhile | Says so and offers to open. | Done | `lookup.dart` `_add`; `lidarr_api.dart` `_refusedBy`; `add_test.dart` group failures | none | |
-| Import existing artists (Library Import) | Not offered: no `ExistingImport`; `unmappedFolders` is not read. | Missing | `lookup.dart:11`; `lidarr_api.dart:86` | #422 | Owner: import existing library is in scope. |
-| Import lists (read only) | Not offered: no `ImportLists`. | Missing | `lookup.dart:11` | #422 | P3 inside the issue. |
+| Import existing artists (Library Import) | The service page offers Import existing artists. The folders of each root folder come from `GET filesystem` of the root folder, less the folders that already are an artist's path (3.1.6.5079 does not send `unmappedFolders` with `rootfolder`). Each folder is looked up as an artist by its name; only a single artist of that name is ticked, several are Check this match, none is No match, one in the library cannot be ticked. The add sheet's choices apply to all; each artist is posted with the folder the server listed as its `path` and the root as `rootFolderPath`; nothing is typed, edited or moved. The question says nothing is moved, copied, renamed or deleted and that Lidarr will scan each folder; the result counts added and not added with the reason. | Done | `lookup.dart` `importRoots`, `addExisting`; `lidarr_api.dart` `folders`; `test/contract/import_existing_test.dart`; `apps/arr_client/lib/features/import_existing`; `apps/arr_client/test/features/import_existing/import_music_test.dart`; `docs/decisions/2026-12-07-lidarr-import-existing-artists-and-import-lists.md` | none | Several artists of one name cannot be told apart until #415 shows the disambiguation. |
+| Import lists (read only) | The service page offers Import lists: name, source, kind (Last.fm, Spotify and the shared kinds), whether it adds by itself, what it monitors and whether it searches, the quality profile, the metadata profile and the root folder. No write. | Done | `lookup.dart` `importLists`; `lidarr_api.dart` `importLists`; `test/contract/import_existing_test.dart` group import lists; `apps/arr_client/lib/features/import_lists/import_lists_screen.dart`; `apps/arr_client/test/features/import_lists/music_import_lists_test.dart` | none | Lidarr's list has no enabled flag, so every list reads as on. |
 | Discover music | Not offered. | Out of scope | `apps/arr_client/lib/features/discover/discover_page.dart` | none | The discovery source is Seerr, which has no music catalogue; Lidarr has no discovery of its own. Revisit if a source appears. |
 | Add import lists, exclusions, root folders, metadata profiles | Server configuration. | Out of scope | FR-019 | none | |
 

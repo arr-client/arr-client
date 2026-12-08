@@ -179,6 +179,18 @@ final _fieldValues = <String, Set<String>>{
     'SeasonPack',
     'MultiSeasonPack',
   },
+  'listtype': {
+    'program',
+    'plex',
+    'trakt',
+    'simkl',
+    'tmdb',
+    'other',
+    'advanced',
+    'lastFm',
+    'spotify',
+  },
+  'shouldmonitor': {'none', 'specificAlbum', 'entireArtist'},
   'moviematchtype': _matchTypes,
   'seriesmatchtype': _matchTypes,
 

@@ -114,11 +114,41 @@ final class LidarrApi {
     },
   );
 
-  ServiceResult<int> addArtist(JsonObject artist) =>
-      _add('artist', artist, existsCode: 'ArtistExistsValidator');
+  ServiceResult<List<JsonObject>> folders(String path) => shared.read(
+    'filesystem',
+    (json) => switch (asObject(json)['directories']) {
+      final List<Object?> directories => [
+        for (final directory in directories) asObject(directory),
+      ],
+      _ => throw const FormatException('Folders are missing'),
+    },
+    query: {
+      'path': [path],
+      'includeFiles': ['false'],
+    },
+  );
+
+  ServiceResult<List<JsonObject>> importLists() =>
+      shared.read('importlist', asObjects);
+
+  ServiceResult<List<JsonObject>> qualityProfiles() =>
+      shared.read('qualityprofile', asObjects);
+
+  ServiceResult<List<JsonObject>> metadataProfiles() =>
+      shared.read('metadataprofile', asObjects);
+
+  ServiceResult<int> addArtist(JsonObject artist, {bool folderTaken = false}) =>
+      _add(
+        'artist',
+        artist,
+        existsCodes: {
+          'ArtistExistsValidator',
+          if (folderTaken) 'ArtistPathValidator',
+        },
+      );
 
   ServiceResult<int> addAlbum(JsonObject album) =>
-      _add('album', album, existsCode: 'AlbumExistsValidator');
+      _add('album', album, existsCodes: const {'AlbumExistsValidator'});
 
   ServiceResult<List<QueueItem>> queue() =>
       shared.queue(query: _embedded, details: queueDetails, album: queueAlbum);
@@ -305,7 +335,7 @@ final class LidarrApi {
   ServiceResult<int> _add(
     String path,
     JsonObject record, {
-    required String existsCode,
+    required Set<String> existsCodes,
   }) async {
     final request = ServiceRequest(
       HttpMethod.post,
@@ -315,7 +345,7 @@ final class LidarrApi {
     switch (await _http.send(request)) {
       case Err(:final error):
         return Err(
-          _refusedBy(error, existsCode) ? const Conflict() : error.failure,
+          _refusedBy(error, existsCodes) ? const Conflict() : error.failure,
         );
       case Ok(:final value):
         final Object? added;
@@ -356,7 +386,7 @@ bool _saysNoSuchRecord(HttpError error) {
       response.text.contains('Expected query to return 1 rows but returned 0');
 }
 
-bool _refusedBy(HttpError error, String code) {
+bool _refusedBy(HttpError error, Set<String> codes) {
   final response = error.response;
   if (error.failure is! Validation || response == null) return false;
   final Object? refusals;
@@ -367,7 +397,8 @@ bool _refusedBy(HttpError error, String code) {
   }
   return refusals is List<Object?> &&
       refusals.any(
-        (refusal) => refusal is JsonObject && refusal['errorCode'] == code,
+        (refusal) =>
+            refusal is JsonObject && codes.contains(refusal['errorCode']),
       );
 }
 

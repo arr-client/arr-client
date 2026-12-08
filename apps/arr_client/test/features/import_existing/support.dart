@@ -44,6 +44,8 @@ UnmappedFolder folder(String name, {String root = '/data/tv'}) =>
 class ImportServer {
   MediaKind get kind => MediaKind.series;
 
+  Set<MediaKind> get kinds => {kind};
+
   var roots = <ImportRoot>[
     ImportRoot(
       id: 1,
@@ -88,6 +90,8 @@ class ImportServer {
 
   Completer<void>? gate;
 
+  Completer<void>? addGate;
+
   final once = <String, Completer<void>>{};
 
   void Function(UnmappedFolder folder)? onAdd;
@@ -128,7 +132,7 @@ class _Import implements ExistingImport {
   final ImportServer server;
 
   @override
-  Set<MediaKind> get itemKinds => {server.kind};
+  Set<MediaKind> get itemKinds => server.kinds;
 
   @override
   ServiceResult<List<AddCandidate>> lookup(String term) async {
@@ -170,6 +174,7 @@ class _Import implements ExistingImport {
     UnmappedFolder folder,
   ) async {
     server.added.add((candidate, choices, folder));
+    await server.addGate?.future;
     server.onAdd?.call(folder);
     if (server.addFailures[folder.name] case final failure?) {
       return Err(failure);
@@ -187,11 +192,17 @@ class _Import implements ExistingImport {
 class ImportModule extends FakeModule {
   ImportModule(this.server)
     : super(
-        server.kind == MediaKind.movie ? 'films' : 'shows',
+        switch (server.kind) {
+          MediaKind.movie => 'films',
+          MediaKind.artist => 'music',
+          _ => 'shows',
+        },
         itemKind: server.kind,
-        category: server.kind == MediaKind.movie
-            ? ModuleCategory.movies
-            : ModuleCategory.series,
+        category: switch (server.kind) {
+          MediaKind.movie => ModuleCategory.movies,
+          MediaKind.artist => ModuleCategory.music,
+          _ => ModuleCategory.series,
+        },
         offers: {CapabilityKind.lookup},
       );
 
@@ -226,10 +237,11 @@ class ImportHarness {
     final used = server ?? ImportServer();
     final module = ImportModule(used);
     final app = await TestApp.start(tester, modules: [module]);
-    final id = await app.add(
-      module,
-      used.kind == MediaKind.movie ? 'Films' : 'Shows',
-    );
+    final id = await app.add(module, switch (used.kind) {
+      MediaKind.movie => 'Films',
+      MediaKind.artist => 'Music',
+      _ => 'Shows',
+    });
     return ImportHarness._(app, used, id);
   }
 
@@ -347,4 +359,106 @@ class MovieImportServer extends ImportServer {
 
   @override
   MediaKind get kind => MediaKind.movie;
+}
+
+AddCandidate artist(String title, {required String mbid, bool held = false}) =>
+    AddCandidate(
+      kind: MediaKind.artist,
+      title: title,
+      externalIds: ExternalIds(musicBrainzId: mbid),
+      existingRefs: [
+        if (held) ItemRef(instanceId: 'i', kind: MediaKind.artist, remoteId: 1),
+      ],
+    );
+
+AddCandidate album(String title, {required String mbid}) => AddCandidate(
+  kind: MediaKind.album,
+  title: title,
+  parentTitle: 'Somebody',
+  externalIds: ExternalIds(musicBrainzId: mbid),
+);
+
+String _allAlbums(BuildContext context) => 'All albums';
+
+String _newestAlbums(BuildContext context) => 'Only newer albums';
+
+class MusicImportServer extends ImportServer {
+  MusicImportServer() {
+    roots = [
+      ImportRoot(
+        id: 1,
+        path: '/data/music',
+        accessible: true,
+        freeSpace: 80 * gb,
+        folders: [
+          folder('Portishead', root: '/data/music'),
+          folder('Nirvana', root: '/data/music'),
+          folder('Radiohead', root: '/data/music'),
+          folder('Zzqx Band', root: '/data/music'),
+          folder('Massive Attack', root: '/data/music'),
+          folder('Portishead Live', root: '/data/music'),
+        ],
+      ),
+    ];
+    lookups
+      ..clear()
+      ..addAll({
+        'Portishead': [
+          album('Portishead', mbid: 'album-1'),
+          artist('Portishead', mbid: 'artist-1'),
+        ],
+        'Nirvana': [
+          artist('Nirvana', mbid: 'artist-2'),
+          artist('Nirvana', mbid: 'artist-22'),
+        ],
+        'Radiohead': [
+          artist('Radiohead Cover Brasil', mbid: 'artist-33'),
+          artist('Radiohead', mbid: 'artist-3'),
+        ],
+        'Zzqx Band': [album('Zzqx', mbid: 'album-4')],
+        'Massive Attack': [
+          artist('Massive Attack', mbid: 'artist-5', held: true),
+        ],
+        'Portishead Live': [artist('Portishead', mbid: 'artist-1')],
+      });
+    options = const AddOptions(
+      serverOptions: [
+        ServerOption(
+          kind: ServerOptionKind.rootFolder,
+          id: 1,
+          label: '/data/music',
+          freeSpace: 80 * gb,
+        ),
+        ServerOption(
+          kind: ServerOptionKind.qualityProfile,
+          id: 3,
+          label: 'Any',
+        ),
+        ServerOption(
+          kind: ServerOptionKind.qualityProfile,
+          id: 4,
+          label: 'Lossless',
+        ),
+        ServerOption(
+          kind: ServerOptionKind.metadataProfile,
+          id: 5,
+          label: 'Standard',
+        ),
+      ],
+      monitorOptions: [
+        MonitorOption(id: 'all', label: _allAlbums),
+        MonitorOption(id: 'none', label: _none),
+      ],
+      monitorNewItemsOptions: [
+        MonitorOption(id: 'all', label: _allAlbums),
+        MonitorOption(id: 'new', label: _newestAlbums),
+      ],
+    );
+  }
+
+  @override
+  MediaKind get kind => MediaKind.artist;
+
+  @override
+  Set<MediaKind> get kinds => {MediaKind.artist, MediaKind.album};
 }
