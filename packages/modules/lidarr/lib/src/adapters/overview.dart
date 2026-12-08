@@ -75,18 +75,22 @@ final class LidarrCalendarAdapter implements CalendarProvider {
 }
 
 final class LidarrWantedAdapter implements WantedControls {
-  LidarrWantedAdapter(this._api, this._instanceId);
+  LidarrWantedAdapter(
+    this._api,
+    this._instanceId, {
+    required bool reportsLastSearch,
+  }) : sorts = [
+         WantedSort.releaseDate,
+         WantedSort.title,
+         WantedSort.artist,
+         if (reportsLastSearch) WantedSort.lastSearch,
+       ];
 
   final LidarrApi _api;
   final String _instanceId;
 
   @override
-  final sorts = const [
-    WantedSort.releaseDate,
-    WantedSort.title,
-    WantedSort.artist,
-    WantedSort.lastSearch,
-  ];
+  final List<WantedSort> sorts;
 
   @override
   Set<MediaKind> get monitorable => const {MediaKind.album};

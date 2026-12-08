@@ -23,7 +23,7 @@ Readarr and Bookshelf have not been tried against a real server.
 - **An artist** shows its header, the monitored switch, **Search automatically** and **Interactive
   search**, the overview, its type, status, genres, rating, next and last album (what the server does not
   send is left out), the quality profile, metadata profile, tags and path, a button for each link to
-  another site (more than six are behind **Show links**; links of one name also say their site), the discography grouped into albums, EPs, singles, broadcasts and other releases (newest
+  another site (more than six are behind **Show N links**, N being how many there are; links of one name also say their site), the discography grouped into albums, EPs, singles, broadcasts and other releases (newest
   first), and the history of the artist. Each album in the discography shows its secondary types (Live,
   Compilation and so on), its release date, the tracks you have of the tracks wanted, and its state; its
   own switch monitors that album, and its search button asks first and then searches for that album. The **More** menu has **Edit artist**, **Refresh metadata**, **Rescan files**
@@ -67,9 +67,10 @@ Readarr and Bookshelf have not been tried against a real server.
   rating; an album shows its artist, year, type, number of tracks, genres and rating. What the server does
   not send is left out.
 - The queue, history, blocklist, wanted lists, calendar and notifications work as for movies and series.
-  Wanted lists albums and sorts them by title, release date, artist or when they were last searched, shows
-  only monitored or only unmonitored albums, says when each album was last searched, and monitors or
-  unmonitors the albums you select. History filters by kind of event (including File retagged) and by
+  Wanted lists albums and sorts them by title, release date or artist, shows only monitored or only
+  unmonitored albums, and monitors or unmonitors the albums you select. On Lidarr 2.6.3 and later it also
+  sorts by when albums were last searched and says when each one was; an older Lidarr does not report that,
+  so nothing is said about it. History filters by kind of event (including File retagged) and by
   quality; the blocklist filters by protocol.
 - **Status** is on the service page: the version, branch, database and run time, the health problems, disk
   space, the root folders with their free space, and from it the scheduled tasks, the updates and the events
@@ -100,10 +101,9 @@ Readarr and Bookshelf have not been tried against a real server.
 What Lidarr's page in the app does not have yet, which Radarr's and Sonarr's have: choosing an album's
 edition.
 
-Known problems, from the checks above: on Lidarr 2.0.7 the queue and recently added rows have no cover
-([#448](https://github.com/arr-client/arr-client/issues/448)), Wanted reads "Never searched" for every album
-([#449](https://github.com/arr-client/arr-client/issues/449)), and an artist waiting only for an unreleased
-album reads Missing ([#452](https://github.com/arr-client/arr-client/issues/452)).
+Known problems, from the checks above: the Lidarr 2.0.7 server of the check sent no artist images, so its
+library and artist pages showed no artist posters
+([#460](https://github.com/arr-client/arr-client/issues/460)).
 
 ## Books (Readarr)
 

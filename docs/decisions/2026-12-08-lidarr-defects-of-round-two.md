@@ -17,8 +17,8 @@ no fixture was recorded, since the app reads nothing new):
 - This corrects `2026-12-07-lidarr-new-artist-album-stays-monitored`: the monitor option does not decide
   the other albums of the artist.
 
-**Links (#451).** Up to six links are shown as before. More than six are behind one **Show links** button
-that says how many there are. Links of one name also show their site, and a number when the site is the
+**Links (#451).** Up to six links are shown as before. More than six are behind one **Show N links** button,
+N being how many there are. Links of one name also show their site, and a number when the site is the
 same too.
 
 **Unmapped folders (#453).** A root folder record without `unmappedFolders` has an unknown count, not zero,

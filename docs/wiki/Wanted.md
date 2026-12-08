@@ -12,7 +12,7 @@ a movie the title and year), when an episode aired in a short form ("Yesterday",
 and when it was last searched: **Last searched 3 days ago**, or **Never searched**. Sonarr always
 says so. Radarr says so from version 7.0; version 5.6 does not record a search time for movies (versions in
 between were not checked), so rows of an older Radarr say nothing about it unless the movie carries a
-time. With relative dates off in
+time. Lidarr says so from version 2.6.3; rows of an older Lidarr say nothing about it. With relative dates off in
 [Settings](Settings) it reads the date and time instead. Its colour and icon say its
 state, and a screen reader says the word. Tap a row to open the episode. The search button of a row searches for that item.
 
@@ -24,8 +24,8 @@ With Sonarr, Radarr or Lidarr in the list there are two buttons above it.
   longest ago first or most recent first. Radarr offers title A to Z or Z to A, in cinemas, digital
   release and physical release (newest or oldest first), and last searched (Radarr 7.0 and later;
   5.6 records no search time, so the order is not offered there). Lidarr offers title A to Z or Z to A,
-  release date and last searched (newest or oldest first or longest ago first), and artist A to Z or
-  Z to A; there is no date-added order because an album record has no such date to show.
+  release date (newest or oldest first), artist A to Z or Z to A, and last searched (Lidarr 2.6.3 and
+  later); there is no date-added order because an album record has no such date to show.
   **Added**, newest or oldest first, is offered for Radarr 5 only, because Radarr 7.0 ignores it on
   these lists and would answer in title order. With a Sonarr and a Radarr in the list the menu holds
   the orders of both, and a service that does not have the chosen order keeps its own default (air
