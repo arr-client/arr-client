@@ -100,11 +100,8 @@ edition.
 Known problems, from the checks above: an album added together with a new artist and monitor None is not
 in Wanted, because the artist stays unmonitored
 ([#450](https://github.com/arr-client/arr-client/issues/450)); and an artist with many links shows them all
-above the albums ([#451](https://github.com/arr-client/arr-client/issues/451)). On Lidarr 2.0.7 the queue
-and recently added rows have no cover ([#448](https://github.com/arr-client/arr-client/issues/448)), Wanted
-reads "Never searched" for every album ([#449](https://github.com/arr-client/arr-client/issues/449)), and an
-artist waiting only for an unreleased album reads Missing
-([#452](https://github.com/arr-client/arr-client/issues/452)).
+above the albums ([#451](https://github.com/arr-client/arr-client/issues/451)). The Lidarr 2.0.7 server of
+the check sent no artist images, so its library and artist pages showed no artist posters.
 
 ## Books (Readarr)
 
