@@ -1,5 +1,6 @@
 import 'package:core/core.dart';
 
+import '../adapters/album_editor.dart';
 import '../adapters/files.dart';
 
 final class LidarrSources {
@@ -8,6 +9,7 @@ final class LidarrSources {
     required this.library,
     required this.history,
     required this.commands,
+    required this.editor,
     required this.files,
     required this.artwork,
     required this.navigator,
@@ -22,6 +24,7 @@ final class LidarrSources {
 
   final CommandProvider commands;
 
+  final LidarrAlbumEditor editor;
   final LidarrFiles files;
 
   final ArtworkLoader artwork;

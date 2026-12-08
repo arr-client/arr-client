@@ -1,0 +1,33 @@
+[
+  {
+    "artistId": 1,
+    "albumId": 2,
+    "path": "/redacted/148.mp3",
+    "size": 7345973,
+    "dateAdded": "2026-12-08T01:50:47Z",
+    "quality": {
+      "quality": {
+        "id": 6,
+        "name": "FLAC"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 23,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "indexerFlags": 0,
+    "mediaInfo": {
+      "audioChannels": 1,
+      "audioBitRate": "192 kbps",
+      "audioCodec": "MP3",
+      "audioBits": "",
+      "audioSampleRate": "44.1kHz"
+    },
+    "qualityCutoffNotMet": false,
+    "id": 1
+  }
+]

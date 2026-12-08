@@ -25,6 +25,13 @@ final class Album extends LibraryItem {
     this.trackFileCount = 0,
     this.trackCount = 0,
     this.totalTrackCount = 0,
+    this.disambiguation,
+    this.genres = const [],
+    this.ratings = const [],
+    this.links = const [],
+    this.duration,
+    this.editions = const [],
+    this.switchesEditions = false,
   });
 
   final String? albumType;
@@ -42,4 +49,18 @@ final class Album extends LibraryItem {
   final int trackCount;
 
   final int totalTrackCount;
+
+  final String? disambiguation;
+
+  final List<String> genres;
+
+  final List<Rating> ratings;
+
+  final List<ArtistLink> links;
+
+  final Duration? duration;
+
+  final List<AlbumEdition> editions;
+
+  final bool switchesEditions;
 }

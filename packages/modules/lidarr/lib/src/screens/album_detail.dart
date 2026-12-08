@@ -8,12 +8,15 @@ import 'package:ui/ui.dart';
 
 import '../l10n/generated/lidarr_localizations.dart';
 import '../lidarr_routes.dart';
+import 'album_changes.dart';
+import 'artist_links.dart';
 import 'detail_parts.dart';
 import 'labels.dart';
 import 'lidarr_actions.dart';
 import 'lidarr_actions_controller.dart';
 import 'lidarr_controllers.dart';
 import 'lidarr_sources.dart';
+import 'track_file_card.dart';
 
 class AlbumScreen extends ConsumerWidget {
   const AlbumScreen({required this.sources, required this.albumId, super.key});
@@ -104,11 +107,12 @@ class _AlbumBody extends ConsumerWidget {
     final artist = album.parent;
     final overview = album.overview;
     final target = MediaTarget(album.ref);
-    final deleting = ref.watch(
-      lidarrActionsProvider((sources, target))
-          .select((state) => state.deletingFile),
+    final busy = ref.watch(
+      lidarrActionsProvider((sources, target)).select((state) => state.busy),
     );
     final screen = context;
+    final locked = isStale || busy;
+    final facts = _facts(context, strings);
 
     return DetailScroll(
       slivers: [
@@ -141,12 +145,41 @@ class _AlbumBody extends ConsumerWidget {
               const SizedBox(height: 16),
               Text(overview),
             ],
+            if (facts.isNotEmpty) ...[
+              SectionTitle(strings.details),
+              FactList(facts),
+            ],
+            if (album.editions.length > 1)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(48, 48),
+                  ),
+                  icon: const Icon(Icons.album_outlined),
+                  label: Text(strings.changeEdition),
+                  onPressed: locked
+                      ? null
+                      : () => unawaited(
+                          changeAlbumEdition(screen, ref, sources, album),
+                        ),
+                ),
+              ),
+            if (album.links.isNotEmpty) ...[
+              SectionTitle(strings.linksTitle),
+              ArtistLinks(album.links),
+            ],
           ],
         ),
         ..._tracks(
           context,
           strings,
-          onDelete: isStale || deleting
+          onChangeQuality: locked
+              ? null
+              : (track, file) => unawaited(
+                  changeTrackQuality(screen, ref, sources, track, file),
+                ),
+          onDelete: locked
               ? null
               : (track, file) => unawaited(
                   deleteTrackFile(screen, ref, sources, track, file),
@@ -165,9 +198,60 @@ class _AlbumBody extends ConsumerWidget {
     );
   }
 
+  List<(String, String)> _facts(
+    BuildContext context,
+    LidarrLocalizations strings,
+  ) {
+    final rating = album.ratings.firstOrNull;
+    final total = album.totalTrackCount > 0
+        ? album.totalTrackCount
+        : album.trackCount;
+    final edition = album.editions
+        .where((edition) => edition.monitored)
+        .firstOrNull;
+    return [
+      if (album.disambiguation case final disambiguation?)
+        (strings.disambiguationFact, disambiguation),
+      if (album.secondaryTypes.isNotEmpty)
+        (
+          strings.secondaryTypesFact,
+          album.secondaryTypes.join(strings.listSeparator),
+        ),
+      if (album.genres.isNotEmpty)
+        (strings.genresFact, album.genres.join(strings.listSeparator)),
+      if (rating != null)
+        (
+          strings.ratingFact,
+          switch (rating.votes) {
+            final votes? => strings.ratingValue(
+              rating.value.toStringAsFixed(1),
+              votes,
+            ),
+            null => strings.ratingValueOnly(rating.value.toStringAsFixed(1)),
+          },
+        ),
+      if (album.duration case final duration?)
+        (strings.totalLengthFact, trackLength(strings, duration)),
+      if (total > 0)
+        (
+          strings.tracksOnDiskFact,
+          strings.tracksOnDisk(album.trackFileCount, total),
+        ),
+      if (edition != null)
+        (
+          strings.editionFact,
+          [
+            editionName(strings, edition),
+            editionFacts(strings, edition),
+          ].where((part) => part.isNotEmpty).join(strings.separator),
+        ),
+    ];
+  }
+
   List<Widget> _tracks(
     BuildContext context,
     LidarrLocalizations strings, {
+    required void Function(Track track, MediaFile file)? onChangeQuality,
     required void Function(Track track, MediaFile file)? onDelete,
   }) {
     Widget part(List<Widget> children) =>
@@ -201,7 +285,7 @@ class _AlbumBody extends ConsumerWidget {
           for (final MapEntry(key: disc, value: onDisc) in discs.entries) ...[
             if (discs.length > 1)
               SliverToBoxAdapter(child: SectionTitle(strings.disc(disc))),
-            _rows(onDisc, onDelete),
+            _rows(onDisc, onChangeQuality, onDelete),
           ],
         ];
     }
@@ -209,11 +293,15 @@ class _AlbumBody extends ConsumerWidget {
 
   Widget _rows(
     List<Track> tracks,
+    void Function(Track track, MediaFile file)? onChangeQuality,
     void Function(Track track, MediaFile file)? onDelete,
   ) => SliverList.builder(
     itemCount: tracks.length,
-    itemBuilder: (context, index) =>
-        _TrackRow(track: tracks[index], onDelete: onDelete),
+    itemBuilder: (context, index) => _TrackRow(
+      track: tracks[index],
+      onChangeQuality: onChangeQuality,
+      onDelete: onDelete,
+    ),
   );
 }
 
@@ -262,9 +350,15 @@ class _Header extends StatelessWidget {
 }
 
 class _TrackRow extends StatelessWidget {
-  const _TrackRow({required this.track, required this.onDelete});
+  const _TrackRow({
+    required this.track,
+    required this.onChangeQuality,
+    required this.onDelete,
+  });
 
   final Track track;
+
+  final void Function(Track track, MediaFile file)? onChangeQuality;
 
   final void Function(Track track, MediaFile file)? onDelete;
 
@@ -272,36 +366,31 @@ class _TrackRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = LidarrLocalizations.of(context);
     final file = track.file;
+    final change = onChangeQuality;
     final delete = onDelete;
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(numberedTrack(strings, track)),
-      subtitle: Column(
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text(
+            numberedTrack(strings, track),
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
           if (track.duration case final duration?)
             Text(trackLength(strings, duration)),
           ItemStateLine(track.state),
-          if (file != null) ...[
-            Text(
-              [
-                ?file.quality?.name,
-                ?file.audio,
-                if (file.size > 0) formatBytes(context, file.size),
-              ].join(strings.separator),
+          if (file != null)
+            TrackFileCard(
+              track: track,
+              file: file,
+              onChangeQuality: change == null
+                  ? null
+                  : () => change(track, file),
+              onDelete: delete == null ? null : () => delete(track, file),
             ),
-            Text(file.path),
-          ],
         ],
       ),
-      trailing: file == null
-          ? null
-          : IconButton(
-              icon: const Icon(Icons.delete_outline),
-              color: Theme.of(context).colorScheme.error,
-              tooltip: strings.deleteFileOf(trackTitle(strings, track)),
-              onPressed: delete == null ? null : () => delete(track, file),
-            ),
     );
   }
 }

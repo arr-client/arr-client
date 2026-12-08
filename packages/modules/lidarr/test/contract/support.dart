@@ -58,6 +58,52 @@ const elsewhere = ItemRef(
   remoteId: 1,
 );
 
+class _NoPermission implements LocalNetworkPermission {
+  @override
+  Future<LocalNetworkPermissionState> status(String host) async =>
+      LocalNetworkPermissionState.notRequired;
+
+  @override
+  Future<LocalNetworkPermissionState> request(String host) => status(host);
+}
+
+Future<Result<ServiceResponse, HttpError>> refusedAsRecorded(
+  String fixture,
+) async {
+  final body = File('test/fixtures/$recordedVersion/$fixture.json')
+      .readAsBytesSync();
+  final overrides = HttpOverrides.current;
+  HttpOverrides.global = null;
+  final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+  server.listen((request) async {
+    await request.drain<void>();
+    request.response
+      ..statusCode = 400
+      ..headers.contentType = ContentType.json
+      ..add(body);
+    await request.response.close();
+  });
+  final client = InstanceHttpClient(
+    settings: () async => ConnectionSettings(
+      url: Uri.parse('http://${server.address.address}:${server.port}'),
+      authKind: AuthKind.apiKey,
+      credential: const Credential(apiKey: 'zq-key-0123456789'),
+    ),
+    apiKeyHeader: const ApiKeyHeader('X-Api-Key'),
+    log: DiagnosticLog(),
+    localNetwork: _NoPermission(),
+  );
+  try {
+    return await client.send(
+      ServiceRequest(HttpMethod.put, 'api/v1/trackfile/editor'),
+    );
+  } finally {
+    client.close();
+    await server.close(force: true);
+    HttpOverrides.global = overrides;
+  }
+}
+
 List<String> _messages(String body) {
   final Object? json;
   try {
@@ -254,6 +300,12 @@ class FakeLidarr implements ServiceHttpClient {
       case (HttpMethod.post, 'albumstudio'):
         return ok(
           File('test/fixtures/$recordedVersion/albumstudio_accepted.json')
+              .readAsStringSync(),
+          202,
+        );
+      case (HttpMethod.put, 'trackfile/editor'):
+        return ok(
+          File('test/fixtures/$recordedVersion/trackfile_editor_accepted.json')
               .readAsStringSync(),
           202,
         );

@@ -1,0 +1,188 @@
+[
+  {
+    "artistId": 1,
+    "albumId": 2,
+    "path": "/redacted/142.mp3",
+    "size": 7345973,
+    "dateAdded": "2026-12-08T01:52:52Z",
+    "quality": {
+      "quality": {
+        "id": 1,
+        "name": "MP3-192"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 16,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "indexerFlags": 0,
+    "mediaInfo": {
+      "audioChannels": 1,
+      "audioBitRate": "192 kbps",
+      "audioCodec": "MP3",
+      "audioBits": "",
+      "audioSampleRate": "44.1kHz"
+    },
+    "qualityCutoffNotMet": false,
+    "id": 31
+  },
+  {
+    "artistId": 1,
+    "albumId": 2,
+    "path": "/redacted/143.mp3",
+    "size": 6097739,
+    "dateAdded": "2026-12-08T01:52:52Z",
+    "quality": {
+      "quality": {
+        "id": 1,
+        "name": "MP3-192"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 16,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "indexerFlags": 0,
+    "mediaInfo": {
+      "audioChannels": 1,
+      "audioBitRate": "192 kbps",
+      "audioCodec": "MP3",
+      "audioBits": "",
+      "audioSampleRate": "44.1kHz"
+    },
+    "qualityCutoffNotMet": false,
+    "id": 32
+  },
+  {
+    "artistId": 1,
+    "albumId": 2,
+    "path": "/redacted/144.mp3",
+    "size": 5713425,
+    "dateAdded": "2026-12-08T01:52:52Z",
+    "quality": {
+      "quality": {
+        "id": 1,
+        "name": "MP3-192"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 16,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "indexerFlags": 0,
+    "mediaInfo": {
+      "audioChannels": 1,
+      "audioBitRate": "192 kbps",
+      "audioCodec": "MP3",
+      "audioBits": "",
+      "audioSampleRate": "44.1kHz"
+    },
+    "qualityCutoffNotMet": false,
+    "id": 33
+  },
+  {
+    "artistId": 1,
+    "albumId": 2,
+    "path": "/redacted/145.mp3",
+    "size": 6241942,
+    "dateAdded": "2026-12-08T01:52:52Z",
+    "quality": {
+      "quality": {
+        "id": 1,
+        "name": "MP3-192"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 16,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "indexerFlags": 0,
+    "mediaInfo": {
+      "audioChannels": 1,
+      "audioBitRate": "192 kbps",
+      "audioCodec": "MP3",
+      "audioBits": "",
+      "audioSampleRate": "44.1kHz"
+    },
+    "qualityCutoffNotMet": false,
+    "id": 34
+  },
+  {
+    "artistId": 1,
+    "albumId": 2,
+    "path": "/redacted/146.mp3",
+    "size": 7057586,
+    "dateAdded": "2026-12-08T01:52:52Z",
+    "quality": {
+      "quality": {
+        "id": 1,
+        "name": "MP3-192"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 16,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "indexerFlags": 0,
+    "mediaInfo": {
+      "audioChannels": 1,
+      "audioBitRate": "192 kbps",
+      "audioCodec": "MP3",
+      "audioBits": "",
+      "audioSampleRate": "44.1kHz"
+    },
+    "qualityCutoffNotMet": false,
+    "id": 35
+  },
+  {
+    "artistId": 1,
+    "albumId": 2,
+    "path": "/redacted/147.flac",
+    "size": 7644532,
+    "dateAdded": "2026-12-08T01:52:52Z",
+    "quality": {
+      "quality": {
+        "id": 21,
+        "name": "FLAC 24bit"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 24,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "indexerFlags": 0,
+    "mediaInfo": {
+      "audioChannels": 1,
+      "audioBitRate": "266 kbps",
+      "audioCodec": "FLAC",
+      "audioBits": "24bit",
+      "audioSampleRate": "96kHz"
+    },
+    "qualityCutoffNotMet": false,
+    "id": 36
+  }
+]

@@ -325,8 +325,39 @@ void main() {
       ['Path is taken', 'Unknown tag'],
     ),
     (422, {'message': 'Season is required'}, ['Season is required']),
+    (
+      400,
+      {
+        'title': 'One or more validation errors occurred.',
+        'status': 400,
+        'errors': {
+          r'$.quality': ['The value could not be converted', 3],
+          'releases': ['A release is required', ' '],
+          'forced': 'not a list',
+        },
+        'traceId': '00-abc',
+      },
+      ['The value could not be converted', 'A release is required'],
+    ),
+    (
+      400,
+      {
+        'errors': {'forced': 'not a list'},
+        'message': 'Input payload validation failed',
+      },
+      ['Input payload validation failed'],
+    ),
+    (
+      400,
+      {
+        'errors': {
+          'url': ['<b>See</b> https://example.invalid/x'],
+        },
+      },
+      ['See [redacted]'],
+    ),
   ]) {
-    test('status $status carries the server messages', () async {
+    test('status $status carries the server messages $messages', () async {
       final error = await _answered(status, body: jsonEncode(body));
       expect(
         error.failure,
