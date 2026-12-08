@@ -154,7 +154,7 @@ RootFolder _rootFolder(JsonObject record) => RootFolder(
   },
   unmappedCount: switch (record['unmappedFolders']) {
     final List<Object?> folders => folders.length,
-    _ => 0,
+    _ => null,
   },
 );
 

@@ -229,10 +229,10 @@ the server: there is no Test, Restart, Shut down or Update.
   it: "More than 80% used" is a warning and "More than 90% used" is a danger; below that it says
   "80% used or less". A disk whose size Sonarr does not report shows only its free space.
 - **Root folders**: each folder Sonarr stores series in, whether it is accessible, its free space and
-  how many unmapped folders it holds (folders on disk that belong to no series).
+  how many unmapped folders it holds (folders on disk that belong to no series), when the server says.
 - **Running now**: what the server is working on (Running) or has queued (Queued) with the time it
   started, for example an RSS sync or a refresh. Finished tasks are not listed.
-- **About**: version, branch, build time, package, runtime, operating system, Docker or container,
+- **About**: version, branch, build time, package (a web page it names has an open button), runtime, operating system, Docker or container,
   database and its migration, app data and startup folders, URL base, mode, when it started and for
   how long it has been running.
 

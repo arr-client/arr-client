@@ -1,5 +1,6 @@
 library;
 
+import 'package:arr_client/features/status/health_block.dart';
 import 'package:arr_client/features/status/more_block.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,7 @@ import 'package:ui/ui.dart';
 import 'package:url_launcher_platform_interface/link.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
+import '../../text_fits.dart';
 import 'support.dart';
 
 class _Browser extends UrlLauncherPlatform with MockPlatformInterfaceMixin {
@@ -36,10 +38,7 @@ void main() {
       ('Version', '4.0.20.3014'),
       ('Instance name', 'Sonarr'),
       ('Branch', 'main'),
-      (
-        'Package',
-        '4.0.20.3014-ls329 by [linuxserver.io](https://linuxserver.io)',
-      ),
+      ('Package', '4.0.20.3014-ls329 by linuxserver.io'),
       ('Updates through', 'docker'),
       ('Runtime', '.NET 6.0.13'),
       ('Operating system', 'alpine 3.24.2'),
@@ -62,6 +61,75 @@ void main() {
     semantics.dispose();
     await harness.stop(tester);
   });
+
+  testWidgets('opens the page the package names, and nothing but a web page', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final browser = _Browser();
+    final before = UrlLauncherPlatform.instance;
+    UrlLauncherPlatform.instance = browser;
+    addTearDown(() => UrlLauncherPlatform.instance = before);
+    final harness = await StatusHarness.start(tester);
+    await harness.pump(tester);
+
+    expect(find.textContaining(']('), findsNothing);
+    final link = find.bySemanticsLabel('Open linuxserver.io in the browser');
+    expect(link, findsOneWidget);
+    final button = find.ancestor(
+      of: find.text('Open linuxserver.io'),
+      matching: find.byWidgetPredicate((widget) => widget is OutlinedButton),
+    );
+    expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+    expect(
+      tester.getTopLeft(button).dy,
+      greaterThan(tester.getTopLeft(find.text('Package')).dy),
+    );
+    expect(
+      tester.getTopLeft(button).dy,
+      lessThan(tester.getTopLeft(find.text('Updates through')).dy),
+    );
+
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(browser.opened, [
+      ('https://linuxserver.io', PreferredLaunchMode.externalApplication),
+    ]);
+
+    browser.works = false;
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('The link could not be opened: https://linuxserver.io'),
+      findsOneWidget,
+    );
+    semantics.dispose();
+    await harness.stop(tester);
+  });
+
+  for (final url in [
+    'javascript:alert',
+    'intent://nowhere',
+    'file:///etc/passwd',
+    'https:nohost',
+    '/relative',
+  ]) {
+    testWidgets('names a package link to $url without opening it', (
+      tester,
+    ) async {
+      final harness = await StatusHarness.start(tester);
+      harness.server.status = SystemStatus(
+        version: '1',
+        packageVersion: '2',
+        packageAuthor: '[someone]($url)',
+      );
+      await harness.pump(tester);
+
+      expect(find.text('2 by someone'), findsOneWidget);
+      expect(find.byIcon(Icons.open_in_new), findsNothing);
+      await harness.stop(tester);
+    });
+  }
 
   testWidgets('shows a url base that is set', (tester) async {
     final harness = await StatusHarness.start(tester);
@@ -137,7 +205,13 @@ void main() {
       seedStatus(harness);
       await harness.pump(tester);
 
-      expect(find.byIcon(Icons.open_in_new), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(HealthBlock),
+          matching: find.byIcon(Icons.open_in_new),
+        ),
+        findsOneWidget,
+      );
       final help = find.byTooltip(
         'Open help for: All download clients are unavailable due to failures.',
       );
@@ -282,6 +356,31 @@ void main() {
       ),
       findsOneWidget,
     );
+    semantics.dispose();
+    await harness.stop(tester);
+  });
+
+  testWidgets('says nothing of unmapped folders the server does not report', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final harness = await StatusHarness.start(tester);
+    harness.server.roots = const [
+      RootFolder(
+        id: 1,
+        path: '/music',
+        accessible: true,
+        unmappedCount: null,
+        freeSpace: gb,
+      ),
+    ];
+    await harness.pump(tester);
+
+    expect(
+      find.bySemanticsLabel('Accessible. /music. 1.0 GiB free'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('unmapped'), findsNothing);
     semantics.dispose();
     await harness.stop(tester);
   });
@@ -433,6 +532,19 @@ void main() {
         await harness.pump(tester, textScale: 2, trueBlack: trueBlack);
 
         expect(tester.takeException(), isNull);
+        await tester.scrollUntilVisible(
+          find.text('Open linuxserver.io'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        expectTextFits(find.text('Open linuxserver.io'));
+        expectTextFits(find.textContaining('by linuxserver.io'));
+        tester
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position
+            .jumpTo(0);
+        await tester.pumpAndSettle();
         await expectAccessibleThroughout(tester, pages: 160);
         semantics.dispose();
         await harness.stop(tester);

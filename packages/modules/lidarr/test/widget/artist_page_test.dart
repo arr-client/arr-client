@@ -230,6 +230,169 @@ void main() {
     });
   });
 
+  group('many links of the artist page', () {
+    List<Map<String, Object?>> many(int count) => [
+      for (var i = 1; i <= count; i++)
+        {'name': 'site$i', 'url': 'https://site$i.example/artist'},
+    ];
+
+    testWidgets('are behind one button, and every one is reachable', (
+      tester,
+    ) async {
+      _phone(tester);
+      final handle = tester.ensureSemantics();
+      final browser = _browser();
+      byId(server.artists, 1)['links'] = many(37);
+      await screens.open(tester, _route);
+
+      expect(find.byIcon(Icons.open_in_new), findsNothing);
+      final show = find.bySemanticsLabel('Show 37 links');
+      expect(
+        tester.getSemantics(show),
+        isSemantics(isButton: true, isExpanded: false, hasTapAction: true),
+      );
+      expect(tester.getSize(show).height, greaterThanOrEqualTo(48));
+
+      await tester.tap(show);
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.open_in_new), findsNWidgets(37));
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Hide links')),
+        isSemantics(isButton: true, isExpanded: true),
+      );
+      for (var i = 1; i <= 37; i++) {
+        final link = find.bySemanticsLabel('Open site$i in the browser');
+        expect(link, findsOneWidget, reason: 'site$i');
+        expect(tester.getSize(link).height, greaterThanOrEqualTo(48));
+      }
+      await tester.tap(find.text('site37'));
+      await tester.pumpAndSettle();
+      expect(browser.opened, ['https://site37.example/artist']);
+
+      await tester.tap(find.text('Hide links'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.open_in_new), findsNothing);
+      handle.dispose();
+    });
+
+    testWidgets('leave the albums right below the one button', (tester) async {
+      _phone(tester);
+      byId(server.artists, 1)['links'] = many(61);
+      await screens.open(tester, _route);
+
+      final button = tester.getBottomLeft(find.text('Show 61 links')).dy;
+      final album = tester.getTopLeft(find.text('First')).dy;
+      expect(album - button, lessThan(300));
+    });
+
+    testWidgets('stay open after the page is scrolled away and back', (
+      tester,
+    ) async {
+      _phone(tester, const Size(400, 600));
+      byId(server.artists, 1)['links'] = many(12);
+      await screens.open(tester, _route);
+      await scrollTo(tester, find.text('Show 12 links'));
+      await tester.tap(find.text('Show 12 links'));
+      await tester.pumpAndSettle();
+
+      final scrollable = find.byType(Scrollable).last;
+      final position = tester.state<ScrollableState>(scrollable).position;
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      position.jumpTo(0);
+      await tester.pumpAndSettle();
+
+      await scrollTo(tester, find.text('Hide links'));
+      expect(find.text('Hide links'), findsOneWidget);
+    });
+
+    testWidgets('are shown at once when there are six', (tester) async {
+      _phone(tester);
+      byId(server.artists, 1)['links'] = many(6);
+      await screens.open(tester, _route);
+
+      expect(find.byIcon(Icons.open_in_new), findsNWidgets(6));
+      expect(find.textContaining('Show 6'), findsNothing);
+    });
+
+    testWidgets('with one name are told apart by site, then by number', (
+      tester,
+    ) async {
+      _phone(tester);
+      final handle = tester.ensureSemantics();
+      final browser = _browser();
+      byId(server.artists, 1)['links'] = [
+        {'name': 'archive', 'url': 'https://web.archive.org/a'},
+        {'name': 'archive', 'url': 'https://www.archive.example/b'},
+        {'name': 'qobuz', 'url': 'https://www.qobuz.com/fr-fr/c'},
+        {'name': 'qobuz', 'url': 'https://www.qobuz.com/us-en/d'},
+        {'name': 'discogs', 'url': 'https://www.discogs.com/e'},
+      ];
+      await screens.open(tester, _route);
+
+      for (final label in [
+        'archive (web.archive.org)',
+        'archive (archive.example)',
+        'qobuz (qobuz.com) 1',
+        'qobuz (qobuz.com) 2',
+        'discogs',
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+        expect(
+          find.bySemanticsLabel('Open $label in the browser'),
+          findsOneWidget,
+          reason: label,
+        );
+      }
+      await tester.tap(find.text('qobuz (qobuz.com) 2'));
+      await tester.pumpAndSettle();
+      expect(browser.opened, ['https://www.qobuz.com/us-en/d']);
+      handle.dispose();
+    });
+
+    for (final (label, trueBlack) in [
+      ('light and dark', false),
+      ('true black', true),
+    ]) {
+      testWidgets('fit and are reachable at 320 dp and 200% in $label', (
+        tester,
+      ) async {
+        useScreenSize(tester, narrowWidth, 640);
+        useTextScale(tester, largestTextScale);
+        final handle = tester.ensureSemantics();
+        byId(server.artists, 1)['links'] = [
+          ...many(7),
+          {'name': 'archive', 'url': 'https://web.archive.org/a'},
+          {'name': 'archive', 'url': 'https://web.archive.org/b'},
+        ];
+        if (trueBlack) {
+          screens.darkTheme = ArrTheme.dark(trueBlack: true);
+          tester.platformDispatcher.platformBrightnessTestValue =
+              Brightness.dark;
+          addTearDown(
+            tester.platformDispatcher.clearPlatformBrightnessTestValue,
+          );
+        }
+        await screens.open(tester, _route, textScale: 2);
+        await scrollTo(tester, find.text('Show 9 links'));
+        expectTextFits(find.text('Show 9 links'));
+        await tester.tap(find.text('Show 9 links'));
+        await tester.pumpAndSettle();
+        await scrollTo(tester, find.text('archive (web.archive.org) 2'));
+
+        expect(tester.takeException(), isNull);
+        expectTextFits(find.text('archive (web.archive.org) 2'));
+        await expectAccessibleThroughout(
+          tester,
+          bothThemes: !trueBlack,
+          pages: 80,
+        );
+        handle.dispose();
+      });
+    }
+  });
+
   group('an album row', () {
     testWidgets('names the secondary types, the release date, the tracks and '
         'the state', (tester) async {

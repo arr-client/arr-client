@@ -173,7 +173,7 @@ void main() {
       expect(root.path, raw[index]['path']);
       expect(root.accessible, raw[index]['accessible']);
       expect(root.freeSpace, raw[index]['freeSpace']);
-      expect(root.unmappedCount, 0);
+      expect(root.unmappedCount, isNull);
     }
   });
 

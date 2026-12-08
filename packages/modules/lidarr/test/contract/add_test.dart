@@ -81,6 +81,24 @@ void main() {
       });
     });
 
+    test('added with None is posted with None', () async {
+      final harness = Harness();
+      final source = _newArtist();
+
+      await ok(
+        harness.lookup.add(
+          _candidate(MediaKind.artist, source),
+          _choices(monitor: 'none'),
+        ),
+      );
+
+      expect(_posted(harness)['addOptions'], {
+        'monitor': 'none',
+        'searchForMissingAlbums': false,
+      });
+      expect(_posted(harness)['monitorNewItems'], source['monitorNewItems']);
+    });
+
     test('is posted with what it does with new albums', () async {
       for (final wire in ['all', 'none', 'new']) {
         final harness = Harness();
@@ -257,11 +275,51 @@ void main() {
       expect(sent['metadataProfileId'], 2);
       expect(sent['tags'], [1]);
       expect(sent['monitored'], isTrue);
+      expect(sent['monitorNewItems'], 'none');
       expect(sent['addOptions'], {
-        'monitor': 'none',
+        'monitor': 'future',
         'searchForMissingAlbums': false,
         'albumsToMonitor': [source['foreignAlbumId']],
       });
+    });
+
+    for (final monitor in ['all', 'future', 'missing', 'first']) {
+      test('of a new artist keeps the choice $monitor', () async {
+        final harness = _withoutIt();
+        final source = _newAlbum();
+        final artist = source['artist']! as Map<String, Object?>;
+
+        await ok(
+          harness.lookup.add(
+            _candidate(MediaKind.album, source),
+            _choices(monitor: monitor),
+          ),
+        );
+
+        final sent = _posted(harness)['artist']! as Map<String, Object?>;
+        expect((sent['addOptions']! as Map)['monitor'], monitor);
+        expect(sent['monitorNewItems'], artist['monitorNewItems']);
+      });
+    }
+
+    test('that cannot be named leaves None as chosen', () async {
+      final harness = _withoutIt();
+      final source = _newAlbum()..remove('foreignAlbumId');
+      final artist = source['artist']! as Map<String, Object?>;
+
+      await ok(
+        harness.lookup.add(
+          _candidate(MediaKind.album, source),
+          _choices(monitor: 'none'),
+        ),
+      );
+
+      final sent = _posted(harness)['artist']! as Map<String, Object?>;
+      expect(sent['addOptions'], {
+        'monitor': 'none',
+        'searchForMissingAlbums': false,
+      });
+      expect(sent['monitorNewItems'], artist['monitorNewItems']);
     });
 
     test('of an artist the server has leaves the artist as it is', () async {
