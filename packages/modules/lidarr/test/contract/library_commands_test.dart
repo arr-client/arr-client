@@ -62,7 +62,8 @@ void main() {
   }
 
   test('says which of its commands are queued or started', () async {
-    final harness = Harness();
+    final harness = Harness()
+      ..server.commandList = records('library_command_running');
 
     final running = await ok(_commands(harness).runningLibraryCommands());
 

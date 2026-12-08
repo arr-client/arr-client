@@ -1157,6 +1157,7 @@ void main() {
           await ok(harness.library.setMonitored(artist(1), false));
 
           expect(harness.asked, [
+            line(HttpMethod.get, 'command'),
             line(HttpMethod.get, 'artist/1'),
             line(HttpMethod.put, 'artist/1'),
           ]);
@@ -1169,7 +1170,10 @@ void main() {
         test('an album is set monitored', () async {
           await ok(harness.library.setMonitored(album(2), true));
 
-          expect(harness.asked, [line(HttpMethod.put, 'album/monitor')]);
+          expect(harness.asked, [
+            line(HttpMethod.get, 'command'),
+            line(HttpMethod.put, 'album/monitor'),
+          ]);
           expect(sentBody(server.writes.single), {
             'albumIds': [2],
             'monitored': true,
@@ -1261,7 +1265,10 @@ void main() {
             ),
           );
 
-          expect(harness.asked, [line(HttpMethod.put, 'artist/editor')]);
+          expect(harness.asked, [
+            line(HttpMethod.get, 'command'),
+            line(HttpMethod.put, 'artist/editor'),
+          ]);
           expect(sentBody(server.writes.single), {
             'artistIds': [1, 2],
             'monitored': true,
@@ -1287,7 +1294,10 @@ void main() {
                 harness.library.applyMonitorOption(artistRef(1), option),
               );
 
-              expect(harness.asked, [line(HttpMethod.post, 'albumstudio')]);
+              expect(harness.asked, [
+                line(HttpMethod.get, 'command'),
+                line(HttpMethod.post, 'albumstudio'),
+              ]);
               expect(sentBody(server.writes.single), {
                 'artist': [
                   {'id': 1},
@@ -1309,6 +1319,7 @@ void main() {
           );
 
           expect(harness.asked, [
+            line(HttpMethod.get, 'command'),
             line(HttpMethod.post, 'albumstudio'),
             line(HttpMethod.post, 'command'),
             line(HttpMethod.delete, 'artist/editor'),
