@@ -1,0 +1,2 @@
+New for Lidarr: service page, music library sort and filters, artist page, named queue and calendar, Wanted and history filters, commands and bulk actions, statistics, status, import existing artists.
+Not run on a phone or TalkBack. Beta, one user.
