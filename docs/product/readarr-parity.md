@@ -23,7 +23,7 @@ Status: product owner reading of `main` at f47174bc (2026-12-08). Nothing was ru
 
 Left, in one place:
 
-- P1: #477 (adding one book of a new author monitors the author's whole catalogue by default, and some choices unmonitor the added book), #478 (queue, history, calendar and Home do not name the book or show its cover; a stuck download reads Downloading; Show unmonitored does nothing), #479 (a search on a server without working metadata just finds nothing; results show too little), #480 (never tried on a real server).
+- P1: #477 (adding one book of a new author monitors the author's whole catalogue by default, and None, Existing, First, Latest or, for a released book, Future can unmonitor the added book), #478 (queue, history, calendar and Home do not name the book or show its cover; a stuck download reads Downloading; Show unmonitored does nothing), #479 (a search on a server without working metadata just finds nothing; results show too little), #480 (never tried on a real server).
 - P2: #481 (books shelf and author library), #482 (author and book pages, series), #483 (editions, file quality, rename and retag), #484 (dashboard, statistics, status, library commands), #485 (unmapped files).
 - P3: #486 (Wanted, History and Blocklist controls, import lists).
 - Already there: connection and version checks, add of an author, manual import with its deletion warning, interactive search and grab, delete of authors, books and files, queue actions, mark failed, wanted lists, offline cache, health and disk space, notifications.
@@ -32,9 +32,9 @@ Left, in one place:
 
 - The Readarr README announces the retirement (commit of 2025-06-27): "the project's metadata has become unusable", the team will not repair it, third-party mirrors exist and are unsupported, the most popular being [rreading-glasses](https://github.com/blampe/rreading-glasses).
 - Stock Readarr asks `https://api.bookinfo.club/v1/` (`src/NzbDrone.Common/Cloud/ReadarrCloudRequestBuilder.cs`) unless another address is set on the hidden Settings, Development page (`MetadataSource/MetadataRequestBuilder.cs`). Whether that address answers today was not checked.
-- A name search asks `goodreads.com/book/auto_complete` and then the metadata service for the details; most failures become an empty list (`MetadataSource/BookInfo/BookInfoProxy.cs` `Search`). A search by `author:` or `work:` id, an add (`AddAuthorService.cs`, `AddBookService.cs`) and a refresh need the metadata service and fail without it. The library, queue, history and calendar are read from the server's own database.
+- A name search asks `goodreads.com/book/auto_complete` and then the metadata service for the details; most failures become an empty list (`MetadataSource/BookInfo/BookInfoProxy.cs` `Search`). A search by `author:` or `work:` id also returns an empty list when the metadata service answers with an error (`SearchByGoodreadsAuthorId` and `SearchByGoodreadsWorkId` catch `BookInfoException`); only a failure to connect surfaces as an error. An add (`AddAuthorService.cs`, `AddBookService.cs`) and a refresh need the metadata service and fail without it. The library, queue, history and calendar are read from the server's own database.
 - The rreading-glasses README says to set the provider source to `https://api.bookinfo.pro` (Goodreads data) or `https://hardcover.bookinfo.pro` (Hardcover data; needs its own build and a new database).
-- Bookshelf has no `bookinfo.club` default: it takes `METADATA_URL` (its Dockerfile and `ConfigService.cs` default to `https://api.bookinfo.pro`), publishes `softcover` (Goodreads) and `hardcover` images, sends the name search to that service too, and reports a failed search as an error instead of an empty list.
+- Bookshelf has no `bookinfo.club` default: it takes `METADATA_URL` (its Dockerfile and `ConfigService.cs` default to `https://api.bookinfo.pro`), publishes `softcover` (Goodreads) and `hardcover` images, sends the name search to that service too, and reports a failure of that search call as an error instead of an empty list. Its id and detail lookups turn error answers into an empty list as upstream does.
 - The module's recordings show the same difference: a search with metadata down is `[]` from 0.4.18.2805 and an error body from 0.4.21.182.
 - For the app: lookups and adds work only as far as the user's server has a working metadata source. The app cannot set it (FR-019) and cannot tell an empty answer from a broken source on stock Readarr (#479).
 
@@ -114,7 +114,7 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | Saying that the metadata source is not working | An empty list or a general server error. | Missing | `lookup.dart` `lookup` | #479 | See section 3. |
 | Add author: root folder, profiles, monitor option, tags, search | Last choices preselected; search off by default. | Done | `lookup.dart` `_addAuthor`; `test/contract/add_test.dart`; `apps/arr_client/test/features/search/add_test.dart` | none | |
 | Add: monitor new books | Not offered; the server default applies. | Missing | `search/add/add_draft.dart` | #477 | |
-| Add one book, also of a new author ("Only This Book") | Adds the book; for a new author the monitor option covers every book of the author. | Partial | `lookup.dart` `_addBook`; `add_test.dart` | #477 | No `booksToMonitor`; the default option is All books. |
+| Add one book, also of a new author ("Only This Book") | Adds the book; for a new author the monitor option covers every book of the author. | Partial | `lookup.dart` `_addBook`; `add_test.dart` | #477 | No `booksToMonitor`; the default option is All books. None, Existing, First, Latest or, for a released book, Future can unmonitor the added book. |
 | Added elsewhere meanwhile | Says so and offers to open. | Done | `lookup.dart` `_add`; `add_test.dart` | none | |
 | Import existing books: unmapped files, Add missing authors, match a file | Not offered. | Missing | `readarr_api.dart` | #485 | Readarr has no Library Import page. |
 | Import lists (read only) | Not offered. | Missing | no `ImportLists` | #486 | |
@@ -131,7 +131,7 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | Manual import from a queue entry | Author and book pickers, deletion warning. | Partial | `activity.dart`; `test/contract/manual_import_test.dart`; `apps/arr_client/test/features/activity/manual_import/music_books_test.dart` | #483 | No edition picker: files on different editions of one book are refused. |
 | Manual import of any folder | Not offered: it needs a typed path. | Out of scope | `docs/decisions/` 2026-12-05 (#261, #268) | none | |
 | History overall and per author and book; mark as failed | Newest first. | Done | `activity.dart` `ReadarrHistoryAdapter`; `history_test.dart` | none | |
-| History event words | Retagged, import incomplete and download imported read "Other event". | Partial | `screens/labels.dart`; `packages/servarr/lib/src/records/history_record.dart` | #478 | |
+| History event words | Retagged and import incomplete read "Other event" everywhere. Download imported is named on the History tab and reads "Other event" on the author and book pages. | Partial | `screens/labels.dart`; `apps/arr_client/lib/features/activity/history/history_kinds.dart`; `packages/servarr/lib/src/records/history_record.dart` | #478 | |
 | History and Blocklist name the author and book | Release names only. | Missing | `history_record.dart` `embeddedSubject` | #478 | |
 | History and Blocklist filters | Not offered. | Missing | no `HistoryControls` | #486 | |
 | Blocklist, remove one or several | Shared. | Done | `activity.dart` `blocklist`, `unblock`; `history_test.dart` | none | |
@@ -153,7 +153,7 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 
 | Readarr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
-| Health and disk space | Read only, on Home and the service page. | Done | `readarr_module.dart` (`ServarrHealth`); `test/contract/health_test.dart` | none | |
+| Health and disk space | Read only: health on Home and the service page, disk space on Home only. | Done | `readarr_module.dart` (`ServarrHealth`); `test/contract/health_test.dart` | none | |
 | Status, root folders, tasks, updates, events | Not offered. | Missing | no `SystemReports` | #484 | |
 | Statistics | Not offered. | Missing | `features/statistics/statistics_screen.dart` | #484 | |
 | Notifications: imported, needs attention, health | Shared engine fed by history, queue and health. | Done | `packages/core/lib/src/background/notification_engine.dart` | none | Names are #478. |
