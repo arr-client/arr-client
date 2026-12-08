@@ -20,3 +20,9 @@ states are not changed here. The answers are recorded as `overview_calendar_moni
 The This week block of the Lidarr page reads the same provider as those of Sonarr and Radarr, which asks
 for unmonitored items, so it now counts unmonitored albums too, as decided for the others in
 `2026-12-06-the-this-week-block-of-the-sonarr.md`.
+
+That block counted an unmonitored item dated after today as released, because Unmonitored ranks above
+Unreleased in the item state. The count of the Radarr and Lidarr pages now goes by the date: nothing
+without a file counts as released before its day, whatever its state. Its state, colour and word are
+unchanged. The calendar options sheet now names the services each option applies to, and the switch is
+called Show unmonitored.

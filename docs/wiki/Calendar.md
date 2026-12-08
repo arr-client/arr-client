@@ -49,8 +49,8 @@ only shown when Sonarr sends the file of the episode with the calendar; some old
 
 The Calendar options button opens a sheet. The choices are kept for each profile.
 
-- Show unmonitored episodes: off by default, as Sonarr's Monitored only. Turning it on asks Sonarr for
-  unmonitored episodes too.
+- Show unmonitored: off by default, as Sonarr's Monitored only. Turning it on asks Sonarr, Radarr and
+  Lidarr for unmonitored episodes, movies and albums too.
 - Collapse episodes of one show: one entry a day for each show, with the number of episodes and how many
   have each status. Tap it to see the episodes.
 - Show episode information: off shows only the show's name.
