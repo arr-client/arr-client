@@ -23,6 +23,14 @@ const _newArtist = <String, Object?>{
   'addOptions': {'monitor': 'none'},
 };
 
+const _newAlbum = <String, Object?>{
+  'foreignAlbumId': 'b',
+  'title': 't',
+  'artist': _newArtist,
+  'monitored': true,
+  'addOptions': {'searchForNewAlbum': false},
+};
+
 ServiceRequest _send(
   HttpMethod method,
   String path, {
@@ -119,6 +127,21 @@ void main() {
         _send(HttpMethod.put, 'artist/1', body: {'monitorNewItems': choice}),
       ],
       _send(HttpMethod.post, 'artist', body: {..._newArtist, 'path': '/a/b'}),
+      _send(HttpMethod.post, 'album', body: _newAlbum),
+      _send(
+        HttpMethod.get,
+        'artist',
+        query: {
+          'mbId': ['a'],
+        },
+      ),
+      _send(
+        HttpMethod.get,
+        'album',
+        query: {
+          'foreignAlbumId': ['b'],
+        },
+      ),
       _send(HttpMethod.get, 'importlist'),
       _send(
         HttpMethod.get,
@@ -281,6 +304,12 @@ void main() {
         {'name': 'RefreshAlbum'},
         {'name': 'RefreshAlbum', 'albumId': null},
         {'name': 'AlbumSearch', 'albumIds': <int>[]},
+        {'name': 'AlbumSearch'},
+        {
+          'name': 'AlbumSearch',
+          'albumIds': [1],
+          'artistId': 1,
+        },
         {'name': 'ArtistSearch', 'artistId': null},
         {'name': 'RescanFolders', 'addNewArtists': false},
         {
@@ -296,6 +325,34 @@ void main() {
       ])
         _send(HttpMethod.post, 'command', body: body),
       _send(HttpMethod.get, 'release'),
+      _send(
+        HttpMethod.get,
+        'artist',
+        query: {
+          'mbId': [''],
+        },
+      ),
+      _send(
+        HttpMethod.get,
+        'album',
+        query: {
+          'foreignAlbumId': [''],
+        },
+      ),
+      _send(HttpMethod.post, 'album', body: {..._newAlbum, 'bogus': 1}),
+      _send(HttpMethod.post, 'album', body: {..._newAlbum, 'path': '/a'}),
+      _send(HttpMethod.post, 'album', body: {..._newAlbum, 'id': 4}),
+      _send(HttpMethod.post, 'album', body: {..._newAlbum}..remove('artist')),
+      _send(
+        HttpMethod.post,
+        'album',
+        body: {..._newAlbum}..remove('addOptions'),
+      ),
+      _send(
+        HttpMethod.post,
+        'album',
+        body: {..._newAlbum, 'addOptions': <String, Object?>{}},
+      ),
       for (final path in ['rename', 'retag']) ...[
         _send(HttpMethod.get, path),
         _send(

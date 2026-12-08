@@ -1084,6 +1084,60 @@ void main() {
           });
         });
 
+        const searching = AddChoices(
+          rootFolderId: 1,
+          qualityProfileId: 1,
+          metadataProfileId: 1,
+          monitorOptionId: 'none',
+          searchNow: true,
+        );
+
+        test('a searched album of a new artist asks the scan for it', () async {
+          final source = server.list('album_lookup_new').first;
+
+          await ok(
+            harness.lookup.add(candidate(MediaKind.album, source), searching),
+          );
+
+          final body = posted();
+          expect(body['addOptions'], {'searchForNewAlbum': false});
+          expect(_wire(_wire(body['artist'])['addOptions']), {
+            'monitor': 'future',
+            'searchForMissingAlbums': true,
+            'albumsToMonitor': [source['foreignAlbumId']],
+          });
+        });
+
+        for (final since in [false, true]) {
+          final when = since ? 'added since the search' : 'the server has';
+          test('a searched album of an artist $when is commanded', () async {
+            final held = server.list('artist').first;
+            final source = {...server.list('album_lookup_new').first};
+            source['artist'] = {
+              ..._wire(source['artist']),
+              'foreignArtistId': held['foreignArtistId'],
+              if (!since) 'id': held['id'],
+            };
+
+            await ok(
+              harness.lookup.add(candidate(MediaKind.album, source), searching),
+            );
+
+            final writes = server.writes.toList();
+            expect(
+              [for (final write in writes) write.path],
+              ['api/v1/album', 'api/v1/command'],
+            );
+            expect((sentBody(writes.first)! as Wire)['addOptions'], {
+              'searchForNewAlbum': false,
+            });
+            expect(sentBody(writes.last), {
+              'name': 'AlbumSearch',
+              'albumIds': [_wire(server.data('album_add'))['id']],
+            });
+          });
+        }
+
         test('an album refused with a 409 is a conflict', () async {
           final source = server.list('album_lookup_new').first;
           await ok(

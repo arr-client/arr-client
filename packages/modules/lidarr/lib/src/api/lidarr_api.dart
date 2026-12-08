@@ -39,6 +39,29 @@ final class LidarrApi {
 
   ServiceResult<List<JsonObject>> artists() => shared.read('artist', asObjects);
 
+  ServiceResult<List<JsonObject>> artistsByMusicBrainzId(String id) =>
+      shared.read(
+        'artist',
+        asObjects,
+        query: {
+          'mbId': [id],
+        },
+      );
+
+  ServiceResult<List<JsonObject>> albumsByMusicBrainzId(String id) =>
+      shared.read(
+        'album',
+        asObjects,
+        query: {
+          'foreignAlbumId': [id],
+        },
+      );
+
+  ServiceResult<Command> searchAlbum(int id) =>
+      shared.startCommand('AlbumSearch', {
+        'albumIds': [id],
+      });
+
   ServiceResult<JsonObject> artist(int id) =>
       shared.read('artist/$id', asObject);
 

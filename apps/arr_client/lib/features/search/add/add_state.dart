@@ -21,13 +21,20 @@ final class TargetFailed extends AddTarget {
 }
 
 final class TargetHeld extends AddTarget {
-  const TargetHeld(this.ref, {this.added = false, this.after});
+  const TargetHeld(
+    this.ref, {
+    this.added = false,
+    this.after,
+    this.searchFailure,
+  });
 
   final ItemRef ref;
 
   final bool added;
 
   final ServiceFailure? after;
+
+  final ServiceFailure? searchFailure;
 }
 
 final class TargetReady extends AddTarget {

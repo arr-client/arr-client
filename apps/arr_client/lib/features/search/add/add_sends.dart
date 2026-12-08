@@ -33,7 +33,7 @@ class AddSends extends Notifier<AddSendsState> {
   @override
   AddSendsState build() => const AddSendsState();
 
-  Future<Result<ItemRef, ServiceFailure>?> send(
+  Future<Result<AddedItem, ServiceFailure>?> send(
     ActiveInstance instance,
     LookupProvider lookup,
     AddCandidate candidate,
@@ -47,9 +47,9 @@ class AddSends extends Notifier<AddSendsState> {
       sent: {...state.sent, key},
     );
     final services = ref.read(appServicesProvider);
-    Result<ItemRef, ServiceFailure> result;
+    Result<AddedItem, ServiceFailure> result;
     try {
-      result = await lookup.add(candidate, choices);
+      result = await addItem(lookup, candidate, choices);
     } catch (error, stackTrace) {
       services.log.log(
         LogLevel.error,

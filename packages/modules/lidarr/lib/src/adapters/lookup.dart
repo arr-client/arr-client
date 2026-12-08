@@ -9,7 +9,7 @@ import '../models/media_record.dart';
 import 'monitor_options.dart';
 
 final class LidarrLookupAdapter
-    implements PartialLookup, ExistingImport, ImportLists {
+    implements PartialLookup, SearchAfterAdd, ExistingImport, ImportLists {
   LidarrLookupAdapter(this._api);
 
   final LidarrApi _api;
@@ -72,8 +72,25 @@ final class LidarrLookupAdapter
   @override
   ServiceResult<ItemRef> add(AddCandidate candidate, AddChoices choices) {
     _requireAddable(candidate.kind);
+    return _addedRef(candidate, choices);
+  }
+
+  @override
+  ServiceResult<AddedItem> addThenSearch(
+    AddCandidate candidate,
+    AddChoices choices,
+  ) {
+    _requireAddable(candidate.kind);
     return _add(candidate, choices);
   }
+
+  ServiceResult<ItemRef> _addedRef(
+    AddCandidate candidate,
+    AddChoices choices,
+  ) async => switch (await _add(candidate, choices)) {
+    Ok(:final value) => Ok(value.item),
+    Err(:final error) => Err(error),
+  };
 
   @override
   ServiceResult<List<ImportRoot>> importRoots() async {
@@ -262,7 +279,7 @@ final class LidarrLookupAdapter
         Err(:final error) => Err(error),
       };
 
-  ServiceResult<ItemRef> _add(
+  ServiceResult<AddedItem> _add(
     AddCandidate candidate,
     AddChoices choices,
   ) async {
@@ -279,7 +296,7 @@ final class LidarrLookupAdapter
         : _addAlbum(record, choices);
   }
 
-  ServiceResult<ItemRef> _addArtist(
+  ServiceResult<AddedItem> _addArtist(
     JsonObject record,
     AddChoices choices,
   ) async {
@@ -291,23 +308,43 @@ final class LidarrLookupAdapter
         return Err(error);
     }
     return switch (await _api.addArtist(artist)) {
-      Ok(:final value) => Ok(_api.artistRef(value)),
+      Ok(:final value) => Ok(AddedItem(_api.artistRef(value))),
       Err(:final error) => Err(error),
     };
   }
 
-  ServiceResult<ItemRef> _addAlbum(
+  ServiceResult<AddedItem> _addAlbum(
     JsonObject record,
     AddChoices choices,
   ) async {
     var artist = objectIn(record, 'artist');
     if (artist.isEmpty) return const Err(MalformedResponse());
-    if (optionalPositive(artist, 'id') == null) {
-      final foreignAlbumId = optionalText(record, 'foreignAlbumId');
+    final foreignAlbumId = optionalText(record, 'foreignAlbumId');
+    var held = optionalPositive(artist, 'id') != null;
+    if (!held && choices.searchNow) {
+      final foreignArtistId = optionalText(artist, 'foreignArtistId');
+      if (foreignArtistId == null || foreignAlbumId == null) {
+        return const Err(MalformedResponse());
+      }
+      switch (await _api.artistsByMusicBrainzId(foreignArtistId)) {
+        case Ok(:final value):
+          for (final found in value) {
+            if (found['foreignArtistId'] == foreignArtistId &&
+                optionalPositive(found, 'id') != null) {
+              artist = found;
+              held = true;
+              break;
+            }
+          }
+        case Err(:final error):
+          return Err(error);
+      }
+    }
+    if (!held) {
       switch (await _newArtist(
         artist,
         choices,
-        search: false,
+        search: choices.searchNow,
         albumsToMonitor: [?foreignAlbumId],
       )) {
         case Ok(:final value):
@@ -320,12 +357,41 @@ final class LidarrLookupAdapter
       ...record,
       'artist': artist,
       'monitored': true,
-      'addOptions': <String, Object?>{'searchForNewAlbum': choices.searchNow},
+      'addOptions': <String, Object?>{'searchForNewAlbum': false},
     };
-    return switch (await _api.addAlbum(album)) {
-      Ok(:final value) => Ok(_api.albumRef(value)),
-      Err(:final error) => Err(error),
+    final int id;
+    switch (await _api.addAlbum(album)) {
+      case Ok(:final value):
+        id = value;
+      case Err(:final error):
+        if (error is! OutcomeUnknown || !held || !choices.searchNow) {
+          return Err(error);
+        }
+        final found = await _albumId(foreignAlbumId);
+        if (found == null) {
+          return const Err(OutcomeUnknown(searchNotSent: true));
+        }
+        id = found;
+    }
+    final added = _api.albumRef(id);
+    if (!held || !choices.searchNow) return Ok(AddedItem(added));
+    return switch (await _api.searchAlbum(id)) {
+      Ok() => Ok(AddedItem(added)),
+      Err(:final error) => Ok(AddedItem(added, searchFailure: error)),
     };
+  }
+
+  Future<int?> _albumId(String? foreignAlbumId) async {
+    if (foreignAlbumId == null) return null;
+    if (await _api.albumsByMusicBrainzId(foreignAlbumId) case Ok(
+      :final value,
+    )) {
+      for (final album in value) {
+        if (album['foreignAlbumId'] != foreignAlbumId) continue;
+        if (optionalPositive(album, 'id') case final id?) return id;
+      }
+    }
+    return null;
   }
 
   ServiceResult<JsonObject> _newArtist(
