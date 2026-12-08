@@ -34,6 +34,35 @@ final class LookupFound {
   final Set<MediaKind> failedKinds;
 }
 
+final class AddedItem {
+  const AddedItem(this.item, {this.searchFailure});
+
+  final ItemRef item;
+
+  final ServiceFailure? searchFailure;
+}
+
+abstract interface class SearchAfterAdd implements LookupProvider {
+  ServiceResult<AddedItem> addThenSearch(
+    AddCandidate candidate,
+    AddChoices choices,
+  );
+}
+
+ServiceResult<AddedItem> addItem(
+  LookupProvider provider,
+  AddCandidate candidate,
+  AddChoices choices,
+) async {
+  if (provider case final SearchAfterAdd searching) {
+    return searching.addThenSearch(candidate, choices);
+  }
+  return switch (await provider.add(candidate, choices)) {
+    Ok(:final value) => Ok(AddedItem(value)),
+    Err(:final error) => Err(error),
+  };
+}
+
 abstract interface class PartialLookup implements LookupProvider {
   ServiceResult<LookupFound> lookupFound(String term);
 }

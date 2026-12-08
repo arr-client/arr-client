@@ -39,7 +39,11 @@ Map<String, Object?> _newAlbum() => records('album_lookup_new').single;
 
 Harness _withoutIt() {
   final album = _newAlbum();
+  final artist = album['artist']! as Map<String, Object?>;
   return Harness()
+    ..server.artists.removeWhere(
+      (held) => held['foreignArtistId'] == artist['foreignArtistId'],
+    )
     ..server.albums.removeWhere(
       (held) => held['foreignAlbumId'] == album['foreignAlbumId'],
     );
@@ -267,7 +271,7 @@ void main() {
       expect(body['foreignAlbumId'], source['foreignAlbumId']);
       expect(body['releases'], source['releases']);
       expect(body['monitored'], isTrue);
-      expect(body['addOptions'], {'searchForNewAlbum': true});
+      expect(body['addOptions'], {'searchForNewAlbum': false});
       final sent = body['artist']! as Map<String, Object?>;
       expect(sent['foreignArtistId'], artist['foreignArtistId']);
       expect(sent['rootFolderPath'], records('rootfolder').single['path']);
@@ -278,9 +282,111 @@ void main() {
       expect(sent['monitorNewItems'], 'none');
       expect(sent['addOptions'], {
         'monitor': 'future',
-        'searchForMissingAlbums': false,
+        'searchForMissingAlbums': true,
         'albumsToMonitor': [source['foreignAlbumId']],
       });
+    });
+
+    test('of a new artist is not searched when not asked', () async {
+      final harness = _withoutIt();
+      final source = _newAlbum();
+
+      await ok(
+        harness.lookup.add(_candidate(MediaKind.album, source), _choices()),
+      );
+
+      final body = _posted(harness);
+      expect(body['addOptions'], {'searchForNewAlbum': false});
+      final sent = body['artist']! as Map<String, Object?>;
+      expect((sent['addOptions']! as Map)['searchForMissingAlbums'], isFalse);
+      expect(harness.asked, isNot(contains(line(HttpMethod.get, 'artist'))));
+    });
+
+    test('of a new artist asks whether the artist is there by now', () async {
+      final harness = _withoutIt();
+      final source = _newAlbum();
+      final artist = source['artist']! as Map<String, Object?>;
+
+      await ok(
+        harness.lookup.add(
+          _candidate(MediaKind.album, source),
+          _choices(searchNow: true),
+        ),
+      );
+
+      final read = harness.server.requests.singleWhere(
+        (request) => request.path == 'api/v1/artist',
+      );
+      expect(read.query, {
+        'mbId': [artist['foreignArtistId']],
+      });
+      expect(harness.server.writes, hasLength(1));
+    });
+
+    test('of an artist added since the search is searched once', () async {
+      final harness = _withoutIt();
+      final source = _newAlbum();
+      final artist = source['artist']! as Map<String, Object?>;
+      final held = {
+        ...records('artist').first,
+        'foreignArtistId': artist['foreignArtistId'],
+      };
+      harness.server.artists.add(held);
+
+      await ok(
+        harness.lookup.add(
+          _candidate(MediaKind.album, source),
+          _choices(searchNow: true),
+        ),
+      );
+
+      final writes = harness.server.writes.toList();
+      expect(
+        [for (final write in writes) write.path],
+        ['api/v1/album', 'api/v1/command'],
+      );
+      final body = sentBody(writes.first)! as Map<String, Object?>;
+      expect(body['artist'], held);
+      expect(body['addOptions'], {'searchForNewAlbum': false});
+      expect(sentBody(writes.last), {
+        'name': 'AlbumSearch',
+        'albumIds': [FakeLidarr.addedId],
+      });
+    });
+
+    for (final field in ['foreignAlbumId', 'foreignArtistId']) {
+      test('without $field is not added with a search', () async {
+        final harness = _withoutIt();
+        final source = _newAlbum();
+        final named = _candidate(MediaKind.album, source);
+        if (field == 'foreignAlbumId') {
+          source.remove(field);
+        } else {
+          (source['artist']! as Map<String, Object?>).remove(field);
+        }
+
+        expect(
+          await failureOf(harness.lookup.add(named, _choices(searchNow: true))),
+          isA<MalformedResponse>(),
+        );
+        expect(harness.server.writes, isEmpty);
+      });
+    }
+
+    test('is not added when the artist cannot be read', () async {
+      final harness = _withoutIt()
+        ..server.overrides['artist'] = FakeLidarr.body('', status: 500);
+
+      expect(
+        await failureOf(
+          harness.lookup.add(
+            _candidate(MediaKind.album, _newAlbum()),
+            _choices(searchNow: true),
+          ),
+        ),
+        isA<ServerError>(),
+      );
+      expect(harness.server.writes, isEmpty);
     });
 
     for (final monitor in ['all', 'future', 'missing', 'first']) {
@@ -339,6 +445,78 @@ void main() {
       );
 
       expect(_posted(harness)['artist'], artist);
+      expect(_posted(harness)['addOptions'], {'searchForNewAlbum': false});
+      expect(harness.server.writes, hasLength(1));
+    });
+
+    Map<String, Object?> ofHeldArtist() {
+      final source = _newAlbum();
+      source['artist'] = {
+        ...source['artist']! as Map<String, Object?>,
+        'id': 2,
+      };
+      return source;
+    }
+
+    test('of an artist the server has is searched by command', () async {
+      final harness = _withoutIt();
+      final source = ofHeldArtist();
+
+      final added = await ok(
+        (harness.lookup as SearchAfterAdd).addThenSearch(
+          _candidate(MediaKind.album, source),
+          _choices(searchNow: true),
+        ),
+      );
+
+      expect(added.item, albumRef(FakeLidarr.addedId));
+      expect(added.searchFailure, isNull);
+      final writes = harness.server.writes.toList();
+      expect(
+        [for (final write in writes) write.path],
+        ['api/v1/album', 'api/v1/command'],
+      );
+      final body = sentBody(writes.first)! as Map<String, Object?>;
+      expect(body['artist'], source['artist']);
+      expect(body['addOptions'], {'searchForNewAlbum': false});
+      expect(sentBody(writes.last), {
+        'name': 'AlbumSearch',
+        'albumIds': [FakeLidarr.addedId],
+      });
+      expect(harness.asked, isNot(contains(line(HttpMethod.get, 'artist'))));
+    });
+
+    for (final MapEntry(key: cause, value: (answer, expected))
+        in writeFailures.entries) {
+      test('stays added when the search meets $cause', () async {
+        final harness = _withoutIt()..server.commandAnswer = answer;
+
+        final added = await ok(
+          (harness.lookup as SearchAfterAdd).addThenSearch(
+            _candidate(MediaKind.album, ofHeldArtist()),
+            _choices(searchNow: true),
+          ),
+        );
+
+        expect(added.item, albumRef(FakeLidarr.addedId));
+        expect(added.searchFailure.runtimeType, expected);
+        expect(harness.server.writes, hasLength(2));
+      });
+    }
+
+    test('that is refused starts no search', () async {
+      final harness = Harness();
+
+      expect(
+        await failureOf(
+          harness.lookup.add(
+            _candidate(MediaKind.album, ofHeldArtist()),
+            _choices(searchNow: true),
+          ),
+        ),
+        isA<Conflict>(),
+      );
+      expect(harness.server.writes, hasLength(1));
     });
 
     test('that the server has is a conflict, with nothing sent', () async {

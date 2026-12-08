@@ -290,7 +290,7 @@ void main() {
           'title': 'Night Chorus',
           'monitored': true,
           'addOptions': {
-            fake.music ? 'searchForNewAlbum' : 'searchForNewBook': true,
+            fake.music ? 'searchForNewAlbum' : 'searchForNewBook': !fake.music,
           },
         },
       );
@@ -300,7 +300,8 @@ void main() {
       expect(owner['metadataProfileId'], 1);
       expect(owner['addOptions'], {
         'monitor': monitorId,
-        fake.music ? 'searchForMissingAlbums' : 'searchForMissingBooks': false,
+        fake.music ? 'searchForMissingAlbums' : 'searchForMissingBooks':
+            fake.music,
         if (fake.music) 'albumsToMonitor': ['new-${fake.child}-1'],
       });
       await app.back();

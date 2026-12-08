@@ -58,10 +58,23 @@ class _AddSheetState extends ConsumerState<AddSheet> {
     if (result == null || !messenger.mounted) return;
     final open = mounted && (route?.isCurrent ?? false);
     switch (result) {
-      case Ok():
+      case Ok(:final value):
         if (open) navigator.pop();
+        final failure = value.searchFailure;
         messenger.showSnackBar(
-          SnackBar(content: Text(strings.addAdded(title, name))),
+          failure == null
+              ? SnackBar(content: Text(strings.addAdded(title, name)))
+              : SnackBar(
+                  content: Text(
+                    strings.addAddedWithoutSearch(
+                      title,
+                      name,
+                      failureMessage(messenger.context, failure),
+                    ),
+                  ),
+                  persist: true,
+                  showCloseIcon: true,
+                ),
         );
       case Err(:final error):
         if (open) return;
@@ -129,16 +142,31 @@ class _AddSheetState extends ConsumerState<AddSheet> {
           ),
         ],
       ),
-      TargetHeld(ref: final item, :final added, :final after) => _Held(
-        message: added
-            ? strings.addAdded(candidate.title, name)
-            : switch (after) {
-                OutcomeUnknown() => strings.addThereNow(name, candidate.title),
-                _ => strings.addAlreadyHas(name, candidate.title),
-              },
-        name: name,
-        location: itemLocation(selected, item, candidate.title),
-      ),
+      TargetHeld(
+        ref: final item,
+        :final added,
+        :final after,
+        :final searchFailure,
+      ) =>
+        _Held(
+          message: added
+              ? searchFailure == null
+                    ? strings.addAdded(candidate.title, name)
+                    : strings.addAddedWithoutSearch(
+                        candidate.title,
+                        name,
+                        failureMessage(context, searchFailure),
+                      )
+              : switch (after) {
+                  OutcomeUnknown() => strings.addThereNow(
+                    name,
+                    candidate.title,
+                  ),
+                  _ => strings.addAlreadyHas(name, candidate.title),
+                },
+          name: name,
+          location: itemLocation(selected, item, candidate.title),
+        ),
       TargetReady(:final options, :final draft, :final problem) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

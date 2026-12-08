@@ -60,6 +60,8 @@ class _Server {
 
   ServiceFailure? addFailure;
 
+  ServiceFailure? searchFailure;
+
   void Function()? onAdd;
 }
 
@@ -142,6 +144,21 @@ class _Lookup implements LookupProvider {
   }
 }
 
+class _SearchingLookup extends _Lookup implements SearchAfterAdd {
+  _SearchingLookup(super.server, super.instanceId);
+
+  @override
+  ServiceResult<AddedItem> addThenSearch(
+    AddCandidate candidate,
+    AddChoices choices,
+  ) async => switch (await add(candidate, choices)) {
+    Ok(:final value) => Ok(
+      AddedItem(value, searchFailure: server.searchFailure),
+    ),
+    Err(:final error) => Err(error),
+  };
+}
+
 class _Library extends FakeLibrary {
   _Library(this.server, this.cache, {super.itemKind});
 
@@ -185,7 +202,10 @@ class _Module extends FakeModule {
       () => _Server(itemKind),
     );
     final Capability? found = switch (T) {
-      const (LookupProvider) => _Lookup(server, context.instance.id),
+      const (LookupProvider) =>
+        itemKind == MediaKind.album
+            ? _SearchingLookup(server, context.instance.id)
+            : _Lookup(server, context.instance.id),
       const (LibraryProvider) =>
         _Library(server, context.cache, itemKind: itemKind)
           ..route = (ref) => ModuleRoute(
@@ -607,7 +627,31 @@ void main() {
   });
 
   const afterScan =
-      'For a new artist, the search starts after the artist has been scanned.';
+      'For a new artist, the search starts after the artist has been scanned, '
+      'and leaves out an album that is not released yet.';
+
+  testWidgets('an added album whose search did not start says so', (
+    tester,
+  ) async {
+    final add = await _Add.start(tester, films: [], others: ['Music']);
+    add['Music'].searchFailure = const Unreachable();
+    await add.open(
+      tester,
+      add.candidate(searched: ['Music'], kind: MediaKind.album),
+    );
+    await _openSheet(tester);
+    await _send(tester, 'Music');
+
+    expect(add['Music'].added, hasLength(1));
+    expect(
+      find.textContaining(
+        'Added Alien to Music, but the search did not start. ',
+      ),
+      findsWidgets,
+    );
+    expect(find.text('Added Alien to Music.'), findsNothing);
+    await add.stop(tester);
+  });
 
   testWidgets('an album says when its search starts', (tester) async {
     final add = await _Add.start(tester, films: [], others: ['Music']);

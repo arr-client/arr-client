@@ -59,8 +59,10 @@ Readarr and Bookshelf have not been tried against a real server.
   do with new albums, tags and whether Lidarr searches for the missing albums; an album of an artist you do not have adds the artist
   too. Adding an artist or album the service already has applies only the search choice; it keeps its own
   settings. When you add an album of a new artist, Lidarr monitors that album and the artist, and no other
-  album of theirs; with the monitor option None, albums released later are not monitored either. For a new
-  artist, the search starts after the artist has been scanned. Each result tells
+  album of theirs; with the monitor option None, albums released later are not monitored either. **Search
+  for it now** searches for that one album: at once for an artist you have, and for a new artist after the
+  artist has been scanned, when an album that is not released yet is left out. If the album is added but
+  the search cannot be started, the app says so. Each result tells
   itself apart: an artist shows its type, a note that separates artists of one name, genres, status and
   rating; an album shows its artist, year, type, number of tracks, genres and rating. What the server does
   not send is left out.

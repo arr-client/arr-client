@@ -133,7 +133,7 @@ class AddController extends Notifier<AddState> {
     }
   }
 
-  Future<Result<ItemRef, ServiceFailure>?> submit(String instanceId) async {
+  Future<Result<AddedItem, ServiceFailure>?> submit(String instanceId) async {
     final ready = state.targets[instanceId];
     final (active, lookup) = _target(instanceId);
     if (ready is! TargetReady || active == null || lookup == null) return null;
@@ -158,7 +158,14 @@ class AddController extends Notifier<AddState> {
     switch (result) {
       case Ok(:final value):
         _reads.remove(instanceId);
-        _set(instanceId, TargetHeld(value, added: true));
+        _set(
+          instanceId,
+          TargetHeld(
+            value.item,
+            added: true,
+            searchFailure: value.searchFailure,
+          ),
+        );
       case Err(error: final error && (Conflict() || OutcomeUnknown())):
         await _read(instanceId, problem: error, checking: true);
       case Err(error: final error && Validation()):

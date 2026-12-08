@@ -171,6 +171,8 @@ class FakeLidarr implements ServiceHttpClient {
 
   Result<ServiceResponse, HttpError>? writeAnswer;
 
+  Result<ServiceResponse, HttpError>? commandAnswer;
+
   final overrides = <String, Result<ServiceResponse, HttpError>>{};
 
   void goOffline() => always = const Err(HttpError(Unreachable()));
@@ -192,6 +194,9 @@ class FakeLidarr implements ServiceHttpClient {
     requests.add(request);
     expect(request.path, startsWith('api/v1/'));
     final path = request.path.substring('api/v1/'.length);
+    if (path == 'command' && request.method == HttpMethod.post) {
+      if (commandAnswer case final answer?) return answer;
+    }
     if (request.method != HttpMethod.get) {
       return always ?? writeAnswer ?? _written(request, path);
     }
@@ -348,7 +353,11 @@ class FakeLidarr implements ServiceHttpClient {
 
     switch (path) {
       case 'artist':
-        return _json(artists);
+        final foreign = one('mbId');
+        return _json([
+          for (final artist in artists)
+            if (foreign == null || artist['foreignArtistId'] == foreign) artist,
+        ]);
       case 'album':
         final ids = numbers('albumIds');
         final artistId = number('artistId');

@@ -60,6 +60,28 @@ const _lookedUpArtistFields = [
   'tadbId',
 ];
 
+const _lookedUpAlbumFields = [
+  'albumType',
+  'anyReleaseOk',
+  'artistId',
+  'disambiguation',
+  'duration',
+  'genres',
+  'grabbed',
+  'images',
+  'links',
+  'media',
+  'mediumCount',
+  'overview',
+  'profileId',
+  'ratings',
+  'releaseDate',
+  'releases',
+  'remoteCover',
+  'secondaryTypes',
+  'title',
+];
+
 const _ids = BodyRule.jsonObject({'ids': _nonEmpty});
 
 AllowedRequest _command(
@@ -210,7 +232,8 @@ final allowList = AllowList([
     query: {'lastWrite': _any},
   ),
 
-  AllowedRequest.read('api/v1/artist', query: {'mbId': _any}),
+  AllowedRequest.read('api/v1/artist'),
+  AllowedRequest.read('api/v1/artist', query: {'mbId': _nonEmpty}),
   AllowedRequest.read('api/v1/artist/{id}'),
   AllowedRequest.read(
     'api/v1/album',
@@ -295,7 +318,7 @@ final allowList = AllowList([
   AllowedRequest.write(HttpMethod.delete, 'api/v1/blocklist/{id}'),
   AllowedRequest.write(HttpMethod.delete, 'api/v1/blocklist/bulk', body: _ids),
 
-  _command('AlbumSearch', ['albumIds']),
+  _closedCommand('AlbumSearch', ['albumIds']),
   _command('ArtistSearch', ['artistId']),
   _command('RefreshArtist', ['artistIds']),
   _wholeLibraryCommand('RefreshArtist'),
@@ -357,7 +380,13 @@ final allowList = AllowList([
       AllowedRequest.write(
         HttpMethod.post,
         'api/v1/album',
-        body: const BodyRule.jsonObject({}),
+        body: BodyRule.jsonObject({
+          'foreignAlbumId': _any,
+          'artist': _nonEmpty,
+          'addOptions': _nonEmpty,
+          'monitored': _statedFlag,
+          for (final key in _lookedUpAlbumFields) key: _any,
+        }, closed: true),
       ),
       AllowedRequest.write(
         HttpMethod.put,
