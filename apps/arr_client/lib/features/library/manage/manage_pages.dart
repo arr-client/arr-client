@@ -74,6 +74,9 @@ Widget _item(
   );
 }
 
+Color _dimming(BuildContext context) =>
+    Theme.of(context).colorScheme.scrim.withAlpha(82);
+
 class _SheetPage extends Page<void> {
   const _SheetPage({required this.child, super.key});
 
@@ -86,6 +89,7 @@ class _SheetPage extends Page<void> {
     useSafeArea: true,
     enableDrag: false,
     barrierLabel: MaterialLocalizations.of(context).scrimLabel,
+    modalBarrierColor: _dimming(context),
     builder: (context) => child,
   );
 }
@@ -99,6 +103,7 @@ class _DialogPage extends Page<bool> {
   Route<bool> createRoute(BuildContext context) => DialogRoute<bool>(
     context: context,
     settings: this,
+    barrierColor: _dimming(context),
     builder: (context) => child,
   );
 }
