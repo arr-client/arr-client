@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:prowlarr/prowlarr_module.dart';
+import 'package:ui/testing/text_fits.dart';
 import 'package:ui/ui.dart';
 
 import '../contract/support.dart';
@@ -413,5 +414,27 @@ void main() {
         reason: label,
       );
     }
+  });
+
+  testWidgets('shows the whole of each filter label at large text', (
+    tester,
+  ) async {
+    final server = FakeProwlarr();
+    final indexers = records(fixture('indexer'));
+    const name = 'Torrentleech Unabridged Archive';
+    indexers.first['name'] = name;
+    server.routes['GET indexer'] = jsonAnswer(indexers);
+    await _open(
+      tester,
+      server: server,
+      size: const Size(320, 3000),
+      textScale: 3,
+    );
+
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+
+    expectChipLabelsFit([name]);
+    expect(tester.takeException(), isNull);
   });
 }

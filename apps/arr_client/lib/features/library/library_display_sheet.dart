@@ -3,6 +3,7 @@ library;
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
 import 'library_display_data.dart';
@@ -92,8 +93,8 @@ class LibraryDisplaySheet extends ConsumerWidget {
               runSpacing: 8,
               children: [
                 for (final size in PosterSize.values)
-                  ChoiceChip(
-                    label: Text(size.label(strings)),
+                  WrappingChip.choice(
+                    label: size.label(strings),
                     selected: display.posterSize == size,
                     onSelected: (_) =>
                         notifier.change(layout, display.withPosterSize(size)),
