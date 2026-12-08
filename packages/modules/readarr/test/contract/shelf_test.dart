@@ -208,7 +208,9 @@ void main() {
       expect(_matching(library, authors.values, 'continuing'), {1, 3});
       expect(_matching(library, authors.values, 'ended'), {2});
       expect(library.facetFields, [facetGenre, facetMetadataProfile]);
-      expect(library.facet(facetMetadataProfile, authors[1]!), {'1'});
+      expect(library.facet(facetMetadataProfile, authors[1]!), {
+        '1@$instanceId',
+      });
       const names = LibraryNames(metadataProfiles: {1: 'Standard'});
       final progress =
           library.fact('bookProgress', authors[1]!, names)! as ProgressFact;

@@ -40,7 +40,10 @@ Set<String> authorFacet(String field, LibraryItem item) {
   if (item is! Author) return const {};
   return switch (field) {
     facetGenre => _texts(item.genres),
-    facetMetadataProfile => {if (item.metadataProfileId case final id?) '$id'},
+    facetMetadataProfile => {
+      if (item.metadataProfileId case final id?)
+        InstanceOptionId(item.ref.instanceId, id).facetValue,
+    },
     _ => const {},
   };
 }
