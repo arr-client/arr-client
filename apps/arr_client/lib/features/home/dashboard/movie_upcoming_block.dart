@@ -25,12 +25,12 @@ const _cardWidth = 128.0;
 class MovieUpcomingBlock extends ConsumerWidget {
   const MovieUpcomingBlock({
     required this.instanceId,
-    this.music = false,
+    this.kind = MediaKind.movie,
     super.key,
   });
 
   final String instanceId;
-  final bool music;
+  final MediaKind kind;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -43,7 +43,9 @@ class MovieUpcomingBlock extends ConsumerWidget {
       for (final answer in answers) ...?answer.value,
     ], today);
     return HomeSection(
-      title: strings.movieDashUpcoming,
+      title: kind == MediaKind.book
+          ? strings.bookDashUpcoming
+          : strings.movieDashUpcoming,
       children: [
         ...homeServiceStates(
           context,
@@ -59,7 +61,7 @@ class MovieUpcomingBlock extends ConsumerWidget {
                   key: ValueKey((event.itemRef, event.dateKind)),
                   event: event,
                   today: today,
-                  music: music,
+                  kind: kind,
                 ),
             ],
           ),
@@ -84,21 +86,21 @@ class _ReleaseCard extends ConsumerWidget {
   const _ReleaseCard({
     required this.event,
     required this.today,
-    required this.music,
+    required this.kind,
     super.key,
   });
 
   final CalendarEvent event;
   final DateTime today;
-  final bool music;
+  final MediaKind kind;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
-    final kind = releaseKindLabel(strings, event.dateKind) ?? '';
+    final release = releaseKindLabel(strings, event.dateKind) ?? '';
     final now = ref.read(clockProvider)();
     final spoken = strings.movieDashReleaseOn(
-      kind,
+      release,
       formatSpokenWhen(context, event.date, withTime: false),
     );
     final state = releaseState(event, today);
@@ -113,10 +115,10 @@ class _ReleaseCard extends ConsumerWidget {
       onTap: () => openItem(context, ref, event.itemRef, event.title),
       title: event.title,
       when: strings.movieDashReleaseOn(
-        kind,
+        release,
         formatCompactWhen(context, event.date, now: now, withTime: false),
       ),
-      thumbnail: music
+      thumbnail: kind == MediaKind.album
           ? CoverThumbnail(
               instanceId: event.itemRef.instanceId,
               images: event.images,
@@ -124,7 +126,7 @@ class _ReleaseCard extends ConsumerWidget {
             )
           : PosterThumbnail(
               instanceId: event.itemRef.instanceId,
-              kind: MediaKind.movie,
+              kind: kind,
               images: event.images,
               title: event.title,
               width: _cardWidth - StateAccent.barWidth,
