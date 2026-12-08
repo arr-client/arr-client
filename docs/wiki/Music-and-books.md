@@ -74,7 +74,7 @@ Readarr and Bookshelf have not been tried against a real server.
   for it now** searches for that one album: at once for an artist you have, and for a new artist after the
   artist has been scanned, when an album that is not released yet is left out. If the album is added but
   the search cannot be started, or the app cannot tell whether it was, the app says so. While Lidarr is still
-  scanning an artist that was just added, another album of that artist cannot be added: the scan would stop
+  scanning an artist that was just added, another album of that artist cannot be added: the scan may stop
   monitoring it, so the app says so and sends nothing. Wait for the scan to finish, then add the album, or
   monitor it if Lidarr lists it by then. Monitoring an album on the artist's page during the scan is undone
   by the scan too. Each result tells

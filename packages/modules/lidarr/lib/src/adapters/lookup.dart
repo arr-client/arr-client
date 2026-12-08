@@ -537,7 +537,11 @@ void _named(
 }
 
 bool _scans(JsonObject command, int artistId) {
-  if (!const {'RefreshArtist', 'RescanFolders'}.contains(command['name']) ||
+  if (!const {
+        'RefreshArtist',
+        'BulkRefreshArtist',
+        'RescanFolders',
+      }.contains(command['name']) ||
       !const {'queued', 'started'}.contains(command['status'])) {
     return false;
   }

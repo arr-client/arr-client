@@ -529,7 +529,29 @@ void main() {
 
           final name = recorded('artist_scanning').single['artistName'];
           expect(said, startsWith('Lidarr is still scanning $name.'));
+          expect(said, contains('may stop monitoring'));
           expect(said, contains('nothing was sent'));
+        });
+
+        test('is refused while it is refreshed with others', () async {
+          final source = _newAlbum();
+          final command = recorded('command_bulk_refresh').single;
+          final ids =
+              (command['body']! as Map<String, Object?>)['artistIds']!
+                  as List<Object?>;
+          final harness = scanning(source, commands: [command]);
+          harness.server.artists.last['id'] = ids.last;
+
+          expect(
+            await failureOf(
+              harness.lookup.add(
+                _candidate(MediaKind.album, source),
+                _choices(),
+              ),
+            ),
+            isA<NotReady>(),
+          );
+          expect(harness.server.writes, isEmpty);
         });
 
         for (final (cause, change) in <(String, Map<String, Object?>)>[
