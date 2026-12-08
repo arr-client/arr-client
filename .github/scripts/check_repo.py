@@ -1,6 +1,8 @@
+import collections
 import json
 import pathlib
 import re
+import subprocess
 import sys
 
 import check_fdroid
@@ -60,6 +62,29 @@ errors.extend(
     for name, weight in weights.items()
     if isinstance(weight, bool) or not isinstance(weight, (int, float)) or not weight > 0
 )
+
+
+def repeated_keys(text):
+    repeated = []
+
+    def collect(pairs):
+        counts = collections.Counter(key for key, _ in pairs)
+        repeated.extend(key for key, count in counts.items() if count > 1)
+
+    try:
+        json.loads(text, object_pairs_hook=collect)
+    except json.JSONDecodeError:
+        return []
+    return repeated
+
+
+listed = subprocess.run(
+    ["git", "-C", str(root), "ls-files", "-z", "--", "*.arb", "*.json"], capture_output=True, text=True, check=True
+)
+for name in filter(None, listed.stdout.split("\0")):
+    if (root / name).is_file():
+        text = (root / name).read_text(encoding="utf-8-sig")
+        errors.extend(f"{name}: duplicate key {key}" for key in repeated_keys(text))
 
 print("\n".join(errors) or "Repository checks passed.")
 sys.exit(1 if errors else 0)
