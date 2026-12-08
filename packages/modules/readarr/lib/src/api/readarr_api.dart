@@ -1,8 +1,10 @@
 import 'dart:convert';
 
 import 'package:core/core.dart';
+import 'package:flutter/widgets.dart';
 import 'package:servarr/servarr.dart';
 
+import '../l10n/generated/readarr_localizations.dart';
 import '../models/json_fields.dart';
 import '../models/media_record.dart';
 import '../models/queue_record.dart';
@@ -53,13 +55,25 @@ final class ReadarrApi {
   ServiceResult<List<JsonObject>> bookFiles(int bookId) =>
       shared.read('bookfile', asObjects, query: _ofBook(bookId));
 
-  ServiceResult<List<JsonObject>> search(String term) => shared.read(
-    'search',
-    asObjects,
-    query: {
-      'term': [term],
-    },
-  );
+  ServiceResult<List<JsonObject>> search(String term) async {
+    final request = ServiceRequest(
+      HttpMethod.get,
+      '$_apiPath/search',
+      query: {
+        'term': [term],
+      },
+    );
+    switch (await _http.send(request)) {
+      case Err(:final error):
+        return Err(_namingMetadata(error));
+      case Ok(:final value):
+        try {
+          return Ok(asObjects(jsonDecode(value.text)));
+        } on FormatException {
+          return const Err(MalformedResponse());
+        }
+    }
+  }
 
   ServiceResult<List<JsonObject>> commands() =>
       shared.read('command', asObjects);
@@ -186,7 +200,7 @@ final class ReadarrApi {
     switch (await _http.send(request)) {
       case Err(:final error):
         return Err(
-          _refusedAsExisting(error) ? const Conflict() : error.failure,
+          _refusedAsExisting(error) ? const Conflict() : _namingMetadata(error),
         );
       case Ok(:final value):
         final Object? added;
@@ -229,16 +243,52 @@ bool _saysNoSuchRecord(HttpError error) {
       response.text.contains('Expected query to return 1 rows but returned 0');
 }
 
-bool _refusedAsExisting(HttpError error) {
+ServiceFailure _namingMetadata(HttpError error) {
+  final body = _errorBody(error);
+  return switch (error.failure) {
+    ServerError(:final statusCode, :final message)
+        when body is JsonObject && body['message'] is String =>
+      ServerError(
+        statusCode: statusCode,
+        message: message,
+        hint: _metadataMayBeTheCause,
+      ),
+    Validation(:final messages) when _saysUnknownToMetadata(body) => Validation(
+      messages,
+      hint: _metadataMayBeTheCause,
+    ),
+    final failure => failure,
+  };
+}
+
+String _metadataMayBeTheCause(BuildContext context) =>
+    ReadarrLocalizations.of(context).metadataMayBeTheCause;
+
+Object? _errorBody(HttpError error) {
   final response = error.response;
-  if (error.failure is! Validation || response == null) return false;
-  final Object? refusals;
+  if (response == null) return null;
   try {
-    refusals = jsonDecode(response.text);
+    return jsonDecode(response.text);
   } on FormatException {
-    return false;
+    return null;
   }
-  return refusals is List<Object?> &&
+}
+
+bool _saysUnknownToMetadata(Object? body) =>
+    body is List<Object?> &&
+    body.any(
+      (refusal) => switch (refusal) {
+        {'errorMessage': final String message} => message.endsWith(
+          'with this ID was not found',
+        ),
+        _ => false,
+      },
+    );
+
+bool _refusedAsExisting(HttpError error) {
+  final refusals = _errorBody(error);
+  return error.failure is Validation &&
+      refusals is List<Object?> &&
       refusals.any(
         (refusal) =>
             refusal is JsonObject &&
