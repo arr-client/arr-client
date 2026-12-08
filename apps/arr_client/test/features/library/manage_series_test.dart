@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 
+import '../../text_fits.dart';
 import 'manage_test.dart'
     show
         ManagedLibrary,
@@ -50,8 +51,16 @@ Series _series(
   monitorNewItems: monitorNewItems,
 );
 
+const _longTag = 'films the whole family likes to watch';
+
+const _options = [
+  ...options,
+  ServerOption(kind: ServerOptionKind.tag, id: 9, label: _longTag),
+];
+
 Future<String> _addSeries(
   WidgetTester tester, {
+  List<ServerOption> serverOptions = options,
   MonitorNewItems monitorNewItems = MonitorNewItems.all,
   String? path = _folder,
   int files = 12,
@@ -61,7 +70,7 @@ Future<String> _addSeries(
   commandsOf.clear();
   final library = libraries['Shows'] = ManagedLibrary(
     itemKind: MediaKind.series,
-    serverOptions: options,
+    serverOptions: serverOptions,
   );
   commandsOf['Shows'] = FakeCommands();
   final id = await app.add(module, 'Shows');
@@ -378,7 +387,7 @@ void main() {
         await app.services.preferences.setThemeMode(AppThemeMode.dark);
         await app.services.preferences.setTrueBlack(true);
       }
-      final id = await _addSeries(tester);
+      final id = await _addSeries(tester, serverOptions: _options);
       final semantics = tester.ensureSemantics();
 
       Future<void> check() async {
@@ -388,6 +397,8 @@ void main() {
 
       navigatorOf(id).openEdit(_ref(id)).ignore();
       await tester.pumpAndSettle();
+      await tap(tester, find.widgetWithText(FilterChip, _longTag));
+      expectChipLabelsFit(['kids', _longTag]);
       await check();
       await tap(tester, find.widgetWithText(SwitchListTile, 'Monitored'));
       await tap(tester, find.byTooltip('Close'));

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 
 import '../../../app/support.dart';
+import '../../../text_fits.dart';
 
 class FakeReleases implements ReleaseProvider {
   var found = <Release>[];
@@ -614,6 +615,7 @@ void main() {
     await step(tester);
     await tester.tap(find.byTooltip('Filters'));
     await step(tester);
+    expectChipLabelsFit(['Torrent']);
     await expectAccessibleThroughout(tester);
     semantics.dispose();
     await app.stop(tester);
@@ -653,6 +655,16 @@ void main() {
         ),
       ],
     );
+    await expectAccessibleThroughout(tester);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 9000));
+    await step(tester);
+    await tester.tap(find.byTooltip('Filters'));
+    await step(tester);
+    expectChipLabelsFit([
+      'A Tracker With An Extraordinarily Long Indexer Name',
+      'Bluray-2160p Remux Proper',
+      'English',
+    ]);
     await expectAccessibleThroughout(tester);
     semantics.dispose();
     await app.stop(tester);

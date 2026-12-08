@@ -248,8 +248,8 @@ class CalendarOptionsSheet extends ConsumerWidget {
               spacing: 8,
               children: [
                 for (final (id, label) in group.tags)
-                  FilterChip(
-                    label: Text(label),
+                  WrappingChip.filter(
+                    label: label,
                     selected: options.tags.contains(id),
                     onSelected: (on) => notifier.change(
                       options.copyWith(tags: toggled(id, on)),

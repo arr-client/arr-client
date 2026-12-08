@@ -127,8 +127,8 @@ class _FilterSheet extends ConsumerWidget {
       spacing: 8,
       children: [
         for (final value in {...values, ...chosen})
-          FilterChip(
-            label: Text(name(value)),
+          WrappingChip.filter(
+            label: name(value),
             selected: chosen.contains(value),
             onSelected: (on) => onChanged(toggled(chosen, value, on)),
           ),

@@ -96,8 +96,8 @@ class _FilterSheet extends ConsumerWidget {
               Expanded(
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: FilterChip(
-                    label: Text(item.name),
+                  child: WrappingChip.filter(
+                    label: item.name,
                     tooltip: strings.libraryApplySavedFilter(item.name),
                     selected: item.isOn(filters),
                     onSelected: (_) =>
@@ -173,8 +173,8 @@ class _FilterSheet extends ConsumerWidget {
             spacing: 8,
             children: [
               for (final (id, label) in found)
-                FilterChip(
-                  label: Text(label),
+                WrappingChip.filter(
+                  label: label,
                   selected: chosen.contains(id),
                   onSelected: (on) => onChanged(toggled(chosen, id, on)),
                 ),
@@ -206,21 +206,19 @@ class _FilterSheet extends ConsumerWidget {
           spacing: 8,
           children: [
             for (final value in values)
-              FilterChip(
+              WrappingChip.filter(
                 avatar: switch (facetValueIcon(field, value)) {
                   final icon? => ExcludeSemantics(child: Icon(icon)),
                   null => null,
                 },
-                label: Text(
-                  present.containsKey(value)
-                      ? strings.libraryFacetOption(
-                          facetValueLabel(strings, field, value, names: names),
-                          counts[value] ?? 0,
-                        )
-                      : strings.libraryFacetUnavailable(
-                          facetValueLabel(strings, field, value, names: names),
-                        ),
-                ),
+                label: present.containsKey(value)
+                    ? strings.libraryFacetOption(
+                        facetValueLabel(strings, field, value, names: names),
+                        counts[value] ?? 0,
+                      )
+                    : strings.libraryFacetUnavailable(
+                        facetValueLabel(strings, field, value, names: names),
+                      ),
                 selected: chosen.contains(value),
                 onSelected: (on) => controller.setFilters(
                   filters.withFacet(field, toggled(chosen, value, on)),
@@ -261,8 +259,8 @@ class _FilterSheet extends ConsumerWidget {
                     for (final itemState in ItemState.values)
                       if (filterOffers(kind, itemState) ||
                           filters.states.contains(itemState))
-                        FilterChip(
-                          label: Text(itemState.label(strings)),
+                        WrappingChip.filter(
+                          label: itemState.label(strings),
                           selected: filters.states.contains(itemState),
                           onSelected: (on) => apply(
                             states: toggled(filters.states, itemState, on),
@@ -279,8 +277,8 @@ class _FilterSheet extends ConsumerWidget {
                       (true, strings.libraryFilterMonitored),
                       (false, strings.libraryFilterUnmonitored),
                     ])
-                      ChoiceChip(
-                        label: Text(label),
+                      WrappingChip.choice(
+                        label: label,
                         selected: filters.monitored == value,
                         onSelected: (_) => apply(monitored: () => value),
                       ),

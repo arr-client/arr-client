@@ -12,6 +12,7 @@ import 'package:ui/testing/accessibility.dart';
 import '../../app/fake_library.dart';
 import '../../app/navigation_test.dart' show usePhone;
 import '../../app/support.dart';
+import '../../text_fits.dart';
 
 const _title = 'Alien';
 
@@ -591,12 +592,23 @@ void main() {
     );
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    const tag = 'films the whole family likes to watch';
+    add['Shows'].options = [
+      ...add['Shows'].options,
+      const ServerOption(kind: ServerOptionKind.tag, id: 9, label: tag),
+    ];
     await add.open(
       tester,
       add.candidate(searched: ['Shows'], kind: MediaKind.series),
     );
     await _openSheet(tester);
 
+    await _tap(tester, find.text(tag));
+    expect(
+      tester.widget<FilterChip>(find.widgetWithText(FilterChip, tag)).selected,
+      isTrue,
+    );
+    expectChipLabelsFit(['kids', tag]);
     await tester.ensureVisible(find.text('Search for cutoff unmet episodes'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
