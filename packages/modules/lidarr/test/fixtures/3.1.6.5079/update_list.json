@@ -1,0 +1,179 @@
+[
+  {
+    "version": "3.1.6.5079",
+    "branch": "master",
+    "releaseDate": "2026-10-26T01:51:41Z",
+    "fileName": "redacted-34",
+    "url": "https://redacted.invalid/35",
+    "installed": true,
+    "installedOn": "2026-12-07T22:40:12Z",
+    "installable": false,
+    "latest": true,
+    "changes": {
+      "new": [
+        "redacted-36",
+        "redacted-37",
+        "redacted-38",
+        "redacted-39",
+        "redacted-40",
+        "redacted-41",
+        "redacted-42",
+        "redacted-43",
+        "redacted-44"
+      ],
+      "fixed": [
+        "redacted-45",
+        "redacted-46",
+        "redacted-47",
+        "redacted-48",
+        "redacted-49",
+        "redacted-50",
+        "redacted-51",
+        "redacted-52",
+        "redacted-53",
+        "redacted-54",
+        "redacted-55",
+        "redacted-56",
+        "redacted-57",
+        "redacted-58"
+      ]
+    },
+    "hash": "abcdef0000000000000000000000000000000000000000000000000000000001"
+  },
+  {
+    "version": "3.1.0.4875",
+    "branch": "master",
+    "releaseDate": "2025-11-16T22:40:18Z",
+    "fileName": "redacted-59",
+    "url": "https://redacted.invalid/60",
+    "installed": false,
+    "installable": false,
+    "latest": false,
+    "changes": {
+      "new": [
+        "redacted-61",
+        "redacted-62",
+        "redacted-63",
+        "redacted-64"
+      ],
+      "fixed": [
+        "redacted-65",
+        "redacted-66"
+      ]
+    },
+    "hash": "abcdef0000000000000000000000000000000000000000000000000000000002"
+  },
+  {
+    "version": "3.0.1.4866",
+    "branch": "master",
+    "releaseDate": "2025-10-30T14:29:25Z",
+    "fileName": "redacted-67",
+    "url": "https://redacted.invalid/68",
+    "installed": false,
+    "installable": false,
+    "latest": false,
+    "changes": {
+      "new": [
+        "redacted-61",
+        "redacted-62",
+        "redacted-63",
+        "redacted-64"
+      ],
+      "fixed": [
+        "redacted-65",
+        "redacted-66"
+      ]
+    },
+    "hash": "abcdef0000000000000000000000000000000000000000000000000000000003"
+  },
+  {
+    "version": "2.14.5.4836",
+    "branch": "master",
+    "releaseDate": "2025-10-08T15:30:50Z",
+    "fileName": "redacted-69",
+    "url": "https://redacted.invalid/70",
+    "installed": false,
+    "installable": false,
+    "latest": false,
+    "changes": {
+      "new": [
+        "redacted-71",
+        "redacted-72",
+        "redacted-73",
+        "redacted-74",
+        "redacted-75",
+        "redacted-76",
+        "redacted-77",
+        "redacted-78",
+        "redacted-79",
+        "redacted-80",
+        "redacted-81",
+        "redacted-82"
+      ],
+      "fixed": [
+        "redacted-83",
+        "redacted-84",
+        "redacted-85",
+        "redacted-86",
+        "redacted-87",
+        "redacted-88",
+        "redacted-89",
+        "redacted-90",
+        "redacted-91",
+        "redacted-92",
+        "redacted-93",
+        "redacted-94",
+        "redacted-95",
+        "redacted-96",
+        "redacted-97",
+        "redacted-98",
+        "redacted-99",
+        "redacted-100",
+        "redacted-101",
+        "redacted-102",
+        "redacted-103",
+        "redacted-104",
+        "redacted-105",
+        "redacted-106",
+        "redacted-107",
+        "redacted-108",
+        "redacted-109",
+        "redacted-110",
+        "redacted-111",
+        "redacted-112",
+        "redacted-113",
+        "redacted-114"
+      ]
+    },
+    "hash": "abcdef0000000000000000000000000000000000000000000000000000000004"
+  },
+  {
+    "version": "2.13.3.4711",
+    "branch": "master",
+    "releaseDate": "2025-08-28T20:06:24Z",
+    "fileName": "redacted-115",
+    "url": "https://redacted.invalid/116",
+    "installed": false,
+    "installable": false,
+    "latest": false,
+    "changes": {
+      "new": [
+        "redacted-79",
+        "redacted-80",
+        "redacted-81",
+        "redacted-82"
+      ],
+      "fixed": [
+        "redacted-107",
+        "redacted-108",
+        "redacted-109",
+        "redacted-110",
+        "redacted-111",
+        "redacted-112",
+        "redacted-113",
+        "redacted-114"
+      ]
+    },
+    "hash": "abcdef0000000000000000000000000000000000000000000000000000000005"
+  }
+]

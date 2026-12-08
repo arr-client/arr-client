@@ -1,0 +1,132 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "time",
+  "sortDirection": "descending",
+  "totalRecords": 17,
+  "records": [
+    {
+      "time": "2026-12-07T22:40:22Z",
+      "level": "info",
+      "logger": "ImportApprovedTracks",
+      "message": "redacted-1",
+      "id": 17
+    },
+    {
+      "time": "2026-12-07T22:40:22Z",
+      "level": "info",
+      "logger": "TrackGroupingService",
+      "message": "redacted-121",
+      "id": 16
+    },
+    {
+      "time": "2026-12-07T22:40:22Z",
+      "level": "warn",
+      "logger": "DiskScanService",
+      "message": "redacted-124",
+      "id": 15
+    },
+    {
+      "time": "2026-12-07T22:40:22Z",
+      "level": "info",
+      "logger": "DiskScanService",
+      "message": "redacted-125",
+      "id": 14
+    },
+    {
+      "time": "2026-12-07T22:40:22Z",
+      "level": "info",
+      "logger": "RootFolderWatchingService",
+      "message": "redacted-127",
+      "id": 13
+    },
+    {
+      "time": "2026-12-07T22:40:19Z",
+      "exception": "redacted-128",
+      "exceptionType": "redacted-129",
+      "level": "error",
+      "logger": "CommandExecutor",
+      "message": "redacted-132",
+      "id": 12
+    },
+    {
+      "time": "2026-12-07T22:40:19Z",
+      "level": "warn",
+      "logger": "LidarrErrorPipeline",
+      "message": "redacted-134",
+      "id": 11
+    },
+    {
+      "time": "2026-12-07T22:40:19Z",
+      "exception": "redacted-135",
+      "exceptionType": "redacted-136",
+      "level": "warn",
+      "logger": "LidarrErrorPipeline",
+      "message": "redacted-137",
+      "id": 10
+    },
+    {
+      "time": "2026-12-07T22:40:12Z",
+      "level": "info",
+      "logger": "Microsoft.Hosting.Lifetime",
+      "message": "redacted-139",
+      "id": 9
+    },
+    {
+      "time": "2026-12-07T22:40:12Z",
+      "level": "info",
+      "logger": "Microsoft.Hosting.Lifetime",
+      "message": "redacted-140",
+      "id": 8
+    },
+    {
+      "time": "2026-12-07T22:40:12Z",
+      "level": "info",
+      "logger": "Microsoft.Hosting.Lifetime",
+      "message": "redacted-141",
+      "id": 7
+    },
+    {
+      "time": "2026-12-07T22:40:12Z",
+      "level": "info",
+      "logger": "MetadataProfileService",
+      "message": "redacted-143",
+      "id": 6
+    },
+    {
+      "time": "2026-12-07T22:40:12Z",
+      "level": "info",
+      "logger": "MetadataProfileService",
+      "message": "redacted-144",
+      "id": 5
+    },
+    {
+      "time": "2026-12-07T22:40:12Z",
+      "level": "info",
+      "logger": "QualityProfileService",
+      "message": "redacted-146",
+      "id": 4
+    },
+    {
+      "time": "2026-12-07T22:40:12Z",
+      "level": "info",
+      "logger": "UpdaterConfigProvider",
+      "message": "redacted-148",
+      "id": 3
+    },
+    {
+      "time": "2026-12-07T22:40:12Z",
+      "level": "info",
+      "logger": "Microsoft.Hosting.Lifetime",
+      "message": "redacted-149",
+      "id": 2
+    },
+    {
+      "time": "2026-12-07T22:40:12Z",
+      "level": "info",
+      "logger": "ConfigureHostFilteringOptions",
+      "message": "redacted-151",
+      "id": 1
+    }
+  ]
+}

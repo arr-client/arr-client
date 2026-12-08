@@ -146,11 +146,16 @@ class StatusModule extends FakeModule {
     this.server, {
     this.plain = false,
     bool movies = false,
+    bool music = false,
     bool dashboard = false,
   }) : super(
-         movies ? 'movies' : 'shows',
-         itemKind: movies ? MediaKind.movie : MediaKind.series,
-         category: movies ? ModuleCategory.movies : ModuleCategory.series,
+         music ? 'music' : (movies ? 'movies' : 'shows'),
+         itemKind: music
+             ? MediaKind.artist
+             : (movies ? MediaKind.movie : MediaKind.series),
+         category: music
+             ? ModuleCategory.music
+             : (movies ? ModuleCategory.movies : ModuleCategory.series),
          offers: {
            CapabilityKind.health,
            if (dashboard) CapabilityKind.calendar,
@@ -210,21 +215,29 @@ class StatusHarness {
     Size size = const Size(400, 4000),
     bool plain = false,
     bool movies = false,
+    bool music = false,
     bool dashboard = false,
+    FakeModule? using,
   }) async {
     tester.view
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final server = StatusServer();
-    final module = StatusModule(
-      server,
-      plain: plain,
-      movies: movies,
-      dashboard: dashboard,
-    );
+    final module =
+        using ??
+        StatusModule(
+          server,
+          plain: plain,
+          movies: movies,
+          music: music,
+          dashboard: dashboard,
+        );
     final app = await TestApp.start(tester, modules: [module]);
-    final id = await app.add(module, movies ? 'Movies' : 'Shows');
+    final id = await app.add(
+      module,
+      music ? 'Music' : (movies ? 'Movies' : 'Shows'),
+    );
     return StatusHarness._(app, server, id);
   }
 
