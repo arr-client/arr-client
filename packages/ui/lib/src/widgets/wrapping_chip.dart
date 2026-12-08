@@ -28,7 +28,7 @@ class WrappingChip extends StatelessWidget {
 
   final bool selected;
 
-  final ValueChanged<bool> onSelected;
+  final ValueChanged<bool>? onSelected;
 
   final Widget? avatar;
 
@@ -55,14 +55,15 @@ class WrappingChip extends StatelessWidget {
       )..layout();
       final line = painter.height;
       painter.dispose();
-      final iconBox = BoxConstraints.tightFor(width: line, height: line);
+      final iconWidth = avatar != null || selected ? line : 0.0;
+      final iconBox = BoxConstraints.tightFor(width: iconWidth, height: line);
       final shownAvatar =
           avatar ??
-          (selected ? const ExcludeSemantics(child: Icon(Icons.check)) : null);
+          ExcludeSemantics(
+            child: selected ? const Icon(Icons.check) : const SizedBox.shrink(),
+          );
       final room =
-          constraints.maxWidth -
-          2 * (_chipPadding + labelSpace) -
-          (shownAvatar == null ? 0 : line);
+          constraints.maxWidth - 2 * (_chipPadding + labelSpace) - iconWidth;
       final text = ConstrainedBox(
         constraints: BoxConstraints(maxWidth: math.max(0, room)),
         child: Builder(

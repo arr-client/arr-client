@@ -765,6 +765,23 @@ void main() {
       });
     }
 
+    testWidgets('the protocol chip labels are whole at 300% text on 320 dp', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      useScreen(tester, const Size(320, 640));
+      module.controlledOf('Cellar').blocked = [
+        [blocked(1, protocol: DownloadProtocol.torrent)],
+      ];
+      final (app, _) = await startWith(tester, module, ['Cellar']);
+      await openBlocklist(tester);
+      await _openFilters(tester);
+
+      expectChipLabelsFit(['Torrent', 'Usenet']);
+      await app.stop(tester);
+    });
+
     testWidgets('every control keeps 48 dp and the button reads as one '
         'sentence', (tester) async {
       final semantics = tester.ensureSemantics();

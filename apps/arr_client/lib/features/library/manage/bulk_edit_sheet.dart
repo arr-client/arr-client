@@ -291,8 +291,8 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
                   runSpacing: 8,
                   children: [
                     for (final MapEntry(key: id, value: label) in tags.entries)
-                      FilterChip(
-                        label: Text(label),
+                      WrappingChip.filter(
+                        label: label,
                         selected: _tagIds.contains(id),
                         onSelected: (chosen) => setState(
                           () => chosen ? _tagIds.add(id) : _tagIds.remove(id),

@@ -23,6 +23,11 @@ void expectChipLabelsFit(List<String> including) {
   for (final element in paragraphs.evaluate()) {
     final paragraph = element.renderObject! as RenderParagraph;
     final plain = paragraph.text.toPlainText();
+    expect(
+      paragraph.didExceedMaxLines,
+      isFalse,
+      reason: '"$plain" is cut off by a line limit',
+    );
     for (final box in paragraph.getBoxesForSelection(
       TextSelection(baseOffset: 0, extentOffset: plain.length),
     )) {
