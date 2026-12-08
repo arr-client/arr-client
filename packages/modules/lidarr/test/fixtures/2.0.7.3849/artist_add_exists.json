@@ -1,0 +1,14 @@
+[
+  {
+    "propertyName": "ForeignArtistId",
+    "errorMessage": "redacted-753",
+    "attemptedValue": "redacted-5",
+    "severity": "error",
+    "errorCode": "ArtistExistsValidator",
+    "formattedMessageArguments": [],
+    "formattedMessagePlaceholderValues": {
+      "propertyName": "redacted-754",
+      "propertyValue": "redacted-5"
+    }
+  }
+]

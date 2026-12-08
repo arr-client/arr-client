@@ -252,6 +252,7 @@ final class LidarrLookupAdapter implements PartialLookup {
         if (id != null) isArtist ? _api.artistRef(id) : _api.albumRef(id),
       ],
       sourceByInstance: {_api.instanceId: record},
+      facts: _facts(isArtist, record),
     );
   }
 }
@@ -263,4 +264,54 @@ void _requireAddable(MediaKind kind) {
   if (kind != MediaKind.artist && kind != MediaKind.album) {
     throw ArgumentError.value(kind, 'kind', 'Lidarr adds artists and albums');
   }
+}
+
+CandidateFacts _facts(bool isArtist, JsonObject record) {
+  final ratings = record['ratings'];
+  final rating = ratings is JsonObject
+      ? optionalNumber(ratings, 'value')
+      : null;
+  final secondary = switch (record['secondaryTypes']) {
+    final List<Object?> list => [
+      for (final type in list)
+        if (type is String && type.trim().isNotEmpty) type,
+    ],
+    _ => const <String>[],
+  };
+  final typeLabel = isArtist
+      ? optionalText(record, 'artistType')
+      : [?optionalText(record, 'albumType'), ...secondary].join(', ');
+  return CandidateFacts(
+    disambiguation: optionalText(record, 'disambiguation'),
+    typeLabel: typeLabel == null || typeLabel.isEmpty ? null : typeLabel,
+    genres: switch (record['genres']) {
+      final List<Object?> list => [
+        for (final genre in list)
+          if (genre is String && genre.trim().isNotEmpty) genre,
+      ],
+      _ => const [],
+    },
+    status: isArtist
+        ? switch (record['status']) {
+            'continuing' => SeriesStatus.continuing,
+            'ended' => SeriesStatus.ended,
+            _ => SeriesStatus.unknown,
+          }
+        : SeriesStatus.unknown,
+    showsContinuing: isArtist,
+    rating: rating != null && rating > 0 ? rating.toDouble() : null,
+    trackCount: isArtist ? null : _trackCount(record['releases']),
+  );
+}
+
+int? _trackCount(Object? releases) {
+  if (releases is! List<Object?>) return null;
+  final all = releases.whereType<JsonObject>().toList();
+  final chosen = all.where((release) => release['monitored'] == true);
+  for (final release in [...chosen, ...all]) {
+    if (optionalPositive(release, 'trackCount') case final count?) {
+      return count;
+    }
+  }
+  return null;
 }

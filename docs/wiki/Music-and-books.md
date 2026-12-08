@@ -51,7 +51,10 @@ Readarr and Bookshelf have not been tried against a real server. Lidarr is not p
   artist is added with a root folder, a quality profile, a metadata profile, a monitor option, what to
   do with new albums, tags and whether Lidarr searches for the missing albums; an album of an artist you do not have adds the artist
   too. Adding an artist or album the service already has applies only the search choice; it keeps its own
-  settings. For a new artist, the search starts after the artist has been scanned.
+  settings. For a new artist, the search starts after the artist has been scanned. Each result tells
+  itself apart: an artist shows its type, a note that separates artists of one name, genres, status and
+  rating; an album shows its artist, year, type, number of tracks, genres and rating. What the server does
+  not send is left out.
 - The queue, history, blocklist, wanted lists, calendar and notifications work as for movies and series.
   Wanted lists albums and sorts them by title, release date, artist or when they were last searched, shows
   only monitored or only unmonitored albums, says when each album was last searched, and monitors or

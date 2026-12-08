@@ -1,0 +1,26 @@
+{
+  "name": "RefreshAlbum",
+  "commandName": "Refresh Album",
+  "body": {
+    "albumId": 2,
+    "isNewAlbum": false,
+    "sendUpdatesToClient": true,
+    "updateScheduledTask": false,
+    "completionMessage": "redacted-88",
+    "requiresDiskAccess": false,
+    "isExclusive": false,
+    "isTypeExclusive": false,
+    "isLongRunning": false,
+    "name": "RefreshAlbum",
+    "trigger": "manual",
+    "suppressMessages": false
+  },
+  "priority": "normal",
+  "status": "queued",
+  "result": "unknown",
+  "queued": "2026-12-07T22:58:31Z",
+  "trigger": "manual",
+  "sendUpdatesToClient": true,
+  "updateScheduledTask": false,
+  "id": 34
+}
