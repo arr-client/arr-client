@@ -20,7 +20,7 @@ final class LidarrLibraryWrites {
         case MediaKind.artist:
           return _forgettingGone(
             ref,
-            monitorArtistsUnlessScanning(
+            changeArtistsUnlessScanning(
               _api,
               [ref.remoteId],
               () => _api.shared.edit(
@@ -30,7 +30,7 @@ final class LidarrLibraryWrites {
             ),
           );
         case MediaKind.album:
-          return monitorAlbumsUnlessScanning(_api, [
+          return changeAlbumsUnlessScanning(_api, [
             ref.remoteId,
           ], () => _api.monitorAlbums([ref.remoteId], monitored: monitored));
         default:
@@ -46,7 +46,7 @@ final class LidarrLibraryWrites {
     }
     return _forgettingGone(
       ref,
-      monitorArtistsUnlessScanning(_api, [
+      changeArtistsUnlessScanning(_api, [
         id,
       ], () => _api.albumStudio([id], monitor: optionId)),
     );
@@ -57,7 +57,7 @@ final class LidarrLibraryWrites {
     if (!lidarrMonitorOptions.any((option) => option.id == optionId)) {
       throw ArgumentError.value(optionId, 'optionId', 'not an option');
     }
-    return monitorArtistsUnlessScanning(
+    return changeArtistsUnlessScanning(
       _api,
       ids,
       () => _api.albumStudio(ids, monitor: optionId),
@@ -103,14 +103,12 @@ final class LidarrLibraryWrites {
       monitorNewItems: isArtist ? changes.monitorNewItems : null,
     );
     ServiceResult<void> write() => _api.shared.edit(_path(ref), sent);
-    if (!_changesMonitoring(sent.monitored, sent.monitorNewItems)) {
-      return _forgettingGone(ref, write());
-    }
+    if (!_changesAnything(sent)) return _forgettingGone(ref, write());
     return _forgettingGone(
       ref,
       isArtist
-          ? monitorArtistsUnlessScanning(_api, [ref.remoteId], write)
-          : monitorAlbumsUnlessScanning(_api, [ref.remoteId], write),
+          ? changeArtistsUnlessScanning(_api, [ref.remoteId], write)
+          : changeAlbumsUnlessScanning(_api, [ref.remoteId], write),
     );
   }
 
@@ -122,9 +120,8 @@ final class LidarrLibraryWrites {
       ids: ids,
       changes: changes,
     );
-    return ids.isNotEmpty &&
-            _changesMonitoring(changes.monitored, changes.monitorNewItems)
-        ? monitorArtistsUnlessScanning(_api, ids, write)
+    return ids.isNotEmpty && _changesAny(changes)
+        ? changeArtistsUnlessScanning(_api, ids, write)
         : write();
   }
 
@@ -326,9 +323,26 @@ final class LidarrReleaseAdapter implements ReleaseProvider {
   ServiceResult<void> grab(Release release) => _api.shared.grab(release);
 }
 
-bool _changesMonitoring(bool? monitored, MonitorNewItems? newItems) =>
-    monitored != null ||
-    (newItems != null && newItems != MonitorNewItems.unknown);
+bool _changesAnything(ItemEdit edit) =>
+    edit.monitored != null ||
+    edit.qualityProfileId != null ||
+    edit.metadataProfileId != null ||
+    edit.tagIds != null ||
+    _isChoice(edit.monitorNewItems);
+
+bool _changesAny(BulkEdit edit) =>
+    edit.monitored != null ||
+    edit.qualityProfileId != null ||
+    _changesTags(edit) ||
+    _isChoice(edit.monitorNewItems);
+
+bool _changesTags(BulkEdit edit) => switch (edit.tagIds) {
+  null => false,
+  final ids => ids.isNotEmpty || edit.tagChange == TagChange.replace,
+};
+
+bool _isChoice(MonitorNewItems? newItems) =>
+    newItems != null && newItems != MonitorNewItems.unknown;
 
 ArgumentError _unsupported(ItemRef ref) =>
     ArgumentError.value(ref.kind, 'kind', 'not a target of this operation');

@@ -48,11 +48,12 @@ Readarr and Bookshelf have not been tried against a real server.
   with, so your choice stays; with it on, Lidarr may switch back at once.
 - **Monitoring.** The monitored switches of an artist and of an album change that one thing. A monitor
   option (All albums, Future albums, Missing albums, Existing albums, First album, Latest album, None) is
-  chosen when an artist is added and can be applied again to an artist afterwards. While Lidarr is still
-  doing the first scan of an artist, the scan may undo a change to what is monitored, so the app sends none
-  and says to try again afterwards: the switches, a monitor option, **Monitor new albums**, and monitoring
-  from a selection or a wanted list. A selection with one such artist is not changed on that server at all.
-  Other edits, such as the quality profile or tags, are sent as usual, and the scan may undo those too.
+  chosen when an artist is added and can be applied again to an artist afterwards.
+- **While Lidarr is still doing the first scan of an artist**, the scan may undo a change to that artist or
+  its albums, so the app sends none, says so and asks you to try again afterwards: the monitored switches, a
+  monitor option, **Edit artist**, **Change edition**, and a change to a selection or from a wanted list. A
+  selection with one such artist is not changed on that server at all. The app waits for the first scan only:
+  a change made while a later **Refresh metadata** runs is sent, and Lidarr may undo it when the refresh ends.
 - **Edit artist** changes the quality profile, the metadata profile, the tags and **Monitor new albums**
   (all new albums, no new albums, or only newer albums); only the fields you change are sent. There is no path or root folder field and nothing is moved. Take care with the metadata
   profile: Lidarr removes the albums a stricter profile does not allow, and changing it back does not
