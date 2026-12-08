@@ -24,7 +24,7 @@ example "Next airing 12/20/2026". A row of chips above the list narrows it the w
 filters do: All, Monitored, Unmonitored, Continuing, Ended and Missing (series with episodes that
 have no file). One chip is on at a time. The **Filters** sheet also narrows a Sonarr library by
 network, genre, series type (standard, daily, anime), original language, series status
-(continuing, ended, upcoming, deleted), year, certification, root folder, number of seasons, when it was added (last 7 days,
+(continuing, ended, upcoming, deleted), year, certification, root folder, release group (of the episode files you have; a series with no files has none), number of seasons, when it was added (last 7 days,
 last 30 days, last year, older) and when the next episode airs (within 7 days, within 30 days, later),
 besides state, monitoring, quality profile and tags. A Radarr library has genre,
 studio, certification, original language, movie status, collection, year, root folder and when it
@@ -32,7 +32,7 @@ was added. Each
 choice shows how many series it would leave. Choices of one kind add up (any of them), and the
 kinds apply together. Each filter in use is a chip under the quick chips; its cross removes just that
 one. A value no series has now is not offered, and a saved one that vanished says "unavailable" and
-hides nothing. The filters are kept for the profile. When nothing matches, **Clear filters** brings
+hides nothing. A field with more than 12 values shows the first 12 and your choices, with **Show all** for the rest; one with more than 30 also has a **Search** box. The filters are kept for the profile. When nothing matches, **Clear filters** brings
 the library back. Music and books keep the four sorts above.
 
 For Radarr movies the sort menu offers title, monitored status, added, year, size, rating, runtime, in

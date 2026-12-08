@@ -95,6 +95,10 @@ Series readSeries(JsonObject record, ItemRef ref, ItemState state) {
     ),
     alternateTitles: _alternateTitles(record['alternateTitles']),
     seasonCount: optionalNumber(statistics, 'seasonCount')?.toInt(),
+    releaseGroups: [
+      if (statistics['releaseGroups'] case final List<Object?> groups)
+        ...groups.whereType<String>(),
+    ],
     episodeCount: optionalNumber(statistics, 'episodeCount')?.toInt() ?? 0,
     totalEpisodeCount:
         optionalNumber(statistics, 'totalEpisodeCount')?.toInt() ?? 0,

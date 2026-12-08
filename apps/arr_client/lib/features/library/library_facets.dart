@@ -24,6 +24,7 @@ String facetTitle(AppLocalizations strings, String field) => switch (field) {
   facetStatus => strings.libraryFilterSeriesStatus,
   facetYear => strings.libraryFilterYear,
   facetRootFolder => strings.libraryFilterRootFolder,
+  facetReleaseGroup => strings.libraryFilterReleaseGroup,
   facetSeasonCount => strings.libraryFilterSeasonCount,
   facetAdded => strings.libraryFilterAdded,
   facetNextAiring => strings.libraryFilterNextAiring,
