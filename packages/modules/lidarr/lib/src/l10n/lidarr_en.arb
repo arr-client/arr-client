@@ -679,5 +679,17 @@
   "qualityOutdated": "Nothing was changed: the file is no longer as shown. Check it and try again.",
   "@qualityOutdated": {
     "description": "The file changed since the quality was chosen."
+  },
+  "listMonitorNone": "Nothing",
+  "@listMonitorNone": {
+    "description": "What an import list monitors when it adds an artist: nothing."
+  },
+  "listMonitorSpecificAlbum": "Only the listed album",
+  "@listMonitorSpecificAlbum": {
+    "description": "What an import list monitors when it adds an artist: only the album the list names."
+  },
+  "listMonitorEntireArtist": "All albums",
+  "@listMonitorEntireArtist": {
+    "description": "What an import list monitors when it adds an artist: every album of the artist."
   }
 }

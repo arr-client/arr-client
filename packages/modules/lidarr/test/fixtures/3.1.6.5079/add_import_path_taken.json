@@ -1,0 +1,15 @@
+[
+  {
+    "propertyName": "Path",
+    "errorMessage": "redacted-369",
+    "attemptedValue": "/redacted/8",
+    "severity": "error",
+    "errorCode": "ArtistPathValidator",
+    "formattedMessageArguments": [],
+    "formattedMessagePlaceholderValues": {
+      "path": "/redacted/8",
+      "propertyName": "Path",
+      "propertyValue": "/redacted/8"
+    }
+  }
+]

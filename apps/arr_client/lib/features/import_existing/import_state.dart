@@ -123,7 +123,7 @@ final class ImportRow {
 const Object _keep = Object();
 
 Set<String> duplicatePaths(List<ImportRow> rows) {
-  final seen = <int>{};
+  final seen = <Object>{};
   final duplicates = <String>{};
   for (final row in rows) {
     final chosen = row.chosen;

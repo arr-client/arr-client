@@ -76,7 +76,16 @@ Readarr and Bookshelf have not been tried against a real server. Lidarr is not p
   with a level filter. It is read only; nothing is restarted, updated or backed up from the app.
 - **Manual import** works for music (see [The queue and downloads](Queue-and-downloads)). Lidarr deletes
   the file each chosen track already has, with its lyrics and other extra files.
-
+- **Import existing artists** is on the Lidarr page. It lists the folders of each root folder that are not
+  an artist yet, looks each up as an artist by its name and ticks only a folder with one clear match. A
+  folder with several artists of that name, or with none, is marked and is not ticked; you can change the
+  match or leave it out. The choices you make once (quality profile, metadata profile, monitor option, what
+  to do with new albums, tags, whether to search) apply to every artist you add. Each artist is added
+  pointing at the folder it was found in. Nothing is moved, copied, renamed or deleted, and Lidarr scans
+  each folder afterwards. The result says how many were added and which were not, with the reason.
+- **Import lists** is on the Lidarr page and read only: each list with its source, whether it adds by
+  itself, what it monitors, whether it searches and its quality and metadata profiles. They are changed in
+  Lidarr.
 - **The Lidarr page** is a dashboard like the Radarr page: Needs attention (stuck downloads and server
   errors), Upcoming releases with the album covers, Downloading now with live progress, Recently added,
   This week (what came out, how much is downloaded) and Your music (artists, monitored, albums, tracks on
@@ -88,8 +97,8 @@ Readarr and Bookshelf have not been tried against a real server. Lidarr is not p
   the library already reads, so nothing more is asked of Lidarr. Albums by type is not shown: Lidarr gives
   the albums of one artist at a time, so it would take a request per artist.
 
-What Lidarr's page in the app does not have yet, which Radarr's and Sonarr's have: rename and retag with a preview, and importing the artists already in a root
-folder.
+What Lidarr's page in the app does not have yet, which Radarr's and Sonarr's have: rename and retag with a
+preview.
 
 Known problems, from the check above: an album added together with a new artist can end up unmonitored
 ([#425](https://github.com/arr-client/arr-client/issues/425)); a search fails as a whole when only

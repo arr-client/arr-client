@@ -1,0 +1,236 @@
+[
+  {
+    "enableAutomaticAdd": false,
+    "shouldMonitor": "none",
+    "shouldMonitorExisting": false,
+    "shouldSearch": false,
+    "rootFolderPath": "/redacted/1",
+    "monitorNewItems": "none",
+    "qualityProfileId": 1,
+    "metadataProfileId": 1,
+    "listType": "lastFm",
+    "listOrder": 2,
+    "minRefreshInterval": "12:00:00",
+    "name": "redacted-2",
+    "fields": [
+      {
+        "order": 0,
+        "name": "redacted-3",
+        "label": "redacted-4",
+        "helpText": "redacted-5",
+        "value": "redacted",
+        "type": "redacted-6",
+        "advanced": false,
+        "privacy": "redacted-7",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "redacted-8",
+        "label": "redacted-9",
+        "value": 0,
+        "type": "redacted-10",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "redacted-11",
+            "order": 52,
+            "hint": "redacted-12"
+          },
+          {
+            "value": 0,
+            "name": "redacted-13",
+            "order": 54,
+            "hint": "redacted-14"
+          }
+        ],
+        "privacy": "redacted-7",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "redacted-15",
+        "label": "redacted-16",
+        "helpText": "redacted-17",
+        "value": 0,
+        "type": "redacted-10",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "redacted-18",
+            "order": 60,
+            "hint": "redacted-12"
+          },
+          {
+            "value": 0,
+            "name": "redacted-19",
+            "order": 62,
+            "hint": "redacted-14"
+          },
+          {
+            "value": 0,
+            "name": "redacted-20",
+            "order": 64,
+            "hint": "redacted-21"
+          },
+          {
+            "value": 0,
+            "name": "redacted-22",
+            "order": 66,
+            "hint": "redacted-23"
+          },
+          {
+            "value": 0,
+            "name": "redacted-24",
+            "order": 68,
+            "hint": "redacted-25"
+          },
+          {
+            "value": 0,
+            "name": "redacted-26",
+            "order": 70,
+            "hint": "redacted-27"
+          }
+        ],
+        "privacy": "redacted-7",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "redacted-28",
+        "label": "redacted-29",
+        "helpText": "redacted-30",
+        "value": 0,
+        "type": "redacted-31",
+        "advanced": false,
+        "privacy": "redacted-7",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "redacted-32",
+    "implementation": "redacted-33",
+    "configContract": "redacted-34",
+    "infoLink": "https://redacted.invalid/35",
+    "tags": [],
+    "id": 1
+  },
+  {
+    "enableAutomaticAdd": false,
+    "shouldMonitor": "specificAlbum",
+    "shouldMonitorExisting": true,
+    "shouldSearch": true,
+    "rootFolderPath": "/redacted/1",
+    "monitorNewItems": "new",
+    "qualityProfileId": 1,
+    "metadataProfileId": 1,
+    "listType": "lastFm",
+    "listOrder": 2,
+    "minRefreshInterval": "12:00:00",
+    "name": "redacted-36",
+    "fields": [
+      {
+        "order": 0,
+        "name": "redacted-3",
+        "label": "redacted-4",
+        "helpText": "redacted-5",
+        "value": "redacted",
+        "type": "redacted-6",
+        "advanced": false,
+        "privacy": "redacted-7",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "redacted-8",
+        "label": "redacted-9",
+        "value": 0,
+        "type": "redacted-10",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "redacted-11",
+            "order": 52,
+            "hint": "redacted-12"
+          },
+          {
+            "value": 0,
+            "name": "redacted-13",
+            "order": 54,
+            "hint": "redacted-14"
+          }
+        ],
+        "privacy": "redacted-7",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "redacted-15",
+        "label": "redacted-16",
+        "helpText": "redacted-17",
+        "value": 0,
+        "type": "redacted-10",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "redacted-18",
+            "order": 60,
+            "hint": "redacted-12"
+          },
+          {
+            "value": 0,
+            "name": "redacted-19",
+            "order": 62,
+            "hint": "redacted-14"
+          },
+          {
+            "value": 0,
+            "name": "redacted-20",
+            "order": 64,
+            "hint": "redacted-21"
+          },
+          {
+            "value": 0,
+            "name": "redacted-22",
+            "order": 66,
+            "hint": "redacted-23"
+          },
+          {
+            "value": 0,
+            "name": "redacted-24",
+            "order": 68,
+            "hint": "redacted-25"
+          },
+          {
+            "value": 0,
+            "name": "redacted-26",
+            "order": 70,
+            "hint": "redacted-27"
+          }
+        ],
+        "privacy": "redacted-7",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "redacted-28",
+        "label": "redacted-29",
+        "helpText": "redacted-30",
+        "value": 0,
+        "type": "redacted-31",
+        "advanced": false,
+        "privacy": "redacted-7",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "redacted-32",
+    "implementation": "redacted-33",
+    "configContract": "redacted-34",
+    "infoLink": "https://redacted.invalid/35",
+    "tags": [],
+    "id": 2
+  }
+]
