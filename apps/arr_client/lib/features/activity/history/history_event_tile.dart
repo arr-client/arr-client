@@ -92,6 +92,13 @@ class HistoryEventTile extends StatelessWidget {
         images: embedded.images,
         title: event.sourceTitle,
       ),
+      (_, _, final ref?)
+          when ref.kind == MediaKind.book && event.images.isNotEmpty =>
+        PosterThumbnail(
+          instanceId: ref.instanceId,
+          kind: ref.kind,
+          images: event.images,
+        ),
       _ => null,
     };
     final tile = MergeSemantics(
@@ -116,7 +123,9 @@ class HistoryEventTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (event.itemRef?.kind case final kind?
-                when kind == MediaKind.movie || kind == MediaKind.album)
+                when kind == MediaKind.movie ||
+                    kind == MediaKind.album ||
+                    kind == MediaKind.book)
               if (serverText(event.seriesTitle) case final name?)
                 Text(historySubjectLine(strings, kind, name)),
             if (episodeLabel != null) Text(episodeLabel),

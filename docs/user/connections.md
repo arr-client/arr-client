@@ -2,18 +2,11 @@
 
 How to add a service, what the app sends where, and what the test results mean.
 
-These pages describe the app as it is on `main`. The published beta, v0.1.0-beta.1, is older: among
-other things it has no Lidarr or Readarr, no notification settings and no export or import.
+These pages describe the app as it is on `main`, which is ahead of the latest pre-release,
+[v0.5.0-beta.1](https://github.com/arr-client/arr-client/releases/tag/v0.5.0-beta.1).
 
 See also [reverse proxies](reverse-proxies.md), [certificates](certificates.md),
 [notifications](notifications.md) and [supported versions](supported-versions.md).
-
-> **Manual import in v0.1.0-beta.1 deletes more than it says.** Its confirmation only says that a
-> file may be replaced. Radarr and Sonarr delete the file that the chosen movie or episode already
-> has, with its subtitles and other extra files (for good unless the server has a recycle bin; a file
-> that holds several episodes goes whole). They may also remove the whole download, files you did not
-> choose included, and delete the download folder past the recycle bin. Check what is in the download
-> before you confirm. On `main` the app says this before an import.
 
 ## Add a service
 

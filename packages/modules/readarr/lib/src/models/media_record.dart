@@ -14,16 +14,15 @@ List<MediaImage> readImages(Object? json) => [
 ];
 
 MediaImage? _image(JsonObject record) {
-  final cover = _coverPath.firstMatch(optionalText(record, 'url') ?? '');
+  final address = optionalText(record, 'url') ?? '';
+  final cover = _coverPath.firstMatch(address);
   final instancePath = cover == null
       ? null
       : 'api/v1/mediacover/${cover[1] == null ? 'author' : 'book'}'
             '/${cover[2]}/${cover[3]}${cover[4] ?? ''}';
-  final remote = tryReadUri(optionalText(record, 'remoteUrl') ?? '');
   final remoteUrl =
-      remote != null && (remote.isScheme('http') || remote.isScheme('https'))
-      ? remote
-      : null;
+      _webAddress(optionalText(record, 'remoteUrl') ?? '') ??
+      _webAddress(address);
   if (instancePath == null && remoteUrl == null) return null;
   return MediaImage(
     type:
@@ -33,6 +32,16 @@ MediaImage? _image(JsonObject record) {
     remoteUrl: remoteUrl,
   );
 }
+
+Uri? _webAddress(String address) {
+  final uri = tryReadUri(address);
+  return uri != null && (uri.isScheme('http') || uri.isScheme('https'))
+      ? uri
+      : null;
+}
+
+List<MediaImage> embeddedBookImages(JsonObject record) =>
+    readImages(objectIn(record, 'book')['images']);
 
 MediaFile readFile(JsonObject record) {
   final media = objectIn(record, 'mediaInfo');

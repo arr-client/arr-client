@@ -6,6 +6,8 @@ import 'package:servarr/servarr.dart';
 import '../api/readarr_api.dart';
 import '../models/json_fields.dart';
 import '../models/library_record.dart';
+import '../models/media_record.dart';
+import 'queued_books.dart';
 
 const _includeAuthor = {
   'includeAuthor': ['true'],
@@ -22,7 +24,9 @@ final class ReadarrCalendarAdapter implements CalendarProvider {
     DateTime to, {
     bool unmonitored = false,
   }) async => switch (await _queued(_api)) {
-    Ok(:final value) => _calendar(downloading: value).events(from, to),
+    Ok(:final value) => _calendar(
+      queued: value,
+    ).events(from, to, unmonitored: unmonitored),
     Err(:final error) => Err(error),
   };
 
@@ -34,12 +38,13 @@ final class ReadarrCalendarAdapter implements CalendarProvider {
   ServiceResult<List<ImportedItem>> importedOn(DateTime day) =>
       _calendar().importedOn(day);
 
-  ServarrCalendar _calendar({Set<int> downloading = const {}}) =>
+  ServarrCalendar _calendar({QueueEffects queued = const {}}) =>
       ServarrCalendar(
         _api.shared,
-        calendarEvents: (record) => _events(record, downloading: downloading),
+        calendarEvents: (record) => _events(record, queued: queued),
         calendarQuery: _includeAuthor,
         importTitle: _importTitle,
+        importImages: embeddedBookImages,
         historyQuery: const {
           ..._includeAuthor,
           'includeBook': ['true'],
@@ -49,7 +54,7 @@ final class ReadarrCalendarAdapter implements CalendarProvider {
 
   List<CalendarEvent> _events(
     JsonObject record, {
-    required Set<int> downloading,
+    required QueueEffects queued,
   }) {
     final id = requireInt(record, 'id');
     final released = optionalTime(record, 'releaseDate');
@@ -60,9 +65,14 @@ final class ReadarrCalendarAdapter implements CalendarProvider {
         title: _title(embeddedAuthorName(record), requireText(record, 'title')),
         date: DateTime(released.year, released.month, released.day),
         dateKind: CalendarDateKind.releaseDate,
+        images: readImages(record['images']),
         state: bookState(
-          record,
-          downloading: downloading.contains(id),
+          {
+            ...record,
+            if (objectIn(record, 'author')['monitored'] == false)
+              'monitored': false,
+          },
+          queue: queued[_api.bookRef(id)] ?? QueueEffect.none,
           now: DateTime.now().toUtc(),
         ),
       ),
@@ -87,10 +97,10 @@ final class ReadarrWantedAdapter implements WantedProvider {
     ServiceResult<ResultPage<LibraryItem>> Function(ServarrWanted wanted) list,
   ) async => switch (await _queued(_api)) {
     Err(:final error) => Err(error),
-    Ok(value: final downloading) => await list(
+    Ok(value: final queued) => await list(
       ServarrWanted(
         _api.shared,
-        item: (record) => _book(record, downloading: downloading),
+        item: (record) => _book(record, queued: queued),
         query: const {
           ..._includeAuthor,
           'sortKey': ['releaseDate'],
@@ -100,7 +110,7 @@ final class ReadarrWantedAdapter implements WantedProvider {
     ),
   };
 
-  Book _book(JsonObject record, {required Set<int> downloading}) {
+  Book _book(JsonObject record, {required QueueEffects queued}) {
     final id = requireInt(record, 'id');
     return readBook(
       record,
@@ -109,18 +119,16 @@ final class ReadarrWantedAdapter implements WantedProvider {
       authorName: embeddedAuthorName(record),
       state: bookState(
         record,
-        downloading: downloading.contains(id),
+        queue: queued[_api.bookRef(id)] ?? QueueEffect.none,
         now: DateTime.now().toUtc(),
       ),
     );
   }
 }
 
-Future<Result<Set<int>, ServiceFailure>> _queued(ReadarrApi api) async =>
+Future<Result<QueueEffects, ServiceFailure>> _queued(ReadarrApi api) async =>
     switch (await api.queue()) {
-      Ok(:final value) => Ok({
-        for (final item in value) ?item.itemRef?.remoteId,
-      }),
+      Ok(:final value) => Ok(bookEffects(value)),
       Err(error: NotFound()) => const Err(ServerError(statusCode: 404)),
       Err(:final error) => Err(error),
     };

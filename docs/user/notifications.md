@@ -4,8 +4,8 @@ The phone makes the notifications itself: there is no push service and no server
 time to time the app asks your services what is new. Back to
 [connecting your services](connections.md).
 
-This page describes the app as it is on `main`. The published beta, v0.1.0-beta.1, has no
-notification settings, so the steps below cannot be followed in it.
+This page describes the app as it is on `main`, which is ahead of the latest pre-release,
+[v0.5.0-beta.1](https://github.com/arr-client/arr-client/releases/tag/v0.5.0-beta.1).
 
 ## Turn them on
 

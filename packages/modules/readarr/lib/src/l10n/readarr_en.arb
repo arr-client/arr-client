@@ -292,6 +292,18 @@
   "@eventIgnored": {
     "description": "History: a download was ignored."
   },
+  "eventRetagged": "File retagged",
+  "@eventRetagged": {
+    "description": "History: the tags of a file were rewritten."
+  },
+  "eventDownloadImported": "Download imported",
+  "@eventDownloadImported": {
+    "description": "History: Readarr finished importing a download."
+  },
+  "eventImportIncomplete": "Import incomplete",
+  "@eventImportIncomplete": {
+    "description": "History: not everything of a download could be imported."
+  },
   "eventOther": "Other event",
   "@eventOther": {
     "description": "History: something else."
