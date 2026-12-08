@@ -11,6 +11,7 @@ import 'package:ui/ui.dart';
 import '../../app/navigation/locations.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
+import '../home/open_link.dart';
 import 'add_request.dart';
 import 'search_failures.dart';
 import 'search_hit.dart';
@@ -261,13 +262,25 @@ class _Results extends ConsumerWidget {
       final failed = state.failures.values.any(
         (failed) => failed.kinds.contains(kind),
       );
+      final explained = _answeredEmpty();
       return StateMessage(
         icon: Icons.search_off,
-        message: failed
-            ? strings.searchNothingFromRest(state.term)
-            : kind == MediaKind.series
-            ? strings.searchNothingTvdb(state.term)
-            : strings.searchNothing(state.term),
+        message: [
+          failed
+              ? strings.searchNothingFromRest(state.term)
+              : kind == MediaKind.series
+              ? strings.searchNothingTvdb(state.term)
+              : strings.searchNothing(state.term),
+          ...{for (final lookup in explained) lookup.emptyAnswerNote(context)},
+        ].join('\n\n'),
+        action: explained.isEmpty
+            ? null
+            : TextButton.icon(
+                icon: const Icon(Icons.open_in_new),
+                label: Text(strings.lookupHelp),
+                onPressed: () =>
+                    unawaited(openWebPage(context, explained.first.helpPage)),
+              ),
         announce: true,
       );
     }
@@ -306,6 +319,20 @@ class _Results extends ConsumerWidget {
       },
     );
   }
+
+  List<ExplainedLookup> _answeredEmpty() => [
+    for (final (active, lookup) in scope.providers(CapabilityKind.lookup))
+      if (lookup case final ExplainedLookup explained
+          when explained.itemKinds.contains(kind) &&
+              !state.failures.containsKey((
+                CapabilityKind.lookup,
+                active.instance.id,
+              )) &&
+              !state.hits.any(
+                (hit) => hit.sourceByInstance.containsKey(active.instance.id),
+              ))
+        explained,
+  ];
 
   VoidCallback? _open(
     BuildContext context,

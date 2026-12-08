@@ -1,6 +1,6 @@
 # Readarr parity: what Readarr does, what the app does, what is left
 
-Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #478 were updated with its change, which asked two throwaway servers about the calendar, history and blocklist reads. Nothing was run for the reading itself, on a device or against a server, and neither upstream program was built or started: every row was checked by locating the code, and the test that covers it where there is one. Where a row says Done, the files named were found; the tests run against fakes and against recorded Readarr 0.4.18.2805 and Bookshelf 0.4.21.182 values (`packages/modules/readarr/test/fixtures`), not against a phone and not against a real server.
+Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #477, #478 and #479 were updated with their changes, whose checks on throwaway servers are in `docs/decisions/`. Nothing was run for the reading itself, on a device or against a server, and neither upstream program was built or started: every row was checked by locating the code, and the test that covers it where there is one. Where a row says Done, the files named were found; the tests run against fakes and against recorded Readarr 0.4.18.2805 and Bookshelf 0.4.21.182 values (`packages/modules/readarr/test/fixtures`), not against a phone and not against a real server.
 
 ## 1. How this was made
 
@@ -15,15 +15,15 @@ Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #4
 
 | Status | Rows |
 |---|---|
-| Done | 40 |
-| Partial | 11 |
-| Missing | 20 |
+| Done | 45 |
+| Partial | 9 |
+| Missing | 17 |
 | Out of scope | 8 |
 | Total | 79 |
 
 Left, in one place:
 
-- P1: #477 (adding one book of a new author monitors the author's whole catalogue by default, and None, Existing, First, Latest or, for a released book, Future can unmonitor the added book), #479 (a search on a server without working metadata just finds nothing; results show too little), #480 (never tried on a real server).
+- P1: #480 (never tried on a real server).
 - P2: #481 (books shelf and author library), #482 (author and book pages, series), #483 (editions, file quality, rename and retag), #484 (dashboard, statistics, status, library commands).
 - P3: #486 (Wanted, History and Blocklist controls, import lists).
 - Already there: connection and version checks, add of an author, manual import with its deletion warning, interactive search and grab, delete of authors, books and files, queue actions, mark failed, wanted lists, offline cache, health and disk space, notifications.
@@ -31,12 +31,12 @@ Left, in one place:
 ## 3. Upstream's retirement and metadata lookups
 
 - The Readarr README announces the retirement (commit of 2025-06-27): "the project's metadata has become unusable", the team will not repair it, third-party mirrors exist and are unsupported, the most popular being [rreading-glasses](https://github.com/blampe/rreading-glasses).
-- Stock Readarr asks `https://api.bookinfo.club/v1/` (`src/NzbDrone.Common/Cloud/ReadarrCloudRequestBuilder.cs`) unless another address is set on the hidden Settings, Development page (`MetadataSource/MetadataRequestBuilder.cs`). Whether that address answers today was not checked.
+- Stock Readarr asks `https://api.bookinfo.club/v1/` (`src/NzbDrone.Common/Cloud/ReadarrCloudRequestBuilder.cs`) unless another address is set on the hidden Settings, Development page (`MetadataSource/MetadataRequestBuilder.cs`). On 2026-12-08 that name did not resolve from a test container (#479).
 - A name search asks `goodreads.com/book/auto_complete` and then the metadata service for the details; most failures become an empty list (`MetadataSource/BookInfo/BookInfoProxy.cs` `Search`). With two or more autocomplete hits the details come from one `book/bulk` request, and an HTTP error answer there is reported as an error. A search by `author:` or `work:` id also returns an empty list when the metadata service answers with an error (`SearchByGoodreadsAuthorId` and `SearchByGoodreadsWorkId` catch `BookInfoException`); only a failure to connect surfaces as an error. An add (`AddAuthorService.cs`, `AddBookService.cs`) and a refresh need the metadata service and fail without it. The library, queue, history and calendar are read from the server's own database.
 - The rreading-glasses README says to set the provider source to `https://api.bookinfo.pro` (Goodreads data) or `https://hardcover.bookinfo.pro` (Hardcover data; needs its own build and a new database).
 - Bookshelf has no `bookinfo.club` default: it takes `METADATA_URL` (its Dockerfile and `ConfigService.cs` default to `https://api.bookinfo.pro`), publishes `softcover` (Goodreads) and `hardcover` images, sends the name search to that service too, and reports a failure of that search call as an error instead of an empty list. Its id lookups and single-result detail lookup turn error answers into an empty list as upstream does, and a bulk detail error is reported, also as upstream does.
 - The module's recordings show the same difference: a search with metadata down is `[]` from 0.4.18.2805 and an error body from 0.4.21.182.
-- For the app: lookups and adds work only as far as the user's server has a working metadata source. The app cannot set it (FR-019) and cannot tell an empty answer from a broken source on stock Readarr (#479).
+- For the app: lookups and adds work only as far as the user's server has a working metadata source. The app cannot set it (FR-019) and cannot tell an empty answer from a broken source on stock Readarr, so it says only that the source may be the cause (#479).
 
 Other Bookshelf differences that matter to a client: `PUT book` moves every file of the book to the newly monitored edition (`Readarr.Api.V1/Books/BookController.cs`, #483); it adds a Hardcover import list (#486). It reports `appName` Readarr, so the app does not tell the two apart.
 
@@ -82,7 +82,7 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | Monitored switch, search automatically, refresh, rescan | Reverts on refusal; commands followed. | Done | `screens/readarr_actions.dart`; `test/widget/author_actions_test.dart`; `test/contract/command_test.dart`, `monitor_test.dart` | none | |
 | Monitor option of an author | `POST bookshelf` from the edit sheet. | Done | `adapters/manage.dart` `applyMonitorOption`; `test/contract/monitor_test.dart` | none | |
 | Edit quality profile, metadata profile, tags | Only the changed fields. | Done | `adapters/manage.dart` `edit`; `test/contract/edit_test.dart` | none | No path field. |
-| Edit: monitor new books | Not offered. | Missing | `manage/edit_sheet.dart` (series and artists only) | #477 | |
+| Edit: monitor new books | All, none or only newer books; sent only when changed. | Done | `manage/edit_sheet.dart`; `adapters/manage.dart` `edit`; `test/contract/edit_test.dart`; `apps/arr_client/test/features/library/manage_author_test.dart` | none | #477. |
 | Delete author | Files and import list exclusion off by default; size named. | Partial | `adapters/manage.dart` `delete`; `test/contract/delete_test.dart`; `manage/delete_dialog.dart` | #482 | The folder and file count are not named. |
 | Author history | On the page and Show all. | Done | `adapters/activity.dart`; `test/contract/history_test.dart` | none | |
 | Interactive search for an author | Release list with grab. | Done | `adapters/manage.dart` `ReadarrReleaseAdapter`; `test/contract/release_test.dart` | none | |
@@ -110,11 +110,11 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | Readarr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
 | Lookup of authors and books, also by `isbn:`, `asin:` and id | `GET search`; items in the library marked. | Done | `adapters/lookup.dart`; `test/contract/lookup_test.dart` | none | The prefixes are passed as typed. |
-| Lookup tile facts: series, rating, disambiguation, status | Title, author, year, overview. | Partial | `lookup.dart` `_candidate` | #479 | |
-| Saying that the metadata source is not working | An empty list or a general server error. | Missing | `lookup.dart` `lookup` | #479 | See section 3. |
+| Lookup tile facts: series, rating, disambiguation, status | Books: series and position, rating, disambiguation, genres, pages; authors: disambiguation, rating, status. | Done | `lookup.dart` `_facts`; `test/contract/metadata_test.dart`; `apps/arr_client/test/features/search/search_screen_test.dart` | none | #479. |
+| Saying that the metadata source is not working | An empty answer and an error of a search or add name it as a possible cause, with a link to the wiki. | Done | `readarr_api.dart` `_namingMetadata`; `search_screen.dart`; `test/contract/metadata_test.dart` | none | #479. A possible cause only; see section 3. |
 | Add author: root folder, profiles, monitor option, tags, search | Last choices preselected; search off by default. | Done | `lookup.dart` `_addAuthor`; `test/contract/add_test.dart`; `apps/arr_client/test/features/search/add_test.dart` | none | |
-| Add: monitor new books | Not offered; the server default applies. | Missing | `search/add/add_draft.dart` | #477 | |
-| Add one book, also of a new author ("Only This Book") | Adds the book; for a new author the monitor option covers every book of the author. | Partial | `lookup.dart` `_addBook`; `add_test.dart` | #477 | No `booksToMonitor`; the default option is All books. None, Existing, First, Latest or, for a released book, Future can unmonitor the added book. |
+| Add: monitor new books | Offered when an author, or a book of a new author, is added. | Done | `search/add/add_draft.dart`; `lookup.dart` `_newAuthor`; `test/contract/add_test.dart`; `apps/arr_client/test/features/search/add_test.dart` | none | #477. |
+| Add one book, also of a new author ("Only This Book") | Only this book (the default) or All books for a new author; a second book is not sent while the author is first scanned. | Done | `lookup.dart` `_addBook` (`booksToMonitor`), `_heldAuthor`; `test/contract/add_test.dart`; `apps/arr_client/test/features/search/add_test.dart` | none | #477. |
 | Added elsewhere meanwhile | Says so and offers to open. | Done | `lookup.dart` `_add`; `add_test.dart` | none | |
 | Import existing books: unmapped files, Add missing authors, match a file | Unmatched files on the service page: Add missing authors, import a file where it is, delete. | Done | `adapters/unmapped.dart`; `screens/unmapped_files_screen.dart`, `match_file_screen.dart`; `test/contract/unmapped_test.dart`; `test/widget/unmapped_files_test.dart` | none | Not for files in a Calibre library or outside every root folder. |
 | Import lists (read only) | Not offered. | Missing | no `ImportLists` | #486 | |
@@ -163,7 +163,7 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 
 ## 5. Open issues
 
-- #477 to #480 (P1), #481 to #485 (P2) and #486 (P3), opened with this document; no open issue or decision covered Readarr before them.
+- #480 (P1), #481 to #485 (P2) and #486 (P3). They were opened with this document, as were #477, #478 and #479, which are done; no open issue or decision covered Readarr before them.
 
 ## 6. Verification: what is not verified
 

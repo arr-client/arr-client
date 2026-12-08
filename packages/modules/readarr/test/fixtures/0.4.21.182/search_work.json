@@ -1,0 +1,634 @@
+[
+  {
+    "foreignId": "redacted-1",
+    "author": {
+      "authorMetadataId": 0,
+      "status": "continuing",
+      "ended": false,
+      "authorName": "redacted-2",
+      "authorNameLastFirst": "redacted-3",
+      "foreignAuthorId": "redacted-1",
+      "titleSlug": "redacted-1",
+      "overview": "redacted-4",
+      "links": [
+        {
+          "url": "https://redacted.invalid/5",
+          "name": "redacted-6"
+        }
+      ],
+      "images": [
+        {
+          "url": "/redacted/7.jpg",
+          "coverType": "poster",
+          "extension": "redacted-8",
+          "remoteUrl": "https://redacted.invalid/9.jpg"
+        }
+      ],
+      "remotePoster": "https://redacted.invalid/9.jpg",
+      "qualityProfileId": 0,
+      "metadataProfileId": 0,
+      "monitored": false,
+      "monitorNewItems": "all",
+      "folder": "redacted-2",
+      "genres": [],
+      "cleanName": "redacted-10",
+      "sortName": "redacted-11",
+      "sortNameLastFirst": "redacted-12",
+      "tags": [],
+      "added": "0001-01-01T00:00:00Z",
+      "ratings": {
+        "votes": 0,
+        "value": 0,
+        "popularity": 0
+      },
+      "statistics": {
+        "bookFileCount": 0,
+        "bookCount": 0,
+        "availableBookCount": 0,
+        "totalBookCount": 0,
+        "sizeOnDisk": 0,
+        "percentOfBooks": 0
+      }
+    },
+    "id": 1
+  },
+  {
+    "foreignId": "redacted-13",
+    "book": {
+      "title": "redacted-14",
+      "authorTitle": "redacted-15",
+      "seriesTitle": "redacted-16",
+      "disambiguation": "",
+      "overview": "redacted-17",
+      "authorId": 0,
+      "foreignBookId": "redacted-13",
+      "foreignEditionId": "redacted-18",
+      "titleSlug": "redacted-13",
+      "monitored": false,
+      "anyEditionOk": true,
+      "ratings": {
+        "votes": 3274988,
+        "value": 4.5,
+        "popularity": 14737446
+      },
+      "releaseDate": "2003-06-21T07:00:00Z",
+      "pageCount": 576,
+      "genres": [
+        "redacted-19",
+        "redacted-20",
+        "redacted-21",
+        "redacted-22",
+        "redacted-23",
+        "redacted-24",
+        "redacted-25",
+        "redacted-26",
+        "redacted-27",
+        "redacted-28"
+      ],
+      "author": {
+        "authorMetadataId": 0,
+        "status": "continuing",
+        "ended": false,
+        "authorName": "redacted-2",
+        "authorNameLastFirst": "redacted-3",
+        "foreignAuthorId": "redacted-1",
+        "titleSlug": "redacted-1",
+        "overview": "redacted-4",
+        "links": [
+          {
+            "url": "https://redacted.invalid/5",
+            "name": "redacted-6"
+          }
+        ],
+        "images": [
+          {
+            "url": "https://redacted.invalid/9.jpg",
+            "coverType": "poster",
+            "extension": "redacted-8"
+          }
+        ],
+        "qualityProfileId": 0,
+        "metadataProfileId": 0,
+        "monitored": false,
+        "monitorNewItems": "all",
+        "folder": "redacted-2",
+        "genres": [],
+        "cleanName": "redacted-10",
+        "sortName": "redacted-11",
+        "sortNameLastFirst": "redacted-12",
+        "tags": [],
+        "added": "0001-01-01T00:00:00Z",
+        "ratings": {
+          "votes": 0,
+          "value": 0,
+          "popularity": 0
+        },
+        "statistics": {
+          "bookFileCount": 0,
+          "bookCount": 0,
+          "availableBookCount": 0,
+          "totalBookCount": 0,
+          "sizeOnDisk": 0,
+          "percentOfBooks": 0
+        }
+      },
+      "images": [
+        {
+          "url": "/redacted/29.jpg",
+          "coverType": "cover",
+          "extension": "redacted-8",
+          "remoteUrl": "https://redacted.invalid/30.jpg"
+        }
+      ],
+      "links": [
+        {
+          "url": "https://redacted.invalid/31",
+          "name": "redacted-32"
+        },
+        {
+          "url": "https://redacted.invalid/33",
+          "name": "redacted-34"
+        }
+      ],
+      "added": "0001-01-01T00:00:00Z",
+      "remoteCover": "https://redacted.invalid/30.jpg",
+      "editions": [
+        {
+          "bookId": 0,
+          "foreignEditionId": "redacted-18",
+          "titleSlug": "redacted-18",
+          "asin": "",
+          "title": "redacted-14",
+          "language": "eng",
+          "overview": "redacted-17",
+          "format": "redacted-35",
+          "isEbook": false,
+          "disambiguation": "",
+          "publisher": "redacted-36",
+          "pageCount": 576,
+          "releaseDate": "2004-09-01T07:00:00Z",
+          "images": [
+            {
+              "url": "/redacted/29.jpg",
+              "coverType": "cover",
+              "extension": "redacted-8",
+              "remoteUrl": "https://redacted.invalid/30.jpg"
+            }
+          ],
+          "links": [
+            {
+              "url": "https://redacted.invalid/33",
+              "name": "redacted-34"
+            }
+          ],
+          "ratings": {
+            "votes": 3274988,
+            "value": 4.5,
+            "popularity": 14737446
+          },
+          "monitored": true,
+          "manualAdd": false,
+          "grabbed": false
+        },
+        {
+          "bookId": 0,
+          "foreignEditionId": "redacted-37",
+          "titleSlug": "redacted-37",
+          "isbn13": "9788478888849",
+          "asin": "redacted-38",
+          "title": "redacted-39",
+          "language": "spa",
+          "overview": "redacted-40",
+          "format": "redacted-41",
+          "isEbook": false,
+          "disambiguation": "",
+          "publisher": "redacted-42",
+          "pageCount": 896,
+          "releaseDate": "2004-02-01T08:00:00Z",
+          "images": [
+            {
+              "url": "https://redacted.invalid/43.jpg",
+              "coverType": "cover",
+              "extension": "redacted-8"
+            }
+          ],
+          "links": [
+            {
+              "url": "https://redacted.invalid/44",
+              "name": "redacted-34"
+            }
+          ],
+          "ratings": {
+            "votes": 25644,
+            "value": 4.48,
+            "popularity": 114885.12000000001
+          },
+          "monitored": false,
+          "manualAdd": false,
+          "grabbed": false
+        },
+        {
+          "bookId": 0,
+          "foreignEditionId": "redacted-45",
+          "titleSlug": "redacted-45",
+          "asin": "redacted-46",
+          "title": "redacted-47",
+          "language": "fra",
+          "overview": "redacted-48",
+          "format": "redacted-35",
+          "isEbook": false,
+          "disambiguation": "",
+          "publisher": "redacted-49",
+          "pageCount": 981,
+          "releaseDate": "2003-12-01T08:00:00Z",
+          "images": [
+            {
+              "url": "https://redacted.invalid/50.jpg",
+              "coverType": "cover",
+              "extension": "redacted-8"
+            }
+          ],
+          "links": [
+            {
+              "url": "https://redacted.invalid/51",
+              "name": "redacted-34"
+            }
+          ],
+          "ratings": {
+            "votes": 5255,
+            "value": 4.57,
+            "popularity": 24015.350000000002
+          },
+          "monitored": false,
+          "manualAdd": false,
+          "grabbed": false
+        },
+        {
+          "bookId": 0,
+          "foreignEditionId": "redacted-52",
+          "titleSlug": "redacted-52",
+          "isbn13": "9788532516220",
+          "asin": "redacted-53",
+          "title": "redacted-54",
+          "language": "por",
+          "overview": "redacted-55",
+          "format": "redacted-35",
+          "isEbook": false,
+          "disambiguation": "",
+          "publisher": "redacted-56",
+          "pageCount": 704,
+          "releaseDate": "2003-11-29T08:00:00Z",
+          "images": [
+            {
+              "url": "https://redacted.invalid/57.jpg",
+              "coverType": "cover",
+              "extension": "redacted-8"
+            }
+          ],
+          "links": [
+            {
+              "url": "https://redacted.invalid/58",
+              "name": "redacted-34"
+            }
+          ],
+          "ratings": {
+            "votes": 7215,
+            "value": 4.5,
+            "popularity": 32467.5
+          },
+          "monitored": false,
+          "manualAdd": false,
+          "grabbed": false
+        },
+        {
+          "bookId": 0,
+          "foreignEditionId": "redacted-59",
+          "titleSlug": "redacted-59",
+          "asin": "redacted-60",
+          "title": "redacted-61",
+          "language": "deu",
+          "overview": "redacted-62",
+          "format": "redacted-41",
+          "isEbook": false,
+          "disambiguation": "",
+          "publisher": "redacted-63",
+          "pageCount": 1021,
+          "releaseDate": "2003-11-08T08:00:00Z",
+          "images": [
+            {
+              "url": "https://redacted.invalid/64.jpg",
+              "coverType": "cover",
+              "extension": "redacted-8"
+            }
+          ],
+          "links": [
+            {
+              "url": "https://redacted.invalid/65",
+              "name": "redacted-34"
+            }
+          ],
+          "ratings": {
+            "votes": 13400,
+            "value": 4.57,
+            "popularity": 61238.00000000001
+          },
+          "monitored": false,
+          "manualAdd": false,
+          "grabbed": false
+        },
+        {
+          "bookId": 0,
+          "foreignEditionId": "redacted-66",
+          "titleSlug": "redacted-66",
+          "isbn13": "9788372780966",
+          "asin": "redacted-67",
+          "title": "redacted-68",
+          "language": "pol",
+          "overview": "redacted-69",
+          "format": "redacted-35",
+          "isEbook": false,
+          "disambiguation": "",
+          "publisher": "redacted-70",
+          "pageCount": 960,
+          "releaseDate": "2004-01-31T08:00:00Z",
+          "images": [
+            {
+              "url": "https://redacted.invalid/71.jpg",
+              "coverType": "cover",
+              "extension": "redacted-8"
+            }
+          ],
+          "links": [
+            {
+              "url": "https://redacted.invalid/72",
+              "name": "redacted-34"
+            }
+          ],
+          "ratings": {
+            "votes": 9104,
+            "value": 4.56,
+            "popularity": 41514.24
+          },
+          "monitored": false,
+          "manualAdd": false,
+          "grabbed": false
+        },
+        {
+          "bookId": 0,
+          "foreignEditionId": "redacted-73",
+          "titleSlug": "redacted-73",
+          "isbn13": "9789061697015",
+          "asin": "redacted-74",
+          "title": "redacted-75",
+          "language": "redacted-76",
+          "overview": "redacted-77",
+          "format": "redacted-41",
+          "isEbook": false,
+          "disambiguation": "",
+          "publisher": "redacted-78",
+          "pageCount": 668,
+          "releaseDate": "2003-11-01T08:00:00Z",
+          "images": [
+            {
+              "url": "https://redacted.invalid/79.jpg",
+              "coverType": "cover",
+              "extension": "redacted-8"
+            }
+          ],
+          "links": [
+            {
+              "url": "https://redacted.invalid/80",
+              "name": "redacted-34"
+            }
+          ],
+          "ratings": {
+            "votes": 5191,
+            "value": 4.5,
+            "popularity": 23359.5
+          },
+          "monitored": false,
+          "manualAdd": false,
+          "grabbed": false
+        },
+        {
+          "bookId": 0,
+          "foreignEditionId": "redacted-81",
+          "titleSlug": "redacted-81",
+          "isbn13": "9788884513441",
+          "asin": "redacted-82",
+          "title": "redacted-83",
+          "language": "ita",
+          "overview": "redacted-84",
+          "format": "redacted-41",
+          "isEbook": false,
+          "disambiguation": "",
+          "publisher": "redacted-85",
+          "pageCount": 807,
+          "releaseDate": "2003-10-01T07:00:00Z",
+          "images": [
+            {
+              "url": "https://redacted.invalid/86.jpg",
+              "coverType": "cover",
+              "extension": "redacted-8"
+            }
+          ],
+          "links": [
+            {
+              "url": "https://redacted.invalid/87",
+              "name": "redacted-34"
+            }
+          ],
+          "ratings": {
+            "votes": 15210,
+            "value": 4.57,
+            "popularity": 69509.7
+          },
+          "monitored": false,
+          "manualAdd": false,
+          "grabbed": false
+        },
+        {
+          "bookId": 0,
+          "foreignEditionId": "redacted-88",
+          "titleSlug": "redacted-88",
+          "asin": "redacted-89",
+          "title": "redacted-14",
+          "language": "eng",
+          "overview": "redacted-90",
+          "format": "redacted-91",
+          "isEbook": false,
+          "disambiguation": "",
+          "publisher": "redacted-92",
+          "pageCount": 815,
+          "releaseDate": "2015-01-01T08:00:00Z",
+          "images": [
+            {
+              "url": "https://redacted.invalid/93.jpg",
+              "coverType": "cover",
+              "extension": "redacted-8"
+            }
+          ],
+          "links": [
+            {
+              "url": "https://redacted.invalid/94",
+              "name": "redacted-34"
+            }
+          ],
+          "ratings": {
+            "votes": 32385,
+            "value": 4.71,
+            "popularity": 152533.35
+          },
+          "monitored": false,
+          "manualAdd": false,
+          "grabbed": false
+        },
+        {
+          "bookId": 0,
+          "foreignEditionId": "redacted-95",
+          "titleSlug": "redacted-95",
+          "asin": "redacted-96",
+          "title": "redacted-14",
+          "language": "",
+          "overview": "redacted-97",
+          "format": "redacted-98",
+          "isEbook": true,
+          "disambiguation": "",
+          "publisher": "",
+          "pageCount": 870,
+          "images": [
+            {
+              "url": "https://redacted.invalid/99.jpg",
+              "coverType": "cover",
+              "extension": "redacted-8"
+            }
+          ],
+          "links": [
+            {
+              "url": "https://redacted.invalid/100",
+              "name": "redacted-34"
+            }
+          ],
+          "ratings": {
+            "votes": 7,
+            "value": 4.64,
+            "popularity": 32.48
+          },
+          "monitored": false,
+          "manualAdd": false,
+          "grabbed": false
+        },
+        {
+          "bookId": 0,
+          "foreignEditionId": "redacted-101",
+          "titleSlug": "redacted-101",
+          "asin": "",
+          "title": "redacted-14",
+          "language": "eng",
+          "overview": "redacted-102",
+          "format": "redacted-41",
+          "isEbook": false,
+          "disambiguation": "",
+          "publisher": "redacted-36",
+          "pageCount": 896,
+          "releaseDate": "2003-06-21T07:00:00Z",
+          "images": [
+            {
+              "url": "https://redacted.invalid/103.jpg",
+              "coverType": "cover",
+              "extension": "redacted-8"
+            }
+          ],
+          "links": [
+            {
+              "url": "https://redacted.invalid/104",
+              "name": "redacted-34"
+            }
+          ],
+          "ratings": {
+            "votes": 300339,
+            "value": 4.47,
+            "popularity": 1342515.3299999998
+          },
+          "monitored": false,
+          "manualAdd": false,
+          "grabbed": false
+        },
+        {
+          "bookId": 0,
+          "foreignEditionId": "redacted-105",
+          "titleSlug": "redacted-105",
+          "isbn13": "9781781102404",
+          "asin": "redacted-106",
+          "title": "redacted-14",
+          "language": "eng",
+          "overview": "redacted-107",
+          "format": "redacted-24",
+          "isEbook": false,
+          "disambiguation": "",
+          "publisher": "redacted-108",
+          "pageCount": 0,
+          "releaseDate": "2022-12-01T08:00:00Z",
+          "images": [
+            {
+              "url": "https://redacted.invalid/109.jpg",
+              "coverType": "cover",
+              "extension": "redacted-8"
+            }
+          ],
+          "links": [
+            {
+              "url": "https://redacted.invalid/110",
+              "name": "redacted-34"
+            }
+          ],
+          "ratings": {
+            "votes": 263,
+            "value": 4.5,
+            "popularity": 1183.5
+          },
+          "monitored": false,
+          "manualAdd": false,
+          "grabbed": false
+        },
+        {
+          "bookId": 0,
+          "foreignEditionId": "redacted-111",
+          "titleSlug": "redacted-111",
+          "asin": "redacted-112",
+          "title": "redacted-113",
+          "language": "heb",
+          "overview": "redacted-17",
+          "format": "redacted-35",
+          "isEbook": false,
+          "disambiguation": "",
+          "publisher": "redacted-114",
+          "pageCount": 0,
+          "images": [
+            {
+              "url": "https://redacted.invalid/115.jpg",
+              "coverType": "cover",
+              "extension": "redacted-8"
+            }
+          ],
+          "links": [
+            {
+              "url": "https://redacted.invalid/116",
+              "name": "redacted-34"
+            }
+          ],
+          "ratings": {
+            "votes": 167,
+            "value": 4.54,
+            "popularity": 758.18
+          },
+          "monitored": false,
+          "manualAdd": false,
+          "grabbed": false
+        }
+      ],
+      "grabbed": false
+    },
+    "id": 2
+  }
+]

@@ -4,6 +4,7 @@ import '../../models/add_options.dart';
 import '../../models/item_ref.dart';
 import '../../models/media_kind.dart';
 import '../capability.dart';
+import '../localized_text.dart';
 import '../result.dart';
 import '../service_failure.dart';
 import '../service_result.dart';
@@ -18,6 +19,12 @@ abstract interface class LookupProvider implements Capability {
   ServiceResult<AddOptions> addOptions(MediaKind kind);
 
   ServiceResult<ItemRef> add(AddCandidate candidate, AddChoices choices);
+}
+
+abstract interface class ExplainedLookup implements LookupProvider {
+  LocalizedText get emptyAnswerNote;
+
+  Uri get helpPage;
 }
 
 final class LookupFound {

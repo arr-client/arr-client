@@ -134,6 +134,10 @@ final _fieldValues = <String, Set<String>>{
     'Media does not exist.',
   },
   'error': {'You do not have permission to access this endpoint'},
+  'errormessage': {
+    'An author with this ID was not found',
+    'A book with this ID was not found',
+  },
   'name': {
     ..._commandNames,
     ..._qualityNames,
