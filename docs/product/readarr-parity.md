@@ -1,0 +1,170 @@
+# Readarr parity: what Readarr does, what the app does, what is left
+
+Status: product owner reading of `main` at f47174bc (2026-12-08). Nothing was run, on a device or against a server, and neither upstream program was built or started: every row was checked by locating the code, and the test that covers it where there is one. Where a row says Done, the files named were found; the tests run against fakes and against recorded Readarr 0.4.18.2805 and Bookshelf 0.4.21.182 values (`packages/modules/readarr/test/fixtures`), not against a phone and not against a real server.
+
+## 1. How this was made
+
+- Upstream read: the source of [Readarr/Readarr](https://github.com/Readarr/Readarr) at 0b79d300 (2025-06-27, the retirement announcement; `frontend/src` and `src`), and of the fork [pennydreadful/bookshelf](https://github.com/pennydreadful/bookshelf) at 3ac41f7e (2026-09-11).
+- Source read here: `packages/modules/readarr` (adapters, api, models, screens, contract and widget tests, fixtures), `packages/core`, `packages/servarr`, `apps/arr_client/lib/features`, `docs/wiki/Music-and-books.md`, `docs/verification-matrix.md`, and the issues.
+- The format and the status words are those of [lidarr-parity.md](lidarr-parity.md): Done (the code on `main` delivers the row), Partial (some of it is on `main`; the Note says what is not), Missing (nothing on `main`), Out of scope (an owner decision or FR-019; the Note cites it).
+- "Shared" means code in `apps/arr_client`, `packages/core`, `packages/servarr` or `packages/ui` that the Readarr module feeds; its tests use fake modules.
+- Rule for scope: the app is for using the services (constitution principle I, FR-019). The owner decision of 2026-12-05 (#261, #268) applies: no editing of a path and no moving of files; a server-side rename with a preview and a confirmation is allowed. No iCal address. Importing existing items is in scope.
+- Every Missing and Partial row names the issue that carries it (#477 to #486, opened with this document).
+
+## 2. Summary
+
+| Status | Rows |
+|---|---|
+| Done | 33 |
+| Partial | 13 |
+| Missing | 25 |
+| Out of scope | 8 |
+| Total | 79 |
+
+Left, in one place:
+
+- P1: #477 (adding one book of a new author monitors the author's whole catalogue by default, and some choices unmonitor the added book), #478 (queue, history, calendar and Home do not name the book or show its cover; a stuck download reads Downloading; Show unmonitored does nothing), #479 (a search on a server without working metadata just finds nothing; results show too little), #480 (never tried on a real server).
+- P2: #481 (books shelf and author library), #482 (author and book pages, series), #483 (editions, file quality, rename and retag), #484 (dashboard, statistics, status, library commands), #485 (unmapped files).
+- P3: #486 (Wanted, History and Blocklist controls, import lists).
+- Already there: connection and version checks, add of an author, manual import with its deletion warning, interactive search and grab, delete of authors, books and files, queue actions, mark failed, wanted lists, offline cache, health and disk space, notifications.
+
+## 3. Upstream's retirement and metadata lookups
+
+- The Readarr README announces the retirement (commit of 2025-06-27): "the project's metadata has become unusable", the team will not repair it, third-party mirrors exist and are unsupported, the most popular being [rreading-glasses](https://github.com/blampe/rreading-glasses).
+- Stock Readarr asks `https://api.bookinfo.club/v1/` (`src/NzbDrone.Common/Cloud/ReadarrCloudRequestBuilder.cs`) unless another address is set on the hidden Settings, Development page (`MetadataSource/MetadataRequestBuilder.cs`). Whether that address answers today was not checked.
+- A name search asks `goodreads.com/book/auto_complete` and then the metadata service for the details; most failures become an empty list (`MetadataSource/BookInfo/BookInfoProxy.cs` `Search`). A search by `author:` or `work:` id, an add (`AddAuthorService.cs`, `AddBookService.cs`) and a refresh need the metadata service and fail without it. The library, queue, history and calendar are read from the server's own database.
+- The rreading-glasses README says to set the provider source to `https://api.bookinfo.pro` (Goodreads data) or `https://hardcover.bookinfo.pro` (Hardcover data; needs its own build and a new database).
+- Bookshelf has no `bookinfo.club` default: it takes `METADATA_URL` (its Dockerfile and `ConfigService.cs` default to `https://api.bookinfo.pro`), publishes `softcover` (Goodreads) and `hardcover` images, sends the name search to that service too, and reports a failed search as an error instead of an empty list.
+- The module's recordings show the same difference: a search with metadata down is `[]` from 0.4.18.2805 and an error body from 0.4.21.182.
+- For the app: lookups and adds work only as far as the user's server has a working metadata source. The app cannot set it (FR-019) and cannot tell an empty answer from a broken source on stock Readarr (#479).
+
+Other Bookshelf differences that matter to a client: `PUT book` moves every file of the book to the newly monitored edition (`Readarr.Api.V1/Books/BookController.cs`, #483); it adds a Hardcover import list (#486). It reports `appName` Readarr, so the app does not tell the two apart.
+
+## 4. Feature by feature
+
+### Connection and versions
+
+| Readarr feature | What the app does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Connect with the API key, name and version | Probe `api/v1/system/status`, port 8787, key in `X-Api-Key`. | Done | `packages/modules/readarr/lib/readarr_module.dart` (`probe`); `test/contract/probe_test.dart` | none | Bookshelf is added as Readarr. |
+| Failure classes | Wrong service, rejected key, proxy page, rejected host name, no answer. | Done | `readarr_module.dart` `_classify`, `_readStatus`; `probe_test.dart` | none | |
+| Minimum 0.4, newer than tested | Older refused, newer allowed with a notice. | Done | `readarr_module.dart` `_descriptor`; `probe_test.dart` | none | The tested version named is Bookshelf's 0.4.21.182. |
+| Contract fixtures of both servers | A full set of 0.4.18.2805; of Bookshelf only status, authors, books, editions and search. | Partial | `test/fixtures`; `test/contract/bookshelf_test.dart` | #480 | |
+| Real-server rounds, release notes, wiki, device checklist | None; the matrix says Unverified. | Missing | `docs/verification-matrix.md`; `docs/release-checks.md` (no Readarr section) | #480 | |
+
+### Library
+
+| Readarr feature | What the app does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Author index: poster grid, list, overview | A Books tab with grid and list of authors. | Partial | `apps/arr_client/lib/app/navigation/destinations.dart` (`LibraryTab.books`); `features/library/library_view_body.dart` `_rich` | #481 | No overview layout or display options. |
+| Books index: every book with its cover | Not offered. | Missing | `destination_screens.dart` (Books tab shows authors) | #481 | |
+| Author state on each tile | Downloaded, Partly downloaded, Missing, Unmonitored, Unreleased, Downloading. | Partial | `lib/src/models/library_record.dart` `authorState`; `test/contract/library_test.dart` | #478 | Any queue entry reads Downloading, never Needs attention. |
+| Tile facts: Continuing or Ended, books on disk of books, progress bar | Not shown. | Missing | `features/library/library_details.dart` `progressOf` (no `Author`) | #481 | |
+| Sort keys of the author index | Title, added, year, size. | Partial | `features/library/library_query.dart` `common` | #481 | No monitored status, profiles, next or last book, books, path, genres, rating, tags. |
+| Quick and facet filters | Only the filters every library has. | Partial | `ReadarrLibraryAdapter` is no `LibraryOrdering` | #481 | No Continuing, Ended, Missing books, genre or metadata profile. |
+| Fast scroll handle, saved filters | Shared. | Done | `library_fast_scroll.dart`, `saved_filters_data.dart` | none | Shared. |
+| Update all, RSS sync, Search all missing | Not offered. | Missing | `ReadarrCommandAdapter` is no `LibraryCommands` | #484 | |
+| Select mode: edit authors | Monitored, quality profile and tags (`PUT author/editor`). | Partial | `adapters/manage.dart` `bulkEdit`; `test/contract/edit_test.dart`; `manage/bulk_edit_sheet.dart` | #481 | No metadata profile or Monitor new books. No root folder (out of scope). |
+| Select mode: Monitoring (Bookshelf page), Rename, Delete | Not offered. | Missing | no `LibraryBulk` | #481 | |
+| Search a Missing author or a selection | Confirmed `AuthorSearch`. | Done | `adapters/manage.dart` `ReadarrCommandAdapter.search`; `test/contract/command_test.dart`; `manage/selection_actions.dart` | none | Shared selection. |
+| Library read and offline copy | `GET author` and the queue; kept for offline use with its age. | Done | `adapters/library.dart`; `test/contract/library_test.dart` | none | Not tried with a large library. |
+| Table view and column picker | Not offered on phones. | Out of scope | `docs/decisions/` 2026-12-05 (#258) | none | |
+
+### Author page
+
+| Readarr feature | What the app does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Poster, overview, state, size, profiles, tags, path | Read only sections. | Done | `lib/src/screens/author_detail.dart`; `test/widget/author_screens_test.dart` | none | |
+| Header facts: status, rating, genres, links, fanart, next and last book | Not shown. | Missing | `author_detail.dart` `_facts` | #482 | |
+| Books of the author | A list with cover, series text, year and state, newest first. | Done | `author_detail.dart` `_BookRow`; `author_screens_test.dart` | none | |
+| Series tab | Not offered; a book shows its series name only. | Missing | `author_detail.dart` | #482 | |
+| Monitor switch and search on each book; edit several books | Only on the book's own page. | Missing | `author_detail.dart` `_BookRow` | #482 | |
+| Monitored switch, search automatically, refresh, rescan | Reverts on refusal; commands followed. | Done | `screens/readarr_actions.dart`; `test/widget/author_actions_test.dart`; `test/contract/command_test.dart`, `monitor_test.dart` | none | |
+| Monitor option of an author | `POST bookshelf` from the edit sheet. | Done | `adapters/manage.dart` `applyMonitorOption`; `test/contract/monitor_test.dart` | none | |
+| Edit quality profile, metadata profile, tags | Only the changed fields. | Done | `adapters/manage.dart` `edit`; `test/contract/edit_test.dart` | none | No path field. |
+| Edit: monitor new books | Not offered. | Missing | `manage/edit_sheet.dart` (series and artists only) | #477 | |
+| Delete author | Files and import list exclusion off by default; size named. | Partial | `adapters/manage.dart` `delete`; `test/contract/delete_test.dart`; `manage/delete_dialog.dart` | #482 | The folder and file count are not named. |
+| Author history | On the page and Show all. | Done | `adapters/activity.dart`; `test/contract/history_test.dart` | none | |
+| Interactive search for an author | Release list with grab. | Done | `adapters/manage.dart` `ReadarrReleaseAdapter`; `test/contract/release_test.dart` | none | |
+| Edit the path, move files, change the root folder | Never offered. | Out of scope | `docs/decisions/` 2026-12-05 (#261, #268) | none | Owner decision. |
+
+### Book page, editions and files
+
+| Readarr feature | What the app does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Cover, author link, series, year, state, size, overview | Read only. | Done | `lib/src/screens/book_detail.dart`; `author_screens_test.dart` | none | |
+| Book facts: release date, rating, pages, genres, disambiguation, links | Only the year. | Missing | `book_detail.dart` `_Header` | #482 | Pages and dates show per edition. |
+| Monitored switch, searches, refresh, delete book | `PUT book/monitor`, `BookSearch`, `RefreshBook`, `DELETE book/{id}`. | Done | `adapters/manage.dart`; `test/contract/monitor_test.dart`, `command_test.dart`, `delete_test.dart` | none | |
+| Editions list | Title, format, pages, date, ISBN, the monitored one marked. | Done | `book_detail.dart` `_EditionRow`; `library_test.dart`, `bookshelf_test.dart` | none | |
+| Choose the edition; automatically switch edition | Not offered. | Missing | `adapters/manage.dart` `_editBook` (monitored only) | #483 | |
+| Book files: quality, cutoff, size, date added, audio facts | Path, quality, codec, channels, size. | Partial | `book_detail.dart` `_FileRow`; `models/media_record.dart` `readFile` | #482 | No cutoff or date added. |
+| Change the quality of a file | Not offered. | Missing | `readarr_api.dart` | #483 | |
+| Delete a book file | Confirmed; the list is checked first. | Done | `readarr_actions.dart` `deleteBookFile`; `delete_test.dart` | none | |
+| Preview rename and retag, run them | Not offered. | Missing | `readarr_api.dart` | #483 | |
+| Book history | Paged history of the book. | Done | `readarr_api.dart` `bookHistory`; `history_test.dart` | none | |
+| Saved data while the server is down, item deleted elsewhere | Age shown, actions off; a gone item leaves. | Done | `screens/cached_item_controller.dart`; `author_screens_test.dart` | none | |
+| Accessibility of the author and book screens | Tap targets and labels at 320 dp and 200% text. | Done | `author_screens_test.dart` ("both screens fit a small phone") | none | Light, dark and true black are not each tested. |
+
+### Add, import and discover
+
+| Readarr feature | What the app does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Lookup of authors and books, also by `isbn:`, `asin:` and id | `GET search`; items in the library marked. | Done | `adapters/lookup.dart`; `test/contract/lookup_test.dart` | none | The prefixes are passed as typed. |
+| Lookup tile facts: series, rating, disambiguation, status | Title, author, year, overview. | Partial | `lookup.dart` `_candidate` | #479 | |
+| Saying that the metadata source is not working | An empty list or a general server error. | Missing | `lookup.dart` `lookup` | #479 | See section 3. |
+| Add author: root folder, profiles, monitor option, tags, search | Last choices preselected; search off by default. | Done | `lookup.dart` `_addAuthor`; `test/contract/add_test.dart`; `apps/arr_client/test/features/search/add_test.dart` | none | |
+| Add: monitor new books | Not offered; the server default applies. | Missing | `search/add/add_draft.dart` | #477 | |
+| Add one book, also of a new author ("Only This Book") | Adds the book; for a new author the monitor option covers every book of the author. | Partial | `lookup.dart` `_addBook`; `add_test.dart` | #477 | No `booksToMonitor`; the default option is All books. |
+| Added elsewhere meanwhile | Says so and offers to open. | Done | `lookup.dart` `_add`; `add_test.dart` | none | |
+| Import existing books: unmapped files, Add missing authors, match a file | Not offered. | Missing | `readarr_api.dart` | #485 | Readarr has no Library Import page. |
+| Import lists (read only) | Not offered. | Missing | no `ImportLists` | #486 | |
+| Discover books | Not offered. | Out of scope | `features/discover/discover_page.dart` | none | The discovery source is Seerr, which has no books. |
+| Add import lists, root folders, profiles, metadata source, Calibre | Server configuration. | Out of scope | FR-019 | none | |
+
+### Activity
+
+| Readarr feature | What the app does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Queue with progress, time left, quality, client, state; Needs attention | Combined queue, unmatched downloads included. | Done | `adapters/activity.dart` `ReadarrQueueAdapter`; `test/contract/queue_test.dart` | none | Shared attention rule on the queue tab. |
+| Queue entries name the author and book with the cover | The release name only. | Missing | `readarr_api.dart` `queue` (no embedded records) | #478 | |
+| Remove, remove several, grab now | Confirmed, sent once. | Done | `activity.dart`; `queue_test.dart` | none | |
+| Manual import from a queue entry | Author and book pickers, deletion warning. | Partial | `activity.dart`; `test/contract/manual_import_test.dart`; `apps/arr_client/test/features/activity/manual_import/music_books_test.dart` | #483 | No edition picker: files on different editions of one book are refused. |
+| Manual import of any folder | Not offered: it needs a typed path. | Out of scope | `docs/decisions/` 2026-12-05 (#261, #268) | none | |
+| History overall and per author and book; mark as failed | Newest first. | Done | `activity.dart` `ReadarrHistoryAdapter`; `history_test.dart` | none | |
+| History event words | Retagged, import incomplete and download imported read "Other event". | Partial | `screens/labels.dart`; `packages/servarr/lib/src/records/history_record.dart` | #478 | |
+| History and Blocklist name the author and book | Release names only. | Missing | `history_record.dart` `embeddedSubject` | #478 | |
+| History and Blocklist filters | Not offered. | Missing | no `HistoryControls` | #486 | |
+| Blocklist, remove one or several | Shared. | Done | `activity.dart` `blocklist`, `unblock`; `history_test.dart` | none | |
+
+### Wanted, calendar, Home
+
+| Readarr feature | What the app does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Wanted: missing and cutoff unmet; search | Book rows with author, state and cover; search one or several. | Done | `adapters/overview.dart` `ReadarrWantedAdapter`; `test/contract/wanted_test.dart` | none | |
+| Wanted sort, monitored filter, last searched, Monitor selected | Newest first, monitored only. | Missing | no `WantedControls` | #486 | |
+| Calendar of book releases | One event per book on its date; shared views. | Done | `overview.dart` `ReadarrCalendarAdapter`; `test/contract/calendar_test.dart` | none | |
+| Calendar option: Show unmonitored | The option is not sent. | Missing | `overview.dart` `events` drops `unmonitored` | #478 | |
+| Covers on the calendar and Home | Icons only. | Missing | `overview.dart` (no `images`) | #478 | |
+| Downloaded today and recently added (titles) | "Author - Book". | Done | `overview.dart` `_importTitle`; `calendar_test.dart` | none | |
+| Service page dashboard | The general sections only. | Partial | `features/home/service_page.dart` | #484 | No attention, upcoming covers or library figures. |
+| iCal feed address | Not offered. | Out of scope | owner decision: no iCal address | none | |
+
+### System, statistics and out of scope
+
+| Readarr feature | What the app does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Health and disk space | Read only, on Home and the service page. | Done | `readarr_module.dart` (`ServarrHealth`); `test/contract/health_test.dart` | none | |
+| Status, root folders, tasks, updates, events | Not offered. | Missing | no `SystemReports` | #484 | |
+| Statistics | Not offered. | Missing | `features/statistics/statistics_screen.dart` | #484 | |
+| Notifications: imported, needs attention, health | Shared engine fed by history, queue and health. | Done | `packages/core/lib/src/background/notification_engine.dart` | none | Names are #478. |
+| Writes limited to the allow-list | No server configuration written. | Done | `test/allow_list.dart`, `test/contract/allow_list_test.dart` | none | FR-019. |
+| Settings pages | Server configuration. | Out of scope | FR-019 | none | |
+| Restart, shutdown, backup, restore, update | Not offered. | Out of scope | FR-019 | none | |
+
+## 5. Open issues
+
+- #477 to #480 (P1), #481 to #485 (P2) and #486 (P3), opened with this document; no open issue or decision covered Readarr before them.
+
+## 6. Verification: what is not verified
+
+Readarr and Bookshelf are unverified: no round on a real server is recorded. Every Done row rests on code and on tests against fakes or the recorded fixtures. The findings about upstream behaviour (what the server does after an add, with metadata down, on an edition change) come from reading its source. Nothing was run on a release build, on a phone or with TalkBack.
