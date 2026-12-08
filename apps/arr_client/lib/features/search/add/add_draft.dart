@@ -44,7 +44,9 @@ final class AddDraft {
     rootFolderId: remembered?.rootFolderId,
     qualityProfileId: remembered?.qualityProfileId,
     metadataProfileId: remembered?.metadataProfileId,
-    monitorOptionId: remembered?.monitorOptionId,
+    monitorOptionId: kind == MediaKind.book
+        ? null
+        : remembered?.monitorOptionId,
     tagIds: remembered?.tagIds ?? const {},
     searchNow: switch (kind) {
       MediaKind.artist || MediaKind.author => false,
@@ -64,13 +66,21 @@ final class AddDraft {
         : minimumAvailabilityChoices.contains(remembered?.minimumAvailability)
         ? remembered?.minimumAvailability
         : MinimumAvailability.released,
-    monitorNewItemsId: kind == MediaKind.series || kind == MediaKind.artist
+    monitorNewItemsId: _hasNewItems(kind)
         ? remembered?.monitorNewItemsId
         : null,
     searchForCutoffUnmet:
         kind == MediaKind.series && (remembered?.searchForCutoffUnmet ?? false),
     needsMetadataProfile: false,
   ).fitting(options);
+
+  static bool _hasNewItems(MediaKind kind) => switch (kind) {
+    MediaKind.series ||
+    MediaKind.artist ||
+    MediaKind.author ||
+    MediaKind.book => true,
+    _ => false,
+  };
 
   final MediaKind kind;
   final int? rootFolderId;
@@ -146,9 +156,7 @@ final class AddDraft {
       monitorOptionId: monitors.contains(monitorOptionId)
           ? monitorOptionId
           : monitors.firstOrNull,
-      monitorNewItemsId:
-          (kind != MediaKind.series && kind != MediaKind.artist) ||
-              newItems.isEmpty
+      monitorNewItemsId: !_hasNewItems(kind) || newItems.isEmpty
           ? null
           : newItems.contains(monitorNewItemsId)
           ? monitorNewItemsId

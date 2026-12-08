@@ -18,10 +18,13 @@ final class Author extends LibraryItem {
     super.parent,
     super.parentTitle,
     this.metadataProfileId,
+    this.monitorNewItems = MonitorNewItems.unknown,
     this.books = const [],
   });
 
   final int? metadataProfileId;
+
+  final MonitorNewItems monitorNewItems;
 
   final List<Book> books;
 }

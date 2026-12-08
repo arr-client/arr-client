@@ -113,9 +113,11 @@ class AddForm extends StatelessWidget {
           ),
         if (draft.monitorNewItemsId case final newItems?)
           choice<String>(
-            label: draft.kind == MediaKind.artist
-                ? strings.addMonitorNewAlbums
-                : strings.addMonitorNewSeasons,
+            label: switch (draft.kind) {
+              MediaKind.artist => strings.addMonitorNewAlbums,
+              MediaKind.author || MediaKind.book => strings.addMonitorNewBooks,
+              _ => strings.addMonitorNewSeasons,
+            },
             value: newItems,
             items: {
               for (final option in options.monitorNewItemsOptions)
