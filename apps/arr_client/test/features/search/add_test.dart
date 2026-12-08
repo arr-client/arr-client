@@ -59,6 +59,8 @@ class _Server {
 
   Completer<void>? gate;
 
+  bool newAlbumsOnly = false;
+
   ServiceFailure? addFailure;
 
   ServiceFailure? searchFailure;
@@ -106,12 +108,14 @@ class _Lookup implements LookupProvider {
       AddOptions(
         serverOptions: server.options,
         monitorOptions: [
-          MonitorOption(
-            id: 'first',
-            label: (_) => 'Monitor first',
-            description: (_) => 'Monitors the first one',
-          ),
-          MonitorOption(id: 'second', label: (_) => 'Monitor second'),
+          if (!server.newAlbumsOnly) ...[
+            MonitorOption(
+              id: 'first',
+              label: (_) => 'Monitor first',
+              description: (_) => 'Monitors the first one',
+            ),
+            MonitorOption(id: 'second', label: (_) => 'Monitor second'),
+          ],
         ],
         monitorNewItemsOptions: kind == MediaKind.series
             ? [
@@ -122,7 +126,7 @@ class _Lookup implements LookupProvider {
                 ),
                 MonitorOption(id: 'none', label: (_) => 'No new seasons'),
               ]
-            : kind == MediaKind.artist
+            : kind == MediaKind.artist || server.newAlbumsOnly
             ? [
                 MonitorOption(id: 'all', label: (_) => 'All new albums'),
                 MonitorOption(id: 'none', label: (_) => 'No new albums'),
@@ -965,6 +969,47 @@ void main() {
     await _send(tester, 'Music');
 
     expect(add['Music'].added.single.$2.monitorNewItemsId, isNull);
+    await add.stop(tester);
+  });
+
+  testWidgets('an album may have only the choice of new albums', (
+    tester,
+  ) async {
+    final add = await _Add.start(tester, films: [], others: ['Music']);
+    await add.open(
+      tester,
+      add.candidate(searched: ['Music'], kind: MediaKind.album),
+    );
+    add['Music'].newAlbumsOnly = true;
+    var saved = false;
+    unawaited(
+      add.app.services.preferences
+          .saveLastAddChoices(
+            add.ids['Music']!,
+            const AddChoices(
+              rootFolderId: 2,
+              qualityProfileId: 4,
+              monitorOptionId: 'second',
+              monitorNewItemsId: 'none',
+              searchNow: false,
+            ),
+          )
+          .then((_) => saved = true),
+    );
+    await settle(tester, until: () => saved);
+    await _openSheet(tester);
+
+    expect(find.text('Monitor'), findsNothing);
+    expect(find.text('Monitor new albums'), findsOneWidget);
+    await _choose(tester, 'No new albums', 'Only newer albums');
+    await _send(tester, 'Music');
+
+    final (_, choices) = add['Music'].added.single;
+    expect(choices.monitorNewItemsId, 'new');
+    expect(choices.monitorOptionId, 'second');
+    final remembered = await add.remembered(tester, 'Music');
+    expect(remembered?.monitorOptionId, 'second');
+    expect(remembered?.monitorNewItemsId, 'new');
     await add.stop(tester);
   });
 

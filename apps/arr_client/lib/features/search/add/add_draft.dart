@@ -77,6 +77,7 @@ final class AddDraft {
   static bool _hasNewItems(MediaKind kind) => switch (kind) {
     MediaKind.series ||
     MediaKind.artist ||
+    MediaKind.album ||
     MediaKind.author ||
     MediaKind.book => true,
     _ => false,
@@ -155,7 +156,8 @@ final class AddDraft {
       ),
       monitorOptionId: monitors.contains(monitorOptionId)
           ? monitorOptionId
-          : monitors.firstOrNull,
+          : monitors.firstOrNull ??
+                (newItems.isEmpty ? null : monitorOptionId ?? ''),
       monitorNewItemsId: !_hasNewItems(kind) || newItems.isEmpty
           ? null
           : newItems.contains(monitorNewItemsId)

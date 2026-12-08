@@ -49,7 +49,11 @@ servers with requests of the app's shape; no screen was tried against one.
   with, so your choice stays; with it on, Lidarr may switch back at once.
 - **Monitoring.** The monitored switches of an artist and of an album change that one thing. A monitor
   option (All albums, Future albums, Missing albums, Existing albums, First album, Latest album, None) is
-  chosen when an artist is added and can be applied again to an artist afterwards.
+  chosen when an artist is added and can be applied again to an artist afterwards. While Lidarr is still
+  doing the first scan of an artist, the scan may undo a change to what is monitored, so the app sends none
+  and says to try again afterwards: the switches, a monitor option, **Monitor new albums**, and monitoring
+  from a selection or a wanted list. A selection with one such artist is not changed on that server at all.
+  Other edits, such as the quality profile or tags, are sent as usual, and the scan may undo those too.
 - **Edit artist** changes the quality profile, the metadata profile, the tags and **Monitor new albums**
   (all new albums, no new albums, or only newer albums); only the fields you change are sent. There is no path or root folder field and nothing is moved. Take care with the metadata
   profile: Lidarr removes the albums a stricter profile does not allow, and changing it back does not
@@ -76,15 +80,16 @@ servers with requests of the app's shape; no screen was tried against one.
   do with new albums, tags and **Search for it now**; an album of an artist you do not have adds the artist
   too. Adding an artist or album the service already has applies only the search choice; it keeps its own
   settings. When you add an album of a new artist, Lidarr monitors that album and the artist, and no other
-  album of theirs; with the monitor option None, albums released later are not monitored either. **Search
+  album it lists for them then, so adding an album has no monitor option. **Monitor new albums** sets what
+  happens to albums Lidarr lists later: all are monitored, none, or only those released after the newest
+  one. **Search
   for it now** searches for that one album: at once for an artist you have, and for a new artist after the
   artist has been scanned, when an album that is not released yet is left out. If the album is added but
   the search cannot be started, or the app cannot tell whether it was, the app says so. While Lidarr is still
   scanning an artist that was just added, another album of that artist cannot be added: the scan may stop
   monitoring it, so the app says so and sends nothing. Wait for the scan to finish, then add the album, or
-  monitor it if Lidarr lists it by then. Monitoring an album on the artist or album page during that first scan
-  is still undone by the scan. The refusal was checked against 3.1.6.5079 and 2.0.7.3849 with the app's own
-  requests, not on a screen. Each result tells
+  monitor it if Lidarr lists it by then. The refusal was checked against 3.1.6.5079 and 2.0.7.3849 with the
+  app's own requests, not on a screen. Each result tells
   itself apart: an artist shows its type, a note that separates artists of one name, genres, status and
   rating; an album shows its artist, year, type, number of tracks, genres and rating. What the server does
   not send is left out.

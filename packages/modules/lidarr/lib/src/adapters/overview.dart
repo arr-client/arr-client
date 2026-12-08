@@ -7,6 +7,7 @@ import '../api/lidarr_api.dart';
 import '../models/json_fields.dart';
 import '../models/library_record.dart';
 import '../models/media_record.dart';
+import 'first_scan.dart';
 import 'queued_albums.dart';
 
 const _includeArtist = {
@@ -127,9 +128,12 @@ final class LidarrWantedAdapter implements WantedControls {
         throw ArgumentError.value(ref, 'items', 'not an album of this one');
       }
     }
-    return _api.monitorAlbums([
-      for (final ref in items) ref.remoteId,
-    ], monitored: monitored);
+    final ids = [for (final ref in items) ref.remoteId];
+    return monitorAlbumsUnlessScanning(
+      _api,
+      ids,
+      () => _api.monitorAlbums(ids, monitored: monitored),
+    );
   }
 
   ServiceResult<ResultPage<LibraryItem>> _read(

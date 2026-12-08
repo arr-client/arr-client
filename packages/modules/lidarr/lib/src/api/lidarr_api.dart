@@ -70,6 +70,14 @@ final class LidarrApi {
 
   ServiceResult<JsonObject> album(int id) => shared.read('album/$id', asObject);
 
+  ServiceResult<List<JsonObject>> albumsById(List<int> ids) => shared.read(
+    'album',
+    asObjects,
+    query: {
+      'albumIds': [for (final id in ids) '$id'],
+    },
+  );
+
   ServiceResult<List<JsonObject>> tracks(int albumId) =>
       shared.read('track', asObjects, query: _ofAlbum(albumId));
 

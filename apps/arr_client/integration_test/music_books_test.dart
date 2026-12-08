@@ -303,7 +303,7 @@ void main() {
       expect(owner['qualityProfileId'], 2);
       expect(owner['metadataProfileId'], 1);
       expect(owner['addOptions'], {
-        'monitor': monitorId,
+        'monitor': fake.music ? 'future' : monitorId,
         fake.music ? 'searchForMissingAlbums' : 'searchForMissingBooks':
             fake.music,
         fake.music ? 'albumsToMonitor' : 'booksToMonitor': [

@@ -52,7 +52,11 @@ void main() {
 
         await ok(_bulk(harness).bulkMonitoring(_two, option));
 
-        final request = harness.server.requests.single;
+        final request = harness.server.writes.single;
+        expect(harness.asked, [
+          line(HttpMethod.get, 'command'),
+          line(HttpMethod.post, 'albumstudio'),
+        ]);
         expect(request.method, HttpMethod.post);
         expect(request.path, 'api/v1/albumstudio');
         expect(request.query, isEmpty);
@@ -85,7 +89,10 @@ void main() {
         );
 
         expect(failure.runtimeType, expected);
-        expect(harness.asked, [line(HttpMethod.post, 'albumstudio')]);
+        expect(harness.asked, [
+          line(HttpMethod.get, 'command'),
+          line(HttpMethod.post, 'albumstudio'),
+        ]);
       });
     }
 
@@ -265,7 +272,10 @@ void main() {
 
     await ok(_bulk(harness).bulkEdit(_two, const BulkEdit(monitored: true)));
 
-    expect(harness.asked, [line(HttpMethod.put, 'artist/editor')]);
+    expect(harness.asked, [
+      line(HttpMethod.get, 'command'),
+      line(HttpMethod.put, 'artist/editor'),
+    ]);
   });
 
   test('the recorded refusals of the editor are server errors', () async {

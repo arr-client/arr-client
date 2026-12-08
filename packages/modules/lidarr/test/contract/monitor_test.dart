@@ -30,6 +30,7 @@ void main() {
         await ok(harness.library.setMonitored(artist(), monitored));
 
         expect(harness.asked, [
+          line(HttpMethod.get, 'command'),
           line(HttpMethod.get, 'artist/1'),
           line(HttpMethod.put, 'artist/1'),
         ]);
@@ -44,7 +45,10 @@ void main() {
 
         await ok(harness.library.setMonitored(album(2), monitored));
 
-        expect(harness.asked, [line(HttpMethod.put, 'album/monitor')]);
+        expect(harness.asked, [
+          line(HttpMethod.get, 'command'),
+          line(HttpMethod.put, 'album/monitor'),
+        ]);
         expect(sentBody(harness.server.writes.single), {
           'albumIds': [2],
           'monitored': monitored,
@@ -108,7 +112,10 @@ void main() {
 
         await ok(harness.library.applyMonitorOption(artistRef(1), option));
 
-        expect(harness.asked, [line(HttpMethod.post, 'albumstudio')]);
+        expect(harness.asked, [
+          line(HttpMethod.get, 'command'),
+          line(HttpMethod.post, 'albumstudio'),
+        ]);
         expect(sentBody(harness.server.writes.single), {
           'artist': [
             {'id': 1},
@@ -145,7 +152,7 @@ void main() {
       );
 
       expect(failure.runtimeType, expected);
-      expect(harness.server.requests, hasLength(1));
+      expect(harness.server.writes, hasLength(1));
     });
   }
 }
