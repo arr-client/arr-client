@@ -353,14 +353,36 @@ void main() {
           },
         );
 
-        test('an artist with no stored image has no cover', () async {
-          final raw = server.list('artist');
-          expect(raw.every((r) => (r['images']! as List).isEmpty), isTrue);
+        test(
+          'an artist that lists no image has the poster the server holds',
+          () async {
+            final raw = server.list('artist');
+            expect(raw.every((r) => (r['images']! as List).isEmpty), isTrue);
 
-          final items = await ok(harness.library.list());
+            final items = await ok(harness.library.list());
 
-          expect(items.every((item) => item.images.isEmpty), isTrue);
-        });
+            for (final item in items) {
+              final poster = item.images.single;
+              expect(poster.type, MediaImageType.poster);
+              expect(
+                poster.instancePath,
+                'api/v1/mediacover/artist/${item.ref.remoteId}/poster.jpg',
+              );
+              expect(poster.remoteUrl, isNull);
+              expect(
+                allowList.permits(
+                  ServiceRequest(HttpMethod.get, poster.instancePath!),
+                ),
+                isTrue,
+              );
+            }
+            expect(items, hasLength(raw.length));
+            expect(
+              server.requests.where((r) => r.path.contains('mediacover')),
+              isEmpty,
+            );
+          },
+        );
 
         test('the states follow the statistics and the queue', () async {
           final items = {

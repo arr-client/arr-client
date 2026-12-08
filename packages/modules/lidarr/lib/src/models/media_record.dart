@@ -13,6 +13,16 @@ List<MediaImage> readImages(Object? json) => [
     for (final image in json.whereType<JsonObject>()) ?_image(image),
 ];
 
+List<MediaImage> readArtistImages(Object? json, int artistId) => switch (json) {
+  [] => [
+    MediaImage(
+      type: MediaImageType.poster,
+      instancePath: 'api/v1/mediacover/artist/$artistId/poster.jpg',
+    ),
+  ],
+  _ => readImages(json),
+};
+
 MediaImage? _image(JsonObject record) {
   final address = optionalText(record, 'url') ?? '';
   final cover = _coverPath.firstMatch(address);

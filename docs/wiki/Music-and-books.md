@@ -108,9 +108,13 @@ Readarr and Bookshelf have not been tried against a real server.
 Known problems, from the checks above: an album added together with a new artist and monitor None is not
 in Wanted, because the artist stays unmonitored
 ([#450](https://github.com/arr-client/arr-client/issues/450)); and an artist with many links shows them all
-above the albums ([#451](https://github.com/arr-client/arr-client/issues/451)). The Lidarr 2.0.7 server of
-the check sent no artist images, so its library and artist pages showed no artist posters
-([#460](https://github.com/arr-client/arr-client/issues/460)).
+above the albums ([#451](https://github.com/arr-client/arr-client/issues/451)).
+
+Lidarr 2.0.7 lists no images for the artists in its library, although it holds their posters. For an artist
+with no listed image the app asks the server for its poster, and shows the placeholder when there is none
+([#460](https://github.com/arr-client/arr-client/issues/460)). The artist page has no wide picture above the
+poster for such an artist. This was tested against recordings and the server's answers, not looked at on a
+screen.
 
 ## Books (Readarr)
 

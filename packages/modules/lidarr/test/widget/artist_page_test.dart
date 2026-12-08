@@ -37,6 +37,16 @@ _Browser _browser() {
   return browser;
 }
 
+class _NoSuchPicture implements ArtworkLoader {
+  final asked = <MediaImage>[];
+
+  @override
+  ImageProvider<Object>? image(MediaImage image) {
+    asked.add(image);
+    return const AssetImage('no-such-picture');
+  }
+}
+
 class _Server extends FakeLidarr {
   Completer<void>? hold;
 
@@ -96,6 +106,26 @@ void main() {
     hasEnabledState: true,
     isEnabled: enabled,
   );
+
+  testWidgets('an artist with no listed image keeps the placeholder when the '
+      'server has no poster', (tester) async {
+    _phone(tester);
+    byId(server.artists, 1)['images'] = <Object?>[];
+    final artwork = _NoSuchPicture();
+    screens = Screens(server: server, artwork: artwork);
+
+    await screens.open(tester, _route);
+
+    expect(
+      {
+        for (final image in artwork.asked)
+          if (image.type == MediaImageType.poster) image.instancePath,
+      },
+      {'api/v1/mediacover/artist/1/poster.jpg'},
+    );
+    expect(find.byIcon(Icons.person_outline), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   group('the facts of the artist page', () {
     testWidgets('name the type, status, genres, rating, next and last album', (
