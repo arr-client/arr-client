@@ -6,6 +6,7 @@ import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 
 import 'src/adapters/activity.dart';
+import 'src/adapters/files.dart';
 import 'src/adapters/library.dart';
 import 'src/adapters/lookup.dart';
 import 'src/adapters/manage.dart';
@@ -102,6 +103,7 @@ final class LidarrModule implements ServiceModule {
       library: LidarrLibraryAdapter(LidarrApi(context), context.cache),
       history: LidarrHistoryAdapter(LidarrApi(context)),
       commands: LidarrCommandAdapter(LidarrApi(context)),
+      files: LidarrFiles(LidarrApi(context)),
       artwork: context.artwork,
       navigator: context.navigator,
       removals: context.cache.removals,

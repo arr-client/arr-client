@@ -1,0 +1,30 @@
+{
+  "name": "RenameFiles",
+  "commandName": "Rename Files",
+  "body": {
+    "artistId": 1,
+    "files": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "sendUpdatesToClient": true,
+    "requiresDiskAccess": true,
+    "updateScheduledTask": true,
+    "isExclusive": false,
+    "isTypeExclusive": false,
+    "isLongRunning": false,
+    "name": "RenameFiles",
+    "trigger": "manual",
+    "suppressMessages": false
+  },
+  "priority": "normal",
+  "status": "queued",
+  "result": "unknown",
+  "queued": "2026-12-07T22:50:51Z",
+  "trigger": "manual",
+  "sendUpdatesToClient": true,
+  "updateScheduledTask": true,
+  "id": 13
+}

@@ -499,6 +499,228 @@
   "@monitorNewItemsNew": {
     "description": "Choice of what an artist does with albums announced later: monitor those released after the newest album it has."
   },
+  "previewRename": "Preview rename",
+  "@previewRename": {
+    "description": "Menu entry of an artist or album: show what the server would rename and run it after a confirmation."
+  },
+  "previewRetag": "Preview retag",
+  "@previewRetag": {
+    "description": "Menu entry of an artist or album: show which tags the server would rewrite and run it after a confirmation."
+  },
+  "renameNothing": "Nothing to rename",
+  "@renameNothing": {
+    "description": "Shown when every file already has the name the server wants."
+  },
+  "retagNothing": "Nothing to retag",
+  "@retagNothing": {
+    "description": "Shown when every file already has the tags the server wants."
+  },
+  "filesCheckAgain": "Check again",
+  "@filesCheckAgain": {
+    "description": "Button that reads the rename or retag preview from the server again."
+  },
+  "filesCurrentPath": "Current path",
+  "@filesCurrentPath": {
+    "description": "Label of the path a file has now, in the rename preview."
+  },
+  "filesNewPath": "New path",
+  "@filesNewPath": {
+    "description": "Label of the path the server would give a file, in the rename preview."
+  },
+  "filesFile": "File",
+  "@filesFile": {
+    "description": "Label of the path of a file, in the retag preview."
+  },
+  "filesCurrentValue": "Current",
+  "@filesCurrentValue": {
+    "description": "Label of the value a tag has now, in the retag preview."
+  },
+  "filesNewValue": "New",
+  "@filesNewValue": {
+    "description": "Label of the value the server would write to a tag, in the retag preview."
+  },
+  "filesTagEmpty": "empty",
+  "@filesTagEmpty": {
+    "description": "Shown for a tag that has no value, in the retag preview."
+  },
+  "filesTagChange": "{field}: {current} to {next}",
+  "@filesTagChange": {
+    "description": "Spoken summary of one tag change of the retag preview.",
+    "placeholders": {
+      "field": {"type": "String"},
+      "current": {"type": "String"},
+      "next": {"type": "String"}
+    }
+  },
+  "filesTracks": "{count, plural, one{Track {numbers}} other{Tracks {numbers}}}",
+  "@filesTracks": {
+    "description": "Heading of a file of the preview when its track is not known: the track numbers it belongs to.",
+    "placeholders": {
+      "count": {"type": "int", "format": "decimalPattern"},
+      "numbers": {"type": "String"}
+    }
+  },
+  "filesTrackOnAlbum": "{track} on {album}",
+  "@filesTrackOnAlbum": {
+    "description": "Heading of a file of the preview: a numbered track and the album it is on.",
+    "placeholders": {
+      "track": {"type": "String"},
+      "album": {"type": "String"}
+    }
+  },
+  "filesRenameRowLabel": "{track}: rename {current} to {next}",
+  "@filesRenameRowLabel": {
+    "description": "Spoken name of one row of the rename preview.",
+    "placeholders": {
+      "track": {"type": "String"},
+      "current": {"type": "String"},
+      "next": {"type": "String"}
+    }
+  },
+  "filesRetagRowLabel": "{track}: retag {path}, {changes}",
+  "@filesRetagRowLabel": {
+    "description": "Spoken name of one row of the retag preview.",
+    "placeholders": {
+      "track": {"type": "String"},
+      "path": {"type": "String"},
+      "changes": {"type": "String"}
+    }
+  },
+  "filesSelected": "{count, plural, =0{No file selected} one{1 file selected} other{{count} files selected}}",
+  "@filesSelected": {
+    "description": "How many files of the preview are ticked.",
+    "placeholders": {
+      "count": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "filesSelectAll": "Select all",
+  "@filesSelectAll": {
+    "description": "Button that ticks every file of the preview."
+  },
+  "filesClearSelection": "Clear selection",
+  "@filesClearSelection": {
+    "description": "Button that unticks every file of the preview."
+  },
+  "filesMore": "and {count} more",
+  "@filesMore": {
+    "description": "Ends the list of file names in the confirmation when not all are named.",
+    "placeholders": {
+      "count": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "renameButton": "{count, plural, one{Rename 1 file} other{Rename {count} files}}",
+  "@renameButton": {
+    "description": "Button that renames the ticked files of the preview.",
+    "placeholders": {
+      "count": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "retagButton": "{count, plural, one{Retag 1 file} other{Retag {count} files}}",
+  "@retagButton": {
+    "description": "Button that retags the ticked files of the preview.",
+    "placeholders": {
+      "count": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "renameConfirmTitle": "{count, plural, one{Rename 1 file?} other{Rename {count} files?}}",
+  "@renameConfirmTitle": {
+    "description": "Title of the dialog that confirms renaming files.",
+    "placeholders": {
+      "count": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "retagConfirmTitle": "{count, plural, one{Retag 1 file?} other{Retag {count} files?}}",
+  "@retagConfirmTitle": {
+    "description": "Title of the dialog that confirms retagging files.",
+    "placeholders": {
+      "count": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "renameConfirmConsequence": "The server renames {count, plural, one{1 file} other{{count} files}} on its disk to match its naming settings, and moves them if the settings say so. The app cannot undo this.",
+  "@renameConfirmConsequence": {
+    "description": "What renaming files does; shown before the files are renamed.",
+    "placeholders": {
+      "count": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "retagConfirmConsequence": "The server rewrites {count, plural, one{1 audio file} other{{count} audio files}} on its disk to change their tags. The app cannot undo this.",
+  "@retagConfirmConsequence": {
+    "description": "What retagging files does; shown before the audio files are rewritten.",
+    "placeholders": {
+      "count": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "renameConfirm": "Rename",
+  "@renameConfirm": {
+    "description": "Confirm button of the dialog that renames files."
+  },
+  "retagConfirm": "Retag",
+  "@retagConfirm": {
+    "description": "Confirm button of the dialog that retags files."
+  },
+  "filesOutOfDate": "{job, select, rename{Nothing was renamed: the preview is out of date. Check again.} retag{Nothing was retagged: the preview is out of date. Check again.} other{Nothing was changed: the preview is out of date. Check again.}}",
+  "@filesOutOfDate": {
+    "description": "The server lists other changes than the ones the user saw, so no file was changed.",
+    "placeholders": {
+      "job": {"type": "String"}
+    }
+  },
+  "filesStarted": "{job, select, rename{The server accepted the rename} retag{The server accepted the retag} other{Sending to the server}}",
+  "@filesStarted": {
+    "description": "The server accepted the command that renames or retags files.",
+    "placeholders": {
+      "job": {"type": "String"}
+    }
+  },
+  "filesQueued": "{job, select, rename{Renaming files is waiting on the server} retag{Retagging files is waiting on the server} other{Waiting on the server}}",
+  "@filesQueued": {
+    "description": "Progress of the rename or retag command: queued.",
+    "placeholders": {
+      "job": {"type": "String"}
+    }
+  },
+  "filesRunning": "{job, select, rename{Renaming files} retag{Retagging files} other{Running}}",
+  "@filesRunning": {
+    "description": "Progress of the rename or retag command: running.",
+    "placeholders": {
+      "job": {"type": "String"}
+    }
+  },
+  "filesSending": "{job, select, rename{Sending the rename to the server} retag{Sending the retag to the server} other{Sending to the server}}",
+  "@filesSending": {
+    "description": "Progress of the rename or retag command: not yet accepted.",
+    "placeholders": {
+      "job": {"type": "String"}
+    }
+  },
+  "filesDone": "{job, select, rename{Files renamed} retag{Files retagged} other{Done}}",
+  "@filesDone": {
+    "description": "Result of the rename or retag command: it succeeded.",
+    "placeholders": {
+      "job": {"type": "String"}
+    }
+  },
+  "filesFailed": "{job, select, rename{Renaming files failed} retag{Retagging files failed} other{Failed}}",
+  "@filesFailed": {
+    "description": "Result of the rename or retag command: it failed.",
+    "placeholders": {
+      "job": {"type": "String"}
+    }
+  },
+  "filesUnknown": "{job, select, rename{The server did not say how renaming ended. Check again.} retag{The server did not say how retagging ended. Check again.} other{The server did not say how it ended. Check again.}}",
+  "@filesUnknown": {
+    "description": "Result of the rename or retag command: unknown.",
+    "placeholders": {
+      "job": {"type": "String"}
+    }
+  },
+  "filesLost": "{job, select, rename{The app lost track of the renaming. Check again.} retag{The app lost track of the retagging. Check again.} other{The app lost track of the command. Check again.}}",
+  "@filesLost": {
+    "description": "The app could not read the rename or retag command any more.",
+    "placeholders": {
+      "job": {"type": "String"}
+    }
+  },
   "listMonitorNone": "Nothing",
   "@listMonitorNone": {
     "description": "What an import list monitors when it adds an artist: nothing."
