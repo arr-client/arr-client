@@ -116,7 +116,15 @@ const commandFixtures = {
   'ManualImport': 'activity_command_manualimport',
 };
 
+const libraryCommandFixtures = {
+  'RefreshAuthor': 'library_command_refresh_all',
+  'RssSync': 'library_command_rss_sync',
+  'MissingBookSearch': 'library_command_missing_search',
+};
+
 class FakeReadarr implements ServiceHttpClient {
+  List<Map<String, Object?>> commandList = records('library_command_running');
+
   final authors = records('author');
 
   final books = [...records('book_author_1'), ...records('book_author_2')];
@@ -223,8 +231,11 @@ class FakeReadarr implements ServiceHttpClient {
           201,
         );
       case (HttpMethod.post, 'command'):
-        final name = (sentBody(request)! as Map<String, Object?>)['name'];
-        return ok(jsonEncode(record(commandFixtures[name]!)), 201);
+        final sent = sentBody(request)! as Map<String, Object?>;
+        final fixtures = sent.length == 1
+            ? libraryCommandFixtures
+            : commandFixtures;
+        return ok(jsonEncode(record(fixtures[sent['name']]!)), 201);
       case (HttpMethod.post, 'release'):
         return ok(jsonEncode(sentBody(request)));
       case (HttpMethod.post, 'manualimport'):
@@ -425,6 +436,8 @@ class FakeReadarr implements ServiceHttpClient {
         );
       case 'manualimport':
         return _json(manualImport);
+      case 'command':
+        return _json(commandList);
       case 'qualitydefinition':
         return _json(records('qualitydefinition'));
       case 'qualityprofile':

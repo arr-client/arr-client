@@ -97,6 +97,41 @@ void main() {
       expect((await _list(harness))[1]!.state, ItemState.downloaded);
     });
 
+    test('many files of one book do not count as many books', () async {
+      final harness = Harness()..server.queue.clear();
+      final raw = byId(harness.server.authors, 1);
+      raw['statistics'] = {
+        ...raw['statistics']! as Map<String, Object?>,
+        'bookCount': 4,
+        'availableBookCount': 1,
+        'bookFileCount': 22,
+      };
+
+      final found = (await _list(harness))[1]!;
+
+      expect(found.state, ItemState.partial);
+      expect(found.availableBookCount, 1);
+      expect(found.bookCount, 4);
+    });
+
+    test('an author carries the book counts, also from the cache', () async {
+      final harness = Harness();
+      final statistics =
+          byId(harness.server.authors, 1)['statistics']!
+              as Map<String, Object?>;
+
+      final found = (await _list(harness))[1]!;
+      final saved = (await ok(harness.library.cachedList()))!.value
+          .whereType<Author>()
+          .singleWhere((author) => author.ref == found.ref);
+
+      for (final author in [found, saved]) {
+        expect(author.bookCount, statistics['bookCount']);
+        expect(author.availableBookCount, statistics['availableBookCount']);
+        expect(author.totalBookCount, statistics['totalBookCount']);
+      }
+    });
+
     test('a stored poster is read from the API, keeping its query', () async {
       final harness = Harness();
       final raw = byId(harness.server.authors, 1);

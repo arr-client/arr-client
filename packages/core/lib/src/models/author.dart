@@ -19,9 +19,18 @@ final class Author extends LibraryItem {
     super.parentTitle,
     this.metadataProfileId,
     this.books = const [],
+    this.bookCount = 0,
+    this.availableBookCount = 0,
+    this.totalBookCount = 0,
   });
 
   final int? metadataProfileId;
 
   final List<Book> books;
+
+  final int bookCount;
+
+  final int availableBookCount;
+
+  final int totalBookCount;
 }

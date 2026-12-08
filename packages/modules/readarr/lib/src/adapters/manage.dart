@@ -138,7 +138,7 @@ final class ReadarrLibraryWrites {
   }
 }
 
-final class ReadarrCommandAdapter implements CommandProvider {
+final class ReadarrCommandAdapter implements LibraryCommands {
   ReadarrCommandAdapter(this._api);
 
   final ReadarrApi _api;
@@ -192,6 +192,36 @@ final class ReadarrCommandAdapter implements CommandProvider {
   @override
   ServiceResult<Command> commandStatus(int commandId) =>
       _api.shared.commandStatus(commandId);
+
+  @override
+  Set<LibraryCommand> get libraryCommands => LibraryCommand.values.toSet();
+
+  @override
+  ServiceResult<Command> startLibraryCommand(LibraryCommand command) =>
+      _api.shared.startWholeLibraryCommand(switch (command) {
+        LibraryCommand.refreshAll => 'RefreshAuthor',
+        LibraryCommand.rssSync => 'RssSync',
+        LibraryCommand.searchMissing => 'MissingBookSearch',
+      });
+
+  @override
+  ServiceResult<Map<LibraryCommand, ServerTask>>
+  runningLibraryCommands() async => switch (await _api.commandTasks()) {
+    Ok(:final value) => Ok({
+      for (final task in value)
+        if (task.isRunning) ?_named[task.name]: task,
+    }),
+    Err(:final error) => Err(error),
+  };
+
+  @override
+  ServiceResult<int> missingCount() => _api.missingBookCount();
+
+  static const _named = {
+    'RefreshAuthor': LibraryCommand.refreshAll,
+    'RssSync': LibraryCommand.rssSync,
+    'MissingBookSearch': LibraryCommand.searchMissing,
+  };
 
   ServiceResult<Command> _rescan(int authorId) async {
     final String folder;

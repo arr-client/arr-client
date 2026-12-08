@@ -4,13 +4,13 @@ import 'dart:convert';
 
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
-import 'package:servarr/servarr.dart';
 
 import 'src/adapters/activity.dart';
 import 'src/adapters/library.dart';
 import 'src/adapters/lookup.dart';
 import 'src/adapters/manage.dart';
 import 'src/adapters/overview.dart';
+import 'src/adapters/system.dart';
 import 'src/api/readarr_api.dart';
 import 'src/screens/readarr_screens.dart';
 import 'src/screens/readarr_sources.dart';
@@ -87,7 +87,7 @@ final class ReadarrModule implements ServiceModule {
       const (HistoryProvider) => ReadarrHistoryAdapter(ReadarrApi(context)),
       const (CalendarProvider) => ReadarrCalendarAdapter(ReadarrApi(context)),
       const (WantedProvider) => ReadarrWantedAdapter(ReadarrApi(context)),
-      const (HealthProvider) => ServarrHealth(ReadarrApi(context).shared),
+      const (HealthProvider) => ReadarrSystemAdapter(ReadarrApi(context)),
       _ => null,
     };
     return found as T?;

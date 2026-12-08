@@ -100,19 +100,26 @@ class StatsModule extends FakeModule {
     this.server, {
     bool movies = false,
     bool music = false,
+    bool books = false,
     bool wanted = false,
   }) : super(
-         music
+         books
+             ? 'reads'
+             : music
              ? 'tunes'
              : movies
              ? 'films'
              : 'shows',
-         itemKind: music
+         itemKind: books
+             ? MediaKind.author
+             : music
              ? MediaKind.artist
              : movies
              ? MediaKind.movie
              : MediaKind.series,
-         category: music
+         category: books
+             ? ModuleCategory.books
+             : music
              ? ModuleCategory.music
              : movies
              ? ModuleCategory.movies
@@ -120,7 +127,7 @@ class StatsModule extends FakeModule {
          offers: {
            CapabilityKind.library,
            if (wanted) CapabilityKind.wanted,
-           if (!movies && !music) ...{
+           if (!movies && !music && !books) ...{
              CapabilityKind.calendar,
              CapabilityKind.history,
            },
@@ -207,6 +214,7 @@ class StatsHarness {
     Size size = const Size(400, 4000),
     bool movies = false,
     bool music = false,
+    bool books = false,
     bool wanted = false,
   }) async {
     tester.view
@@ -214,7 +222,9 @@ class StatsHarness {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final server = StatsServer(
-      kind: music
+      kind: books
+          ? MediaKind.author
+          : music
           ? MediaKind.artist
           : movies
           ? MediaKind.movie
@@ -224,12 +234,15 @@ class StatsHarness {
       server,
       movies: movies,
       music: music,
+      books: books,
       wanted: wanted,
     );
     final app = await TestApp.start(tester, modules: [module]);
     final id = await app.add(
       module,
-      music
+      books
+          ? 'Reads'
+          : music
           ? 'Tunes'
           : movies
           ? 'Films'

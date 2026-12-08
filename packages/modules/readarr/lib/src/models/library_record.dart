@@ -8,7 +8,7 @@ import 'media_record.dart';
 ItemState authorState(JsonObject record, {required bool downloading}) {
   final statistics = objectIn(record, 'statistics');
   final wanted = optionalNumber(statistics, 'bookCount') ?? 0;
-  final present = optionalNumber(statistics, 'bookFileCount') ?? 0;
+  final present = _booksOnDisk(statistics);
   return ItemState.resolve(
     downloading: downloading,
     allWantedPresent: wanted > 0 && present >= wanted,
@@ -40,8 +40,17 @@ ItemState bookState(
 String? embeddedAuthorName(JsonObject book) =>
     optionalText(objectIn(book, 'author'), 'authorName');
 
+num _booksOnDisk(JsonObject statistics) =>
+    optionalNumber(statistics, 'availableBookCount') ??
+    optionalNumber(statistics, 'bookFileCount') ??
+    0;
+
+int _count(JsonObject statistics, String field) =>
+    optionalNumber(statistics, field)?.toInt() ?? 0;
+
 Author readAuthor(JsonObject record, ItemRef ref, ItemState state) {
   final title = requireText(record, 'authorName');
+  final statistics = objectIn(record, 'statistics');
   return Author(
     ref: ref,
     title: title,
@@ -59,6 +68,9 @@ Author readAuthor(JsonObject record, ItemRef ref, ItemState state) {
     path: optionalText(record, 'path'),
     sizeOnDisk: _sizeOnDisk(record),
     addedAt: optionalTime(record, 'added'),
+    bookCount: _count(statistics, 'bookCount'),
+    availableBookCount: _booksOnDisk(statistics).toInt(),
+    totalBookCount: _count(statistics, 'totalBookCount'),
   );
 }
 

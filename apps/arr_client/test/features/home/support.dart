@@ -252,6 +252,34 @@ class HomeHarness {
     ),
   );
 
+  void author(
+    String name,
+    String title, {
+    int id = 1,
+    ItemState state = ItemState.missing,
+    bool monitored = true,
+    int books = 0,
+    int onDisk = 0,
+    int wanted = 0,
+    int size = 0,
+  }) => server(name).library.items.add(
+    Author(
+      ref: ItemRef(
+        instanceId: ids[name]!,
+        kind: MediaKind.author,
+        remoteId: id,
+      ),
+      title: title,
+      sortTitle: title,
+      monitored: monitored,
+      state: state,
+      totalBookCount: books,
+      availableBookCount: onDisk,
+      bookCount: wanted,
+      sizeOnDisk: size,
+    ),
+  );
+
   void movie(
     String name,
     String title, {

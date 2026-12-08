@@ -1,0 +1,29 @@
+{
+  "name": "RefreshAuthor",
+  "commandName": "Refresh Author",
+  "body": {
+    "isNewAuthor": false,
+    "sendUpdatesToClient": true,
+    "updateScheduledTask": true,
+    "completionMessage": "redacted-1",
+    "requiresDiskAccess": false,
+    "isExclusive": false,
+    "isTypeExclusive": false,
+    "isLongRunning": false,
+    "name": "RefreshAuthor",
+    "trigger": "manual",
+    "suppressMessages": false,
+    "clientUserAgent": "redacted-2"
+  },
+  "priority": "normal",
+  "status": "started",
+  "result": "unknown",
+  "queued": "2026-12-08T18:30:45Z",
+  "started": "2026-12-08T18:30:45Z",
+  "trigger": "manual",
+  "clientUserAgent": "redacted-2",
+  "stateChangeTime": "2026-12-08T18:30:45Z",
+  "sendUpdatesToClient": true,
+  "updateScheduledTask": true,
+  "id": 2
+}
