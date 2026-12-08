@@ -12,9 +12,11 @@ ItemState artistState(
 }) {
   final last = optionalTime(objectIn(record, 'lastAlbum'), 'releaseDate');
   final next = optionalTime(objectIn(record, 'nextAlbum'), 'releaseDate');
-  final released = switch ((last, next)) {
-    (final DateTime last, _) when !_comesLater(last, now) => true,
-    (_, final DateTime next) when _comesLater(next, now) => false,
+  final waiting = next != null && _comesLater(next, now);
+  final released = switch (last) {
+    _ when waiting && _wanted(record) == 0 => false,
+    final DateTime last when !_comesLater(last, now) => true,
+    _ when waiting => false,
     _ => _wanted(record) > 0,
   };
   return _containerState(record, queue: queue, released: released);

@@ -33,6 +33,22 @@ void main() {
     expect(_controls(_harness()).sorts, _keys.keys.toList());
   });
 
+  for (final (version, offered) in <(String?, bool)>[
+    ('2.0.7.3849', false),
+    ('2.6.2.4379', false),
+    ('2.6.3.4389', true),
+    ('2.14.5.4836', true),
+    ('3.1.6.5079', true),
+    ('nightly', false),
+    (null, false),
+  ]) {
+    test('offers the last search order on $version: $offered', () {
+      final controls = _controls(Harness(version: version));
+
+      expect(controls.sorts.contains(WantedSort.lastSearch), offered);
+    });
+  }
+
   test('monitors albums and nothing else', () {
     expect(_controls(_harness()).monitorable, {MediaKind.album});
   });

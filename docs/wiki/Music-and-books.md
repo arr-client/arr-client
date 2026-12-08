@@ -63,9 +63,10 @@ Readarr and Bookshelf have not been tried against a real server.
   rating; an album shows its artist, year, type, number of tracks, genres and rating. What the server does
   not send is left out.
 - The queue, history, blocklist, wanted lists, calendar and notifications work as for movies and series.
-  Wanted lists albums and sorts them by title, release date, artist or when they were last searched, shows
-  only monitored or only unmonitored albums, says when each album was last searched, and monitors or
-  unmonitors the albums you select. History filters by kind of event (including File retagged) and by
+  Wanted lists albums and sorts them by title, release date or artist, shows only monitored or only
+  unmonitored albums, and monitors or unmonitors the albums you select. On Lidarr 2.6.3 and later it also
+  sorts by when albums were last searched and says when each one was; an older Lidarr does not report that,
+  so nothing is said about it. History filters by kind of event (including File retagged) and by
   quality; the blocklist filters by protocol.
 - **Status** is on the service page: the version, branch, database and run time, the health problems, disk
   space, the root folders with their free space, and from it the scheduled tasks, the updates and the events
@@ -99,11 +100,9 @@ edition.
 Known problems, from the checks above: an album added together with a new artist and monitor None is not
 in Wanted, because the artist stays unmonitored
 ([#450](https://github.com/arr-client/arr-client/issues/450)); and an artist with many links shows them all
-above the albums ([#451](https://github.com/arr-client/arr-client/issues/451)). On Lidarr 2.0.7 the queue
-and recently added rows have no cover ([#448](https://github.com/arr-client/arr-client/issues/448)), Wanted
-reads "Never searched" for every album ([#449](https://github.com/arr-client/arr-client/issues/449)), and an
-artist waiting only for an unreleased album reads Missing
-([#452](https://github.com/arr-client/arr-client/issues/452)).
+above the albums ([#451](https://github.com/arr-client/arr-client/issues/451)). The Lidarr 2.0.7 server of
+the check sent no artist images, so its library and artist pages showed no artist posters
+([#460](https://github.com/arr-client/arr-client/issues/460)).
 
 ## Books (Readarr)
 
