@@ -94,7 +94,145 @@ List<String> _names(List<LibraryEntry> entries) => [
   for (final entry in entries) entry.item.title,
 ];
 
+const _longGroup = 'VeryLongReleaseGroupNameWithoutAnySpaces';
+
+ScriptedOrdering _grouped() => ScriptedOrdering(
+  items: [movie('Alpha'), movie('Beta'), movie('Delta'), movie('Gamma')],
+  facetNames: const [facetReleaseGroup, facetNetwork],
+  facets: {
+    facetReleaseGroup: {
+      'Alpha': {'NTb', 'FLUX'},
+      'Beta': {'SubsPlease'},
+      'Gamma': {'FLUX', _longGroup},
+    },
+    facetNetwork: {
+      'Alpha': {'HBO'},
+      'Beta': {'Crunchyroll'},
+      'Gamma': {'HBO'},
+    },
+  },
+);
+
 void main() {
+  group('the release group predicate', () {
+    final ordering = _grouped();
+    final entries = [
+      for (final item in ordering.items) LibraryEntry(item, ordering: ordering),
+    ];
+
+    List<String> narrowed(Map<String, Set<String>> facets) => _names(
+      filterEntries(entries, LibraryFilters(facets: facets), const {'x'}),
+    )..sort();
+
+    test('a series matches any of the chosen groups among its files', () {
+      expect(
+        narrowed({
+          facetReleaseGroup: {'FLUX'},
+        }),
+        ['Alpha', 'Gamma'],
+      );
+      expect(
+        narrowed({
+          facetReleaseGroup: {'NTb', 'SubsPlease'},
+        }),
+        ['Alpha', 'Beta'],
+      );
+    });
+
+    test('it applies together with the other fields', () {
+      expect(
+        narrowed({
+          facetReleaseGroup: {'FLUX', 'SubsPlease'},
+          facetNetwork: {'HBO'},
+        }),
+        ['Alpha', 'Gamma'],
+      );
+    });
+
+    test('a group no series has any more hides nothing', () {
+      expect(
+        narrowed({
+          facetReleaseGroup: {'Gone'},
+        }),
+        _titles,
+      );
+    });
+  });
+
+  testWidgets('release groups are offered by name, saved and cleared', (
+    tester,
+  ) async {
+    final app = await start(tester);
+    final home = await app.activeProfile;
+    await addServer(app, 'Shows', _grouped());
+    await openLibrary(tester, app);
+    await openFilters(tester);
+
+    expect(find.text('Release group'), findsOneWidget);
+    for (final label in ['FLUX, 2', 'NTb, 1', 'SubsPlease, 1']) {
+      expect(_option(label), findsOneWidget, reason: label);
+    }
+    await _pick(tester, 'FLUX, 2');
+    await tester.ensureVisible(find.text('Save these filters'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save these filters'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      ),
+      'Flux shows',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pumpAndSettle();
+    await closeSheet(tester);
+
+    expect(shown(tester, _titles), ['Alpha', 'Gamma']);
+    expect(
+      find.widgetWithText(InputChip, 'Release group: FLUX'),
+      findsOneWidget,
+    );
+    final stored = await app.services.preferences.savedFilters(
+      home,
+      MediaKind.movie,
+    );
+    expect(stored.items.single.filters.facets, {
+      facetReleaseGroup: {'FLUX'},
+    });
+
+    await _remove(tester, 'Release group: FLUX');
+    expect(shown(tester, _titles), _titles);
+    await app.stop(tester);
+  });
+
+  for (final trueBlack in [false, true]) {
+    testWidgets('a long release group name fits at 320 dp, 200% text'
+        '${trueBlack ? ', true black' : ''}', (tester) async {
+      final app = await start(tester, const Size(320, 640));
+      final semantics = tester.ensureSemantics();
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      if (trueBlack) {
+        await app.services.preferences.setThemeMode(AppThemeMode.dark);
+        await app.services.preferences.setTrueBlack(true);
+      }
+      await addServer(app, 'Shows', _grouped());
+      await openLibrary(tester, app);
+      await openFilters(tester);
+      await _pick(tester, '$_longGroup, 1');
+      expectChipLabelsFit(['$_longGroup, 1']);
+      await expectAccessibleThroughout(tester, bothThemes: !trueBlack);
+      await closeSheet(tester);
+
+      expect(tester.takeException(), isNull);
+      await expectAccessibleThroughout(tester, bothThemes: !trueBlack);
+      semantics.dispose();
+      await app.stop(tester);
+    });
+  }
+
   group('the facet predicate', () {
     final entries = _entries();
     const instances = {'x'};
