@@ -151,7 +151,10 @@ void main() {
     expect(ordering.facet(facetArtistType, first), {'Group'});
     expect(ordering.facet(facetGenre, first), {first.genres.single});
     expect(ordering.facet(facetMetadataProfile, first), {
-      '${first.metadataProfileId}',
+      InstanceOptionId(
+        first.ref.instanceId,
+        first.metadataProfileId!,
+      ).facetValue,
     });
     expect(ordering.facet(facetStatus, first), isEmpty);
   });
