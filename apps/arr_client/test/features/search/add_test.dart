@@ -169,6 +169,17 @@ class _SearchingLookup extends _Lookup implements SearchAfterAdd {
   };
 }
 
+class _ExplainedLookup extends _Lookup implements ExplainedLookup {
+  _ExplainedLookup(super.server, super.instanceId);
+
+  @override
+  LocalizedText get emptyAnswerNote =>
+      (_) => 'It may be the metadata.';
+
+  @override
+  Uri get helpPage => Uri.https('docs.test', '/books');
+}
+
 class _Library extends FakeLibrary {
   _Library(this.server, this.cache, {super.itemKind});
 
@@ -212,10 +223,11 @@ class _Module extends FakeModule {
       () => _Server(itemKind),
     );
     final Capability? found = switch (T) {
-      const (LookupProvider) =>
-        itemKind == MediaKind.album
-            ? _SearchingLookup(server, context.instance.id)
-            : _Lookup(server, context.instance.id),
+      const (LookupProvider) => switch (itemKind) {
+        MediaKind.album => _SearchingLookup(server, context.instance.id),
+        MediaKind.book => _ExplainedLookup(server, context.instance.id),
+        _ => _Lookup(server, context.instance.id),
+      },
       const (LibraryProvider) =>
         _Library(server, context.cache, itemKind: itemKind)
           ..route = (ref) => ModuleRoute(
@@ -343,6 +355,77 @@ Future<void> _choose(WidgetTester tester, String from, String to) async {
 }
 
 void main() {
+  testWidgets('a book the server cannot look up again is explained', (
+    tester,
+  ) async {
+    final add = await _Add.start(
+      tester,
+      films: const [],
+      others: const ['Read'],
+      otherKind: MediaKind.book,
+    );
+    add['Read'].findFailure = NotFound(hint: (_) => 'It may be the metadata.');
+    await add.open(
+      tester,
+      add.candidate(kind: MediaKind.book, searched: const []),
+    );
+    await _openSheet(tester);
+
+    expect(
+      find.text('Read could not find this title.\nIt may be the metadata.'),
+      findsOneWidget,
+    );
+    expect(find.text('Read about this in the user guide'), findsOneWidget);
+    await add.stop(tester);
+  });
+
+  testWidgets('an add the server fails shows the hint and the guide', (
+    tester,
+  ) async {
+    final add = await _Add.start(
+      tester,
+      films: const [],
+      others: const ['Read'],
+      otherKind: MediaKind.book,
+    );
+    add['Read'].addFailure = ServerError(
+      statusCode: 500,
+      hint: (_) => 'The source may be why.',
+    );
+    await add.open(
+      tester,
+      add.candidate(kind: MediaKind.book, searched: const ['Read']),
+    );
+    await _openSheet(tester);
+    await _send(tester, 'Read');
+
+    expect(find.textContaining('The source may be why.'), findsOneWidget);
+    expect(find.text('Read about this in the user guide'), findsOneWidget);
+    await add.stop(tester);
+  });
+
+  testWidgets('a hint about signing in does not link to the guide', (
+    tester,
+  ) async {
+    final add = await _Add.start(
+      tester,
+      films: const [],
+      others: const ['Read'],
+      otherKind: MediaKind.book,
+    );
+    add['Read'].addFailure = AuthFailed(hint: (_) => 'Check the key.');
+    await add.open(
+      tester,
+      add.candidate(kind: MediaKind.book, searched: const ['Read']),
+    );
+    await _openSheet(tester);
+    await _send(tester, 'Read');
+
+    expect(find.textContaining('Check the key.'), findsOneWidget);
+    expect(find.text('Read about this in the user guide'), findsNothing);
+    await add.stop(tester);
+  });
+
   testWidgets('the details are shown before adding', (tester) async {
     final add = await _Add.start(tester);
     await add.open(tester);

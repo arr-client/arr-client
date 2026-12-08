@@ -18,6 +18,9 @@ final class CandidateFacts {
     this.typeLabel,
     this.trackCount,
     this.showsContinuing = false,
+    this.ratingScale,
+    this.series,
+    this.pageCount,
   });
 
   final String? network;
@@ -50,6 +53,12 @@ final class CandidateFacts {
 
   final bool showsContinuing;
 
+  final int? ratingScale;
+
+  final String? series;
+
+  final int? pageCount;
+
   bool get isEmpty =>
       network == null &&
       seasonCount == null &&
@@ -63,5 +72,7 @@ final class CandidateFacts {
       movieStatus == MovieStatus.unknown &&
       disambiguation == null &&
       typeLabel == null &&
-      trackCount == null;
+      trackCount == null &&
+      series == null &&
+      pageCount == null;
 }

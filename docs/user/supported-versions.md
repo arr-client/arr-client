@@ -35,7 +35,15 @@ Best effort, which means they are meant to work but are not promised:
   anyway, the app offers nothing from it until it is updated.
 - A server **newer** than the version in the third column works as usual, with a notice. A
   development build of Seerr counts as newer.
-- Readarr is retired and archived by its authors. Other successors than Bookshelf are not claimed.
+- Readarr is retired and archived by its authors, who say its metadata
+  ["has become unusable"](https://github.com/Readarr/Readarr#readme). Searching and adding need a metadata
+  source that works: a stock Readarr asks `https://api.bookinfo.club/v1/`
+  ([source](https://github.com/Readarr/Readarr/blob/0b79d300/src/NzbDrone.Common/Cloud/ReadarrCloudRequestBuilder.cs)),
+  Bookshelf asks `METADATA_URL`, by default `https://api.bookinfo.pro`
+  ([source](https://github.com/pennydreadful/bookshelf/blob/3ac41f7e/docker/Dockerfile)). The address is
+  set on the server, not in the app. More:
+  [when a book search finds nothing or fails](../wiki/Music-and-books.md#when-a-book-search-finds-nothing-or-fails).
+  Other successors than Bookshelf are not claimed.
 - qBittorrent is only read, for download progress. The app changes nothing in it.
 
 SABnzbd, NZBGet, Transmission, Deluge and media servers such as Jellyfin and Plex are not supported

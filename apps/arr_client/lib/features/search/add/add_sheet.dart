@@ -10,6 +10,7 @@ import 'package:ui/ui.dart';
 
 import '../../../app/providers.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
+import '../../home/open_link.dart';
 import '../add_request.dart';
 import 'add_controller.dart';
 import 'add_draft.dart';
@@ -108,6 +109,13 @@ class _AddSheetState extends ConsumerState<AddSheet> {
     final id = selected?.instance.id;
     final name = selected?.instance.name ?? '';
     final target = id == null ? null : state.targets[id];
+    final help = switch (targets
+        .where((target) => target.$1.instance.id == id)
+        .firstOrNull
+        ?.$2) {
+      final ExplainedLookup explained => explained.helpPage,
+      _ => null,
+    };
     final sending =
         id != null &&
         ref.watch(
@@ -133,9 +141,10 @@ class _AddSheetState extends ConsumerState<AddSheet> {
           ],
           _Problem(
             failure is NotFound
-                ? strings.addNotFound(name)
+                ? _notFound(context, name, failure)
                 : failureMessage(context, failure),
           ),
+          if (_hinted(failure) || _hinted(after)) _HelpLink(help),
           const SizedBox(height: 8),
           OutlinedButton(
             onPressed: () => ref.read(provider.notifier).retry(id!),
@@ -169,7 +178,7 @@ class _AddSheetState extends ConsumerState<AddSheet> {
           if (problem != null &&
               !(draft.gone.isNotEmpty && _isUnexplained(problem))) ...[
             _Problem(switch (problem) {
-              NotFound() => strings.addNotFound(name),
+              NotFound() => _notFound(context, name, problem),
               OutcomeUnknown() => _withSearchNote(
                 context,
                 problem,
@@ -178,6 +187,7 @@ class _AddSheetState extends ConsumerState<AddSheet> {
               ),
               _ => _addFailure(context, problem),
             }),
+            if (_hinted(problem)) _HelpLink(help),
             const SizedBox(height: 16),
           ],
           if (optionsOf(options, ServerOptionKind.rootFolder).isEmpty ||
@@ -294,6 +304,14 @@ class _AddSheetState extends ConsumerState<AddSheet> {
   }
 }
 
+bool _hinted(ServiceFailure? failure) =>
+    failure is! AuthFailed && failure?.hint != null;
+
+String _notFound(BuildContext context, String name, ServiceFailure failure) => [
+  AppLocalizations.of(context).addNotFound(name),
+  ?failure.hint?.call(context),
+].join('\n');
+
 bool _isUnexplained(ServiceFailure failure) =>
     failure is Validation && failure.messages.isEmpty;
 
@@ -367,6 +385,25 @@ class _Problem extends StatelessWidget {
       Expanded(child: Semantics(liveRegion: true, child: Text(message))),
     ],
   );
+}
+
+class _HelpLink extends StatelessWidget {
+  const _HelpLink(this.page);
+
+  final Uri? page;
+
+  @override
+  Widget build(BuildContext context) => switch (page) {
+    final page? => Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton.icon(
+        icon: const Icon(Icons.open_in_new),
+        label: Text(AppLocalizations.of(context).lookupHelp),
+        onPressed: () => unawaited(openWebPage(context, page)),
+      ),
+    ),
+    null => const SizedBox.shrink(),
+  };
 }
 
 class _Held extends StatelessWidget {

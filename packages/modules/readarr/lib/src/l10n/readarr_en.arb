@@ -51,6 +51,14 @@
       "author": {"type": "String"}
     }
   },
+  "metadataMayBeTheCause": "The server's metadata source may be the cause. The library, queue and history still work.",
+  "@metadataMayBeTheCause": {
+    "description": "Follows the error a server reported for a book or author search, or for adding one. The metadata source is the web service the server asks about books and authors."
+  },
+  "emptyAnswerMayBeMetadata": "An empty answer from Readarr can also mean that the server's metadata source is not working.",
+  "@emptyAnswerMayBeMetadata": {
+    "description": "Shown when a book or author search on a Readarr server gave nothing."
+  },
   "refresh": "Refresh",
   "@refresh": {
     "description": "Button that reads the screen from the server again."
