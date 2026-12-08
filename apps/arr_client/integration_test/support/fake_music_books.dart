@@ -528,6 +528,8 @@ class FakeCollection {
           for (final author in _newParents()) {'author': author},
           {'book': _newChild()},
         ]);
+      case 'command':
+        return Reply.json(const <Object?>[]);
       case 'release':
         return Reply.json(_releases);
       case 'manualimport':

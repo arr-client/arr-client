@@ -207,7 +207,7 @@ class FakeLidarr implements ServiceHttpClient {
 
   Map<String, Object?> command = record('manage_command_status');
 
-  List<Map<String, Object?>> commandList = records('library_command_running');
+  List<Map<String, Object?>> commandList = [];
 
   static const addedId = 42;
 

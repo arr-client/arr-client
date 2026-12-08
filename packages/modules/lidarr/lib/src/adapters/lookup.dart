@@ -3,10 +3,10 @@ library;
 import 'package:core/core.dart';
 
 import '../api/lidarr_api.dart';
-import '../l10n/generated/lidarr_localizations.dart';
 import '../models/json_fields.dart';
 import '../models/library_record.dart';
 import '../models/media_record.dart';
+import 'first_scan.dart';
 import 'monitor_options.dart';
 
 final class LidarrLookupAdapter
@@ -400,17 +400,18 @@ final class LidarrLookupAdapter
         artist = found;
         id = requireInt(found, 'id');
     }
-    if (artist['addOptions'] is! JsonObject) return Ok(artist);
+    if (!awaitsFirstScan(artist)) return Ok(artist);
     switch (await _api.commands()) {
       case Err(:final error):
         return Err(error);
       case Ok(:final value):
-        if (!value.any((command) => _scans(command, id))) return Ok(artist);
-        final name = optionalText(artist, 'artistName') ?? '';
+        if (!value.any((command) => scansArtist(command, id))) {
+          return Ok(artist);
+        }
         return Err(
-          NotReady(
-            (context) =>
-                LidarrLocalizations.of(context).albumAddWhileScanning(name),
+          stillScanning(
+            artist,
+            (strings, name) => strings.albumAddWhileScanning(name),
           ),
         );
     }
@@ -535,21 +536,6 @@ void _named(
       }
     }
   }
-}
-
-bool _scans(JsonObject command, int artistId) {
-  if (!const {
-        'RefreshArtist',
-        'BulkRefreshArtist',
-        'RescanFolders',
-      }.contains(command['name']) ||
-      !const {'queued', 'started'}.contains(command['status'])) {
-    return false;
-  }
-  return switch (objectIn(command, 'body')['artistIds']) {
-    final List<Object?> ids when ids.isNotEmpty => ids.contains(artistId),
-    _ => true,
-  };
 }
 
 String _trimmed(String path) {
