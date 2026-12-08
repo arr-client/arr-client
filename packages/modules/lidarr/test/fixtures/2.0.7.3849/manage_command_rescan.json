@@ -1,0 +1,35 @@
+{
+  "name": "RescanFolders",
+  "commandName": "Rescan Folders",
+  "message": "redacted-867",
+  "body": {
+    "folders": [
+      "/redacted/748"
+    ],
+    "filter": "redacted-868",
+    "addNewArtists": false,
+    "artistIds": [
+      1
+    ],
+    "sendUpdatesToClient": true,
+    "requiresDiskAccess": true,
+    "updateScheduledTask": true,
+    "completionMessage": "redacted-88",
+    "isExclusive": false,
+    "isTypeExclusive": false,
+    "isLongRunning": false,
+    "name": "RescanFolders",
+    "trigger": "manual",
+    "suppressMessages": false
+  },
+  "priority": "normal",
+  "status": "started",
+  "result": "unknown",
+  "queued": "2026-12-07T22:52:27Z",
+  "started": "2026-12-07T22:52:27Z",
+  "trigger": "manual",
+  "stateChangeTime": "2026-12-07T22:52:27Z",
+  "sendUpdatesToClient": true,
+  "updateScheduledTask": true,
+  "id": 8
+}
