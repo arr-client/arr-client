@@ -101,7 +101,8 @@ Known problems, from the checks above: an album added together with a new artist
 in Wanted, because the artist stays unmonitored
 ([#450](https://github.com/arr-client/arr-client/issues/450)); and an artist with many links shows them all
 above the albums ([#451](https://github.com/arr-client/arr-client/issues/451)). The Lidarr 2.0.7 server of
-the check sent no artist images, so its library and artist pages showed no artist posters.
+the check sent no artist images, so its library and artist pages showed no artist posters
+([#460](https://github.com/arr-client/arr-client/issues/460)).
 
 ## Books (Readarr)
 

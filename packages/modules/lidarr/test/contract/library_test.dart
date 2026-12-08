@@ -159,7 +159,12 @@ void main() {
       expect(image.instancePath, isNull);
     });
 
-    for (final address in ['ftp://images.test/a.jpg', '/other/a.jpg', '']) {
+    for (final address in [
+      'ftp://images.test/a.jpg',
+      'file:///etc/hosts',
+      '/other/a.jpg',
+      '',
+    ]) {
       test('leaves out an image whose only url is "$address"', () async {
         final harness = Harness();
         byId(harness.server.artists, 1)['images'] = [
