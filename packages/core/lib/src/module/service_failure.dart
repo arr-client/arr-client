@@ -80,6 +80,12 @@ final class PermissionDenied extends ServiceFailure {
   const PermissionDenied();
 }
 
+final class NotReady extends ServiceFailure {
+  const NotReady(this.reason);
+
+  final LocalizedText reason;
+}
+
 final class NotFound extends ServiceFailure {
   const NotFound();
 }
