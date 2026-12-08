@@ -2014,6 +2014,8 @@
   "@libraryFilterYear": {"description": "Heading of a filter by release year."},
   "libraryFilterRootFolder": "Root folder",
   "@libraryFilterRootFolder": {"description": "Heading of a filter by the root folder a title is stored in."},
+  "libraryFilterReleaseGroup": "Release group",
+  "@libraryFilterReleaseGroup": {"description": "Heading of a filter by the release group of the downloaded files of a series."},
   "libraryFilterSeasonCount": "Seasons",
   "@libraryFilterSeasonCount": {"description": "Heading of a filter by the number of seasons of a series."},
   "libraryFilterAdded": "Added",

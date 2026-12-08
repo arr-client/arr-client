@@ -24,7 +24,7 @@ example "Next airing 12/20/2026". A row of chips above the list narrows it the w
 filters do: All, Monitored, Unmonitored, Continuing, Ended and Missing (series with episodes that
 have no file). One chip is on at a time. The **Filters** sheet also narrows a Sonarr library by
 network, genre, series type (standard, daily, anime), original language, series status
-(continuing, ended, upcoming, deleted), year, certification, root folder, number of seasons, when it was added (last 7 days,
+(continuing, ended, upcoming, deleted), year, certification, root folder, release group (of the episode files you have; a series with no files has none), number of seasons, when it was added (last 7 days,
 last 30 days, last year, older) and when the next episode airs (within 7 days, within 30 days, later),
 besides state, monitoring, quality profile and tags. A Radarr library has genre,
 studio, certification, original language, movie status, collection, year, root folder and when it

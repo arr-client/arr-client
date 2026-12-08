@@ -113,6 +113,7 @@ final class LibraryNames {
 }
 
 const facetNetwork = 'network';
+const facetReleaseGroup = 'releaseGroup';
 const facetGenre = 'genre';
 const facetSeriesType = 'seriesType';
 const facetLanguage = 'language';

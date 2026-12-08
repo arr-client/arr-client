@@ -36,6 +36,7 @@ final class Series extends LibraryItem {
     this.ids = const SeriesIds(),
     this.alternateTitles = const [],
     this.seasonCount,
+    this.releaseGroups = const [],
     this.episodeCount = 0,
     this.totalEpisodeCount = 0,
   });
@@ -77,6 +78,8 @@ final class Series extends LibraryItem {
   final List<AlternateTitle> alternateTitles;
 
   final int? seasonCount;
+
+  final List<String> releaseGroups;
 
   final int episodeCount;
 
