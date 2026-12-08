@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
 
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
@@ -53,9 +54,9 @@ class EventsScreen extends ConsumerWidget {
                     runSpacing: 4,
                     children: [
                       for (final filter in EventFilter.values)
-                        ChoiceChip(
+                        WrappingChip.choice(
                           key: ValueKey(filter),
-                          label: Text(_filterLabel(strings, filter)),
+                          label: _filterLabel(strings, filter),
                           selected: state.filter == filter,
                           onSelected: (_) => unawaited(notifier.choose(filter)),
                         ),

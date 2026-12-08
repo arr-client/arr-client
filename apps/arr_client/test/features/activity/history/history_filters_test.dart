@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 
+import '../../../text_fits.dart';
 import '../queue/support.dart';
 import 'support.dart';
 
@@ -578,6 +579,74 @@ void main() {
 
   group('accessibility', () {
     for (final trueBlack in [false, true]) {
+      testWidgets('every chip label is whole at 200% text on 320 dp'
+          '${trueBlack ? ', in true black' : ''}', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final semantics = tester.ensureSemantics();
+        useScreen(tester, const Size(320, 568));
+        const quality = 'Bluray-2160p Remux Proper from a long profile';
+        const language = 'Portuguese as spoken in Brazil';
+        module.controlledOf('Cellar')
+          ..choiceList = const HistoryChoices(
+            qualities: [(id: 7, name: quality)],
+            languages: [(id: 1, name: language)],
+          )
+          ..pages = [
+            [grab(1)],
+          ];
+        final (app, _) = await startWith(tester, module, ['Cellar']);
+        if (trueBlack) {
+          await app.services.preferences.setThemeMode(AppThemeMode.dark);
+          await app.services.preferences.setTrueBlack(true);
+        }
+        await openHistoryTab(tester);
+        const kinds = [
+          'All',
+          'Grabbed',
+          'Imported',
+          'Download failed',
+          'File deleted',
+          'File renamed',
+          'Download ignored',
+        ];
+        expectChipLabelsFit(kinds);
+
+        await tester.ensureVisible(_chip('Download ignored'));
+        await step(tester);
+        await tester.tap(_chip('Download ignored'));
+        await step(tester);
+        expect(
+          tester.widget<ChoiceChip>(_chip('Download ignored')).selected,
+          isTrue,
+        );
+        expect(
+          tester.getSemantics(find.text('Download ignored')),
+          isSemantics(isSelected: true),
+        );
+        expectChipLabelsFit(kinds);
+        for (final label in kinds) {
+          expect(tester.getSize(_chip(label)).height, greaterThanOrEqualTo(48));
+        }
+        await expectAccessibleThroughout(tester, bothThemes: !trueBlack);
+
+        await _openFilters(tester);
+        await _tapInSheet(tester, quality);
+        expectChipLabelsFit([quality, language]);
+        await expectAccessibleThroughout(
+          tester,
+          bothThemes: !trueBlack,
+          scrollable: find
+              .descendant(
+                of: find.byType(BottomSheet),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        semantics.dispose();
+        await app.stop(tester);
+      });
+
       testWidgets('history is usable at 200% text on 320 dp'
           '${trueBlack ? ', in true black' : ''}', (tester) async {
         tester.platformDispatcher.textScaleFactorTestValue = 2;
@@ -680,6 +749,7 @@ void main() {
 
         await _openFilters(tester);
         expect(tester.takeException(), isNull);
+        expectChipLabelsFit(['Torrent', 'Usenet']);
         await expectAccessibleThroughout(
           tester,
           bothThemes: !trueBlack,

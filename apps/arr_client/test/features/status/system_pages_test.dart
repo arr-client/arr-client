@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
 
+import '../../text_fits.dart';
 import 'support.dart';
 import 'system_support.dart';
 
@@ -949,6 +950,13 @@ void main() {
 
           expect(tester.takeException(), isNull);
           expect(find.text(minimum), findsWidgets);
+          if (name == 'events') {
+            expectChipLabelsFit([
+              'Warnings and errors',
+              'Errors only',
+              'Everything',
+            ]);
+          }
           await expectAccessibleThroughout(tester, pages: 160);
           semantics.dispose();
           await harness.stop(tester);

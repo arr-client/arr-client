@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
 
+import '../../text_fits.dart';
 import 'calendar_screen_test.dart' show noon;
 import 'support.dart';
 
@@ -723,11 +724,30 @@ void main() {
             ..options.addAll(const [
               ServerOption(kind: ServerOptionKind.tag, id: 1, label: 'anime'),
               ServerOption(kind: ServerOptionKind.tag, id: 2, label: 'kids'),
+              ServerOption(
+                kind: ServerOptionKind.tag,
+                id: 3,
+                label: 'films the whole family likes to watch',
+              ),
             ]);
           await calendar.pump(tester, textScale: scale, trueBlack: trueBlack);
           await _open(tester, sheet);
 
           expect(tester.takeException(), isNull);
+          if (sheet == 'Calendar options') {
+            final long = find.widgetWithText(
+              FilterChip,
+              'films the whole family likes to watch',
+            );
+            await tester.ensureVisible(long);
+            await tester.pumpAndSettle();
+            await tester.tap(long);
+            await tester.pumpAndSettle();
+            expectChipLabelsFit([
+              'anime',
+              'films the whole family likes to watch',
+            ]);
+          }
           await expectAccessibleThroughout(tester);
           semantics.dispose();
           await calendar.stop(tester);
