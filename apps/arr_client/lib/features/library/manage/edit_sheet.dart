@@ -96,8 +96,11 @@ class _EditSheetState extends ConsumerState<EditSheet> {
           ? changed(_minimumAvailability, item.minimumAvailability)
           : null,
       monitorNewItems: switch (item) {
-        Series(:final monitorNewItems) || Artist(:final monitorNewItems) =>
-          changed(_monitorNewItems, monitorNewItems),
+        Series(:final monitorNewItems) ||
+        Artist(:final monitorNewItems) ||
+        Author(
+          :final monitorNewItems,
+        ) => changed(_monitorNewItems, monitorNewItems),
         _ => null,
       },
     );
@@ -420,6 +423,17 @@ class _EditSheetState extends ConsumerState<EditSheet> {
             MonitorNewItems.all: strings.editMonitorNewAlbumsAll,
             MonitorNewItems.none: strings.editMonitorNewAlbumsNone,
             MonitorNewItems.newOnes: strings.editMonitorNewAlbumsNew,
+          },
+          set: (value) => _monitorNewItems = value,
+        ),
+      if (item is Author && item.monitorNewItems != MonitorNewItems.unknown)
+        choice<MonitorNewItems>(
+          label: strings.addMonitorNewBooks,
+          value: _monitorNewItems ?? item.monitorNewItems,
+          items: {
+            MonitorNewItems.all: strings.editMonitorNewBooksAll,
+            MonitorNewItems.none: strings.editMonitorNewBooksNone,
+            MonitorNewItems.newOnes: strings.editMonitorNewBooksNew,
           },
           set: (value) => _monitorNewItems = value,
         ),

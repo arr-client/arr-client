@@ -44,7 +44,9 @@ final class AddDraft {
     rootFolderId: remembered?.rootFolderId,
     qualityProfileId: remembered?.qualityProfileId,
     metadataProfileId: remembered?.metadataProfileId,
-    monitorOptionId: remembered?.monitorOptionId,
+    monitorOptionId: kind == MediaKind.book
+        ? null
+        : remembered?.monitorOptionId,
     tagIds: remembered?.tagIds ?? const {},
     searchNow: switch (kind) {
       MediaKind.artist || MediaKind.author => false,
@@ -72,10 +74,14 @@ final class AddDraft {
     needsMetadataProfile: false,
   ).fitting(options);
 
-  static bool _hasNewItems(MediaKind kind) =>
-      kind == MediaKind.series ||
-      kind == MediaKind.artist ||
-      kind == MediaKind.album;
+  static bool _hasNewItems(MediaKind kind) => switch (kind) {
+    MediaKind.series ||
+    MediaKind.artist ||
+    MediaKind.album ||
+    MediaKind.author ||
+    MediaKind.book => true,
+    _ => false,
+  };
 
   final MediaKind kind;
   final int? rootFolderId;

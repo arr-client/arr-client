@@ -12,6 +12,17 @@ final readarrMonitorOptions = List<MonitorOption>.unmodifiable([
   _option('none', (strings) => strings.monitorNone),
 ]);
 
+final readarrBookMonitorOptions = List<MonitorOption>.unmodifiable([
+  _option('specificBook', (strings) => strings.monitorOnlyThisBook),
+  _option('all', (strings) => strings.monitorAll),
+]);
+
+final readarrMonitorNewItemsOptions = List<MonitorOption>.unmodifiable([
+  _option('all', (strings) => strings.monitorNewItemsAll),
+  _option('none', (strings) => strings.monitorNewItemsNone),
+  _option('new', (strings) => strings.monitorNewItemsNew),
+]);
+
 MonitorOption _option(
   String id,
   String Function(ReadarrLocalizations strings) label,

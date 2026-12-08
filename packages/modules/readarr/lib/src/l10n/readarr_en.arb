@@ -28,6 +28,29 @@
   "@monitorNone": {
     "description": "Choice of what to monitor of an author, being added or already there: nothing."
   },
+  "monitorOnlyThisBook": "Only this book",
+  "@monitorOnlyThisBook": {
+    "description": "Choice of what to monitor of a new author while adding one of their books: that book and no other."
+  },
+  "monitorNewItemsAll": "All new books",
+  "@monitorNewItemsAll": {
+    "description": "Choice of what an author being added does with books listed later: monitor them all."
+  },
+  "monitorNewItemsNone": "No new books",
+  "@monitorNewItemsNone": {
+    "description": "Choice of what an author being added does with books listed later: monitor none."
+  },
+  "monitorNewItemsNew": "Only newer books",
+  "@monitorNewItemsNew": {
+    "description": "Choice of what an author being added does with books listed later: monitor those released no earlier than the newest book already listed."
+  },
+  "bookAddWhileScanning": "Readarr is still scanning {author}. The scan may stop monitoring this book when it ends, so nothing was sent. When the scan has finished, add the book again, or monitor it if Readarr lists it by then.",
+  "@bookAddWhileScanning": {
+    "description": "Adding a book was refused because the server has not finished the first scan of the author.",
+    "placeholders": {
+      "author": {"type": "String"}
+    }
+  },
   "refresh": "Refresh",
   "@refresh": {
     "description": "Button that reads the screen from the server again."
