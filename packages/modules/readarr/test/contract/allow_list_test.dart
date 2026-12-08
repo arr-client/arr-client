@@ -136,6 +136,30 @@ void main() {
     }
   });
 
+  test('takes only the three words for new books', () {
+    for (final (method, path) in [
+      (HttpMethod.post, 'author'),
+      (HttpMethod.put, 'author/1'),
+    ]) {
+      for (final choice in ['all', 'none', 'new']) {
+        expect(
+          allowList.permits(
+            _send(method, path, body: {'monitorNewItems': choice}),
+          ),
+          isTrue,
+          reason: '$path $choice',
+        );
+      }
+      expect(
+        allowList.permits(
+          _send(method, path, body: {'monitorNewItems': 'latest'}),
+        ),
+        isFalse,
+        reason: path,
+      );
+    }
+  });
+
   test('every write is to the library or its activity', () {
     for (final entry in allowList.entries) {
       if (entry.method == HttpMethod.get) continue;

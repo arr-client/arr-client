@@ -936,9 +936,9 @@
       "artist": {"type": "String"}
     }
   },
-  "monitorWhileScanning": "Lidarr is still scanning {artist}. The scan may undo a change to what is monitored, so nothing was sent. Try again when the scan has finished.",
-  "@monitorWhileScanning": {
-    "description": "Changing what is monitored was refused because the server has not finished the first scan of the artist.",
+  "changeWhileScanning": "Lidarr is still scanning {artist}. The scan may undo this change, so nothing was sent. Try again when the scan has finished.",
+  "@changeWhileScanning": {
+    "description": "A change to an artist or to one of its albums was refused because the server has not finished the first scan of the artist.",
     "placeholders": {
       "artist": {"type": "String"}
     }

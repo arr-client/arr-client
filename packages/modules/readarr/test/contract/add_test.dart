@@ -10,6 +10,7 @@ AddChoices _choices({
   String monitor = 'all',
   bool searchNow = false,
   Set<int> tags = const {1},
+  String? newItems,
 }) => AddChoices(
   rootFolderId: rootFolderId,
   qualityProfileId: 2,
@@ -17,6 +18,7 @@ AddChoices _choices({
   monitorOptionId: monitor,
   searchNow: searchNow,
   tagIds: tags,
+  monitorNewItemsId: newItems,
 );
 
 AddCandidate _candidate(MediaKind kind, Map<String, Object?> source) =>
@@ -71,6 +73,32 @@ void main() {
         'monitor': 'future',
         'searchForMissingBooks': true,
       });
+    });
+
+    for (final choice in ['all', 'none', 'new']) {
+      test('carries what to do with new books: $choice', () async {
+        final harness = Harness();
+
+        await ok(
+          harness.lookup.add(
+            _candidate(MediaKind.author, _newAuthor()),
+            _choices(newItems: choice),
+          ),
+        );
+
+        expect(_posted(harness)['monitorNewItems'], choice);
+      });
+    }
+
+    test('keeps the found value when no choice is made', () async {
+      final harness = Harness();
+      final source = _newAuthor();
+
+      await ok(
+        harness.lookup.add(_candidate(MediaKind.author, source), _choices()),
+      );
+
+      expect(_posted(harness)['monitorNewItems'], source['monitorNewItems']);
     });
 
     test('does not change the candidate', () async {
@@ -186,7 +214,7 @@ void main() {
       final added = await ok(
         harness.lookup.add(
           _candidate(MediaKind.book, source),
-          _choices(monitor: 'none', searchNow: true),
+          _choices(monitor: 'specificBook', searchNow: true, newItems: 'new'),
         ),
       );
 
@@ -207,10 +235,103 @@ void main() {
       expect(sent['metadataProfileId'], 2);
       expect(sent['tags'], [1]);
       expect(sent['monitored'], isTrue);
+      expect(sent['monitorNewItems'], 'new');
       expect(sent['addOptions'], {
-        'monitor': 'none',
+        'monitor': 'future',
+        'searchForMissingBooks': false,
+        'booksToMonitor': [source['foreignBookId']],
+      });
+    });
+
+    for (final monitor in [
+      'future',
+      'missing',
+      'existing',
+      'first',
+      'latest',
+      'none',
+    ]) {
+      test('of a new author given $monitor monitors only the book', () async {
+        final harness = Harness();
+        final source = _newBook();
+
+        await ok(
+          harness.lookup.add(
+            _candidate(MediaKind.book, source),
+            _choices(monitor: monitor),
+          ),
+        );
+
+        final body = _posted(harness);
+        expect(body['monitored'], isTrue);
+        final sent = body['author']! as Map<String, Object?>;
+        expect(sent['monitored'], isTrue);
+        expect(sent['addOptions'], {
+          'monitor': 'future',
+          'searchForMissingBooks': false,
+          'booksToMonitor': [source['foreignBookId']],
+        });
+      });
+    }
+
+    test('of a new author can ask for every book', () async {
+      final harness = Harness();
+
+      await ok(
+        harness.lookup.add(
+          _candidate(MediaKind.book, _newBook()),
+          _choices(searchNow: true),
+        ),
+      );
+
+      final body = _posted(harness);
+      expect(body['addOptions'], {'searchForNewBook': true});
+      expect((body['author']! as Map<String, Object?>)['addOptions'], {
+        'monitor': 'all',
         'searchForMissingBooks': false,
       });
+    });
+
+    test('of a new author without its own id is not sent', () async {
+      final harness = Harness();
+      final source = {..._newBook()}..remove('foreignBookId');
+
+      expect(
+        await failureOf(
+          harness.lookup.add(
+            _candidate(MediaKind.book, source),
+            _choices(monitor: 'specificBook'),
+          ),
+        ),
+        isA<MalformedResponse>(),
+      );
+      expect(harness.server.writes, isEmpty);
+    });
+
+    test('offers only this book first, or every book', () async {
+      final options = await ok(Harness().lookup.addOptions(MediaKind.book));
+
+      expect(
+        [for (final option in options.monitorOptions) option.id],
+        ['specificBook', 'all'],
+      );
+      expect(
+        [for (final option in options.monitorNewItemsOptions) option.id],
+        ['all', 'none', 'new'],
+      );
+    });
+
+    test('leaves the choices of an author add as they were', () async {
+      final options = await ok(Harness().lookup.addOptions(MediaKind.author));
+
+      expect(
+        [for (final option in options.monitorOptions) option.id],
+        ['all', 'future', 'missing', 'existing', 'first', 'latest', 'none'],
+      );
+      expect(
+        [for (final option in options.monitorNewItemsOptions) option.id],
+        ['all', 'none', 'new'],
+      );
     });
 
     test('of an author the server has leaves the author as it is', () async {
@@ -226,7 +347,10 @@ void main() {
       source['author'] = author;
 
       await ok(
-        harness.lookup.add(_candidate(MediaKind.book, source), _choices()),
+        harness.lookup.add(
+          _candidate(MediaKind.book, source),
+          _choices(monitor: 'specificBook', newItems: 'none'),
+        ),
       );
 
       expect(_posted(harness)['author'], author);
@@ -263,6 +387,109 @@ void main() {
         isA<Conflict>(),
       );
       expect(harness.server.writes, hasLength(1));
+    });
+  });
+
+  group('a book while its author is first scanned', () {
+    Harness scanning(
+      Map<String, Object?> source, {
+      List<Map<String, Object?>> commands = const [],
+      bool waiting = true,
+    }) {
+      final author = source['author']! as Map<String, Object?>;
+      return Harness()
+        ..server.authors.add({
+          ...author,
+          'id': 7,
+          if (waiting) 'addOptions': <String, Object?>{'monitor': 'future'},
+        })
+        ..server.commands = commands;
+    }
+
+    Map<String, Object?> running(
+      String name, {
+      Map<String, Object?> body = const {},
+      String status = 'started',
+    }) => {'name': name, 'status': status, 'body': body};
+
+    for (final command in [
+      running('RefreshAuthor', body: {'authorId': 7}),
+      running('RefreshAuthor', status: 'queued'),
+      running(
+        'BulkRefreshAuthor',
+        body: {
+          'authorIds': [7],
+        },
+      ),
+      running(
+        'RescanFolders',
+        body: {
+          'authorIds': [7],
+        },
+      ),
+    ]) {
+      test('is not added while ${command['name']} is ${command['status']}, '
+          'body ${command['body']}', () async {
+        final source = _newBook();
+        final harness = scanning(source, commands: [command]);
+
+        expect(
+          await failureOf(
+            harness.lookup.add(_candidate(MediaKind.book, source), _choices()),
+          ),
+          isA<NotReady>(),
+        );
+        expect(harness.server.writes, isEmpty);
+      });
+    }
+
+    for (final (name, command, waiting) in [
+      (
+        'a refresh of another author',
+        running('RefreshAuthor', body: {'authorId': 8}),
+        true,
+      ),
+      (
+        'a finished scan',
+        running('RefreshAuthor', body: {'authorId': 7}, status: 'completed'),
+        true,
+      ),
+      ('a search', running('BookSearch'), true),
+      (
+        'a refresh of an author scanned long ago',
+        running('RefreshAuthor', body: {'authorId': 7}),
+        false,
+      ),
+    ]) {
+      test('is added to the author held during $name', () async {
+        final source = _newBook();
+        final harness = scanning(source, commands: [command], waiting: waiting);
+
+        await ok(
+          harness.lookup.add(
+            _candidate(MediaKind.book, source),
+            _choices(monitor: 'specificBook', searchNow: true),
+          ),
+        );
+
+        final body = _posted(harness);
+        expect((body['author']! as Map<String, Object?>)['id'], 7);
+        expect(body['addOptions'], {'searchForNewBook': true});
+      });
+    }
+
+    test('is not added when the commands cannot be read', () async {
+      final source = _newBook();
+      final harness = scanning(source);
+      harness.server.overrides['command'] = FakeReadarr.body('', status: 500);
+
+      expect(
+        await failureOf(
+          harness.lookup.add(_candidate(MediaKind.book, source), _choices()),
+        ),
+        isA<ServerError>(),
+      );
+      expect(harness.server.writes, isEmpty);
     });
   });
 

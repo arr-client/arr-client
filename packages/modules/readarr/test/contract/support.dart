@@ -153,6 +153,8 @@ class FakeReadarr implements ServiceHttpClient {
 
   Map<String, Object?> command = record('manage_command_status');
 
+  List<Map<String, Object?>> commands = [];
+
   static const addedId = 99;
 
   final requests = <ServiceRequest>[];
@@ -318,6 +320,8 @@ class FakeReadarr implements ServiceHttpClient {
     switch (path) {
       case 'author':
         return _json(authors);
+      case 'command':
+        return _json(commands);
       case 'book':
         final ids = numbers('bookIds');
         final authorId = number('authorId');

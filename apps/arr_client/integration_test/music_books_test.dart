@@ -235,7 +235,7 @@ void main() {
             'qualityProfileId': 2,
             'metadataProfileId': 2,
             'tags': [2],
-            if (fake.music) 'monitorNewItems': 'all',
+            'monitorNewItems': 'all',
             'monitored': true,
             'addOptions': {
               'monitor': monitorId,
@@ -306,7 +306,9 @@ void main() {
         'monitor': fake.music ? 'future' : monitorId,
         fake.music ? 'searchForMissingAlbums' : 'searchForMissingBooks':
             fake.music,
-        if (fake.music) 'albumsToMonitor': ['new-${fake.child}-1'],
+        fake.music ? 'albumsToMonitor' : 'booksToMonitor': [
+          'new-${fake.child}-1',
+        ],
       });
       await app.back();
     }

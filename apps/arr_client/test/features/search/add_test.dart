@@ -132,6 +132,11 @@ class _Lookup implements LookupProvider {
                 MonitorOption(id: 'none', label: (_) => 'No new albums'),
                 MonitorOption(id: 'new', label: (_) => 'Only newer albums'),
               ]
+            : kind == MediaKind.author || kind == MediaKind.book
+            ? [
+                MonitorOption(id: 'all', label: (_) => 'All new books'),
+                MonitorOption(id: 'new', label: (_) => 'Only newer books'),
+              ]
             : const [],
       ),
     );
@@ -884,6 +889,71 @@ void main() {
     expect(choices.monitorNewItemsId, 'new');
     final remembered = await add.remembered(tester, 'Music');
     expect(remembered?.monitorNewItemsId, 'new');
+    await add.stop(tester);
+  });
+
+  for (final kind in [MediaKind.author, MediaKind.book]) {
+    testWidgets('a ${kind.name} offers what to do with new books', (
+      tester,
+    ) async {
+      final add = await _Add.start(
+        tester,
+        films: [],
+        others: ['Server'],
+        otherKind: kind,
+      );
+      await add.open(tester, add.candidate(searched: ['Server'], kind: kind));
+      await _openSheet(tester);
+
+      expect(find.text('Monitor new books'), findsOneWidget);
+      expect(find.text('Monitor new seasons'), findsNothing);
+      await _choose(tester, 'All new books', 'Only newer books');
+      await _send(tester, 'Server');
+
+      expect(add['Server'].added.single.$2.monitorNewItemsId, 'new');
+      expect(
+        (await add.remembered(tester, 'Server'))?.monitorNewItemsId,
+        'new',
+      );
+      await add.stop(tester);
+    });
+  }
+
+  testWidgets('a book starts with its first monitor choice and leaves the '
+      'remembered one for authors', (tester) async {
+    final add = await _Add.start(
+      tester,
+      films: [],
+      others: ['Server'],
+      otherKind: MediaKind.book,
+    );
+    add['Server'].kinds = {MediaKind.book, MediaKind.author};
+    var saved = false;
+    unawaited(
+      add.app.services.preferences
+          .saveLastAddChoices(
+            add.ids['Server']!,
+            const AddChoices(
+              rootFolderId: 2,
+              qualityProfileId: 4,
+              monitorOptionId: 'second',
+              searchNow: false,
+            ),
+          )
+          .then((_) => saved = true),
+    );
+    await settle(tester, until: () => saved);
+    await add.open(
+      tester,
+      add.candidate(searched: ['Server'], kind: MediaKind.book),
+    );
+    await _openSheet(tester);
+    await _send(tester, 'Server');
+
+    expect(add['Server'].added.single.$2.monitorOptionId, 'first');
+    final remembered = await add.remembered(tester, 'Server');
+    expect(remembered?.monitorOptionId, 'second');
+    expect(remembered?.rootFolderId, 2);
     await add.stop(tester);
   });
 

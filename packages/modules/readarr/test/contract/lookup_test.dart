@@ -216,15 +216,20 @@ void main() {
           options.serverOptions.map((option) => option.kind).toSet(),
           ServerOptionKind.values.toSet(),
         );
-        expect(options.monitorOptions.map((option) => option.id), [
-          'all',
-          'future',
-          'missing',
-          'existing',
-          'first',
-          'latest',
-          'none',
-        ]);
+        expect(
+          options.monitorOptions.map((option) => option.id),
+          kind == MediaKind.book
+              ? ['specificBook', 'all']
+              : [
+                  'all',
+                  'future',
+                  'missing',
+                  'existing',
+                  'first',
+                  'latest',
+                  'none',
+                ],
+        );
       });
     }
 

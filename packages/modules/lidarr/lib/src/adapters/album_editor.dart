@@ -6,6 +6,7 @@ import '../api/lidarr_api.dart';
 import '../models/json_fields.dart';
 import '../models/library_record.dart';
 import '../models/quality_choice.dart';
+import 'first_scan.dart';
 
 final class LidarrAlbumEditor {
   LidarrAlbumEditor(this._api);
@@ -53,8 +54,19 @@ final class LidarrAlbumEditor {
     required int editionId,
     required int? currentId,
     required bool switchesEditions,
-  }) async {
+  }) {
     final albumId = _albumId(album);
+    return changeAlbumsUnlessScanning(_api, [
+      albumId,
+    ], () => _writeEdition(albumId, editionId, currentId, switchesEditions));
+  }
+
+  ServiceResult<void> _writeEdition(
+    int albumId,
+    int editionId,
+    int? currentId,
+    bool switchesEditions,
+  ) async {
     final JsonObject record;
     switch (await _api.album(albumId)) {
       case Err(:final error):

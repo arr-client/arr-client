@@ -19,9 +19,6 @@ and does not send it again by itself. Check the status first.
 
 ## Manage requests and issues
 
-The Requests and Issues tabs, and the request lists on Home, are on `main` and not in
-v0.1.0-beta.1, which has no request or issue management.
-
 When your account may, **Discover** also has **Requests** and **Issues** tabs. Requests can be
 approved, declined (asks first), retried or deleted (asks first; files and downloads stay). Issues can
 be commented on, resolved or reopened, and you can report one from a title. Home shows requests
