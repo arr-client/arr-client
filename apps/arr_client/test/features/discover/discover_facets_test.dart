@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 
+import '../../text_fits.dart';
 import 'support.dart';
 
 const _movie = DiscoveryMediaType.movie;
@@ -314,4 +315,22 @@ void main() {
       });
     }
   }
+
+  testWidgets('the browse chips show whole labels at large text', (
+    tester,
+  ) async {
+    const long = 'Action and Adventure Documentaries';
+    final home = await DiscoverHarness.start(
+      tester,
+      shows: _shows,
+      size: const Size(320, 3000),
+    );
+    home.seerr!.genreAnswer = const Ok([
+      DiscoveryFacet(kind: DiscoveryFacetKind.genre, id: 1, name: long),
+    ]);
+    await home.pump(tester, textScale: 3);
+
+    expectChipLabelsFit([long]);
+    await home.stop(tester);
+  });
 }
