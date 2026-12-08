@@ -4,18 +4,22 @@ A free, open-source mobile client for the *arr apps you host yourself. Android f
 Flutter, GPL-3.0.
 
 > **Status: beta, in active development.** The latest pre-release is
-> [v0.4.0-beta.1](https://github.com/arr-client/arr-client/releases/tag/v0.4.0-beta.1); most phones
+> [v0.5.0-beta.1](https://github.com/arr-client/arr-client/releases/tag/v0.5.0-beta.1); most phones
 > need the `arm64-v8a` APK. It is not on any app store. The work goes one service at a time: Sonarr
-> first, then Radarr, now Lidarr, then the others. The guides under [Using the app](#using-the-app)
-> describe `main`, which is ahead of the beta.
+> first, then Radarr and Lidarr, now Readarr, then the others. The guides under
+> [Using the app](#using-the-app) describe `main`, which is ahead of the beta.
 >
 > **What is checked, and what is not.** Sonarr is the only verified service, and that check covers
 > what v0.2.0-beta.1 could do. The Sonarr screens added in v0.3.0-beta.1 and the Radarr screens
 > added in v0.4.0-beta.1 have not been run on a phone or on a release build; the new Radarr
-> requests were run as adapters against Radarr 5.6.0.8846 and 7.0.3.10918. Radarr and qBittorrent
-> are partly verified. In v0.4.0-beta.1 the other services are in the app but unverified. Try
-> anything that deletes, renames or imports on a library you can lose first. The
-> [release notes](docs/release-notes/v0.4.0-beta.1.md) and the
+> requests were run as adapters against Radarr 5.6.0.8846 and 7.0.3.10918. Lidarr was checked
+> against 2.0.7.3849 and 3.1.6.5079, and a release build on an Android 36 emulator showed most
+> screens against 3.1.6.5079 and a few against 2.0.7.3849. The import existing artists and import
+> lists screens were not in that build, work merged after it was not run on the emulator, and no
+> Lidarr screen has been run on a phone. Radarr, Lidarr and qBittorrent are partly verified. In
+> v0.5.0-beta.1 the other services are in the app but unverified. Try anything that deletes,
+> renames, retags, changes an edition or imports on a library you can lose first. The
+> [release notes](docs/release-notes/v0.5.0-beta.1.md) and the
 > [verification matrix](docs/verification-matrix.md) have the details.
 
 arr-client is for **using** your services, not configuring them. Add each service with its address

@@ -1,8 +1,6 @@
 # Notifications
 
 The phone makes the notifications itself: there is no push service and no server of the project.
-This is not in v0.1.0-beta.1.
-
 1. Open **More**, **Settings**, **Notifications**.
 2. Switch on what you want for each service. All are off at first. From Android 13, Android asks for
    the notification permission when you turn on the first one.
