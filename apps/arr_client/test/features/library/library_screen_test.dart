@@ -17,6 +17,7 @@ import 'package:ui/testing/accessibility.dart';
 import '../../app/fake_library.dart';
 import '../../app/navigation_test.dart' show open, usePhone;
 import '../../app/support.dart';
+import '../../text_fits.dart';
 
 final servers = <String, FakeLibrary>{};
 
@@ -1112,6 +1113,29 @@ void main() {
     semantics.dispose();
     await app.stop(tester);
   });
+
+  for (final trueBlack in [false, true]) {
+    testWidgets('every service chip label is whole at 200% text on 320 dp'
+        '${trueBlack ? ', in true black' : ''}', (tester) async {
+      const attic = 'The server that lives up in the attic';
+      final app = await start(tester, const Size(320, 640));
+      final semantics = tester.ensureSemantics();
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      if (trueBlack) {
+        await app.services.preferences.setThemeMode(AppThemeMode.dark);
+        await app.services.preferences.setTrueBlack(true);
+      }
+      await addServer(app, attic, FakeLibrary(items: [movie('One', id: 1)]));
+      await addServer(app, 'Cellar', FakeLibrary(items: [movie('Two', id: 2)]));
+      await openLibrary(tester, app);
+
+      expectChipLabelsFit(['All', attic, 'Cellar']);
+      await expectAccessibleThroughout(tester, bothThemes: !trueBlack);
+      semantics.dispose();
+      await app.stop(tester);
+    });
+  }
 
   testWidgets('holds long and non-Latin titles at 200% text on 320 dp', (
     tester,

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 
+import '../../text_fits.dart';
 import 'manage_test.dart'
     show
         FakeCommands,
@@ -41,12 +42,22 @@ Series _show(
   monitorNewItems: MonitorNewItems.all,
 );
 
-Future<String> _addShows(WidgetTester tester) async {
+const _longTag = 'films the whole family likes to watch';
+
+const _options = [
+  ...options,
+  ServerOption(kind: ServerOptionKind.tag, id: 9, label: _longTag),
+];
+
+Future<String> _addShows(
+  WidgetTester tester, {
+  List<ServerOption> serverOptions = options,
+}) async {
   libraries.clear();
   commandsOf.clear();
   final library = libraries['Shows'] = ManagedLibrary(
     itemKind: MediaKind.series,
-    serverOptions: options,
+    serverOptions: serverOptions,
   );
   commandsOf['Shows'] = FakeCommands();
   final id = await app.add(module, 'Shows');
@@ -231,7 +242,7 @@ void main() {
         await app.services.preferences.setThemeMode(AppThemeMode.dark);
         await app.services.preferences.setTrueBlack(true);
       }
-      await _addShows(tester);
+      await _addShows(tester, serverOptions: _options);
       final semantics = tester.ensureSemantics();
 
       Future<void> check() async {
@@ -245,6 +256,9 @@ void main() {
       await check();
       await choose(tester, 'Series type', 'Anime');
       await choose(tester, 'Use season folders', 'Do not use season folders');
+      await choose(tester, 'Tags', 'Add tags');
+      await tap(tester, find.widgetWithText(FilterChip, _longTag));
+      expectChipLabelsFit(['kids', _longTag]);
       await check();
       await tap(tester, button('Review changes'));
       await check();

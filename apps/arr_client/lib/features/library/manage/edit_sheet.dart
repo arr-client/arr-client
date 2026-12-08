@@ -504,8 +504,8 @@ class _EditSheetState extends ConsumerState<EditSheet> {
           runSpacing: 8,
           children: [
             for (final id in tagIds)
-              FilterChip(
-                label: Text(tags[id] ?? strings.libraryFilterUnknownTag('$id')),
+              WrappingChip.filter(
+                label: tags[id] ?? strings.libraryFilterUnknownTag('$id'),
                 selected: chosenTags.contains(id),
                 onSelected: enabled
                     ? (chosen) => setState(

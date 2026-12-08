@@ -189,8 +189,8 @@ class AddForm extends StatelessWidget {
             runSpacing: 8,
             children: [
               for (final tag in tags)
-                FilterChip(
-                  label: Text(tag.label),
+                WrappingChip.filter(
+                  label: tag.label,
                   selected: draft.tagIds.contains(tag.id),
                   onSelected: enabled
                       ? (chosen) =>

@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 
 import '../../app/support.dart';
+import '../../text_fits.dart';
 import 'library_screen_test.dart'
     show
         addServer,
@@ -524,11 +525,16 @@ void main() {
           ]),
         );
         await openLibrary(tester, app);
+        expectChipLabelsFit(['Anime on Crunchyroll that are missing']);
         await expectAccessibleThroughout(tester, bothThemes: !trueBlack);
         expect(tester.takeException(), isNull);
 
         await openFilters(tester);
         await _pick(tester, 'Anime, 2');
+        expectChipLabelsFit([
+          'Anime on Crunchyroll that are missing',
+          'Anime, 2',
+        ]);
         await tester.ensureVisible(find.text('Save these filters'));
         await tester.pumpAndSettle();
         await expectAccessibleThroughout(tester, bothThemes: !trueBlack);

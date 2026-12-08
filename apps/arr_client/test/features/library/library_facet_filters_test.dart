@@ -12,6 +12,7 @@ import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
 
 import '../../app/support.dart';
+import '../../text_fits.dart';
 import 'library_screen_test.dart'
     show addServer, closeSheet, movie, openFilters, openLibrary, shown, start;
 import 'ordering_support.dart';
@@ -436,9 +437,11 @@ void main() {
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await addServer(app, 'Shows', _shows());
       await openLibrary(tester, app);
+      expectChipLabelsFit(['All', 'Monitored', 'Unmonitored']);
       await openFilters(tester);
       await _pick(tester, 'AMC, 2');
       await _pick(tester, 'Anime, 1');
+      expectChipLabelsFit(['AMC, 1', 'Anime, 1']);
       await expectAccessibleThroughout(tester);
       await closeSheet(tester);
 
@@ -503,6 +506,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expectChipLabelsFit([
+        'Series status: Continuing',
+        'Network: Gone, unavailable',
+      ]);
       await expectAccessibleThroughout(tester, bothThemes: false);
       await _remove(tester, 'Series status: Continuing');
       expect(removed, ['a']);

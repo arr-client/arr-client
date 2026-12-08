@@ -49,9 +49,9 @@ class HistoryControlsBar extends ConsumerWidget {
         final state? => colors.of(state),
         null => null,
       };
-      return ChoiceChip(
+      return WrappingChip.choice(
         avatar: style == null ? null : Icon(style.icon, color: tone?.accent),
-        label: Text(style?.label ?? strings.historyFilterAll),
+        label: style?.label ?? strings.historyFilterAll,
         selected: filter.eventType == type,
         onSelected: (_) => controller.set(
           type == null
@@ -267,8 +267,8 @@ class _HistorySheet extends ConsumerWidget {
       spacing: 8,
       children: [
         for (final value in values)
-          FilterChip(
-            label: Text(value.name),
+          WrappingChip.filter(
+            label: value.name,
             selected: chosen.contains(value.id),
             onSelected: (on) => onChanged(_toggled(chosen, value.id, on)),
           ),
@@ -402,12 +402,10 @@ class _BlocklistSheet extends ConsumerWidget {
               DownloadProtocol.torrent,
               DownloadProtocol.usenet,
             ])
-              FilterChip(
-                label: Text(
-                  protocol == DownloadProtocol.torrent
-                      ? strings.queueTorrent
-                      : strings.queueUsenet,
-                ),
+              WrappingChip.filter(
+                label: protocol == DownloadProtocol.torrent
+                    ? strings.queueTorrent
+                    : strings.queueUsenet,
                 selected: filter.protocols.contains(protocol),
                 onSelected: (on) => controller.set(
                   filter.copyWith(
