@@ -214,8 +214,10 @@ class HomeHarness {
     int id = 1,
     CalendarDateKind kind = CalendarDateKind.digitalRelease,
     ItemState state = ItemState.missing,
+    List<MediaImage> images = const [],
   }) => server(name).releases.add(
     CalendarEvent(
+      images: images,
       itemRef: _ref(name, id),
       title: title,
       date: date,
@@ -248,6 +250,34 @@ class HomeHarness {
       albumCount: albums,
       trackFileCount: files,
       trackCount: tracks,
+      sizeOnDisk: size,
+    ),
+  );
+
+  void author(
+    String name,
+    String title, {
+    int id = 1,
+    ItemState state = ItemState.missing,
+    bool monitored = true,
+    int books = 0,
+    int onDisk = 0,
+    int wanted = 0,
+    int size = 0,
+  }) => server(name).library.items.add(
+    Author(
+      ref: ItemRef(
+        instanceId: ids[name]!,
+        kind: MediaKind.author,
+        remoteId: id,
+      ),
+      title: title,
+      sortTitle: title,
+      monitored: monitored,
+      state: state,
+      totalBookCount: books,
+      availableBookCount: onDisk,
+      bookCount: wanted,
       sizeOnDisk: size,
     ),
   );
@@ -300,15 +330,21 @@ class HomeHarness {
     ),
   );
 
-  void imported(String name, String title, DateTime at, {int id = 1}) =>
-      server(name).imports.add(
-        ImportedItem(
-          title: title,
-          importedAt: at.toUtc(),
-          itemRef: _ref(name, id),
-          quality: const Quality(id: 7, name: 'WEBDL-1080p'),
-        ),
-      );
+  void imported(
+    String name,
+    String title,
+    DateTime at, {
+    int id = 1,
+    List<MediaImage> images = const [],
+  }) => server(name).imports.add(
+    ImportedItem(
+      images: images,
+      title: title,
+      importedAt: at.toUtc(),
+      itemRef: _ref(name, id),
+      quality: const Quality(id: 7, name: 'WEBDL-1080p'),
+    ),
+  );
 
   Future<void> pump(
     WidgetTester tester, {

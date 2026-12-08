@@ -14,6 +14,7 @@ import '../import_existing/import_text.dart';
 import '../server_commands/server_commands_page.dart';
 import '../settings/instances/status.dart';
 import 'active_downloads_section.dart';
+import 'dashboard/book_dashboard.dart';
 import 'dashboard/movie_dashboard.dart';
 import 'dashboard/music_dashboard.dart';
 import 'dashboard/series_dashboard.dart';
@@ -68,10 +69,14 @@ class ServicePage extends ConsumerWidget {
         descriptor.category == ModuleCategory.music &&
         offered.contains(CapabilityKind.calendar) &&
         offered.contains(CapabilityKind.library);
-    final dashboard = seriesBoard || movieBoard || musicBoard;
+    final bookBoard =
+        descriptor.category == ModuleCategory.books &&
+        offered.contains(CapabilityKind.calendar) &&
+        offered.contains(CapabilityKind.library);
+    final dashboard = seriesBoard || movieBoard || musicBoard || bookBoard;
     Future<void> refresh() => seriesBoard
         ? refreshSeriesPage(context, ref, instanceId)
-        : movieBoard || musicBoard
+        : movieBoard || musicBoard || bookBoard
         ? refreshMoviePage(context, ref, instanceId)
         : refreshHome(ref);
 
@@ -187,7 +192,8 @@ class ServicePage extends ConsumerWidget {
           ),
         ),
       if ((descriptor.category == ModuleCategory.movies ||
-              descriptor.category == ModuleCategory.music) &&
+              descriptor.category == ModuleCategory.music ||
+              descriptor.category == ModuleCategory.books) &&
           offered.contains(CapabilityKind.library))
         (
           Icons.insert_chart_outlined,
@@ -276,6 +282,7 @@ class ServicePage extends ConsumerWidget {
                             ...movieDashboard(context, instanceId),
                           if (musicBoard)
                             ...musicDashboard(context, instanceId),
+                          if (bookBoard) ...bookDashboard(context, instanceId),
                           HealthSection(instanceId: instanceId),
                           SliverToBoxAdapter(
                             child: Column(

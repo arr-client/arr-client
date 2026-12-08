@@ -179,6 +179,20 @@ screen.
 - A stuck, failed or blocked download reads **Needs attention** (orange) on its author and book, and a
   running one **Downloading** (purple). **Show unmonitored** on the calendar adds unmonitored books and
   the books of unmonitored authors.
+- **The Readarr page** is a dashboard like the Lidarr page: Needs attention (stuck downloads and server
+  errors), Upcoming books with their covers, Downloading now with live progress, Recently added, This week
+  and Your books (authors, monitored, books, books on disk with their size, missing books), then the
+  shortcuts. Missing is red, downloading purple, downloaded green and needs attention orange, each with an
+  icon and a word. Missing books counts the monitored authors, from the figures in the author list, so it
+  may differ from the Wanted list.
+- **Statistics** (from the Readarr page) shows the totals, books on disk against missing, authors by
+  quality profile, the ten authors that take the most room and authors by tag. Each figure except the size
+  bars opens the library filtered to it, and each chart can be shown as a table.
+- **Server commands** "Update all" (refreshes every author), "RSS sync" and "Search all missing" (every
+  monitored missing book, with the count) are on the service page and the library. Each asks first, shows
+  its progress and outcome, and shows as running when the server already runs it.
+- **Status** is on the service page: the version, health problems, disk space, root folders, scheduled
+  tasks, updates and events. It is read only; nothing is restarted, updated or backed up from the app.
 - **Manual import** works for books (see [The queue and downloads](Queue-and-downloads)). Readarr deletes
   every file the chosen book already has, of any format or edition, with their extra files, and in a
   Calibre library removes the book's formats from Calibre. It deletes for good unless the server has a

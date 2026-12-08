@@ -73,7 +73,7 @@ class MusicCompositionBlock extends StatelessWidget {
             open: links?.quick('missing'),
             openLabel: strings.statsOpenTracksMissing(stats.missingTracks),
           ),
-        ]),
+        ], countHeading: strings.statsColTracks),
         ranked(
           strings.statsChartArtistProfiles,
           stats.byProfile,

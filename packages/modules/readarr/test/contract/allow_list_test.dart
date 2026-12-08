@@ -56,6 +56,10 @@ void main() {
           'addNewAuthors': false,
         },
       ),
+      for (final name in ['RefreshAuthor', 'RssSync', 'MissingBookSearch'])
+        _send(HttpMethod.post, 'command', body: {'name': name}),
+      for (final path in ['system/task', 'update', 'command', 'log'])
+        _send(HttpMethod.get, path),
       for (final kind in ['author', 'book'])
         _send(
           HttpMethod.get,
@@ -89,11 +93,19 @@ void main() {
       _send(HttpMethod.delete, 'rootfolder/1'),
       _send(HttpMethod.put, 'qualitydefinition/1', body: <String, Object?>{}),
       _send(HttpMethod.post, 'system/restart'),
-      for (final name in ['ApplicationUpdate', 'Backup', 'RssSync'])
+      _send(HttpMethod.get, 'system/backup'),
+      _send(HttpMethod.post, 'system/shutdown'),
+      _send(HttpMethod.post, 'update'),
+      for (final name in [
+        'ApplicationUpdate',
+        'Backup',
+        'CutoffUnmetBookSearch',
+      ])
         _send(HttpMethod.post, 'command', body: {'name': name}),
       for (final body in <Map<String, Object?>>[
-        {'name': 'RefreshAuthor'},
         {'name': 'RefreshAuthor', 'authorId': null},
+        {'name': 'RssSync', 'authorId': 1},
+        {'name': 'MissingBookSearch', 'authorId': 1},
         {'name': 'RefreshBook'},
         {'name': 'RefreshBook', 'bookId': null},
         {'name': 'BookSearch', 'bookIds': <int>[]},

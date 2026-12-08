@@ -21,29 +21,28 @@ import 'dashboard_logic.dart';
 
 const _cellWidth = 240.0;
 
+const _bookCellWidth = 160.0;
+
 class DownloadingBlock extends StatelessWidget {
   const DownloadingBlock({
     required this.instanceId,
-    this.movies = false,
-    this.music = false,
+    this.kind = MediaKind.series,
     super.key,
   });
 
   final String instanceId;
-  final bool movies;
-  final bool music;
+  final MediaKind kind;
 
   @override
   Widget build(BuildContext context) =>
-      QueueWatch(child: _Downloading(instanceId, movies, music));
+      QueueWatch(child: _Downloading(instanceId, kind));
 }
 
 class _Downloading extends ConsumerWidget {
-  const _Downloading(this.instanceId, this.movies, this.music);
+  const _Downloading(this.instanceId, this.kind);
 
   final String instanceId;
-  final bool movies;
-  final bool music;
+  final MediaKind kind;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -53,7 +52,7 @@ class _Downloading extends ConsumerWidget {
     );
     if (queue == null) return const SliverToBoxAdapter();
     final items = queue.items;
-    final split = movies || music;
+    final split = kind != MediaKind.series;
     final shown = [
       for (final item in [...?items])
         if (!split || QueueEffect.of(item) != QueueEffect.needsAttention) item,
@@ -79,10 +78,13 @@ class _Downloading extends ConsumerWidget {
                   key: ValueKey(item.id),
                   instanceId: instanceId,
                   item: item,
-                  artwork: music
-                      ? item.album != null
-                      : !movies || item.movie != null,
-                  music: music,
+                  artwork: switch (kind) {
+                    MediaKind.album => item.album != null,
+                    MediaKind.movie => item.movie != null,
+                    MediaKind.book => queueImages(item) != null,
+                    _ => true,
+                  },
+                  kind: kind,
                 ),
             ],
           ),
@@ -98,14 +100,14 @@ class _DownloadCell extends StatelessWidget {
     required this.instanceId,
     required this.item,
     required this.artwork,
-    required this.music,
+    required this.kind,
     super.key,
   });
 
   final String instanceId;
   final QueueItem item;
   final bool artwork;
-  final bool music;
+  final MediaKind kind;
 
   @override
   Widget build(BuildContext context) {
@@ -119,9 +121,10 @@ class _DownloadCell extends StatelessWidget {
       ?queueTimeLabel(context, item),
     ].join(' · ');
     final detail = progress.isEmpty ? queueStateLabel(strings, item) : progress;
+    final width = kind == MediaKind.book ? _bookCellWidth : _cellWidth;
     return StateCard(
       tone: tone,
-      width: _cellWidth,
+      width: width,
       label: strings.dashboardCardLabel(
         title,
         detail,
@@ -135,18 +138,26 @@ class _DownloadCell extends StatelessWidget {
       when: detail,
       thumbnail: !artwork
           ? null
-          : music
-          ? CoverThumbnail(
-              instanceId: instanceId,
-              images: queueImages(item) ?? const [],
-              width: _cellWidth - StateAccent.barWidth,
-            )
-          : EpisodeThumbnail(
-              instanceId: instanceId,
-              images: queueImages(item) ?? const [],
-              title: title,
-              width: _cellWidth - StateAccent.barWidth,
-            ),
+          : switch (kind) {
+              MediaKind.album => CoverThumbnail(
+                instanceId: instanceId,
+                images: queueImages(item) ?? const [],
+                width: width - StateAccent.barWidth,
+              ),
+              MediaKind.book => PosterThumbnail(
+                instanceId: instanceId,
+                kind: kind,
+                images: queueImages(item) ?? const [],
+                title: title,
+                width: width - StateAccent.barWidth,
+              ),
+              _ => EpisodeThumbnail(
+                instanceId: instanceId,
+                images: queueImages(item) ?? const [],
+                title: title,
+                width: width - StateAccent.barWidth,
+              ),
+            },
       badge: StateBadge.item(context, state, announce: false),
       extra: waiting
           ? null

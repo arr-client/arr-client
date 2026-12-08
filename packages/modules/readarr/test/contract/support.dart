@@ -117,6 +117,12 @@ const commandFixtures = {
   'RenameAuthor': 'manage_command_rename_author',
 };
 
+const libraryCommandFixtures = {
+  'RefreshAuthor': 'library_command_refresh_all',
+  'RssSync': 'library_command_rss_sync',
+  'MissingBookSearch': 'library_command_missing_search',
+};
+
 class FakeReadarr implements ServiceHttpClient {
   final authors = records('author');
 
@@ -226,8 +232,11 @@ class FakeReadarr implements ServiceHttpClient {
           201,
         );
       case (HttpMethod.post, 'command'):
-        final name = (sentBody(request)! as Map<String, Object?>)['name'];
-        return ok(jsonEncode(record(commandFixtures[name]!)), 201);
+        final sent = sentBody(request)! as Map<String, Object?>;
+        final fixtures = sent.length == 1
+            ? libraryCommandFixtures
+            : commandFixtures;
+        return ok(jsonEncode(record(fixtures[sent['name']]!)), 201);
       case (HttpMethod.post, 'release'):
         return ok(jsonEncode(sentBody(request)));
       case (HttpMethod.post, 'manualimport'):

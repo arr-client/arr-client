@@ -15,16 +15,16 @@ Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #4
 
 | Status | Rows |
 |---|---|
-| Done | 51 |
-| Partial | 5 |
-| Missing | 15 |
+| Done | 55 |
+| Partial | 4 |
+| Missing | 12 |
 | Out of scope | 8 |
 | Total | 79 |
 
 Left, in one place:
 
 - P1: #480 (never tried on a real server).
-- P2: #482 (author and book pages, series), #483 (editions, file quality, rename and retag), #484 (dashboard, statistics, status, library commands), #485 (unmapped files).
+- P2: #482 (author and book pages, series), #483 (editions, file quality, rename and retag), #485 (unmapped files).
 - P3: #486 (Wanted, History and Blocklist controls, import lists).
 - Already there: connection and version checks, add of an author, manual import with its deletion warning, interactive search and grab, delete of authors, books and files, queue actions, mark failed, wanted lists, offline cache, health and disk space, notifications.
 
@@ -63,7 +63,7 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | Sort keys of the author index | First and last name, monitored status, profiles, next and last book, added, books, book progress, size, rating, path, tags. | Done | `adapters/library_ordering.dart`; `test/contract/shelf_test.dart` | none | |
 | Quick and facet filters | Monitored, Missing, Continuing, Ended, genre, metadata profile, quality profile, tag. | Done | `adapters/library_ordering.dart`; `shelf_test.dart` | none | The custom filter builder's date, count, size, path and rating rules are not offered. |
 | Fast scroll handle, saved filters | Shared. | Done | `library_fast_scroll.dart`, `saved_filters_data.dart` | none | Shared. |
-| Update all, RSS sync, Search all missing | Not offered. | Missing | `ReadarrCommandAdapter` is no `LibraryCommands` | #484 | |
+| Update all, RSS sync, Search all missing | Each confirmed in book words, with progress and outcome. | Done | `adapters/manage.dart` `ReadarrCommandAdapter`; `test/contract/library_commands_test.dart`; `apps/arr_client/test/features/server_commands/server_commands_books_test.dart` | #484 | |
 | Select mode: edit authors | Monitored, quality profile, metadata profile, Monitor new books and tags (`PUT author/editor`). | Done | `adapters/manage.dart` `bulkEdit`; `shelf_test.dart`; `books_library_test.dart` | none | No root folder (out of scope). |
 | Select mode: Monitoring (Bookshelf page), Rename, Delete | `POST bookshelf`, `RenameAuthor` and `DELETE author/{id}` for each; files and exclusion off by default. | Done | `adapters/manage.dart` `bulkMonitoring`, `bulkRename`, `bulkDelete`; `shelf_test.dart`; `books_library_test.dart` | none | `DELETE author/editor` is not used: it keeps files when asked to delete them. |
 | Search a Missing author or a selection | Confirmed `AuthorSearch`. | Done | `adapters/manage.dart` `ReadarrCommandAdapter.search`; `test/contract/command_test.dart`; `manage/selection_actions.dart` | none | Shared selection. |
@@ -146,16 +146,16 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | Calendar option: Show unmonitored | Sent to `GET calendar`; a book of an unmonitored author reads Unmonitored. | Done | `overview.dart` `events`; `test/contract/calendar_test.dart` | none |  |
 | Covers on the calendar and Home | Book covers with the state badge. | Done | `overview.dart`; `test/contract/calendar_test.dart`; `apps/arr_client/test/features/calendar/calendar_covers_test.dart` | none | Imports use the web address of the cover. |
 | Downloaded today and recently added (titles) | "Author - Book". | Done | `overview.dart` `_importTitle`; `calendar_test.dart` | none | |
-| Service page dashboard | The general sections only. | Partial | `features/home/service_page.dart` | #484 | No attention, upcoming covers or library figures. |
+| Service page dashboard | Needs attention, upcoming books, downloading, recently added, this week and book counts. | Done | `features/home/dashboard/book_dashboard.dart`; `apps/arr_client/test/features/home/book_dashboard_test.dart` | #484 | |
 | iCal feed address | Not offered. | Out of scope | owner decision: no iCal address | none | |
 
 ### System, statistics and out of scope
 
 | Readarr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
-| Health and disk space | Read only: health on Home and the service page, disk space on Home only. | Done | `readarr_module.dart` (`ServarrHealth`); `test/contract/health_test.dart` | none | |
-| Status, root folders, tasks, updates, events | Not offered. | Missing | no `SystemReports` | #484 | |
-| Statistics | Not offered. | Missing | `features/statistics/statistics_screen.dart` | #484 | |
+| Health and disk space | Read only: health on Home, the service page and Status, disk space on Home and Status. | Done | `adapters/system.dart` (`ServarrHealth`); `test/contract/health_test.dart` | none | |
+| Status, root folders, tasks, updates, events | Read only pages. | Done | `adapters/system.dart`; `test/contract/system_test.dart`; `apps/arr_client/test/features/status/readarr_system_test.dart` | #484 | |
+| Statistics | Totals, on disk against missing, profiles, largest authors and tags; figures open the library. | Done | `features/statistics/book_statistics_screen.dart`; `apps/arr_client/test/features/statistics/book_statistics_test.dart` | #484 | |
 | Notifications: imported, needs attention, health | Shared engine fed by history, queue and health; downloads and imports named "Author - Book". | Done | `packages/core/lib/src/background/notification_engine.dart` | none | |
 | Writes limited to the allow-list | No server configuration written. | Done | `test/allow_list.dart`, `test/contract/allow_list_test.dart` | none | FR-019. |
 | Settings pages | Server configuration. | Out of scope | FR-019 | none | |

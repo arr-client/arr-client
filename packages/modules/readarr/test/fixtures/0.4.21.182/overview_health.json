@@ -1,0 +1,20 @@
+[
+  {
+    "source": "IndexerSearchCheck",
+    "type": "warning",
+    "message": "redacted-89",
+    "wikiUrl": "https://redacted.invalid/90"
+  },
+  {
+    "source": "DownloadClientCheck",
+    "type": "warning",
+    "message": "redacted-91",
+    "wikiUrl": "https://redacted.invalid/92"
+  },
+  {
+    "source": "IndexerRssCheck",
+    "type": "error",
+    "message": "redacted-93",
+    "wikiUrl": "https://redacted.invalid/94"
+  }
+]
