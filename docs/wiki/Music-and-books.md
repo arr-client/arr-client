@@ -43,7 +43,14 @@ Readarr and Bookshelf have not been tried against a real server. Lidarr is not p
 - **Select** several artists in the library to set their monitoring (all, future, missing, existing,
   first or latest album, none), change their quality profile and tags, rename their files, delete them
   or search for them. Delete names the titles, files and size, starts with Delete files and the import
-  list exclusion off, and needs a tick before it is sent. Rename asks first and has no preview yet.
+  list exclusion off, and needs a tick before it is sent. Rename asks first and has no preview for a selection; one artist previews its rename from its own menu (see below).
+- **Preview rename** and **Preview retag** are in the menu of an artist and of an album. Rename lists each
+  file with its track, its path now and the path Lidarr would give it; Retag lists each file with the tags
+  Lidarr would change (old and new value). Files that need no change are not listed, and an empty list
+  says "Nothing to rename" or "Nothing to retag". Tick the files, then Rename or Retag: the app asks first,
+  naming how many files (a retag says the audio files are rewritten), reads the preview again and sends
+  nothing if it changed, then shows the progress and reads the files again. You never type a path and the
+  app moves nothing itself: Lidarr renames by its own naming settings.
 - **Server commands** "Update all" (refreshes every artist), "RSS sync" and "Search all missing" (every
   monitored missing album, with the count) are on the service page and the library. Each asks first, shows
   its progress and outcome, and shows as running when the server already runs it.
@@ -86,8 +93,8 @@ Readarr and Bookshelf have not been tried against a real server. Lidarr is not p
   the library already reads, so nothing more is asked of Lidarr. Albums by type is not shown: Lidarr gives
   the albums of one artist at a time, so it would take a request per artist.
 
-What Lidarr's page in the app does not have yet, which Radarr's and Sonarr's have: rename and retag with a
-preview, and choosing an album's edition.
+What Lidarr's page in the app does not have yet, which Radarr's and Sonarr's have: choosing an album's
+edition.
 
 Known problems, from the check above: an album added together with a new artist can end up unmonitored
 ([#425](https://github.com/arr-client/arr-client/issues/425)); a search fails as a whole when only
