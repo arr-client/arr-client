@@ -1,0 +1,33 @@
+[
+  {
+    "name": "RefreshArtist",
+    "commandName": "Refresh Artist",
+    "message": "redacted-68",
+    "body": {
+      "artistIds": [
+        7
+      ],
+      "isNewArtist": false,
+      "sendUpdatesToClient": true,
+      "updateScheduledTask": false,
+      "isLongRunning": true,
+      "completionMessage": "redacted-69",
+      "requiresDiskAccess": false,
+      "isExclusive": false,
+      "isTypeExclusive": false,
+      "name": "RefreshArtist",
+      "trigger": "unspecified",
+      "suppressMessages": false
+    },
+    "priority": "normal",
+    "status": "started",
+    "result": "unknown",
+    "queued": "2026-12-08T11:31:56Z",
+    "started": "2026-12-08T11:31:56Z",
+    "trigger": "unspecified",
+    "stateChangeTime": "2026-12-08T11:31:56Z",
+    "sendUpdatesToClient": true,
+    "updateScheduledTask": false,
+    "id": 27
+  }
+]

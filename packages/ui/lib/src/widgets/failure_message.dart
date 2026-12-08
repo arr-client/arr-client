@@ -35,6 +35,7 @@ String failureMessage(BuildContext context, ServiceFailure failure) {
     UnsupportedVersion() => l10n.failureUnsupportedVersion,
     WritesRefused() => l10n.failureWritesRefused,
     PermissionDenied() => l10n.failureLocalNetworkPermission,
+    NotReady(:final reason) => reason(context),
     NotFound() => l10n.failureNotFound,
     Conflict(messages: []) => l10n.failureConflict,
     Conflict(:final messages) => l10n.failureConflictMessages(

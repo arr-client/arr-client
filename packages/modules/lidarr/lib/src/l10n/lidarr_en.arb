@@ -929,6 +929,13 @@
       "job": {"type": "String"}
     }
   },
+  "albumAddWhileScanning": "Lidarr is still scanning {artist}. The scan would stop monitoring this album when it ends, so nothing was sent. When the scan has finished, add the album again, or monitor it if Lidarr lists it by then.",
+  "@albumAddWhileScanning": {
+    "description": "Adding an album was refused because the server has not finished the first scan of the artist.",
+    "placeholders": {
+      "artist": {"type": "String"}
+    }
+  },
   "listMonitorNone": "Nothing",
   "@listMonitorNone": {
     "description": "What an import list monitors when it adds an artist: nothing."
