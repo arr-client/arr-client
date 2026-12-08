@@ -10,7 +10,13 @@ SCRIPT = pathlib.Path(__file__).with_name("check_repo.py")
 
 
 class CheckRepoWeightsTest(unittest.TestCase):
-    def check(self, weights, files=("a_test.dart",), decisions=None):
+    def write(self, root, files):
+        for name, text in (files or {}).items():
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+
+    def check(self, weights, files=("a_test.dart",), decisions=None, tracked=None, untracked=None):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         root = pathlib.Path(directory.name)
@@ -28,6 +34,10 @@ class CheckRepoWeightsTest(unittest.TestCase):
             path = root / "apps/arr_client/integration_test" / file
             path.parent.mkdir(parents=True, exist_ok=True)
             path.touch()
+        self.write(root, tracked)
+        subprocess.run(["git", "init", "-q", str(root)], check=True)
+        subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+        self.write(root, untracked)
         done = subprocess.run(
             [sys.executable, "-B", str(root / ".github/scripts/check_repo.py")], capture_output=True, text=True
         )
@@ -71,6 +81,28 @@ class CheckRepoWeightsTest(unittest.TestCase):
         self.assertEqual(status, 1)
         for name in bad:
             self.assertIn(name, out)
+
+    def test_a_duplicate_key_in_a_tracked_arb_or_json_file_fails(self):
+        for name in ["lib/l10n/app_en.arb", "data/some file.json"]:
+            status, out = self.check(self.weights, tracked={name: '{"title": "a", "title": "a"}'})
+            self.assertEqual(status, 1, name)
+            self.assertIn(f"{name}: duplicate key title", out)
+
+    def test_a_duplicate_key_in_a_nested_object_fails(self):
+        text = '{"@title": {"placeholders": [{"count": {}, "count": {}}]}}'
+        status, out = self.check(self.weights, tracked={"app_en.arb": text})
+        self.assertEqual(status, 1)
+        self.assertIn("app_en.arb: duplicate key count", out)
+
+    def test_the_same_key_in_different_objects_passes(self):
+        text = '{"a": {"type": "x"}, "b": {"type": "x"}, "c": [{"type": 1}, {"type": 2}]}'
+        self.assertEqual(self.check(self.weights, tracked={"app_en.arb": text})[0], 0)
+
+    def test_an_untracked_file_or_one_that_is_not_json_is_left_alone(self):
+        status, out = self.check(
+            self.weights, tracked={"broken.json": "{"}, untracked={"scratch.json": '{"a": 1, "a": 2}'}
+        )
+        self.assertEqual(status, 0, out)
 
 
 if __name__ == "__main__":
