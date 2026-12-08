@@ -14,16 +14,16 @@ Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merg
 
 | Status | Rows |
 |---|---|
-| Done | 57 |
+| Done | 58 |
 | Partial | 3 |
-| Missing | 8 |
+| Missing | 7 |
 | Out of scope | 8 |
 | Total | 76 |
 
 Left, in one place:
 
 - P1, blockers for a Lidarr release: #411 (an unreleased album reads Missing, a stuck download reads Downloading), #412 (queue, history, blocklist, calendar and Home do not name the album or show its cover), #414 (Lidarr is not verified on a real server; no release notes, no device checklist, a stale wiki page).
-- P2: #416 (album page facts, track file card, change a file's quality, edition), #418 (rename and retag), #420 (statistics: albums by type; the service page dashboard is done), #421 (status, tasks, updates, events), #422 (import existing artists; import lists are P3 inside it).
+- P2: #416 (album page facts, track file card, change a file's quality, edition), #418 (rename and retag), #420 (statistics: albums by type; the service page dashboard is done), #422 (import existing artists; import lists are P3 inside it).
 - Already fine and not to be redone: manual import for music (deletion warning, album, release and track pickers, #110 and #136 closed), interactive search, add of an artist and of an album of a new artist, edit and delete of an artist, delete of a track file, offline cache, calendar of releases, Wanted lists.
 
 ## 3. Feature by feature
@@ -136,8 +136,8 @@ Left, in one place:
 
 | Lidarr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
-| Health and disk space | Read only, on Home and the service page. | Done | `lidarr_module.dart:89` (`ServarrHealth`); `packages/modules/lidarr/test/contract/health_test.dart` | none | |
-| Status, root folders, tasks, scheduled tasks, updates, events | Not offered: health is `ServarrHealth`, not `SystemReports`. | Missing | `lidarr_module.dart:89`; `service_page.dart:182-184` | #421 | Read only when built; no Test, Restart, Update or Backup. |
+| Health and disk space | Read only, on Home and the service page. | Done | `lidarr_module.dart` (`LidarrSystemAdapter`); `packages/modules/lidarr/test/contract/health_test.dart` | none | |
+| Status, root folders, tasks, scheduled tasks, updates, events | A Status entry among the shortcuts of the service page opens the shared Status page (about, health, disk space, root folders with free space) and from it Scheduled tasks, Updates and Events with a level filter; read only. | Done | `packages/modules/lidarr/lib/src/adapters/system.dart` (`LidarrSystemAdapter`); `lidarr_module.dart` (`HealthProvider`); `packages/modules/lidarr/test/contract/system_test.dart` (recorded `command_list`, `system_task`, `update_list`, `log_info`, `log_warn`); `apps/arr_client/test/features/home/music_system_entry_test.dart` | none | No Test, Restart, Update or Backup (FR-019). Lidarr's root folders carry no unmapped folders, so none is counted. |
 | Statistics | Totals (artists, monitored, albums, tracks on disk, missing tracks, size), tracks on disk against missing in the state colours, artists by quality profile, size by artist (top ten), artists by type and by tag; each figure opens the library filtered to it; Show as table. | Partial | `apps/arr_client/lib/features/statistics/music_statistics_screen.dart`, `music_statistics_logic.dart`; `apps/arr_client/test/features/statistics/music_statistics_screen_test.dart` | #420 | Albums by type is not offered: the artist read carries no album types, and `GET album` takes one artist (`LidarrApi.albums`), so counting them would ask the server once per artist. Artists by type (person, group) is shown instead. |
 | Notifications: imported, needs attention, health | Shared engine fed by Lidarr's history, queue and health. | Done | `packages/core/lib/src/background/notification_engine.dart`; `apps/arr_client/integration_test/notifications_test.dart` | none | Fake only; Lidarr not run on a real server (#414). |
 | Writes limited to the allow-list | No server configuration written. | Done | `packages/modules/lidarr/test/allow_list.dart`, `test/contract/allow_list_test.dart` | none | FR-019. |

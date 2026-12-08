@@ -1,0 +1,96 @@
+[
+  {
+    "name": "CheckHealth",
+    "commandName": "Check Health",
+    "body": {
+      "sendUpdatesToClient": true,
+      "updateScheduledTask": true,
+      "requiresDiskAccess": false,
+      "isExclusive": false,
+      "isTypeExclusive": false,
+      "isLongRunning": false,
+      "name": "CheckHealth",
+      "trigger": "manual",
+      "suppressMessages": true
+    },
+    "priority": "normal",
+    "status": "completed",
+    "result": "successful",
+    "queued": "2026-12-07T22:40:19Z",
+    "started": "2026-12-07T22:40:19Z",
+    "ended": "2026-12-07T22:40:20Z",
+    "duration": "00:00:00.5650010",
+    "trigger": "manual",
+    "stateChangeTime": "2026-12-07T22:40:19Z",
+    "sendUpdatesToClient": true,
+    "updateScheduledTask": true,
+    "id": 1
+  },
+  {
+    "name": "RescanFolders",
+    "commandName": "Rescan Folders",
+    "message": "redacted-1",
+    "body": {
+      "folders": [
+        "/redacted/2"
+      ],
+      "filter": "redacted-3",
+      "addNewArtists": true,
+      "sendUpdatesToClient": true,
+      "requiresDiskAccess": true,
+      "isLongRunning": true,
+      "updateScheduledTask": true,
+      "isExclusive": false,
+      "isTypeExclusive": false,
+      "name": "RescanFolders",
+      "trigger": "unspecified",
+      "suppressMessages": false
+    },
+    "priority": "normal",
+    "status": "completed",
+    "result": "successful",
+    "queued": "2026-12-07T22:40:22Z",
+    "started": "2026-12-07T22:40:22Z",
+    "ended": "2026-12-07T22:40:22Z",
+    "duration": "00:00:00.0160546",
+    "trigger": "unspecified",
+    "stateChangeTime": "2026-12-07T22:40:22Z",
+    "sendUpdatesToClient": true,
+    "updateScheduledTask": true,
+    "id": 3
+  },
+  {
+    "name": "RefreshArtist",
+    "commandName": "Refresh Artist",
+    "message": "redacted-4",
+    "body": {
+      "artistIds": [
+        99999
+      ],
+      "isNewArtist": false,
+      "sendUpdatesToClient": true,
+      "updateScheduledTask": false,
+      "isLongRunning": true,
+      "completionMessage": "redacted-5",
+      "requiresDiskAccess": false,
+      "isExclusive": false,
+      "isTypeExclusive": false,
+      "name": "RefreshArtist",
+      "trigger": "manual",
+      "suppressMessages": false
+    },
+    "priority": "normal",
+    "status": "failed",
+    "result": "unknown",
+    "queued": "2026-12-07T22:40:19Z",
+    "started": "2026-12-07T22:40:19Z",
+    "ended": "2026-12-07T22:40:19Z",
+    "duration": "00:00:00.0045883",
+    "exception": "redacted-6",
+    "trigger": "manual",
+    "stateChangeTime": "2026-12-07T22:40:19Z",
+    "sendUpdatesToClient": true,
+    "updateScheduledTask": false,
+    "id": 2
+  }
+]
