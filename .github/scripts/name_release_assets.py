@@ -48,7 +48,7 @@ def main():
     output = os.environ.get("GITHUB_OUTPUT")
     if output:
         with open(output, "a", encoding="utf-8") as file:
-            file.write(f"prefix={prefix(tag, commit)}\n")
+            file.write(f"sha={commit[:7]}\n")
 
 
 if __name__ == "__main__":

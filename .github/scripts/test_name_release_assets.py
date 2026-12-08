@@ -84,9 +84,9 @@ class NameReleaseAssetsTest(unittest.TestCase):
             check=True,
             capture_output=True,
         )
-        stem = f"arr-client-v1.0.0-{git('rev-parse', 'HEAD')[:7]}"
-        self.assertEqual(output.read_text(), f"prefix={stem}\n")
-        self.assertTrue((self.dist / f"{stem}-arm64-v8a.apk").is_file())
+        sha = git("rev-parse", "HEAD")[:7]
+        self.assertEqual(output.read_text(), f"sha={sha}\n")
+        self.assertTrue((self.dist / f"arr-client-v1.0.0-{sha}-arm64-v8a.apk").is_file())
 
 
 if __name__ == "__main__":

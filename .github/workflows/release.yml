@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 30
     environment: release
     outputs:
-      artifact: ${{ steps.assets.outputs.prefix }}
+      sha: ${{ steps.assets.outputs.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -85,7 +85,7 @@ jobs:
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: ${{ steps.assets.outputs.prefix }}
+          name: arr-client-${{ github.ref_name }}-${{ steps.assets.outputs.sha }}
           path: ${{ runner.temp }}/dist
           if-no-files-found: error
   publish:
@@ -96,7 +96,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: ${{ needs.build.outputs.artifact }}
+          name: arr-client-${{ github.ref_name }}-${{ needs.build.outputs.sha }}
           path: dist
       - name: Publish release
         env:
