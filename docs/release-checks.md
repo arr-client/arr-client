@@ -1890,6 +1890,22 @@ Defects of this round, ranked:
 - A download that transfers, a download client that is down, HTTPS, a proxy, libraries of any size, other
   versions, a real indexer and real audio.
 
+### After round 2: merged without an emulator run
+
+These were merged after the build that round 2 opened (d22b8dd6). **None was run on the emulator or on a
+phone.** All have automated tests. What each pull request records as tried on a throwaway server:
+
+| Change | Tried on a real server | Not tried on one |
+|---|---|---|
+| Rename and retag preview and run ([#446](https://github.com/arr-client/arr-client/pull/446)) | 3.1.6.5079: the previews and both commands recorded as fixtures, with four generated files; both commands completed | A run of the app itself; 2.0.7.3849 |
+| Album facts, file cards, change of quality and of edition ([#456](https://github.com/arr-client/arr-client/pull/456)) | 3.1.6.5079: fixtures, and how Lidarr re-matches files after an edition change | A run of the app itself; any write on 2.0.7.3849 (its recorded reads are tested); release group and scene name |
+| 2.0.7 covers, search time, waiting artist ([#458](https://github.com/arr-client/arr-client/pull/458)) | 2.0.7.3849: one new recording of a waiting artist; the other two fixes use the earlier recordings | The three fixed screens |
+| Album added with monitor None ([#459](https://github.com/arr-client/arr-client/pull/459), [#450](https://github.com/arr-client/arr-client/issues/450)) | Both versions, by hand: the artist stays monitored and the album is in `wanted/missing` | A run of the app itself |
+| Artist links, unmapped folders, package link ([#459](https://github.com/arr-client/arr-client/pull/459)) | Nothing new | All of it |
+| **Search for it now** on an album add ([#462](https://github.com/arr-client/arr-client/pull/462)) | Both versions without an indexer: the three cases of an added album with search on, run with the app's own adapter through its allow list | The screen; a failed or lost search request; [#463](https://github.com/arr-client/arr-client/issues/463) |
+| Artist poster with no listed image ([#466](https://github.com/arr-client/arr-client/pull/466)) | 2.0.7.3849: the server's answers at the poster address | The app showing it |
+| Wrapping filter chips ([#457](https://github.com/arr-client/arr-client/pull/457)); the same network is not a change ([#465](https://github.com/arr-client/arr-client/pull/465)) | Nothing | A device |
+
 ## Lidarr 2.0.7.3849 contract fixtures
 
 Recorded on 2026-12-07 (UTC) for [#414](https://github.com/arr-client/arr-client/issues/414), from a
@@ -1956,6 +1972,8 @@ emulator or phone.
 tested at widget level over recorded fixtures and with fakes.
 [Round 2](#round-2-the-lidarr-work-merged-since-round-1-and-a-first-look-at-the-screens) opened most of them
 once on an emulator (light theme, default text size, no TalkBack); that is not a result for any box here.
+What was [merged after it](#after-round-2-merged-without-an-emulator-run) has not been opened on an
+emulator at all.
 What Lidarr offers and what is missing is in [lidarr-parity.md](product/lidarr-parity.md).
 
 How to run it: a release build of the commit that is tagged, a Lidarr 3.1.6.5079 and a Lidarr 2.0.7.3849
@@ -1968,33 +1986,34 @@ word and an icon as well as a colour. Write the date, device, Android version, L
 commit beside a box when you tick it; leave the box empty if you did not run the step.
 
 Do not read a box here as a result. A step that fails is a new issue, not an edit of this list. Known
-problems that a step will meet: on 2.0.7, [#448](https://github.com/arr-client/arr-client/issues/448),
-[#449](https://github.com/arr-client/arr-client/issues/449) and
-[#452](https://github.com/arr-client/arr-client/issues/452); on both,
-[#450](https://github.com/arr-client/arr-client/issues/450),
-[#451](https://github.com/arr-client/arr-client/issues/451),
-[#453](https://github.com/arr-client/arr-client/issues/453) and
-[#454](https://github.com/arr-client/arr-client/issues/454).
+problems that a step can meet: [#463](https://github.com/arr-client/arr-client/issues/463) (a second album
+added while a new artist is still being scanned may end unmonitored; read from Lidarr's source, not
+reproduced) and [#420](https://github.com/arr-client/arr-client/issues/420) (Statistics has no albums by
+type).
 
 ### Lidarr: what is left to run
 
-All 26 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
+All 34 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
 and a Lidarr 2.0.7.3849, the order that covers the most with the fewest steps is:
 
-1. **Lidarr page**, **Music library**, **Sort, filter and display**, **Artist page**, **Album page**.
+1. **Lidarr page**, **Music library**, **Sort, filter and display**, **Artist posters and covers**,
+   **Artist page**, **Album page**, **Track file card**.
 2. **Monitoring**, **Search automatically and interactive search**.
-3. **Search and add an artist**, **Add an album**, then **Edit artist** and **Delete** on an artist you can
-   lose.
+3. **Search and add an artist**, **Add an album**, **Search for it now**, then **Edit artist** and
+   **Delete** on an artist you can lose.
 4. **Queue**, **Manual import** (one download that Lidarr will not import), **History and blocklist**.
-5. **Wanted**, **Calendar**, **Home and health**, **Notifications**.
-6. **Selection**, **Selection actions**, **Server commands**, **Delete a track file**.
-7. **Statistics**, **Status, scheduled tasks, updates, events**, **Import existing artists**, **Import
+5. **Wanted**, **Calendar**, **Home and health**, **Notifications**, **Retry after a lost network**.
+6. **Selection**, **Selection actions**, **Server commands**.
+7. **Change quality**, **Change edition**, **Preview rename**, **Preview retag**, **Delete a track file**,
+   on files you can lose.
+8. **Statistics**, **Status, scheduled tasks, updates, events**, **Import existing artists**, **Import
    lists**.
-8. **TalkBack** and **200%** on every step that names them, once, on the phone.
+9. **TalkBack** and **200%** on every step that names them, once, on the phone.
 
 The steps that only a real server can answer, and that no widget test stands in for, are **Monitoring**,
-**Add an album**, **Edit artist**, **Delete**, **Selection actions**, **Server commands**, **Manual
-import**, **Import existing artists** and **Delete a track file**.
+**Add an album**, **Search for it now**, **Edit artist**, **Delete**, **Selection actions**, **Server
+commands**, **Manual import**, **Import existing artists**, **Change quality**, **Change edition**, **Preview
+rename**, **Preview retag** and **Delete a track file**.
 
 ### Lidarr page and library
 
@@ -2008,8 +2027,11 @@ import**, **Import existing artists** and **Delete a track file**.
   artist whose download stalls reads Needs attention. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Sort, filter and display.** Each sort key in both directions; the quick filters (Monitored,
   Missing, Continuing, Ended); filters on artist type, genre, metadata profile, quality profile and tag;
-  each display option. What you chose is kept after leaving. Themes: [ ], [ ], [ ]. TalkBack: [ ].
-  200%: [ ].
+  each display option. What you chose is kept after leaving. Filter chip labels wrap and none is cut off.
+  Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Artist posters and covers.** On 2.0.7, an artist in the library shows its poster, or the placeholder
+  when the server holds none; the queue, Recently added and Downloaded today show album covers. Themes:
+  [ ], [ ], [ ].
 
 ### Artist and album
 
@@ -2017,11 +2039,35 @@ import**, **Import existing artists** and **Delete a track file**.
   **Interactive search**, the overview, type, status, genres, rating, next and last album where the server
   sends them, quality profile, metadata profile, tags, path, the links, the discography grouped by type
   with each album's secondary types, date, track count, state, monitor switch and search button, and the
-  history. The **More** menu has Edit artist, Refresh metadata, Rescan files and Delete artist. A part that
+  history. More than six links are behind **Show N links**. The **More** menu has Edit artist, Refresh
+  metadata, Rescan files, Preview rename, Preview retag and Delete artist. A part that
   cannot be read says so and offers **Retry**. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Album page.** Open an album. Expect a link to its artist, the monitored switch, the search and
-  interactive search, the tracks by disc with number, length and state, a **Delete file** action on a track
-  that has a file, and the history of the album. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+  interactive search, Details (genres, rating, total length, tracks on disk, edition in use, disambiguation
+  and secondary types, where the server sends them), the links, **Change edition** when there is more than
+  one edition, the tracks by disc with number, length and state, and the history of the album. Themes: [ ],
+  [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Track file card.** A track with a file shows whether the quality cutoff is met (icon and words),
+  quality, codec, bit rate, sample rate, bit depth, channels, size, date added, release group, scene name
+  and path, leaving out what the server does not send, with **Change quality** and the delete button.
+  Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Change quality.** **Change quality** on a file card, then another quality: it asks first, naming the
+  track; cancelling sends nothing. After it the server holds the new quality and the file on disk is
+  unchanged. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Change edition.** On an album with several editions, **Change edition**: **Let Lidarr switch
+  editions** is off to start with, and the question says the files are matched again and what can happen to
+  one that does not match. Cancelling sends nothing. After it the server uses the chosen edition, no file
+  was moved, and the app shows which tracks still have a file. Use an album you can lose. Themes: [ ], [ ],
+  [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Preview rename.** From the menu of an artist and of an album, with a file whose name differs from
+  Lidarr's naming format: each file shows its current and new path. Untick one and rename: it asks with the
+  count, shows progress and the outcome, and only the ticked files change on disk; with nothing to change it
+  says "Nothing to rename". If the files change on the server while the list is open, nothing is sent. Use
+  files you can lose. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Preview retag.** The same for **Preview retag**: each file shows the tags with their old and new
+  values; the question says the audio files are rewritten; after it the tags are changed and those files are
+  no longer listed ("Nothing to retag" when none is left). Use files you can lose. Themes: [ ], [ ], [ ].
+  TalkBack: [ ]. 200%: [ ].
 - [ ] **Delete a track file.** On a track with a file, **Delete file** names the track, says the track
   stays in the library and that the server may download it again when its album is monitored, and asks
   first; cancelling sends nothing; after it the file is gone on the server. Themes: [ ], [ ], [ ].
@@ -2048,8 +2094,8 @@ import**, **Import existing artists** and **Delete a track file**.
 - [ ] **Selection.** Select several artists: edit monitoring, quality profile and tags, and search; the
   result is on the server. There is no path or root folder control. Themes: [ ], [ ], [ ].
   TalkBack: [ ]. 200%: [ ].
-- [ ] **Selection actions.** On two artists, **Monitoring** and **Rename files** ask first (Rename has no
-  preview); **Delete** names the titles, files and size, has Delete files and the exclusion off, and needs
+- [ ] **Selection actions.** On two artists, **Monitoring** and **Rename files** ask first (the rename of a
+  selection has no preview); **Delete** names the titles, files and size, has Delete files and the exclusion off, and needs
   the tick. Refresh after a delete and expect the artists to stay gone. Use artists you can lose. Themes:
   [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Server commands.** **Update all**, **RSS sync** and **Search all missing** each ask first, show
@@ -2061,11 +2107,15 @@ import**, **Import existing artists** and **Delete a track file**.
 - [ ] **Search and add an artist.** Search for an artist by name. Expect artists and albums as results with
   type, disambiguation, genres, status and rating (albums: artist, year, type, tracks); one already in the
   library says so. Add with a root folder, quality profile, metadata profile, a monitor option (try each),
-  Monitor new albums, a tag and **Search for missing albums** on and off; the artist is on the server as
+  Monitor new albums, a tag and **Search for it now** on and off; the artist is on the server as
   chosen. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
-- [ ] **Add an album.** Add an album of an artist that is not in the library. Expect the artist created and
-  the album still monitored after a minute. With monitor "None" the artist is left unmonitored
-  ([#450](https://github.com/arr-client/arr-client/issues/450)). Themes: [ ], [ ], [ ]. TalkBack: [ ].
+- [ ] **Add an album.** Add an album of an artist that is not in the library, with monitor "None". Expect the
+  artist created and monitored, the album still monitored after a minute and listed in Wanted, and no other
+  album of the artist monitored. Themes: [ ], [ ], [ ]. TalkBack: [ ].
+- [ ] **Search for it now.** Add an album with the switch on, once of a new artist and once of an artist in
+  the library: the server's command list shows one search, for that album only (for the new artist after its
+  scan, and none if the album is not released yet). With the switch off there is no search. Themes: [ ],
+  [ ], [ ]. TalkBack: [ ].
 
 ### Activity, Wanted, calendar
 
@@ -2083,6 +2133,7 @@ import**, **Import existing artists** and **Delete a track file**.
   and removes an entry after a confirmation. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Wanted.** Missing and Cutoff unmet; the sort keys and both directions; monitored or unmonitored;
   **Monitor selected**; search one, several and all. An album that is not out yet does not read Missing.
+  On 2.0.7 there is no "Last searched" sort and no row reads "Never searched".
   Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Calendar.** Albums appear on their release day with cover and state; one that is not out yet reads
   Unreleased. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
@@ -2090,6 +2141,8 @@ import**, **Import existing artists** and **Delete a track file**.
   says so and offers **Retry**. Themes: [ ], [ ], [ ]. TalkBack: [ ].
 - [ ] **Notifications.** After the switches are on, a failed or stuck Lidarr download and an import raise a
   notification that opens the right entry. TalkBack: [ ].
+- [ ] **Retry after a lost network.** With Lidarr unreachable, an error banner offers **Retry**. Changing to
+  another network reads again by itself; Android reporting the same network again does not. TalkBack: [ ].
 
 ### Statistics, status, import
 

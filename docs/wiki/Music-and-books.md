@@ -8,6 +8,10 @@ How far each has been checked: Lidarr 2.0.7.3849 and 3.1.6.5079 were checked aga
 rounds, the second with a look at most screens on an emulator (no phone, no TalkBack); the record and what
 was not run are in the
 [release checks](https://github.com/arr-client/arr-client/blob/main/docs/release-checks.md#lidarr-against-real-servers).
+The rename and retag preview, the album details and file cards, changing a quality or an edition, search on
+an album add and several fixes came
+[after that look](https://github.com/arr-client/arr-client/blob/main/docs/release-checks.md#after-round-2-merged-without-an-emulator-run)
+and have not been run on an emulator or a phone.
 Readarr and Bookshelf have not been tried against a real server.
 
 ## Music (Lidarr)
@@ -67,7 +71,7 @@ Readarr and Bookshelf have not been tried against a real server.
   its progress and outcome, and shows as running when the server already runs it.
 - Search finds artists and albums to add, as in [Finding and adding titles](Finding-and-adding-titles). An
   artist is added with a root folder, a quality profile, a metadata profile, a monitor option, what to
-  do with new albums, tags and whether Lidarr searches for the missing albums; an album of an artist you do not have adds the artist
+  do with new albums, tags and **Search for it now**; an album of an artist you do not have adds the artist
   too. Adding an artist or album the service already has applies only the search choice; it keeps its own
   settings. When you add an album of a new artist, Lidarr monitors that album and the artist, and no other
   album of theirs; with the monitor option None, albums released later are not monitored either. **Search
@@ -76,7 +80,9 @@ Readarr and Bookshelf have not been tried against a real server.
   the search cannot be started, or the app cannot tell whether it was, the app says so. Each result tells
   itself apart: an artist shows its type, a note that separates artists of one name, genres, status and
   rating; an album shows its artist, year, type, number of tracks, genres and rating. What the server does
-  not send is left out.
+  not send is left out. Adding a second album while Lidarr is still scanning the new artist of the first may
+  leave the second unmonitored ([#463](https://github.com/arr-client/arr-client/issues/463), not
+  reproduced); wait for the scan, or check it afterwards.
 - The queue, history, blocklist, wanted lists, calendar and notifications work as for movies and series.
   Wanted lists albums and sorts them by title, release date or artist, shows only monitored or only
   unmonitored albums, and monitors or unmonitors the albums you select. On Lidarr 2.6.3 and later it also
@@ -107,7 +113,8 @@ Readarr and Bookshelf have not been tried against a real server.
   quality profile, the ten artists that take the most room, and artists by type and by tag. Each figure except the size bars opens
   the library filtered to it, and each chart can be shown as a table. It is worked out from the artist list
   the library already reads, so nothing more is asked of Lidarr. Albums by type is not shown: Lidarr gives
-  the albums of one artist at a time, so it would take a request per artist.
+  the albums of one artist at a time, so it would take a request per artist
+  ([#420](https://github.com/arr-client/arr-client/issues/420)).
 
 Lidarr 2.0.7 lists no images for the artists in its library, although it holds their posters. For an artist
 with no listed image the app asks the server for its poster, and shows the placeholder when there is none
