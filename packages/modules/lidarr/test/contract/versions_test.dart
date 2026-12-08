@@ -67,7 +67,7 @@ class VersionServer extends FakeLidarr {
     expect(request.path, startsWith('api/v1/'));
     final path = request.path.substring('api/v1/'.length);
     if (request.method != HttpMethod.get) return _write(request, path);
-    return _read(path, request.query);
+    return overrides[path] ?? _read(path, request.query);
   }
 
   Result<ServiceResponse, HttpError> _write(
@@ -273,12 +273,18 @@ class VersionServer extends FakeLidarr {
 }
 
 class VersionHarness extends Harness {
-  VersionHarness(VersionServer server) : super(server: server);
+  VersionHarness(VersionServer server)
+    : super(server: server, version: server.version);
 
   VersionServer get recorded => server as VersionServer;
 }
 
 Wire _wire(Object? value) => (value! as Map).cast<String, Object?>();
+
+List<Wire> _embeddedImages(Wire record) => [
+  for (final image in _wire(record['album'])['images']! as List<Object?>)
+    _wire(image),
+];
 
 void main() {
   for (final version in _versions) {
@@ -684,6 +690,86 @@ void main() {
           expect(added, isNotEmpty);
           expect(added.map((item) => item.itemRef), contains(albumRef(2)));
         });
+
+        test('an album in the queue shows the cover sent as its url', () async {
+          final raw = server.pageRows('activity_queue');
+          expect(_embeddedImages(raw.first).single, contains('url'));
+          expect(
+            _embeddedImages(raw.first).single,
+            isNot(contains('remoteUrl')),
+          );
+
+          final items = await ok(harness.queue.queue());
+
+          for (final item in items.where((item) => item.album != null)) {
+            final record = raw.singleWhere((r) => r['id'] == item.id);
+            final cover = item.album!.images.single;
+            expect(cover.type, MediaImageType.cover);
+            expect(cover.instancePath, isNull);
+            expect(
+              cover.remoteUrl,
+              Uri.parse(_embeddedImages(record).single['url']! as String),
+            );
+          }
+          expect(items.where((item) => item.album != null), isNotEmpty);
+        });
+
+        test(
+          'Recently added and Downloaded today show the cover too',
+          () async {
+            final raw = server.pageRows('overview_history_imports');
+            final covers = {
+              for (final record in raw)
+                Uri.parse(_embeddedImages(record).single['url']! as String),
+            };
+            final day = DateTime.parse(raw.first['date']! as String).toLocal();
+
+            for (final items in [
+              await ok(harness.calendar.recentlyAdded()),
+              await ok(harness.calendar.importedOn(day)),
+            ]) {
+              expect(items, isNotEmpty);
+              for (final item in items) {
+                expect(covers, contains(item.images.single.remoteUrl));
+              }
+            }
+          },
+        );
+
+        test('Wanted does not offer the order by last search', () async {
+          final controls = harness.wanted as WantedControls;
+
+          expect(controls.sorts, [
+            WantedSort.releaseDate,
+            WantedSort.title,
+            WantedSort.artist,
+          ]);
+          await ok(
+            controls.missingBy(
+              const WantedQuery(sort: WantedSort.lastSearch, ascending: true),
+            ),
+          );
+          final asked = server.requests.last.query;
+          expect(asked['sortKey'], ['releaseDate']);
+          expect(asked['sortDirection'], ['descending']);
+        });
+
+        test(
+          'an artist waiting only for an unreleased album reads unreleased',
+          () async {
+            final raw = server.list('artist_waiting_unreleased').single;
+            expect(_wire(raw['statistics'])['trackCount'], 0);
+            expect(_wire(raw['lastAlbum'])['monitored'], isFalse);
+            expect(_wire(raw['nextAlbum'])['monitored'], isTrue);
+            server.overrides['artist'] = server.answer(
+              'artist_waiting_unreleased',
+            );
+
+            final artist = (await ok(harness.library.list())).single;
+
+            expect(artist.state, ItemState.unreleased);
+          },
+        );
 
         test('Wanted, missing and cutoff unmet', () async {
           final missing = await ok(harness.wanted.missing());

@@ -682,8 +682,12 @@ class _FakeLogger implements Logger {
 }
 
 class Harness {
-  Harness({FakeLidarr? server, ArtworkLoader? artwork, AppNavigator? navigator})
-    : server = server ?? FakeLidarr() {
+  Harness({
+    FakeLidarr? server,
+    ArtworkLoader? artwork,
+    AppNavigator? navigator,
+    String? version = recordedVersion,
+  }) : server = server ?? FakeLidarr() {
     context = InstanceContext(
       instance: Instance(
         id: instanceId,
@@ -692,6 +696,7 @@ class Harness {
         serviceType: 'lidarr',
         url: Uri.parse('http://server.test/lidarr'),
         authKind: AuthKind.apiKey,
+        detectedVersion: version,
         createdAt: DateTime.utc(2026),
         updatedAt: DateTime.utc(2026),
       ),

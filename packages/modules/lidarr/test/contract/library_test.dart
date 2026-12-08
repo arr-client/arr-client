@@ -142,6 +142,33 @@ void main() {
         expect(image.remoteUrl, isNull);
       });
     }
+
+    test('takes the remote address before a url on the web', () async {
+      final harness = Harness();
+      byId(harness.server.artists, 1)['images'] = [
+        {
+          'coverType': 'poster',
+          'url': 'https://images.test/second.jpg',
+          'remoteUrl': 'https://images.test/first.jpg',
+        },
+      ];
+
+      final image = (await _list(harness))[1]!.images.single;
+
+      expect(image.remoteUrl, Uri.parse('https://images.test/first.jpg'));
+      expect(image.instancePath, isNull);
+    });
+
+    for (final address in ['ftp://images.test/a.jpg', '/other/a.jpg', '']) {
+      test('leaves out an image whose only url is "$address"', () async {
+        final harness = Harness();
+        byId(harness.server.artists, 1)['images'] = [
+          {'coverType': 'poster', 'url': address},
+        ];
+
+        expect((await _list(harness))[1]!.images, isEmpty);
+      });
+    }
   });
 
   group('albums', () {
