@@ -630,6 +630,100 @@ void main() {
       'For a new artist, the search starts after the artist has been scanned, '
       'and leaves out an album that is not released yet.';
 
+  testWidgets('an added album whose search may have started says only that', (
+    tester,
+  ) async {
+    final add = await _Add.start(tester, films: [], others: ['Music']);
+    final gate = add['Music'].gate = Completer<void>();
+    add['Music'].searchFailure = const OutcomeUnknown();
+    await add.open(
+      tester,
+      add.candidate(searched: ['Music'], kind: MediaKind.album),
+    );
+    await _openSheet(tester);
+    await tester.tap(_button('Add to Music'));
+    await tester.pump();
+    await tester.binding.handlePopRoute();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(_button('Add'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    gate.complete();
+    await settle(tester);
+    await tester.pumpAndSettle();
+
+    const unknown =
+        'Added Alien to Music. The search may or may not have reached Music. '
+        'It was not sent again. Check the queue before searching again.';
+    for (final place in [BottomSheet, SnackBar]) {
+      expect(
+        find.descendant(of: find.byType(place), matching: find.text(unknown)),
+        findsOneWidget,
+        reason: '$place',
+      );
+    }
+    expect(find.textContaining('did not start'), findsNothing);
+    await add.stop(tester);
+  });
+
+  for (final there in [true, false]) {
+    final found = there ? 'there' : 'not listed';
+    testWidgets('a lost add that left the search out says so, $found', (
+      tester,
+    ) async {
+      final add = await _Add.start(tester, films: [], others: ['Music']);
+      add['Music'].addFailure = const OutcomeUnknown(searchNotSent: true);
+      await add.open(
+        tester,
+        add.candidate(searched: ['Music'], kind: MediaKind.album),
+      );
+      await _openSheet(tester);
+      if (there) add['Music'].held = 42;
+      await _send(tester, 'Music');
+
+      expect(
+        find.textContaining(
+          there ? 'Alien is on Music now.' : 'Music does not list it yet.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('The search was not sent.'), findsOneWidget);
+      await add.stop(tester);
+    });
+  }
+
+  testWidgets(
+    'a lost add told after the sheet closed names the unsent search',
+    (tester) async {
+      final add = await _Add.start(tester, films: [], others: ['Music']);
+      final gate = add['Music'].gate = Completer<void>();
+      add['Music'].addFailure = const OutcomeUnknown(searchNotSent: true);
+      await add.open(
+        tester,
+        add.candidate(searched: ['Music'], kind: MediaKind.album),
+      );
+      await _openSheet(tester);
+      await tester.tap(_button('Add to Music'));
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await tester.pump(const Duration(seconds: 1));
+
+      gate.complete();
+      await settle(tester);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.textContaining('The search was not sent.'),
+        ),
+        findsOneWidget,
+      );
+      await add.stop(tester);
+    },
+  );
+
   testWidgets('an added album whose search did not start says so', (
     tester,
   ) async {

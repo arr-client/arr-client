@@ -48,6 +48,15 @@ final class LidarrApi {
         },
       );
 
+  ServiceResult<List<JsonObject>> albumsByMusicBrainzId(String id) =>
+      shared.read(
+        'album',
+        asObjects,
+        query: {
+          'foreignAlbumId': [id],
+        },
+      );
+
   ServiceResult<Command> searchAlbum(int id) =>
       shared.startCommand('AlbumSearch', {
         'albumIds': [id],

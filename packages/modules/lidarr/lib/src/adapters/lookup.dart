@@ -364,7 +364,14 @@ final class LidarrLookupAdapter
       case Ok(:final value):
         id = value;
       case Err(:final error):
-        return Err(error);
+        if (error is! OutcomeUnknown || !held || !choices.searchNow) {
+          return Err(error);
+        }
+        final found = await _albumId(foreignAlbumId);
+        if (found == null) {
+          return const Err(OutcomeUnknown(searchNotSent: true));
+        }
+        id = found;
     }
     final added = _api.albumRef(id);
     if (!held || !choices.searchNow) return Ok(AddedItem(added));
@@ -372,6 +379,19 @@ final class LidarrLookupAdapter
       Ok() => Ok(AddedItem(added)),
       Err(:final error) => Ok(AddedItem(added, searchFailure: error)),
     };
+  }
+
+  Future<int?> _albumId(String? foreignAlbumId) async {
+    if (foreignAlbumId == null) return null;
+    if (await _api.albumsByMusicBrainzId(foreignAlbumId) case Ok(
+      :final value,
+    )) {
+      for (final album in value) {
+        if (album['foreignAlbumId'] != foreignAlbumId) continue;
+        if (optionalPositive(album, 'id') case final id?) return id;
+      }
+    }
+    return null;
   }
 
   ServiceResult<JsonObject> _newArtist(

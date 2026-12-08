@@ -109,5 +109,7 @@ final class MalformedResponse extends ServiceFailure {
 }
 
 final class OutcomeUnknown extends ServiceFailure {
-  const OutcomeUnknown();
+  const OutcomeUnknown({this.searchNotSent = false});
+
+  final bool searchNotSent;
 }

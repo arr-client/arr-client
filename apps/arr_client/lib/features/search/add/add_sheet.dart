@@ -61,17 +61,12 @@ class _AddSheetState extends ConsumerState<AddSheet> {
       case Ok(:final value):
         if (open) navigator.pop();
         final failure = value.searchFailure;
+        final message = _addedMessage(messenger.context, title, name, failure);
         messenger.showSnackBar(
           failure == null
-              ? SnackBar(content: Text(strings.addAdded(title, name)))
+              ? SnackBar(content: Text(message))
               : SnackBar(
-                  content: Text(
-                    strings.addAddedWithoutSearch(
-                      title,
-                      name,
-                      failureMessage(messenger.context, failure),
-                    ),
-                  ),
+                  content: Text(message),
                   persist: true,
                   showCloseIcon: true,
                 ),
@@ -84,7 +79,11 @@ class _AddSheetState extends ConsumerState<AddSheet> {
               strings.addFailedOn(
                 title,
                 name,
-                _addFailure(messenger.context, error),
+                _withSearchNote(
+                  messenger.context,
+                  error,
+                  _addFailure(messenger.context, error),
+                ),
               ),
             ),
             persist: true,
@@ -127,7 +126,9 @@ class _AddSheetState extends ConsumerState<AddSheet> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (after != null) ...[
-            _Problem(failureMessage(context, after)),
+            _Problem(
+              _withSearchNote(context, after, failureMessage(context, after)),
+            ),
             const SizedBox(height: 8),
           ],
           _Problem(
@@ -150,17 +151,12 @@ class _AddSheetState extends ConsumerState<AddSheet> {
       ) =>
         _Held(
           message: added
-              ? searchFailure == null
-                    ? strings.addAdded(candidate.title, name)
-                    : strings.addAddedWithoutSearch(
-                        candidate.title,
-                        name,
-                        failureMessage(context, searchFailure),
-                      )
+              ? _addedMessage(context, candidate.title, name, searchFailure)
               : switch (after) {
-                  OutcomeUnknown() => strings.addThereNow(
-                    name,
-                    candidate.title,
+                  OutcomeUnknown() => _withSearchNote(
+                    context,
+                    after,
+                    strings.addThereNow(name, candidate.title),
                   ),
                   _ => strings.addAlreadyHas(name, candidate.title),
                 },
@@ -174,9 +170,12 @@ class _AddSheetState extends ConsumerState<AddSheet> {
               !(draft.gone.isNotEmpty && _isUnexplained(problem))) ...[
             _Problem(switch (problem) {
               NotFound() => strings.addNotFound(name),
-              OutcomeUnknown() =>
+              OutcomeUnknown() => _withSearchNote(
+                context,
+                problem,
                 '${failureMessage(context, problem)}\n'
-                    '${strings.addNotListedYet(name)}',
+                '${strings.addNotListedYet(name)}',
+              ),
               _ => _addFailure(context, problem),
             }),
             const SizedBox(height: 16),
@@ -301,6 +300,32 @@ String _addFailure(BuildContext context, ServiceFailure failure) =>
     _isUnexplained(failure)
     ? AppLocalizations.of(context).addNotAdded
     : failureMessage(context, failure);
+
+String _addedMessage(
+  BuildContext context,
+  String title,
+  String name,
+  ServiceFailure? searchFailure,
+) {
+  final strings = AppLocalizations.of(context);
+  return switch (searchFailure) {
+    null => strings.addAdded(title, name),
+    OutcomeUnknown() => strings.addAddedSearchUnknown(title, name),
+    final failure => strings.addAddedWithoutSearch(
+      title,
+      name,
+      failureMessage(context, failure),
+    ),
+  };
+}
+
+String _withSearchNote(
+  BuildContext context,
+  ServiceFailure failure,
+  String message,
+) => failure is OutcomeUnknown && failure.searchNotSent
+    ? '$message\n${AppLocalizations.of(context).addSearchNotSent}'
+    : message;
 
 class _Waiting extends StatelessWidget {
   const _Waiting({this.message});

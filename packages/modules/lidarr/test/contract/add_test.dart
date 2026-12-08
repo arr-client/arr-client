@@ -504,6 +504,105 @@ void main() {
       });
     }
 
+    Harness lostAnswer() => _withoutIt()
+      ..server.writeAnswer = const Err(HttpError(OutcomeUnknown()))
+      ..server.commandAnswer = FakeLidarr.body(
+        jsonEncode(record('manage_command_search_album')),
+        status: 201,
+      );
+
+    Map<String, Object?> listed(Map<String, Object?> source) => {
+      ...records('album_artist_1').first,
+      'id': 77,
+      'foreignAlbumId': source['foreignAlbumId'],
+    };
+
+    test('whose answer was lost is searched once when it is there', () async {
+      final harness = lostAnswer();
+      final source = ofHeldArtist();
+      harness.server.albums.add(listed(source));
+
+      final added = await ok(
+        (harness.lookup as SearchAfterAdd).addThenSearch(
+          _candidate(MediaKind.album, source),
+          _choices(searchNow: true),
+        ),
+      );
+
+      expect(added.item, albumRef(77));
+      expect(added.searchFailure, isNull);
+      final read = harness.server.requests.singleWhere(
+        (request) =>
+            request.method == HttpMethod.get && request.path == 'api/v1/album',
+      );
+      expect(read.query, {
+        'foreignAlbumId': [source['foreignAlbumId']],
+      });
+      final writes = harness.server.writes.toList();
+      expect(
+        [for (final write in writes) write.path],
+        ['api/v1/album', 'api/v1/command'],
+      );
+      expect(sentBody(writes.last), {
+        'name': 'AlbumSearch',
+        'albumIds': [77],
+      });
+    });
+
+    for (final (cause, answer) in [
+      ('it is not there', null),
+      ('it cannot be read', FakeLidarr.body('', status: 500)),
+    ]) {
+      test(
+        'whose answer was lost says no search was sent when $cause',
+        () async {
+          final harness = lostAnswer();
+          if (answer != null) harness.server.overrides['album'] = answer;
+
+          final failure = await failureOf(
+            harness.lookup.add(
+              _candidate(MediaKind.album, ofHeldArtist()),
+              _choices(searchNow: true),
+            ),
+          );
+
+          expect(
+            failure,
+            isA<OutcomeUnknown>().having(
+              (f) => f.searchNotSent,
+              'unsent',
+              true,
+            ),
+          );
+          expect(harness.server.writes, hasLength(1));
+        },
+      );
+    }
+
+    for (final (cause, held, searchNow) in [
+      ('no search was asked', true, false),
+      ('the scan of a new artist searches', false, true),
+    ]) {
+      test('whose answer was lost sends nothing more when $cause', () async {
+        final harness = lostAnswer();
+        final source = held ? ofHeldArtist() : _newAlbum();
+        harness.server.albums.add(listed(source));
+
+        final failure = await failureOf(
+          harness.lookup.add(
+            _candidate(MediaKind.album, source),
+            _choices(searchNow: searchNow),
+          ),
+        );
+
+        expect(
+          failure,
+          isA<OutcomeUnknown>().having((f) => f.searchNotSent, 'unsent', false),
+        );
+        expect(harness.server.writes, hasLength(1));
+      });
+    }
+
     test('that is refused starts no search', () async {
       final harness = Harness();
 
