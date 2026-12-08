@@ -286,7 +286,7 @@ class NotificationEngine {
         DownloadProblemNotice(
           instanceId: id,
           title: item.title,
-          subject: item.movie?.label,
+          subject: item.movie?.label ?? item.book?.label,
           queueId: item.id,
           itemRef: item.itemRef,
           downloadId: item.downloadId,
@@ -305,7 +305,7 @@ class NotificationEngine {
               DownloadProblemNotice(
                 instanceId: id,
                 title: event.sourceTitle,
-                subject: _movieOf(event),
+                subject: _subjectOf(event),
                 itemRef: event.itemRef,
                 downloadId: event.downloadId,
               ),
@@ -659,8 +659,9 @@ final class _Requests {
   }
 }
 
-String? _movieOf(HistoryEvent event) =>
-    event.itemRef?.kind == MediaKind.movie &&
+String? _subjectOf(HistoryEvent event) =>
+    (event.itemRef?.kind == MediaKind.movie ||
+            event.itemRef?.kind == MediaKind.book) &&
         (event.seriesTitle ?? '').isNotEmpty
     ? event.seriesTitle
     : null;

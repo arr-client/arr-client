@@ -150,14 +150,19 @@ screen.
   of a new author is added, and can be changed in **Edit author**. With all new books, a book Readarr lists
   for the author later is monitored even if it is an old one.
 - The queue, history, blocklist, wanted lists, calendar and notifications work as for movies and
-  series.
+  series. The queue, history, blocklist, calendar, Home and notifications name the author and book, with
+  the book cover where there is one (notifications have no picture). A download the server has not matched
+  to a book keeps its release name. Covers in the queue, history and the imports on Home come from the web
+  address the server gives, so they are not shown with third-party artwork turned off.
+- A stuck, failed or blocked download reads **Needs attention** (orange) on its author and book, and a
+  running one **Downloading** (purple). **Show unmonitored** on the calendar adds unmonitored books and
+  the books of unmonitored authors.
 - **The Readarr page** is a dashboard like the Lidarr page: Needs attention (stuck downloads and server
-  errors), Upcoming books, Downloading now with live progress, Recently added, This week
+  errors), Upcoming books with their covers, Downloading now with live progress, Recently added, This week
   and Your books (authors, monitored, books, books on disk with their size, missing books), then the
   shortcuts. Missing is red, downloading purple, downloaded green and needs attention orange, each with an
   icon and a word. Missing books counts the monitored authors, from the figures in the author list, so it
-  may differ from the Wanted list. A book card shows a cover only where the server read carries one
-  ([#478](https://github.com/arr-client/arr-client/issues/478)).
+  may differ from the Wanted list.
 - **Statistics** (from the Readarr page) shows the totals, books on disk against missing, authors by
   quality profile, the ten authors that take the most room and authors by tag. Each figure except the size
   bars opens the library filtered to it, and each chart can be shown as a table.

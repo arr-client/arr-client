@@ -5,12 +5,13 @@ import 'package:core/core.dart';
 import 'json_fields.dart';
 import 'media_record.dart';
 
-ItemState authorState(JsonObject record, {required bool downloading}) {
+ItemState authorState(JsonObject record, {required QueueEffect queue}) {
   final statistics = objectIn(record, 'statistics');
   final wanted = optionalNumber(statistics, 'bookCount') ?? 0;
   final present = _booksOnDisk(statistics);
   return ItemState.resolve(
-    downloading: downloading,
+    downloading: queue == QueueEffect.downloading,
+    needsAttention: queue == QueueEffect.needsAttention,
     allWantedPresent: wanted > 0 && present >= wanted,
     anyPresent: present > 0,
     monitored: record['monitored'] == true,
@@ -20,14 +21,15 @@ ItemState authorState(JsonObject record, {required bool downloading}) {
 
 ItemState bookState(
   JsonObject record, {
-  required bool downloading,
+  required QueueEffect queue,
   required DateTime now,
 }) {
   final statistics = objectIn(record, 'statistics');
   final hasFile = (optionalNumber(statistics, 'bookFileCount') ?? 0) > 0;
   final released = optionalTime(record, 'releaseDate');
   return ItemState.resolve(
-    downloading: downloading,
+    downloading: queue == QueueEffect.downloading,
+    needsAttention: queue == QueueEffect.needsAttention,
     allWantedPresent: hasFile,
     anyPresent: hasFile,
     monitored: record['monitored'] == true,

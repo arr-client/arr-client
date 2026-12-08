@@ -2199,7 +2199,9 @@ date, device, Android version and commit beside a box when you tick it.
 
 On NixOS or x86_64 Linux, from the repository root, in
 `NIXPKGS_ACCEPT_ANDROID_SDK_LICENSE=1 nix-shell --arg withEmulator true`. Everything written goes
-under `build/`, which git ignores. The scripts are in `tool/release_gate/`.
+under `build/`, which git ignores. The scripts are in `tool/release_gate/`. A local build keeps
+Flutter's file names (`app-<abi>-release.apk`); the files of a release after v0.5.0-beta.1 are named
+`arr-client-<tag>-<sha>-<abi>.apk` (see [CONTRIBUTING.md](../CONTRIBUTING.md#releases)).
 
 1. **Build** and sign with a throwaway key: create one with `keytool` under `build/`, name it in
    `apps/arr_client/android/key.properties` (see [CONTRIBUTING.md](../CONTRIBUTING.md)), build with

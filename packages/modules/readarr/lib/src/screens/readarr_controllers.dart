@@ -46,7 +46,7 @@ final optionsProvider = StreamProvider.autoDispose
 
 final historyProvider = FutureProvider.autoDispose
     .family<Result<ResultPage<HistoryEvent>, ServiceFailure>, ItemKey>(
-      (ref, key) => key.$1.history.history(target: MediaTarget(key.$2)),
+      (ref, key) => key.$1.history(key.$2),
     );
 
 Result<T, ServiceFailure> _item<T extends LibraryItem>(

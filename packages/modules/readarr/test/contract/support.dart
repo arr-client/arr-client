@@ -335,6 +335,16 @@ class FakeReadarr implements ServiceHttpClient {
         final ids = numbers('bookIds');
         final authorId = number('authorId');
         if (authorId != null && !has(authors, authorId)) return missing;
+        if (ids != null) {
+          final held = ids.where((id) => has(books, id)).length;
+          if (held != ids.length) {
+            return _json({
+              'message':
+                  'Expected query to return ${ids.length} rows but '
+                  'returned $held',
+            }, 500);
+          }
+        }
         return _json([
           for (final book in books)
             if ((authorId == null || book['authorId'] == authorId) &&
@@ -405,22 +415,30 @@ class FakeReadarr implements ServiceHttpClient {
         final authorId = number('authorId');
         final bookId = number('bookId');
         if (!has(authors, authorId)) return missing;
-        return _json(
-          asked(
+        return _json([
+          for (final event in asked(
             history.where(
               (e) =>
                   e['authorId'] == authorId &&
                   (bookId == null || e['bookId'] == bookId),
             ),
-          ),
-        );
+          ))
+            {
+              for (final MapEntry(:key, :value) in event.entries)
+                if (key != 'book' || bookId != null) key: value,
+            },
+        ]);
       case 'blocklist':
         return _page(blocklist, query);
       case 'calendar':
         return _json(
           asked(
             calendar.where(
-              (b) => one('unmonitored') == 'true' || b['monitored'] == true,
+              (b) =>
+                  one('unmonitored') == 'true' ||
+                  b['monitored'] == true &&
+                      (b['author'] as Map<String, Object?>?)?['monitored'] !=
+                          false,
             ),
           ),
         );

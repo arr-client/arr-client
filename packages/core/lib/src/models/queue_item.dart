@@ -2,6 +2,7 @@ import 'download_protocol.dart';
 import 'item_ref.dart';
 import 'quality.dart';
 import 'queue_album.dart';
+import 'queue_book.dart';
 import 'queue_details.dart';
 import 'queue_episode.dart';
 import 'queue_movie.dart';
@@ -32,6 +33,7 @@ final class QueueItem {
     this.details,
     this.movie,
     this.album,
+    this.book,
   }) : assert(progress >= 0 && progress <= 1, 'progress is from 0 to 1');
 
   static double progressFrom({required num size, required num sizeLeft}) {
@@ -81,4 +83,6 @@ final class QueueItem {
   final QueueMovie? movie;
 
   final QueueAlbum? album;
+
+  final QueueBook? book;
 }

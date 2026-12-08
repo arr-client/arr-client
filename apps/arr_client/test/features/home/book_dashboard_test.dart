@@ -1,6 +1,7 @@
 library;
 
 import 'package:arr_client/features/artwork/row_thumbnail.dart';
+import 'package:arr_client/features/home/dashboard/dashboard_card.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,6 +23,23 @@ const _offers = {
 };
 
 const _long = 'Long Named Writer - A Very Long Book Title';
+
+List<MediaImage> _cover(String name) => _covers[name] ??= [
+  MediaImage(
+    type: MediaImageType.cover,
+    remoteUrl: Uri.parse('https://images.invalid/$name.jpg'),
+  ),
+];
+
+final _covers = <String, List<MediaImage>>{};
+
+Future<void> _settleArtwork(WidgetTester tester) async {
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 300)),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 11));
+}
 
 Future<HomeHarness> _open(
   WidgetTester tester, {
@@ -156,14 +174,69 @@ void main() {
     },
   );
 
-  testWidgets('the coming and new books show a book cover', (tester) async {
-    final home = await _open(tester, seed: _seed);
-
-    final covers = tester.widgetList<PosterThumbnail>(
-      find.byType(PosterThumbnail),
+  testWidgets('the coming and new books show their own cover', (tester) async {
+    final home = await _open(
+      tester,
+      seed: (home) => home
+        ..premiere(
+          'Books',
+          'Mary Shelley - Valperga',
+          DateTime(2026, 11, 28),
+          kind: CalendarDateKind.releaseDate,
+          images: _cover('valperga'),
+        )
+        ..imported(
+          'Books',
+          'Jane Austen - Emma',
+          DateTime(2026, 11, 26, 8),
+          id: 2,
+          images: _cover('emma'),
+        ),
     );
-    expect(covers.length, greaterThanOrEqualTo(2));
-    expect(covers.map((cover) => cover.kind), everyElement(MediaKind.book));
+
+    for (final (title, name) in [
+      ('Mary Shelley - Valperga', 'valperga'),
+      ('Jane Austen - Emma', 'emma'),
+    ]) {
+      final cover = tester.widget<PosterThumbnail>(
+        find.descendant(
+          of: find.widgetWithText(StateCard, title),
+          matching: find.byType(PosterThumbnail),
+        ),
+      );
+      expect(cover.kind, MediaKind.book, reason: title);
+      expect(cover.images, _cover(name), reason: title);
+    }
+    await _settleArtwork(tester);
+    await home.stop(tester);
+  });
+
+  testWidgets('a download of a book shows its name and cover', (tester) async {
+    final images = _cover('dracula');
+    final home = await _open(
+      tester,
+      seed: (home) => home.server('Books').queue.items = [
+        entry(
+          1,
+          'Release.Name.EPUB',
+          book: QueueBook(
+            title: 'Dracula',
+            author: 'Bram Stoker',
+            images: images,
+          ),
+        ),
+      ],
+    );
+
+    final card = find.widgetWithText(StateCard, 'Bram Stoker - Dracula');
+    expect(card, findsOneWidget);
+    expect(find.text('Release.Name.EPUB'), findsNothing);
+    final cover = tester.widget<PosterThumbnail>(
+      find.descendant(of: card, matching: find.byType(PosterThumbnail)),
+    );
+    expect(cover.kind, MediaKind.book);
+    expect(cover.images, images);
+    await _settleArtwork(tester);
     await home.stop(tester);
   });
 

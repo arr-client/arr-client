@@ -44,6 +44,37 @@ void main() {
     expect(item.needsManualImport, isFalse);
   });
 
+  test('asks for the author and book and shows them', () async {
+    final harness = Harness();
+    final raw = _recorded('downloading');
+    final writer = raw['author']! as Map<String, Object?>;
+    final read = raw['book']! as Map<String, Object?>;
+
+    final item = (await _queue(harness))[raw['id']]!;
+
+    final query = harness.server.requests.single.query;
+    expect(query['includeAuthor'], ['true']);
+    expect(query['includeBook'], ['true']);
+    expect(item.book?.label, '${writer['authorName']} - ${read['title']}');
+    expect(item.details?.seriesTitle, writer['authorName']);
+    final cover = item.book!.images.single;
+    expect(cover.type, MediaImageType.cover);
+    expect(
+      cover.remoteUrl.toString(),
+      ((read['images']! as List<Object?>).single!
+          as Map<String, Object?>)['url'],
+    );
+  });
+
+  test('an entry no author matches keeps the release name', () async {
+    final raw = _recorded('importFailed');
+
+    final item = (await _queue(Harness()))[raw['id']]!;
+
+    expect(item.book, isNull);
+    expect(item.title, raw['title']);
+  });
+
   test('a download that could not be imported awaits help', () async {
     final raw = _recorded('importFailed');
 

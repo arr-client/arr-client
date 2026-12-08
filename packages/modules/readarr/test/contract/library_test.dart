@@ -80,7 +80,7 @@ void main() {
       final queued = await _list(Harness());
       final idle = await _list(Harness()..server.queue.clear());
 
-      expect(queued[1]!.state, ItemState.downloading);
+      expect(queued[1]!.state, ItemState.needsAttention);
       expect(idle[1]!.state, ItemState.partial);
       expect(idle[2]!.state, ItemState.unmonitored);
     });
@@ -200,7 +200,7 @@ void main() {
       final queued = await _books(Harness());
       final idle = await _books(Harness()..server.queue.clear());
 
-      expect(queued[19]!.state, ItemState.downloading);
+      expect(queued[19]!.state, ItemState.needsAttention);
       expect(idle[19]!.state, ItemState.missing);
       expect(idle[8]!.state, ItemState.downloaded);
       expect(idle[10]!.state, ItemState.downloaded);

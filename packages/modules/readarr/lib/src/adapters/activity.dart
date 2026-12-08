@@ -5,6 +5,7 @@ import 'package:servarr/servarr.dart';
 
 import '../api/readarr_api.dart';
 import '../models/json_fields.dart';
+import '../models/media_record.dart';
 
 final class ReadarrQueueAdapter implements QueueProvider {
   ReadarrQueueAdapter(this._api);
@@ -145,26 +146,39 @@ final class ReadarrHistoryAdapter implements HistoryProvider {
     int page = 1,
     bool withEpisodes = false,
   }) async {
-    if (target == null) return _api.shared.history(page: page);
+    if (target == null) return _api.allHistory(page: page);
     final ref = target.item;
     if (ref.instanceId == _api.instanceId && target.seasonNumber == null) {
       switch (ref.kind) {
         case MediaKind.book:
           return _api.bookHistory(ref.remoteId, page: page);
         case MediaKind.author:
-          if (page != 1) {
-            return Ok(ResultPage(items: const [], page: page, hasMore: false));
-          }
-          return switch (await _api.authorHistory(ref.remoteId)) {
-            Ok(:final value) => Ok(
-              ResultPage(items: value, page: page, hasMore: false),
-            ),
-            Err(:final error) => Err(error),
-          };
+          return _ofAuthor(ref, page: page, named: true);
         default:
       }
     }
     throw ArgumentError.value(ref.kind, 'kind', 'not an item of this read');
+  }
+
+  ServiceResult<ResultPage<HistoryEvent>> pageHistory(ItemRef ref) =>
+      ref.kind == MediaKind.author && ref.instanceId == _api.instanceId
+      ? _ofAuthor(ref, page: 1, named: false)
+      : history(target: MediaTarget(ref));
+
+  ServiceResult<ResultPage<HistoryEvent>> _ofAuthor(
+    ItemRef ref, {
+    required int page,
+    required bool named,
+  }) async {
+    if (page != 1) {
+      return Ok(ResultPage(items: const [], page: page, hasMore: false));
+    }
+    return switch (await _api.authorHistory(ref.remoteId, named: named)) {
+      Ok(:final value) => Ok(
+        ResultPage(items: value, page: page, hasMore: false),
+      ),
+      Err(:final error) => Err(error),
+    };
   }
 
   @override
@@ -173,17 +187,81 @@ final class ReadarrHistoryAdapter implements HistoryProvider {
 
   @override
   ServiceResult<List<HistoryEvent>> eventsSince(DateTime since) =>
-      _api.shared.eventsSince(since);
+      _api.eventsSince(since);
 
   @override
   ServiceResult<List<HistoryEvent>> importsSince(DateTime since) =>
-      _api.shared.importsSince(since);
+      _api.importsSince(since);
 
   @override
-  ServiceResult<ResultPage<BlocklistEntry>> blocklist({int page = 1}) =>
-      _api.shared.blocklist(page: page);
+  ServiceResult<ResultPage<BlocklistEntry>> blocklist({int page = 1}) async =>
+      switch (await _api.shared.blocklist(page: page)) {
+        Ok(:final value) => Ok(
+          ResultPage(
+            items: await _named(value.items),
+            page: value.page,
+            hasMore: value.hasMore,
+            total: value.total,
+          ),
+        ),
+        Err(:final error) => Err(error),
+      };
 
   @override
   ServiceResult<void> unblock(List<int> entryIds) =>
       _api.shared.unblock(entryIds);
+
+  Future<List<BlocklistEntry>> _named(List<BlocklistEntry> entries) async {
+    final ids = {
+      for (final entry in entries)
+        if (entry.itemRef case ItemRef(kind: MediaKind.book, :final remoteId))
+          remoteId,
+    };
+    final books = {
+      for (final book in await _books(ids.toList())) book['id']: book,
+    };
+    return [
+      for (final entry in entries)
+        _withBook(
+          entry,
+          entry.itemRef?.kind == MediaKind.book
+              ? books[entry.itemRef?.remoteId]
+              : null,
+        ),
+    ];
+  }
+
+  Future<List<JsonObject>> _books(List<int> ids) async {
+    if (ids.isEmpty) return const [];
+    switch (await _api.booksById(ids)) {
+      case Ok(:final value):
+        return value;
+      case Err(error: ServerError(statusCode: 500)) when ids.length > 1:
+        final each = await Future.wait([
+          for (final id in ids) _books([id]),
+        ]);
+        return [for (final books in each) ...books];
+      case Err():
+        return const [];
+    }
+  }
+
+  BlocklistEntry _withBook(BlocklistEntry entry, JsonObject? book) {
+    final title = book == null ? null : optionalText(book, 'title');
+    return BlocklistEntry(
+      id: entry.id,
+      sourceTitle: entry.sourceTitle,
+      date: entry.date,
+      itemRef: entry.itemRef,
+      quality: entry.quality,
+      reason: entry.reason,
+      protocol: entry.protocol,
+      indexer: entry.indexer,
+      seriesTitle: title == null
+          ? entry.seriesTitle
+          : [?entry.seriesTitle, title].join(' - '),
+      subjectKind: title == null ? MediaKind.author : MediaKind.book,
+      images: title == null ? const [] : readImages(book?['images']),
+    );
+  }
 }

@@ -210,6 +210,10 @@ void main() {
     )).body;
 
     expect(await body(movie: 'Dune'), 'Dune');
+    expect(
+      await body(movie: 'An Author - A Book', kind: MediaKind.book),
+      'An Author - A Book',
+    );
     expect(await body(), 'Dune.2021.1080p');
     expect(
       await body(movie: 'A Series', kind: MediaKind.episode),

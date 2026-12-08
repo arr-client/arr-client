@@ -214,8 +214,10 @@ class HomeHarness {
     int id = 1,
     CalendarDateKind kind = CalendarDateKind.digitalRelease,
     ItemState state = ItemState.missing,
+    List<MediaImage> images = const [],
   }) => server(name).releases.add(
     CalendarEvent(
+      images: images,
       itemRef: _ref(name, id),
       title: title,
       date: date,
@@ -328,15 +330,21 @@ class HomeHarness {
     ),
   );
 
-  void imported(String name, String title, DateTime at, {int id = 1}) =>
-      server(name).imports.add(
-        ImportedItem(
-          title: title,
-          importedAt: at.toUtc(),
-          itemRef: _ref(name, id),
-          quality: const Quality(id: 7, name: 'WEBDL-1080p'),
-        ),
-      );
+  void imported(
+    String name,
+    String title,
+    DateTime at, {
+    int id = 1,
+    List<MediaImage> images = const [],
+  }) => server(name).imports.add(
+    ImportedItem(
+      images: images,
+      title: title,
+      importedAt: at.toUtc(),
+      itemRef: _ref(name, id),
+      quality: const Quality(id: 7, name: 'WEBDL-1080p'),
+    ),
+  );
 
   Future<void> pump(
     WidgetTester tester, {

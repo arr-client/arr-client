@@ -78,12 +78,12 @@ void main() {
     );
   });
 
-  test('a queued book shows as downloading', () async {
+  test('a stalled download needs attention', () async {
     final missing = (await ok(Harness().wanted.missing())).items;
 
     expect(
       {for (final item in missing) item.ref.remoteId: item.state},
-      {1: ItemState.missing, 19: ItemState.downloading},
+      {1: ItemState.missing, 19: ItemState.needsAttention},
     );
   });
 

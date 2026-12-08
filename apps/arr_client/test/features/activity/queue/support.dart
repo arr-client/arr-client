@@ -184,6 +184,7 @@ QueueItem entry(
   QueueDetails? details,
   QueueMovie? movie,
   QueueAlbum? album,
+  QueueBook? book,
 }) {
   final delayed = status == QueueStatus.delayed;
   return QueueItem(
@@ -212,6 +213,7 @@ QueueItem entry(
     details: details,
     movie: movie,
     album: album,
+    book: book,
   );
 }
 

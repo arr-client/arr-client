@@ -8,6 +8,7 @@ HistoryEvent historyEvent(
   JsonObject record,
   ServarrRefs refs, {
   QueueEpisode? Function(JsonObject record)? episode,
+  List<MediaImage> Function(JsonObject record)? images,
 }) => HistoryEvent(
   id: requireInt(record, 'id'),
   eventType: _eventType(record['eventType']),
@@ -25,19 +26,23 @@ HistoryEvent historyEvent(
     final int score => score,
     _ => null,
   },
+  images: images?.call(record) ?? const [],
 );
 
-String? embeddedSubject(JsonObject record, {bool artistAlone = false}) {
+String? embeddedSubject(JsonObject record, {bool creatorAlone = false}) {
   String? title(Object? parent, String field) =>
       parent is JsonObject ? optionalString(parent, field) : null;
-  final artist = title(record['artist'], 'artistName');
-  final album = title(record['album'], 'title');
+  final creator =
+      title(record['artist'], 'artistName') ??
+      title(record['author'], 'authorName');
+  final work =
+      title(record['album'], 'title') ?? title(record['book'], 'title');
   return title(record['series'], 'title') ??
       title(record['movie'], 'title') ??
-      switch ((artist, album)) {
-        (final artist?, final album?) => '$artist - $album',
-        (final artist?, null) => artistAlone ? artist : null,
-        _ => album,
+      switch ((creator, work)) {
+        (final creator?, final work?) => '$creator - $work',
+        (final creator?, null) => creatorAlone ? creator : null,
+        _ => work,
       };
 }
 
@@ -68,9 +73,10 @@ HistoryEventType _eventType(Object? word) => switch (word) {
   'trackFileDeleted' ||
   'bookFileDeleted' => HistoryEventType.deleted,
   'downloadIgnored' => HistoryEventType.ignored,
-  'trackFileRetagged' => HistoryEventType.retagged,
+  'trackFileRetagged' || 'bookFileRetagged' => HistoryEventType.retagged,
   'downloadImported' => HistoryEventType.downloadImported,
-  'albumImportIncomplete' => HistoryEventType.importIncomplete,
+  'albumImportIncomplete' ||
+  'bookImportIncomplete' => HistoryEventType.importIncomplete,
   _ => HistoryEventType.other,
 };
 

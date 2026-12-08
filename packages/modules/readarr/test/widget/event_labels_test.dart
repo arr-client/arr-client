@@ -27,13 +27,21 @@ void main() {
 
     final names = {
       for (final type in HistoryEventType.values)
-        if (type != HistoryEventType.retagged &&
-            type != HistoryEventType.downloadImported &&
-            type != HistoryEventType.importIncomplete)
-          type: eventLook(strings, type).label,
+        type: eventLook(strings, type).label,
     };
 
     expect(names[HistoryEventType.ignored], 'Download ignored');
+    expect(names[HistoryEventType.retagged], 'File retagged');
+    expect(names[HistoryEventType.downloadImported], 'Download imported');
+    expect(names[HistoryEventType.importIncomplete], 'Import incomplete');
+    expect(
+      [
+        HistoryEventType.retagged,
+        HistoryEventType.importIncomplete,
+        HistoryEventType.other,
+      ].map((type) => eventLook(strings, type).icon).toSet(),
+      hasLength(3),
+    );
     expect(names[HistoryEventType.other], 'Other event');
     expect(names.values.toSet(), hasLength(names.length));
   });
