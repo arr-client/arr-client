@@ -319,7 +319,7 @@ void main() {
       expect(server.unmonitoredAsked, everyElement(isFalse));
 
       await _open(tester, 'Calendar options');
-      await tester.tap(find.text('Show unmonitored episodes'));
+      await tester.tap(find.text('Show unmonitored'));
       await tester.pumpAndSettle();
 
       expect(server.unmonitoredAsked.last, isTrue);
@@ -475,7 +475,7 @@ void main() {
       expect(find.textContaining('Ignored'), findsNothing);
 
       await _open(tester, 'Calendar options');
-      await tester.tap(find.text('Show unmonitored episodes'));
+      await tester.tap(find.text('Show unmonitored'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
@@ -485,7 +485,7 @@ void main() {
       expect(calendar.server('Films').unmonitoredAsked.last, isTrue);
 
       await _open(tester, 'Calendar options');
-      await tester.tap(find.text('Show unmonitored episodes'));
+      await tester.tap(find.text('Show unmonitored'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();

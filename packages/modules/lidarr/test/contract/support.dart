@@ -522,7 +522,11 @@ class FakeLidarr implements ServiceHttpClient {
         return _json(
           asked(
             calendar.where(
-              (a) => one('unmonitored') == 'true' || a['monitored'] == true,
+              (a) =>
+                  one('unmonitored') == 'true' ||
+                  a['monitored'] == true &&
+                      (a['artist']! as Map<String, Object?>)['monitored'] ==
+                          true,
             ),
           ),
         );

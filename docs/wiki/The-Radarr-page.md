@@ -17,7 +17,8 @@ Open a Radarr service from its tile on Home. Its page shows, from the top:
   above, not here.
 - **Recently added**: the movies that arrived in the last 7 days, newest first, with their posters.
 - **This week**: the releases of this week (the first day of the week is the one you chose in the
-  display settings): how many are Downloaded, Missing and Coming, a sentence that tells it with the
+  display settings): how many are Downloaded, Missing and Coming (a release dated after today without a file is
+  Coming, not released, whether it is monitored or not), a sentence that tells it with the
   percent downloaded of the ones that came out, how many are in cinemas, digital and physical, a bar
   split by state and one pair of bars for each day (outline for releases, solid for downloaded). The
   bar uses the colours of the states: Downloaded green, Downloading purple, Needs attention orange,

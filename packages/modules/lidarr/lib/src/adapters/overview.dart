@@ -25,7 +25,9 @@ final class LidarrCalendarAdapter implements CalendarProvider {
     DateTime to, {
     bool unmonitored = false,
   }) async => switch (await _queued(_api)) {
-    Ok(:final value) => _calendar(queued: value).events(from, to),
+    Ok(:final value) => _calendar(
+      queued: value,
+    ).events(from, to, unmonitored: unmonitored),
     Err(:final error) => Err(error),
   };
 
@@ -66,7 +68,11 @@ final class LidarrCalendarAdapter implements CalendarProvider {
         dateKind: CalendarDateKind.releaseDate,
         images: readImages(record['images']),
         state: albumState(
-          record,
+          {
+            ...record,
+            if (objectIn(record, 'artist')['monitored'] == false)
+              'monitored': false,
+          },
           queue: queued[_api.albumRef(id)] ?? QueueEffect.none,
           now: DateTime.now().toUtc(),
         ),

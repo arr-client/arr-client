@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
+import 'filter_choices.dart';
 import 'library_controller.dart';
 import 'library_facets.dart';
 import 'library_query.dart';
@@ -169,12 +170,16 @@ class _FilterSheet extends ConsumerWidget {
               padding: const EdgeInsets.only(bottom: 4),
               child: Text(source.name, style: theme.textTheme.labelMedium),
             ),
-          Wrap(
-            spacing: 8,
-            children: [
+          FilterChoices(
+            key: ValueKey('option:${optionKind.name}:${source.id}'),
+            title: title,
+            choices: [
               for (final (id, label) in found)
-                WrappingChip.filter(
+                (
+                  id: id,
+                  name: label,
                   label: label,
+                  icon: null,
                   selected: chosen.contains(id),
                   onSelected: (on) => onChanged(toggled(chosen, id, on)),
                 ),
@@ -200,31 +205,28 @@ class _FilterSheet extends ConsumerWidget {
         ...present.keys,
         ...chosen,
       }, names: names);
+      FilterChoice choice(String value) {
+        final name = facetValueLabel(strings, field, value, names: names);
+        return (
+          id: value,
+          name: name,
+          label: present.containsKey(value)
+              ? strings.libraryFacetOption(name, counts[value] ?? 0)
+              : strings.libraryFacetUnavailable(name),
+          icon: facetValueIcon(field, value),
+          selected: chosen.contains(value),
+          onSelected: (on) => controller.setFilters(
+            filters.withFacet(field, toggled(chosen, value, on)),
+          ),
+        );
+      }
+
       return [
         heading(facetTitle(strings, field)),
-        Wrap(
-          spacing: 8,
-          children: [
-            for (final value in values)
-              WrappingChip.filter(
-                avatar: switch (facetValueIcon(field, value)) {
-                  final icon? => ExcludeSemantics(child: Icon(icon)),
-                  null => null,
-                },
-                label: present.containsKey(value)
-                    ? strings.libraryFacetOption(
-                        facetValueLabel(strings, field, value, names: names),
-                        counts[value] ?? 0,
-                      )
-                    : strings.libraryFacetUnavailable(
-                        facetValueLabel(strings, field, value, names: names),
-                      ),
-                selected: chosen.contains(value),
-                onSelected: (on) => controller.setFilters(
-                  filters.withFacet(field, toggled(chosen, value, on)),
-                ),
-              ),
-          ],
+        FilterChoices(
+          key: ValueKey('facet:$field'),
+          title: facetTitle(strings, field),
+          choices: [for (final value in values) choice(value)],
         ),
       ];
     }
@@ -232,102 +234,107 @@ class _FilterSheet extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final margin = screenMargin(constraints.maxWidth);
-        return SingleChildScrollView(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              margin,
-              0,
-              margin,
-              16 + MediaQuery.viewPaddingOf(context).bottom,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    strings.libraryFilters,
-                    style: theme.textTheme.titleLarge,
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                margin,
+                0,
+                margin,
+                16 + MediaQuery.viewPaddingOf(context).bottom,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      strings.libraryFilters,
+                      style: theme.textTheme.titleLarge,
+                    ),
                   ),
-                ),
-                ...savedSection(),
-                heading(strings.libraryFilterState),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (final itemState in ItemState.values)
-                      if (filterOffers(kind, itemState) ||
-                          filters.states.contains(itemState))
-                        WrappingChip.filter(
-                          label: itemState.label(strings),
-                          selected: filters.states.contains(itemState),
-                          onSelected: (on) => apply(
-                            states: toggled(filters.states, itemState, on),
+                  ...savedSection(),
+                  heading(strings.libraryFilterState),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final itemState in ItemState.values)
+                        if (filterOffers(kind, itemState) ||
+                            filters.states.contains(itemState))
+                          WrappingChip.filter(
+                            label: itemState.label(strings),
+                            selected: filters.states.contains(itemState),
+                            onSelected: (on) => apply(
+                              states: toggled(filters.states, itemState, on),
+                            ),
                           ),
+                    ],
+                  ),
+                  heading(strings.libraryFilterMonitoring),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final (value, label) in [
+                        (null, strings.libraryFilterAnyMonitoring),
+                        (true, strings.libraryFilterMonitored),
+                        (false, strings.libraryFilterUnmonitored),
+                      ])
+                        WrappingChip.choice(
+                          label: label,
+                          selected: filters.monitored == value,
+                          onSelected: (_) => apply(monitored: () => value),
                         ),
-                  ],
-                ),
-                heading(strings.libraryFilterMonitoring),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (final (value, label) in [
-                      (null, strings.libraryFilterAnyMonitoring),
-                      (true, strings.libraryFilterMonitored),
-                      (false, strings.libraryFilterUnmonitored),
-                    ])
-                      WrappingChip.choice(
-                        label: label,
-                        selected: filters.monitored == value,
-                        onSelected: (_) => apply(monitored: () => value),
+                    ],
+                  ),
+                  for (final field
+                      in state.ordering?.facetFields ?? const <String>[])
+                    ...facetSection(field),
+                  ...options(
+                    title: strings.libraryFilterQuality,
+                    optionKind: ServerOptionKind.qualityProfile,
+                    chosen: filters.qualityProfiles,
+                    unknown: strings.libraryFilterUnknownProfile,
+                    onChanged: (ids) => apply(qualityProfiles: ids),
+                  ),
+                  ...options(
+                    title: strings.libraryFilterTags,
+                    optionKind: ServerOptionKind.tag,
+                    chosen: filters.tags,
+                    unknown: strings.libraryFilterUnknownTag,
+                    onChanged: (ids) => apply(tags: ids),
+                  ),
+                  for (final source in state.shown)
+                    if (source.optionsFailed && source.options == null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(strings.libraryOptionsFailed(source.name)),
                       ),
-                  ],
-                ),
-                for (final field
-                    in state.ordering?.facetFields ?? const <String>[])
-                  ...facetSection(field),
-                ...options(
-                  title: strings.libraryFilterQuality,
-                  optionKind: ServerOptionKind.qualityProfile,
-                  chosen: filters.qualityProfiles,
-                  unknown: strings.libraryFilterUnknownProfile,
-                  onChanged: (ids) => apply(qualityProfiles: ids),
-                ),
-                ...options(
-                  title: strings.libraryFilterTags,
-                  optionKind: ServerOptionKind.tag,
-                  chosen: filters.tags,
-                  unknown: strings.libraryFilterUnknownTag,
-                  onChanged: (ids) => apply(tags: ids),
-                ),
-                for (final source in state.shown)
-                  if (source.optionsFailed && source.options == null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(strings.libraryOptionsFailed(source.name)),
-                    ),
-                const SizedBox(height: 24),
-                OverflowBar(
-                  alignment: MainAxisAlignment.end,
-                  spacing: 8,
-                  overflowAlignment: OverflowBarAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: filters == const LibraryFilters()
-                          ? null
-                          : controller.clearFilters,
-                      child: Text(strings.libraryClearFilters),
-                    ),
-                    FilledButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: Text(
-                        strings.libraryShowResults(state.visible.length),
+                  const SizedBox(height: 24),
+                  OverflowBar(
+                    alignment: MainAxisAlignment.end,
+                    spacing: 8,
+                    overflowAlignment: OverflowBarAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: filters == const LibraryFilters()
+                            ? null
+                            : controller.clearFilters,
+                        child: Text(strings.libraryClearFilters),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                      FilledButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: Text(
+                          strings.libraryShowResults(state.visible.length),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         );

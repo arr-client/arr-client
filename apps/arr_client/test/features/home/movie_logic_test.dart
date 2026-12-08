@@ -159,6 +159,41 @@ void main() {
       expect(week.percentDownloaded, 33);
     });
 
+    test('counts nothing without a file as released before its day', () {
+      for (final state in [
+        ItemState.missing,
+        ItemState.unmonitored,
+        ItemState.unreleased,
+        ItemState.downloading,
+        ItemState.needsAttention,
+      ]) {
+        final week = MovieWeek.of(
+          [_release(DateTime(2026, 11, 27), state: state)],
+          today,
+          from,
+        );
+
+        expect(week.released, 0, reason: state.name);
+        expect(week.coming, 1, reason: state.name);
+      }
+    });
+
+    test('counts an unmonitored one as released from its day on', () {
+      final week = MovieWeek.of(
+        [
+          _release(DateTime(2026, 11, 25), state: ItemState.unmonitored),
+          _release(today, id: 2, state: ItemState.unmonitored),
+          _release(DateTime(2026, 11, 27), id: 3, state: ItemState.downloaded),
+        ],
+        today,
+        from,
+      );
+
+      expect(week.released, 3);
+      expect(week.coming, 0);
+      expect(week.count(ItemState.unmonitored), 2);
+    });
+
     test('is empty with no release', () {
       final week = MovieWeek.of(const [], today, from);
 

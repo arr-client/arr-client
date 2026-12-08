@@ -10,6 +10,15 @@ ItemState releaseState(CalendarEvent event, DateTime today) =>
     ? ItemState.unreleased
     : event.state;
 
+bool _notOutYet(CalendarEvent event, DateTime today) => switch (event.state) {
+  ItemState.unreleased => true,
+  ItemState.downloaded || ItemState.partial => false,
+  ItemState.missing ||
+  ItemState.downloading ||
+  ItemState.needsAttention ||
+  ItemState.unmonitored => dayOf(event.date).isAfter(today),
+};
+
 List<CalendarEvent> upcomingReleases(
   Iterable<CalendarEvent> events,
   DateTime today, {
@@ -44,6 +53,7 @@ final class MovieWeek {
     required this.days,
     required this.byState,
     required this.byKind,
+    required this.coming,
   });
 
   factory MovieWeek.of(
@@ -56,11 +66,13 @@ final class MovieWeek {
     final downloaded = List.filled(7, 0);
     final byState = <ItemState, int>{};
     final byKind = <CalendarDateKind, int>{};
+    var coming = 0;
     for (final event in events) {
       final index = days.indexOf(dayOf(event.date));
       if (index < 0) continue;
       final state = releaseState(event, today);
       total[index]++;
+      if (_notOutYet(event, today)) coming++;
       if (state == ItemState.downloaded) downloaded[index]++;
       byState.update(state, (count) => count + 1, ifAbsent: () => 1);
       byKind.update(event.dateKind, (count) => count + 1, ifAbsent: () => 1);
@@ -72,6 +84,7 @@ final class MovieWeek {
       ],
       byState: byState,
       byKind: byKind,
+      coming: coming,
     );
   }
 
@@ -83,7 +96,7 @@ final class MovieWeek {
 
   int get total => byState.values.fold(0, (sum, count) => sum + count);
 
-  int get coming => count(ItemState.unreleased);
+  final int coming;
 
   int get released => total - coming;
 

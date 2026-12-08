@@ -15,8 +15,8 @@ Status: product owner reading of Sonarr's frontend source (2026-12-05), brought 
 
 | Status | Rows |
 |---|---|
-| Done | 74 |
-| Partial | 9 |
+| Done | 75 |
+| Partial | 8 |
 | Missing | 1 |
 | Out of scope | 10 |
 | Total | 94 |
@@ -30,7 +30,6 @@ Left, in one place:
 - #327 is done: the Continuing and Ended line is on every series tile, the progress bar option is series only, and a series has a colour key in its menu.
 - #335 the short and long date patterns and the server time zone display of #284 (relative dates and 24 hour times are fixed by #343).
 - #337 and #344 are QA follow-ups of #334 and #342; #295 needs the parity row (this file), the wiki and tasks.md; #303 is test and colour follow-ups of the dashboard; #286 is a flaky core test.
-- #259 library filters are partial (release groups).
 - Candidates with no issue yet: previous and next series arrows on the series page; Sonarr's calendar option for full colour.
 
 ## 3. Feature by feature
@@ -46,11 +45,11 @@ Refs are repository paths or pull requests. `Story` is the GitHub issue; `none` 
 | Table view with column picker | Selectable columns (banner, network, next airing, ... 25 columns). | Out of scope | `docs/decisions/` 2026-12-05 (#258): Sonarr's Table view is not offered on phones; its columns are sort keys and display options. Wide layouts use list and detail panes (#159). | none | Owner direction: graphic phone layouts, not a desktop table. |
 | Sort menu (monitored status, title, network, language, profile, next airing, previous airing, added, seasons, episode progress, episode count, latest season, path, size, tags, rating) | Sort with direction, ties on title; empty values last. | Done | `packages/modules/sonarr/lib/src/adapters/library_ordering.dart` (`sonarrSortFields`: 16 keys); #305 | #256 (closed) | Language is a filter (#330), not a sort key. |
 | Quick filters (All, Monitored, Unmonitored, Continuing, Ended, Missing episodes) | One tap filter menu. | Done | `apps/arr_client/lib/features/library/library_quick_filters.dart`, `sonarrQuickFilters`; #305 | #256 (closed) | |
-| Custom filters / filter builder | Any field, any operator, saved with a name. | Partial | Field filters on network, genre, series type, original language, status, year, certification, root folder, seasons, added and next airing, any-of within a field and all-of across fields: `library_filter_sheet.dart`, `library_facets.dart`; #330. Named saved filters per profile in `view_preferences` (`saved_filters.dart`, `saved_filters_data.dart`). State, profile and tag filters as before. | #259 (open) | No operator builder (owner direction: chips, not operators). Not built: release groups (`GET api/v3/episodefile` needs a series id, one request per series). |
+| Custom filters / filter builder | Any field, any operator, saved with a name. | Done | Field filters on network, genre, series type, original language, status, year, certification, root folder, release group, seasons, added and next airing, any-of within a field and all-of across fields: `library_filter_sheet.dart`, `library_facets.dart`; #330. Named saved filters per profile in `view_preferences` (`saved_filters.dart`, `saved_filters_data.dart`). State, profile and tag filters as before. | #259 (closed) | No operator builder (owner direction: chips, not operators). Release groups come from `statistics.releaseGroups` of the series list. |
 | View options (poster size, show title, monitored, profile, tags, search action, detailed progress) | Per view, remembered. | Done | `library_display_sheet.dart`, `library_display_data.dart`; #315 | #258 (open) | Kept per profile and layout (`series-display` in `view_preferences`). |
 | Jump bar | Letter or group bar beside the list. | Done | `library_fast_scroll.dart`, `library_fast_scroll_index.dart`; #329 | #260 (open) | A handle with a bubble that follows the sort; offered from 30 titles. |
 | Legend and library summary footer | Colour legend, series, ended, continuing, monitored, unmonitored, episodes, files, total size. | Done | `library_legend_sheet.dart` (`summaryOf`); #326, #340 (Continuing and Ended on tiles), `colour_key_sheet.dart` (colour key of a series) | #257 (open), #327 (closed) | Complete series show one Downloaded green, the airing status is a word (decision 2026-12-05, #327). |
-| Header search | Fuzzy search over title, alternate titles and ids from every page. | Partial | `apps/arr_client/lib/features/library/library_toolbar.dart` (title filter); the Search screen is for adding | #259 (open) | The library text field finds alternate titles, TVDB, TMDB and IMDb ids and the year (`library_entry.dart`). Not built: a search from every page. |
+| Header search | Fuzzy search over title, alternate titles and ids from every page. | Partial | `apps/arr_client/lib/features/library/library_toolbar.dart` (title filter); the Search screen is for adding | #259 (closed) | The library text field finds alternate titles, TVDB, TMDB and IMDb ids and the year (`library_entry.dart`). Not built: a search from every page. |
 | Update all, RSS sync | Toolbar commands. | Done | `apps/arr_client/lib/features/server_commands/`; #321 | #262 | Update all, RSS sync and Search all missing, each confirmed, with progress. |
 | Select mode: edit (monitored, profile, tags) | Select footer with count. | Done | `apps/arr_client/lib/features/library/manage/bulk_edit_sheet.dart`, `selection_bar.dart`; #323 (series type, season folders, monitor new seasons), #94 | #261 (closed) | Root folder is out of scope (owner decision: no file moving). |
 | Season pass / update monitoring in bulk | Apply a monitoring option to selected series (old /seasonpass page). | Done | `library/manage/selection_actions.dart`, `bulk_series_sheets.dart`; #339 | #261 (closed) | One `POST seasonpass` with every selected id. |
@@ -207,7 +206,7 @@ Order is what the owner values: daily screens first. Priority 1 was next, 4 was 
 | 8 | #276 | P1 | Closed | #293 | Add a series: richer results, id lookup, every add option |
 | 9 | #278 | P1 | Closed | #298 | Sonarr dashboard |
 | 10 | #258 | P2 | Open | #315 | Library overview view and view options |
-| 11 | #259 | P2 | Open | #330 (first part) | Library filters on network, genre, type, language and more |
+| 11 | #259 | P2 | Closed | #330, #390, release groups | Library filters on network, genre, type, language and more |
 | 12 | #261 | P2 | Closed | #323, #339 | Selected series: season pass, rename, delete, bulk edits |
 | 13 | #266 | P2 | Open | #320 | Episode page: file, media info, airing line |
 | 14 | #267 | P2 | Closed | #324 | Rename: preview and rename episode files |
@@ -228,7 +227,7 @@ Order is what the owner values: daily screens first. Priority 1 was next, 4 was 
 | 29 | #284 | P4 | Open | #331, #343 | Display preferences |
 | 30 | #285 | P4 | Open | #328 | Quick actions on rows: swipe and long press |
 
-30 stories. An open issue with a merged pull request means the pull request did not close it (it used `Refs`), or the story names something left (#259, #281 with #311, #284 with #335); it does not by itself mean the work is missing. Other open issues that touch this audit: #255 (palettes), #311, #327, #335, #337, #344, #295, #303, #286.
+30 stories. An open issue with a merged pull request means the pull request did not close it (it used `Refs`), or the story names something left (#281 with #311, #284 with #335); it does not by itself mean the work is missing. Other open issues that touch this audit: #255 (palettes), #311, #327, #335, #337, #344, #295, #303, #286.
 
 ## 5. Colour and icon semantics
 
