@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
 
+import '../../text_fits.dart';
 import 'support.dart';
 
 final noon = DateTime(2026, 11, 26, 12);
@@ -215,6 +216,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(titles(tester), ['Film']);
     expect(find.byType(FilterChip), findsNothing);
+    await calendar.stop(tester);
+  });
+
+  testWidgets('every service chip label is whole at 200% text on 320 dp', (
+    tester,
+  ) async {
+    const films = 'Films from the server in the attic';
+    const shows = 'Shows';
+    final semantics = tester.ensureSemantics();
+    final calendar = await CalendarHarness.start(
+      tester,
+      now: noon,
+      names: [films, shows],
+      size: const Size(320, 640),
+    );
+    calendar.release(films, 'Film', DateTime(2026, 11, 26));
+    await calendar.pump(tester, textScale: 2);
+
+    expectChipLabelsFit([films, shows]);
+    await expectAccessibleThroughout(tester);
+    semantics.dispose();
     await calendar.stop(tester);
   });
 

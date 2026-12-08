@@ -12,6 +12,7 @@ import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
 
 import '../../../app/support.dart';
+import '../../../text_fits.dart';
 import 'support.dart';
 
 ItemRef _series(int id) =>
@@ -893,6 +894,7 @@ void main() {
         await tester.pump();
         await openFilters(tester);
         expect(tester.takeException(), isNull);
+        expectChipLabelsFit(['Torrent', 'Usenet', 'German']);
         await expectAccessibleThroughout(
           tester,
           bothThemes: !trueBlack,

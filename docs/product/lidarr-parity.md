@@ -14,16 +14,16 @@ Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merg
 
 | Status | Rows |
 |---|---|
-| Done | 61 |
-| Partial | 3 |
-| Missing | 4 |
+| Done | 65 |
+| Partial | 2 |
+| Missing | 1 |
 | Out of scope | 8 |
 | Total | 76 |
 
 Left, in one place:
 
 - P1, blockers for a Lidarr release: #411 (an unreleased album reads Missing, a stuck download reads Downloading), #412 (queue, history, blocklist, calendar and Home do not name the album or show its cover), #414 (Lidarr is not verified on a real server; no release notes, no device checklist, a stale wiki page).
-- P2: #416 (album page facts, track file card, change a file's quality, edition), #420 (statistics: albums by type; the service page dashboard is done).
+- P2: #420 (statistics: albums by type; the service page dashboard is done).
 - Already fine and not to be redone: manual import for music (deletion warning, album, release and track pickers, #110 and #136 closed), interactive search, add of an artist and of an album of a new artist, edit and delete of an artist, delete of a track file, offline cache, calendar of releases, Wanted lists.
 
 ## 3. Feature by feature
@@ -77,12 +77,12 @@ Left, in one place:
 | Lidarr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
 | Album detail: cover, artist link, type, release date, state, size, overview | Read only sections. | Done | `packages/modules/lidarr/lib/src/screens/album_detail.dart`; `test/widget/artist_screens_test.dart` | none | |
-| Album facts: genres, rating, total length, tracks on disk of tracks, links, secondary types, disambiguation | Not shown. | Missing | `album_detail.dart:222-262`; `library_record.dart` `readAlbum` | #416 | |
+| Album facts: genres, rating, total length, tracks on disk of tracks, links, secondary types, disambiguation | Shown under Details, with the edition in use and a button for each link; a value the server omits is left out. | Done | `screens/album_detail.dart` `_facts`; `library_record.dart` `readAlbum`; `test/contract/album_page_test.dart`; `test/widget/album_page_test.dart` | none | |
 | Monitored switch, search automatically, interactive search, refresh, delete album | `PUT album/monitor`, `AlbumSearch`, `RefreshAlbum`, `DELETE album/{id}`. | Done | `adapters/manage.dart`; `test/contract/monitor_test.dart`, `command_test.dart`, `delete_test.dart`; `test/widget/artist_actions_test.dart` | none | |
-| Choose the edition (release) of an album | Not offered. | Missing | `library_record.dart` `readAlbum` (no `releases`) | #416 | |
+| Choose the edition (release) of an album | Chosen from the editions the server lists, after a confirmation that says the files are re-matched; the album is read again first; one `PUT album/{id}`. | Done | `screens/edition_page.dart`, `album_changes.dart`; `adapters/album_editor.dart` `setEdition`; `test/contract/album_page_test.dart`, `versions_test.dart`; `test/widget/album_page_test.dart` | none | Behaviour of Lidarr 3.1.6.5079 seen on a throwaway server is in `docs/decisions/` 2026-12-07 (#416). |
 | Track list by disc with number, title, length, state | Tracks with a file read Downloaded, without a file Missing or Downloading, by the album's date and queue. | Done | `album_detail.dart` `_tracks`, `_TrackRow`; `adapters/library.dart` `_tracks`; `test/contract/library_test.dart` group tracks | none | |
-| Track file: quality, codec, size, path | Shown on the track row. | Partial | `models/media_record.dart` `readFile`; `album_detail.dart` `_TrackRow` | #416 | No bit rate, sample rate, bit depth, date added, release group, scene name, cutoff met. |
-| Change the quality of a track file | Not offered (`PUT trackfile/editor`). | Missing | `album_detail.dart`; `adapters/manage.dart` | #416 | |
+| Track file: quality, cutoff, codec, bit rate, sample rate, bit depth, channels, size, date added, release group, scene name, path | A card per track file; the cutoff as an icon and words; what the server does not send is left out. | Done | `screens/track_file_card.dart`; `models/media_record.dart` `readFile`; `test/contract/album_page_test.dart`; `test/widget/album_page_test.dart` | none | Release group and scene name were not seen on a real server (they come from a download import). |
+| Change the quality of a track file | From the file card, after a confirmation naming the file; the file record is read again first; one `PUT trackfile/editor`. | Done | `screens/quality_page.dart`, `album_changes.dart`; `adapters/album_editor.dart` `setQuality`; `test/contract/album_page_test.dart`, `versions_test.dart` | none | |
 | Delete a track file | Confirmation naming the file; re-checks the list first. | Done | `screens/lidarr_actions.dart` `deleteTrackFile`; `lidarr_api.dart` `deleteTrackFile`; `test/contract/delete_test.dart`; `artist_screens_test.dart` | #136 (closed) | |
 | Album history | Paged history of the album. | Done | `lidarr_api.dart` `albumHistory`; `history_test.dart` | none | |
 | Preview rename and retag, run them | The artist and album menus offer Preview rename (`GET rename?artistId=` and `albumId=`) and Preview retag (`GET retag`): each file with its track, its path now and the path the server would give it, or each tag with its old and new value; files that need no change are not listed; the ticked files are confirmed (count named; the retag confirmation says the audio files are rewritten), the preview is read again and compared, `RenameFiles` or `RetagFiles` is sent with the artist id and the file ids, followed to its end, and the files are read again. No path is typed or edited. | Done | `adapters/files.dart`; `screens/files_preview_page.dart`; `screens/lidarr_actions.dart` `LidarrMenu`; `test/contract/files_test.dart`; `test/contract/allow_list_test.dart`; `test/widget/files_preview_test.dart` | #418 | Recorded from a throwaway Lidarr 3.1.6.5079 with four tagged files; a file is named by its track and album, or by its track numbers when the app has not read the tracks. |

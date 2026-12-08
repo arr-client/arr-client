@@ -63,8 +63,8 @@ class _FilterSheet extends StatelessWidget {
           spacing: 8,
           children: [
             for (final value in values)
-              FilterChip(
-                label: Text(label(value)),
+              WrappingChip.filter(
+                label: label(value),
                 selected: chosen.contains(value),
                 onSelected: (on) => onChanged(
                   apply(on ? {...chosen, value} : chosen.difference({value})),

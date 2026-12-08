@@ -158,8 +158,8 @@ class _Filter extends StatelessWidget {
         spacing: 8,
         children: [
           for (final (id, name) in services)
-            FilterChip(
-              label: Text(name),
+            WrappingChip.filter(
+              label: name,
               selected: !hidden.contains(id),
               onSelected: (selected) => onChanged(
                 selected ? ({...hidden}..remove(id)) : {...hidden, id},

@@ -1,3 +1,4 @@
+import 'album_edition.dart';
 import 'alternate_title.dart';
 import 'artist_link.dart';
 import 'calendar_marker.dart';

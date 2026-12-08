@@ -421,14 +421,14 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
         child: Wrap(
           spacing: 8,
           children: [
-            ChoiceChip(
-              label: Text(strings.libraryAllServices),
+            WrappingChip.choice(
+              label: strings.libraryAllServices,
               selected: scope == null,
               onSelected: (_) => _controller.setScope(null),
             ),
             for (final source in state.sources)
-              ChoiceChip(
-                label: Text(source.name),
+              WrappingChip.choice(
+                label: source.name,
                 selected: scope == source.id,
                 onSelected: (_) => _controller.setScope(source.id),
               ),

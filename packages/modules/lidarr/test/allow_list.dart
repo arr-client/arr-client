@@ -84,6 +84,33 @@ const _lookedUpAlbumFields = [
 
 const _ids = BodyRule.jsonObject({'ids': _nonEmpty});
 
+const _albumRecord = {
+  'id': _nonEmpty,
+  'foreignAlbumId': _nonEmpty,
+  'releases': _nonEmpty,
+  'monitored': _statedFlag,
+  'anyReleaseOk': _statedFlag,
+  'title': _any,
+  'disambiguation': _any,
+  'overview': _any,
+  'artistId': _any,
+  'profileId': _any,
+  'duration': _any,
+  'albumType': _any,
+  'secondaryTypes': _any,
+  'mediumCount': _any,
+  'ratings': _any,
+  'releaseDate': _any,
+  'genres': _any,
+  'media': _any,
+  'artist': _any,
+  'images': _any,
+  'links': _any,
+  'lastSearchTime': _any,
+  'statistics': _any,
+  'grabbed': _any,
+};
+
 AllowedRequest _command(
   String name,
   List<String> targets, {
@@ -391,7 +418,7 @@ final allowList = AllowList([
       AllowedRequest.write(
         HttpMethod.put,
         'api/v1/album/{id}',
-        body: const BodyRule.jsonObject({}),
+        body: const BodyRule.jsonObject(_albumRecord, closed: true),
       ),
     ],
     AllowedRequest.write(
@@ -429,4 +456,12 @@ final allowList = AllowList([
     body: const BodyRule.jsonObject({'artist': _nonEmpty}),
   ),
   AllowedRequest.write(HttpMethod.delete, 'api/v1/trackfile/{id}'),
+  AllowedRequest.write(
+    HttpMethod.put,
+    'api/v1/trackfile/editor',
+    body: const BodyRule.jsonObject({
+      'trackFileIds': _nonEmpty,
+      'quality': _nonEmpty,
+    }, closed: true),
+  ),
 ]);
