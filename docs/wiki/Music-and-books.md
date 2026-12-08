@@ -23,7 +23,8 @@ Readarr and Bookshelf have not been tried against a real server.
   turns each of these on or off. The library sorts by name, monitored status, quality profile, metadata
   profile, last album, next album, date added, albums, tracks, track progress, size on disk, path and
   tags (an empty value last), has quick filters for Monitored, Missing, Continuing and Ended, and
-  filters by artist type, genre, metadata profile, quality profile and tag.
+  filters by artist type, genre, metadata profile, quality profile and tag. With more than one server, the
+  profiles and tags are listed under each server.
 - **An artist** shows its header, the monitored switch, **Search automatically** and **Interactive
   search**, the overview, its type, status, genres, rating, next and last album (what the server does not
   send is left out), the quality profile, metadata profile, tags and path, a button for each link to

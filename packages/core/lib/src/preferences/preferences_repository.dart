@@ -442,7 +442,21 @@ class PreferencesRepository {
         }
         continue;
       }
-      if (_isDisplay(row) || _isSaved(row)) continue;
+      if (_isDisplay(row)) continue;
+      if (_isSaved(row)) {
+        final saved = SavedFilters.fromJson(decodeObject(row.filters));
+        final without = saved.mapInstances(
+          (id) => id == instanceId ? null : id,
+        );
+        if (without != saved) {
+          await _database
+              .into(_database.viewPreferences)
+              .insertOnConflictUpdate(
+                _savedRow(row.profileId, row.library, without),
+              );
+        }
+        continue;
+      }
       final view = _view(row);
       final without = view.mapInstances((id) => id == instanceId ? null : id);
       if (without == view) continue;
@@ -495,7 +509,8 @@ class PreferencesRepository {
               _savedRow(
                 toProfileId,
                 row.library,
-                SavedFilters.fromJson(decodeObject(row.filters)),
+                SavedFilters.fromJson(decodeObject(row.filters))
+                    .mapInstances((id) => instanceIds[id]),
               ),
             );
         continue;

@@ -30,7 +30,10 @@ Set<String> lidarrFacet(String field, LibraryItem item) {
     case facetGenre:
       return _texts(item.genres);
     case facetMetadataProfile:
-      return {if (item.metadataProfileId case final id?) '$id'};
+      return {
+        if (item.metadataProfileId case final id?)
+          InstanceOptionId(item.ref.instanceId, id).facetValue,
+      };
   }
   return const {};
 }
