@@ -95,7 +95,7 @@ Artist readArtist(JsonObject record, ItemRef ref, ItemState state) {
     monitored: record['monitored'] == true,
     state: state,
     overview: optionalText(record, 'overview'),
-    images: readImages(record['images']),
+    images: readArtistImages(record['images'], ref.remoteId),
     qualityProfileId: optionalPositive(record, 'qualityProfileId'),
     metadataProfileId: optionalPositive(record, 'metadataProfileId'),
     monitorNewItems: MonitorNewItems.fromWire(record['monitorNewItems']),

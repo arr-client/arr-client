@@ -107,9 +107,11 @@ Readarr and Bookshelf have not been tried against a real server.
   the library already reads, so nothing more is asked of Lidarr. Albums by type is not shown: Lidarr gives
   the albums of one artist at a time, so it would take a request per artist.
 
-Known problems, from the checks above: the Lidarr 2.0.7 server of the check sent no artist images, so its
-library and artist pages showed no artist posters
-([#460](https://github.com/arr-client/arr-client/issues/460)).
+Lidarr 2.0.7 lists no images for the artists in its library, although it holds their posters. For an artist
+with no listed image the app asks the server for its poster, and shows the placeholder when there is none
+([#460](https://github.com/arr-client/arr-client/issues/460)). The artist page has no wide picture above the
+poster for such an artist. This was tested against recordings and the server's answers, not looked at on a
+screen.
 
 ## Books (Readarr)
 
