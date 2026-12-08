@@ -145,8 +145,8 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
               spacing: 8,
               children: [
                 for (final type in IssueType.values)
-                  ChoiceChip(
-                    label: Text(issueTypeLabel(strings, type)),
+                  WrappingChip.choice(
+                    label: issueTypeLabel(strings, type),
                     selected: _type == type,
                     onSelected: (_) => setState(() => _type = type),
                   ),

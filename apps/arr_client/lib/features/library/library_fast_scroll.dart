@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
 import 'library_fast_scroll_index.dart';
@@ -423,13 +424,10 @@ class FastScrollSheet extends StatelessWidget {
               runSpacing: 8,
               children: [
                 for (var i = 0; i < index.buckets.length; i++)
-                  ChoiceChip(
-                    label: Text(
-                      index.buckets[i].shown,
-                      semanticsLabel: index.buckets[i].spoken,
-                    ),
+                  WrappingChip.choice(
+                    label: index.buckets[i].shown,
+                    semanticsLabel: index.buckets[i].spoken,
                     selected: i == current,
-                    showCheckmark: true,
                     onSelected: (_) => Navigator.pop(context, i),
                   ),
               ],

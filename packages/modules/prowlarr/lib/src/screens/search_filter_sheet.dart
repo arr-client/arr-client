@@ -63,8 +63,8 @@ class _FilterSheet extends ConsumerWidget {
       spacing: 8,
       children: [
         for (final MapEntry(key: id, value: name) in choices.entries)
-          FilterChip(
-            label: Text(name),
+          WrappingChip.filter(
+            label: name,
             selected: chosen.contains(id),
             onSelected: (on) => onChanged(
               apply(on ? {...chosen, id} : chosen.difference({id})),

@@ -73,8 +73,8 @@ class ActivityBlock extends StatelessWidget {
               spacing: 8,
               children: [
                 for (final range in ActivityRange.values)
-                  ChoiceChip(
-                    label: Text(strings.statsRangeDays(range.days)),
+                  WrappingChip.choice(
+                    label: strings.statsRangeDays(range.days),
                     selected: stats.range == range,
                     onSelected: (_) => onRange(range),
                   ),
