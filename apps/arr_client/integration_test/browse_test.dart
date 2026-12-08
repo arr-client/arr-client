@@ -337,6 +337,12 @@ void main() {
     await expectNothingSaved();
     await app.restart();
     await expectNothingSaved();
+    await app.waitUntil(
+      () => app.services.registry.scope!.instances.every(
+        (active) => active.connection is ConnectionOffline,
+      ),
+      reason: 'the startup checks to find both servers unreachable',
+    );
 
     final sent = radarr.requests.length;
     await radarr.reopen();
