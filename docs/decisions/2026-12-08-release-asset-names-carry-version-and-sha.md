@@ -1,0 +1,6 @@
+---
+date: 2026-12-08
+title: "Release APKs are named arr-client-<tag>-<7-character SHA>-<ABI>.apk"
+---
+
+The owner asked that release artifacts carry the version and a small SHA, so a downloaded file says what it is. `.github/scripts/name_release_assets.py` copies Flutter's `app-<abi>-release.apk` files to `arr-client-<tag>-<sha>-<abi>.apk`, for example `arr-client-v1.0.0-0a1b2c3-arm64-v8a.apk`. The tag keeps its `v`. The SHA is the first 7 characters of the checked-out commit, which for a tag push is the tagged commit and not the annotated tag object. It is cut to exactly 7 characters, not `git rev-parse --short`, which can be longer. The checksum file stays `SHA256SUMS`: the release tag already sets it apart, and the download instructions of every release keep working. It lists the new names without a `./` prefix. The signature check runs on the renamed files, which are the ones published. The workflow artifact that passes them from the build job to the publish job is named `arr-client-<tag>-<sha>`. The step fails on an APK that is not `app-<abi>-release.apk`, so nothing is published under an unplanned name. Published releases up to v0.5.0-beta.1 keep their names and their release notes.

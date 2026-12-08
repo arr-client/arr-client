@@ -9,6 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: release
+    outputs:
+      artifact: ${{ steps.assets.outputs.prefix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -60,18 +62,19 @@ jobs:
           cd apps/arr_client
           flutter build apk --release --split-per-abi \
             --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER"
-          cd build/app/outputs/flutter-apk
-          sha256sum ./*-release.apk > SHA256SUMS
       - name: Remove the signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks" apps/arr_client/android/key.properties
       - name: Check that SQLite was compiled from source, not downloaded
         run: dart run tool/check_sqlite_source.dart --built=android
+      - name: Name the APKs after the tag and commit, and list their checksums
+        id: assets
+        run: python3 .github/scripts/name_release_assets.py "$GITHUB_REF_NAME" apps/arr_client/build/app/outputs/flutter-apk "$RUNNER_TEMP/dist"
       - name: Check that every APK is signed, and not with a debug key
         run: |
           apksigner=$(printf '%s\n' "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
           shopt -s nullglob
-          apks=(apps/arr_client/build/app/outputs/flutter-apk/*-release.apk)
+          apks=("$RUNNER_TEMP"/dist/*.apk)
           test "${#apks[@]}" -gt 0 || { echo "::error::No release APKs found."; exit 1; }
           for apk in "${apks[@]}"; do
             certs=$("$apksigner" verify --print-certs "$apk") || { echo "::error::$apk failed signature verification."; exit 1; }
@@ -82,10 +85,8 @@ jobs:
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: apks
-          path: |
-            apps/arr_client/build/app/outputs/flutter-apk/*-release.apk
-            apps/arr_client/build/app/outputs/flutter-apk/SHA256SUMS
+          name: ${{ steps.assets.outputs.prefix }}
+          path: ${{ runner.temp }}/dist
           if-no-files-found: error
   publish:
     needs: build
@@ -95,7 +96,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: apks
+          name: ${{ needs.build.outputs.artifact }}
           path: dist
       - name: Publish release
         env:
@@ -104,5 +105,5 @@ jobs:
           cd dist
           flags=()
           case "$GITHUB_REF_NAME" in *-*) flags+=(--prerelease) ;; esac
-          gh release create "$GITHUB_REF_NAME" ./*-release.apk SHA256SUMS \
+          gh release create "$GITHUB_REF_NAME" ./*.apk SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes "${flags[@]}"
