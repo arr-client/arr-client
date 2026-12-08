@@ -2250,6 +2250,11 @@
     "description": "What removing a service does.",
     "placeholders": { "profile": { "type": "String" } }
   },
+  "removeServiceSavedFilters": "{count, plural, one{{count} saved filter that only filters by its metadata profiles is deleted.} other{{count} saved filters that only filter by its metadata profiles are deleted.}}",
+  "@removeServiceSavedFilters": {
+    "description": "Added to what removing a service does, when saved library filters go with it.",
+    "placeholders": { "count": { "type": "int" } }
+  },
   "removeService": "Remove service",
   "@removeService": { "description": "Button that confirms removing a service." },
   "changeFailed": "The change could not be saved. Try again.",
@@ -2378,6 +2383,12 @@
   "@searchSeasons": {"description": "How many seasons a series found by the search has.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
   "searchTracks": "{count, plural, one{{count} track} other{{count} tracks}}",
   "@searchTracks": {"description": "How many tracks an album found by the search has.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "searchPages": "{count, plural, one{{count} page} other{{count} pages}}",
+  "@searchPages": {"description": "How many pages a book found by the search has.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "searchRatingOf": "Rating {value} of {scale}",
+  "@searchRatingOf": {"description": "The rating of a title found by the search, out of the highest possible rating.", "placeholders": {"value": {"type": "String"}, "scale": {"type": "int"}}},
+  "lookupHelp": "Read about this in the user guide",
+  "@lookupHelp": {"description": "Opens the web documentation about searches and adds that find nothing or fail."},
   "searchContinuing": "Continuing",
   "@searchContinuing": {"description": "An artist found by the search is still active."},
   "searchEnded": "Ended",

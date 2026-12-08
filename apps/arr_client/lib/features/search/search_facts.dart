@@ -26,6 +26,7 @@ class FactLines extends StatelessWidget {
     );
     final scaler = MediaQuery.textScalerOf(context);
     final about = [
+      ?facts.series,
       ?facts.typeLabel,
       ?facts.disambiguation,
       if (facts.runtimeMinutes case final minutes?)
@@ -33,6 +34,7 @@ class FactLines extends StatelessWidget {
       ?facts.certification,
       if (facts.seasonCount case final count?) strings.searchSeasons(count),
       if (facts.trackCount case final count?) strings.searchTracks(count),
+      if (facts.pageCount case final count?) strings.searchPages(count),
       ...facts.genres,
     ];
     final colors = ItemStateColors.ofContext(context);
@@ -71,7 +73,7 @@ class FactLines extends StatelessWidget {
     final rating = facts.rating;
     final ratingText = rating == null
         ? null
-        : _ratingText(context, strings, rating, facts.ratingSource);
+        : _ratingText(context, strings, rating, facts);
     final spoken = [
       if (about.isNotEmpty) about.join(', '),
       ?movie?.$2,
@@ -131,13 +133,17 @@ String _ratingText(
   BuildContext context,
   AppLocalizations strings,
   double rating,
-  String? source,
+  CandidateFacts facts,
 ) {
   final value = NumberFormat.decimalPatternDigits(
     locale: Localizations.localeOf(context).toString(),
     decimalDigits: rating > 10 ? 0 : 1,
   ).format(rating);
-  return source == null
-      ? strings.searchRating(value)
-      : strings.searchRatingFrom(source, value);
+  if (facts.ratingSource case final source?) {
+    return strings.searchRatingFrom(source, value);
+  }
+  if (facts.ratingScale case final scale?) {
+    return strings.searchRatingOf(value, scale);
+  }
+  return strings.searchRating(value);
 }

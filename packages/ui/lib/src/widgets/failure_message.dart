@@ -5,7 +5,7 @@ import '../l10n/generated/ui_localizations.dart';
 
 String failureMessage(BuildContext context, ServiceFailure failure) {
   final l10n = UiLocalizations.of(context);
-  return switch (failure) {
+  final message = switch (failure) {
     Unreachable(networkNotCovered: true) => [
       l10n.failureUnreachable,
       l10n.failureUnreachableNotCovered,
@@ -14,15 +14,12 @@ String failureMessage(BuildContext context, ServiceFailure failure) {
     DnsFailure() => l10n.failureDns,
     CertificateUntrusted() => l10n.failureCertificateUntrusted,
     CertificateChanged() => l10n.failureCertificateChanged,
-    AuthFailed(:final hint, :final authKind) => [
-      switch (authKind) {
-        AuthKind.apiKey => l10n.failureAuthApiKey,
-        AuthKind.userPassword => l10n.failureAuthUserPassword,
-        AuthKind.mediaServerAccount => l10n.failureAuthAccount,
-        AuthKind.none || null => l10n.failureAuth,
-      },
-      if (hint != null) hint(context),
-    ].join('\n'),
+    AuthFailed(:final authKind) => switch (authKind) {
+      AuthKind.apiKey => l10n.failureAuthApiKey,
+      AuthKind.userPassword => l10n.failureAuthUserPassword,
+      AuthKind.mediaServerAccount => l10n.failureAuthAccount,
+      AuthKind.none || null => l10n.failureAuth,
+    },
     Forbidden() => l10n.failureForbidden,
     WrongService() => l10n.failureWrongService,
     ProxyInterception() => l10n.failureProxy,
@@ -54,4 +51,5 @@ String failureMessage(BuildContext context, ServiceFailure failure) {
     MalformedResponse() => l10n.failureMalformed,
     OutcomeUnknown() => l10n.failureOutcomeUnknown,
   };
+  return [message, ?failure.hint?.call(context)].join('\n');
 }

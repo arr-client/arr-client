@@ -1,0 +1,8 @@
+[
+  {
+    "propertyName": "ForeignAuthorId",
+    "errorMessage": "An author with this ID was not found",
+    "attemptedValue": "redacted-121",
+    "severity": "error"
+  }
+]
