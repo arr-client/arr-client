@@ -1,0 +1,302 @@
+[
+  {
+    "name": "redacted-873",
+    "primaryAlbumTypes": [
+      {
+        "albumType": {
+          "id": 2,
+          "name": "redacted-874"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 4,
+          "name": "Other"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 1,
+          "name": "redacted-875"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 3,
+          "name": "redacted-876"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 0,
+          "name": "redacted-877"
+        },
+        "allowed": true
+      }
+    ],
+    "secondaryAlbumTypes": [
+      {
+        "albumType": {
+          "id": 0,
+          "name": "redacted-878"
+        },
+        "allowed": true
+      },
+      {
+        "albumType": {
+          "id": 3,
+          "name": "redacted-879"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 2,
+          "name": "redacted-880"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 7,
+          "name": "redacted-881"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 9,
+          "name": "redacted-882"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 6,
+          "name": "redacted-883"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 4,
+          "name": "redacted-884"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 8,
+          "name": "redacted-885"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 10,
+          "name": "redacted-886"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 1,
+          "name": "redacted-887"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 11,
+          "name": "redacted-888"
+        },
+        "allowed": false
+      }
+    ],
+    "releaseStatuses": [
+      {
+        "releaseStatus": {
+          "id": 3,
+          "name": "redacted-889"
+        },
+        "allowed": false
+      },
+      {
+        "releaseStatus": {
+          "id": 1,
+          "name": "redacted-98"
+        },
+        "allowed": false
+      },
+      {
+        "releaseStatus": {
+          "id": 0,
+          "name": "redacted-93"
+        },
+        "allowed": true
+      },
+      {
+        "releaseStatus": {
+          "id": 2,
+          "name": "redacted-375"
+        },
+        "allowed": false
+      }
+    ],
+    "id": 1
+  },
+  {
+    "name": "redacted-890",
+    "primaryAlbumTypes": [
+      {
+        "albumType": {
+          "id": 2,
+          "name": "redacted-874"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 4,
+          "name": "Other"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 1,
+          "name": "redacted-875"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 3,
+          "name": "redacted-876"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 0,
+          "name": "redacted-877"
+        },
+        "allowed": false
+      }
+    ],
+    "secondaryAlbumTypes": [
+      {
+        "albumType": {
+          "id": 0,
+          "name": "redacted-878"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 3,
+          "name": "redacted-879"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 2,
+          "name": "redacted-880"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 7,
+          "name": "redacted-881"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 9,
+          "name": "redacted-882"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 6,
+          "name": "redacted-883"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 4,
+          "name": "redacted-884"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 8,
+          "name": "redacted-885"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 10,
+          "name": "redacted-886"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 1,
+          "name": "redacted-887"
+        },
+        "allowed": false
+      },
+      {
+        "albumType": {
+          "id": 11,
+          "name": "redacted-888"
+        },
+        "allowed": false
+      }
+    ],
+    "releaseStatuses": [
+      {
+        "releaseStatus": {
+          "id": 3,
+          "name": "redacted-889"
+        },
+        "allowed": false
+      },
+      {
+        "releaseStatus": {
+          "id": 1,
+          "name": "redacted-98"
+        },
+        "allowed": false
+      },
+      {
+        "releaseStatus": {
+          "id": 0,
+          "name": "redacted-93"
+        },
+        "allowed": false
+      },
+      {
+        "releaseStatus": {
+          "id": 2,
+          "name": "redacted-375"
+        },
+        "allowed": false
+      }
+    ],
+    "id": 2
+  }
+]

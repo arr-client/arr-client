@@ -1757,8 +1757,9 @@ health message ("New update is available" was read on 2.0.7.3849 only).
   looked at, and nothing at 200% text, in the dark theme or with TalkBack. The audit's round on an emulator
   (connect and failure classes on screen, library, artist and album screens, edit, delete, add, queue,
   history, blocklist, manual import, wanted, calendar, Home, notifications) is **not done**.
-- **Contract fixtures of 2.0.7.3849**: none were recorded; the fixtures are still those of 3.1.6.5079 only.
-  This is an open item of [#414](https://github.com/arr-client/arr-client/issues/414).
+- **Contract fixtures of 2.0.7.3849**: recorded afterwards, see
+  [Lidarr 2.0.7.3849 contract fixtures](#lidarr-2073849-contract-fixtures). 2.0.0 to 2.0.6 and the 2.x
+  line between 2.0.7 and 3.1.6 have none.
 - **Versions**: 2.0.0 to 2.0.6, the 2.x line between 2.0.7 and 3.1.6 (for example 2.14), Lidarr 3.2
   develop and nightly, and a Lidarr below 2.0 (the version refusal).
 - **Connect and failures**: HTTPS, a self-signed or changed certificate, a proxy, basic authentication, a
@@ -1786,6 +1787,59 @@ health message ("New update is available" was read on 2.0.7.3849 only).
 What only a person or a device can check (a physical phone, TalkBack, real indexers, the release-key update
 path) is, as for Sonarr and Radarr, not claimed by anything in this section
 ([the list](#sonarr-what-is-left-for-the-owner)).
+
+## Lidarr 2.0.7.3849 contract fixtures
+
+Recorded on 2026-12-07 (UTC) for [#414](https://github.com/arr-client/arr-client/issues/414), from a
+throwaway container of `lscr.io/linuxserver/lidarr:2.0.7.3849-ls153` with a throwaway qBittorrent 4.4.5, an
+nginx serving a fake Torznab feed and a made-up torrent, and generated MP3 stand-ins; the real metadata
+service answered the lookups. Every body was sanitised with `tool/sanitize_fixture.dart` and is in
+`packages/modules/lidarr/test/fixtures/2.0.7.3849` (67 files). The containers, volumes, network and the
+images were removed afterwards.
+
+`packages/modules/lidarr/test/contract/versions_test.dart` runs the module's adapters over those
+recordings: the probe; the library (artists, albums, tracks, files, root folders, profiles, tags); search
+and lookup by id; the queue and its manual import (candidates, choices, reprocess, import); history, the
+history of an artist and of an album, history since, the blocklist; the calendar; Wanted (missing and
+cutoff); health and disk space; the releases of an album and of an artist; and every write the module
+makes (add of an artist and of an album of a new artist, edit, set monitored, the bulk editor, the seven
+monitor options, delete of an artist and an album with each flag, delete of a track file, queue removal
+and grab, mark failed, unblock, grab a release, each command). Every request passes the module's
+closed allow-list, and each write is compared with the body the 3.1.6.5079 tests expect.
+
+Differences between 2.0.7.3849 and 3.1.6.5079 seen in the recordings, none of which breaks the app:
+
+- An artist has no `lastAlbum` and no `nextAlbum`; the artist page leaves the two facts out (the reader
+  already treats them as optional).
+- An album has no `lastSearchTime` (the field is read as absent) and carries `grabbed`, which 3.1.6 does
+  not; a Wanted list sorted by `lastSearchTime` is accepted by 2.0.7.3849 and answers 200.
+- A queue entry has no `added`, `trackFileCount`, `trackHasFileCount` or
+  `downloadClientHasPostImportCategory`; the queue details leave the added time out.
+- A history event's `data` has fewer keys (`indexerFlags`, `message`, `reason`, `releaseGroup`,
+  `releaseSource`, `size` seen on 3.1.6 only); a release has no `indexerFlags`, `releaseGroup`; a track
+  file has no `indexerFlags`; a quality definition has no `preferredSize`; the system status has no
+  `isContainerized`.
+- A command body carries `completionMessage`, which the 3.1.6.5079 recordings do not; the reader does not
+  use it.
+- Adding an album that the server already holds answers 409 with `{"message": "constraint failed ..."}`
+  (a unique constraint on `ForeignAlbumId`), where 3.1.6.5079 answers 400 with an `AlbumExistsValidator`
+  refusal; both read as a conflict.
+- Adding an artist with a root folder the server does not hold is accepted by 2.0.7.3849 (201, the
+  folder is made); 3.1.6.5079 refuses it with `RootFolderExistsValidator`. The app only sends the root
+  folders the server listed.
+- A refused monitor option and a refused `monitor` in an add answer 400 in the problem details form on both
+  versions, and the module reads both as a refusal.
+- The stored artist has an empty `images` list in this recording (the image service had no art for it), so
+  the artist has no cover; lookups carry images. This is the state of the server, not a difference of the
+  version, and the reader shows no cover without failing.
+- Unknown ids answered as on 3.1.6.5079: 404 for an artist, a command, the history of an artist and the
+  track files of an album; 500 "Expected query to return 1 rows but returned 0" for the editor, the studio
+  and the bulk delete. The sanitiser redacts that message, so the recordings cannot carry it.
+
+Not recorded and not claimed: a queue entry that downloads (the torrents had no peers), a failed or a
+blocked download client, history pages past one, the event kinds retagged, renamed and ignored, cutoff-unmet
+albums (the recording has none), an album with a release date to come, Lidarr 2.0.0 to 2.0.6, a Lidarr between 2.0.7
+and 3.1.6, and every screen, emulator or phone.
 
 ## Lidarr screens: device checklist
 

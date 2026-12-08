@@ -1,0 +1,29 @@
+{
+  "name": "AlbumSearch",
+  "commandName": "Album Search",
+  "body": {
+    "albumIds": [
+      2
+    ],
+    "sendUpdatesToClient": true,
+    "updateScheduledTask": true,
+    "completionMessage": "redacted-88",
+    "requiresDiskAccess": false,
+    "isExclusive": false,
+    "isTypeExclusive": false,
+    "isLongRunning": false,
+    "name": "AlbumSearch",
+    "trigger": "manual",
+    "suppressMessages": false
+  },
+  "priority": "normal",
+  "status": "started",
+  "result": "unknown",
+  "queued": "2026-12-07T22:58:31Z",
+  "started": "2026-12-07T22:58:31Z",
+  "trigger": "manual",
+  "stateChangeTime": "2026-12-07T22:58:31Z",
+  "sendUpdatesToClient": true,
+  "updateScheduledTask": true,
+  "id": 31
+}

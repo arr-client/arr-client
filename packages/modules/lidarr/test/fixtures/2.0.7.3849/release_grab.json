@@ -1,0 +1,19 @@
+{
+  "guid": "redacted-158",
+  "qualityWeight": 0,
+  "age": 0,
+  "ageHours": 0,
+  "ageMinutes": 0,
+  "size": 0,
+  "indexerId": 1,
+  "discography": false,
+  "sceneSource": false,
+  "approved": false,
+  "temporarilyRejected": false,
+  "rejected": false,
+  "publishDate": "0001-01-01T00:00:00Z",
+  "downloadAllowed": false,
+  "releaseWeight": 0,
+  "customFormatScore": 0,
+  "protocol": "unknown"
+}
