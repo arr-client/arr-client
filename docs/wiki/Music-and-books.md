@@ -137,6 +137,10 @@ screen.
 - **Library** has a **Books** tab (authors and books).
 - Search finds authors and books to add, as in [Finding and adding titles](Finding-and-adding-titles).
   Adding an author the service already has applies only the search choice; it keeps its own settings.
+  A book result shows its series and position, rating out of five, a note that tells it apart, genres and
+  number of pages; an author result shows that note, the rating and whether the author is Continuing or
+  Ended. What the server does not send is left out. If a search finds nothing or fails, see
+  [below](#when-a-book-search-finds-nothing-or-fails).
 - When you add a book of an author you do not have, the author is added too. **Monitor** starts as **Only
   this book**: Readarr monitors that book and the author, and no other book it lists for them. **All books**
   monitors every book of the author. **Search for it now** searches for the one book you added. While Readarr
@@ -153,5 +157,32 @@ screen.
   Calibre library removes the book's formats from Calibre. It deletes for good unless the server has a
   recycle bin, and may remove the whole download, files you did not choose included. Files matched to
   different editions of one book cannot be imported together.
+
+### When a book search finds nothing or fails
+
+Readarr does not hold a catalogue of books. To search and to add, your server asks a **metadata source**, a
+web service about books and authors. Your library, queue, history and calendar come from the server's own
+database and do not need it.
+
+- Readarr was retired by its authors in June 2025. Their
+  [announcement](https://github.com/Readarr/Readarr#readme) says the project's metadata "has become
+  unusable", that they will not repair it, and that third-party mirrors exist, which they do not support. The
+  one they name is [rreading-glasses](https://github.com/blampe/rreading-glasses).
+- A stock Readarr asks `https://api.bookinfo.club/v1/`
+  ([source](https://github.com/Readarr/Readarr/blob/0b79d300/src/NzbDrone.Common/Cloud/ReadarrCloudRequestBuilder.cs))
+  unless another address is set on the server, on the Development settings page, which the menu does not
+  list ([source](https://github.com/Readarr/Readarr/blob/0b79d300/src/NzbDrone.Core/MetadataSource/MetadataRequestBuilder.cs)).
+  A search by name often answers with nothing, not with an error, when the source fails.
+- [Bookshelf](https://github.com/pennydreadful/bookshelf), a fork of Readarr that you add as Readarr, takes
+  the address from `METADATA_URL`, by default `https://api.bookinfo.pro`
+  ([source](https://github.com/pennydreadful/bookshelf/blob/3ac41f7e/docker/Dockerfile)). It sends the search
+  by name there too and reports a failure of it as an error.
+
+So the app says, after an empty answer, that it can mean the metadata source is not working, and after an
+error the server reports for a search or an add, that the source may be the cause. It cannot tell which it
+is. The server's log says more. The app does not change the address; do that on the server.
+
+On 2026-12-08, with default addresses, Readarr 0.4.18.2805 found nothing by name and Bookshelf
+0.4.21.182 answered most searches by name with an error. That can change at any time.
 
 Back to [Home](Home).

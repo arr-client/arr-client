@@ -11,8 +11,11 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
+import 'package:url_launcher_platform_interface/link.dart';
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import '../../app/navigation_test.dart' show usePhone;
 import '../../app/support.dart';
@@ -79,6 +82,30 @@ class _Lookup implements PartialLookup {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _ExplainedLookup extends _Lookup implements ExplainedLookup {
+  _ExplainedLookup(super.server, super.itemKinds);
+
+  @override
+  LocalizedText get emptyAnswerNote =>
+      (_) => 'It may be the metadata.';
+
+  @override
+  Uri get helpPage => Uri.https('docs.test', '/books');
+}
+
+class _Browser extends UrlLauncherPlatform with MockPlatformInterfaceMixin {
+  final opened = <String>[];
+
+  @override
+  LinkDelegate? get linkDelegate => null;
+
+  @override
+  Future<bool> launchUrl(String url, LaunchOptions options) async {
+    opened.add(url);
+    return true;
+  }
+}
+
 class _Discovery implements DiscoveryProvider {
   _Discovery(this.server, this.instanceId);
 
@@ -114,6 +141,7 @@ class SearchModule extends FakeModule {
     this.servers, {
     super.itemKind,
     this.itemKinds,
+    this.explained = false,
     bool discovery = false,
   }) : super(
          offers: {discovery ? CapabilityKind.discovery : CapabilityKind.lookup},
@@ -123,11 +151,16 @@ class SearchModule extends FakeModule {
 
   final Set<MediaKind>? itemKinds;
 
+  final bool explained;
+
   @override
   T? capability<T extends Capability>(InstanceContext context) {
     final server = servers.putIfAbsent(context.instance.name, Server.new);
     final Capability? found = switch (T) {
-      const (LookupProvider) => _Lookup(server, itemKinds ?? {itemKind}),
+      const (LookupProvider) =>
+        explained
+            ? _ExplainedLookup(server, itemKinds ?? {itemKind})
+            : _Lookup(server, itemKinds ?? {itemKind}),
       const (DiscoveryProvider) => _Discovery(server, context.instance.id),
       _ => null,
     };
@@ -173,6 +206,13 @@ class Search {
         servers,
         itemKind: MediaKind.artist,
         itemKinds: {MediaKind.artist, MediaKind.album},
+      ),
+      'library': SearchModule(
+        'library',
+        servers,
+        itemKind: MediaKind.author,
+        itemKinds: {MediaKind.author, MediaKind.book},
+        explained: true,
       ),
     };
     final app = await TestApp.start(tester, modules: modules.values);
@@ -872,6 +912,113 @@ void main() {
     expect(
       find.bySemanticsLabel(
         RegExp('Orchestra, A long note.*Continuing.*Rating 9.1', dotAll: true),
+      ),
+      findsOneWidget,
+    );
+    semantics.dispose();
+    await search.stop(tester);
+  });
+
+  testWidgets('an empty answer is explained and links to the guide', (
+    tester,
+  ) async {
+    final browser = _Browser();
+    final before = UrlLauncherPlatform.instance;
+    UrlLauncherPlatform.instance = browser;
+    addTearDown(() => UrlLauncherPlatform.instance = before);
+    final search = await Search.start(tester, instances: {'Read': 'library'});
+    await typeAndWait(tester, 'dracula');
+    search['Read'].answer([]);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Nothing found for "dracula".\n\nIt may be the metadata.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Read about this in the user guide'));
+    await tester.pumpAndSettle();
+    expect(browser.opened, ['https://docs.test/books']);
+
+    await tester.tap(find.text('Books (0)'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('may be the metadata'), findsOneWidget);
+    await search.stop(tester);
+  });
+
+  testWidgets('no explanation when the server found something else', (
+    tester,
+  ) async {
+    final search = await Search.start(tester, instances: {'Read': 'library'});
+    await typeAndWait(tester, 'dracula');
+    search['Read'].answer([
+      AddCandidate(
+        kind: MediaKind.book,
+        title: 'Dracula',
+        externalIds: const ExternalIds(foreignId: '1'),
+        sourceByInstance: {search.ids['Read']!: const {}},
+      ),
+    ]);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nothing found for "dracula".'), findsOneWidget);
+    expect(find.textContaining('may be the metadata'), findsNothing);
+    expect(find.text('Read about this in the user guide'), findsNothing);
+    await search.stop(tester);
+  });
+
+  testWidgets('a failed search is not called empty, and shows its hint', (
+    tester,
+  ) async {
+    final search = await Search.start(tester, instances: {'Read': 'library'});
+    await typeAndWait(tester, 'dracula');
+    search['Read'].fail(
+      ServerError(statusCode: 503, hint: (_) => 'The source may be why.'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('The source may be why.'), findsOneWidget);
+    expect(find.textContaining('may be the metadata'), findsNothing);
+    await search.stop(tester);
+  });
+
+  testWidgets('a book tells what tells it apart, read as one', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final search = await Search.start(tester, instances: {'Read': 'library'});
+    await typeAndWait(tester, 'dracula');
+    search['Read'].answer([
+      AddCandidate(
+        kind: MediaKind.book,
+        title: 'Dracula',
+        parentTitle: 'Bram Stoker',
+        year: 1897,
+        externalIds: const ExternalIds(foreignId: '1'),
+        sourceByInstance: {search.ids['Read']!: const {}},
+        facts: const CandidateFacts(
+          series: 'Dracula #1',
+          disambiguation: 'Annotated',
+          pageCount: 418,
+          genres: ['Horror'],
+          rating: 4,
+          ratingScale: 5,
+        ),
+      ),
+    ]);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Books (1)'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Dracula #1, Annotated, 418 pages, Horror'),
+      findsOneWidget,
+    );
+    expect(find.text('Rating 4.0 of 5'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(
+        RegExp(
+          'Dracula.*Bram Stoker, 1897.*Dracula #1, Annotated, 418 pages, '
+          'Horror. Rating 4.0 of 5',
+          dotAll: true,
+        ),
       ),
       findsOneWidget,
     );
