@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/testing/text_fits.dart';
 import 'package:ui/ui.dart';
 
 import '../contract/support.dart';
@@ -409,5 +410,13 @@ void main() {
         reason: label,
       );
     }
+  });
+
+  testWidgets('shows the whole of each media chip label at large text', (
+    tester,
+  ) async {
+    await _open(tester, _main, size: const Size(320, 3000), textScale: 3);
+
+    expectChipLabelsFit(['Movies', 'Episodes']);
   });
 }
