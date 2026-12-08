@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 
 import '../api/lidarr_api.dart';
 import '../models/json_fields.dart';
+import 'first_scan.dart';
 import 'monitor_options.dart';
 
 final class LidarrLibraryWrites {
@@ -19,13 +20,19 @@ final class LidarrLibraryWrites {
         case MediaKind.artist:
           return _forgettingGone(
             ref,
-            _api.shared.edit(
-              'artist/${ref.remoteId}',
-              ItemEdit(monitored: monitored),
+            monitorArtistsUnlessScanning(
+              _api,
+              [ref.remoteId],
+              () => _api.shared.edit(
+                'artist/${ref.remoteId}',
+                ItemEdit(monitored: monitored),
+              ),
             ),
           );
         case MediaKind.album:
-          return _api.monitorAlbums([ref.remoteId], monitored: monitored);
+          return monitorAlbumsUnlessScanning(_api, [
+            ref.remoteId,
+          ], () => _api.monitorAlbums([ref.remoteId], monitored: monitored));
         default:
       }
     }
@@ -37,7 +44,12 @@ final class LidarrLibraryWrites {
     if (!lidarrMonitorOptions.any((option) => option.id == optionId)) {
       throw ArgumentError.value(optionId, 'optionId', 'not an option');
     }
-    return _forgettingGone(ref, _api.albumStudio([id], monitor: optionId));
+    return _forgettingGone(
+      ref,
+      monitorArtistsUnlessScanning(_api, [
+        id,
+      ], () => _api.albumStudio([id], monitor: optionId)),
+    );
   }
 
   ServiceResult<void> bulkMonitoring(List<ItemRef> refs, String optionId) {
@@ -45,7 +57,11 @@ final class LidarrLibraryWrites {
     if (!lidarrMonitorOptions.any((option) => option.id == optionId)) {
       throw ArgumentError.value(optionId, 'optionId', 'not an option');
     }
-    return _api.albumStudio(ids, monitor: optionId);
+    return monitorArtistsUnlessScanning(
+      _api,
+      ids,
+      () => _api.albumStudio(ids, monitor: optionId),
+    );
   }
 
   ServiceResult<void> bulkRename(List<ItemRef> refs) async {
@@ -79,28 +95,36 @@ final class LidarrLibraryWrites {
 
   ServiceResult<void> edit(ItemRef ref, ItemEdit changes) {
     final isArtist = _isArtist(ref);
-    return _forgettingGone(
-      ref,
-      _api.shared.edit(
-        _path(ref),
-        ItemEdit(
-          monitored: changes.monitored,
-          qualityProfileId: isArtist ? changes.qualityProfileId : null,
-          metadataProfileId: isArtist ? changes.metadataProfileId : null,
-          tagIds: isArtist ? changes.tagIds : null,
-          monitorNewItems: isArtist ? changes.monitorNewItems : null,
-        ),
-      ),
+    final sent = ItemEdit(
+      monitored: changes.monitored,
+      qualityProfileId: isArtist ? changes.qualityProfileId : null,
+      metadataProfileId: isArtist ? changes.metadataProfileId : null,
+      tagIds: isArtist ? changes.tagIds : null,
+      monitorNewItems: isArtist ? changes.monitorNewItems : null,
     );
+    ServiceResult<void> write() => _api.shared.edit(_path(ref), sent);
+    if (!_changesMonitoring(sent.monitored, sent.monitorNewItems)) {
+      return _forgettingGone(ref, write());
+    }
+    final unlessScanning = isArtist
+        ? monitorArtistsUnlessScanning
+        : monitorAlbumsUnlessScanning;
+    return _forgettingGone(ref, unlessScanning(_api, [ref.remoteId], write));
   }
 
-  ServiceResult<void> bulkEdit(List<ItemRef> refs, BulkEdit changes) =>
-      _api.shared.bulkEdit(
-        'artist/editor',
-        idsField: 'artistIds',
-        ids: refs.map(_artistId).toList(),
-        changes: changes,
-      );
+  ServiceResult<void> bulkEdit(List<ItemRef> refs, BulkEdit changes) {
+    final ids = refs.map(_artistId).toList();
+    ServiceResult<void> write() => _api.shared.bulkEdit(
+      'artist/editor',
+      idsField: 'artistIds',
+      ids: ids,
+      changes: changes,
+    );
+    return ids.isNotEmpty &&
+            _changesMonitoring(changes.monitored, changes.monitorNewItems)
+        ? monitorArtistsUnlessScanning(_api, ids, write)
+        : write();
+  }
 
   ServiceResult<void> delete(
     ItemRef ref, {
@@ -299,6 +323,10 @@ final class LidarrReleaseAdapter implements ReleaseProvider {
   @override
   ServiceResult<void> grab(Release release) => _api.shared.grab(release);
 }
+
+bool _changesMonitoring(bool? monitored, MonitorNewItems? newItems) =>
+    monitored != null ||
+    (newItems != null && newItems != MonitorNewItems.unknown);
 
 ArgumentError _unsupported(ItemRef ref) =>
     ArgumentError.value(ref.kind, 'kind', 'not a target of this operation');

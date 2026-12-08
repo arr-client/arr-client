@@ -128,6 +128,31 @@ void main() {
       expect(toggle(tester).value, isTrue);
       expect(written(), ['put album/monitor']);
     });
+
+    for (final (page, route) in [
+      ('artist', _artistScreen),
+      ('album', _albumScreen),
+    ]) {
+      testWidgets('the $page switch says to wait for the first scan', (
+        tester,
+      ) async {
+        byId(server.artists, 1)['addOptions'] = records('artist_scanning')
+            .single['addOptions'];
+        server.commandList = records('command_artist_scanning');
+        (server.commandList.single['body']!
+            as Map<String, Object?>)['artistIds'] = [
+          1,
+        ];
+        await open(tester, route);
+
+        await tester.tap(find.byType(SwitchListTile));
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining('still scanning'), findsOneWidget);
+        expect(toggle(tester).value, isTrue);
+        expect(written(), isEmpty);
+      });
+    }
   });
 
   for (final (screen, route, command, ids) in [

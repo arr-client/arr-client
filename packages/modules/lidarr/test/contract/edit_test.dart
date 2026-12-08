@@ -23,6 +23,7 @@ void main() {
       );
 
       expect(harness.asked, [
+        line(HttpMethod.get, 'command'),
         line(HttpMethod.get, 'artist/1'),
         line(HttpMethod.put, 'artist/1'),
       ]);
@@ -111,6 +112,7 @@ void main() {
       );
 
       expect(harness.asked, [
+        line(HttpMethod.get, 'command'),
         line(HttpMethod.get, 'album/2'),
         line(HttpMethod.put, 'album/2'),
       ]);
@@ -163,7 +165,10 @@ void main() {
         ),
       );
 
-      expect(harness.asked, [line(HttpMethod.put, 'artist/editor')]);
+      expect(harness.asked, [
+        line(HttpMethod.get, 'command'),
+        line(HttpMethod.put, 'artist/editor'),
+      ]);
       expect(sentBody(harness.server.writes.single), {
         'artistIds': [1, 2],
         'monitored': true,

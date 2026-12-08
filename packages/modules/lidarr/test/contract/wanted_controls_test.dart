@@ -210,7 +210,10 @@ void main() {
               .setMonitored([albumRef(3), albumRef(1)], monitored),
         );
 
-        expect(harness.asked, [line(HttpMethod.put, 'album/monitor')]);
+        expect(harness.asked, [
+          line(HttpMethod.get, 'command'),
+          line(HttpMethod.put, 'album/monitor'),
+        ]);
         expect(sentBody(harness.server.writes.single), {
           'albumIds': [3, 1],
           'monitored': monitored,

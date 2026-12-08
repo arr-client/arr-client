@@ -936,6 +936,13 @@
       "artist": {"type": "String"}
     }
   },
+  "monitorWhileScanning": "Lidarr is still scanning {artist}. The scan may undo a change to what is monitored, so nothing was sent. Try again when the scan has finished.",
+  "@monitorWhileScanning": {
+    "description": "Changing what is monitored was refused because the server has not finished the first scan of the artist.",
+    "placeholders": {
+      "artist": {"type": "String"}
+    }
+  },
   "listMonitorNone": "Nothing",
   "@listMonitorNone": {
     "description": "What an import list monitors when it adds an artist: nothing."
