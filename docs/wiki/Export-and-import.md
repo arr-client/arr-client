@@ -1,7 +1,7 @@
 # Export and import
 
 Keep a copy of your setup, or move it to another phone. Nothing of the app is in Android's cloud
-backup or phone transfer. This is not in v0.1.0-beta.1.
+backup or phone transfer.
 
 ## Export
 

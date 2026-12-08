@@ -1,6 +1,6 @@
 # Getting started
 
-These guides describe `main`, not the v0.1.0-beta.1 beta (see [Home](Home)). The app needs Android
+These guides describe `main`, which is ahead of v0.5.0-beta.1 (see [Home](Home)). The app needs Android
 8.0 or later. Library, Discover, Activity and the entries of More appear only when a service in the
 active profile can fill them.
 
@@ -18,7 +18,8 @@ key. qBittorrent takes an API key or a user name and password and is only read, 
 progress. The [connections page](https://github.com/arr-client/arr-client/blob/main/docs/user/connections.md#sign-in)
 has the table with usual ports, and
 [supported versions](https://github.com/arr-client/arr-client/blob/main/docs/user/supported-versions.md)
-the minimum versions. No version is verified yet.
+the minimum versions. Only Sonarr is verified; Radarr, Lidarr and qBittorrent are partly verified
+and the others are unverified.
 
 ## HTTP and HTTPS
 

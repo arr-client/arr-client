@@ -47,8 +47,6 @@ each correction, and the app shows what it rejected. Then confirm.
 After the import is sent, the app reports what the server says. If it cannot tell whether the import
 arrived, check the history before you import again.
 
-v0.1.0-beta.1 says only that a file may be replaced. Do not rely on its dialog.
-
 ## Sort and filter the queue (Sonarr)
 
 With a Sonarr in the profile, the queue has a **Sort** button and a **Filters** button. Sort by
