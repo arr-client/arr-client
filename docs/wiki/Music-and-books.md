@@ -98,14 +98,10 @@ Readarr and Bookshelf have not been tried against a real server.
 What Lidarr's page in the app does not have yet, which Radarr's and Sonarr's have: choosing an album's
 edition.
 
-Known problems, from the checks above: an album added together with a new artist and monitor None is not
-in Wanted, because the artist stays unmonitored
-([#450](https://github.com/arr-client/arr-client/issues/450)); and an artist with many links shows them all
-above the albums ([#451](https://github.com/arr-client/arr-client/issues/451)). On Lidarr 2.0.7 the queue
-and recently added rows have no cover ([#448](https://github.com/arr-client/arr-client/issues/448)), Wanted
-reads "Never searched" for every album ([#449](https://github.com/arr-client/arr-client/issues/449)), and an
-artist waiting only for an unreleased album reads Missing
-([#452](https://github.com/arr-client/arr-client/issues/452)).
+Known problems, from the checks above: on Lidarr 2.0.7 the queue and recently added rows have no cover
+([#448](https://github.com/arr-client/arr-client/issues/448)), Wanted reads "Never searched" for every album
+([#449](https://github.com/arr-client/arr-client/issues/449)), and an artist waiting only for an unreleased
+album reads Missing ([#452](https://github.com/arr-client/arr-client/issues/452)).
 
 ## Books (Readarr)
 
