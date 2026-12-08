@@ -594,6 +594,37 @@ void main() {
       handle.dispose();
     });
 
+    for (final monitored in [true, false]) {
+      testWidgets(
+        'goes back to ${monitored ? 'on' : 'off'} when refused during '
+        'the first scan',
+        (tester) async {
+          _phone(tester);
+          final handle = tester.ensureSemantics();
+          byId(server.albums, 2)['monitored'] = monitored;
+          byId(server.artists, 1)['addOptions'] = records('artist_scanning')
+              .single['addOptions'];
+          server.commandList = records('command_artist_scanning');
+          (server.commandList.single['body']!
+              as Map<String, Object?>)['artistIds'] = [
+            1,
+          ];
+          await screens.open(tester, _route);
+
+          await tester.tap(monitorSwitch('Second'));
+          await tester.pumpAndSettle();
+
+          expect(find.textContaining('still scanning'), findsOneWidget);
+          expect(
+            tester.getSemantics(monitorSwitch('Second')),
+            switchLike(on: monitored, enabled: true),
+          );
+          expect(written(), isEmpty);
+          handle.dispose();
+        },
+      );
+    }
+
     testWidgets('reads again when the outcome is not known', (tester) async {
       _phone(tester);
       final handle = tester.ensureSemantics();

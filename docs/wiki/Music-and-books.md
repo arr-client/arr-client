@@ -49,11 +49,14 @@ servers with requests of the app's shape; no screen was tried against one.
   with, so your choice stays; with it on, Lidarr may switch back at once.
 - **Monitoring.** The monitored switches of an artist and of an album change that one thing. A monitor
   option (All albums, Future albums, Missing albums, Existing albums, First album, Latest album, None) is
-  chosen when an artist is added and can be applied again to an artist afterwards. While Lidarr is still
-  doing the first scan of an artist, the scan may undo a change to what is monitored, so the app sends none
-  and says to try again afterwards: the switches, a monitor option, **Monitor new albums**, and monitoring
-  from a selection or a wanted list. A selection with one such artist is not changed on that server at all.
-  Other edits, such as the quality profile or tags, are sent as usual, and the scan may undo those too.
+  chosen when an artist is added and can be applied again to an artist afterwards.
+- **While Lidarr is still doing the first scan of an artist**, the scan may undo changes, so for that artist
+  and its albums the app sends no monitoring change (the switches, a monitor option, a wanted list), no
+  **Edit artist**, no **Change edition**, and no monitoring, quality profile or tag change from a selection.
+  It says so and asks you to try again afterwards. A selection with one such artist gets none of those edits
+  on that server. **Delete**, renaming files (of a selection too), **Delete file**, **Change quality** and the
+  rename and retag previews are still sent. The app waits for the first scan only: a change made while a later
+  **Refresh metadata** runs is sent, and Lidarr may undo it when the refresh ends.
 - **Edit artist** changes the quality profile, the metadata profile, the tags and **Monitor new albums**
   (all new albums, no new albums, or only newer albums); only the fields you change are sent. There is no path or root folder field and nothing is moved. Take care with the metadata
   profile: Lidarr removes the albums a stricter profile does not allow, and changing it back does not

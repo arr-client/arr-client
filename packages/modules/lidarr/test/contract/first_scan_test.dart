@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lidarr/src/adapters/album_editor.dart';
+import 'package:lidarr/src/api/lidarr_api.dart';
 import 'package:lidarr/src/l10n/generated/lidarr_localizations.dart';
 
 import 'support.dart';
@@ -72,6 +74,62 @@ final _changes = <(String, _Change, String)>[
       const BulkEdit(monitorNewItems: MonitorNewItems.all),
     ),
     'put artist/editor',
+  ),
+  (
+    'editing the quality profile of the artist',
+    (h) => h.library.edit(artistRef(1), const ItemEdit(qualityProfileId: 2)),
+    'put artist/1',
+  ),
+  (
+    'editing the metadata profile of the artist',
+    (h) => h.library.edit(artistRef(1), const ItemEdit(metadataProfileId: 2)),
+    'put artist/1',
+  ),
+  (
+    'editing the tags of the artist',
+    (h) => h.library.edit(artistRef(1), const ItemEdit(tagIds: {1})),
+    'put artist/1',
+  ),
+  (
+    'removing every tag of the artist',
+    (h) => h.library.edit(artistRef(1), const ItemEdit(tagIds: {})),
+    'put artist/1',
+  ),
+  (
+    'editing the quality profile of a selection',
+    (h) => h.library.bulkEdit(_two, const BulkEdit(qualityProfileId: 2)),
+    'put artist/editor',
+  ),
+  (
+    'adding a tag to a selection',
+    (h) => h.library.bulkEdit(_two, const BulkEdit(tagIds: {1})),
+    'put artist/editor',
+  ),
+  (
+    'removing a tag from a selection',
+    (h) => h.library.bulkEdit(
+      _two,
+      const BulkEdit(tagIds: {1}, tagChange: TagChange.remove),
+    ),
+    'put artist/editor',
+  ),
+  (
+    'clearing the tags of a selection',
+    (h) => h.library.bulkEdit(
+      _two,
+      const BulkEdit(tagIds: {}, tagChange: TagChange.replace),
+    ),
+    'put artist/editor',
+  ),
+  (
+    'choosing an edition',
+    (h) => LidarrAlbumEditor(LidarrApi(h.context)).setEdition(
+      albumRef(1),
+      editionId: 2,
+      currentId: 1,
+      switchesEditions: false,
+    ),
+    'put album/1',
   ),
 ];
 
@@ -226,21 +284,27 @@ void main() {
   Harness refreshingAll() =>
       Harness()..server.commandList = records('library_command_running');
 
-  test('an edit that leaves monitoring alone asks about no scan', () async {
+  test('an edit with nothing to send asks about no scan', () async {
     for (final change in <_Change>[
-      (h) => h.library.edit(artistRef(1), const ItemEdit(qualityProfileId: 2)),
+      (h) => h.library.edit(artistRef(1), const ItemEdit()),
       (h) => h.library.edit(
-        albumRef(1),
-        const ItemEdit(monitorNewItems: MonitorNewItems.none),
+        artistRef(1),
+        const ItemEdit(monitorNewItems: MonitorNewItems.unknown),
       ),
-      (h) => h.library.bulkEdit(_two, const BulkEdit(qualityProfileId: 2)),
+      (h) => h.library.edit(albumRef(1), const ItemEdit(qualityProfileId: 2)),
+      (h) => h.library.bulkEdit(_two, const BulkEdit()),
+      (h) => h.library.bulkEdit(_two, const BulkEdit(tagIds: {})),
+      (h) => h.library.bulkEdit(
+        _two,
+        const BulkEdit(monitorNewItems: MonitorNewItems.unknown),
+      ),
       (h) => h.library.bulkEdit([], const BulkEdit(monitored: true)),
     ]) {
       final harness = refreshingAll();
 
       await ok(change(harness));
 
-      expect(harness.asked, isNot(contains(line(HttpMethod.get, 'command'))));
+      expect(harness.asked, isEmpty);
     }
   });
 
