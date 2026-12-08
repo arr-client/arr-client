@@ -118,8 +118,14 @@ class ScriptedOrdering extends FakeLibrary implements LibraryOrdering {
   List<String> get facetFields => facetNames;
 
   @override
-  Set<String> facet(String field, LibraryItem item) =>
-      facets[field]?[item.title] ?? const {};
+  Set<String> facet(String field, LibraryItem item) {
+    final values = facets[field]?[item.title] ?? const <String>{};
+    if (!instanceFacets.contains(field)) return values;
+    return {
+      for (final value in values)
+        InstanceOptionId(item.ref.instanceId, int.parse(value)).facetValue,
+    };
+  }
 
   @override
   bool matches(String filter, LibraryItem item) =>

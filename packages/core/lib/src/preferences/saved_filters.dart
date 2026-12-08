@@ -108,6 +108,17 @@ final class SavedFilters {
     ]);
   }
 
+  SavedFilters mapInstances(String? Function(String instanceId) replace) =>
+      SavedFilters([
+        for (final item in items)
+          if (SavedFilter(
+                name: item.name,
+                filters: item.filters.mapInstances(replace),
+              )
+              case final mapped when mapped.hasCriteria || !item.hasCriteria)
+            mapped,
+      ]);
+
   SavedFilters removing(String name) => SavedFilters([
     for (final item in items)
       if (item.name != name) item,

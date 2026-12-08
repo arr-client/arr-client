@@ -199,6 +199,36 @@ Map<String, int> facetCounts(List<LibraryEntry> entries, String field) {
   return counts;
 }
 
+Set<String> expandedFacet(String field, Set<String> chosen, Set<String> known) {
+  final expanded = <String>{};
+  for (final wanted in chosen) {
+    final found = known.where(
+      (value) => facetValueCovers(field, wanted, value),
+    );
+    found.isEmpty ? expanded.add(wanted) : expanded.addAll(found);
+  }
+  return expanded;
+}
+
+Set<String> toggledFacet(
+  String field,
+  Set<String> chosen,
+  String value, {
+  required bool on,
+  required Set<String> known,
+}) {
+  if (on) return {...chosen, value};
+  return {
+    for (final wanted in chosen)
+      if (!facetValueCovers(field, wanted, value))
+        wanted
+      else
+        ...known.where(
+          (other) => other != value && facetValueCovers(field, wanted, other),
+        ),
+  };
+}
+
 Map<String, Set<String>> effectiveFacets(
   List<LibraryEntry> entries,
   Map<String, Set<String>> chosen,
@@ -207,7 +237,7 @@ Map<String, Set<String>> effectiveFacets(
   for (final MapEntry(key: field, value: values) in chosen.entries) {
     if (values.isEmpty) continue;
     final present = facetCounts(entries, field).keys.toSet();
-    final kept = values.intersection(present);
+    final kept = expandedFacet(field, values, present).intersection(present);
     if (kept.isNotEmpty) effective[field] = kept;
   }
   return effective;

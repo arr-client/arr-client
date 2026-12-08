@@ -37,13 +37,22 @@ List<ActiveFilter> activeFilters(LibraryState state, AppLocalizations strings) {
     for (final field in filters.facets.keys)
       field: facetCounts(state.all, field).keys.toSet(),
   };
-  final facetNames = namesOf([
-    for (final source in state.shown) ...?source.options,
-  ]);
   String instanceSuffix(String instanceId) {
     if (state.shown.length < 2) return '';
     final name = state.source(instanceId)?.name;
     return name == null ? '' : ' ($name)';
+  }
+
+  String facetLabel(String field, String value) {
+    final name = facetValueLabel(strings, field, value, sources: state.sources);
+    final label = strings.libraryActiveFilter(
+      facetTitle(strings, field),
+      present[field]!.contains(value)
+          ? name
+          : strings.libraryFacetUnavailable(name),
+    );
+    final instanceId = facetInstance(field, value);
+    return instanceId == null ? label : '$label${instanceSuffix(instanceId)}';
   }
 
   String named({
@@ -75,23 +84,22 @@ List<ActiveFilter> activeFilters(LibraryState state, AppLocalizations strings) {
       for (final value in sortedFacetValues(
         strings,
         field,
-        filters.facets[field]!,
-        names: facetNames,
+        shownFacetValues(state, field),
+        sources: state.sources,
       ))
         ActiveFilter(
           key: 'facet:$field:$value',
-          label: strings.libraryActiveFilter(
-            facetTitle(strings, field),
-            present[field]!.contains(value)
-                ? facetValueLabel(strings, field, value, names: facetNames)
-                : strings.libraryFacetUnavailable(
-                    facetValueLabel(strings, field, value, names: facetNames),
-                  ),
-          ),
+          label: facetLabel(field, value),
           icon: facetValueIcon(field, value),
           remove: (current) => current.withFacet(
             field,
-            (current.facets[field] ?? const {}).difference({value}),
+            toggledFacet(
+              field,
+              current.facets[field] ?? const {},
+              value,
+              on: false,
+              known: knownFacetValues(state, field),
+            ),
           ),
         ),
     for (final id in filters.qualityProfiles)
