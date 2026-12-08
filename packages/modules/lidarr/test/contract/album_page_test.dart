@@ -205,15 +205,15 @@ void main() {
       final harness = Harness();
       final file = await _file(harness);
       final flac = await _flac(harness);
-      harness.server.writeAnswer = FakeLidarr.body(
-        _fixture('trackfile_editor_refused'),
-        status: 400,
-        write: true,
+      harness.server.writeAnswer = await refusedAsRecorded(
+        'trackfile_editor_refused',
       );
 
       expect(
         await failureOf(_editor(harness).setQuality(albumRef(2), file, flac)),
-        isA<Validation>(),
+        isA<Validation>().having((f) => f.messages, 'messages', [
+          'redacted-153',
+        ]),
       );
     });
 

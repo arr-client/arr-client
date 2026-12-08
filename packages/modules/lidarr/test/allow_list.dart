@@ -262,6 +262,14 @@ final allowList = AllowList([
     'api/v1/trackfile',
     query: {'artistId': _any, 'albumId': _any, 'trackFileIds': _any},
   ),
+  AllowedRequest.read(
+    'api/v1/rename',
+    query: {'artistId': _nonEmpty, 'albumId': _any},
+  ),
+  AllowedRequest.read(
+    'api/v1/retag',
+    query: {'artistId': _nonEmpty, 'albumId': _any},
+  ),
   AllowedRequest.read('api/v1/metadataprofile'),
   AllowedRequest.read('api/v1/importlist'),
   AllowedRequest.read(
@@ -323,6 +331,8 @@ final allowList = AllowList([
     'monitored': ParamRule.only({'true'}),
   }),
   _closedCommand('RenameArtist', ['artistIds']),
+  _closedCommand('RenameFiles', ['artistId', 'files']),
+  _closedCommand('RetagFiles', ['artistId', 'files']),
   _command('RefreshAlbum', ['albumId']),
   _command(
     'RescanFolders',

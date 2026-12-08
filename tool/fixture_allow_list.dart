@@ -446,6 +446,7 @@ const _commandNames = {
   'RescanFolders',
   'RescanMovie',
   'RescanSeries',
+  'RetagFiles',
   'RssSync',
   'SeasonSearch',
   'SeriesSearch',

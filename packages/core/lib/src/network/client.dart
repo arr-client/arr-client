@@ -612,6 +612,11 @@ List<String> _messages(ServiceResponse response, Credential credential) {
           ?_tidy(message, credential),
     if (json case {'message': final String message})
       ?_tidy(message, credential),
+    if (json case {'errors': final Map<String, Object?> errors})
+      for (final messages in errors.values)
+        if (messages is List<Object?>)
+          for (final message in messages)
+            if (message is String) ?_tidy(message, credential),
   ];
 }
 

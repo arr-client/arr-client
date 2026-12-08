@@ -8,6 +8,8 @@ import 'package:core/core.dart';
 import 'package:core/testing/allow_list.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lidarr/lidarr_module.dart';
+import 'package:lidarr/src/adapters/files.dart';
+import 'package:lidarr/src/api/lidarr_api.dart';
 
 import '../allow_list.dart';
 
@@ -55,6 +57,52 @@ const elsewhere = ItemRef(
   kind: MediaKind.artist,
   remoteId: 1,
 );
+
+class _NoPermission implements LocalNetworkPermission {
+  @override
+  Future<LocalNetworkPermissionState> status(String host) async =>
+      LocalNetworkPermissionState.notRequired;
+
+  @override
+  Future<LocalNetworkPermissionState> request(String host) => status(host);
+}
+
+Future<Result<ServiceResponse, HttpError>> refusedAsRecorded(
+  String fixture,
+) async {
+  final body = File('test/fixtures/$recordedVersion/$fixture.json')
+      .readAsBytesSync();
+  final overrides = HttpOverrides.current;
+  HttpOverrides.global = null;
+  final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+  server.listen((request) async {
+    await request.drain<void>();
+    request.response
+      ..statusCode = 400
+      ..headers.contentType = ContentType.json
+      ..add(body);
+    await request.response.close();
+  });
+  final client = InstanceHttpClient(
+    settings: () async => ConnectionSettings(
+      url: Uri.parse('http://${server.address.address}:${server.port}'),
+      authKind: AuthKind.apiKey,
+      credential: const Credential(apiKey: 'zq-key-0123456789'),
+    ),
+    apiKeyHeader: const ApiKeyHeader('X-Api-Key'),
+    log: DiagnosticLog(),
+    localNetwork: _NoPermission(),
+  );
+  try {
+    return await client.send(
+      ServiceRequest(HttpMethod.put, 'api/v1/trackfile/editor'),
+    );
+  } finally {
+    client.close();
+    await server.close(force: true);
+    HttpOverrides.global = overrides;
+  }
+}
 
 List<String> _messages(String body) {
   final Object? json;
@@ -111,6 +159,8 @@ const commandFixtures = {
   'RssSync': 'library_command_rss_sync',
   'MissingAlbumSearch': 'library_command_missing_search',
   'RenameArtist': 'rename_command_artist',
+  'RenameFiles': 'rename_command_files',
+  'RetagFiles': 'retag_command_files',
 };
 
 class FakeLidarr implements ServiceHttpClient {
@@ -122,6 +172,10 @@ class FakeLidarr implements ServiceHttpClient {
     ...records('trackfile_album_2'),
   ];
   final queue = pageRecords('activity_queue');
+
+  List<Map<String, Object?>> renames = [];
+
+  List<Map<String, Object?>> retags = [];
 
   final history = pageRecords('activity_history');
 
@@ -381,6 +435,16 @@ class FakeLidarr implements ServiceHttpClient {
                 (artistId == null || file['artistId'] == artistId) &&
                 (ids == null || ids.contains(file['id'])))
               file,
+        ]);
+      case 'rename' || 'retag':
+        final artistId = number('artistId');
+        final albumId = number('albumId');
+        if (artistId == null || !has(artists, artistId)) return missing;
+        return _json([
+          for (final item in path == 'rename' ? renames : retags)
+            if (item['artistId'] == artistId &&
+                (albumId == null || item['albumId'] == albumId))
+              item,
         ]);
       case 'artist/lookup':
         return _lookup(one('term')!, artistLookup, artistsById, 'Artist');
@@ -725,6 +789,8 @@ class Harness {
   CalendarProvider get calendar => _capability<CalendarProvider>();
 
   WantedProvider get wanted => _capability<WantedProvider>();
+
+  LidarrFiles get files => LidarrFiles(LidarrApi(context));
 
   HealthProvider get health => _capability<HealthProvider>();
 

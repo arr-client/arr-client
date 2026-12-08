@@ -21,14 +21,28 @@ const _path = '/redacted/175.mp3';
 
 const _change = 'Change the quality of the file of Song 1';
 
+const _longEdition =
+    'An Anniversary Edition With A Remarkably Long Name '
+    'And_one_very_long_word_without_any_spaces_in_it_at_all';
+
+const _reason = 'redacted-153';
+
+Future<Result<ServiceResponse, HttpError>?> _refusal(WidgetTester tester) =>
+    tester.runAsync(() => refusedAsRecorded('trackfile_editor_refused'));
+
 class _Server extends FakeLidarr {
   Completer<void>? hold;
+
+  Completer<void>? holdReread;
 
   @override
   Future<Result<ServiceResponse, HttpError>> send(
     ServiceRequest request,
   ) async {
     if (request.method != HttpMethod.get) await hold?.future;
+    if (request.method == HttpMethod.get && writes.isNotEmpty) {
+      await holdReread?.future;
+    }
     return super.send(request);
   }
 }
@@ -339,22 +353,39 @@ void main() {
     expect(written(), isEmpty);
   });
 
+  testWidgets('the file is not offered again while it is still being read '
+      'again', (tester) async {
+    size(tester);
+    server.holdReread = Completer<void>();
+    await open(tester);
+    await toConfirmation(tester);
+
+    await confirmQuality(tester);
+    await tester.pumpAndSettle();
+
+    expect(written(), ['put trackfile/editor']);
+    expect(press(tester), isNull);
+    expect(tester.widget<OutlinedButton>(editionButton()).onPressed, isNull);
+
+    server.holdReread!.complete();
+    await tester.pumpAndSettle();
+
+    expect(press(tester), isNotNull);
+    expect(tester.widget<OutlinedButton>(editionButton()).onPressed, isNotNull);
+  });
+
   testWidgets('a refused change keeps the quality and gives the reason', (
     tester,
   ) async {
     size(tester);
-    server.writeAnswer = FakeLidarr.body(
-      '[{"errorMessage":"Not that one"}]',
-      status: 400,
-      write: true,
-    );
+    server.writeAnswer = await _refusal(tester);
     await open(tester);
 
     await toConfirmation(tester);
     await confirmQuality(tester);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Not that one'), findsOneWidget);
+    expect(find.textContaining(_reason), findsOneWidget);
     expect(
       find.descendant(of: card(), matching: find.text('MP3-320')),
       findsOneWidget,
@@ -451,6 +482,7 @@ void main() {
       await toEditionConfirmation(tester);
 
       expect(find.textContaining('re-match the files'), findsOneWidget);
+      expect(find.textContaining('by hand on a file is lost'), findsOneWidget);
       expect(find.textContaining('and keep it'), findsOneWidget);
       expect(written(), isEmpty);
       first();
@@ -485,8 +517,37 @@ void main() {
     expect(sent['anyReleaseOk'], isTrue);
   });
 
-  testWidgets('a refused edition gives the reason and an unknown outcome reads '
-      'again', (tester) async {
+  testWidgets('leaving the edition question sends nothing and frees the '
+      'button', (tester) async {
+    size(tester);
+    await open(tester);
+
+    await toEditionConfirmation(tester);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(written(), isEmpty);
+    expect(tester.widget<OutlinedButton>(editionButton()).onPressed, isNotNull);
+  });
+
+  testWidgets('a refused edition gives the reason', (tester) async {
+    size(tester);
+    server.writeAnswer = await _refusal(tester);
+    await open(tester);
+
+    await toEditionConfirmation(tester);
+    await confirmEdition(tester);
+    await tester.pumpAndSettle();
+
+    expect(written(), ['put album/1']);
+    expect(find.textContaining(_reason), findsOneWidget);
+    expect(find.textContaining('First · CD'), findsOneWidget);
+    expect(tester.widget<OutlinedButton>(editionButton()).onPressed, isNotNull);
+  });
+
+  testWidgets('an unknown outcome of an edition change reads the album again', (
+    tester,
+  ) async {
     size(tester);
     server.writeAnswer = const Err(HttpError(OutcomeUnknown()));
     await open(tester);
@@ -510,6 +571,8 @@ void main() {
         server.trackFiles.first
           ..['path'] = _longPath
           ..['sceneName'] = _longPath.split('/').last;
+        final releases = byId(server.albums, 1)['releases']! as List<Object?>;
+        (releases[1]! as Map<String, Object?>)['title'] = _longEdition;
         if (trueBlack) {
           screens
             ..theme = ArrTheme.dark(trueBlack: true)
@@ -549,6 +612,29 @@ void main() {
         await tester.tap(editionButton());
         await tester.pumpAndSettle();
         await expectAccessibleThroughout(tester, bothThemes: !trueBlack);
+        final other = find.textContaining(_longEdition);
+        await tester.scrollUntilVisible(
+          other,
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.pumpAndSettle();
+        _fits(other);
+        await tester.ensureVisible(other);
+        await tester.pumpAndSettle();
+        await tester.tapAt(tester.getTopLeft(other) + const Offset(8, 8));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilledButton, 'Review change'));
+        await tester.pumpAndSettle();
+        final question = find.descendant(
+          of: find.byType(Dialog),
+          matching: find.textContaining(_longEdition),
+        );
+        _fits(question);
+        await expectAccessibleThroughout(tester, bothThemes: !trueBlack);
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(written(), isEmpty);
         handle.dispose();
       },
     );

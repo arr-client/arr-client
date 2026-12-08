@@ -1,6 +1,6 @@
 # Lidarr parity: what Lidarr does, what the app does, what is left
 
-Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merged pull requests up to #410. Nothing was run, on a device or against a server: every row was checked by locating the code, and the test that covers it where there is one. Where a row says Done, the files named were found; the tests run against fakes and against recorded Lidarr 3.1.6.5079 and 2.0.7.3849 values (the two versions in `packages/modules/lidarr/test/fixtures`), not against a phone and not against a real server.
+Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merged pull requests up to #410; the rename and retag row was updated with #418. Nothing was run, on a device or against a server: every row was checked by locating the code, and the test that covers it where there is one. Where a row says Done, the files named were found; the tests run against fakes and against recorded Lidarr 3.1.6.5079 and 2.0.7.3849 values (the two versions in `packages/modules/lidarr/test/fixtures`), not against a phone and not against a real server.
 
 ## 1. How this was made
 
@@ -14,16 +14,16 @@ Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merg
 
 | Status | Rows |
 |---|---|
-| Done | 64 |
+| Done | 65 |
 | Partial | 2 |
-| Missing | 2 |
+| Missing | 1 |
 | Out of scope | 8 |
 | Total | 76 |
 
 Left, in one place:
 
 - P1, blockers for a Lidarr release: #411 (an unreleased album reads Missing, a stuck download reads Downloading), #412 (queue, history, blocklist, calendar and Home do not name the album or show its cover), #414 (Lidarr is not verified on a real server; no release notes, no device checklist, a stale wiki page).
-- P2: #418 (rename and retag), #420 (statistics: albums by type; the service page dashboard is done).
+- P2: #420 (statistics: albums by type; the service page dashboard is done).
 - Already fine and not to be redone: manual import for music (deletion warning, album, release and track pickers, #110 and #136 closed), interactive search, add of an artist and of an album of a new artist, edit and delete of an artist, delete of a track file, offline cache, calendar of releases, Wanted lists.
 
 ## 3. Feature by feature
@@ -50,7 +50,7 @@ Left, in one place:
 | Fast scroll handle, saved filters | Shared. | Done | `library_fast_scroll.dart`, `saved_filters_data.dart` | none | Shared. |
 | Update library, RSS sync, Search all missing | `LidarrCommandAdapter` is `LibraryCommands`: `RefreshArtist`, `RssSync` and `MissingAlbumSearch` (monitored), each confirmed in music words, with the missing album count, progress, and a command already running shown as running. | Done | `adapters/manage.dart` `startLibraryCommand`; `test/contract/library_commands_test.dart`; `apps/arr_client/lib/features/server_commands/server_commands_page.dart`; `apps/arr_client/test/features/server_commands/server_commands_music_test.dart` | none | |
 | Select mode: edit quality profile, metadata profile, tags | `PUT artist/editor` with `artistIds`. | Done | `adapters/manage.dart` `bulkEdit`; `test/contract/edit_test.dart` group several artists; `apps/arr_client/lib/features/library/manage/bulk_edit_sheet.dart` | none | No root folder change (out of scope). |
-| Select mode: Monitoring, Rename, Delete on artists | `LidarrLibraryAdapter` is `LibraryBulk`: Monitoring with the Lidarr monitor options (`POST albumstudio` for the selection), Rename files (`RenameArtist`, after a confirmation) and Delete (`DELETE artist/editor`, files and import list exclusion off by default, titles, files and size named). | Done | `adapters/manage.dart` `bulkMonitoring`, `bulkRename`, `bulkDelete`; `test/contract/bulk_actions_test.dart`; `apps/arr_client/test/features/library/manage_artists_actions_test.dart` | none | Rename has no preview: that is #418. |
+| Select mode: Monitoring, Rename, Delete on artists | `LidarrLibraryAdapter` is `LibraryBulk`: Monitoring with the Lidarr monitor options (`POST albumstudio` for the selection), Rename files (`RenameArtist`, after a confirmation) and Delete (`DELETE artist/editor`, files and import list exclusion off by default, titles, files and size named). | Done | `adapters/manage.dart` `bulkMonitoring`, `bulkRename`, `bulkDelete`; `test/contract/bulk_actions_test.dart`; `apps/arr_client/test/features/library/manage_artists_actions_test.dart` | none | The selection rename has no preview (a selection can span many artists); a single artist or album previews its rename from its own menu. |
 | Search button on a Missing artist, search a selection | The confirmed selection search (`ArtistSearch` for one artist, `AlbumSearch` for albums). | Done | `adapters/manage.dart` `LidarrCommandAdapter.search`; `test/contract/command_test.dart` | none | One artist at a time; several artists are refused by the adapter. |
 | Library read and offline copy | One unpaged `GET artist` and the queue; the list is kept for offline use with its age; an artist deleted elsewhere leaves the list. | Done | `adapters/library.dart` `list`, `cachedList`; `test/contract/library_test.dart` group cache; `test/widget/artist_screens_test.dart` | none | Not tried at 2,000 artists (`apps/arr_client/integration_test/browse_test.dart` uses movies and series). |
 | Table view and column picker | Not offered on phones. | Out of scope | `docs/decisions/` 2026-12-05 (#258) | none | |
@@ -85,7 +85,7 @@ Left, in one place:
 | Change the quality of a track file | From the file card, after a confirmation naming the file; the file record is read again first; one `PUT trackfile/editor`. | Done | `screens/quality_page.dart`, `album_changes.dart`; `adapters/album_editor.dart` `setQuality`; `test/contract/album_page_test.dart`, `versions_test.dart` | none | |
 | Delete a track file | Confirmation naming the file; re-checks the list first. | Done | `screens/lidarr_actions.dart` `deleteTrackFile`; `lidarr_api.dart` `deleteTrackFile`; `test/contract/delete_test.dart`; `artist_screens_test.dart` | #136 (closed) | |
 | Album history | Paged history of the album. | Done | `lidarr_api.dart` `albumHistory`; `history_test.dart` | none | |
-| Preview rename and retag, run them | Not offered. | Missing | `adapters/manage.dart`; `screens/lidarr_actions.dart:223-304` | #418 | |
+| Preview rename and retag, run them | The artist and album menus offer Preview rename (`GET rename?artistId=` and `albumId=`) and Preview retag (`GET retag`): each file with its track, its path now and the path the server would give it, or each tag with its old and new value; files that need no change are not listed; the ticked files are confirmed (count named; the retag confirmation says the audio files are rewritten), the preview is read again and compared, `RenameFiles` or `RetagFiles` is sent with the artist id and the file ids, followed to its end, and the files are read again. No path is typed or edited. | Done | `adapters/files.dart`; `screens/files_preview_page.dart`; `screens/lidarr_actions.dart` `LidarrMenu`; `test/contract/files_test.dart`; `test/contract/allow_list_test.dart`; `test/widget/files_preview_test.dart` | #418 | Recorded from a throwaway Lidarr 3.1.6.5079 with four tagged files; a file is named by its track and album, or by its track numbers when the app has not read the tracks. |
 | Saved data while the server is down, item deleted elsewhere | Age shown, actions off; an item that is gone leaves the screen. | Done | `screens/cached_item_controller.dart`; `artist_screens_test.dart` ("what was saved stays", "an artist found gone"); `test/contract/library_test.dart` | none | |
 | Accessibility of the screens | The artist page with its album rows, the edit sheet and the artist library (grid, list, overview) at 320 dp and 200% text, in light, dark and true black. | Done | `test/widget/artist_screens_test.dart`; `test/widget/artist_page_test.dart` group the page at 320 dp and twice the text size; `apps/arr_client/test/features/library/manage_artist_test.dart`, `library_artist_test.dart` (`expectAccessibleThroughout`) | none | |
 

@@ -71,8 +71,35 @@ void main() {
           'name': 'RenameArtist',
           'artistIds': [1, 2],
         },
+        {
+          'name': 'RenameFiles',
+          'artistId': 1,
+          'files': [4, 2],
+        },
+        {
+          'name': 'RetagFiles',
+          'artistId': 1,
+          'files': [4, 2],
+        },
       ])
         _send(HttpMethod.post, 'command', body: body),
+      for (final path in ['rename', 'retag']) ...[
+        _send(
+          HttpMethod.get,
+          path,
+          query: {
+            'artistId': ['1'],
+          },
+        ),
+        _send(
+          HttpMethod.get,
+          path,
+          query: {
+            'artistId': ['1'],
+            'albumId': ['13'],
+          },
+        ),
+      ],
       _send(HttpMethod.get, 'command'),
       _send(
         HttpMethod.delete,
@@ -207,7 +234,7 @@ void main() {
       _send(HttpMethod.delete, 'rootfolder/1'),
       _send(HttpMethod.put, 'qualitydefinition/1', body: <String, Object?>{}),
       _send(HttpMethod.post, 'system/restart'),
-      for (final name in ['ApplicationUpdate', 'Backup', 'RenameFiles'])
+      for (final name in ['ApplicationUpdate', 'Backup', 'RenameFolders'])
         _send(HttpMethod.post, 'command', body: {'name': name}),
       for (final body in <Map<String, Object?>>[
         {'name': 'RefreshArtist', 'artistIds': <int>[]},
@@ -225,6 +252,32 @@ void main() {
           'artistIds': [1],
           'files': <int>[],
         },
+        for (final name in ['RenameFiles', 'RetagFiles']) ...[
+          {'name': name},
+          {'name': name, 'artistId': 1},
+          {
+            'name': name,
+            'files': [1],
+          },
+          {'name': name, 'artistId': 1, 'files': <int>[]},
+          {
+            'name': name,
+            'artistId': 1,
+            'files': [1],
+            'path': '/music',
+          },
+          {
+            'name': name,
+            'artistIds': [1],
+            'files': [1],
+          },
+          {
+            'name': name,
+            'artistId': 1,
+            'files': [1],
+            'albumId': 1,
+          },
+        ],
         {'name': 'RefreshAlbum'},
         {'name': 'RefreshAlbum', 'albumId': null},
         {'name': 'AlbumSearch', 'albumIds': <int>[]},
@@ -243,6 +296,27 @@ void main() {
       ])
         _send(HttpMethod.post, 'command', body: body),
       _send(HttpMethod.get, 'release'),
+      for (final path in ['rename', 'retag']) ...[
+        _send(HttpMethod.get, path),
+        _send(
+          HttpMethod.get,
+          path,
+          query: {
+            'albumId': ['13'],
+          },
+        ),
+        _send(
+          HttpMethod.get,
+          path,
+          query: {
+            'artistId': ['1'],
+            'path': ['/music'],
+          },
+        ),
+        _send(HttpMethod.post, path, body: {'artistId': 1}),
+        _send(HttpMethod.put, path, body: {'artistId': 1}),
+        _send(HttpMethod.delete, path),
+      ],
       _send(HttpMethod.get, 'queue'),
       _send(HttpMethod.delete, 'artist/1'),
       _send(HttpMethod.post, 'artist', body: <String, Object?>{}),

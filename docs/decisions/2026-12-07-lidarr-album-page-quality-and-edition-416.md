@@ -23,6 +23,9 @@ So:
   `anyReleaseOk` changed. Its allow-list entry is closed to the keys of the recorded album records; a path, root
   folder or move field is refused.
 - A file's quality keeps the revision the server holds for it.
+- A refusal gives the server's reason. Lidarr answers a body it cannot read with problem details, whose
+  `errors` map holds lists of messages; the shared client now reads them for every service. A map of plain
+  strings, as Bazarr sends, is not read: its `message` is, as before.
 - No path is edited and no file is moved by the app (2026-12-05, #261, #268).
 - Release group and scene name are shown when sent. Lidarr sets them on a download import, which the throwaway
   server did not run, so the tests add them to a recorded file record.
