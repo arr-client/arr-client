@@ -381,6 +381,11 @@ void main() {
       entry(
         1,
         'Artist.Name-Album.Title-2020-FLAC',
+        parent: const ItemRef(
+          instanceId: 'films',
+          kind: MediaKind.artist,
+          remoteId: 3,
+        ),
         album: const QueueAlbum(title: 'Album Title', artist: 'Artist Name'),
         details: const QueueDetails(
           seriesTitle: 'Artist Name',
@@ -515,6 +520,11 @@ void main() {
           author: 'An Author With Several Names',
           images: bookCover,
         ),
+        parent: const ItemRef(
+          instanceId: 'films',
+          kind: MediaKind.author,
+          remoteId: 3,
+        ),
         details: const QueueDetails(
           seriesTitle: 'An Author With Several Names',
         ),
@@ -547,6 +557,37 @@ void main() {
     await tester.pump(const Duration(seconds: 11));
     await app.stop(tester);
   });
+
+  for (final (kind, label) in [
+    (MediaKind.author, 'Author'),
+    (MediaKind.artist, 'Artist'),
+    (MediaKind.series, 'Series'),
+  ]) {
+    testWidgets('an entry of a ${kind.name} alone is labelled $label', (
+      tester,
+    ) async {
+      await start(tester);
+      films.items = [
+        entry(
+          1,
+          'Some.Release',
+          parent: ItemRef(instanceId: 'films', kind: kind, remoteId: 3),
+          details: const QueueDetails(seriesTitle: 'Their Name'),
+        ),
+      ];
+      await open(tester);
+
+      await tester.tap(find.text('Some.Release'));
+      await step(tester);
+
+      expect(find.text(label), findsOneWidget);
+      expect(find.text('Their Name'), findsOneWidget);
+      for (final other in ['Author', 'Artist', 'Series']) {
+        if (other != label) expect(find.text(other), findsNothing);
+      }
+      await app.stop(tester);
+    });
+  }
 
   testWidgets('a row is a button to a screen reader, not a progress bar', (
     tester,

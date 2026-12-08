@@ -1,5 +1,7 @@
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:readarr/src/adapters/activity.dart';
+import 'package:readarr/src/api/readarr_api.dart';
 
 import 'support.dart';
 
@@ -135,6 +137,18 @@ void main() {
         expect(request.query['includeAuthor'], ['true']);
         expect(request.query['includeBook'], ['true']);
       }
+    });
+
+    test('on the author page asks for no books', () async {
+      final harness = Harness();
+
+      final page = await ok(
+        ReadarrHistoryAdapter(ReadarrApi(harness.context))
+            .pageHistory(authorRef(1)),
+      );
+
+      expect(harness.asked, [line(HttpMethod.get, 'history/author')]);
+      expect(page.items, hasLength(harness.server.history.length));
     });
 
     test('of an author comes from the server without the books', () {

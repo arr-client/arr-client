@@ -153,19 +153,32 @@ final class ReadarrHistoryAdapter implements HistoryProvider {
         case MediaKind.book:
           return _api.bookHistory(ref.remoteId, page: page);
         case MediaKind.author:
-          if (page != 1) {
-            return Ok(ResultPage(items: const [], page: page, hasMore: false));
-          }
-          return switch (await _api.authorHistory(ref.remoteId)) {
-            Ok(:final value) => Ok(
-              ResultPage(items: value, page: page, hasMore: false),
-            ),
-            Err(:final error) => Err(error),
-          };
+          return _ofAuthor(ref, page: page, named: true);
         default:
       }
     }
     throw ArgumentError.value(ref.kind, 'kind', 'not an item of this read');
+  }
+
+  ServiceResult<ResultPage<HistoryEvent>> pageHistory(ItemRef ref) =>
+      ref.kind == MediaKind.author && ref.instanceId == _api.instanceId
+      ? _ofAuthor(ref, page: 1, named: false)
+      : history(target: MediaTarget(ref));
+
+  ServiceResult<ResultPage<HistoryEvent>> _ofAuthor(
+    ItemRef ref, {
+    required int page,
+    required bool named,
+  }) async {
+    if (page != 1) {
+      return Ok(ResultPage(items: const [], page: page, hasMore: false));
+    }
+    return switch (await _api.authorHistory(ref.remoteId, named: named)) {
+      Ok(:final value) => Ok(
+        ResultPage(items: value, page: page, hasMore: false),
+      ),
+      Err(:final error) => Err(error),
+    };
   }
 
   @override

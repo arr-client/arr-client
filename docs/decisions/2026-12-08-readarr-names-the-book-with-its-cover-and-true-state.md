@@ -19,7 +19,8 @@ Two reads do not carry the book, found on throwaway Readarr 0.4.18.2805 and Book
 databases were filled by hand because no metadata source was used (containers removed):
 
 - `history/author` without a `bookId` embeds the author and not the book, so the author's books are read with
-  it (`GET book?authorId=`). If that read fails the events show without a book name.
+  it (`GET book?authorId=`). If that read fails the events show without a book name. The history section of the
+  author page names books from the list it already holds, so it asks for no second copy; only Show all does.
 - The blocklist embeds the author and the book ids only, so the books are read with `GET book?bookIds=`. One
   id the server no longer holds makes that whole request answer 500; the ids are then asked one at a time. An
   entry whose book cannot be read, or that has several books, names the author alone.
@@ -29,6 +30,9 @@ only, and with it with every book. The app now sends the option, and a monitored
 author reads Unmonitored in the calendar, as for Lidarr (#488). The answers are recorded as
 `overview_calendar_monitored_only`, `overview_calendar_with_unmonitored` and
 `activity_history_author_embedded`.
+
+The queue details label the author or artist by the kind of the entry's parent, so an entry with an author
+but no book, or an artist but no album, is not labelled Series.
 
 Authors and books read the queue by the shared `QueueEffect.ofAll`: a stalled, failed or import-blocked
 download reads Needs attention, and a transfer beside a blocked entry reads Downloading.

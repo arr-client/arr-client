@@ -73,11 +73,16 @@ final class ReadarrApi {
 
   ServiceResult<List<ServerOption>> options() => shared.options();
 
-  ServiceResult<List<HistoryEvent>> authorHistory(int authorId) async {
+  ServiceResult<List<HistoryEvent>> authorHistory(
+    int authorId, {
+    required bool named,
+  }) async {
     final held = <Object?, JsonObject>{};
-    if (await books(authorId) case Ok(:final value)) {
-      for (final book in value) {
-        held[book['id']] = book;
+    if (named) {
+      if (await books(authorId) case Ok(:final value)) {
+        for (final book in value) {
+          held[book['id']] = book;
+        }
       }
     }
     return shared.itemHistory(

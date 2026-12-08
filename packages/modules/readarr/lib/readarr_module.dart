@@ -98,7 +98,7 @@ final class ReadarrModule implements ServiceModule {
     (context) => _sources[context.http] ??= ReadarrSources(
       instanceId: context.instance.id,
       library: ReadarrLibraryAdapter(ReadarrApi(context), context.cache),
-      history: ReadarrHistoryAdapter(ReadarrApi(context)),
+      history: ReadarrHistoryAdapter(ReadarrApi(context)).pageHistory,
       commands: ReadarrCommandAdapter(ReadarrApi(context)),
       artwork: context.artwork,
       navigator: context.navigator,

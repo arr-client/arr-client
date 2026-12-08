@@ -283,9 +283,11 @@ class _Entry extends ConsumerWidget {
           if (item.details case final details?) ...[
             if (details.seriesTitle case final title?)
               fact(switch (item) {
+                QueueItem(parent: ItemRef(kind: MediaKind.author)) =>
+                  strings.queueAuthor,
+                QueueItem(parent: ItemRef(kind: MediaKind.artist)) =>
+                  strings.queueArtist,
                 QueueItem(movie: != null) => strings.queueMovie,
-                QueueItem(album: != null) => strings.queueArtist,
-                QueueItem(book: != null) => strings.queueAuthor,
                 _ => strings.queueSeries,
               }, title),
             if (details.indexer case final indexer?)

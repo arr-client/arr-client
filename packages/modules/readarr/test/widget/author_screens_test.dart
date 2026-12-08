@@ -78,6 +78,10 @@ void main() {
     await screens.open(tester, _route(screens, authorRef(1)));
 
     expect(find.text(_author), findsNWidgets(2));
+    expect(
+      screens.server.requests.where((request) => request.path == 'api/v1/book'),
+      hasLength(1),
+    );
     expect(find.text('Monitored'), findsOneWidget);
     expect(screens.slots.map((slot) => (slot.name, slot.item)).toSet(), {
       (DetailSlotName.downloadProgress, authorRef(1)),
