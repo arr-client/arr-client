@@ -1086,7 +1086,7 @@ void main() {
             artist['rootFolderPath'],
             server.list('rootfolder').single['path'],
           );
-          expect(artist['monitorNewItems'], 'none');
+          expect(artist['monitorNewItems'], 'new');
           expect(artist['addOptions'], {
             'monitor': 'future',
             'searchForMissingAlbums': false,

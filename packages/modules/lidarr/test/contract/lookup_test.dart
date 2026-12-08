@@ -322,14 +322,24 @@ void main() {
           options.serverOptions.map((option) => option.kind).toSet(),
           ServerOptionKind.values.toSet(),
         );
-        expect(options.monitorOptions.map((option) => option.id), [
+        expect(
+          options.monitorOptions.map((option) => option.id),
+          kind == MediaKind.album
+              ? isEmpty
+              : [
+                  'all',
+                  'future',
+                  'missing',
+                  'existing',
+                  'first',
+                  'latest',
+                  'none',
+                ],
+        );
+        expect(options.monitorNewItemsOptions.map((option) => option.id), [
           'all',
-          'future',
-          'missing',
-          'existing',
-          'first',
-          'latest',
           'none',
+          'new',
         ]);
       });
     }

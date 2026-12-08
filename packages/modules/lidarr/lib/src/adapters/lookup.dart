@@ -67,7 +67,7 @@ final class LidarrLookupAdapter
   @override
   ServiceResult<AddOptions> addOptions(MediaKind kind) {
     _requireAddable(kind);
-    return _addOptions();
+    return _addOptions(kind);
   }
 
   @override
@@ -268,12 +268,14 @@ final class LidarrLookupAdapter
     }
   }
 
-  ServiceResult<AddOptions> _addOptions() async =>
+  ServiceResult<AddOptions> _addOptions(MediaKind kind) async =>
       switch (await _api.options()) {
         Ok(:final value) => Ok(
           AddOptions(
             serverOptions: value,
-            monitorOptions: lidarrMonitorOptions,
+            monitorOptions: kind == MediaKind.album
+                ? const []
+                : lidarrMonitorOptions,
             monitorNewItemsOptions: lidarrMonitorNewItemsOptions,
           ),
         ),
@@ -431,7 +433,7 @@ final class LidarrLookupAdapter
     JsonObject record,
     AddChoices choices, {
     required bool search,
-    List<String> albumsToMonitor = const [],
+    List<String>? albumsToMonitor,
     String? path,
   }) async {
     final String rootFolder;
@@ -441,8 +443,6 @@ final class LidarrLookupAdapter
       case Err(:final error):
         return Err(error);
     }
-    final onlyTheAlbum =
-        albumsToMonitor.isNotEmpty && choices.monitorOptionId == 'none';
     return Ok({
       ...record,
       'rootFolderPath': rootFolder,
@@ -450,12 +450,13 @@ final class LidarrLookupAdapter
       'qualityProfileId': choices.qualityProfileId,
       'metadataProfileId': ?choices.metadataProfileId,
       'tags': choices.tagIds.toList(),
-      'monitorNewItems': ?(onlyTheAlbum ? 'none' : choices.monitorNewItemsId),
+      'monitorNewItems': ?choices.monitorNewItemsId,
       'monitored': true,
       'addOptions': <String, Object?>{
-        'monitor': onlyTheAlbum ? 'future' : choices.monitorOptionId,
+        'monitor': albumsToMonitor == null ? choices.monitorOptionId : 'future',
         'searchForMissingAlbums': search,
-        if (albumsToMonitor.isNotEmpty) 'albumsToMonitor': albumsToMonitor,
+        if (albumsToMonitor?.isNotEmpty ?? false)
+          'albumsToMonitor': albumsToMonitor,
       },
     });
   }

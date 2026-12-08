@@ -2490,7 +2490,7 @@
   "@addSearchNow": {"description": "Switch: search for downloads as soon as it is added."},
   "addSearchAfterArtistScan": "For a new artist, the search starts after the artist has been scanned, and leaves out an album that is not released yet.",
   "@addSearchAfterArtistScan": {"description": "Below the search switch while adding an album and the switch is on."},
-  "addForNewArtistOnly": "For an artist the service already has, only the search choice applies. The artist keeps its own settings.",
+  "addForNewArtistOnly": "Of a new artist's albums, only this one is monitored. For an artist the service already has, only the search choice applies. The artist keeps its own settings.",
   "@addForNewArtistOnly": {"description": "Above the choices while adding an album."},
   "addForNewAuthorOnly": "For an author the service already has, only the search choice applies. The author keeps its own settings.",
   "@addForNewAuthorOnly": {"description": "Above the choices while adding a book."},
