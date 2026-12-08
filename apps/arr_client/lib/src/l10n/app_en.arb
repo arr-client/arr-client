@@ -4206,5 +4206,13 @@
   "editMonitorNewAlbumsNone": "No new albums",
   "@editMonitorNewAlbumsNone": {"description": "Choice of what an artist does with albums announced later: monitor none."},
   "editMonitorNewAlbumsNew": "Only newer albums",
-  "@editMonitorNewAlbumsNew": {"description": "Choice of what an artist does with albums announced later: monitor those released after the newest album it has."}
+  "@editMonitorNewAlbumsNew": {"description": "Choice of what an artist does with albums announced later: monitor those released after the newest album it has."},
+  "addMonitorNewBooks": "Monitor new books",
+  "@addMonitorNewBooks": {"description": "Label of the choice of what to do with books listed after an author is added or edited."},
+  "editMonitorNewBooksAll": "All new books",
+  "@editMonitorNewBooksAll": {"description": "Choice of what an author does with books listed later: monitor them all."},
+  "editMonitorNewBooksNone": "No new books",
+  "@editMonitorNewBooksNone": {"description": "Choice of what an author does with books listed later: monitor none."},
+  "editMonitorNewBooksNew": "Only newer books",
+  "@editMonitorNewBooksNew": {"description": "Choice of what an author does with books listed later: monitor those released no earlier than the newest book already listed."}
 }

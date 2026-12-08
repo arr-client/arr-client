@@ -35,6 +35,45 @@ void main() {
       });
     });
 
+    for (final (choice, wire) in [
+      (MonitorNewItems.all, 'all'),
+      (MonitorNewItems.none, 'none'),
+      (MonitorNewItems.newOnes, 'new'),
+    ]) {
+      test('changes what happens to new books to $wire alone', () async {
+        final harness = Harness();
+        final before = {...byId(harness.server.authors, 1)};
+
+        await ok(
+          harness.library.edit(authorRef(1), ItemEdit(monitorNewItems: choice)),
+        );
+
+        expect(sentBody(harness.server.writes.single), {
+          ...before,
+          'monitorNewItems': wire,
+        });
+      });
+    }
+
+    test('writes nothing for an unknown value of new books', () async {
+      final harness = Harness();
+
+      await ok(
+        harness.library.edit(
+          authorRef(1),
+          const ItemEdit(monitorNewItems: MonitorNewItems.unknown),
+        ),
+      );
+
+      expect(harness.server.writes, isEmpty);
+    });
+
+    test('is read with what it does with new books', () async {
+      final author = await ok(Harness().library.item(authorRef(1))) as Author;
+
+      expect(author.monitorNewItems, MonitorNewItems.all);
+    });
+
     test('leaves out what an author does not have', () async {
       final harness = Harness();
       final before = {...byId(harness.server.authors, 1)};

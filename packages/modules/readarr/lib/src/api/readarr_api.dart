@@ -61,6 +61,9 @@ final class ReadarrApi {
     },
   );
 
+  ServiceResult<List<JsonObject>> commands() =>
+      shared.read('command', asObjects);
+
   ServiceResult<List<JsonObject>> rootFolders() =>
       shared.read('rootfolder', asObjects);
 

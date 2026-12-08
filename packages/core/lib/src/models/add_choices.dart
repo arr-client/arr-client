@@ -37,4 +37,18 @@ final class AddChoices {
   final String? monitorNewItemsId;
 
   final bool searchForCutoffUnmet;
+
+  AddChoices withMonitorOption(String id) => AddChoices(
+    rootFolderId: rootFolderId,
+    qualityProfileId: qualityProfileId,
+    monitorOptionId: id,
+    searchNow: searchNow,
+    metadataProfileId: metadataProfileId,
+    seriesType: seriesType,
+    seasonFolder: seasonFolder,
+    minimumAvailability: minimumAvailability,
+    monitorNewItemsId: monitorNewItemsId,
+    searchForCutoffUnmet: searchForCutoffUnmet,
+    tagIds: tagIds,
+  );
 }
