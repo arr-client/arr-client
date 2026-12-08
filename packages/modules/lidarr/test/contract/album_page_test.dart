@@ -255,8 +255,9 @@ void main() {
   group('changing the edition', () {
     test('reads the album again, then changes only the editions', () async {
       final harness = Harness();
-      final before = jsonDecode(jsonEncode(byId(harness.server.albums, 1)))
-          as Map<String, Object?>;
+      final before = jsonDecode(
+        jsonEncode(byId(harness.server.albums, 1)),
+      ) as Map<String, Object?>;
 
       await ok(
         _editor(harness).setEdition(

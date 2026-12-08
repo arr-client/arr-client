@@ -151,8 +151,8 @@ Future<void> _send(
     context,
     action: () async {
       final result = await controller.change(request);
-      changedMeanwhile = result is Err<void, ServiceFailure> &&
-          result.error is Conflict;
+      changedMeanwhile =
+          result is Err<void, ServiceFailure> && result.error is Conflict;
       return result;
     },
     acceptedMessage: accepted,

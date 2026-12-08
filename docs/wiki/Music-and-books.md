@@ -88,8 +88,8 @@ Readarr and Bookshelf have not been tried against a real server. Lidarr is not p
   the library already reads, so nothing more is asked of Lidarr. Albums by type is not shown: Lidarr gives
   the albums of one artist at a time, so it would take a request per artist.
 
-What Lidarr's page in the app does not have yet, which Radarr's and Sonarr's have: rename and retag with a preview, importing the artists already in a root
-folder, and choosing an album's edition.
+What Lidarr's page in the app does not have yet, which Radarr's and Sonarr's have: rename and retag with a preview, and importing the artists already in a root
+folder.
 
 Known problems, from the check above: an album added together with a new artist can end up unmonitored
 ([#425](https://github.com/arr-client/arr-client/issues/425)); a search fails as a whole when only

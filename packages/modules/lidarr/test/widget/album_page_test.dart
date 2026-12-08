@@ -38,8 +38,9 @@ void _fits(Finder text) {
   for (final element in text.evaluate()) {
     final paragraph = element.renderObject;
     if (paragraph is! RenderParagraph) continue;
-    for (final word
-        in RegExp(r'\S+').allMatches(paragraph.text.toPlainText())) {
+    for (final word in RegExp(
+      r'\S+',
+    ).allMatches(paragraph.text.toPlainText())) {
       for (final box in paragraph.getBoxesForSelection(
         TextSelection(baseOffset: word.start, extentOffset: word.end),
       )) {
@@ -425,50 +426,51 @@ void main() {
     expect(tester.widget<OutlinedButton>(editionButton()).onPressed, isNull);
   });
 
-  testWidgets('an edition is changed after a question about re-matching, once', (
-    tester,
-  ) async {
-    size(tester);
-    server.hold = Completer<void>();
-    await open(tester);
-    final first = tester.widget<OutlinedButton>(editionButton()).onPressed!;
+  testWidgets(
+    'an edition is changed after a question about re-matching, once',
+    (tester) async {
+      size(tester);
+      server.hold = Completer<void>();
+      await open(tester);
+      final first = tester.widget<OutlinedButton>(editionButton()).onPressed!;
 
-    await tester.tap(editionButton());
-    first();
-    await tester.pumpAndSettle();
-    expect(find.text('In use'), findsOneWidget);
-    expect(
-      tester
-          .widget<FilledButton>(
-            find.widgetWithText(FilledButton, 'Review change'),
-          )
-          .onPressed,
-      isNull,
-    );
-    await tester.tap(find.byType(CloseButton));
-    await tester.pumpAndSettle();
-    await toEditionConfirmation(tester);
+      await tester.tap(editionButton());
+      first();
+      await tester.pumpAndSettle();
+      expect(find.text('In use'), findsOneWidget);
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Review change'),
+            )
+            .onPressed,
+        isNull,
+      );
+      await tester.tap(find.byType(CloseButton));
+      await tester.pumpAndSettle();
+      await toEditionConfirmation(tester);
 
-    expect(find.textContaining('re-match the files'), findsOneWidget);
-    expect(find.textContaining('and keep it'), findsOneWidget);
-    expect(written(), isEmpty);
-    first();
-    await tester.pumpAndSettle();
-    expect(find.byType(Dialog), findsOneWidget);
+      expect(find.textContaining('re-match the files'), findsOneWidget);
+      expect(find.textContaining('and keep it'), findsOneWidget);
+      expect(written(), isEmpty);
+      first();
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), findsOneWidget);
 
-    await confirmEdition(tester);
-    await tester.pumpAndSettle();
-    first();
-    await tester.pumpAndSettle();
-    expect(find.text('In use'), findsNothing);
-    server.hold!.complete();
-    await tester.pumpAndSettle();
+      await confirmEdition(tester);
+      await tester.pumpAndSettle();
+      first();
+      await tester.pumpAndSettle();
+      expect(find.text('In use'), findsNothing);
+      server.hold!.complete();
+      await tester.pumpAndSettle();
 
-    expect(written(), ['put album/1']);
-    final sent = sentBody(server.writes.single)! as Map<String, Object?>;
-    expect(sent['anyReleaseOk'], isFalse);
-    expect(find.text('The edition was changed'), findsOneWidget);
-  });
+      expect(written(), ['put album/1']);
+      final sent = sentBody(server.writes.single)! as Map<String, Object?>;
+      expect(sent['anyReleaseOk'], isFalse);
+      expect(find.text('The edition was changed'), findsOneWidget);
+    },
+  );
 
   testWidgets('the question says when Lidarr may switch again', (tester) async {
     size(tester);
@@ -495,10 +497,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(reads('album/1'), greaterThan(before + 1));
-    expect(
-      tester.widget<OutlinedButton>(editionButton()).onPressed,
-      isNotNull,
-    );
+    expect(tester.widget<OutlinedButton>(editionButton()).onPressed, isNotNull);
   });
 
   for (final trueBlack in [false, true]) {

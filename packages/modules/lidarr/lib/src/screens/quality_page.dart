@@ -15,11 +15,7 @@ final qualityChoicesProvider = FutureProvider.autoDispose
     );
 
 class QualityPage extends ConsumerStatefulWidget {
-  const QualityPage({
-    required this.sources,
-    required this.current,
-    super.key,
-  });
+  const QualityPage({required this.sources, required this.current, super.key});
 
   final LidarrSources sources;
 

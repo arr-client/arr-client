@@ -17,6 +17,9 @@ const key = 'zq-key-0123456789';
 const musicName = 'Records';
 const booksName = 'Shelf';
 
+Finder trackRow(String title) =>
+    find.ancestor(of: find.text(title), matching: find.byType(Column)).first;
+
 late LidarrLocalizations lidarr;
 late ReadarrLocalizations readarr;
 final shared = lookupUiLocalizations(const Locale('en'));
@@ -92,17 +95,18 @@ void main() {
       ('1. Opening', shared.stateDownloaded),
       ('2. Closing', shared.stateMissing),
     ]) {
-      final row = find.widgetWithText(ListTile, track);
-      await app.reveal(row);
-      expect(within(row, find.text(state)), findsOneWidget, reason: track);
+      await app.reveal(find.text(track));
+      expect(
+        within(trackRow(track), find.text(state)),
+        findsOneWidget,
+        reason: track,
+      );
     }
-    final first = find.widgetWithText(ListTile, '1. Opening');
-    await app.reveal(first, up: true);
-    expect(within(first, find.textContaining('FLAC 2.0')), findsOneWidget);
-    expect(
-      within(first, find.textContaining('01 Opening.flac')),
-      findsOneWidget,
-    );
+    await app.reveal(find.text('1. Opening'), up: true);
+    final first = trackRow('1. Opening');
+    await app.reveal(within(first, find.textContaining('01 Opening.flac')));
+    expect(within(first, find.text('FLAC')), findsNWidgets(2));
+    expect(within(first, find.text('2.0')), findsOneWidget);
     expect(find.text(shared.retry), findsNothing);
     expect(music.writes, isEmpty);
   });

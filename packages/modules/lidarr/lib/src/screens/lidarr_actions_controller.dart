@@ -205,8 +205,7 @@ class LidarrActionsController extends Notifier<LidarrActionsState> {
     final result = await send();
     if (!ref.mounted) return result;
     if (result
-        case Ok() ||
-            Err(error: NotFound() || OutcomeUnknown() || Conflict())) {
+        case Ok() || Err(error: NotFound() || OutcomeUnknown() || Conflict())) {
       _rereading = true;
       unawaited(
         reload().whenComplete(() {

@@ -397,9 +397,9 @@ void main() {
 
         test('an album page has its facts and editions', () async {
           for (final record in server.list('album_artist_1')) {
-            final album =
-                (await ok(harness.library.item(albumRef(record['id']! as int))))
-                    as Album;
+            final album = (await ok(
+              harness.library.item(albumRef(record['id']! as int)),
+            )) as Album;
             final releases = (record['releases']! as List<Object?>)
                 .cast<Wire>();
 
@@ -430,10 +430,7 @@ void main() {
             expect(file.audioBitRate, media['audioBitRate']);
             expect(file.audioSampleRate, media['audioSampleRate']);
             expect(file.audioBitDepth, isNull);
-            expect(
-              file.qualityCutoffNotMet,
-              raw[index]['qualityCutoffNotMet'],
-            );
+            expect(file.qualityCutoffNotMet, raw[index]['qualityCutoffNotMet']);
             expect(
               file.addedAt,
               DateTime.parse(raw[index]['dateAdded']! as String),

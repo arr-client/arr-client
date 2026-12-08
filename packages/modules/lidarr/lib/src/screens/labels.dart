@@ -60,9 +60,7 @@ String trackLength(LidarrLocalizations strings, Duration duration) {
 }
 
 String editionName(LidarrLocalizations strings, AlbumEdition edition) {
-  final title = edition.title.isEmpty
-      ? strings.untitledEdition
-      : edition.title;
+  final title = edition.title.isEmpty ? strings.untitledEdition : edition.title;
   return switch (edition.disambiguation) {
     final disambiguation? => strings.editionTitled(title, disambiguation),
     null => title,
