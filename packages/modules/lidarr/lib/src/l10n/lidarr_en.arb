@@ -387,6 +387,33 @@
   "@linksTitle": {
     "description": "Heading of the links of an artist to other sites."
   },
+  "linksShow": "{count, plural, one{Show 1 link} other{Show {count} links}}",
+  "@linksShow": {
+    "description": "Button that shows the links of an artist to other sites.",
+    "placeholders": {
+      "count": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "linksHide": "Hide links",
+  "@linksHide": {
+    "description": "Button that hides the links of an artist to other sites."
+  },
+  "linkWithSite": "{name} ({site})",
+  "@linkWithSite": {
+    "description": "Name of a link when two links of an artist have the same name.",
+    "placeholders": {
+      "name": {"type": "String"},
+      "site": {"type": "String"}
+    }
+  },
+  "linkNumbered": "{name} {number}",
+  "@linkNumbered": {
+    "description": "Name of a link when two links of an artist have the same name and site.",
+    "placeholders": {
+      "name": {"type": "String"},
+      "number": {"type": "int", "format": "decimalPattern"}
+    }
+  },
   "linkOpen": "Open {name} in the browser",
   "@linkOpen": {
     "description": "Spoken label of a link of an artist to another site.",

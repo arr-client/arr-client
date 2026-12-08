@@ -162,6 +162,8 @@ void main() {
     expect(find.text('About'), findsOneWidget);
     expect(find.textContaining('3.1.6.5079'), findsWidgets);
     expect(find.bySemanticsLabel(RegExp('Indexer')), findsWidgets);
+    expect(find.textContaining('GiB free'), findsWidgets);
+    expect(find.textContaining('unmapped'), findsNothing);
     expect(
       server.asked,
       containsAll(['system/status', 'health', 'diskspace', 'rootfolder']),

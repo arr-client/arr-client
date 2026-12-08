@@ -23,7 +23,7 @@ Readarr and Bookshelf have not been tried against a real server. Lidarr is not p
 - **An artist** shows its header, the monitored switch, **Search automatically** and **Interactive
   search**, the overview, its type, status, genres, rating, next and last album (what the server does not
   send is left out), the quality profile, metadata profile, tags and path, a button for each link to
-  another site, the discography grouped into albums, EPs, singles, broadcasts and other releases (newest
+  another site (more than six are behind **Show links**; links of one name also say their site), the discography grouped into albums, EPs, singles, broadcasts and other releases (newest
   first), and the history of the artist. Each album in the discography shows its secondary types (Live,
   Compilation and so on), its release date, the tracks you have of the tracks wanted, and its state; its
   own switch monitors that album, and its search button asks first and then searches for that album. The **More** menu has **Edit artist**, **Refresh metadata**, **Rescan files**
@@ -51,7 +51,9 @@ Readarr and Bookshelf have not been tried against a real server. Lidarr is not p
   artist is added with a root folder, a quality profile, a metadata profile, a monitor option, what to
   do with new albums, tags and whether Lidarr searches for the missing albums; an album of an artist you do not have adds the artist
   too. Adding an artist or album the service already has applies only the search choice; it keeps its own
-  settings. For a new artist, the search starts after the artist has been scanned. Each result tells
+  settings. When you add an album of a new artist, Lidarr monitors that album and the artist, and no other
+  album of theirs; with the monitor option None, albums released later are not monitored either. For a new
+  artist, the search starts after the artist has been scanned. Each result tells
   itself apart: an artist shows its type, a note that separates artists of one name, genres, status and
   rating; an album shows its artist, year, type, number of tracks, genres and rating. What the server does
   not send is left out.
