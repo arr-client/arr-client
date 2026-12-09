@@ -13,4 +13,8 @@ The last good list is kept on the device with its age. It is written after every
 
 A screen reader reads a row as one label with the state first ("Turned off in Prowlarr. Name. Torrent, Semi-private, Priority 5, Movies, TV"), and the History button stays a separate control.
 
+This change raises the local database to schema version 6 (it adds the table `cache_documents`). An older build of the app cannot open a database that has been upgraded, so going back to an earlier build after running this one means clearing the app's data. The existing preference tables were not used: `view_preferences` is keyed by profile and library, carries layout and filters for the library screens and is part of the setup backup, so a per-instance sort would mix into backups and library code; `cache_options` and `cache_entries` hold server options and media items of a fixed kind. A small named document per instance, cleared with the cache and with the instance, fits both the saved list and the choice.
+
+The name box matches on the cleaned text the row shows (control characters removed, as for every server text), in a canonical form: the text is lower-cased and its accents are folded, so a composed and a decomposed letter (an e with an acute accent, written as one character or as e plus a combining mark) both match a plain e and each other.
+
 Not run: a throwaway Prowlarr 3.1.0.5799 (`tool/devstack`). The recorded `indexer` fixture already carries privacy, priority and categories, so no new recording was made; the other privacy words are tested by changing the recorded answer in the test.

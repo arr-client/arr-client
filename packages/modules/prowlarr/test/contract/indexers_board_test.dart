@@ -123,6 +123,29 @@ void main() {
       },
     );
 
+    test('finds a composed and a decomposed letter alike', () {
+      final unicode = [
+        _indexer(1, 'Caf\u00e9 Noir'),
+        _indexer(2, 'Cafe\u0301 Blanc'),
+        _indexer(3, 'Cafe Rouge'),
+        _indexer(4, 'Stra\u00dfe'),
+        _indexer(5, 'MA\u00d1ANA'),
+      ];
+
+      expect(
+        _names(unicode, name: 'caf\u00e9'),
+        unorderedEquals(['Caf\u00e9 Noir', 'Cafe\u0301 Blanc', 'Cafe Rouge']),
+      );
+      expect(_names(unicode, name: 'cafe\u0301 n'), ['Caf\u00e9 Noir']);
+      expect(_names(unicode, name: 'CAFE'), hasLength(3));
+      expect(_names(unicode, name: 'man\u0303ana'), ['MA\u00d1ANA']);
+      expect(_names(unicode, name: 'mañana'), ['MA\u00d1ANA']);
+    });
+
+    test('matches the cleaned text the row shows', () {
+      expect(_names([_indexer(1, 'Al\tpha\n')], name: 'al pha'), ['Al\tpha\n']);
+    });
+
     test('combines the state and the name', () {
       expect(_names(all, state: IndexerState.working, name: 'l'), ['delta']);
     });
