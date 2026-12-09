@@ -136,6 +136,7 @@ Book readBook(
     ratings: _ratings(record),
     hasFile: _count(objectIn(record, 'statistics'), 'bookFileCount') > 0,
     seriesTitle: optionalText(record, 'seriesTitle'),
+    lastSearchTime: optionalTime(record, 'lastSearchTime'),
     editions: [
       if (record['editions'] case final List<Object?> editions)
         for (final edition in editions.whereType<JsonObject>())

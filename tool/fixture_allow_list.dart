@@ -193,8 +193,16 @@ final _fieldValues = <String, Set<String>>{
     'advanced',
     'lastFm',
     'spotify',
+    'goodreads',
+    'hardcover',
   },
-  'shouldmonitor': {'none', 'specificAlbum', 'entireArtist'},
+  'shouldmonitor': {
+    'none',
+    'specificAlbum',
+    'entireArtist',
+    'specificBook',
+    'entireAuthor',
+  },
   'moviematchtype': _matchTypes,
   'seriesmatchtype': _matchTypes,
 

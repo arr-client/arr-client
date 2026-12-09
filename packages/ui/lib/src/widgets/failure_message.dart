@@ -38,7 +38,9 @@ String failureMessage(BuildContext context, ServiceFailure failure) {
       failureMessage(context, unread),
     ),
     PartlyDeleted(:final deleted, :final notSent, :final cause) => [
-      l10n.failureDeletedSome(deleted, deleted + notSent + 1),
+      cause is OutcomeUnknown
+          ? l10n.failureDeletedSomeUnknown(deleted, deleted + notSent + 1)
+          : l10n.failureDeletedSome(deleted, deleted + notSent + 1),
       failureMessage(context, cause),
       l10n.failureDeletionsNotSent(notSent),
     ].join('\n'),

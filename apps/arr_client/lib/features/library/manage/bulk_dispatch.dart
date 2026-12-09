@@ -180,6 +180,8 @@ Future<void> sendGroups(
                   header: true,
                   child: Text(switch (error) {
                     OutcomeUnknown() => strings.bulkUnknownTitle(count),
+                    PartlyDeleted(:final deleted, cause: OutcomeUnknown()) =>
+                      strings.bulkUnknownTitle(count - deleted),
                     PartlyDeleted() => strings.bulkPartlyDeletedTitle,
                     _ => strings.bulkFailedTitle(count),
                   }, style: Theme.of(context).textTheme.titleSmall),
@@ -221,6 +223,10 @@ Future<void> sendGroups(
                   OutcomeUnknown() => strings.bulkUnknownTitle(
                     groups.single.items.length,
                   ),
+                  PartlyDeleted(:final deleted, cause: OutcomeUnknown()) =>
+                    strings.bulkUnknownTitle(
+                      groups.single.items.length - deleted,
+                    ),
                   PartlyDeleted() => strings.bulkPartlyDeletedTitle,
                   _ => strings.bulkFailedTitle(groups.single.items.length),
                 },

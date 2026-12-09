@@ -575,6 +575,39 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('were not changed'), findsNothing);
+      expect(find.text('Not confirmed as deleted:'), findsOneWidget);
+      final dialog = find.byType(AlertDialog);
+      expect(
+        find.descendant(of: dialog, matching: find.text('Mary Alpha')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: dialog, matching: find.text(_long)),
+        findsOneWidget,
+      );
+      await app.stop(tester);
+    });
+
+    testWidgets('whose last deletion has an unknown outcome do not say it '
+        'failed', (tester) async {
+      final (app, _) = await _start(tester);
+      await openLibrary(tester, app);
+      await select(tester);
+      _library.deleting = const Err(
+        PartlyDeleted(deleted: 1, notSent: 0, cause: OutcomeUnknown()),
+      );
+
+      await tap(tester, button('Delete'));
+      await tap(tester, find.text('I understand that 2 titles are deleted'));
+      await tap(tester, button('Delete 2 titles'));
+
+      expect(find.text('1 title may not have been changed'), findsOneWidget);
+      expect(
+        find.textContaining('The outcome of the next deletion is unknown:'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('The next deletion failed'), findsNothing);
+      expect(find.text('Not everything was deleted'), findsNothing);
       await app.stop(tester);
     });
 

@@ -1,0 +1,181 @@
+[
+  {
+    "title": "redacted-48",
+    "authorTitle": "redacted-49",
+    "seriesTitle": "",
+    "disambiguation": "",
+    "authorId": 1,
+    "foreignBookId": "redacted-50",
+    "foreignEditionId": "redacted-51",
+    "titleSlug": "redacted-50",
+    "monitored": true,
+    "anyEditionOk": true,
+    "ratings": {
+      "votes": 483625,
+      "value": 4.19,
+      "popularity": 2026388.7500000002
+    },
+    "releaseDate": "2020-09-15T07:00:00Z",
+    "pageCount": 245,
+    "genres": [
+      "redacted-35",
+      "redacted-32",
+      "redacted-52",
+      "redacted-53",
+      "redacted-54",
+      "redacted-55",
+      "redacted-36",
+      "redacted-56",
+      "redacted-57",
+      "redacted-40"
+    ],
+    "images": [
+      {
+        "url": "/MediaCover/Books/3/cover.jpg?lastWrite=639093469310000000",
+        "coverType": "cover",
+        "extension": "redacted-10",
+        "remoteUrl": "https://redacted.invalid/58.jpg"
+      }
+    ],
+    "links": [
+      {
+        "url": "https://redacted.invalid/59",
+        "name": "redacted-43"
+      },
+      {
+        "url": "https://redacted.invalid/60",
+        "name": "redacted-45"
+      }
+    ],
+    "statistics": {
+      "bookFileCount": 0,
+      "bookCount": 1,
+      "totalBookCount": 1,
+      "sizeOnDisk": 0,
+      "percentOfBooks": 0
+    },
+    "added": "2026-12-08T22:28:01Z",
+    "lastSearchTime": "2026-12-08T22:28:27Z",
+    "grabbed": false,
+    "id": 3
+  },
+  {
+    "title": "redacted-61",
+    "authorTitle": "redacted-62",
+    "seriesTitle": "",
+    "disambiguation": "",
+    "authorId": 2,
+    "foreignBookId": "redacted-63",
+    "foreignEditionId": "redacted-64",
+    "titleSlug": "redacted-63",
+    "monitored": true,
+    "anyEditionOk": true,
+    "ratings": {
+      "votes": 1170697,
+      "value": 4.41,
+      "popularity": 5162773.7700000005
+    },
+    "releaseDate": "2011-09-27T07:00:00Z",
+    "pageCount": 369,
+    "genres": [
+      "redacted-33",
+      "redacted-32",
+      "redacted-36",
+      "redacted-53",
+      "redacted-65",
+      "redacted-66",
+      "redacted-40",
+      "redacted-67",
+      "redacted-68",
+      "redacted-69"
+    ],
+    "images": [
+      {
+        "url": "/MediaCover/Books/7/cover.jpg?lastWrite=636891450310000000",
+        "coverType": "cover",
+        "extension": "redacted-10",
+        "remoteUrl": "https://redacted.invalid/70.jpg"
+      }
+    ],
+    "links": [
+      {
+        "url": "https://redacted.invalid/71",
+        "name": "redacted-43"
+      },
+      {
+        "url": "https://redacted.invalid/72",
+        "name": "redacted-45"
+      }
+    ],
+    "statistics": {
+      "bookFileCount": 0,
+      "bookCount": 1,
+      "totalBookCount": 1,
+      "sizeOnDisk": 0,
+      "percentOfBooks": 0
+    },
+    "added": "2026-12-08T22:28:01Z",
+    "lastSearchTime": "2026-12-08T22:28:29Z",
+    "grabbed": false,
+    "id": 7
+  },
+  {
+    "title": "redacted-27",
+    "authorTitle": "redacted-28",
+    "seriesTitle": "",
+    "disambiguation": "",
+    "authorId": 2,
+    "foreignBookId": "redacted-29",
+    "foreignEditionId": "redacted-30",
+    "titleSlug": "redacted-29",
+    "monitored": false,
+    "anyEditionOk": true,
+    "ratings": {
+      "votes": 42295,
+      "value": 4.2,
+      "popularity": 177639
+    },
+    "releaseDate": "2009-08-15T07:00:00Z",
+    "pageCount": 3,
+    "genres": [
+      "redacted-31",
+      "redacted-32",
+      "redacted-33",
+      "redacted-34",
+      "redacted-35",
+      "redacted-36",
+      "redacted-37",
+      "redacted-38",
+      "redacted-39",
+      "redacted-40"
+    ],
+    "images": [
+      {
+        "url": "/MediaCover/Books/8/cover.jpg?lastWrite=636041135620000000",
+        "coverType": "cover",
+        "extension": "redacted-10",
+        "remoteUrl": "https://redacted.invalid/41.jpg"
+      }
+    ],
+    "links": [
+      {
+        "url": "https://redacted.invalid/42",
+        "name": "redacted-43"
+      },
+      {
+        "url": "https://redacted.invalid/44",
+        "name": "redacted-45"
+      }
+    ],
+    "statistics": {
+      "bookFileCount": 0,
+      "bookCount": 0,
+      "totalBookCount": 1,
+      "sizeOnDisk": 0,
+      "percentOfBooks": 0
+    },
+    "added": "2026-12-08T22:28:01Z",
+    "grabbed": false,
+    "id": 8
+  }
+]

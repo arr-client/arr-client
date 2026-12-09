@@ -70,6 +70,17 @@ void _expectNoSecrets(Object? input) {
 }
 
 void main() {
+  test('keeps the words of a Readarr import list', () {
+    for (final (field, word) in [
+      ('listType', 'goodreads'),
+      ('listType', 'hardcover'),
+      ('shouldMonitor', 'specificBook'),
+      ('shouldMonitor', 'entireAuthor'),
+    ]) {
+      expect(FixtureSanitizer().sanitizeJson({field: word}), {field: word});
+    }
+  });
+
   group('secrets do not survive', () {
     const fields = [
       'apiKey',

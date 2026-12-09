@@ -31,7 +31,11 @@ Future<Result<WantedPages, ServiceFailure>?> readWantedPages(
   void Function(int found)? onPage,
 }) async {
   final ask = switch (provider) {
-    WantedControls(:final sorts) => resolveWantedQuery(query, sorts.toSet()),
+    WantedControls(:final sorts) => resolveWantedQuery(
+      query,
+      sorts.toSet(),
+      fallback: wantedDefaultOrder(provider),
+    ),
     _ => query,
   };
   final items = {for (final item in from.items) item.ref: item};
