@@ -315,5 +315,364 @@
   "listSeparator": ", ",
   "@listSeparator": {
     "description": "Between the items of a list on one line."
-  }
+  },
+  "unmappedTitle": "Unmatched files",
+  "@unmappedTitle": {
+    "description": "Title of the screen that lists the book files the server could not match."
+  },
+  "unmappedNone": "The server has no unmatched files.",
+  "@unmappedNone": {
+    "description": "Shown when the list of unmatched files is empty."
+  },
+  "unmappedCount": "{count, plural, =1{1 unmatched file} other{{count} unmatched files}}",
+  "@unmappedCount": {
+    "description": "How many files the server could not match.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unmappedAddMissing": "Add missing authors",
+  "@unmappedAddMissing": {
+    "description": "Button, and the confirm button of its dialog: have the server scan its root folders and add the authors it can match."
+  },
+  "unmappedAddMissingTitle": "Add missing authors?",
+  "@unmappedAddMissingTitle": {
+    "description": "Title of the dialog that confirms the scan."
+  },
+  "unmappedAddMissingTarget": "All root folders of the server",
+  "@unmappedAddMissingTarget": {
+    "description": "What the scan covers."
+  },
+  "unmappedAddMissingConsequence": "The server scans its root folders, adds the authors it can match with the default profiles and monitoring of each root folder, and links their files where they are. Files are not moved or renamed. If the server is set to write tags, it may write them into the files. It may later download monitored books that have no file.",
+  "@unmappedAddMissingConsequence": {
+    "description": "What the scan does."
+  },
+  "unmappedAddMissingStarted": "The scan was started",
+  "@unmappedAddMissingStarted": {
+    "description": "The server accepted the scan."
+  },
+  "unmappedScanMatched": "{count, plural, =0{The scan matched none of the listed files.} =1{1 file is no longer unmatched.} other{{count} files are no longer unmatched.}}",
+  "@unmappedScanMatched": {
+    "description": "Result of a finished scan.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unmappedScanLeft": "A file stays here when the server cannot match it or its metadata source does not answer. Some servers do not look a file up again until it changes.",
+  "@unmappedScanLeft": {
+    "description": "Why files may remain after a scan."
+  },
+  "unmappedMatch": "Match",
+  "@unmappedMatch": {
+    "description": "Button on a file: choose the author, book and edition it belongs to."
+  },
+  "unmappedMatchOf": "Match the file {name}",
+  "@unmappedMatchOf": {
+    "description": "What a screen reader says for the match button.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unmappedDeleteConsequence": "The server deletes this file from its disk, or moves it to its recycle bin if one is set. This app cannot bring it back. Other files stay.",
+  "@unmappedDeleteConsequence": {
+    "description": "What deleting an unmatched file does."
+  },
+  "unmappedCalibre": "This file is in a Calibre library, so it cannot be matched or deleted here.",
+  "@unmappedCalibre": {
+    "description": "Shown on a file instead of its buttons."
+  },
+  "unmappedOutside": "This file is not in a root folder of the server, so it cannot be matched or deleted here.",
+  "@unmappedOutside": {
+    "description": "Shown on a file instead of its buttons."
+  },
+  "unmappedNothingImported": "Nothing was imported.",
+  "@unmappedNothingImported": {
+    "description": "Said before the reason an import was not started."
+  },
+  "unmappedScanRefused": "Nothing was sent. A root folder of this server is a Calibre library, or may be one, and the app cannot tell that the server writes no tags into the files already there. Writing tags in a Calibre library can rename or move files, so authors cannot be added from here.",
+  "@unmappedScanRefused": {
+    "description": "Why the scan of all root folders is not sent."
+  },
+  "unmappedScanUnchecked": "Nothing was sent: the app could not read the root folders to check them.",
+  "@unmappedScanUnchecked": {
+    "description": "Said before the reason when the check before a scan failed."
+  },
+  "unmappedUnconfirmed": "An import of this file was not confirmed, so it cannot be matched or deleted here. Check the server.",
+  "@unmappedUnconfirmed": {
+    "description": "Shown on a file whose import may or may not have happened."
+  },
+  "tagScrubs": "This server is set to remove every tag from an audio file before it writes its own. Comments, composers and your own tags are erased and cannot be restored from this app.",
+  "@tagScrubs": {
+    "description": "Warning before an import or scan when the server removes all tags first."
+  },
+  "tagScrubUnknown": "The app could not read whether this server removes every tag from an audio file before writing its own. If it does, comments, composers and your own tags are erased and cannot be restored from this app.",
+  "@tagScrubUnknown": {
+    "description": "Warning before an import or scan when the app cannot read whether the server removes all tags first."
+  },
+  "matchTitle": "Match file",
+  "@matchTitle": {
+    "description": "Title of the screen that chooses what a file belongs to."
+  },
+  "matchAuthor": "Author",
+  "@matchAuthor": {
+    "description": "Name of a choice: the author of the file."
+  },
+  "matchBook": "Book",
+  "@matchBook": {
+    "description": "Name of a choice: the book of the file."
+  },
+  "matchEdition": "Edition",
+  "@matchEdition": {
+    "description": "Name of a choice: the edition of the book."
+  },
+  "matchNotChosen": "Not chosen",
+  "@matchNotChosen": {
+    "description": "Shown for a choice not yet made."
+  },
+  "matchChooseAuthor": "Choose an author",
+  "@matchChooseAuthor": {
+    "description": "Title of the list of authors."
+  },
+  "matchChooseBook": "Choose a book",
+  "@matchChooseBook": {
+    "description": "Title of the list of books."
+  },
+  "matchChooseEdition": "Choose an edition",
+  "@matchChooseEdition": {
+    "description": "Title of the list of editions."
+  },
+  "matchFilter": "Filter by name",
+  "@matchFilter": {
+    "description": "Label of the field that narrows a list of choices."
+  },
+  "matchNothingFiltered": "Nothing matches the filter.",
+  "@matchNothingFiltered": {
+    "description": "Shown when the filter leaves no choice."
+  },
+  "matchNoAuthors": "The library has no authors. Add the author first.",
+  "@matchNoAuthors": {
+    "description": "Shown instead of the list of authors."
+  },
+  "matchNoBooks": "The server lists no books of this author.",
+  "@matchNoBooks": {
+    "description": "Shown instead of the list of books."
+  },
+  "matchNoEditions": "The server lists no editions of this book.",
+  "@matchNoEditions": {
+    "description": "Shown instead of the list of editions."
+  },
+  "matchImport": "Import",
+  "@matchImport": {
+    "description": "Button, and the confirm button of its dialog: link the file to the chosen book where it is."
+  },
+  "matchImportTitle": "Import this file?",
+  "@matchImportTitle": {
+    "description": "Title of the dialog that confirms an import."
+  },
+  "matchImportConsequence": "The server links this file to {book} by {author}, edition: {edition}. The file stays where it is: it is not moved or renamed, and no other file is deleted. That edition becomes the monitored one of the book. If the server is set to write tags, it may write them into the file.",
+  "@matchImportConsequence": {
+    "description": "What importing a file does.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      },
+      "author": {
+        "type": "String"
+      },
+      "edition": {
+        "type": "String"
+      }
+    }
+  },
+  "matchStarted": "The import was started",
+  "@matchStarted": {
+    "description": "The server accepted the import."
+  },
+  "matchRunning": "Importing {name}",
+  "@matchRunning": {
+    "description": "Shown while the server imports a file.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "matchDone": "{name} is now a file of {book}.",
+  "@matchDone": {
+    "description": "The server imported the file.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "matchNotDone": "The server did not import {name}. It is still unmatched.",
+  "@matchNotDone": {
+    "description": "The import ended without linking the file.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "matchNotConfirmed": "The import of {name} could not be confirmed. Refresh and check the book.",
+  "@matchNotConfirmed": {
+    "description": "The result of an import could not be read.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "listMonitorNone": "Nothing",
+  "@listMonitorNone": {"description": "What an import list monitors: nothing."},
+  "listMonitorListedBook": "The listed book",
+  "@listMonitorListedBook": {"description": "What an import list monitors: the book on the list."},
+  "listMonitorEntireAuthor": "All books of the author",
+  "@listMonitorEntireAuthor": {"description": "What an import list monitors: everything by the author."},
+  "asin": "ASIN {number}",
+  "@asin": {"description": "Amazon's number of an edition of a book.", "placeholders": {"number": {"type": "String"}}},
+  "changeEdition": "Change edition",
+  "@changeEdition": {"description": "Button that lets another edition of the book be chosen, and the confirm button."},
+  "editionSwitching": "Let the server switch editions",
+  "@editionSwitching": {"description": "Switch on the edition page."},
+  "editionSwitchingHint": "On: the server may change to another edition when it imports files.",
+  "@editionSwitchingHint": {"description": "Under the switch."},
+  "editionInUse": "In use",
+  "@editionInUse": {"description": "Marks the edition the book has now."},
+  "reviewChange": "Review change",
+  "@reviewChange": {"description": "Button that leads to the confirmation."},
+  "editionConfirmTitle": "Change edition?",
+  "@editionConfirmTitle": {"description": "Title of the confirmation."},
+  "editionConsequence": "The server will use the edition {edition} for this book.",
+  "@editionConsequence": {"description": "What changing the edition does.", "placeholders": {"edition": {"type": "String"}}},
+  "editionKeepsFiles": "Files already imported stay on the edition they were imported as. No file is moved, renamed or rewritten now.",
+  "@editionKeepsFiles": {"description": "What Readarr does with the files when the edition is changed."},
+  "editionMovesFiles": "This server is Bookshelf: it also puts every file of this book on that edition. No file is moved, renamed or rewritten now.",
+  "@editionMovesFiles": {"description": "What Bookshelf does with the files when the edition is changed."},
+  "editionEffectUnknown": "The app cannot tell what this server does with files already imported: Readarr leaves them on their old edition, Bookshelf puts every file of the book on the new one. Neither moves or rewrites a file now.",
+  "@editionEffectUnknown": {"description": "The server is not recognised."},
+  "editionSwitchingOn": "The server may change to another edition when it imports files.",
+  "@editionSwitchingOn": {"description": "In the confirmation when the switch is on."},
+  "editionSwitchingOff": "The server is told to keep this edition. A manual import put on another edition still changes it.",
+  "@editionSwitchingOff": {"description": "In the confirmation when the switch is off."},
+  "editionChanged": "The edition was changed",
+  "@editionChanged": {"description": "The server accepted the change."},
+  "editionOutdated": "Nothing was changed: the book is no longer as shown. Check it and try again.",
+  "@editionOutdated": {"description": "The book changed on the server."},
+  "editionWhileScanning": "Readarr is still scanning {author}. The scan may change the edition back, so nothing was sent. Try again when the scan has finished.",
+  "@editionWhileScanning": {"description": "Changing the edition was refused during the first scan of the author.", "placeholders": {"author": {"type": "String"}}},
+  "qualityFact": "Quality",
+  "@qualityFact": {"description": "Label of the quality field."},
+  "changeQuality": "Change quality",
+  "@changeQuality": {"description": "Title of the quality page and the confirm button."},
+  "changeQualityOf": "Change the quality of {name}",
+  "@changeQualityOf": {"description": "Button on a file; name is the file name.", "placeholders": {"name": {"type": "String"}}},
+  "qualityNow": "Recorded now: {quality}",
+  "@qualityNow": {"description": "The quality the server has for the file.", "placeholders": {"quality": {"type": "String"}}},
+  "qualitiesNotLoaded": "The qualities could not be loaded.",
+  "@qualitiesNotLoaded": {"description": "Shown above the reason."},
+  "qualityConfirmTitle": "Change quality?",
+  "@qualityConfirmTitle": {"description": "Title of the confirmation."},
+  "qualityConsequence": "The server will record {name} as {quality}. The file itself is not changed or moved. Whether the server looks for an upgrade follows the new quality.",
+  "@qualityConsequence": {"description": "What changing the quality does.", "placeholders": {"name": {"type": "String"}, "quality": {"type": "String"}}},
+  "qualityChanged": "The quality was changed",
+  "@qualityChanged": {"description": "The server accepted the change."},
+  "qualityOutdated": "Nothing was changed: the file is no longer as shown. Check it and try again.",
+  "@qualityOutdated": {"description": "The file changed on the server."},
+  "previewRename": "Preview rename",
+  "@previewRename": {"description": "Menu entry and page title."},
+  "previewRetag": "Preview retag",
+  "@previewRetag": {"description": "Menu entry and page title."},
+  "renameNothing": "The server has nothing to rename here.",
+  "@renameNothing": {"description": "The rename preview is empty."},
+  "retagNothing": "The server has no tags to change here. It lists audio files, and ebooks only when Calibre manages them.",
+  "@retagNothing": {"description": "The retag preview is empty."},
+  "filesCheckAgain": "Check again",
+  "@filesCheckAgain": {"description": "Button that reads the preview again."},
+  "filesCurrentPath": "Current path",
+  "@filesCurrentPath": {"description": "Label above a path."},
+  "filesNewPath": "New path",
+  "@filesNewPath": {"description": "Label above a path."},
+  "filesFile": "File",
+  "@filesFile": {"description": "Label above a path."},
+  "filesCurrentValue": "Current",
+  "@filesCurrentValue": {"description": "Label of the value a tag has."},
+  "filesNewValue": "New",
+  "@filesNewValue": {"description": "Label of the value a tag will have."},
+  "filesTagEmpty": "empty",
+  "@filesTagEmpty": {"description": "A tag without a value."},
+  "filesTagChange": "{field}: {current} to {next}",
+  "@filesTagChange": {"description": "One tag change, read aloud.", "placeholders": {"field": {"type": "String"}, "current": {"type": "String"}, "next": {"type": "String"}}},
+  "filesRenameRowLabel": "{book}: rename {current} to {next}",
+  "@filesRenameRowLabel": {"description": "A row of the rename preview, read aloud.", "placeholders": {"book": {"type": "String"}, "current": {"type": "String"}, "next": {"type": "String"}}},
+  "filesRetagRowLabel": "{book}: retag {path}, {changes}",
+  "@filesRetagRowLabel": {"description": "A row of the retag preview, read aloud.", "placeholders": {"book": {"type": "String"}, "path": {"type": "String"}, "changes": {"type": "String"}}},
+  "filesSelected": "{count, plural, =0{No file selected} one{1 file selected} other{{count} files selected}}",
+  "@filesSelected": {"description": "How many rows are ticked.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "filesSelectAll": "Select all",
+  "@filesSelectAll": {"description": "Button that ticks every row."},
+  "filesClearSelection": "Clear selection",
+  "@filesClearSelection": {"description": "Button that unticks every row."},
+  "filesMore": "and {count} more",
+  "@filesMore": {"description": "Files not named in the confirmation.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "renameButton": "{count, plural, one{Rename 1 file} other{Rename {count} files}}",
+  "@renameButton": {"description": "Button.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "retagButton": "{count, plural, one{Retag 1 file} other{Retag {count} files}}",
+  "@retagButton": {"description": "Button.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "renameConfirmTitle": "{count, plural, one{Rename 1 file?} other{Rename {count} files?}}",
+  "@renameConfirmTitle": {"description": "Title of the confirmation.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "retagConfirmTitle": "{count, plural, one{Retag 1 file?} other{Retag {count} files?}}",
+  "@retagConfirmTitle": {"description": "Title of the confirmation.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "renameConfirmConsequence": "The server renames {count, plural, one{1 file} other{{count} files}} on its disk to the new paths shown, moving a file whose new path is in another folder. The app cannot undo this.",
+  "@renameConfirmConsequence": {"description": "What renaming does.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "retagConfirmConsequence": "The server rewrites {count, plural, one{1 file} other{{count} files}} with the tags shown, and may put the cover picture in them. The app cannot undo this.",
+  "@retagConfirmConsequence": {"description": "What retagging does.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "renameConfirm": "Rename",
+  "@renameConfirm": {"description": "Confirm button."},
+  "retagConfirm": "Retag",
+  "@retagConfirm": {"description": "Confirm button."},
+  "filesOutOfDate": "{job, select, rename{Nothing was renamed: the preview is out of date. Check again.} retag{Nothing was retagged: the preview is out of date. Check again.} other{Nothing was changed: the preview is out of date. Check again.}}",
+  "@filesOutOfDate": {"description": "The preview changed before sending.", "placeholders": {"job": {"type": "String"}}},
+  "filesStarted": "{job, select, rename{The server accepted the rename} retag{The server accepted the retag} other{Sending to the server}}",
+  "@filesStarted": {"description": "The command was accepted.", "placeholders": {"job": {"type": "String"}}},
+  "filesQueued": "{job, select, rename{Renaming files is waiting on the server} retag{Retagging files is waiting on the server} other{Waiting on the server}}",
+  "@filesQueued": {"description": "Progress.", "placeholders": {"job": {"type": "String"}}},
+  "filesRunning": "{job, select, rename{Renaming files} retag{Retagging files} other{Running}}",
+  "@filesRunning": {"description": "Progress.", "placeholders": {"job": {"type": "String"}}},
+  "filesSending": "{job, select, rename{Sending the rename to the server} retag{Sending the retag to the server} other{Sending to the server}}",
+  "@filesSending": {"description": "Progress.", "placeholders": {"job": {"type": "String"}}},
+  "filesDone": "{job, select, rename{Files renamed} retag{Files retagged} other{Done}}",
+  "@filesDone": {"description": "Progress.", "placeholders": {"job": {"type": "String"}}},
+  "filesFailed": "{job, select, rename{Renaming files failed} retag{Retagging files failed} other{Failed}}",
+  "@filesFailed": {"description": "Progress.", "placeholders": {"job": {"type": "String"}}},
+  "filesUnknown": "{job, select, rename{The server did not say how renaming ended. Check again.} retag{The server did not say how retagging ended. Check again.} other{The server did not say how it ended. Check again.}}",
+  "@filesUnknown": {"description": "Progress.", "placeholders": {"job": {"type": "String"}}},
+  "filesLost": "{job, select, rename{The app lost track of the renaming. Check again.} retag{The app lost track of the retagging. Check again.} other{The app lost track of the command. Check again.}}",
+  "@filesLost": {"description": "Progress.", "placeholders": {"job": {"type": "String"}}},
+  "previewRenameOff": "Preview rename (renaming is off on the server)",
+  "@previewRenameOff": {"description": "Menu entry that cannot be chosen."},
+  "previewRenameUnread": "Preview rename (the server's naming setting was not read)",
+  "@previewRenameUnread": {"description": "Menu entry that cannot be chosen."},
+  "retagScrubs": "Tag scrubbing is on at the server: all other tags in these files are erased, including tags not shown here.",
+  "@retagScrubs": {"description": "In the retag confirmation."},
+  "retagScrubUnknown": "The app could not read whether the server scrubs tags, so expect that all other tags in these files are erased, including tags not shown here.",
+  "@retagScrubUnknown": {"description": "In the retag confirmation."},
+  "retagRowCalibre": "Not retagged from the app: Calibre manages this file, and a retag can make Calibre rename or move it.",
+  "@retagRowCalibre": {"description": "On a file that cannot be ticked."},
+  "retagRowUnchecked": "Not retagged from the app: it could not check that Calibre does not manage this file.",
+  "@retagRowUnchecked": {"description": "On a file that cannot be ticked."},
+  "retagCalibre": "Nothing was retagged: Calibre manages a chosen file, and a retag can make Calibre rename or move it.",
+  "@retagCalibre": {"description": "Why a retag was not sent."},
+  "retagUnchecked": "Nothing was retagged: the app could not check that Calibre does not manage every chosen file.",
+  "@retagUnchecked": {"description": "Why a retag was not sent."}
 }

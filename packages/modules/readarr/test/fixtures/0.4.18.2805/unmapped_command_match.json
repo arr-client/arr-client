@@ -1,0 +1,50 @@
+{
+  "name": "ManualImport",
+  "commandName": "Manual Import",
+  "body": {
+    "files": [
+      {
+        "path": "/redacted/1.epub",
+        "authorId": 1,
+        "bookId": 1,
+        "foreignEditionId": "redacted-10",
+        "quality": {
+          "quality": {
+            "id": 3,
+            "name": "EPUB"
+          },
+          "revision": {
+            "version": 1,
+            "real": 0,
+            "isRepack": false
+          }
+        },
+        "indexerFlags": 0,
+        "disableReleaseSwitching": false
+      }
+    ],
+    "sendUpdatesToClient": true,
+    "requiresDiskAccess": true,
+    "importMode": "redacted-11",
+    "replaceExistingFiles": false,
+    "updateScheduledTask": true,
+    "isExclusive": false,
+    "isTypeExclusive": false,
+    "isLongRunning": false,
+    "name": "ManualImport",
+    "trigger": "manual",
+    "suppressMessages": false,
+    "clientUserAgent": "redacted-9"
+  },
+  "priority": "high",
+  "status": "started",
+  "result": "unknown",
+  "queued": "2026-12-08T21:56:16Z",
+  "started": "2026-12-08T21:56:16Z",
+  "trigger": "manual",
+  "clientUserAgent": "redacted-9",
+  "stateChangeTime": "2026-12-08T21:56:16Z",
+  "sendUpdatesToClient": true,
+  "updateScheduledTask": true,
+  "id": 6
+}

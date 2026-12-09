@@ -139,7 +139,11 @@ void main() {
 
       await ok(_bulk(harness).bulkRename(_two));
 
-      final request = harness.server.requests.single;
+      expect(harness.asked, [
+        line(HttpMethod.get, 'config/naming'),
+        line(HttpMethod.post, 'command'),
+      ]);
+      final request = harness.server.writes.single;
       expect(request.method, HttpMethod.post);
       expect(request.path, 'api/v1/command');
       expect(request.query, isEmpty);

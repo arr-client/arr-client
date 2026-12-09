@@ -38,9 +38,11 @@ void reloadLibrary(
   MediaKind kind,
   String instanceId,
 ) {
-  final provider = libraryProvider(kind);
-  // ignore: deprecated_member_use
-  if (container.exists(provider)) {
-    container.read(provider.notifier).reload(instanceId).ignore();
+  for (final shown in [kind, if (kind == MediaKind.author) MediaKind.book]) {
+    final provider = libraryProvider(shown);
+    // ignore: deprecated_member_use
+    if (container.exists(provider)) {
+      container.read(provider.notifier).reload(instanceId).ignore();
+    }
   }
 }

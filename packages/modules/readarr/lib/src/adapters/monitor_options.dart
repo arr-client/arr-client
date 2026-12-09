@@ -17,6 +17,12 @@ final readarrBookMonitorOptions = List<MonitorOption>.unmodifiable([
   _option('all', (strings) => strings.monitorAll),
 ]);
 
+final readarrListMonitorOptions = List<MonitorOption>.unmodifiable([
+  _option('none', (strings) => strings.listMonitorNone),
+  _option('specificBook', (strings) => strings.listMonitorListedBook),
+  _option('entireAuthor', (strings) => strings.listMonitorEntireAuthor),
+]);
+
 final readarrMonitorNewItemsOptions = List<MonitorOption>.unmodifiable([
   _option('all', (strings) => strings.monitorNewItemsAll),
   _option('none', (strings) => strings.monitorNewItemsNone),

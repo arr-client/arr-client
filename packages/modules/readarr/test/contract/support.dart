@@ -114,6 +114,9 @@ const commandFixtures = {
   'RefreshBook': 'manage_command_refresh_book',
   'RescanFolders': 'manage_command_rescan',
   'ManualImport': 'activity_command_manualimport',
+  'RenameAuthor': 'manage_command_rename_author',
+  'RenameFiles': 'command_rename_files',
+  'RetagFiles': 'command_retag_files',
 };
 
 const libraryCommandFixtures = {
@@ -133,6 +136,10 @@ class FakeReadarr implements ServiceHttpClient {
   };
   final bookFiles = records('bookfile_author_1');
   final queue = pageRecords('activity_queue');
+
+  List<Map<String, Object?>> unmapped = [];
+
+  List<Map<String, Object?>>? unmappedRoots;
 
   final history = pageRecords('activity_history');
 
@@ -161,6 +168,34 @@ class FakeReadarr implements ServiceHttpClient {
 
   List<Map<String, Object?>> commands = [];
 
+  Map<String, Object?> naming = record('config_naming_renaming');
+
+  Map<String, Object?> metadataProvider = record('config_metadataprovider');
+
+  List<Map<String, Object?>> renamePreview = records('rename_preview_empty');
+
+  List<Map<String, Object?>> retagPreview = records('retag_preview_empty');
+
+  void holdAudioBooks() {
+    final held = records('book_audio');
+    final ids = {for (final book in held) book['id']};
+    books
+      ..removeWhere((book) => ids.contains(book['id']))
+      ..addAll([
+        for (final book in held) {...book, 'title': 'Audio book ${book['id']}'},
+      ]);
+    final files = records('bookfile_audio');
+    final taken = {for (final file in files) file['id']};
+    bookFiles
+      ..removeWhere((file) => taken.contains(file['id']))
+      ..addAll(files);
+    rootFolders.first['path'] = '/redacted';
+    editions[15] = [
+      for (final edition in records('edition_book_audio'))
+        {...edition, 'title': 'Edition ${edition['id']}'},
+    ];
+  }
+
   static const addedId = 99;
 
   final requests = <ServiceRequest>[];
@@ -169,7 +204,13 @@ class FakeReadarr implements ServiceHttpClient {
 
   Result<ServiceResponse, HttpError>? writeAnswer;
 
+  final writeAnswers = <String, Result<ServiceResponse, HttpError>>{};
+
   final overrides = <String, Result<ServiceResponse, HttpError>>{};
+
+  String? holdPath;
+
+  Completer<void>? holdRead;
 
   void goOffline() => always = const Err(HttpError(Unreachable()));
 
@@ -191,7 +232,15 @@ class FakeReadarr implements ServiceHttpClient {
     expect(request.path, startsWith('api/v1/'));
     final path = request.path.substring('api/v1/'.length);
     if (request.method != HttpMethod.get) {
-      return always ?? writeAnswer ?? _written(request, path);
+      return always ??
+          writeAnswers[path] ??
+          writeAnswer ??
+          _written(request, path);
+    }
+    final gate = holdRead;
+    if (gate != null && path == holdPath) {
+      holdRead = null;
+      await gate.future;
     }
     return always ?? overrides[path] ?? _read(path, request.query);
   }
@@ -232,6 +281,10 @@ class FakeReadarr implements ServiceHttpClient {
         );
       case (HttpMethod.post, 'command'):
         final sent = sentBody(request)! as Map<String, Object?>;
+        if (sent['filter'] == 'matched' ||
+            sent.containsKey('replaceExistingFiles')) {
+          return ok(jsonEncode(command), 201);
+        }
         final fixtures = sent.length == 1
             ? libraryCommandFixtures
             : commandFixtures;
@@ -264,6 +317,8 @@ class FakeReadarr implements ServiceHttpClient {
         return ok('[]', 202);
       case (HttpMethod.put, 'author/editor'):
         return ok('[]', 202);
+      case (HttpMethod.put, 'bookfile/editor'):
+        return ok(jsonEncode(records('bookfile_editor_accepted')), 202);
       case (HttpMethod.delete, 'queue/bulk' || 'blocklist/bulk'):
         return ok('{}');
     }
@@ -331,6 +386,14 @@ class FakeReadarr implements ServiceHttpClient {
         return _json(authors);
       case 'command':
         return _json(commands);
+      case 'config/naming':
+        return _json(naming);
+      case 'config/metadataprovider':
+        return _json(metadataProvider);
+      case 'rename':
+        return _json(renamePreview);
+      case 'retag':
+        return _json(retagPreview);
       case 'book':
         final ids = numbers('bookIds');
         final authorId = number('authorId');
@@ -357,6 +420,7 @@ class FakeReadarr implements ServiceHttpClient {
         final ids = numbers('bookFileIds');
         final bookId = number('bookId');
         final authorId = number('authorId');
+        if (one('unmapped') == 'true') return _json(unmapped);
         if (bookId != null && !has(books, bookId)) return missing;
         if (authorId != null && !has(authors, authorId)) return missing;
         return _json([
@@ -463,7 +527,7 @@ class FakeReadarr implements ServiceHttpClient {
       case 'metadataprofile':
         return _json(metadataProfiles);
       case 'rootfolder':
-        return _json(rootFolders);
+        return _json(unmappedRoots ?? rootFolders);
       case 'tag':
         return _json(tags);
       case 'health':

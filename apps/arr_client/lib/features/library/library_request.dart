@@ -3,6 +3,8 @@ library;
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'books_section.dart';
+
 final class LibraryRequest {
   LibraryRequest({
     required this.serial,
@@ -35,6 +37,7 @@ class LibraryRequestController extends Notifier<LibraryRequest?> {
     required String instanceId,
     LibraryFilters filters = const LibraryFilters(),
   }) {
+    ref.read(booksSectionProvider.notifier).follow(kind);
     state = LibraryRequest(
       serial: ++_serial,
       kind: kind,

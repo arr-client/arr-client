@@ -357,6 +357,8 @@ class FakeSonarr implements ServiceHttpClient {
             queueFlags,
           ),
         );
+      case 'config/naming':
+        return _answer(200, jsonEncode(record('naming_on')));
       case 'qualityprofile':
         return _json(qualityProfiles);
       case 'rootfolder':

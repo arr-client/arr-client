@@ -5,9 +5,10 @@ import 'package:servarr/servarr.dart';
 
 import '../api/readarr_api.dart';
 import '../models/json_fields.dart';
+import '../models/library_record.dart';
 import '../models/media_record.dart';
 
-final class ReadarrQueueAdapter implements QueueProvider {
+final class ReadarrQueueAdapter implements ImportEditions {
   ReadarrQueueAdapter(this._api);
 
   final ReadarrApi _api;
@@ -38,6 +39,34 @@ final class ReadarrQueueAdapter implements QueueProvider {
   ServiceResult<ImportRelease?> importRelease(
     ManualImportCandidate candidate,
   ) async => const Ok(null);
+
+  @override
+  ServiceResult<List<Edition>> importEditions(int bookId) async =>
+      switch (await _api.editions(bookId)) {
+        Ok(:final value) => Ok([
+          for (final record in value)
+            if (record['bookId'] == bookId) readEdition(record),
+        ]),
+        Err(:final error) => Err(error),
+      };
+
+  @override
+  String? importEditionId(ManualImportCandidate candidate) =>
+      _editionId(candidate);
+
+  @override
+  ManualImportCandidate onEdition(
+    ManualImportCandidate candidate,
+    String editionId,
+  ) => _withRawJson(candidate, {
+    ...candidate.rawJson,
+    'author': {
+      ...objectIn(candidate.rawJson, 'author'),
+      'id': candidate.matchedRef?.remoteId,
+    },
+    'book': {...objectIn(candidate.rawJson, 'book'), 'id': candidate.bookId},
+    'foreignEditionId': editionId,
+  });
 
   @override
   bool canImport(List<ManualImportCandidate> candidates) {
@@ -103,19 +132,27 @@ final class ReadarrQueueAdapter implements QueueProvider {
         answer.rawJson['foreignEditionId'] != before['foreignEditionId']) {
       return answer;
     }
-    return ManualImportCandidate(
-      path: answer.path,
-      size: answer.size,
-      downloadId: answer.downloadId,
-      selected: answer.selected,
-      matchedRef: answer.matchedRef,
-      bookId: answer.bookId,
-      quality: answer.quality,
-      languages: answer.languages,
-      rejections: answer.rejections,
-      rawJson: {...answer.rawJson}..remove('foreignEditionId'),
+    return _withRawJson(
+      answer,
+      {...answer.rawJson}..remove('foreignEditionId'),
     );
   }
+
+  ManualImportCandidate _withRawJson(
+    ManualImportCandidate candidate,
+    JsonObject rawJson,
+  ) => ManualImportCandidate(
+    path: candidate.path,
+    size: candidate.size,
+    downloadId: candidate.downloadId,
+    selected: candidate.selected,
+    matchedRef: candidate.matchedRef,
+    bookId: candidate.bookId,
+    quality: candidate.quality,
+    languages: candidate.languages,
+    rejections: candidate.rejections,
+    rawJson: rawJson,
+  );
 
   ServarrImportMapping get _mapping => (match: _match, ids: _ids);
 
@@ -135,10 +172,63 @@ final class ReadarrQueueAdapter implements QueueProvider {
   };
 }
 
-final class ReadarrHistoryAdapter implements HistoryProvider {
+final class ReadarrHistoryAdapter implements HistoryControls {
   ReadarrHistoryAdapter(this._api);
 
   final ReadarrApi _api;
+
+  @override
+  List<HistoryEventType> get kinds => ReadarrApi.eventTypeIds.keys.toList();
+
+  @override
+  ServiceResult<ResultPage<HistoryEvent>> historyFiltered(
+    HistoryFilter filter, {
+    int page = 1,
+    bool withEpisodes = false,
+  }) async {
+    if (filter.series.isNotEmpty ||
+        filter.languages.isNotEmpty ||
+        (filter.eventType != null && !kinds.contains(filter.eventType))) {
+      return Ok(ResultPage(items: const [], page: page, hasMore: false));
+    }
+    final read = await _api.allHistory(page: page, eventType: filter.eventType);
+    if (filter.qualities.isEmpty) return read;
+    return switch (read) {
+      Ok(:final value) => Ok(
+        ResultPage(
+          items: [
+            for (final event in value.items)
+              if (filter.qualities.contains(event.quality?.id)) event,
+          ],
+          page: value.page,
+          hasMore: value.hasMore,
+        ),
+      ),
+      Err(:final error) => Err(error),
+    };
+  }
+
+  @override
+  ServiceResult<ResultPage<BlocklistEntry>> blocklistFiltered(
+    BlocklistFilter filter, {
+    int page = 1,
+  }) async => filter.series.isNotEmpty
+      ? Ok(ResultPage(items: const [], page: page, hasMore: false))
+      : _blocklist(page, filter);
+
+  @override
+  ServiceResult<HistoryChoices> choices() async =>
+      switch (await _api.shared.importChoices()) {
+        Ok(:final value) => Ok(
+          HistoryChoices(
+            qualities: [
+              for (final quality in value.qualities)
+                (id: quality.id, name: quality.name),
+            ],
+          ),
+        ),
+        Err(:final error) => Err(error),
+      };
 
   @override
   ServiceResult<ResultPage<HistoryEvent>> history({
@@ -194,18 +284,26 @@ final class ReadarrHistoryAdapter implements HistoryProvider {
       _api.importsSince(since);
 
   @override
-  ServiceResult<ResultPage<BlocklistEntry>> blocklist({int page = 1}) async =>
-      switch (await _api.shared.blocklist(page: page)) {
-        Ok(:final value) => Ok(
-          ResultPage(
-            items: await _named(value.items),
-            page: value.page,
-            hasMore: value.hasMore,
-            total: value.total,
-          ),
-        ),
-        Err(:final error) => Err(error),
-      };
+  ServiceResult<ResultPage<BlocklistEntry>> blocklist({int page = 1}) =>
+      _blocklist(page, const BlocklistFilter());
+
+  ServiceResult<ResultPage<BlocklistEntry>> _blocklist(
+    int page,
+    BlocklistFilter filter,
+  ) async => switch (await _api.shared.blocklist(page: page)) {
+    Ok(:final value) => Ok(
+      ResultPage(
+        items: await _named([
+          for (final entry in value.items)
+            if (filter.matches(entry)) entry,
+        ]),
+        page: value.page,
+        hasMore: value.hasMore,
+        total: filter.isEmpty ? value.total : null,
+      ),
+    ),
+    Err(:final error) => Err(error),
+  };
 
   @override
   ServiceResult<void> unblock(List<int> entryIds) =>

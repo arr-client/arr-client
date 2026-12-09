@@ -178,12 +178,13 @@ Future<void> sendGroups(
               children.add(
                 Semantics(
                   header: true,
-                  child: Text(
-                    error is OutcomeUnknown
-                        ? strings.bulkUnknownTitle(count)
-                        : strings.bulkFailedTitle(count),
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
+                  child: Text(switch (error) {
+                    OutcomeUnknown() => strings.bulkUnknownTitle(count),
+                    PartlyDeleted(:final deleted, cause: OutcomeUnknown()) =>
+                      strings.bulkUnknownTitle(count - deleted),
+                    PartlyDeleted() => strings.bulkPartlyDeletedTitle,
+                    _ => strings.bulkFailedTitle(count),
+                  }, style: Theme.of(context).textTheme.titleSmall),
                 ),
               );
             }
@@ -198,7 +199,12 @@ Future<void> sendGroups(
               ),
             );
             children.add(const SizedBox(height: 8));
-            children.add(Text(titles.join('\n')));
+            if (error case PartlyDeleted(:final deleted)) {
+              children.add(Text(strings.bulkNotConfirmedDeleted));
+              children.add(Text(titles.skip(deleted).join('\n')));
+            } else {
+              children.add(Text(titles.join('\n')));
+            }
         }
       }
       for (final line in unsupported) {
@@ -213,9 +219,17 @@ Future<void> sendGroups(
         title: Text(
           !single
               ? strings.bulkMixedTitle
-              : failure?.error is OutcomeUnknown
-              ? strings.bulkUnknownTitle(groups.single.items.length)
-              : strings.bulkFailedTitle(groups.single.items.length),
+              : switch (failure?.error) {
+                  OutcomeUnknown() => strings.bulkUnknownTitle(
+                    groups.single.items.length,
+                  ),
+                  PartlyDeleted(:final deleted, cause: OutcomeUnknown()) =>
+                    strings.bulkUnknownTitle(
+                      groups.single.items.length - deleted,
+                    ),
+                  PartlyDeleted() => strings.bulkPartlyDeletedTitle,
+                  _ => strings.bulkFailedTitle(groups.single.items.length),
+                },
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,

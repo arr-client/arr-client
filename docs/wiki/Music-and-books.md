@@ -12,8 +12,10 @@ The rename and retag preview, the album details and file cards, changing a quali
 an album add and several fixes came
 [after that look](https://github.com/arr-client/arr-client/blob/main/docs/release-checks.md#after-round-2-merged-without-an-emulator-run)
 and have not been run on an emulator or a phone.
-For Readarr and Bookshelf, only what the servers do with an added author or book was checked, on real
-servers with requests of the app's shape; no screen was tried against one.
+For Readarr and Bookshelf, only what the servers do with an added author or book, an edition change, a file
+quality, a rename, a retag, a manual import, unmatched files, the wanted lists, history, blocklist and
+import lists was checked, on throwaway servers with requests of the app's shape; no screen was tried
+against one.
 
 ## Music (Lidarr)
 
@@ -67,7 +69,7 @@ servers with requests of the app's shape; no screen was tried against one.
 - **Select** several artists in the library to set their monitoring (all, future, missing, existing,
   first or latest album, none), change their quality profile and tags, rename their files, delete them
   or search for them. Delete names the titles, files and size, starts with Delete files and the import
-  list exclusion off, and needs a tick before it is sent. Rename asks first and has no preview for a selection; one artist previews its rename from its own menu (see below).
+  list exclusion off, and needs a tick before it is sent. Rename asks first, saying files can move between folders of the same artist, and has no preview for a selection; one artist previews its rename from its own menu (see below).
 - **Preview rename** and **Preview retag** are in the menu of an artist and of an album. Rename lists each
   file with its track, its path now and the path Lidarr would give it; Retag lists each file with the tags
   Lidarr would change (old and new value). Files that need no change are not listed, and an empty list
@@ -76,6 +78,16 @@ servers with requests of the app's shape; no screen was tried against one.
   rewritten), reads the preview again and sends nothing if it changed, then shows the progress and reads the
   files again. The app cannot undo a rename or a retag. You never type a path and the app moves nothing
   itself: Lidarr renames by its own naming settings.
+- **A retag can erase other tags.** When Lidarr is set to remove all tags before writing its own (Scrub
+  Audio Tags), every tag it does not write is erased, including comments, composers and tags of your own,
+  and the preview does not list them. The app reads that setting (it never changes it) and says so in the
+  confirmation, also when the setting cannot be read.
+- **Renaming needs Rename Tracks on** in Lidarr's naming settings. When it is off, Lidarr would keep the
+  file names but still move files out of their album folders into the artist folder, so the rename preview
+  and the renaming of a selection read the setting first, send nothing and say why. They do the same when
+  the setting cannot be read. The setting is read again just before every rename and is never changed by
+  the app. With the setting on, a rename can move files into the album folders the naming format names.
+  Retag does not depend on it.
 - **Server commands** "Update all" (refreshes every artist), "RSS sync" and "Search all missing" (every
   monitored missing album, with the count) are on the service page and the library. Each asks first, shows
   its progress and outcome, and shows as running when the server already runs it.
@@ -138,7 +150,27 @@ screen.
 
 ## Books (Readarr)
 
-- **Library** has a **Books** tab (authors and books).
+- **Library** has a **Books** tab with two views, **Authors** and **Books**; the app remembers which one you
+  used last. Both have a grid, a list and an overview, **Display options**, search, filters and saved filters,
+  and show each state with an icon and a word as well as a colour.
+- **Authors** show whether each author is Continuing or Ended and a progress bar with the books on disk of the
+  books wanted. They sort by first or last name, monitored status, quality profile, metadata profile, next
+  book, last book, date added, books, book progress, size on disk, rating, path and tags, and filter by
+  Monitored, Missing, Continuing, Ended, genre, metadata profile, quality profile and tag.
+- **Books** show each cover with its title, author, series and state, and open the book's page. They sort by
+  title, author, release date, date added, rating and size, and filter by monitored, missing, genre and
+  quality profile (that of the author).
+- **Select** several authors to set their monitoring (all, future, missing, existing, first or latest book,
+  none), change their quality profile, metadata profile, **Monitor new books** and tags, rename their files,
+  delete them or search for them. Delete names the titles, files and size, starts with Delete files and the
+  import list exclusion off, and needs a tick before it is sent. Authors are deleted one at a time: if one fails, the app says how many
+  were deleted, what the server answered and how many were not sent. Renaming files follows the server's naming
+  format, folders included: a format without a book folder takes files out of their book folders. While
+  renaming is turned off on the server, Rename files sends nothing and says why, because the server would move
+  files out of their book folders; turn renaming on in the server's own settings. If the app cannot read that
+  setting, it sends nothing and says so. A new metadata profile does not change the books at once: at the next
+  refresh the server can add books, and remove books without files that the profile leaves out. No path or root folder is changed. None of this has been
+  tried on a screen against a real server.
 - Search finds authors and books to add, as in [Finding and adding titles](Finding-and-adding-titles).
   Adding an author the service already has applies only the search choice; it keeps its own settings.
   A book result shows its series and position, rating out of five, a note that tells it apart, genres and
@@ -151,6 +183,28 @@ screen.
   is still scanning an author that was just added, another book of that author cannot be added: the scan may
   stop monitoring it, so the app says so and sends nothing. Wait for the scan to finish, then add the book,
   or monitor it if Readarr lists it by then.
+- **Change edition** on a book chooses another edition from those the server lists, each with its title,
+  format, language, publisher, ISBN or ASIN and pages. **Let the server switch editions** starts as the
+  server has it; with it on, the server may change the edition when it imports files. The app asks first and
+  says what happens to the files the book already has: Readarr leaves them on the edition they were imported
+  as, Bookshelf puts every one of them on the new edition, and neither moves or rewrites a file then. For a
+  server the app does not recognise it says both. While the server is still doing the first scan of the
+  author, nothing is sent: the scan may change the edition back.
+- **Change quality** (the button on a book's file) records another quality for the file. It asks first,
+  naming the file, and changes nothing on disk.
+- **Preview rename** and **Preview retag** are in the menu of an author and of a book. Rename lists each file
+  with its book, its path now and the path the server would give it; Retag lists the tags it would change
+  (old and new value). Every listed file starts ticked: untick the ones to leave alone. The app asks first
+  (a retag rewrites the files, and may put the cover picture in them), reads the preview again and sends
+  nothing if it changed, then shows the progress. The app cannot undo either. You never type a path: the
+  server renames by its own naming settings. **Preview rename** works only while **Rename books** is on in
+  the server's Media Management settings (it is off on a new server): with it off, a rename moves files out
+  of their book folders, so the app offers and sends none. The same holds when the setting cannot be read.
+  Retag does not depend on it. Retag lists audio files, and ebooks only when Calibre manages them. A file in
+  a Calibre library cannot be ticked and the app sends no retag for it, because Calibre may rename or move it;
+  the same holds when the app cannot check the library the file is in. When the server has tag scrubbing on, or
+  the app cannot read that setting, the confirmation says all other tags in the files are erased, including
+  tags the preview does not show. Calibre libraries and scrubbing were not tried on a server.
 - **Monitor new books** (all new books, no new books, or only newer books) is chosen when an author or a book
   of a new author is added, and can be changed in **Edit author**. With all new books, a book Readarr lists
   for the author later is monitored even if it is an old one.
@@ -159,6 +213,18 @@ screen.
   the book cover where there is one (notifications have no picture). A download the server has not matched
   to a book keeps its release name. Covers in the queue, history and the imports on Home come from the web
   address the server gives, so they are not shown with third-party artwork turned off.
+- **Wanted** lists books, newest release first to start with, and sorts them by title, release date,
+  author or when they were last searched, shows only monitored or only unmonitored books, and monitors or unmonitors the books you select. Each
+  row gives the release date and when the book was last searched. The unmonitored list also holds the
+  books of an unmonitored author: monitoring such a book does not take it off that list until the author
+  is monitored.
+- **History** filters by kind of event and by quality, and the **blocklist** by protocol. Readarr filters
+  only the kind of event itself, so the app filters quality and protocol on the device, a page at a time:
+  a page may show nothing while **Show older** still finds more. With several services in a profile, the
+  quality filter matches the server's quality numbers, which services share for different qualities.
+- **Import lists** is on the Readarr page and read only: each list with its source (Goodreads, Hardcover
+  on Bookshelf, LazyLibrarian, another Readarr), whether it adds by itself, what it monitors, whether it
+  searches, its quality and metadata profiles and its folder. They are changed in Readarr.
 - A stuck, failed or blocked download reads **Needs attention** (orange) on its author and book, and a
   running one **Downloading** (purple). **Show unmonitored** on the calendar adds unmonitored books and
   the books of unmonitored authors.
@@ -179,8 +245,26 @@ screen.
 - **Manual import** works for books (see [The queue and downloads](Queue-and-downloads)). Readarr deletes
   every file the chosen book already has, of any format or edition, with their extra files, and in a
   Calibre library removes the book's formats from Calibre. It deletes for good unless the server has a
-  recycle bin, and may remove the whole download, files you did not choose included. Files matched to
-  different editions of one book cannot be imported together.
+  recycle bin, and may remove the whole download, files you did not choose included. Each file shows the
+  **Edition** it is put on; the one you choose is used for every file of that book, and importing makes it
+  the book's edition. Files on different editions of one book cannot be imported together.
+- **Unmatched files** is on the Readarr page. It lists the book files the server could not match, with name,
+  folder, size and quality. **Add missing authors** asks first, then has the server scan all its root folders
+  and add the authors it can match, with each root folder's profiles and monitoring; when the scan ends the
+  app says how many files left the list. A file can stay because the metadata source did not answer, and
+  some servers do not look a file up again until it changes. If a root folder is a Calibre library, or the
+  server does not say, it is only sent while the server writes no tags into existing files, because writing
+  tags there can rename or move them.
+- **Match** on an unmatched file chooses the author, book and edition from those in your library, asks, and
+  imports the file where it is: it is not moved or renamed and no other file is deleted. The edition you
+  choose becomes the monitored one of the book. A server set to write tags may write them into the file.
+  If it is also set to remove all tags first, or the app cannot tell, **Match** and **Add missing authors**
+  warn that your own tags in audio files are erased.
+- If the app cannot confirm what an import did, it says so and locks **Match** and **Delete file** for that
+  file until the app is restarted. Check the server.
+- **Delete file** on an unmatched file asks first, naming it. The server deletes it, or moves it to its
+  recycle bin if one is set.
+- A file in a Calibre library, or outside every root folder, can be neither matched nor deleted here.
 
 ### When a book search finds nothing or fails
 

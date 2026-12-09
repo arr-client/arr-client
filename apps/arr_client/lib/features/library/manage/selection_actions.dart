@@ -12,6 +12,7 @@ import '../library_source.dart';
 import 'bulk_dispatch.dart';
 import 'bulk_edit_sheet.dart';
 import 'bulk_series_sheets.dart';
+import 'manage_calls.dart';
 import 'manage_widgets.dart';
 import 'search_tasks.dart';
 
@@ -45,6 +46,7 @@ Future<void> editSelection(
     series: groups.every(
       (group) => group.items.every((item) => item is Series),
     ),
+    authors: _authorsOnly(groups),
   );
   if (changes == null) return;
   await sendGroups(
@@ -110,6 +112,9 @@ LibraryBulk _bulk(BulkGroup group) => group.library as LibraryBulk;
 bool _seriesOnly(List<BulkGroup> groups) =>
     groups.every((group) => group.items.every((item) => item is Series));
 
+bool _authorsOnly(List<BulkGroup> groups) =>
+    groups.every((group) => group.items.every((item) => item is Author));
+
 List<ItemRef> _refs(BulkGroup group) => [
   for (final item in group.items) item.ref,
 ];
@@ -151,6 +156,7 @@ Future<void> monitorSelection(
     services: _services(groups),
     options: shared,
     seriesOnly: _seriesOnly(groups),
+    authorsOnly: _authorsOnly(groups),
     notSent: sendable.unsupported,
   );
   if (option == null) return;
@@ -165,17 +171,59 @@ Future<void> monitorSelection(
   );
 }
 
+Future<BulkSendable> _renameable(
+  BuildContext context,
+  BulkEnv env,
+  BulkSendable sendable,
+) async {
+  final answers = await Future.wait([
+    for (final group in sendable.groups)
+      switch (group.library) {
+        final RenameGated gated when group.source.active.isCurrent => readOf(
+          env.services,
+          gated.renamingAllowed,
+        ),
+        _ => Future.value(const Ok<void, ServiceFailure>(null)),
+      },
+  ]);
+  final groups = <BulkGroup>[];
+  final notSent = [...sendable.unsupported];
+  for (final (index, group) in sendable.groups.indexed) {
+    switch (answers[index]) {
+      case Ok():
+        groups.add(group);
+      case Err(:final error):
+        if (!context.mounted) continue;
+        notSent.add(
+          env.strings.titleProblem(
+            group.source.name,
+            failureMessage(context, error),
+          ),
+        );
+    }
+  }
+  return (groups: groups, unsupported: notSent);
+}
+
 Future<void> renameSelection(
   BuildContext context,
   WidgetRef ref,
   List<LibrarySource> sources,
   List<LibraryItem> items, {
+  required bool Function() stillWanted,
   required VoidCallback onSending,
   required void Function(Set<ItemRef> accepted) onSent,
 }) async {
   final env = BulkEnv(context, ref);
   final strings = env.strings;
-  final sendable = _bulkGroups(strings, sources, items);
+  var sendable = _bulkGroups(strings, sources, items);
+  if (sendable.groups.any((group) => group.library is RenameGated)) {
+    onSending();
+    sendable = await _renameable(context, env, sendable);
+    final wanted = stillWanted();
+    onSent(const {});
+    if (!wanted || !context.mounted) return;
+  }
   final groups = sendable.groups;
   if (groups.isEmpty) {
     await showNothingSent(context, strings, sendable.unsupported);
@@ -194,13 +242,14 @@ Future<void> renameSelection(
         strings.bulkListed(group.items.length, group.source.name),
       ...sendable.unsupported,
     ].join('\n'),
-    consequence: _seriesOnly(groups)
-        ? strings.bulkRenameConsequence(
-            groups.map((group) => group.source.name).join(', '),
-          )
-        : strings.bulkRenameConsequenceTitles(
-            groups.map((group) => group.source.name).join(', '),
-          ),
+    consequence: switch (groups.map((group) => group.source.name).join(', ')) {
+      final names when _seriesOnly(groups) => strings.bulkRenameConsequence(
+        names,
+      ),
+      final names when _authorsOnly(groups) =>
+        strings.bulkRenameConsequenceAuthors(names),
+      final names => strings.bulkRenameConsequenceTitles(names),
+    },
     options: count == 1 ? null : Text(titles.join('\n')),
     confirmLabel: strings.bulkRenameConfirm(count),
     destructive: false,
@@ -243,6 +292,8 @@ Future<void> deleteSelection(
           files += 1;
         case Artist():
           files += item.trackFileCount;
+        case Author():
+          files += item.bookFileCount;
         default:
       }
     }

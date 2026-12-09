@@ -26,6 +26,9 @@ enum LibraryDetail {
   digitalRelease,
   physicalRelease,
   albums,
+  books,
+  lastBook,
+  releaseDate,
 }
 
 @immutable
@@ -82,6 +85,46 @@ final class LibraryDisplay {
     LibraryDetail.searchAction,
   ];
 
+  static const _authorOverviewDetails = [
+    LibraryDetail.monitored,
+    LibraryDetail.qualityProfile,
+    LibraryDetail.books,
+    LibraryDetail.lastBook,
+    LibraryDetail.added,
+    LibraryDetail.path,
+    LibraryDetail.size,
+    LibraryDetail.tags,
+    LibraryDetail.progress,
+    LibraryDetail.searchAction,
+  ];
+
+  static const _bookGridDetails = [
+    LibraryDetail.title,
+    LibraryDetail.monitored,
+    LibraryDetail.qualityProfile,
+    LibraryDetail.releaseDate,
+    LibraryDetail.rating,
+    LibraryDetail.searchAction,
+  ];
+
+  static const _bookListDetails = [
+    LibraryDetail.monitored,
+    LibraryDetail.qualityProfile,
+    LibraryDetail.releaseDate,
+    LibraryDetail.rating,
+    LibraryDetail.searchAction,
+  ];
+
+  static const _bookOverviewDetails = [
+    LibraryDetail.monitored,
+    LibraryDetail.qualityProfile,
+    LibraryDetail.releaseDate,
+    LibraryDetail.rating,
+    LibraryDetail.added,
+    LibraryDetail.size,
+    LibraryDetail.searchAction,
+  ];
+
   static const _movieFacts = [
     LibraryDetail.runtime,
     LibraryDetail.rating,
@@ -134,8 +177,16 @@ final class LibraryDisplay {
           LibraryLayout.list => _movieListDetails,
           LibraryLayout.overview => _movieOverviewDetails,
         }
+      : kind == MediaKind.book
+      ? switch (layout) {
+          LibraryLayout.grid => _bookGridDetails,
+          LibraryLayout.list => _bookListDetails,
+          LibraryLayout.overview => _bookOverviewDetails,
+        }
       : kind == MediaKind.artist && layout == LibraryLayout.overview
       ? _artistOverviewDetails
+      : kind == MediaKind.author && layout == LibraryLayout.overview
+      ? _authorOverviewDetails
       : switch (layout) {
           LibraryLayout.grid => _gridDetails,
           LibraryLayout.list => _listDetails,
@@ -170,10 +221,26 @@ final class LibraryDisplay {
             },
           ),
         }
+      : kind == MediaKind.book
+      ? switch (layout) {
+          LibraryLayout.grid => const LibraryDisplay(
+            shown: {LibraryDetail.title},
+          ),
+          LibraryLayout.list => const LibraryDisplay(),
+          LibraryLayout.overview => const LibraryDisplay(
+            shown: {
+              LibraryDetail.monitored,
+              LibraryDetail.releaseDate,
+              LibraryDetail.rating,
+            },
+          ),
+        }
       : switch (layout) {
           LibraryLayout.grid => const LibraryDisplay(
             shown: {LibraryDetail.title, LibraryDetail.progress},
           ),
+          LibraryLayout.list when kind == MediaKind.author =>
+            const LibraryDisplay(shown: {LibraryDetail.progress}),
           LibraryLayout.list => const LibraryDisplay(),
           LibraryLayout.overview when kind == MediaKind.artist =>
             const LibraryDisplay(
@@ -181,6 +248,15 @@ final class LibraryDisplay {
                 LibraryDetail.monitored,
                 LibraryDetail.qualityProfile,
                 LibraryDetail.albums,
+                LibraryDetail.progress,
+              },
+            ),
+          LibraryLayout.overview when kind == MediaKind.author =>
+            const LibraryDisplay(
+              shown: {
+                LibraryDetail.monitored,
+                LibraryDetail.qualityProfile,
+                LibraryDetail.books,
                 LibraryDetail.progress,
               },
             ),

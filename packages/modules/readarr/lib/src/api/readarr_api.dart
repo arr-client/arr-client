@@ -44,6 +44,8 @@ final class ReadarrApi {
   ServiceResult<List<JsonObject>> books(int authorId) =>
       shared.read('book', asObjects, query: _ofAuthor(authorId));
 
+  ServiceResult<List<JsonObject>> allBooks() => shared.read('book', asObjects);
+
   ServiceResult<JsonObject> book(int id) => shared.read('book/$id', asObject);
 
   ServiceResult<List<JsonObject>> editions(int bookId) =>
@@ -54,6 +56,65 @@ final class ReadarrApi {
 
   ServiceResult<List<JsonObject>> bookFiles(int bookId) =>
       shared.read('bookfile', asObjects, query: _ofBook(bookId));
+
+  ServiceResult<JsonObject> tagSettings() =>
+      shared.read('config/metadataprovider', asObject);
+
+  ServiceResult<List<JsonObject>> unmappedFiles() => shared.read(
+    'bookfile',
+    asObjects,
+    query: {
+      'unmapped': ['true'],
+    },
+  );
+
+  ServiceResult<List<JsonObject>> qualityDefinitions() =>
+      shared.read('qualitydefinition', asObjects);
+
+  ServiceResult<void> renamingAllowed() =>
+      shared.renamingAllowed('renameBooks');
+
+  ServiceResult<Command> renameFiles(JsonObject target) =>
+      shared.startRename('renameBooks', 'RenameFiles', target);
+
+  ServiceResult<Command> renameAuthors(List<int> authorIds) => shared
+      .startRename('renameBooks', 'RenameAuthor', {'authorIds': authorIds});
+
+  ServiceResult<bool> scrubsAudioTags() => shared.read(
+    'config/metadataprovider',
+    (json) => switch (asObject(json)['scrubAudioTags']) {
+      final bool scrubs => scrubs,
+      _ => throw const FormatException('No scrub setting'),
+    },
+  );
+
+  ServiceResult<List<JsonObject>> renamePreview(int authorId, {int? bookId}) =>
+      shared.read(
+        'rename',
+        asObjects,
+        query: {..._ofAuthor(authorId), if (bookId != null) ..._ofBook(bookId)},
+      );
+
+  ServiceResult<List<JsonObject>> retagPreview(int authorId, {int? bookId}) =>
+      shared.read(
+        'retag',
+        asObjects,
+        query: bookId == null ? _ofAuthor(authorId) : _ofBook(bookId),
+      );
+
+  ServiceResult<void> setBookFileQuality(int fileId, JsonObject quality) =>
+      _write(
+        HttpMethod.put,
+        'bookfile/editor',
+        body: JsonBody({
+          'bookFileIds': [fileId],
+          'quality': quality,
+        }),
+        classify: _classifyEditor,
+      );
+
+  ServiceResult<void> updateBook(int id, JsonObject book) =>
+      _write(HttpMethod.put, 'book/$id', body: JsonBody(book));
 
   ServiceResult<List<JsonObject>> search(String term) async {
     final request = ServiceRequest(
@@ -80,6 +141,15 @@ final class ReadarrApi {
 
   ServiceResult<List<JsonObject>> rootFolders() =>
       shared.read('rootfolder', asObjects);
+
+  ServiceResult<List<JsonObject>> importLists() =>
+      shared.read('importlist', asObjects);
+
+  ServiceResult<List<JsonObject>> qualityProfiles() =>
+      shared.read('qualityprofile', asObjects);
+
+  ServiceResult<List<JsonObject>> metadataProfiles() =>
+      shared.read('metadataprofile', asObjects);
 
   ServiceResult<JsonObject> systemStatus() =>
       shared.read('system/status', asObject);
@@ -166,8 +236,27 @@ final class ReadarrApi {
     );
   }
 
-  ServiceResult<ResultPage<HistoryEvent>> allHistory({required int page}) =>
-      shared.history(page: page, filter: _embedded, images: embeddedBookImages);
+  ServiceResult<ResultPage<HistoryEvent>> allHistory({
+    required int page,
+    HistoryEventType? eventType,
+  }) => shared.history(
+    page: page,
+    filter: {
+      ..._embedded,
+      if (eventTypeIds[eventType] case final id?) 'eventType': ['$id'],
+    },
+    images: embeddedBookImages,
+  );
+
+  static const eventTypeIds = {
+    HistoryEventType.grabbed: 1,
+    HistoryEventType.imported: 3,
+    HistoryEventType.failed: 4,
+    HistoryEventType.deleted: 5,
+    HistoryEventType.renamed: 6,
+    HistoryEventType.retagged: 9,
+    HistoryEventType.ignored: 10,
+  };
 
   ServiceResult<ResultPage<HistoryEvent>> bookHistory(
     int bookId, {
@@ -200,17 +289,18 @@ final class ReadarrApi {
         classify: _classifyByIds,
       );
 
-  ServiceResult<void> bookshelf(int id, {required String monitor}) => _write(
-    HttpMethod.post,
-    'bookshelf',
-    body: JsonBody({
-      'authors': [
-        {'id': id},
-      ],
-      'monitoringOptions': {'monitor': monitor},
-    }),
-    classify: _classifyByIds,
-  );
+  ServiceResult<void> bookshelf(List<int> ids, {required String monitor}) =>
+      _write(
+        HttpMethod.post,
+        'bookshelf',
+        body: JsonBody({
+          'authors': [
+            for (final id in ids) {'id': id},
+          ],
+          'monitoringOptions': {'monitor': monitor},
+        }),
+        classify: _classifyByIds,
+      );
 
   ServiceResult<void> delete(
     String path, {
@@ -291,6 +381,9 @@ ServiceFailure _classifyByIds(HttpError error) => switch (error.failure) {
   NotFound() => const ServerError(statusCode: 404),
   final failure => failure,
 };
+
+ServiceFailure _classifyEditor(HttpError error) =>
+    _saysNoSuchRecord(error) ? const NotFound() : error.failure;
 
 bool _saysNoSuchRecord(HttpError error) {
   final response = error.response;

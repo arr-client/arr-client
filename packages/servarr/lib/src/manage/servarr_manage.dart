@@ -80,6 +80,29 @@ mixin _ServarrManage on _ServarrActivity {
     );
   }
 
+  ServiceResult<void> renamingAllowed(String setting) async {
+    final read = await _client.read('config/naming', (json) {
+      final allowed = asObject(json)[setting];
+      return allowed is bool
+          ? allowed
+          : throw const FormatException('No renaming setting');
+    });
+    return switch (read) {
+      Ok(value: true) => const Ok(null),
+      Ok() => const Err(RenamingRefused()),
+      Err(:final error) => Err(RenamingRefused(unread: error)),
+    };
+  }
+
+  ServiceResult<Command> startRename(
+    String setting,
+    String name,
+    JsonObject target,
+  ) async => switch (await renamingAllowed(setting)) {
+    Err(:final error) => Err(error),
+    Ok() => await startCommand(name, target),
+  };
+
   ServiceResult<Command> startWholeLibraryCommand(
     String name, [
     JsonObject fields = const {},
@@ -138,6 +161,7 @@ mixin _ServarrManage on _ServarrActivity {
     final fields = <String, Object?>{
       'monitored': ?changes.monitored,
       'qualityProfileId': ?changes.qualityProfileId,
+      'metadataProfileId': ?changes.metadataProfileId,
       if (changes.seriesType case final type? when type != SeriesType.unknown)
         'seriesType': type.name,
       'seasonFolder': ?changes.seasonFolder,

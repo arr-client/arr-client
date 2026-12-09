@@ -2,7 +2,11 @@ library;
 
 import 'dart:async';
 
+import 'package:arr_client/features/library/library_source.dart';
+import 'package:arr_client/features/library/library_view_body.dart';
+import 'package:arr_client/features/library/manage/selection_actions.dart';
 import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
@@ -71,6 +75,37 @@ class MovieBulkLibrary extends ManagedLibrary implements LibraryBulk {
     bulkDeletes.add((refs, deleteFiles, addImportExclusion));
     return _answer();
   }
+}
+
+class GatedMovieLibrary extends MovieBulkLibrary implements RenameGated {
+  GatedMovieLibrary({super.serverOptions});
+
+  ServiceFailure? refusal;
+
+  var asked = 0;
+
+  Completer<void>? answerGate;
+
+  @override
+  ServiceResult<void> renamingAllowed() async {
+    asked++;
+    await answerGate?.future;
+    final failure = refusal;
+    return failure == null ? const Ok(null) : Err(failure);
+  }
+}
+
+Future<GatedMovieLibrary> _addGated(
+  WidgetTester tester, {
+  ServiceFailure? refusal,
+}) async {
+  final library = GatedMovieLibrary(serverOptions: options)..refusal = refusal;
+  libraries['Films'] = library;
+  commandsOf['Films'] = FakeCommands();
+  final id = await app.add(module, 'Films');
+  library.items = [_film(id, 1, 'Alpha Film'), _film(id, 3, 'Gamma Film')];
+  await openSelection(tester);
+  return library;
 }
 
 Movie _film(String instance, int id, String title, {bool hasFile = true}) =>
@@ -221,6 +256,10 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('episode'), findsNothing);
+      expect(
+        find.textContaining('can move them between folders of the same title'),
+        findsOneWidget,
+      );
       expect(find.textContaining('cannot be undone'), findsOneWidget);
       expect(_films().renames, isEmpty);
       await app.stop(tester);
@@ -258,6 +297,189 @@ void main() {
       _films().writeGate!.complete();
       await tester.pumpAndSettle();
       expect(_films().renames, hasLength(1));
+      await app.stop(tester);
+    });
+  });
+
+  group('renaming on a server that is asked first', () {
+    testWidgets('with renaming off offers no confirmation, sends nothing and '
+        'says why', (tester) async {
+      await start(tester);
+      final library = await _addGated(tester, refusal: const RenamingRefused());
+      await _selectTwo(tester);
+
+      await tap(tester, button('Rename files'));
+
+      expect(find.text('Nothing was sent'), findsOneWidget);
+      expect(
+        find.textContaining('Films: Renaming files is turned off'),
+        findsOneWidget,
+      );
+      expect(find.text('Rename the files of 2 titles?'), findsNothing);
+      expect(library.asked, 1);
+      expect(library.renames, isEmpty);
+      await tap(tester, button('Close'));
+      expect(enabled(tester, 'Rename files'), isTrue);
+      await app.stop(tester);
+    });
+
+    testWidgets('with an unreadable setting sends nothing and says why', (
+      tester,
+    ) async {
+      await start(tester);
+      final library = await _addGated(
+        tester,
+        refusal: const RenamingRefused(unread: Unreachable()),
+      );
+      await _selectTwo(tester);
+
+      await tap(tester, button('Rename files'));
+
+      expect(
+        find.textContaining(
+          'The naming settings of this server could not be read',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Rename the files of 2 titles?'), findsNothing);
+      expect(library.renames, isEmpty);
+      await app.stop(tester);
+    });
+
+    testWidgets('with renaming on confirms and sends once', (tester) async {
+      await start(tester);
+      final library = await _addGated(tester);
+      await _selectTwo(tester);
+
+      await tap(tester, button('Rename files'));
+      expect(library.renames, isEmpty);
+      await tap(tester, button('Rename the files of 2 titles'));
+
+      expect(library.renames, hasLength(1));
+      await app.stop(tester);
+    });
+
+    testWidgets('renames only on the servers that allow it and names the '
+        'others', (tester) async {
+      await start(tester);
+      final on = GatedMovieLibrary(serverOptions: options);
+      final off = GatedMovieLibrary(serverOptions: options)
+        ..refusal = const RenamingRefused();
+      final ids = <String, String>{};
+      for (final (name, library, title) in [
+        ('Films', on, 'Alpha Film'),
+        ('Archive', off, 'Gamma Film'),
+      ]) {
+        libraries[name] = library;
+        commandsOf[name] = FakeCommands();
+        ids[name] = await app.add(module, name);
+        library.items = [_film(ids[name]!, 1, title)];
+      }
+      await openSelection(tester);
+      final scope = app.services.registry.scope!;
+      final element = tester.element(find.byType(LibraryViewBody));
+      unawaited(
+        renameSelection(
+          element,
+          element as WidgetRef,
+          [
+            for (final instance in scope.instances)
+              LibrarySource(active: instance, options: options),
+          ],
+          [...on.items, ...off.items],
+          stillWanted: () => true,
+          onSending: () {},
+          onSent: (_) {},
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('Archive: Renaming files is turned off'),
+        findsOneWidget,
+      );
+      await tap(tester, button('Rename the files of 1 title'));
+      expect(on.renames.single, [_ref(ids['Films']!, 1)]);
+      expect(off.renames, isEmpty);
+      await app.stop(tester);
+    });
+
+    testWidgets('holds the actions while it is asked', (tester) async {
+      await start(tester);
+      final library = await _addGated(tester);
+      library.answerGate = Completer();
+      await _selectTwo(tester);
+
+      await tester.tap(button('Rename files'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(enabled(tester, 'Rename files'), isFalse);
+      expect(find.byType(AlertDialog), findsNothing);
+      library.answerGate!.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Rename the files of 2 titles?'), findsOneWidget);
+      expect(library.asked, 1);
+      await app.stop(tester);
+    });
+  });
+
+  group('a selection given up while the server is asked', () {
+    Future<GatedMovieLibrary> askAndHold(
+      WidgetTester tester, {
+      ServiceFailure? refusal,
+    }) async {
+      await start(tester);
+      final library = await _addGated(tester, refusal: refusal);
+      library.answerGate = Completer();
+      await _selectTwo(tester);
+      await tester.tap(button('Rename files'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      return library;
+    }
+
+    Future<void> answer(WidgetTester tester, GatedMovieLibrary library) async {
+      library.answerGate!.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(library.renames, isEmpty);
+    }
+
+    testWidgets('gets no confirmation once cancelled', (tester) async {
+      final library = await askAndHold(tester);
+
+      await tap(tester, find.byTooltip('Cancel selection'));
+      await answer(tester, library);
+
+      expect(find.text('2 selected'), findsNothing);
+      await app.stop(tester);
+    });
+
+    testWidgets('gets no refusal either once cancelled', (tester) async {
+      final library = await askAndHold(
+        tester,
+        refusal: const RenamingRefused(),
+      );
+
+      await tap(tester, find.byTooltip('Cancel selection'));
+      await answer(tester, library);
+
+      await app.stop(tester);
+    });
+
+    testWidgets('gets no confirmation once changed, and can ask again', (
+      tester,
+    ) async {
+      final library = await askAndHold(tester);
+
+      await tap(tester, find.text('Gamma Film'));
+      await answer(tester, library);
+
+      expect(find.text('1 selected'), findsOneWidget);
+      expect(enabled(tester, 'Rename files'), isTrue);
+      await tap(tester, button('Rename files'));
+      expect(find.text('Rename the files of 1 title?'), findsOneWidget);
       await app.stop(tester);
     });
   });

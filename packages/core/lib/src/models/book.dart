@@ -19,12 +19,36 @@ final class Book extends LibraryItem {
     super.parentTitle,
     this.seriesTitle,
     this.editions = const [],
+    this.switchesEditions = false,
     this.files = const [],
+    this.releaseDate,
+    this.genres = const [],
+    this.ratings = const [],
+    this.parentSortTitle,
+    this.hasFile = false,
+    this.lastSearchTime,
   });
 
   final String? seriesTitle;
 
   final List<Edition> editions;
 
+  final bool switchesEditions;
+
   final List<MediaFile> files;
+
+  final DateTime? releaseDate;
+
+  final List<String> genres;
+
+  final List<Rating> ratings;
+
+  final String? parentSortTitle;
+
+  final bool hasFile;
+
+  final DateTime? lastSearchTime;
+
+  @override
+  List<String> get searchTitles => [title, ?parentTitle, ?seriesTitle];
 }

@@ -41,6 +41,8 @@ ImportReleaseKey? importReleaseKey(ManualImportCandidate candidate) =>
 
 bool _canImportNothing(List<ManualImportCandidate> candidates) => false;
 
+String? _noEdition(ManualImportCandidate candidate) => null;
+
 final class ManualImportState {
   const ManualImportState({
     this.kind = ImportKind.movie,
@@ -59,6 +61,10 @@ final class ManualImportState {
     this.releaseFailures = const {},
     this.bookFiles = const {},
     this.bookFileFailures = const {},
+    this.choosesEditions = false,
+    this.editionId = _noEdition,
+    this.editions = const {},
+    this.editionFailures = const {},
     this.sending = false,
     this.outcomeUnknown = false,
     this.command,
@@ -92,6 +98,13 @@ final class ManualImportState {
   final Map<int, int> bookFiles;
   final Map<int, ServiceFailure> bookFileFailures;
 
+  final bool choosesEditions;
+
+  final String? Function(ManualImportCandidate candidate) editionId;
+
+  final Map<int, List<Edition>> editions;
+  final Map<int, ServiceFailure> editionFailures;
+
   final bool sending;
 
   final bool outcomeUnknown;
@@ -114,6 +127,15 @@ final class ManualImportState {
   LibraryItem? child(ItemRef parent, int id) => children[parent.remoteId]
       ?.where((child) => child.ref.remoteId == id)
       .firstOrNull;
+
+  Edition? editionOf(ManualImportCandidate candidate) {
+    final id = editionId(candidate);
+    return id == null
+        ? null
+        : editions[candidate.bookId]
+              ?.where((edition) => edition.foreignId == id)
+              .firstOrNull;
+  }
 
   ImportRelease? releaseOf(ManualImportCandidate candidate) =>
       releases[importReleaseKey(candidate)];
@@ -195,6 +217,9 @@ final class ManualImportController extends Notifier<ManualImportState> {
   final _bookFiles = <int, int>{};
   final _bookFileFailures = <int, ServiceFailure>{};
   final _readingBookFiles = <int>{};
+  final _editions = <int, List<Edition>>{};
+  final _editionFailures = <int, ServiceFailure>{};
+  final _readingEditions = <int>{};
   var _sending = false;
   var _outcomeUnknown = false;
   Command? _command;
@@ -240,6 +265,7 @@ final class ManualImportController extends Notifier<ManualImportState> {
     _childFailures.clear();
     _releaseFailures.clear();
     _bookFileFailures.clear();
+    _editionFailures.clear();
     _publish();
     unawaited(_readChoices());
     unawaited(_readItems());
@@ -260,6 +286,9 @@ final class ManualImportController extends Notifier<ManualImportState> {
         _bookFiles.clear();
         _bookFileFailures.clear();
         _readingBookFiles.clear();
+        _editions.clear();
+        _editionFailures.clear();
+        _readingEditions.clear();
         _childEpoch++;
         _files = [for (final candidate in value) ImportFile(candidate)];
         _fetchedAt = DateTime.now();
@@ -291,6 +320,7 @@ final class ManualImportController extends Notifier<ManualImportState> {
     _childFailures.clear();
     _releaseFailures.clear();
     _bookFileFailures.clear();
+    _editionFailures.clear();
     _publish();
     unawaited(_readChoices());
     unawaited(_readItems());
@@ -370,16 +400,7 @@ final class ManualImportController extends Notifier<ManualImportState> {
     };
     _change(path, (file) {
       if (answer == null) {
-        return ImportFile(
-          candidate,
-          selected: file.selected,
-          unchecked: true,
-          earlierRejections: earlier,
-          checkFailure: switch (result) {
-            Err(:final error) => error,
-            Ok() => const MalformedResponse(),
-          },
-        );
+        return _unanswered(file, candidate, result, earlier);
       }
       final dropped = needsEpisodes && answer.episodeIds.isEmpty;
       final changed = albums && _overruled(candidate, answer);
@@ -393,6 +414,96 @@ final class ManualImportController extends Notifier<ManualImportState> {
     });
     _readMatches();
   }
+
+  Future<void> chooseEdition(String path, String editionId) async {
+    final editions = _importEditions();
+    final of = _files?.where((file) => file.path == path).firstOrNull;
+    if (editions == null || of == null || !state.canChange) return;
+    final match = of.candidate.matchedRef;
+    final book = of.candidate.bookId;
+    if (match == null || book == null) return;
+    final moved = [
+      for (final file in _files ?? const <ImportFile>[])
+        if (file.candidate.matchedRef == match &&
+            file.candidate.bookId == book &&
+            editions.importEditionId(file.candidate) != editionId)
+          file,
+    ];
+    if (moved.isEmpty || moved.any((file) => file.checking)) return;
+    final sent = {
+      for (final file in moved)
+        file.path: editions.onEdition(file.candidate, editionId),
+    };
+    final earlier = {
+      for (final file in moved)
+        file.path: file.candidate.rejections.isNotEmpty
+            ? file.candidate.rejections
+            : file.earlierRejections,
+    };
+    final generation = _generation;
+    for (final file in moved) {
+      _change(
+        file.path,
+        (file) => ImportFile(
+          sent[file.path]!,
+          selected: file.selected,
+          checking: true,
+          unchecked: true,
+          earlierRejections: earlier[file.path]!,
+        ),
+      );
+    }
+    final result = await _send(
+      (queue) => queue.reprocess(sent.values.toList()),
+      'A manual import could not be checked',
+    );
+    if (!ref.mounted || generation != _generation) return;
+    for (final MapEntry(key: path, value: candidate) in sent.entries) {
+      final answer = switch (result) {
+        Ok(:final value) => value.where((c) => c.path == path).firstOrNull,
+        Err() => null,
+      };
+      _change(path, (file) {
+        if (answer == null) {
+          return _unanswered(file, candidate, result, earlier[path]!);
+        }
+        final changed =
+            _overruled(candidate, answer) ||
+            editions.importEditionId(answer) != editionId;
+        return ImportFile(
+          answer,
+          selected: file.selected && answer.matchedRef != null && !changed,
+          matchChanged: changed,
+        );
+      });
+    }
+    _readMatches();
+  }
+
+  static ImportFile _unanswered(
+    ImportFile file,
+    ManualImportCandidate sent,
+    Result<List<ManualImportCandidate>, ServiceFailure> result,
+    List<String> earlier,
+  ) => ImportFile(
+    sent,
+    selected: file.selected,
+    unchecked: true,
+    earlierRejections: earlier,
+    checkFailure: switch (result) {
+      Err(:final error) => error,
+      Ok() => const MalformedResponse(),
+    },
+  );
+
+  ImportEditions? _importEditions() =>
+      switch (_active()?.capability(CapabilityKind.queue)) {
+        final ImportEditions editions => editions,
+        _ => null,
+      };
+
+  String? _editionId(ManualImportCandidate candidate) =>
+      _importEditions()?.importEditionId(candidate);
 
   static bool _sameMatch(ManualImportCandidate a, ManualImportCandidate b) =>
       a.matchedRef == b.matchedRef &&
@@ -566,6 +677,14 @@ final class ManualImportController extends Notifier<ManualImportState> {
       final book = candidate.bookId;
       if (_kind == ImportKind.book &&
           book != null &&
+          _importEditions() != null &&
+          !_editions.containsKey(book) &&
+          !_editionFailures.containsKey(book) &&
+          _readingEditions.add(book)) {
+        unawaited(_readEditionsOf(book));
+      }
+      if (_kind == ImportKind.book &&
+          book != null &&
           !_bookFiles.containsKey(book) &&
           !_bookFileFailures.containsKey(book) &&
           _readingBookFiles.add(book)) {
@@ -580,6 +699,24 @@ final class ManualImportController extends Notifier<ManualImportState> {
         );
       }
     }
+  }
+
+  Future<void> _readEditionsOf(int book) async {
+    final epoch = _childEpoch;
+    final result = await _read(
+      CapabilityKind.queue,
+      (queue) => (queue as ImportEditions).importEditions(book),
+    );
+    if (epoch != _childEpoch) return;
+    _readingEditions.remove(book);
+    if (result == null) return;
+    switch (result) {
+      case Ok(:final value):
+        _editions[book] = value;
+      case Err(:final error):
+        _editionFailures[book] = error;
+    }
+    _publish();
   }
 
   Future<void> _readFilesOf(ItemRef book) async {
@@ -735,6 +872,10 @@ final class ManualImportController extends Notifier<ManualImportState> {
       releaseFailures: {..._releaseFailures},
       bookFiles: {..._bookFiles},
       bookFileFailures: {..._bookFileFailures},
+      choosesEditions: _importEditions() != null,
+      editionId: _editionId,
+      editions: {..._editions},
+      editionFailures: {..._editionFailures},
       sending: _sending,
       outcomeUnknown: _outcomeUnknown,
       command: _command,

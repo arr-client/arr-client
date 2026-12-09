@@ -14,6 +14,8 @@ final class RadarrFiles {
 
   final String _instanceId;
 
+  ServiceResult<void> renamingAllowed() => _api.renamingAllowed();
+
   ServiceResult<List<RenameItem>> renamePreview(ItemRef movie) async {
     final id = _movieId(movie);
     switch (await _api.renamePreview(id)) {
@@ -33,10 +35,7 @@ final class RadarrFiles {
     if (fileIds.isEmpty || fileIds.any((file) => file <= 0)) {
       throw ArgumentError.value(fileIds, 'fileIds', 'nothing to rename');
     }
-    return _api.shared.startCommand('RenameFiles', {
-      'movieId': id,
-      'files': fileIds,
-    });
+    return _api.rename('RenameFiles', {'movieId': id, 'files': fileIds});
   }
 
   ServiceResult<List<ExtraFile>> extraFiles(ItemRef movie) async {

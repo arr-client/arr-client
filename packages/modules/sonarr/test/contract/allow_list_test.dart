@@ -29,6 +29,37 @@ ServiceRequest _send(
 );
 
 void main() {
+  test('permits reading the naming settings and nothing else of them', () {
+    ServiceRequest naming(
+      HttpMethod method, {
+      String path = 'config/naming',
+      Map<String, List<String>> query = const {},
+    }) => ServiceRequest(method, 'api/v3/$path', query: query);
+
+    expect(allowList.permits(naming(HttpMethod.get)), isTrue);
+    final refused = [
+      naming(HttpMethod.put),
+      naming(HttpMethod.post),
+      naming(HttpMethod.delete),
+      naming(HttpMethod.put, path: 'config/naming/1'),
+      naming(HttpMethod.get, path: 'config/naming/1'),
+      naming(HttpMethod.get, path: 'config/host'),
+      naming(
+        HttpMethod.get,
+        query: {
+          'renameFiles': ['true'],
+        },
+      ),
+    ];
+    for (final request in refused) {
+      expect(
+        allowList.permits(request),
+        isFalse,
+        reason: '${request.method.name} ${request.path} ${request.query}',
+      );
+    }
+  });
+
   test('permits what is listed', () {
     final listed = [
       _send(

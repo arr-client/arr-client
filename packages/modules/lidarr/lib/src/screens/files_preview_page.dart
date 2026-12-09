@@ -18,9 +18,15 @@ import 'lidarr_sources.dart';
 typedef FilesKey = (LidarrSources, FileJob, ItemRef, ItemRef?);
 
 final filesPreviewProvider = FutureProvider.autoDispose
-    .family<Result<List<FilePreview>, ServiceFailure>, FilesKey>((ref, key) {
+    .family<Result<List<FilePreview>, ServiceFailure>, FilesKey>((
+      ref,
+      key,
+    ) async {
       final (sources, job, artist, album) = key;
-      return sources.files.preview(job, artist, album: album);
+      return switch (await sources.files.allowed(job)) {
+        Err(:final error) => Err(error),
+        Ok() => await sources.files.preview(job, artist, album: album),
+      };
     });
 
 ViewState<List<FilePreview>> _viewOf(
@@ -168,6 +174,36 @@ class _FilesPreviewPageState extends ConsumerState<FilesPreviewPage> {
     };
   }
 
+  Future<bool> _confirm(List<FilePreview> chosen) async {
+    final strings = LidarrLocalizations.of(context);
+    final rename = widget.job == FileJob.rename;
+    var scrub = rename ? TagScrub.off : await widget.sources.files.tagScrub();
+    while (true) {
+      if (!mounted) return false;
+      final confirmed = await showConfirmDialog(
+        context,
+        title: rename
+            ? strings.renameConfirmTitle(chosen.length)
+            : strings.retagConfirmTitle(chosen.length),
+        target: _names(strings, chosen),
+        consequence: [
+          rename
+              ? strings.renameConfirmConsequence(chosen.length)
+              : strings.retagConfirmConsequence(chosen.length),
+          if (scrub == TagScrub.on) strings.retagScrubs,
+          if (scrub == TagScrub.unknown) strings.retagScrubUnknown,
+        ].join('\n\n'),
+        confirmLabel: rename ? strings.renameConfirm : strings.retagConfirm,
+        destructive: false,
+      );
+      if (!confirmed || !mounted) return false;
+      if (rename) return true;
+      final now = await widget.sources.files.tagScrub();
+      if (now == TagScrub.off || now == scrub) return mounted;
+      scrub = now;
+    }
+  }
+
   Future<void> _run(List<FilePreview> items) async {
     if (_busy) return;
     final chosen = _chosen(items);
@@ -177,21 +213,8 @@ class _FilesPreviewPageState extends ConsumerState<FilesPreviewPage> {
       _outOfDate = false;
     });
     final strings = LidarrLocalizations.of(context);
-    final rename = widget.job == FileJob.rename;
     try {
-      final confirmed = await showConfirmDialog(
-        context,
-        title: rename
-            ? strings.renameConfirmTitle(chosen.length)
-            : strings.retagConfirmTitle(chosen.length),
-        target: _names(strings, chosen),
-        consequence: rename
-            ? strings.renameConfirmConsequence(chosen.length)
-            : strings.retagConfirmConsequence(chosen.length),
-        confirmLabel: rename ? strings.renameConfirm : strings.retagConfirm,
-        destructive: false,
-      );
-      if (!confirmed || !mounted) return;
+      if (!await _confirm(chosen) || !mounted) return;
       final fresh = await _fresh();
       if (!mounted) return;
       final current = <int, FilePreview>{
@@ -205,7 +228,7 @@ class _FilesPreviewPageState extends ConsumerState<FilesPreviewPage> {
         return;
       }
       final ids = [for (final item in chosen) item.fileId];
-      await runAction<Command>(
+      final sent = await runAction<Command>(
         context,
         action: () => _follower.start(
           _tracked,
@@ -215,6 +238,7 @@ class _FilesPreviewPageState extends ConsumerState<FilesPreviewPage> {
         onRefresh: _reread,
         onGone: _reread,
       );
+      if (sent case Err(error: RenamingRefused()) when mounted) _reread();
     } finally {
       if (mounted) setState(() => _busy = false);
     }

@@ -1,0 +1,8 @@
+{
+  "writeAudioTags": "allFiles",
+  "scrubAudioTags": true,
+  "writeBookTags": "allFiles",
+  "updateCovers": true,
+  "embedMetadata": false,
+  "id": 1
+}

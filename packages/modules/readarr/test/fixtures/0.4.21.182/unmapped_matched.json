@@ -1,0 +1,46 @@
+[
+  {
+    "authorId": 1,
+    "bookId": 12,
+    "path": "/redacted/4.epub",
+    "size": 1211,
+    "dateAdded": "2026-12-08T21:58:57Z",
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "EPUB"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 12,
+    "indexerFlags": 0,
+    "qualityCutoffNotMet": false,
+    "id": 5
+  },
+  {
+    "authorId": 1,
+    "bookId": 12,
+    "path": "/redacted/1.epub",
+    "size": 1219,
+    "dateAdded": "2026-12-08T21:58:57Z",
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "EPUB"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 12,
+    "indexerFlags": 0,
+    "qualityCutoffNotMet": false,
+    "id": 6
+  }
+]

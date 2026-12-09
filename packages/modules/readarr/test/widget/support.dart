@@ -65,7 +65,11 @@ class Screens {
 
   ThemeData theme = ArrTheme.light();
 
+  ThemeData darkTheme = ArrTheme.dark();
+
   FakeReadarr get server => harness.server;
+
+  ReadarrModule get module => _module;
 
   final artworkAllowed = ValueNotifier(true);
 
@@ -106,6 +110,7 @@ class Screens {
           retry: (_, _) => null,
           child: MaterialApp.router(
             theme: theme,
+            darkTheme: darkTheme,
             localizationsDelegates: const [
               ReadarrLocalizations.delegate,
               ...uiLocalizationsDelegates,

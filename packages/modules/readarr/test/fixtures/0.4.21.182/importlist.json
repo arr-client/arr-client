@@ -1,0 +1,250 @@
+[
+  {
+    "enableAutomaticAdd": false,
+    "shouldMonitor": "entireAuthor",
+    "shouldMonitorExisting": false,
+    "shouldSearch": false,
+    "rootFolderPath": "/redacted/184",
+    "monitorNewItems": "none",
+    "qualityProfileId": 1,
+    "metadataProfileId": 1,
+    "listType": "goodreads",
+    "listOrder": 1,
+    "minRefreshInterval": "12:00:00",
+    "name": "redacted-185",
+    "fields": [
+      {
+        "order": 0,
+        "name": "redacted-186",
+        "label": "redacted-187",
+        "helpText": "redacted-188",
+        "value": 0,
+        "type": "redacted-189",
+        "advanced": false,
+        "isFloat": false
+      }
+    ],
+    "implementationName": "redacted-190",
+    "implementation": "redacted-191",
+    "configContract": "redacted-192",
+    "infoLink": "https://redacted.invalid/193",
+    "tags": [],
+    "id": 1
+  },
+  {
+    "enableAutomaticAdd": false,
+    "shouldMonitor": "specificBook",
+    "shouldMonitorExisting": false,
+    "shouldSearch": true,
+    "rootFolderPath": "/redacted/184",
+    "monitorNewItems": "none",
+    "qualityProfileId": 1,
+    "metadataProfileId": 1,
+    "listType": "goodreads",
+    "listOrder": 1,
+    "minRefreshInterval": "12:00:00",
+    "name": "redacted-194",
+    "fields": [
+      {
+        "order": 0,
+        "name": "redacted-195",
+        "label": "redacted-196",
+        "helpText": "redacted-197",
+        "value": 0,
+        "type": "redacted-189",
+        "advanced": false,
+        "isFloat": false
+      }
+    ],
+    "implementationName": "redacted-198",
+    "implementation": "redacted-199",
+    "configContract": "redacted-200",
+    "infoLink": "https://redacted.invalid/201",
+    "tags": [],
+    "id": 2
+  },
+  {
+    "enableAutomaticAdd": false,
+    "shouldMonitor": "specificBook",
+    "shouldMonitorExisting": false,
+    "shouldSearch": false,
+    "rootFolderPath": "/redacted/184",
+    "monitorNewItems": "none",
+    "qualityProfileId": 1,
+    "metadataProfileId": 1,
+    "listType": "hardcover",
+    "listOrder": 2,
+    "minRefreshInterval": "12:00:00",
+    "name": "redacted-202",
+    "fields": [
+      {
+        "order": 0,
+        "name": "redacted-203",
+        "label": "redacted-204",
+        "helpText": "redacted-205",
+        "value": "redacted",
+        "type": "redacted-189",
+        "advanced": false,
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "redacted-206",
+        "label": "redacted-207",
+        "helpText": "redacted-208",
+        "value": "redacted",
+        "type": "redacted-189",
+        "advanced": false,
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "user",
+        "label": "redacted-209",
+        "helpText": "redacted-210",
+        "value": "redacted",
+        "type": "redacted-189",
+        "advanced": false,
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "redacted-211",
+        "label": "redacted-212",
+        "helpText": "redacted-213",
+        "value": [],
+        "type": "redacted-214",
+        "advanced": false,
+        "selectOptionsProviderAction": "redacted-215",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "redacted-216",
+    "implementation": "redacted-217",
+    "configContract": "redacted-218",
+    "infoLink": "https://redacted.invalid/219",
+    "message": {
+      "message": "redacted-220",
+      "type": "info"
+    },
+    "tags": [],
+    "id": 4
+  },
+  {
+    "enableAutomaticAdd": false,
+    "shouldMonitor": "none",
+    "shouldMonitorExisting": false,
+    "shouldSearch": false,
+    "rootFolderPath": "/redacted/184",
+    "monitorNewItems": "none",
+    "qualityProfileId": 1,
+    "metadataProfileId": 1,
+    "listType": "other",
+    "listOrder": 3,
+    "minRefreshInterval": "00:15:00",
+    "name": "redacted-221",
+    "fields": [
+      {
+        "order": 0,
+        "name": "redacted-203",
+        "label": "redacted-222",
+        "value": "redacted",
+        "type": "redacted-189",
+        "advanced": false,
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "redacted-206",
+        "label": "redacted-207",
+        "value": "redacted",
+        "type": "redacted-189",
+        "advanced": false,
+        "isFloat": false
+      }
+    ],
+    "implementationName": "redacted-223",
+    "implementation": "redacted-224",
+    "configContract": "redacted-225",
+    "infoLink": "https://redacted.invalid/226",
+    "tags": [],
+    "id": 3
+  },
+  {
+    "enableAutomaticAdd": true,
+    "shouldMonitor": "specificBook",
+    "shouldMonitorExisting": false,
+    "shouldSearch": false,
+    "rootFolderPath": "/redacted/184",
+    "monitorNewItems": "none",
+    "qualityProfileId": 2,
+    "metadataProfileId": 1,
+    "listType": "program",
+    "listOrder": 0,
+    "minRefreshInterval": "00:15:00",
+    "name": "redacted-227",
+    "fields": [
+      {
+        "order": 0,
+        "name": "redacted-203",
+        "label": "redacted-228",
+        "helpText": "redacted-229",
+        "value": "redacted",
+        "type": "redacted-189",
+        "advanced": false,
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "redacted-206",
+        "label": "redacted-207",
+        "helpText": "redacted-230",
+        "value": "redacted",
+        "type": "redacted-189",
+        "advanced": false,
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "redacted-231",
+        "label": "redacted-232",
+        "helpText": "redacted-233",
+        "value": [
+          0
+        ],
+        "type": "redacted-214",
+        "advanced": false,
+        "selectOptionsProviderAction": "redacted-234",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "redacted-235",
+        "label": "redacted-236",
+        "helpText": "redacted-237",
+        "value": [],
+        "type": "redacted-214",
+        "advanced": false,
+        "selectOptionsProviderAction": "redacted-238",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "redacted-239",
+        "label": "redacted-240",
+        "helpText": "redacted-241",
+        "value": [],
+        "type": "redacted-214",
+        "advanced": false,
+        "selectOptionsProviderAction": "redacted-242",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "redacted-243",
+    "implementation": "redacted-244",
+    "configContract": "redacted-245",
+    "infoLink": "https://redacted.invalid/246",
+    "tags": [],
+    "id": 5
+  }
+]

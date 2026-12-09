@@ -194,8 +194,16 @@ final _fieldValues = <String, Set<String>>{
     'advanced',
     'lastFm',
     'spotify',
+    'goodreads',
+    'hardcover',
   },
-  'shouldmonitor': {'none', 'specificAlbum', 'entireArtist'},
+  'shouldmonitor': {
+    'none',
+    'specificAlbum',
+    'entireArtist',
+    'specificBook',
+    'entireAuthor',
+  },
   'moviematchtype': _matchTypes,
   'seriesmatchtype': _matchTypes,
 
@@ -315,6 +323,9 @@ final _fieldValues = <String, Set<String>>{
 
   'matches': _subtitleMatches,
   'dontmatches': _subtitleMatches,
+
+  'writeaudiotags': {'no', 'newFiles', 'allFiles', 'sync'},
+  'writebooktags': {'newFiles', 'allFiles', 'sync'},
 };
 
 const _matchTypes = {'Unknown', 'Title', 'Alias', 'Id', 'Grabbed'};

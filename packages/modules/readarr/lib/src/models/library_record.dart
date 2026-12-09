@@ -50,6 +50,28 @@ num _booksOnDisk(JsonObject statistics) =>
 int _count(JsonObject statistics, String field) =>
     optionalNumber(statistics, field)?.toInt() ?? 0;
 
+SeriesStatus _status(Object? wire) => switch (wire) {
+  'continuing' => SeriesStatus.continuing,
+  'ended' => SeriesStatus.ended,
+  _ => SeriesStatus.unknown,
+};
+
+List<String> _genres(Object? genres) => [
+  if (genres case final List<Object?> values) ...values.whereType<String>(),
+];
+
+List<Rating> _ratings(JsonObject record) {
+  final ratings = objectIn(record, 'ratings');
+  return [
+    if (optionalNumber(ratings, 'value') case final value? when value > 0)
+      Rating(
+        source: '',
+        value: value.toDouble(),
+        votes: optionalNumber(ratings, 'votes')?.toInt(),
+      ),
+  ];
+}
+
 Author readAuthor(JsonObject record, ItemRef ref, ItemState state) {
   final title = requireText(record, 'authorName');
   final statistics = objectIn(record, 'statistics');
@@ -74,6 +96,13 @@ Author readAuthor(JsonObject record, ItemRef ref, ItemState state) {
     bookCount: _count(statistics, 'bookCount'),
     availableBookCount: _booksOnDisk(statistics).toInt(),
     totalBookCount: _count(statistics, 'totalBookCount'),
+    status: _status(record['status']),
+    genres: _genres(record['genres']),
+    ratings: _ratings(record),
+    bookFileCount: _count(statistics, 'bookFileCount'),
+    nextBook: optionalTime(objectIn(record, 'nextBook'), 'releaseDate'),
+    lastBook: optionalTime(objectIn(record, 'lastBook'), 'releaseDate'),
+    sortNameLastFirst: optionalText(record, 'sortNameLastFirst'),
   );
 }
 
@@ -83,6 +112,8 @@ Book readBook(
   required ItemRef author,
   required String? authorName,
   required ItemState state,
+  String? authorSortName,
+  int? qualityProfileId,
 }) {
   final title = requireText(record, 'title');
   return Book(
@@ -98,20 +129,34 @@ Book readBook(
     addedAt: optionalTime(record, 'added'),
     parent: author,
     parentTitle: authorName,
+    parentSortTitle: authorSortName,
+    qualityProfileId: qualityProfileId,
+    releaseDate: optionalTime(record, 'releaseDate'),
+    genres: _genres(record['genres']),
+    ratings: _ratings(record),
+    hasFile: _count(objectIn(record, 'statistics'), 'bookFileCount') > 0,
     seriesTitle: optionalText(record, 'seriesTitle'),
+    lastSearchTime: optionalTime(record, 'lastSearchTime'),
     editions: [
       if (record['editions'] case final List<Object?> editions)
         for (final edition in editions.whereType<JsonObject>())
-          _edition(edition),
+          readEdition(edition),
     ],
+    switchesEditions: record['anyEditionOk'] == true,
   );
 }
 
-Edition _edition(JsonObject record) => Edition(
+Edition readEdition(JsonObject record) => Edition(
+  id: optionalPositive(record, 'id'),
+  foreignId: optionalText(record, 'foreignEditionId'),
   title: optionalText(record, 'title') ?? '',
   monitored: record['monitored'] == true,
   format: optionalText(record, 'format'),
+  language: optionalText(record, 'language'),
+  publisher: optionalText(record, 'publisher'),
   isbn: optionalText(record, 'isbn13'),
+  asin: optionalText(record, 'asin'),
+  disambiguation: optionalText(record, 'disambiguation'),
   pageCount: optionalPositive(record, 'pageCount'),
   releaseDate: optionalTime(record, 'releaseDate'),
 );

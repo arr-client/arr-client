@@ -75,9 +75,18 @@ List<(WantedSort, bool)> offeredOrders(Set<WantedSort> offered) => [
     if (offered.contains(order.$1)) order,
 ];
 
-WantedQuery resolveWantedQuery(WantedQuery query, Set<WantedSort> offered) {
+WantedQuery? wantedDefaultOrder(WantedProvider provider) =>
+    provider is WantedDefaultOrder ? provider.defaultOrder : null;
+
+WantedQuery resolveWantedQuery(
+  WantedQuery query,
+  Set<WantedSort> offered, {
+  WantedQuery? fallback,
+}) {
   if (offered.isEmpty || offered.contains(query.sort)) return query;
-  final (sort, ascending) = offeredOrders(offered).first;
+  final (sort, ascending) = fallback != null && offered.contains(fallback.sort)
+      ? (fallback.sort, fallback.ascending)
+      : offeredOrders(offered).first;
   return query.copyWith(sort: sort, ascending: ascending);
 }
 
@@ -86,6 +95,7 @@ String wantedOrderName(
   WantedSort sort,
   bool ascending, {
   bool series = false,
+  Set<MediaKind> creatorsOf = const {},
 }) => switch ((sort, ascending)) {
   (WantedSort.title, true) =>
     series ? strings.wantedSortSeriesAsc : strings.wantedSortTitleAsc,
@@ -95,8 +105,18 @@ String wantedOrderName(
   (WantedSort.airDate, true) => strings.wantedSortAirDateAsc,
   (WantedSort.releaseDate, false) => strings.wantedSortReleaseDateDesc,
   (WantedSort.releaseDate, true) => strings.wantedSortReleaseDateAsc,
-  (WantedSort.artist, true) => strings.wantedSortArtistAsc,
-  (WantedSort.artist, false) => strings.wantedSortArtistDesc,
+  (WantedSort.artist, true) =>
+    !creatorsOf.contains(MediaKind.book)
+        ? strings.wantedSortArtistAsc
+        : creatorsOf.contains(MediaKind.album)
+        ? strings.wantedSortCreatorAsc
+        : strings.wantedSortAuthorAsc,
+  (WantedSort.artist, false) =>
+    !creatorsOf.contains(MediaKind.book)
+        ? strings.wantedSortArtistDesc
+        : creatorsOf.contains(MediaKind.album)
+        ? strings.wantedSortCreatorDesc
+        : strings.wantedSortAuthorDesc,
   (WantedSort.inCinemas, false) => strings.wantedSortInCinemasDesc,
   (WantedSort.inCinemas, true) => strings.wantedSortInCinemasAsc,
   (WantedSort.digitalRelease, false) => strings.wantedSortDigitalDesc,

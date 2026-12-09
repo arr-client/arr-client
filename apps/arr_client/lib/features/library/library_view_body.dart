@@ -48,9 +48,11 @@ double _gridPosterWidth(PosterSize size) => switch (size) {
 const _gridSpacing = 8.0;
 
 class LibraryViewBody extends ConsumerStatefulWidget {
-  const LibraryViewBody({required this.kind, super.key});
+  const LibraryViewBody({required this.kind, this.header, super.key});
 
   final MediaKind kind;
+
+  final Widget? header;
 
   @override
   ConsumerState<LibraryViewBody> createState() => _LibraryViewBodyState();
@@ -59,6 +61,7 @@ class LibraryViewBody extends ConsumerStatefulWidget {
 class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
   final _text = TextEditingController();
   final _scroll = ScrollController();
+  final _selectionScroll = ScrollController();
   late final AppLifecycleListener _lifecycle;
 
   var _onScreen = false;
@@ -113,6 +116,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     _lifecycle.dispose();
     _text.dispose();
     _scroll.dispose();
+    _selectionScroll.dispose();
     super.dispose();
   }
 
@@ -120,9 +124,18 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
 
   bool get _artists => widget.kind == MediaKind.artist;
 
-  bool get _rich => _series || _artists || widget.kind == MediaKind.movie;
+  bool get _authors => widget.kind == MediaKind.author;
 
-  bool get _showsStatus => _series || _artists;
+  bool get _books => widget.kind == MediaKind.book;
+
+  bool get _rich =>
+      _series ||
+      _artists ||
+      _authors ||
+      _books ||
+      widget.kind == MediaKind.movie;
+
+  bool get _showsStatus => _series || _artists || _authors;
 
   LibraryController get _controller =>
       ref.read(libraryProvider(widget.kind).notifier);
@@ -166,10 +179,20 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
   Widget build(BuildContext context) {
     final state = ref.watch(libraryProvider(widget.kind));
     final panes = ListDetail.of(context);
-    return StateScaffold<LibraryState>(
-      state: _viewState(state),
+    final shown = _viewState(state);
+    final scaffold = StateScaffold<LibraryState>(
+      state: shown,
       onRetry: () => unawaited(_controller.refresh()),
       builder: (context, state, {required isStale}) => _content(state, panes),
+    );
+    final header = widget.header;
+    if (header == null || shown is ViewData) return scaffold;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        header,
+        Expanded(child: scaffold),
+      ],
     );
   }
 
@@ -193,11 +216,21 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     final selected = _selected?.intersection({
       for (final entry in state.visible) entry.item.ref,
     });
-    final column = Column(
+    Widget columnWithin(BoxConstraints size) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (selected != null)
-          _selectionBar(state, selected)
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: size.maxHeight * 0.6),
+            child: Scrollbar(
+              controller: _selectionScroll,
+              thumbVisibility: true,
+              child: SingleChildScrollView(
+                controller: _selectionScroll,
+                child: _selectionBar(state, selected),
+              ),
+            ),
+          )
         else
           LibraryToolbar(
             view: view,
@@ -217,7 +250,9 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                     showLibraryDisplay(context, widget.kind, view.layout),
                   )
                 : null,
-            onSelect: state.visible.isEmpty ? null : () => _select({}),
+            onSelect: _books || state.visible.isEmpty
+                ? null
+                : () => _select({}),
             onLegend: _series || widget.kind == MediaKind.movie
                 ? () => unawaited(showLibraryLegend(context, widget.kind))
                 : null,
@@ -286,6 +321,9 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                           keyboardDismissBehavior:
                               ScrollViewKeyboardDismissBehavior.onDrag,
                           slivers: [
+                            if (widget.header case final header?
+                                when selected == null)
+                              SliverToBoxAdapter(child: header),
                             if (state.sources.length > 1 && selected == null)
                               SliverToBoxAdapter(child: _scopes(state)),
                             SliverToBoxAdapter(
@@ -307,6 +345,9 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
           ),
         ),
       ],
+    );
+    final column = LayoutBuilder(
+      builder: (context, size) => columnWithin(size),
     );
     return ListBack(
       active: selected != null,
@@ -374,8 +415,26 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
       onMonitoring: editable
           ? () => _bulk(monitorSelection, involved, items)
           : null,
-      onRename: editable ? () => _bulk(renameSelection, involved, items) : null,
+      onRename: editable ? () => _rename(involved, items) : null,
       onDelete: editable ? () => _bulk(deleteSelection, involved, items) : null,
+    );
+  }
+
+  void _rename(List<LibrarySource> involved, List<LibraryItem> items) {
+    final asked = _selected;
+    _bulk(
+      (context, ref, sources, items, {required onSending, required onSent}) =>
+          renameSelection(
+            context,
+            ref,
+            sources,
+            items,
+            stillWanted: () => identical(_selected, asked),
+            onSending: onSending,
+            onSent: onSent,
+          ),
+      involved,
+      items,
     );
   }
 
@@ -471,6 +530,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
             MediaKind.series => strings.libraryNoSeries,
             MediaKind.artist => strings.libraryNoArtists,
             MediaKind.author => strings.libraryNoAuthors,
+            MediaKind.book => strings.libraryNoBooks,
             _ => strings.libraryNoMovies,
           },
         ),
@@ -495,7 +555,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     }
 
     VoidCallback? longPress(LibraryEntry entry) =>
-        selected == null ? () => _toggle(entry.item.ref) : null;
+        selected == null && !_books ? () => _toggle(entry.item.ref) : null;
 
     bool open(LibraryEntry entry) => panes?.shown == _paneId(entry);
 
@@ -564,12 +624,16 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     };
     LibraryFact? factFor(LibraryEntry entry) =>
         factOf(entry, field, options[entry.instanceId] ?? const LibraryNames());
-    String? fact(LibraryEntry entry) =>
-        factText(context, field, factFor(entry));
-    String? factLabel(LibraryEntry entry) =>
-        factText(context, field, factFor(entry), spoken: true);
+    String? fact(LibraryEntry entry) => field == LibrarySortField.author
+        ? null
+        : factText(context, field, factFor(entry));
+    String? factLabel(LibraryEntry entry) => field == LibrarySortField.author
+        ? null
+        : factText(context, field, factFor(entry), spoken: true);
     final showsFact =
-        field != LibrarySortField.title && field != LibrarySortField.year;
+        field != LibrarySortField.title &&
+        field != LibrarySortField.year &&
+        field != LibrarySortField.author;
     if (layout == LibraryLayout.overview) {
       return SliverList.builder(
         itemCount: entries.length,

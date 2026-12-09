@@ -65,7 +65,9 @@ class _BlocklistScreenState extends ConsumerState<BlocklistScreen> {
       if (after.sources.any(
             (source) => source.moreFailure != null || source.failure != null,
           ) ||
-          _loaded(after) <= _loaded(before)) {
+          before.next.any(
+            (source) => (after.source(source.id)?.page ?? 0) <= source.page,
+          )) {
         failed = true;
         break;
       }

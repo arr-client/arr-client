@@ -36,6 +36,13 @@ extension LibrarySortLabel on LibrarySortField {
     LibrarySortField.albums => strings.librarySortAlbums,
     LibrarySortField.tracks => strings.librarySortTracks,
     LibrarySortField.trackProgress => strings.librarySortTrackProgress,
+    LibrarySortField.lastName => strings.librarySortLastName,
+    LibrarySortField.nextBook => strings.librarySortNextBook,
+    LibrarySortField.lastBook => strings.librarySortLastBook,
+    LibrarySortField.books => strings.librarySortBooks,
+    LibrarySortField.bookProgress => strings.librarySortBookProgress,
+    LibrarySortField.author => strings.librarySortAuthor,
+    LibrarySortField.releaseDate => strings.librarySortReleaseDate,
   };
 }
 
@@ -65,6 +72,9 @@ String? factText(
       LibrarySortField.metadataProfile => strings.libraryFactNoMetadataProfile,
       LibrarySortField.lastAlbum => strings.libraryFactNoLastAlbum,
       LibrarySortField.nextAlbum => strings.libraryFactNoNextAlbum,
+      LibrarySortField.nextBook => strings.libraryFactNoNextBook,
+      LibrarySortField.lastBook => strings.libraryFactNoLastBook,
+      LibrarySortField.releaseDate => strings.libraryFactNoReleaseDate,
       _ => null,
     };
   }
@@ -80,6 +90,12 @@ String? factText(
       spoken ? strings.libraryFactLastAlbum(short(date)) : short(date),
     (LibrarySortField.nextAlbum, DateFact(:final date)) =>
       spoken ? strings.libraryFactNextAlbum(short(date)) : short(date),
+    (LibrarySortField.nextBook, DateFact(:final date)) =>
+      spoken ? strings.libraryFactNextBook(short(date)) : short(date),
+    (LibrarySortField.lastBook, DateFact(:final date)) =>
+      spoken ? strings.libraryFactLastBook(short(date)) : short(date),
+    (LibrarySortField.releaseDate, DateFact(:final date)) =>
+      spoken ? strings.libraryFactReleaseDate(short(date)) : short(date),
     (LibrarySortField.inCinemas, DateFact(:final date)) =>
       spoken ? strings.libraryFactInCinemas(short(date)) : short(date),
     (LibrarySortField.digitalRelease, DateFact(:final date)) =>
@@ -105,6 +121,23 @@ String? factText(
       strings.libraryFactAlbums(count),
     (LibrarySortField.tracks, CountFact(:final count)) =>
       strings.libraryFactTracks(count),
+    (LibrarySortField.books, CountFact(:final count)) =>
+      strings.libraryFactBooks(count),
+    (
+      LibrarySortField.bookProgress,
+      ProgressFact(:final files, :final episodes),
+    ) =>
+      spoken
+          ? strings.libraryFactBookProgress(
+              progressPercent(files, episodes),
+              files,
+              episodes,
+            )
+          : strings.libraryFactBookProgressShort(
+              progressPercent(files, episodes),
+              files,
+              episodes,
+            ),
     (
       LibrarySortField.trackProgress,
       ProgressFact(:final files, :final episodes),

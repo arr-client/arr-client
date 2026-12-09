@@ -20,6 +20,9 @@ RadarrFiles _files(ManageHarness harness) =>
 
 ManageHarness _serving(String version, {String preview = 'rename_movie'}) {
   final harness = ManageHarness();
+  harness.radarr.routes['GET config/naming'] = replyJson(
+    _fixture(version, 'naming_on'),
+  );
   harness.radarr.routes['GET rename'] = replyJson(_fixture(version, preview));
   harness.radarr.routes['POST command'] = replyJson(
     _fixture(version, 'rename_command_files'),
@@ -66,7 +69,8 @@ void main() {
           _files(harness).renameFiles(movieRef(1), [1]),
         );
 
-        final request = harness.server.requests.single;
+        expect(harness.sent, ['GET config/naming', 'POST command']);
+        final request = harness.server.requests.last;
         expect(request.method, HttpMethod.post);
         expect(request.path, 'api/v3/command');
         expect(request.query, isEmpty);
@@ -88,7 +92,7 @@ void main() {
         await succeed(_files(harness).renameFiles(movieRef(1), [4, 2]));
 
         final body =
-            sentBody(harness.server.requests.single)! as Map<String, Object?>;
+            sentBody(harness.server.requests.last)! as Map<String, Object?>;
         expect(body['movieId'], isA<int>());
         expect(
           (body['files']! as List<Object?>).every((id) => id is int),
@@ -101,8 +105,8 @@ void main() {
 
         await succeed(_files(harness).renameFiles(movieRef(1), [4, 2]));
 
-        expect(harness.sent, ['POST command']);
-        expect(sentBody(harness.server.requests.single), {
+        expect(harness.sent, ['GET config/naming', 'POST command']);
+        expect(sentBody(harness.server.requests.last), {
           'name': 'RenameFiles',
           'movieId': 1,
           'files': [4, 2],
@@ -181,7 +185,7 @@ void main() {
             await failureOf(_files(harness).renameFiles(movieRef(1), [1])),
             same(failure),
           );
-          expect(harness.sent, ['POST command']);
+          expect(harness.sent, ['GET config/naming', 'POST command']);
         },
       );
     }
@@ -194,7 +198,7 @@ void main() {
         await failureOf(_files(harness).renameFiles(movieRef(1), [1])),
         isA<OutcomeUnknown>(),
       );
-      expect(harness.sent, ['POST command']);
+      expect(harness.sent, ['GET config/naming', 'POST command']);
     });
 
     test('names no command for nothing, a wrong kind or another server', () {

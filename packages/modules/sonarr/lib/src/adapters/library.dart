@@ -14,7 +14,7 @@ import 'library_ordering.dart';
 import 'manage.dart';
 import 'monitor_options.dart';
 
-final class SonarrLibraryAdapter implements LibraryOrdering, LibraryBulk {
+final class SonarrLibraryAdapter implements LibraryOrdering, RenameGated {
   SonarrLibraryAdapter(this._api, this._cache);
 
   final SonarrApi _api;
@@ -289,6 +289,9 @@ final class SonarrLibraryAdapter implements LibraryOrdering, LibraryBulk {
   @override
   ServiceResult<void> bulkMonitoring(List<ItemRef> refs, String optionId) =>
       _writes.bulkMonitoring(refs, optionId);
+
+  @override
+  ServiceResult<void> renamingAllowed() => _writes.renamingAllowed();
 
   @override
   ServiceResult<void> bulkRename(List<ItemRef> refs) =>

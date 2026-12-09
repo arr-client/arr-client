@@ -144,6 +144,16 @@ class ServicePage extends ConsumerWidget {
               context.push<void>(collections.collectionsRoute.location),
             ),
           ),
+      if (offered.contains(CapabilityKind.library))
+        if (active.capability(CapabilityKind.library)
+            case final UnmappedFilesEntry unmapped)
+          (
+            Icons.find_in_page_outlined,
+            strings.serviceUnmappedFiles,
+            () => unawaited(
+              context.push<void>(unmapped.unmappedFilesRoute.location),
+            ),
+          ),
       if (active.capability(CapabilityKind.lookup) case final ExistingImport _)
         if (descriptor.category == ModuleCategory.music)
           (
@@ -153,7 +163,9 @@ class ServicePage extends ConsumerWidget {
               context.push<void>(instanceImportLocation(instanceId)),
             ),
           ),
-      if ((dashboard || descriptor.category == ModuleCategory.music) &&
+      if ((dashboard ||
+              descriptor.category == ModuleCategory.music ||
+              descriptor.category == ModuleCategory.books) &&
           active.capability(CapabilityKind.lookup) is ImportLists)
         (
           Icons.list_alt_outlined,

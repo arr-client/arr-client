@@ -1,0 +1,120 @@
+[
+  {
+    "title": "redacted-18",
+    "authorTitle": "redacted-19",
+    "seriesTitle": "",
+    "disambiguation": "",
+    "authorId": 2,
+    "foreignBookId": "redacted-20",
+    "foreignEditionId": "redacted-21",
+    "titleSlug": "redacted-20",
+    "monitored": true,
+    "anyEditionOk": true,
+    "ratings": {
+      "votes": 0,
+      "value": 0,
+      "popularity": 0
+    },
+    "releaseDate": "2017-11-14T08:00:00Z",
+    "pageCount": 0,
+    "genres": [
+      "redacted-22",
+      "redacted-23",
+      "redacted-24",
+      "redacted-25",
+      "redacted-26",
+      "redacted-27",
+      "redacted-28",
+      "redacted-29",
+      "redacted-30",
+      "redacted-31"
+    ],
+    "images": [
+      {
+        "url": "/MediaCover/Books/15/cover.jpg?lastWrite=638325306370000000",
+        "coverType": "cover",
+        "extension": "redacted-32",
+        "remoteUrl": "https://redacted.invalid/33.jpg"
+      }
+    ],
+    "links": [
+      {
+        "url": "https://redacted.invalid/34",
+        "name": "redacted-35"
+      },
+      {
+        "url": "https://redacted.invalid/36",
+        "name": "redacted-37"
+      }
+    ],
+    "statistics": {
+      "bookFileCount": 0,
+      "bookCount": 1,
+      "totalBookCount": 1,
+      "sizeOnDisk": 0,
+      "percentOfBooks": 0
+    },
+    "added": "2026-12-08T23:16:14Z",
+    "grabbed": false,
+    "id": 15
+  },
+  {
+    "title": "redacted-38",
+    "authorTitle": "redacted-39",
+    "seriesTitle": "",
+    "disambiguation": "",
+    "authorId": 2,
+    "foreignBookId": "redacted-40",
+    "foreignEditionId": "redacted-41",
+    "titleSlug": "redacted-40",
+    "monitored": true,
+    "anyEditionOk": true,
+    "ratings": {
+      "votes": 1528294,
+      "value": 4.5,
+      "popularity": 6877323
+    },
+    "releaseDate": "2021-05-04T07:00:00Z",
+    "pageCount": 476,
+    "genres": [
+      "redacted-22",
+      "redacted-23",
+      "redacted-24",
+      "redacted-27",
+      "redacted-26",
+      "redacted-25",
+      "redacted-29",
+      "redacted-30",
+      "redacted-31",
+      "redacted-28"
+    ],
+    "images": [
+      {
+        "url": "/MediaCover/Books/21/cover.jpg?lastWrite=637565237800000000",
+        "coverType": "cover",
+        "extension": "redacted-32",
+        "remoteUrl": "https://redacted.invalid/42.jpg"
+      }
+    ],
+    "links": [
+      {
+        "url": "https://redacted.invalid/43",
+        "name": "redacted-35"
+      },
+      {
+        "url": "https://redacted.invalid/44",
+        "name": "redacted-37"
+      }
+    ],
+    "statistics": {
+      "bookFileCount": 1,
+      "bookCount": 1,
+      "totalBookCount": 1,
+      "sizeOnDisk": 166919,
+      "percentOfBooks": 100
+    },
+    "added": "2026-12-08T23:16:14Z",
+    "grabbed": false,
+    "id": 21
+  }
+]
