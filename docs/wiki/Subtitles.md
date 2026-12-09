@@ -17,7 +17,12 @@ profile needs a movie or series service to link.
   and episodes.
 - The subtitle screen of an item can search and download a missing language, search the providers
   and pick a candidate (the search can take up to two minutes), synchronize a file, or delete one.
-  Synchronizing and deleting ask first, and deleting cannot be undone.
+  Synchronizing and deleting ask first, and neither can be undone.
+- **Synchronize** changes the subtitle file in place on the server. No copy is kept.
+- **Download** asks first when a file for that language (with the same forced and hearing-impaired
+  setting) is already listed, because it may replace that file.
+- **Search and download** and **Search providers** ask every provider Bazarr has. Some providers
+  limit searches and downloads per day. The app searches only when you ask, once.
 
 Bazarr acts on its own time. A request that was sent may still be working, and a failure may show
 only in Bazarr's log; refresh to see what changed.
