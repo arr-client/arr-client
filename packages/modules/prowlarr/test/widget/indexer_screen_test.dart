@@ -104,7 +104,10 @@ void main() {
   testWidgets('searches only when asked, for a term', (tester) async {
     final harness = await _open(tester);
 
-    expect(find.text('Search your indexers by title.'), findsOneWidget);
+    expect(
+      find.textContaining('Search your indexers by title.'),
+      findsOneWidget,
+    );
     await _search(tester, '  ');
     expect(harness.server.requests, isEmpty);
 
@@ -154,11 +157,14 @@ void main() {
     expect(_titles(tester), ['Alpha', 'Bravo', 'Charlie']);
   });
 
-  testWidgets('searches again with the filters chosen', (tester) async {
+  testWidgets('does not search when the filters change, it offers to', (
+    tester,
+  ) async {
     final harness = await _open(tester);
     await _search(tester);
     final indexer = records(fixture('indexer')).first;
     final name = indexer['name']! as String;
+    expect(find.text('Search again'), findsNothing);
 
     await tester.tap(find.byTooltip('Filters'));
     await tester.pumpAndSettle();
@@ -171,15 +177,206 @@ void main() {
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
 
+    expect(harness.server.sent, isNot(contains('GET search')));
+    expect(find.byType(ReleaseRow), findsNWidgets(3));
+    expect(
+      find.textContaining('may count against their limits'),
+      findsOneWidget,
+    );
+    expect(find.byTooltip('Filters, 2 on'), findsOneWidget);
+
+    await tester.tap(find.text('Search again'));
+    await tester.pumpAndSettle();
+
     final query = harness.server.requests.single.query;
     expect(query['indexerIds'], ['${indexer['id']}']);
     expect(query['categories'], hasLength(1));
-    expect(find.byTooltip('Filters, 2 on'), findsOneWidget);
+    expect(find.text('Search again'), findsNothing);
 
     final semantics = tester.ensureSemantics();
     final button = tester.getSemantics(find.byTooltip('Filters, 2 on'));
     expect(button.tooltip, 'Filters, 2 on');
     expect(button.label, isEmpty);
+    semantics.dispose();
+  });
+
+  testWidgets('offers no new search when the filters are put back', (
+    tester,
+  ) async {
+    final harness = await _open(tester);
+    await _search(tester);
+    harness.server.requests.clear();
+
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Movie'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Text'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Search again'), findsNothing);
+    expect(harness.server.sent, isNot(contains('GET search')));
+  });
+
+  for (final (label, type) in const [
+    ('Text', 'search'),
+    ('Movie', 'movie'),
+    ('TV', 'tv'),
+    ('Audio', 'audio'),
+    ('Book', 'book'),
+  ]) {
+    testWidgets('searches as $type when $label is chosen', (tester) async {
+      final harness = await _open(tester);
+
+      await tester.tap(find.byTooltip('Filters'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('may find fewer results'), findsOneWidget);
+      await tester.tap(find.widgetWithText(ChoiceChip, label));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(harness.server.sent, isNot(contains('GET search')));
+      harness.server.requests.clear();
+      await _search(tester);
+
+      final request = harness.server.requests.single;
+      expect(request.query['type'], [type]);
+      expect(
+        find.byTooltip(type == 'search' ? 'Filters' : 'Filters, 1 on'),
+        findsOneWidget,
+      );
+    });
+  }
+
+  testWidgets('clearing the filters takes the kind off too', (tester) async {
+    final harness = await _open(tester);
+
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Book'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Clear filters'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    harness.server.requests.clear();
+    await _search(tester);
+
+    expect(harness.server.requests.single.query['type'], ['search']);
+  });
+
+  testWidgets('shows the facts a result carries and leaves out the rest', (
+    tester,
+  ) async {
+    final harness = await _open(tester);
+    harness.server.routes['GET search'] = jsonAnswer(<Map<String, Object?>>[
+      {
+        'guid': 'g1',
+        'indexerId': 1,
+        'indexer': 'Idx',
+        'title': 'Full',
+        'protocol': 'torrent',
+        'size': 100,
+        'ageHours': 5,
+        'files': 3,
+        'grabs': 21,
+        'publishDate': '2026-11-01T12:00:00Z',
+        'indexerFlags': ['freeleech', 'halfleech', 'mystery'],
+        'categories': [
+          {'id': 3000, 'name': 'Audio', 'subCategories': <Object?>[]},
+          {'id': 103000, 'subCategories': <Object?>[]},
+          {'id': 3010, 'name': 'Audio/MP3', 'subCategories': <Object?>[]},
+        ],
+      },
+      {
+        'guid': 'g2',
+        'indexerId': 1,
+        'indexer': 'Idx',
+        'title': 'Bare',
+        'protocol': 'usenet',
+        'files': 0,
+        'grabs': 0,
+        'publishDate': 'not a date',
+        'indexerFlags': [],
+        'categories': [],
+      },
+    ]);
+
+    await _search(tester);
+
+    final full = find.ancestor(
+      of: find.text('Full'),
+      matching: find.byType(ReleaseRow),
+    );
+    final bare = find.ancestor(
+      of: find.text('Bare'),
+      matching: find.byType(ReleaseRow),
+    );
+    String within(Finder row) => [
+      for (final text in tester.widgetList<Text>(
+        find.descendant(of: row, matching: find.byType(Text)),
+      ))
+        text.data,
+    ].join('\n');
+    final shown = within(full);
+    expect(shown, contains('Categories: Audio, Audio/MP3'));
+    expect(shown, contains('3 files'));
+    expect(shown, contains('Grabbed 21 times'));
+    expect(shown, contains('Published: '));
+    expect(shown, contains('Flags: Freeleech, Half leech'));
+    expect(shown, isNot(contains('mystery')));
+    final hidden = within(bare);
+    for (final fact in [
+      'Categories',
+      'file',
+      'Grabbed',
+      'Published',
+      'Flags',
+    ]) {
+      expect(hidden, isNot(contains(fact)), reason: fact);
+    }
+  });
+
+  testWidgets('says what a search costs before and while it runs', (
+    tester,
+  ) async {
+    final server = _Server();
+    await _open(tester, server: server);
+    expect(find.textContaining('asks every chosen indexer'), findsOneWidget);
+    server.held['GET search'] = Completer();
+
+    await tester.enterText(find.byType(TextField), 'a');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pump();
+
+    expect(find.textContaining('Asking every chosen indexer'), findsOneWidget);
+    server.held.remove('GET search')!.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('fits the kinds, facts and notice at 300% on 320 dp', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _open(tester, size: const Size(320, 640), textScale: 3);
+    await _search(tester);
+
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Audio'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Audio'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Search again'), findsOneWidget);
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    expect(tester.takeException(), isNull);
     semantics.dispose();
   });
 

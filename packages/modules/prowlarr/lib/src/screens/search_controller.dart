@@ -13,24 +13,42 @@ final class SearchFilters {
   const SearchFilters({
     this.categoryIds = const {},
     this.indexerIds = const {},
+    this.type = IndexerSearchType.search,
   });
 
   final Set<int> categoryIds;
 
   final Set<int> indexerIds;
 
-  int get count => (categoryIds.isEmpty ? 0 : 1) + (indexerIds.isEmpty ? 0 : 1);
+  final IndexerSearchType type;
+
+  int get count =>
+      (categoryIds.isEmpty ? 0 : 1) +
+      (indexerIds.isEmpty ? 0 : 1) +
+      (type == IndexerSearchType.search ? 0 : 1);
+
+  SearchFilters copyWith({
+    Set<int>? categoryIds,
+    Set<int>? indexerIds,
+    IndexerSearchType? type,
+  }) => SearchFilters(
+    categoryIds: categoryIds ?? this.categoryIds,
+    indexerIds: indexerIds ?? this.indexerIds,
+    type: type ?? this.type,
+  );
 
   @override
   bool operator ==(Object other) =>
       other is SearchFilters &&
       setEquals(other.categoryIds, categoryIds) &&
-      setEquals(other.indexerIds, indexerIds);
+      setEquals(other.indexerIds, indexerIds) &&
+      other.type == type;
 
   @override
   int get hashCode => Object.hash(
     Object.hashAllUnordered(categoryIds),
     Object.hashAllUnordered(indexerIds),
+    type,
   );
 }
 
@@ -95,6 +113,7 @@ final class SearchController extends Notifier<SearchState> {
         query.term.trim(),
         categoryIds: query.filters.categoryIds,
         indexerIds: query.filters.indexerIds,
+        type: query.filters.type,
       ),
     );
     if (!ref.mounted || search != _search) return;

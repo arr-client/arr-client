@@ -29,6 +29,23 @@ Future<void> showSearchFilters(
   ),
 );
 
+String _typeName(ProwlarrLocalizations strings, IndexerSearchType type) =>
+    switch (type) {
+      IndexerSearchType.search => strings.typeSearch,
+      IndexerSearchType.movie => strings.typeMovie,
+      IndexerSearchType.tv => strings.typeTv,
+      IndexerSearchType.audio => strings.typeAudio,
+      IndexerSearchType.book => strings.typeBook,
+    };
+
+IconData _typeIcon(IndexerSearchType type) => switch (type) {
+  IndexerSearchType.search => Icons.search,
+  IndexerSearchType.movie => Icons.movie_outlined,
+  IndexerSearchType.tv => Icons.tv,
+  IndexerSearchType.audio => Icons.music_note,
+  IndexerSearchType.book => Icons.menu_book,
+};
+
 class _FilterSheet extends ConsumerWidget {
   const _FilterSheet({
     required this.source,
@@ -113,6 +130,22 @@ class _FilterSheet extends ConsumerWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(strings.filtersNoneChosen),
+                    heading(strings.filterType),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        for (final type in IndexerSearchType.values)
+                          WrappingChip.choice(
+                            label: _typeName(strings, type),
+                            avatar: Icon(_typeIcon(type)),
+                            selected: filters.type == type,
+                            onSelected: (_) =>
+                                onChanged(filters.copyWith(type: type)),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(strings.filterTypeNote),
                     heading(strings.filterIndexers),
                     switch (indexers) {
                       ViewLoading() => loading,
@@ -130,10 +163,7 @@ class _FilterSheet extends ConsumerWidget {
                               indexer.id: serverText(indexer.name) ?? '',
                         },
                         filters.indexerIds,
-                        (chosen) => SearchFilters(
-                          categoryIds: filters.categoryIds,
-                          indexerIds: chosen,
-                        ),
+                        (chosen) => filters.copyWith(indexerIds: chosen),
                       ),
                     },
                     heading(strings.filterCategories),
@@ -144,10 +174,7 @@ class _FilterSheet extends ConsumerWidget {
                             category.id: serverText(category.name) ?? '',
                         },
                         filters.categoryIds,
-                        (chosen) => SearchFilters(
-                          categoryIds: chosen,
-                          indexerIds: filters.indexerIds,
-                        ),
+                        (chosen) => filters.copyWith(categoryIds: chosen),
                       ),
                       AsyncData(value: Err(:final error))
                           when !categories.isLoading =>

@@ -95,6 +95,7 @@ export 'src/models/import_track.dart';
 export 'src/models/imported_item.dart';
 export 'src/models/indexer.dart';
 export 'src/models/indexer_category.dart';
+export 'src/models/indexer_search_type.dart';
 export 'src/models/issue.dart';
 export 'src/models/issue_comment.dart';
 export 'src/models/issue_status.dart';

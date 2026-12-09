@@ -18,7 +18,13 @@ final allowList = AllowList([
     'api/v1/search',
     query: {
       'query': const ParamRule.nonEmpty(),
-      'type': const ParamRule.only({'search'}, required: false),
+      'type': const ParamRule.only({
+        'search',
+        'movie',
+        'tv',
+        'audio',
+        'book',
+      }, required: false),
       'categories': _any,
       'indexerIds': _any,
     },
