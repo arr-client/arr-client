@@ -686,4 +686,53 @@ void main() {
       expect(await cache.readOptions(), isNull);
     });
   });
+
+  group('documents', () {
+    test('are null until stored, then kept with their age', () async {
+      expect(await cache.readDocument('list'), isNull);
+
+      await cache.writeDocument('list', '{"a":1}');
+
+      final saved = (await cache.readDocument('list'))!;
+      expect(saved.value, '{"a":1}');
+      expect(saved.fetchedAt, _first);
+      expect(saved.fetchedAt.isUtc, isTrue);
+    });
+
+    test('are replaced by name, and kept apart by name', () async {
+      await cache.writeDocument('list', 'one');
+      await cache.writeDocument('view', 'other');
+      now = _second;
+
+      await cache.writeDocument('list', 'two');
+
+      expect((await cache.readDocument('list'))!.value, 'two');
+      expect((await cache.readDocument('list'))!.fetchedAt, _second);
+      expect((await cache.readDocument('view'))!.value, 'other');
+    });
+
+    test('are those of their instance only', () async {
+      await cache.writeDocument('list', 'one');
+
+      expect(await repository.scope('other').readDocument('list'), isNull);
+    });
+
+    test('go when the cache is cleared', () async {
+      await cache.writeDocument('list', 'one');
+
+      await repository.clear();
+
+      expect(await cache.readDocument('list'), isNull);
+    });
+
+    test('go with their instance', () async {
+      await cache.writeDocument('list', 'one');
+
+      await (database.delete(
+        database.instances,
+      )..where((row) => row.id.equals('home'))).go();
+
+      expect(await cache.readDocument('list'), isNull);
+    });
+  });
 }

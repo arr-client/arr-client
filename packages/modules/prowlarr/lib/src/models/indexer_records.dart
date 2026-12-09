@@ -65,7 +65,42 @@ Indexer _indexer(
   lastFailure: failure?.last,
   failuresRead: failuresRead,
   supportsPagination: record['supportsPagination'] == true,
+  privacy: switch (record['privacy']) {
+    'public' => IndexerPrivacy.public,
+    'semiPrivate' => IndexerPrivacy.semiPrivate,
+    'private' => IndexerPrivacy.private,
+    _ => IndexerPrivacy.unknown,
+  },
+  priority: record['priority'] is int ? record['priority']! as int : null,
+  content: _content(record['capabilities']),
 );
+
+Set<IndexerContent> _content(Object? capabilities) {
+  if (capabilities is! JsonObject) return const {};
+  final found = <IndexerContent>{};
+  void walk(Object? categories) {
+    if (categories is! List<Object?>) return;
+    for (final category in categories) {
+      if (category is! JsonObject) continue;
+      if (category['id'] case final int id) {
+        switch (id ~/ 1000) {
+          case 2:
+            found.add(IndexerContent.movies);
+          case 3:
+            found.add(IndexerContent.audio);
+          case 5:
+            found.add(IndexerContent.tv);
+          case 7:
+            found.add(IndexerContent.books);
+        }
+      }
+      walk(category['subCategories']);
+    }
+  }
+
+  walk(capabilities['categories']);
+  return found;
+}
 
 List<IndexerCategory> categoryRecords(Object? json) => [
   for (final record in objects(json)) ...[

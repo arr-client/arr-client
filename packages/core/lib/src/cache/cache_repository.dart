@@ -35,6 +35,7 @@ final class CacheRepository {
     await _database.delete(_database.cacheEntries).go();
     await _database.delete(_database.cacheFetches).go();
     await _database.delete(_database.cacheOptions).go();
+    await _database.delete(_database.cacheDocuments).go();
   });
 }
 
@@ -224,6 +225,28 @@ final class _InstanceCache implements CacheScope {
                 'freeSpace': option.freeSpace,
               },
           ]),
+          fetchedAt: _now().toUtc(),
+        ),
+      );
+
+  @override
+  Future<Cached<String>?> readDocument(String name) async {
+    final query = _database.select(_database.cacheDocuments)
+      ..where(
+        (row) => row.instanceId.equals(_instanceId) & row.name.equals(name),
+      );
+    final row = await query.getSingleOrNull();
+    return row == null ? null : Cached(row.body, fetchedAt: row.fetchedAt);
+  }
+
+  @override
+  Future<void> writeDocument(String name, String body) => _database
+      .into(_database.cacheDocuments)
+      .insertOnConflictUpdate(
+        CacheDocumentsCompanion.insert(
+          instanceId: _instanceId,
+          name: name,
+          body: body,
           fetchedAt: _now().toUtc(),
         ),
       );

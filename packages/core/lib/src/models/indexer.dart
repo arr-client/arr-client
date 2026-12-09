@@ -1,5 +1,9 @@
 import 'download_protocol.dart';
 
+enum IndexerPrivacy { public, semiPrivate, private, unknown }
+
+enum IndexerContent { movies, tv, audio, books }
+
 final class Indexer {
   const Indexer({
     required this.id,
@@ -10,6 +14,9 @@ final class Indexer {
     this.lastFailure,
     this.failuresRead = true,
     this.supportsPagination = false,
+    this.privacy = IndexerPrivacy.unknown,
+    this.priority,
+    this.content = const {},
   });
 
   final int id;
@@ -27,4 +34,10 @@ final class Indexer {
   final bool failuresRead;
 
   final bool supportsPagination;
+
+  final IndexerPrivacy privacy;
+
+  final int? priority;
+
+  final Set<IndexerContent> content;
 }

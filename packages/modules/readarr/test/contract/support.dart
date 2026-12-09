@@ -749,6 +749,15 @@ class FakeCache implements CacheScope {
   Future<void> replaceOptions(List<ServerOption> options) async =>
       _options = Cached(options, fetchedAt: DateTime.now().toUtc());
 
+  final documents = <String, Cached<String>>{};
+
+  @override
+  Future<Cached<String>?> readDocument(String name) async => documents[name];
+
+  @override
+  Future<void> writeDocument(String name, String body) async =>
+      documents[name] = Cached(body, fetchedAt: DateTime.now().toUtc());
+
   void _check(CacheEntry entry) => expect(entry.instanceId, instanceId);
 }
 

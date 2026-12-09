@@ -164,6 +164,14 @@ final class LeasedCache implements CacheScope {
   Future<void> replaceOptions(List<ServerOption> options) =>
       _write(() => _cache.replaceOptions(options));
 
+  @override
+  Future<Cached<String>?> readDocument(String name) =>
+      _cache.readDocument(name);
+
+  @override
+  Future<void> writeDocument(String name, String body) =>
+      _write(() => _cache.writeDocument(name, body));
+
   Future<void> _write(Future<void> Function() write) async {
     if (_lease.isOutdated) return;
     try {

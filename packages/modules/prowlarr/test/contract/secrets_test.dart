@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:prowlarr/src/models/indexer_cache.dart';
 
 import 'support.dart';
 
@@ -55,6 +56,9 @@ void _expectKept(Harness harness, List<String> printed) {
   expect(harness.logger.lines.where(_secret.hasMatch), isEmpty);
   expect(printed.where(_secret.hasMatch), isEmpty);
   expect(harness.cache.used, isEmpty);
+  for (final document in harness.cache.documents.values) {
+    expect(document.value, isNot(matches(_secret)));
+  }
   for (final request in harness.server.requests) {
     expect('${request.path} ${request.query}', isNot(matches(_secret)));
     expect('${request.headers}', isNot(matches(_secret)));
@@ -170,6 +174,26 @@ void main() {
     });
 
     _expectKept(harness, printed);
+  });
+
+  test('the kept copy of the indexers carries no setting', () async {
+    final wire = records(fixture('indexer'));
+    for (final record in wire) {
+      record['indexerUrls'] = ['https://tracker.test/$_passkey/'];
+      record['legacyUrls'] = ['https://old.test/$_apiKey/'];
+      record['description'] = _password;
+      record['infoLink'] = _address;
+      record['fields'] = [
+        {'name': 'passkey', 'value': _passkey},
+      ];
+    }
+    final harness = Harness()..server.routes['GET indexer'] = jsonAnswer(wire);
+
+    final kept = encodeIndexers(await succeed(harness.indexers.indexers()));
+
+    expect(kept, isNot(matches(_secret)));
+    expect(kept, isNot(contains('tracker.test')));
+    expect(decodeIndexers(kept), hasLength(2));
   });
 
   group('the setup of Prowlarr leaves no trace of a key, a password or an address', () {
