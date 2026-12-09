@@ -284,10 +284,65 @@ void main() {
       expect(
         [
           for (final application in applications)
-            found.where((problem) => problem.names(application)).length,
+            found
+                .where((problem) => problem.names(application, applications))
+                .length,
         ],
         [1, 1, 0],
       );
+    });
+
+    group('name an application by whole names only', () {
+      SyncedApplication app(String name) => SyncedApplication(
+        id: 1,
+        name: name,
+        kind: 'Sonarr',
+        syncLevel: SyncLevel.fullSync,
+        enabled: true,
+        tagIds: const [],
+      );
+      ApplicationProblem problem(String message) =>
+          ApplicationProblem(message: message, isError: false);
+      List<bool> named(String message, List<String> names) {
+        final applications = [for (final name in names) app(name)];
+        return [
+          for (final one in applications)
+            problem(message).names(one, applications),
+        ];
+      }
+
+      const prefix = 'Applications unavailable due to failures: ';
+
+      test('not by a prefix of a longer name', () {
+        expect(named('${prefix}Sonarr 4K', ['Sonarr', 'Sonarr 4K']), [
+          false,
+          true,
+        ]);
+      });
+
+      test('not by a short name inside other words', () {
+        expect(named('${prefix}Radarr, Lidarr', ['R', 'Radarr', 'Lidarr']), [
+          false,
+          true,
+          true,
+        ]);
+      });
+
+      test('none where two applications share a name', () {
+        expect(named('${prefix}Sonarr', ['Sonarr', 'Sonarr']), [false, false]);
+      });
+
+      test('none where a name holds a comma and space', () {
+        expect(named('${prefix}A, B', ['A', 'B, C']), [false, false]);
+      });
+
+      test('none where the text is not in the shape', () {
+        expect(
+          named('All applications are unavailable due to failures', ['Sonarr']),
+          [false],
+        );
+        expect(named('Sonarr is down', ['Sonarr']), [false]);
+      });
     });
   });
 }

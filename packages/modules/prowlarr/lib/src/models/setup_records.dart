@@ -53,8 +53,17 @@ final class ApplicationProblem {
 
   final bool isError;
 
-  bool names(SyncedApplication application) =>
-      application.name.isNotEmpty && message.contains(application.name);
+  bool names(
+    SyncedApplication application,
+    List<SyncedApplication> applications,
+  ) {
+    if (applications.any((other) => other.name.contains(', '))) return false;
+    final same = applications.where((other) => other.name == application.name);
+    if (same.length != 1 || application.name.isEmpty) return false;
+    final colon = message.indexOf(': ');
+    if (colon < 0) return false;
+    return message.substring(colon + 2).split(', ').contains(application.name);
+  }
 }
 
 @immutable

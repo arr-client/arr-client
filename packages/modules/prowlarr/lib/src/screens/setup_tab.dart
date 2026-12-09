@@ -111,7 +111,9 @@ class _SetupTabState extends ConsumerState<SetupTab>
                   _ApplicationTile(
                     application,
                     problem: problems
-                        .where((problem) => problem.names(application))
+                        .where(
+                          (problem) => problem.names(application, applications),
+                        )
                         .firstOrNull,
                     tags: [for (final id in application.tagIds) ?tagLabels[id]],
                     key: ValueKey(application.id),
@@ -165,7 +167,7 @@ class _SetupTabState extends ConsumerState<SetupTab>
     ApplicationProblem problem,
     ViewState<List<SyncedApplication>> s,
   ) => switch (s) {
-    ViewData(:final value) => value.any(problem.names),
+    ViewData(:final value) => value.any((one) => problem.names(one, value)),
     _ => false,
   };
 }
