@@ -99,6 +99,8 @@ Book readBook(
     parent: author,
     parentTitle: authorName,
     seriesTitle: optionalText(record, 'seriesTitle'),
+    releaseDate: optionalTime(record, 'releaseDate'),
+    lastSearchTime: optionalTime(record, 'lastSearchTime'),
     editions: [
       if (record['editions'] case final List<Object?> editions)
         for (final edition in editions.whereType<JsonObject>())

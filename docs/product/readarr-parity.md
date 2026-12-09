@@ -1,6 +1,6 @@
 # Readarr parity: what Readarr does, what the app does, what is left
 
-Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #477, #478, #479 and #483 were updated with their changes, whose checks on throwaway servers are in `docs/decisions/`. Nothing was run for the reading itself, on a device or against a server, and neither upstream program was built or started: every row was checked by locating the code, and the test that covers it where there is one. Where a row says Done, the files named were found; the tests run against fakes and against recorded Readarr 0.4.18.2805 and Bookshelf 0.4.21.182 values (`packages/modules/readarr/test/fixtures`), not against a phone and not against a real server.
+Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #477, #478, #479, #483 and #486 were updated with their changes, whose checks on throwaway servers are in `docs/decisions/`. Nothing was run for the reading itself, on a device or against a server, and neither upstream program was built or started: every row was checked by locating the code, and the test that covers it where there is one. Where a row says Done, the files named were found; the tests run against fakes and against recorded Readarr 0.4.18.2805 and Bookshelf 0.4.21.182 values (`packages/modules/readarr/test/fixtures`), not against a phone and not against a real server.
 
 ## 1. How this was made
 
@@ -15,9 +15,9 @@ Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #4
 
 | Status | Rows |
 |---|---|
-| Done | 52 |
+| Done | 55 |
 | Partial | 7 |
-| Missing | 12 |
+| Missing | 9 |
 | Out of scope | 8 |
 | Total | 79 |
 
@@ -25,8 +25,7 @@ Left, in one place:
 
 - P1: #480 (never tried on a real server).
 - P2: #481 (books shelf and author library), #482 (author and book pages, series), #485 (unmapped files).
-- P3: #486 (Wanted, History and Blocklist controls, import lists).
-- Already there: connection and version checks, add of an author, manual import with its deletion warning, interactive search and grab, delete of authors, books and files, queue actions, mark failed, wanted lists, offline cache, health and disk space, notifications.
+- Already there: connection and version checks, add of an author, manual import with its deletion warning, interactive search and grab, delete of authors, books and files, queue actions, mark failed, wanted lists with their controls, history and blocklist filters, import lists, offline cache, health and disk space, notifications.
 
 ## 3. Upstream's retirement and metadata lookups
 
@@ -117,7 +116,7 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | Add one book, also of a new author ("Only This Book") | Only this book (the default) or All books for a new author; a second book is not sent while the author is first scanned. | Done | `lookup.dart` `_addBook` (`booksToMonitor`), `_heldAuthor`; `test/contract/add_test.dart`; `apps/arr_client/test/features/search/add_test.dart` | none | #477. |
 | Added elsewhere meanwhile | Says so and offers to open. | Done | `lookup.dart` `_add`; `add_test.dart` | none | |
 | Import existing books: unmapped files, Add missing authors, match a file | Not offered. | Missing | `readarr_api.dart` | #485 | Readarr has no Library Import page. |
-| Import lists (read only) | Not offered. | Missing | no `ImportLists` | #486 | |
+| Import lists (read only) | Source, automatic add, what it monitors, search, quality and metadata profile and folder, from the Readarr page. | Done | `adapters/lookup.dart` `importLists`; `test/contract/controls_test.dart`; `apps/arr_client/test/features/import_lists/books_import_lists_test.dart` | none | Goodreads, Hardcover (Bookshelf), LazyLibrarian and Readarr lists. |
 | Discover books | Not offered. | Out of scope | `features/discover/discover_page.dart` | none | The discovery source is Seerr, which has no books. |
 | Add import lists, root folders, profiles, metadata source, Calibre | Server configuration. | Out of scope | FR-019 | none | |
 
@@ -133,7 +132,7 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | History overall and per author and book; mark as failed | Newest first. | Done | `activity.dart` `ReadarrHistoryAdapter`; `history_test.dart` | none | |
 | History event words | Every Readarr event has its own word and icon, on the History tab and on the author and book pages. | Done | `screens/labels.dart`; `packages/servarr/lib/src/records/history_record.dart`; `test/widget/event_labels_test.dart` | none |  |
 | History and Blocklist name the author and book | "Author - Book" with the cover; a blocklist entry whose book cannot be read names the author. | Done | `history_record.dart` `embeddedSubject`; `adapters/activity.dart`; `test/contract/history_test.dart` | none |  |
-| History and Blocklist filters | Not offered. | Missing | no `HistoryControls` | #486 | |
+| History and Blocklist filters | History by kind of event and quality, blocklist by protocol. | Done | `adapters/activity.dart` `ReadarrHistoryAdapter`; `test/contract/controls_test.dart` | none | The server ignores quality and protocol, so both are applied on the device. |
 | Blocklist, remove one or several | Shared. | Done | `activity.dart` `blocklist`, `unblock`; `history_test.dart` | none | |
 
 ### Wanted, calendar, Home
@@ -141,7 +140,7 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | Readarr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
 | Wanted: missing and cutoff unmet; search | Book rows with author, state and cover; search one or several. | Done | `adapters/overview.dart` `ReadarrWantedAdapter`; `test/contract/wanted_test.dart` | none | |
-| Wanted sort, monitored filter, last searched, Monitor selected | Newest first, monitored only. | Missing | no `WantedControls` | #486 | |
+| Wanted sort, monitored filter, last searched, Monitor selected | Release date, title, author or last searched; monitored or unmonitored; release date and last search on each row. | Done | `adapters/overview.dart` `ReadarrWantedAdapter`; `test/contract/controls_test.dart`; `apps/arr_client/test/features/wanted/wanted_books_test.dart` | none | |
 | Calendar of book releases | One event per book on its date; shared views. | Done | `overview.dart` `ReadarrCalendarAdapter`; `test/contract/calendar_test.dart` | none | |
 | Calendar option: Show unmonitored | Sent to `GET calendar`; a book of an unmonitored author reads Unmonitored. | Done | `overview.dart` `events`; `test/contract/calendar_test.dart` | none |  |
 | Covers on the calendar and Home | Book covers with the state badge. | Done | `overview.dart`; `test/contract/calendar_test.dart`; `apps/arr_client/test/features/calendar/calendar_covers_test.dart` | none | Imports use the web address of the cover. |
