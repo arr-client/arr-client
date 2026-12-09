@@ -5,8 +5,11 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 
-bool isAutoRetryable(ServiceFailure failure) =>
-    failure is Unreachable || failure is DnsFailure || failure is ServerError;
+bool isAutoRetryable(ServiceFailure failure) => switch (failure) {
+  Unreachable() || DnsFailure() || ServerError() => true,
+  RenamingRefused(:final unread?) => isAutoRetryable(unread),
+  _ => false,
+};
 
 class AutoRetryGate {
   AutoRetryGate({this.stagger = const Duration(milliseconds: 300)});

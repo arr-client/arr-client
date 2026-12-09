@@ -699,7 +699,7 @@
       }
     }
   },
-  "movieRenameConfirmConsequence": "The server renames {count, plural, one{1 file} other{{count} files}} on its disk to match its naming settings. The app cannot undo this.",
+  "movieRenameConfirmConsequence": "The server renames {count, plural, one{1 file} other{{count} files}} on its disk to match its naming settings, and may move {count, plural, one{it} other{them}} from a subfolder into the movie folder. The app cannot undo this.",
   "@movieRenameConfirmConsequence": {
     "description": "What renaming files does; shown before the files are renamed.",
     "placeholders": {
