@@ -15,6 +15,7 @@ import '../server_commands/server_commands_page.dart';
 import '../settings/instances/status.dart';
 import 'active_downloads_section.dart';
 import 'dashboard/book_dashboard.dart';
+import 'dashboard/indexer_dashboard.dart';
 import 'dashboard/movie_dashboard.dart';
 import 'dashboard/music_dashboard.dart';
 import 'dashboard/series_dashboard.dart';
@@ -73,6 +74,9 @@ class ServicePage extends ConsumerWidget {
         descriptor.category == ModuleCategory.books &&
         offered.contains(CapabilityKind.calendar) &&
         offered.contains(CapabilityKind.library);
+    final indexerBoard =
+        descriptor.category == ModuleCategory.indexers &&
+        offered.contains(CapabilityKind.indexerSearch);
     final dashboard = seriesBoard || movieBoard || musicBoard || bookBoard;
     Future<void> refresh() => seriesBoard
         ? refreshSeriesPage(context, ref, instanceId)
@@ -304,6 +308,7 @@ class ServicePage extends ConsumerWidget {
                           if (musicBoard)
                             ...musicDashboard(context, instanceId),
                           if (bookBoard) ...bookDashboard(context, instanceId),
+                          if (indexerBoard) ...indexerDashboard(instanceId),
                           HealthSection(instanceId: instanceId),
                           SliverToBoxAdapter(
                             child: Column(
