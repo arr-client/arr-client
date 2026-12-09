@@ -5,6 +5,7 @@ import '../models/bazarr_records.dart';
 import '../subtitles_route.dart';
 
 const _pageLength = 50;
+const _titleHistoryLength = 10;
 
 typedef _Target = ({SubtitleMediaType kind, int id, Map<String, String> query});
 
@@ -93,6 +94,25 @@ final class BazarrSubtitleProvider implements SubtitleProvider {
     start: (page - 1) * _pageLength,
     length: _pageLength,
   );
+
+  @override
+  ServiceResult<List<SubtitleHistoryEvent>> titleHistory(
+    SubtitleMedia media,
+  ) async {
+    final target = _target(media);
+    if (target == null) return const Ok([]);
+    return _api.titleHistory(
+      target.kind,
+      target.id,
+      (json) => [
+        for (final record in dataRecords(json))
+          if (historyRecord(record, target.kind) case final event
+              when event.mediaRef == media)
+            event,
+      ],
+      length: _titleHistoryLength,
+    );
+  }
 
   @override
   ServiceResult<SubtitleTitle> forMedia(SubtitleMedia media) async {
