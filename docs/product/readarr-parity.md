@@ -15,16 +15,16 @@ Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #4
 
 | Status | Rows |
 |---|---|
-| Done | 55 |
+| Done | 56 |
 | Partial | 7 |
-| Missing | 9 |
+| Missing | 8 |
 | Out of scope | 8 |
 | Total | 79 |
 
 Left, in one place:
 
 - P1: #480 (never tried on a real server).
-- P2: #481 (books shelf and author library), #482 (author and book pages, series), #485 (unmapped files).
+- P2: #481 (books shelf and author library), #482 (author and book pages, series).
 - Already there: connection and version checks, add of an author, manual import with its deletion warning, interactive search and grab, delete of authors, books and files, queue actions, mark failed, wanted lists with their controls, history and blocklist filters, import lists, offline cache, health and disk space, notifications.
 
 ## 3. Upstream's retirement and metadata lookups
@@ -115,7 +115,7 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | Add: monitor new books | Offered when an author, or a book of a new author, is added. | Done | `search/add/add_draft.dart`; `lookup.dart` `_newAuthor`; `test/contract/add_test.dart`; `apps/arr_client/test/features/search/add_test.dart` | none | #477. |
 | Add one book, also of a new author ("Only This Book") | Only this book (the default) or All books for a new author; a second book is not sent while the author is first scanned. | Done | `lookup.dart` `_addBook` (`booksToMonitor`), `_heldAuthor`; `test/contract/add_test.dart`; `apps/arr_client/test/features/search/add_test.dart` | none | #477. |
 | Added elsewhere meanwhile | Says so and offers to open. | Done | `lookup.dart` `_add`; `add_test.dart` | none | |
-| Import existing books: unmapped files, Add missing authors, match a file | Not offered. | Missing | `readarr_api.dart` | #485 | Readarr has no Library Import page. |
+| Import existing books: unmapped files, Add missing authors, match a file | Unmatched files on the service page: Add missing authors, import a file where it is, delete. | Done | `adapters/unmapped.dart`; `screens/unmapped_files_screen.dart`, `match_file_screen.dart`; `test/contract/unmapped_test.dart`; `test/widget/unmapped_files_test.dart` | none | Not for files in a Calibre library or outside every root folder. |
 | Import lists (read only) | Source, automatic add, what it monitors, search, quality and metadata profile and folder, from the Readarr page. | Done | `adapters/lookup.dart` `importLists`; `test/contract/controls_test.dart`; `apps/arr_client/test/features/import_lists/books_import_lists_test.dart` | none | Goodreads, Hardcover (Bookshelf), LazyLibrarian and Readarr lists. |
 | Discover books | Not offered. | Out of scope | `features/discover/discover_page.dart` | none | The discovery source is Seerr, which has no books. |
 | Add import lists, root folders, profiles, metadata source, Calibre | Server configuration. | Out of scope | FR-019 | none | |

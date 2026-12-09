@@ -322,6 +322,9 @@ final _fieldValues = <String, Set<String>>{
 
   'matches': _subtitleMatches,
   'dontmatches': _subtitleMatches,
+
+  'writeaudiotags': {'no', 'newFiles', 'allFiles', 'sync'},
+  'writebooktags': {'newFiles', 'allFiles', 'sync'},
 };
 
 const _matchTypes = {'Unknown', 'Title', 'Alias', 'Id', 'Grabbed'};

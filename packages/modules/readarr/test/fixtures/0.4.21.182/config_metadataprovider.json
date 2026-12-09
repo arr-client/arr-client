@@ -1,7 +1,7 @@
 {
-  "writeAudioTags": "redacted-1",
+  "writeAudioTags": "no",
   "scrubAudioTags": false,
-  "writeBookTags": "redacted-2",
+  "writeBookTags": "newFiles",
   "updateCovers": true,
   "embedMetadata": false,
   "id": 1

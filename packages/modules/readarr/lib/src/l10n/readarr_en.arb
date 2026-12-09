@@ -316,6 +316,223 @@
   "@listSeparator": {
     "description": "Between the items of a list on one line."
   },
+  "unmappedTitle": "Unmatched files",
+  "@unmappedTitle": {
+    "description": "Title of the screen that lists the book files the server could not match."
+  },
+  "unmappedNone": "The server has no unmatched files.",
+  "@unmappedNone": {
+    "description": "Shown when the list of unmatched files is empty."
+  },
+  "unmappedCount": "{count, plural, =1{1 unmatched file} other{{count} unmatched files}}",
+  "@unmappedCount": {
+    "description": "How many files the server could not match.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unmappedAddMissing": "Add missing authors",
+  "@unmappedAddMissing": {
+    "description": "Button, and the confirm button of its dialog: have the server scan its root folders and add the authors it can match."
+  },
+  "unmappedAddMissingTitle": "Add missing authors?",
+  "@unmappedAddMissingTitle": {
+    "description": "Title of the dialog that confirms the scan."
+  },
+  "unmappedAddMissingTarget": "All root folders of the server",
+  "@unmappedAddMissingTarget": {
+    "description": "What the scan covers."
+  },
+  "unmappedAddMissingConsequence": "The server scans its root folders, adds the authors it can match with the default profiles and monitoring of each root folder, and links their files where they are. Files are not moved or renamed. If the server is set to write tags, it may write them into the files. It may later download monitored books that have no file.",
+  "@unmappedAddMissingConsequence": {
+    "description": "What the scan does."
+  },
+  "unmappedAddMissingStarted": "The scan was started",
+  "@unmappedAddMissingStarted": {
+    "description": "The server accepted the scan."
+  },
+  "unmappedScanMatched": "{count, plural, =0{The scan matched none of the listed files.} =1{1 file is no longer unmatched.} other{{count} files are no longer unmatched.}}",
+  "@unmappedScanMatched": {
+    "description": "Result of a finished scan.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unmappedScanLeft": "A file stays here when the server cannot match it or its metadata source does not answer. Some servers do not look a file up again until it changes.",
+  "@unmappedScanLeft": {
+    "description": "Why files may remain after a scan."
+  },
+  "unmappedMatch": "Match",
+  "@unmappedMatch": {
+    "description": "Button on a file: choose the author, book and edition it belongs to."
+  },
+  "unmappedMatchOf": "Match the file {name}",
+  "@unmappedMatchOf": {
+    "description": "What a screen reader says for the match button.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unmappedDeleteConsequence": "The server deletes this file from its disk, or moves it to its recycle bin if one is set. This app cannot bring it back. Other files stay.",
+  "@unmappedDeleteConsequence": {
+    "description": "What deleting an unmatched file does."
+  },
+  "unmappedCalibre": "This file is in a Calibre library, so it cannot be matched or deleted here.",
+  "@unmappedCalibre": {
+    "description": "Shown on a file instead of its buttons."
+  },
+  "unmappedOutside": "This file is not in a root folder of the server, so it cannot be matched or deleted here.",
+  "@unmappedOutside": {
+    "description": "Shown on a file instead of its buttons."
+  },
+  "unmappedNothingImported": "Nothing was imported.",
+  "@unmappedNothingImported": {
+    "description": "Said before the reason an import was not started."
+  },
+  "unmappedScanRefused": "Nothing was sent. A root folder of this server is a Calibre library, or may be one, and the app cannot tell that the server writes no tags into the files already there. Writing tags in a Calibre library can rename or move files, so authors cannot be added from here.",
+  "@unmappedScanRefused": {
+    "description": "Why the scan of all root folders is not sent."
+  },
+  "unmappedScanUnchecked": "Nothing was sent: the app could not read the root folders to check them.",
+  "@unmappedScanUnchecked": {
+    "description": "Said before the reason when the check before a scan failed."
+  },
+  "unmappedUnconfirmed": "An import of this file was not confirmed, so it cannot be matched or deleted here. Check the server.",
+  "@unmappedUnconfirmed": {
+    "description": "Shown on a file whose import may or may not have happened."
+  },
+  "tagScrubs": "This server is set to remove every tag from an audio file before it writes its own. Comments, composers and your own tags are erased and cannot be restored from this app.",
+  "@tagScrubs": {
+    "description": "Warning before an import or scan when the server removes all tags first."
+  },
+  "tagScrubUnknown": "The app could not read whether this server removes every tag from an audio file before writing its own. If it does, comments, composers and your own tags are erased and cannot be restored from this app.",
+  "@tagScrubUnknown": {
+    "description": "Warning before an import or scan when the app cannot read whether the server removes all tags first."
+  },
+  "matchTitle": "Match file",
+  "@matchTitle": {
+    "description": "Title of the screen that chooses what a file belongs to."
+  },
+  "matchAuthor": "Author",
+  "@matchAuthor": {
+    "description": "Name of a choice: the author of the file."
+  },
+  "matchBook": "Book",
+  "@matchBook": {
+    "description": "Name of a choice: the book of the file."
+  },
+  "matchEdition": "Edition",
+  "@matchEdition": {
+    "description": "Name of a choice: the edition of the book."
+  },
+  "matchNotChosen": "Not chosen",
+  "@matchNotChosen": {
+    "description": "Shown for a choice not yet made."
+  },
+  "matchChooseAuthor": "Choose an author",
+  "@matchChooseAuthor": {
+    "description": "Title of the list of authors."
+  },
+  "matchChooseBook": "Choose a book",
+  "@matchChooseBook": {
+    "description": "Title of the list of books."
+  },
+  "matchChooseEdition": "Choose an edition",
+  "@matchChooseEdition": {
+    "description": "Title of the list of editions."
+  },
+  "matchFilter": "Filter by name",
+  "@matchFilter": {
+    "description": "Label of the field that narrows a list of choices."
+  },
+  "matchNothingFiltered": "Nothing matches the filter.",
+  "@matchNothingFiltered": {
+    "description": "Shown when the filter leaves no choice."
+  },
+  "matchNoAuthors": "The library has no authors. Add the author first.",
+  "@matchNoAuthors": {
+    "description": "Shown instead of the list of authors."
+  },
+  "matchNoBooks": "The server lists no books of this author.",
+  "@matchNoBooks": {
+    "description": "Shown instead of the list of books."
+  },
+  "matchNoEditions": "The server lists no editions of this book.",
+  "@matchNoEditions": {
+    "description": "Shown instead of the list of editions."
+  },
+  "matchImport": "Import",
+  "@matchImport": {
+    "description": "Button, and the confirm button of its dialog: link the file to the chosen book where it is."
+  },
+  "matchImportTitle": "Import this file?",
+  "@matchImportTitle": {
+    "description": "Title of the dialog that confirms an import."
+  },
+  "matchImportConsequence": "The server links this file to {book} by {author}, edition: {edition}. The file stays where it is: it is not moved or renamed, and no other file is deleted. That edition becomes the monitored one of the book. If the server is set to write tags, it may write them into the file.",
+  "@matchImportConsequence": {
+    "description": "What importing a file does.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      },
+      "author": {
+        "type": "String"
+      },
+      "edition": {
+        "type": "String"
+      }
+    }
+  },
+  "matchStarted": "The import was started",
+  "@matchStarted": {
+    "description": "The server accepted the import."
+  },
+  "matchRunning": "Importing {name}",
+  "@matchRunning": {
+    "description": "Shown while the server imports a file.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "matchDone": "{name} is now a file of {book}.",
+  "@matchDone": {
+    "description": "The server imported the file.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "matchNotDone": "The server did not import {name}. It is still unmatched.",
+  "@matchNotDone": {
+    "description": "The import ended without linking the file.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "matchNotConfirmed": "The import of {name} could not be confirmed. Refresh and check the book.",
+  "@matchNotConfirmed": {
+    "description": "The result of an import could not be read.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "listMonitorNone": "Nothing",
   "@listMonitorNone": {"description": "What an import list monitors: nothing."},
   "listMonitorListedBook": "The listed book",

@@ -136,6 +136,10 @@ class FakeReadarr implements ServiceHttpClient {
   final bookFiles = records('bookfile_author_1');
   final queue = pageRecords('activity_queue');
 
+  List<Map<String, Object?>> unmapped = [];
+
+  List<Map<String, Object?>>? unmappedRoots;
+
   final history = pageRecords('activity_history');
 
   final historySince = records('activity_history_since');
@@ -201,6 +205,10 @@ class FakeReadarr implements ServiceHttpClient {
 
   final overrides = <String, Result<ServiceResponse, HttpError>>{};
 
+  String? holdPath;
+
+  Completer<void>? holdRead;
+
   void goOffline() => always = const Err(HttpError(Unreachable()));
 
   Iterable<ServiceRequest> get writes =>
@@ -222,6 +230,11 @@ class FakeReadarr implements ServiceHttpClient {
     final path = request.path.substring('api/v1/'.length);
     if (request.method != HttpMethod.get) {
       return always ?? writeAnswer ?? _written(request, path);
+    }
+    final gate = holdRead;
+    if (gate != null && path == holdPath) {
+      holdRead = null;
+      await gate.future;
     }
     return always ?? overrides[path] ?? _read(path, request.query);
   }
@@ -262,6 +275,10 @@ class FakeReadarr implements ServiceHttpClient {
         );
       case (HttpMethod.post, 'command'):
         final sent = sentBody(request)! as Map<String, Object?>;
+        if (sent['filter'] == 'matched' ||
+            sent.containsKey('replaceExistingFiles')) {
+          return ok(jsonEncode(command), 201);
+        }
         final fixtures = sent.length == 1
             ? libraryCommandFixtures
             : commandFixtures;
@@ -397,6 +414,7 @@ class FakeReadarr implements ServiceHttpClient {
         final ids = numbers('bookFileIds');
         final bookId = number('bookId');
         final authorId = number('authorId');
+        if (one('unmapped') == 'true') return _json(unmapped);
         if (bookId != null && !has(books, bookId)) return missing;
         if (authorId != null && !has(authors, authorId)) return missing;
         return _json([
@@ -503,7 +521,7 @@ class FakeReadarr implements ServiceHttpClient {
       case 'metadataprofile':
         return _json(metadataProfiles);
       case 'rootfolder':
-        return _json(rootFolders);
+        return _json(unmappedRoots ?? rootFolders);
       case 'tag':
         return _json(tags);
       case 'health':

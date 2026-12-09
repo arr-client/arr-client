@@ -55,6 +55,17 @@ final class ReadarrApi {
   ServiceResult<List<JsonObject>> bookFiles(int bookId) =>
       shared.read('bookfile', asObjects, query: _ofBook(bookId));
 
+  ServiceResult<JsonObject> tagSettings() =>
+      shared.read('config/metadataprovider', asObject);
+
+  ServiceResult<List<JsonObject>> unmappedFiles() => shared.read(
+    'bookfile',
+    asObjects,
+    query: {
+      'unmapped': ['true'],
+    },
+  );
+
   ServiceResult<List<JsonObject>> qualityDefinitions() =>
       shared.read('qualitydefinition', asObjects);
 

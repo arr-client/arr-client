@@ -13,8 +13,9 @@ an album add and several fixes came
 [after that look](https://github.com/arr-client/arr-client/blob/main/docs/release-checks.md#after-round-2-merged-without-an-emulator-run)
 and have not been run on an emulator or a phone.
 For Readarr and Bookshelf, only what the servers do with an added author or book, an edition change, a file
-quality, a rename, a retag, a manual import, the wanted lists, history, blocklist and import lists was checked,
-on throwaway servers with requests of the app's shape; no screen was tried against one.
+quality, a rename, a retag, a manual import, unmatched files, the wanted lists, history, blocklist and
+import lists was checked, on throwaway servers with requests of the app's shape; no screen was tried
+against one.
 
 ## Music (Lidarr)
 
@@ -227,6 +228,23 @@ screen.
   recycle bin, and may remove the whole download, files you did not choose included. Each file shows the
   **Edition** it is put on; the one you choose is used for every file of that book, and importing makes it
   the book's edition. Files on different editions of one book cannot be imported together.
+- **Unmatched files** is on the Readarr page. It lists the book files the server could not match, with name,
+  folder, size and quality. **Add missing authors** asks first, then has the server scan all its root folders
+  and add the authors it can match, with each root folder's profiles and monitoring; when the scan ends the
+  app says how many files left the list. A file can stay because the metadata source did not answer, and
+  some servers do not look a file up again until it changes. If a root folder is a Calibre library, or the
+  server does not say, it is only sent while the server writes no tags into existing files, because writing
+  tags there can rename or move them.
+- **Match** on an unmatched file chooses the author, book and edition from those in your library, asks, and
+  imports the file where it is: it is not moved or renamed and no other file is deleted. The edition you
+  choose becomes the monitored one of the book. A server set to write tags may write them into the file.
+  If it is also set to remove all tags first, or the app cannot tell, **Match** and **Add missing authors**
+  warn that your own tags in audio files are erased.
+- If the app cannot confirm what an import did, it says so and locks **Match** and **Delete file** for that
+  file until the app is restarted. Check the server.
+- **Delete file** on an unmatched file asks first, naming it. The server deletes it, or moves it to its
+  recycle bin if one is set.
+- A file in a Calibre library, or outside every root folder, can be neither matched nor deleted here.
 
 ### When a book search finds nothing or fails
 

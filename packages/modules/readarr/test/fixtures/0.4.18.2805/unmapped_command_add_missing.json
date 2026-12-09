@@ -1,0 +1,29 @@
+{
+  "name": "RescanFolders",
+  "commandName": "Rescan Folders",
+  "body": {
+    "filter": "redacted-8",
+    "addNewAuthors": true,
+    "sendUpdatesToClient": true,
+    "requiresDiskAccess": true,
+    "updateScheduledTask": true,
+    "isExclusive": false,
+    "isTypeExclusive": false,
+    "isLongRunning": false,
+    "name": "RescanFolders",
+    "trigger": "manual",
+    "suppressMessages": false,
+    "clientUserAgent": "redacted-9"
+  },
+  "priority": "normal",
+  "status": "started",
+  "result": "unknown",
+  "queued": "2026-12-08T21:58:10Z",
+  "started": "2026-12-08T21:58:10Z",
+  "trigger": "manual",
+  "clientUserAgent": "redacted-9",
+  "stateChangeTime": "2026-12-08T21:58:10Z",
+  "sendUpdatesToClient": true,
+  "updateScheduledTask": true,
+  "id": 16
+}

@@ -52,6 +52,16 @@ class CollectionsLibrary extends FakeLibrary implements MovieCollectionsEntry {
       ModuleRoute(instanceId: instanceId, path: 'radarr/collections');
 }
 
+class UnmappedLibrary extends FakeLibrary implements UnmappedFilesEntry {
+  UnmappedLibrary(this.instanceId) : super(items: <LibraryItem>[]);
+
+  final String instanceId;
+
+  @override
+  ModuleRoute get unmappedFilesRoute =>
+      ModuleRoute(instanceId: instanceId, path: 'readarr/unmapped');
+}
+
 class _Calendar implements CalendarProvider {
   _Calendar(this.server);
 
