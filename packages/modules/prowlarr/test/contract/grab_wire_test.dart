@@ -9,10 +9,6 @@ import 'package:prowlarr/src/screens/grab_result.dart';
 
 import 'support.dart';
 
-const _sourceNotRecordedClientRejected =
-    'Download client rejected release: redacted-109';
-const _sourceNotRecordedIndexerFailed = 'Getting release from indexer failed';
-
 class _Permission implements LocalNetworkPermission {
   @override
   Future<LocalNetworkPermissionState> status(String host) async =>
@@ -63,13 +59,11 @@ void main() {
 
   for (final (body, shown) in [
     (
-      jsonEncode({'message': _sourceNotRecordedClientRejected}),
-      'The download client rejected it: redacted-109',
+      jsonEncode(fixture('grab_client_rejected')),
+      'The download client rejected it: QBittorrent rejected the torrent file '
+          'due to a conflict',
     ),
-    (
-      jsonEncode({'message': _sourceNotRecordedIndexerFailed}),
-      strings.grabIndexerFailed,
-    ),
+    (jsonEncode(fixture('grab_indexer_failed')), strings.grabIndexerFailed),
     (
       jsonEncode({'message': 'odd http://tracker.test/x?apikey=zq-key'}),
       'Prowlarr refused the grab: odd',
@@ -90,16 +84,22 @@ void main() {
     });
   }
 
-  test('passes on the 500 through the client and sends once', () async {
-    final (harness, release, posts) = await _serving(
-      500,
-      jsonEncode({'message': 'boom'}),
-    );
+  for (final recording in const [
+    'grab_client_refused',
+    'grab_client_unreachable',
+    'grab_no_client',
+  ]) {
+    test('passes on the recorded 500 $recording and sends once', () async {
+      final (harness, release, posts) = await _serving(
+        500,
+        jsonEncode(fixture(recording)),
+      );
 
-    final failure = await failureOf(harness.indexers.grab(release));
+      final failure = await failureOf(harness.indexers.grab(release));
 
-    expect(failure, isA<ServerError>());
-    expect((failure as ServerError).statusCode, 500);
-    expect(posts, hasLength(1));
-  });
+      expect(failure, isA<ServerError>());
+      expect((failure as ServerError).statusCode, 500);
+      expect(posts, hasLength(1));
+    });
+  }
 }

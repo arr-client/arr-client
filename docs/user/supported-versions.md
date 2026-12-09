@@ -9,9 +9,12 @@ Android 8.0 or later. There is no iOS, desktop or web version.
 The minimums below are what the app enforces and aims to support. **Only Sonarr is verified.** The
 [verification matrix](../verification-matrix.md), which records what has been checked, marks Sonarr
 verified (4.0.0.748 and 5.0.0.3041, in seven rounds on an emulator; what only a person can check is
-listed and not claimed), Radarr, Lidarr, Readarr, Bookshelf and qBittorrent partly verified and every
-other row unverified. Readarr was run as 0.4.18.2805 and Bookshelf as 0.4.21.182, against the servers
-without a screen; no other version was run.
+listed and not claimed), Radarr, Lidarr, Readarr, Bookshelf, Prowlarr and qBittorrent partly verified and
+every other row unverified. Readarr was run as 0.4.18.2805 and Bookshelf as 0.4.21.182, against the servers
+without a screen; no other version was run. Prowlarr was run as 3.1.0.5799 and 1.17.2.4511, and refusals
+of older versions as 1.0.1.2220, against throwaway servers without a screen. Before Prowlarr 1.17 a grab that
+failed answered as if it had worked and the download client you chose was ignored, so the app refuses those
+versions.
 
 | Service | Minimum | Newer-version notice above | Status |
 |---|---|---|---|
@@ -19,7 +22,7 @@ without a screen; no other version was run.
 | Radarr | 5.6 | 7.0.3.10918 | Partly verified |
 | Lidarr | 2.0 | 3.1.6.5079 | Partly verified |
 | Readarr | 0.4 | 0.4.21.182 | Partly verified |
-| Prowlarr | 1.0 | 3.1.0.5799 | Unverified |
+| Prowlarr | 1.17.2.4511 | 3.1.0.5799 | Partly verified |
 | Bazarr | 1.5 | 1.6.2 | Unverified |
 | Seerr | 3.0 | 3.5.2 | Unverified |
 | qBittorrent | 4.4 | 5.3.1 | Partly verified |
