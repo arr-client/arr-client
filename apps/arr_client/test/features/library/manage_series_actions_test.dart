@@ -552,7 +552,19 @@ void main() {
       await start(tester);
       await _addShows(tester);
       await addServer('Films', ['Delta', 'Echo'], first: 10);
-      await run(tester, renameSelection);
+      await run(
+        tester,
+        (context, ref, sources, items, {required onSending, required onSent}) =>
+            renameSelection(
+              context,
+              ref,
+              sources,
+              items,
+              stillWanted: () => true,
+              onSending: onSending,
+              onSent: onSent,
+            ),
+      );
 
       expect(find.text('Rename the files of 3 titles?'), findsOneWidget);
       expect(

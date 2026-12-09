@@ -3988,7 +3988,7 @@
   "@bulkMonitoringIntroTitles": {"description": "Said above the monitoring choices of several titles that are not all series."},
   "bulkMonitoringConsequenceTitles": "The server changes whether these titles are monitored. Paths, folders and files on disk are not changed.",
   "@bulkMonitoringConsequenceTitles": {"description": "Closing line of the confirmation of the monitoring of several titles that are not all series."},
-  "bulkRenameConsequenceTitles": "{names} renames the files of these titles on its own disk to match its naming format. Files that already match are left alone. This cannot be undone from this app.",
+  "bulkRenameConsequenceTitles": "{names} renames the files of these titles on its own disk to match its naming format, and can move them between folders of the same title. Files that already match are left alone. This cannot be undone from this app.",
   "@bulkRenameConsequenceTitles": {"description": "What the renaming of the files of several titles that are not all series does.", "placeholders": {"names": {"type": "String"}}},
   "bulkDeleteTotalsTitles": "{count, plural, one{{count} title} other{{count} titles}}, {files, plural, =0{no files} =1{1 file} other{{files} files}}, {size} on disk",
   "@bulkDeleteTotalsTitles": {"description": "Totals of the titles about to be deleted that are not all series.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}, "files": {"type": "int", "format": "decimalPattern"}, "size": {"type": "String"}}},

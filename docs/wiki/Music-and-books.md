@@ -67,7 +67,7 @@ servers with requests of the app's shape; no screen was tried against one.
 - **Select** several artists in the library to set their monitoring (all, future, missing, existing,
   first or latest album, none), change their quality profile and tags, rename their files, delete them
   or search for them. Delete names the titles, files and size, starts with Delete files and the import
-  list exclusion off, and needs a tick before it is sent. Rename asks first and has no preview for a selection; one artist previews its rename from its own menu (see below).
+  list exclusion off, and needs a tick before it is sent. Rename asks first, saying files can move between folders of the same artist, and has no preview for a selection; one artist previews its rename from its own menu (see below).
 - **Preview rename** and **Preview retag** are in the menu of an artist and of an album. Rename lists each
   file with its track, its path now and the path Lidarr would give it; Retag lists each file with the tags
   Lidarr would change (old and new value). Files that need no change are not listed, and an empty list

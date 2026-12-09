@@ -22,6 +22,25 @@ Widget _banner(
 );
 
 void main() {
+  test('a refused rename retries only when the setting could not be read', () {
+    for (final unread in const <ServiceFailure>[
+      Unreachable(),
+      DnsFailure(),
+      ServerError(statusCode: 500),
+    ]) {
+      expect(isAutoRetryable(RenamingRefused(unread: unread)), isTrue);
+    }
+    expect(isAutoRetryable(const RenamingRefused()), isFalse);
+    expect(
+      isAutoRetryable(const RenamingRefused(unread: AuthFailed())),
+      isFalse,
+    );
+    expect(
+      isAutoRetryable(const RenamingRefused(unread: MalformedResponse())),
+      isFalse,
+    );
+  });
+
   late StreamController<void> reconnected;
   late int retries;
   late AutoRetryPolicy policy;

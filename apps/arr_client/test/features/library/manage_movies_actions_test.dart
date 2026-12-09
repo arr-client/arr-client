@@ -256,6 +256,10 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('episode'), findsNothing);
+      expect(
+        find.textContaining('can move them between folders of the same title'),
+        findsOneWidget,
+      );
       expect(find.textContaining('cannot be undone'), findsOneWidget);
       expect(_films().renames, isEmpty);
       await app.stop(tester);
@@ -383,6 +387,7 @@ void main() {
               LibrarySource(active: instance, options: options),
           ],
           [...on.items, ...off.items],
+          stillWanted: () => true,
           onSending: () {},
           onSent: (_) {},
         ),
@@ -415,6 +420,66 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Rename the files of 2 titles?'), findsOneWidget);
       expect(library.asked, 1);
+      await app.stop(tester);
+    });
+  });
+
+  group('a selection given up while the server is asked', () {
+    Future<GatedMovieLibrary> askAndHold(
+      WidgetTester tester, {
+      ServiceFailure? refusal,
+    }) async {
+      await start(tester);
+      final library = await _addGated(tester, refusal: refusal);
+      library.answerGate = Completer();
+      await _selectTwo(tester);
+      await tester.tap(button('Rename files'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      return library;
+    }
+
+    Future<void> answer(WidgetTester tester, GatedMovieLibrary library) async {
+      library.answerGate!.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(library.renames, isEmpty);
+    }
+
+    testWidgets('gets no confirmation once cancelled', (tester) async {
+      final library = await askAndHold(tester);
+
+      await tap(tester, find.byTooltip('Cancel selection'));
+      await answer(tester, library);
+
+      expect(find.text('2 selected'), findsNothing);
+      await app.stop(tester);
+    });
+
+    testWidgets('gets no refusal either once cancelled', (tester) async {
+      final library = await askAndHold(
+        tester,
+        refusal: const RenamingRefused(),
+      );
+
+      await tap(tester, find.byTooltip('Cancel selection'));
+      await answer(tester, library);
+
+      await app.stop(tester);
+    });
+
+    testWidgets('gets no confirmation once changed, and can ask again', (
+      tester,
+    ) async {
+      final library = await askAndHold(tester);
+
+      await tap(tester, find.text('Gamma Film'));
+      await answer(tester, library);
+
+      expect(find.text('1 selected'), findsOneWidget);
+      expect(enabled(tester, 'Rename files'), isTrue);
+      await tap(tester, button('Rename files'));
+      expect(find.text('Rename the files of 1 title?'), findsOneWidget);
       await app.stop(tester);
     });
   });
