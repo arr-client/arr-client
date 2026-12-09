@@ -245,9 +245,7 @@ void main() {
     expect(app.grabButton(alpha), findsNothing);
 
     await app.grab(zulu);
-    await app.waitFor(
-      find.text(words.grabFailed(zulu.title, words.grabIndexerFailed)),
-    );
+    await app.waitFor(find.textContaining('Prowlarr refused the grab'));
     expectGrabs(prowlarr, [alpha, zulu]);
     expect(find.textContaining('k3y'), findsNothing);
     expect(app.grabButton(zulu), findsOneWidget);
@@ -255,7 +253,7 @@ void main() {
 
     await app.grab(mike);
     await app.waitFor(
-      find.text(words.grabFailed(mike.title, words.grabNoClient)),
+      find.text(words.grabFailed(mike.title, words.grabHandoffFailed)),
     );
     expectGrabs(prowlarr, [alpha, zulu, mike]);
     expect(find.textContaining('k3y'), findsNothing);

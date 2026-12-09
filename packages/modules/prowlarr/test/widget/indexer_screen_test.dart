@@ -430,11 +430,40 @@ void main() {
 
   for (final (failure, message) in const <(ServiceFailure, String)>[
     (NotFound(), 'This search result has expired. Search again.'),
-    (Conflict(), 'The indexer did not give Prowlarr the download.'),
-    (ServerError(statusCode: 500), 'has a download client'),
+    (
+      Conflict(['Getting release from indexer failed']),
+      'Prowlarr could not get the download from the indexer, so nothing was '
+          'sent to a download client.',
+    ),
+    (
+      Conflict(['Download client rejected release: duplicate']),
+      'The download client rejected it: duplicate',
+    ),
+    (
+      Conflict(['Download client rejected release:']),
+      'The download client rejected it.',
+    ),
+    (
+      Conflict(['The indexer is mentioned here']),
+      'Prowlarr refused the grab: The indexer is mentioned here',
+    ),
+    (
+      Conflict(['Is your download client reachable']),
+      'Prowlarr refused the grab: Is your download client reachable',
+    ),
+    (Conflict(['Something else']), 'Prowlarr refused the grab: Something else'),
+    (Conflict(), 'Prowlarr refused the grab and gave no reason.'),
+    (
+      ServerError(statusCode: 500),
+      'Prowlarr failed to hand it to a download client. There may be no '
+          'download client for this kind of result, the client may not be '
+          'reachable, or Prowlarr may have failed otherwise.',
+    ),
     (Validation([_key]), 'Prowlarr refused the grab.'),
   ]) {
-    testWidgets('words the refusal ${failure.runtimeType}', (tester) async {
+    testWidgets('words the refusal ${failure.runtimeType} $message', (
+      tester,
+    ) async {
       final harness = await _open(tester);
       harness.server.routes['POST search'] = failedAnswer(failure);
       await _search(tester);
@@ -443,8 +472,33 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining(message), findsOneWidget);
+      expect(find.textContaining('Try another'), findsNothing);
       expect(_shown(tester), isNot(contains(_key)));
+      expect(harness.server.sent, ['GET search', 'POST search']);
       expect(_grabOf('Alpha'), findsOneWidget);
+    });
+  }
+
+  for (final failure in const <ServiceFailure>[
+    Conflict(['Download client rejected release: duplicate']),
+    ServerError(statusCode: 500),
+  ]) {
+    testWidgets('shows the refusal ${failure.runtimeType} at 320 dp and 200%', (
+      tester,
+    ) async {
+      final harness = await _open(
+        tester,
+        size: const Size(320, 3000),
+        textScale: 2,
+      );
+      harness.server.routes['POST search'] = failedAnswer(failure);
+      await _search(tester);
+
+      await tester.tap(_grabOf('Alpha'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('Alpha: '), findsOneWidget);
     });
   }
 
