@@ -1,0 +1,51 @@
+{
+  "data": [
+    {
+      "alternativeTitles": [
+        "redacted-1"
+      ],
+      "audio_language": [],
+      "created_at_timestamp": "2026-12-09 22:54:10.696991",
+      "episodeFileCount": 0,
+      "ended": true,
+      "episodeMissingCount": 0,
+      "fanart": "/redacted/2.jpg",
+      "imdbId": "tt0303461",
+      "lastAired": "2003-07-28",
+      "monitored": true,
+      "overview": "redacted-3",
+      "path": "/redacted/4",
+      "poster": "/redacted/5.jpg",
+      "profileId": null,
+      "seriesType": "standard",
+      "sonarrSeriesId": 2,
+      "tags": [],
+      "title": "redacted-6",
+      "tvdbId": 78874,
+      "year": "2002"
+    },
+    {
+      "alternativeTitles": [],
+      "audio_language": [],
+      "created_at_timestamp": "2026-12-09 22:54:10.676190",
+      "episodeFileCount": 0,
+      "ended": true,
+      "episodeMissingCount": 0,
+      "fanart": "/redacted/7.jpg",
+      "imdbId": "tt1748166",
+      "lastAired": "2011-12-13",
+      "monitored": true,
+      "overview": "redacted-8",
+      "path": "/redacted/9",
+      "poster": "/redacted/10.jpg",
+      "profileId": null,
+      "seriesType": "standard",
+      "sonarrSeriesId": 1,
+      "tags": [],
+      "title": "redacted-11",
+      "tvdbId": 170551,
+      "year": "2010"
+    }
+  ],
+  "total": 2
+}

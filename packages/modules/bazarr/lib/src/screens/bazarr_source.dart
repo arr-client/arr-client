@@ -5,6 +5,7 @@ final class BazarrSource {
     required this.instanceId,
     required this.provider,
     required this.logger,
+    required this.cache,
   });
 
   final String instanceId;
@@ -12,6 +13,8 @@ final class BazarrSource {
   final SubtitleProvider provider;
 
   final Logger logger;
+
+  final CacheScope cache;
 
   ServiceResult<T> guard<T>(
     ServiceResult<T> Function() request, {

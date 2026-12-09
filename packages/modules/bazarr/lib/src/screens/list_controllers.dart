@@ -19,6 +19,7 @@ final class Pages<T> {
     required this.hasMore,
     this.loadingMore = false,
     this.moreFailure,
+    this.total,
   });
 
   final List<T> items;
@@ -31,6 +32,8 @@ final class Pages<T> {
 
   final ServiceFailure? moreFailure;
 
+  final int? total;
+
   Pages<T> _with({bool loadingMore = false, ServiceFailure? moreFailure}) =>
       Pages(
         items: items,
@@ -38,6 +41,7 @@ final class Pages<T> {
         hasMore: hasMore,
         loadingMore: loadingMore,
         moreFailure: moreFailure,
+        total: total,
       );
 }
 
@@ -48,6 +52,10 @@ abstract class PagedController<T> extends Notifier<ViewState<Pages<T>>> {
   ServiceResult<ResultPage<T>> fetch(int number);
 
   Object? identify(T item) => null;
+
+  Future<void> keep(Pages<T> pages) async {}
+
+  Future<Cached<Pages<T>>?> kept() async => null;
 
   @override
   ViewState<Pages<T>> build() {
@@ -83,6 +91,20 @@ abstract class PagedController<T> extends Notifier<ViewState<Pages<T>>> {
         case Ok(:final value):
           read = _add(read, value);
         case Err(:final error):
+          if (state is! ViewData<Pages<T>>) {
+            final saved = await kept();
+            if (!ref.mounted || number != _reads) return;
+            if (saved != null) {
+              state = ViewData(
+                saved.value,
+                staleness: Staleness(
+                  fetchedAt: saved.fetchedAt,
+                  failure: error,
+                ),
+              );
+              return;
+            }
+          }
           state = switch (state) {
             ViewData(:final value) => ViewData(
               value,
@@ -95,6 +117,7 @@ abstract class PagedController<T> extends Notifier<ViewState<Pages<T>>> {
     }
     _fetchedAt = DateTime.now();
     state = ViewData(read);
+    unawaited(keep(read));
   }
 
   Future<void> loadMore() async {
@@ -106,10 +129,12 @@ abstract class PagedController<T> extends Notifier<ViewState<Pages<T>>> {
     state = ViewData(before._with(loadingMore: true));
     final answer = await fetch(before.pages + 1);
     if (!ref.mounted || number != _reads) return;
-    state = ViewData(switch (answer) {
+    final next = switch (answer) {
       Ok(:final value) => _add(before, value),
       Err(:final error) => before._with(moreFailure: error),
-    });
+    };
+    state = ViewData(next);
+    if (answer is Ok) unawaited(keep(next));
   }
 
   Pages<T> _add(Pages<T> read, ResultPage<T> page) {
@@ -123,6 +148,7 @@ abstract class PagedController<T> extends Notifier<ViewState<Pages<T>>> {
       items: List.unmodifiable([...read.items, ...fresh]),
       pages: read.pages + 1,
       hasMore: page.hasMore && fresh.isNotEmpty,
+      total: page.total ?? read.total,
     );
   }
 }
@@ -160,31 +186,4 @@ final class HistoryController extends PagedController<SubtitleHistoryEvent> {
   ServiceResult<ResultPage<SubtitleHistoryEvent>> fetch(int number) => key
       .source
       .guard(() => key.source.provider.history(key.type, page: number));
-}
-
-final titlesProvider = NotifierProvider.autoDispose
-    .family<TitlesController, ViewState<Pages<SubtitleTitle>>, ListKey>(
-      TitlesController.new,
-    );
-
-final class TitlesController extends PagedController<SubtitleTitle> {
-  TitlesController(this.key);
-
-  final ListKey key;
-
-  @override
-  ServiceResult<ResultPage<SubtitleTitle>> fetch(int number) =>
-      key.source.guard(
-        () => switch (key.type) {
-          SubtitleMediaType.movie => key.source.provider.browseMovies(
-            page: number,
-          ),
-          SubtitleMediaType.episode => key.source.provider.browseSeries(
-            page: number,
-          ),
-        },
-      );
-
-  @override
-  Object identify(SubtitleTitle item) => item.media;
 }
