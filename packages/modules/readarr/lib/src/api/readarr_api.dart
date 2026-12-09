@@ -58,13 +58,11 @@ final class ReadarrApi {
   ServiceResult<List<JsonObject>> qualityDefinitions() =>
       shared.read('qualitydefinition', asObjects);
 
-  ServiceResult<bool> renamesBooks() => shared.read(
-    'config/naming',
-    (json) => switch (asObject(json)['renameBooks']) {
-      final bool renames => renames,
-      _ => throw const FormatException('No naming setting'),
-    },
-  );
+  ServiceResult<void> renamingAllowed() =>
+      shared.renamingAllowed('renameBooks');
+
+  ServiceResult<Command> renameFiles(JsonObject target) =>
+      shared.startRename('renameBooks', 'RenameFiles', target);
 
   ServiceResult<bool> scrubsAudioTags() => shared.read(
     'config/metadataprovider',

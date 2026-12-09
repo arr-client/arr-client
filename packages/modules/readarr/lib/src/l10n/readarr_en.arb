@@ -440,8 +440,6 @@
   "@previewRenameOff": {"description": "Menu entry that cannot be chosen."},
   "previewRenameUnread": "Preview rename (the server's naming setting was not read)",
   "@previewRenameUnread": {"description": "Menu entry that cannot be chosen."},
-  "renameTurnedOff": "Renaming is turned off on the server, so the app renames nothing: with it off, a rename can move files out of their book folders. Rename books is in the server's Media Management settings.",
-  "@renameTurnedOff": {"description": "Why there is no rename."},
   "retagScrubs": "Tag scrubbing is on at the server: all other tags in these files are erased, including tags not shown here.",
   "@retagScrubs": {"description": "In the retag confirmation."},
   "retagScrubUnknown": "The app could not read whether the server scrubs tags, so expect that all other tags in these files are erased, including tags not shown here.",

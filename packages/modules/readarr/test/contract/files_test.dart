@@ -162,11 +162,11 @@ void main() {
 
       expect(
         await failureOf(files.preview(FileJob.rename, authorRef(2))),
-        isA<NotReady>(),
+        isA<RenamingRefused>(),
       );
       expect(
         await failureOf(files.run(FileJob.rename, authorRef(2), [3])),
-        isA<NotReady>(),
+        isA<RenamingRefused>(),
       );
       expect(harness.asked.toSet(), {line(HttpMethod.get, 'config/naming')});
     });
@@ -196,7 +196,10 @@ void main() {
       );
       await failureOf(files.run(FileJob.rename, authorRef(2), [3]));
 
-      expect(preview, isNot(isA<NotFound>()));
+      expect(
+        preview,
+        isA<RenamingRefused>().having((f) => f.unread, 'unread', isNotNull),
+      );
       expect(harness.asked.toSet(), {line(HttpMethod.get, 'config/naming')});
     });
   }

@@ -250,7 +250,10 @@ class ReadarrMenu extends ConsumerWidget {
         .watch(renamingProvider(sources))
         .value) {
       Ok() => (strings.previewRename, true),
-      Err(error: NotReady()) => (strings.previewRenameOff, false),
+      Err(error: RenamingRefused(unread: null)) => (
+        strings.previewRenameOff,
+        false,
+      ),
       Err() => (strings.previewRenameUnread, false),
       null => (strings.previewRename, false),
     };

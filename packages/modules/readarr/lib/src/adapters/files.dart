@@ -13,15 +13,7 @@ final class ReadarrFiles {
 
   final ReadarrApi _api;
 
-  ServiceResult<void> renamingAllowed() async => switch (await _api
-      .renamesBooks()) {
-    Ok(value: true) => const Ok(null),
-    Ok() => Err(
-      NotReady((context) => ReadarrLocalizations.of(context).renameTurnedOff),
-    ),
-    Err(error: NotFound()) => const Err(ServerError(statusCode: 404)),
-    Err(:final error) => Err(error),
-  };
+  ServiceResult<void> renamingAllowed() => _api.renamingAllowed();
 
   Future<TagScrub> tagScrub() async => switch (await _api.scrubsAudioTags()) {
     Ok(value: false) => TagScrub.off,
@@ -69,18 +61,12 @@ final class ReadarrFiles {
     if (fileIds.isEmpty || fileIds.any((file) => file <= 0)) {
       throw ArgumentError.value(fileIds, 'fileIds', 'nothing to run on');
     }
-    final allowed = switch (job) {
-      FileJob.rename => await renamingAllowed(),
-      FileJob.retag => await _retagAllowed(authorId, fileIds),
-    };
-    if (allowed case Err(:final error)) return Err(error);
-    return _api.shared.startCommand(
-      switch (job) {
-        FileJob.rename => 'RenameFiles',
-        FileJob.retag => 'RetagFiles',
-      },
-      {'authorId': authorId, 'files': fileIds},
-    );
+    final target = {'authorId': authorId, 'files': fileIds};
+    if (job == FileJob.rename) return _api.renameFiles(target);
+    if (await _retagAllowed(authorId, fileIds) case Err(:final error)) {
+      return Err(error);
+    }
+    return _api.shared.startCommand('RetagFiles', target);
   }
 
   ServiceResult<void> _retagAllowed(int authorId, List<int> fileIds) async {

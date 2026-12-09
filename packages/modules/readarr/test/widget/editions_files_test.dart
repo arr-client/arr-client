@@ -519,7 +519,7 @@ void main() {
       await tap(tester, inDialog(find.text('Rename')));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Renaming is turned off'), findsOne);
+      expect(find.textContaining('Renaming files is turned off'), findsOne);
       expect(find.text('Rename 2 files'), findsNothing);
       expect(server.writes, isEmpty);
     });
