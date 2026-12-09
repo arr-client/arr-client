@@ -24,6 +24,8 @@ final class SonarrFiles {
     }
   }
 
+  ServiceResult<void> renamingAllowed() => _api.renamingAllowed();
+
   ServiceResult<List<RenameItem>> renamePreview(
     ItemRef series, {
     int? season,
@@ -46,17 +48,14 @@ final class SonarrFiles {
     if (fileIds.isEmpty || fileIds.any((file) => file <= 0)) {
       throw ArgumentError.value(fileIds, 'fileIds', 'nothing to rename');
     }
-    return _api.shared.startCommand('RenameFiles', {
-      'seriesId': id,
-      'files': fileIds,
-    });
+    return _api.rename('RenameFiles', {'seriesId': id, 'files': fileIds});
   }
 
   ServiceResult<Command> renameSeries(List<ItemRef> series) {
     if (series.isEmpty) {
       throw ArgumentError.value(series, 'series', 'nothing to rename');
     }
-    return _api.shared.startCommand('RenameSeries', {
+    return _api.rename('RenameSeries', {
       'seriesIds': [for (final ref in series) _seriesId(ref)],
     });
   }

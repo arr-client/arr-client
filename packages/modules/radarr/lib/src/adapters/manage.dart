@@ -33,7 +33,7 @@ String _unmonitoredLabel(BuildContext context) =>
 String _unmonitoredDescription(BuildContext context) =>
     RadarrLocalizations.of(context).bulkUnmonitoredDescription;
 
-mixin RadarrLibraryWrites implements LibraryBulk {
+mixin RadarrLibraryWrites implements RenameGated {
   RadarrApi get api;
 
   InstanceContext get context;
@@ -92,9 +92,12 @@ mixin RadarrLibraryWrites implements LibraryBulk {
   }
 
   @override
+  ServiceResult<void> renamingAllowed() => api.renamingAllowed();
+
+  @override
   ServiceResult<void> bulkRename(List<ItemRef> refs) async {
     if (!_ownMovies(refs)) return const Err(Validation([]));
-    return switch (await api.shared.startCommand('RenameMovie', {
+    return switch (await api.rename('RenameMovie', {
       'movieIds': [for (final ref in refs) ref.remoteId],
     })) {
       Ok() => const Ok(null),

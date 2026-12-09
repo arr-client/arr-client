@@ -1,0 +1,19 @@
+{
+  "renameEpisodes": true,
+  "replaceIllegalCharacters": true,
+  "colonReplacementFormat": 4,
+  "multiEpisodeStyle": 5,
+  "standardEpisodeFormat": "redacted-1",
+  "dailyEpisodeFormat": "redacted-2",
+  "animeEpisodeFormat": "redacted-1",
+  "seriesFolderFormat": "redacted-3",
+  "seasonFolderFormat": "redacted-4",
+  "specialsFolderFormat": "redacted-5",
+  "includeSeriesTitle": false,
+  "includeEpisodeTitle": false,
+  "includeQuality": false,
+  "replaceSpaces": true,
+  "separator": "redacted-6",
+  "numberStyle": "redacted-7",
+  "id": 1
+}

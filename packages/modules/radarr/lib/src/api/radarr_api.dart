@@ -8,6 +8,8 @@ import '../models/queue_record.dart';
 
 const _apiPath = 'api/v3';
 
+const _renaming = 'renameMovies';
+
 final class RadarrApi {
   RadarrApi(InstanceContext context)
     : _http = context.http,
@@ -58,6 +60,11 @@ final class RadarrApi {
       Err(:final error) => Err(error.failure),
     };
   }
+
+  ServiceResult<void> renamingAllowed() => shared.renamingAllowed(_renaming);
+
+  ServiceResult<Command> rename(String command, JsonObject target) =>
+      shared.startRename(_renaming, command, target);
 
   ServiceResult<List<JsonObject>> renamePreview(int movieId) =>
       _get('rename', _objects, query: _ofMovie(movieId));

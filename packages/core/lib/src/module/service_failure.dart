@@ -89,6 +89,12 @@ final class NotReady extends ServiceFailure {
   final LocalizedText reason;
 }
 
+final class RenamingRefused extends ServiceFailure {
+  const RenamingRefused({this.unread});
+
+  final ServiceFailure? unread;
+}
+
 final class NotFound extends ServiceFailure {
   const NotFound({this.hint});
 

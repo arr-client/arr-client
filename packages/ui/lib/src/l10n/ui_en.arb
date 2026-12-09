@@ -195,6 +195,19 @@
   "@failureMalformed": {
     "description": "Error: malformed response."
   },
+  "failureRenamingOff": "Renaming files is turned off in the naming settings of this server. A rename would still move files between folders there. Nothing was sent.",
+  "@failureRenamingOff": {
+    "description": "Why files are not renamed while renaming is turned off on the server."
+  },
+  "failureRenamingUnread": "The naming settings of this server could not be read, so nothing was sent.\n{reason}",
+  "@failureRenamingUnread": {
+    "description": "Why files are not renamed when the naming settings cannot be read.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "failureOutcomeUnknown": "The change may or may not have reached the server. It was not sent again. Check the current state before retrying.",
   "@failureOutcomeUnknown": {
     "description": "Error: unknown outcome of a change."

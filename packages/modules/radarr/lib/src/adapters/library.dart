@@ -13,7 +13,7 @@ import 'queued_movies.dart';
 
 final class RadarrLibraryAdapter
     with RadarrLibraryWrites
-    implements LibraryOrdering, LibraryBulk, MovieCollectionsEntry {
+    implements LibraryOrdering, RenameGated, MovieCollectionsEntry {
   RadarrLibraryAdapter(this._api, this._context);
 
   final RadarrApi _api;

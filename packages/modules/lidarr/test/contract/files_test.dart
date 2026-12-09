@@ -265,7 +265,11 @@ void main() {
           harness.files.run(job, artistRef(_recordedArtist), [4, 2]),
         );
 
-        final request = harness.server.requests.single;
+        expect(harness.asked, [
+          if (job == FileJob.rename) line(HttpMethod.get, 'config/naming'),
+          line(HttpMethod.post, 'command'),
+        ]);
+        final request = harness.server.writes.single;
         expect(request.method, HttpMethod.post);
         expect(request.path, 'api/v1/command');
         expect(sentBody(request), {

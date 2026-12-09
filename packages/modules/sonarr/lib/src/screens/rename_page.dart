@@ -19,7 +19,10 @@ typedef RenameKey = (SonarrSources, ItemRef, int?);
 
 final renamePreviewProvider = FutureProvider.autoDispose
     .family<Result<List<RenameItem>, ServiceFailure>, RenameKey>(
-      (ref, key) => key.$1.files.renamePreview(key.$2, season: key.$3),
+      (ref, key) async => switch (await key.$1.files.renamingAllowed()) {
+        Err(:final error) => Err(error),
+        Ok() => await key.$1.files.renamePreview(key.$2, season: key.$3),
+      },
     );
 
 const _namedInDialog = 5;
@@ -157,7 +160,7 @@ class _RenamePageState extends ConsumerState<RenamePage> {
         return;
       }
       final ids = [for (final item in chosen) item.fileId];
-      await runAction<Command>(
+      final sent = await runAction<Command>(
         context,
         action: () => _follower.start(
           _tracked,
@@ -167,6 +170,7 @@ class _RenamePageState extends ConsumerState<RenamePage> {
         onRefresh: _reread,
         onGone: _reread,
       );
+      if (sent case Err(error: RenamingRefused()) when mounted) _reread();
     } finally {
       if (mounted) setState(() => _busy = false);
     }
