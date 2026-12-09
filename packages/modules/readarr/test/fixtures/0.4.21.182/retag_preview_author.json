@@ -1,0 +1,39 @@
+[
+  {
+    "authorId": 1,
+    "bookId": 27,
+    "trackNumbers": [],
+    "bookFileId": 13,
+    "path": "/redacted/45.mp3",
+    "changes": [
+      {
+        "field": "redacted-86",
+        "oldValue": "redacted-47",
+        "newValue": "redacted-13"
+      },
+      {
+        "field": "redacted-87",
+        "oldValue": "redacted-88",
+        "newValue": "redacted-89"
+      },
+      {
+        "field": "redacted-90",
+        "oldValue": "2019-10-10",
+        "newValue": "2009-05-01"
+      },
+      {
+        "field": "redacted-91",
+        "newValue": "1818-01-01"
+      },
+      {
+        "field": "redacted-92",
+        "newValue": "redacted-93"
+      },
+      {
+        "field": "redacted-94",
+        "oldValue": "redacted-95",
+        "newValue": "redacted-96"
+      }
+    ]
+  }
+]

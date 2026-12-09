@@ -150,6 +150,13 @@ screen.
 
 ## Books (Readarr)
 
+**What was checked.** On 2026-12-09 the app's requests (not its screens) were run against Readarr
+0.4.18.2805 and Bookshelf 0.4.21.182 in containers: connecting, searching, adding, monitoring, editing,
+the queue, manual import, history, Wanted, the calendar, unmatched files, retag, quality and edition, and
+deleting. Rename was run with renaming turned on by hand on the server. No screen was opened on a device,
+and no Calibre library was tried. Both are listed as partly verified in
+[Supported versions](https://github.com/arr-client/arr-client/blob/main/docs/user/supported-versions.md).
+
 - **Library** has a **Books** tab with two views, **Authors** and **Books**; the app remembers which one you
   used last. Both have a grid, a list and an overview, **Display options**, search, filters and saved filters,
   and show each state with an icon and a word as well as a colour.
@@ -178,8 +185,8 @@ screen.
   renaming is turned off on the server, Rename files sends nothing and says why, because the server would move
   files out of their book folders; turn renaming on in the server's own settings. If the app cannot read that
   setting, it sends nothing and says so. A new metadata profile does not change the books at once: at the next
-  refresh the server can add books, and remove books without files that the profile leaves out. No path or root folder is changed. None of this has been
-  tried on a screen against a real server.
+  refresh the server can add books, and remove books without files that the profile leaves out. No path or root folder is changed. The requests were tried
+  against real servers, and the screens were not.
 - Search finds authors and books to add, as in [Finding and adding titles](Finding-and-adding-titles).
   Adding an author the service already has applies only the search choice; it keeps its own settings.
   A book result shows its series and position, rating out of five, a note that tells it apart, genres and
@@ -213,7 +220,7 @@ screen.
   a Calibre library cannot be ticked and the app sends no retag for it, because Calibre may rename or move it;
   the same holds when the app cannot check the library the file is in. When the server has tag scrubbing on, or
   the app cannot read that setting, the confirmation says all other tags in the files are erased, including
-  tags the preview does not show. Calibre libraries and scrubbing were not tried on a server.
+  tags the preview does not show. Calibre libraries were not tried on a server; scrubbing was off in the round that was run.
 - **Monitor new books** (all new books, no new books, or only newer books) is chosen when an author or a book
   of a new author is added, and can be changed in **Edit author**. With all new books, a book Readarr lists
   for the author later is monitored even if it is an old one.
@@ -300,6 +307,10 @@ error the server reports for a search or an add, that the source may be the caus
 is. The server's log says more. The app does not change the address; do that on the server.
 
 On 2026-12-08, with default addresses, Readarr 0.4.18.2805 found nothing by name and Bookshelf
-0.4.21.182 answered most searches by name with an error. That can change at any time.
+0.4.21.182 answered most searches by name with an error. On 2026-12-09 Readarr, pointed at
+`https://api.bookinfo.pro`, found authors and books by name, while Bookshelf with its default source
+answered every name search with an error (its own call to Goodreads was refused) and could still look up
+and add by id. No answer of "too many requests" or "unavailable" came that day. That can change at any
+time.
 
 Back to [Home](Home).

@@ -2166,6 +2166,291 @@ rename**, **Preview retag** and **Delete a track file**.
   search, profiles and root folder; no address, token or setting, and nothing can be changed. Themes: [ ],
   [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 
+## Readarr and Bookshelf against real servers
+
+Verdict of round 1: **no crash and no defect of the app found, and no data loss caused by the app.** Every
+request the app makes behaved as the adapters expect on Readarr 0.4.18.2805 and on Bookshelf 0.4.21.182,
+and the places where the servers delete or move files are the ones the app already refuses or warns about.
+What the round did find is about the servers, and it shapes what the release says: Bookshelf's name search
+failed in this round for every term tried, so adding a title there worked only by id; a manual import
+deletes every file the book already had, on both servers; and the server's own rename moves files out of
+their book folder while "Rename books" is off. Readarr and Bookshelf are **partly verified**: this round ran
+the adapters, not a screen and not a device, and the "Not run" list below is long.
+
+Date: 2026-12-09, from about 07:30 to 08:30 UTC (the container clock). **How it was run**: no emulator and
+no APK. The app's own code ran in throwaway Dart tests (not committed): the app's real HTTP client
+(`InstanceHttpClient`, the `X-Api-Key` header) behind the module's allow-list client, into the real
+`ReadarrModule.probe`, `ReadarrLibraryAdapter` and its shelf (reads, edit, bulk edit, delete, `deleteFile`),
+`ReadarrLookupAdapter`, `ReadarrCommandAdapter`, `ReadarrReleaseAdapter`, `ReadarrQueueAdapter` (manual
+import included), `ReadarrHistoryAdapter`, `ReadarrCalendarAdapter`, `ReadarrWantedAdapter`,
+`ReadarrSystemAdapter`, `ReadarrUnmapped`, `ReadarrFiles` (rename and retag) and `ReadarrBookEditor`
+(quality and edition). No request left the module's allow-list. Every result below was read back from the
+server by a separate plain request (not from the adapter's own answer), and the files on disk were counted,
+sized and hashed inside the containers before and after each phase, unless it says otherwise. Code under
+test: main at **4a7d1ca3** (the commit of #511, which added the author and book pages; the adapters of those
+pages ran, the pages did not).
+
+Servers, all throwaway containers:
+
+- **Readarr** is **0.4.18.2805** (`lscr.io/linuxserver/readarr:develop-0.4.18.2805-ls157`), the last Readarr
+  release. Its stock metadata address (`api.bookinfo.club`) does not resolve, so its hidden Development
+  setting was pointed at `https://api.bookinfo.pro` (what the rreading-glasses project says to do). That is
+  the **metadata source of every Readarr result below**: real Goodreads-based authors and books (Mary
+  Shelley, Frank Herbert, Jane Austen).
+- **Bookshelf** is **0.4.21.182** (`ghcr.io/pennydreadful/bookshelf:softcover-v0.4.21.182`), the version
+  the app was tested with, left at its default metadata source (also `api.bookinfo.pro`). Its status reads
+  `appName` Readarr and `packageAuthor` pennydreadful.
+- One qBittorrent **4.4.5** for both (one category for each server) and nginx as a fake Torznab indexer and
+  host of made-up `.torrent` files. The indexer returns the same four releases for every query.
+- Files were generated: small EPUBs and MP3s with ID3 tags. Real servers added the root folder, the
+  download client and the indexer (done through the servers' own API, not through the app, which cannot do
+  it).
+
+Containers, volumes, the network and the qBittorrent image were removed afterwards, and so were the scratch
+files.
+
+### Results
+
+Every action below was read back from the server unless it says otherwise. "Both" is Readarr 0.4.18.2805
+and Bookshelf 0.4.21.182.
+
+| Area | Check | Versions | Result |
+|---|---|---|---|
+| Connect | `probe`: the version it reports equals `system/status` | Both | Pass: 0.4.18.2805 and 0.4.21.182 accepted (minimum 0.4, tested 0.4.21.182) |
+| Connect | A wrong API key; a closed port; the address of qBittorrent; a wrong sub-path | Readarr | Pass: `AuthFailed`, `Unreachable`, `AuthFailed` (not "Not a Readarr server"), `ProxyInterception` (the HTML page). Bookshelf: its status was read, its failure classes were not repeated |
+| Search | Name search of "mary shelley" (4 authors, 4 books) and "dune" (2 authors, 5 books); `work:<id>` finds the author and the book; `author:<id>` finds the author and 160 books | Readarr | Pass, with the metadata source above |
+| Search | Name search of "mary shelley", "dune" and an ISBN | Bookshelf | **Failed for every term**: `ServerError`, shown with the hint that the metadata source may be the cause. The server's log: a 403 from its Goodreads call, and "Invalid response received from Goodreads". `author:<id>` and `work:<id>` worked. No 429 or 503 was seen in this round; what the earlier note recorded as 429/503 was not reproduced |
+| Search | The metadata source made unreachable, and the stock address (does not resolve) | Readarr | Name search is an empty answer, and the app says the source may be the cause; `work:<id>` and an add of a new author are a `ServerError` with the same hint; with the source restored, the search worked again |
+| Search | The same, source unreachable | Bookshelf | Name search, `work:<id>` and the add: `ServerError` with the hint |
+| Search | `author:<id>` for an author the library already holds | Readarr | Server behaviour: 500 "Sequence contains no matching element" (its search controller); the app shows the metadata hint, which is not the cause. Bookshelf answers it |
+| Add | The add options: quality profiles (eBook, Spoken), metadata profiles (Standard, None), root folder, tags; the seven monitor options and the three "monitor new books" options | Both | Pass |
+| Add | Add the author Mary Shelley with monitor none: not monitored, the folder under the root folder, profiles 1 and 1, new books "all", 27 books of which 0 monitored | Both | Pass |
+| Add | The same candidate added a second time | Both | Pass: `Conflict` |
+| Add | Add the book "Dune" of an author not in the library with "Only this book": the author Frank Herbert and 44 books were created, only Dune monitored | Both | Pass |
+| Library | The author list, the shelf of 71 books, one author, its books (title, monitored, profile, path, size equal the raw record), the cached list, the book states (Unmonitored, Missing, Downloaded) | Both | Pass |
+| Library | The files of a book read as EPUB and MP3 with their size | Both | Pass |
+| Commands | "Rescan files" (the `RescanFolders` command): accepted, completed; `Frank Herbert - Dune.epub` was matched, `Frankenstein - Mary Shelley.epub` and untagged files with other names stayed unmatched | Both | Pass. Readarr matches untagged files by file name only in the form "Author - Title" |
+| Commands | Search for an author and for a book, "Update all", RSS sync, "Search all missing": started, running, completed | Both | Pass |
+| Monitor | The author switch and the book switch: only that field changed | Both | Pass |
+| Monitor | The seven monitor options on an author with 27 books and no files: All 27, None 0, First 1, Latest 1, Existing 0, Missing 27, Future 0 | Both | Pass, identical |
+| Edit | Quality profile, tags and "monitor new books" (none, new, all): only those fields differ, changed back | Both | Pass |
+| Bulk | The author editor for two authors (monitored, profile, tag added and removed) and bulk monitoring of books: only the fields sent moved | Both | Pass |
+| Rename | "Preview rename" and the bulk rename while "Rename books" is off | Both | Pass: `RenamingRefused`, nothing sent. The server's own preview, called by hand with renaming off, would take the EPUB out of its book folder into the author folder |
+| Search | Interactive search of a book: 4 releases from the fake indexer; guid, indexer, title, size, quality, seeders and every rejection equal `GET release`; the rejections included "Unknown Author" | Both | Pass |
+| Search | Grab of a release the server does not allow (download-allowed false) | Both | Pass: the app lets it through, the server accepted it, qBittorrent holds it in the instance's category |
+| Queue | The queue: title, download id, book, author, quality, size, client, protocol equal the raw entry. A stalled entry reads warning, downloading, "The download is stalled with no connections". A completed entry the server could not match reads import blocked and needs a manual import ("Couldn't find similar book" on Readarr) | Both | Pass |
+| Queue | Remove one entry with the client's copy kept and no block; remove one with the torrent removed and the release blocked; two entries that share one download id vanish together, so removing the second is `NotFound` | Both | Pass |
+| History | The first page, the history of a book and of an author, `eventsSince`, `importsSince`, the event filters: counts, titles and book equal the raw events | Both | Pass |
+| History | "Mark as failed" on a grabbed event: a `downloadFailed` event and a blocklist entry ("Manually marked as failed", torrent) | Both | Pass. The server left the queue entry and the torrent in qBittorrent; removing them takes the queue's own action |
+| Blocklist | The list, the protocol filter (torrent 1, usenet 0), removing one entry | Both | Pass |
+| Manual import | The candidates of the import-failed entry equal `manualimport?downloadId=`; before an author and a book are chosen the file has no match; the 9 qualities; reprocess | Both | Pass. On Readarr the reprocess rejection read "Book match is not close enough: 52.1 % vs 80 %" and the app still offers the import. On Bookshelf: "Has the same filesize as existing file", or "Not an upgrade for existing book file(s)" |
+| Manual import | The import ("Manually imported 1 files"): the file was **copied** (the download stays) into the **author folder**, under the download's own name (no rename), not into a book folder | Both | Pass |
+| Manual import | **Data safety: importing a file into a book that already has files deleted every file the book had**: on Readarr the EPUB and the retagged MP3, on Bookshelf both MP3s, of the same book. The history shows `bookFileDeleted`; no recycle bin was on | Both | The app's warning names exactly this; this round confirms it on both servers. The import also changed the book's monitored edition and title to the edition chosen from the reprocess answer (the behaviour #483 documents) |
+| Wanted | Missing and Cutoff unmet, the four sort keys (release date, title, author, last search) in both directions, monitored and unmonitored: 32 lists, each in the order and with the count the server gives | Both | Pass. "Monitor selected" off and on works |
+| Calendar | October to November 2025 with unmonitored shown (2 events) and without (0): equal to `calendar`; the window "next 30 days" held no book, so Home's "Coming up" was not exercised | Both | Pass |
+| Home | Recently added and Downloaded today | Both | Pass |
+| System | Health (no issue), disk space, root folders, status, scheduled tasks, 5 updates, events | Both | Pass |
+| Import lists | The reader read three lists made through the server's API: Goodreads List (a Goodreads source), LazyLibrarian (another source) and, on Bookshelf only, Hardcover; each with its source, whether it adds by itself, what it monitors, whether it searches, profiles and folder. Nothing was synced | Both | Pass for the reader. A list that imports was not run |
+| Unmatched files | The list of unmatched files equals `bookfile?unmapped=true`; matching `Frankenstein - Mary Shelley.epub` to a book imported it **in place** (no file moved, and the book's other file stayed linked); deleting one unmatched file removed only that file, and a second delete is `NotFound` | Both | Pass |
+| Unmatched files | "Add missing authors" (a rescan with new authors): accepted and completed, but **added no author** for untagged EPUBs, even in a folder named after the author; nothing moved | Both | Seen. The scan check reported no refusal and tag scrubbing off |
+| Unmatched files | A root folder that is a Calibre library | Neither | **Not run**: no Calibre library was available, and marking the root folder as one through the API did not take effect. On a normal root folder the scan check read "not refused", "Add missing authors" and a retag were sent |
+| Retag | The preview lists Title, Date, Original Release Date, Label, Image Size and Track Count; the run rewrote the MP3 (16 809 bytes to 109 001 on Readarr, to 840 871 on Bookshelf, which put an embedded cover in it); "write tags" was off for existing files and tag scrubbing off | Both | Pass. After a retag the preview of that file still lists differences; it never reads empty |
+| Rename | With "Rename books" switched on by hand on the server: the preview lists the files; running it on one EPUB renamed it inside its folder; running it on MP3s moved them into a new book folder | Both | Pass. On Bookshelf the preview gave several files the **same new name** ("... - Frankenstein (1).epub"); running it on all of them moved only the MP3s and **skipped the colliding EPUBs** (nothing overwritten, nothing lost) |
+| Quality | The 9 qualities are listed; a file's quality changed from EPUB to MOBI and back | Both | Pass: only the record changed, nothing on disk |
+| Edition | "Change edition": the effect the app names (Readarr keeps the files, Bookshelf moves them) was accepted by both; the files and their paths were unchanged | Both | Pass for the request. The link of a file to its edition is not in the file record, so it was **not read back** |
+| Delete | A book file: gone from the server and from disk, the other files stayed; the same file again is `NotFound` | Both | Pass |
+| Delete | A book with the files kept and the exclusion on: the book is gone, the exclusion exists, the file stays on disk | Both | Pass |
+| Delete | An author with the files kept and no exclusion: the author is gone and the files stay; again is `NotFound` | Both | Pass |
+
+Not a finding, but seen: the Readarr queue kept the manually imported entry until its next refresh, and
+the server makes no queue entry for a download it already imported under the same download id, so a second
+grab of the same release shows nothing in the queue.
+
+Defects of this round, ranked (data loss, wrong data, crash, missing feature, cosmetic): **none of the app.**
+Behaviours of the servers that the release notes say, in order of what they could cost:
+
+1. **Data loss (server behaviour, the app warns)**: a manual import into a book that has files deletes
+   those files.
+2. **Files move (server behaviour, the app refuses)**: the server's rename with "Rename books" off takes
+   files out of their book folder; Bookshelf's rename may give two files one name and skips one.
+3. **A retag rewrites files** (and may embed a cover), and with tag scrubbing on erases other tags.
+4. **No name search on Bookshelf in this round** and no way to tell on stock Readarr whether an empty
+   answer means "nothing found" or "no metadata source".
+
+### Not run in round 1
+
+- **Every screen, the release build and any device**: this round ran adapters, not widgets. Nothing was
+  looked at, and nothing at 200% text, in the dark theme or with TalkBack. That includes the screens added
+  by #482 (the author and book pages, the series order of an author's books).
+- **A Calibre library**: the refusal of a retag, of "Add missing authors" and of a rename in a Calibre root
+  folder is in the tests against fakes; no Calibre library was on a server.
+- **Tagged files**: files with tags that Readarr could match by themselves, "Add missing authors" that adds
+  an author, and any file placed in a book folder by the server.
+- **Versions**: Readarr 0.4.0 to 0.4.17, 0.4.19 to 0.4.20 on Bookshelf, Bookshelf's `hardcover` image, and
+  any other metadata source than `api.bookinfo.pro`.
+- **A metadata source that rate limits** (429) or is out (503): the servers' answers in this round were a
+  403 behind a Goodreads call on Bookshelf and, with the source unreachable, a connection failure; both
+  reach the app as a server error with the hint.
+- **Connect and failures** of Bookshelf (a wrong key, a closed port), HTTPS, a self-signed or changed
+  certificate, basic authentication, a slow or cut answer, a restart, a locked database.
+- **Queue and download**: a download that transfers (the torrents had no source), a failed entry, a download
+  client that is down, a recycle bin, rename on import.
+- **Import lists**: a list that syncs and adds books; the exclusion of a list's book.
+- **Calendar and Home**: a book with a release date to come ("Coming up" on Home).
+- **Notifications and the background checks**: the notification engine was not run; only the adapters that
+  feed it (`history/since`, health, queue) were.
+- **Scale and platform**: libraries of 500 and 1500 authors, other time zones, a physical phone, other
+  Android versions, the arm64 APK.
+- **Real services**: a real indexer, and a real download of a book.
+- **What the app does not offer**: any setting of the server (the metadata source, naming, tag writing,
+  the Calibre connection) is changed on the server, and was changed by hand for this round where it says so.
+
+What only a person or a device can check (a physical phone, TalkBack, real indexers, the release-key update
+path) is, as for Sonarr and Radarr, not claimed by anything in this section
+([the list](#sonarr-what-is-left-for-the-owner)).
+
+## Readarr contract fixtures
+
+The recordings of Readarr 0.4.18.2805 existed already (`packages/modules/readarr/test/fixtures/0.4.18.2805`).
+The recordings of Bookshelf 0.4.21.182 held only the status, authors, books, editions and search. This round
+recorded 13 more from the Bookshelf container, on 2026-12-09 (UTC), sanitised with
+`tool/sanitize_fixture.dart`, in `packages/modules/readarr/test/fixtures/0.4.21.182`: the queue with a
+download the server could not import, the files of that download and their reprocess answer, the history,
+history since, the blocklist, the files of an author, Wanted (missing and cutoff), the releases of a book,
+the rename and retag previews, and the answer to a rescan command.
+`packages/modules/readarr/test/contract/bookshelf_activity_test.dart` runs the module's adapters over them:
+the queue, the manual import candidates and reprocess, the history and its kinds, history since, the
+blocklist, Wanted, the releases and their rejections, the rename and retag previews, and the rescan
+command.
+
+Not recorded and not claimed: a download that transfers, a Calibre library, import lists, a book with a
+release date to come, the add of an author or a book (the recordings of 0.4.18.2805 hold them), Bookshelf
+reads other than those above, and every screen, emulator or phone.
+
+## Readarr screens: device checklist
+
+**Nobody has run this list.** Every box is unchecked and no result is recorded. The Readarr screens were
+tested at widget level over recorded fixtures and with fakes. No screen of Readarr was opened on an
+emulator in the round above. What Readarr offers and what is missing is in
+[readarr-parity.md](product/readarr-parity.md).
+
+How to run it: a release build of the commit that is tagged, a Readarr 0.4.18.2805 and a Bookshelf
+0.4.21.182 with a working metadata source (set on the server) and a few authors of mixed state (one with
+every book on disk, one with some, one missing and monitored, one unmonitored, one with a stalled download
+in the queue, one with a download the server will not import, one with a tag, one with a book that is not
+out yet), a root folder with the folder of an author that is not in the library, and an import list. The
+steps and the words for **Light, dark and true black**, **TalkBack** and **200%** are those of the Sonarr
+checklist above. State must always be a word and an icon as well as a colour. Write the date, device, Android
+version, server version and the commit beside a box when you tick it; leave the box empty if you did not run
+the step.
+
+Do not read a box here as a result. A step that fails is a new issue, not an edit of this list. Run every
+step that moves, rewrites or deletes files on a library you can lose.
+
+### Readarr: what is left to run
+
+All 30 steps below are unchecked. The order that covers the most with the fewest steps is:
+
+1. **Readarr page**, **Books library**, **Sort, filter and display**, **Author page**, **Book page**.
+2. **Monitoring**, **Search and interactive search**.
+3. **Search and add**, **Add a book**, **Search for it now**, then **Edit author** and **Delete** on an
+   author you can lose.
+4. **Queue**, **Manual import**, **History and blocklist**.
+5. **Wanted**, **Calendar**, **Home and health**, **Notifications**.
+6. **Selection**, **Server commands**, **Unmatched files**.
+7. **Change quality**, **Change edition**, **Preview rename**, **Preview retag**, **Delete a book file**,
+   on files you can lose.
+8. **Statistics**, **Status**, **Import lists**.
+9. **TalkBack** and **200%** on every step that names them, once, on the phone.
+
+The steps that only a real server can answer are **Monitoring**, **Add a book**, **Search for it now**,
+**Edit author**, **Delete**, **Selection**, **Server commands**, **Manual import**, **Unmatched files**,
+**Change quality**, **Change edition**, **Preview rename**, **Preview retag** and **Delete a book file**.
+
+### Readarr page and library
+
+- [ ] **Readarr page.** Open the Readarr tile on Home. Expect Needs attention (only when something needs
+  it), Upcoming books with covers, Downloading now with live progress, Recently added, This week, Your
+  books and the shortcuts. A part that fails says so and offers **Retry**. Themes: [ ], [ ], [ ]. TalkBack:
+  [ ]. 200%: [ ].
+- [ ] **Books library.** Open the Library and its Books tab, with its two views, Authors and Books. Expect a
+  tile for each with its state in an icon, a word and a colour. The app remembers the last view. Themes:
+  [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Sort, filter and display.** Each sort key in both directions, the quick filters, the facet filters
+  and the display options; what you chose is kept after leaving. Filter chip labels wrap. Themes: [ ], [ ],
+  [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Author page.** Open an author. Expect the header, the monitored switch, the facts, the books ordered
+  **By release date** and **By series** (the series are asked only then; a failure offers **Retry series**
+  and keeps the date list), each book with its switch and a search that asks first. Themes: [ ], [ ], [ ].
+  TalkBack: [ ]. 200%: [ ].
+- [ ] **Book page.** Open a book. Expect the release date, rating, pages, genres, series, the editions and
+  each file with its quality, whether the cutoff is met, size and date. Themes: [ ], [ ], [ ]. TalkBack:
+  [ ]. 200%: [ ].
+
+### Actions
+
+- [ ] **Monitoring.** From the author and the book page switch monitoring off and on. Expect only that to
+  change. Themes: [ ], [ ], [ ]. TalkBack: [ ].
+- [ ] **Search and interactive search.** Search automatically for an author and a book, then open
+  **Interactive search**: each release with its indexer, size, quality, seeders and its rejections; grab
+  one that is refused and expect the app to say so before it sends. TalkBack: [ ]. 200%: [ ].
+- [ ] **Search and add.** Search for an author, then a book. If the server's metadata source is down,
+  expect the message that says it may be the cause. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Add a book.** Add the book of an author you do not have with **Only this book**. Expect the author
+  added with that one book monitored. TalkBack: [ ].
+- [ ] **Search for it now.** The same with **Search for it now** on. Expect one search for that book.
+- [ ] **Edit author.** Change the quality profile, metadata profile, **Monitor new books** and tags. A new
+  metadata profile asks first. No path field. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Delete.** Delete an author and a book you can lose. Expect the folder, the number of files and their
+  size named, Delete files off at first, and the exclusion off. TalkBack: [ ]. 200%: [ ].
+- [ ] **Selection.** Select several authors; set monitoring, profile, tags; **Rename files**; delete; search.
+  Expect Rename files to say why it sends nothing while the server's **Rename books** is off. Themes:
+  [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Server commands.** Update all, RSS sync and Search all missing: each asks first, shows its progress
+  and its outcome. TalkBack: [ ].
+- [ ] **Unmatched files.** Open it from the Readarr page. Match a file to a book (it stays where it is),
+  delete one file, and run **Add missing authors**. TalkBack: [ ]. 200%: [ ].
+- [ ] **Change quality.** On a book file. Expect the question, the file named, and nothing changed on disk.
+  TalkBack: [ ].
+- [ ] **Change edition.** Pick another edition. Expect what happens to the files named for the server you
+  have (Readarr keeps them on the edition they were imported as, Bookshelf puts them on the new one).
+  TalkBack: [ ].
+- [ ] **Preview rename.** Turn **Rename books** on in the server, open the preview for an author and for a
+  book, untick one file and run it. Expect no path typed, the list read again before it is sent, and the
+  progress. With the setting off expect that nothing is offered. TalkBack: [ ]. 200%: [ ].
+- [ ] **Preview retag.** The same for retag; expect the warning that files are rewritten, and, with tag
+  scrubbing on, that other tags are erased. A file in a Calibre library cannot be ticked. TalkBack: [ ].
+  200%: [ ].
+- [ ] **Delete a book file.** On a file you can lose. Expect the file named and the other files kept.
+
+### Activity, Wanted, calendar
+
+- [ ] **Queue.** Expect each entry with the author and book, the cover where there is one, progress, status
+  and a stalled entry marked Needs attention. A download the server could not match keeps its release name
+  and offers the manual import. Remove one entry with and without the block. Themes: [ ], [ ], [ ].
+  TalkBack: [ ]. 200%: [ ].
+- [ ] **Manual import.** Import a file into a book that already has files. Expect the warning that the
+  server deletes every file the book has, in any format, and the edition chosen. TalkBack: [ ]. 200%: [ ].
+- [ ] **History and blocklist.** Filter by event and quality; **Mark as failed** on a grabbed event; the
+  blocklist by protocol and removing an entry. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Wanted.** Missing and Cutoff unmet, each sort key, monitored and unmonitored, and **Monitor
+  selected**. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Calendar.** The month and week, with **Show unmonitored**. Themes: [ ], [ ], [ ]. TalkBack: [ ].
+  200%: [ ].
+- [ ] **Home and health.** Needs attention on a server problem; Coming up with a book that is not out yet.
+- [ ] **Notifications.** Grab and import of a book; the notification names the author and book. Notifications
+  need a physical phone.
+
+### Statistics, status, import lists
+
+- [ ] **Statistics.** The totals, books on disk against missing, authors by quality profile, the largest
+  authors, by tag; each figure opens the filtered library; each chart as a table. Themes: [ ], [ ], [ ].
+  TalkBack: [ ]. 200%: [ ].
+- [ ] **Status.** Version, health, disk space, root folders, scheduled tasks, updates and events; read only.
+  TalkBack: [ ]. 200%: [ ].
+- [ ] **Import lists.** Each list with its source, what it monitors, its profiles and folder; read only.
+  TalkBack: [ ].
+
 ## Local network permission: device checklist (#164, #27)
 
 **Nobody has run this list.** The asking and the wording were tested at Dart level with the platform

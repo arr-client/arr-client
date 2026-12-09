@@ -1,0 +1,154 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "date",
+  "sortDirection": "descending",
+  "totalRecords": 2,
+  "records": [
+    {
+      "authorId": 1,
+      "bookIds": [
+        12,
+        12
+      ],
+      "sourceTitle": "redacted-53",
+      "quality": {
+        "quality": {
+          "id": 3,
+          "name": "EPUB"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [],
+      "date": "2026-12-09T08:05:32Z",
+      "protocol": "torrent",
+      "indexer": "redacted-36",
+      "message": "redacted-54",
+      "author": {
+        "authorMetadataId": 1,
+        "status": "continuing",
+        "ended": false,
+        "authorName": "redacted-1",
+        "authorNameLastFirst": "redacted-2",
+        "foreignAuthorId": "redacted-3",
+        "titleSlug": "redacted-3",
+        "overview": "redacted-4",
+        "links": [
+          {
+            "url": "https://redacted.invalid/5",
+            "name": "redacted-6"
+          }
+        ],
+        "images": [
+          {
+            "url": "https://redacted.invalid/7.jpg",
+            "coverType": "poster",
+            "extension": "redacted-8"
+          }
+        ],
+        "path": "/redacted/9",
+        "qualityProfileId": 1,
+        "metadataProfileId": 1,
+        "monitored": true,
+        "monitorNewItems": "all",
+        "genres": [],
+        "cleanName": "redacted-10",
+        "sortName": "redacted-11",
+        "sortNameLastFirst": "redacted-12",
+        "tags": [],
+        "added": "2026-12-09T07:43:07Z",
+        "ratings": {
+          "votes": 954006,
+          "value": 4.039003,
+          "popularity": 3853233.096018
+        },
+        "statistics": {
+          "bookFileCount": 0,
+          "bookCount": 0,
+          "availableBookCount": 0,
+          "totalBookCount": 0,
+          "sizeOnDisk": 0,
+          "percentOfBooks": 0
+        },
+        "id": 1
+      },
+      "id": 3
+    },
+    {
+      "authorId": 1,
+      "bookIds": [
+        12
+      ],
+      "sourceTitle": "redacted-53",
+      "quality": {
+        "quality": {
+          "id": 3,
+          "name": "EPUB"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [],
+      "date": "2026-12-09T08:03:44Z",
+      "protocol": "torrent",
+      "indexer": "redacted-36",
+      "message": "redacted-54",
+      "author": {
+        "authorMetadataId": 1,
+        "status": "continuing",
+        "ended": false,
+        "authorName": "redacted-1",
+        "authorNameLastFirst": "redacted-2",
+        "foreignAuthorId": "redacted-3",
+        "titleSlug": "redacted-3",
+        "overview": "redacted-4",
+        "links": [
+          {
+            "url": "https://redacted.invalid/5",
+            "name": "redacted-6"
+          }
+        ],
+        "images": [
+          {
+            "url": "https://redacted.invalid/7.jpg",
+            "coverType": "poster",
+            "extension": "redacted-8"
+          }
+        ],
+        "path": "/redacted/9",
+        "qualityProfileId": 1,
+        "metadataProfileId": 1,
+        "monitored": true,
+        "monitorNewItems": "all",
+        "genres": [],
+        "cleanName": "redacted-10",
+        "sortName": "redacted-11",
+        "sortNameLastFirst": "redacted-12",
+        "tags": [],
+        "added": "2026-12-09T07:43:07Z",
+        "ratings": {
+          "votes": 954006,
+          "value": 4.039003,
+          "popularity": 3853233.096018
+        },
+        "statistics": {
+          "bookFileCount": 0,
+          "bookCount": 0,
+          "availableBookCount": 0,
+          "totalBookCount": 0,
+          "sizeOnDisk": 0,
+          "percentOfBooks": 0
+        },
+        "id": 1
+      },
+      "id": 2
+    }
+  ]
+}

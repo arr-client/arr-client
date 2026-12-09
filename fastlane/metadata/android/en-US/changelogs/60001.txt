@@ -1,0 +1,2 @@
+New for Readarr and Bookshelf: service page, book shelf, author and book pages, file quality and edition, rename and retag preview, unmatched files, named queue and calendar, commands, statistics, status.
+Checked as requests on real servers, not on screens. No phone or TalkBack. Beta, one user.
