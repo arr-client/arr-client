@@ -9,14 +9,16 @@ Android 8.0 or later. There is no iOS, desktop or web version.
 The minimums below are what the app enforces and aims to support. **Only Sonarr is verified.** The
 [verification matrix](../verification-matrix.md), which records what has been checked, marks Sonarr
 verified (4.0.0.748 and 5.0.0.3041, in seven rounds on an emulator; what only a person can check is
-listed and not claimed), Radarr, Lidarr and qBittorrent partly verified and every other row unverified.
+listed and not claimed), Radarr, Lidarr, Readarr, Bookshelf and qBittorrent partly verified and every
+other row unverified. Readarr was run as 0.4.18.2805 and Bookshelf as 0.4.21.182, against the servers
+without a screen; no other version was run.
 
 | Service | Minimum | Newer-version notice above | Status |
 |---|---|---|---|
 | Sonarr | 4.0 | 4.0.20.3014 | Verified |
 | Radarr | 5.6 | 7.0.3.10918 | Partly verified |
 | Lidarr | 2.0 | 3.1.6.5079 | Partly verified |
-| Readarr | 0.4 | 0.4.21.182 | Unverified |
+| Readarr | 0.4 | 0.4.21.182 | Partly verified |
 | Prowlarr | 1.0 | 3.1.0.5799 | Unverified |
 | Bazarr | 1.5 | 1.6.2 | Unverified |
 | Seerr | 3.0 | 3.5.2 | Unverified |
@@ -27,7 +29,7 @@ Best effort, which means they are meant to work but are not promised:
 | Service | Versions | Newer-version notice above | Status |
 |---|---|---|---|
 | Sonarr 5 beta, through its v3-compatible interface | 5 | 4.0.20.3014 | Verified |
-| Bookshelf, a fork of Readarr with the same API (add it as Readarr) | Not specified | As Readarr | Unverified |
+| Bookshelf, a fork of Readarr with the same API (add it as Readarr) | Not specified | As Readarr | Partly verified |
 | Overseerr (add it as Seerr) | 1.34 and later | 1.35.0 | Unverified |
 | Jellyseerr (add it as Seerr) | 2.x | 2.7.3 | Unverified |
 
@@ -43,7 +45,9 @@ Best effort, which means they are meant to work but are not promised:
   ([source](https://github.com/pennydreadful/bookshelf/blob/3ac41f7e/docker/Dockerfile)). The address is
   set on the server, not in the app. More:
   [when a book search finds nothing or fails](../wiki/Music-and-books.md#when-a-book-search-finds-nothing-or-fails).
-  Other successors than Bookshelf are not claimed.
+  Other successors than Bookshelf are not claimed. On 2026-12-09 a stock Readarr 0.4.18.2805 pointed at
+  `https://api.bookinfo.pro` found authors and books by name, while Bookshelf 0.4.21.182 with its default
+  source failed every name search (its own call to Goodreads answered 403) and found them only by id.
 - qBittorrent is only read, for download progress. The app changes nothing in it.
 
 SABnzbd, NZBGet, Transmission, Deluge and media servers such as Jellyfin and Plex are not supported

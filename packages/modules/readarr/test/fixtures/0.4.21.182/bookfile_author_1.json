@@ -1,0 +1,97 @@
+[
+  {
+    "authorId": 1,
+    "bookId": 24,
+    "path": "/redacted/58.epub",
+    "size": 1230,
+    "dateAdded": "2026-12-09T07:57:20Z",
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "EPUB"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 12,
+    "indexerFlags": 0,
+    "qualityCutoffNotMet": false,
+    "id": 10
+  },
+  {
+    "authorId": 1,
+    "bookId": 12,
+    "path": "/redacted/43.epub",
+    "size": 1230,
+    "dateAdded": "2026-12-09T08:01:27Z",
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "EPUB"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 12,
+    "indexerFlags": 0,
+    "qualityCutoffNotMet": false,
+    "id": 11
+  },
+  {
+    "authorId": 1,
+    "bookId": 24,
+    "path": "/redacted/59.epub",
+    "size": 738,
+    "dateAdded": "2026-12-09T08:01:58Z",
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "EPUB"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 12,
+    "indexerFlags": 0,
+    "qualityCutoffNotMet": false,
+    "id": 12
+  },
+  {
+    "authorId": 1,
+    "bookId": 12,
+    "path": "/redacted/45.mp3",
+    "size": 840871,
+    "dateAdded": "2026-12-09T08:02:18Z",
+    "quality": {
+      "quality": {
+        "id": 10,
+        "name": "MP3"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 101,
+    "indexerFlags": 0,
+    "mediaInfo": {
+      "audioChannels": 2,
+      "audioBitRate": "128 kbps",
+      "audioCodec": "MP3",
+      "audioBits": "",
+      "audioSampleRate": "44.1kHz"
+    },
+    "qualityCutoffNotMet": false,
+    "id": 13
+  }
+]

@@ -1,0 +1,182 @@
+[
+  {
+    "guid": "redacted-75",
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "EPUB"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 301,
+    "age": 0,
+    "ageHours": 22.107865913027776,
+    "ageMinutes": 1326.4719547833333,
+    "size": 1230,
+    "indexerId": 1,
+    "indexer": "redacted-36",
+    "releaseHash": "",
+    "title": "redacted-76",
+    "discography": false,
+    "sceneSource": false,
+    "authorName": "redacted-77",
+    "bookTitle": "redacted-13",
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "rejections": [
+      "redacted-78"
+    ],
+    "publishDate": "2026-12-08T10:00:00Z",
+    "downloadUrl": "http://redacted.invalid/79.torrent",
+    "downloadAllowed": false,
+    "releaseWeight": 0,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "magnetUrl": "",
+    "infoHash": "",
+    "seeders": 5,
+    "leechers": 1,
+    "protocol": "torrent",
+    "indexerFlags": 0
+  },
+  {
+    "guid": "redacted-51",
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "EPUB"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 301,
+    "age": 0,
+    "ageHours": 22.107865958916666,
+    "ageMinutes": 1326.471957535,
+    "size": 1230,
+    "indexerId": 1,
+    "indexer": "redacted-36",
+    "releaseHash": "",
+    "title": "redacted-32",
+    "discography": false,
+    "sceneSource": false,
+    "authorName": "redacted-80",
+    "bookTitle": "redacted-39",
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "rejections": [
+      "redacted-78"
+    ],
+    "publishDate": "2026-12-08T10:00:00Z",
+    "downloadUrl": "http://redacted.invalid/50.torrent",
+    "downloadAllowed": false,
+    "releaseWeight": 1,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "magnetUrl": "",
+    "infoHash": "",
+    "seeders": 5,
+    "leechers": 1,
+    "protocol": "torrent",
+    "indexerFlags": 0
+  },
+  {
+    "guid": "redacted-81",
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "EPUB"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 301,
+    "age": 0,
+    "ageHours": 22.10786596,
+    "ageMinutes": 1326.4719576,
+    "size": 1230,
+    "indexerId": 1,
+    "indexer": "redacted-36",
+    "releaseHash": "",
+    "title": "redacted-82",
+    "discography": false,
+    "sceneSource": false,
+    "authorName": "redacted-83",
+    "bookTitle": "redacted-40",
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "rejections": [
+      "redacted-78"
+    ],
+    "publishDate": "2026-12-08T10:00:00Z",
+    "downloadUrl": "http://redacted.invalid/84.torrent",
+    "downloadAllowed": false,
+    "releaseWeight": 2,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "magnetUrl": "",
+    "infoHash": "",
+    "seeders": 5,
+    "leechers": 1,
+    "protocol": "torrent",
+    "indexerFlags": 0
+  },
+  {
+    "guid": "redacted-56",
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "EPUB"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 301,
+    "age": 0,
+    "ageHours": 22.10786596047222,
+    "ageMinutes": 1326.4719576283333,
+    "size": 1230,
+    "indexerId": 1,
+    "indexer": "redacted-36",
+    "releaseHash": "",
+    "title": "redacted-53",
+    "discography": false,
+    "sceneSource": false,
+    "authorName": "redacted-83",
+    "bookTitle": "redacted-85",
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "rejections": [
+      "redacted-78"
+    ],
+    "publishDate": "2026-12-08T10:00:00Z",
+    "downloadUrl": "http://redacted.invalid/55.torrent",
+    "downloadAllowed": false,
+    "releaseWeight": 3,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "magnetUrl": "",
+    "infoHash": "",
+    "seeders": 5,
+    "leechers": 1,
+    "protocol": "torrent",
+    "indexerFlags": 0
+  }
+]

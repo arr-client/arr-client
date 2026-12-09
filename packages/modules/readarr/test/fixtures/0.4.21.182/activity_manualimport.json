@@ -1,0 +1,54 @@
+[
+  {
+    "path": "/redacted/37.epub",
+    "name": "redacted-38",
+    "size": 1230,
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "EPUB"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 12,
+    "downloadId": "ABCDEF0000000000000000000000000000000001",
+    "indexerFlags": 0,
+    "rejections": [
+      {
+        "reason": "redacted-34",
+        "type": "permanent"
+      }
+    ],
+    "audioTags": {
+      "authors": [
+        "redacted-39"
+      ],
+      "authorTitle": "redacted-39",
+      "bookTitle": "redacted-40",
+      "discNumber": 0,
+      "discCount": 0,
+      "year": 0,
+      "duration": "00:00:00",
+      "quality": {
+        "quality": {
+          "id": 3,
+          "name": "EPUB"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "trackNumbers": []
+    },
+    "additionalFile": false,
+    "replaceExistingFiles": true,
+    "disableReleaseSwitching": false,
+    "id": 2008137167
+  }
+]

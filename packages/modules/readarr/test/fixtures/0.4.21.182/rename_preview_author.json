@@ -1,0 +1,16 @@
+[
+  {
+    "authorId": 1,
+    "bookId": 87,
+    "bookFileId": 12,
+    "existingPath": "/redacted/59.epub",
+    "newPath": "/redacted/97.epub"
+  },
+  {
+    "authorId": 1,
+    "bookId": 27,
+    "bookFileId": 13,
+    "existingPath": "/redacted/45.mp3",
+    "newPath": "/redacted/98.mp3"
+  }
+]

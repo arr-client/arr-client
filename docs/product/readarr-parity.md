@@ -1,6 +1,6 @@
 # Readarr parity: what Readarr does, what the app does, what is left
 
-Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #477, #478, #479, #481, #482, #483, #485 and #486 were updated with their changes, whose checks on throwaway servers are in `docs/decisions/`. Nothing was run for the reading itself, on a device or against a server, and neither upstream program was built or started: every row was checked by locating the code, and the test that covers it where there is one. Where a row says Done, the files named were found; the tests run against fakes and against recorded Readarr 0.4.18.2805 and Bookshelf 0.4.21.182 values (`packages/modules/readarr/test/fixtures`), not against a phone and not against a real server.
+Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #477, #478, #479, #480, #481, #482, #483, #485 and #486 were updated with their changes, whose checks on throwaway servers are in `docs/decisions/`. Nothing was run for the reading itself, on a device or against a server, and neither upstream program was built or started: every row was checked by locating the code, and the test that covers it where there is one. Where a row says Done, the files named were found; the tests run against fakes and against recorded Readarr 0.4.18.2805 and Bookshelf 0.4.21.182 values (`packages/modules/readarr/test/fixtures`), not against a phone and not against a real server.
 
 ## 1. How this was made
 
@@ -15,15 +15,15 @@ Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #4
 
 | Status | Rows |
 |---|---|
-| Done | 69 |
-| Partial | 1 |
-| Missing | 1 |
+| Done | 71 |
+| Partial | 0 |
+| Missing | 0 |
 | Out of scope | 8 |
 | Total | 79 |
 
 Left, in one place:
 
-- P1: #480 (never tried on a real server).
+- P1: none. #480 ran the adapters against real servers; no screen or device was run.
 - Already there: connection and version checks, add of an author, manual import with its deletion warning, interactive search and grab, delete of authors, books and files, queue actions, mark failed, wanted lists with their controls, history and blocklist filters, import lists, offline cache, health and disk space, notifications.
 
 ## 3. Upstream's retirement and metadata lookups
@@ -47,8 +47,8 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | Connect with the API key, name and version | Probe `api/v1/system/status`, port 8787, key in `X-Api-Key`. | Done | `packages/modules/readarr/lib/readarr_module.dart` (`probe`); `test/contract/probe_test.dart` | none | Bookshelf is added as Readarr. |
 | Failure classes | Wrong service, rejected key, proxy page, rejected host name, no answer. | Done | `readarr_module.dart` `_classify`, `_readStatus`; `probe_test.dart` | none | |
 | Minimum 0.4, newer than tested | Older refused, newer allowed with a notice. | Done | `readarr_module.dart` `_descriptor`; `probe_test.dart` | none | The tested version named is Bookshelf's 0.4.21.182. |
-| Contract fixtures of both servers | A full set of 0.4.18.2805; of Bookshelf only status, authors, books, editions and search. | Partial | `test/fixtures`; `test/contract/bookshelf_test.dart` | #480 | |
-| Real-server rounds, release notes, wiki, device checklist | None; the matrix says Unverified. | Missing | `docs/verification-matrix.md`; `docs/release-checks.md` (no Readarr section) | #480 | |
+| Contract fixtures of both servers | A full set of 0.4.18.2805; of Bookshelf 0.4.21.182 the status, authors, books, editions and search, and (#480) the queue, manual import, history, blocklist, files, Wanted, releases, rename and retag previews and a rescan. | Done | `test/fixtures`; `test/contract/bookshelf_test.dart`, `bookshelf_activity_test.dart` | none | Bookshelf has no recordings of the add, of import lists or of a download that transfers. |
+| Real-server rounds, release notes, wiki, device checklist | One adapter round on 0.4.18.2805 and Bookshelf 0.4.21.182 on 2026-12-09; release notes of v0.6.0-beta.1; the wiki and a device checklist with every box empty. | Done | `docs/verification-matrix.md`; `docs/release-checks.md` (Readarr and Bookshelf against real servers); `docs/release-notes/v0.6.0-beta.1.md` | none | No screen and no device was run; the matrix says Partly verified. |
 
 ### Library
 
@@ -161,8 +161,8 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 
 ## 5. Open issues
 
-- #480 (P1), #481 to #485 (P2) and #486 (P3). They were opened with this document, as were #477, #478, #479, #481, #483, #485 and #486, which are done; no open issue or decision covered Readarr before them.
+- None. #477 to #486 were opened with this document and are done; #480 ran the adapters against real servers, and its device checklist has no box ticked.
 
 ## 6. Verification: what is not verified
 
-Readarr and Bookshelf are unverified: no round on a real server is recorded. The writes of #483 were run on throwaway containers (`docs/decisions/`), with no screen. Every Done row rests on code and on tests against fakes or the recorded fixtures. The findings about upstream behaviour (what the server does after an add and with metadata down) come from reading its source. Nothing was run on a release build, on a phone or with TalkBack.
+Readarr and Bookshelf are partly verified: one adapter round on 0.4.18.2805 and 0.4.21.182 (2026-12-09, `docs/release-checks.md`), with no screen, no phone and no TalkBack. It found no defect of the app. It confirmed that a manual import deletes the files a book already has, that the server's rename with renaming off moves files out of their book folder (the app refuses), that Bookshelf's name search failed with its default metadata source, and that a Calibre library was not available. Every Done row about a screen rests on code and on tests against fakes or the recorded fixtures.

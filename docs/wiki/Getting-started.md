@@ -18,8 +18,8 @@ key. qBittorrent takes an API key or a user name and password and is only read, 
 progress. The [connections page](https://github.com/arr-client/arr-client/blob/main/docs/user/connections.md#sign-in)
 has the table with usual ports, and
 [supported versions](https://github.com/arr-client/arr-client/blob/main/docs/user/supported-versions.md)
-the minimum versions. Only Sonarr is verified; Radarr, Lidarr and qBittorrent are partly verified
-and the others are unverified.
+the minimum versions. Only Sonarr is verified; Radarr, Lidarr, Readarr, Bookshelf and qBittorrent are
+partly verified and the others are unverified.
 
 ## HTTP and HTTPS
 
