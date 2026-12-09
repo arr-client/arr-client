@@ -73,13 +73,24 @@ Future<void> grabResult(
   );
 }
 
+final _clientRejected = RegExp(
+  r'^download client rejected release:?\s*',
+  caseSensitive: false,
+);
+
 String grabConflictText(ProwlarrLocalizations strings, List<String> messages) {
   final message = messages.firstOrNull;
-  final lower = message?.toLowerCase() ?? '';
-  if (lower.contains('download client')) {
-    return strings.grabClientRejected(message!);
-  }
-  if (lower.contains('indexer')) return strings.grabIndexerFailed;
   if (message == null) return strings.grabRefusedBare;
+  final lead = _clientRejected.firstMatch(message);
+  if (lead != null) {
+    final detail = message.substring(lead.end).trim();
+    return detail.isEmpty
+        ? strings.grabClientRejectedBare
+        : strings.grabClientRejected(detail);
+  }
+  if (message.trim().toLowerCase().replaceAll(RegExp(r'\.$'), '') ==
+      'getting release from indexer failed') {
+    return strings.grabIndexerFailed;
+  }
   return strings.grabConflictMessage(message);
 }

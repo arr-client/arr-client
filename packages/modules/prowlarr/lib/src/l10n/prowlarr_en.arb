@@ -46,6 +46,8 @@
   "@grabIndexerFailed": {"description": "A grab the indexer did not serve."},
   "grabClientRejected": "The download client rejected it: {message}",
   "@grabClientRejected": {"description": "A grab the download client refused, with the server's own words.", "placeholders": {"message": {"type": "String"}}},
+  "grabClientRejectedBare": "The download client rejected it.",
+  "@grabClientRejectedBare": {"description": "A grab the download client refused, without a reason."},
   "grabConflictMessage": "Prowlarr refused the grab: {message}",
   "@grabConflictMessage": {"description": "A grab the server refused for a reason the app does not know, with the server's own words.", "placeholders": {"message": {"type": "String"}}},
   "grabHandoffFailed": "Prowlarr failed to hand it to a download client. There may be no download client for this kind of result, the client may not be reachable, or Prowlarr may have failed otherwise. Look at the download client and at Prowlarr before grabbing it again.",

@@ -240,8 +240,19 @@ void main() {
     ),
     (
       Conflict(['Download client rejected release: duplicate']),
-      'The download client rejected it: Download client rejected release: '
-          'duplicate',
+      'The download client rejected it: duplicate',
+    ),
+    (
+      Conflict(['Download client rejected release:']),
+      'The download client rejected it.',
+    ),
+    (
+      Conflict(['The indexer is mentioned here']),
+      'Prowlarr refused the grab: The indexer is mentioned here',
+    ),
+    (
+      Conflict(['Is your download client reachable']),
+      'Prowlarr refused the grab: Is your download client reachable',
     ),
     (Conflict(['Something else']), 'Prowlarr refused the grab: Something else'),
     (Conflict(), 'Prowlarr refused the grab and gave no reason.'),
@@ -291,24 +302,6 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.textContaining('Alpha: '), findsOneWidget);
-    });
-  }
-
-  for (final (recording, shown) in const [
-    ('grab_client_rejected', 'The download client rejected it: '),
-    ('grab_indexer_unavailable', 'Prowlarr could not get the download'),
-  ]) {
-    testWidgets('words the recorded refusal $recording', (tester) async {
-      final harness = await _open(tester);
-      final message =
-          (fixture(recording)! as Map<String, Object?>)['message']! as String;
-      harness.server.routes['POST search'] = failedAnswer(Conflict([message]));
-      await _search(tester);
-
-      await tester.tap(_grabOf('Alpha'));
-      await tester.pumpAndSettle();
-
-      expect(find.textContaining(shown), findsOneWidget);
     });
   }
 

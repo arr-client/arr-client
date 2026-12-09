@@ -113,7 +113,8 @@ class _FakeArtwork extends Fake implements ArtworkLoader {}
 class _FakeNavigator extends Fake implements AppNavigator {}
 
 class Harness {
-  Harness({FakeProwlarr? server}) : server = server ?? FakeProwlarr() {
+  Harness({FakeProwlarr? server, ServiceHttpClient? wire})
+    : server = server ?? FakeProwlarr() {
     context = InstanceContext(
       instance: Instance(
         id: instanceId,
@@ -125,7 +126,7 @@ class Harness {
         createdAt: DateTime.utc(2026),
         updatedAt: DateTime.utc(2026),
       ),
-      http: AllowListClient(allowList, this.server),
+      http: AllowListClient(allowList, wire ?? this.server),
       artwork: _FakeArtwork(),
       navigator: _FakeNavigator(),
       cache: cache,
