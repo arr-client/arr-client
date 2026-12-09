@@ -15,11 +15,18 @@ import 'search_tab.dart';
 import 'setup_tab.dart';
 
 class IndexerScreen extends ConsumerStatefulWidget {
-  const IndexerScreen({required this.source, required this.name, super.key});
+  const IndexerScreen({
+    required this.source,
+    required this.name,
+    this.onlyIndexer,
+    super.key,
+  });
 
   final ProwlarrSource source;
 
   final String name;
+
+  final int? onlyIndexer;
 
   @override
   ConsumerState<IndexerScreen> createState() => _IndexerScreenState();
@@ -27,7 +34,11 @@ class IndexerScreen extends ConsumerStatefulWidget {
 
 class _IndexerScreenState extends ConsumerState<IndexerScreen>
     with SingleTickerProviderStateMixin {
-  late final _tabs = TabController(length: 4, vsync: this);
+  late final _tabs = TabController(
+    length: 4,
+    vsync: this,
+    initialIndex: widget.onlyIndexer == null ? 0 : 1,
+  );
   final _history = ValueNotifier(const IndexerHistoryFilter());
   final _term = TextEditingController();
   final _filters = ValueNotifier(const SearchFilters());
@@ -35,6 +46,15 @@ class _IndexerScreenState extends ConsumerState<IndexerScreen>
     sort: ReleaseSort.server,
     ascending: true,
   ));
+
+  @override
+  void didUpdateWidget(IndexerScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.onlyIndexer != null &&
+        widget.onlyIndexer != oldWidget.onlyIndexer) {
+      _tabs.animateTo(1);
+    }
+  }
 
   @override
   void dispose() {
@@ -81,6 +101,7 @@ class _IndexerScreenState extends ConsumerState<IndexerScreen>
             ),
             IndexersTab(
               source: widget.source,
+              only: widget.onlyIndexer,
               onHistory: (indexer) {
                 _history.value = IndexerHistoryFilter(indexerIds: {indexer.id});
                 _tabs.animateTo(2);

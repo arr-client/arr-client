@@ -14,9 +14,9 @@ Status: product owner reading of `main` at 805d572d (2026-12-09). Nothing was ru
 
 | Status | Rows |
 |---|---|
-| Done | 17 |
+| Done | 20 |
 | Partial | 8 |
-| Missing | 14 |
+| Missing | 11 |
 | Out of scope | 11 |
 | Total | 50 |
 
@@ -24,7 +24,7 @@ Left, in one place:
 
 - P1: grab refusals worded truthfully (a download client's refusal is called an indexer failure); a real-server round of Prowlarr 3.1.0.5799 and the minimum 1.0 with release notes, wiki and device checklist (the module is Unverified).
 - P2: the indexers list should survive an unreadable status and not call a paused indexer "Turned on"; the indexers as a coloured board with facts and a summary; indexer statistics; history; a Prowlarr service page with counts; search types and result facts.
-- P3: applications, download clients and tags read only; system pages; search conveniences (protocol filter, choose the download client, bulk grab).
+- P3: system pages; search conveniences (protocol filter, choose the download client, bulk grab).
 - Already there: connection and version checks, indexer list with enabled, paused and last failure, search across indexers with category and indexer filters, sorted results, one-shot grab with an unknown outcome never repeated by itself, health on Home and notifications, secrets kept out of logs, and one write only (the grab).
 
 ## 3. What Prowlarr is, for the app
@@ -33,7 +33,7 @@ Left, in one place:
 - The search is `GET search` with `query`, `type` (default `search`; Prowlarr's own page also uses the movie, TV, audio and book types), `categories`, `indexerIds`, `limit` and `offset` (`SearchResource.cs`). Any failure that is not a `SearchFailedException` is logged and answered as an empty list (`SearchController.cs` `GetSearchReleases`), so "no results" cannot be told from "every indexer failed"; the app's text already says so.
 - A grab is `POST search` with `guid` and `indexerId`, and optionally `downloadClientId`. The release must still be in Prowlarr's cache or the answer is 404. A download client that rejects the release answers 409 "Download client rejected release: ..."; a failure to fetch from the indexer is also 409 "Getting release from indexer failed". A missing or unreachable download client throws `DownloadClientUnavailableException` / `DownloadClientException`, which `SearchController` does not catch, so the answer is a 500 (`DownloadService.cs`). A grab updates the indexer's status (success or failure) on the server.
 - A search queries every chosen indexer; many indexers count queries and grabs against a daily limit.
-- Reads the app does not use yet: `indexerstats`, `history` and `history/indexer`, `application`, `downloadclient`, `tag`, `tag/detail`, `system/task`, `update`, `log`. `application` and `downloadclient` carry secrets in their `fields` (API keys, passwords); the module's allow-list does not permit them today.
+- Reads the app does not use yet: `history/indexer`, `tag`, `system/task`, `update`, `log`. `applications` and `downloadclient` carry secrets in their `fields` (API keys, passwords); the app reads them but keeps only name, kind, sync level, enabled, tags, protocol and priority (`GET applications` is plural on 3.1.0.5799).
 - Writes the app must not make (constitution I): `POST/PUT/DELETE indexer`, `indexer/test`, `indexer/testall`, `indexer/bulk`, `application`, `downloadclient`, `notification`, `indexerProxy`, `config/*`, `command` (including the applications sync).
 
 ## 4. Feature by feature
@@ -119,7 +119,6 @@ Left, in one place:
 - #518 (P2): history.
 - #519 (P2): a Prowlarr service page and Home tile with counts.
 - #522 (P3): search conveniences: protocol filter, choose the download client, bulk grab.
-- #520 (P3): applications, download clients and tags, read only.
 - #521 (P3): system pages.
 
 Owner decision to record: whether turning an indexer on or off, or testing one, stays out of scope (constitution I says it does). The audit followed the constitution.

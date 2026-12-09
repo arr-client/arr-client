@@ -40,7 +40,11 @@ class _Server extends FakeProwlarr {
   }
 }
 
-Widget _app(Harness harness, {double textScale = 1}) {
+Widget _app(
+  Harness harness, {
+  double textScale = 1,
+  Map<String, String> parameters = const {},
+}) {
   final screen = ProwlarrModule().routes().single;
   return ProviderScope(
     child: MaterialApp(
@@ -56,7 +60,7 @@ Widget _app(Harness harness, {double textScale = 1}) {
       ),
       home: Builder(
         builder: (context) =>
-            screen.builder(context, harness.context, const {}),
+            screen.builder(context, harness.context, parameters),
       ),
     ),
   );
@@ -67,13 +71,16 @@ Future<Harness> _open(
   FakeProwlarr? server,
   Size size = const Size(400, 3000),
   double textScale = 1,
+  Map<String, String> parameters = const {},
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final harness = Harness(server: server);
   harness.server.routes['GET search'] = jsonAnswer(_results());
-  await tester.pumpWidget(_app(harness, textScale: textScale));
+  await tester.pumpWidget(
+    _app(harness, textScale: textScale, parameters: parameters),
+  );
   await tester.pumpAndSettle();
   return harness;
 }
@@ -851,4 +858,132 @@ void main() {
     expectChipLabelsFit([name]);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('opens on the indexers of the statistics, one of them', (
+    tester,
+  ) async {
+    final harness = await _open(tester, parameters: const {'indexer': '1'});
+    final names = [for (final record in records(fixture('indexer'))) record];
+    final wanted = names.firstWhere((record) => record['id'] == 1);
+    final other = names.firstWhere((record) => record['id'] == 2);
+
+    expect(find.text(wanted['name']! as String), findsOneWidget);
+    expect(find.text(other['name']! as String), findsNothing);
+    expect(find.text('Show all indexers'), findsOneWidget);
+    expect(harness.server.sent, isNot(contains('GET search')));
+
+    await tester.tap(find.text('Show all indexers'));
+    await tester.pumpAndSettle();
+
+    expect(find.text(wanted['name']! as String), findsOneWidget);
+    expect(find.text(other['name']! as String), findsOneWidget);
+    expect(find.text('Show all indexers'), findsNothing);
+  });
+
+  testWidgets('opens on the search without a chosen indexer', (tester) async {
+    await _open(tester, parameters: const {'indexer': 'x'});
+
+    expect(
+      find.textContaining('Search your indexers by title.'),
+      findsOneWidget,
+    );
+    expect(find.text('Show all indexers'), findsNothing);
+  });
+
+  testWidgets('says nothing for an indexer the server no longer lists', (
+    tester,
+  ) async {
+    await _open(tester, parameters: const {'indexer': '99'});
+
+    expect(find.textContaining('may still have failed'), findsOneWidget);
+    expect(find.text('Show all indexers'), findsOneWidget);
+    expect(find.text('Turned on'), findsNothing);
+  });
+
+  testWidgets('follows a new indexer chosen while it is open', (tester) async {
+    final harness = Harness();
+    harness.server.routes['GET search'] = jsonAnswer(_results());
+    final names = {
+      for (final record in records(fixture('indexer')))
+        record['id']! as int: record['name']! as String,
+    };
+    final choice = ValueNotifier<Map<String, String>>(const {'indexer': '1'});
+    addTearDown(choice.dispose);
+    tester.view.physicalSize = const Size(400, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final screen = ProwlarrModule().routes().single;
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: ArrTheme.light(),
+          localizationsDelegates: const [
+            ProwlarrLocalizations.delegate,
+            ...uiLocalizationsDelegates,
+          ],
+          home: ValueListenableBuilder(
+            valueListenable: choice,
+            builder: (context, parameters, _) =>
+                screen.builder(context, harness.context, parameters),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(names[1]!), findsOneWidget);
+    expect(find.text(names[2]!), findsNothing);
+
+    await tester.tap(find.widgetWithText(Tab, 'Search'));
+    await tester.pumpAndSettle();
+    choice.value = const {'indexer': '2'};
+    await tester.pumpAndSettle();
+
+    expect(find.text(names[2]!), findsOneWidget);
+    expect(find.text(names[1]!), findsNothing);
+    expect(find.text('Show all indexers'), findsOneWidget);
+  });
+
+  testWidgets(
+    'follows a new indexer chosen while the Indexers tab is showing',
+    (tester) async {
+      final harness = Harness();
+      harness.server.routes['GET search'] = jsonAnswer(_results());
+      final names = {
+        for (final record in records(fixture('indexer')))
+          record['id']! as int: record['name']! as String,
+      };
+      final choice = ValueNotifier<Map<String, String>>(const {'indexer': '1'});
+      addTearDown(choice.dispose);
+      tester.view.physicalSize = const Size(400, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final screen = ProwlarrModule().routes().single;
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            theme: ArrTheme.light(),
+            localizationsDelegates: const [
+              ProwlarrLocalizations.delegate,
+              ...uiLocalizationsDelegates,
+            ],
+            home: ValueListenableBuilder(
+              valueListenable: choice,
+              builder: (context, parameters, _) =>
+                  screen.builder(context, harness.context, parameters),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(names[1]!), findsOneWidget);
+      expect(find.text(names[2]!), findsNothing);
+
+      choice.value = const {'indexer': '2'};
+      await tester.pumpAndSettle();
+
+      expect(find.text(names[2]!), findsOneWidget);
+      expect(find.text(names[1]!), findsNothing);
+      expect(find.text('Show all indexers'), findsOneWidget);
+    },
+  );
 }

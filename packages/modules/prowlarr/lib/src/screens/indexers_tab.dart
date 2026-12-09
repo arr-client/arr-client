@@ -10,20 +10,42 @@ import 'prowlarr_source.dart';
 import 'search_controller.dart';
 import 'setup_controller.dart';
 
-class IndexersTab extends ConsumerWidget {
-  const IndexersTab({required this.source, required this.onHistory, super.key});
+class IndexersTab extends ConsumerStatefulWidget {
+  const IndexersTab({
+    required this.source,
+    required this.onHistory,
+    this.only,
+    super.key,
+  });
 
   final ProwlarrSource source;
 
   final ValueChanged<Indexer> onHistory;
 
+  final int? only;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<IndexersTab> createState() => _IndexersTabState();
+}
+
+class _IndexersTabState extends ConsumerState<IndexersTab> {
+  late int? _only = widget.only;
+
+  @override
+  void didUpdateWidget(IndexersTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.only != oldWidget.only) _only = widget.only;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final source = widget.source;
+    final onHistory = widget.onHistory;
     final strings = ProwlarrLocalizations.of(context);
     final provider = indexersProvider(source);
     Future<void> refresh() => ref.read(provider.notifier).refresh();
     final tagLabels = <int, List<String>>{};
-    if (ref.watch(tagsProvider(source)) case ViewData(:final value)) {
+    if (ref.watch(tagsProvider(widget.source)) case ViewData(:final value)) {
       for (final tag in value) {
         if (serverText(tag.label) case final label?) {
           for (final id in tag.indexerIds) {
@@ -39,36 +61,50 @@ class IndexersTab extends ConsumerWidget {
         onRetry: () => unawaited(refresh()),
         isEmpty: (indexers) => indexers.isEmpty,
         emptyMessage: strings.indexersNone,
-        builder: (context, indexers, {required isStale}) => LayoutBuilder(
-          builder: (context, constraints) => ListView.separated(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.symmetric(
-              horizontal: screenMargin(constraints.maxWidth),
-              vertical: 8,
+        builder: (context, all, {required isStale}) {
+          final indexers = _only == null
+              ? all
+              : [
+                  for (final indexer in all)
+                    if (indexer.id == _only) indexer,
+                ];
+          return LayoutBuilder(
+            builder: (context, constraints) => ListView.separated(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.symmetric(
+                horizontal: screenMargin(constraints.maxWidth),
+                vertical: 8,
+              ),
+              itemCount: indexers.length + 1,
+              separatorBuilder: (context, index) => const Divider(height: 1),
+              itemBuilder: (context, index) => index == 0
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (_only != null)
+                          TextButton.icon(
+                            onPressed: () => setState(() => _only = null),
+                            icon: const Icon(Icons.clear_all),
+                            label: Text(strings.indexersShowAll),
+                          ),
+                        if (all.any((indexer) => !indexer.failuresRead))
+                          _StatusUnread(onRetry: () => unawaited(refresh())),
+                        Text(strings.indexersNote),
+                        TextButton.icon(
+                          onPressed: () => unawaited(refresh()),
+                          icon: const Icon(Icons.refresh),
+                          label: Text(strings.indexersRefresh),
+                        ),
+                      ],
+                    )
+                  : _IndexerRow(
+                      indexers[index - 1],
+                      tags: tagLabels[indexers[index - 1].id] ?? const [],
+                      onHistory: onHistory,
+                    ),
             ),
-            itemCount: indexers.length + 1,
-            separatorBuilder: (context, index) => const Divider(height: 1),
-            itemBuilder: (context, index) => index == 0
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (indexers.any((indexer) => !indexer.failuresRead))
-                        _StatusUnread(onRetry: () => unawaited(refresh())),
-                      Text(strings.indexersNote),
-                      TextButton.icon(
-                        onPressed: () => unawaited(refresh()),
-                        icon: const Icon(Icons.refresh),
-                        label: Text(strings.indexersRefresh),
-                      ),
-                    ],
-                  )
-                : _IndexerRow(
-                    indexers[index - 1],
-                    tags: tagLabels[indexers[index - 1].id] ?? const [],
-                    onHistory: onHistory,
-                  ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

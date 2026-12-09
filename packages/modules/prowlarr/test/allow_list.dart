@@ -18,6 +18,13 @@ final allowList = AllowList([
   ])
     AllowedRequest.read('api/v1/$path'),
   AllowedRequest.read(
+    'api/v1/indexerstats',
+    query: {
+      'startDate': const ParamRule.nonEmpty(),
+      'endDate': const ParamRule.nonEmpty(),
+    },
+  ),
+  AllowedRequest.read(
     'api/v1/search',
     query: {
       'query': const ParamRule.nonEmpty(),
