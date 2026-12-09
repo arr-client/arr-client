@@ -19,6 +19,11 @@ profile needs a movie or series service to link.
   and pick a candidate (the search can take up to two minutes), synchronize a file, or delete one.
   Synchronizing and deleting ask first, and deleting cannot be undone.
 
+Bazarr does a search, a download or a synchronization before it answers, so the app waits up to five
+minutes and says so while it waits. You can leave the screen meanwhile; the request carries on and
+is not cancelled. If there is still no answer, the app says the request may still be running and
+does not send it again; refresh the item to see what changed.
+
 Bazarr acts on its own time. A request that was sent may still be working, and a failure may show
 only in Bazarr's log; refresh to see what changed.
 

@@ -235,7 +235,10 @@ void main() {
     )) {
       expect(button.onPressed, isNull);
     }
-    expect(find.text('Sending the request to Home.'), findsOneWidget);
+    expect(
+      find.textContaining('You can leave this screen; the request carries on.'),
+      findsOneWidget,
+    );
     server.held.remove('PATCH movies/subtitles')!.complete();
     await tester.pumpAndSettle();
     expect(_writes(harness), hasLength(1));
