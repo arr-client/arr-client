@@ -347,6 +347,10 @@ void main() {
 
       expect(find.text('Rename 3 files?'), findsOneWidget);
       expect(find.textContaining('The server renames 3 files'), findsOneWidget);
+      expect(
+        find.textContaining('may move them from a subfolder into the movie'),
+        findsOneWidget,
+      );
       expect(find.textContaining('cannot undo this'), findsOneWidget);
       expect(
         find.descendant(
@@ -372,6 +376,7 @@ void main() {
         find.textContaining('The server renames 1 file on'),
         findsOneWidget,
       );
+      expect(find.textContaining('may move it from'), findsOneWidget);
     });
 
     testWidgets('sends RenameFiles with the movie and the ticked file ids '
@@ -691,6 +696,23 @@ void main() {
       expect(server.writes, isEmpty);
       expect(find.textContaining('Renaming files is turned off'), findsWidgets);
       expect(path(_first), findsNothing);
+    });
+
+    testWidgets('that could not be asked is asked again by itself', (
+      tester,
+    ) async {
+      server.answers['api/v3/config/naming'] = failedAnswer(
+        const Unreachable(),
+      );
+      await openRename(tester);
+      expect(path(_first), findsNothing);
+
+      server.answers.remove('api/v3/config/naming');
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pumpAndSettle();
+
+      expect(path(_first), findsOneWidget);
+      expect(server.writes, isEmpty);
     });
 
     testWidgets('that cannot be asked says why and offers no rename', (
