@@ -53,8 +53,12 @@ final class ProwlarrIndexerSearchAdapter implements IndexerStatistics {
   }
 
   @override
-  ServiceResult<void> grab(Release release) =>
-      _client.grab(release, path: 'search');
+  ServiceResult<void> grab(Release release, {int? downloadClientId}) =>
+      _client.grab(release, path: 'search', downloadClientId: downloadClientId);
+
+  @override
+  ServiceResult<Set<ReleaseKey>> grabMany(List<Release> releases) =>
+      _client.grabBulk(releases);
 
   @override
   ModuleRoute entryRoute() =>

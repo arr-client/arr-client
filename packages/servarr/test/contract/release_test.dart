@@ -1,5 +1,6 @@
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:servarr/servarr.dart';
 
 import 'manage_support.dart';
 import 'support.dart';
@@ -13,6 +14,13 @@ final _searches = [
     'manage_releases_season',
   ),
 ];
+
+ServarrClient _bare(FakeServer server) => ServarrClient(
+  server,
+  apiPath: 'api/v3',
+  includeUnknownParameter: '',
+  refs: (_) => (item: null, parent: null),
+);
 
 Release _unmatched(Map<String, int> target) => Release(
   guid: _picked.guid,
@@ -480,6 +488,87 @@ void main() {
         final server = FakeServer.always(answer);
 
         final result = await failure(radarr.client(server).grab(_picked));
+
+        expect(result.runtimeType, expected);
+        expect(server.requests, hasLength(1));
+      });
+    }
+  });
+
+  group('a grab through search', () {
+    test('adds the download client only when one is given', () async {
+      final server = routes({
+        'POST search': Reply.json({'guid': _picked.guid, 'indexerId': 2}),
+      });
+
+      await value(
+        _bare(server).grab(_picked, path: 'search', downloadClientId: 5),
+      );
+      await value(_bare(server).grab(_picked, path: 'search'));
+
+      expect(
+        [for (final request in server.requests) sentBody(request)],
+        [
+          {'guid': _picked.guid, 'indexerId': 2, 'downloadClientId': 5},
+          {'guid': _picked.guid, 'indexerId': 2},
+        ],
+      );
+    });
+
+    test('sends a bulk grab as a list of guid and indexer', () async {
+      final other = Release(
+        guid: 'http://redacted.invalid/10',
+        indexerId: 3,
+        indexer: 'Example',
+        title: 'Other',
+        protocol: DownloadProtocol.usenet,
+        size: 1,
+        ageHours: 1,
+        rawJson: const {'downloadUrl': 'redacted'},
+      );
+      final server = routes({
+        'POST search/bulk': Reply.json([
+          {'guid': other.guid, 'indexerId': 3},
+          {'guid': 'http://redacted.invalid/unasked', 'indexerId': 3},
+        ]),
+      });
+
+      final grabbed = await value(_bare(server).grabBulk([_picked, other]));
+
+      final request = server.requests.single;
+      expect(request.method, HttpMethod.post);
+      expect(request.path, 'api/v3/search/bulk');
+      expect(request.query, isEmpty);
+      expect(sentBody(request), [
+        {'guid': _picked.guid, 'indexerId': 2},
+        {'guid': other.guid, 'indexerId': 3},
+      ]);
+      expect(grabbed, {other.key});
+    });
+
+    test('sends nothing for no release or for one listed twice', () async {
+      final server = routes({});
+
+      expect(await failure(_bare(server).grabBulk([])), isA<Validation>());
+      expect(
+        await failure(_bare(server).grabBulk([_picked, _picked])),
+        isA<Validation>(),
+      );
+      expect(server.requests, isEmpty);
+    });
+
+    for (final MapEntry(key: cause, value: (answer, expected)) in {
+      ...writeFailures,
+      'an answer that breaks off': (
+        const Reply(200, '[{"guid":'),
+        OutcomeUnknown,
+      ),
+      'an answer that is no list': (const Reply(200, '{}'), OutcomeUnknown),
+    }.entries) {
+      test('reports $cause of a bulk grab and sends once', () async {
+        final server = FakeServer.always(answer);
+
+        final result = await failure(_bare(server).grabBulk([_picked]));
 
         expect(result.runtimeType, expected);
         expect(server.requests, hasLength(1));

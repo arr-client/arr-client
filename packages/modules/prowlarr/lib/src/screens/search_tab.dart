@@ -9,8 +9,11 @@ import '../l10n/generated/prowlarr_localizations.dart';
 import 'grabs.dart';
 import 'prowlarr_source.dart';
 import 'result_facts.dart';
+import 'result_filter.dart';
+import 'result_tools.dart';
 import 'search_controller.dart';
 import 'search_filter_sheet.dart';
+import 'setup_controller.dart';
 
 typedef ResultOrder = ({ReleaseSort sort, bool ascending});
 
@@ -21,10 +24,14 @@ class SearchTab extends ConsumerWidget {
     required this.filters,
     required this.order,
     required this.onGrab,
+    required this.onGrabMany,
+    required this.tools,
     super.key,
   });
 
   final ProwlarrSource source;
+
+  final ResultTools tools;
 
   final TextEditingController term;
 
@@ -34,8 +41,11 @@ class SearchTab extends ConsumerWidget {
 
   final void Function(Release release) onGrab;
 
+  final void Function(List<Release> releases) onGrabMany;
+
   void _search(WidgetRef ref) {
     FocusManager.instance.primaryFocus?.unfocus();
+    tools.selection.value = null;
     unawaited(
       ref.read(searchProvider(source).notifier).search((
         term: term.text.trim(),
@@ -193,7 +203,9 @@ class SearchTab extends ConsumerWidget {
         source: source,
         results: results,
         order: order,
+        tools: tools,
         onGrab: isStale ? null : onGrab,
+        onGrabMany: isStale ? null : onGrabMany,
         footer: _CutOff(
           results: results,
           full: search.full,
@@ -212,7 +224,9 @@ class _Results extends ConsumerWidget {
     required this.source,
     required this.results,
     required this.order,
+    required this.tools,
     required this.onGrab,
+    required this.onGrabMany,
     required this.footer,
     super.key,
   });
@@ -221,22 +235,65 @@ class _Results extends ConsumerWidget {
   final Widget footer;
   final List<Release> results;
   final ValueNotifier<ResultOrder> order;
+  final ResultTools tools;
 
   final void Function(Release release)? onGrab;
+
+  final void Function(List<Release> releases)? onGrabMany;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ProwlarrLocalizations.of(context);
     final marks = ref.watch(grabsProvider);
-    return ValueListenableBuilder(
-      valueListenable: order,
-      builder: (context, value, _) {
-        final shown = sortReleases(
-          results,
-          value.sort,
-          ascending: value.ascending,
+    return ListenableBuilder(
+      listenable: Listenable.merge([order, tools.filter, tools.selection]),
+      builder: (context, _) {
+        final value = order.value;
+        final shown = tools.filter.value.apply(
+          sortReleases(results, value.sort, ascending: value.ascending),
         );
-        return LayoutBuilder(
+        final selecting = tools.selection.value;
+        final clients = selecting == null
+            ? null
+            : ref.watch(downloadClientsProvider(source));
+        String? blocked(Release release) {
+          final mark = marks[grabKey(source.instanceId, release)];
+          if (mark == GrabMark.unknown) return strings.selectUnknownNote;
+          if (release.protocol == DownloadProtocol.unknown) {
+            return strings.selectNoProtocol;
+          }
+          if (clients case ViewData(:final value)
+              when clientsFor(value, release.protocol).isEmpty) {
+            return strings.selectNoClient;
+          }
+          return null;
+        }
+
+        bool free(Release release) {
+          final mark = marks[grabKey(source.instanceId, release)];
+          return mark != GrabMark.sending &&
+              mark != GrabMark.accepted &&
+              blocked(release) == null;
+        }
+
+        final chosen = [
+          for (final release in shown)
+            if (selecting != null &&
+                selecting.contains(release.key) &&
+                free(release))
+              release,
+        ];
+        void select(Release release, {required bool on}) {
+          final keys = {for (final one in chosen) one.key};
+          if (on) {
+            keys.add(release.key);
+          } else {
+            keys.remove(release.key);
+          }
+          tools.selection.value = keys;
+        }
+
+        final list = LayoutBuilder(
           builder: (context, constraints) => ListView.separated(
             padding: EdgeInsets.symmetric(
               horizontal: screenMargin(constraints.maxWidth),
@@ -244,14 +301,30 @@ class _Results extends ConsumerWidget {
             ),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             itemCount: shown.length + 2,
-            separatorBuilder: (context, index) =>
-                index == 0 ? const SizedBox.shrink() : const Divider(height: 1),
+            separatorBuilder: (context, index) => index == 0
+                ? const SizedBox(height: 8)
+                : const Divider(height: 1),
             itemBuilder: (context, index) {
               if (index == 0) {
-                return Text(strings.searchCount(shown.length));
+                return ResultHeader(
+                  tools: tools,
+                  shown: shown.length,
+                  total: results.length,
+                  chosen: chosen.length,
+                  onSelectAll: onGrabMany == null
+                      ? null
+                      : () => tools.selection.value = {
+                          for (final release
+                              in shown.where(free).take(batchLimit))
+                            release.key,
+                        },
+                );
               }
               if (index == shown.length + 1) return footer;
               final release = shown[index - 1];
+              final note = selecting == null ? null : blocked(release);
+              final isChosen = selecting?.contains(release.key) ?? false;
+              final full = chosen.length >= batchLimit && !isChosen;
               return ReleaseRow(
                 key: ObjectKey(release),
                 release: release,
@@ -259,6 +332,17 @@ class _Results extends ConsumerWidget {
                 unknownNote: strings.grabUnknown,
                 showScore: false,
                 extraFacts: resultFacts(context, release),
+                selection: selecting == null
+                    ? null
+                    : ReleaseSelection(
+                        selected: isChosen && note == null,
+                        note:
+                            note ??
+                            (full ? strings.selectLimit(batchLimit) : null),
+                        onChanged: note != null || full || onGrabMany == null
+                            ? null
+                            : (on) => select(release, on: on),
+                      ),
                 onGrab: switch (onGrab) {
                   final grab? => () => grab(release),
                   null => null,
@@ -266,6 +350,22 @@ class _Results extends ConsumerWidget {
               );
             },
           ),
+        );
+        if (selecting == null) return list;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: list),
+            SelectionFooter(
+              chosen: chosen.length,
+              onGrabMany:
+                  onGrabMany == null ||
+                      chosen.isEmpty ||
+                      chosen.length > batchLimit
+                  ? null
+                  : () => onGrabMany!(chosen),
+            ),
+          ],
         );
       },
     );

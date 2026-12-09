@@ -14,9 +14,9 @@ Status: product owner reading of `main` at 805d572d (2026-12-09). Nothing was ru
 
 | Status | Rows |
 |---|---|
-| Done | 27 |
+| Done | 30 |
 | Partial | 4 |
-| Missing | 8 |
+| Missing | 5 |
 | Out of scope | 11 |
 | Total | 50 |
 
@@ -24,8 +24,7 @@ Left, in one place:
 
 - P1: grab refusals worded truthfully (a download client's refusal is called an indexer failure); a real-server round of Prowlarr 3.1.0.5799 and the minimum 1.0 with release notes, wiki and device checklist (the module is Unverified).
 - P2: the indexers list should survive an unreadable status and not call a paused indexer "Turned on"; indexer statistics; history; a Prowlarr service page with counts; search types and result facts.
-- P3: search conveniences (protocol filter, choose the download client, bulk grab).
-- Already there: connection and version checks, indexer list with enabled, paused and last failure, search across indexers with category and indexer filters, sorted results, one-shot grab with an unknown outcome never repeated by itself, health on Home and notifications, secrets kept out of logs, and one write only (the grab).
+- Already there: connection and version checks, indexer list with enabled, paused and last failure, search across indexers with category and indexer filters, sorted results, one-shot grab with an unknown outcome never repeated by itself, health on Home and notifications, secrets kept out of logs, and two writes only (the grab and the bulk grab).
 
 ## 3. What Prowlarr is, for the app
 
@@ -77,12 +76,12 @@ Left, in one place:
 | Result count, empty and refused search | The count; "No results" with the note that an indexer that fails is left out; a refusal says the chosen indexers may be unavailable. | Done | `search_tab.dart` `_content`; `prowlarr_en.arb`; `indexer_screen_test.dart` | none | Truthful: Prowlarr answers an empty list for most failures. |
 | What a search costs | The wording does not say that every chosen indexer is queried, and closing the filter sheet with a change searches again by itself. | Partial | `search_tab.dart` `_filter`; `prowlarr_en.arb` (`searching`) | #516 | Indexers with daily query limits may be used up. |
 | Stale results | Results being replaced cannot be grabbed; an expired result (404) says to search again. | Done | `search_tab.dart` (`onGrab: isStale ? null`); `indexer_screen_test.dart`; `grab_test.dart` | none | |
-| Grab one result | `POST search` with `guid` and `indexerId` only; the answer is worded as accepted by Prowlarr, not as a download started. | Done | `adapters/indexer_search.dart` `grab`; `packages/servarr/lib/src/manage/servarr_manage.dart` `grab`; `test/contract/grab_test.dart` | none | The only write, on the allow-list (`test/allow_list.dart`). |
+| Grab one result | After a confirmation, `POST search` with `guid` and `indexerId`, and `downloadClientId` only when a client was chosen; the answer is worded as accepted by Prowlarr, not as a download started. | Done | `adapters/indexer_search.dart` `grab`; `packages/servarr/lib/src/manage/servarr_manage.dart` `grab`; `lib/src/screens/grab_result.dart`; `test/contract/grab_test.dart` | none | A write on the allow-list (`test/allow_list.dart`). |
 | Grab is one-shot; an unknown outcome is never repeated by itself | Sending and accepted results cannot be grabbed again; an unknown outcome asks "Grab this result again?" first; the grab is sent once. | Done | `grabs.dart` `GrabsController`; `grab_result.dart`; `grab_test.dart`; `indexer_screen_test.dart` | none | |
 | Grab refusals worded truthfully | 409 is worded "the indexer did not give Prowlarr the download"; 500 as "no download client". | Partial | `lib/src/screens/grab_result.dart` `describeFailure` | #513 | 409 is also a download client's rejection (a duplicate, for example); 500 is also an unreachable client or any other server fault. |
-| Choose the download client of a grab | Not offered; Prowlarr picks its default for the protocol. | Missing | `servarr_manage.dart` `grab` (no `downloadClientId`) | #522 | `ReleaseResource.DownloadClientId`. |
-| Grab several results | Not offered (`POST search/bulk`). | Missing | `adapters/indexer_search.dart` | #522 | One write for several results; its outcome is partial by design (a release not found is skipped). |
-| Filter and search the results on the device (protocol, words) | Not offered. | Missing | `search_tab.dart` | #522 | |
+| Choose the download client of a grab | The confirmation lists Prowlarr's own choice and each turned-on client of the result's protocol, read through the safe client models (never `fields`); the choice is named in the answer. A client of another protocol or a turned-off one is never offered, though Prowlarr 3.1.0.5799 accepts a mismatched one. | Done | `lib/src/screens/grab_result.dart` `_ClientChoice`; `screens/result_filter.dart` `clientsFor`; `test/widget/grab_tools_test.dart`; `test/contract/grab_test.dart` | none | `ReleaseResource.DownloadClientId`; `docs/decisions/2026-12-09-prowlarr-result-filters-client-choice-and-bulk-grab.md`. |
+| Grab several results | Select mode, at most 10 results, one confirmation with the titles and the clients, one `POST search/bulk`, then a list of what Prowlarr accepted, did not report and could not be told of; an unknown outcome is never sent again. Prowlarr's bulk takes no client, so none is chosen. | Done | `lib/src/screens/grab_many.dart`; `grabs.dart` `grabMany`; `servarr_manage.dart` `grabBulk`; `test/contract/grab_many_test.dart`, `grab_batch_test.dart`; `test/widget/grab_tools_test.dart` | none | Recorded partial, refused and missing-indexer answers of 3.1.0.5799. |
+| Filter and search the results on the device (protocol, words) | Protocol chips (all, Torrent, Usenet) and a words box over the found results, in the title or indexer; nothing is requested. | Done | `lib/src/screens/result_filter.dart`; `result_tools.dart`; `test/widget/grab_tools_test.dart` | none | |
 | Open or copy the download link, magnet link or info page | Not offered. | Out of scope | owner rule: secrets are never shown or kept; `test/contract/secrets_test.dart` | none | The download and magnet addresses carry the indexer key or the app's key. An info page without a key could be a later story. |
 | Accessibility of search and indexers | Labelled controls; a state is an icon and words; tested at 320 dp and 200% text, tab labels and filter labels whole. | Partial | `indexer_screen_test.dart` ("fits large text on a small phone and is labelled", "shows the whole of each tab label") | #523 | 300% text and TalkBack on a device were not tried; light, dark and true black are not each tested. |
 
@@ -99,7 +98,7 @@ Left, in one place:
 | Notifications: health problems | Shared engine fed by health. | Done | `docs/wiki/Notifications.md`; `packages/core/lib/src/background/notification_engine.dart` | none | |
 | Service page and Home tile | A tile with health and a More shortcut to Indexer search; no counts, no dashboard. | Partial | `apps/arr_client/lib/features/home/service_page.dart`; `docs/design/service-tiles.md` | #519 | |
 | Status, tasks, updates, logs (System pages) | The Status entry of the service page and the shared four screens (status, tasks, updates, events) through `ProwlarrSystemAdapter`; no root folders or disk space; log lines redacted. | Done | `packages/modules/prowlarr/lib/src/adapters/system.dart`; `test/contract/system_test.dart`; `apps/arr_client/test/features/status/prowlarr_system_test.dart` | #521 | |
-| Writes limited to the allow-list | One write, the grab; every other write is refused and tested as refused. | Done | `test/allow_list.dart`; `test/contract/allow_list_test.dart` ("lists one write, the grab") | none | FR-019. |
+| Writes limited to the allow-list | Two writes, the grab and the bulk grab (`guid`, `indexerId`, and for one grab `downloadClientId`); every other write is refused and tested as refused. | Done | `test/allow_list.dart`; `test/contract/allow_list_test.dart` ("lists two writes, the grab and the bulk grab") | none | FR-019. |
 | Applications sync command, backup, restart, shutdown, update, log files | Not offered. | Out of scope | FR-019; constitution principle I | none | `ApplicationIndexerSync` changes other apps' configuration. |
 | Settings pages, indexer and application setup, notifications connections, proxies | Server configuration. | Out of scope | constitution principle I; FR-019 | none | |
 | The Torznab and Newznab address of an indexer, and the app's own proxy feed | Not offered. | Out of scope | FR-019; the address carries the key | none | |
@@ -117,7 +116,6 @@ Left, in one place:
 - #517 (P2): indexer statistics.
 - #518 (P2): history.
 - #519 (P2): a Prowlarr service page and Home tile with counts.
-- #522 (P3): search conveniences: protocol filter, choose the download client, bulk grab.
 
 Owner decision to record: whether turning an indexer on or off, or testing one, stays out of scope (constitution I says it does). The audit followed the constitution.
 

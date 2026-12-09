@@ -1,6 +1,7 @@
 library;
 
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -96,9 +97,9 @@ void main() {
     await app.tap(find.byTooltip(words.searchSubmit));
     await app.waitFor(find.text(words.searchCount(3)));
     expectSearch(prowlarr, 1, term: 'sintel');
-    expect(app.titles(), [mike.title, zulu.title, alpha.title]);
+    expect(await app.titles(), [mike.title, zulu.title, alpha.title]);
 
-    app.expectRow(mike, [
+    await app.expectRow(mike, [
       shared.releaseIndexer('Alpha Torrents'),
       shared.releaseTorrent,
       shared.releaseSize('1.4 GiB'),
@@ -106,12 +107,13 @@ void main() {
       shared.releaseSeeders(10),
       shared.releaseLeechers(3),
     ]);
-    app.expectRow(zulu, [
+    await app.expectRow(zulu, [
       shared.releaseIndexer('Beta Usenet'),
       shared.releaseUsenet,
       shared.releaseSize('667.6 MiB'),
       shared.releaseAge('1 d 0 h'),
     ]);
+    await app.showRow(zulu);
     expect(
       find.descendant(
         of: app.row(zulu),
@@ -126,7 +128,7 @@ void main() {
       ),
       findsNothing,
     );
-    app.expectRow(alpha, [
+    await app.expectRow(alpha, [
       shared.releaseIndexer('Alpha Torrents'),
       shared.releaseTorrent,
       shared.releaseSize('2.3 GiB'),
@@ -141,7 +143,7 @@ void main() {
       String? direction,
     }) async {
       await app.sortBy(field, direction: direction);
-      expect(app.titles(), [
+      expect(await app.titles(), [
         for (final release in order) release.title,
       ], reason: '$field ${direction ?? ''}');
     }
@@ -180,7 +182,7 @@ void main() {
     await app.tap(app.button(words.searchAgain));
     await app.waitFor(find.text(words.searchCount(2)));
     expectSearch(prowlarr, 2, term: 'sintel', categories: ['2040']);
-    expect(app.titles(), [mike.title, alpha.title]);
+    expect(await app.titles(), [mike.title, alpha.title]);
 
     await app.openFilters(words.filtersOn(1));
     await app.tap(app.chip('Movies/HD'));
@@ -190,7 +192,7 @@ void main() {
     await app.tap(app.button(words.searchAgain));
     await app.waitFor(find.text(words.searchCount(1)));
     expectSearch(prowlarr, 3, term: 'sintel', indexers: ['2']);
-    expect(app.titles(), [zulu.title]);
+    expect(await app.titles(), [zulu.title]);
 
     await app.openFilters(words.filtersOn(1));
     await app.tap(app.chip('Beta Usenet'));
@@ -207,7 +209,7 @@ void main() {
       categories: ['2000'],
       indexers: ['1'],
     );
-    expect(app.titles(), [mike.title, alpha.title]);
+    expect(await app.titles(), [mike.title, alpha.title]);
 
     await app.openFilters(words.filtersOn(2));
     await app.closeFilters(words);
@@ -232,9 +234,10 @@ void main() {
     await app.waitFor(find.text(words.searchCount(3)));
 
     expect(prowlarr.writes, isEmpty);
-    await app.grab(alpha);
+    await app.grab(alpha, words);
     await app.waitFor(find.text(words.grabAccepted('Prowlarr', alpha.title)));
     expectGrabs(prowlarr, [alpha]);
+    await app.showRow(alpha);
     expect(
       find.descendant(
         of: app.row(alpha),
@@ -242,21 +245,24 @@ void main() {
       ),
       findsOneWidget,
     );
+    await app.showRow(alpha);
     expect(app.grabButton(alpha), findsNothing);
 
-    await app.grab(zulu);
+    await app.grab(zulu, words);
     await app.waitFor(find.textContaining('Prowlarr refused the grab'));
     expectGrabs(prowlarr, [alpha, zulu]);
     expect(find.textContaining('k3y'), findsNothing);
+    await app.showRow(zulu);
     expect(app.grabButton(zulu), findsOneWidget);
     await app.dismissSnackBar();
 
-    await app.grab(mike);
+    await app.grab(mike, words);
     await app.waitFor(
       find.text(words.grabFailed(mike.title, words.grabHandoffFailed)),
     );
     expectGrabs(prowlarr, [alpha, zulu, mike]);
     expect(find.textContaining('k3y'), findsNothing);
+    await app.showRow(mike);
     expect(app.grabButton(mike), findsOneWidget);
     await app.dismissSnackBar();
 
@@ -421,16 +427,55 @@ extension on AppHarness {
   Finder termField(ProwlarrLocalizations words) =>
       find.widgetWithText(TextField, words.searchTerm);
 
-  List<String> titles() => [
-    for (final row in tester.widgetList<ReleaseRow>(find.byType(ReleaseRow)))
-      row.release.title,
-  ];
+  ScrollPosition? get _results {
+    final rows = find.byType(ReleaseRow).evaluate();
+    return rows.isEmpty ? null : Scrollable.of(rows.first).position;
+  }
+
+  Future<List<String>> titles() async {
+    final position = _results;
+    if (position == null) return [];
+    position.jumpTo(0);
+    await tester.pump();
+    final seen = <String>[];
+    while (true) {
+      for (final row in tester.widgetList<ReleaseRow>(
+        find.byType(ReleaseRow),
+      )) {
+        if (!seen.contains(row.release.title)) seen.add(row.release.title);
+      }
+      if (position.pixels >= position.maxScrollExtent) break;
+      position.jumpTo(
+        math.min(position.pixels + 200, position.maxScrollExtent),
+      );
+      await tester.pump();
+    }
+    position.jumpTo(0);
+    await tester.pump();
+    return seen;
+  }
+
+  Future<void> showRow(FakeRelease release) async {
+    final position = _results;
+    if (position == null) return;
+    position.jumpTo(0);
+    await tester.pump();
+    while (row(release).evaluate().isEmpty &&
+        position.pixels < position.maxScrollExtent) {
+      position.jumpTo(
+        math.min(position.pixels + 200, position.maxScrollExtent),
+      );
+      await tester.pump();
+    }
+    await settle();
+  }
 
   Finder row(FakeRelease release) => find.byWidgetPredicate(
     (widget) => widget is ReleaseRow && widget.release.title == release.title,
   );
 
-  void expectRow(FakeRelease release, List<String> facts) {
+  Future<void> expectRow(FakeRelease release, List<String> facts) async {
+    await showRow(release);
     expect(row(release), findsOneWidget);
     for (final fact in facts) {
       expect(
@@ -448,7 +493,8 @@ extension on AppHarness {
     );
   }
 
-  Future<void> grab(FakeRelease release) async {
+  Future<void> grab(FakeRelease release, ProwlarrLocalizations words) async {
+    await showRow(release);
     final button = find.ancestor(
       of: grabButton(release),
       matching: find.byType(TextButton),
@@ -460,6 +506,13 @@ extension on AppHarness {
       reason: 'the grab of ${release.title} to be allowed',
     );
     await tap(grabButton(release));
+    await waitFor(find.text(words.grabTitle));
+    await tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.widgetWithText(FilledButton, words.grabButton),
+      ),
+    );
   }
 
   Future<void> sortBy(String field, {String? direction}) async {

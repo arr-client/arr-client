@@ -9,6 +9,20 @@ import 'release_text.dart';
 
 enum GrabMark { sending, accepted, unknown }
 
+class ReleaseSelection {
+  const ReleaseSelection({
+    required this.selected,
+    required this.onChanged,
+    this.note,
+  });
+
+  final bool selected;
+
+  final ValueChanged<bool>? onChanged;
+
+  final String? note;
+}
+
 class ReleaseRow extends StatelessWidget {
   const ReleaseRow({
     required this.release,
@@ -18,6 +32,7 @@ class ReleaseRow extends StatelessWidget {
     this.showScore = true,
     this.extraFacts = const [],
     this.onOverride,
+    this.selection,
     super.key,
   });
 
@@ -34,6 +49,8 @@ class ReleaseRow extends StatelessWidget {
   final List<String> extraFacts;
 
   final VoidCallback? onOverride;
+
+  final ReleaseSelection? selection;
 
   @override
   Widget build(BuildContext context) {
@@ -139,6 +156,10 @@ class ReleaseRow extends StatelessWidget {
                 strings.releaseGrabSent,
                 const Icon(Icons.check, size: 16),
               ),
+              GrabMark.unknown || null when selection != null => _Select(
+                title: title,
+                selection: selection!,
+              ),
               GrabMark.unknown || null => Wrap(
                 alignment: WrapAlignment.end,
                 children: [
@@ -163,6 +184,31 @@ class ReleaseRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _Select extends StatelessWidget {
+  const _Select({required this.title, required this.selection});
+
+  final String title;
+  final ReleaseSelection selection;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = UiLocalizations.of(context);
+    return CheckboxListTile(
+      contentPadding: EdgeInsets.zero,
+      controlAffinity: ListTileControlAffinity.leading,
+      value: selection.selected,
+      onChanged: selection.onChanged == null
+          ? null
+          : (on) => selection.onChanged!(on ?? false),
+      title: Text(
+        strings.releaseSelect,
+        semanticsLabel: strings.releaseSelectOf(title),
+      ),
+      subtitle: selection.note == null ? null : Text(selection.note!),
     );
   }
 }
