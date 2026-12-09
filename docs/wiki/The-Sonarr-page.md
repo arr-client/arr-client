@@ -100,6 +100,13 @@ files stay in the list, marked "Last action failed", with the reason, and stay t
 
 ## Rename files
 
+Renaming is offered only when **Rename Episodes** is on in Sonarr's naming settings. When it is off,
+Sonarr would keep the file names but still move files into the season folder (or out of it, for a
+series without season folders), so the app reads the setting first, lists nothing, sends nothing and
+says why. It does the same when the setting cannot be read. The setting is read again just before
+every rename, and the app never changes it. With the setting on, a rename can move a file from a
+folder of its own into the folder the naming settings name, inside the same series.
+
 **More**, then **Rename files** (on a series), or **Preview rename** in the menu of a season, asks the server which episode files it would rename to match its naming settings, and lists them: the episodes each file holds, its current name and the name the server would give it, with the part that changes marked (struck through in the old name, bold and underlined in the new one, each with a colour). Every file is ticked; untick the ones to leave alone, or use **Select all** and **Clear selection**. When nothing differs the screen says "Nothing to rename".
 
 **Rename N files** asks you to confirm: the server renames the files on its own disk to match its naming settings, may move them to another season folder of the same series, and the app cannot undo it. Before anything is sent the app reads the preview again; if the server now lists other names, nothing is renamed and the screen says the preview is out of date, with **Check again**. Then one request renames the ticked files and the screen follows it (waiting, renaming, done or failed, each with an icon and words) and reads the list again. If the answer to the request is lost, the app does not send it again: it reads the list again so that you can see what is left. The app never changes a series' path and never moves files to another series or root folder; that stays on the server.
@@ -118,6 +125,8 @@ that service, not sent".
   which seasons and episodes of every selected series are monitored. Paths and files are not changed.
 - **Rename files** asks the server to rename the episode files of the selected series to match its
   naming settings. The server does it on its own disk, in the background, and the app cannot undo it.
+  A service with renaming off, or whose naming settings cannot be read, is named with the reason and
+  gets nothing.
 - **Delete** shows how many series, how many episode files and how much space they use. **Delete
   files** and **Add import list exclusion** are off at first; turning on **Delete files** says in
   words that the files and folders are permanently deleted from the server's disk. The red button

@@ -33,6 +33,10 @@ String failureMessage(BuildContext context, ServiceFailure failure) {
     WritesRefused() => l10n.failureWritesRefused,
     PermissionDenied() => l10n.failureLocalNetworkPermission,
     NotReady(:final reason) => reason(context),
+    RenamingRefused(unread: null) => l10n.failureRenamingOff,
+    RenamingRefused(:final unread?) => l10n.failureRenamingUnread(
+      failureMessage(context, unread),
+    ),
     NotFound() => l10n.failureNotFound,
     Conflict(messages: []) => l10n.failureConflict,
     Conflict(:final messages) => l10n.failureConflictMessages(

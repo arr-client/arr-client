@@ -14,7 +14,10 @@ import 'movie_detail_controller.dart';
 
 final renamePreviewProvider = FutureProvider.autoDispose
     .family<Result<List<RenameItem>, ServiceFailure>, MovieDetailSource>(
-      (ref, source) => source.files.renamePreview(source.item),
+      (ref, source) async => switch (await source.files.renamingAllowed()) {
+        Err(:final error) => Err(error),
+        Ok() => await source.files.renamePreview(source.item),
+      },
     );
 
 ViewState<List<RenameItem>> _viewOf(
@@ -136,7 +139,7 @@ class _RenamePageState extends ConsumerState<RenamePage> {
         return;
       }
       final ids = [for (final item in chosen) item.fileId];
-      await runAction<Command>(
+      final sent = await runAction<Command>(
         context,
         action: () => _follower.start(
           _tracked,
@@ -146,6 +149,7 @@ class _RenamePageState extends ConsumerState<RenamePage> {
         onRefresh: _reread,
         onGone: _reread,
       );
+      if (sent case Err(error: RenamingRefused()) when mounted) _reread();
     } finally {
       if (mounted) setState(() => _busy = false);
     }

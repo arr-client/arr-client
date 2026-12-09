@@ -119,36 +119,6 @@ List<ItemRef> _refs(BulkGroup group) => [
   for (final item in group.items) item.ref,
 ];
 
-Future<BulkSendable> _renameable(
-  BuildContext context,
-  BulkEnv env,
-  BulkSendable sendable,
-) async {
-  final groups = <BulkGroup>[];
-  final held = [...sendable.unsupported];
-  for (final group in sendable.groups) {
-    final library = group.library;
-    if (library is! LibraryRenameCheck) {
-      groups.add(group);
-      continue;
-    }
-    final checked = await readOf(env.services, library.checkRename);
-    if (!context.mounted) break;
-    switch (checked) {
-      case Ok():
-        groups.add(group);
-      case Err(:final error):
-        held.add(
-          env.strings.titleProblem(
-            group.source.name,
-            failureMessage(context, error),
-          ),
-        );
-    }
-  }
-  return (groups: groups, unsupported: held);
-}
-
 List<BulkService> _services(List<BulkGroup> groups) => [
   for (final group in groups)
     (
@@ -201,6 +171,40 @@ Future<void> monitorSelection(
   );
 }
 
+Future<BulkSendable> _renameable(
+  BuildContext context,
+  BulkEnv env,
+  BulkSendable sendable,
+) async {
+  final answers = await Future.wait([
+    for (final group in sendable.groups)
+      switch (group.library) {
+        final RenameGated gated when group.source.active.isCurrent => readOf(
+          env.services,
+          gated.renamingAllowed,
+        ),
+        _ => Future.value(const Ok<void, ServiceFailure>(null)),
+      },
+  ]);
+  final groups = <BulkGroup>[];
+  final notSent = [...sendable.unsupported];
+  for (final (index, group) in sendable.groups.indexed) {
+    switch (answers[index]) {
+      case Ok():
+        groups.add(group);
+      case Err(:final error):
+        if (!context.mounted) continue;
+        notSent.add(
+          env.strings.titleProblem(
+            group.source.name,
+            failureMessage(context, error),
+          ),
+        );
+    }
+  }
+  return (groups: groups, unsupported: notSent);
+}
+
 Future<void> renameSelection(
   BuildContext context,
   WidgetRef ref,
@@ -211,14 +215,13 @@ Future<void> renameSelection(
 }) async {
   final env = BulkEnv(context, ref);
   final strings = env.strings;
-  onSending();
-  final sendable = await _renameable(
-    context,
-    env,
-    _bulkGroups(strings, sources, items),
-  );
-  onSent(const {});
-  if (!context.mounted) return;
+  var sendable = _bulkGroups(strings, sources, items);
+  if (sendable.groups.any((group) => group.library is RenameGated)) {
+    onSending();
+    sendable = await _renameable(context, env, sendable);
+    onSent(const {});
+    if (!context.mounted) return;
+  }
   final groups = sendable.groups;
   if (groups.isEmpty) {
     await showNothingSent(context, strings, sendable.unsupported);

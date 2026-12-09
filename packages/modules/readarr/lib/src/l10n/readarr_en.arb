@@ -312,14 +312,6 @@
   "@separator": {
     "description": "Between short facts on one line."
   },
-  "renamingOff": "Renaming is turned off on this server. Rename files would then move files out of their book folders, so nothing was sent. Turn renaming on in the server's own settings to rename files from here.",
-  "@renamingOff": {
-    "description": "Why Rename files is not sent: the server has renaming turned off."
-  },
-  "namingUnread": "The naming setting of this server could not be read, so it is not known whether renaming is turned on. Nothing was sent.",
-  "@namingUnread": {
-    "description": "Why Rename files is not sent: the server did not answer with its naming setting. Followed by what went wrong."
-  },
   "listSeparator": ", ",
   "@listSeparator": {
     "description": "Between the items of a list on one line."

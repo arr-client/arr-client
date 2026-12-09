@@ -92,8 +92,10 @@ final class SonarrLibraryWrites {
     return _api.seasonPassAll(ids, monitor: optionId);
   }
 
+  ServiceResult<void> renamingAllowed() => _api.renamingAllowed();
+
   ServiceResult<void> bulkRename(List<ItemRef> refs) async {
-    final started = await _api.shared.startCommand('RenameSeries', {
+    final started = await _api.rename('RenameSeries', {
       'seriesIds': _seriesIds(refs),
     });
     return switch (started) {

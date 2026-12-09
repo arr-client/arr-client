@@ -31,8 +31,9 @@ metadata source was used (containers removed):
   into the author folder, as that format says.
 
 Rename files is not sent while renaming is off, because the app does not move files (#261, #268) and a warning
-would not stop it. The app reads `renameBooks` from `GET api/v1/config/naming` before it asks for the
-confirmation, and the module reads it again right before the command. Only `true` allows the command. A server
+would not stop it. This is the shared gate of #506 (`startRename`, `RenameGated`): the app reads `renameBooks`
+from `GET api/v1/config/naming` before it asks for the confirmation, and the module reads it again right before
+the command. Only `true` allows the command. A server
 with renaming off is named in place of the confirmation, with the reason; if the setting cannot be read or is
 not a boolean, nothing is sent and the app says so. The setting is never written. Servers that can rename stay
 in a selection of several. With renaming on, the confirmation says that files go into the folders of the naming

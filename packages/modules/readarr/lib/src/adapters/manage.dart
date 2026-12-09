@@ -1,12 +1,12 @@
 library;
 
 import 'package:core/core.dart';
-import 'package:ui/ui.dart';
 
 import '../api/readarr_api.dart';
-import '../l10n/generated/readarr_localizations.dart';
 import '../models/json_fields.dart';
 import 'monitor_options.dart';
+
+const _renaming = 'renameBooks';
 
 final class ReadarrLibraryWrites {
   ReadarrLibraryWrites(this._api, this._cache);
@@ -53,40 +53,12 @@ final class ReadarrLibraryWrites {
     return _api.bookshelf(ids, monitor: optionId);
   }
 
-  ServiceResult<void> checkRename() async {
-    final ServiceFailure cause;
-    switch (await _api.naming()) {
-      case Ok(:final value):
-        switch (value['renameBooks']) {
-          case true:
-            return const Ok(null);
-          case false:
-            return Err(
-              NotReady(
-                (context) => ReadarrLocalizations.of(context).renamingOff,
-              ),
-            );
-          default:
-            cause = const MalformedResponse();
-        }
-      case Err(:final error):
-        cause = error;
-    }
-    return Err(
-      NotReady(
-        (context) => [
-          ReadarrLocalizations.of(context).namingUnread,
-          failureMessage(context, cause),
-        ].join('\n'),
-      ),
-    );
-  }
+  ServiceResult<void> renamingAllowed() =>
+      _api.shared.renamingAllowed(_renaming);
 
   ServiceResult<void> bulkRename(List<ItemRef> refs) async {
-    final ids = _authorIds(refs);
-    if (await checkRename() case Err(:final error)) return Err(error);
-    final started = await _api.shared.startCommand('RenameAuthor', {
-      'authorIds': ids,
+    final started = await _api.shared.startRename(_renaming, 'RenameAuthor', {
+      'authorIds': _authorIds(refs),
     });
     return switch (started) {
       Ok() => const Ok(null),

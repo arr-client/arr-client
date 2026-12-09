@@ -253,6 +253,7 @@ final allowList = AllowList([
     'api/v3/rename',
     query: {'seriesId': _nonEmpty, 'seasonNumber': _any},
   ),
+  AllowedRequest.read('api/v3/config/naming'),
   AllowedRequest.read('api/v3/series/lookup', query: {'term': _nonEmpty}),
   AllowedRequest.read(
     'api/v3/history/series',

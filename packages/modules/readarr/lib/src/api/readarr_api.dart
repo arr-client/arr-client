@@ -41,8 +41,6 @@ final class ReadarrApi {
   ServiceResult<JsonObject> author(int id) =>
       shared.read('author/$id', asObject);
 
-  ServiceResult<JsonObject> naming() => shared.read('config/naming', asObject);
-
   ServiceResult<List<JsonObject>> books(int authorId) =>
       shared.read('book', asObjects, query: _ofAuthor(authorId));
 

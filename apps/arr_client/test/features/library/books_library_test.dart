@@ -55,8 +55,7 @@ const _bookFields = [
   'size',
 ];
 
-class _Authors extends ScriptedOrdering
-    implements LibraryRenameCheck, LibraryShelves {
+class _Authors extends ScriptedOrdering implements RenameGated, LibraryShelves {
   _Authors(this.books)
     : super(
         itemKind: MediaKind.author,
@@ -101,7 +100,7 @@ class _Authors extends ScriptedOrdering
   }
 
   @override
-  ServiceResult<void> checkRename() async {
+  ServiceResult<void> renamingAllowed() async {
     renameChecks++;
     return renaming;
   }
@@ -503,16 +502,16 @@ void main() {
       addTearDown(tester.platformDispatcher.clearAllTestValues);
       final (app, _) = await _start(tester, size: const Size(320, 900));
       await openLibrary(tester, app);
-      _library.renaming = Err(
-        NotReady((_) => 'Renaming is turned off on this server.'),
-      );
+      _library.renaming = const Err(RenamingRefused());
       await select(tester);
 
       await tap(tester, button('Rename files'));
 
       expect(find.text('Nothing was sent'), findsOneWidget);
       expect(
-        find.text('Shelves: Renaming is turned off on this server.'),
+        find.textContaining(
+          'Shelves: Renaming files is turned off in the naming settings',
+        ),
         findsOneWidget,
       );
       expect(button('Rename the files of 2 titles'), findsNothing);

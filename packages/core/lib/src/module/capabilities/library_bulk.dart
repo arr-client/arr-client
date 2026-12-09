@@ -17,6 +17,6 @@ abstract interface class LibraryBulk implements LibraryProvider {
   });
 }
 
-abstract interface class LibraryRenameCheck implements LibraryBulk {
-  ServiceResult<void> checkRename();
+abstract interface class RenameGated implements LibraryBulk {
+  ServiceResult<void> renamingAllowed();
 }

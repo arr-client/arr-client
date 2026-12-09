@@ -1,8 +1,5 @@
 import 'package:core/core.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:readarr/src/l10n/generated/readarr_localizations.dart';
-import 'package:ui/ui.dart';
 
 import 'support.dart';
 
@@ -13,30 +10,10 @@ final _both = [authorRef(1), authorRef(2)];
 Harness _naming(String state, [String version = recordedVersion]) =>
     Harness()..server.naming = record('manage_naming_renaming_$state', version);
 
-LibraryRenameCheck _library(Harness harness) =>
-    harness.library as LibraryRenameCheck;
+RenameGated _library(Harness harness) => harness.library as RenameGated;
 
-Future<String> _said(WidgetTester tester, ServiceFailure failure) async {
-  late String said;
-  await tester.pumpWidget(
-    Localizations(
-      locale: const Locale('en'),
-      delegates: const [
-        ReadarrLocalizations.delegate,
-        UiLocalizations.delegate,
-        DefaultWidgetsLocalizations.delegate,
-      ],
-      child: Builder(
-        builder: (context) {
-          said = (failure as NotReady).reason(context);
-          return const SizedBox();
-        },
-      ),
-    ),
-  );
-  await tester.pump();
-  return said;
-}
+Future<RenamingRefused> _refusal(ServiceResult<void> result) async =>
+    await failureOf(result) as RenamingRefused;
 
 void main() {
   final asked = line(HttpMethod.get, 'config/naming');
@@ -58,11 +35,9 @@ void main() {
       test('nothing is sent while renaming is off', () async {
         final harness = _naming('off', version);
 
-        expect(
-          await failureOf(_library(harness).bulkRename(_both)),
-          isA<NotReady>(),
-        );
+        final refusal = await _refusal(_library(harness).bulkRename(_both));
 
+        expect(refusal.unread, isNull);
         expect(harness.asked, [asked]);
       });
 
@@ -70,24 +45,14 @@ void main() {
         final on = _naming('on', version);
         final off = _naming('off', version);
 
-        await ok(_library(on).checkRename());
-        expect(await failureOf(_library(off).checkRename()), isA<NotReady>());
+        await ok(_library(on).renamingAllowed());
+        await _refusal(_library(off).renamingAllowed());
 
         expect(on.asked, [asked]);
         expect(off.asked, [asked]);
       });
     });
   }
-
-  testWidgets('says that renaming is off and what it would do', (tester) async {
-    final failure = await failureOf(_library(_naming('off')).checkRename());
-
-    final said = await _said(tester, failure);
-
-    expect(said, startsWith('Renaming is turned off on this server.'));
-    expect(said, contains('move files out of their book folders'));
-    expect(said, contains('nothing was sent'));
-  });
 
   final unreadable = {
     for (final MapEntry(:key, :value) in writeFailures.entries) key: value.$1,
@@ -100,16 +65,13 @@ void main() {
   };
 
   for (final MapEntry(key: name, value: answer) in unreadable.entries) {
-    testWidgets('sends nothing and says so after $name', (tester) async {
+    test('sends nothing after $name', () async {
       final harness = Harness()..server.overrides['config/naming'] = answer;
 
-      final failure = await failureOf(_library(harness).bulkRename(_both));
+      final refusal = await _refusal(_library(harness).bulkRename(_both));
 
+      expect(refusal.unread, isNotNull);
       expect(harness.asked, [asked]);
-      final said = await _said(tester, failure);
-      expect(said, startsWith('The naming setting of this server could not'));
-      expect(said, contains('Nothing was sent.'));
-      expect(said.split('\n').length, greaterThan(1));
     });
   }
 }
