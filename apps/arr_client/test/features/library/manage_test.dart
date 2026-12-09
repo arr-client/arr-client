@@ -234,6 +234,18 @@ Future<(String, bool Function())> openDelete(WidgetTester tester) async {
   return (id, () => closed);
 }
 
+Future<void> expectDimsAsADialog(WidgetTester tester, Finder page) async {
+  final context = tester.element(page);
+  final dimming = ModalRoute.of(context)!.barrierColor;
+  showDialog<void>(
+    context: context,
+    builder: (context) => const Text('another dialog'),
+  ).ignore();
+  await tester.pumpAndSettle();
+  final dialog = tester.element(find.text('another dialog'));
+  expect(dimming, ModalRoute.of(dialog)!.barrierColor);
+}
+
 bool ticked(WidgetTester tester, String label) => tester
     .widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, label))
     .value!;
@@ -244,6 +256,24 @@ Future<void> openSelection(WidgetTester tester) async {
 }
 
 void main() {
+  group('dimming behind', () {
+    testWidgets('the edit sheet is that of every dialog', (tester) async {
+      await start(tester);
+      await openEdit(tester);
+
+      await expectDimsAsADialog(tester, find.text('Edit Alpha (2000)'));
+      await app.stop(tester);
+    });
+
+    testWidgets('the delete dialog is that of every dialog', (tester) async {
+      await start(tester);
+      await openDelete(tester);
+
+      await expectDimsAsADialog(tester, find.byType(AlertDialog));
+      await app.stop(tester);
+    });
+  });
+
   group('editing', () {
     testWidgets('sends only what was changed, once, and closes', (
       tester,
