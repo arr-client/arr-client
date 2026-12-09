@@ -1,5 +1,4 @@
 import 'package:core/core.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -86,14 +85,6 @@ Future<Harness> _open(
   await tester.pumpAndSettle();
   return harness;
 }
-
-Finder _tile(String text) => find.ancestor(
-  of: find.textContaining(text),
-  matching: find.byType(ListTile),
-);
-
-Color? _tint(WidgetTester tester, Finder tile) =>
-    tester.widget<ListTile>(tile.first).tileColor;
 
 String _shown(WidgetTester tester) => [
   for (final widget in tester.allWidgets)
