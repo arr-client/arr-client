@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:readarr/src/models/unmapped_record.dart';
+import 'package:readarr/src/screens/unconfirmed_imports.dart';
 import 'package:ui/ui.dart';
 
 import '../contract/support.dart';
@@ -70,7 +73,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> chooseMatch(WidgetTester tester) async {
+  Future<void> reachImport(WidgetTester tester) async {
     await tap(tester, find.text('Match'));
     final book = byId(server().books, 8);
     final author = byId(server().authors, book['authorId']! as int);
@@ -85,6 +88,10 @@ void main() {
     await tap(tester, find.widgetWithText(ListTile, book['title']! as String));
     await tap(tester, find.text('Edition'));
     await tap(tester, find.byType(ListTile));
+  }
+
+  Future<void> chooseMatch(WidgetTester tester) async {
+    await reachImport(tester);
     await tap(tester, find.widgetWithText(FilledButton, 'Import'));
   }
 
@@ -462,6 +469,108 @@ void main() {
     expect(server().writes, hasLength(1));
     commandEnds();
     await poll(tester);
+  });
+
+  UnmappedFile first() => UnmappedFile(
+    id: server().unmapped.first['id']! as int,
+    path: server().unmapped.first['path']! as String,
+    size: 0,
+  );
+
+  UnconfirmedImports locks() =>
+      screens.module.unconfirmedFor(screens.harness.context);
+
+  testWidgets('a lock set elsewhere locks the card at once', (tester) async {
+    await open(tester);
+    expect(enabled(tester, 'Match'), isTrue);
+
+    locks().add(first());
+    await tester.pump();
+
+    expect(find.textContaining(held), findsOneWidget);
+    expect(enabled(tester, 'Match'), isFalse);
+    expect(enabled(tester, 'Delete file'), isFalse);
+    expect(enabled(tester, 'Match', 1), isTrue);
+  });
+
+  testWidgets('a tap before the card is rebuilt asks nothing', (tester) async {
+    await open(tester);
+    await tester.ensureVisible(find.text('Delete file').first);
+    await tester.pumpAndSettle();
+
+    locks().add(first());
+    await tester.tap(action('Match').first);
+    await tester.tap(action('Delete file').first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('Match file'), findsNothing);
+    expect(server().writes, isEmpty);
+  });
+
+  testWidgets('a delete asked before a lock is not sent', (tester) async {
+    await open(tester);
+    await tap(tester, find.text('Delete file'));
+
+    locks().add(first());
+    await tap(tester, dialogButton('Delete file'));
+
+    expect(server().writes, isEmpty);
+  });
+
+  testWidgets('a match chosen before a lock is not sent', (tester) async {
+    await open(tester);
+    await reachImport(tester);
+
+    locks().add(first());
+    await tap(tester, find.widgetWithText(FilledButton, 'Import'));
+    await tap(tester, dialogButton('Import'));
+
+    expect(server().writes, isEmpty);
+  });
+
+  testWidgets('leaving while the file is read keeps it locked', (tester) async {
+    await open(tester);
+    await chooseMatch(tester);
+    final gate = Completer<void>();
+    server()
+      ..holdPath = 'bookfile'
+      ..holdRead = gate;
+
+    await tester.tap(dialogButton('Import'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(locks().holds(first()), isTrue);
+
+    await screens.back(tester);
+    await screens.open(tester, _route);
+
+    expect(find.textContaining(held), findsOneWidget);
+    expect(enabled(tester, 'Match'), isFalse);
+    expect(enabled(tester, 'Delete file'), isFalse);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(server().writes, hasLength(1));
+  });
+
+  testWidgets('a second tap on Import asks only once', (tester) async {
+    await open(tester);
+    await reachImport(tester);
+    final gate = Completer<void>();
+    server()
+      ..holdPath = 'config/metadataprovider'
+      ..holdRead = gate;
+    final import = find.widgetWithText(FilledButton, 'Import');
+
+    await tester.tap(import);
+    await tester.pump();
+    await tester.tap(import);
+    await tester.pump();
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsOneWidget);
   });
 
   testWidgets('a Calibre file has no actions', (tester) async {

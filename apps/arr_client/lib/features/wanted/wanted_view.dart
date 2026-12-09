@@ -142,9 +142,13 @@ class _WantedViewState extends ConsumerState<WantedView>
       for (final batch in batches) ?wantedControls(batch.instance),
     ];
     final sortsOffered = {for (final control in controls) ...control.sorts};
+    final defaults = {
+      for (final control in controls) wantedDefaultOrder(control),
+    };
     final query = resolveWantedQuery(
       ref.watch(wantedQueryProvider).value ?? const WantedQuery(),
       sortsOffered,
+      fallback: defaults.length == 1 ? defaults.single : null,
     );
     final controlled = controls.isNotEmpty;
 
@@ -156,6 +160,11 @@ class _WantedViewState extends ConsumerState<WantedView>
           series: controls.every(
             (control) => control.monitorable.contains(MediaKind.episode),
           ),
+          creatorsOf: {
+            for (final control in controls)
+              if (control.sorts.contains(WantedSort.artist))
+                ...control.monitorable,
+          },
           onChange: (next) =>
               unawaited(ref.read(wantedQueryProvider.notifier).change(next)),
         ),
@@ -326,12 +335,14 @@ class _Controls extends StatelessWidget {
     required this.query,
     required this.orders,
     required this.series,
+    required this.creatorsOf,
     required this.onChange,
   });
 
   final WantedQuery query;
   final List<(WantedSort, bool)> orders;
   final bool series;
+  final Set<MediaKind> creatorsOf;
   final void Function(WantedQuery query) onChange;
 
   @override
@@ -343,6 +354,7 @@ class _Controls extends StatelessWidget {
       query.sort,
       query.ascending,
       series: series,
+      creatorsOf: creatorsOf,
     );
     final shown = query.monitored
         ? strings.wantedFilterMonitored
@@ -367,6 +379,7 @@ class _Controls extends StatelessWidget {
                       sort,
                       ascending,
                       series: series,
+                      creatorsOf: creatorsOf,
                     ),
                     chosen: sort == query.sort && ascending == query.ascending,
                     choose: () => onChange(

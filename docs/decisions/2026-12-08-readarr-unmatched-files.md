@@ -19,7 +19,9 @@ defaults (no audio tags, no recycle bin), and no root folder was a Calibre libra
   afterwards and says which it was. It says the file was not imported only when the command completed. A
   start with an unknown outcome or a server error, a command that was lost or did not complete, and a
   result that cannot be read are "not confirmed": **Match** and **Delete file** stay locked for that file
-  until the app is restarted.
+  until the app is restarted. The lock belongs to the server's id and address, not to the connection, so it
+  survives a profile switch or turning the server off and on, and it is set before the file is read for the
+  import, so leaving and re-entering the page at that moment finds it.
 - **Add missing authors** is `RescanFolders` with `addNewAuthors` true and `filter` `matched`, for every root
   folder. Readarr added an author and linked a file; nothing on disk changed. Bookshelf answered
   "successful" having matched nothing while its metadata source answered 429, and did not look the same

@@ -29,6 +29,7 @@ class ImportListsScreen extends ConsumerWidget {
     );
     final movies = category == ModuleCategory.movies;
     final music = category == ModuleCategory.music;
+    final books = category == ModuleCategory.books;
     return SystemPage(
       instanceId: instanceId,
       title: strings.importListsTitle,
@@ -41,7 +42,9 @@ class ImportListsScreen extends ConsumerWidget {
             padding: margin.add(const EdgeInsets.only(top: 8)),
             sliver: SliverToBoxAdapter(
               child: Text(
-                music
+                books
+                    ? strings.importListsNoteBooks
+                    : music
                     ? strings.importListsNoteMusic
                     : movies
                     ? strings.importListsNoteMovies
@@ -60,7 +63,9 @@ class ImportListsScreen extends ConsumerWidget {
               body: (context, lists) {
                 if (lists.isEmpty) {
                   return Text(
-                    music
+                    books
+                        ? strings.importListsNoneBooks
+                        : music
                         ? strings.importListsNoneMusic
                         : movies
                         ? strings.importListsNoneMovies
@@ -71,7 +76,12 @@ class ImportListsScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (final list in lists)
-                      ImportListRow(list, movies: movies, music: music),
+                      ImportListRow(
+                        list,
+                        movies: movies,
+                        music: music,
+                        books: books,
+                      ),
                   ],
                 );
               },
@@ -88,12 +98,14 @@ class ImportListRow extends StatelessWidget {
     this.list, {
     this.movies = false,
     this.music = false,
+    this.books = false,
     super.key,
   });
 
   final ImportList list;
   final bool movies;
   final bool music;
+  final bool books;
 
   @override
   Widget build(BuildContext context) {
@@ -113,12 +125,18 @@ class ImportListRow extends StatelessWidget {
         list.implementation ?? _kindWord(strings, list.kind),
       ),
       if (list.monitor case final monitor?)
-        music
+        books
+            ? strings.importListMonitorBooks(monitor.label(context))
+            : music
             ? strings.importListMonitorMusic(monitor.label(context))
             : movies
             ? strings.importListMonitorMovies(monitor.label(context))
             : strings.importListMonitor(monitor.label(context)),
-      if (music)
+      if (books)
+        list.searchesForMissing
+            ? strings.importListSearchesBooks
+            : strings.importListNoSearchBooks
+      else if (music)
         list.searchesForMissing
             ? strings.importListSearchesMusic
             : strings.importListNoSearchMusic
@@ -163,6 +181,8 @@ String _kindWord(AppLocalizations strings, ImportListKind kind) =>
       ImportListKind.tmdb => strings.importListKindTmdb,
       ImportListKind.lastFm => strings.importListKindLastFm,
       ImportListKind.spotify => strings.importListKindSpotify,
+      ImportListKind.goodreads => strings.importListKindGoodreads,
+      ImportListKind.hardcover => strings.importListKindHardcover,
       ImportListKind.other => strings.importListKindOther,
       ImportListKind.advanced => strings.importListKindAdvanced,
       ImportListKind.unknown => strings.importListKindUnknown,

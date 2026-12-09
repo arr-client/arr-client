@@ -11,6 +11,7 @@ import '../l10n/generated/readarr_localizations.dart';
 import '../models/unmapped_record.dart';
 import 'match_file_screen.dart';
 import 'tag_scrub_warning.dart';
+import 'unconfirmed_imports.dart';
 
 class UnmappedFilesScreen extends StatefulWidget {
   const UnmappedFilesScreen({
@@ -24,7 +25,7 @@ class UnmappedFilesScreen extends StatefulWidget {
 
   final CommandProvider commands;
 
-  final Set<(int, String)> unconfirmed;
+  final UnconfirmedImports unconfirmed;
 
   @override
   State<UnmappedFilesScreen> createState() => _UnmappedFilesScreenState();
@@ -60,11 +61,17 @@ class _UnmappedFilesScreenState extends State<UnmappedFilesScreen> {
       },
       onEnded: () => unawaited(_importEnded()),
     );
+    widget.unconfirmed.addListener(_heldChanged);
     unawaited(_reload());
+  }
+
+  void _heldChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    widget.unconfirmed.removeListener(_heldChanged);
     _scanFollower.dispose();
     _importFollower.dispose();
     super.dispose();
@@ -121,7 +128,7 @@ class _UnmappedFilesScreenState extends State<UnmappedFilesScreen> {
     final matched = await widget.unmapped.isMatched(file, match);
     final linked = matched is Ok<bool, ServiceFailure> && matched.value;
     final known = linked || ran && matched is Ok<bool, ServiceFailure>;
-    if (known) widget.unconfirmed.remove((file.id, file.path));
+    if (known) widget.unconfirmed.remove(file);
     await _reload();
     if (!mounted) return;
     final strings = ReadarrLocalizations.of(context);
@@ -203,7 +210,7 @@ class _UnmappedFilesScreenState extends State<UnmappedFilesScreen> {
   }
 
   Future<void> _match(UnmappedFile file) async {
-    if (_locked) return;
+    if (_locked || widget.unconfirmed.holds(file)) return;
     final match = await Navigator.of(context).push<FileMatch>(
       MaterialPageRoute(
         builder: (context) =>
@@ -211,28 +218,26 @@ class _UnmappedFilesScreenState extends State<UnmappedFilesScreen> {
       ),
     );
     if (match == null || !mounted || _locked) return;
+    if (widget.unconfirmed.holds(file)) return;
     final strings = ReadarrLocalizations.of(context);
     setState(() {
       _note = null;
       _importing = (file, match);
     });
-    final held = (file.id, file.path);
     var sent = false;
     var nothingImported = true;
+    widget.unconfirmed.add(file);
     final result = await runAction<Command>(
       context,
       action: () => _importFollower.start(CommandAction.rescan, () async {
         final started = await widget.unmapped.match(
           file,
           match,
-          onSend: () {
-            sent = true;
-            widget.unconfirmed.add(held);
-          },
+          onSend: () => sent = true,
         );
         if (started case Err(:final error)) {
           nothingImported = !sent || _refused(error);
-          if (nothingImported) widget.unconfirmed.remove(held);
+          if (nothingImported) widget.unconfirmed.remove(file);
         }
         return started;
       }),
@@ -253,7 +258,7 @@ class _UnmappedFilesScreenState extends State<UnmappedFilesScreen> {
   }
 
   Future<void> _delete(UnmappedFile file) async {
-    if (_locked) return;
+    if (_locked || widget.unconfirmed.holds(file)) return;
     final strings = ReadarrLocalizations.of(context);
     final confirmed = await showConfirmDialog(
       context,
@@ -263,6 +268,7 @@ class _UnmappedFilesScreenState extends State<UnmappedFilesScreen> {
       confirmLabel: strings.deleteFile,
     );
     if (!confirmed || !mounted || _locked) return;
+    if (widget.unconfirmed.holds(file)) return;
     setState(() {
       _busy = true;
       _note = null;
@@ -316,10 +322,7 @@ class _UnmappedFilesScreenState extends State<UnmappedFilesScreen> {
                           locked: isStale || _locked,
                           unconfirmed:
                               _importing == null &&
-                              widget.unconfirmed.contains((
-                                files[index - 1].id,
-                                files[index - 1].path,
-                              )),
+                              widget.unconfirmed.holds(files[index - 1]),
                           onMatch: () => unawaited(_match(files[index - 1])),
                           onDelete: () => unawaited(_delete(files[index - 1])),
                         ),

@@ -69,6 +69,8 @@ class Screens {
 
   FakeReadarr get server => harness.server;
 
+  ReadarrModule get module => _module;
+
   final artworkAllowed = ValueNotifier(true);
 
   Future<void> open(

@@ -4,6 +4,7 @@ import 'package:readarr/readarr_module.dart';
 import 'package:readarr/src/adapters/unmapped.dart';
 import 'package:readarr/src/api/readarr_api.dart';
 import 'package:readarr/src/models/unmapped_record.dart';
+import 'package:readarr/src/screens/unconfirmed_imports.dart';
 
 import 'support.dart';
 import 'unmapped_support.dart';
@@ -175,6 +176,7 @@ void main() {
       ('no', 'sync'),
       ('allFiles', 'newFiles'),
       ('sync', 'newFiles'),
+      ('unexpected', 'newFiles'),
     ]) {
       test(
         'no scan with a Calibre flag of $flag and tags $audio and $books',
@@ -189,6 +191,15 @@ void main() {
         },
       );
     }
+
+    test('no scan with a Calibre flag of $flag and no audio setting', () async {
+      server().calibreRoot(flag);
+      server().metadataProvider = {...server().metadataProvider}
+        ..remove('writeAudioTags');
+
+      expect(await failureOf(unmapped.addMissing()), isA<Conflict>());
+      expect(server().writes, isEmpty);
+    });
 
     test('no scan with a Calibre flag of $flag and no settings', () async {
       server()
@@ -265,6 +276,69 @@ void main() {
     server().unmapped.clear();
     await failureOf(unmapped.match(file, match, onSend: () => sent++));
     expect(sent, 1);
+  });
+
+  InstanceContext elsewhere({String? id, Uri? url}) {
+    final now = harness.context.instance;
+    return InstanceContext(
+      instance: Instance(
+        id: id ?? now.id,
+        profileId: now.profileId,
+        name: now.name,
+        serviceType: now.serviceType,
+        url: url ?? now.url,
+        authKind: now.authKind,
+        createdAt: now.createdAt,
+        updatedAt: now.updatedAt,
+      ),
+      http: Harness(server: FakeReadarr()).context.http,
+      artwork: harness.context.artwork,
+      navigator: harness.context.navigator,
+      cache: harness.context.cache,
+      logger: harness.context.logger,
+    );
+  }
+
+  const unsure = UnmappedFile(id: 7, path: '/books/loose/a.epub', size: 1);
+
+  test('the lock outlives the lease of its server', () {
+    final module = ReadarrModule();
+    module.unconfirmedFor(harness.context).add(unsure);
+
+    expect(module.unconfirmedFor(elsewhere()).holds(unsure), isTrue);
+    expect(module.unconfirmedFor(harness.context).holds(unsure), isTrue);
+  });
+
+  test('the lock is not shared with another server', () {
+    final module = ReadarrModule();
+    module.unconfirmedFor(harness.context).add(unsure);
+
+    expect(
+      module.unconfirmedFor(elsewhere(id: 'other')).holds(unsure),
+      isFalse,
+    );
+    expect(
+      module
+          .unconfirmedFor(elsewhere(url: Uri.parse('http://other.test')))
+          .holds(unsure),
+      isFalse,
+    );
+  });
+
+  test('a lock tells its listeners once and lets the file go', () {
+    final held = UnconfirmedImports();
+    var told = 0;
+    held.addListener(() => told++);
+
+    held
+      ..add(unsure)
+      ..add(unsure);
+    expect(told, 1);
+    held
+      ..remove(unsure)
+      ..remove(unsure);
+    expect(held.holds(unsure), isFalse);
+    expect(told, 2);
   });
 
   test('root folders may end in a separator and use backslashes', () async {

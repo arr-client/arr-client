@@ -19,7 +19,7 @@ final readarrLookupHelp = Uri.https(
 String _emptyAnswerNote(BuildContext context) =>
     ReadarrLocalizations.of(context).emptyAnswerMayBeMetadata;
 
-final class ReadarrLookupAdapter implements ExplainedLookup {
+final class ReadarrLookupAdapter implements ExplainedLookup, ImportLists {
   ReadarrLookupAdapter(this._api);
 
   final ReadarrApi _api;
@@ -69,6 +69,50 @@ final class ReadarrLookupAdapter implements ExplainedLookup {
   ServiceResult<ItemRef> add(AddCandidate candidate, AddChoices choices) {
     _requireAddable(candidate.kind);
     return _add(candidate, choices);
+  }
+
+  @override
+  ServiceResult<List<ImportList>> importLists() async {
+    final List<JsonObject> records;
+    switch (await _api.importLists()) {
+      case Err(:final error):
+        return Err(error);
+      case Ok(:final value):
+        records = value;
+    }
+    var qualities = const <int, String>{};
+    var metadata = const <int, String>{};
+    if (records.isNotEmpty) {
+      final (qualityAnswer, metadataAnswer) = await (
+        _api.qualityProfiles(),
+        _api.metadataProfiles(),
+      ).wait;
+      qualities = _profileNames(qualityAnswer);
+      metadata = _profileNames(metadataAnswer);
+    }
+    try {
+      return Ok([
+        for (final record in records)
+          ImportList(
+            id: requireInt(record, 'id'),
+            name: requireText(record, 'name'),
+            implementation: optionalText(record, 'implementationName'),
+            kind:
+                ImportListKind.values.asNameMap()[record['listType']] ??
+                ImportListKind.unknown,
+            addsAutomatically: record['enableAutomaticAdd'] == true,
+            searchesForMissing: record['shouldSearch'] == true,
+            monitor: readarrListMonitorOptions
+                .where((option) => option.id == record['shouldMonitor'])
+                .firstOrNull,
+            rootFolder: optionalText(record, 'rootFolderPath'),
+            qualityProfile: qualities[record['qualityProfileId']],
+            metadataProfile: metadata[record['metadataProfileId']],
+          ),
+      ]);
+    } on FormatException {
+      return const Err(MalformedResponse());
+    }
   }
 
   ServiceResult<AddCandidate> _find(AddCandidate candidate) async {
@@ -294,6 +338,17 @@ final class ReadarrLookupAdapter implements ExplainedLookup {
     );
   }
 }
+
+Map<int, String> _profileNames(
+  Result<List<JsonObject>, ServiceFailure> answer,
+) => switch (answer) {
+  Ok(:final value) => {
+    for (final profile in value)
+      if (profile case {'id': final int id, 'name': final String name})
+        id: name,
+  },
+  Err() => const {},
+};
 
 CandidateFacts _facts(bool isAuthor, JsonObject record) {
   final rating = optionalNumber(objectIn(record, 'ratings'), 'value');

@@ -205,6 +205,10 @@ class FakeReadarr implements ServiceHttpClient {
 
   final overrides = <String, Result<ServiceResponse, HttpError>>{};
 
+  String? holdPath;
+
+  Completer<void>? holdRead;
+
   void goOffline() => always = const Err(HttpError(Unreachable()));
 
   Iterable<ServiceRequest> get writes =>
@@ -226,6 +230,11 @@ class FakeReadarr implements ServiceHttpClient {
     final path = request.path.substring('api/v1/'.length);
     if (request.method != HttpMethod.get) {
       return always ?? writeAnswer ?? _written(request, path);
+    }
+    final gate = holdRead;
+    if (gate != null && path == holdPath) {
+      holdRead = null;
+      await gate.future;
     }
     return always ?? overrides[path] ?? _read(path, request.query);
   }

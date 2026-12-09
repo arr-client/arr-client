@@ -137,6 +137,15 @@ final class ReadarrApi {
   ServiceResult<List<JsonObject>> rootFolders() =>
       shared.read('rootfolder', asObjects);
 
+  ServiceResult<List<JsonObject>> importLists() =>
+      shared.read('importlist', asObjects);
+
+  ServiceResult<List<JsonObject>> qualityProfiles() =>
+      shared.read('qualityprofile', asObjects);
+
+  ServiceResult<List<JsonObject>> metadataProfiles() =>
+      shared.read('metadataprofile', asObjects);
+
   ServiceResult<JsonObject> systemStatus() =>
       shared.read('system/status', asObject);
 
@@ -222,8 +231,27 @@ final class ReadarrApi {
     );
   }
 
-  ServiceResult<ResultPage<HistoryEvent>> allHistory({required int page}) =>
-      shared.history(page: page, filter: _embedded, images: embeddedBookImages);
+  ServiceResult<ResultPage<HistoryEvent>> allHistory({
+    required int page,
+    HistoryEventType? eventType,
+  }) => shared.history(
+    page: page,
+    filter: {
+      ..._embedded,
+      if (eventTypeIds[eventType] case final id?) 'eventType': ['$id'],
+    },
+    images: embeddedBookImages,
+  );
+
+  static const eventTypeIds = {
+    HistoryEventType.grabbed: 1,
+    HistoryEventType.imported: 3,
+    HistoryEventType.failed: 4,
+    HistoryEventType.deleted: 5,
+    HistoryEventType.renamed: 6,
+    HistoryEventType.retagged: 9,
+    HistoryEventType.ignored: 10,
+  };
 
   ServiceResult<ResultPage<HistoryEvent>> bookHistory(
     int bookId, {

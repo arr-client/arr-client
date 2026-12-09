@@ -233,13 +233,13 @@ DateTime? _known(DateTime? date) =>
         );
 }
 
-(String, String)? _albumRelease(
+(String, String)? _worksRelease(
   BuildContext context,
   AppLocalizations strings,
-  Album album,
+  DateTime? releaseDate,
   DateTime now,
 ) {
-  final released = _known(album.releaseDate);
+  final released = _known(releaseDate);
   if (released == null) return null;
   final date = DateTime(released.year, released.month, released.day);
   final upcoming = date.isAfter(DateTime(now.year, now.month, now.day));
@@ -303,11 +303,13 @@ class _Details extends StatelessWidget {
           ),
       ] else ...[
         if (item.parentTitle case final parent?) _same(parent),
-        if (item.year case final year? when item is! Album) _same('$year'),
+        if (item.year case final year?
+            when item is! Album && !(item is Book && item.releaseDate != null))
+          _same('$year'),
         if (item is Movie)
           ?_release(context, strings, item, sort, DateTime.now()),
-        if (item is Album)
-          ?_albumRelease(context, strings, item, DateTime.now()),
+        if (item case Album(:final releaseDate) || Book(:final releaseDate))
+          ?_worksRelease(context, strings, releaseDate, DateTime.now()),
       ],
       if (kind == WantedKind.cutoffUnmet)
         if (switch ((quality, item)) {
@@ -321,15 +323,19 @@ class _Details extends StatelessWidget {
           _same(cutoff),
       if (switch (item) {
         Episode() => true,
-        Movie(:final lastSearchTime) || Album(:final lastSearchTime) =>
-          lastSearchTime != null || tracksLastSearch,
+        Movie(:final lastSearchTime) ||
+        Album(:final lastSearchTime) ||
+        Book(
+          :final lastSearchTime,
+        ) => lastSearchTime != null || tracksLastSearch,
         _ => false,
       })
         _same(
           lastSearchedLabel(context, strings, switch (item) {
             Episode(:final lastSearchTime) ||
             Movie(:final lastSearchTime) ||
-            Album(:final lastSearchTime) => lastSearchTime,
+            Album(:final lastSearchTime) ||
+            Book(:final lastSearchTime) => lastSearchTime,
             _ => null,
           }, DateTime.now()),
         ),

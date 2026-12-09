@@ -71,3 +71,7 @@ abstract interface class WantedControls implements WantedProvider {
 
   ServiceResult<void> setMonitored(List<ItemRef> items, bool monitored);
 }
+
+abstract interface class WantedDefaultOrder implements WantedControls {
+  WantedQuery get defaultOrder;
+}

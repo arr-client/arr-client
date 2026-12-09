@@ -17,6 +17,7 @@ import 'src/adapters/unmapped.dart';
 import 'src/api/readarr_api.dart';
 import 'src/screens/readarr_screens.dart';
 import 'src/screens/readarr_sources.dart';
+import 'src/screens/unconfirmed_imports.dart';
 import 'src/screens/unmapped_files_screen.dart';
 
 export 'src/l10n/generated/readarr_localizations.dart'
@@ -41,7 +42,13 @@ final _versionPattern = RegExp(r'^\d{1,9}(\.\d{1,9})*$');
 final class ReadarrModule implements ServiceModule {
   final _sources = Expando<ReadarrSources>();
 
-  final _unconfirmed = Expando<Set<(int, String)>>();
+  final _unconfirmed = <String, UnconfirmedImports>{};
+
+  UnconfirmedImports unconfirmedFor(InstanceContext context) =>
+      _unconfirmed.putIfAbsent(
+        '${context.instance.id} ${context.instance.url}',
+        UnconfirmedImports.new,
+      );
 
   @override
   String get id => 'readarr';
@@ -118,7 +125,7 @@ final class ReadarrModule implements ServiceModule {
         key: ValueKey(context.instance.id),
         unmapped: ReadarrUnmapped(api),
         commands: ReadarrCommandAdapter(api),
-        unconfirmed: _unconfirmed[context.http] ??= {},
+        unconfirmed: unconfirmedFor(context),
       );
     },
   );

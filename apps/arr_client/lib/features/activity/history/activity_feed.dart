@@ -27,6 +27,7 @@ final class FeedSource<T> {
     this.failure,
     this.refreshing = true,
     this.hasMore = false,
+    this.page = 0,
     this.total,
     this.loadingMore = false,
     this.moreFailure,
@@ -43,6 +44,8 @@ final class FeedSource<T> {
   final bool refreshing;
 
   final bool hasMore;
+
+  final int page;
 
   final int? total;
 
@@ -399,6 +402,7 @@ final class _Feed<T> {
     failure: failure,
     refreshing: refreshing,
     hasMore: hasMore,
+    page: page,
     total: total,
     loadingMore: loadingMore,
     moreFailure: moreFailure,

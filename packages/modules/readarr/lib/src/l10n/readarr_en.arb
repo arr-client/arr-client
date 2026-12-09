@@ -533,6 +533,12 @@
       }
     }
   },
+  "listMonitorNone": "Nothing",
+  "@listMonitorNone": {"description": "What an import list monitors: nothing."},
+  "listMonitorListedBook": "The listed book",
+  "@listMonitorListedBook": {"description": "What an import list monitors: the book on the list."},
+  "listMonitorEntireAuthor": "All books of the author",
+  "@listMonitorEntireAuthor": {"description": "What an import list monitors: everything by the author."},
   "asin": "ASIN {number}",
   "@asin": {"description": "Amazon's number of an edition of a book.", "placeholders": {"number": {"type": "String"}}},
   "changeEdition": "Change edition",
