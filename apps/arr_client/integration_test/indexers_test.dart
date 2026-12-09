@@ -176,6 +176,8 @@ void main() {
     await app.tap(app.chip('Movies/HD'));
     expect(prowlarr.searches, hasLength(1));
     await app.closeFilters(words);
+    expect(prowlarr.searches, hasLength(1));
+    await app.tap(app.button(words.searchAgain));
     await app.waitFor(find.text(words.searchCount(2)));
     expectSearch(prowlarr, 2, term: 'sintel', categories: ['2040']);
     expect(app.titles(), [mike.title, alpha.title]);
@@ -184,6 +186,8 @@ void main() {
     await app.tap(app.chip('Movies/HD'));
     await app.tap(app.chip('Beta Usenet'));
     await app.closeFilters(words);
+    expect(prowlarr.searches, hasLength(2));
+    await app.tap(app.button(words.searchAgain));
     await app.waitFor(find.text(words.searchCount(1)));
     expectSearch(prowlarr, 3, term: 'sintel', indexers: ['2']);
     expect(app.titles(), [zulu.title]);
@@ -193,6 +197,8 @@ void main() {
     await app.tap(app.chip('Alpha Torrents'));
     await app.tap(app.chip('Movies'));
     await app.closeFilters(words);
+    expect(prowlarr.searches, hasLength(3));
+    await app.tap(app.button(words.searchAgain));
     await app.waitFor(find.text(words.searchCount(2)));
     expectSearch(
       prowlarr,
@@ -210,6 +216,8 @@ void main() {
     await app.openFilters(words.filtersOn(2));
     await app.tap(app.button(words.filtersClear));
     await app.closeFilters(words);
+    expect(prowlarr.searches, hasLength(4));
+    await app.tap(app.button(words.searchAgain));
     await app.waitFor(find.text(words.searchCount(3)));
     expectSearch(prowlarr, 5, term: 'sintel');
 
