@@ -12,6 +12,7 @@ import '../library_source.dart';
 import 'bulk_dispatch.dart';
 import 'bulk_edit_sheet.dart';
 import 'bulk_series_sheets.dart';
+import 'manage_calls.dart';
 import 'manage_widgets.dart';
 import 'search_tasks.dart';
 
@@ -118,6 +119,36 @@ List<ItemRef> _refs(BulkGroup group) => [
   for (final item in group.items) item.ref,
 ];
 
+Future<BulkSendable> _renameable(
+  BuildContext context,
+  BulkEnv env,
+  BulkSendable sendable,
+) async {
+  final groups = <BulkGroup>[];
+  final held = [...sendable.unsupported];
+  for (final group in sendable.groups) {
+    final library = group.library;
+    if (library is! LibraryRenameCheck) {
+      groups.add(group);
+      continue;
+    }
+    final checked = await readOf(env.services, library.checkRename);
+    if (!context.mounted) break;
+    switch (checked) {
+      case Ok():
+        groups.add(group);
+      case Err(:final error):
+        held.add(
+          env.strings.titleProblem(
+            group.source.name,
+            failureMessage(context, error),
+          ),
+        );
+    }
+  }
+  return (groups: groups, unsupported: held);
+}
+
 List<BulkService> _services(List<BulkGroup> groups) => [
   for (final group in groups)
     (
@@ -180,7 +211,14 @@ Future<void> renameSelection(
 }) async {
   final env = BulkEnv(context, ref);
   final strings = env.strings;
-  final sendable = _bulkGroups(strings, sources, items);
+  onSending();
+  final sendable = await _renameable(
+    context,
+    env,
+    _bulkGroups(strings, sources, items),
+  );
+  onSent(const {});
+  if (!context.mounted) return;
   final groups = sendable.groups;
   if (groups.isEmpty) {
     await showNothingSent(context, strings, sendable.unsupported);

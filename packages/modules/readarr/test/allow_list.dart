@@ -59,6 +59,7 @@ AllowedRequest _wholeLibraryCommand(String name) => AllowedRequest.write(
 final allowList = AllowList([
   for (final path in [
     'system/status',
+    'config/naming',
     'health',
     'diskspace',
     'qualityprofile',

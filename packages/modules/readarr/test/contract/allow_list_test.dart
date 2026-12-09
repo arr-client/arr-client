@@ -58,7 +58,13 @@ void main() {
       ),
       for (final name in ['RefreshAuthor', 'RssSync', 'MissingBookSearch'])
         _send(HttpMethod.post, 'command', body: {'name': name}),
-      for (final path in ['system/task', 'update', 'command', 'log'])
+      for (final path in [
+        'system/task',
+        'update',
+        'command',
+        'log',
+        'config/naming',
+      ])
         _send(HttpMethod.get, path),
       for (final kind in ['author', 'book'])
         _send(
@@ -79,6 +85,8 @@ void main() {
       for (final path in [
         'config/development',
         'config/host',
+        'config/naming',
+        'config/naming/1',
         'customformat',
         'downloadclient',
         'indexer',

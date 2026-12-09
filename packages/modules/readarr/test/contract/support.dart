@@ -160,6 +160,8 @@ class FakeReadarr implements ServiceHttpClient {
 
   Map<String, Object?> command = record('manage_command_status');
 
+  Map<String, Object?> naming = record('manage_naming_renaming_on');
+
   List<Map<String, Object?>> commands = [];
 
   static const addedId = 99;
@@ -473,6 +475,8 @@ class FakeReadarr implements ServiceHttpClient {
         return _json(diskSpace);
       case 'system/status':
         return _json(record('system_status'));
+      case 'config/naming':
+        return _json(naming);
     }
     if (path == 'command/${command['id']}') return _json(command);
     if (RegExp(r'^(author|book)/(\d+)$').firstMatch(path) case final match?) {

@@ -55,7 +55,8 @@ const _bookFields = [
   'size',
 ];
 
-class _Authors extends ScriptedOrdering implements LibraryBulk, LibraryShelves {
+class _Authors extends ScriptedOrdering
+    implements LibraryRenameCheck, LibraryShelves {
   _Authors(this.books)
     : super(
         itemKind: MediaKind.author,
@@ -85,6 +86,8 @@ class _Authors extends ScriptedOrdering implements LibraryBulk, LibraryShelves {
 
   final monitorings = <(List<ItemRef>, String)>[];
   final renames = <List<ItemRef>>[];
+  var renameChecks = 0;
+  Result<void, ServiceFailure> renaming = const Ok(null);
   final bulkDeletes = <(List<ItemRef>, bool, bool)>[];
   final bulkEdits = <(List<ItemRef>, BulkEdit)>[];
 
@@ -95,6 +98,12 @@ class _Authors extends ScriptedOrdering implements LibraryBulk, LibraryShelves {
   ) async {
     monitorings.add((refs, optionId));
     return const Ok(null);
+  }
+
+  @override
+  ServiceResult<void> checkRename() async {
+    renameChecks++;
+    return renaming;
   }
 
   @override
@@ -476,11 +485,41 @@ void main() {
 
       await tap(tester, button('Rename files'));
 
+      expect(_library.renameChecks, 1);
       expect(
-        find.textContaining('If renaming is turned off there'),
+        find.textContaining('moves them into the folders of that format'),
         findsOneWidget,
       );
       expect(_library.renames, isEmpty);
+      await tap(tester, button('Rename the files of 2 titles'));
+
+      expect(_library.renames.single, hasLength(2));
+      await app.stop(tester);
+    });
+
+    testWidgets('are not renamed by a server that refuses it, which is told '
+        'in place of the confirmation', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      final (app, _) = await _start(tester, size: const Size(320, 900));
+      await openLibrary(tester, app);
+      _library.renaming = Err(
+        NotReady((_) => 'Renaming is turned off on this server.'),
+      );
+      await select(tester);
+
+      await tap(tester, button('Rename files'));
+
+      expect(find.text('Nothing was sent'), findsOneWidget);
+      expect(
+        find.text('Shelves: Renaming is turned off on this server.'),
+        findsOneWidget,
+      );
+      expect(button('Rename the files of 2 titles'), findsNothing);
+      expect(_library.renames, isEmpty);
+      expect(tester.takeException(), isNull);
+      await tap(tester, button('Close'));
+      expect(enabled(tester, 'Rename files'), isTrue);
       await app.stop(tester);
     });
 

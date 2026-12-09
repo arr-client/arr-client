@@ -15,7 +15,7 @@ import 'monitor_options.dart';
 import 'queued_books.dart';
 
 final class ReadarrLibraryAdapter
-    implements LibraryOrdering, LibraryBulk, LibraryShelves {
+    implements LibraryOrdering, LibraryRenameCheck, LibraryShelves {
   ReadarrLibraryAdapter(this._api, this._cache)
     : _writes = ReadarrLibraryWrites(_api, _cache);
 
@@ -57,6 +57,9 @@ final class ReadarrLibraryAdapter
   @override
   ServiceResult<void> bulkMonitoring(List<ItemRef> refs, String optionId) =>
       _writes.bulkMonitoring(refs, optionId);
+
+  @override
+  ServiceResult<void> checkRename() => _writes.checkRename();
 
   @override
   ServiceResult<void> bulkRename(List<ItemRef> refs) =>

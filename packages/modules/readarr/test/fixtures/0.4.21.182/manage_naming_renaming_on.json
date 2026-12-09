@@ -1,0 +1,12 @@
+{
+  "renameBooks": true,
+  "replaceIllegalCharacters": true,
+  "colonReplacementFormat": 4,
+  "standardBookFormat": "redacted-1",
+  "authorFolderFormat": "redacted-2",
+  "includeAuthorName": false,
+  "includeBookTitle": false,
+  "includeQuality": false,
+  "replaceSpaces": false,
+  "id": 1
+}

@@ -25,8 +25,18 @@ metadata source was used (containers removed):
   deletion is reported as an unknown outcome.
 - `POST bookshelf` takes several authors at once, `PUT author/editor` applies `metadataProfileId` and
   `monitorNewItems`, and the `RenameAuthor` command takes `authorIds`.
-- With renaming turned off on 0.4.18.2805, `RenameAuthor` kept the file names but moved files out of their book
-  folders into the author folder. The confirmation says so.
+- With renaming turned off, `RenameAuthor` kept the file names but moved files out of their book folders into
+  the author folder, on both versions. With renaming on and the default book format they stayed in their book
+  folders under new names. With renaming on and a format without a book folder (tried on 0.4.21.182) they moved
+  into the author folder, as that format says.
+
+Rename files is not sent while renaming is off, because the app does not move files (#261, #268) and a warning
+would not stop it. The app reads `renameBooks` from `GET api/v1/config/naming` before it asks for the
+confirmation, and the module reads it again right before the command. Only `true` allows the command. A server
+with renaming off is named in place of the confirmation, with the reason; if the setting cannot be read or is
+not a boolean, nothing is sent and the app says so. The setting is never written. Servers that can rename stay
+in a selection of several. With renaming on, the confirmation says that files go into the folders of the naming
+format, and that a format without a book folder takes them out of their book folders.
 
 Read in the upstream source, not run: the editor of several authors starts no refresh after a metadata profile
 change, and a later refresh removes books without files that the profile leaves out. The edit confirmation says

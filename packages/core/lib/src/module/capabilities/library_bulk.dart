@@ -16,3 +16,7 @@ abstract interface class LibraryBulk implements LibraryProvider {
     required bool addImportExclusion,
   });
 }
+
+abstract interface class LibraryRenameCheck implements LibraryBulk {
+  ServiceResult<void> checkRename();
+}
