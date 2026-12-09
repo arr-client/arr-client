@@ -122,6 +122,9 @@ class _Reports extends _Health implements SystemReports {
   static const _down = ServerError(statusCode: 500);
 
   @override
+  bool get providesRootFolders => true;
+
+  @override
   ServiceResult<SystemStatus> systemStatus() async => const Err(_down);
 
   @override

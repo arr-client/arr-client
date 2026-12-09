@@ -20,6 +20,9 @@ void main() {
     final listed = [
       for (final path in [
         'system/status',
+        'system/task',
+        'update',
+        'command',
         'health',
         'indexer',
         'indexer/categories',
@@ -38,6 +41,18 @@ void main() {
           },
         ),
       _send(HttpMethod.post, 'search', body: {'guid': 'g', 'indexerId': 1}),
+      for (final level in [null, 'info', 'warn', 'error'])
+        _send(
+          HttpMethod.get,
+          'log',
+          query: {
+            'page': ['1'],
+            'pageSize': ['50'],
+            'sortKey': ['time'],
+            'sortDirection': ['descending'],
+            'level': ?level == null ? null : [level],
+          },
+        ),
       _send(
         HttpMethod.get,
         'history',
@@ -110,6 +125,61 @@ void main() {
       _send(HttpMethod.get, 'config/host'),
       _send(HttpMethod.get, 'downloadclient'),
       _send(HttpMethod.get, 'log'),
+      for (final level in ['debug', 'trace', 'fatal', ''])
+        _send(
+          HttpMethod.get,
+          'log',
+          query: {
+            'page': ['1'],
+            'pageSize': ['50'],
+            'sortKey': ['time'],
+            'sortDirection': ['descending'],
+            'level': [level],
+          },
+        ),
+      _send(
+        HttpMethod.get,
+        'log',
+        query: {
+          'page': ['1'],
+          'pageSize': ['50'],
+          'sortKey': ['id'],
+          'sortDirection': ['descending'],
+        },
+      ),
+      _send(HttpMethod.get, 'log/file'),
+      _send(HttpMethod.get, 'log/file/prowlarr.txt'),
+      _send(HttpMethod.get, 'system/backup'),
+      _send(HttpMethod.get, 'update/changes'),
+      _send(HttpMethod.get, 'command/1'),
+      _send(
+        HttpMethod.get,
+        'command',
+        query: {
+          'id': ['1'],
+        },
+      ),
+      for (final method in [HttpMethod.post, HttpMethod.put, HttpMethod.delete])
+        for (final path in [
+          'system/backup',
+          'system/backup/1',
+          'system/backup/restore/1',
+          'system/restart',
+          'system/shutdown',
+          'system/task',
+          'update',
+          'log',
+          'log/file',
+          'command/1',
+        ])
+          _send(method, path, body: <String, Object?>{}),
+      for (final name in [
+        'ApplicationUpdate',
+        'Backup',
+        'DeleteLogFiles',
+        'CheckHealth',
+      ])
+        _send(HttpMethod.post, 'command', body: {'name': name}),
       _send(HttpMethod.get, 'search'),
       _send(
         HttpMethod.get,

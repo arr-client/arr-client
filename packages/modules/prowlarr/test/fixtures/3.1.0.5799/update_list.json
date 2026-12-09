@@ -1,0 +1,128 @@
+[
+  {
+    "version": "3.1.0.5799",
+    "branch": "master",
+    "releaseDate": "2026-11-23T20:17:35Z",
+    "fileName": "redacted-11",
+    "url": "https://redacted.invalid/12",
+    "installed": true,
+    "installedOn": "2026-12-09T14:45:42Z",
+    "installable": false,
+    "latest": true,
+    "changes": {
+      "new": [
+        "redacted-13"
+      ],
+      "fixed": [
+        "redacted-14",
+        "redacted-15"
+      ]
+    },
+    "hash": "abcdef0000000000000000000000000000000000000000000000000000000001"
+  },
+  {
+    "version": "3.0.2.5780",
+    "branch": "master",
+    "releaseDate": "2026-11-16T18:25:56Z",
+    "fileName": "redacted-16",
+    "url": "https://redacted.invalid/17",
+    "installed": false,
+    "installable": false,
+    "latest": false,
+    "changes": {
+      "new": [
+        "redacted-18",
+        "redacted-19",
+        "redacted-20",
+        "redacted-21",
+        "redacted-22"
+      ],
+      "fixed": [
+        "redacted-23",
+        "redacted-24"
+      ]
+    },
+    "hash": "abcdef0000000000000000000000000000000000000000000000000000000002"
+  },
+  {
+    "version": "2.7.0.5723",
+    "branch": "master",
+    "releaseDate": "2026-10-27T18:19:55Z",
+    "fileName": "redacted-25",
+    "url": "https://redacted.invalid/26",
+    "installed": false,
+    "installable": false,
+    "latest": false,
+    "changes": {
+      "new": [],
+      "fixed": [
+        "redacted-27",
+        "redacted-28",
+        "redacted-29"
+      ]
+    },
+    "hash": "abcdef0000000000000000000000000000000000000000000000000000000003"
+  },
+  {
+    "version": "2.6.5.5623",
+    "branch": "master",
+    "releaseDate": "2026-09-16T18:13:53Z",
+    "fileName": "redacted-30",
+    "url": "https://redacted.invalid/31",
+    "installed": false,
+    "installable": false,
+    "latest": false,
+    "changes": {
+      "new": [
+        "redacted-32",
+        "redacted-33",
+        "redacted-34"
+      ],
+      "fixed": [
+        "redacted-35",
+        "redacted-36",
+        "redacted-37",
+        "redacted-38",
+        "redacted-39",
+        "redacted-40",
+        "redacted-41",
+        "redacted-42",
+        "redacted-43",
+        "redacted-44",
+        "redacted-45",
+        "redacted-46",
+        "redacted-47"
+      ]
+    },
+    "hash": "abcdef0000000000000000000000000000000000000000000000000000000004"
+  },
+  {
+    "version": "2.5.2.5491",
+    "branch": "master",
+    "releaseDate": "2026-07-22T11:54:42Z",
+    "fileName": "redacted-48",
+    "url": "https://redacted.invalid/49",
+    "installed": false,
+    "installable": false,
+    "latest": false,
+    "changes": {
+      "new": [
+        "redacted-50",
+        "redacted-51",
+        "redacted-52",
+        "redacted-53"
+      ],
+      "fixed": [
+        "redacted-54",
+        "redacted-55",
+        "redacted-56",
+        "redacted-57",
+        "redacted-58",
+        "redacted-59",
+        "redacted-60",
+        "redacted-61"
+      ]
+    },
+    "hash": "abcdef0000000000000000000000000000000000000000000000000000000005"
+  }
+]

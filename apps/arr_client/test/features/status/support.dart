@@ -75,6 +75,9 @@ class _Reports implements SystemReports {
   bool get providesDiskSpace => true;
 
   @override
+  bool get providesRootFolders => true;
+
+  @override
   ServiceResult<List<HealthIssue>> health() =>
       server.answer('health', server.issues);
 
