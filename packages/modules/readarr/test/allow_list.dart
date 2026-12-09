@@ -158,6 +158,7 @@ final allowList = AllowList([
       'unmapped': ParamRule.only({'true'}, required: false),
     },
   ),
+  AllowedRequest.read('api/v1/config/metadataprovider'),
   AllowedRequest.read('api/v1/metadataprofile'),
   AllowedRequest.read('api/v1/author/lookup', query: {'term': _nonEmpty}),
   AllowedRequest.read('api/v1/book/lookup', query: {'term': _nonEmpty}),

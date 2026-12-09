@@ -39,6 +39,8 @@ final _versionPattern = RegExp(r'^\d{1,9}(\.\d{1,9})*$');
 final class ReadarrModule implements ServiceModule {
   final _sources = Expando<ReadarrSources>();
 
+  final _unconfirmed = Expando<Set<(int, String)>>();
+
   @override
   String get id => 'readarr';
 
@@ -112,6 +114,7 @@ final class ReadarrModule implements ServiceModule {
         key: ValueKey(context.instance.id),
         unmapped: ReadarrUnmapped(api),
         commands: ReadarrCommandAdapter(api),
+        unconfirmed: _unconfirmed[context.http] ??= {},
       );
     },
   );

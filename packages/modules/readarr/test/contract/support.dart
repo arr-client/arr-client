@@ -138,6 +138,8 @@ class FakeReadarr implements ServiceHttpClient {
 
   List<Map<String, Object?>>? unmappedRoots;
 
+  Map<String, Object?> tagSettings = record('metadataprovider_default');
+
   final history = pageRecords('activity_history');
 
   final historySince = records('activity_history_since');
@@ -469,6 +471,8 @@ class FakeReadarr implements ServiceHttpClient {
         return _json(records('qualitydefinition'));
       case 'qualityprofile':
         return _json(qualityProfiles);
+      case 'config/metadataprovider':
+        return _json(tagSettings);
       case 'metadataprofile':
         return _json(metadataProfiles);
       case 'rootfolder':

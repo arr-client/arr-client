@@ -16,7 +16,10 @@ defaults (no audio tags, no recycle bin), and no root folder was a Calibre libra
   with **Delete empty folders** turned on. The other file of the book stayed linked. The chosen edition
   became the monitored one. So the import is offered.
 - The command ends "successful" whether or not the file was linked, so the app reads the book's files
-  afterwards and says which it was.
+  afterwards and says which it was. It says the file was not imported only when the command completed. A
+  start with an unknown outcome or a server error, a command that was lost or did not complete, and a
+  result that cannot be read are "not confirmed": **Match** and **Delete file** stay locked for that file
+  until the app is restarted.
 - **Add missing authors** is `RescanFolders` with `addNewAuthors` true and `filter` `matched`, for every root
   folder. Readarr added an author and linked a file; nothing on disk changed. Bookshelf answered
   "successful" having matched nothing while its metadata source answered 429, and did not look the same
@@ -24,6 +27,17 @@ defaults (no audio tags, no recycle bin), and no root folder was a Calibre libra
 - **Delete** is `DELETE bookfile/{id}`. Only that file left the disk.
 - The module's adapter, through the write allow-list, then ran all four against both servers: the only
   files gone afterwards were the two it deleted.
+
+The tag settings are read from `GET config/metadataprovider`, only read. Tried on 0.4.18.2805 with a made-up
+MP3 holding a comment, a composer and a tag of its own: with `scrubAudioTags` on, an import removed all
+three when `writeAudioTags` was `allFiles` and kept them when it was `newFiles`; with scrubbing off and
+`allFiles` they stayed. Both questions warn when scrubbing is on and existing files are written (`allFiles`,
+`sync`), or when the app cannot tell, and ask again if that changed while the question was open. This was
+not tried on Bookshelf, whose metadata source answered 503.
+
+**Add missing authors** scans every root folder, Calibre libraries included, where writing tags can rename
+or move a file (`CalibreProxy.SetFields`). With a root folder that is a Calibre library, or does not say,
+it is refused unless `writeAudioTags` is `no` or `newFiles` and `writeBookTags` is `newFiles`.
 
 Read from the source of both and not tried: a server set to write tags may rewrite the tags of a matched
 file, so both questions say so. A server with a recycle bin moves a deleted file there. A path outside every

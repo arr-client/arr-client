@@ -154,6 +154,116 @@ void main() {
     expect(server().writes, isEmpty);
   });
 
+  for (final flag in [null, 'false', 0]) {
+    test(
+      'a root folder whose Calibre flag is $flag blocks its files',
+      () async {
+        server().calibreRoot(flag);
+
+        final file = (await ok(unmapped.files())).first;
+
+        expect(file.block, UnmappedBlock.calibre);
+        expect(await failureOf(unmapped.delete(file)), isA<Conflict>());
+        expect(server().writes, isEmpty);
+      },
+    );
+  }
+
+  for (final flag in [true, null]) {
+    for (final (audio, books) in [
+      ('no', 'allFiles'),
+      ('no', 'sync'),
+      ('allFiles', 'newFiles'),
+      ('sync', 'newFiles'),
+    ]) {
+      test(
+        'no scan with a Calibre flag of $flag and tags $audio and $books',
+        () async {
+          server()
+            ..calibreRoot(flag)
+            ..writeTags(audio: audio, books: books);
+
+          expect((await ok(unmapped.checkScan())).refused, isTrue);
+          expect(await failureOf(unmapped.addMissing()), isA<Conflict>());
+          expect(server().writes, isEmpty);
+        },
+      );
+    }
+
+    test('no scan with a Calibre flag of $flag and no settings', () async {
+      server()
+        ..calibreRoot(flag)
+        ..overrides['config/metadataprovider'] = FakeReadarr.body(
+          '',
+          status: 500,
+        );
+
+      expect(await failureOf(unmapped.addMissing()), isA<Conflict>());
+      expect(server().writes, isEmpty);
+    });
+  }
+
+  for (final audio in ['no', 'newFiles']) {
+    test('a Calibre root is scanned when tags are $audio and new', () async {
+      server()
+        ..calibreRoot()
+        ..writeTags(audio: audio)
+        ..command = record('unmapped_command_add_missing');
+
+      await ok(unmapped.addMissing());
+
+      expect(server().writes, hasLength(1));
+    });
+  }
+
+  test('no scan when the root folders cannot be read', () async {
+    server().overrides['rootfolder'] = FakeReadarr.body('', status: 500);
+
+    expect(await failureOf(unmapped.addMissing()), isA<ServerError>());
+    expect(server().writes, isEmpty);
+  });
+
+  for (final version in [recordedVersion, bookshelfVersion]) {
+    test('the tag settings recorded from $version are read', () async {
+      server().tagSettings = record('metadataprovider_default', version);
+      expect(await unmapped.tagScrub(), TagScrub.off);
+
+      server().tagSettings = record('metadataprovider_scrub_on', version);
+      expect(await unmapped.tagScrub(), TagScrub.on);
+    });
+  }
+
+  test('tags are removed only when existing files are written', () async {
+    for (final (audio, scrub, expected) in [
+      ('no', true, TagScrub.off),
+      ('newFiles', true, TagScrub.off),
+      ('allFiles', false, TagScrub.off),
+      ('allFiles', true, TagScrub.on),
+      ('sync', true, TagScrub.on),
+      ('other', true, TagScrub.unknown),
+    ]) {
+      server().writeTags(audio: audio, scrub: scrub);
+      expect(await unmapped.tagScrub(), expected, reason: '$audio $scrub');
+    }
+    server().tagSettings = {'writeAudioTags': 'allFiles'};
+    expect(await unmapped.tagScrub(), TagScrub.unknown);
+    server().goOffline();
+    expect(await unmapped.tagScrub(), TagScrub.unknown);
+  });
+
+  test('a match says when its command leaves', () async {
+    final file = (await ok(unmapped.files())).first;
+    server().command = record('unmapped_command_match');
+    var sent = 0;
+
+    await ok(unmapped.match(file, match, onSend: () => sent++));
+    expect(sent, 1);
+
+    server().unmapped.clear();
+    await failureOf(unmapped.match(file, match, onSend: () => sent++));
+    expect(sent, 1);
+  });
+
   test('root folders may end in a separator and use backslashes', () async {
     server().unmappedRoots = [
       {...server().unmappedRoots!.single, 'path': r'C:\Books\'},

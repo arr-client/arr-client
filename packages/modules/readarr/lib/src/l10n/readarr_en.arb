@@ -395,6 +395,26 @@
   "@unmappedNothingImported": {
     "description": "Said before the reason an import was not started."
   },
+  "unmappedScanRefused": "Nothing was sent. A root folder of this server is a Calibre library, or may be one, and the app cannot tell that the server writes no tags into the files already there. Writing tags in a Calibre library can rename or move files, so authors cannot be added from here.",
+  "@unmappedScanRefused": {
+    "description": "Why the scan of all root folders is not sent."
+  },
+  "unmappedScanUnchecked": "Nothing was sent: the app could not read the root folders to check them.",
+  "@unmappedScanUnchecked": {
+    "description": "Said before the reason when the check before a scan failed."
+  },
+  "unmappedUnconfirmed": "An import of this file was not confirmed, so it cannot be matched or deleted here. Check the server.",
+  "@unmappedUnconfirmed": {
+    "description": "Shown on a file whose import may or may not have happened."
+  },
+  "tagScrubs": "This server is set to remove every tag from an audio file before it writes its own. Comments, composers and your own tags are erased and cannot be restored from this app.",
+  "@tagScrubs": {
+    "description": "Warning before an import or scan when the server removes all tags first."
+  },
+  "tagScrubUnknown": "The app could not read whether this server removes every tag from an audio file before writing its own. If it does, comments, composers and your own tags are erased and cannot be restored from this app.",
+  "@tagScrubUnknown": {
+    "description": "Warning before an import or scan when the app cannot read whether the server removes all tags first."
+  },
   "matchTitle": "Match file",
   "@matchTitle": {
     "description": "Title of the screen that chooses what a file belongs to."

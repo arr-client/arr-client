@@ -9,6 +9,7 @@ import 'package:ui/ui.dart';
 import '../adapters/unmapped.dart';
 import '../l10n/generated/readarr_localizations.dart';
 import '../models/unmapped_record.dart';
+import 'tag_scrub_warning.dart';
 
 class MatchFileScreen extends StatefulWidget {
   const MatchFileScreen({
@@ -29,6 +30,7 @@ class _MatchFileScreenState extends State<MatchFileScreen> {
   MatchAuthor? _author;
   MatchBook? _book;
   MatchEdition? _edition;
+  var _confirming = false;
 
   Future<T?> _pick<T>({
     required String title,
@@ -91,26 +93,48 @@ class _MatchFileScreenState extends State<MatchFileScreen> {
   }
 
   Future<void> _confirm(FileMatch match) async {
+    if (_confirming) return;
+    _confirming = true;
+    try {
+      var scrub = await widget.unmapped.tagScrub();
+      while (mounted) {
+        if (!await _ask(match, scrub) || !mounted) return;
+        final now = await widget.unmapped.tagScrub();
+        if (!mounted) return;
+        if (now == TagScrub.off || now == scrub) {
+          Navigator.of(context).pop(match);
+          return;
+        }
+        scrub = now;
+      }
+    } finally {
+      _confirming = false;
+    }
+  }
+
+  Future<bool> _ask(FileMatch match, TagScrub scrub) {
     final strings = ReadarrLocalizations.of(context);
     final facts = _editionFacts(strings, match.edition);
     final edition = [
       _editionTitle(strings, match.edition),
       ?facts,
     ].join(strings.separator);
-    final confirmed = await showConfirmDialog(
+    return showConfirmDialog(
       context,
       title: strings.matchImportTitle,
       target: widget.file.path,
-      consequence: strings.matchImportConsequence(
-        match.book.title,
-        match.author.name,
-        edition,
-      ),
+      consequence: [
+        strings.matchImportConsequence(
+          match.book.title,
+          match.author.name,
+          edition,
+        ),
+        ?scrubWarning(strings, scrub),
+      ].join('\n\n'),
       confirmLabel: strings.matchImport,
       destructive: false,
       readFirst: true,
     );
-    if (confirmed && mounted) Navigator.of(context).pop(match);
   }
 
   String _editionTitle(ReadarrLocalizations strings, MatchEdition edition) =>

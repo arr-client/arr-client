@@ -215,6 +215,255 @@ void main() {
     expect(find.text('2 unmatched files'), findsOneWidget);
   });
 
+  Finder action(String label) => find.ancestor(
+    of: find.text(label),
+    matching: find.byWidgetPredicate((widget) => widget is ButtonStyleButton),
+  );
+
+  bool enabled(WidgetTester tester, String label, [int at = 0]) =>
+      tester.widget<ButtonStyleButton>(action(label).at(at)).enabled;
+
+  Future<void> importAnswered(WidgetTester tester) async {
+    await open(tester);
+    await chooseMatch(tester);
+    await tap(tester, dialogButton('Import'));
+  }
+
+  const unconfirmed =
+      'The import of $_first could not be confirmed. Refresh and check the '
+      'book.';
+  const held = 'An import of this file was not confirmed';
+
+  Future<void> expectHeld(WidgetTester tester) async {
+    expect(find.text(unconfirmed), findsOneWidget);
+    expect(find.textContaining(held), findsOneWidget);
+    expect(find.textContaining('did not import'), findsNothing);
+    expect(find.textContaining('Nothing was imported'), findsNothing);
+    expect(enabled(tester, 'Match'), isFalse);
+    expect(enabled(tester, 'Delete file'), isFalse);
+    expect(enabled(tester, 'Match', 1), isTrue);
+    expect(enabled(tester, 'Delete file', 1), isTrue);
+
+    await screens.back(tester);
+    await screens.open(tester, _route);
+
+    expect(find.textContaining(held), findsOneWidget);
+    expect(enabled(tester, 'Match'), isFalse);
+    expect(enabled(tester, 'Delete file'), isFalse);
+  }
+
+  for (final status in [500, 502]) {
+    testWidgets('a start answered $status is not confirmed', (tester) async {
+      server().writeAnswer = FakeReadarr.body('', status: status, write: true);
+
+      await importAnswered(tester);
+
+      expect(server().writes, hasLength(1));
+      await expectHeld(tester);
+    });
+  }
+
+  testWidgets('a refused start imported nothing and locks nothing', (
+    tester,
+  ) async {
+    server().writeAnswer = FakeReadarr.body('[]', status: 400, write: true);
+
+    await importAnswered(tester);
+
+    expect(find.textContaining('Nothing was imported.'), findsOneWidget);
+    expect(find.textContaining(held), findsNothing);
+    expect(enabled(tester, 'Match'), isTrue);
+    expect(enabled(tester, 'Delete file'), isTrue);
+  });
+
+  testWidgets('a lost command is not confirmed', (tester) async {
+    await open(tester);
+    await chooseMatch(tester);
+    await start(tester, 'Import');
+    server().overrides['command/${server().command['id']}'] = FakeReadarr.body(
+      '',
+      status: 404,
+    );
+    await poll(tester);
+
+    await expectHeld(tester);
+  });
+
+  for (final status in ['failed', 'aborted', 'cancelled', 'orphaned']) {
+    testWidgets('a command that ends $status is not confirmed', (tester) async {
+      await open(tester);
+      await chooseMatch(tester);
+      await start(tester, 'Import');
+      server().overrides['command/${server().command['id']}'] =
+          FakeReadarr.body(jsonEncode({...server().command, 'status': status}));
+      await poll(tester);
+
+      await expectHeld(tester);
+    });
+  }
+
+  testWidgets('an import whose result cannot be read is not confirmed', (
+    tester,
+  ) async {
+    await open(tester);
+    await chooseMatch(tester);
+    await start(tester, 'Import');
+    server().overrides['bookfile'] = FakeReadarr.body('', status: 500);
+    commandEnds();
+    await poll(tester);
+
+    server().overrides.remove('bookfile');
+    await tap(tester, find.byTooltip('Refresh'));
+    await expectHeld(tester);
+  });
+
+  testWidgets('nothing else can be sent while an import runs', (tester) async {
+    await open(tester);
+    await chooseMatch(tester);
+    await start(tester, 'Import');
+
+    for (var card = 0; card < 3; card++) {
+      expect(enabled(tester, 'Match', card), isFalse);
+      expect(enabled(tester, 'Delete file', card), isFalse);
+    }
+    expect(enabled(tester, 'Add missing authors'), isFalse);
+    await tester.tap(action('Match').at(1), warnIfMissed: false);
+    await tester.tap(action('Delete file').at(1), warnIfMissed: false);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(server().writes, hasLength(1));
+
+    commandEnds();
+    await poll(tester);
+    expect(enabled(tester, 'Match'), isTrue);
+    expect(enabled(tester, 'Delete file'), isTrue);
+  });
+
+  testWidgets('a list that could not be read again locks its cards', (
+    tester,
+  ) async {
+    await open(tester);
+    server().goOffline();
+
+    await tap(tester, find.byTooltip('Refresh'));
+
+    for (var card = 0; card < 3; card++) {
+      expect(enabled(tester, 'Match', card), isFalse);
+      expect(enabled(tester, 'Delete file', card), isFalse);
+    }
+    expect(enabled(tester, 'Add missing authors'), isFalse);
+  });
+
+  for (final flag in [true, null]) {
+    testWidgets('no scan is offered with a Calibre flag of $flag', (
+      tester,
+    ) async {
+      server()
+        ..calibreRoot(flag)
+        ..writeTags(books: 'allFiles');
+      await open(tester);
+
+      await tap(tester, find.text('Add missing authors'));
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(
+        find.textContaining('Writing tags in a Calibre library can rename'),
+        findsOneWidget,
+      );
+      expect(server().writes, isEmpty);
+    });
+  }
+
+  testWidgets('a scan that cannot be checked is not sent', (tester) async {
+    await open(tester);
+    server().overrides['rootfolder'] = FakeReadarr.body('', status: 500);
+
+    await tap(tester, find.text('Add missing authors'));
+
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.textContaining('could not read the root folders'), findsOne);
+    expect(server().writes, isEmpty);
+  });
+
+  testWidgets('settings changed while the scan was asked refuse it', (
+    tester,
+  ) async {
+    server().calibreRoot();
+    await open(tester);
+    await tap(tester, find.text('Add missing authors'));
+    server().writeTags(books: 'sync');
+
+    await tap(tester, dialogButton('Add missing authors'));
+
+    expect(find.textContaining('Nothing was sent.'), findsOneWidget);
+    expect(server().writes, isEmpty);
+  });
+
+  const removes = 'is set to remove every tag';
+  const unread = 'could not read whether this server removes every tag';
+
+  for (final (name, arrange, warning) in <(String, void Function(), String?)>[
+    ('on', () => server().writeTags(audio: 'allFiles', scrub: true), removes),
+    (
+      'unreadable',
+      () => server().overrides['config/metadataprovider'] = FakeReadarr.body(
+        '',
+        status: 500,
+      ),
+      unread,
+    ),
+    ('off', () {}, null),
+  ]) {
+    testWidgets('both questions with tag removal $name', (tester) async {
+      arrange();
+      await open(tester);
+
+      Future<void> check() async {
+        expect(find.byType(AlertDialog), findsOneWidget);
+        expect(
+          find.textContaining(removes),
+          warning == removes ? findsOneWidget : findsNothing,
+        );
+        expect(
+          find.textContaining(unread),
+          warning == unread ? findsOneWidget : findsNothing,
+        );
+        await tap(tester, dialogButton('Cancel'));
+      }
+
+      await tap(tester, find.text('Add missing authors'));
+      await check();
+      await chooseMatch(tester);
+      await check();
+      expect(server().writes, isEmpty);
+    });
+  }
+
+  testWidgets('tag removal turned on during a question asks again', (
+    tester,
+  ) async {
+    await open(tester);
+    await tap(tester, find.text('Add missing authors'));
+    server().writeTags(audio: 'allFiles', scrub: true);
+
+    await tap(tester, dialogButton('Add missing authors'));
+    expect(find.textContaining(removes), findsOneWidget);
+    expect(server().writes, isEmpty);
+    await tap(tester, dialogButton('Cancel'));
+
+    server().writeTags(scrub: false);
+    await chooseMatch(tester);
+    server().writeTags(audio: 'allFiles', scrub: true);
+    await tap(tester, dialogButton('Import'));
+    expect(find.textContaining(removes), findsOneWidget);
+    expect(server().writes, isEmpty);
+
+    await start(tester, 'Import');
+    expect(server().writes, hasLength(1));
+    commandEnds();
+    await poll(tester);
+  });
+
   testWidgets('a Calibre file has no actions', (tester) async {
     server().unmappedRoots = [
       {...server().unmappedRoots!.single, 'isCalibreLibrary': true},

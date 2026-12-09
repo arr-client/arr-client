@@ -7,6 +7,33 @@ import 'media_record.dart';
 
 enum UnmappedBlock { calibre, outsideRootFolders }
 
+enum TagScrub { off, on, unknown }
+
+final class ScanCheck {
+  const ScanCheck({required this.refused, required this.scrub});
+
+  final bool refused;
+
+  final TagScrub scrub;
+}
+
+bool mayBeCalibre(JsonObject root) => root['isCalibreLibrary'] != false;
+
+bool keepsExistingFiles(JsonObject? settings) =>
+    _audioKept.contains(settings?['writeAudioTags']) &&
+    settings?['writeBookTags'] == 'newFiles';
+
+TagScrub readTagScrub(JsonObject? settings) {
+  final audio = settings?['writeAudioTags'];
+  final scrub = settings?['scrubAudioTags'];
+  if (scrub == false || _audioKept.contains(audio)) return TagScrub.off;
+  return scrub == true && (audio == 'allFiles' || audio == 'sync')
+      ? TagScrub.on
+      : TagScrub.unknown;
+}
+
+const _audioKept = {'no', 'newFiles'};
+
 final class UnmappedFile {
   const UnmappedFile({
     required this.id,
@@ -109,7 +136,7 @@ UnmappedFile readUnmappedFile(JsonObject record, List<JsonObject> roots) {
     },
     block: holding.isEmpty
         ? UnmappedBlock.outsideRootFolders
-        : holding.any((root) => root['isCalibreLibrary'] != false)
+        : holding.any(mayBeCalibre)
         ? UnmappedBlock.calibre
         : null,
   );

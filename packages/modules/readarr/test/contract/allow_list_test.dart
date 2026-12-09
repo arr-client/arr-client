@@ -74,6 +74,7 @@ void main() {
       ),
       for (final name in ['RefreshAuthor', 'RssSync', 'MissingBookSearch'])
         _send(HttpMethod.post, 'command', body: {'name': name}),
+      _send(HttpMethod.get, 'config/metadataprovider'),
       for (final path in ['system/task', 'update', 'command', 'log'])
         _send(HttpMethod.get, path),
       for (final kind in ['author', 'book'])
@@ -95,6 +96,8 @@ void main() {
       for (final path in [
         'config/development',
         'config/host',
+        'config/metadataprovider',
+        'config/metadataprovider/1',
         'customformat',
         'downloadclient',
         'indexer',

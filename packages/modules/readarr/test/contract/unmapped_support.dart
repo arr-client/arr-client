@@ -13,6 +13,26 @@ extension UnmappedServer on FakeReadarr {
     ];
   }
 
+  void calibreRoot([Object? flag = true]) {
+    final root = {...unmappedRoots!.single}..remove('isCalibreLibrary');
+    unmappedRoots = [
+      {...root, 'isCalibreLibrary': ?flag},
+    ];
+  }
+
+  void writeTags({
+    String audio = 'no',
+    String books = 'newFiles',
+    bool? scrub,
+  }) {
+    tagSettings = {
+      ...tagSettings,
+      'writeAudioTags': audio,
+      'writeBookTags': books,
+      'scrubAudioTags': ?scrub,
+    };
+  }
+
   void importUnmapped(int id, int bookId) {
     final file = byId(unmapped, id);
     unmapped.remove(file);

@@ -32,10 +32,39 @@ final class ReadarrUnmapped {
     );
   }
 
-  ServiceResult<Command> addMissing() => _api.shared.startCommand(
-    'RescanFolders',
-    {'addNewAuthors': true, 'filter': 'matched'},
-  );
+  ServiceResult<ScanCheck> checkScan() async {
+    final List<JsonObject> roots;
+    switch (await _api.rootFolders()) {
+      case Ok(:final value):
+        roots = value;
+      case Err(:final error):
+        return Err(error);
+    }
+    final settings = await _tagSettings();
+    return Ok(
+      ScanCheck(
+        refused: roots.any(mayBeCalibre) && !keepsExistingFiles(settings),
+        scrub: readTagScrub(settings),
+      ),
+    );
+  }
+
+  Future<TagScrub> tagScrub() async => readTagScrub(await _tagSettings());
+
+  Future<JsonObject?> _tagSettings() async =>
+      switch (await _api.tagSettings()) {
+        Ok(:final value) => value,
+        Err() => null,
+      };
+
+  ServiceResult<Command> addMissing() async => switch (await checkScan()) {
+    Ok(value: ScanCheck(refused: false)) => _api.shared.startCommand(
+      'RescanFolders',
+      {'addNewAuthors': true, 'filter': 'matched'},
+    ),
+    Ok() => const Err(Conflict()),
+    Err(:final error) => Err(error),
+  };
 
   ServiceResult<List<MatchAuthor>> authors() async =>
       switch (await _api.authors()) {
@@ -70,24 +99,34 @@ final class ReadarrUnmapped {
         Err(:final error) => Err(error),
       };
 
-  ServiceResult<Command> match(UnmappedFile file, FileMatch match) async =>
-      switch (await _current(file)) {
-        Ok(:final value) => _api.shared.startCommand('ManualImport', {
-          'importMode': 'auto',
-          'replaceExistingFiles': false,
-          'files': [
-            {
-              'path': value.path,
-              'authorId': match.author.id,
-              'bookId': match.book.id,
-              'foreignEditionId': match.edition.foreignEditionId,
-              'quality': ?value.rawQuality,
-              'disableReleaseSwitching': false,
-            },
-          ],
-        }),
-        Err(:final error) => Err(error),
-      };
+  ServiceResult<Command> match(
+    UnmappedFile file,
+    FileMatch match, {
+    void Function()? onSend,
+  }) async {
+    final UnmappedFile now;
+    switch (await _current(file)) {
+      case Ok(:final value):
+        now = value;
+      case Err(:final error):
+        return Err(error);
+    }
+    onSend?.call();
+    return _api.shared.startCommand('ManualImport', {
+      'importMode': 'auto',
+      'replaceExistingFiles': false,
+      'files': [
+        {
+          'path': now.path,
+          'authorId': match.author.id,
+          'bookId': match.book.id,
+          'foreignEditionId': match.edition.foreignEditionId,
+          'quality': ?now.rawQuality,
+          'disableReleaseSwitching': false,
+        },
+      ],
+    });
+  }
 
   ServiceResult<bool> isMatched(UnmappedFile file, FileMatch match) async =>
       switch (await _api.bookFiles(match.book.id)) {

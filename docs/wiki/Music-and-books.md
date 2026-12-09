@@ -185,10 +185,16 @@ screen.
   folder, size and quality. **Add missing authors** asks first, then has the server scan all its root folders
   and add the authors it can match, with each root folder's profiles and monitoring; when the scan ends the
   app says how many files left the list. A file can stay because the metadata source did not answer, and
-  some servers do not look a file up again until it changes.
+  some servers do not look a file up again until it changes. If a root folder is a Calibre library, or the
+  server does not say, it is only sent while the server writes no tags into existing files, because writing
+  tags there can rename or move them.
 - **Match** on an unmatched file chooses the author, book and edition from those in your library, asks, and
   imports the file where it is: it is not moved or renamed and no other file is deleted. The edition you
   choose becomes the monitored one of the book. A server set to write tags may write them into the file.
+  If it is also set to remove all tags first, or the app cannot tell, **Match** and **Add missing authors**
+  warn that your own tags in audio files are erased.
+- If the app cannot confirm what an import did, it says so and locks **Match** and **Delete file** for that
+  file until the app is restarted. Check the server.
 - **Delete file** on an unmatched file asks first, naming it. The server deletes it, or moves it to its
   recycle bin if one is set.
 - A file in a Calibre library, or outside every root folder, can be neither matched nor deleted here.

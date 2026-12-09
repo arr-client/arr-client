@@ -10,17 +10,21 @@ import '../adapters/unmapped.dart';
 import '../l10n/generated/readarr_localizations.dart';
 import '../models/unmapped_record.dart';
 import 'match_file_screen.dart';
+import 'tag_scrub_warning.dart';
 
 class UnmappedFilesScreen extends StatefulWidget {
   const UnmappedFilesScreen({
     required this.unmapped,
     required this.commands,
+    required this.unconfirmed,
     super.key,
   });
 
   final ReadarrUnmapped unmapped;
 
   final CommandProvider commands;
+
+  final Set<(int, String)> unconfirmed;
 
   @override
   State<UnmappedFilesScreen> createState() => _UnmappedFilesScreenState();
@@ -109,36 +113,86 @@ class _UnmappedFilesScreenState extends State<UnmappedFilesScreen> {
     final importing = _importing;
     if (importing == null) return;
     final (file, match) = importing;
+    final progress = _import;
+    final ran =
+        progress != null &&
+        !progress.lost &&
+        progress.command?.status == CommandStatus.completed;
     final matched = await widget.unmapped.isMatched(file, match);
+    final linked = matched is Ok<bool, ServiceFailure> && matched.value;
+    final known = linked || ran && matched is Ok<bool, ServiceFailure>;
+    if (known) widget.unconfirmed.remove((file.id, file.path));
     await _reload();
     if (!mounted) return;
     final strings = ReadarrLocalizations.of(context);
     setState(() {
       _importing = null;
       _import = null;
-      _note = switch (matched) {
-        Ok(value: true) => strings.matchDone(file.name, match.book.title),
-        Ok(value: false) => strings.matchNotDone(file.name),
-        Err() => strings.matchNotConfirmed(file.name),
-      };
+      _note = linked
+          ? strings.matchDone(file.name, match.book.title)
+          : known
+          ? strings.matchNotDone(file.name)
+          : strings.matchNotConfirmed(file.name);
     });
+  }
+
+  Future<TagScrub?> _scanAllowed() async {
+    final check = await widget.unmapped.checkScan();
+    if (!mounted) return null;
+    final strings = ReadarrLocalizations.of(context);
+    switch (check) {
+      case Ok(value: ScanCheck(refused: false, :final scrub)):
+        return scrub;
+      case Ok():
+        setState(() => _note = strings.unmappedScanRefused);
+      case Err(:final error):
+        final reason = failureMessage(context, error);
+        setState(() => _note = '${strings.unmappedScanUnchecked} $reason');
+    }
+    return null;
+  }
+
+  Future<bool> _confirmScan() async {
+    var scrub = await _scanAllowed();
+    while (scrub != null) {
+      if (!mounted) return false;
+      final strings = ReadarrLocalizations.of(context);
+      final confirmed = await showConfirmDialog(
+        context,
+        title: strings.unmappedAddMissingTitle,
+        target: strings.unmappedAddMissingTarget,
+        consequence: [
+          strings.unmappedAddMissingConsequence,
+          ?scrubWarning(strings, scrub),
+        ].join('\n\n'),
+        confirmLabel: strings.unmappedAddMissing,
+        destructive: false,
+        readFirst: true,
+      );
+      if (!confirmed || !mounted) return false;
+      final now = await _scanAllowed();
+      if (now == null) return false;
+      if (now == TagScrub.off || now == scrub) return mounted;
+      scrub = now;
+    }
+    return false;
   }
 
   Future<void> _addMissing(List<UnmappedFile> files) async {
     if (_locked) return;
-    final strings = ReadarrLocalizations.of(context);
-    final confirmed = await showConfirmDialog(
-      context,
-      title: strings.unmappedAddMissingTitle,
-      target: strings.unmappedAddMissingTarget,
-      consequence: strings.unmappedAddMissingConsequence,
-      confirmLabel: strings.unmappedAddMissing,
-      destructive: false,
-      readFirst: true,
-    );
+    setState(() {
+      _busy = true;
+      _note = null;
+    });
+    final bool confirmed;
+    try {
+      confirmed = await _confirmScan();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
     if (!confirmed || !mounted || _locked) return;
     _scanned = {for (final file in files) file.path};
-    setState(() => _note = null);
+    final strings = ReadarrLocalizations.of(context);
     await runAction<Command>(
       context,
       action: () =>
@@ -162,21 +216,38 @@ class _UnmappedFilesScreenState extends State<UnmappedFilesScreen> {
       _note = null;
       _importing = (file, match);
     });
+    final held = (file.id, file.path);
+    var sent = false;
+    var nothingImported = true;
     final result = await runAction<Command>(
       context,
-      action: () => _importFollower.start(
-        CommandAction.rescan,
-        () => widget.unmapped.match(file, match),
-      ),
+      action: () => _importFollower.start(CommandAction.rescan, () async {
+        final started = await widget.unmapped.match(
+          file,
+          match,
+          onSend: () {
+            sent = true;
+            widget.unconfirmed.add(held);
+          },
+        );
+        if (started case Err(:final error)) {
+          nothingImported = !sent || _refused(error);
+          if (nothingImported) widget.unconfirmed.remove(held);
+        }
+        return started;
+      }),
       acceptedMessage: strings.matchStarted,
       onRefresh: () => unawaited(_reload()),
       onGone: () => unawaited(_reload()),
-      describeFailure: (message) =>
-          '${strings.unmappedNothingImported} '
-          '$message',
+      describeFailure: (message) => nothingImported
+          ? '${strings.unmappedNothingImported} $message'
+          : message,
     );
     if (result is Err && mounted) {
-      setState(() => _importing = null);
+      setState(() {
+        _importing = null;
+        if (!nothingImported) _note = strings.matchNotConfirmed(file.name);
+      });
       await _reload();
     }
   }
@@ -243,6 +314,12 @@ class _UnmappedFilesScreenState extends State<UnmappedFilesScreen> {
                           key: ValueKey(files[index - 1].id),
                           file: files[index - 1],
                           locked: isStale || _locked,
+                          unconfirmed:
+                              _importing == null &&
+                              widget.unconfirmed.contains((
+                                files[index - 1].id,
+                                files[index - 1].path,
+                              )),
                           onMatch: () => unawaited(_match(files[index - 1])),
                           onDelete: () => unawaited(_delete(files[index - 1])),
                         ),
@@ -305,10 +382,21 @@ class _UnmappedFilesScreenState extends State<UnmappedFilesScreen> {
   }
 }
 
+bool _refused(ServiceFailure failure) => switch (failure) {
+  OutcomeUnknown() ||
+  ServerError() ||
+  MalformedResponse() ||
+  ProxyInterception() ||
+  Redirected() ||
+  WrongService() => false,
+  _ => true,
+};
+
 class _FileCard extends StatelessWidget {
   const _FileCard({
     required this.file,
     required this.locked,
+    required this.unconfirmed,
     required this.onMatch,
     required this.onDelete,
     super.key,
@@ -317,6 +405,8 @@ class _FileCard extends StatelessWidget {
   final UnmappedFile file;
 
   final bool locked;
+
+  final bool unconfirmed;
 
   final VoidCallback onMatch;
 
@@ -359,6 +449,7 @@ class _FileCard extends StatelessWidget {
                 ],
               ),
             ),
+            if (unconfirmed) Text(strings.unmappedUnconfirmed),
             if (block != null)
               Text(block)
             else
@@ -375,7 +466,7 @@ class _FileCard extends StatelessWidget {
                       strings.unmappedMatch,
                       semanticsLabel: strings.unmappedMatchOf(file.name),
                     ),
-                    onPressed: locked ? null : onMatch,
+                    onPressed: locked || unconfirmed ? null : onMatch,
                   ),
                   TextButton.icon(
                     style: TextButton.styleFrom(
@@ -387,7 +478,7 @@ class _FileCard extends StatelessWidget {
                       strings.deleteFile,
                       semanticsLabel: strings.deleteFileOf(file.name),
                     ),
-                    onPressed: locked ? null : onDelete,
+                    onPressed: locked || unconfirmed ? null : onDelete,
                   ),
                 ],
               ),
