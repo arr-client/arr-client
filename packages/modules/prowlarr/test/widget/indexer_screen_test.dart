@@ -596,7 +596,7 @@ void main() {
   ) async {
     final harness = await _open(tester);
     final indexers = records(fixture('indexer'));
-    indexers.first['enable'] = false;
+    indexers.last['enable'] = false;
     harness.server.routes['GET indexer'] = jsonAnswer(indexers);
     harness.server.routes['GET indexerstatus'] = jsonAnswer([
       {
@@ -611,7 +611,7 @@ void main() {
 
     expect(find.textContaining('may still have failed'), findsOneWidget);
     expect(find.text('Turned off in Prowlarr'), findsOneWidget);
-    expect(find.text('Turned on'), findsOneWidget);
+    expect(find.text('Turned on'), findsNothing);
     expect(find.textContaining('Paused after failures'), findsOneWidget);
     expect(find.textContaining('Last failure: '), findsOneWidget);
     expect(
@@ -623,7 +623,170 @@ void main() {
     await tester.tap(find.text('Refresh'));
     await tester.pumpAndSettle();
     expect(find.byType(StaleNotice), findsOneWidget);
+    expect(find.textContaining('Paused after failures'), findsOneWidget);
+  });
+
+  Future<void> openIndexers(WidgetTester tester) async {
+    await tester.ensureVisible(find.widgetWithText(Tab, 'Indexers'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(Tab, 'Indexers'));
+    await tester.pumpAndSettle();
+  }
+
+  Icon iconOf(WidgetTester tester, Finder text) => tester.widget<Icon>(
+    find
+        .descendant(
+          of: find.ancestor(of: text, matching: find.byType(Row)).first,
+          matching: find.byType(Icon),
+        )
+        .first,
+  );
+
+  testWidgets('shows a paused indexer as paused, not as turned on', (
+    tester,
+  ) async {
+    final harness = await _open(tester);
+    harness.server.routes['GET indexerstatus'] = jsonAnswer([
+      {'indexerId': 2, 'disabledTill': '2999-01-01T00:00:00Z'},
+    ]);
+    final semantics = tester.ensureSemantics();
+
+    await openIndexers(tester);
+
+    expect(find.textContaining('Paused after failures'), findsOneWidget);
     expect(find.text('Turned on'), findsOneWidget);
+    const colours = ItemStateColors.light;
+    final paused = iconOf(tester, find.textContaining('Paused'));
+    expect(paused.icon, Icons.pause_circle_outline);
+    expect(paused.color, colours.needsAttention.accent);
+    expect(
+      iconOf(tester, find.text('Turned on')).color,
+      colours.downloaded.accent,
+    );
+    expect(
+      find.bySemanticsLabel(RegExp('Paused after failures')),
+      findsOneWidget,
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('shows a turned off indexer as off, even if paused', (
+    tester,
+  ) async {
+    final harness = await _open(tester);
+    final indexers = records(fixture('indexer'));
+    indexers.first['enable'] = false;
+    harness.server.routes['GET indexer'] = jsonAnswer(indexers);
+    harness.server.routes['GET indexerstatus'] = jsonAnswer([
+      {'indexerId': 2, 'disabledTill': '2999-01-01T00:00:00Z'},
+    ]);
+
+    await openIndexers(tester);
+
+    expect(find.text('Turned off in Prowlarr'), findsOneWidget);
+    expect(find.textContaining('Paused after failures'), findsNothing);
+    expect(
+      iconOf(tester, find.text('Turned off in Prowlarr')).color,
+      ItemStateColors.light.unmonitored.accent,
+    );
+  });
+
+  testWidgets('keeps the indexers when the status cannot be read', (
+    tester,
+  ) async {
+    final harness = await _open(
+      tester,
+      size: const Size(320, 3000),
+      textScale: 3,
+    );
+    harness.server.routes['GET indexerstatus'] = failedAnswer(
+      const ServerError(statusCode: 500),
+      status: 500,
+    );
+    final names = [
+      for (final record in records(fixture('indexer')))
+        record['name']! as String,
+    ];
+
+    await openIndexers(tester);
+
+    expect(
+      find.textContaining('failure status could not be read'),
+      findsOneWidget,
+    );
+    for (final name in names) {
+      await tester.scrollUntilVisible(
+        find.text(name),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(StateScaffold<List<Indexer>>),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(find.text(name), findsOneWidget);
+    }
+    expect(find.byType(StateScaffold<List<Indexer>>), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    harness.server.routes['GET indexerstatus'] = jsonAnswer([
+      {'indexerId': 2, 'disabledTill': '2999-01-01T00:00:00Z'},
+    ]);
+    harness.server.requests.clear();
+    await tester.scrollUntilVisible(
+      find.text('Read the failure status again'),
+      -200,
+      scrollable: find
+          .descendant(
+            of: find.byType(StateScaffold<List<Indexer>>),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.tap(find.text('Read the failure status again'));
+    await tester.pumpAndSettle();
+
+    expect(harness.server.sent, contains('GET indexerstatus'));
+    expect(
+      find.textContaining('failure status could not be read'),
+      findsNothing,
+    );
+    expect(find.textContaining('Paused after failures'), findsOneWidget);
+  });
+
+  testWidgets('still offers the indexers as a filter without the status', (
+    tester,
+  ) async {
+    final harness = await _open(tester);
+    harness.server.routes['GET indexerstatus'] = failedAnswer(
+      const ServerError(statusCode: 500),
+      status: 500,
+    );
+    final name = records(fixture('indexer')).first['name']! as String;
+
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(FilterChip, name), findsOneWidget);
+  });
+
+  testWidgets('skips an unreadable status record and shows the rest', (
+    tester,
+  ) async {
+    final harness = await _open(tester);
+    harness.server.routes['GET indexerstatus'] = jsonAnswer([
+      {'disabledTill': '2999-01-01T00:00:00Z'},
+      {'indexerId': 2, 'disabledTill': '2999-01-01T00:00:00Z'},
+    ]);
+
+    await openIndexers(tester);
+
+    expect(
+      find.textContaining('failure status could not be read'),
+      findsNothing,
+    );
+    expect(find.textContaining('Paused after failures'), findsOneWidget);
   });
 
   testWidgets('fits large text on a small phone and is labelled', (

@@ -267,6 +267,34 @@ void main() {
     );
   });
 
+  appTest('keeps the indexers when only the status cannot be read', (
+    app,
+  ) async {
+    final prowlarr = fakeProwlarr()..statusFails = true;
+    final server = await app.serve(prowlarr.call);
+    await app.addService(
+      'Prowlarr',
+      address: server.address,
+      apiKey: key,
+      version: FakeProwlarr.version,
+    );
+    await app.openIndexerSearch();
+    await app.openTab(words.indexersTab);
+    await app.waitFor(find.text('Gamma Disabled'));
+
+    expect(find.text(words.indexersStatusUnread), findsOneWidget);
+    expect(find.text('Alpha Torrents'), findsOneWidget);
+
+    prowlarr.statusFails = false;
+    final statuses = prowlarr.statusReads;
+    await app.tap(app.button(words.indexersStatusRetry));
+    await app.waitFor(find.textContaining('Paused'));
+
+    expect(prowlarr.statusReads, statuses + 1);
+    expect(find.text(words.indexersStatusUnread), findsNothing);
+    expect(prowlarr.writes, isEmpty);
+  });
+
   appTest('shows the indexers and what they failed, read only', (app) async {
     final prowlarr = fakeProwlarr();
     final server = await app.serve(prowlarr.call);
@@ -292,7 +320,6 @@ void main() {
       'Beta Usenet',
       [
         shared.releaseUsenet,
-        words.indexerOn,
         words.indexerPaused(
           formatDay(context, pausedUntil),
           formatTime(context, pausedUntil),
@@ -302,7 +329,7 @@ void main() {
           formatTime(context, failedAt),
         ),
       ],
-      not: [words.indexerOff],
+      not: [words.indexerOff, words.indexerOn],
     );
     app.expectIndexer(
       'Gamma Disabled',
