@@ -92,9 +92,9 @@ Left, in one place:
 |---|---|---|---|---|---|
 | Indexer statistics: queries, grabs, failures, response time, by indexer, user agent, host | Not offered (`GET indexerstats`). | Missing | `test/allow_list.dart` | #517 | |
 | History: grabs, queries, RSS syncs, authentications; failed ones | Not offered (`GET history`, `history/indexer`). | Missing | `test/allow_list.dart` | #518 | |
-| Applications and their sync | Not offered; a problem with an application shows only as a health message. | Missing | `test/allow_list.dart` | #520 | `GET application` carries API keys: only name, kind, sync level and tags may be kept. |
-| Download clients | Not offered; the grab error names none. | Missing | `test/allow_list.dart` | #520 | `GET downloadclient` carries passwords. |
-| Tags | Not offered. | Missing | `test/allow_list.dart` | #520 | |
+| Applications and their sync | A Setup tab lists each application with kind, sync level, on or off, tags and a health problem that names it. | Done | `lib/src/screens/setup_tab.dart`; `models/setup_records.dart`; `test/contract/setup_test.dart`, `secrets_test.dart` | none | `GET applications` (plural) carries API keys in `fields`: only name, kind, sync level, enabled and tags are kept. |
+| Download clients | The Setup tab lists name, protocol, on or off and priority. | Done | `setup_tab.dart`; `setup_records.dart`; `setup_test.dart` | none | `GET downloadclient` carries passwords in `fields`, never read. The grab error still names none (#513, #522). |
+| Tags | The Setup tab lists each tag with what uses it, and the Indexers tab shows an indexer's tags. | Done | `setup_tab.dart`; `indexers_tab.dart`; `setup_test.dart` | none | `GET tag/detail`. |
 | Health | Read only, on Home, the service page and notifications; no disk space asked. | Done | `prowlarr_module.dart` (`ServarrHealth`, `providesDiskSpace: false`); `test/contract/health_test.dart` | none | |
 | Notifications: health problems | Shared engine fed by health. | Done | `docs/wiki/Notifications.md`; `packages/core/lib/src/background/notification_engine.dart` | none | |
 | Service page and Home tile | A tile with health and a More shortcut to Indexer search; no counts, no dashboard. | Partial | `apps/arr_client/lib/features/home/service_page.dart`; `docs/design/service-tiles.md` | #519 | |

@@ -12,6 +12,7 @@ import 'indexers_tab.dart';
 import 'prowlarr_source.dart';
 import 'search_controller.dart';
 import 'search_tab.dart';
+import 'setup_tab.dart';
 
 class IndexerScreen extends ConsumerStatefulWidget {
   const IndexerScreen({required this.source, required this.name, super.key});
@@ -26,7 +27,7 @@ class IndexerScreen extends ConsumerStatefulWidget {
 
 class _IndexerScreenState extends ConsumerState<IndexerScreen>
     with SingleTickerProviderStateMixin {
-  late final _tabs = TabController(length: 3, vsync: this);
+  late final _tabs = TabController(length: 4, vsync: this);
   final _history = ValueNotifier(const IndexerHistoryFilter());
   final _term = TextEditingController();
   final _filters = ValueNotifier(const SearchFilters());
@@ -60,6 +61,7 @@ class _IndexerScreenState extends ConsumerState<IndexerScreen>
             Tab(text: strings.searchTab),
             Tab(text: strings.indexersTab),
             Tab(text: strings.historyTab),
+            Tab(text: strings.setupTab),
           ],
         ),
       ),
@@ -85,6 +87,7 @@ class _IndexerScreenState extends ConsumerState<IndexerScreen>
               },
             ),
             HistoryTab(source: widget.source, filter: _history),
+            SetupTab(source: widget.source),
           ],
         ),
       ),

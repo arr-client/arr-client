@@ -24,6 +24,9 @@ void main() {
         'indexer',
         'indexer/categories',
         'indexerstatus',
+        'applications',
+        'downloadclient',
+        'tag/detail',
       ])
         _send(HttpMethod.get, path),
       for (final type in ['search', 'movie', 'tv', 'audio', 'book'])
@@ -108,7 +111,46 @@ void main() {
       _send(HttpMethod.delete, 'indexer/1'),
       _send(HttpMethod.get, 'indexer/1'),
       _send(HttpMethod.get, 'config/host'),
-      _send(HttpMethod.get, 'downloadclient'),
+      for (final path in [
+        'applications/1',
+        'applications/schema',
+        'applications/testall',
+        'downloadclient/1',
+        'downloadclient/schema',
+        'downloadclient/test',
+        'tag',
+        'tag/1',
+        'tag/detail/1',
+        'indexerproxy',
+        'notification',
+      ])
+        _send(HttpMethod.get, path),
+      for (final path in ['applications/1', 'downloadclient/1', 'tag/1'])
+        _send(HttpMethod.delete, path),
+      for (final path in ['applications/test', 'downloadclient/test'])
+        _send(HttpMethod.post, path, body: <String, Object?>{}),
+      for (final query in [
+        {
+          'forceSave': ['true'],
+        },
+        {
+          'page': ['1'],
+        },
+      ])
+        _send(HttpMethod.get, 'applications', query: query),
+      _send(
+        HttpMethod.post,
+        'command',
+        body: {'name': 'ApplicationIndexerSync'},
+      ),
+      _send(
+        HttpMethod.post,
+        'command',
+        body: {
+          'name': 'ApplicationIndexerSync',
+          'applicationIds': [1],
+        },
+      ),
       _send(HttpMethod.get, 'log'),
       _send(HttpMethod.get, 'search'),
       _send(

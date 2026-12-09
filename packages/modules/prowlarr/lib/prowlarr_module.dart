@@ -8,6 +8,7 @@ import 'package:servarr/servarr.dart';
 
 import 'src/adapters/history.dart';
 import 'src/adapters/indexer_search.dart';
+import 'src/adapters/setup.dart';
 import 'src/screens/indexer_screen.dart';
 import 'src/screens/prowlarr_source.dart';
 import 'src/search_route.dart';
@@ -96,6 +97,7 @@ final class ProwlarrModule implements ServiceModule {
         instance.instance.id,
       ),
       history: ProwlarrHistory(_client(instance)),
+      setup: ProwlarrSetup(_client(instance)),
       logger: instance.logger,
     ),
     name: instance.instance.name,

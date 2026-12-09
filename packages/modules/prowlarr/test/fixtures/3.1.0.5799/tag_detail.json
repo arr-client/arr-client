@@ -1,0 +1,20 @@
+[
+  {
+    "label": "redacted-160",
+    "notificationIds": [],
+    "indexerIds": [],
+    "indexerProxyIds": [],
+    "applicationIds": [
+      1
+    ],
+    "id": 1
+  },
+  {
+    "label": "redacted-161",
+    "notificationIds": [],
+    "indexerIds": [],
+    "indexerProxyIds": [],
+    "applicationIds": [],
+    "id": 2
+  }
+]

@@ -314,6 +314,35 @@ final _fieldValues = <String, Set<String>>{
 
   'privacy': {'public', 'semiPrivate', 'private'},
 
+  'synclevel': {'disabled', 'addOnly', 'fullSync'},
+  'implementation': _applicationAndClientKinds,
+  'implementationname': {
+    'LazyLibrarian',
+    'Lidarr',
+    'Mylar',
+    'Radarr',
+    'Readarr',
+    'Sonarr',
+    'Whisparr',
+    'Aria2',
+    'Deluge',
+    'Download Station',
+    'Flood',
+    'Freebox Download',
+    'Hadouken',
+    'NZBGet',
+    'NZBVortex',
+    'Pneumatic',
+    'SABnzbd',
+    'Torrent Blackhole',
+    'Transmission',
+    'Usenet Blackhole',
+    'Vuze',
+    'qBittorrent',
+    'rTorrent',
+    'uTorrent',
+  },
+
   'status': {
     'Rumored',
     'Planned',
@@ -331,6 +360,34 @@ final _fieldValues = <String, Set<String>>{
 
   'writeaudiotags': {'no', 'newFiles', 'allFiles', 'sync'},
   'writebooktags': {'newFiles', 'allFiles', 'sync'},
+};
+
+const _applicationAndClientKinds = {
+  'LazyLibrarian',
+  'Lidarr',
+  'Mylar',
+  'Radarr',
+  'Readarr',
+  'Sonarr',
+  'Whisparr',
+  'Aria2',
+  'Deluge',
+  'Flood',
+  'Hadouken',
+  'NzbVortex',
+  'Nzbget',
+  'Pneumatic',
+  'QBittorrent',
+  'RTorrent',
+  'Sabnzbd',
+  'TorrentBlackhole',
+  'TorrentDownloadStation',
+  'TorrentFreeboxDownload',
+  'Transmission',
+  'UTorrent',
+  'UsenetBlackhole',
+  'UsenetDownloadStation',
+  'Vuze',
 };
 
 const _matchTypes = {'Unknown', 'Title', 'Alias', 'Id', 'Grabbed'};

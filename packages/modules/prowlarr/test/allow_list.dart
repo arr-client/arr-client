@@ -12,6 +12,9 @@ final allowList = AllowList([
     'indexer',
     'indexer/categories',
     'indexerstatus',
+    'applications',
+    'downloadclient',
+    'tag/detail',
   ])
     AllowedRequest.read('api/v1/$path'),
   AllowedRequest.read(

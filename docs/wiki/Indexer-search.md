@@ -1,6 +1,6 @@
 # Indexer search
 
-Needs a Prowlarr service. **More**, **Indexer search** has three tabs.
+Needs a Prowlarr service. **More**, **Indexer search** has four tabs.
 
 ## Search
 
@@ -34,6 +34,8 @@ reports failures only for indexers it has paused, so an indexer with no failure 
 failed. Prowlarr health problems also show on Home, and can be notified (see
 [Notifications](Notifications)).
 
+An indexer that has tags in Prowlarr shows them under its state.
+
 **History of this indexer** under an indexer opens the History tab for that one.
 
 ## History
@@ -51,5 +53,22 @@ older**. If a read fails, the events already read stay with how old they are, an
 
 Reading only: nothing is marked as failed or removed, and the addresses Prowlarr records for each
 request are not shown, because they can hold an indexer's key.
+
+## Setup
+
+What Prowlarr is set up with, read only. Three sections, each row coloured with an icon and a word:
+
+- **Applications**: the apps Prowlarr copies its indexers to (Sonarr, Radarr, Lidarr, Readarr and
+  others), each with its kind, its sync level (keeps fully in step, adds and removes only, or off),
+  whether it is turned on, and its tags. An app that has tags only receives the indexers that share
+  one of them. If Prowlarr reports a problem with an application, the row says so in orange or red.
+- **Download clients**: each with its protocol, whether it is turned on and its priority (1 is the
+  highest). Prowlarr hands a grabbed result to one of these by its protocol.
+- **Tags**: each with what uses it (the applications and indexers by name, notifications and proxies
+  counted), or that nothing does.
+
+Keys, passwords, user names and addresses of applications and download clients are never read into
+the app, shown or kept, and nothing here changes Prowlarr or starts a sync. A section that cannot be
+read says so and offers a retry; the rest stays.
 
 Back to [Home](Home).
