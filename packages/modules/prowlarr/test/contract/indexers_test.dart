@@ -26,6 +26,34 @@ void main() {
       }
     });
 
+    test('read whether an indexer supports pages', () async {
+      final wire = records(fixture('indexer'));
+      final harness = Harness();
+
+      final found = await succeed(harness.indexers.indexers());
+
+      expect(
+        found.map((indexer) => indexer.supportsPagination),
+        wire.map((record) => record['supportsPagination'] == true),
+      );
+      expect(found.every((indexer) => indexer.supportsPagination), isTrue);
+    });
+
+    test('are not taken to support pages when the server says no', () async {
+      final wire = records(fixture('indexer_paging'));
+      wire[0]['supportsPagination'] = false;
+      wire[1].remove('supportsPagination');
+      final harness = Harness();
+      harness.server.routes['GET indexer'] = jsonAnswer(wire);
+
+      final found = await succeed(harness.indexers.indexers());
+
+      expect(found.map((indexer) => indexer.supportsPagination), [
+        false,
+        false,
+      ]);
+    });
+
     test('lists them as the server does, with recent failures', () async {
       final wire = records(fixture('indexer'));
       final status = records(fixture('indexerstatus')).single;

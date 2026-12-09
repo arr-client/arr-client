@@ -9,6 +9,7 @@ final class Indexer {
     this.failureUntil,
     this.lastFailure,
     this.failuresRead = true,
+    this.supportsPagination = false,
   });
 
   final int id;
@@ -24,4 +25,6 @@ final class Indexer {
   final DateTime? lastFailure;
 
   final bool failuresRead;
+
+  final bool supportsPagination;
 }

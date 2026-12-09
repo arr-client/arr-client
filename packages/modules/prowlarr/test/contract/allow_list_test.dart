@@ -37,6 +37,16 @@ void main() {
             'indexerIds': ['1', '2'],
           },
         ),
+      for (final offset in ['100', '200', '10000'])
+        _send(
+          HttpMethod.get,
+          'search',
+          query: {
+            'query': ['sintel'],
+            'limit': ['100'],
+            'offset': [offset],
+          },
+        ),
       _send(HttpMethod.post, 'search', body: {'guid': 'g', 'indexerId': 1}),
       _send(
         HttpMethod.get,
@@ -127,6 +137,32 @@ void main() {
             'type': [type],
           },
         ),
+      for (final (limit, offset) in [
+        ('1000', '100'),
+        ('0', '100'),
+        ('100', '50'),
+        ('100', '-100'),
+        ('100', '10100'),
+        ('', ''),
+        ('100,200', '100'),
+      ])
+        _send(
+          HttpMethod.get,
+          'search',
+          query: {
+            'query': ['sintel'],
+            'limit': [limit],
+            'offset': [offset],
+          },
+        ),
+      _send(
+        HttpMethod.get,
+        'search',
+        query: {
+          'query': ['sintel'],
+          'page': ['2'],
+        },
+      ),
       _send(HttpMethod.post, 'search/bulk', body: <Object>[]),
       _send(HttpMethod.post, 'search', body: <String, Object?>{}),
       _send(HttpMethod.post, 'search', body: {'guid': 'g'}),

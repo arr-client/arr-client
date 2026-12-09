@@ -64,6 +64,7 @@ Indexer _indexer(
   failureUntil: failure?.until,
   lastFailure: failure?.last,
   failuresRead: failuresRead,
+  supportsPagination: record['supportsPagination'] == true,
 );
 
 List<IndexerCategory> categoryRecords(Object? json) => [

@@ -1,0 +1,470 @@
+[
+  {
+    "indexerUrls": [
+      "http://redacted.invalid/43"
+    ],
+    "legacyUrls": [],
+    "definitionName": "redacted-44",
+    "description": "redacted-45",
+    "language": "en-US",
+    "encoding": "redacted-46",
+    "enable": true,
+    "redirect": false,
+    "supportsRss": true,
+    "supportsSearch": true,
+    "supportsRedirect": true,
+    "supportsPagination": true,
+    "appProfileId": 1,
+    "protocol": "torrent",
+    "privacy": "private",
+    "capabilities": {
+      "limitsMax": 100,
+      "limitsDefault": 100,
+      "categories": [
+        {
+          "id": 2000,
+          "name": "Movies",
+          "subCategories": []
+        },
+        {
+          "id": 102000,
+          "name": "Movies",
+          "subCategories": []
+        },
+        {
+          "id": 5000,
+          "name": "TV",
+          "subCategories": []
+        },
+        {
+          "id": 105000,
+          "name": "TV",
+          "subCategories": []
+        }
+      ],
+      "supportsRawSearch": false,
+      "searchParams": [
+        "redacted-47"
+      ],
+      "tvSearchParams": [
+        "redacted-47",
+        "redacted-48",
+        "redacted-49"
+      ],
+      "movieSearchParams": [
+        "redacted-47"
+      ],
+      "musicSearchParams": [],
+      "bookSearchParams": []
+    },
+    "priority": 25,
+    "downloadClientId": 0,
+    "added": "2026-12-09T14:41:36Z",
+    "sortName": "redacted-50",
+    "name": "redacted-2",
+    "fields": [
+      {
+        "order": 0,
+        "name": "redacted-51",
+        "label": "redacted-52",
+        "value": "redacted",
+        "type": "redacted-53",
+        "advanced": false,
+        "privacy": "redacted-54",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "redacted-55",
+        "label": "redacted-56",
+        "helpText": "redacted-57",
+        "value": "redacted",
+        "type": "redacted-53",
+        "advanced": true,
+        "privacy": "redacted-54",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "redacted-58",
+        "label": "redacted-59",
+        "helpText": "redacted-60",
+        "value": "redacted",
+        "type": "redacted-53",
+        "advanced": false,
+        "privacy": "redacted-58",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "redacted-61",
+        "label": "redacted-62",
+        "helpText": "redacted-63",
+        "type": "redacted-64",
+        "advanced": true,
+        "privacy": "redacted-54",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "redacted-65",
+        "label": "redacted-66",
+        "helpText": "redacted-67",
+        "type": "redacted-64",
+        "advanced": false,
+        "privacy": "redacted-54",
+        "isFloat": true
+      },
+      {
+        "order": 5,
+        "name": "redacted-68",
+        "label": "redacted-69",
+        "unit": "redacted-70",
+        "helpText": "redacted-71",
+        "type": "redacted-64",
+        "advanced": true,
+        "privacy": "redacted-54",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "redacted-72",
+        "label": "redacted-73",
+        "unit": "redacted-70",
+        "helpText": "redacted-74",
+        "type": "redacted-64",
+        "advanced": true,
+        "privacy": "redacted-54",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "redacted-75",
+        "label": "redacted-76",
+        "helpText": "redacted-77",
+        "value": false,
+        "type": "redacted-78",
+        "advanced": true,
+        "privacy": "redacted-54",
+        "isFloat": false
+      },
+      {
+        "order": 8,
+        "name": "redacted-79",
+        "label": "redacted-80",
+        "helpText": "redacted-81",
+        "type": "redacted-53",
+        "advanced": true,
+        "privacy": "redacted-54",
+        "isFloat": false
+      },
+      {
+        "order": 9,
+        "name": "redacted-82",
+        "label": "redacted-83",
+        "helpText": "redacted-84",
+        "value": "",
+        "type": "redacted-53",
+        "advanced": false,
+        "privacy": "redacted-54",
+        "isFloat": false
+      },
+      {
+        "order": 10,
+        "name": "redacted-85",
+        "label": "redacted-86",
+        "helpText": "redacted-87",
+        "type": "redacted-64",
+        "advanced": true,
+        "privacy": "redacted-54",
+        "isFloat": false
+      },
+      {
+        "order": 11,
+        "name": "redacted-88",
+        "label": "redacted-89",
+        "helpText": "redacted-90",
+        "type": "redacted-64",
+        "advanced": true,
+        "privacy": "redacted-54",
+        "isFloat": false
+      },
+      {
+        "order": 12,
+        "name": "redacted-91",
+        "label": "redacted-92",
+        "helpText": "redacted-93",
+        "value": 0,
+        "type": "redacted-94",
+        "advanced": true,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "redacted-95",
+            "order": 0,
+            "hint": "redacted-96"
+          },
+          {
+            "value": 0,
+            "name": "redacted-97",
+            "order": 1,
+            "hint": "redacted-98"
+          }
+        ],
+        "privacy": "redacted-54",
+        "isFloat": false
+      },
+      {
+        "order": 13,
+        "name": "redacted-99",
+        "label": "redacted-100",
+        "unit": "redacted-101",
+        "helpText": "redacted-102",
+        "type": "redacted-64",
+        "advanced": true,
+        "privacy": "redacted-54",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "redacted-44",
+    "implementation": "redacted-44",
+    "configContract": "redacted-103",
+    "infoLink": "https://redacted.invalid/104",
+    "tags": [],
+    "id": 1
+  },
+  {
+    "indexerUrls": [
+      "http://redacted.invalid/43"
+    ],
+    "legacyUrls": [],
+    "definitionName": "redacted-44",
+    "description": "redacted-45",
+    "language": "en-US",
+    "encoding": "redacted-46",
+    "enable": true,
+    "redirect": false,
+    "supportsRss": true,
+    "supportsSearch": true,
+    "supportsRedirect": true,
+    "supportsPagination": true,
+    "appProfileId": 1,
+    "protocol": "torrent",
+    "privacy": "private",
+    "capabilities": {
+      "limitsMax": 100,
+      "limitsDefault": 100,
+      "categories": [
+        {
+          "id": 2000,
+          "name": "Movies",
+          "subCategories": []
+        },
+        {
+          "id": 102000,
+          "name": "Movies",
+          "subCategories": []
+        },
+        {
+          "id": 5000,
+          "name": "TV",
+          "subCategories": []
+        },
+        {
+          "id": 105000,
+          "name": "TV",
+          "subCategories": []
+        }
+      ],
+      "supportsRawSearch": false,
+      "searchParams": [
+        "redacted-47"
+      ],
+      "tvSearchParams": [
+        "redacted-47",
+        "redacted-48",
+        "redacted-49"
+      ],
+      "movieSearchParams": [
+        "redacted-47"
+      ],
+      "musicSearchParams": [],
+      "bookSearchParams": []
+    },
+    "priority": 25,
+    "downloadClientId": 0,
+    "added": "0001-01-01T00:00:00Z",
+    "sortName": "redacted-105",
+    "name": "redacted-13",
+    "fields": [
+      {
+        "order": 0,
+        "name": "redacted-51",
+        "label": "redacted-52",
+        "value": "redacted",
+        "type": "redacted-53",
+        "advanced": false,
+        "privacy": "redacted-54",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "redacted-55",
+        "label": "redacted-56",
+        "helpText": "redacted-57",
+        "value": "redacted",
+        "type": "redacted-53",
+        "advanced": true,
+        "privacy": "redacted-54",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "redacted-58",
+        "label": "redacted-59",
+        "helpText": "redacted-60",
+        "value": "redacted",
+        "type": "redacted-53",
+        "advanced": false,
+        "privacy": "redacted-58",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "redacted-61",
+        "label": "redacted-62",
+        "helpText": "redacted-63",
+        "type": "redacted-64",
+        "advanced": true,
+        "privacy": "redacted-54",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "redacted-65",
+        "label": "redacted-66",
+        "helpText": "redacted-67",
+        "type": "redacted-64",
+        "advanced": false,
+        "privacy": "redacted-54",
+        "isFloat": true
+      },
+      {
+        "order": 5,
+        "name": "redacted-68",
+        "label": "redacted-69",
+        "unit": "redacted-70",
+        "helpText": "redacted-71",
+        "type": "redacted-64",
+        "advanced": true,
+        "privacy": "redacted-54",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "redacted-72",
+        "label": "redacted-73",
+        "unit": "redacted-70",
+        "helpText": "redacted-74",
+        "type": "redacted-64",
+        "advanced": true,
+        "privacy": "redacted-54",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "redacted-75",
+        "label": "redacted-76",
+        "helpText": "redacted-77",
+        "value": false,
+        "type": "redacted-78",
+        "advanced": true,
+        "privacy": "redacted-54",
+        "isFloat": false
+      },
+      {
+        "order": 8,
+        "name": "redacted-79",
+        "label": "redacted-80",
+        "helpText": "redacted-81",
+        "type": "redacted-53",
+        "advanced": true,
+        "privacy": "redacted-54",
+        "isFloat": false
+      },
+      {
+        "order": 9,
+        "name": "redacted-82",
+        "label": "redacted-83",
+        "helpText": "redacted-84",
+        "value": "",
+        "type": "redacted-53",
+        "advanced": false,
+        "privacy": "redacted-54",
+        "isFloat": false
+      },
+      {
+        "order": 10,
+        "name": "redacted-85",
+        "label": "redacted-86",
+        "helpText": "redacted-87",
+        "type": "redacted-64",
+        "advanced": true,
+        "privacy": "redacted-54",
+        "isFloat": false
+      },
+      {
+        "order": 11,
+        "name": "redacted-88",
+        "label": "redacted-89",
+        "helpText": "redacted-90",
+        "type": "redacted-64",
+        "advanced": true,
+        "privacy": "redacted-54",
+        "isFloat": false
+      },
+      {
+        "order": 12,
+        "name": "redacted-91",
+        "label": "redacted-92",
+        "helpText": "redacted-93",
+        "value": 0,
+        "type": "redacted-94",
+        "advanced": true,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "redacted-95",
+            "order": 0,
+            "hint": "redacted-96"
+          },
+          {
+            "value": 0,
+            "name": "redacted-97",
+            "order": 1,
+            "hint": "redacted-98"
+          }
+        ],
+        "privacy": "redacted-54",
+        "isFloat": false
+      },
+      {
+        "order": 13,
+        "name": "redacted-99",
+        "label": "redacted-100",
+        "unit": "redacted-101",
+        "helpText": "redacted-102",
+        "type": "redacted-64",
+        "advanced": true,
+        "privacy": "redacted-54",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "redacted-44",
+    "implementation": "redacted-44",
+    "configContract": "redacted-103",
+    "infoLink": "https://redacted.invalid/104",
+    "tags": [],
+    "id": 2
+  }
+]

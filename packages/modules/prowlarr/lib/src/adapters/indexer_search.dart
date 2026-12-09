@@ -34,8 +34,12 @@ final class ProwlarrIndexerSearchAdapter implements IndexerSearchProvider {
     Set<int> categoryIds = const {},
     Set<int> indexerIds = const {},
     IndexerSearchType type = IndexerSearchType.search,
+    int? limit,
+    int offset = 0,
   }) async {
-    if (term.trim().isEmpty) return const Err(Validation([]));
+    if (term.trim().isEmpty || (limit != null && limit < 1) || offset < 0) {
+      return const Err(Validation([]));
+    }
     return _client.textSearch({
       'query': [term],
       'type': [type.name],
@@ -43,6 +47,8 @@ final class ProwlarrIndexerSearchAdapter implements IndexerSearchProvider {
         'categories': [for (final id in categoryIds) '$id'],
       if (indexerIds.isNotEmpty)
         'indexerIds': [for (final id in indexerIds) '$id'],
+      if (limit != null) 'limit': ['$limit'],
+      if (limit != null && offset > 0) 'offset': ['$offset'],
     });
   }
 

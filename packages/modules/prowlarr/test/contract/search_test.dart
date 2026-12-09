@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../allow_list.dart';
 import 'support.dart';
 
 void main() {
@@ -59,6 +60,74 @@ void main() {
 
       expect(harness.server.requests.single.query['type'], ['search']);
     });
+
+    test('sends neither limit nor offset unless asked', () async {
+      final harness = Harness();
+
+      await succeed(harness.indexers.search('sintel'));
+
+      final query = harness.server.requests.single.query;
+      expect(query.keys, isNot(contains('limit')));
+      expect(query.keys, isNot(contains('offset')));
+    });
+
+    test(
+      'sends the limit and leaves out the offset of the first page',
+      () async {
+        final harness = Harness();
+
+        await succeed(harness.indexers.search('sintel', limit: 100));
+
+        final query = harness.server.requests.single.query;
+        expect(query['limit'], ['100']);
+        expect(query.keys, isNot(contains('offset')));
+        expect(allowList.permits(harness.server.requests.single), isTrue);
+      },
+    );
+
+    test('sends the offset of a later page beside the limit', () async {
+      final harness = Harness();
+
+      await succeed(
+        harness.indexers.search(
+          'sintel',
+          indexerIds: {1},
+          limit: 100,
+          offset: 200,
+        ),
+      );
+
+      final request = harness.server.requests.single;
+      expect(request.query['limit'], ['100']);
+      expect(request.query['offset'], ['200']);
+      expect(request.query['indexerIds'], ['1']);
+      expect(allowList.permits(request), isTrue);
+    });
+
+    test('does not send an offset without a limit', () async {
+      final harness = Harness();
+
+      await succeed(harness.indexers.search('sintel', offset: 100));
+
+      expect(
+        harness.server.requests.single.query.keys,
+        isNot(contains('offset')),
+      );
+    });
+
+    for (final (limit, offset) in [(0, 0), (-1, 0), (100, -1)]) {
+      test('asks nothing for limit $limit and offset $offset', () async {
+        final harness = Harness();
+
+        expect(
+          await failureOf(
+            harness.indexers.search('sintel', limit: limit, offset: offset),
+          ),
+          isA<Validation>(),
+        );
+        expect(harness.server.requests, isEmpty);
+      });
+    }
 
     for (final term in ['', '   ']) {
       test('asks nothing for the blank term "$term"', () async {
@@ -143,6 +212,28 @@ void main() {
         },
       );
     }
+
+    test('of a page are the results of that page, per indexer', () async {
+      final first = records(fixture('search_page_1'));
+      final second = records(fixture('search_page_2'));
+      final harness = Harness();
+      harness.server.routes['GET search'] = jsonAnswer(first);
+
+      final one = await succeed(harness.indexers.search('sintel', limit: 100));
+      harness.server.routes['GET search'] = jsonAnswer(second);
+      final two = await succeed(
+        harness.indexers.search('sintel', limit: 100, offset: 100),
+      );
+
+      expect(one.map((release) => release.guid), first.map((r) => r['guid']));
+      expect(two.map((release) => release.guid), second.map((r) => r['guid']));
+      expect(
+        {...one, ...two}.map((release) => release.guid).toSet(),
+        hasLength(first.length + second.length),
+      );
+      expect(one.where((release) => release.indexerId == 1), hasLength(2));
+      expect(one.where((release) => release.indexerId == 2), hasLength(2));
+    });
 
     test('may be none', () async {
       final harness = Harness()

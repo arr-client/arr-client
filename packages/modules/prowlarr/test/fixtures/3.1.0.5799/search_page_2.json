@@ -1,0 +1,350 @@
+[
+  {
+    "guid": "http://redacted.invalid/23",
+    "age": 1073,
+    "ageHours": 25766.734361966526,
+    "ageMinutes": 1546004.061717995,
+    "size": 1000002,
+    "files": 0,
+    "grabs": 0,
+    "indexerId": 1,
+    "indexer": "redacted-2",
+    "title": "redacted-24",
+    "sortTitle": "redacted-25",
+    "imdbId": 0,
+    "tmdbId": 0,
+    "tvdbId": 0,
+    "tvMazeId": 0,
+    "publishDate": "2024-01-01T00:00:00Z",
+    "downloadUrl": "http://redacted.invalid/26",
+    "indexerFlags": [],
+    "categories": [
+      {
+        "id": 5000,
+        "name": "TV",
+        "subCategories": [
+          {
+            "id": 5010,
+            "name": "TV/WEB-DL",
+            "subCategories": []
+          },
+          {
+            "id": 5020,
+            "name": "TV/Foreign",
+            "subCategories": []
+          },
+          {
+            "id": 5030,
+            "name": "TV/SD",
+            "subCategories": []
+          },
+          {
+            "id": 5040,
+            "name": "TV/HD",
+            "subCategories": []
+          },
+          {
+            "id": 5045,
+            "name": "TV/UHD",
+            "subCategories": []
+          },
+          {
+            "id": 5050,
+            "name": "TV/Other",
+            "subCategories": []
+          },
+          {
+            "id": 5060,
+            "name": "TV/Sport",
+            "subCategories": []
+          },
+          {
+            "id": 5070,
+            "name": "TV/Anime",
+            "subCategories": []
+          },
+          {
+            "id": 5080,
+            "name": "TV/Documentary",
+            "subCategories": []
+          },
+          {
+            "id": 5090,
+            "name": "TV/x265",
+            "subCategories": []
+          }
+        ]
+      },
+      {
+        "id": 105000,
+        "subCategories": []
+      }
+    ],
+    "infoHash": "",
+    "seeders": 2,
+    "leechers": 1,
+    "protocol": "torrent",
+    "fileName": "redacted-27"
+  },
+  {
+    "guid": "http://redacted.invalid/28",
+    "age": 1073,
+    "ageHours": 25766.734361989973,
+    "ageMinutes": 1546004.0617193982,
+    "size": 1000003,
+    "files": 0,
+    "grabs": 0,
+    "indexerId": 1,
+    "indexer": "redacted-2",
+    "title": "redacted-29",
+    "sortTitle": "redacted-30",
+    "imdbId": 0,
+    "tmdbId": 0,
+    "tvdbId": 0,
+    "tvMazeId": 0,
+    "publishDate": "2024-01-01T00:00:00Z",
+    "downloadUrl": "http://redacted.invalid/31",
+    "indexerFlags": [],
+    "categories": [
+      {
+        "id": 5000,
+        "name": "TV",
+        "subCategories": [
+          {
+            "id": 5010,
+            "name": "TV/WEB-DL",
+            "subCategories": []
+          },
+          {
+            "id": 5020,
+            "name": "TV/Foreign",
+            "subCategories": []
+          },
+          {
+            "id": 5030,
+            "name": "TV/SD",
+            "subCategories": []
+          },
+          {
+            "id": 5040,
+            "name": "TV/HD",
+            "subCategories": []
+          },
+          {
+            "id": 5045,
+            "name": "TV/UHD",
+            "subCategories": []
+          },
+          {
+            "id": 5050,
+            "name": "TV/Other",
+            "subCategories": []
+          },
+          {
+            "id": 5060,
+            "name": "TV/Sport",
+            "subCategories": []
+          },
+          {
+            "id": 5070,
+            "name": "TV/Anime",
+            "subCategories": []
+          },
+          {
+            "id": 5080,
+            "name": "TV/Documentary",
+            "subCategories": []
+          },
+          {
+            "id": 5090,
+            "name": "TV/x265",
+            "subCategories": []
+          }
+        ]
+      },
+      {
+        "id": 105000,
+        "subCategories": []
+      }
+    ],
+    "infoHash": "",
+    "seeders": 3,
+    "leechers": 1,
+    "protocol": "torrent",
+    "fileName": "redacted-32"
+  },
+  {
+    "guid": "http://redacted.invalid/33",
+    "age": 1073,
+    "ageHours": 25766.734361992527,
+    "ageMinutes": 1546004.0617195533,
+    "size": 1000002,
+    "files": 0,
+    "grabs": 0,
+    "indexerId": 2,
+    "indexer": "redacted-13",
+    "title": "redacted-34",
+    "sortTitle": "redacted-35",
+    "imdbId": 0,
+    "tmdbId": 0,
+    "tvdbId": 0,
+    "tvMazeId": 0,
+    "publishDate": "2024-01-01T00:00:00Z",
+    "downloadUrl": "http://redacted.invalid/36",
+    "indexerFlags": [],
+    "categories": [
+      {
+        "id": 5000,
+        "name": "TV",
+        "subCategories": [
+          {
+            "id": 5010,
+            "name": "TV/WEB-DL",
+            "subCategories": []
+          },
+          {
+            "id": 5020,
+            "name": "TV/Foreign",
+            "subCategories": []
+          },
+          {
+            "id": 5030,
+            "name": "TV/SD",
+            "subCategories": []
+          },
+          {
+            "id": 5040,
+            "name": "TV/HD",
+            "subCategories": []
+          },
+          {
+            "id": 5045,
+            "name": "TV/UHD",
+            "subCategories": []
+          },
+          {
+            "id": 5050,
+            "name": "TV/Other",
+            "subCategories": []
+          },
+          {
+            "id": 5060,
+            "name": "TV/Sport",
+            "subCategories": []
+          },
+          {
+            "id": 5070,
+            "name": "TV/Anime",
+            "subCategories": []
+          },
+          {
+            "id": 5080,
+            "name": "TV/Documentary",
+            "subCategories": []
+          },
+          {
+            "id": 5090,
+            "name": "TV/x265",
+            "subCategories": []
+          }
+        ]
+      },
+      {
+        "id": 105000,
+        "subCategories": []
+      }
+    ],
+    "infoHash": "",
+    "seeders": 2,
+    "leechers": 1,
+    "protocol": "torrent",
+    "fileName": "redacted-37"
+  },
+  {
+    "guid": "http://redacted.invalid/38",
+    "age": 1073,
+    "ageHours": 25766.734361994804,
+    "ageMinutes": 1546004.0617196884,
+    "size": 1000003,
+    "files": 0,
+    "grabs": 0,
+    "indexerId": 2,
+    "indexer": "redacted-13",
+    "title": "redacted-39",
+    "sortTitle": "redacted-40",
+    "imdbId": 0,
+    "tmdbId": 0,
+    "tvdbId": 0,
+    "tvMazeId": 0,
+    "publishDate": "2024-01-01T00:00:00Z",
+    "downloadUrl": "http://redacted.invalid/41",
+    "indexerFlags": [],
+    "categories": [
+      {
+        "id": 5000,
+        "name": "TV",
+        "subCategories": [
+          {
+            "id": 5010,
+            "name": "TV/WEB-DL",
+            "subCategories": []
+          },
+          {
+            "id": 5020,
+            "name": "TV/Foreign",
+            "subCategories": []
+          },
+          {
+            "id": 5030,
+            "name": "TV/SD",
+            "subCategories": []
+          },
+          {
+            "id": 5040,
+            "name": "TV/HD",
+            "subCategories": []
+          },
+          {
+            "id": 5045,
+            "name": "TV/UHD",
+            "subCategories": []
+          },
+          {
+            "id": 5050,
+            "name": "TV/Other",
+            "subCategories": []
+          },
+          {
+            "id": 5060,
+            "name": "TV/Sport",
+            "subCategories": []
+          },
+          {
+            "id": 5070,
+            "name": "TV/Anime",
+            "subCategories": []
+          },
+          {
+            "id": 5080,
+            "name": "TV/Documentary",
+            "subCategories": []
+          },
+          {
+            "id": 5090,
+            "name": "TV/x265",
+            "subCategories": []
+          }
+        ]
+      },
+      {
+        "id": 105000,
+        "subCategories": []
+      }
+    ],
+    "infoHash": "",
+    "seeders": 3,
+    "leechers": 1,
+    "protocol": "torrent",
+    "fileName": "redacted-42"
+  }
+]

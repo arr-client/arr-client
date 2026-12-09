@@ -15,6 +15,13 @@ Book. A search by kind may find fewer results than a text search, because an ind
 when it supports that kind. Changing the filters does not search. A notice over the results says
 that they are from the earlier search, and **Search again** repeats the search with the new filters.
 
+A search asks each chosen indexer for up to 100 results. If an indexer sent all 100, the list says so
+and that it may be cut off. Where Prowlarr says that indexer can send more, **Show the next 100**
+asks only the cut-off indexers for the next 100, once per press, and adds what they send to the
+list. It may count against their limits, and nothing is asked until you press it. Where the indexer
+cannot send more, or the app could not read whether it can, the app says so and shows no button;
+narrow the search with a more exact term, a category or a kind instead.
+
 A result shows its indexer, size, age and peers, and, where the indexer sent them, its categories,
 number of files, how often it was grabbed, the day it was published and its flags (for example
 Freeleech). A fact the indexer did not send is left out.
