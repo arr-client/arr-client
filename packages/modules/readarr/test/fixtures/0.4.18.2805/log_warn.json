@@ -1,0 +1,23 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "time",
+  "sortDirection": "descending",
+  "totalRecords": 2,
+  "records": [
+    {
+      "time": "2026-12-08T18:30:45Z",
+      "level": "warn",
+      "logger": "FetchAndParseRssService",
+      "message": "redacted-61",
+      "id": 15
+    },
+    {
+      "time": "2026-12-08T18:30:45Z",
+      "level": "warn",
+      "logger": "DiskScanService",
+      "message": "redacted-67",
+      "id": 11
+    }
+  ]
+}

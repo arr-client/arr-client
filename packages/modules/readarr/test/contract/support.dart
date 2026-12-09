@@ -116,6 +116,12 @@ const commandFixtures = {
   'ManualImport': 'activity_command_manualimport',
 };
 
+const libraryCommandFixtures = {
+  'RefreshAuthor': 'library_command_refresh_all',
+  'RssSync': 'library_command_rss_sync',
+  'MissingBookSearch': 'library_command_missing_search',
+};
+
 class FakeReadarr implements ServiceHttpClient {
   final authors = records('author');
 
@@ -234,7 +240,10 @@ class FakeReadarr implements ServiceHttpClient {
             sent.containsKey('replaceExistingFiles')) {
           return ok(jsonEncode(command), 201);
         }
-        return ok(jsonEncode(record(commandFixtures[sent['name']]!)), 201);
+        final fixtures = sent.length == 1
+            ? libraryCommandFixtures
+            : commandFixtures;
+        return ok(jsonEncode(record(fixtures[sent['name']]!)), 201);
       case (HttpMethod.post, 'release'):
         return ok(jsonEncode(sentBody(request)));
       case (HttpMethod.post, 'manualimport'):

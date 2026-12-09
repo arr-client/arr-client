@@ -20,6 +20,9 @@ final class Author extends LibraryItem {
     this.metadataProfileId,
     this.monitorNewItems = MonitorNewItems.unknown,
     this.books = const [],
+    this.bookCount = 0,
+    this.availableBookCount = 0,
+    this.totalBookCount = 0,
   });
 
   final int? metadataProfileId;
@@ -27,4 +30,10 @@ final class Author extends LibraryItem {
   final MonitorNewItems monitorNewItems;
 
   final List<Book> books;
+
+  final int bookCount;
+
+  final int availableBookCount;
+
+  final int totalBookCount;
 }

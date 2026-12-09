@@ -110,7 +110,7 @@ class CompositionBlock extends StatelessWidget {
             colors.unreleased,
             stats.totalEpisodes,
           ),
-        ]),
+        ], countHeading: strings.statsColCount),
         _ranked(
           context,
           strings.statsChartProfiles,

@@ -295,7 +295,7 @@ void main() {
           now: noon,
           names: const ['Films'],
           size: const Size(400, 1200),
-          category: ModuleCategory.books,
+          category: ModuleCategory.indexers,
           offers: _everything,
         );
         await home.pump(tester, overview: false);
@@ -319,7 +319,7 @@ void main() {
         now: noon,
         names: const ['Films'],
         size: const Size(400, 1200),
-        category: ModuleCategory.books,
+        category: ModuleCategory.indexers,
         offers: _everything,
       );
       await home.pump(tester, overview: false);
@@ -338,7 +338,7 @@ void main() {
             tester,
             now: noon,
             names: const ['Films'],
-            size: const Size(400, 1200),
+            size: const Size(400, 4000),
             category: ModuleCategory.books,
             offers: _everything,
           );
@@ -349,6 +349,7 @@ void main() {
           await tester.tap(tile('Films').first);
           await tester.pumpAndSettle();
 
+          expect(find.widgetWithText(ListTile, 'Library'), findsOneWidget);
           expect(
             find.widgetWithText(ListTile, 'Unmatched files'),
             unmatched ? findsOneWidget : findsNothing,

@@ -13,6 +13,7 @@ import '../calendar/service_answer.dart';
 import '../calendar/today.dart';
 import '../home/home_section.dart';
 import 'activity_block.dart';
+import 'book_statistics_screen.dart';
 import 'composition_block.dart';
 import 'movie_statistics_screen.dart';
 import 'music_statistics_screen.dart';
@@ -36,6 +37,7 @@ class StatisticsScreen extends ConsumerWidget {
     return switch (category) {
       ModuleCategory.movies => MovieStatisticsScreen(instanceId: instanceId),
       ModuleCategory.music => MusicStatisticsScreen(instanceId: instanceId),
+      ModuleCategory.books => BookStatisticsScreen(instanceId: instanceId),
       _ => SeriesStatisticsScreen(instanceId: instanceId),
     };
   }
