@@ -66,14 +66,17 @@ final class LidarrFiles {
     if (fileIds.isEmpty || fileIds.any((file) => file <= 0)) {
       throw ArgumentError.value(fileIds, 'fileIds', 'nothing to run on');
     }
-    return _api.shared.startCommand(
-      switch (job) {
-        FileJob.rename => 'RenameFiles',
-        FileJob.retag => 'RetagFiles',
-      },
-      {'artistId': artistId, 'files': fileIds},
-    );
+    final target = {'artistId': artistId, 'files': fileIds};
+    return switch (job) {
+      FileJob.rename => _api.rename('RenameFiles', target),
+      FileJob.retag => _api.shared.startCommand('RetagFiles', target),
+    };
   }
+
+  ServiceResult<void> allowed(FileJob job) async => switch (job) {
+    FileJob.rename => await _api.renamingAllowed(),
+    FileJob.retag => const Ok(null),
+  };
 
   (int, int?) _scope(ItemRef artist, ItemRef? album) {
     if (artist.instanceId != _api.instanceId ||

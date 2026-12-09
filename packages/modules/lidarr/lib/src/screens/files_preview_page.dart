@@ -18,9 +18,15 @@ import 'lidarr_sources.dart';
 typedef FilesKey = (LidarrSources, FileJob, ItemRef, ItemRef?);
 
 final filesPreviewProvider = FutureProvider.autoDispose
-    .family<Result<List<FilePreview>, ServiceFailure>, FilesKey>((ref, key) {
+    .family<Result<List<FilePreview>, ServiceFailure>, FilesKey>((
+      ref,
+      key,
+    ) async {
       final (sources, job, artist, album) = key;
-      return sources.files.preview(job, artist, album: album);
+      return switch (await sources.files.allowed(job)) {
+        Err(:final error) => Err(error),
+        Ok() => await sources.files.preview(job, artist, album: album),
+      };
     });
 
 ViewState<List<FilePreview>> _viewOf(
@@ -205,7 +211,7 @@ class _FilesPreviewPageState extends ConsumerState<FilesPreviewPage> {
         return;
       }
       final ids = [for (final item in chosen) item.fileId];
-      await runAction<Command>(
+      final sent = await runAction<Command>(
         context,
         action: () => _follower.start(
           _tracked,
@@ -215,6 +221,7 @@ class _FilesPreviewPageState extends ConsumerState<FilesPreviewPage> {
         onRefresh: _reread,
         onGone: _reread,
       );
+      if (sent case Err(error: RenamingRefused()) when mounted) _reread();
     } finally {
       if (mounted) setState(() => _busy = false);
     }

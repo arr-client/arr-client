@@ -9,6 +9,8 @@ import '../models/queue_record.dart';
 
 const _apiPath = 'api/v1';
 
+const _renaming = 'renameTracks';
+
 final class LidarrApi {
   LidarrApi(InstanceContext context)
     : instanceId = context.instance.id,
@@ -108,6 +110,11 @@ final class LidarrApi {
 
   ServiceResult<List<JsonObject>> albumFiles(int albumId) =>
       shared.read('trackfile', asObjects, query: _ofAlbum(albumId));
+
+  ServiceResult<void> renamingAllowed() => shared.renamingAllowed(_renaming);
+
+  ServiceResult<Command> rename(String command, JsonObject target) =>
+      shared.startRename(_renaming, command, target);
 
   ServiceResult<List<JsonObject>> renamePreview(int artistId, {int? albumId}) =>
       shared.read('rename', asObjects, query: _ofFiles(artistId, albumId));

@@ -546,6 +546,8 @@ class FakeLidarr implements ServiceHttpClient {
         return _json(manualImport);
       case 'qualitydefinition':
         return _json(records('qualitydefinition'));
+      case 'config/naming':
+        return _answer(200, jsonEncode(record('naming_on')));
       case 'qualityprofile':
         return _json(qualityProfiles);
       case 'metadataprofile':

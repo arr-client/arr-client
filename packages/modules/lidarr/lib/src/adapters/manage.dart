@@ -64,8 +64,10 @@ final class LidarrLibraryWrites {
     );
   }
 
+  ServiceResult<void> renamingAllowed() => _api.renamingAllowed();
+
   ServiceResult<void> bulkRename(List<ItemRef> refs) async {
-    final started = await _api.shared.startCommand('RenameArtist', {
+    final started = await _api.rename('RenameArtist', {
       'artistIds': _artistIds(refs),
     });
     return switch (started) {

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:core/core.dart';
 import 'package:flutter/rendering.dart';
@@ -808,6 +809,76 @@ void main() {
       expect(find.text('Nothing to rename'), findsOneWidget);
       await expectAccessibleThroughout(tester);
       handle.dispose();
+    });
+  });
+
+  group('a server with renaming off', () {
+    void turnOff() => server.overrides['config/naming'] = FakeLidarr.body(
+      jsonEncode(record('naming_off')),
+    );
+
+    for (final (name, route) in [
+      ('artist', _artistScreen),
+      ('album', _albumScreen),
+    ]) {
+      testWidgets('is explained from the $name, without a preview or a '
+          'rename', (tester) async {
+        turnOff();
+
+        await open(tester, 'Preview rename', route: route);
+
+        expect(
+          find.textContaining('Renaming files is turned off'),
+          findsOneWidget,
+        );
+        expect(path(_first), findsNothing);
+        expect(
+          find.textContaining(RegExp(r'^Rename \d+ files?$')),
+          findsNothing,
+        );
+        expect(reads('rename'), 0);
+        expect(commands(), isEmpty);
+      });
+    }
+
+    testWidgets('sends nothing when it is turned off while the preview is '
+        'open', (tester) async {
+      await open(tester, 'Preview rename');
+      await tap(tester, 'Rename 3 files');
+      turnOff();
+
+      await confirm(tester, 'Rename');
+      await tester.pumpAndSettle();
+
+      expect(commands(), isEmpty);
+      expect(find.textContaining('Renaming files is turned off'), findsWidgets);
+      expect(path(_first), findsNothing);
+    });
+
+    testWidgets('that cannot be asked says why and offers no rename', (
+      tester,
+    ) async {
+      server.overrides['config/naming'] = FakeLidarr.body('{}', status: 500);
+
+      await open(tester, 'Preview rename');
+
+      expect(
+        find.textContaining(
+          'The naming settings of this server could not be read',
+        ),
+        findsOneWidget,
+      );
+      expect(reads('rename'), 0);
+    });
+
+    testWidgets('still offers the retag preview', (tester) async {
+      turnOff();
+
+      await open(tester, 'Preview retag');
+
+      expect(find.textContaining('Renaming files is turned off'), findsNothing);
+      expect(reads('retag'), 1);
+      expect(reads('config/naming'), 0);
     });
   });
 }

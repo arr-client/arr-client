@@ -76,6 +76,12 @@ servers with requests of the app's shape; no screen was tried against one.
   rewritten), reads the preview again and sends nothing if it changed, then shows the progress and reads the
   files again. The app cannot undo a rename or a retag. You never type a path and the app moves nothing
   itself: Lidarr renames by its own naming settings.
+- **Renaming needs Rename Tracks on** in Lidarr's naming settings. When it is off, Lidarr would keep the
+  file names but still move files out of their album folders into the artist folder, so the rename preview
+  and the renaming of a selection read the setting first, send nothing and say why. They do the same when
+  the setting cannot be read. The setting is read again just before every rename and is never changed by
+  the app. With the setting on, a rename can move files into the album folders the naming format names.
+  Retag does not depend on it.
 - **Server commands** "Update all" (refreshes every artist), "RSS sync" and "Search all missing" (every
   monitored missing album, with the count) are on the service page and the library. Each asks first, shows
   its progress and outcome, and shows as running when the server already runs it.

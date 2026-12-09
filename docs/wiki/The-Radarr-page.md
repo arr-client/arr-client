@@ -153,7 +153,13 @@ The **File** section of a movie is a card. It shows the quality and, in words wi
 
 ## Rename files
 
-**More**, then **Rename files** (in the menu of a movie) asks the server which of the movie's files it would rename to match its naming settings, and lists them: the current name and the name the server would give it, with the part that changes marked (struck through in the old name, bold and underlined in the new one, each with a colour). Every file is ticked; untick the ones to leave alone, or use **Select all** and **Clear selection**. When nothing differs the screen says "Nothing to rename". If Radarr's setting to rename movies is off, the server lists nothing.
+Renaming is offered only when **Rename Movies** is on in Radarr's naming settings. When it is off,
+Radarr would keep the file names but still move files out of subfolders into the movie folder, so the
+app reads the setting first, lists nothing, sends nothing and says why. It does the same when the
+setting cannot be read. The setting is read again just before every rename, and the app never changes
+it. With the setting on, a rename can move a file from a subfolder into the movie folder.
+
+**More**, then **Rename files** (in the menu of a movie) asks the server which of the movie's files it would rename to match its naming settings, and lists them: the current name and the name the server would give it, with the part that changes marked (struck through in the old name, bold and underlined in the new one, each with a colour). Every file is ticked; untick the ones to leave alone, or use **Select all** and **Clear selection**. When nothing differs the screen says "Nothing to rename".
 
 **Rename N files** asks you to confirm: the server renames the files on its own disk to match its naming settings, and the app cannot undo it. Before anything is sent the app reads the preview again; if the server now lists other names, nothing is renamed and the screen says the preview is out of date, with **Check again**. Then one request renames the ticked files and the screen follows it (waiting, renaming, done or failed, each with an icon and words) and reads the list again. If the answer to the request is lost, the app does not send it again: it reads the list again so that you can see what is left. The app never changes a movie's path and never moves files to another movie or root folder; that stays on the server.
 
@@ -201,7 +207,8 @@ Long press a movie in the library to start selecting; tap more movies to add the
 - **Monitoring** offers Monitored and Not monitored, in words, and asks first.
 - **Rename files** asks first and says that Radarr renames the files of the selected movies on its own
   disk to match its naming settings and that the app cannot undo it. Radarr does the work in the
-  background. Nothing is moved to another folder.
+  background. A Radarr with renaming off, or whose naming settings cannot be read, is named with the
+  reason and gets nothing.
 - **Delete** shows how many movies, how many files and how much space they use. **Delete files** and
   **Add import exclusion** start off. With Delete files on, the page says plainly that the files and
   their folders are removed from the server for good. The button stays off until you tick that you

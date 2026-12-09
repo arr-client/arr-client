@@ -35,6 +35,9 @@ class _Server extends FakeSonarr {
     requests.add(request);
     final path = request.path.replaceFirst('api/v3/', '');
     if (request.method == HttpMethod.get) {
+      if (path == 'config/naming') {
+        return FakeSonarr.body(jsonEncode(_fixture(version, 'naming_on')));
+      }
       expect(path, 'rename');
       return previewAnswer ??
           FakeSonarr.body(
@@ -165,7 +168,11 @@ void main() {
       test('starts RenameFiles with the series and the file ids', () async {
         final command = await ok(files.renameFiles(seriesRef(1), [1, 2]));
 
-        final request = server.requests.single;
+        expect(server.requests.map((request) => request.path), [
+          'api/v3/config/naming',
+          'api/v3/command',
+        ]);
+        final request = server.writes.single;
         expect(request.method, HttpMethod.post);
         expect(request.path, 'api/v3/command');
         expect(request.query, isEmpty);
@@ -184,7 +191,7 @@ void main() {
       test('starts RenameSeries with the series ids', () async {
         final command = await ok(files.renameSeries([seriesRef(1)]));
 
-        expect(sentBody(server.requests.single), {
+        expect(sentBody(server.writes.single), {
           'name': 'RenameSeries',
           'seriesIds': [1],
         });
