@@ -52,6 +52,8 @@ final class SearchFilters {
   );
 }
 
+const searchPageSize = 100;
+
 typedef SearchQuery = ({String term, SearchFilters filters});
 
 final class SearchState {
@@ -62,6 +64,8 @@ final class SearchState {
     this.fetchedAt,
     this.failure,
     this.searching = false,
+    this.offset = 0,
+    this.full = const {},
   });
 
   final SearchQuery? query;
@@ -75,6 +79,10 @@ final class SearchState {
   final ServiceFailure? failure;
 
   final bool searching;
+
+  final int offset;
+
+  final Set<int> full;
 }
 
 final searchProvider = NotifierProvider.autoDispose
@@ -114,6 +122,7 @@ final class SearchController extends Notifier<SearchState> {
         categoryIds: query.filters.categoryIds,
         indexerIds: query.filters.indexerIds,
         type: query.filters.type,
+        limit: searchPageSize,
       ),
     );
     if (!ref.mounted || search != _search) return;
@@ -123,6 +132,7 @@ final class SearchController extends Notifier<SearchState> {
         listing: listing,
         results: List.unmodifiable(value),
         fetchedAt: DateTime.now(),
+        full: _full(value),
       ),
       Err(:final error) => SearchState(
         query: query,
@@ -134,9 +144,91 @@ final class SearchController extends Notifier<SearchState> {
     };
   }
 
+  Set<int> get pageable {
+    final indexers = switch (ref.read(indexersProvider(source))) {
+      ViewData(:final value) => value,
+      _ => const <Indexer>[],
+    };
+    return {
+      for (final indexer in indexers)
+        if (indexer.supportsPagination && state.full.contains(indexer.id))
+          indexer.id,
+    };
+  }
+
+  Future<void> nextPage() async {
+    final query = state.query;
+    final results = state.results;
+    final fetchedAt = state.fetchedAt;
+    if (query == null || results == null || fetchedAt == null) return;
+    if (state.searching) return;
+    final ids = pageable;
+    if (ids.isEmpty) return;
+    final offset = state.offset + searchPageSize;
+    final search = ++_search;
+    state = SearchState(
+      query: query,
+      listing: state.listing,
+      results: results,
+      fetchedAt: fetchedAt,
+      searching: true,
+      offset: state.offset,
+      full: state.full,
+    );
+    final answer = await source.guard(
+      () => source.provider.search(
+        query.term.trim(),
+        categoryIds: query.filters.categoryIds,
+        indexerIds: ids,
+        type: query.filters.type,
+        limit: searchPageSize,
+        offset: offset,
+      ),
+    );
+    if (!ref.mounted || search != _search) return;
+    final before = state;
+    state = switch (answer) {
+      Ok(:final value) => SearchState(
+        query: query,
+        listing: before.listing,
+        results: List.unmodifiable([...results, ..._unseen(results, value)]),
+        fetchedAt: DateTime.now(),
+        offset: offset,
+        full: {...before.full.difference(ids), ..._full(value)},
+      ),
+      Err(:final error) => SearchState(
+        query: query,
+        listing: before.listing,
+        results: results,
+        fetchedAt: fetchedAt,
+        failure: error is Validation ? const Validation([]) : error,
+        offset: before.offset,
+        full: before.full,
+      ),
+    };
+  }
+
   Future<void> retry() async {
     if (state.query case final query?) await search(query);
   }
+}
+
+Set<int> _full(List<Release> page) {
+  final counts = <int, int>{};
+  for (final release in page) {
+    counts.update(release.indexerId, (count) => count + 1, ifAbsent: () => 1);
+  }
+  return {
+    for (final MapEntry(:key, :value) in counts.entries)
+      if (value >= searchPageSize) key,
+  };
+}
+
+Iterable<Release> _unseen(List<Release> have, List<Release> page) {
+  final seen = {for (final release in have) (release.indexerId, release.guid)};
+  return page.where(
+    (release) => !seen.contains((release.indexerId, release.guid)),
+  );
 }
 
 final categoriesProvider = FutureProvider.autoDispose

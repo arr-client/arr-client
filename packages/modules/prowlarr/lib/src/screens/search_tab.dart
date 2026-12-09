@@ -48,6 +48,9 @@ class SearchTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ProwlarrLocalizations.of(context);
     final search = ref.watch(searchProvider(source));
+    final indexers = search.full.isEmpty
+        ? null
+        : ref.watch(indexersProvider(source));
     return LayoutBuilder(
       builder: (context, constraints) {
         final margin = screenMargin(constraints.maxWidth);
@@ -134,14 +137,19 @@ class SearchTab extends ConsumerWidget {
                 );
               },
             ),
-            Expanded(child: _content(context, ref, search)),
+            Expanded(child: _content(context, ref, search, indexers)),
           ],
         );
       },
     );
   }
 
-  Widget _content(BuildContext context, WidgetRef ref, SearchState search) {
+  Widget _content(
+    BuildContext context,
+    WidgetRef ref,
+    SearchState search,
+    ViewState<List<Indexer>>? indexers,
+  ) {
     final strings = ProwlarrLocalizations.of(context);
     void retry() =>
         unawaited(ref.read(searchProvider(source).notifier).retry());
@@ -186,6 +194,14 @@ class SearchTab extends ConsumerWidget {
         results: results,
         order: order,
         onGrab: isStale ? null : onGrab,
+        footer: _CutOff(
+          results: results,
+          full: search.full,
+          indexers: indexers,
+          searching: search.searching,
+          onMore: () =>
+              unawaited(ref.read(searchProvider(source).notifier).nextPage()),
+        ),
       ),
     );
   }
@@ -197,10 +213,12 @@ class _Results extends ConsumerWidget {
     required this.results,
     required this.order,
     required this.onGrab,
+    required this.footer,
     super.key,
   });
 
   final ProwlarrSource source;
+  final Widget footer;
   final List<Release> results;
   final ValueNotifier<ResultOrder> order;
 
@@ -225,13 +243,14 @@ class _Results extends ConsumerWidget {
               vertical: 8,
             ),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            itemCount: shown.length + 1,
+            itemCount: shown.length + 2,
             separatorBuilder: (context, index) =>
                 index == 0 ? const SizedBox.shrink() : const Divider(height: 1),
             itemBuilder: (context, index) {
               if (index == 0) {
                 return Text(strings.searchCount(shown.length));
               }
+              if (index == shown.length + 1) return footer;
               final release = shown[index - 1];
               return ReleaseRow(
                 key: ObjectKey(release),
@@ -249,6 +268,75 @@ class _Results extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _CutOff extends StatelessWidget {
+  const _CutOff({
+    required this.results,
+    required this.full,
+    required this.indexers,
+    required this.searching,
+    required this.onMore,
+  });
+
+  final List<Release> results;
+
+  final Set<int> full;
+
+  final ViewState<List<Indexer>>? indexers;
+
+  final bool searching;
+
+  final VoidCallback onMore;
+
+  @override
+  Widget build(BuildContext context) {
+    if (full.isEmpty) return const SizedBox.shrink();
+    final strings = ProwlarrLocalizations.of(context);
+    final names = {
+      for (final release in results)
+        if (full.contains(release.indexerId)) release.indexer,
+    }.join(', ');
+    final known = switch (indexers) {
+      ViewData(:final value) => value,
+      _ => null,
+    };
+    final pageable = {
+      for (final indexer in known ?? const <Indexer>[])
+        if (indexer.supportsPagination && full.contains(indexer.id))
+          indexer.name,
+    }.join(', ');
+    final ask = switch ((known, pageable.isEmpty)) {
+      (null, _) when indexers is ViewLoading => const SizedBox.shrink(),
+      (null, _) => Text(strings.searchCutOffUnknown),
+      (_, true) => Text(strings.searchCutOffNoPages(searchPageSize)),
+      _ => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(strings.searchMoreNote(pageable)),
+          const SizedBox(height: 8),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FilledButton(
+              onPressed: searching ? null : onMore,
+              child: Text(strings.searchMore(searchPageSize)),
+            ),
+          ),
+        ],
+      ),
+    };
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(strings.searchCutOff(names, searchPageSize)),
+          const SizedBox(height: 8),
+          ask,
+        ],
+      ),
     );
   }
 }

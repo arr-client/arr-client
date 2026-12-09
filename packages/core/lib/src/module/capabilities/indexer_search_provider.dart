@@ -16,6 +16,8 @@ abstract interface class IndexerSearchProvider implements Capability {
     Set<int> categoryIds = const {},
     Set<int> indexerIds = const {},
     IndexerSearchType type = IndexerSearchType.search,
+    int? limit,
+    int offset = 0,
   });
 
   ServiceResult<void> grab(Release release);

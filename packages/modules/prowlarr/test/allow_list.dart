@@ -40,6 +40,10 @@ final allowList = AllowList([
       }, required: false),
       'categories': _any,
       'indexerIds': _any,
+      'limit': const ParamRule.only({'100'}, required: false),
+      'offset': ParamRule.only({
+        for (var page = 1; page <= 100; page++) '${page * 100}',
+      }, required: false),
     },
   ),
   AllowedRequest.read(
