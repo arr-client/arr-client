@@ -415,8 +415,26 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
       onMonitoring: editable
           ? () => _bulk(monitorSelection, involved, items)
           : null,
-      onRename: editable ? () => _bulk(renameSelection, involved, items) : null,
+      onRename: editable ? () => _rename(involved, items) : null,
       onDelete: editable ? () => _bulk(deleteSelection, involved, items) : null,
+    );
+  }
+
+  void _rename(List<LibrarySource> involved, List<LibraryItem> items) {
+    final asked = _selected;
+    _bulk(
+      (context, ref, sources, items, {required onSending, required onSent}) =>
+          renameSelection(
+            context,
+            ref,
+            sources,
+            items,
+            stillWanted: () => identical(_selected, asked),
+            onSending: onSending,
+            onSent: onSent,
+          ),
+      involved,
+      items,
     );
   }
 

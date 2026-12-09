@@ -210,6 +210,7 @@ Future<void> renameSelection(
   WidgetRef ref,
   List<LibrarySource> sources,
   List<LibraryItem> items, {
+  required bool Function() stillWanted,
   required VoidCallback onSending,
   required void Function(Set<ItemRef> accepted) onSent,
 }) async {
@@ -219,8 +220,9 @@ Future<void> renameSelection(
   if (sendable.groups.any((group) => group.library is RenameGated)) {
     onSending();
     sendable = await _renameable(context, env, sendable);
+    final wanted = stillWanted();
     onSent(const {});
-    if (!context.mounted) return;
+    if (!wanted || !context.mounted) return;
   }
   final groups = sendable.groups;
   if (groups.isEmpty) {
