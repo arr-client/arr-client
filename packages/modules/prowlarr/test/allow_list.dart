@@ -30,6 +30,24 @@ final allowList = AllowList([
       'indexerIds': _any,
     },
   ),
+  AllowedRequest.read(
+    'api/v1/history',
+    query: {
+      'page': _any,
+      'pageSize': _any,
+      'sortKey': const ParamRule.only({'date'}),
+      'sortDirection': const ParamRule.only({'descending'}),
+      'eventType': const ParamRule.only({
+        '1',
+        '2',
+        '3',
+        '4',
+        '5',
+      }, required: false),
+      'successful': const ParamRule.only({'false'}, required: false),
+      'indexerIds': _any,
+    },
+  ),
   AllowedRequest.write(
     HttpMethod.post,
     'api/v1/search',

@@ -10,9 +10,16 @@ import 'prowlarr_source.dart';
 import 'search_controller.dart';
 
 class IndexersTab extends ConsumerStatefulWidget {
-  const IndexersTab({required this.source, this.only, super.key});
+  const IndexersTab({
+    required this.source,
+    required this.onHistory,
+    this.only,
+    super.key,
+  });
 
   final ProwlarrSource source;
+
+  final ValueChanged<Indexer> onHistory;
 
   final int? only;
 
@@ -32,6 +39,7 @@ class _IndexersTabState extends ConsumerState<IndexersTab> {
   @override
   Widget build(BuildContext context) {
     final source = widget.source;
+    final onHistory = widget.onHistory;
     final strings = ProwlarrLocalizations.of(context);
     final provider = indexersProvider(source);
     Future<void> refresh() => ref.read(provider.notifier).refresh();
@@ -76,7 +84,7 @@ class _IndexersTabState extends ConsumerState<IndexersTab> {
                         ),
                       ],
                     )
-                  : _IndexerRow(indexers[index - 1]),
+                  : _IndexerRow(indexers[index - 1], onHistory: onHistory),
             ),
           );
         },
@@ -86,9 +94,11 @@ class _IndexersTabState extends ConsumerState<IndexersTab> {
 }
 
 class _IndexerRow extends StatelessWidget {
-  const _IndexerRow(this.indexer);
+  const _IndexerRow(this.indexer, {required this.onHistory});
 
   final Indexer indexer;
+
+  final ValueChanged<Indexer> onHistory;
 
   @override
   Widget build(BuildContext context) {
@@ -152,6 +162,14 @@ class _IndexerRow extends StatelessWidget {
                 ),
                 style: note,
               ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: () => onHistory(indexer),
+                icon: const Icon(Icons.history),
+                label: Text(strings.indexerHistory),
+              ),
+            ),
           ],
         ),
       ),

@@ -1,15 +1,20 @@
 import 'package:core/core.dart';
 
+import '../adapters/history.dart';
+
 final class ProwlarrSource {
   ProwlarrSource({
     required this.instanceId,
     required this.provider,
+    required this.history,
     required this.logger,
   });
 
   final String instanceId;
 
   final IndexerSearchProvider provider;
+
+  final ProwlarrHistory history;
 
   final Logger logger;
 
