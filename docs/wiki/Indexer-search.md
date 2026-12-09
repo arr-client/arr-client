@@ -38,4 +38,19 @@ period and shows it read only.
 - If Prowlarr cannot be read, the last numbers stay with their age. If it has no figures for the period
   (no indexer was searched), the screen says so.
 
+## The Prowlarr page and its Home tile
+
+Open Prowlarr from Home. The page counts your indexers in words, with an icon and a colour each:
+
+- **Turned on** (green): on and not paused.
+- **Paused after failures** (orange): on, but Prowlarr has paused it until a time that has not passed.
+- **Turned off** (grey): turned off in Prowlarr.
+
+Under **The last day** it shows how many queries were sent to the indexers and how many grabs were made. Health
+messages, and shortcuts to Indexer search (with its Search and Indexers tabs) and Statistics, follow.
+
+The Home tile shows the same counts. Nothing is sent when you open the page or Home: the app only reads the
+indexers, their status and their figures, once for the page and the tile together. If a read fails, the last
+counts stay with their age, and a count that was never read is not shown.
+
 Back to [Home](Home).

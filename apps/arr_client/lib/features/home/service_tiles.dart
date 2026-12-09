@@ -14,6 +14,7 @@ import '../calendar/calendar_data.dart';
 import '../calendar/today.dart';
 import 'home_data.dart';
 import 'home_freshness.dart';
+import 'refresh_home.dart';
 import 'requests_data.dart';
 import 'service_mark.dart';
 import 'service_tiles_data.dart';
@@ -29,6 +30,7 @@ Future<void> refreshServiceTiles(WidgetRef ref) {
     ref.read(importedOnProvider(today).notifier).reload(),
     ref.read(healthProvider.notifier).reload(),
     ref.read(homeRequestsProvider(HomeRequests.pending).notifier).reload(),
+    reloadIndexerCounts(ref),
   ]);
 }
 
@@ -163,8 +165,29 @@ class ServiceTile extends StatelessWidget {
         TileCounterKind.upcoming => strings.tileUpcoming(count),
         TileCounterKind.pendingRequests => strings.tilePendingRequests(count),
         TileCounterKind.problems => strings.tileProblems(count),
+        TileCounterKind.indexersOn => strings.tileIndexersOn(count),
+        TileCounterKind.indexersPaused => strings.tileIndexersPaused(count),
+        TileCounterKind.indexersOff => strings.tileIndexersOff(count),
+        TileCounterKind.queries => strings.tileQueries(count),
+        TileCounterKind.grabs => strings.tileGrabs(count),
       };
     }
+
+    (StateTone, IconData)? pillOf(TileCounterKind kind) => switch (kind) {
+      TileCounterKind.indexersOn => (
+        palette.connected,
+        Icons.check_circle_outline,
+      ),
+      TileCounterKind.indexersPaused => (
+        palette.warning,
+        Icons.pause_circle_outline,
+      ),
+      TileCounterKind.indexersOff => (
+        palette.neutral,
+        Icons.power_settings_new,
+      ),
+      _ => null,
+    };
 
     final label = [
       strings.tileLabel(serviceName, info.instance.name, statusText),
@@ -244,12 +267,47 @@ class ServiceTile extends StatelessWidget {
                     for (final counter in info.counters)
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
-                        child: Text(
-                          counterText(counter),
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: onTile,
+                        child: switch (pillOf(counter.kind)) {
+                          (final pillTone, final pillIcon) => DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: pillTone.container,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Icon(
+                                    pillIcon,
+                                    size: 16,
+                                    color: pillTone.accent,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      counterText(counter),
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                            color: pillTone.onContainer,
+                                          ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
-                        ),
+                          _ => Text(
+                            counterText(counter),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: onTile,
+                            ),
+                          ),
+                        },
                       ),
                   ],
                 ],
