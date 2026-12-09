@@ -1,0 +1,80 @@
+{
+  "page": 1,
+  "pageSize": 4,
+  "sortKey": "date",
+  "sortDirection": "descending",
+  "totalRecords": 10,
+  "records": [
+    {
+      "indexerId": 1,
+      "date": "2026-12-09T11:00:37Z",
+      "successful": true,
+      "eventType": "indexerQuery",
+      "data": {
+        "elapsedTime": "0",
+        "query": "redacted-1",
+        "queryType": "search",
+        "categories": "",
+        "source": "Prowlarr",
+        "host": "redacted",
+        "queryResults": "1",
+        "url": "http://redacted.invalid/2",
+        "cached": "0"
+      },
+      "id": 10
+    },
+    {
+      "indexerId": 1,
+      "date": "2026-12-09T11:00:35Z",
+      "successful": true,
+      "eventType": "indexerQuery",
+      "data": {
+        "elapsedTime": "1",
+        "query": "redacted-3",
+        "queryType": "search",
+        "categories": "",
+        "source": "Prowlarr",
+        "host": "redacted",
+        "queryResults": "1",
+        "url": "http://redacted.invalid/4",
+        "cached": "0"
+      },
+      "id": 9
+    },
+    {
+      "indexerId": 1,
+      "date": "2026-12-09T11:00:33Z",
+      "successful": true,
+      "eventType": "releaseGrabbed",
+      "data": {
+        "source": "Other",
+        "host": "redacted",
+        "grabMethod": "Redirect",
+        "grabTitle": "redacted-5",
+        "url": "http://redacted.invalid/6.nzb",
+        "downloadClient": "redacted-7",
+        "downloadClientName": "redacted-8",
+        "publishedDate": "2026-12-07T10:00:00Z"
+      },
+      "id": 8
+    },
+    {
+      "indexerId": 1,
+      "date": "2026-12-09T11:00:33Z",
+      "successful": true,
+      "eventType": "indexerQuery",
+      "data": {
+        "elapsedTime": "0",
+        "query": "redacted-9",
+        "queryType": "search",
+        "categories": "",
+        "source": "Prowlarr",
+        "host": "redacted",
+        "queryResults": "1",
+        "url": "http://redacted.invalid/10",
+        "cached": "0"
+      },
+      "id": 7
+    }
+  ]
+}
