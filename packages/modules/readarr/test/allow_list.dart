@@ -213,8 +213,14 @@ final allowList = AllowList([
   AllowedRequest.read('api/v1/edition', query: {'bookId': _nonEmpty}),
   AllowedRequest.read(
     'api/v1/bookfile',
-    query: {'authorId': _any, 'bookId': _any, 'bookFileIds': _any},
+    query: {
+      'authorId': _any,
+      'bookId': _any,
+      'bookFileIds': _any,
+      'unmapped': ParamRule.only({'true'}, required: false),
+    },
   ),
+  AllowedRequest.read('api/v1/config/metadataprovider'),
   AllowedRequest.read(
     'api/v1/rename',
     query: {'authorId': _nonEmpty, 'bookId': _any},
@@ -278,7 +284,22 @@ final allowList = AllowList([
     },
   ),
   _command('RenameAuthor', ['authorIds']),
-  _command('ManualImport', ['files']),
+  AllowedRequest.write(
+    HttpMethod.post,
+    'api/v1/command',
+    body: const BodyRule.jsonObject({
+      'name': ParamRule.only({'RescanFolders'}),
+      'addNewAuthors': ParamRule.only({'true'}),
+      'filter': ParamRule.only({'matched'}),
+    }, closed: true),
+  ),
+  _command(
+    'ManualImport',
+    ['files'],
+    fields: const {
+      'replaceExistingFiles': ParamRule.only({'false'}, required: false),
+    },
+  ),
   _wholeLibraryCommand('RefreshAuthor'),
   _wholeLibraryCommand('RssSync'),
   _wholeLibraryCommand('MissingBookSearch'),

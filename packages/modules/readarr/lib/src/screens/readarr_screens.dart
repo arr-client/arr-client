@@ -9,6 +9,7 @@ import 'readarr_sources.dart';
 
 List<ModuleScreen> readarrScreens(
   ReadarrSources Function(InstanceContext instance) sourcesOf,
+  Widget Function(InstanceContext instance) unmapped,
 ) {
   ModuleScreen screen(
     String path,
@@ -25,6 +26,10 @@ List<ModuleScreen> readarrScreens(
   );
 
   return [
+    ModuleScreen(
+      path: unmappedPath,
+      builder: (context, instance, parameters) => unmapped(instance),
+    ),
     screen(
       authorPath,
       (sources, number) => switch (number('authorId')) {

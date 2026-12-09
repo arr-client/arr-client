@@ -1,6 +1,6 @@
 # Readarr parity: what Readarr does, what the app does, what is left
 
-Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #477, #478, #479, #481, #483 and #486 were updated with their changes, whose checks on throwaway servers are in `docs/decisions/`. Nothing was run for the reading itself, on a device or against a server, and neither upstream program was built or started: every row was checked by locating the code, and the test that covers it where there is one. Where a row says Done, the files named were found; the tests run against fakes and against recorded Readarr 0.4.18.2805 and Bookshelf 0.4.21.182 values (`packages/modules/readarr/test/fixtures`), not against a phone and not against a real server.
+Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #477, #478, #479, #481, #483, #485 and #486 were updated with their changes, whose checks on throwaway servers are in `docs/decisions/`. Nothing was run for the reading itself, on a device or against a server, and neither upstream program was built or started: every row was checked by locating the code, and the test that covers it where there is one. Where a row says Done, the files named were found; the tests run against fakes and against recorded Readarr 0.4.18.2805 and Bookshelf 0.4.21.182 values (`packages/modules/readarr/test/fixtures`), not against a phone and not against a real server.
 
 ## 1. How this was made
 
@@ -15,16 +15,16 @@ Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #4
 
 | Status | Rows |
 |---|---|
-| Done | 62 |
+| Done | 63 |
 | Partial | 3 |
-| Missing | 6 |
+| Missing | 5 |
 | Out of scope | 8 |
 | Total | 79 |
 
 Left, in one place:
 
 - P1: #480 (never tried on a real server).
-- P2: #482 (author and book pages, series), #485 (unmapped files).
+- P2: #482 (author and book pages, series).
 - Already there: connection and version checks, add of an author, manual import with its deletion warning, interactive search and grab, delete of authors, books and files, queue actions, mark failed, wanted lists with their controls, history and blocklist filters, import lists, offline cache, health and disk space, notifications.
 
 ## 3. Upstream's retirement and metadata lookups
@@ -115,7 +115,7 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | Add: monitor new books | Offered when an author, or a book of a new author, is added. | Done | `search/add/add_draft.dart`; `lookup.dart` `_newAuthor`; `test/contract/add_test.dart`; `apps/arr_client/test/features/search/add_test.dart` | none | #477. |
 | Add one book, also of a new author ("Only This Book") | Only this book (the default) or All books for a new author; a second book is not sent while the author is first scanned. | Done | `lookup.dart` `_addBook` (`booksToMonitor`), `_heldAuthor`; `test/contract/add_test.dart`; `apps/arr_client/test/features/search/add_test.dart` | none | #477. |
 | Added elsewhere meanwhile | Says so and offers to open. | Done | `lookup.dart` `_add`; `add_test.dart` | none | |
-| Import existing books: unmapped files, Add missing authors, match a file | Not offered. | Missing | `readarr_api.dart` | #485 | Readarr has no Library Import page. |
+| Import existing books: unmapped files, Add missing authors, match a file | Unmatched files on the service page: Add missing authors, import a file where it is, delete. | Done | `adapters/unmapped.dart`; `screens/unmapped_files_screen.dart`, `match_file_screen.dart`; `test/contract/unmapped_test.dart`; `test/widget/unmapped_files_test.dart` | none | Not for files in a Calibre library or outside every root folder. |
 | Import lists (read only) | Source, automatic add, what it monitors, search, quality and metadata profile and folder, from the Readarr page. | Done | `adapters/lookup.dart` `importLists`; `test/contract/controls_test.dart`; `apps/arr_client/test/features/import_lists/books_import_lists_test.dart` | none | Goodreads, Hardcover (Bookshelf), LazyLibrarian and Readarr lists. |
 | Discover books | Not offered. | Out of scope | `features/discover/discover_page.dart` | none | The discovery source is Seerr, which has no books. |
 | Add import lists, root folders, profiles, metadata source, Calibre | Server configuration. | Out of scope | FR-019 | none | |
@@ -162,7 +162,7 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 
 ## 5. Open issues
 
-- #480 (P1), #481 to #485 (P2) and #486 (P3). They were opened with this document, as were #477, #478, #479, #481, #483 and #486, which are done; no open issue or decision covered Readarr before them.
+- #480 (P1), #481 to #485 (P2) and #486 (P3). They were opened with this document, as were #477, #478, #479, #481, #483, #485 and #486, which are done; no open issue or decision covered Readarr before them.
 
 ## 6. Verification: what is not verified
 

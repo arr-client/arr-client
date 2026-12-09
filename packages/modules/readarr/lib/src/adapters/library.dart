@@ -15,7 +15,11 @@ import 'monitor_options.dart';
 import 'queued_books.dart';
 
 final class ReadarrLibraryAdapter
-    implements LibraryOrdering, RenameGated, LibraryShelves {
+    implements
+        LibraryOrdering,
+        RenameGated,
+        LibraryShelves,
+        UnmappedFilesEntry {
   ReadarrLibraryAdapter(this._api, this._cache)
     : _writes = ReadarrLibraryWrites(_api, _cache);
 
@@ -223,6 +227,10 @@ final class ReadarrLibraryAdapter
 
   @override
   ModuleRoute detailRoute(ItemRef ref) => itemRoute(ref);
+
+  @override
+  ModuleRoute get unmappedFilesRoute =>
+      ModuleRoute(instanceId: _api.instanceId, path: unmappedPath);
 
   ServiceResult<List<MediaFile>> _files(
     ItemRef ref,

@@ -56,6 +56,22 @@ void main() {
           'addNewAuthors': false,
         },
       ),
+      _send(
+        HttpMethod.post,
+        'command',
+        body: {
+          'name': 'RescanFolders',
+          'addNewAuthors': true,
+          'filter': 'matched',
+        },
+      ),
+      _send(
+        HttpMethod.get,
+        'bookfile',
+        query: {
+          'unmapped': ['true'],
+        },
+      ),
       for (final name in ['RefreshAuthor', 'RssSync', 'MissingBookSearch'])
         _send(HttpMethod.post, 'command', body: {'name': name}),
       _send(
@@ -66,6 +82,7 @@ void main() {
           'authorIds': [1],
         },
       ),
+      _send(HttpMethod.get, 'config/metadataprovider'),
       for (final name in ['RenameFiles', 'RetagFiles'])
         _send(
           HttpMethod.post,
@@ -118,6 +135,8 @@ void main() {
       for (final path in [
         'config/development',
         'config/host',
+        'config/metadataprovider',
+        'config/metadataprovider/1',
         'config/naming',
         'config/naming/1',
         'customformat',
@@ -152,6 +171,21 @@ void main() {
         {'name': 'BookSearch', 'bookIds': <int>[]},
         {'name': 'AuthorSearch', 'authorId': null},
         {'name': 'RescanFolders', 'addNewAuthors': false},
+        {'name': 'RescanFolders', 'addNewAuthors': true},
+        {'name': 'RescanFolders', 'addNewAuthors': true, 'filter': 'none'},
+        {
+          'name': 'RescanFolders',
+          'addNewAuthors': true,
+          'filter': 'matched',
+          'folders': ['/typed'],
+        },
+        {
+          'name': 'ManualImport',
+          'files': [
+            {'path': '/books/a.epub'},
+          ],
+          'replaceExistingFiles': true,
+        },
         {
           'name': 'RescanFolders',
           'authorIds': [1],

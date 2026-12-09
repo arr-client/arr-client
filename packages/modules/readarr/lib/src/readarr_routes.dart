@@ -6,6 +6,8 @@ const authorPath = 'readarr/authors/:authorId';
 
 const bookPath = 'readarr/books/:bookId';
 
+const unmappedPath = 'readarr/unmapped';
+
 ModuleRoute itemRoute(ItemRef ref) => switch (ref.kind) {
   MediaKind.author => ModuleRoute(
     instanceId: ref.instanceId,
