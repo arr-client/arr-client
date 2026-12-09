@@ -1,0 +1,1177 @@
+[
+  {
+    "syncLevel": "addOnly",
+    "enable": true,
+    "name": "redacted-1",
+    "fields": [
+      {
+        "order": 0,
+        "name": "redacted-2",
+        "label": "redacted-3",
+        "helpText": "redacted-4",
+        "value": "redacted",
+        "type": "redacted-5",
+        "advanced": false,
+        "privacy": "redacted-6",
+        "placeholder": "http://redacted.invalid/7",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "redacted-8",
+        "label": "redacted-9",
+        "helpText": "redacted-10",
+        "value": "redacted",
+        "type": "redacted-5",
+        "advanced": false,
+        "privacy": "redacted-6",
+        "placeholder": "http://redacted.invalid/11",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "redacted-12",
+        "label": "redacted-13",
+        "helpText": "redacted-14",
+        "value": "redacted",
+        "type": "redacted-5",
+        "advanced": false,
+        "privacy": "redacted-12",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "redacted-15",
+        "label": "redacted-16",
+        "helpText": "redacted-17",
+        "type": "redacted-5",
+        "advanced": true,
+        "privacy": "redacted-18",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "redacted-19",
+        "label": "redacted-20",
+        "helpText": "redacted-21",
+        "type": "redacted-22",
+        "advanced": true,
+        "privacy": "redacted-22",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "redacted-23",
+        "label": "redacted-24",
+        "helpText": "redacted-25",
+        "value": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "type": "redacted-26",
+        "advanced": true,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "Console",
+            "order": 0,
+            "hint": "redacted-27"
+          },
+          {
+            "value": 0,
+            "name": "Console/NDS",
+            "order": 0,
+            "hint": "redacted-28",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/PSP",
+            "order": 0,
+            "hint": "redacted-29",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/Wii",
+            "order": 0,
+            "hint": "redacted-30",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/XBox",
+            "order": 0,
+            "hint": "redacted-31",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/XBox 360",
+            "order": 0,
+            "hint": "redacted-32",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/Wiiware",
+            "order": 0,
+            "hint": "redacted-33",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/XBox 360 DLC",
+            "order": 0,
+            "hint": "redacted-34",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/PS3",
+            "order": 0,
+            "hint": "redacted-35",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/Other",
+            "order": 0,
+            "hint": "redacted-36",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/3DS",
+            "order": 0,
+            "hint": "redacted-37",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/PS Vita",
+            "order": 0,
+            "hint": "redacted-38",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/WiiU",
+            "order": 0,
+            "hint": "redacted-39",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/XBox One",
+            "order": 0,
+            "hint": "redacted-40",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/PS4",
+            "order": 0,
+            "hint": "redacted-41",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Movies",
+            "order": 0,
+            "hint": "redacted-42"
+          },
+          {
+            "value": 0,
+            "name": "Movies/Foreign",
+            "order": 0,
+            "hint": "redacted-43",
+            "parentValue": 2000
+          },
+          {
+            "value": 0,
+            "name": "Movies/Other",
+            "order": 0,
+            "hint": "redacted-44",
+            "parentValue": 2000
+          },
+          {
+            "value": 0,
+            "name": "Movies/SD",
+            "order": 0,
+            "hint": "redacted-45",
+            "parentValue": 2000
+          },
+          {
+            "value": 0,
+            "name": "Movies/HD",
+            "order": 0,
+            "hint": "redacted-46",
+            "parentValue": 2000
+          },
+          {
+            "value": 0,
+            "name": "Movies/UHD",
+            "order": 0,
+            "hint": "redacted-47",
+            "parentValue": 2000
+          },
+          {
+            "value": 0,
+            "name": "Movies/BluRay",
+            "order": 0,
+            "hint": "redacted-48",
+            "parentValue": 2000
+          },
+          {
+            "value": 0,
+            "name": "Movies/3D",
+            "order": 0,
+            "hint": "redacted-49",
+            "parentValue": 2000
+          },
+          {
+            "value": 0,
+            "name": "Movies/DVD",
+            "order": 0,
+            "hint": "redacted-50",
+            "parentValue": 2000
+          },
+          {
+            "value": 0,
+            "name": "Movies/WEB-DL",
+            "order": 0,
+            "hint": "redacted-51",
+            "parentValue": 2000
+          },
+          {
+            "value": 0,
+            "name": "Movies/x265",
+            "order": 0,
+            "hint": "redacted-52",
+            "parentValue": 2000
+          },
+          {
+            "value": 0,
+            "name": "Audio",
+            "order": 0,
+            "hint": "redacted-53"
+          },
+          {
+            "value": 0,
+            "name": "Audio/MP3",
+            "order": 0,
+            "hint": "redacted-54",
+            "parentValue": 3000
+          },
+          {
+            "value": 0,
+            "name": "Audio/Video",
+            "order": 0,
+            "hint": "redacted-55",
+            "parentValue": 3000
+          },
+          {
+            "value": 0,
+            "name": "Audio/Audiobook",
+            "order": 0,
+            "hint": "redacted-56",
+            "parentValue": 3000
+          },
+          {
+            "value": 0,
+            "name": "Audio/Lossless",
+            "order": 0,
+            "hint": "redacted-57",
+            "parentValue": 3000
+          },
+          {
+            "value": 0,
+            "name": "Audio/Other",
+            "order": 0,
+            "hint": "redacted-58",
+            "parentValue": 3000
+          },
+          {
+            "value": 0,
+            "name": "Audio/Foreign",
+            "order": 0,
+            "hint": "redacted-59",
+            "parentValue": 3000
+          },
+          {
+            "value": 0,
+            "name": "PC",
+            "order": 0,
+            "hint": "redacted-60"
+          },
+          {
+            "value": 0,
+            "name": "PC/0day",
+            "order": 0,
+            "hint": "redacted-61",
+            "parentValue": 4000
+          },
+          {
+            "value": 0,
+            "name": "PC/ISO",
+            "order": 0,
+            "hint": "redacted-62",
+            "parentValue": 4000
+          },
+          {
+            "value": 0,
+            "name": "PC/Mac",
+            "order": 0,
+            "hint": "redacted-63",
+            "parentValue": 4000
+          },
+          {
+            "value": 0,
+            "name": "PC/Mobile-Other",
+            "order": 0,
+            "hint": "redacted-64",
+            "parentValue": 4000
+          },
+          {
+            "value": 0,
+            "name": "PC/Games",
+            "order": 0,
+            "hint": "redacted-65",
+            "parentValue": 4000
+          },
+          {
+            "value": 0,
+            "name": "PC/Mobile-iOS",
+            "order": 0,
+            "hint": "redacted-66",
+            "parentValue": 4000
+          },
+          {
+            "value": 0,
+            "name": "PC/Mobile-Android",
+            "order": 0,
+            "hint": "redacted-67",
+            "parentValue": 4000
+          },
+          {
+            "value": 0,
+            "name": "TV",
+            "order": 0,
+            "hint": "redacted-68"
+          },
+          {
+            "value": 0,
+            "name": "TV/WEB-DL",
+            "order": 0,
+            "hint": "redacted-69",
+            "parentValue": 5000
+          },
+          {
+            "value": 0,
+            "name": "TV/Foreign",
+            "order": 0,
+            "hint": "redacted-70",
+            "parentValue": 5000
+          },
+          {
+            "value": 0,
+            "name": "TV/SD",
+            "order": 0,
+            "hint": "redacted-71",
+            "parentValue": 5000
+          },
+          {
+            "value": 0,
+            "name": "TV/HD",
+            "order": 0,
+            "hint": "redacted-72",
+            "parentValue": 5000
+          },
+          {
+            "value": 0,
+            "name": "TV/UHD",
+            "order": 0,
+            "hint": "redacted-73",
+            "parentValue": 5000
+          },
+          {
+            "value": 0,
+            "name": "TV/Other",
+            "order": 0,
+            "hint": "redacted-74",
+            "parentValue": 5000
+          },
+          {
+            "value": 0,
+            "name": "TV/Sport",
+            "order": 0,
+            "hint": "redacted-75",
+            "parentValue": 5000
+          },
+          {
+            "value": 0,
+            "name": "TV/Anime",
+            "order": 0,
+            "hint": "redacted-76",
+            "parentValue": 5000
+          },
+          {
+            "value": 0,
+            "name": "TV/Documentary",
+            "order": 0,
+            "hint": "redacted-77",
+            "parentValue": 5000
+          },
+          {
+            "value": 0,
+            "name": "TV/x265",
+            "order": 0,
+            "hint": "redacted-78",
+            "parentValue": 5000
+          },
+          {
+            "value": 0,
+            "name": "XXX",
+            "order": 0,
+            "hint": "redacted-79"
+          },
+          {
+            "value": 0,
+            "name": "XXX/DVD",
+            "order": 0,
+            "hint": "redacted-80",
+            "parentValue": 6000
+          },
+          {
+            "value": 0,
+            "name": "XXX/WMV",
+            "order": 0,
+            "hint": "redacted-81",
+            "parentValue": 6000
+          },
+          {
+            "value": 0,
+            "name": "XXX/XviD",
+            "order": 0,
+            "hint": "redacted-82",
+            "parentValue": 6000
+          },
+          {
+            "value": 0,
+            "name": "XXX/x264",
+            "order": 0,
+            "hint": "redacted-83",
+            "parentValue": 6000
+          },
+          {
+            "value": 0,
+            "name": "XXX/UHD",
+            "order": 0,
+            "hint": "redacted-84",
+            "parentValue": 6000
+          },
+          {
+            "value": 0,
+            "name": "XXX/Pack",
+            "order": 0,
+            "hint": "redacted-85",
+            "parentValue": 6000
+          },
+          {
+            "value": 0,
+            "name": "XXX/ImageSet",
+            "order": 0,
+            "hint": "redacted-86",
+            "parentValue": 6000
+          },
+          {
+            "value": 0,
+            "name": "XXX/Other",
+            "order": 0,
+            "hint": "redacted-87",
+            "parentValue": 6000
+          },
+          {
+            "value": 0,
+            "name": "XXX/SD",
+            "order": 0,
+            "hint": "redacted-88",
+            "parentValue": 6000
+          },
+          {
+            "value": 0,
+            "name": "XXX/WEB-DL",
+            "order": 0,
+            "hint": "redacted-89",
+            "parentValue": 6000
+          },
+          {
+            "value": 0,
+            "name": "Books",
+            "order": 0,
+            "hint": "redacted-90"
+          },
+          {
+            "value": 0,
+            "name": "Books/Mags",
+            "order": 0,
+            "hint": "redacted-91",
+            "parentValue": 7000
+          },
+          {
+            "value": 0,
+            "name": "Books/EBook",
+            "order": 0,
+            "hint": "redacted-92",
+            "parentValue": 7000
+          },
+          {
+            "value": 0,
+            "name": "Books/Comics",
+            "order": 0,
+            "hint": "redacted-93",
+            "parentValue": 7000
+          },
+          {
+            "value": 0,
+            "name": "Books/Technical",
+            "order": 0,
+            "hint": "redacted-94",
+            "parentValue": 7000
+          },
+          {
+            "value": 0,
+            "name": "Books/Other",
+            "order": 0,
+            "hint": "redacted-95",
+            "parentValue": 7000
+          },
+          {
+            "value": 0,
+            "name": "Books/Foreign",
+            "order": 0,
+            "hint": "redacted-96",
+            "parentValue": 7000
+          },
+          {
+            "value": 0,
+            "name": "Other",
+            "order": 0,
+            "hint": "redacted-97"
+          },
+          {
+            "value": 0,
+            "name": "Other/Misc",
+            "order": 0,
+            "hint": "redacted-98",
+            "parentValue": 8000
+          },
+          {
+            "value": 0,
+            "name": "Other/Hashed",
+            "order": 0,
+            "hint": "redacted-99",
+            "parentValue": 8000
+          },
+          {
+            "value": 0,
+            "name": "Other",
+            "order": 0,
+            "hint": "redacted-100"
+          },
+          {
+            "value": 0,
+            "name": "Other/Misc",
+            "order": 0,
+            "hint": "redacted-101",
+            "parentValue": 0
+          },
+          {
+            "value": 0,
+            "name": "Other/Hashed",
+            "order": 0,
+            "hint": "redacted-102",
+            "parentValue": 0
+          }
+        ],
+        "privacy": "redacted-6",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "redacted-103",
+        "label": "redacted-104",
+        "helpText": "redacted-25",
+        "value": [
+          0
+        ],
+        "type": "redacted-26",
+        "advanced": true,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "Console",
+            "order": 0,
+            "hint": "redacted-27"
+          },
+          {
+            "value": 0,
+            "name": "Console/NDS",
+            "order": 0,
+            "hint": "redacted-28",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/PSP",
+            "order": 0,
+            "hint": "redacted-29",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/Wii",
+            "order": 0,
+            "hint": "redacted-30",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/XBox",
+            "order": 0,
+            "hint": "redacted-31",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/XBox 360",
+            "order": 0,
+            "hint": "redacted-32",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/Wiiware",
+            "order": 0,
+            "hint": "redacted-33",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/XBox 360 DLC",
+            "order": 0,
+            "hint": "redacted-34",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/PS3",
+            "order": 0,
+            "hint": "redacted-35",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/Other",
+            "order": 0,
+            "hint": "redacted-36",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/3DS",
+            "order": 0,
+            "hint": "redacted-37",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/PS Vita",
+            "order": 0,
+            "hint": "redacted-38",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/WiiU",
+            "order": 0,
+            "hint": "redacted-39",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/XBox One",
+            "order": 0,
+            "hint": "redacted-40",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Console/PS4",
+            "order": 0,
+            "hint": "redacted-41",
+            "parentValue": 1000
+          },
+          {
+            "value": 0,
+            "name": "Movies",
+            "order": 0,
+            "hint": "redacted-42"
+          },
+          {
+            "value": 0,
+            "name": "Movies/Foreign",
+            "order": 0,
+            "hint": "redacted-43",
+            "parentValue": 2000
+          },
+          {
+            "value": 0,
+            "name": "Movies/Other",
+            "order": 0,
+            "hint": "redacted-44",
+            "parentValue": 2000
+          },
+          {
+            "value": 0,
+            "name": "Movies/SD",
+            "order": 0,
+            "hint": "redacted-45",
+            "parentValue": 2000
+          },
+          {
+            "value": 0,
+            "name": "Movies/HD",
+            "order": 0,
+            "hint": "redacted-46",
+            "parentValue": 2000
+          },
+          {
+            "value": 0,
+            "name": "Movies/UHD",
+            "order": 0,
+            "hint": "redacted-47",
+            "parentValue": 2000
+          },
+          {
+            "value": 0,
+            "name": "Movies/BluRay",
+            "order": 0,
+            "hint": "redacted-48",
+            "parentValue": 2000
+          },
+          {
+            "value": 0,
+            "name": "Movies/3D",
+            "order": 0,
+            "hint": "redacted-49",
+            "parentValue": 2000
+          },
+          {
+            "value": 0,
+            "name": "Movies/DVD",
+            "order": 0,
+            "hint": "redacted-50",
+            "parentValue": 2000
+          },
+          {
+            "value": 0,
+            "name": "Movies/WEB-DL",
+            "order": 0,
+            "hint": "redacted-51",
+            "parentValue": 2000
+          },
+          {
+            "value": 0,
+            "name": "Movies/x265",
+            "order": 0,
+            "hint": "redacted-52",
+            "parentValue": 2000
+          },
+          {
+            "value": 0,
+            "name": "Audio",
+            "order": 0,
+            "hint": "redacted-53"
+          },
+          {
+            "value": 0,
+            "name": "Audio/MP3",
+            "order": 0,
+            "hint": "redacted-54",
+            "parentValue": 3000
+          },
+          {
+            "value": 0,
+            "name": "Audio/Video",
+            "order": 0,
+            "hint": "redacted-55",
+            "parentValue": 3000
+          },
+          {
+            "value": 0,
+            "name": "Audio/Audiobook",
+            "order": 0,
+            "hint": "redacted-56",
+            "parentValue": 3000
+          },
+          {
+            "value": 0,
+            "name": "Audio/Lossless",
+            "order": 0,
+            "hint": "redacted-57",
+            "parentValue": 3000
+          },
+          {
+            "value": 0,
+            "name": "Audio/Other",
+            "order": 0,
+            "hint": "redacted-58",
+            "parentValue": 3000
+          },
+          {
+            "value": 0,
+            "name": "Audio/Foreign",
+            "order": 0,
+            "hint": "redacted-59",
+            "parentValue": 3000
+          },
+          {
+            "value": 0,
+            "name": "PC",
+            "order": 0,
+            "hint": "redacted-60"
+          },
+          {
+            "value": 0,
+            "name": "PC/0day",
+            "order": 0,
+            "hint": "redacted-61",
+            "parentValue": 4000
+          },
+          {
+            "value": 0,
+            "name": "PC/ISO",
+            "order": 0,
+            "hint": "redacted-62",
+            "parentValue": 4000
+          },
+          {
+            "value": 0,
+            "name": "PC/Mac",
+            "order": 0,
+            "hint": "redacted-63",
+            "parentValue": 4000
+          },
+          {
+            "value": 0,
+            "name": "PC/Mobile-Other",
+            "order": 0,
+            "hint": "redacted-64",
+            "parentValue": 4000
+          },
+          {
+            "value": 0,
+            "name": "PC/Games",
+            "order": 0,
+            "hint": "redacted-65",
+            "parentValue": 4000
+          },
+          {
+            "value": 0,
+            "name": "PC/Mobile-iOS",
+            "order": 0,
+            "hint": "redacted-66",
+            "parentValue": 4000
+          },
+          {
+            "value": 0,
+            "name": "PC/Mobile-Android",
+            "order": 0,
+            "hint": "redacted-67",
+            "parentValue": 4000
+          },
+          {
+            "value": 0,
+            "name": "TV",
+            "order": 0,
+            "hint": "redacted-68"
+          },
+          {
+            "value": 0,
+            "name": "TV/WEB-DL",
+            "order": 0,
+            "hint": "redacted-69",
+            "parentValue": 5000
+          },
+          {
+            "value": 0,
+            "name": "TV/Foreign",
+            "order": 0,
+            "hint": "redacted-70",
+            "parentValue": 5000
+          },
+          {
+            "value": 0,
+            "name": "TV/SD",
+            "order": 0,
+            "hint": "redacted-71",
+            "parentValue": 5000
+          },
+          {
+            "value": 0,
+            "name": "TV/HD",
+            "order": 0,
+            "hint": "redacted-72",
+            "parentValue": 5000
+          },
+          {
+            "value": 0,
+            "name": "TV/UHD",
+            "order": 0,
+            "hint": "redacted-73",
+            "parentValue": 5000
+          },
+          {
+            "value": 0,
+            "name": "TV/Other",
+            "order": 0,
+            "hint": "redacted-74",
+            "parentValue": 5000
+          },
+          {
+            "value": 0,
+            "name": "TV/Sport",
+            "order": 0,
+            "hint": "redacted-75",
+            "parentValue": 5000
+          },
+          {
+            "value": 0,
+            "name": "TV/Anime",
+            "order": 0,
+            "hint": "redacted-76",
+            "parentValue": 5000
+          },
+          {
+            "value": 0,
+            "name": "TV/Documentary",
+            "order": 0,
+            "hint": "redacted-77",
+            "parentValue": 5000
+          },
+          {
+            "value": 0,
+            "name": "TV/x265",
+            "order": 0,
+            "hint": "redacted-78",
+            "parentValue": 5000
+          },
+          {
+            "value": 0,
+            "name": "XXX",
+            "order": 0,
+            "hint": "redacted-79"
+          },
+          {
+            "value": 0,
+            "name": "XXX/DVD",
+            "order": 0,
+            "hint": "redacted-80",
+            "parentValue": 6000
+          },
+          {
+            "value": 0,
+            "name": "XXX/WMV",
+            "order": 0,
+            "hint": "redacted-81",
+            "parentValue": 6000
+          },
+          {
+            "value": 0,
+            "name": "XXX/XviD",
+            "order": 0,
+            "hint": "redacted-82",
+            "parentValue": 6000
+          },
+          {
+            "value": 0,
+            "name": "XXX/x264",
+            "order": 0,
+            "hint": "redacted-83",
+            "parentValue": 6000
+          },
+          {
+            "value": 0,
+            "name": "XXX/UHD",
+            "order": 0,
+            "hint": "redacted-84",
+            "parentValue": 6000
+          },
+          {
+            "value": 0,
+            "name": "XXX/Pack",
+            "order": 0,
+            "hint": "redacted-85",
+            "parentValue": 6000
+          },
+          {
+            "value": 0,
+            "name": "XXX/ImageSet",
+            "order": 0,
+            "hint": "redacted-86",
+            "parentValue": 6000
+          },
+          {
+            "value": 0,
+            "name": "XXX/Other",
+            "order": 0,
+            "hint": "redacted-87",
+            "parentValue": 6000
+          },
+          {
+            "value": 0,
+            "name": "XXX/SD",
+            "order": 0,
+            "hint": "redacted-88",
+            "parentValue": 6000
+          },
+          {
+            "value": 0,
+            "name": "XXX/WEB-DL",
+            "order": 0,
+            "hint": "redacted-89",
+            "parentValue": 6000
+          },
+          {
+            "value": 0,
+            "name": "Books",
+            "order": 0,
+            "hint": "redacted-90"
+          },
+          {
+            "value": 0,
+            "name": "Books/Mags",
+            "order": 0,
+            "hint": "redacted-91",
+            "parentValue": 7000
+          },
+          {
+            "value": 0,
+            "name": "Books/EBook",
+            "order": 0,
+            "hint": "redacted-92",
+            "parentValue": 7000
+          },
+          {
+            "value": 0,
+            "name": "Books/Comics",
+            "order": 0,
+            "hint": "redacted-93",
+            "parentValue": 7000
+          },
+          {
+            "value": 0,
+            "name": "Books/Technical",
+            "order": 0,
+            "hint": "redacted-94",
+            "parentValue": 7000
+          },
+          {
+            "value": 0,
+            "name": "Books/Other",
+            "order": 0,
+            "hint": "redacted-95",
+            "parentValue": 7000
+          },
+          {
+            "value": 0,
+            "name": "Books/Foreign",
+            "order": 0,
+            "hint": "redacted-96",
+            "parentValue": 7000
+          },
+          {
+            "value": 0,
+            "name": "Other",
+            "order": 0,
+            "hint": "redacted-97"
+          },
+          {
+            "value": 0,
+            "name": "Other/Misc",
+            "order": 0,
+            "hint": "redacted-98",
+            "parentValue": 8000
+          },
+          {
+            "value": 0,
+            "name": "Other/Hashed",
+            "order": 0,
+            "hint": "redacted-99",
+            "parentValue": 8000
+          },
+          {
+            "value": 0,
+            "name": "Other",
+            "order": 0,
+            "hint": "redacted-100"
+          },
+          {
+            "value": 0,
+            "name": "Other/Misc",
+            "order": 0,
+            "hint": "redacted-101",
+            "parentValue": 0
+          },
+          {
+            "value": 0,
+            "name": "Other/Hashed",
+            "order": 0,
+            "hint": "redacted-102",
+            "parentValue": 0
+          }
+        ],
+        "privacy": "redacted-6",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "redacted-105",
+        "label": "redacted-106",
+        "helpText": "redacted-107",
+        "value": true,
+        "type": "redacted-108",
+        "advanced": true,
+        "privacy": "redacted-6",
+        "isFloat": false
+      },
+      {
+        "order": 8,
+        "name": "redacted-109",
+        "label": "redacted-110",
+        "helpText": "redacted-111",
+        "value": false,
+        "type": "redacted-108",
+        "advanced": true,
+        "privacy": "redacted-6",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Sonarr",
+    "implementation": "Sonarr",
+    "configContract": "redacted-112",
+    "infoLink": "https://redacted.invalid/113",
+    "tags": [
+      1
+    ],
+    "id": 1
+  }
+]

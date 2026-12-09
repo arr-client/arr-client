@@ -1,0 +1,198 @@
+[
+  {
+    "enable": false,
+    "protocol": "torrent",
+    "priority": 25,
+    "categories": [],
+    "supportsCategories": false,
+    "name": "redacted-114",
+    "fields": [
+      {
+        "order": 0,
+        "name": "redacted-115",
+        "label": "redacted-116",
+        "helpText": "redacted-117",
+        "value": "redacted",
+        "type": "redacted-118",
+        "advanced": false,
+        "privacy": "redacted-6",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "redacted-119",
+        "label": "redacted-120",
+        "helpText": "redacted-121",
+        "value": false,
+        "type": "redacted-108",
+        "advanced": false,
+        "privacy": "redacted-6",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "redacted-122",
+        "label": "redacted-123",
+        "helpText": "redacted-124",
+        "value": "redacted",
+        "type": "redacted-5",
+        "advanced": false,
+        "privacy": "redacted-6",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Torrent Blackhole",
+    "implementation": "TorrentBlackhole",
+    "configContract": "redacted-125",
+    "infoLink": "https://redacted.invalid/126",
+    "tags": [],
+    "id": 2
+  },
+  {
+    "enable": true,
+    "protocol": "usenet",
+    "priority": 5,
+    "categories": [],
+    "supportsCategories": true,
+    "name": "redacted-127",
+    "fields": [
+      {
+        "order": 0,
+        "name": "redacted-128",
+        "label": "redacted-129",
+        "value": "redacted",
+        "type": "redacted-5",
+        "advanced": false,
+        "privacy": "redacted-6",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "redacted-130",
+        "label": "redacted-131",
+        "value": 0,
+        "type": "redacted-5",
+        "advanced": false,
+        "privacy": "redacted-6",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "redacted-132",
+        "label": "redacted-133",
+        "helpText": "redacted-134",
+        "value": false,
+        "type": "redacted-108",
+        "advanced": false,
+        "privacy": "redacted-6",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "redacted-135",
+        "label": "redacted-136",
+        "helpText": "redacted-137",
+        "type": "redacted-5",
+        "advanced": true,
+        "privacy": "redacted-6",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "redacted-12",
+        "label": "redacted-13",
+        "value": "redacted",
+        "type": "redacted-5",
+        "advanced": false,
+        "privacy": "redacted-12",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "redacted-138",
+        "label": "redacted-139",
+        "value": "redacted",
+        "type": "redacted-5",
+        "advanced": false,
+        "privacy": "redacted-18",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "redacted-22",
+        "label": "redacted-140",
+        "value": "redacted",
+        "type": "redacted-22",
+        "advanced": false,
+        "privacy": "redacted-22",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "redacted-141",
+        "label": "redacted-142",
+        "helpText": "redacted-143",
+        "value": "redacted",
+        "type": "redacted-5",
+        "advanced": false,
+        "privacy": "redacted-6",
+        "isFloat": false
+      },
+      {
+        "order": 8,
+        "name": "redacted-144",
+        "label": "redacted-145",
+        "helpText": "redacted-146",
+        "value": 0,
+        "type": "redacted-26",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "redacted-147",
+            "order": -100,
+            "hint": "redacted-148"
+          },
+          {
+            "value": 0,
+            "name": "redacted-149",
+            "order": -2,
+            "hint": "redacted-150"
+          },
+          {
+            "value": 0,
+            "name": "redacted-151",
+            "order": -1,
+            "hint": "redacted-152"
+          },
+          {
+            "value": 0,
+            "name": "redacted-153",
+            "order": 0,
+            "hint": "redacted-100"
+          },
+          {
+            "value": 0,
+            "name": "redacted-154",
+            "order": 1,
+            "hint": "redacted-155"
+          },
+          {
+            "value": 0,
+            "name": "redacted-156",
+            "order": 2,
+            "hint": "redacted-157"
+          }
+        ],
+        "privacy": "redacted-6",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "SABnzbd",
+    "implementation": "Sabnzbd",
+    "configContract": "redacted-158",
+    "infoLink": "https://redacted.invalid/159",
+    "tags": [],
+    "id": 1
+  }
+]
