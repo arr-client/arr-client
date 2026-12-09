@@ -9,13 +9,23 @@ import '../l10n/generated/prowlarr_localizations.dart';
 import 'prowlarr_source.dart';
 import 'search_controller.dart';
 
-class IndexersTab extends ConsumerWidget {
-  const IndexersTab({required this.source, super.key});
+class IndexersTab extends ConsumerStatefulWidget {
+  const IndexersTab({required this.source, this.only, super.key});
 
   final ProwlarrSource source;
 
+  final int? only;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<IndexersTab> createState() => _IndexersTabState();
+}
+
+class _IndexersTabState extends ConsumerState<IndexersTab> {
+  late int? _only = widget.only;
+
+  @override
+  Widget build(BuildContext context) {
+    final source = widget.source;
     final strings = ProwlarrLocalizations.of(context);
     final provider = indexersProvider(source);
     Future<void> refresh() => ref.read(provider.notifier).refresh();
@@ -26,30 +36,44 @@ class IndexersTab extends ConsumerWidget {
         onRetry: () => unawaited(refresh()),
         isEmpty: (indexers) => indexers.isEmpty,
         emptyMessage: strings.indexersNone,
-        builder: (context, indexers, {required isStale}) => LayoutBuilder(
-          builder: (context, constraints) => ListView.separated(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.symmetric(
-              horizontal: screenMargin(constraints.maxWidth),
-              vertical: 8,
+        builder: (context, all, {required isStale}) {
+          final indexers = _only == null
+              ? all
+              : [
+                  for (final indexer in all)
+                    if (indexer.id == _only) indexer,
+                ];
+          return LayoutBuilder(
+            builder: (context, constraints) => ListView.separated(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.symmetric(
+                horizontal: screenMargin(constraints.maxWidth),
+                vertical: 8,
+              ),
+              itemCount: indexers.length + 1,
+              separatorBuilder: (context, index) => const Divider(height: 1),
+              itemBuilder: (context, index) => index == 0
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (_only != null)
+                          TextButton.icon(
+                            onPressed: () => setState(() => _only = null),
+                            icon: const Icon(Icons.clear_all),
+                            label: Text(strings.indexersShowAll),
+                          ),
+                        Text(strings.indexersNote),
+                        TextButton.icon(
+                          onPressed: () => unawaited(refresh()),
+                          icon: const Icon(Icons.refresh),
+                          label: Text(strings.indexersRefresh),
+                        ),
+                      ],
+                    )
+                  : _IndexerRow(indexers[index - 1]),
             ),
-            itemCount: indexers.length + 1,
-            separatorBuilder: (context, index) => const Divider(height: 1),
-            itemBuilder: (context, index) => index == 0
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(strings.indexersNote),
-                      TextButton.icon(
-                        onPressed: () => unawaited(refresh()),
-                        icon: const Icon(Icons.refresh),
-                        label: Text(strings.indexersRefresh),
-                      ),
-                    ],
-                  )
-                : _IndexerRow(indexers[index - 1]),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

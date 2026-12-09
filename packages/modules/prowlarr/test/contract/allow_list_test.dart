@@ -37,6 +37,14 @@ void main() {
         },
       ),
       _send(HttpMethod.post, 'search', body: {'guid': 'g', 'indexerId': 1}),
+      _send(
+        HttpMethod.get,
+        'indexerstats',
+        query: {
+          'startDate': ['2026-11-09T00:00:00.000Z'],
+          'endDate': ['2026-12-10T00:00:00.000Z'],
+        },
+      ),
     ];
     for (final request in listed) {
       expect(allowList.permits(request), isTrue, reason: request.path);
@@ -63,6 +71,26 @@ void main() {
       _send(HttpMethod.get, 'config/host'),
       _send(HttpMethod.get, 'downloadclient'),
       _send(HttpMethod.get, 'log'),
+      _send(HttpMethod.get, 'indexerstats'),
+      _send(
+        HttpMethod.get,
+        'indexerstats',
+        query: {
+          'startDate': ['2026-11-09T00:00:00.000Z'],
+          'endDate': ['2026-12-10T00:00:00.000Z'],
+          'indexers': ['1'],
+        },
+      ),
+      for (final method in [HttpMethod.post, HttpMethod.put, HttpMethod.delete])
+        _send(
+          method,
+          'indexerstats',
+          query: {
+            'startDate': ['2026-11-09T00:00:00.000Z'],
+            'endDate': ['2026-12-10T00:00:00.000Z'],
+          },
+          body: <String, Object?>{},
+        ),
       _send(HttpMethod.get, 'search'),
       _send(
         HttpMethod.get,

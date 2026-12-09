@@ -32,6 +32,37 @@ final statisticsHistoryProvider = NotifierProvider.autoDispose
       _HistoryRead.new,
     );
 
+typedef IndexerStatisticsKey = ({String instanceId, DateTime today, int days});
+
+final statisticsIndexersProvider = NotifierProvider.autoDispose
+    .family<_IndexersRead, ServiceAnswers<IndexerStat>?, IndexerStatisticsKey>(
+      _IndexersRead.new,
+    );
+
+class _IndexersRead
+    extends ServiceReadNotifier<IndexerSearchProvider, IndexerStat> {
+  _IndexersRead(this.key);
+
+  final IndexerStatisticsKey key;
+
+  @override
+  CapabilityKind<IndexerSearchProvider> get kind =>
+      CapabilityKind.indexerSearch;
+
+  @override
+  bool asks(ActiveInstance active) => active.instance.id == key.instanceId;
+
+  @override
+  bool offers(IndexerSearchProvider provider) => provider is IndexerStatistics;
+
+  @override
+  ServiceResult<List<IndexerStat>> read(IndexerSearchProvider provider) =>
+      (provider as IndexerStatistics).indexerStatistics(
+        from: addDays(key.today, -key.days),
+        to: addDays(key.today, 1),
+      );
+}
+
 class _SeriesRead extends ServiceReadNotifier<LibraryProvider, LibraryItem> {
   _SeriesRead(this.instanceId);
 

@@ -12,11 +12,18 @@ import 'search_controller.dart';
 import 'search_tab.dart';
 
 class IndexerScreen extends ConsumerStatefulWidget {
-  const IndexerScreen({required this.source, required this.name, super.key});
+  const IndexerScreen({
+    required this.source,
+    required this.name,
+    this.onlyIndexer,
+    super.key,
+  });
 
   final ProwlarrSource source;
 
   final String name;
+
+  final int? onlyIndexer;
 
   @override
   ConsumerState<IndexerScreen> createState() => _IndexerScreenState();
@@ -44,6 +51,7 @@ class _IndexerScreenState extends ConsumerState<IndexerScreen> {
     ref.listen(searchProvider(widget.source), (_, _) {});
     return DefaultTabController(
       length: 2,
+      initialIndex: widget.onlyIndexer == null ? 0 : 1,
       child: Scaffold(
         appBar: AppBar(
           title: Text(widget.name),
@@ -69,7 +77,7 @@ class _IndexerScreenState extends ConsumerState<IndexerScreen> {
                   grabResult(context, ref, widget.source, widget.name, release),
                 ),
               ),
-              IndexersTab(source: widget.source),
+              IndexersTab(source: widget.source, only: widget.onlyIndexer),
             ],
           ),
         ),

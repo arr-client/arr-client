@@ -19,4 +19,23 @@ reports failures only for indexers it has paused, so an indexer with no failure 
 failed. Prowlarr health problems also show on Home, and can be notified (see
 [Notifications](Notifications)).
 
+## Statistics
+
+The Prowlarr page has a **Statistics** entry. Choose 7, 30 or 90 days; the app asks Prowlarr for that
+period and shows it read only.
+
+- Totals: queries, grabs, failures and the average response time of all indexers.
+- Worth a look: the indexer with the highest failure rate, the slowest one and the one most grabbed
+  from. A failure rate of one in ten or more is called "Failing often" and an average response of two
+  seconds or more is called "Slow", each with a colour, an icon and those words. Below that the same
+  indexers are still named, without the warning.
+- Charts: queries and grabs by indexer, failure rate by indexer, and average response time. A chart
+  names the ten biggest; **Show as table** lists every indexer with the same numbers, for a screen
+  reader too.
+- A failed query counts beside the answered ones: an indexer with 4 answered and 1 failed query was
+  asked 5 times.
+- Tap a figure to open the indexers list with only that indexer; **Show all indexers** lifts the choice.
+- If Prowlarr cannot be read, the last numbers stay with their age. If it has no figures for the period
+  (no indexer was searched), the screen says so.
+
 Back to [Home](Home).

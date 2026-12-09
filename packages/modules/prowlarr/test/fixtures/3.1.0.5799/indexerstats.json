@@ -1,0 +1,60 @@
+{
+  "indexers": [
+    {
+      "indexerId": 1,
+      "indexerName": "redacted-1",
+      "averageResponseTime": 1,
+      "averageGrabResponseTime": 0,
+      "numberOfQueries": 5,
+      "numberOfGrabs": 0,
+      "numberOfRssQueries": 0,
+      "numberOfAuthQueries": 0,
+      "numberOfFailedQueries": 0,
+      "numberOfFailedGrabs": 0,
+      "numberOfFailedRssQueries": 0,
+      "numberOfFailedAuthQueries": 0
+    },
+    {
+      "indexerId": 3,
+      "indexerName": "redacted-2",
+      "averageResponseTime": 1,
+      "averageGrabResponseTime": 0,
+      "numberOfQueries": 4,
+      "numberOfGrabs": 0,
+      "numberOfRssQueries": 0,
+      "numberOfAuthQueries": 0,
+      "numberOfFailedQueries": 1,
+      "numberOfFailedGrabs": 0,
+      "numberOfFailedRssQueries": 0,
+      "numberOfFailedAuthQueries": 0
+    },
+    {
+      "indexerId": 2,
+      "indexerName": "redacted-3",
+      "averageResponseTime": 2501,
+      "averageGrabResponseTime": 0,
+      "numberOfQueries": 5,
+      "numberOfGrabs": 0,
+      "numberOfRssQueries": 0,
+      "numberOfAuthQueries": 0,
+      "numberOfFailedQueries": 0,
+      "numberOfFailedGrabs": 0,
+      "numberOfFailedRssQueries": 0,
+      "numberOfFailedAuthQueries": 0
+    }
+  ],
+  "userAgents": [
+    {
+      "userAgent": "redacted-4",
+      "numberOfQueries": 14,
+      "numberOfGrabs": 0
+    }
+  ],
+  "hosts": [
+    {
+      "host": "redacted",
+      "numberOfQueries": 14,
+      "numberOfGrabs": 0
+    }
+  ]
+}
