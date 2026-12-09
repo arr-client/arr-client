@@ -143,6 +143,8 @@ class VersionServer extends FakeLidarr {
     final missing = FakeLidarr.body('{"message":"NotFound"}', status: 404);
 
     switch (path) {
+      case 'config/naming':
+        return json('naming_on');
       case 'artist':
         return json('artist');
       case 'album':
@@ -1331,6 +1333,7 @@ void main() {
           expect(harness.asked, [
             line(HttpMethod.get, 'command'),
             line(HttpMethod.post, 'albumstudio'),
+            line(HttpMethod.get, 'config/naming'),
             line(HttpMethod.post, 'command'),
             line(HttpMethod.delete, 'artist/editor'),
           ]);

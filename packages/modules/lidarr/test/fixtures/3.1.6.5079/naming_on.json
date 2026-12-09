@@ -1,0 +1,13 @@
+{
+  "renameTracks": true,
+  "replaceIllegalCharacters": true,
+  "colonReplacementFormat": 4,
+  "standardTrackFormat": "redacted-12",
+  "multiDiscTrackFormat": "redacted-13",
+  "artistFolderFormat": "redacted-14",
+  "includeArtistName": false,
+  "includeAlbumTitle": false,
+  "includeQuality": false,
+  "replaceSpaces": false,
+  "id": 1
+}

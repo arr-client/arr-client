@@ -14,7 +14,7 @@ import 'manage.dart';
 import 'monitor_options.dart';
 import 'queued_albums.dart';
 
-final class LidarrLibraryAdapter implements LibraryOrdering, LibraryBulk {
+final class LidarrLibraryAdapter implements LibraryOrdering, RenameGated {
   LidarrLibraryAdapter(this._api, this._cache)
     : _writes = LidarrLibraryWrites(_api, _cache);
 
@@ -212,6 +212,9 @@ final class LidarrLibraryAdapter implements LibraryOrdering, LibraryBulk {
   @override
   ServiceResult<void> bulkMonitoring(List<ItemRef> refs, String optionId) =>
       _writes.bulkMonitoring(refs, optionId);
+
+  @override
+  ServiceResult<void> renamingAllowed() => _writes.renamingAllowed();
 
   @override
   ServiceResult<void> bulkRename(List<ItemRef> refs) =>

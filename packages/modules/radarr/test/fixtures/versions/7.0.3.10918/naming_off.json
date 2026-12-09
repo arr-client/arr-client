@@ -1,0 +1,8 @@
+{
+  "renameMovies": false,
+  "replaceIllegalCharacters": true,
+  "colonReplacementFormat": "redacted-11",
+  "standardMovieFormat": "redacted-9",
+  "movieFolderFormat": "redacted-10",
+  "id": 1
+}

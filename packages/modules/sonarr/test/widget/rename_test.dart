@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -390,6 +391,73 @@ void main() {
             .where((request) => request.path == 'api/v3/command/5'),
         isEmpty,
       );
+    });
+  });
+
+  group('a server with renaming off', () {
+    void turnOff() => server.overrides['config/naming'] = FakeSonarr.body(
+      jsonEncode(record('naming_off')),
+    );
+
+    void expectNothingOffered() {
+      expect(
+        find.textContaining('Renaming files is turned off'),
+        findsOneWidget,
+      );
+      expect(path(_first), findsNothing);
+      expect(find.textContaining(RegExp(r'^Rename \d+ files?$')), findsNothing);
+    }
+
+    testWidgets('is explained from the series menu, without a preview or a '
+        'rename', (tester) async {
+      turnOff();
+
+      await openFromSeries(tester);
+
+      expectNothingOffered();
+      expect(server.previews, 0);
+      expect(server.commandBodies, isEmpty);
+    });
+
+    testWidgets('is explained from a season', (tester) async {
+      turnOff();
+
+      await openFromSeason(tester, 1);
+
+      expectNothingOffered();
+      expect(server.previews, 0);
+    });
+
+    testWidgets('sends nothing when it is turned off while the preview is '
+        'open', (tester) async {
+      await openFromSeries(tester);
+      await tap(tester, 'Rename 3 files');
+      turnOff();
+
+      await confirm(tester);
+      await tester.pumpAndSettle();
+
+      expect(server.commandBodies, isEmpty);
+      expect(find.textContaining('Renaming files is turned off'), findsWidgets);
+      expect(path(_first), findsNothing);
+    });
+
+    testWidgets('that cannot be asked says why and offers no rename', (
+      tester,
+    ) async {
+      server.overrides['config/naming'] = FakeSonarr.body('{}', status: 500);
+
+      await openFromSeries(tester);
+
+      expect(
+        find.textContaining(
+          'The naming settings of this server could not be read',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Retry'), findsOneWidget);
+      expect(server.previews, 0);
+      expect(find.textContaining(RegExp(r'^Rename \d+ files?$')), findsNothing);
     });
   });
 }
