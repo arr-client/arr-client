@@ -30,6 +30,7 @@ final class Author extends LibraryItem {
     this.nextBook,
     this.lastBook,
     this.sortNameLastFirst,
+    this.links = const [],
   });
 
   final int? metadataProfileId;
@@ -57,4 +58,6 @@ final class Author extends LibraryItem {
   final DateTime? lastBook;
 
   final String? sortNameLastFirst;
+
+  final List<ArtistLink> links;
 }

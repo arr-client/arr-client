@@ -37,9 +37,8 @@ List<AuthorSeries> readSeries(List<JsonObject> records) {
         entries: _entries(record['links']),
       ),
   ];
-  return series..sort(
-    (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
-  );
+  return series
+    ..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
 }
 
 List<SeriesEntry> _entries(Object? links) {

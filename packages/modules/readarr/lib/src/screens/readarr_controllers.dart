@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
 
+import '../models/series_record.dart';
 import 'cached_item_controller.dart';
 import 'readarr_sources.dart';
 
@@ -47,6 +48,11 @@ final optionsProvider = StreamProvider.autoDispose
 final renamingProvider = FutureProvider.autoDispose
     .family<Result<void, ServiceFailure>, ReadarrSources>(
       (ref, sources) => sources.files.renamingAllowed(),
+    );
+
+final seriesProvider = FutureProvider.autoDispose
+    .family<Result<List<AuthorSeries>, ServiceFailure>, ItemKey>(
+      (ref, key) => key.$1.series(key.$2),
     );
 
 final historyProvider = FutureProvider.autoDispose

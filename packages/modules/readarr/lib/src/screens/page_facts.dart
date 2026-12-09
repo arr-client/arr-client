@@ -55,12 +55,14 @@ List<(String, String)> authorFacts(
     for (final book in books)
       if (book.releaseDate != null) book,
   ]..sort((a, b) => a.releaseDate!.compareTo(b.releaseDate!));
-  final next = dated.where((book) => book.releaseDate!.isAfter(now)).firstOrNull;
-  final last = dated.where((book) => !book.releaseDate!.isAfter(now)).lastOrNull;
-  String named(Book book) => strings.bookWithDate(
-    book.title,
-    releaseDay(context, book.releaseDate!),
-  );
+  final next = dated
+      .where((book) => book.releaseDate!.isAfter(now))
+      .firstOrNull;
+  final last = dated
+      .where((book) => !book.releaseDate!.isAfter(now))
+      .lastOrNull;
+  String named(Book book) =>
+      strings.bookWithDate(book.title, releaseDay(context, book.releaseDate!));
   final genres = author.genres.join(strings.listSeparator);
   final status = switch (author.status) {
     SeriesStatus.continuing => strings.authorStatusContinuing,

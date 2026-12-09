@@ -211,6 +211,7 @@ final allowList = AllowList([
   ),
   AllowedRequest.read('api/v1/book/{id}'),
   AllowedRequest.read('api/v1/edition', query: {'bookId': _nonEmpty}),
+  AllowedRequest.read('api/v1/series', query: {'authorId': _nonEmpty}),
   AllowedRequest.read(
     'api/v1/bookfile',
     query: {

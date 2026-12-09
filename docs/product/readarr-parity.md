@@ -1,6 +1,6 @@
 # Readarr parity: what Readarr does, what the app does, what is left
 
-Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #477, #478, #479, #481, #483, #485 and #486 were updated with their changes, whose checks on throwaway servers are in `docs/decisions/`. Nothing was run for the reading itself, on a device or against a server, and neither upstream program was built or started: every row was checked by locating the code, and the test that covers it where there is one. Where a row says Done, the files named were found; the tests run against fakes and against recorded Readarr 0.4.18.2805 and Bookshelf 0.4.21.182 values (`packages/modules/readarr/test/fixtures`), not against a phone and not against a real server.
+Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #477, #478, #479, #481, #482, #483, #485 and #486 were updated with their changes, whose checks on throwaway servers are in `docs/decisions/`. Nothing was run for the reading itself, on a device or against a server, and neither upstream program was built or started: every row was checked by locating the code, and the test that covers it where there is one. Where a row says Done, the files named were found; the tests run against fakes and against recorded Readarr 0.4.18.2805 and Bookshelf 0.4.21.182 values (`packages/modules/readarr/test/fixtures`), not against a phone and not against a real server.
 
 ## 1. How this was made
 
@@ -15,16 +15,15 @@ Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #4
 
 | Status | Rows |
 |---|---|
-| Done | 63 |
-| Partial | 3 |
-| Missing | 5 |
+| Done | 69 |
+| Partial | 1 |
+| Missing | 1 |
 | Out of scope | 8 |
 | Total | 79 |
 
 Left, in one place:
 
 - P1: #480 (never tried on a real server).
-- P2: #482 (author and book pages, series).
 - Already there: connection and version checks, add of an author, manual import with its deletion warning, interactive search and grab, delete of authors, books and files, queue actions, mark failed, wanted lists with their controls, history and blocklist filters, import lists, offline cache, health and disk space, notifications.
 
 ## 3. Upstream's retirement and metadata lookups
@@ -74,15 +73,15 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | Readarr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
 | Poster, overview, state, size, profiles, tags, path | Read only sections. | Done | `lib/src/screens/author_detail.dart`; `test/widget/author_screens_test.dart` | none | |
-| Header facts: status, rating, genres, links, fanart, next and last book | Not shown. | Missing | `author_detail.dart` `_facts` | #482 | |
+| Header facts: status, rating, genres, links, fanart, next and last book | Shown; missing values are left out; links are web addresses only; next and last book are worked out from the book list because the server's last book is unreliable. | Done | `author_detail.dart`; `screens/page_facts.dart` `authorFacts`; `test/widget/author_pages_test.dart`; `test/contract/page_test.dart` | #482 | |
 | Books of the author | A list with cover, series text, year and state, newest first. | Done | `author_detail.dart` `_BookRow`; `author_screens_test.dart` | none | |
-| Series tab | Not offered; a book shows its series name only. | Missing | `author_detail.dart` | #482 | |
-| Monitor switch and search on each book; edit several books | Only on the book's own page. | Missing | `author_detail.dart` `_BookRow` | #482 | |
+| Series tab | Books grouped by series in series order, or by release date; read once, only when chosen; a failure says so and keeps the list. | Done | `screens/author_books.dart`; `adapters/series.dart`; `test/widget/author_pages_test.dart`; `test/contract/page_test.dart` | #482 | |
+| Monitor switch and search on each book; edit several books | Each row has cover, release date, state, a monitor switch and a search that asks first; no request per row. Several books are edited from the Books shelf. | Done | `screens/book_row.dart`; `test/widget/author_pages_test.dart` | #482 | |
 | Monitored switch, search automatically, refresh, rescan | Reverts on refusal; commands followed. | Done | `screens/readarr_actions.dart`; `test/widget/author_actions_test.dart`; `test/contract/command_test.dart`, `monitor_test.dart` | none | |
 | Monitor option of an author | `POST bookshelf` from the edit sheet. | Done | `adapters/manage.dart` `applyMonitorOption`; `test/contract/monitor_test.dart` | none | |
 | Edit quality profile, metadata profile, tags | Only the changed fields. | Done | `adapters/manage.dart` `edit`; `test/contract/edit_test.dart` | none | No path field. |
 | Edit: monitor new books | All, none or only newer books; sent only when changed. | Done | `manage/edit_sheet.dart`; `adapters/manage.dart` `edit`; `test/contract/edit_test.dart`; `apps/arr_client/test/features/library/manage_author_test.dart` | none | #477. |
-| Delete author | Files and import list exclusion off by default; size named. | Partial | `adapters/manage.dart` `delete`; `test/contract/delete_test.dart`; `manage/delete_dialog.dart` | #482 | The folder and file count are not named. |
+| Delete author | Files and import list exclusion off by default; size named. | Done | `adapters/manage.dart` `delete`; `test/contract/delete_test.dart`; `manage/delete_dialog.dart`; `apps/arr_client/test/features/library/manage_author_test.dart` | #482 | Names the folder, book files and size. |
 | Author history | On the page and Show all. | Done | `adapters/activity.dart`; `test/contract/history_test.dart` | none | |
 | Interactive search for an author | Release list with grab. | Done | `adapters/manage.dart` `ReadarrReleaseAdapter`; `test/contract/release_test.dart` | none | |
 | Edit the path, move files, change the root folder | Never offered. | Out of scope | `docs/decisions/` 2026-12-05 (#261, #268) | none | Owner decision. |
@@ -92,11 +91,11 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | Readarr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
 | Cover, author link, series, year, state, size, overview | Read only. | Done | `lib/src/screens/book_detail.dart`; `author_screens_test.dart` | none | |
-| Book facts: release date, rating, pages, genres, disambiguation, links | Only the year. | Missing | `book_detail.dart` `_Header` | #482 | Pages and dates show per edition. |
+| Book facts: release date, rating, pages, genres, disambiguation, links | Shown with the series; the description and pages come from the monitored edition when the book has none. | Done | `book_detail.dart`; `screens/page_facts.dart` `bookFacts`; `test/widget/author_pages_test.dart` | #482 | |
 | Monitored switch, searches, refresh, delete book | `PUT book/monitor`, `BookSearch`, `RefreshBook`, `DELETE book/{id}`. | Done | `adapters/manage.dart`; `test/contract/monitor_test.dart`, `command_test.dart`, `delete_test.dart` | none | |
 | Editions list | Title, format, language, publisher, pages, date, ISBN and ASIN, the monitored one marked. | Done | `book_detail.dart` `_EditionRow`; `test/contract/editions_test.dart`; `test/widget/editions_files_test.dart` | none | |
 | Choose the edition; automatically switch edition | Confirmed with what Readarr or Bookshelf does to the files; not sent during the first scan of the author. | Done | `adapters/book_editor.dart` `setEdition`; `screens/edition_page.dart`; `test/contract/editions_test.dart`; `test/widget/editions_files_test.dart` | #483 | The server is told apart by its status; an unrecognised one gets both behaviours named. |
-| Book files: quality, cutoff, size, date added, audio facts | Path, quality, codec, channels, size. | Partial | `book_detail.dart` `_FileRow`; `models/media_record.dart` `readFile` | #482 | No cutoff or date added. |
+| Book files: quality, cutoff, size, date added, audio facts | Quality with the cutoff (icon and words), date added, size, path and the audio facts the server sends. | Done | `screens/book_file_card.dart`; `models/media_record.dart` `readFile`; `test/widget/author_pages_test.dart` | #482 | The cutoff is the server's flag; it is not worked out here. |
 | Change the quality of a file | Confirmed with the file named (`PUT bookfile/editor`). | Done | `adapters/book_editor.dart` `setQuality`; `test/contract/editions_test.dart` | #483 | |
 | Delete a book file | Confirmed; the list is checked first. | Done | `readarr_actions.dart` `deleteBookFile`; `delete_test.dart` | none | |
 | Preview rename and retag, run them | On the author and the book: ticked files, confirmation, the preview read again, progress to the end. | Done | `adapters/files.dart`; `screens/files_preview_page.dart`; `test/contract/files_test.dart`; `test/widget/editions_files_test.dart` | #483 | No path is typed or sent. No rename while Rename books is off on the server or cannot be read. No retag of a file in a Calibre library or one that cannot be placed; the confirmation warns when the server scrubs tags. Calibre books were not tried. |

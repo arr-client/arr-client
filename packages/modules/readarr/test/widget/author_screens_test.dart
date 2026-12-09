@@ -82,7 +82,7 @@ void main() {
       screens.server.requests.where((request) => request.path == 'api/v1/book'),
       hasLength(1),
     );
-    expect(find.text('Monitored'), findsOneWidget);
+    expect(find.text('Monitored'), findsNWidgets(4));
     expect(screens.slots.map((slot) => (slot.name, slot.item)).toSet(), {
       (DetailSlotName.downloadProgress, authorRef(1)),
     });

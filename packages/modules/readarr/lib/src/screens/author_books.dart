@@ -1,7 +1,5 @@
 library;
 
-import 'dart:async';
-
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,9 +49,8 @@ class AuthorBooks extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ReadarrLocalizations.of(context);
 
-    Widget part(List<Widget> children) => SliverList.list(
-      children: [SectionTitle(strings.books), ...children],
-    );
+    Widget part(List<Widget> children) =>
+        SliverList.list(children: [SectionTitle(strings.books), ...children]);
 
     switch (books) {
       case ViewLoading():
@@ -98,11 +95,7 @@ class AuthorBooks extends ConsumerWidget {
     }
   }
 
-  List<Widget> _grouped(
-    BuildContext context,
-    WidgetRef ref,
-    List<Book> books,
-  ) {
+  List<Widget> _grouped(BuildContext context, WidgetRef ref, List<Book> books) {
     final strings = ReadarrLocalizations.of(context);
     final key = (sources, author.ref);
     final series = ref.watch(seriesProvider(key));
@@ -126,7 +119,9 @@ class AuthorBooks extends ConsumerWidget {
         ];
       case _:
         return [
-          part([LinearProgressIndicator(semanticsLabel: strings.orderBySeries)]),
+          part([
+            LinearProgressIndicator(semanticsLabel: strings.orderBySeries),
+          ]),
         ];
     }
   }
@@ -176,9 +171,7 @@ class AuthorBooks extends ConsumerWidget {
       else ...[
         ...groups,
         if (rest.isNotEmpty)
-          SliverToBoxAdapter(
-            child: SectionTitle(strings.notInASeries),
-          ),
+          SliverToBoxAdapter(child: SectionTitle(strings.notInASeries)),
       ],
       _rows(_latestFirst(rest)),
     ];

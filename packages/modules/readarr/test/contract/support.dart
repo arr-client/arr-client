@@ -135,6 +135,25 @@ class FakeReadarr implements ServiceHttpClient {
     10: records('edition_book_10'),
   };
   final bookFiles = records('bookfile_author_1');
+
+  List<Map<String, Object?>> series = [];
+
+  void holdPage({String version = recordedVersion}) {
+    authors
+      ..clear()
+      ..add(record('page_author', version));
+    books
+      ..clear()
+      ..addAll(records('page_books', version));
+    bookFiles.clear();
+    editions.clear();
+    series = records('page_series', version);
+    if (version == recordedVersion) {
+      bookFiles.addAll(records('page_bookfiles'));
+      editions[1] = records('page_editions');
+    }
+  }
+
   final queue = pageRecords('activity_queue');
 
   List<Map<String, Object?>> unmapped = [];
@@ -384,6 +403,11 @@ class FakeReadarr implements ServiceHttpClient {
     switch (path) {
       case 'author':
         return _json(authors);
+      case 'series':
+        return _json([
+          for (final item in series)
+            if (number('authorId') == 1) item,
+        ]);
       case 'command':
         return _json(commands);
       case 'config/naming':

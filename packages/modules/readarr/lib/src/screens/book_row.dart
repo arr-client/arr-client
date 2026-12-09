@@ -84,7 +84,10 @@ class BookRow extends ConsumerWidget {
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (number != null) Text(strings.seriesPosition(number)),
+                      if (number != null)
+                        Text(strings.seriesPosition(number))
+                      else if (book.seriesTitle case final series?)
+                        Text(series),
                       if (released != null)
                         Text(
                           strings.bookReleased(releaseDay(context, released)),
@@ -106,9 +109,8 @@ class BookRow extends ConsumerWidget {
                         saving: state.saving,
                         onChanged: isStale
                             ? null
-                            : (value) => unawaited(
-                                _setMonitored(context, ref, value),
-                              ),
+                            : (value) =>
+                                  unawaited(_setMonitored(context, ref, value)),
                       ),
                     ),
                     if (canSearch)

@@ -57,8 +57,21 @@ SeriesStatus _status(Object? wire) => switch (wire) {
 };
 
 List<String> _genres(Object? genres) => [
-  if (genres case final List<Object?> values) ...values.whereType<String>(),
+  if (genres case final List<Object?> values)
+    for (final value in values.whereType<String>())
+      if (value.trim().isNotEmpty && value.trim() != 'none') value.trim(),
 ];
+
+String? _editionOverview(JsonObject record) {
+  if (record['editions'] case final List<Object?> editions) {
+    for (final edition in editions.whereType<JsonObject>()) {
+      if (edition['monitored'] == true) {
+        return optionalText(edition, 'overview');
+      }
+    }
+  }
+  return null;
+}
 
 List<Rating> _ratings(JsonObject record) {
   final ratings = objectIn(record, 'ratings');
@@ -103,6 +116,7 @@ Author readAuthor(JsonObject record, ItemRef ref, ItemState state) {
     nextBook: optionalTime(objectIn(record, 'nextBook'), 'releaseDate'),
     lastBook: optionalTime(objectIn(record, 'lastBook'), 'releaseDate'),
     sortNameLastFirst: optionalText(record, 'sortNameLastFirst'),
+    links: readLinks(record['links']),
   );
 }
 
@@ -123,7 +137,7 @@ Book readBook(
     monitored: record['monitored'] == true,
     state: state,
     year: optionalTime(record, 'releaseDate')?.year,
-    overview: optionalText(record, 'overview'),
+    overview: optionalText(record, 'overview') ?? _editionOverview(record),
     images: readImages(record['images']),
     sizeOnDisk: _sizeOnDisk(record),
     addedAt: optionalTime(record, 'added'),
@@ -137,6 +151,9 @@ Book readBook(
     hasFile: _count(objectIn(record, 'statistics'), 'bookFileCount') > 0,
     seriesTitle: optionalText(record, 'seriesTitle'),
     lastSearchTime: optionalTime(record, 'lastSearchTime'),
+    pageCount: optionalPositive(record, 'pageCount'),
+    disambiguation: optionalText(record, 'disambiguation'),
+    links: readLinks(record['links']),
     editions: [
       if (record['editions'] case final List<Object?> editions)
         for (final edition in editions.whereType<JsonObject>())

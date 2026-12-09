@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 
 import '../adapters/book_editor.dart';
 import '../adapters/files.dart';
+import '../models/series_record.dart';
 
 final class ReadarrSources {
   ReadarrSources({
@@ -13,6 +14,7 @@ final class ReadarrSources {
     required this.navigator,
     required this.editor,
     required this.files,
+    required this.series,
     this.removals = const Stream.empty(),
   });
 
@@ -31,6 +33,8 @@ final class ReadarrSources {
   final ReadarrBookEditor editor;
 
   final ReadarrFiles files;
+
+  final ServiceResult<List<AuthorSeries>> Function(ItemRef author) series;
 
   final Stream<ItemRef> removals;
 

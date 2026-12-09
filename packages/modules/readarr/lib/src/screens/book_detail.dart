@@ -9,8 +9,10 @@ import 'package:ui/ui.dart';
 import '../l10n/generated/readarr_localizations.dart';
 import '../readarr_routes.dart';
 import 'book_changes.dart';
+import 'book_file_card.dart';
 import 'detail_parts.dart';
 import 'labels.dart';
+import 'page_facts.dart';
 import 'readarr_actions.dart';
 import 'readarr_actions_controller.dart';
 import 'readarr_controllers.dart';
@@ -116,6 +118,7 @@ class _BookBody extends ConsumerWidget {
     );
     final locked = isStale || busy;
     final screen = context;
+    final facts = bookFacts(context, strings, book);
 
     return DetailScroll(
       slivers: [
@@ -147,6 +150,14 @@ class _BookBody extends ConsumerWidget {
             if (overview != null && overview.isNotEmpty) ...[
               const SizedBox(height: 16),
               Text(overview),
+            ],
+            if (facts.isNotEmpty) ...[
+              SectionTitle(strings.details),
+              FactList(facts),
+            ],
+            if (book.links.isNotEmpty) ...[
+              SectionTitle(strings.linksTitle),
+              ExternalLinks(book.links),
             ],
             SectionTitle(strings.files),
           ],
@@ -204,7 +215,7 @@ class _BookBody extends ConsumerWidget {
         final sorted = [...value]..sort((a, b) => a.path.compareTo(b.path));
         return SliverList.builder(
           itemCount: sorted.length,
-          itemBuilder: (context, index) => _FileRow(
+          itemBuilder: (context, index) => BookFileCard(
             file: sorted[index],
             onDelete: onDelete,
             onQuality: onQuality,
@@ -272,61 +283,14 @@ class _Header extends StatelessWidget {
             header: true,
             child: Text(book.title, style: theme.textTheme.headlineSmall),
           ),
-          if (book.seriesTitle case final series?) Text(series),
-          if (book.year case final year?) Text('$year'),
+          if (book.releaseDate case final date?)
+            Text(strings.bookReleased(releaseDay(context, date))),
           const SizedBox(height: 8),
           ItemStateLine(book.state),
           if (book.sizeOnDisk > 0) ...[
             const SizedBox(height: 4),
             Text(strings.sizeOnDisk(formatBytes(context, book.sizeOnDisk))),
           ],
-        ],
-      ),
-    );
-  }
-}
-
-class _FileRow extends StatelessWidget {
-  const _FileRow({
-    required this.file,
-    required this.onDelete,
-    required this.onQuality,
-  });
-
-  final MediaFile file;
-
-  final void Function(MediaFile file)? onDelete;
-
-  final void Function(MediaFile file)? onQuality;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = ReadarrLocalizations.of(context);
-    final delete = onDelete;
-    final quality = onQuality;
-    final facts = [
-      ?file.quality?.name,
-      ?file.audio,
-      if (file.size > 0) formatBytes(context, file.size),
-    ];
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(file.path),
-      subtitle: facts.isEmpty ? null : Text(facts.join(strings.separator)),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            icon: const Icon(Icons.high_quality_outlined),
-            tooltip: strings.changeQualityOf(fileName(file.path)),
-            onPressed: quality == null ? null : () => quality(file),
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete_outline),
-            color: Theme.of(context).colorScheme.error,
-            tooltip: strings.deleteFileOf(fileName(file.path)),
-            onPressed: delete == null ? null : () => delete(file),
-          ),
         ],
       ),
     );

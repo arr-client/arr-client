@@ -160,6 +160,15 @@ screen.
 - **Books** show each cover with its title, author, series and state, and open the book's page. They sort by
   title, author, release date, date added, rating and size, and filter by monitored, missing, genre and
   quality profile (that of the author).
+- The **author page** shows the status, rating, genres, the next and last book and the links to web pages, with
+  a wide picture above the poster when the server has one. Missing values are left out. Its books can be
+  ordered **By release date** or **By series**; the series come from one request, made only when you choose
+  By series, and if it fails the app says so, offers Retry series and keeps the date list. Each book shows its
+  cover, release date, state, a monitor switch and a search button that asks first.
+- The **book page** shows the release date, rating, pages, genres, series, disambiguation and links, and the
+  description of the monitored edition when the book has none. Each file shows its quality with whether the
+  cutoff is met, the date added, the size and the audio facts the server sends.
+- Deleting an author names its folder, the number of book files and their size.
 - **Select** several authors to set their monitoring (all, future, missing, existing, first or latest book,
   none), change their quality profile, metadata profile, **Monitor new books** and tags, rename their files,
   delete them or search for them. Delete names the titles, files and size, starts with Delete files and the
