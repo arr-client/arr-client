@@ -1,0 +1,65 @@
+[
+  {
+    "title": "redacted-1",
+    "description": "",
+    "links": [
+      {
+        "position": "0.5",
+        "seriesPosition": 1,
+        "seriesId": 1,
+        "bookId": 3,
+        "id": 1
+      },
+      {
+        "position": "0.6",
+        "seriesPosition": 2,
+        "seriesId": 1,
+        "bookId": 5,
+        "id": 2
+      },
+      {
+        "position": "1",
+        "seriesPosition": 3,
+        "seriesId": 1,
+        "bookId": 1,
+        "id": 3
+      },
+      {
+        "position": "2",
+        "seriesPosition": 4,
+        "seriesId": 1,
+        "bookId": 2,
+        "id": 4
+      },
+      {
+        "position": "3",
+        "seriesPosition": 5,
+        "seriesId": 1,
+        "bookId": 4,
+        "id": 5
+      },
+      {
+        "position": "",
+        "seriesPosition": 6,
+        "seriesId": 1,
+        "bookId": 6,
+        "id": 6
+      },
+      {
+        "position": "",
+        "seriesPosition": 7,
+        "seriesId": 1,
+        "bookId": 8,
+        "id": 7
+      },
+      {
+        "position": "",
+        "seriesPosition": 8,
+        "seriesId": 1,
+        "bookId": 11,
+        "id": 8
+      }
+    ],
+    "id": 1
+  }
+]

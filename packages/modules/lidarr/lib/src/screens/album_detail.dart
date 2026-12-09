@@ -9,7 +9,6 @@ import 'package:ui/ui.dart';
 import '../l10n/generated/lidarr_localizations.dart';
 import '../lidarr_routes.dart';
 import 'album_changes.dart';
-import 'artist_links.dart';
 import 'detail_parts.dart';
 import 'labels.dart';
 import 'lidarr_actions.dart';
@@ -167,7 +166,7 @@ class _AlbumBody extends ConsumerWidget {
               ),
             if (album.links.isNotEmpty) ...[
               SectionTitle(strings.linksTitle),
-              ArtistLinks(album.links),
+              ExternalLinks(album.links),
             ],
           ],
         ),

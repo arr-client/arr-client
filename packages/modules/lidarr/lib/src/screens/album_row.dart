@@ -100,7 +100,7 @@ class AlbumRow extends ConsumerWidget {
         Row(
           children: [
             Expanded(
-              child: _MonitorToggle(
+              child: MonitorToggle(
                 key: ValueKey('album-monitor-${album.ref.remoteId}'),
                 label: strings.albumMonitorSwitch(album.title),
                 value: monitored,
@@ -177,50 +177,6 @@ class AlbumRow extends ConsumerWidget {
       ),
       onRefresh: () {},
       onGone: () {},
-    );
-  }
-}
-
-class _MonitorToggle extends StatelessWidget {
-  const _MonitorToggle({
-    required this.label,
-    required this.value,
-    required this.saving,
-    required this.onChanged,
-    super.key,
-  });
-
-  final String label;
-
-  final bool value;
-
-  final bool saving;
-
-  final ValueChanged<bool>? onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = UiLocalizations.of(context);
-    final callback = saving ? null : onChanged;
-    return Semantics(
-      toggled: value,
-      enabled: callback != null,
-      label: label,
-      onTap: callback == null ? null : () => callback(!value),
-      excludeSemantics: true,
-      child: InkWell(
-        onTap: callback == null ? null : () => callback(!value),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: _target),
-          child: Row(
-            children: [
-              Expanded(child: Text(strings.monitored)),
-              const SizedBox(width: 8),
-              Switch(value: value, onChanged: callback),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
