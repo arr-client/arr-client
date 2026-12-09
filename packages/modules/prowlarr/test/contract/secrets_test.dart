@@ -9,7 +9,10 @@ import 'support.dart';
 
 const _passkey = 'PASSKEY0123456789abcdef';
 const _apiKey = 'APIKEY0123456789abcdef';
-final _secret = RegExp('$_passkey|$_apiKey');
+const _password = 'PASSWORD0123456789abcdef';
+const _address = 'http://stub-host.invalid:8989/path-0123456789';
+const _user = 'USER0123456789abcdef';
+final _secret = RegExp('$_passkey|$_apiKey|$_password|stub-host|$_user');
 
 List<Map<String, Object?>> _results() => [
   for (final (index, record) in records(fixture('search')).indexed)
@@ -168,4 +171,154 @@ void main() {
 
     _expectKept(harness, printed);
   });
+
+  group('the setup of Prowlarr leaves no trace of a key, a password or an address', () {
+    Map<String, Object?> seeded(Map<String, Object?> record) {
+      final kept = {
+        'id',
+        'name',
+        'label',
+        'enable',
+        'protocol',
+        'priority',
+        'syncLevel',
+        'implementation',
+        'implementationName',
+        'tags',
+        'applicationIds',
+        'indexerIds',
+        'indexerProxyIds',
+        'notificationIds',
+      };
+      return {
+        for (final MapEntry(:key, :value) in record.entries)
+          key: kept.contains(key) ? value : _tainted(value),
+        'fields': [
+          {'name': 'apiKey', 'value': _apiKey, 'privacy': 'apiKey'},
+          {'name': 'password', 'value': _password, 'privacy': 'password'},
+          {'name': 'username', 'value': _user, 'privacy': 'userName'},
+          {'name': 'baseUrl', 'value': _address, 'privacy': 'normal'},
+          {'name': 'host', 'value': 'stub-host.invalid', 'privacy': 'normal'},
+        ],
+        'apiKey': _apiKey,
+        'password': _password,
+        'username': _user,
+        'baseUrl': _address,
+        'prowlarrUrl': _address,
+        'host': 'stub-host.invalid',
+        'infoLink': '$_address?apikey=$_apiKey',
+        'configContract': _password,
+      };
+    }
+
+    Harness server() => Harness()
+      ..server.routes['GET applications'] = jsonAnswer([
+        for (final record in records(fixture('applications'))) seeded(record),
+      ])
+      ..server.routes['GET downloadclient'] = jsonAnswer([
+        for (final record in records(fixture('downloadclient'))) seeded(record),
+      ])
+      ..server.routes['GET tag/detail'] = jsonAnswer([
+        for (final record in records(fixture('tag_detail'))) seeded(record),
+      ])
+      ..server.routes['GET health'] = jsonAnswer([
+        for (final record in records(fixture('health')))
+          {
+            ...record,
+            'message': 'Failed at $_address with $_apiKey and $_password',
+            'wikiUrl': '$_address?apikey=$_apiKey',
+          },
+        {
+          'source': 'ApplicationStatusCheck',
+          'type': 'warning',
+          'message': 'Applications unavailable due to failures: Alpha',
+          'details': '$_address $_apiKey',
+          'wikiUrl': _address,
+        },
+      ]);
+
+    test('in the models', () async {
+      final harness = server();
+
+      final printed = await _printed(() async {
+        final applications = await succeed(harness.setup.applications());
+        final clients = await succeed(harness.setup.downloadClients());
+        final tags = await succeed(harness.setup.tags());
+        final problems = await succeed(harness.setup.applicationProblems());
+
+        expect(applications, isNotEmpty);
+        expect(clients, isNotEmpty);
+        expect(tags, isNotEmpty);
+        expect(problems, hasLength(1));
+        final shown = [
+          for (final a in applications)
+            [a.id, a.name, a.kind, a.syncLevel, a.enabled, a.tagIds],
+          for (final c in clients)
+            [c.id, c.name, c.protocol, c.enabled, c.priority],
+          for (final t in tags)
+            [t.id, t.label, t.applicationIds, t.indexerIds, t.otherUses],
+          for (final p in problems) [p.message, p.isError],
+        ].join(' ');
+        expect(shown, isNot(matches(_secret)));
+      });
+
+      _expectKept(harness, printed);
+      expect(
+        harness.server.sent,
+        unorderedEquals([
+          'GET applications',
+          'GET downloadclient',
+          'GET tag/detail',
+          'GET health',
+        ]),
+      );
+    });
+
+    group('in a failure', () {
+      for (final (route, read)
+          in <(String, Future<ServiceFailure> Function(Harness))>[
+            ('GET applications', (h) => failureOf(h.setup.applications())),
+            ('GET downloadclient', (h) => failureOf(h.setup.downloadClients())),
+            ('GET tag/detail', (h) => failureOf(h.setup.tags())),
+            ('GET health', (h) => failureOf(h.setup.applicationProblems())),
+          ]) {
+        test('of $route', () async {
+          final harness = Harness()
+            ..server.routes[route] = textAnswer(
+              '[{"id": 1, "apiKey": "$_apiKey", "fields": [{"value": "$_password"',
+            );
+
+          final printed = await _printed(() async {
+            expect(_described(await read(harness)), isNot(matches(_secret)));
+          });
+
+          _expectKept(harness, printed);
+        });
+
+        test('of $route refused with a body that repeats them', () async {
+          final harness = Harness()
+            ..server.routes[route] = failedAnswer(
+              const ServerError(statusCode: 500),
+              status: 500,
+              body: jsonEncode({'message': '$_address $_apiKey $_password'}),
+            );
+
+          final printed = await _printed(() async {
+            expect(_described(await read(harness)), isNot(matches(_secret)));
+          });
+
+          _expectKept(harness, printed);
+        });
+      }
+    });
+  });
 }
+
+Object? _tainted(Object? value) => switch (value) {
+  String() => '$_address?apikey=$_apiKey&p=$_password',
+  List<Object?>() => [for (final item in value) _tainted(item)],
+  Map<String, Object?>() => {
+    for (final MapEntry(:key, :value) in value.entries) key: _tainted(value),
+  },
+  _ => value,
+};

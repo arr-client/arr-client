@@ -6,6 +6,7 @@ import 'package:core/testing/allow_list.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prowlarr/prowlarr_module.dart';
 import 'package:prowlarr/src/adapters/history.dart';
+import 'package:prowlarr/src/adapters/setup.dart';
 import 'package:servarr/servarr.dart';
 
 import '../allow_list.dart';
@@ -57,6 +58,9 @@ class FakeProwlarr implements ServiceHttpClient {
       ('GET indexerstatus', 'indexerstatus'),
       ('GET search', 'search'),
       ('GET history', 'history'),
+      ('GET applications', 'applications'),
+      ('GET downloadclient', 'downloadclient'),
+      ('GET tag/detail', 'tag_detail'),
       ('POST search', 'grab'),
     ]) {
       routes[route] = jsonAnswer(fixture(name));
@@ -147,6 +151,15 @@ class Harness {
       (throw TestFailure('Prowlarr has no IndexerSearchProvider'));
 
   ProwlarrHistory get history => ProwlarrHistory(
+    ServarrClient(
+      context.http,
+      apiPath: 'api/v1',
+      includeUnknownParameter: '',
+      refs: (_) => (item: null, parent: null),
+    ),
+  );
+
+  ProwlarrSetup get setup => ProwlarrSetup(
     ServarrClient(
       context.http,
       apiPath: 'api/v1',

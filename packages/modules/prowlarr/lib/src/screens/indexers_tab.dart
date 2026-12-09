@@ -8,6 +8,7 @@ import 'package:ui/ui.dart';
 import '../l10n/generated/prowlarr_localizations.dart';
 import 'prowlarr_source.dart';
 import 'search_controller.dart';
+import 'setup_controller.dart';
 
 class IndexersTab extends ConsumerStatefulWidget {
   const IndexersTab({
@@ -43,6 +44,16 @@ class _IndexersTabState extends ConsumerState<IndexersTab> {
     final strings = ProwlarrLocalizations.of(context);
     final provider = indexersProvider(source);
     Future<void> refresh() => ref.read(provider.notifier).refresh();
+    final tagLabels = <int, List<String>>{};
+    if (ref.watch(tagsProvider(widget.source)) case ViewData(:final value)) {
+      for (final tag in value) {
+        if (serverText(tag.label) case final label?) {
+          for (final id in tag.indexerIds) {
+            (tagLabels[id] ??= []).add(label);
+          }
+        }
+      }
+    }
     return RefreshIndicator(
       onRefresh: refresh,
       child: StateScaffold<List<Indexer>>(
@@ -86,7 +97,11 @@ class _IndexersTabState extends ConsumerState<IndexersTab> {
                         ),
                       ],
                     )
-                  : _IndexerRow(indexers[index - 1], onHistory: onHistory),
+                  : _IndexerRow(
+                      indexers[index - 1],
+                      tags: tagLabels[indexers[index - 1].id] ?? const [],
+                      onHistory: onHistory,
+                    ),
             ),
           );
         },
@@ -96,9 +111,15 @@ class _IndexersTabState extends ConsumerState<IndexersTab> {
 }
 
 class _IndexerRow extends StatelessWidget {
-  const _IndexerRow(this.indexer, {required this.onHistory});
+  const _IndexerRow(
+    this.indexer, {
+    required this.tags,
+    required this.onHistory,
+  });
 
   final Indexer indexer;
+
+  final List<String> tags;
 
   final ValueChanged<Indexer> onHistory;
 
@@ -162,6 +183,12 @@ class _IndexerRow extends StatelessWidget {
                 Icons.check_circle_outline,
                 colors.downloaded,
                 strings.indexerOn,
+              ),
+            if (tags.isNotEmpty)
+              status(
+                Icons.sell_outlined,
+                colors.unreleased,
+                strings.applicationTags(tags.join(', ')),
               ),
             if (indexer.lastFailure case final failed?)
               Text(

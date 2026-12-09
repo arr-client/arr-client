@@ -154,6 +154,9 @@ void main() {
       'age',
       'isbn13',
       'privacy',
+      'syncLevel',
+      'implementation',
+      'implementationName',
       'secondaryTypes',
       'severity',
       'iso_3166_1',
@@ -706,6 +709,17 @@ void main() {
         'categories': [
           {'id': 5040, 'name': 'TV/HD'},
         ],
+      });
+    });
+
+    test('applications and download clients', () {
+      unchanged({
+        'syncLevel': 'addOnly',
+        'implementation': 'Sonarr',
+        'implementationName': 'SABnzbd',
+        'protocol': 'usenet',
+        'enable': true,
+        'priority': 25,
       });
     });
 
