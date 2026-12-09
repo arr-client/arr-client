@@ -39,6 +39,8 @@ class IndexersTab extends ConsumerWidget {
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (indexers.any((indexer) => !indexer.failuresRead))
+                        _StatusUnread(onRetry: () => unawaited(refresh())),
                       Text(strings.indexersNote),
                       TextButton.icon(
                         onPressed: () => unawaited(refresh()),
@@ -71,7 +73,9 @@ class _IndexerRow extends StatelessWidget {
     final until = indexer.failureUntil;
     final paused = until != null && until.isAfter(DateTime.now());
 
-    Widget warning(IconData icon, String text) => Padding(
+    final colors = ItemStateColors.ofContext(context);
+
+    Widget status(IconData icon, StateTone tone, String text) => Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,7 +83,7 @@ class _IndexerRow extends StatelessWidget {
           Icon(
             icon,
             size: MediaQuery.textScalerOf(context).scale(16),
-            color: theme.colorScheme.error,
+            color: tone.accent,
           ),
           const SizedBox(width: 8),
           Expanded(child: Text(text)),
@@ -102,17 +106,22 @@ class _IndexerRow extends StatelessWidget {
                 }
                 case final protocol?)
               Text(protocol, style: note),
-            if (indexer.enabled)
-              Text(strings.indexerOn, style: note)
-            else
-              warning(Icons.block, strings.indexerOff),
-            if (paused)
-              warning(
-                Icons.warning_amber,
+            if (!indexer.enabled)
+              status(Icons.block, colors.unmonitored, strings.indexerOff)
+            else if (paused)
+              status(
+                Icons.pause_circle_outline,
+                colors.needsAttention,
                 strings.indexerPaused(
                   formatDay(context, until),
                   formatTime(context, until),
                 ),
+              )
+            else
+              status(
+                Icons.check_circle_outline,
+                colors.downloaded,
+                strings.indexerOn,
               ),
             if (indexer.lastFailure case final failed?)
               Text(
@@ -125,6 +134,42 @@ class _IndexerRow extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _StatusUnread extends StatelessWidget {
+  const _StatusUnread({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = ProwlarrLocalizations.of(context);
+    final tone = ItemStateColors.ofContext(context).needsAttention;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          liveRegion: true,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.warning_amber,
+                size: MediaQuery.textScalerOf(context).scale(16),
+                color: tone.accent,
+              ),
+              const SizedBox(width: 8),
+              Expanded(child: Text(strings.indexersStatusUnread)),
+            ],
+          ),
+        ),
+        TextButton(
+          onPressed: onRetry,
+          child: Text(strings.indexersStatusRetry),
+        ),
+      ],
     );
   }
 }

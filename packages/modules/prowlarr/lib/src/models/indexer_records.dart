@@ -2,9 +2,12 @@ library;
 
 import 'package:core/core.dart';
 
-List<JsonObject> objects(Object? json) => json is List<Object?>
-    ? [for (final entry in json) _object(entry)]
-    : throw const FormatException('Not a list');
+List<JsonObject> objects(Object? json) => [
+  for (final entry in _list(json)) _object(entry),
+];
+
+List<Object?> _list(Object? json) =>
+    json is List<Object?> ? json : throw const FormatException('Not a list');
 
 JsonObject _object(Object? json) =>
     json is JsonObject ? json : throw const FormatException('Not an object');
@@ -26,20 +29,32 @@ DateTime? _time(Object? value) =>
 typedef IndexerFailure = ({DateTime? until, DateTime? last});
 
 Map<int, IndexerFailure> indexerFailures(Object? json) => {
-  for (final record in objects(json))
-    _requireInt(record, 'indexerId'): (
-      until: _time(record['disabledTill']),
-      last: _time(record['mostRecentFailure']),
-    ),
+  for (final record in _list(json))
+    if (record is JsonObject && record['indexerId'] is int)
+      record['indexerId']! as int: (
+        until: _time(record['disabledTill']),
+        last: _time(record['mostRecentFailure']),
+      ),
 };
 
-List<Indexer> indexerRecords(Object? json, Map<int, IndexerFailure> failures) =>
-    [
-      for (final record in objects(json))
-        _indexer(record, failures[_requireInt(record, 'id')]),
-    ];
+List<Indexer> indexerRecords(
+  Object? json,
+  Map<int, IndexerFailure> failures, {
+  bool failuresRead = true,
+}) => [
+  for (final record in objects(json))
+    _indexer(
+      record,
+      failures[_requireInt(record, 'id')],
+      failuresRead: failuresRead,
+    ),
+];
 
-Indexer _indexer(JsonObject record, IndexerFailure? failure) => Indexer(
+Indexer _indexer(
+  JsonObject record,
+  IndexerFailure? failure, {
+  required bool failuresRead,
+}) => Indexer(
   id: _requireInt(record, 'id'),
   name: _requireString(record, 'name'),
   protocol:
@@ -48,6 +63,7 @@ Indexer _indexer(JsonObject record, IndexerFailure? failure) => Indexer(
   enabled: record['enable'] == true,
   failureUntil: failure?.until,
   lastFailure: failure?.last,
+  failuresRead: failuresRead,
 );
 
 List<IndexerCategory> categoryRecords(Object? json) => [

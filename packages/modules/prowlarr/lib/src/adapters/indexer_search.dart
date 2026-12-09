@@ -13,15 +13,15 @@ final class ProwlarrIndexerSearchAdapter implements IndexerSearchProvider {
 
   @override
   ServiceResult<List<Indexer>> indexers() async {
-    switch (await _client.read('indexerstatus', indexerFailures)) {
-      case Err(:final error):
-        return Err(error);
-      case Ok(value: final failures):
-        return _client.read(
-          'indexer',
-          (json) => indexerRecords(json, failures),
-        );
-    }
+    final status = await _client.read('indexerstatus', indexerFailures);
+    final failures = switch (status) {
+      Ok(:final value) => value,
+      Err() => const <int, IndexerFailure>{},
+    };
+    return _client.read(
+      'indexer',
+      (json) => indexerRecords(json, failures, failuresRead: status is Ok),
+    );
   }
 
   @override

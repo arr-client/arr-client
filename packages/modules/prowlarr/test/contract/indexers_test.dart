@@ -86,26 +86,88 @@ void main() {
       expect(await succeed(harness.indexers.indexers()), isEmpty);
     });
 
-    for (final route in ['GET indexer', 'GET indexerstatus']) {
-      test('passes on a failure of $route', () async {
-        const failure = ServerError(statusCode: 500);
-        final harness = Harness()
-          ..server.routes[route] = failedAnswer(failure, status: 500);
+    test('passes on a failure of GET indexer', () async {
+      const failure = ServerError(statusCode: 500);
+      final harness = Harness()
+        ..server.routes['GET indexer'] = failedAnswer(failure, status: 500);
 
-        expect(await failureOf(harness.indexers.indexers()), same(failure));
-        expect(harness.server.sent.where((sent) => sent == route), [route]);
-      });
+      expect(await failureOf(harness.indexers.indexers()), same(failure));
+      expect(harness.server.sent.where((sent) => sent == 'GET indexer'), [
+        'GET indexer',
+      ]);
+    });
 
-      test('cannot understand an answer to $route that is no list', () async {
+    test(
+      'cannot understand an answer to GET indexer that is no list',
+      () async {
         final harness = Harness()
-          ..server.routes[route] = jsonAnswer(<String, Object?>{});
+          ..server.routes['GET indexer'] = jsonAnswer(<String, Object?>{});
 
         expect(
           await failureOf(harness.indexers.indexers()),
           isA<MalformedResponse>(),
         );
+      },
+    );
+
+    for (final (name, answer) in <(String, Result<ServiceResponse, HttpError>)>[
+      (
+        'a server error',
+        failedAnswer(const ServerError(statusCode: 500), status: 500),
+      ),
+      ('no list', jsonAnswer(<String, Object?>{})),
+      ('unreachable', failedAnswer(const Unreachable())),
+    ]) {
+      test('still lists the indexers when the status is $name', () async {
+        final harness = Harness()..server.routes['GET indexerstatus'] = answer;
+
+        final found = await succeed(harness.indexers.indexers());
+
+        expect(found.map((indexer) => indexer.id), [2, 1]);
+        for (final indexer in found) {
+          expect(indexer.failuresRead, isFalse);
+          expect(indexer.failureUntil, isNull);
+        }
       });
     }
+
+    test('reads the failures as read when the status answers', () async {
+      final found = await succeed(Harness().indexers.indexers());
+
+      for (final indexer in found) {
+        expect(indexer.failuresRead, isTrue);
+      }
+    });
+
+    test('skips a status record it cannot read and keeps the rest', () async {
+      final harness = Harness()
+        ..server.routes['GET indexerstatus'] = jsonAnswer([
+          {'disabledTill': '2026-11-26T00:00:00Z'},
+          'nonsense',
+          {'indexerId': 'two'},
+          {'indexerId': 2, 'disabledTill': '2026-11-26T00:00:00Z'},
+        ]);
+
+      final found = await succeed(harness.indexers.indexers());
+
+      expect(found[0].failureUntil, _moment('2026-11-26T00:00:00Z'));
+      expect(found[1].failureUntil, isNull);
+      expect(found.every((indexer) => indexer.failuresRead), isTrue);
+    });
+
+    test(
+      'fails when both reads fail, with the failure of the indexers',
+      () async {
+        const failure = ServerError(statusCode: 500);
+        final harness = Harness()
+          ..server.routes['GET indexer'] = failedAnswer(failure, status: 500)
+          ..server.routes['GET indexerstatus'] = failedAnswer(
+            const Unreachable(),
+          );
+
+        expect(await failureOf(harness.indexers.indexers()), same(failure));
+      },
+    );
 
     for (final field in ['id', 'name']) {
       test('cannot understand an indexer without its $field', () async {
