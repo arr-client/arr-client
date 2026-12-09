@@ -15,12 +15,14 @@ Disk space, Requests, Services and Go to) is the other segment of Home,
   Unauthorised is a refused key or sign-in (`authFailed`, `AuthFailed`,
   `PermissionDenied`); Problem is a service that cannot be reached or that
   reports a health error; Warning is a reported health warning.
-- Up to five counters, each only where the service has what it counts:
+- Up to ten counters, each only where the service has what it counts:
   downloading (its queue), new today (its imports of today), coming up (its
   releases in the next 30 days), pending (requests waiting for approval, for an
   identity that manages requests) and problems (health errors and warnings; for
-  a service with nothing else to count, such as Prowlarr, always; otherwise once
-  there are some). While a counter has not been read it says "Name: loading",
+  a service with nothing else to count, such as Bazarr, always; otherwise once
+  there are some), and for Prowlarr indexers on, paused and off (green, orange,
+  grey chips with an icon and the words) and the queries and grabs of the last
+  24 hours (a rolling window), from its indexer and indexer statistics reads. While a counter has not been read it says "Name: loading",
   and a screen reader leaves it out.
 - It is one button for a screen reader, read as "Sonarr, Living room,
   Connected, 3 downloading, 2 new today", 120dp high at the least, and it grows

@@ -8,6 +8,7 @@ import '../activity/queue/queue_controller.dart';
 import '../calendar/calendar_data.dart';
 import '../calendar/service_answer.dart';
 import '../calendar/today.dart';
+import 'dashboard/indexer_board_data.dart';
 import 'home_data.dart';
 import 'requests_data.dart';
 
@@ -27,6 +28,11 @@ enum TileCounterKind {
   upcoming,
   pendingRequests,
   problems,
+  indexersOn,
+  indexersPaused,
+  indexersOff,
+  queries,
+  grabs,
 }
 
 typedef TileCounter = ({TileCounterKind kind, int? count});
@@ -57,6 +63,8 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
   final health = ref.watch(healthProvider);
   final requests = ref.watch(homeRequestsProvider(HomeRequests.pending));
 
+  final now = ref.read(clockProvider)();
+
   ServiceAnswer<T>? of<T>(ServiceAnswers<T>? answers, String id) =>
       answers?.where((answer) => answer.instanceId == id).firstOrNull;
 
@@ -86,13 +94,30 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
           final released = of(upcoming, id);
           final imported = of(imports, id);
           final pending = of(requests, id);
-          final others = queue != null || released != null || imported != null;
+          final reads = scope
+              ?.instance(id)
+              ?.capabilities
+              .contains(CapabilityKind.indexerSearch);
+          final boards = reads == true
+              ? of(ref.watch(indexerBoardProvider(id)), id)
+              : null;
+          final day = reads == true
+              ? of(ref.watch(lastDayProvider(id)), id)
+              : null;
+          final others =
+              queue != null ||
+              released != null ||
+              imported != null ||
+              boards != null ||
+              day != null;
           final failures = [
             ?queue?.failure,
             ?released?.failure,
             ?imported?.failure,
             ?issues?.failure,
             ?pending?.failure,
+            ?boards?.failure,
+            ?day?.failure,
           ];
           final unread = <TileCounterKind>{
             if (queue != null && queue.items == null && queue.failure != null)
@@ -113,7 +138,24 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
                 issues.value == null &&
                 issues.failure != null)
               TileCounterKind.problems,
+            if (boards != null &&
+                boards.value == null &&
+                boards.failure != null) ...[
+              TileCounterKind.indexersOn,
+              TileCounterKind.indexersPaused,
+              TileCounterKind.indexersOff,
+            ],
+            if (day != null && day.value == null && day.failure != null) ...[
+              TileCounterKind.queries,
+              TileCounterKind.grabs,
+            ],
           };
+          final counts = boards?.value == null
+              ? null
+              : IndexerCounts.of(boards!.value!, now);
+          final dayCounts = day?.value == null
+              ? null
+              : DayCounts.of(day!.value!);
           return ServiceTileInfo(
             instance: instance,
             module: module,
@@ -143,6 +185,15 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
                   kind: TileCounterKind.pendingRequests,
                   count: pending.value?.length,
                 ),
+              if (boards != null) ...[
+                (kind: TileCounterKind.indexersOn, count: counts?.on),
+                (kind: TileCounterKind.indexersPaused, count: counts?.paused),
+                (kind: TileCounterKind.indexersOff, count: counts?.off),
+              ],
+              if (day != null) ...[
+                (kind: TileCounterKind.queries, count: dayCounts?.queries),
+                (kind: TileCounterKind.grabs, count: dayCounts?.grabs),
+              ],
               if (issues != null && (!others || (problems ?? 0) > 0))
                 (kind: TileCounterKind.problems, count: problems),
             ].where((counter) => !unread.contains(counter.kind)).toList(),
