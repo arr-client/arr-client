@@ -7,6 +7,8 @@ import '../models/file_previews.dart';
 
 enum FileJob { rename, retag }
 
+enum TagScrub { off, on, unknown }
+
 final class LidarrFiles {
   LidarrFiles(this._api);
 
@@ -28,6 +30,12 @@ final class LidarrFiles {
         }
     }
   }
+
+  Future<TagScrub> tagScrub() async => switch (await _api.scrubsAudioTags()) {
+    Ok(value: true) => TagScrub.on,
+    Ok() => TagScrub.off,
+    Err() => TagScrub.unknown,
+  };
 
   ServiceResult<List<RetagItem>> retagPreview(
     ItemRef artist, {

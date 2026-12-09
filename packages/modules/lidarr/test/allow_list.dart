@@ -294,6 +294,7 @@ final allowList = AllowList([
     query: {'artistId': _nonEmpty, 'albumId': _any},
   ),
   AllowedRequest.read('api/v1/config/naming'),
+  AllowedRequest.read('api/v1/config/metadataprovider'),
   AllowedRequest.read('api/v1/metadataprofile'),
   AllowedRequest.read('api/v1/importlist'),
   AllowedRequest.read(

@@ -95,6 +95,47 @@ void main() {
     });
   }
 
+  for (final version in _versions) {
+    group('Lidarr $version removing tags before a retag', () {
+      for (final (name, expected) in [
+        ('metadataprovider_scrub_on', TagScrub.on),
+        ('metadataprovider_scrub_off', TagScrub.off),
+      ]) {
+        test('is read from $name with one GET', () async {
+          final harness = Harness()
+            ..server.overrides['config/metadataprovider'] = FakeLidarr.body(
+              _fixture(version, name),
+            );
+
+          expect(await harness.files.tagScrub(), expected);
+
+          expect(harness.asked, [
+            line(HttpMethod.get, 'config/metadataprovider'),
+          ]);
+          expect(harness.server.requests.single.query, isEmpty);
+        });
+      }
+    });
+  }
+
+  group('a tag setting that cannot be read is unknown', () {
+    for (final (cause, answer)
+        in <(String, Result<ServiceResponse, HttpError>)>[
+          ('after an unreachable server', const Err(HttpError(Unreachable()))),
+          ('after a rejected key', const Err(HttpError(AuthFailed()))),
+          ('without the setting', FakeLidarr.body('{"id":1}')),
+          ('when it is text', FakeLidarr.body('{"scrubAudioTags":"false"}')),
+          ('when the answer is a list', FakeLidarr.body('[]')),
+        ]) {
+      test(cause, () async {
+        final harness = Harness()
+          ..server.overrides['config/metadataprovider'] = answer;
+
+        expect(await harness.files.tagScrub(), TagScrub.unknown);
+      });
+    }
+  });
+
   group('a naming setting that cannot be read', () {
     final answers = <String, (Result<ServiceResponse, HttpError>, Type)>{
       'an unreachable server': (

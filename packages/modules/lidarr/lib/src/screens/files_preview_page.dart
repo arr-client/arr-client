@@ -174,6 +174,36 @@ class _FilesPreviewPageState extends ConsumerState<FilesPreviewPage> {
     };
   }
 
+  Future<bool> _confirm(List<FilePreview> chosen) async {
+    final strings = LidarrLocalizations.of(context);
+    final rename = widget.job == FileJob.rename;
+    var scrub = rename ? TagScrub.off : await widget.sources.files.tagScrub();
+    while (true) {
+      if (!mounted) return false;
+      final confirmed = await showConfirmDialog(
+        context,
+        title: rename
+            ? strings.renameConfirmTitle(chosen.length)
+            : strings.retagConfirmTitle(chosen.length),
+        target: _names(strings, chosen),
+        consequence: [
+          rename
+              ? strings.renameConfirmConsequence(chosen.length)
+              : strings.retagConfirmConsequence(chosen.length),
+          if (scrub == TagScrub.on) strings.retagScrubs,
+          if (scrub == TagScrub.unknown) strings.retagScrubUnknown,
+        ].join('\n\n'),
+        confirmLabel: rename ? strings.renameConfirm : strings.retagConfirm,
+        destructive: false,
+      );
+      if (!confirmed || !mounted) return false;
+      if (rename) return true;
+      final now = await widget.sources.files.tagScrub();
+      if (now == TagScrub.off || now == scrub) return mounted;
+      scrub = now;
+    }
+  }
+
   Future<void> _run(List<FilePreview> items) async {
     if (_busy) return;
     final chosen = _chosen(items);
@@ -183,21 +213,8 @@ class _FilesPreviewPageState extends ConsumerState<FilesPreviewPage> {
       _outOfDate = false;
     });
     final strings = LidarrLocalizations.of(context);
-    final rename = widget.job == FileJob.rename;
     try {
-      final confirmed = await showConfirmDialog(
-        context,
-        title: rename
-            ? strings.renameConfirmTitle(chosen.length)
-            : strings.retagConfirmTitle(chosen.length),
-        target: _names(strings, chosen),
-        consequence: rename
-            ? strings.renameConfirmConsequence(chosen.length)
-            : strings.retagConfirmConsequence(chosen.length),
-        confirmLabel: rename ? strings.renameConfirm : strings.retagConfirm,
-        destructive: false,
-      );
-      if (!confirmed || !mounted) return;
+      if (!await _confirm(chosen) || !mounted) return;
       final fresh = await _fresh();
       if (!mounted) return;
       final current = <int, FilePreview>{

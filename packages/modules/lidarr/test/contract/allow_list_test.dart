@@ -44,6 +44,23 @@ ServiceRequest _send(
 );
 
 void main() {
+  test('permits reading the metadata settings and never writing them', () {
+    ServiceRequest settings(
+      HttpMethod method, [
+      String path = 'config/metadataprovider',
+    ]) => ServiceRequest(method, 'api/v1/$path');
+
+    expect(allowList.permits(settings(HttpMethod.get)), isTrue);
+    for (final request in [
+      settings(HttpMethod.put),
+      settings(HttpMethod.post),
+      settings(HttpMethod.delete),
+      settings(HttpMethod.put, 'config/metadataprovider/1'),
+    ]) {
+      expect(allowList.permits(request), isFalse, reason: request.path);
+    }
+  });
+
   test('permits reading the naming settings and nothing else of them', () {
     ServiceRequest naming(
       HttpMethod method, {

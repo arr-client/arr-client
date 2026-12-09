@@ -881,4 +881,77 @@ void main() {
       expect(reads('config/naming'), 0);
     });
   });
+
+  group('a retag on a server that removes tags first', () {
+    const warning = 'This server first removes every tag';
+    const unknown = 'The app could not read whether this server removes';
+
+    void scrubs(String name) => server.overrides['config/metadataprovider'] =
+        FakeLidarr.body(jsonEncode(record(name)));
+
+    Future<void> ask(WidgetTester tester) async {
+      await open(tester, 'Preview retag');
+      await tester.tap(find.textContaining(RegExp(r'^Retag \d+ files?$')).last);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('says so in the confirmation', (tester) async {
+      scrubs('metadataprovider_scrub_on');
+
+      await ask(tester);
+
+      expect(find.textContaining(warning), findsOneWidget);
+      expect(find.textContaining(unknown), findsNothing);
+      await confirm(tester, 'Retag');
+      await pump(tester);
+      expect(commands().single['name'], 'RetagFiles');
+    });
+
+    testWidgets('is not warned about when the server keeps them', (
+      tester,
+    ) async {
+      await ask(tester);
+
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.textContaining(warning), findsNothing);
+      expect(find.textContaining(unknown), findsNothing);
+    });
+
+    testWidgets('warns when the setting cannot be read', (tester) async {
+      server.overrides['config/metadataprovider'] = FakeLidarr.body(
+        '{}',
+        status: 500,
+      );
+
+      await ask(tester);
+
+      expect(find.textContaining(unknown), findsOneWidget);
+      await confirm(tester, 'Retag');
+      await pump(tester);
+      expect(commands(), hasLength(1));
+    });
+
+    testWidgets('asks again when the setting is turned on while it asks', (
+      tester,
+    ) async {
+      await ask(tester);
+      scrubs('metadataprovider_scrub_on');
+
+      await confirm(tester, 'Retag');
+      await tester.pumpAndSettle();
+
+      expect(commands(), isEmpty);
+      expect(find.textContaining(warning), findsOneWidget);
+      await confirm(tester, 'Retag');
+      await pump(tester);
+      expect(commands(), hasLength(1));
+    });
+
+    testWidgets('is not read for a rename', (tester) async {
+      await open(tester, 'Preview rename');
+      await tap(tester, 'Rename 3 files');
+
+      expect(reads('config/metadataprovider'), 0);
+    });
+  });
 }

@@ -119,6 +119,14 @@ final class LidarrApi {
   ServiceResult<List<JsonObject>> renamePreview(int artistId, {int? albumId}) =>
       shared.read('rename', asObjects, query: _ofFiles(artistId, albumId));
 
+  ServiceResult<bool> scrubsAudioTags() => shared.read(
+    'config/metadataprovider',
+    (json) => switch (json) {
+      {'scrubAudioTags': final bool scrubs} => scrubs,
+      _ => throw const FormatException('No scrub setting'),
+    },
+  );
+
   ServiceResult<List<JsonObject>> retagPreview(int artistId, {int? albumId}) =>
       shared.read('retag', asObjects, query: _ofFiles(artistId, albumId));
 
