@@ -16,8 +16,10 @@ Flutter, GPL-3.0.
 > against 2.0.7.3849 and 3.1.6.5079, and a release build on an Android 36 emulator showed most
 > screens against 3.1.6.5079 and a few against 2.0.7.3849. The import existing artists and import
 > lists screens were not in that build, work merged after it was not run on the emulator, and no
-> Lidarr screen has been run on a phone. Radarr, Lidarr and qBittorrent are partly verified. In
-> v0.5.0-beta.1 the other services are in the app but unverified. Try anything that deletes,
+> Lidarr screen has been run on a phone. Readarr 0.4.18.2805 and Bookshelf 0.4.21.182 were run
+> as adapters only, in containers, with no screen on an emulator or a phone, and the Readarr work on
+> `main` is not in v0.5.0-beta.1. Radarr, Lidarr, Readarr, Bookshelf and qBittorrent are partly
+> verified. In v0.5.0-beta.1 the other services are in the app but unverified. Try anything that deletes,
 > renames, retags, changes an edition or imports on a library you can lose first. The
 > [release notes](docs/release-notes/v0.5.0-beta.1.md) and the
 > [verification matrix](docs/verification-matrix.md) have the details.
