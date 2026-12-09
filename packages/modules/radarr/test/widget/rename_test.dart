@@ -652,4 +652,65 @@ void main() {
       });
     }
   });
+
+  group('a server with renaming off', () {
+    void turnOff() => server.answers['api/v3/config/naming'] = jsonAnswer(
+      namingFixture('7.0.3.10918', 'naming_off'),
+    );
+
+    testWidgets('is explained, without a preview or a rename', (tester) async {
+      turnOff();
+
+      await openRename(tester);
+
+      expect(
+        find.textContaining('Renaming files is turned off'),
+        findsOneWidget,
+      );
+      expect(path(_first), findsNothing);
+      expect(find.textContaining(RegExp(r'^Rename \d+ files?$')), findsNothing);
+      expect(server.previews, 0);
+      expect(server.writes, isEmpty);
+    });
+
+    testWidgets('sends nothing when it is turned off while the preview is '
+        'open', (tester) async {
+      await openRename(tester);
+      await tester.tap(find.text('Rename 3 files'));
+      await tester.pumpAndSettle();
+      turnOff();
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Rename'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(server.writes, isEmpty);
+      expect(find.textContaining('Renaming files is turned off'), findsWidgets);
+      expect(path(_first), findsNothing);
+    });
+
+    testWidgets('that cannot be asked says why and offers no rename', (
+      tester,
+    ) async {
+      server.answers['api/v3/config/naming'] = failedAnswer(
+        const ServerError(statusCode: 500),
+        status: 500,
+      );
+
+      await openRename(tester);
+
+      expect(
+        find.textContaining(
+          'The naming settings of this server could not be read',
+        ),
+        findsOneWidget,
+      );
+      expect(server.previews, 0);
+      expect(find.textContaining(RegExp(r'^Rename \d+ files?$')), findsNothing);
+    });
+  });
 }

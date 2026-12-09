@@ -160,6 +160,7 @@ final allowList = AllowList([
     query: {'movieId': _any, 'movieFileIds': _any},
   ),
   AllowedRequest.read('api/v3/credit', query: {'movieId': _nonEmpty}),
+  AllowedRequest.read('api/v3/config/naming'),
   AllowedRequest.read('api/v3/rename', query: {'movieId': _nonEmpty}),
   AllowedRequest.read('api/v3/movie/lookup', query: {'term': _nonEmpty}),
   AllowedRequest.read(

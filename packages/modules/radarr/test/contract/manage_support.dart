@@ -25,7 +25,9 @@ Map<String, Object?> manageObject(String name) =>
     fixture(name)! as Map<String, Object?>;
 
 class ManageRadarr extends FakeRadarr {
-  final routes = <String, Result<ServiceResponse, HttpError>>{};
+  final routes = <String, Result<ServiceResponse, HttpError>>{
+    'GET config/naming': jsonAnswer(namingFixture('7.0.3.10918', 'naming_on')),
+  };
 
   @override
   Future<Result<ServiceResponse, HttpError>> send(

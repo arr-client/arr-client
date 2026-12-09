@@ -136,7 +136,11 @@ void main() {
 
         await ok(_bulk(harness).bulkRename(_two));
 
-        final request = harness.sonarr.requests.single;
+        expect(harness.sonarr.requests.map((request) => request.path), [
+          'api/v3/config/naming',
+          'api/v3/command',
+        ]);
+        final request = harness.sonarr.writes.single;
         expect(request.method, HttpMethod.post);
         expect(request.path, 'api/v3/command');
         expect(request.query, isEmpty);

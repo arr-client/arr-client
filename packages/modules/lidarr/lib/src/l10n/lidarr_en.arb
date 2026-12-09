@@ -862,6 +862,14 @@
   "@renameConfirm": {
     "description": "Confirm button of the dialog that renames files."
   },
+  "retagScrubs": "This server first removes every tag from these files, then writes its own. Tags the preview does not list, such as comments, composers or your own tags, are erased and cannot be restored from this app.",
+  "@retagScrubs": {
+    "description": "Warning before retagging when the server is set to remove all tags first."
+  },
+  "retagScrubUnknown": "The app could not read whether this server removes every tag first. If it does, tags the preview does not list are erased and cannot be restored from this app.",
+  "@retagScrubUnknown": {
+    "description": "Warning before retagging when the app cannot read whether the server removes all tags first."
+  },
   "retagConfirm": "Retag",
   "@retagConfirm": {
     "description": "Confirm button of the dialog that retags files."

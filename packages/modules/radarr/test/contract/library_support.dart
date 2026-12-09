@@ -49,6 +49,10 @@ Result<ServiceResponse, HttpError> failedAnswer(
   ),
 );
 
+Object? namingFixture(String version, String name) => jsonDecode(
+  File('test/fixtures/versions/$version/$name.json').readAsStringSync(),
+);
+
 class FakeRadarr implements ServiceHttpClient {
   List<Map<String, Object?>> movies = records(fixture('movie'));
 
@@ -101,6 +105,8 @@ class FakeRadarr implements ServiceHttpClient {
         return jsonAnswer(
           movieId!.contains(3) ? fixture('credit') : <Object>[],
         );
+      case 'config/naming':
+        return jsonAnswer(namingFixture('7.0.3.10918', 'naming_on'));
       case 'qualityprofile' || 'rootfolder' || 'tag':
         return jsonAnswer(fixture(path));
       case 'history/movie':

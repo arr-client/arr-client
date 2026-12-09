@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:core/core.dart';
 import 'package:flutter/rendering.dart';
@@ -808,6 +809,149 @@ void main() {
       expect(find.text('Nothing to rename'), findsOneWidget);
       await expectAccessibleThroughout(tester);
       handle.dispose();
+    });
+  });
+
+  group('a server with renaming off', () {
+    void turnOff() => server.overrides['config/naming'] = FakeLidarr.body(
+      jsonEncode(record('naming_off')),
+    );
+
+    for (final (name, route) in [
+      ('artist', _artistScreen),
+      ('album', _albumScreen),
+    ]) {
+      testWidgets('is explained from the $name, without a preview or a '
+          'rename', (tester) async {
+        turnOff();
+
+        await open(tester, 'Preview rename', route: route);
+
+        expect(
+          find.textContaining('Renaming files is turned off'),
+          findsOneWidget,
+        );
+        expect(path(_first), findsNothing);
+        expect(
+          find.textContaining(RegExp(r'^Rename \d+ files?$')),
+          findsNothing,
+        );
+        expect(reads('rename'), 0);
+        expect(commands(), isEmpty);
+      });
+    }
+
+    testWidgets('sends nothing when it is turned off while the preview is '
+        'open', (tester) async {
+      await open(tester, 'Preview rename');
+      await tap(tester, 'Rename 3 files');
+      turnOff();
+
+      await confirm(tester, 'Rename');
+      await tester.pumpAndSettle();
+
+      expect(commands(), isEmpty);
+      expect(find.textContaining('Renaming files is turned off'), findsWidgets);
+      expect(path(_first), findsNothing);
+    });
+
+    testWidgets('that cannot be asked says why and offers no rename', (
+      tester,
+    ) async {
+      server.overrides['config/naming'] = FakeLidarr.body('{}', status: 500);
+
+      await open(tester, 'Preview rename');
+
+      expect(
+        find.textContaining(
+          'The naming settings of this server could not be read',
+        ),
+        findsOneWidget,
+      );
+      expect(reads('rename'), 0);
+    });
+
+    testWidgets('still offers the retag preview', (tester) async {
+      turnOff();
+
+      await open(tester, 'Preview retag');
+
+      expect(find.textContaining('Renaming files is turned off'), findsNothing);
+      expect(reads('retag'), 1);
+      expect(reads('config/naming'), 0);
+    });
+  });
+
+  group('a retag on a server that removes tags first', () {
+    const warning = 'This server first removes every tag';
+    const unknown = 'The app could not read whether this server removes';
+
+    void scrubs(String name) => server.overrides['config/metadataprovider'] =
+        FakeLidarr.body(jsonEncode(record(name)));
+
+    Future<void> ask(WidgetTester tester) async {
+      await open(tester, 'Preview retag');
+      await tester.tap(find.textContaining(RegExp(r'^Retag \d+ files?$')).last);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('says so in the confirmation', (tester) async {
+      scrubs('metadataprovider_scrub_on');
+
+      await ask(tester);
+
+      expect(find.textContaining(warning), findsOneWidget);
+      expect(find.textContaining(unknown), findsNothing);
+      await confirm(tester, 'Retag');
+      await pump(tester);
+      expect(commands().single['name'], 'RetagFiles');
+    });
+
+    testWidgets('is not warned about when the server keeps them', (
+      tester,
+    ) async {
+      await ask(tester);
+
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.textContaining(warning), findsNothing);
+      expect(find.textContaining(unknown), findsNothing);
+    });
+
+    testWidgets('warns when the setting cannot be read', (tester) async {
+      server.overrides['config/metadataprovider'] = FakeLidarr.body(
+        '{}',
+        status: 500,
+      );
+
+      await ask(tester);
+
+      expect(find.textContaining(unknown), findsOneWidget);
+      await confirm(tester, 'Retag');
+      await pump(tester);
+      expect(commands(), hasLength(1));
+    });
+
+    testWidgets('asks again when the setting is turned on while it asks', (
+      tester,
+    ) async {
+      await ask(tester);
+      scrubs('metadataprovider_scrub_on');
+
+      await confirm(tester, 'Retag');
+      await tester.pumpAndSettle();
+
+      expect(commands(), isEmpty);
+      expect(find.textContaining(warning), findsOneWidget);
+      await confirm(tester, 'Retag');
+      await pump(tester);
+      expect(commands(), hasLength(1));
+    });
+
+    testWidgets('is not read for a rename', (tester) async {
+      await open(tester, 'Preview rename');
+      await tap(tester, 'Rename 3 files');
+
+      expect(reads('config/metadataprovider'), 0);
     });
   });
 }

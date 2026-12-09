@@ -66,6 +66,7 @@ FailureText testFailureText(
     Conflict() ||
     WritesRefused() ||
     NotReady() ||
+    RenamingRefused() ||
     OutcomeUnknown() => text(strings.testFailedTitle),
   };
 }
