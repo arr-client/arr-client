@@ -142,9 +142,13 @@ class _WantedViewState extends ConsumerState<WantedView>
       for (final batch in batches) ?wantedControls(batch.instance),
     ];
     final sortsOffered = {for (final control in controls) ...control.sorts};
+    final defaults = {
+      for (final control in controls) wantedDefaultOrder(control),
+    };
     final query = resolveWantedQuery(
       ref.watch(wantedQueryProvider).value ?? const WantedQuery(),
       sortsOffered,
+      fallback: defaults.length == 1 ? defaults.single : null,
     );
     final controlled = controls.isNotEmpty;
 

@@ -97,6 +97,15 @@ void main() {
       }
     }
 
+    test('lists the newest release first unless another is chosen', () async {
+      final controls = _wanted(Harness()) as WantedDefaultOrder;
+
+      expect(
+        controls.defaultOrder,
+        const WantedQuery(sort: WantedSort.releaseDate),
+      );
+    });
+
     test('asks for unmonitored books', () async {
       final harness = Harness();
 
@@ -321,6 +330,27 @@ void main() {
         );
 
         expect(page.items, isEmpty);
+        expect(page.hasMore, isTrue);
+      },
+    );
+
+    test(
+      'keeps whether there are more blocklist pages when a page matches none',
+      () async {
+        final harness = Harness();
+        final one = {...harness.server.blocklist.first, 'protocol': 'usenet'};
+        harness.server.blocklist
+          ..clear()
+          ..addAll(List.generate(60, (index) => {...one, 'id': index + 1}));
+
+        final page = await ok(
+          _history(harness).blocklistFiltered(
+            const BlocklistFilter(protocols: {DownloadProtocol.torrent}),
+          ),
+        );
+
+        expect(page.items, isEmpty);
+        expect(page.page, 1);
         expect(page.hasMore, isTrue);
       },
     );

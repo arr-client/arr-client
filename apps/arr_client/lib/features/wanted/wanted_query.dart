@@ -75,9 +75,18 @@ List<(WantedSort, bool)> offeredOrders(Set<WantedSort> offered) => [
     if (offered.contains(order.$1)) order,
 ];
 
-WantedQuery resolveWantedQuery(WantedQuery query, Set<WantedSort> offered) {
+WantedQuery? wantedDefaultOrder(WantedProvider provider) =>
+    provider is WantedDefaultOrder ? provider.defaultOrder : null;
+
+WantedQuery resolveWantedQuery(
+  WantedQuery query,
+  Set<WantedSort> offered, {
+  WantedQuery? fallback,
+}) {
   if (offered.isEmpty || offered.contains(query.sort)) return query;
-  final (sort, ascending) = offeredOrders(offered).first;
+  final (sort, ascending) = fallback != null && offered.contains(fallback.sort)
+      ? (fallback.sort, fallback.ascending)
+      : offeredOrders(offered).first;
   return query.copyWith(sort: sort, ascending: ascending);
 }
 

@@ -76,10 +76,14 @@ final class ReadarrCalendarAdapter implements CalendarProvider {
   }
 }
 
-final class ReadarrWantedAdapter implements WantedControls {
+final class ReadarrWantedAdapter implements WantedDefaultOrder {
   ReadarrWantedAdapter(this._api);
 
   final ReadarrApi _api;
+
+  @override
+  WantedQuery get defaultOrder =>
+      const WantedQuery(sort: WantedSort.releaseDate);
 
   @override
   List<WantedSort> get sorts => const [

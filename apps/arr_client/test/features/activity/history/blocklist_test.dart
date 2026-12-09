@@ -1,6 +1,9 @@
 import 'dart:async';
 
+import 'package:arr_client/features/activity/history/blocklist_screen.dart';
+import 'package:arr_client/features/activity/history/history_filter_controller.dart';
 import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
@@ -323,6 +326,38 @@ void main() {
       );
       expect(find.text('0 selected'), findsOneWidget);
       expect(fake.writes, isEmpty);
+      await app.stop(tester);
+    });
+
+    testWidgets('reads on past a page the filter leaves empty', (tester) async {
+      useScreen(tester, const Size(400, 1600));
+      final module = ActivityModule(controlled: {'Cellar'});
+      BlocklistEntry entry(int id, DownloadProtocol protocol) =>
+          blocked(id, day: id, protocol: protocol);
+      final fake = module.controlledOf('Cellar')
+        ..blocked = [
+          [entry(3, DownloadProtocol.torrent)],
+          [entry(2, DownloadProtocol.usenet)],
+          [entry(1, DownloadProtocol.torrent)],
+        ];
+      final (app, _) = await startWith(tester, module, ['Cellar']);
+      await openBlocklist(tester);
+      ProviderScope.containerOf(tester.element(find.byType(BlocklistScreen)))
+          .read(blocklistFilterProvider.notifier)
+          .set(const BlocklistFilter(protocols: {DownloadProtocol.torrent}));
+      await step(tester);
+      await tester.tap(find.text('Select'));
+      await step(tester);
+
+      await tester.tap(find.text('Select all'));
+      await step(tester);
+
+      expect(fake.blocklistFilteredReads, [1, 2, 3]);
+      expect(find.text('2 selected'), findsOneWidget);
+      expect(
+        find.text('Not all entries could be read, so nothing was selected.'),
+        findsNothing,
+      );
       await app.stop(tester);
     });
 

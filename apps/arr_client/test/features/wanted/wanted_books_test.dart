@@ -16,9 +16,48 @@ const _readarr = [
 FakeServer _books(WantedHarness wanted, String name) => wanted.server(name)
   ..controlled = true
   ..sorts = _readarr
+  ..defaultOrder = const WantedQuery(sort: WantedSort.releaseDate)
   ..monitorable = const {MediaKind.book};
 
 void main() {
+  testWidgets('lists the newest release first until another order is chosen', (
+    tester,
+  ) async {
+    final wanted = await WantedHarness.start(tester, names: ['Books']);
+    final server = _books(wanted, 'Books')
+      ..missing = [
+        [wanted.book('Books', 1)],
+      ];
+    await wanted.pump(tester);
+
+    expect(server.queries, [const WantedQuery(sort: WantedSort.releaseDate)]);
+    expect(find.text('Sort: Release date, newest first'), findsOneWidget);
+    await wanted.stop(tester);
+  });
+
+  testWidgets('keeps that default beside a service with its own', (
+    tester,
+  ) async {
+    final wanted = await WantedHarness.start(tester, names: ['Books', 'Music']);
+    final books = _books(wanted, 'Books')
+      ..missing = [
+        [wanted.book('Books', 1)],
+      ];
+    final music = _books(wanted, 'Music')
+      ..defaultOrder = null
+      ..monitorable = const {MediaKind.album}
+      ..missing = [
+        [wanted.album('Music', 2)],
+      ];
+    await wanted.pump(tester);
+
+    expect(books.queries, [const WantedQuery(sort: WantedSort.releaseDate)]);
+    expect(music.queries, [
+      const WantedQuery(sort: WantedSort.title, ascending: true),
+    ]);
+    await wanted.stop(tester);
+  });
+
   testWidgets('the order by creator is by author for books', (tester) async {
     final wanted = await WantedHarness.start(tester, names: ['Books']);
     final server = _books(wanted, 'Books')
@@ -27,7 +66,7 @@ void main() {
       ];
     await wanted.pump(tester);
 
-    await tester.tap(find.text('Sort: Title, A to Z'));
+    await tester.tap(find.text('Sort: Release date, newest first'));
     await tester.pumpAndSettle();
     expect(find.text('Author, Z to A'), findsOneWidget);
     expect(find.textContaining('Artist'), findsNothing);

@@ -17,6 +17,9 @@ unknown key is a 500, so the allow-list holds exactly those four. `lastSearchTim
 that was searched. Readarr stores it since a migration of February 2024, which the tags show in 0.3.20 and
 not in 0.3.18, both below the minimum 0.4, so last searched is offered on every supported version. The
 order by creator reads **Author** for books alone and **Artist or author** with music in the same profile.
+Until an order is chosen, Readarr still lists the newest release first, as before (`WantedDefaultOrder`).
+With Lidarr in the same profile the one sort button names Lidarr's default, title, while Readarr's list stays
+newest first until an order is picked.
 Monitor selected is `PUT book/monitor` with `bookIds` and `monitored`; an unknown id is a 500 that the app
 reads as gone. `monitored=false` also lists monitored books of unmonitored authors: such a row reads
 Unmonitored, and its monitor action still follows the book's own flag.
@@ -27,6 +30,8 @@ Import incomplete show under All. Quality (from `qualitydefinition`) is applied 
 so a page may be empty while older pages remain. There is no author or language choice, so a filter naming
 one shows nothing from Readarr and sends no request. `GET blocklist` ignores `protocols`, `protocol`,
 `authorIds` and `quality`; the protocol is applied on the device before the books of the page are read.
+Such a page may be empty with more to come, so the blocklist's **Select all** now judges progress by the
+page it reached, not by the number of rows, for every service.
 
 Known limit of the shared sheet, not changed here: quality choices of all services are merged by the
 server's numeric id, so with books and video in one profile a number stands for the first service's name and

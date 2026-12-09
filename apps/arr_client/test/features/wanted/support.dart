@@ -46,6 +46,8 @@ class FakeServer {
 
   var monitorable = const {MediaKind.episode};
 
+  WantedQuery? defaultOrder;
+
   final queries = <WantedQuery>[];
 
   final monitoring = <String>[];
@@ -127,6 +129,13 @@ class _ControlledWanted extends _Wanted implements WantedControls {
   }
 }
 
+class _OrderedWanted extends _ControlledWanted implements WantedDefaultOrder {
+  _OrderedWanted(super.server);
+
+  @override
+  WantedQuery get defaultOrder => server.defaultOrder!;
+}
+
 class _Commands implements CommandProvider {
   _Commands(this.server);
 
@@ -159,8 +168,11 @@ class _WantedModule extends FakeModule {
   T? capability<T extends Capability>(InstanceContext context) {
     final server = servers.putIfAbsent(context.instance.name, FakeServer.new);
     final Capability? found = switch (T) {
-      const (WantedProvider) =>
-        server.controlled ? _ControlledWanted(server) : _Wanted(server),
+      const (WantedProvider) => switch (server) {
+        FakeServer(controlled: false) => _Wanted(server),
+        FakeServer(defaultOrder: null) => _ControlledWanted(server),
+        _ => _OrderedWanted(server),
+      },
       const (CommandProvider) => _Commands(server),
       _ => null,
     };

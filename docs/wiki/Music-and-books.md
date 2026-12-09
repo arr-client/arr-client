@@ -160,8 +160,8 @@ screen.
   the book cover where there is one (notifications have no picture). A download the server has not matched
   to a book keeps its release name. Covers in the queue, history and the imports on Home come from the web
   address the server gives, so they are not shown with third-party artwork turned off.
-- **Wanted** lists books and sorts them by title, release date, author or when they were last searched,
-  shows only monitored or only unmonitored books, and monitors or unmonitors the books you select. Each
+- **Wanted** lists books, newest release first to start with, and sorts them by title, release date,
+  author or when they were last searched, shows only monitored or only unmonitored books, and monitors or unmonitors the books you select. Each
   row gives the release date and when the book was last searched. The unmonitored list also holds the
   books of an unmonitored author: monitoring such a book does not take it off that list until the author
   is monitored.
