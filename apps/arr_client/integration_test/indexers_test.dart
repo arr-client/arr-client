@@ -385,12 +385,14 @@ void expectSearch(
   expect(prowlarr.searches.last.keys.toSet(), {
     'query',
     'type',
+    'limit',
     if (categories != null) 'categories',
     if (indexers != null) 'indexerIds',
   });
   final query = prowlarr.searches.last;
   expect(query['query'], [term]);
   expect(query['type'], ['search']);
+  expect(query['limit'], ['100']);
   expect(query['categories']?.toSet(), categories?.toSet());
   expect(query['indexerIds']?.toSet(), indexers?.toSet());
 }
