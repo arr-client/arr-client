@@ -1,4 +1,5 @@
 import '../../models/command.dart';
+import '../../models/edition.dart';
 import '../../models/import_choices.dart';
 import '../../models/import_release.dart';
 import '../../models/manual_import_candidate.dart';
@@ -32,3 +33,14 @@ abstract interface class QueueProvider implements Capability {
 }
 
 abstract interface class QueueControls implements QueueProvider {}
+
+abstract interface class ImportEditions implements QueueProvider {
+  ServiceResult<List<Edition>> importEditions(int bookId);
+
+  String? importEditionId(ManualImportCandidate candidate);
+
+  ManualImportCandidate onEdition(
+    ManualImportCandidate candidate,
+    String editionId,
+  );
+}

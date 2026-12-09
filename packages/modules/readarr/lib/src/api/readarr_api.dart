@@ -55,6 +55,45 @@ final class ReadarrApi {
   ServiceResult<List<JsonObject>> bookFiles(int bookId) =>
       shared.read('bookfile', asObjects, query: _ofBook(bookId));
 
+  ServiceResult<List<JsonObject>> qualityDefinitions() =>
+      shared.read('qualitydefinition', asObjects);
+
+  ServiceResult<bool> renamesBooks() => shared.read(
+    'config/naming',
+    (json) => switch (asObject(json)['renameBooks']) {
+      final bool renames => renames,
+      _ => throw const FormatException('No naming setting'),
+    },
+  );
+
+  ServiceResult<List<JsonObject>> renamePreview(int authorId, {int? bookId}) =>
+      shared.read(
+        'rename',
+        asObjects,
+        query: {..._ofAuthor(authorId), if (bookId != null) ..._ofBook(bookId)},
+      );
+
+  ServiceResult<List<JsonObject>> retagPreview(int authorId, {int? bookId}) =>
+      shared.read(
+        'retag',
+        asObjects,
+        query: bookId == null ? _ofAuthor(authorId) : _ofBook(bookId),
+      );
+
+  ServiceResult<void> setBookFileQuality(int fileId, JsonObject quality) =>
+      _write(
+        HttpMethod.put,
+        'bookfile/editor',
+        body: JsonBody({
+          'bookFileIds': [fileId],
+          'quality': quality,
+        }),
+        classify: _classifyEditor,
+      );
+
+  ServiceResult<void> updateBook(int id, JsonObject book) =>
+      _write(HttpMethod.put, 'book/$id', body: JsonBody(book));
+
   ServiceResult<List<JsonObject>> search(String term) async {
     final request = ServiceRequest(
       HttpMethod.get,
@@ -291,6 +330,9 @@ ServiceFailure _classifyByIds(HttpError error) => switch (error.failure) {
   NotFound() => const ServerError(statusCode: 404),
   final failure => failure,
 };
+
+ServiceFailure _classifyEditor(HttpError error) =>
+    _saysNoSuchRecord(error) ? const NotFound() : error.failure;
 
 bool _saysNoSuchRecord(HttpError error) {
   final response = error.response;

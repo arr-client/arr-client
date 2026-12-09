@@ -1,0 +1,95 @@
+[
+  {
+    "authorId": 2,
+    "bookId": 24,
+    "trackNumbers": [],
+    "bookFileId": 3,
+    "path": "/redacted/1.mp3",
+    "changes": [
+      {
+        "field": "redacted-5",
+        "oldValue": "redacted-6",
+        "newValue": "redacted-7"
+      },
+      {
+        "field": "redacted-8",
+        "newValue": "2017-11-14"
+      },
+      {
+        "field": "redacted-9",
+        "newValue": "2017-11-14"
+      },
+      {
+        "field": "redacted-10",
+        "newValue": "redacted-11"
+      },
+      {
+        "field": "redacted-12",
+        "oldValue": "redacted-6",
+        "newValue": "redacted-13"
+      }
+    ]
+  },
+  {
+    "authorId": 2,
+    "bookId": 24,
+    "trackNumbers": [],
+    "bookFileId": 4,
+    "path": "/redacted/3.mp3",
+    "changes": [
+      {
+        "field": "redacted-5",
+        "oldValue": "redacted-6",
+        "newValue": "redacted-7"
+      },
+      {
+        "field": "redacted-8",
+        "newValue": "2017-11-14"
+      },
+      {
+        "field": "redacted-9",
+        "newValue": "2017-11-14"
+      },
+      {
+        "field": "redacted-10",
+        "newValue": "redacted-11"
+      },
+      {
+        "field": "redacted-12",
+        "oldValue": "redacted-6",
+        "newValue": "redacted-13"
+      }
+    ]
+  },
+  {
+    "authorId": 2,
+    "bookId": 32,
+    "trackNumbers": [],
+    "bookFileId": 5,
+    "path": "/redacted/14.mp3",
+    "changes": [
+      {
+        "field": "redacted-5",
+        "oldValue": "redacted-6",
+        "newValue": "redacted-15"
+      },
+      {
+        "field": "redacted-8",
+        "newValue": "2021-05-04"
+      },
+      {
+        "field": "redacted-9",
+        "newValue": "2021-05-04"
+      },
+      {
+        "field": "redacted-10",
+        "newValue": "redacted-16"
+      },
+      {
+        "field": "redacted-12",
+        "oldValue": "redacted-6",
+        "newValue": "redacted-17"
+      }
+    ]
+  }
+]

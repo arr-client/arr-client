@@ -102,16 +102,23 @@ Book readBook(
     editions: [
       if (record['editions'] case final List<Object?> editions)
         for (final edition in editions.whereType<JsonObject>())
-          _edition(edition),
+          readEdition(edition),
     ],
+    switchesEditions: record['anyEditionOk'] == true,
   );
 }
 
-Edition _edition(JsonObject record) => Edition(
+Edition readEdition(JsonObject record) => Edition(
+  id: optionalPositive(record, 'id'),
+  foreignId: optionalText(record, 'foreignEditionId'),
   title: optionalText(record, 'title') ?? '',
   monitored: record['monitored'] == true,
   format: optionalText(record, 'format'),
+  language: optionalText(record, 'language'),
+  publisher: optionalText(record, 'publisher'),
   isbn: optionalText(record, 'isbn13'),
+  asin: optionalText(record, 'asin'),
+  disambiguation: optionalText(record, 'disambiguation'),
   pageCount: optionalPositive(record, 'pageCount'),
   releaseDate: optionalTime(record, 'releaseDate'),
 );

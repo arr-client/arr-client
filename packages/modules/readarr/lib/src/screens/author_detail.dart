@@ -42,7 +42,8 @@ class AuthorScreen extends ConsumerWidget {
     Future<void> refresh() async {
       ref
         ..invalidate(historyProvider(key))
-        ..invalidate(optionsProvider(sources));
+        ..invalidate(optionsProvider(sources))
+        ..invalidate(renamingProvider(sources));
       await Future.wait([
         ref.read(authorProvider(key).notifier).refresh(),
         ref.read(booksProvider(key).notifier).refresh(),

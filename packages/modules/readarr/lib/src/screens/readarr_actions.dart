@@ -7,7 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
+import '../adapters/files.dart';
 import '../l10n/generated/readarr_localizations.dart';
+import 'files_preview_page.dart';
 import 'readarr_actions_controller.dart';
 import 'readarr_controllers.dart';
 import 'readarr_sources.dart';
@@ -214,19 +216,22 @@ Future<void> deleteBookFile(
   );
 }
 
-enum _MenuEntry { edit, refresh, rescan, delete }
+enum _MenuEntry { edit, refresh, rescan, previewRename, previewRetag, delete }
 
 class ReadarrMenu extends ConsumerWidget {
   const ReadarrMenu({
     required this.sources,
     required this.item,
     required this.isStale,
+    this.author,
     super.key,
   });
 
   final ReadarrSources sources;
 
   final ItemRef item;
+
+  final ItemRef? author;
 
   final bool isStale;
 
@@ -240,14 +245,35 @@ class ReadarrMenu extends ConsumerWidget {
     );
     final navigator = sources.navigator;
     final isBook = item.kind == MediaKind.book;
+    final owner = isBook ? author : item;
+    final (renameLabel, renames) = switch (ref
+        .watch(renamingProvider(sources))
+        .value) {
+      Ok() => (strings.previewRename, true),
+      Err(error: NotReady()) => (strings.previewRenameOff, false),
+      Err() => (strings.previewRenameUnread, false),
+      null => (strings.previewRename, false),
+    };
+
+    Future<void> preview(FileJob job) async {
+      if (owner == null) return;
+      await openFilesPreview(
+        context,
+        sources: sources,
+        job: job,
+        author: owner,
+        book: isBook ? item : null,
+      );
+    }
 
     PopupMenuItem<_MenuEntry> entry(
       _MenuEntry value,
       String label, {
       CommandAction? command,
+      bool enabled = true,
     }) => PopupMenuItem(
       value: value,
-      enabled: !(commands[command]?.busy ?? false),
+      enabled: enabled && !(commands[command]?.busy ?? false),
       child: Text(label),
     );
 
@@ -268,6 +294,8 @@ class ReadarrMenu extends ConsumerWidget {
           key,
           CommandAction.rescan,
         ),
+        _MenuEntry.previewRename => preview(FileJob.rename),
+        _MenuEntry.previewRetag => preview(FileJob.retag),
         _MenuEntry.delete => _openDeleteFlow(
           context,
           ref,
@@ -289,6 +317,10 @@ class ReadarrMenu extends ConsumerWidget {
             strings.rescanFiles,
             command: CommandAction.rescan,
           ),
+        if (owner != null) ...[
+          entry(_MenuEntry.previewRename, renameLabel, enabled: renames),
+          entry(_MenuEntry.previewRetag, strings.previewRetag),
+        ],
         entry(
           _MenuEntry.delete,
           isBook ? strings.deleteBook : strings.deleteAuthor,
