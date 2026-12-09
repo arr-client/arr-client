@@ -82,6 +82,7 @@ class FakeProwlarr {
 
   var indexerReads = 0;
   var statusReads = 0;
+  var statusFails = false;
 
   Reply call(ReceivedRequest request) {
     if (request.headers['x-api-key'] != apiKey) return const Reply(401);
@@ -114,6 +115,7 @@ class FakeProwlarr {
         ]);
       case 'indexerstatus':
         statusReads++;
+        if (statusFails) return const Reply(500);
         return Reply.json([
           for (final indexer in indexers)
             if (indexer.mostRecentFailure != null)

@@ -97,21 +97,24 @@ void main() {
       expect(found.map((stat) => stat.averageResponseMs), [1, 1, 2501]);
     });
 
-    test('counts the failed queries beside the answered ones', () async {
-      final harness = Harness();
-      harness.server.routes['GET indexerstats'] = jsonAnswer(
-        fixture('indexerstats'),
-      );
+    test(
+      'reads a failed query as one of the queries, not beside them',
+      () async {
+        final harness = Harness();
+        harness.server.routes['GET indexerstats'] = jsonAnswer(
+          fixture('indexerstats'),
+        );
 
-      final found = await succeed(
-        _statistics(harness).indexerStatistics(from: _from, to: _to),
-      );
+        final found = await succeed(
+          _statistics(harness).indexerStatistics(from: _from, to: _to),
+        );
 
-      final failing = found.singleWhere((stat) => stat.failedQueries > 0);
-      expect(failing.queries, 4);
-      expect(failing.attempts, 5);
-      expect(failing.failures, 1);
-    });
+        final failing = found.singleWhere((stat) => stat.failedQueries > 0);
+        expect(failing.queries, 4);
+        expect(failing.failedQueries, 1);
+        expect(failing.failures, 1);
+      },
+    );
 
     test('lists none for a period without use', () async {
       final harness = Harness();

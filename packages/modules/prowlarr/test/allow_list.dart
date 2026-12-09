@@ -25,8 +25,32 @@ final allowList = AllowList([
     'api/v1/search',
     query: {
       'query': const ParamRule.nonEmpty(),
-      'type': const ParamRule.only({'search'}, required: false),
+      'type': const ParamRule.only({
+        'search',
+        'movie',
+        'tv',
+        'audio',
+        'book',
+      }, required: false),
       'categories': _any,
+      'indexerIds': _any,
+    },
+  ),
+  AllowedRequest.read(
+    'api/v1/history',
+    query: {
+      'page': _any,
+      'pageSize': _any,
+      'sortKey': const ParamRule.only({'date'}),
+      'sortDirection': const ParamRule.only({'descending'}),
+      'eventType': const ParamRule.only({
+        '1',
+        '2',
+        '3',
+        '4',
+        '5',
+      }, required: false),
+      'successful': const ParamRule.only({'false'}, required: false),
       'indexerIds': _any,
     },
   ),

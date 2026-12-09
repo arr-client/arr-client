@@ -13,15 +13,15 @@ final class ProwlarrIndexerSearchAdapter implements IndexerStatistics {
 
   @override
   ServiceResult<List<Indexer>> indexers() async {
-    switch (await _client.read('indexerstatus', indexerFailures)) {
-      case Err(:final error):
-        return Err(error);
-      case Ok(value: final failures):
-        return _client.read(
-          'indexer',
-          (json) => indexerRecords(json, failures),
-        );
-    }
+    final status = await _client.read('indexerstatus', indexerFailures);
+    final failures = switch (status) {
+      Ok(:final value) => value,
+      Err() => const <int, IndexerFailure>{},
+    };
+    return _client.read(
+      'indexer',
+      (json) => indexerRecords(json, failures, failuresRead: status is Ok),
+    );
   }
 
   @override
@@ -33,11 +33,12 @@ final class ProwlarrIndexerSearchAdapter implements IndexerStatistics {
     String term, {
     Set<int> categoryIds = const {},
     Set<int> indexerIds = const {},
+    IndexerSearchType type = IndexerSearchType.search,
   }) async {
     if (term.trim().isEmpty) return const Err(Validation([]));
     return _client.textSearch({
       'query': [term],
-      'type': ['search'],
+      'type': [type.name],
       if (categoryIds.isNotEmpty)
         'categories': [for (final id in categoryIds) '$id'],
       if (indexerIds.isNotEmpty)

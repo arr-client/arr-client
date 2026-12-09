@@ -5,6 +5,8 @@ import 'package:core/core.dart';
 import 'package:core/testing/allow_list.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prowlarr/prowlarr_module.dart';
+import 'package:prowlarr/src/adapters/history.dart';
+import 'package:servarr/servarr.dart';
 
 import '../allow_list.dart';
 
@@ -54,6 +56,7 @@ class FakeProwlarr implements ServiceHttpClient {
       ('GET indexer/categories', 'indexer_categories'),
       ('GET indexerstatus', 'indexerstatus'),
       ('GET search', 'search'),
+      ('GET history', 'history'),
       ('POST search', 'grab'),
     ]) {
       routes[route] = jsonAnswer(fixture(name));
@@ -113,7 +116,8 @@ class _FakeArtwork extends Fake implements ArtworkLoader {}
 class _FakeNavigator extends Fake implements AppNavigator {}
 
 class Harness {
-  Harness({FakeProwlarr? server}) : server = server ?? FakeProwlarr() {
+  Harness({FakeProwlarr? server, ServiceHttpClient? wire})
+    : server = server ?? FakeProwlarr() {
     context = InstanceContext(
       instance: Instance(
         id: instanceId,
@@ -125,7 +129,7 @@ class Harness {
         createdAt: DateTime.utc(2026),
         updatedAt: DateTime.utc(2026),
       ),
-      http: AllowListClient(allowList, this.server),
+      http: AllowListClient(allowList, wire ?? this.server),
       artwork: _FakeArtwork(),
       navigator: _FakeNavigator(),
       cache: cache,
@@ -141,6 +145,15 @@ class Harness {
   IndexerSearchProvider get indexers =>
       ProwlarrModule().capability<IndexerSearchProvider>(context) ??
       (throw TestFailure('Prowlarr has no IndexerSearchProvider'));
+
+  ProwlarrHistory get history => ProwlarrHistory(
+    ServarrClient(
+      context.http,
+      apiPath: 'api/v1',
+      includeUnknownParameter: '',
+      refs: (_) => (item: null, parent: null),
+    ),
+  );
 
   HealthProvider get health =>
       ProwlarrModule().capability<HealthProvider>(context) ??

@@ -10,9 +10,16 @@ import 'prowlarr_source.dart';
 import 'search_controller.dart';
 
 class IndexersTab extends ConsumerStatefulWidget {
-  const IndexersTab({required this.source, this.only, super.key});
+  const IndexersTab({
+    required this.source,
+    required this.onHistory,
+    this.only,
+    super.key,
+  });
 
   final ProwlarrSource source;
+
+  final ValueChanged<Indexer> onHistory;
 
   final int? only;
 
@@ -24,8 +31,15 @@ class _IndexersTabState extends ConsumerState<IndexersTab> {
   late int? _only = widget.only;
 
   @override
+  void didUpdateWidget(IndexersTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.only != oldWidget.only) _only = widget.only;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final source = widget.source;
+    final onHistory = widget.onHistory;
     final strings = ProwlarrLocalizations.of(context);
     final provider = indexersProvider(source);
     Future<void> refresh() => ref.read(provider.notifier).refresh();
@@ -62,6 +76,8 @@ class _IndexersTabState extends ConsumerState<IndexersTab> {
                             icon: const Icon(Icons.clear_all),
                             label: Text(strings.indexersShowAll),
                           ),
+                        if (all.any((indexer) => !indexer.failuresRead))
+                          _StatusUnread(onRetry: () => unawaited(refresh())),
                         Text(strings.indexersNote),
                         TextButton.icon(
                           onPressed: () => unawaited(refresh()),
@@ -70,7 +86,7 @@ class _IndexersTabState extends ConsumerState<IndexersTab> {
                         ),
                       ],
                     )
-                  : _IndexerRow(indexers[index - 1]),
+                  : _IndexerRow(indexers[index - 1], onHistory: onHistory),
             ),
           );
         },
@@ -80,9 +96,11 @@ class _IndexersTabState extends ConsumerState<IndexersTab> {
 }
 
 class _IndexerRow extends StatelessWidget {
-  const _IndexerRow(this.indexer);
+  const _IndexerRow(this.indexer, {required this.onHistory});
 
   final Indexer indexer;
+
+  final ValueChanged<Indexer> onHistory;
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +113,9 @@ class _IndexerRow extends StatelessWidget {
     final until = indexer.failureUntil;
     final paused = until != null && until.isAfter(DateTime.now());
 
-    Widget warning(IconData icon, String text) => Padding(
+    final colors = ItemStateColors.ofContext(context);
+
+    Widget status(IconData icon, StateTone tone, String text) => Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,7 +123,7 @@ class _IndexerRow extends StatelessWidget {
           Icon(
             icon,
             size: MediaQuery.textScalerOf(context).scale(16),
-            color: theme.colorScheme.error,
+            color: tone.accent,
           ),
           const SizedBox(width: 8),
           Expanded(child: Text(text)),
@@ -126,17 +146,22 @@ class _IndexerRow extends StatelessWidget {
                 }
                 case final protocol?)
               Text(protocol, style: note),
-            if (indexer.enabled)
-              Text(strings.indexerOn, style: note)
-            else
-              warning(Icons.block, strings.indexerOff),
-            if (paused)
-              warning(
-                Icons.warning_amber,
+            if (!indexer.enabled)
+              status(Icons.block, colors.unmonitored, strings.indexerOff)
+            else if (paused)
+              status(
+                Icons.pause_circle_outline,
+                colors.needsAttention,
                 strings.indexerPaused(
                   formatDay(context, until),
                   formatTime(context, until),
                 ),
+              )
+            else
+              status(
+                Icons.check_circle_outline,
+                colors.downloaded,
+                strings.indexerOn,
               ),
             if (indexer.lastFailure case final failed?)
               Text(
@@ -146,9 +171,53 @@ class _IndexerRow extends StatelessWidget {
                 ),
                 style: note,
               ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: () => onHistory(indexer),
+                icon: const Icon(Icons.history),
+                label: Text(strings.indexerHistory),
+              ),
+            ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _StatusUnread extends StatelessWidget {
+  const _StatusUnread({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = ProwlarrLocalizations.of(context);
+    final tone = ItemStateColors.ofContext(context).needsAttention;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          liveRegion: true,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.warning_amber,
+                size: MediaQuery.textScalerOf(context).scale(16),
+                color: tone.accent,
+              ),
+              const SizedBox(width: 8),
+              Expanded(child: Text(strings.indexersStatusUnread)),
+            ],
+          ),
+        ),
+        TextButton(
+          onPressed: onRetry,
+          child: Text(strings.indexersStatusRetry),
+        ),
+      ],
     );
   }
 }

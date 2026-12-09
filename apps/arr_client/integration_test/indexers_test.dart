@@ -176,6 +176,8 @@ void main() {
     await app.tap(app.chip('Movies/HD'));
     expect(prowlarr.searches, hasLength(1));
     await app.closeFilters(words);
+    expect(prowlarr.searches, hasLength(1));
+    await app.tap(app.button(words.searchAgain));
     await app.waitFor(find.text(words.searchCount(2)));
     expectSearch(prowlarr, 2, term: 'sintel', categories: ['2040']);
     expect(app.titles(), [mike.title, alpha.title]);
@@ -184,6 +186,8 @@ void main() {
     await app.tap(app.chip('Movies/HD'));
     await app.tap(app.chip('Beta Usenet'));
     await app.closeFilters(words);
+    expect(prowlarr.searches, hasLength(2));
+    await app.tap(app.button(words.searchAgain));
     await app.waitFor(find.text(words.searchCount(1)));
     expectSearch(prowlarr, 3, term: 'sintel', indexers: ['2']);
     expect(app.titles(), [zulu.title]);
@@ -193,6 +197,8 @@ void main() {
     await app.tap(app.chip('Alpha Torrents'));
     await app.tap(app.chip('Movies'));
     await app.closeFilters(words);
+    expect(prowlarr.searches, hasLength(3));
+    await app.tap(app.button(words.searchAgain));
     await app.waitFor(find.text(words.searchCount(2)));
     expectSearch(
       prowlarr,
@@ -210,6 +216,8 @@ void main() {
     await app.openFilters(words.filtersOn(2));
     await app.tap(app.button(words.filtersClear));
     await app.closeFilters(words);
+    expect(prowlarr.searches, hasLength(4));
+    await app.tap(app.button(words.searchAgain));
     await app.waitFor(find.text(words.searchCount(3)));
     expectSearch(prowlarr, 5, term: 'sintel');
 
@@ -237,9 +245,7 @@ void main() {
     expect(app.grabButton(alpha), findsNothing);
 
     await app.grab(zulu);
-    await app.waitFor(
-      find.text(words.grabFailed(zulu.title, words.grabIndexerFailed)),
-    );
+    await app.waitFor(find.textContaining('Prowlarr refused the grab'));
     expectGrabs(prowlarr, [alpha, zulu]);
     expect(find.textContaining('k3y'), findsNothing);
     expect(app.grabButton(zulu), findsOneWidget);
@@ -247,7 +253,7 @@ void main() {
 
     await app.grab(mike);
     await app.waitFor(
-      find.text(words.grabFailed(mike.title, words.grabNoClient)),
+      find.text(words.grabFailed(mike.title, words.grabHandoffFailed)),
     );
     expectGrabs(prowlarr, [alpha, zulu, mike]);
     expect(find.textContaining('k3y'), findsNothing);
@@ -259,6 +265,34 @@ void main() {
       server.requests.where((request) => request.method != 'GET'),
       hasLength(3),
     );
+  });
+
+  appTest('keeps the indexers when only the status cannot be read', (
+    app,
+  ) async {
+    final prowlarr = fakeProwlarr()..statusFails = true;
+    final server = await app.serve(prowlarr.call);
+    await app.addService(
+      'Prowlarr',
+      address: server.address,
+      apiKey: key,
+      version: FakeProwlarr.version,
+    );
+    await app.openIndexerSearch();
+    await app.openTab(words.indexersTab);
+    await app.waitFor(find.text('Gamma Disabled'));
+
+    expect(find.text(words.indexersStatusUnread), findsOneWidget);
+    expect(find.text('Alpha Torrents'), findsOneWidget);
+
+    prowlarr.statusFails = false;
+    final statuses = prowlarr.statusReads;
+    await app.tap(app.button(words.indexersStatusRetry));
+    await app.waitFor(find.textContaining('Paused'));
+
+    expect(prowlarr.statusReads, statuses + 1);
+    expect(find.text(words.indexersStatusUnread), findsNothing);
+    expect(prowlarr.writes, isEmpty);
   });
 
   appTest('shows the indexers and what they failed, read only', (app) async {
@@ -286,7 +320,6 @@ void main() {
       'Beta Usenet',
       [
         shared.releaseUsenet,
-        words.indexerOn,
         words.indexerPaused(
           formatDay(context, pausedUntil),
           formatTime(context, pausedUntil),
@@ -296,7 +329,7 @@ void main() {
           formatTime(context, failedAt),
         ),
       ],
-      not: [words.indexerOff],
+      not: [words.indexerOff, words.indexerOn],
     );
     app.expectIndexer(
       'Gamma Disabled',

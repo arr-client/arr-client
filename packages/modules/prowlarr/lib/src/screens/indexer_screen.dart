@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../l10n/generated/prowlarr_localizations.dart';
+import '../models/history_records.dart';
 import 'grab_result.dart';
+import 'history_tab.dart';
 import 'indexers_tab.dart';
 import 'prowlarr_source.dart';
 import 'search_controller.dart';
@@ -29,7 +31,14 @@ class IndexerScreen extends ConsumerStatefulWidget {
   ConsumerState<IndexerScreen> createState() => _IndexerScreenState();
 }
 
-class _IndexerScreenState extends ConsumerState<IndexerScreen> {
+class _IndexerScreenState extends ConsumerState<IndexerScreen>
+    with SingleTickerProviderStateMixin {
+  late final _tabs = TabController(
+    length: 3,
+    vsync: this,
+    initialIndex: widget.onlyIndexer == null ? 0 : 1,
+  );
+  final _history = ValueNotifier(const IndexerHistoryFilter());
   final _term = TextEditingController();
   final _filters = ValueNotifier(const SearchFilters());
   final ValueNotifier<ResultOrder> _order = ValueNotifier((
@@ -38,7 +47,18 @@ class _IndexerScreenState extends ConsumerState<IndexerScreen> {
   ));
 
   @override
+  void didUpdateWidget(IndexerScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.onlyIndexer != null &&
+        widget.onlyIndexer != oldWidget.onlyIndexer) {
+      _tabs.animateTo(1);
+    }
+  }
+
+  @override
   void dispose() {
+    _tabs.dispose();
+    _history.dispose();
     _term.dispose();
     _filters.dispose();
     _order.dispose();
@@ -49,37 +69,44 @@ class _IndexerScreenState extends ConsumerState<IndexerScreen> {
   Widget build(BuildContext context) {
     final strings = ProwlarrLocalizations.of(context);
     ref.listen(searchProvider(widget.source), (_, _) {});
-    return DefaultTabController(
-      length: 2,
-      initialIndex: widget.onlyIndexer == null ? 0 : 1,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(widget.name),
-          bottom: TabBar(
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            tabs: [
-              Tab(text: strings.searchTab),
-              Tab(text: strings.indexersTab),
-            ],
-          ),
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.name),
+        bottom: TabBar(
+          controller: _tabs,
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
+          tabs: [
+            Tab(text: strings.searchTab),
+            Tab(text: strings.indexersTab),
+            Tab(text: strings.historyTab),
+          ],
         ),
-        body: SafeArea(
-          top: false,
-          child: TabBarView(
-            children: [
-              SearchTab(
-                source: widget.source,
-                term: _term,
-                filters: _filters,
-                order: _order,
-                onGrab: (release) => unawaited(
-                  grabResult(context, ref, widget.source, widget.name, release),
-                ),
+      ),
+      body: SafeArea(
+        top: false,
+        child: TabBarView(
+          controller: _tabs,
+          children: [
+            SearchTab(
+              source: widget.source,
+              term: _term,
+              filters: _filters,
+              order: _order,
+              onGrab: (release) => unawaited(
+                grabResult(context, ref, widget.source, widget.name, release),
               ),
-              IndexersTab(source: widget.source, only: widget.onlyIndexer),
-            ],
-          ),
+            ),
+            IndexersTab(
+              source: widget.source,
+              only: widget.onlyIndexer,
+              onHistory: (indexer) {
+                _history.value = IndexerHistoryFilter(indexerIds: {indexer.id});
+                _tabs.animateTo(2);
+              },
+            ),
+            HistoryTab(source: widget.source, filter: _history),
+          ],
         ),
       ),
     );

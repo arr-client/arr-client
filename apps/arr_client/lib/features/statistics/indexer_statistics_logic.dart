@@ -28,9 +28,9 @@ final class IndexerRow {
   int get id => stat.id;
   String get name => stat.name;
 
-  int get attempts => stat.queries + stat.failedQueries;
+  int get attempts => stat.queries;
 
-  int get tries => attempts + stat.grabs + stat.failedGrabs;
+  int get tries => stat.queries + stat.grabs;
 
   int get failures => stat.failures;
 

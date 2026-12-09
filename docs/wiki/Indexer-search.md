@@ -1,12 +1,23 @@
 # Indexer search
 
-Needs a Prowlarr service. **More**, **Indexer search** has two tabs.
+Needs a Prowlarr service. **More**, **Indexer search** has three tabs.
 
 ## Search
 
-Type a search term. **Filters** limits the search to chosen indexers and categories; where nothing
-is chosen, everything is searched. A search can take up to two minutes and the results are not kept
-if you leave the screen. An indexer that fails a search is left out without a warning.
+Type a search term and press search. Nothing is searched until you ask: a search asks every chosen
+indexer, and some indexers count each search against a daily limit. A search can take up to two
+minutes and the results are not kept if you leave the screen. An indexer that fails a search is left
+out without a warning.
+
+**Filters** limits the search to chosen indexers and categories; where nothing is chosen, every
+indexer and every category is searched. It also holds the kind of search: Text, Movie, TV, Audio or
+Book. A search by kind may find fewer results than a text search, because an indexer answers it only
+when it supports that kind. Changing the filters does not search. A notice over the results says
+that they are from the earlier search, and **Search again** repeats the search with the new filters.
+
+A result shows its indexer, size, age and peers, and, where the indexer sent them, its categories,
+number of files, how often it was grabbed, the day it was published and its flags (for example
+Freeleech). A fact the indexer did not send is left out.
 
 A result can be grabbed: Prowlarr sends it to its download client. If it cannot, for example because
 it has no download client for that kind of result, the app says so. If the app cannot tell whether
@@ -14,10 +25,16 @@ a grab arrived, it does not send it again by itself; check the download client f
 
 ## Indexers
 
-Lists the indexers, whether they are turned on, and when one is paused after failures. Prowlarr
+Lists the indexers, whether they are turned on, and when one is paused after failures. A paused
+indexer reads as paused (orange) and not as turned on, because Prowlarr does not search it until
+the time passes; one that is turned off reads as turned off (grey). If Prowlarr's failure status
+cannot be read, the indexers are still listed with a note and a button to read it again, and the
+search filters still offer them. Prowlarr
 reports failures only for indexers it has paused, so an indexer with no failure shown may still have
 failed. Prowlarr health problems also show on Home, and can be notified (see
 [Notifications](Notifications)).
+
+**History of this indexer** under an indexer opens the History tab for that one.
 
 ## Statistics
 
@@ -28,15 +45,31 @@ period and shows it read only.
 - Worth a look: the indexer with the highest failure rate, the slowest one and the one most grabbed
   from. A failure rate of one in ten or more is called "Failing often" and an average response of two
   seconds or more is called "Slow", each with a colour, an icon and those words. Below that the same
-  indexers are still named, without the warning.
+  indexers are still named, without the warning. The screen states both limits.
 - Charts: queries and grabs by indexer, failure rate by indexer, and average response time. A chart
   names the ten biggest; **Show as table** lists every indexer with the same numbers, for a screen
   reader too.
-- A failed query counts beside the answered ones: an indexer with 4 answered and 1 failed query was
-  asked 5 times.
+- A failed query is one of the queries, not an extra one: an indexer with 4 queries of which 1 failed
+  shows 25 % failed. The average response covers the queries and feed checks Prowlarr timed.
 - Tap a figure to open the indexers list with only that indexer; **Show all indexers** lifts the choice.
 - If Prowlarr cannot be read, the last numbers stay with their age. If it has no figures for the period
   (no indexer was searched), the screen says so.
+
+## History
+
+What Prowlarr recorded, newest first: searches an indexer answered, releases grabbed, RSS reads,
+sign-ins and information reads. Each row says what happened, which indexer, the text that was
+searched (as typed), the release that was grabbed, how many results came back, the download client,
+when, and whether it succeeded. A row is green for a search that worked, purple for a grab, grey for
+the other events that worked and red for anything that failed; the word Succeeded or Failed is
+always written too. A kind of event the app does not know shows the name the server gives it.
+
+The chips choose one kind of event; **Failures only** keeps what failed; **Indexers** chooses one or
+more indexers, and where none is chosen all are shown. Older events load on request with **Show
+older**. If a read fails, the events already read stay with how old they are, and a retry button.
+
+Reading only: nothing is marked as failed or removed, and the addresses Prowlarr records for each
+request are not shown, because they can hold an indexer's key.
 
 ## The Prowlarr page and its Home tile
 
@@ -47,7 +80,7 @@ Open Prowlarr from Home. The page counts your indexers in words, with an icon an
 - **Turned off** (grey): turned off in Prowlarr.
 
 Under **The last day** it shows how many queries were sent to the indexers and how many grabs were made. Health
-messages, and shortcuts to Indexer search (with its Search and Indexers tabs) and Statistics, follow.
+messages and shortcuts to Indexer search and Statistics follow.
 
 The Home tile shows the same counts. Nothing is sent when you open the page or Home: the app only reads the
 indexers, their status and their figures, once for the page and the tile together. If a read fails, the last

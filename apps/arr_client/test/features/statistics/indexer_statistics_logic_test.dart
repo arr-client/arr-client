@@ -29,19 +29,22 @@ void main() {
     expect(IndexerStatsSummary.of([_stat(1)]).isEmpty, isTrue);
   });
 
-  test('adds the totals, failed queries counted beside answered ones', () {
-    final summary = IndexerStatsSummary.of([
-      _stat(1, queries: 20, grabs: 3, failedQueries: 5, average: 300),
-      _stat(2, queries: 10, failedGrabs: 1, average: 3000),
-    ]);
+  test(
+    'adds the totals, a failed query or grab being one of those counted',
+    () {
+      final summary = IndexerStatsSummary.of([
+        _stat(1, queries: 20, grabs: 3, failedQueries: 5, average: 300),
+        _stat(2, queries: 10, grabs: 1, failedGrabs: 1, average: 3000),
+      ]);
 
-    expect(summary.queries, 35);
-    expect(summary.grabs, 3);
-    expect(summary.failures, 6);
-    expect(summary.tries, 39);
-    expect(summary.failurePercent, 15);
-    expect(summary.averageResponseMs, 1200);
-  });
+      expect(summary.queries, 30);
+      expect(summary.grabs, 4);
+      expect(summary.failures, 6);
+      expect(summary.tries, 34);
+      expect(summary.failurePercent, 17);
+      expect(summary.averageResponseMs, 1200);
+    },
+  );
 
   test('weighs the average response by the answered queries', () {
     final summary = IndexerStatsSummary.of([
@@ -53,7 +56,9 @@ void main() {
   });
 
   test('has no average without an answered query', () {
-    final summary = IndexerStatsSummary.of([_stat(1, failedQueries: 2)]);
+    final summary = IndexerStatsSummary.of([
+      _stat(1, grabs: 2, failedGrabs: 1),
+    ]);
 
     expect(summary.averageResponseMs, 0);
     expect(summary.bySpeed(), isEmpty);
@@ -62,8 +67,8 @@ void main() {
 
   test('calls failing from one in ten, and slow from two seconds', () {
     final rows = IndexerStatsSummary.of([
-      _stat(1, queries: 9, failedQueries: 1, average: 1999),
-      _stat(2, queries: 90, failedQueries: 9, average: 2000),
+      _stat(1, queries: 10, failedQueries: 1, average: 1999),
+      _stat(2, queries: 100, failedQueries: 9, average: 2000),
       _stat(3, queries: 5, failedGrabs: 0),
     ]).rows;
 
@@ -78,8 +83,8 @@ void main() {
 
   test('never rounds a failure down to nothing or up to everything', () {
     final rows = IndexerStatsSummary.of([
-      _stat(1, queries: 999, failedQueries: 1),
-      _stat(2, failedQueries: 1),
+      _stat(1, queries: 1000, failedQueries: 1),
+      _stat(2, queries: 1, failedQueries: 1),
     ]).rows;
 
     expect(rows[0].failurePercent, 1);
@@ -88,8 +93,8 @@ void main() {
 
   test('ranks by failure rate, then slowness, then queries, then name', () {
     final summary = IndexerStatsSummary.of([
-      _stat(1, queries: 90, failedQueries: 10, average: 100),
-      _stat(2, queries: 5, failedQueries: 5, average: 900),
+      _stat(1, queries: 100, failedQueries: 10, average: 100),
+      _stat(2, queries: 10, failedQueries: 5, average: 900),
       _stat(3, queries: 50, average: 5000),
       _stat(4, queries: 50, average: 5000),
     ]);

@@ -6,6 +6,7 @@ import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:servarr/servarr.dart';
 
+import 'src/adapters/history.dart';
 import 'src/adapters/indexer_search.dart';
 import 'src/screens/indexer_screen.dart';
 import 'src/screens/prowlarr_source.dart';
@@ -94,6 +95,7 @@ final class ProwlarrModule implements ServiceModule {
         _client(instance),
         instance.instance.id,
       ),
+      history: ProwlarrHistory(_client(instance)),
       logger: instance.logger,
     ),
     name: instance.instance.name,
