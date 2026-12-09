@@ -16,6 +16,7 @@ final class ReadarrActionsState {
     this.savingMonitored = false,
     this.commands = const {},
     this.deletingFile = false,
+    this.changing = false,
   });
 
   final bool? monitored;
@@ -26,12 +27,17 @@ final class ReadarrActionsState {
 
   final bool deletingFile;
 
+  final bool changing;
+
+  bool get busy => deletingFile || changing;
+
   ReadarrActionsState _monitoring(bool? monitored, {bool saving = false}) =>
       ReadarrActionsState(
         monitored: monitored,
         savingMonitored: saving,
         commands: commands,
         deletingFile: deletingFile,
+        changing: changing,
       );
 
   ReadarrActionsState _following(
@@ -41,6 +47,7 @@ final class ReadarrActionsState {
     savingMonitored: savingMonitored,
     commands: commands,
     deletingFile: deletingFile,
+    changing: changing,
   );
 
   ReadarrActionsState _deleting(bool deletingFile) => ReadarrActionsState(
@@ -48,6 +55,15 @@ final class ReadarrActionsState {
     savingMonitored: savingMonitored,
     commands: commands,
     deletingFile: deletingFile,
+    changing: changing,
+  );
+
+  ReadarrActionsState _changing(bool changing) => ReadarrActionsState(
+    monitored: monitored,
+    savingMonitored: savingMonitored,
+    commands: commands,
+    deletingFile: deletingFile,
+    changing: changing,
   );
 }
 
@@ -64,6 +80,10 @@ class ReadarrActionsController extends Notifier<ReadarrActionsState> {
   late CommandFollower _tasks;
 
   ItemRef? _author;
+
+  KeepAliveLink? _claim;
+
+  var _rereading = false;
 
   ReadarrSources get _sources => key.$1;
   MediaTarget get _target => key.$2;
@@ -108,7 +128,9 @@ class ReadarrActionsController extends Notifier<ReadarrActionsState> {
 
   Future<void> reload() async {
     if (!ref.mounted) return;
-    ref.invalidate(historyProvider(_item));
+    ref
+      ..invalidate(historyProvider(_item))
+      ..invalidate(renamingProvider(_sources));
     final reads = <Future<void>>[
       if (_ofBook) ...[
         ref.read(bookProvider(_item).notifier).reload(),
@@ -164,6 +186,39 @@ class ReadarrActionsController extends Notifier<ReadarrActionsState> {
       CommandAction.rescan => _sources.commands.rescan(_target),
     },
   );
+
+  bool claim() {
+    if (!ref.mounted || state.busy) return false;
+    _claim = ref.keepAlive();
+    state = state._changing(true);
+    return true;
+  }
+
+  void release() {
+    if (!_rereading) _release();
+  }
+
+  void _release() {
+    if (ref.mounted) state = state._changing(false);
+    _claim?.close();
+    _claim = null;
+  }
+
+  ServiceResult<void> change(ServiceResult<void> Function() send) async {
+    final result = await send();
+    if (!ref.mounted) return result;
+    if (result
+        case Ok() || Err(error: NotFound() || OutcomeUnknown() || Conflict())) {
+      _rereading = true;
+      unawaited(
+        reload().whenComplete(() {
+          _rereading = false;
+          _release();
+        }),
+      );
+    }
+    return result;
+  }
 
   ServiceResult<void> deleteFile(MediaFile file) async {
     final alive = ref.keepAlive();

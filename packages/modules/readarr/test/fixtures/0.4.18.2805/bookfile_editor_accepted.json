@@ -1,0 +1,31 @@
+[
+  {
+    "authorId": 2,
+    "bookId": 15,
+    "path": "/redacted/1.mp3",
+    "size": 166898,
+    "dateAdded": "2026-12-08T23:16:36Z",
+    "quality": {
+      "quality": {
+        "id": 12,
+        "name": "M4B"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 106,
+    "indexerFlags": 0,
+    "mediaInfo": {
+      "audioChannels": 2,
+      "audioBitRate": "128 kbps",
+      "audioCodec": "MP3",
+      "audioBits": "",
+      "audioSampleRate": "44.1kHz"
+    },
+    "qualityCutoffNotMet": false,
+    "id": 3
+  }
+]

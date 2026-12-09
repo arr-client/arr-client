@@ -1,0 +1,114 @@
+[
+  {
+    "bookId": 15,
+    "foreignEditionId": "redacted-45",
+    "titleSlug": "redacted-45",
+    "isbn13": "9780553448122",
+    "asin": "redacted-46",
+    "title": "redacted-18",
+    "language": "eng",
+    "overview": "redacted-47",
+    "format": "redacted-48",
+    "isEbook": false,
+    "disambiguation": "",
+    "publisher": "redacted-49",
+    "pageCount": 305,
+    "releaseDate": "2017-11-14T08:00:00Z",
+    "images": [
+      {
+        "url": "/redacted/50.jpg",
+        "coverType": "cover",
+        "extension": "redacted-32",
+        "remoteUrl": "https://redacted.invalid/51.jpg"
+      }
+    ],
+    "links": [
+      {
+        "url": "https://redacted.invalid/52",
+        "name": "redacted-37"
+      }
+    ],
+    "ratings": {
+      "votes": 284812,
+      "value": 3.64,
+      "popularity": 1036715.68
+    },
+    "monitored": false,
+    "manualAdd": false,
+    "grabbed": false,
+    "id": 23
+  },
+  {
+    "bookId": 15,
+    "foreignEditionId": "redacted-53",
+    "titleSlug": "redacted-53",
+    "asin": "",
+    "title": "redacted-18",
+    "language": "eng",
+    "overview": "redacted-47",
+    "format": "redacted-54",
+    "isEbook": false,
+    "disambiguation": "",
+    "publisher": "redacted-11",
+    "pageCount": 255,
+    "releaseDate": "2017-11-14T08:00:00Z",
+    "images": [
+      {
+        "url": "https://redacted.invalid/55.jpg",
+        "coverType": "cover",
+        "extension": "redacted-32"
+      }
+    ],
+    "links": [
+      {
+        "url": "https://redacted.invalid/56",
+        "name": "redacted-37"
+      }
+    ],
+    "ratings": {
+      "votes": 13,
+      "value": 3.85,
+      "popularity": 50.050000000000004
+    },
+    "monitored": true,
+    "manualAdd": false,
+    "grabbed": false,
+    "id": 24
+  },
+  {
+    "bookId": 15,
+    "foreignEditionId": "redacted-21",
+    "titleSlug": "redacted-21",
+    "asin": "redacted-57",
+    "title": "redacted-18",
+    "language": "",
+    "overview": "redacted-58",
+    "format": "redacted-59",
+    "isEbook": false,
+    "disambiguation": "",
+    "publisher": "redacted-60",
+    "pageCount": 0,
+    "images": [
+      {
+        "url": "https://redacted.invalid/33.jpg",
+        "coverType": "cover",
+        "extension": "redacted-32"
+      }
+    ],
+    "links": [
+      {
+        "url": "https://redacted.invalid/36",
+        "name": "redacted-37"
+      }
+    ],
+    "ratings": {
+      "votes": 0,
+      "value": 0,
+      "popularity": 0
+    },
+    "monitored": false,
+    "manualAdd": false,
+    "grabbed": false,
+    "id": 25
+  }
+]

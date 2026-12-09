@@ -160,6 +160,19 @@ class ImportFileTile extends StatelessWidget {
                 : () => _chooseChild(context, children),
             note: importBookFilesNote(strings, state, candidate),
           ),
+        if (kind == ImportKind.book && state.choosesEditions)
+          fact(
+            strings.manualImportEdition,
+            importEditionLabel(strings, state, candidate),
+            switch (state.editions[candidate.bookId]) {
+              final editions? when editable && hasMatch => () => _chooseEdition(
+                context,
+                editions,
+              ),
+              _ => null,
+            },
+            note: importEditionNote(strings, state, candidate),
+          ),
         if (kind == ImportKind.music)
           fact(
             strings.manualImportRelease,
@@ -333,6 +346,19 @@ class ImportFileTile extends StatelessWidget {
       albumId: music ? id : null,
       bookId: music ? null : id,
     );
+  }
+
+  Future<void> _chooseEdition(
+    BuildContext context,
+    List<Edition> editions,
+  ) async {
+    final chosen = await pickImportEdition(
+      context,
+      editions: editions,
+      current: state.editionId(file.candidate),
+    );
+    if (chosen == null || !context.mounted) return;
+    await controller.chooseEdition(file.path, chosen);
   }
 
   Future<void> _chooseTracks(

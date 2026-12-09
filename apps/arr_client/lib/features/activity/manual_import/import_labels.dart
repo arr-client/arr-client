@@ -97,6 +97,41 @@ String? importReleaseNote(
     ? null
     : strings.manualImportReleaseNotMonitored;
 
+String importEditionName(AppLocalizations strings, Edition edition) =>
+    edition.title.isEmpty ? strings.manualImportUntitledEdition : edition.title;
+
+List<String> importEditionFacts(AppLocalizations strings, Edition edition) => [
+  ?edition.format,
+  ?edition.language,
+  ?edition.publisher,
+  ?edition.disambiguation,
+  if (edition.isbn case final isbn?) strings.manualImportIsbn(isbn),
+  if (edition.asin case final asin?) strings.manualImportAsin(asin),
+  if (edition.pageCount case final count?) strings.manualImportPages(count),
+];
+
+String importEditionLabel(
+  AppLocalizations strings,
+  ManualImportState state,
+  ManualImportCandidate candidate,
+) {
+  if (state.editionId(candidate) == null) return strings.manualImportNoneChosen;
+  final edition = state.editionOf(candidate);
+  if (edition == null) return strings.manualImportNameMissing;
+  return [
+    importEditionName(strings, edition),
+    ...importEditionFacts(strings, edition),
+  ].join(' · ');
+}
+
+String? importEditionNote(
+  AppLocalizations strings,
+  ManualImportState state,
+  ManualImportCandidate candidate,
+) => (state.editionOf(candidate)?.monitored ?? true)
+    ? null
+    : strings.manualImportEditionNotMonitored;
+
 String? importBookFilesNote(
   AppLocalizations strings,
   ManualImportState state,

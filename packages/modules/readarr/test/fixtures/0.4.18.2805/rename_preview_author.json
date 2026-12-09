@@ -1,0 +1,16 @@
+[
+  {
+    "authorId": 2,
+    "bookId": 24,
+    "bookFileId": 3,
+    "existingPath": "/redacted/1.mp3",
+    "newPath": "/redacted/2.mp3"
+  },
+  {
+    "authorId": 2,
+    "bookId": 24,
+    "bookFileId": 4,
+    "existingPath": "/redacted/3.mp3",
+    "newPath": "/redacted/4.mp3"
+  }
+]
