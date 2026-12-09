@@ -9,4 +9,4 @@ So all rename commands of the three modules go through one gate in `packages/ser
 
 With renaming on, a rename still moves files into the folders the naming format names, inside the same series, movie or artist (tried on 4.0.20.3014, 7.0.3.10918 and 3.1.6.5079); the preview shows the new path, and this stays offered as decided for #267.
 
-Readarr is not covered here. Its library can use the same gate by calling `startRename` with `renameBooks` and implementing `RenameGated`.
+Readarr is not covered here. Its library uses the same gate with `renameBooks` (#481).

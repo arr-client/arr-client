@@ -1,6 +1,6 @@
 # Readarr parity: what Readarr does, what the app does, what is left
 
-Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #477, #478, #479, #483 and #486 were updated with their changes, whose checks on throwaway servers are in `docs/decisions/`. Nothing was run for the reading itself, on a device or against a server, and neither upstream program was built or started: every row was checked by locating the code, and the test that covers it where there is one. Where a row says Done, the files named were found; the tests run against fakes and against recorded Readarr 0.4.18.2805 and Bookshelf 0.4.21.182 values (`packages/modules/readarr/test/fixtures`), not against a phone and not against a real server.
+Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #477, #478, #479, #481, #483, #485 and #486 were updated with their changes, whose checks on throwaway servers are in `docs/decisions/`. Nothing was run for the reading itself, on a device or against a server, and neither upstream program was built or started: every row was checked by locating the code, and the test that covers it where there is one. Where a row says Done, the files named were found; the tests run against fakes and against recorded Readarr 0.4.18.2805 and Bookshelf 0.4.21.182 values (`packages/modules/readarr/test/fixtures`), not against a phone and not against a real server.
 
 ## 1. How this was made
 
@@ -15,16 +15,16 @@ Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #4
 
 | Status | Rows |
 |---|---|
-| Done | 56 |
-| Partial | 7 |
-| Missing | 8 |
+| Done | 63 |
+| Partial | 3 |
+| Missing | 5 |
 | Out of scope | 8 |
 | Total | 79 |
 
 Left, in one place:
 
 - P1: #480 (never tried on a real server).
-- P2: #481 (books shelf and author library), #482 (author and book pages, series).
+- P2: #482 (author and book pages, series).
 - Already there: connection and version checks, add of an author, manual import with its deletion warning, interactive search and grab, delete of authors, books and files, queue actions, mark failed, wanted lists with their controls, history and blocklist filters, import lists, offline cache, health and disk space, notifications.
 
 ## 3. Upstream's retirement and metadata lookups
@@ -55,18 +55,18 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 
 | Readarr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
-| Author index: poster grid, list, overview | A Books tab with grid and list of authors. | Partial | `apps/arr_client/lib/app/navigation/destinations.dart` (`LibraryTab.books`); `features/library/library_view_body.dart` `_rich` | #481 | No overview layout or display options. |
-| Books index: every book with its cover | Not offered. | Missing | `destination_screens.dart` (Books tab shows authors) | #481 | |
+| Author index: poster grid, list, overview | Grid, list and overview of authors with display options. | Done | `features/library/library_view_body.dart` `_rich`; `apps/arr_client/test/features/library/books_library_test.dart` | none | Shared layouts. |
+| Books index: every book with its cover | A Books view beside Authors: cover, title, author, series and state; opens the book page; sorts and filters. | Done | `adapters/library.dart` `ReadarrBookShelf`; `features/library/books_section.dart`; `test/contract/shelf_test.dart`; `books_library_test.dart` | none | Three reads for the whole library. |
 | Author state on each tile | Downloaded, Partly downloaded, Missing, Unmonitored, Unreleased, Downloading, Needs attention. | Done | `lib/src/models/library_record.dart` `authorState`; `test/contract/library_test.dart`, `state_test.dart` | none | Shared queue rule. |
-| Tile facts: Continuing or Ended, books on disk of books, progress bar | Not shown. | Missing | `features/library/library_details.dart` `progressOf` (no `Author`) | #481 | |
-| Sort keys of the author index | Title, added, year, size. | Partial | `features/library/library_query.dart` `common` | #481 | No monitored status, profiles, next or last book, books, path, genres, rating, tags. |
-| Quick and facet filters | Only the filters every library has. | Partial | `ReadarrLibraryAdapter` is no `LibraryOrdering` | #481 | No Continuing, Ended, Missing books, genre or metadata profile. |
+| Tile facts: Continuing or Ended, books on disk of books, progress bar | Status with icon and word; coloured bar of books on disk of books wanted. | Done | `features/library/library_details.dart` `progressOf`; `books_library_test.dart` | none | |
+| Sort keys of the author index | First and last name, monitored status, profiles, next and last book, added, books, book progress, size, rating, path, tags. | Done | `adapters/library_ordering.dart`; `test/contract/shelf_test.dart` | none | |
+| Quick and facet filters | Monitored, Missing, Continuing, Ended, genre, metadata profile, quality profile, tag. | Done | `adapters/library_ordering.dart`; `shelf_test.dart` | none | The custom filter builder's date, count, size, path and rating rules are not offered. |
 | Fast scroll handle, saved filters | Shared. | Done | `library_fast_scroll.dart`, `saved_filters_data.dart` | none | Shared. |
 | Update all, RSS sync, Search all missing | Each confirmed in book words, with progress and outcome. | Done | `adapters/manage.dart` `ReadarrCommandAdapter`; `test/contract/library_commands_test.dart`; `apps/arr_client/test/features/server_commands/server_commands_books_test.dart` | #484 | |
-| Select mode: edit authors | Monitored, quality profile and tags (`PUT author/editor`). | Partial | `adapters/manage.dart` `bulkEdit`; `test/contract/edit_test.dart`; `manage/bulk_edit_sheet.dart` | #481 | No metadata profile or Monitor new books. No root folder (out of scope). |
-| Select mode: Monitoring (Bookshelf page), Rename, Delete | Not offered. | Missing | no `LibraryBulk` | #481 | |
+| Select mode: edit authors | Monitored, quality profile, metadata profile, Monitor new books and tags (`PUT author/editor`). | Done | `adapters/manage.dart` `bulkEdit`; `shelf_test.dart`; `books_library_test.dart` | none | No root folder (out of scope). |
+| Select mode: Monitoring (Bookshelf page), Rename, Delete | `POST bookshelf`, `RenameAuthor` and `DELETE author/{id}` for each; files and exclusion off by default. | Done | `adapters/manage.dart` `bulkMonitoring`, `bulkRename`, `bulkDelete`; `shelf_test.dart`; `books_library_test.dart` | none | `DELETE author/editor` is not used: it keeps files when asked to delete them. Rename is not sent while the server has renaming off, or its naming setting cannot be read. |
 | Search a Missing author or a selection | Confirmed `AuthorSearch`. | Done | `adapters/manage.dart` `ReadarrCommandAdapter.search`; `test/contract/command_test.dart`; `manage/selection_actions.dart` | none | Shared selection. |
-| Library read and offline copy | `GET author` and the queue; kept for offline use with its age. | Done | `adapters/library.dart`; `test/contract/library_test.dart` | none | Not tried with a large library. |
+| Library read and offline copy | `GET author` and the queue, and `GET book` for the Books view; kept for offline use with its age. | Done | `adapters/library.dart`; `test/contract/library_test.dart`, `shelf_test.dart` | none | Not tried with a large library on a server. |
 | Table view and column picker | Not offered on phones. | Out of scope | `docs/decisions/` 2026-12-05 (#258) | none | |
 
 ### Author page
@@ -162,7 +162,7 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 
 ## 5. Open issues
 
-- #480 (P1), #481 to #485 (P2) and #486 (P3). They were opened with this document, as were #477, #478, #479 and #483, which are done; no open issue or decision covered Readarr before them.
+- #480 (P1), #481 to #485 (P2) and #486 (P3). They were opened with this document, as were #477, #478, #479, #481, #483, #485 and #486, which are done; no open issue or decision covered Readarr before them.
 
 ## 6. Verification: what is not verified
 

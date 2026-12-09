@@ -46,6 +46,7 @@ Future<void> editSelection(
     series: groups.every(
       (group) => group.items.every((item) => item is Series),
     ),
+    authors: _authorsOnly(groups),
   );
   if (changes == null) return;
   await sendGroups(
@@ -111,6 +112,9 @@ LibraryBulk _bulk(BulkGroup group) => group.library as LibraryBulk;
 bool _seriesOnly(List<BulkGroup> groups) =>
     groups.every((group) => group.items.every((item) => item is Series));
 
+bool _authorsOnly(List<BulkGroup> groups) =>
+    groups.every((group) => group.items.every((item) => item is Author));
+
 List<ItemRef> _refs(BulkGroup group) => [
   for (final item in group.items) item.ref,
 ];
@@ -152,6 +156,7 @@ Future<void> monitorSelection(
     services: _services(groups),
     options: shared,
     seriesOnly: _seriesOnly(groups),
+    authorsOnly: _authorsOnly(groups),
     notSent: sendable.unsupported,
   );
   if (option == null) return;
@@ -237,13 +242,14 @@ Future<void> renameSelection(
         strings.bulkListed(group.items.length, group.source.name),
       ...sendable.unsupported,
     ].join('\n'),
-    consequence: _seriesOnly(groups)
-        ? strings.bulkRenameConsequence(
-            groups.map((group) => group.source.name).join(', '),
-          )
-        : strings.bulkRenameConsequenceTitles(
-            groups.map((group) => group.source.name).join(', '),
-          ),
+    consequence: switch (groups.map((group) => group.source.name).join(', ')) {
+      final names when _seriesOnly(groups) => strings.bulkRenameConsequence(
+        names,
+      ),
+      final names when _authorsOnly(groups) =>
+        strings.bulkRenameConsequenceAuthors(names),
+      final names => strings.bulkRenameConsequenceTitles(names),
+    },
     options: count == 1 ? null : Text(titles.join('\n')),
     confirmLabel: strings.bulkRenameConfirm(count),
     destructive: false,
@@ -286,6 +292,8 @@ Future<void> deleteSelection(
           files += 1;
         case Artist():
           files += item.trackFileCount;
+        case Author():
+          files += item.bookFileCount;
         default:
       }
     }

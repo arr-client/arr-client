@@ -22,7 +22,9 @@ enum FastScrollGroup {
     LibrarySortField.qualityProfile ||
     LibrarySortField.metadataProfile ||
     LibrarySortField.path ||
-    LibrarySortField.tags => letter,
+    LibrarySortField.tags ||
+    LibrarySortField.lastName ||
+    LibrarySortField.author => letter,
     LibrarySortField.year => year,
     LibrarySortField.added ||
     LibrarySortField.nextAiring ||
@@ -31,7 +33,10 @@ enum FastScrollGroup {
     LibrarySortField.lastAlbum ||
     LibrarySortField.digitalRelease ||
     LibrarySortField.inCinemas ||
-    LibrarySortField.physicalRelease => month,
+    LibrarySortField.physicalRelease ||
+    LibrarySortField.nextBook ||
+    LibrarySortField.lastBook ||
+    LibrarySortField.releaseDate => month,
     LibrarySortField.size => size,
     _ => group,
   };

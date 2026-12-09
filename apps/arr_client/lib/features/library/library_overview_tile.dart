@@ -79,6 +79,7 @@ class LibraryOverviewTile extends StatelessWidget {
             state: tileState(item, download),
             label: [
               item.title,
+              ...tileCredits(item),
               if (item.year case final year?) tileYear(context, year),
               tileStateWord(context, tileState(item, download), news),
               tileStatusSpoken(context, item),
@@ -124,7 +125,8 @@ class LibraryOverviewTile extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(item.title, style: theme.textTheme.titleMedium),
-                          if (item.year case final year?)
+                          if (item is Book) TileCredits(item, lines: 3),
+                          if (item.year case final year? when item is! Book)
                             Text(
                               tileYear(context, year),
                               style: theme.textTheme.bodySmall?.copyWith(

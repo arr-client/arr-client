@@ -208,6 +208,44 @@
       }
     }
   },
+  "failureDeletedSome": "{deleted, plural, one{{deleted} of {total} was deleted. The next deletion failed:} other{{deleted} of {total} were deleted. The next deletion failed:}}",
+  "@failureDeletedSome": {
+    "description": "Several things were deleted one after another and one deletion failed; followed by what went wrong.",
+    "placeholders": {
+      "deleted": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "failureDeletedSomeUnknown": "{deleted, plural, one{{deleted} of {total} was deleted. The outcome of the next deletion is unknown:} other{{deleted} of {total} were deleted. The outcome of the next deletion is unknown:}}",
+  "@failureDeletedSomeUnknown": {
+    "description": "Several things were deleted one after another and the outcome of one deletion is unknown; followed by what went wrong.",
+    "placeholders": {
+      "deleted": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "failureDeletionsNotSent": "{count, plural, =0{Nothing was left to send after it.} one{The remaining {count} was not sent.} other{The remaining {count} were not sent.}}",
+  "@failureDeletionsNotSent": {
+    "description": "How many deletions after the failed one were not sent.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "failureOutcomeUnknown": "The change may or may not have reached the server. It was not sent again. Check the current state before retrying.",
   "@failureOutcomeUnknown": {
     "description": "Error: unknown outcome of a change."

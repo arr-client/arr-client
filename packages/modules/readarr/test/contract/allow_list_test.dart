@@ -74,6 +74,14 @@ void main() {
       ),
       for (final name in ['RefreshAuthor', 'RssSync', 'MissingBookSearch'])
         _send(HttpMethod.post, 'command', body: {'name': name}),
+      _send(
+        HttpMethod.post,
+        'command',
+        body: {
+          'name': 'RenameAuthor',
+          'authorIds': [1],
+        },
+      ),
       _send(HttpMethod.get, 'config/metadataprovider'),
       for (final name in ['RenameFiles', 'RetagFiles'])
         _send(
@@ -100,7 +108,13 @@ void main() {
         'book/1',
         body: {'id': 1, 'monitored': true, 'editions': <Object?>[]},
       ),
-      for (final path in ['system/task', 'update', 'command', 'log'])
+      for (final path in [
+        'system/task',
+        'update',
+        'command',
+        'log',
+        'config/naming',
+      ])
         _send(HttpMethod.get, path),
       for (final kind in ['author', 'book'])
         _send(
@@ -200,7 +214,7 @@ void main() {
           },
         ])
           _send(HttpMethod.post, 'command', body: body),
-      for (final name in ['RenameAuthor', 'RetagAuthor'])
+      for (final name in ['RetagAuthor'])
         _send(
           HttpMethod.post,
           'command',

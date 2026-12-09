@@ -32,6 +32,8 @@ class PreferencesRepository {
 
   static const _seenAlertsLibrary = 'alerts-seen';
 
+  static const _booksSectionLibrary = 'books-section';
+
   PreferencesRepository(this._database);
 
   final AppDatabase _database;
@@ -109,6 +111,30 @@ class PreferencesRepository {
   ) => _database
       .into(_database.viewPreferences)
       .insertOnConflictUpdate(_row(profileId, library.name, view));
+
+  Future<MediaKind> booksSection(String profileId) async {
+    final row =
+        await (_database.select(_database.viewPreferences)..where(
+              (row) =>
+                  row.profileId.equals(profileId) &
+                  row.library.equals(_booksSectionLibrary),
+            ))
+            .getSingleOrNull();
+    return row != null && _view(row).sort.field == MediaKind.book.name
+        ? MediaKind.book
+        : MediaKind.author;
+  }
+
+  Future<void> saveBooksSection(String profileId, MediaKind section) =>
+      _database
+          .into(_database.viewPreferences)
+          .insertOnConflictUpdate(
+            _row(
+              profileId,
+              _booksSectionLibrary,
+              LibraryView(sort: LibrarySort(field: section.name)),
+            ),
+          );
 
   Future<LibrarySort?> releaseOrder(String profileId) async {
     final row =

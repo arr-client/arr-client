@@ -44,6 +44,9 @@ extension LibraryDetailLook on LibraryDetail {
     LibraryDetail.digitalRelease => strings.libraryDisplayDigitalRelease,
     LibraryDetail.physicalRelease => strings.libraryDisplayPhysicalRelease,
     LibraryDetail.albums => strings.libraryDisplayAlbums,
+    LibraryDetail.books => strings.libraryDisplayBooks,
+    LibraryDetail.lastBook => strings.libraryDisplayLastBook,
+    LibraryDetail.releaseDate => strings.libraryDisplayReleaseDate,
   };
 }
 
@@ -106,7 +109,8 @@ class LibraryDisplaySheet extends ConsumerWidget {
           for (final detail in LibraryDisplay.offered(layout, kind: kind))
             if (detail != LibraryDetail.progress ||
                 kind == MediaKind.series ||
-                kind == MediaKind.artist)
+                kind == MediaKind.artist ||
+                kind == MediaKind.author)
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(detail.label(strings)),

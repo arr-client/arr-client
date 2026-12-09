@@ -12,6 +12,7 @@ Future<String?> showMonitoringSheet(
   required List<BulkService> services,
   required List<MonitorOption> options,
   bool seriesOnly = true,
+  bool authorsOnly = false,
   List<String> notSent = const [],
 }) => showModalBottomSheet<String>(
   context: context,
@@ -23,6 +24,7 @@ Future<String?> showMonitoringSheet(
     services: services,
     options: options,
     seriesOnly: seriesOnly,
+    authorsOnly: authorsOnly,
     notSent: notSent,
   ),
 );
@@ -32,12 +34,14 @@ class _MonitoringSheet extends StatefulWidget {
     required this.services,
     required this.options,
     required this.seriesOnly,
+    required this.authorsOnly,
     required this.notSent,
   });
 
   final List<BulkService> services;
   final List<MonitorOption> options;
   final bool seriesOnly;
+  final bool authorsOnly;
   final List<String> notSent;
 
   @override
@@ -70,6 +74,8 @@ class _MonitoringSheetState extends State<_MonitoringSheet> {
         strings.bulkMonitoringWill(chosen.label(context), description ?? ''),
         widget.seriesOnly
             ? strings.bulkMonitoringConsequence
+            : widget.authorsOnly
+            ? strings.bulkMonitoringConsequenceAuthors
             : strings.bulkMonitoringConsequenceTitles,
       ].join('\n'),
       options: count == 1 ? null : Text(_titles.join('\n')),

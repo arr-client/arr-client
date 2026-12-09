@@ -200,7 +200,7 @@ String? tileStatusWord(BuildContext context, LibraryItem item) {
       SeriesStatus.deleted => strings.libraryStatusDeleted,
       SeriesStatus.unknown => null,
     },
-    Artist(:final status) => switch (status) {
+    Artist(:final status) || Author(:final status) => switch (status) {
       SeriesStatus.continuing => strings.libraryStatusContinuing,
       SeriesStatus.ended => strings.libraryStatusEnded,
       _ => null,
@@ -213,9 +213,11 @@ String? tileStatusSpoken(BuildContext context, LibraryItem item) {
   final word = tileStatusWord(context, item);
   if (word == null) return null;
   final strings = AppLocalizations.of(context);
-  return item is Artist
-      ? strings.libraryStatusSpokenArtist(word)
-      : strings.libraryStatusSpoken(word);
+  return switch (item) {
+    Artist() => strings.libraryStatusSpokenArtist(word),
+    Author() => strings.libraryStatusSpokenAuthor(word),
+    _ => strings.libraryStatusSpoken(word),
+  };
 }
 
 double tileStatusHeight(BuildContext context) => math.max(
@@ -235,7 +237,7 @@ class TileStatusLine extends StatelessWidget {
     final word = tileStatusWord(context, item);
     final status = switch (item) {
       Series(:final status) => status,
-      Artist(:final status) => status,
+      Artist(:final status) || Author(:final status) => status,
       _ => null,
     };
     if (word == null || status == null) return const SizedBox.shrink();
@@ -261,6 +263,16 @@ class TileStatusLine extends StatelessWidget {
     );
   }
 }
+
+List<String> tileCredits(LibraryItem item) => switch (item) {
+  Book(:final parentTitle, :final seriesTitle) => [
+    ?parentTitle,
+    if (seriesTitle != null && seriesTitle.isNotEmpty) seriesTitle,
+  ],
+  _ => const [],
+};
+
+int _creditSlots(MediaKind kind) => kind == MediaKind.book ? 2 : 0;
 
 const _gridDefaults = LibraryDisplay(
   shown: {LibraryDetail.title, LibraryDetail.progress},
@@ -370,6 +382,7 @@ class LibraryGridTile extends StatelessWidget {
           tileIconSize(context),
         ) +
         (showsStatus ? tileStatusHeight(context) : 0) +
+        _creditSlots(kind) * tileLine(context, text.bodySmall!) +
         (showsFact
             ? _factLines(context) * tileLine(context, text.bodySmall!)
             : 0) +
@@ -397,6 +410,7 @@ class LibraryGridTile extends StatelessWidget {
       state: tileState(item, download),
       label: [
         item.title,
+        ...tileCredits(item),
         if (item.year case final year?) tileYear(context, year),
         tileStateWord(context, tileState(item, download), news),
         if (showsStatus) tileStatusSpoken(context, item),
@@ -450,6 +464,13 @@ class LibraryGridTile extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium,
+                  ),
+                if (_creditSlots(item.ref.kind) > 0)
+                  SizedBox(
+                    height:
+                        _creditSlots(item.ref.kind) *
+                        tileLine(context, theme.textTheme.bodySmall!),
+                    child: TileCredits(item),
                   ),
                 TileStateLine(
                   tileState(item, download),
@@ -588,7 +609,10 @@ class LibraryListTile extends StatelessWidget {
             tileLine(context, text.bodySmall!) +
         math.max(tileLine(context, text.bodySmall!), tileIconSize(context)) +
         (showsStatus ? tileStatusHeight(context) : 0) +
-        (kind != MediaKind.movie && display.shows(LibraryDetail.progress)
+        _creditSlots(kind) * tileLine(context, text.bodySmall!) +
+        (kind != MediaKind.movie &&
+                kind != MediaKind.book &&
+                display.shows(LibraryDetail.progress)
             ? progressHeight(context, lines: tileStateLines(context))
             : 0) +
         (kind == MediaKind.movie && showsDownload
@@ -615,7 +639,8 @@ class LibraryListTile extends StatelessWidget {
     final progress = tileProgress(item, display, downloading, download);
     final searching = onSearch != null && selected == null;
     final details = [
-      if (item.year case final year?) tileYear(context, year),
+      if (item.year case final year? when item is! Book)
+        tileYear(context, year),
       ?fact,
       for (final line in lines) line.text,
       ?instanceName,
@@ -625,6 +650,7 @@ class LibraryListTile extends StatelessWidget {
       state: tileState(item, download),
       label: [
         item.title,
+        ...tileCredits(item),
         if (item.year case final year?) tileYear(context, year),
         ?factLabel ?? fact,
         ...spokenDetails,
@@ -678,6 +704,7 @@ class LibraryListTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodyLarge,
                     ),
+                    if (_creditSlots(item.ref.kind) > 0) TileCredits(item),
                     if (details.isNotEmpty)
                       Text(
                         details.join(' · '),
@@ -739,6 +766,36 @@ class LibraryListTile extends StatelessWidget {
             child: SearchAction(title: item.title, onSearch: onSearch!),
           ),
         ),
+      ],
+    );
+  }
+}
+
+class TileCredits extends StatelessWidget {
+  const TileCredits(this.item, {this.lines = 1, super.key});
+
+  final LibraryItem item;
+  final int lines;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (index, credit) in tileCredits(item).indexed)
+          Text(
+            credit,
+            maxLines: lines,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: index == 0
+                  ? theme.colorScheme.onSurface
+                  : theme.colorScheme.onSurfaceVariant,
+              fontStyle: index == 0 ? null : FontStyle.italic,
+            ),
+          ),
       ],
     );
   }

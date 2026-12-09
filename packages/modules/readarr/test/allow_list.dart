@@ -283,6 +283,7 @@ final allowList = AllowList([
       'addNewAuthors': ParamRule.only({'false'}),
     },
   ),
+  _command('RenameAuthor', ['authorIds']),
   AllowedRequest.write(
     HttpMethod.post,
     'api/v1/command',
@@ -332,7 +333,7 @@ final allowList = AllowList([
   AllowedRequest.write(
     HttpMethod.put,
     'api/v1/author/editor',
-    body: const BodyRule.jsonObject({'authorIds': _nonEmpty}),
+    body: const BodyRule.jsonObject({'authorIds': _nonEmpty, ..._newItems}),
   ),
 
   AllowedRequest.write(

@@ -261,7 +261,12 @@ List<PopupMenuEntry<T>> _sortEntries<T>(
           ascending: field == current ? sort.ascending : field.ascendingFirst,
         ) as T,
         checked: field == current,
-        child: Text(field.label(strings)),
+        child: Text(
+          field == LibrarySortField.title &&
+                  fields.contains(LibrarySortField.lastName)
+              ? strings.librarySortFirstName
+              : field.label(strings),
+        ),
       ),
     const PopupMenuDivider(),
     for (final ascending in const [true, false])

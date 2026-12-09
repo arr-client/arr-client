@@ -161,6 +161,7 @@ mixin _ServarrManage on _ServarrActivity {
     final fields = <String, Object?>{
       'monitored': ?changes.monitored,
       'qualityProfileId': ?changes.qualityProfileId,
+      'metadataProfileId': ?changes.metadataProfileId,
       if (changes.seriesType case final type? when type != SeriesType.unknown)
         'seriesType': type.name,
       'seasonFolder': ?changes.seasonFolder,

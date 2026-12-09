@@ -114,6 +114,7 @@ const commandFixtures = {
   'RefreshBook': 'manage_command_refresh_book',
   'RescanFolders': 'manage_command_rescan',
   'ManualImport': 'activity_command_manualimport',
+  'RenameAuthor': 'manage_command_rename_author',
   'RenameFiles': 'command_rename_files',
   'RetagFiles': 'command_retag_files',
 };
@@ -203,6 +204,8 @@ class FakeReadarr implements ServiceHttpClient {
 
   Result<ServiceResponse, HttpError>? writeAnswer;
 
+  final writeAnswers = <String, Result<ServiceResponse, HttpError>>{};
+
   final overrides = <String, Result<ServiceResponse, HttpError>>{};
 
   String? holdPath;
@@ -229,7 +232,10 @@ class FakeReadarr implements ServiceHttpClient {
     expect(request.path, startsWith('api/v1/'));
     final path = request.path.substring('api/v1/'.length);
     if (request.method != HttpMethod.get) {
-      return always ?? writeAnswer ?? _written(request, path);
+      return always ??
+          writeAnswers[path] ??
+          writeAnswer ??
+          _written(request, path);
     }
     final gate = holdRead;
     if (gate != null && path == holdPath) {
