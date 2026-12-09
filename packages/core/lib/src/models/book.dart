@@ -19,6 +19,7 @@ final class Book extends LibraryItem {
     super.parentTitle,
     this.seriesTitle,
     this.editions = const [],
+    this.switchesEditions = false,
     this.files = const [],
     this.releaseDate,
     this.genres = const [],
@@ -30,6 +31,8 @@ final class Book extends LibraryItem {
   final String? seriesTitle;
 
   final List<Edition> editions;
+
+  final bool switchesEditions;
 
   final List<MediaFile> files;
 

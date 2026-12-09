@@ -1,5 +1,8 @@
 import 'package:core/core.dart';
 
+import '../adapters/book_editor.dart';
+import '../adapters/files.dart';
+
 final class ReadarrSources {
   ReadarrSources({
     required this.instanceId,
@@ -8,6 +11,8 @@ final class ReadarrSources {
     required this.commands,
     required this.artwork,
     required this.navigator,
+    required this.editor,
+    required this.files,
     this.removals = const Stream.empty(),
   });
 
@@ -22,6 +27,10 @@ final class ReadarrSources {
   final ArtworkLoader artwork;
 
   final AppNavigator navigator;
+
+  final ReadarrBookEditor editor;
+
+  final ReadarrFiles files;
 
   final Stream<ItemRef> removals;
 

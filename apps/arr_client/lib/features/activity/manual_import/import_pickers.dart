@@ -19,6 +19,41 @@ Future<ItemRef?> pickImportItem(
       _ItemPicker(title: title, items: items, current: current, empty: empty),
 );
 
+Future<String?> pickImportEdition(
+  BuildContext context, {
+  required List<Edition> editions,
+  String? current,
+}) => showDialog<String>(
+  context: context,
+  builder: (context) {
+    final strings = AppLocalizations.of(context);
+    return _PickerPage(
+      title: strings.manualImportChooseEdition,
+      body: ListView(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: Text(strings.manualImportEditionForBook),
+          ),
+          if (editions.every((edition) => edition.foreignId == null))
+            ListTile(title: Text(strings.manualImportNoEditions)),
+          for (final edition in editions)
+            if (edition.foreignId case final id?)
+              ListTile(
+                title: Text(importEditionName(strings, edition)),
+                subtitle: Text(
+                  importEditionFacts(strings, edition).join(' · '),
+                ),
+                selected: id == current,
+                trailing: id == current ? const Icon(Icons.check) : null,
+                onTap: () => Navigator.pop(context, id),
+              ),
+        ],
+      ),
+    );
+  },
+);
+
 Future<List<int>?> pickImportTracks(
   BuildContext context, {
   required List<ImportTrack> tracks,

@@ -44,6 +44,11 @@ final optionsProvider = StreamProvider.autoDispose
       }
     });
 
+final renamingProvider = FutureProvider.autoDispose
+    .family<Result<void, ServiceFailure>, ReadarrSources>(
+      (ref, sources) => sources.files.renamingAllowed(),
+    );
+
 final historyProvider = FutureProvider.autoDispose
     .family<Result<ResultPage<HistoryEvent>, ServiceFailure>, ItemKey>(
       (ref, key) => key.$1.history(key.$2),

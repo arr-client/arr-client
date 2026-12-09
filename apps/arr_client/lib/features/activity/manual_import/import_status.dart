@@ -107,6 +107,8 @@ class ImportStatus extends StatelessWidget {
             loadFailure(strings.manualImportTracksFailed, failure),
           if (state.bookFileFailures.values.firstOrNull case final failure?)
             loadFailure(strings.manualImportBookFilesFailed, failure),
+          if (state.editionFailures.values.firstOrNull case final failure?)
+            loadFailure(strings.manualImportEditionsFailed, failure),
         ],
       ],
     );

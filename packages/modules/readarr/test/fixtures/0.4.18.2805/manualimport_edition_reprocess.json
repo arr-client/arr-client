@@ -1,0 +1,266 @@
+[
+  {
+    "path": "/redacted/1.mp3",
+    "size": 166898,
+    "author": {
+      "authorMetadataId": 2,
+      "status": "continuing",
+      "ended": false,
+      "authorName": "redacted-61",
+      "authorNameLastFirst": "redacted-62",
+      "foreignAuthorId": "redacted-63",
+      "titleSlug": "redacted-63",
+      "overview": "redacted-64",
+      "links": [
+        {
+          "url": "https://redacted.invalid/65",
+          "name": "redacted-66"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://redacted.invalid/67.jpg",
+          "coverType": "poster",
+          "extension": "redacted-32"
+        }
+      ],
+      "path": "/redacted/68",
+      "qualityProfileId": 2,
+      "metadataProfileId": 1,
+      "monitored": true,
+      "monitorNewItems": "all",
+      "genres": [],
+      "cleanName": "redacted-69",
+      "sortName": "redacted-70",
+      "sortNameLastFirst": "redacted-71",
+      "tags": [],
+      "added": "2026-12-08T23:16:14Z",
+      "ratings": {
+        "votes": 3099712,
+        "value": 4.363049,
+        "popularity": 13524195.341888001
+      },
+      "statistics": {
+        "bookFileCount": 0,
+        "bookCount": 0,
+        "availableBookCount": 0,
+        "totalBookCount": 0,
+        "sizeOnDisk": 0,
+        "percentOfBooks": 0
+      },
+      "id": 2
+    },
+    "book": {
+      "title": "redacted-18",
+      "authorTitle": "redacted-19",
+      "seriesTitle": "",
+      "authorId": 2,
+      "foreignBookId": "redacted-20",
+      "titleSlug": "redacted-20",
+      "monitored": true,
+      "anyEditionOk": true,
+      "ratings": {
+        "votes": 0,
+        "value": 0,
+        "popularity": 0
+      },
+      "releaseDate": "2017-11-14T08:00:00Z",
+      "pageCount": 0,
+      "genres": [
+        "redacted-22",
+        "redacted-23",
+        "redacted-24",
+        "redacted-25",
+        "redacted-26",
+        "redacted-27",
+        "redacted-28",
+        "redacted-29",
+        "redacted-30",
+        "redacted-31"
+      ],
+      "images": [],
+      "links": [
+        {
+          "url": "https://redacted.invalid/34",
+          "name": "redacted-35"
+        }
+      ],
+      "added": "2026-12-08T23:16:14Z",
+      "grabbed": false,
+      "id": 15
+    },
+    "foreignEditionId": "redacted-45",
+    "quality": {
+      "quality": {
+        "id": 10,
+        "name": "MP3"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 0,
+    "indexerFlags": 0,
+    "rejections": [
+      {
+        "reason": "redacted-77",
+        "type": "permanent"
+      }
+    ],
+    "additionalFile": false,
+    "replaceExistingFiles": false,
+    "disableReleaseSwitching": false
+  },
+  {
+    "path": "/redacted/3.mp3",
+    "name": "redacted-78",
+    "size": 166898,
+    "author": {
+      "authorMetadataId": 2,
+      "status": "continuing",
+      "ended": false,
+      "authorName": "redacted-61",
+      "authorNameLastFirst": "redacted-62",
+      "foreignAuthorId": "redacted-63",
+      "titleSlug": "redacted-63",
+      "overview": "redacted-64",
+      "links": [
+        {
+          "url": "https://redacted.invalid/65",
+          "name": "redacted-66"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://redacted.invalid/67.jpg",
+          "coverType": "poster",
+          "extension": "redacted-32"
+        }
+      ],
+      "path": "/redacted/68",
+      "qualityProfileId": 2,
+      "metadataProfileId": 1,
+      "monitored": true,
+      "monitorNewItems": "all",
+      "genres": [],
+      "cleanName": "redacted-69",
+      "sortName": "redacted-70",
+      "sortNameLastFirst": "redacted-71",
+      "tags": [],
+      "added": "2026-12-08T23:16:14Z",
+      "ratings": {
+        "votes": 3099712,
+        "value": 4.363049,
+        "popularity": 13524195.341888001
+      },
+      "statistics": {
+        "bookFileCount": 0,
+        "bookCount": 0,
+        "availableBookCount": 0,
+        "totalBookCount": 0,
+        "sizeOnDisk": 0,
+        "percentOfBooks": 0
+      },
+      "id": 2
+    },
+    "book": {
+      "title": "redacted-18",
+      "authorTitle": "redacted-19",
+      "seriesTitle": "",
+      "authorId": 2,
+      "foreignBookId": "redacted-20",
+      "titleSlug": "redacted-20",
+      "monitored": true,
+      "anyEditionOk": true,
+      "ratings": {
+        "votes": 0,
+        "value": 0,
+        "popularity": 0
+      },
+      "releaseDate": "2017-11-14T08:00:00Z",
+      "pageCount": 0,
+      "genres": [
+        "redacted-22",
+        "redacted-23",
+        "redacted-24",
+        "redacted-25",
+        "redacted-26",
+        "redacted-27",
+        "redacted-28",
+        "redacted-29",
+        "redacted-30",
+        "redacted-31"
+      ],
+      "images": [],
+      "links": [
+        {
+          "url": "https://redacted.invalid/34",
+          "name": "redacted-35"
+        }
+      ],
+      "added": "2026-12-08T23:16:14Z",
+      "grabbed": false,
+      "id": 15
+    },
+    "foreignEditionId": "redacted-45",
+    "quality": {
+      "quality": {
+        "id": 10,
+        "name": "MP3"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 0,
+    "indexerFlags": 0,
+    "rejections": [
+      {
+        "reason": "redacted-77",
+        "type": "permanent"
+      }
+    ],
+    "audioTags": {
+      "title": "redacted-18",
+      "cleanTitle": "redacted-18",
+      "authors": [
+        "redacted-61"
+      ],
+      "authorTitle": "redacted-61",
+      "bookTitle": "redacted-18",
+      "discNumber": 0,
+      "discCount": 0,
+      "year": 0,
+      "duration": "00:00:10.4250000",
+      "quality": {
+        "quality": {
+          "id": 10,
+          "name": "MP3"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "mediaInfo": {
+        "audioFormat": "redacted-79",
+        "audioBitrate": 128,
+        "audioChannels": 2,
+        "audioBits": 0,
+        "audioSampleRate": 44100
+      },
+      "trackNumbers": [
+        2
+      ]
+    },
+    "additionalFile": true,
+    "replaceExistingFiles": false,
+    "disableReleaseSwitching": false,
+    "id": 900971133
+  }
+]

@@ -111,6 +111,52 @@ class FakeImportQueue extends FakeQueue {
   }
 }
 
+class FakeEditionQueue extends FakeImportQueue implements ImportEditions {
+  final editions = <int, List<Edition>>{};
+
+  ServiceFailure? editionsFailure;
+
+  @override
+  ServiceResult<List<Edition>> importEditions(int bookId) async =>
+      switch (editionsFailure) {
+        final failure? => Err(failure),
+        null => Ok(editions[bookId] ?? const []),
+      };
+
+  @override
+  String? importEditionId(ManualImportCandidate candidate) =>
+      candidate.rawJson['foreignEditionId'] as String?;
+
+  @override
+  ManualImportCandidate onEdition(
+    ManualImportCandidate candidate,
+    String editionId,
+  ) => ManualImportCandidate(
+    path: candidate.path,
+    size: candidate.size,
+    rawJson: {...candidate.rawJson, 'foreignEditionId': editionId},
+    downloadId: candidate.downloadId,
+    matchedRef: candidate.matchedRef,
+    bookId: candidate.bookId,
+    quality: candidate.quality,
+    rejections: candidate.rejections,
+  );
+
+  @override
+  bool canImport(List<ManualImportCandidate> candidates) {
+    final held = <int?, String?>{};
+    return candidates.every(
+      (candidate) =>
+          importEditionId(candidate) != null &&
+          held.putIfAbsent(
+                candidate.bookId,
+                () => importEditionId(candidate),
+              ) ==
+              importEditionId(candidate),
+    );
+  }
+}
+
 class FakeCommands implements CommandProvider {
   var status = CommandStatus.completed;
   String? message;
@@ -165,8 +211,9 @@ class FakeEpisodes extends FakeLibrary {
 }
 
 class ImportModule extends FakeModule {
-  ImportModule({this.kind = MediaKind.movie})
-    : super(
+  ImportModule({this.kind = MediaKind.movie, FakeImportQueue? queue})
+    : queue = queue ?? FakeImportQueue(),
+      super(
         'media',
         offers: {
           CapabilityKind.queue,
@@ -176,7 +223,7 @@ class ImportModule extends FakeModule {
       );
 
   final MediaKind kind;
-  final queue = FakeImportQueue();
+  final FakeImportQueue queue;
   final commands = FakeCommands();
   late final films = FakeEpisodes(itemKind: kind);
   String? instanceId;

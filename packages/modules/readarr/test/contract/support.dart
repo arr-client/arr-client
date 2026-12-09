@@ -115,6 +115,8 @@ const commandFixtures = {
   'RescanFolders': 'manage_command_rescan',
   'ManualImport': 'activity_command_manualimport',
   'RenameAuthor': 'manage_command_rename_author',
+  'RenameFiles': 'command_rename_files',
+  'RetagFiles': 'command_retag_files',
 };
 
 const libraryCommandFixtures = {
@@ -160,9 +162,35 @@ class FakeReadarr implements ServiceHttpClient {
 
   Map<String, Object?> command = record('manage_command_status');
 
-  Map<String, Object?> naming = record('manage_naming_renaming_on');
-
   List<Map<String, Object?>> commands = [];
+
+  Map<String, Object?> naming = record('config_naming_renaming');
+
+  Map<String, Object?> metadataProvider = record('config_metadataprovider');
+
+  List<Map<String, Object?>> renamePreview = records('rename_preview_empty');
+
+  List<Map<String, Object?>> retagPreview = records('retag_preview_empty');
+
+  void holdAudioBooks() {
+    final held = records('book_audio');
+    final ids = {for (final book in held) book['id']};
+    books
+      ..removeWhere((book) => ids.contains(book['id']))
+      ..addAll([
+        for (final book in held) {...book, 'title': 'Audio book ${book['id']}'},
+      ]);
+    final files = records('bookfile_audio');
+    final taken = {for (final file in files) file['id']};
+    bookFiles
+      ..removeWhere((file) => taken.contains(file['id']))
+      ..addAll(files);
+    rootFolders.first['path'] = '/redacted';
+    editions[15] = [
+      for (final edition in records('edition_book_audio'))
+        {...edition, 'title': 'Edition ${edition['id']}'},
+    ];
+  }
 
   static const addedId = 99;
 
@@ -267,6 +295,8 @@ class FakeReadarr implements ServiceHttpClient {
         return ok('[]', 202);
       case (HttpMethod.put, 'author/editor'):
         return ok('[]', 202);
+      case (HttpMethod.put, 'bookfile/editor'):
+        return ok(jsonEncode(records('bookfile_editor_accepted')), 202);
       case (HttpMethod.delete, 'queue/bulk' || 'blocklist/bulk'):
         return ok('{}');
     }
@@ -334,6 +364,14 @@ class FakeReadarr implements ServiceHttpClient {
         return _json(authors);
       case 'command':
         return _json(commands);
+      case 'config/naming':
+        return _json(naming);
+      case 'config/metadataprovider':
+        return _json(metadataProvider);
+      case 'rename':
+        return _json(renamePreview);
+      case 'retag':
+        return _json(retagPreview);
       case 'book':
         final ids = numbers('bookIds');
         final authorId = number('authorId');
@@ -475,8 +513,6 @@ class FakeReadarr implements ServiceHttpClient {
         return _json(diskSpace);
       case 'system/status':
         return _json(record('system_status'));
-      case 'config/naming':
-        return _json(naming);
     }
     if (path == 'command/${command['id']}') return _json(command);
     if (RegExp(r'^(author|book)/(\d+)$').firstMatch(path) case final match?) {

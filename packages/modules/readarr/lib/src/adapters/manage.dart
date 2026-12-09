@@ -6,8 +6,6 @@ import '../api/readarr_api.dart';
 import '../models/json_fields.dart';
 import 'monitor_options.dart';
 
-const _renaming = 'renameBooks';
-
 final class ReadarrLibraryWrites {
   ReadarrLibraryWrites(this._api, this._cache);
 
@@ -53,13 +51,10 @@ final class ReadarrLibraryWrites {
     return _api.bookshelf(ids, monitor: optionId);
   }
 
-  ServiceResult<void> renamingAllowed() =>
-      _api.shared.renamingAllowed(_renaming);
+  ServiceResult<void> renamingAllowed() => _api.renamingAllowed();
 
   ServiceResult<void> bulkRename(List<ItemRef> refs) async {
-    final started = await _api.shared.startRename(_renaming, 'RenameAuthor', {
-      'authorIds': _authorIds(refs),
-    });
+    final started = await _api.renameAuthors(_authorIds(refs));
     return switch (started) {
       Ok() => const Ok(null),
       Err(:final error) => Err(error),

@@ -7,8 +7,11 @@ const _versions = [recordedVersion, bookshelfVersion];
 
 final _both = [authorRef(1), authorRef(2)];
 
-Harness _naming(String state, [String version = recordedVersion]) =>
-    Harness()..server.naming = record('manage_naming_renaming_$state', version);
+Harness _naming(String state, [String version = recordedVersion]) => Harness()
+  ..server.naming = record(
+    state == 'on' ? 'config_naming_renaming' : 'config_naming',
+    version,
+  );
 
 RenameGated _library(Harness harness) => harness.library as RenameGated;
 
