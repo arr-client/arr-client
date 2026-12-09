@@ -1,0 +1,489 @@
+[
+  {
+    "enable": true,
+    "protocol": "torrent",
+    "priority": 1,
+    "categories": [],
+    "supportsCategories": false,
+    "name": "redacted-31",
+    "fields": [
+      {
+        "order": 0,
+        "name": "redacted-32",
+        "label": "redacted-33",
+        "helpText": "redacted-34",
+        "value": "redacted",
+        "type": "redacted-35",
+        "advanced": false,
+        "privacy": "redacted-36",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "redacted-37",
+        "label": "redacted-38",
+        "helpText": "redacted-39",
+        "value": false,
+        "type": "redacted-40",
+        "advanced": false,
+        "privacy": "redacted-36",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "redacted-41",
+        "label": "redacted-42",
+        "helpText": "redacted-43",
+        "value": "redacted",
+        "type": "redacted-44",
+        "advanced": false,
+        "privacy": "redacted-36",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Torrent Blackhole",
+    "implementation": "TorrentBlackhole",
+    "configContract": "redacted-45",
+    "infoLink": "https://redacted.invalid/46",
+    "tags": [],
+    "id": 7
+  },
+  {
+    "enable": true,
+    "protocol": "usenet",
+    "priority": 1,
+    "categories": [],
+    "supportsCategories": true,
+    "name": "redacted-47",
+    "fields": [
+      {
+        "order": 0,
+        "name": "redacted-48",
+        "label": "redacted-49",
+        "value": "redacted",
+        "type": "redacted-44",
+        "advanced": false,
+        "privacy": "redacted-36",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "redacted-50",
+        "label": "redacted-51",
+        "value": 0,
+        "type": "redacted-44",
+        "advanced": false,
+        "privacy": "redacted-36",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "redacted-52",
+        "label": "redacted-53",
+        "helpText": "redacted-54",
+        "value": false,
+        "type": "redacted-40",
+        "advanced": false,
+        "privacy": "redacted-36",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "redacted-55",
+        "label": "redacted-56",
+        "helpText": "redacted-57",
+        "value": "redacted",
+        "type": "redacted-44",
+        "advanced": true,
+        "privacy": "redacted-36",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "redacted-58",
+        "label": "redacted-59",
+        "value": "redacted",
+        "type": "redacted-44",
+        "advanced": false,
+        "privacy": "redacted-58",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "redacted-60",
+        "label": "redacted-61",
+        "type": "redacted-44",
+        "advanced": false,
+        "privacy": "redacted-62",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "redacted-63",
+        "label": "redacted-64",
+        "type": "redacted-63",
+        "advanced": false,
+        "privacy": "redacted-63",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "redacted-65",
+        "label": "redacted-66",
+        "helpText": "redacted-67",
+        "value": "redacted",
+        "type": "redacted-44",
+        "advanced": false,
+        "privacy": "redacted-36",
+        "isFloat": false
+      },
+      {
+        "order": 8,
+        "name": "redacted-68",
+        "label": "redacted-69",
+        "helpText": "redacted-70",
+        "value": 0,
+        "type": "redacted-71",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "redacted-72",
+            "order": -100,
+            "hint": "redacted-73"
+          },
+          {
+            "value": 0,
+            "name": "redacted-74",
+            "order": -2,
+            "hint": "redacted-75"
+          },
+          {
+            "value": 0,
+            "name": "redacted-76",
+            "order": -1,
+            "hint": "redacted-77"
+          },
+          {
+            "value": 0,
+            "name": "redacted-78",
+            "order": 0,
+            "hint": "redacted-79"
+          },
+          {
+            "value": 0,
+            "name": "redacted-80",
+            "order": 1,
+            "hint": "redacted-81"
+          },
+          {
+            "value": 0,
+            "name": "redacted-82",
+            "order": 2,
+            "hint": "redacted-83"
+          }
+        ],
+        "privacy": "redacted-36",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "SABnzbd",
+    "implementation": "Sabnzbd",
+    "configContract": "redacted-84",
+    "infoLink": "https://redacted.invalid/85",
+    "tags": [],
+    "id": 5
+  },
+  {
+    "enable": false,
+    "protocol": "usenet",
+    "priority": 9,
+    "categories": [],
+    "supportsCategories": true,
+    "name": "redacted-86",
+    "fields": [
+      {
+        "order": 0,
+        "name": "redacted-48",
+        "label": "redacted-49",
+        "value": "redacted",
+        "type": "redacted-44",
+        "advanced": false,
+        "privacy": "redacted-36",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "redacted-50",
+        "label": "redacted-51",
+        "value": 0,
+        "type": "redacted-44",
+        "advanced": false,
+        "privacy": "redacted-36",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "redacted-52",
+        "label": "redacted-53",
+        "helpText": "redacted-54",
+        "value": false,
+        "type": "redacted-40",
+        "advanced": false,
+        "privacy": "redacted-36",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "redacted-55",
+        "label": "redacted-56",
+        "helpText": "redacted-57",
+        "value": "redacted",
+        "type": "redacted-44",
+        "advanced": true,
+        "privacy": "redacted-36",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "redacted-58",
+        "label": "redacted-59",
+        "value": "redacted",
+        "type": "redacted-44",
+        "advanced": false,
+        "privacy": "redacted-58",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "redacted-60",
+        "label": "redacted-61",
+        "type": "redacted-44",
+        "advanced": false,
+        "privacy": "redacted-62",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "redacted-63",
+        "label": "redacted-64",
+        "type": "redacted-63",
+        "advanced": false,
+        "privacy": "redacted-63",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "redacted-65",
+        "label": "redacted-66",
+        "helpText": "redacted-67",
+        "value": "redacted",
+        "type": "redacted-44",
+        "advanced": false,
+        "privacy": "redacted-36",
+        "isFloat": false
+      },
+      {
+        "order": 8,
+        "name": "redacted-68",
+        "label": "redacted-69",
+        "helpText": "redacted-70",
+        "value": 0,
+        "type": "redacted-71",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "redacted-72",
+            "order": -100,
+            "hint": "redacted-73"
+          },
+          {
+            "value": 0,
+            "name": "redacted-74",
+            "order": -2,
+            "hint": "redacted-75"
+          },
+          {
+            "value": 0,
+            "name": "redacted-76",
+            "order": -1,
+            "hint": "redacted-77"
+          },
+          {
+            "value": 0,
+            "name": "redacted-78",
+            "order": 0,
+            "hint": "redacted-79"
+          },
+          {
+            "value": 0,
+            "name": "redacted-80",
+            "order": 1,
+            "hint": "redacted-81"
+          },
+          {
+            "value": 0,
+            "name": "redacted-82",
+            "order": 2,
+            "hint": "redacted-83"
+          }
+        ],
+        "privacy": "redacted-36",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "SABnzbd",
+    "implementation": "Sabnzbd",
+    "configContract": "redacted-84",
+    "infoLink": "https://redacted.invalid/85",
+    "tags": [],
+    "id": 8
+  },
+  {
+    "enable": true,
+    "protocol": "usenet",
+    "priority": 5,
+    "categories": [],
+    "supportsCategories": true,
+    "name": "redacted-87",
+    "fields": [
+      {
+        "order": 0,
+        "name": "redacted-48",
+        "label": "redacted-49",
+        "value": "redacted",
+        "type": "redacted-44",
+        "advanced": false,
+        "privacy": "redacted-36",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "redacted-50",
+        "label": "redacted-51",
+        "value": 0,
+        "type": "redacted-44",
+        "advanced": false,
+        "privacy": "redacted-36",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "redacted-52",
+        "label": "redacted-53",
+        "helpText": "redacted-54",
+        "value": false,
+        "type": "redacted-40",
+        "advanced": false,
+        "privacy": "redacted-36",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "redacted-55",
+        "label": "redacted-56",
+        "helpText": "redacted-57",
+        "value": "redacted",
+        "type": "redacted-44",
+        "advanced": true,
+        "privacy": "redacted-36",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "redacted-58",
+        "label": "redacted-59",
+        "value": "redacted",
+        "type": "redacted-44",
+        "advanced": false,
+        "privacy": "redacted-58",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "redacted-60",
+        "label": "redacted-61",
+        "type": "redacted-44",
+        "advanced": false,
+        "privacy": "redacted-62",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "redacted-63",
+        "label": "redacted-64",
+        "type": "redacted-63",
+        "advanced": false,
+        "privacy": "redacted-63",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "redacted-65",
+        "label": "redacted-66",
+        "helpText": "redacted-67",
+        "value": "redacted",
+        "type": "redacted-44",
+        "advanced": false,
+        "privacy": "redacted-36",
+        "isFloat": false
+      },
+      {
+        "order": 8,
+        "name": "redacted-68",
+        "label": "redacted-69",
+        "helpText": "redacted-70",
+        "value": 0,
+        "type": "redacted-71",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "redacted-72",
+            "order": -100,
+            "hint": "redacted-73"
+          },
+          {
+            "value": 0,
+            "name": "redacted-74",
+            "order": -2,
+            "hint": "redacted-75"
+          },
+          {
+            "value": 0,
+            "name": "redacted-76",
+            "order": -1,
+            "hint": "redacted-77"
+          },
+          {
+            "value": 0,
+            "name": "redacted-78",
+            "order": 0,
+            "hint": "redacted-79"
+          },
+          {
+            "value": 0,
+            "name": "redacted-80",
+            "order": 1,
+            "hint": "redacted-81"
+          },
+          {
+            "value": 0,
+            "name": "redacted-82",
+            "order": 2,
+            "hint": "redacted-83"
+          }
+        ],
+        "privacy": "redacted-36",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "SABnzbd",
+    "implementation": "Sabnzbd",
+    "configContract": "redacted-84",
+    "infoLink": "https://redacted.invalid/85",
+    "tags": [],
+    "id": 6
+  }
+]

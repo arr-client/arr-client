@@ -75,4 +75,69 @@ void main() {
       expect(harness.server.sent, ['POST search']);
     });
   }
+
+  group('with a chosen download client', () {
+    test('adds its number to the body, and nothing else', () async {
+      for (var index = 0; index < 3; index++) {
+        final wire = records(fixture('search'))[index];
+        final (harness, release) = await _found(index);
+        harness.server.routes['POST search'] = jsonAnswer(
+          fixture('grab_client'),
+        );
+
+        await succeed(harness.indexers.grab(release, downloadClientId: 5));
+
+        final request = harness.server.requests.single;
+        expect(asked(request), 'POST search');
+        expect(request.query, isEmpty);
+        expect(sentBody(request), {
+          'guid': wire['guid'],
+          'indexerId': wire['indexerId'],
+          'downloadClientId': 5,
+        });
+      }
+    });
+
+    test('adds no number when none is chosen', () async {
+      final (harness, release) = await _found();
+
+      await succeed(harness.indexers.grab(release));
+
+      expect(
+        (sentBody(harness.server.requests.single)! as Map).keys,
+        unorderedEquals(['guid', 'indexerId']),
+      );
+    });
+
+    for (final (recording, status) in const [
+      ('grab_client_missing', 500),
+      ('grab_client_refused', 500),
+    ]) {
+      test('passes on the recorded $recording and sends once', () async {
+        final (harness, release) = await _found();
+        harness.server.routes['POST search'] = failedAnswer(
+          const ServerError(statusCode: 500),
+          status: status,
+          body: jsonEncode(fixture(recording)),
+        );
+
+        expect(
+          await failureOf(harness.indexers.grab(release, downloadClientId: 99)),
+          isA<ServerError>(),
+        );
+        expect(harness.server.sent, ['POST search']);
+      });
+    }
+
+    test('does not ask Prowlarr to check the protocol of the client', () async {
+      final (harness, release) = await _found();
+      harness.server.routes['POST search'] = jsonAnswer(
+        fixture('grab_client_mismatch'),
+      );
+
+      await succeed(harness.indexers.grab(release, downloadClientId: 7));
+
+      expect(harness.server.sent, ['POST search']);
+    });
+  });
 }

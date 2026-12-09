@@ -54,6 +54,19 @@ void main() {
           },
         ),
       _send(HttpMethod.post, 'search', body: {'guid': 'g', 'indexerId': 1}),
+      _send(
+        HttpMethod.post,
+        'search',
+        body: {'guid': 'g', 'indexerId': 1, 'downloadClientId': 3},
+      ),
+      _send(
+        HttpMethod.post,
+        'search/bulk',
+        body: [
+          {'guid': 'g', 'indexerId': 1},
+          {'guid': 'h', 'indexerId': 2},
+        ],
+      ),
       for (final level in [null, 'info', 'warn', 'error'])
         _send(
           HttpMethod.get,
@@ -304,10 +317,63 @@ void main() {
         },
       ),
       _send(HttpMethod.post, 'search/bulk', body: <Object>[]),
+      _send(HttpMethod.post, 'search/bulk', body: <String, Object?>{}),
+      _send(
+        HttpMethod.post,
+        'search/bulk',
+        body: {'guid': 'g', 'indexerId': 1},
+      ),
+      _send(HttpMethod.post, 'search/bulk', body: ['g']),
+      _send(
+        HttpMethod.post,
+        'search/bulk',
+        body: [
+          {'guid': 'g'},
+        ],
+      ),
+      _send(
+        HttpMethod.post,
+        'search/bulk',
+        body: [
+          {'guid': '', 'indexerId': 1},
+        ],
+      ),
+      for (final further in [
+        'downloadClientId',
+        'DownloadClientId',
+        'downloadUrl',
+        'magnetUrl',
+      ])
+        _send(
+          HttpMethod.post,
+          'search/bulk',
+          body: [
+            {'guid': 'g', 'indexerId': 1, further: 1},
+          ],
+        ),
+      for (final method in [HttpMethod.get, HttpMethod.put, HttpMethod.delete])
+        _send(method, 'search/bulk', body: <Object>[]),
+      _send(
+        HttpMethod.post,
+        'search/bulk',
+        query: {
+          'downloadClientId': ['1'],
+        },
+        body: [
+          {'guid': 'g', 'indexerId': 1},
+        ],
+      ),
       _send(HttpMethod.post, 'search', body: <String, Object?>{}),
       _send(HttpMethod.post, 'search', body: {'guid': 'g'}),
       _send(HttpMethod.post, 'search', body: {'guid': '', 'indexerId': 1}),
-      for (final further in ['downloadUrl', 'magnetUrl', 'downloadClientId'])
+      for (final further in [
+        'downloadUrl',
+        'magnetUrl',
+        'indexerIds',
+        'protocol',
+        'DownloadClientId',
+        'downloadclientid',
+      ])
         _send(
           HttpMethod.post,
           'search',
@@ -323,10 +389,11 @@ void main() {
     }
   });
 
-  test('lists one write, the grab', () {
+  test('lists two writes, the grab and the bulk grab', () {
     final writes = allowList.entries.where((e) => e.method != HttpMethod.get);
     expect(writes.map((e) => (e.method, e.path)), [
       (HttpMethod.post, 'api/v1/search'),
+      (HttpMethod.post, 'api/v1/search/bulk'),
     ]);
   });
 }

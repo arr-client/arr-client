@@ -6,8 +6,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../l10n/generated/prowlarr_localizations.dart';
+import '../models/setup_records.dart';
 import 'grabs.dart';
 import 'prowlarr_source.dart';
+import 'result_filter.dart';
+import 'setup_controller.dart';
 
 Future<void> grabResult(
   BuildContext context,
@@ -23,17 +26,20 @@ Future<void> grabResult(
   final mark = ref.read(grabsProvider)[grabKey(source.instanceId, release)];
   if (mark == GrabMark.sending || mark == GrabMark.accepted) return;
 
-  if (mark == GrabMark.unknown) {
-    final confirmed = await showConfirmDialog(
-      context,
-      title: strings.grabAgainTitle,
-      target: [title, ?releaseIndexerName(release)].join('\n'),
-      consequence: strings.grabUnknown,
-      confirmLabel: strings.grabAgainButton,
-      destructive: false,
-    );
-    if (!confirmed) return;
-  }
+  final chosen = ValueNotifier<ProwlarrDownloadClient?>(null);
+  final unknown = mark == GrabMark.unknown;
+  final confirmed = await showConfirmDialog(
+    context,
+    title: unknown ? strings.grabAgainTitle : strings.grabTitle,
+    target: [title, ?releaseIndexerName(release)].join('\n'),
+    consequence: unknown
+        ? '${strings.grabUnknown}\n${strings.grabOnce}'
+        : strings.grabOnce,
+    confirmLabel: unknown ? strings.grabAgainButton : strings.grabButton,
+    destructive: false,
+    options: _ClientChoice(source: source, release: release, chosen: chosen),
+  );
+  if (!confirmed) return;
 
   if (!context.mounted) {
     if (messenger.mounted) {
@@ -44,7 +50,8 @@ Future<void> grabResult(
     return;
   }
 
-  final sending = grabs.grab(source, release);
+  final client = chosen.value;
+  final sending = grabs.grab(source, release, downloadClientId: client?.id);
   if (sending == null) return;
   ServiceFailure? failure;
   await runAction<void>(
@@ -54,8 +61,10 @@ Future<void> grabResult(
       if (result case Err(:final error)) failure = error;
       return result;
     },
-    acceptedMessage: strings.grabAccepted(name, title),
-    describeFailure: (message) => switch (failure) {
+    acceptedMessage: client == null
+        ? strings.grabAccepted(name, title)
+        : strings.grabAcceptedVia(name, title, client.name),
+    describeFailure: (message) => _via(strings, client, switch (failure) {
       OutcomeUnknown() => strings.grabOutcomeUnknown(title, name),
       NotFound() => strings.grabFailed(title, strings.grabExpired),
       Conflict(:final messages) => strings.grabFailed(
@@ -68,9 +77,95 @@ Future<void> grabResult(
       ),
       Validation() => strings.grabFailed(title, strings.grabRefused),
       _ => strings.grabFailed(title, message),
-    },
+    }),
     onRefresh: () {},
   );
+}
+
+String _via(
+  ProwlarrLocalizations strings,
+  ProwlarrDownloadClient? client,
+  String message,
+) => client == null ? message : strings.grabVia(message, client.name);
+
+class _ClientChoice extends ConsumerWidget {
+  const _ClientChoice({
+    required this.source,
+    required this.release,
+    required this.chosen,
+  });
+
+  final ProwlarrSource source;
+  final Release release;
+  final ValueNotifier<ProwlarrDownloadClient?> chosen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ProwlarrLocalizations.of(context);
+    final theme = Theme.of(context);
+    final clients = ref.watch(downloadClientsProvider(source));
+    final Widget body;
+    switch (clients) {
+      case ViewLoading():
+        body = Text(strings.grabClientReading);
+      case ViewError():
+        body = Text(strings.grabClientsUnread);
+      case ViewData(:final value):
+        final offered = clientsFor(value, release.protocol);
+        if (release.protocol == DownloadProtocol.unknown) {
+          body = Text(strings.grabClientsProtocolUnknown);
+        } else if (offered.isEmpty) {
+          body = Text(strings.grabClientsNone);
+        } else {
+          body = ValueListenableBuilder(
+            valueListenable: chosen,
+            builder: (context, current, _) => RadioGroup<int?>(
+              groupValue: current?.id,
+              onChanged: (id) => chosen.value = offered
+                  .where((client) => client.id == id)
+                  .firstOrNull,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  RadioListTile<int?>(
+                    contentPadding: EdgeInsets.zero,
+                    value: null,
+                    title: Text(strings.grabClientDefault),
+                    subtitle: Text(strings.grabClientDefaultNote),
+                  ),
+                  for (final client in offered)
+                    RadioListTile<int?>(
+                      contentPadding: EdgeInsets.zero,
+                      value: client.id,
+                      title: Text(switch (client.priority) {
+                        final priority? => strings.grabClientOption(
+                          client.name,
+                          priority,
+                        ),
+                        null => strings.grabClientOptionBare(client.name),
+                      }),
+                    ),
+                ],
+              ),
+            ),
+          );
+        }
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            strings.grabClientHeading,
+            style: theme.textTheme.titleSmall,
+          ),
+        ),
+        const SizedBox(height: 8),
+        body,
+      ],
+    );
+  }
 }
 
 final _clientRejected = RegExp(
