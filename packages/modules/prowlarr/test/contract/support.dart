@@ -5,6 +5,8 @@ import 'package:core/core.dart';
 import 'package:core/testing/allow_list.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prowlarr/prowlarr_module.dart';
+import 'package:prowlarr/src/adapters/history.dart';
+import 'package:servarr/servarr.dart';
 
 import '../allow_list.dart';
 
@@ -54,6 +56,7 @@ class FakeProwlarr implements ServiceHttpClient {
       ('GET indexer/categories', 'indexer_categories'),
       ('GET indexerstatus', 'indexerstatus'),
       ('GET search', 'search'),
+      ('GET history', 'history'),
       ('POST search', 'grab'),
     ]) {
       routes[route] = jsonAnswer(fixture(name));
@@ -141,6 +144,15 @@ class Harness {
   IndexerSearchProvider get indexers =>
       ProwlarrModule().capability<IndexerSearchProvider>(context) ??
       (throw TestFailure('Prowlarr has no IndexerSearchProvider'));
+
+  ProwlarrHistory get history => ProwlarrHistory(
+    ServarrClient(
+      context.http,
+      apiPath: 'api/v1',
+      includeUnknownParameter: '',
+      refs: (_) => (item: null, parent: null),
+    ),
+  );
 
   HealthProvider get health =>
       ProwlarrModule().capability<HealthProvider>(context) ??
