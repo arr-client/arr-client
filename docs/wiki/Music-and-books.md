@@ -162,12 +162,13 @@ screen.
 - **Select** several authors to set their monitoring (all, future, missing, existing, first or latest book,
   none), change their quality profile, metadata profile, **Monitor new books** and tags, rename their files,
   delete them or search for them. Delete names the titles, files and size, starts with Delete files and the
-  import list exclusion off, and needs a tick before it is sent. Renaming files follows the server's naming
+  import list exclusion off, and needs a tick before it is sent. Authors are deleted one at a time: if one fails, the app says how many
+  were deleted, what the server answered and how many were not sent. Renaming files follows the server's naming
   format, folders included: a format without a book folder takes files out of their book folders. While
   renaming is turned off on the server, Rename files sends nothing and says why, because the server would move
   files out of their book folders; turn renaming on in the server's own settings. If the app cannot read that
-  setting, it sends nothing and says so. A new metadata profile does not change the books at once: at the next refresh the server can add books, and remove
-  books without files that the profile leaves out. No path or root folder is changed. None of this has been
+  setting, it sends nothing and says so. A new metadata profile does not change the books at once: at the next
+  refresh the server can add books, and remove books without files that the profile leaves out. No path or root folder is changed. None of this has been
   tried on a screen against a real server.
 - Search finds authors and books to add, as in [Finding and adding titles](Finding-and-adding-titles).
   Adding an author the service already has applies only the search choice; it keeps its own settings.

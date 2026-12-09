@@ -37,6 +37,11 @@ String failureMessage(BuildContext context, ServiceFailure failure) {
     RenamingRefused(:final unread?) => l10n.failureRenamingUnread(
       failureMessage(context, unread),
     ),
+    PartlyDeleted(:final deleted, :final notSent, :final cause) => [
+      l10n.failureDeletedSome(deleted, deleted + notSent + 1),
+      failureMessage(context, cause),
+      l10n.failureDeletionsNotSent(notSent),
+    ].join('\n'),
     NotFound() => l10n.failureNotFound,
     Conflict(messages: []) => l10n.failureConflict,
     Conflict(:final messages) => l10n.failureConflictMessages(

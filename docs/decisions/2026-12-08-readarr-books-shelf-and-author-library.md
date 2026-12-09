@@ -22,7 +22,7 @@ metadata source was used (containers removed):
 - `DELETE author/editor` answers 200 with `deleteFiles` and `addImportListExclusion` true, keeps the files and
   adds no exclusion. The app does not call it: selected authors are deleted one by one with
   `DELETE author/{id}`, which honours both. An author already gone counts as deleted; a failure after the first
-  deletion is reported as an unknown outcome.
+  deletion is reported with how many were deleted, why the next one failed and how many were not sent.
 - `POST bookshelf` takes several authors at once, `PUT author/editor` applies `metadataProfileId` and
   `monitorNewItems`, and the `RenameAuthor` command takes `authorIds`.
 - With renaming turned off, `RenameAuthor` kept the file names but moved files out of their book folders into
@@ -44,3 +44,11 @@ change, and a later refresh removes books without files that the profile leaves 
 so.
 
 No root folder or path is sent.
+
+A backup leaves out the layout, sort and filters of the books view and the choice between Authors and Books
+(`viewLibraries` has no book kind); after a restore the Books tab starts on Authors with the default view. This
+stays so for now.
+
+The Authors and Books chips scroll with the list and are hidden while authors are selected; while a list is
+loading or failed they stay above the message. The selection actions take at most six tenths of the library's
+height and scroll within it, so that large text on a small phone leaves room for the list.

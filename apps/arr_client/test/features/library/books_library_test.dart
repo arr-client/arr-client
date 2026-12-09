@@ -86,6 +86,7 @@ class _Authors extends ScriptedOrdering implements RenameGated, LibraryShelves {
   final monitorings = <(List<ItemRef>, String)>[];
   final renames = <List<ItemRef>>[];
   var renameChecks = 0;
+  Result<void, ServiceFailure> deleting = const Ok(null);
   Result<void, ServiceFailure> renaming = const Ok(null);
   final bulkDeletes = <(List<ItemRef>, bool, bool)>[];
   final bulkEdits = <(List<ItemRef>, BulkEdit)>[];
@@ -118,7 +119,7 @@ class _Authors extends ScriptedOrdering implements RenameGated, LibraryShelves {
     required bool addImportExclusion,
   }) async {
     bulkDeletes.add((refs, deleteFiles, addImportExclusion));
-    return const Ok(null);
+    return deleting;
   }
 
   @override
@@ -447,8 +448,11 @@ void main() {
     testWidgets('are offered every bulk action', (tester) async {
       final (app, _) = await _start(tester);
       await openLibrary(tester, app);
+      final books = find.widgetWithText(ChoiceChip, 'Books');
+      expect(books, findsOneWidget);
       await select(tester);
 
+      expect(books, findsNothing);
       for (final label in ['Edit', 'Monitoring', 'Rename files', 'Delete']) {
         expect(enabled(tester, label), isTrue, reason: label);
       }
@@ -543,6 +547,37 @@ void main() {
       await app.stop(tester);
     });
 
+    testWidgets('that were only partly deleted say how far it got', (
+      tester,
+    ) async {
+      final (app, _) = await _start(tester);
+      await openLibrary(tester, app);
+      await select(tester);
+      _library.deleting = const Err(
+        PartlyDeleted(deleted: 1, notSent: 0, cause: Forbidden()),
+      );
+
+      await tap(tester, button('Delete'));
+      await tap(tester, find.text('I understand that 2 titles are deleted'));
+      await tap(tester, button('Delete 2 titles'));
+
+      expect(find.text('Not everything was deleted'), findsOneWidget);
+      expect(
+        find.textContaining('1 of 2 was deleted. The next deletion failed:'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('does not allow this account'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Nothing was left to send after it.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('were not changed'), findsNothing);
+      await app.stop(tester);
+    });
+
     testWidgets('get a metadata profile and new book rule, and no path', (
       tester,
     ) async {
@@ -556,6 +591,13 @@ void main() {
       expect(find.textContaining('remove books without files'), findsOneWidget);
       await choose(tester, 'Monitor new books', 'Only newer books');
       await tap(tester, button('Review changes'));
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.textContaining('remove books without files'),
+        ),
+        findsOneWidget,
+      );
 
       expect(
         find.textContaining('Metadata profile is set to Strict.'),
@@ -630,6 +672,77 @@ void main() {
       });
     }
   }
+
+  for (final (width, height, scale) in [
+    (320.0, 568.0, 2.0),
+    (320.0, 640.0, 2.0),
+    (320.0, 568.0, 3.0),
+    (320.0, 640.0, 3.0),
+  ]) {
+    testWidgets('authors can be selected and acted on at '
+        '${width.toInt()}x${height.toInt()} and ${scale}x text', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      final (app, _) = await _start(tester, size: Size(width, height));
+      await openLibrary(tester, app);
+      await pumpSome(tester);
+      final list = find.byKey(const PageStorageKey('library author'));
+
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(list).height, greaterThan(80));
+      await tap(tester, find.widgetWithText(ChoiceChip, 'Books'));
+      await pumpSome(tester);
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getSize(find.byKey(const PageStorageKey('library book'))).height,
+        greaterThan(80),
+      );
+      await tap(tester, find.widgetWithText(ChoiceChip, 'Authors'));
+      await pumpSome(tester);
+
+      await tester.scrollUntilVisible(
+        find.text('Mary Alpha'),
+        60,
+        scrollable: find
+            .descendant(of: list, matching: find.byType(Scrollable))
+            .first,
+      );
+      await tester.ensureVisible(find.text('Mary Alpha'));
+      await tester.pumpAndSettle();
+      await tester.longPress(find.text('Mary Alpha'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(ChoiceChip), findsNothing);
+      expect(tester.getSize(list).height, greaterThan(80));
+      for (final label in ['Edit', 'Monitoring', 'Rename files', 'Delete']) {
+        await tester.ensureVisible(button(label));
+        await tester.pumpAndSettle();
+        expect(button(label).hitTestable(), findsOneWidget, reason: label);
+      }
+      await tap(tester, button('Delete'));
+      expect(tester.takeException(), isNull);
+      expect(find.text('I understand that 1 title is deleted'), findsOneWidget);
+      await app.stop(tester);
+    });
+  }
+
+  testWidgets('authors that cannot be read leave the way to the books', (
+    tester,
+  ) async {
+    final (app, _) = await _start(tester);
+    _library.failure = const Unreachable();
+    await openLibrary(tester, app);
+    await pumpSome(tester);
+    expect(find.text('Mary Alpha'), findsNothing);
+
+    await _showBooks(tester);
+
+    expect(find.text('First Light'), findsOneWidget);
+    await app.stop(tester);
+  });
 
   testWidgets('a large shelf builds only the tiles in view', (tester) async {
     final (app, id) = await _start(tester);

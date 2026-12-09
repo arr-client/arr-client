@@ -75,7 +75,15 @@ final class ReadarrLibraryWrites {
         addImportListExclusion: addImportExclusion,
       );
       if (result case Err(:final error) when error is! NotFound) {
-        return Err(deleted == 0 ? error : const OutcomeUnknown());
+        return Err(
+          deleted == 0
+              ? error
+              : PartlyDeleted(
+                  deleted: deleted,
+                  notSent: ids.length - deleted - 1,
+                  cause: error,
+                ),
+        );
       }
       deleted++;
       await _cache.remove(MediaKind.author, id);

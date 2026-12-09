@@ -200,6 +200,8 @@ class FakeReadarr implements ServiceHttpClient {
 
   Result<ServiceResponse, HttpError>? writeAnswer;
 
+  final writeAnswers = <String, Result<ServiceResponse, HttpError>>{};
+
   final overrides = <String, Result<ServiceResponse, HttpError>>{};
 
   void goOffline() => always = const Err(HttpError(Unreachable()));
@@ -222,7 +224,10 @@ class FakeReadarr implements ServiceHttpClient {
     expect(request.path, startsWith('api/v1/'));
     final path = request.path.substring('api/v1/'.length);
     if (request.method != HttpMethod.get) {
-      return always ?? writeAnswer ?? _written(request, path);
+      return always ??
+          writeAnswers[path] ??
+          writeAnswer ??
+          _written(request, path);
     }
     return always ?? overrides[path] ?? _read(path, request.query);
   }

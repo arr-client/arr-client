@@ -84,49 +84,45 @@ class BooksLibrary extends ConsumerWidget {
     if (!shelved) return const LibraryViewBody(kind: MediaKind.author);
     final strings = AppLocalizations.of(context);
     final kind = ref.watch(booksSectionProvider);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        LayoutBuilder(
-          builder: (context, constraints) => Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: screenMargin(constraints.maxWidth),
-            ),
-            child: Semantics(
-              container: true,
-              label: strings.booksSectionLabel,
-              child: Wrap(
-                spacing: 8,
-                children: [
-                  for (final (section, label, icon) in [
-                    (
-                      MediaKind.author,
-                      strings.booksSectionAuthors,
-                      Icons.person_outline,
+    return LibraryViewBody(
+      key: ValueKey(kind),
+      kind: kind,
+      header: LayoutBuilder(
+        builder: (context, constraints) => Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: screenMargin(constraints.maxWidth),
+          ),
+          child: Semantics(
+            container: true,
+            label: strings.booksSectionLabel,
+            child: Wrap(
+              spacing: 8,
+              children: [
+                for (final (section, label, icon) in [
+                  (
+                    MediaKind.author,
+                    strings.booksSectionAuthors,
+                    Icons.person_outline,
+                  ),
+                  (
+                    MediaKind.book,
+                    strings.booksSectionBooks,
+                    Icons.auto_stories_outlined,
+                  ),
+                ])
+                  WrappingChip.choice(
+                    avatar: ExcludeSemantics(child: Icon(icon)),
+                    label: label,
+                    selected: kind == section,
+                    onSelected: (_) => unawaited(
+                      ref.read(booksSectionProvider.notifier).choose(section),
                     ),
-                    (
-                      MediaKind.book,
-                      strings.booksSectionBooks,
-                      Icons.auto_stories_outlined,
-                    ),
-                  ])
-                    WrappingChip.choice(
-                      avatar: ExcludeSemantics(child: Icon(icon)),
-                      label: label,
-                      selected: kind == section,
-                      onSelected: (_) => unawaited(
-                        ref.read(booksSectionProvider.notifier).choose(section),
-                      ),
-                    ),
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
         ),
-        Expanded(
-          child: LibraryViewBody(key: ValueKey(kind), kind: kind),
-        ),
-      ],
+      ),
     );
   }
 }

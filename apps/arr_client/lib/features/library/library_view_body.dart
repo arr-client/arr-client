@@ -48,9 +48,11 @@ double _gridPosterWidth(PosterSize size) => switch (size) {
 const _gridSpacing = 8.0;
 
 class LibraryViewBody extends ConsumerStatefulWidget {
-  const LibraryViewBody({required this.kind, super.key});
+  const LibraryViewBody({required this.kind, this.header, super.key});
 
   final MediaKind kind;
+
+  final Widget? header;
 
   @override
   ConsumerState<LibraryViewBody> createState() => _LibraryViewBodyState();
@@ -59,6 +61,7 @@ class LibraryViewBody extends ConsumerStatefulWidget {
 class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
   final _text = TextEditingController();
   final _scroll = ScrollController();
+  final _selectionScroll = ScrollController();
   late final AppLifecycleListener _lifecycle;
 
   var _onScreen = false;
@@ -113,6 +116,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     _lifecycle.dispose();
     _text.dispose();
     _scroll.dispose();
+    _selectionScroll.dispose();
     super.dispose();
   }
 
@@ -175,10 +179,20 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
   Widget build(BuildContext context) {
     final state = ref.watch(libraryProvider(widget.kind));
     final panes = ListDetail.of(context);
-    return StateScaffold<LibraryState>(
-      state: _viewState(state),
+    final shown = _viewState(state);
+    final scaffold = StateScaffold<LibraryState>(
+      state: shown,
       onRetry: () => unawaited(_controller.refresh()),
       builder: (context, state, {required isStale}) => _content(state, panes),
+    );
+    final header = widget.header;
+    if (header == null || shown is ViewData) return scaffold;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        header,
+        Expanded(child: scaffold),
+      ],
     );
   }
 
@@ -202,11 +216,21 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     final selected = _selected?.intersection({
       for (final entry in state.visible) entry.item.ref,
     });
-    final column = Column(
+    Widget columnWithin(BoxConstraints size) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (selected != null)
-          _selectionBar(state, selected)
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: size.maxHeight * 0.6),
+            child: Scrollbar(
+              controller: _selectionScroll,
+              thumbVisibility: true,
+              child: SingleChildScrollView(
+                controller: _selectionScroll,
+                child: _selectionBar(state, selected),
+              ),
+            ),
+          )
         else
           LibraryToolbar(
             view: view,
@@ -297,6 +321,9 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                           keyboardDismissBehavior:
                               ScrollViewKeyboardDismissBehavior.onDrag,
                           slivers: [
+                            if (widget.header case final header?
+                                when selected == null)
+                              SliverToBoxAdapter(child: header),
                             if (state.sources.length > 1 && selected == null)
                               SliverToBoxAdapter(child: _scopes(state)),
                             SliverToBoxAdapter(
@@ -318,6 +345,9 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
           ),
         ),
       ],
+    );
+    final column = LayoutBuilder(
+      builder: (context, size) => columnWithin(size),
     );
     return ListBack(
       active: selected != null,

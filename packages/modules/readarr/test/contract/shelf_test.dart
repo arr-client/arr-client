@@ -327,6 +327,38 @@ void main() {
       expect(await harness.cache.entry(MediaKind.author, 1), isNotNull);
     });
 
+    for (final (name, failing, cause) in [
+      ('a refusal', 2, isA<Forbidden>()),
+      ('an unknown outcome', 2, isA<OutcomeUnknown>()),
+      ('a refusal in the middle', 2, isA<Forbidden>()),
+    ]) {
+      test('report how far $name let the deletion get', () async {
+        final three = [...both, authorRef(3)];
+        final selected = name == 'a refusal in the middle' ? three : both;
+        final harness = _recording()
+          ..server.writeAnswers.addAll({
+            'author/$failing': name == 'an unknown outcome'
+                ? const Err(HttpError(OutcomeUnknown()))
+                : FakeReadarr.body('', status: 403),
+          });
+
+        final failure = await failureOf(
+          _bulk(
+            harness,
+          ).bulkDelete(selected, deleteFiles: false, addImportExclusion: false),
+        );
+
+        expect(
+          failure,
+          isA<PartlyDeleted>()
+              .having((f) => f.deleted, 'deleted', 1)
+              .having((f) => f.notSent, 'not sent', selected.length - 2)
+              .having((f) => f.cause, 'cause', cause),
+        );
+        expect(harness.server.writes, hasLength(2));
+      });
+    }
+
     for (final (name, refs) in [
       ('nobody', <ItemRef>[]),
       ('a book', [bookRef(1)]),

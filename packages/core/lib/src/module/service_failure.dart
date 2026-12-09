@@ -95,6 +95,18 @@ final class RenamingRefused extends ServiceFailure {
   final ServiceFailure? unread;
 }
 
+final class PartlyDeleted extends ServiceFailure {
+  const PartlyDeleted({
+    required this.deleted,
+    required this.notSent,
+    required this.cause,
+  });
+
+  final int deleted;
+  final int notSent;
+  final ServiceFailure cause;
+}
+
 final class NotFound extends ServiceFailure {
   const NotFound({this.hint});
 
