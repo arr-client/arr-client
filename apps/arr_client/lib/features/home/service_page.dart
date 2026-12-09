@@ -214,6 +214,15 @@ class ServicePage extends ConsumerWidget {
             context.push<void>(instanceStatisticsLocation(instanceId)),
           ),
         ),
+      if (offered.contains(CapabilityKind.indexerSearch) &&
+          active.capability(CapabilityKind.indexerSearch) is IndexerStatistics)
+        (
+          Icons.insert_chart_outlined,
+          strings.statsTitle,
+          () => unawaited(
+            context.push<void>(instanceStatisticsLocation(instanceId)),
+          ),
+        ),
       if (!seriesBoard &&
           offered.contains(CapabilityKind.health) &&
           active.capability(CapabilityKind.health) is SystemReports)

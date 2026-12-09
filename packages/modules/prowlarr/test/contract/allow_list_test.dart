@@ -55,6 +55,14 @@ void main() {
         ),
       _send(
         HttpMethod.get,
+        'indexerstats',
+        query: {
+          'startDate': ['2026-11-09T00:00:00.000Z'],
+          'endDate': ['2026-12-10T00:00:00.000Z'],
+        },
+      ),
+      _send(
+        HttpMethod.get,
         'history',
         query: {
           'page': ['1'],
@@ -180,6 +188,26 @@ void main() {
         'CheckHealth',
       ])
         _send(HttpMethod.post, 'command', body: {'name': name}),
+      _send(HttpMethod.get, 'indexerstats'),
+      _send(
+        HttpMethod.get,
+        'indexerstats',
+        query: {
+          'startDate': ['2026-11-09T00:00:00.000Z'],
+          'endDate': ['2026-12-10T00:00:00.000Z'],
+          'indexers': ['1'],
+        },
+      ),
+      for (final method in [HttpMethod.post, HttpMethod.put, HttpMethod.delete])
+        _send(
+          method,
+          'indexerstats',
+          query: {
+            'startDate': ['2026-11-09T00:00:00.000Z'],
+            'endDate': ['2026-12-10T00:00:00.000Z'],
+          },
+          body: <String, Object?>{},
+        ),
       _send(HttpMethod.get, 'search'),
       _send(
         HttpMethod.get,
