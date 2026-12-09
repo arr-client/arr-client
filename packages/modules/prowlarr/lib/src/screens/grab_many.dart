@@ -25,6 +25,7 @@ Future<bool> grabSelected(
   final messenger = ScaffoldMessenger.of(context);
   if (releases.isEmpty || releases.length > batchLimit) return false;
 
+  if (!grabs.beginConfirm(#batch)) return false;
   final confirmed = await showConfirmDialog(
     context,
     title: strings.grabManyTitle(releases.length),
@@ -35,6 +36,7 @@ Future<bool> grabSelected(
     destructive: false,
     options: _BatchClients(source: source, releases: releases),
   );
+  grabs.endConfirm(#batch);
   if (!confirmed) return false;
 
   if (!context.mounted) {

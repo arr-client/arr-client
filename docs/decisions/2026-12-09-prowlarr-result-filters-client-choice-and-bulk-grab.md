@@ -11,7 +11,7 @@ protocol. They only hide what is in memory: nothing is requested, a new search k
 "N of M results shown". When they hide everything the screen says the results are hidden, not lost, and offers
 Show all results.
 
-One grab is always confirmed. The confirmation says the result is sent once and lists the choice of a download
+One grab is always confirmed. This is a change: until now a first grab of a result was sent on the tap, and only a repeat after an unknown outcome asked. Sonarr, Radarr, Lidarr and Readarr release grabs still have no confirmation. Prowlarr's now has one because the dialog is where the download client is chosen, and a tap that sends before a choice could be made would make the choice impossible. The dialog re-reads the grab state when it is confirmed: if the result was sent or is sending it sends nothing, and if its outcome became unknown meanwhile it asks again with the repeat wording; a second dialog for the same result cannot open while one is open. The selection of a batch never holds more than 10: a tick drops what the filters hide, and the Grab button is off for more. The confirmation says the result is sent once and lists the choice of a download
 client: Prowlarr's own choice first and default, then each client that is turned on and of the result's
 protocol, with its priority. Nothing else is offered: not a turned-off client, not a client of another
 protocol, and nothing at all for a result of unknown protocol. The body is `guid`, `indexerId` and, only when

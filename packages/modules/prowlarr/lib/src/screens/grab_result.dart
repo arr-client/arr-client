@@ -25,6 +25,8 @@ Future<void> grabResult(
   final title = releaseTitle(context, release);
   final mark = ref.read(grabsProvider)[grabKey(source.instanceId, release)];
   if (mark == GrabMark.sending || mark == GrabMark.accepted) return;
+  final key = grabKey(source.instanceId, release);
+  if (!grabs.beginConfirm(key)) return;
 
   final chosen = ValueNotifier<ProwlarrDownloadClient?>(null);
   final unknown = mark == GrabMark.unknown;
@@ -39,7 +41,17 @@ Future<void> grabResult(
     destructive: false,
     options: _ClientChoice(source: source, release: release, chosen: chosen),
   );
+  grabs.endConfirm(key);
   if (!confirmed) return;
+
+  final now = ref.read(grabsProvider)[key];
+  if (now != mark) {
+    if (now == GrabMark.sending || now == GrabMark.accepted) return;
+    if (context.mounted) {
+      await grabResult(context, ref, source, name, release);
+    }
+    return;
+  }
 
   if (!context.mounted) {
     if (messenger.mounted) {

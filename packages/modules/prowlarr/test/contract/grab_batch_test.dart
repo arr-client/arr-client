@@ -160,6 +160,20 @@ void main() {
     });
   }
 
+  test('lets one confirmation be open for a result at a time', () async {
+    final setup = await _setup();
+    final key = grabKey(instanceId, setup.releases[0]);
+
+    expect(setup.grabs.beginConfirm(key), isTrue);
+    expect(setup.grabs.beginConfirm(key), isFalse);
+    expect(
+      setup.grabs.beginConfirm(grabKey(instanceId, setup.releases[1])),
+      isTrue,
+    );
+    setup.grabs.endConfirm(key);
+    expect(setup.grabs.beginConfirm(key), isTrue);
+  });
+
   test('a thrown error is an unknown outcome', () async {
     final setup = await _setup();
     final throwing = ProwlarrSource(

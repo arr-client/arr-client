@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:prowlarr/prowlarr_module.dart';
+import 'package:prowlarr/src/screens/grabs.dart';
+import 'package:prowlarr/src/screens/prowlarr_source.dart';
 import 'package:ui/testing/text_fits.dart';
 import 'package:ui/ui.dart';
 
@@ -239,6 +241,38 @@ void main() {
       await tester.tap(find.text('Cancel'));
       await _settle(tester);
       expect(harness.server.sent, isNot(contains('POST search')));
+    });
+
+    testWidgets('asks again when its outcome became unknown meanwhile', (
+      tester,
+    ) async {
+      final harness = await _open(tester);
+      harness.server.routes['POST search'] = failedAnswer(
+        const OutcomeUnknown(),
+      );
+      final release = (await succeed(harness.indexers.search('a')))[0];
+      harness.server.requests.clear();
+
+      await tester.tap(_grabOf('Alpha'));
+      await _settle(tester);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(AlertDialog)),
+      );
+      final source = ProwlarrSource(
+        instanceId: instanceId,
+        provider: harness.indexers,
+        history: harness.history,
+        setup: harness.setup,
+        logger: harness.logger,
+      );
+      await container.read(grabsProvider.notifier).grab(source, release);
+      harness.server.requests.clear();
+
+      await tester.tap(_dialogButton('Grab'));
+      await _settle(tester);
+
+      expect(harness.server.sent, isNot(contains('POST search')));
+      expect(find.text('Grab this result again?'), findsOneWidget);
     });
 
     testWidgets('offers the clients that are on and of its protocol', (
@@ -503,6 +537,39 @@ void main() {
       await tester.tap(find.widgetWithText(ChoiceChip, 'Usenet'));
       await _settle(tester);
       expect(find.text('0 results selected'), findsOneWidget);
+    });
+
+    testWidgets('never holds more than ten, whatever the filter hid', (
+      tester,
+    ) async {
+      await _open(tester, extra: 10);
+      final words = find.widgetWithText(
+        TextField,
+        'Words in the title or indexer',
+      );
+
+      await _selectMode(tester);
+      await tester.enterText(words, 'extra');
+      await _settle(tester);
+      await tester.tap(find.text('Select all shown'));
+      await _settle(tester);
+      expect(find.text('10 results selected'), findsOneWidget);
+
+      await tester.enterText(words, 'alpha');
+      await _settle(tester);
+      await _tick(tester, 'Alpha');
+      await tester.enterText(words, '');
+      await _settle(tester);
+
+      expect(find.text('1 result selected'), findsOneWidget);
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Grab 1 result'),
+            )
+            .onPressed,
+        isNotNull,
+      );
     });
 
     testWidgets('confirms with the count, the titles and the clients', (

@@ -87,6 +87,12 @@ final class GrabsController extends Notifier<Map<GrabKey, GrabMark>> {
     return result;
   }
 
+  final _confirming = <Object>{};
+
+  bool beginConfirm(Object what) => _confirming.add(what);
+
+  void endConfirm(Object what) => _confirming.remove(what);
+
   Future<List<BatchItem>>? grabMany(
     ProwlarrSource source,
     List<Release> releases,

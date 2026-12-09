@@ -284,7 +284,7 @@ class _Results extends ConsumerWidget {
               release,
         ];
         void select(Release release, {required bool on}) {
-          final keys = {...?selecting};
+          final keys = {for (final one in chosen) one.key};
           if (on) {
             keys.add(release.key);
           } else {
@@ -358,7 +358,10 @@ class _Results extends ConsumerWidget {
             Expanded(child: list),
             SelectionFooter(
               chosen: chosen.length,
-              onGrabMany: onGrabMany == null || chosen.isEmpty
+              onGrabMany:
+                  onGrabMany == null ||
+                      chosen.isEmpty ||
+                      chosen.length > batchLimit
                   ? null
                   : () => onGrabMany!(chosen),
             ),
