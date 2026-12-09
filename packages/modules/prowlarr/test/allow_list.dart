@@ -80,6 +80,15 @@ final allowList = AllowList([
     body: const BodyRule.jsonObject({
       'guid': ParamRule.nonEmpty(),
       'indexerId': ParamRule.nonEmpty(),
+      'downloadClientId': ParamRule.any(),
+    }, closed: true),
+  ),
+  AllowedRequest.write(
+    HttpMethod.post,
+    'api/v1/search/bulk',
+    body: const BodyRule.jsonObjects({
+      'guid': ParamRule.nonEmpty(),
+      'indexerId': ParamRule.nonEmpty(),
     }, closed: true),
   ),
 ]);

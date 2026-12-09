@@ -20,7 +20,9 @@ abstract interface class IndexerSearchProvider implements Capability {
     int offset = 0,
   });
 
-  ServiceResult<void> grab(Release release);
+  ServiceResult<void> grab(Release release, {int? downloadClientId});
+
+  ServiceResult<Set<ReleaseKey>> grabMany(List<Release> releases);
 
   ModuleRoute entryRoute();
 }

@@ -26,9 +26,32 @@ A result shows its indexer, size, age and peers, and, where the indexer sent the
 number of files, how often it was grabbed, the day it was published and its flags (for example
 Freeleech). A fact the indexer did not send is left out.
 
-A result can be grabbed: Prowlarr sends it to its download client. If it cannot, for example because
-it has no download client for that kind of result, the app says so. If the app cannot tell whether
-a grab arrived, it does not send it again by itself; check the download client first.
+**Filter the found results** with the words box and the chips All protocols, Torrent and Usenet above
+the list. A result stays when its title or indexer holds every word (capitals do not matter) and it is of
+the chosen protocol. This only hides results already found: nothing is asked of Prowlarr, and the count
+says how many of the found ones are shown.
+
+**Grab** asks first. The confirmation says that the result is sent to Prowlarr once, and lists the
+download clients that are turned on and of the result's protocol, read from Prowlarr, with Prowlarr's own
+choice (by priority, or the client set on the indexer) as the first and default. Choose one to send it to
+that client; the answer names it. A client of another protocol or one that is turned off is never offered.
+If the clients cannot be read, or none is turned on for that protocol, the confirmation says so and
+Prowlarr chooses. Prowlarr only hands the result over: if it cannot, for example because it has no
+download client for that kind of result, the app says so. If the app cannot tell whether a grab arrived,
+it does not send it again by itself; check the download client first, and a second grab of that result
+asks again.
+
+**Select results to grab several** adds a checkbox to each shown result, at most 10 at a time, with
+**Select all shown**, **Select none** and **Stop selecting**, and a bar at the foot with the count and the
+Grab button. Results that cannot go in a batch are shown with the reason: an earlier grab of unknown
+outcome (grab it alone to repeat it), a protocol Prowlarr did not give, or a protocol no turned-on client
+takes. The confirmation lists the titles and, for each protocol, the clients Prowlarr chooses among;
+Prowlarr's bulk grab takes no client, so none can be chosen for several. One request is sent, once. The
+answer lists every result: **Accepted**, **Not reported as grabbed** (Prowlarr gives no reason: the result
+may have expired, or the indexer or the download client failed), **Outcome unknown** (it was not sent
+again), or **Not sent** with the reason. A result that is not reported as grabbed or is of unknown outcome is never
+sent again in a batch, and a single grab of it asks again first; check the download client before
+grabbing it again.
 
 ## Indexers
 

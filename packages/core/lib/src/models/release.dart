@@ -5,6 +5,8 @@ import 'quality.dart';
 import 'release_flag.dart';
 import 'release_numbering.dart';
 
+typedef ReleaseKey = ({int indexerId, String guid});
+
 final class Release {
   const Release({
     required this.guid,
@@ -68,4 +70,6 @@ final class Release {
   final bool fullSeason;
 
   final int? qualityWeight;
+
+  ReleaseKey get key => (indexerId: indexerId, guid: guid);
 }

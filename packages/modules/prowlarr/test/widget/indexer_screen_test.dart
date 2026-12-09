@@ -86,8 +86,20 @@ Future<Harness> _open(
 }
 
 Future<void> _search(WidgetTester tester, [String term = 'a']) async {
-  await tester.enterText(find.byType(TextField), term);
+  await tester.enterText(find.byType(TextField).first, term);
   await tester.testTextInput.receiveAction(TextInputAction.search);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _grab(WidgetTester tester, String title) async {
+  await tester.tap(_grabOf(title));
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.widgetWithText(FilledButton, 'Grab'),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -138,8 +150,7 @@ void main() {
     );
 
     await _search(tester);
-    await tester.tap(_grabOf('Alpha'));
-    await tester.pumpAndSettle();
+    await _grab(tester, 'Alpha');
 
     expect(_shown(tester), isNot(contains(_key)));
     expect(_shown(tester), isNot(contains('tracker.test')));
@@ -354,7 +365,7 @@ void main() {
     expect(find.textContaining('asks every chosen indexer'), findsOneWidget);
     server.held['GET search'] = Completer();
 
-    await tester.enterText(find.byType(TextField), 'a');
+    await tester.enterText(find.byType(TextField).first, 'a');
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pump();
 
@@ -420,10 +431,9 @@ void main() {
     await _search(tester);
     harness.server.requests.clear();
 
-    await tester.tap(_grabOf('Alpha'));
-    await tester.pumpAndSettle();
+    await _grab(tester, 'Alpha');
 
-    expect(harness.server.sent, ['POST search']);
+    expect(harness.server.sent, ['GET downloadclient', 'POST search']);
     expect(
       find.text(
         'Home accepted the grab of Alpha. Check the download client to see '
@@ -475,13 +485,16 @@ void main() {
       harness.server.routes['POST search'] = failedAnswer(failure);
       await _search(tester);
 
-      await tester.tap(_grabOf('Alpha'));
-      await tester.pumpAndSettle();
+      await _grab(tester, 'Alpha');
 
       expect(find.textContaining(message), findsOneWidget);
       expect(find.textContaining('Try another'), findsNothing);
       expect(_shown(tester), isNot(contains(_key)));
-      expect(harness.server.sent, ['GET search', 'POST search']);
+      expect(harness.server.sent, [
+        'GET search',
+        'GET downloadclient',
+        'POST search',
+      ]);
       expect(_grabOf('Alpha'), findsOneWidget);
     });
   }
@@ -501,8 +514,7 @@ void main() {
       harness.server.routes['POST search'] = failedAnswer(failure);
       await _search(tester);
 
-      await tester.tap(_grabOf('Alpha'));
-      await tester.pumpAndSettle();
+      await _grab(tester, 'Alpha');
 
       expect(tester.takeException(), isNull);
       expect(find.textContaining('Alpha: '), findsOneWidget);
@@ -517,8 +529,7 @@ void main() {
     await _search(tester);
     harness.server.requests.clear();
 
-    await tester.tap(_grabOf('Alpha'));
-    await tester.pumpAndSettle();
+    await _grab(tester, 'Alpha');
     expect(find.textContaining('It was not sent again.'), findsOneWidget);
     await tester.tap(_grabOf('Alpha'));
     await tester.pumpAndSettle();
@@ -526,13 +537,19 @@ void main() {
     expect(find.text('Grab this result again?'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(harness.server.sent, ['POST search']);
+    expect(
+      harness.server.sent.where((it) => it == 'POST search'),
+      hasLength(1),
+    );
 
     await tester.tap(_grabOf('Alpha'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Grab again'));
     await tester.pumpAndSettle();
-    expect(harness.server.sent, ['POST search', 'POST search']);
+    expect(
+      harness.server.sent.where((it) => it == 'POST search'),
+      hasLength(2),
+    );
   });
 
   testWidgets('keeps the results while the indexers are shown', (tester) async {
@@ -556,10 +573,12 @@ void main() {
     await _search(tester);
     double place() => tester
         .state<ScrollableState>(
-          find.descendant(
-            of: find.byType(ListView),
-            matching: find.byType(Scrollable),
-          ),
+          find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
         )
         .position
         .pixels;
@@ -588,7 +607,7 @@ void main() {
     server.held['GET search'] = Completer();
 
     await tester.testTextInput.receiveAction(TextInputAction.search);
-    await tester.enterText(find.byType(TextField), 'a');
+    await tester.enterText(find.byType(TextField).first, 'a');
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pump();
 

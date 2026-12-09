@@ -6,10 +6,12 @@ import 'package:ui/ui.dart';
 
 import '../l10n/generated/prowlarr_localizations.dart';
 import '../models/history_records.dart';
+import 'grab_many.dart';
 import 'grab_result.dart';
 import 'history_tab.dart';
 import 'indexers_tab.dart';
 import 'prowlarr_source.dart';
+import 'result_tools.dart';
 import 'search_controller.dart';
 import 'search_tab.dart';
 import 'setup_tab.dart';
@@ -42,6 +44,7 @@ class _IndexerScreenState extends ConsumerState<IndexerScreen>
   final _history = ValueNotifier(const IndexerHistoryFilter());
   final _term = TextEditingController();
   final _filters = ValueNotifier(const SearchFilters());
+  final _tools = ResultTools();
   final ValueNotifier<ResultOrder> _order = ValueNotifier((
     sort: ReleaseSort.server,
     ascending: true,
@@ -62,6 +65,7 @@ class _IndexerScreenState extends ConsumerState<IndexerScreen>
     _history.dispose();
     _term.dispose();
     _filters.dispose();
+    _tools.dispose();
     _order.dispose();
     super.dispose();
   }
@@ -95,6 +99,18 @@ class _IndexerScreenState extends ConsumerState<IndexerScreen>
               term: _term,
               filters: _filters,
               order: _order,
+              tools: _tools,
+              onGrabMany: (releases) => unawaited(
+                grabSelected(
+                  context,
+                  ref,
+                  widget.source,
+                  widget.name,
+                  releases,
+                ).then((sent) {
+                  if (sent) _tools.selection.value = null;
+                }),
+              ),
               onGrab: (release) => unawaited(
                 grabResult(context, ref, widget.source, widget.name, release),
               ),

@@ -55,18 +55,46 @@ mixin _ServarrManage on _ServarrActivity {
     JsonBody({'guid': release.guid, 'indexerId': release.indexerId, ...match}),
   );
 
-  ServiceResult<void> grab(Release release, {String path = 'release'}) =>
-      _accepted(
-        path,
-        asObject,
-        JsonBody({
-          'guid': release.guid,
-          'indexerId': release.indexerId,
-          if (!release.downloadAllowed)
-            for (final field in _grabTargetFields)
-              field: ?release.searchTarget[field],
-        }),
-      );
+  ServiceResult<void> grab(
+    Release release, {
+    String path = 'release',
+    int? downloadClientId,
+  }) => _accepted(
+    path,
+    asObject,
+    JsonBody({
+      'guid': release.guid,
+      'indexerId': release.indexerId,
+      'downloadClientId': ?downloadClientId,
+      if (!release.downloadAllowed)
+        for (final field in _grabTargetFields)
+          field: ?release.searchTarget[field],
+    }),
+  );
+
+  ServiceResult<Set<ReleaseKey>> grabBulk(
+    List<Release> releases, {
+    String path = 'search/bulk',
+  }) async {
+    final keys = {for (final release in releases) release.key};
+    if (releases.isEmpty || keys.length != releases.length) {
+      return const Err(Validation([]));
+    }
+    return _accepted(
+      path,
+      (json) => {
+        for (final record in asObjects(json))
+          if (record
+              case {'indexerId': final int indexerId, 'guid': final String guid}
+              when keys.contains((indexerId: indexerId, guid: guid)))
+            (indexerId: indexerId, guid: guid),
+      },
+      JsonBody([
+        for (final release in releases)
+          {'guid': release.guid, 'indexerId': release.indexerId},
+      ]),
+    );
+  }
 
   ServiceResult<Command> startCommand(String name, JsonObject target) async {
     if (target.isEmpty ||
