@@ -220,7 +220,7 @@ void main() {
     await harness.pump(tester);
 
     expect(
-      find.bySemanticsLabel('Queries: 35, Sent to 2 indexers'),
+      find.bySemanticsLabel('Queries: 30, Sent to 2 indexers'),
       findsOneWidget,
     );
     expect(
@@ -228,12 +228,12 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.bySemanticsLabel('Failures: 5, 13% of everything tried'),
+      find.bySemanticsLabel('Failures: 5, 15% of everything tried'),
       findsOneWidget,
     );
     expect(
       find.bySemanticsLabel(
-        'Average response: 1.2 s, Across the queries that were answered',
+        'Average response: 1.2 s, Over the queries and feed checks Prowlarr timed',
       ),
       findsOneWidget,
     );
@@ -251,7 +251,7 @@ void main() {
 
     expect(
       find.bySemanticsLabel(
-        'Most failures: Alpha, Failing often: 17% failed, 5 of 28',
+        'Most failures: Alpha, Failing often: 21% failed, 5 of 23',
       ),
       findsOneWidget,
     );
@@ -278,7 +278,7 @@ void main() {
 
     expect(
       find.bySemanticsLabel(
-        'Most failures: Alpha, Some failures: 1% failed, 1 of 100',
+        'Most failures: Alpha, Some failures: 1% failed, 1 of 99',
       ),
       findsOneWidget,
     );
@@ -286,8 +286,8 @@ void main() {
       find.bySemanticsLabel('Slowest: Alpha, Answers in 400 ms on average'),
       findsOneWidget,
     );
-    expect(find.textContaining('Failing often'), findsNothing);
-    expect(find.textContaining('Slow:'), findsNothing);
+    expect(find.textContaining('Failing often: 1%'), findsNothing);
+    expect(find.textContaining('Slow: 400'), findsNothing);
     semantics.dispose();
     await harness.stop(tester);
   });
@@ -298,10 +298,10 @@ void main() {
     await harness.pump(tester);
 
     expect(find.text('Queries and grabs by indexer'), findsOneWidget);
-    expect(find.text('25 queries, 3 grabs'), findsOneWidget);
+    expect(find.text('20 queries, 3 grabs'), findsOneWidget);
     expect(find.text('10 queries, 0 grabs'), findsOneWidget);
     expect(find.text('Failure rate by indexer'), findsOneWidget);
-    expect(find.text('Failing often: 17% failed (5 of 28)'), findsOneWidget);
+    expect(find.text('Failing often: 21% failed (5 of 23)'), findsOneWidget);
     expect(find.text('Average response time'), findsOneWidget);
     expect(find.text('Slow: 3 s'), findsOneWidget);
     expect(find.text('300 ms'), findsOneWidget);
@@ -359,7 +359,7 @@ void main() {
     await harness.pump(tester);
 
     expect(
-      find.text('The 10 biggest; the table lists them all.'),
+      find.textContaining('The 10 biggest; the table lists them all.'),
       findsNWidgets(2),
     );
     expect(find.text('Index 12'), findsAtLeast(2));
@@ -431,9 +431,24 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Queries and grabs by indexer'), findsOneWidget);
-    expect(find.text('25 queries, 3 grabs'), findsOneWidget);
+    expect(find.text('20 queries, 3 grabs'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
     expect(find.textContaining('Saved data from'), findsOneWidget);
+    await harness.stop(tester);
+  });
+
+  testWidgets('says when an indexer is called failing or slow', (tester) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 6000));
+    harness.server.stats = _seed();
+    await harness.pump(tester);
+
+    expect(
+      find.text(
+        'Failing often: 10% or more of the queries and grabs failed. '
+        'Slow: an average response of 2 s or more.',
+      ),
+      findsNWidgets(3),
+    );
     await harness.stop(tester);
   });
 

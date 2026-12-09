@@ -162,6 +162,10 @@ class _Content extends StatelessWidget {
         CollectionHeading(strings.statsTotalsHeading),
         _Totals(summary: summary),
         CollectionHeading(strings.indexerStatsHeadingAttention),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(_thresholds(context)),
+        ),
         _Attention(summary: summary, open: open),
         const SizedBox(height: 16),
         _QueriesChart(summary: summary, open: open),
@@ -179,6 +183,12 @@ String _time(BuildContext context, int ms) {
   final text = tenths % 10 == 0 ? '${tenths ~/ 10}' : '${tenths / 10}';
   return strings.indexerStatsSeconds(text);
 }
+
+String _thresholds(BuildContext context) => AppLocalizations.of(context)
+    .indexerStatsThresholds(
+      percentText(context, failingPercent),
+      _time(context, slowResponseMs),
+    );
 
 String _name(IndexerRow row) => serverText(row.name) ?? '';
 
@@ -303,6 +313,9 @@ String? _cutNote(BuildContext context, List<IndexerRow> rows) =>
     ? AppLocalizations.of(context).indexerStatsTopNote(indexerChartLimit)
     : null;
 
+String _noteWithThresholds(BuildContext context, List<IndexerRow> rows) =>
+    [?_cutNote(context, rows), _thresholds(context)].join(' ');
+
 class _QueriesChart extends StatelessWidget {
   const _QueriesChart({required this.summary, required this.open});
 
@@ -370,7 +383,7 @@ class _FailuresChart extends StatelessWidget {
     }
     return ChartCard(
       title: strings.indexerStatsChartFailures,
-      note: _cutNote(context, rows),
+      note: _noteWithThresholds(context, rows),
       chart: GroupBars(
         slices: [
           for (final row in _top(rows))
@@ -424,7 +437,7 @@ class _ResponseChart extends StatelessWidget {
     if (rows.isEmpty) return const SizedBox.shrink();
     return ChartCard(
       title: strings.indexerStatsChartResponse,
-      note: _cutNote(context, rows),
+      note: _noteWithThresholds(context, rows),
       chart: GroupBars(
         slices: [
           for (final row in _top(rows))

@@ -24,6 +24,12 @@ class _IndexersTabState extends ConsumerState<IndexersTab> {
   late int? _only = widget.only;
 
   @override
+  void didUpdateWidget(IndexersTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.only != oldWidget.only) _only = widget.only;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final source = widget.source;
     final strings = ProwlarrLocalizations.of(context);

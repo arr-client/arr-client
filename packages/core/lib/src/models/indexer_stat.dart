@@ -23,7 +23,5 @@ final class IndexerStat {
 
   final int averageResponseMs;
 
-  int get attempts => queries + failedQueries;
-
   int get failures => failedQueries + failedGrabs;
 }

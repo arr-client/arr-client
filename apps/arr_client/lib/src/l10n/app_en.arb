@@ -4442,7 +4442,7 @@
   "@indexerStatsTileFailuresDetail": {"description": "Second line of the failures tile.", "placeholders": {"percent": {"type": "String"}}},
   "indexerStatsTileResponse": "Average response",
   "@indexerStatsTileResponse": {"description": "Label of the tile with the average response time of the indexers."},
-  "indexerStatsTileResponseDetail": "Across the queries that were answered",
+  "indexerStatsTileResponseDetail": "Over the queries and feed checks Prowlarr timed",
   "@indexerStatsTileResponseDetail": {"description": "Second line of the average response tile."},
   "indexerStatsMilliseconds": "{ms} ms",
   "@indexerStatsMilliseconds": {"description": "A time in milliseconds.", "placeholders": {"ms": {"type": "int", "format": "decimalPattern"}}},
@@ -4489,5 +4489,7 @@
   "indexerStatsColRate": "Rate",
   "@indexerStatsColRate": {"description": "Heading of the column with a failure rate."},
   "indexerStatsColAverage": "Average",
-  "@indexerStatsColAverage": {"description": "Heading of the column with an average response time."}
+  "@indexerStatsColAverage": {"description": "Heading of the column with an average response time."},
+  "indexerStatsThresholds": "Failing often: {percent} or more of the queries and grabs failed. Slow: an average response of {time} or more.",
+  "@indexerStatsThresholds": {"description": "Says when the statistics call an indexer failing or slow.", "placeholders": {"percent": {"type": "String"}, "time": {"type": "String"}}}
 }

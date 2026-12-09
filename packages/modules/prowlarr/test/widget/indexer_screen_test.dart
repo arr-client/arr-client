@@ -482,4 +482,47 @@ void main() {
     expect(find.text('Show all indexers'), findsOneWidget);
     expect(find.text('Turned on'), findsNothing);
   });
+
+  testWidgets('follows a new indexer chosen while it is open', (tester) async {
+    final harness = Harness();
+    harness.server.routes['GET search'] = jsonAnswer(_results());
+    final names = {
+      for (final record in records(fixture('indexer')))
+        record['id']! as int: record['name']! as String,
+    };
+    final choice = ValueNotifier<Map<String, String>>(const {'indexer': '1'});
+    addTearDown(choice.dispose);
+    tester.view.physicalSize = const Size(400, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final screen = ProwlarrModule().routes().single;
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: ArrTheme.light(),
+          localizationsDelegates: const [
+            ProwlarrLocalizations.delegate,
+            ...uiLocalizationsDelegates,
+          ],
+          home: ValueListenableBuilder(
+            valueListenable: choice,
+            builder: (context, parameters, _) =>
+                screen.builder(context, harness.context, parameters),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(names[1]!), findsOneWidget);
+    expect(find.text(names[2]!), findsNothing);
+
+    await tester.tap(find.widgetWithText(Tab, 'Search'));
+    await tester.pumpAndSettle();
+    choice.value = const {'indexer': '2'};
+    await tester.pumpAndSettle();
+
+    expect(find.text(names[2]!), findsOneWidget);
+    expect(find.text(names[1]!), findsNothing);
+    expect(find.text('Show all indexers'), findsOneWidget);
+  });
 }
