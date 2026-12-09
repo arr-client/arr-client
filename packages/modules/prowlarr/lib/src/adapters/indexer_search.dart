@@ -33,11 +33,12 @@ final class ProwlarrIndexerSearchAdapter implements IndexerSearchProvider {
     String term, {
     Set<int> categoryIds = const {},
     Set<int> indexerIds = const {},
+    IndexerSearchType type = IndexerSearchType.search,
   }) async {
     if (term.trim().isEmpty) return const Err(Validation([]));
     return _client.textSearch({
       'query': [term],
-      'type': ['search'],
+      'type': [type.name],
       if (categoryIds.isNotEmpty)
         'categories': [for (final id in categoryIds) '$id'],
       if (indexerIds.isNotEmpty)

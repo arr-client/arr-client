@@ -10,9 +10,11 @@ import 'prowlarr_source.dart';
 import 'search_controller.dart';
 
 class IndexersTab extends ConsumerWidget {
-  const IndexersTab({required this.source, super.key});
+  const IndexersTab({required this.source, required this.onHistory, super.key});
 
   final ProwlarrSource source;
+
+  final ValueChanged<Indexer> onHistory;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -49,7 +51,7 @@ class IndexersTab extends ConsumerWidget {
                       ),
                     ],
                   )
-                : _IndexerRow(indexers[index - 1]),
+                : _IndexerRow(indexers[index - 1], onHistory: onHistory),
           ),
         ),
       ),
@@ -58,9 +60,11 @@ class IndexersTab extends ConsumerWidget {
 }
 
 class _IndexerRow extends StatelessWidget {
-  const _IndexerRow(this.indexer);
+  const _IndexerRow(this.indexer, {required this.onHistory});
 
   final Indexer indexer;
+
+  final ValueChanged<Indexer> onHistory;
 
   @override
   Widget build(BuildContext context) {
@@ -131,6 +135,14 @@ class _IndexerRow extends StatelessWidget {
                 ),
                 style: note,
               ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: () => onHistory(indexer),
+                icon: const Icon(Icons.history),
+                label: Text(strings.indexerHistory),
+              ),
+            ),
           ],
         ),
       ),

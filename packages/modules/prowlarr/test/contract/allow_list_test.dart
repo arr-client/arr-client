@@ -26,17 +26,31 @@ void main() {
         'indexerstatus',
       ])
         _send(HttpMethod.get, path),
+      for (final type in ['search', 'movie', 'tv', 'audio', 'book'])
+        _send(
+          HttpMethod.get,
+          'search',
+          query: {
+            'query': ['sintel'],
+            'type': [type],
+            'categories': ['2000', '5000'],
+            'indexerIds': ['1', '2'],
+          },
+        ),
+      _send(HttpMethod.post, 'search', body: {'guid': 'g', 'indexerId': 1}),
       _send(
         HttpMethod.get,
-        'search',
+        'history',
         query: {
-          'query': ['sintel'],
-          'type': ['search'],
-          'categories': ['2000', '5000'],
+          'page': ['1'],
+          'pageSize': ['50'],
+          'sortKey': ['date'],
+          'sortDirection': ['descending'],
+          'eventType': ['2'],
+          'successful': ['false'],
           'indexerIds': ['1', '2'],
         },
       ),
-      _send(HttpMethod.post, 'search', body: {'guid': 'g', 'indexerId': 1}),
     ];
     for (final request in listed) {
       expect(allowList.permits(request), isTrue, reason: request.path);
@@ -58,6 +72,39 @@ void main() {
       ])
         for (final method in [HttpMethod.post, HttpMethod.put])
           _send(method, path, body: <String, Object?>{}),
+      _send(HttpMethod.delete, 'history/1'),
+      _send(HttpMethod.post, 'history', body: <String, Object?>{}),
+      _send(HttpMethod.put, 'history', body: <String, Object?>{}),
+      _send(HttpMethod.get, 'history/failed'),
+      _send(HttpMethod.get, 'history/indexer'),
+      _send(
+        HttpMethod.get,
+        'history',
+        query: {
+          'includeIndexer': ['true'],
+        },
+      ),
+      _send(
+        HttpMethod.get,
+        'history',
+        query: {
+          'eventType': ['9'],
+        },
+      ),
+      _send(
+        HttpMethod.get,
+        'history',
+        query: {
+          'successful': ['true'],
+        },
+      ),
+      _send(
+        HttpMethod.get,
+        'history',
+        query: {
+          'sortKey': ['id'],
+        },
+      ),
       _send(HttpMethod.delete, 'indexer/1'),
       _send(HttpMethod.get, 'indexer/1'),
       _send(HttpMethod.get, 'config/host'),
@@ -71,6 +118,15 @@ void main() {
           'query': [' '],
         },
       ),
+      for (final type in ['music', 'tvsearch', 'Movie', '', 'search,movie'])
+        _send(
+          HttpMethod.get,
+          'search',
+          query: {
+            'query': ['sintel'],
+            'type': [type],
+          },
+        ),
       _send(HttpMethod.post, 'search/bulk', body: <Object>[]),
       _send(HttpMethod.post, 'search', body: <String, Object?>{}),
       _send(HttpMethod.post, 'search', body: {'guid': 'g'}),
