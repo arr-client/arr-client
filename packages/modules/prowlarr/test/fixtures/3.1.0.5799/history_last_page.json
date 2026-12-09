@@ -1,0 +1,45 @@
+{
+  "page": 3,
+  "pageSize": 4,
+  "sortKey": "date",
+  "sortDirection": "descending",
+  "totalRecords": 10,
+  "records": [
+    {
+      "indexerId": 2,
+      "date": "2026-12-09T11:00:01Z",
+      "successful": false,
+      "eventType": "indexerQuery",
+      "data": {
+        "elapsedTime": "0",
+        "query": "redacted-9",
+        "queryType": "search",
+        "categories": "",
+        "source": "Prowlarr",
+        "host": "redacted",
+        "queryResults": "0",
+        "url": "http://redacted.invalid/11",
+        "cached": "0"
+      },
+      "id": 2
+    },
+    {
+      "indexerId": 1,
+      "date": "2026-12-09T10:59:54Z",
+      "successful": true,
+      "eventType": "indexerQuery",
+      "data": {
+        "elapsedTime": "0",
+        "query": "redacted-9",
+        "queryType": "search",
+        "categories": "",
+        "source": "Prowlarr",
+        "host": "redacted",
+        "queryResults": "1",
+        "url": "http://redacted.invalid/10",
+        "cached": "0"
+      },
+      "id": 1
+    }
+  ]
+}
