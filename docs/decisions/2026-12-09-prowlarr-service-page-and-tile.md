@@ -15,7 +15,7 @@ Issue #519. Prowlarr gets a board on its service page and the same counts on its
 - Colours are the shared status ones: Turned on is Downloaded green, Paused after failures is Needs attention
   orange, Turned off is Unmonitored grey; each with its own icon and its words, on the page and on the tile.
 - "The last day" is the figures of `indexerstats` for the day before today up to the end of today, the same call
-  the Statistics screen makes for one day; queries include failed ones, as decided in #517.
+  the Statistics screen makes for one day; queries are counted as the Statistics screen counts them (#517).
 - A count that could not be read is not shown (page and tile); a count read earlier stays with the shared stale
   age notice and a retry. On the tile a failed read makes the status Problem, as for the other services.
 - Prowlarr now has counters of its own, so its "problems" counter follows the general rule (shown once there is

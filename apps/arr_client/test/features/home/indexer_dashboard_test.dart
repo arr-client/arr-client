@@ -217,7 +217,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.bySemanticsLabel(RegExp(r'^1\s+Turned off')), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp(r'^40\s+Queries')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^36\s+Queries')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp(r'^3\s+Grabs')), findsOneWidget);
     expect(find.byIcon(Icons.pause_circle_outline), findsOneWidget);
     expect(find.byIcon(Icons.power_settings_new), findsOneWidget);
@@ -281,14 +281,14 @@ void main() {
     expect(find.text('3 on'), findsOneWidget);
     expect(find.text('2 paused'), findsOneWidget);
     expect(find.text('1 off'), findsOneWidget);
-    expect(find.text('40 queries in the last day'), findsOneWidget);
+    expect(find.text('36 queries in the last day'), findsOneWidget);
     expect(find.text('3 grabs in the last day'), findsOneWidget);
     expect(find.byIcon(Icons.pause_circle_outline), findsOneWidget);
     expect(
       find.bySemanticsLabel(
         RegExp(
           r'^prowlarr, Finder, Connected, 3 on, 2 paused, 1 off, '
-          r'40 queries in the last day, 3 grabs in the last day$',
+          r'36 queries in the last day, 3 grabs in the last day$',
         ),
       ),
       findsOneWidget,
