@@ -33,6 +33,8 @@ void main() {
   for (final (failure, status, recording) in const [
     (NotFound(), 404, 'grab_expired'),
     (Conflict(), 409, 'grab_indexer_failed'),
+    (Conflict(), 409, 'grab_client_rejected'),
+    (Conflict(), 409, 'grab_indexer_unavailable'),
     (ServerError(statusCode: 500), 500, 'grab_no_client'),
     (Validation(['invalid']), 400, 'grab_invalid'),
   ]) {

@@ -58,14 +58,28 @@ Future<void> grabResult(
     describeFailure: (message) => switch (failure) {
       OutcomeUnknown() => strings.grabOutcomeUnknown(title, name),
       NotFound() => strings.grabFailed(title, strings.grabExpired),
-      Conflict() => strings.grabFailed(title, strings.grabIndexerFailed),
+      Conflict(:final messages) => strings.grabFailed(
+        title,
+        grabConflictText(strings, messages),
+      ),
       ServerError(statusCode: 500) => strings.grabFailed(
         title,
-        strings.grabNoClient,
+        strings.grabHandoffFailed,
       ),
       Validation() => strings.grabFailed(title, strings.grabRefused),
       _ => strings.grabFailed(title, message),
     },
     onRefresh: () {},
   );
+}
+
+String grabConflictText(ProwlarrLocalizations strings, List<String> messages) {
+  final message = messages.firstOrNull;
+  final lower = message?.toLowerCase() ?? '';
+  if (lower.contains('download client')) {
+    return strings.grabClientRejected(message!);
+  }
+  if (lower.contains('indexer')) return strings.grabIndexerFailed;
+  if (message == null) return strings.grabRefusedBare;
+  return strings.grabConflictMessage(message);
 }
