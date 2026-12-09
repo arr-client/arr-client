@@ -1,0 +1,89 @@
+[
+  {
+    "authorId": 2,
+    "bookId": 15,
+    "path": "/redacted/1.mp3",
+    "size": 166898,
+    "dateAdded": "2026-12-08T23:16:36Z",
+    "quality": {
+      "quality": {
+        "id": 12,
+        "name": "M4B"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 106,
+    "indexerFlags": 0,
+    "mediaInfo": {
+      "audioChannels": 2,
+      "audioBitRate": "128 kbps",
+      "audioCodec": "MP3",
+      "audioBits": "",
+      "audioSampleRate": "44.1kHz"
+    },
+    "qualityCutoffNotMet": false,
+    "id": 3
+  },
+  {
+    "authorId": 2,
+    "bookId": 15,
+    "path": "/redacted/3.mp3",
+    "size": 166898,
+    "dateAdded": "2026-12-08T23:16:36Z",
+    "quality": {
+      "quality": {
+        "id": 10,
+        "name": "MP3"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 101,
+    "indexerFlags": 0,
+    "mediaInfo": {
+      "audioChannels": 2,
+      "audioBitRate": "128 kbps",
+      "audioCodec": "MP3",
+      "audioBits": "",
+      "audioSampleRate": "44.1kHz"
+    },
+    "qualityCutoffNotMet": false,
+    "id": 4
+  },
+  {
+    "authorId": 2,
+    "bookId": 21,
+    "path": "/redacted/14.mp3",
+    "size": 166919,
+    "dateAdded": "2026-12-08T23:18:03Z",
+    "quality": {
+      "quality": {
+        "id": 10,
+        "name": "MP3"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 101,
+    "indexerFlags": 0,
+    "mediaInfo": {
+      "audioChannels": 2,
+      "audioBitRate": "128 kbps",
+      "audioCodec": "MP3",
+      "audioBits": "",
+      "audioSampleRate": "44.1kHz"
+    },
+    "qualityCutoffNotMet": false,
+    "id": 5
+  }
+]

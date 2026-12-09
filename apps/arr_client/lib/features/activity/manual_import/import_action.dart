@@ -37,6 +37,12 @@ Future<void> confirmImport(
         ],
         ImportKind.book => [
           importChildLabel(strings, state, candidate),
+          if (state.choosesEditions) ...[
+            strings.manualImportEditionLine(
+              importEditionLabel(strings, state, candidate),
+            ),
+            ?importEditionNote(strings, state, candidate),
+          ],
           ?importBookFilesNote(strings, state, candidate),
         ],
       },

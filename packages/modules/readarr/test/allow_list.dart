@@ -48,6 +48,44 @@ AllowedRequest _command(
   }),
 );
 
+AllowedRequest _fileCommand(String name) => AllowedRequest.write(
+  HttpMethod.post,
+  'api/v1/command',
+  body: BodyRule.jsonObject({
+    'name': ParamRule.only({name}),
+    'authorId': _nonEmpty,
+    'files': _nonEmpty,
+  }, closed: true),
+);
+
+const _bookRecord = {
+  'id': ParamRule.nonEmpty(),
+  'editions': ParamRule.any(required: true),
+  'monitored': _statedFlag,
+  'anyEditionOk': _flag,
+  'added': _any,
+  'author': _any,
+  'authorId': _any,
+  'authorTitle': _any,
+  'disambiguation': _any,
+  'foreignBookId': _any,
+  'foreignEditionId': _any,
+  'genres': _any,
+  'grabbed': _any,
+  'images': _any,
+  'lastSearchTime': _any,
+  'links': _any,
+  'overview': _any,
+  'pageCount': _any,
+  'ratings': _any,
+  'releaseDate': _any,
+  'remoteCover': _any,
+  'seriesTitle': _any,
+  'statistics': _any,
+  'title': _any,
+  'titleSlug': _any,
+};
+
 AllowedRequest _wholeLibraryCommand(String name) => AllowedRequest.write(
   HttpMethod.post,
   'api/v1/command',
@@ -68,6 +106,8 @@ final allowList = AllowList([
     'qualitydefinition',
     'system/task',
     'update',
+    'config/naming',
+    'config/metadataprovider',
     'command',
   ])
     AllowedRequest.read('api/v1/$path'),
@@ -153,6 +193,12 @@ final allowList = AllowList([
     'api/v1/bookfile',
     query: {'authorId': _any, 'bookId': _any, 'bookFileIds': _any},
   ),
+  AllowedRequest.read(
+    'api/v1/rename',
+    query: {'authorId': _nonEmpty, 'bookId': _any},
+  ),
+  AllowedRequest.read('api/v1/retag', query: {'authorId': _nonEmpty}),
+  AllowedRequest.read('api/v1/retag', query: {'bookId': _nonEmpty}),
   AllowedRequest.read('api/v1/metadataprofile'),
   AllowedRequest.read('api/v1/author/lookup', query: {'term': _nonEmpty}),
   AllowedRequest.read('api/v1/book/lookup', query: {'term': _nonEmpty}),
@@ -212,6 +258,8 @@ final allowList = AllowList([
   _wholeLibraryCommand('RefreshAuthor'),
   _wholeLibraryCommand('RssSync'),
   _wholeLibraryCommand('MissingBookSearch'),
+  _fileCommand('RenameFiles'),
+  _fileCommand('RetagFiles'),
   AllowedRequest.write(
     HttpMethod.post,
     'api/v1/manualimport',
@@ -227,7 +275,9 @@ final allowList = AllowList([
     AllowedRequest.write(
       HttpMethod.put,
       'api/v1/$kind/{id}',
-      body: BodyRule.jsonObject({if (kind == 'author') ..._newItems}),
+      body: kind == 'author'
+          ? const BodyRule.jsonObject(_newItems)
+          : const BodyRule.jsonObject(_bookRecord, closed: true),
     ),
     AllowedRequest.write(
       HttpMethod.delete,
@@ -255,4 +305,12 @@ final allowList = AllowList([
     body: const BodyRule.jsonObject({'authors': _nonEmpty}),
   ),
   AllowedRequest.write(HttpMethod.delete, 'api/v1/bookfile/{id}'),
+  AllowedRequest.write(
+    HttpMethod.put,
+    'api/v1/bookfile/editor',
+    body: const BodyRule.jsonObject({
+      'bookFileIds': _nonEmpty,
+      'quality': _nonEmpty,
+    }, closed: true),
+  ),
 ]);

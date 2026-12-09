@@ -58,6 +58,31 @@ void main() {
       ),
       for (final name in ['RefreshAuthor', 'RssSync', 'MissingBookSearch'])
         _send(HttpMethod.post, 'command', body: {'name': name}),
+      for (final name in ['RenameFiles', 'RetagFiles'])
+        _send(
+          HttpMethod.post,
+          'command',
+          body: {
+            'name': name,
+            'authorId': 1,
+            'files': [3],
+          },
+        ),
+      _send(
+        HttpMethod.put,
+        'bookfile/editor',
+        body: {
+          'bookFileIds': [3],
+          'quality': {
+            'quality': {'id': 10, 'name': 'MP3'},
+          },
+        },
+      ),
+      _send(
+        HttpMethod.put,
+        'book/1',
+        body: {'id': 1, 'monitored': true, 'editions': <Object?>[]},
+      ),
       for (final path in ['system/task', 'update', 'command', 'log'])
         _send(HttpMethod.get, path),
       for (final kind in ['author', 'book'])
@@ -79,6 +104,8 @@ void main() {
       for (final path in [
         'config/development',
         'config/host',
+        'config/naming',
+        'config/naming/1',
         'customformat',
         'downloadclient',
         'indexer',
@@ -123,6 +150,67 @@ void main() {
         },
       ])
         _send(HttpMethod.post, 'command', body: body),
+      for (final name in ['RenameFiles', 'RetagFiles'])
+        for (final body in <Map<String, Object?>>[
+          {'name': name, 'authorId': 1},
+          {'name': name, 'authorId': 1, 'files': <int>[]},
+          {
+            'name': name,
+            'files': [3],
+          },
+          {
+            'name': name,
+            'authorId': 1,
+            'files': [3],
+            'embedMetadata': true,
+          },
+        ])
+          _send(HttpMethod.post, 'command', body: body),
+      for (final name in ['RenameAuthor', 'RetagAuthor'])
+        _send(
+          HttpMethod.post,
+          'command',
+          body: {
+            'name': name,
+            'authorIds': [1],
+          },
+        ),
+      for (final body in <Map<String, Object?>>[
+        {
+          'bookFileIds': <int>[],
+          'quality': {'quality': <String, Object?>{}},
+        },
+        {
+          'bookFileIds': [3],
+        },
+        {
+          'bookFileIds': [3],
+          'quality': {'quality': <String, Object?>{}},
+          'path': '/books/a.mp3',
+        },
+      ])
+        _send(HttpMethod.put, 'bookfile/editor', body: body),
+      _send(HttpMethod.put, 'bookfile/3', body: <String, Object?>{}),
+      for (final field in ['path', 'rootFolderPath'])
+        _send(
+          HttpMethod.put,
+          'book/1',
+          body: {
+            'id': 1,
+            'monitored': true,
+            'editions': <Object?>[],
+            field: '/books',
+          },
+        ),
+      _send(
+        HttpMethod.get,
+        'retag',
+        query: {
+          'authorId': ['1'],
+          'bookId': ['1'],
+        },
+      ),
+      _send(HttpMethod.get, 'rename'),
       _send(HttpMethod.get, 'release'),
       _send(HttpMethod.get, 'queue'),
       _send(HttpMethod.delete, 'author/1'),

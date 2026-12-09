@@ -8,6 +8,7 @@ import 'package:ui/ui.dart';
 
 import '../l10n/generated/readarr_localizations.dart';
 import '../readarr_routes.dart';
+import 'book_changes.dart';
 import 'detail_parts.dart';
 import 'labels.dart';
 import 'readarr_actions.dart';
@@ -39,7 +40,9 @@ class BookScreen extends ConsumerWidget {
     };
 
     Future<void> refresh() async {
-      ref.invalidate(historyProvider(key));
+      ref
+        ..invalidate(historyProvider(key))
+        ..invalidate(renamingProvider(sources));
       await Future.wait([
         ref.read(bookProvider(key).notifier).refresh(),
         ref.read(filesProvider(key).notifier).refresh(),
@@ -60,6 +63,10 @@ class BookScreen extends ConsumerWidget {
             ReadarrMenu(
               sources: sources,
               item: item,
+              author: switch (state) {
+                ViewData(:final value) => value.parent,
+                ViewLoading() || ViewError() => null,
+              },
               isStale: staleness != null,
             ),
           _ => null,
@@ -104,10 +111,10 @@ class _BookBody extends ConsumerWidget {
     final author = book.parent;
     final overview = book.overview;
     final target = MediaTarget(book.ref);
-    final deleting = ref.watch(
-      readarrActionsProvider((sources, target))
-          .select((state) => state.deletingFile),
+    final busy = ref.watch(
+      readarrActionsProvider((sources, target)).select((state) => state.busy),
     );
+    final locked = isStale || busy;
     final screen = context;
 
     return DetailScroll(
@@ -147,10 +154,15 @@ class _BookBody extends ConsumerWidget {
         _files(
           context,
           strings,
-          onDelete: isStale || deleting
+          onDelete: locked
               ? null
               : (file) =>
                     unawaited(deleteBookFile(screen, ref, sources, book, file)),
+          onQuality: locked
+              ? null
+              : (file) => unawaited(
+                  changeFileQuality(screen, ref, sources, book, file),
+                ),
         ),
         SliverToBoxAdapter(
           child: HistorySection(
@@ -160,7 +172,12 @@ class _BookBody extends ConsumerWidget {
             onShowAll: () => unawaited(sources.navigator.openHistory(book.ref)),
           ),
         ),
-        ..._editions(strings),
+        ..._editions(
+          strings,
+          onChange: locked
+              ? null
+              : () => unawaited(changeBookEdition(screen, ref, sources, book)),
+        ),
       ],
     );
   }
@@ -169,6 +186,7 @@ class _BookBody extends ConsumerWidget {
     BuildContext context,
     ReadarrLocalizations strings, {
     required void Function(MediaFile file)? onDelete,
+    required void Function(MediaFile file)? onQuality,
   }) {
     Widget part(List<Widget> children) => SliverList.list(children: children);
 
@@ -186,13 +204,19 @@ class _BookBody extends ConsumerWidget {
         final sorted = [...value]..sort((a, b) => a.path.compareTo(b.path));
         return SliverList.builder(
           itemCount: sorted.length,
-          itemBuilder: (context, index) =>
-              _FileRow(file: sorted[index], onDelete: onDelete),
+          itemBuilder: (context, index) => _FileRow(
+            file: sorted[index],
+            onDelete: onDelete,
+            onQuality: onQuality,
+          ),
         );
     }
   }
 
-  List<Widget> _editions(ReadarrLocalizations strings) {
+  List<Widget> _editions(
+    ReadarrLocalizations strings, {
+    required VoidCallback? onChange,
+  }) {
     if (book.editions.isEmpty && isStale) return const [];
     final sorted = [
       ...book.editions.where((edition) => edition.monitored),
@@ -203,6 +227,15 @@ class _BookBody extends ConsumerWidget {
         children: [
           SectionTitle(strings.editions),
           if (sorted.isEmpty) Text(strings.noEditions),
+          if (sorted.any((edition) => edition.id != null))
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.library_books_outlined),
+                label: Text(strings.changeEdition),
+                onPressed: onChange,
+              ),
+            ),
         ],
       ),
       SliverList.builder(
@@ -254,16 +287,23 @@ class _Header extends StatelessWidget {
 }
 
 class _FileRow extends StatelessWidget {
-  const _FileRow({required this.file, required this.onDelete});
+  const _FileRow({
+    required this.file,
+    required this.onDelete,
+    required this.onQuality,
+  });
 
   final MediaFile file;
 
   final void Function(MediaFile file)? onDelete;
 
+  final void Function(MediaFile file)? onQuality;
+
   @override
   Widget build(BuildContext context) {
     final strings = ReadarrLocalizations.of(context);
     final delete = onDelete;
+    final quality = onQuality;
     final facts = [
       ?file.quality?.name,
       ?file.audio,
@@ -273,11 +313,21 @@ class _FileRow extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
       title: Text(file.path),
       subtitle: facts.isEmpty ? null : Text(facts.join(strings.separator)),
-      trailing: IconButton(
-        icon: const Icon(Icons.delete_outline),
-        color: Theme.of(context).colorScheme.error,
-        tooltip: strings.deleteFileOf(fileName(file.path)),
-        onPressed: delete == null ? null : () => delete(file),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            icon: const Icon(Icons.high_quality_outlined),
+            tooltip: strings.changeQualityOf(fileName(file.path)),
+            onPressed: quality == null ? null : () => quality(file),
+          ),
+          IconButton(
+            icon: const Icon(Icons.delete_outline),
+            color: Theme.of(context).colorScheme.error,
+            tooltip: strings.deleteFileOf(fileName(file.path)),
+            onPressed: delete == null ? null : () => delete(file),
+          ),
+        ],
       ),
     );
   }
@@ -293,21 +343,19 @@ class _EditionRow extends StatelessWidget {
     final strings = ReadarrLocalizations.of(context);
     final date = edition.releaseDate;
     final facts = [
-      ?edition.format,
-      if (edition.pageCount case final count?) strings.pages(count),
+      ...editionFacts(strings, edition),
       if (date != null)
         formatDay(context, DateTime(date.year, date.month, date.day)),
     ];
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      title: Text(
-        edition.title.isEmpty ? strings.untitledEdition : edition.title,
-      ),
+      title: Text(editionName(strings, edition)),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (facts.isNotEmpty) Text(facts.join(strings.separator)),
-          if (edition.isbn case final isbn?) Text(strings.isbn(isbn)),
+          for (final identifier in editionIdentifiers(strings, edition))
+            Text(identifier),
           if (edition.monitored) Text(strings.monitoredEdition),
         ],
       ),

@@ -1,0 +1,11 @@
+{
+  "type": "https://redacted.invalid/72",
+  "title": "redacted-73",
+  "status": 400,
+  "traceId": "redacted-74",
+  "errors": {
+    "redactedKey1": [
+      "redacted-75"
+    ]
+  }
+}

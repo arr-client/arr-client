@@ -7,6 +7,25 @@ import '../l10n/generated/readarr_localizations.dart';
 
 String fileName(String path) => path.split(RegExp(r'[/\\]')).last;
 
+String editionName(ReadarrLocalizations strings, Edition edition) =>
+    edition.title.isEmpty ? strings.untitledEdition : edition.title;
+
+List<String> editionFacts(ReadarrLocalizations strings, Edition edition) => [
+  ?edition.format,
+  ?edition.language,
+  ?edition.publisher,
+  ?edition.disambiguation,
+  if (edition.pageCount case final count?) strings.pages(count),
+];
+
+List<String> editionIdentifiers(
+  ReadarrLocalizations strings,
+  Edition edition,
+) => [
+  if (edition.isbn case final isbn?) strings.isbn(isbn),
+  if (edition.asin case final asin?) strings.asin(asin),
+];
+
 ({String label, IconData icon}) eventLook(
   ReadarrLocalizations strings,
   HistoryEventType type,
