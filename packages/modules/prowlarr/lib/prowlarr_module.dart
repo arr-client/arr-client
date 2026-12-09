@@ -99,6 +99,7 @@ final class ProwlarrModule implements ServiceModule {
       logger: instance.logger,
     ),
     name: instance.instance.name,
+    onlyIndexer: int.tryParse(parameters[indexerParameter] ?? ''),
   );
 }
 

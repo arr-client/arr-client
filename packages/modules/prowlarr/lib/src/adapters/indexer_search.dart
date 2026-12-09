@@ -4,7 +4,7 @@ import 'package:servarr/servarr.dart';
 import '../models/indexer_records.dart';
 import '../search_route.dart';
 
-final class ProwlarrIndexerSearchAdapter implements IndexerSearchProvider {
+final class ProwlarrIndexerSearchAdapter implements IndexerStatistics {
   ProwlarrIndexerSearchAdapter(this._client, this.instanceId);
 
   final ServarrClient _client;
@@ -53,4 +53,24 @@ final class ProwlarrIndexerSearchAdapter implements IndexerSearchProvider {
   @override
   ModuleRoute entryRoute() =>
       ModuleRoute(instanceId: instanceId, path: searchPattern);
+
+  @override
+  ServiceResult<List<IndexerStat>> indexerStatistics({
+    required DateTime from,
+    required DateTime to,
+  }) => _client.read(
+    'indexerstats',
+    indexerStatRecords,
+    query: {
+      'startDate': [from.toUtc().toIso8601String()],
+      'endDate': [to.toUtc().toIso8601String()],
+    },
+  );
+
+  @override
+  ModuleRoute indexerRoute(int indexerId) => ModuleRoute(
+    instanceId: instanceId,
+    path: searchPattern,
+    query: {indexerParameter: '$indexerId'},
+  );
 }

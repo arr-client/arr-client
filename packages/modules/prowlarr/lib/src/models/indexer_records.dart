@@ -78,3 +78,28 @@ IndexerCategory _category(JsonObject record) => IndexerCategory(
   id: _requireInt(record, 'id'),
   name: _requireString(record, 'name'),
 );
+
+List<IndexerStat> indexerStatRecords(Object? json) {
+  if (json is! JsonObject) throw const FormatException('Not an object');
+  final indexers = json['indexers'];
+  return [
+    if (indexers != null)
+      for (final record in objects(indexers))
+        IndexerStat(
+          id: _requireInt(record, 'indexerId'),
+          name: _requireString(record, 'indexerName'),
+          queries: _count(record, 'numberOfQueries'),
+          grabs: _count(record, 'numberOfGrabs'),
+          failedQueries: _count(record, 'numberOfFailedQueries'),
+          failedGrabs: _count(record, 'numberOfFailedGrabs'),
+          averageResponseMs: _count(record, 'averageResponseTime'),
+        ),
+  ];
+}
+
+int _count(JsonObject record, String field) => switch (record[field]) {
+  final int value when value >= 0 => value,
+  final double value when value >= 0 && value.isFinite => value.round(),
+  null => 0,
+  _ => throw const FormatException('A count is not a number'),
+};
