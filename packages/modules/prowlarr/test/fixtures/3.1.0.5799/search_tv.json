@@ -1,0 +1,120 @@
+[
+  {
+    "guid": "http://redacted.invalid/1",
+    "age": 37,
+    "ageHours": 910.9944578171944,
+    "ageMinutes": 54659.66746905,
+    "size": 1000001000,
+    "files": 3,
+    "grabs": 7,
+    "indexerId": 1,
+    "indexer": "redacted-2",
+    "title": "redacted-3",
+    "sortTitle": "redacted-4",
+    "imdbId": 0,
+    "tmdbId": 0,
+    "tvdbId": 0,
+    "tvMazeId": 0,
+    "publishDate": "2026-11-01T12:00:00Z",
+    "commentUrl": "http://redacted.invalid/5",
+    "downloadUrl": "http://redacted.invalid/20",
+    "infoUrl": "http://redacted.invalid/5",
+    "indexerFlags": [
+      "freeleech"
+    ],
+    "categories": [
+      {
+        "id": 2040,
+        "name": "Movies/HD",
+        "subCategories": []
+      },
+      {
+        "id": 102040,
+        "subCategories": []
+      }
+    ],
+    "infoHash": "",
+    "seeders": 10,
+    "leechers": 3,
+    "protocol": "torrent",
+    "fileName": "redacted-7"
+  },
+  {
+    "guid": "http://redacted.invalid/8",
+    "age": 37,
+    "ageHours": 910.9944578852222,
+    "ageMinutes": 54659.66747311333,
+    "size": 1000002000,
+    "files": 4,
+    "grabs": 14,
+    "indexerId": 1,
+    "indexer": "redacted-2",
+    "title": "redacted-9",
+    "sortTitle": "redacted-10",
+    "imdbId": 0,
+    "tmdbId": 0,
+    "tvdbId": 0,
+    "tvMazeId": 0,
+    "publishDate": "2026-11-01T12:00:00Z",
+    "commentUrl": "http://redacted.invalid/11",
+    "downloadUrl": "http://redacted.invalid/21",
+    "infoUrl": "http://redacted.invalid/11",
+    "indexerFlags": [],
+    "categories": [
+      {
+        "id": 2040,
+        "name": "Movies/HD",
+        "subCategories": []
+      },
+      {
+        "id": 102040,
+        "subCategories": []
+      }
+    ],
+    "infoHash": "",
+    "seeders": 10,
+    "leechers": 3,
+    "protocol": "torrent",
+    "fileName": "redacted-13"
+  },
+  {
+    "guid": "http://redacted.invalid/14",
+    "age": 37,
+    "ageHours": 910.9944578901667,
+    "ageMinutes": 54659.66747341167,
+    "size": 1000003000,
+    "files": 5,
+    "grabs": 21,
+    "indexerId": 1,
+    "indexer": "redacted-2",
+    "title": "redacted-15",
+    "sortTitle": "redacted-16",
+    "imdbId": 0,
+    "tmdbId": 0,
+    "tvdbId": 0,
+    "tvMazeId": 0,
+    "publishDate": "2026-11-01T12:00:00Z",
+    "commentUrl": "http://redacted.invalid/17",
+    "downloadUrl": "http://redacted.invalid/22",
+    "infoUrl": "http://redacted.invalid/17",
+    "indexerFlags": [
+      "freeleech"
+    ],
+    "categories": [
+      {
+        "id": 2040,
+        "name": "Movies/HD",
+        "subCategories": []
+      },
+      {
+        "id": 102040,
+        "subCategories": []
+      }
+    ],
+    "infoHash": "",
+    "seeders": 10,
+    "leechers": 3,
+    "protocol": "torrent",
+    "fileName": "redacted-19"
+  }
+]

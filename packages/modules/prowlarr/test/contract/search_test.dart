@@ -38,6 +38,28 @@ void main() {
       expect(query['indexerIds'], unorderedEquals(['1', '2']));
     });
 
+    for (final type in IndexerSearchType.values) {
+      test('sends the kind ${type.name} as type=${type.name}', () async {
+        final harness = Harness();
+
+        await succeed(harness.indexers.search('sintel', type: type));
+
+        final request = harness.server.requests.single;
+        expect(asked(request), 'GET search');
+        expect(request.query['type'], [type.name]);
+        expect(request.query['query'], ['sintel']);
+        expect(request.body, isNull);
+      });
+    }
+
+    test('asks as a text search unless a kind is chosen', () async {
+      final harness = Harness();
+
+      await succeed(harness.indexers.search('sintel'));
+
+      expect(harness.server.requests.single.query['type'], ['search']);
+    });
+
     for (final term in ['', '   ']) {
       test('asks nothing for the blank term "$term"', () async {
         final harness = Harness();
@@ -85,6 +107,42 @@ void main() {
       expect(found.last.seeders, isNull);
       expect(found.last.leechers, isNull);
     });
+
+    for (final name in ['search_audio', 'search_tv']) {
+      test(
+        'of the typed recording $name keep the facts the row shows',
+        () async {
+          final wire = records(fixture(name));
+          final harness = Harness()
+            ..server.routes['GET search'] = jsonAnswer(fixture(name));
+
+          final found = await succeed(
+            harness.indexers.search('a', type: IndexerSearchType.audio),
+          );
+
+          expect(found, hasLength(wire.length));
+          for (final (index, release) in found.indexed) {
+            for (final field in [
+              'files',
+              'grabs',
+              'publishDate',
+              'categories',
+              'indexerFlags',
+            ]) {
+              expect(release.rawJson[field], wire[index][field], reason: field);
+            }
+          }
+          expect(
+            wire.map((record) => record['files']),
+            everyElement(isPositive),
+          );
+          expect(
+            wire.map((record) => record['grabs']),
+            everyElement(isPositive),
+          );
+        },
+      );
+    }
 
     test('may be none', () async {
       final harness = Harness()

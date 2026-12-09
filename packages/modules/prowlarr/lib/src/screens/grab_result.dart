@@ -58,14 +58,39 @@ Future<void> grabResult(
     describeFailure: (message) => switch (failure) {
       OutcomeUnknown() => strings.grabOutcomeUnknown(title, name),
       NotFound() => strings.grabFailed(title, strings.grabExpired),
-      Conflict() => strings.grabFailed(title, strings.grabIndexerFailed),
+      Conflict(:final messages) => strings.grabFailed(
+        title,
+        grabConflictText(strings, messages),
+      ),
       ServerError(statusCode: 500) => strings.grabFailed(
         title,
-        strings.grabNoClient,
+        strings.grabHandoffFailed,
       ),
       Validation() => strings.grabFailed(title, strings.grabRefused),
       _ => strings.grabFailed(title, message),
     },
     onRefresh: () {},
   );
+}
+
+final _clientRejected = RegExp(
+  r'^download client rejected release:?\s*',
+  caseSensitive: false,
+);
+
+String grabConflictText(ProwlarrLocalizations strings, List<String> messages) {
+  final message = messages.firstOrNull;
+  if (message == null) return strings.grabRefusedBare;
+  final lead = _clientRejected.firstMatch(message);
+  if (lead != null) {
+    final detail = message.substring(lead.end).trim();
+    return detail.isEmpty
+        ? strings.grabClientRejectedBare
+        : strings.grabClientRejected(detail);
+  }
+  if (message.trim().toLowerCase().replaceAll(RegExp(r'\.$'), '') ==
+      'getting release from indexer failed') {
+    return strings.grabIndexerFailed;
+  }
+  return strings.grabConflictMessage(message);
 }

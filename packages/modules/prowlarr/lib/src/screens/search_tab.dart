@@ -8,6 +8,7 @@ import 'package:ui/ui.dart';
 import '../l10n/generated/prowlarr_localizations.dart';
 import 'grabs.dart';
 import 'prowlarr_source.dart';
+import 'result_facts.dart';
 import 'search_controller.dart';
 import 'search_filter_sheet.dart';
 
@@ -41,17 +42,6 @@ class SearchTab extends ConsumerWidget {
         filters: filters.value,
       )),
     );
-  }
-
-  Future<void> _filter(BuildContext context, WidgetRef ref) async {
-    final before = filters.value;
-    final controller = ref.read(searchProvider(source).notifier);
-    await showSearchFilters(context, source: source, filters: filters);
-    if (!context.mounted || filters.value == before) return;
-    final query = ref.read(searchProvider(source)).query;
-    if (query != null) {
-      await controller.search((term: query.term, filters: filters.value));
-    }
   }
 
   @override
@@ -112,7 +102,13 @@ class SearchTab extends ConsumerWidget {
                       tooltip: value.count == 0
                           ? strings.filters
                           : strings.filtersOn(value.count),
-                      onPressed: () => unawaited(_filter(context, ref)),
+                      onPressed: () => unawaited(
+                        showSearchFilters(
+                          context,
+                          source: source,
+                          filters: filters,
+                        ),
+                      ),
                       icon: CountBadge(
                         count: value.count,
                         child: const Icon(Icons.filter_list),
@@ -121,6 +117,22 @@ class SearchTab extends ConsumerWidget {
                   ),
                 ],
               ),
+            ),
+            ValueListenableBuilder(
+              valueListenable: filters,
+              builder: (context, value, _) {
+                final query = search.query;
+                if (query == null || query.filters == value) {
+                  return const SizedBox.shrink();
+                }
+                return Padding(
+                  padding: EdgeInsets.fromLTRB(margin, 0, margin, 8),
+                  child: _FiltersChanged(
+                    searching: search.searching,
+                    onSearch: () => _search(ref),
+                  ),
+                );
+              },
             ),
             Expanded(child: _content(context, ref, search)),
           ],
@@ -227,6 +239,7 @@ class _Results extends ConsumerWidget {
                 mark: marks[grabKey(source.instanceId, release)],
                 unknownNote: strings.grabUnknown,
                 showScore: false,
+                extraFacts: resultFacts(context, release),
                 onGrab: switch (onGrab) {
                   final grab? => () => grab(release),
                   null => null,
@@ -236,6 +249,63 @@ class _Results extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _FiltersChanged extends StatelessWidget {
+  const _FiltersChanged({required this.searching, required this.onSearch});
+
+  final bool searching;
+
+  final VoidCallback onSearch;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = ProwlarrLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.4,
+      ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.secondaryContainer,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.info_outline,
+                    size: MediaQuery.textScalerOf(context).scale(20),
+                    color: colors.onSecondaryContainer,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      strings.searchFiltersChanged,
+                      style: TextStyle(color: colors.onSecondaryContainer),
+                    ),
+                  ),
+                ],
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: FilledButton(
+                  onPressed: searching ? null : onSearch,
+                  child: Text(strings.searchAgain),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

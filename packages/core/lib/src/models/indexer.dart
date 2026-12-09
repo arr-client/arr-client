@@ -8,6 +8,7 @@ final class Indexer {
     required this.enabled,
     this.failureUntil,
     this.lastFailure,
+    this.failuresRead = true,
   });
 
   final int id;
@@ -21,4 +22,6 @@ final class Indexer {
   final DateTime? failureUntil;
 
   final DateTime? lastFailure;
+
+  final bool failuresRead;
 }

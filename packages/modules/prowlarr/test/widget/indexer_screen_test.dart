@@ -111,7 +111,10 @@ void main() {
   testWidgets('searches only when asked, for a term', (tester) async {
     final harness = await _open(tester);
 
-    expect(find.text('Search your indexers by title.'), findsOneWidget);
+    expect(
+      find.textContaining('Search your indexers by title.'),
+      findsOneWidget,
+    );
     await _search(tester, '  ');
     expect(harness.server.requests, isEmpty);
 
@@ -161,11 +164,14 @@ void main() {
     expect(_titles(tester), ['Alpha', 'Bravo', 'Charlie']);
   });
 
-  testWidgets('searches again with the filters chosen', (tester) async {
+  testWidgets('does not search when the filters change, it offers to', (
+    tester,
+  ) async {
     final harness = await _open(tester);
     await _search(tester);
     final indexer = records(fixture('indexer')).first;
     final name = indexer['name']! as String;
+    expect(find.text('Search again'), findsNothing);
 
     await tester.tap(find.byTooltip('Filters'));
     await tester.pumpAndSettle();
@@ -178,15 +184,206 @@ void main() {
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
 
+    expect(harness.server.sent, isNot(contains('GET search')));
+    expect(find.byType(ReleaseRow), findsNWidgets(3));
+    expect(
+      find.textContaining('may count against their limits'),
+      findsOneWidget,
+    );
+    expect(find.byTooltip('Filters, 2 on'), findsOneWidget);
+
+    await tester.tap(find.text('Search again'));
+    await tester.pumpAndSettle();
+
     final query = harness.server.requests.single.query;
     expect(query['indexerIds'], ['${indexer['id']}']);
     expect(query['categories'], hasLength(1));
-    expect(find.byTooltip('Filters, 2 on'), findsOneWidget);
+    expect(find.text('Search again'), findsNothing);
 
     final semantics = tester.ensureSemantics();
     final button = tester.getSemantics(find.byTooltip('Filters, 2 on'));
     expect(button.tooltip, 'Filters, 2 on');
     expect(button.label, isEmpty);
+    semantics.dispose();
+  });
+
+  testWidgets('offers no new search when the filters are put back', (
+    tester,
+  ) async {
+    final harness = await _open(tester);
+    await _search(tester);
+    harness.server.requests.clear();
+
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Movie'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Text'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Search again'), findsNothing);
+    expect(harness.server.sent, isNot(contains('GET search')));
+  });
+
+  for (final (label, type) in const [
+    ('Text', 'search'),
+    ('Movie', 'movie'),
+    ('TV', 'tv'),
+    ('Audio', 'audio'),
+    ('Book', 'book'),
+  ]) {
+    testWidgets('searches as $type when $label is chosen', (tester) async {
+      final harness = await _open(tester);
+
+      await tester.tap(find.byTooltip('Filters'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('may find fewer results'), findsOneWidget);
+      await tester.tap(find.widgetWithText(ChoiceChip, label));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(harness.server.sent, isNot(contains('GET search')));
+      harness.server.requests.clear();
+      await _search(tester);
+
+      final request = harness.server.requests.single;
+      expect(request.query['type'], [type]);
+      expect(
+        find.byTooltip(type == 'search' ? 'Filters' : 'Filters, 1 on'),
+        findsOneWidget,
+      );
+    });
+  }
+
+  testWidgets('clearing the filters takes the kind off too', (tester) async {
+    final harness = await _open(tester);
+
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Book'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Clear filters'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    harness.server.requests.clear();
+    await _search(tester);
+
+    expect(harness.server.requests.single.query['type'], ['search']);
+  });
+
+  testWidgets('shows the facts a result carries and leaves out the rest', (
+    tester,
+  ) async {
+    final harness = await _open(tester);
+    harness.server.routes['GET search'] = jsonAnswer(<Map<String, Object?>>[
+      {
+        'guid': 'g1',
+        'indexerId': 1,
+        'indexer': 'Idx',
+        'title': 'Full',
+        'protocol': 'torrent',
+        'size': 100,
+        'ageHours': 5,
+        'files': 3,
+        'grabs': 21,
+        'publishDate': '2026-11-01T12:00:00Z',
+        'indexerFlags': ['freeleech', 'halfleech', 'mystery'],
+        'categories': [
+          {'id': 3000, 'name': 'Audio', 'subCategories': <Object?>[]},
+          {'id': 103000, 'subCategories': <Object?>[]},
+          {'id': 3010, 'name': 'Audio/MP3', 'subCategories': <Object?>[]},
+        ],
+      },
+      {
+        'guid': 'g2',
+        'indexerId': 1,
+        'indexer': 'Idx',
+        'title': 'Bare',
+        'protocol': 'usenet',
+        'files': 0,
+        'grabs': 0,
+        'publishDate': 'not a date',
+        'indexerFlags': [],
+        'categories': [],
+      },
+    ]);
+
+    await _search(tester);
+
+    final full = find.ancestor(
+      of: find.text('Full'),
+      matching: find.byType(ReleaseRow),
+    );
+    final bare = find.ancestor(
+      of: find.text('Bare'),
+      matching: find.byType(ReleaseRow),
+    );
+    String within(Finder row) => [
+      for (final text in tester.widgetList<Text>(
+        find.descendant(of: row, matching: find.byType(Text)),
+      ))
+        text.data,
+    ].join('\n');
+    final shown = within(full);
+    expect(shown, contains('Categories: Audio, Audio/MP3'));
+    expect(shown, contains('3 files'));
+    expect(shown, contains('Grabbed 21 times'));
+    expect(shown, contains('Published: '));
+    expect(shown, contains('Flags: Freeleech, Half leech'));
+    expect(shown, isNot(contains('mystery')));
+    final hidden = within(bare);
+    for (final fact in [
+      'Categories',
+      'file',
+      'Grabbed',
+      'Published',
+      'Flags',
+    ]) {
+      expect(hidden, isNot(contains(fact)), reason: fact);
+    }
+  });
+
+  testWidgets('says what a search costs before and while it runs', (
+    tester,
+  ) async {
+    final server = _Server();
+    await _open(tester, server: server);
+    expect(find.textContaining('asks every chosen indexer'), findsOneWidget);
+    server.held['GET search'] = Completer();
+
+    await tester.enterText(find.byType(TextField), 'a');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pump();
+
+    expect(find.textContaining('Asking every chosen indexer'), findsOneWidget);
+    server.held.remove('GET search')!.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('fits the kinds, facts and notice at 300% on 320 dp', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _open(tester, size: const Size(320, 640), textScale: 3);
+    await _search(tester);
+
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Audio'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Audio'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Search again'), findsOneWidget);
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    expect(tester.takeException(), isNull);
     semantics.dispose();
   });
 
@@ -240,11 +437,40 @@ void main() {
 
   for (final (failure, message) in const <(ServiceFailure, String)>[
     (NotFound(), 'This search result has expired. Search again.'),
-    (Conflict(), 'The indexer did not give Prowlarr the download.'),
-    (ServerError(statusCode: 500), 'has a download client'),
+    (
+      Conflict(['Getting release from indexer failed']),
+      'Prowlarr could not get the download from the indexer, so nothing was '
+          'sent to a download client.',
+    ),
+    (
+      Conflict(['Download client rejected release: duplicate']),
+      'The download client rejected it: duplicate',
+    ),
+    (
+      Conflict(['Download client rejected release:']),
+      'The download client rejected it.',
+    ),
+    (
+      Conflict(['The indexer is mentioned here']),
+      'Prowlarr refused the grab: The indexer is mentioned here',
+    ),
+    (
+      Conflict(['Is your download client reachable']),
+      'Prowlarr refused the grab: Is your download client reachable',
+    ),
+    (Conflict(['Something else']), 'Prowlarr refused the grab: Something else'),
+    (Conflict(), 'Prowlarr refused the grab and gave no reason.'),
+    (
+      ServerError(statusCode: 500),
+      'Prowlarr failed to hand it to a download client. There may be no '
+          'download client for this kind of result, the client may not be '
+          'reachable, or Prowlarr may have failed otherwise.',
+    ),
     (Validation([_key]), 'Prowlarr refused the grab.'),
   ]) {
-    testWidgets('words the refusal ${failure.runtimeType}', (tester) async {
+    testWidgets('words the refusal ${failure.runtimeType} $message', (
+      tester,
+    ) async {
       final harness = await _open(tester);
       harness.server.routes['POST search'] = failedAnswer(failure);
       await _search(tester);
@@ -253,8 +479,33 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining(message), findsOneWidget);
+      expect(find.textContaining('Try another'), findsNothing);
       expect(_shown(tester), isNot(contains(_key)));
+      expect(harness.server.sent, ['GET search', 'POST search']);
       expect(_grabOf('Alpha'), findsOneWidget);
+    });
+  }
+
+  for (final failure in const <ServiceFailure>[
+    Conflict(['Download client rejected release: duplicate']),
+    ServerError(statusCode: 500),
+  ]) {
+    testWidgets('shows the refusal ${failure.runtimeType} at 320 dp and 200%', (
+      tester,
+    ) async {
+      final harness = await _open(
+        tester,
+        size: const Size(320, 3000),
+        textScale: 2,
+      );
+      harness.server.routes['POST search'] = failedAnswer(failure);
+      await _search(tester);
+
+      await tester.tap(_grabOf('Alpha'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('Alpha: '), findsOneWidget);
     });
   }
 
@@ -352,7 +603,7 @@ void main() {
   ) async {
     final harness = await _open(tester);
     final indexers = records(fixture('indexer'));
-    indexers.first['enable'] = false;
+    indexers.last['enable'] = false;
     harness.server.routes['GET indexer'] = jsonAnswer(indexers);
     harness.server.routes['GET indexerstatus'] = jsonAnswer([
       {
@@ -367,7 +618,7 @@ void main() {
 
     expect(find.textContaining('may still have failed'), findsOneWidget);
     expect(find.text('Turned off in Prowlarr'), findsOneWidget);
-    expect(find.text('Turned on'), findsOneWidget);
+    expect(find.text('Turned on'), findsNothing);
     expect(find.textContaining('Paused after failures'), findsOneWidget);
     expect(find.textContaining('Last failure: '), findsOneWidget);
     expect(
@@ -379,7 +630,170 @@ void main() {
     await tester.tap(find.text('Refresh'));
     await tester.pumpAndSettle();
     expect(find.byType(StaleNotice), findsOneWidget);
+    expect(find.textContaining('Paused after failures'), findsOneWidget);
+  });
+
+  Future<void> openIndexers(WidgetTester tester) async {
+    await tester.ensureVisible(find.widgetWithText(Tab, 'Indexers'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(Tab, 'Indexers'));
+    await tester.pumpAndSettle();
+  }
+
+  Icon iconOf(WidgetTester tester, Finder text) => tester.widget<Icon>(
+    find
+        .descendant(
+          of: find.ancestor(of: text, matching: find.byType(Row)).first,
+          matching: find.byType(Icon),
+        )
+        .first,
+  );
+
+  testWidgets('shows a paused indexer as paused, not as turned on', (
+    tester,
+  ) async {
+    final harness = await _open(tester);
+    harness.server.routes['GET indexerstatus'] = jsonAnswer([
+      {'indexerId': 2, 'disabledTill': '2999-01-01T00:00:00Z'},
+    ]);
+    final semantics = tester.ensureSemantics();
+
+    await openIndexers(tester);
+
+    expect(find.textContaining('Paused after failures'), findsOneWidget);
     expect(find.text('Turned on'), findsOneWidget);
+    const colours = ItemStateColors.light;
+    final paused = iconOf(tester, find.textContaining('Paused'));
+    expect(paused.icon, Icons.pause_circle_outline);
+    expect(paused.color, colours.needsAttention.accent);
+    expect(
+      iconOf(tester, find.text('Turned on')).color,
+      colours.downloaded.accent,
+    );
+    expect(
+      find.bySemanticsLabel(RegExp('Paused after failures')),
+      findsOneWidget,
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('shows a turned off indexer as off, even if paused', (
+    tester,
+  ) async {
+    final harness = await _open(tester);
+    final indexers = records(fixture('indexer'));
+    indexers.first['enable'] = false;
+    harness.server.routes['GET indexer'] = jsonAnswer(indexers);
+    harness.server.routes['GET indexerstatus'] = jsonAnswer([
+      {'indexerId': 2, 'disabledTill': '2999-01-01T00:00:00Z'},
+    ]);
+
+    await openIndexers(tester);
+
+    expect(find.text('Turned off in Prowlarr'), findsOneWidget);
+    expect(find.textContaining('Paused after failures'), findsNothing);
+    expect(
+      iconOf(tester, find.text('Turned off in Prowlarr')).color,
+      ItemStateColors.light.unmonitored.accent,
+    );
+  });
+
+  testWidgets('keeps the indexers when the status cannot be read', (
+    tester,
+  ) async {
+    final harness = await _open(
+      tester,
+      size: const Size(320, 3000),
+      textScale: 3,
+    );
+    harness.server.routes['GET indexerstatus'] = failedAnswer(
+      const ServerError(statusCode: 500),
+      status: 500,
+    );
+    final names = [
+      for (final record in records(fixture('indexer')))
+        record['name']! as String,
+    ];
+
+    await openIndexers(tester);
+
+    expect(
+      find.textContaining('failure status could not be read'),
+      findsOneWidget,
+    );
+    for (final name in names) {
+      await tester.scrollUntilVisible(
+        find.text(name),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(StateScaffold<List<Indexer>>),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(find.text(name), findsOneWidget);
+    }
+    expect(find.byType(StateScaffold<List<Indexer>>), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    harness.server.routes['GET indexerstatus'] = jsonAnswer([
+      {'indexerId': 2, 'disabledTill': '2999-01-01T00:00:00Z'},
+    ]);
+    harness.server.requests.clear();
+    await tester.scrollUntilVisible(
+      find.text('Read the failure status again'),
+      -200,
+      scrollable: find
+          .descendant(
+            of: find.byType(StateScaffold<List<Indexer>>),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.tap(find.text('Read the failure status again'));
+    await tester.pumpAndSettle();
+
+    expect(harness.server.sent, contains('GET indexerstatus'));
+    expect(
+      find.textContaining('failure status could not be read'),
+      findsNothing,
+    );
+    expect(find.textContaining('Paused after failures'), findsOneWidget);
+  });
+
+  testWidgets('still offers the indexers as a filter without the status', (
+    tester,
+  ) async {
+    final harness = await _open(tester);
+    harness.server.routes['GET indexerstatus'] = failedAnswer(
+      const ServerError(statusCode: 500),
+      status: 500,
+    );
+    final name = records(fixture('indexer')).first['name']! as String;
+
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(FilterChip, name), findsOneWidget);
+  });
+
+  testWidgets('skips an unreadable status record and shows the rest', (
+    tester,
+  ) async {
+    final harness = await _open(tester);
+    harness.server.routes['GET indexerstatus'] = jsonAnswer([
+      {'disabledTill': '2999-01-01T00:00:00Z'},
+      {'indexerId': 2, 'disabledTill': '2999-01-01T00:00:00Z'},
+    ]);
+
+    await openIndexers(tester);
+
+    expect(
+      find.textContaining('failure status could not be read'),
+      findsNothing,
+    );
+    expect(find.textContaining('Paused after failures'), findsOneWidget);
   });
 
   testWidgets('fits large text on a small phone and is labelled', (
@@ -469,7 +883,10 @@ void main() {
   testWidgets('opens on the search without a chosen indexer', (tester) async {
     await _open(tester, parameters: const {'indexer': 'x'});
 
-    expect(find.text('Search your indexers by title.'), findsOneWidget);
+    expect(
+      find.textContaining('Search your indexers by title.'),
+      findsOneWidget,
+    );
     expect(find.text('Show all indexers'), findsNothing);
   });
 
@@ -525,4 +942,48 @@ void main() {
     expect(find.text(names[1]!), findsNothing);
     expect(find.text('Show all indexers'), findsOneWidget);
   });
+
+  testWidgets(
+    'follows a new indexer chosen while the Indexers tab is showing',
+    (tester) async {
+      final harness = Harness();
+      harness.server.routes['GET search'] = jsonAnswer(_results());
+      final names = {
+        for (final record in records(fixture('indexer')))
+          record['id']! as int: record['name']! as String,
+      };
+      final choice = ValueNotifier<Map<String, String>>(const {'indexer': '1'});
+      addTearDown(choice.dispose);
+      tester.view.physicalSize = const Size(400, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final screen = ProwlarrModule().routes().single;
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            theme: ArrTheme.light(),
+            localizationsDelegates: const [
+              ProwlarrLocalizations.delegate,
+              ...uiLocalizationsDelegates,
+            ],
+            home: ValueListenableBuilder(
+              valueListenable: choice,
+              builder: (context, parameters, _) =>
+                  screen.builder(context, harness.context, parameters),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(names[1]!), findsOneWidget);
+      expect(find.text(names[2]!), findsNothing);
+
+      choice.value = const {'indexer': '2'};
+      await tester.pumpAndSettle();
+
+      expect(find.text(names[2]!), findsOneWidget);
+      expect(find.text(names[1]!), findsNothing);
+      expect(find.text('Show all indexers'), findsOneWidget);
+    },
+  );
 }

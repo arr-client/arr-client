@@ -26,16 +26,17 @@ void main() {
         'indexerstatus',
       ])
         _send(HttpMethod.get, path),
-      _send(
-        HttpMethod.get,
-        'search',
-        query: {
-          'query': ['sintel'],
-          'type': ['search'],
-          'categories': ['2000', '5000'],
-          'indexerIds': ['1', '2'],
-        },
-      ),
+      for (final type in ['search', 'movie', 'tv', 'audio', 'book'])
+        _send(
+          HttpMethod.get,
+          'search',
+          query: {
+            'query': ['sintel'],
+            'type': [type],
+            'categories': ['2000', '5000'],
+            'indexerIds': ['1', '2'],
+          },
+        ),
       _send(HttpMethod.post, 'search', body: {'guid': 'g', 'indexerId': 1}),
       _send(
         HttpMethod.get,
@@ -145,6 +146,15 @@ void main() {
           'query': [' '],
         },
       ),
+      for (final type in ['music', 'tvsearch', 'Movie', '', 'search,movie'])
+        _send(
+          HttpMethod.get,
+          'search',
+          query: {
+            'query': ['sintel'],
+            'type': [type],
+          },
+        ),
       _send(HttpMethod.post, 'search/bulk', body: <Object>[]),
       _send(HttpMethod.post, 'search', body: <String, Object?>{}),
       _send(HttpMethod.post, 'search', body: {'guid': 'g'}),
