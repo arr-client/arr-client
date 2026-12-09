@@ -280,7 +280,7 @@ void main() {
     );
     await app.openIndexerSearch();
     await app.openTab(words.indexersTab);
-    await app.waitFor(find.text('Gamma Disabled'));
+    await app.waitFor(find.text('Alpha Torrents'));
 
     expect(find.text(words.indexersStatusUnread), findsOneWidget);
     expect(find.text('Alpha Torrents'), findsOneWidget);
@@ -288,7 +288,7 @@ void main() {
     prowlarr.statusFails = false;
     final statuses = prowlarr.statusReads;
     await app.tap(app.button(words.indexersStatusRetry));
-    await app.waitFor(find.textContaining('Paused'));
+    await app.waitFor(find.text(words.indexersSummaryPaused(1)));
 
     expect(prowlarr.statusReads, statuses + 1);
     expect(find.text(words.indexersStatusUnread), findsNothing);
@@ -306,17 +306,17 @@ void main() {
     );
     await app.openIndexerSearch();
     await app.openTab(words.indexersTab);
-    await app.waitFor(find.text('Gamma Disabled'));
+    await app.waitFor(find.text('Alpha Torrents'));
 
     final context = app.tester.element(find.byType(Scaffold).last);
 
     expect(find.text(words.indexersNote), findsOneWidget);
-    app.expectIndexer(
+    await app.expectIndexer(
       'Alpha Torrents',
       [shared.releaseTorrent, words.indexerOn],
       not: [words.indexerOff, 'Paused', 'Last failure'],
     );
-    app.expectIndexer(
+    await app.expectIndexer(
       'Beta Usenet',
       [
         shared.releaseUsenet,
@@ -331,7 +331,7 @@ void main() {
       ],
       not: [words.indexerOff, words.indexerOn],
     );
-    app.expectIndexer(
+    await app.expectIndexer(
       'Gamma Disabled',
       [shared.releaseTorrent, words.indexerOff],
       not: [words.indexerOn, 'Paused', 'Last failure'],
@@ -340,6 +340,7 @@ void main() {
     final indexers = prowlarr.indexerReads;
     final statuses = prowlarr.statusReads;
     prowlarr.indexers.first.mostRecentFailure = failedLater;
+    await app.findIndexer('Alpha');
     await app.tap(app.button(words.indexersRefresh));
     await app.waitFor(
       find.text(
@@ -351,7 +352,7 @@ void main() {
     );
     expect(prowlarr.indexerReads, indexers + 1);
     expect(prowlarr.statusReads, statuses + 1);
-    app.expectIndexer(
+    await app.expectIndexer(
       'Alpha Torrents',
       [
         words.indexerOn,
@@ -498,15 +499,19 @@ extension on AppHarness {
     await waitUntilGone(snackBar);
   }
 
+  Future<void> findIndexer(String name) =>
+      enterInto(find.byType(TextField), name);
+
   Finder indexerRow(String name) => find
-      .ancestor(of: find.text(name), matching: find.byType(MergeSemantics))
+      .ancestor(of: find.text(name), matching: find.byType(StateAccent))
       .first;
 
-  void expectIndexer(
+  Future<void> expectIndexer(
     String name,
     List<String> facts, {
     List<String> not = const [],
-  }) {
+  }) async {
+    await findIndexer(name);
     final row = indexerRow(name);
     for (final fact in facts) {
       expect(
