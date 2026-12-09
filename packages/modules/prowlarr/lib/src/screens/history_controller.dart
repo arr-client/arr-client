@@ -56,6 +56,7 @@ final class HistoryController extends Notifier<ViewState<HistoryList>> {
 
   DateTime _fetchedAt = DateTime.now();
   Future<void>? _loading;
+  int _epoch = 0;
 
   @override
   ViewState<HistoryList> build() {
@@ -65,9 +66,15 @@ final class HistoryController extends Notifier<ViewState<HistoryList>> {
 
   Future<void> refresh() {
     if (_loading case final loading?) return loading;
+    _epoch++;
     switch (state) {
       case ViewData(:final value, staleness: Staleness()):
-        state = ViewData(value, staleness: Staleness(fetchedAt: _fetchedAt));
+        state = ViewData(
+          value.copyWith(loadingMore: false),
+          staleness: Staleness(fetchedAt: _fetchedAt),
+        );
+      case ViewData(:final value):
+        state = ViewData(value.copyWith(loadingMore: false));
       case ViewError():
         state = const ViewLoading();
       case ViewData() || ViewLoading():
@@ -105,6 +112,7 @@ final class HistoryController extends Notifier<ViewState<HistoryList>> {
     final current = state;
     if (current is! ViewData<HistoryList> || _loading != null) return;
     final list = current.value;
+    final epoch = _epoch;
     if (!list.hasMore || list.loadingMore) return;
     state = ViewData(
       list.copyWith(loadingMore: true),
@@ -113,7 +121,7 @@ final class HistoryController extends Notifier<ViewState<HistoryList>> {
     final answer = await _source.guard(
       () => _source.history.page(_filter, page: list.nextPage),
     );
-    if (!ref.mounted) return;
+    if (!ref.mounted || epoch != _epoch) return;
     switch (answer) {
       case Ok(:final value):
         final seen = {for (final event in list.events) event.id};
