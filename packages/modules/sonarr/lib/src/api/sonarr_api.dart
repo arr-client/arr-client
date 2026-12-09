@@ -12,6 +12,8 @@ const _apiPath = 'api/v3';
 
 const _noSuchRecord = 'Expected query to return 1 rows but returned 0';
 
+const _renaming = 'renameEpisodes';
+
 final class SonarrApi {
   SonarrApi(InstanceContext context)
     : instanceId = context.instance.id,
@@ -183,6 +185,11 @@ final class SonarrApi {
 
   ServiceResult<List<JsonObject>> episodeFiles(int seriesId) =>
       _get('episodefile', asObjects, query: _ofSeries(seriesId));
+
+  ServiceResult<void> renamingAllowed() => shared.renamingAllowed(_renaming);
+
+  ServiceResult<Command> rename(String command, JsonObject target) =>
+      shared.startRename(_renaming, command, target);
 
   ServiceResult<List<JsonObject>> renamePreview(
     int seriesId, {

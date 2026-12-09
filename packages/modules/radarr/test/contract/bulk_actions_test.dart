@@ -136,8 +136,8 @@ void main() {
 
         await succeed(_bulk(harness).bulkRename(_two));
 
-        expect(harness.sent, ['POST command']);
-        expect(_body(harness), {
+        expect(harness.sent, ['GET config/naming', 'POST command']);
+        expect(sentBody(harness.server.requests.last), {
           'name': 'RenameMovie',
           'movieIds': [1, 2],
         });
@@ -265,7 +265,10 @@ void main() {
                 ? isA<ServerError>()
                 : same(failure),
           );
-          expect(harness.sent, [route]);
+          expect(harness.sent, [
+            if (name == 'rename') 'GET config/naming',
+            route,
+          ]);
           expect(_cached(harness), [1, 2, 3]);
         });
       }
