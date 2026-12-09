@@ -20,3 +20,5 @@ The button asks for the next page of those indexers only (`indexerIds` is set to
 The allow-list admits `limit` only as `100` and `offset` only as a multiple of 100 up to 10000, and both only on the search read. `IndexerSearchProvider.search` gained `limit` and `offset`; the adapter sends `offset` only beside a limit and only above 0, and refuses a limit below 1 or an offset below 0 without asking.
 
 Fixtures `search_page_1.json` and `search_page_2.json` (two results from each of two indexers, recorded with `limit=2` at offset 0 and 2) and `indexer_paging.json` of 3.1.0.5799 were recorded from that container and went through `tool/sanitize_fixture.dart`; the container and its volume were removed. The widget tests build their full pages from records of `search_page_1.json`, and flip `supportsPagination` in `indexer_paging.json` for the indexer that offers no pages.
+
+An indexer that caps its own answer below 100, or whose results Prowlarr filters by category or removes as duplicates, can be cut off without the app detecting it: the footer speaks only when an indexer sent a full 100.

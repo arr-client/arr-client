@@ -194,7 +194,7 @@ final class SearchController extends Notifier<SearchState> {
         results: List.unmodifiable([...results, ..._unseen(results, value)]),
         fetchedAt: DateTime.now(),
         offset: offset,
-        full: _full(value),
+        full: {...before.full.difference(ids), ..._full(value)},
       ),
       Err(:final error) => SearchState(
         query: query,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,6 +30,21 @@ List<Map<String, Object?>> _page({
     for (var i = 0; i < first; i++) _row(1, one, start + i),
     for (var i = 0; i < second; i++) _row(2, two, start + i),
   ];
+}
+
+class _SlowIndexers extends _Server {
+  _SlowIndexers(_Server inner, this.held) : super(pages: inner.pages);
+
+  final Completer<void> held;
+
+  @override
+  Future<Result<ServiceResponse, HttpError>> send(
+    ServiceRequest request,
+  ) async {
+    final answer = await super.send(request);
+    if (asked(request) == 'GET indexer') await held.future;
+    return answer;
+  }
 }
 
 class _Server extends FakeProwlarr {
@@ -278,6 +295,105 @@ void main() {
       expect(server.searches.last.query['indexerIds'], ['1']);
     },
   );
+
+  testWidgets('keeps an indexer that was cut off and not asked again', (
+    tester,
+  ) async {
+    final wire = records(fixture('indexer_paging'));
+    wire[1]['supportsPagination'] = false;
+    final other = wire[1]['name']! as String;
+    final server = _Server(
+      pages: [
+        _page(first: _full, second: _full),
+        _page(first: 3, second: 0, start: _full),
+      ],
+    );
+    server.routes['GET indexer'] = jsonAnswer(wire);
+    await _open(tester, server);
+
+    await _search(tester);
+    await _toEnd(tester, find.text('Show the next $_full'));
+    await tester.tap(find.text('Show the next $_full'));
+    await tester.pumpAndSettle();
+    await _toEnd(tester, find.textContaining('Narrow the search'));
+
+    expect(find.textContaining('$other sent $_full results'), findsOneWidget);
+    expect(find.textContaining('Show the next'), findsNothing);
+    expect(server.searches, hasLength(2));
+  });
+
+  testWidgets('asks for a second next page at offset 200', (tester) async {
+    final server = _Server(
+      pages: [
+        _page(first: _full, second: 0),
+        _page(first: _full, second: 0, start: _full),
+        _page(first: 5, second: 0, start: 2 * _full),
+      ],
+    );
+    await _open(tester, server);
+
+    await _search(tester);
+    await _toEnd(tester, find.text('Show the next $_full'));
+    await tester.tap(find.text('Show the next $_full'));
+    await tester.pumpAndSettle();
+    await _toEnd(tester, find.text('Show the next $_full'));
+    await tester.tap(find.text('Show the next $_full'));
+    await tester.pumpAndSettle();
+
+    expect(server.searches, hasLength(3));
+    expect(server.searches[1].query['offset'], ['100']);
+    expect(server.searches[2].query['offset'], ['200']);
+    expect(server.searches[2].query['indexerIds'], ['1']);
+    await _toStart(tester, find.text('205 results'));
+    expect(find.text('205 results'), findsOneWidget);
+  });
+
+  testWidgets('asks the next page with the filters of the results shown', (
+    tester,
+  ) async {
+    final server = _Server(
+      pages: [
+        _page(first: _full, second: 0),
+        _page(first: 2, second: 0, start: _full),
+      ],
+    );
+    await _open(tester, server);
+    await _search(tester);
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Audio'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Audio'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    await _toEnd(tester, find.text('Show the next $_full'));
+    await tester.tap(find.text('Show the next $_full'));
+    await tester.pumpAndSettle();
+
+    expect(server.searches, hasLength(2));
+    expect(server.searches.last.query['type'], ['search']);
+    expect(server.searches.last.query['offset'], ['100']);
+  });
+
+  testWidgets('says nothing about more while the indexers are being read', (
+    tester,
+  ) async {
+    final server = _Server(pages: [_page(first: _full, second: 0)]);
+    final held = Completer<void>();
+    final slow = _SlowIndexers(server, held);
+    await _open(tester, slow);
+
+    await _search(tester);
+    await _toEnd(tester, find.textContaining('may be cut off'));
+
+    expect(find.textContaining('could not read whether'), findsNothing);
+    expect(find.textContaining('Show the next'), findsNothing);
+    held.complete();
+    await tester.pumpAndSettle();
+    await _toEnd(tester, find.text('Show the next $_full'));
+  });
 
   testWidgets('keeps the results and the page when the next page fails', (
     tester,

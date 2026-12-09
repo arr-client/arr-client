@@ -309,6 +309,7 @@ class _CutOff extends StatelessWidget {
           indexer.name,
     }.join(', ');
     final ask = switch ((known, pageable.isEmpty)) {
+      (null, _) when indexers is ViewLoading => const SizedBox.shrink(),
       (null, _) => Text(strings.searchCutOffUnknown),
       (_, true) => Text(strings.searchCutOffNoPages(searchPageSize)),
       _ => Column(
