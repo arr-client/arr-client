@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../src/l10n/generated/app_localizations.dart';
 import '../../calendar/today.dart';
-import '../../statistics/statistics_data.dart';
 import '../home_section.dart';
 import 'indexer_board_data.dart';
 import 'movie_stats_block.dart';
@@ -87,9 +86,7 @@ class LastDayBlock extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
-    final provider = statisticsIndexersProvider(
-      lastDayKey(instanceId, ref.watch(todayProvider)),
-    );
+    final provider = lastDayProvider(instanceId);
     final answers = ref.watch(provider);
     if (answers == null || answers.isEmpty) return const SliverToBoxAdapter();
     final stats = answers.first.value;

@@ -8,6 +8,9 @@ const _any = ParamRule.any();
 final allowList = AllowList([
   for (final path in [
     'system/status',
+    'system/task',
+    'update',
+    'command',
     'health',
     'indexer',
     'indexer/categories',
@@ -34,6 +37,16 @@ final allowList = AllowList([
       }, required: false),
       'categories': _any,
       'indexerIds': _any,
+    },
+  ),
+  AllowedRequest.read(
+    'api/v1/log',
+    query: {
+      'page': _any,
+      'pageSize': _any,
+      'sortKey': const ParamRule.only({'time'}),
+      'sortDirection': const ParamRule.only({'descending'}),
+      'level': const ParamRule.only({'info', 'warn', 'error'}, required: false),
     },
   ),
   AllowedRequest.read(

@@ -8,7 +8,6 @@ import '../activity/queue/queue_controller.dart';
 import '../calendar/calendar_data.dart';
 import '../calendar/service_answer.dart';
 import '../calendar/today.dart';
-import '../statistics/statistics_data.dart';
 import 'dashboard/indexer_board_data.dart';
 import 'home_data.dart';
 import 'requests_data.dart';
@@ -103,10 +102,7 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
               ? of(ref.watch(indexerBoardProvider(id)), id)
               : null;
           final day = reads == true
-              ? of(
-                  ref.watch(statisticsIndexersProvider(lastDayKey(id, today))),
-                  id,
-                )
+              ? of(ref.watch(lastDayProvider(id)), id)
               : null;
           final others =
               queue != null ||

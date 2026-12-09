@@ -5,14 +5,44 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../calendar/service_answer.dart';
 import '../../calendar/service_read_notifier.dart';
+import '../../calendar/today.dart';
 import '../../statistics/indexer_statistics_logic.dart';
-import '../../statistics/statistics_data.dart';
 
 final indexerBoardProvider = NotifierProvider.autoDispose
     .family<_IndexersRead, ServiceAnswers<Indexer>?, String>(_IndexersRead.new);
 
-IndexerStatisticsKey lastDayKey(String instanceId, DateTime today) =>
-    (instanceId: instanceId, today: today, days: 1);
+const lastWindow = Duration(hours: 24);
+
+final lastDayProvider = NotifierProvider.autoDispose
+    .family<_LastDayRead, ServiceAnswers<IndexerStat>?, String>(
+      _LastDayRead.new,
+    );
+
+class _LastDayRead
+    extends ServiceReadNotifier<IndexerSearchProvider, IndexerStat> {
+  _LastDayRead(this.instanceId);
+
+  final String instanceId;
+
+  @override
+  CapabilityKind<IndexerSearchProvider> get kind =>
+      CapabilityKind.indexerSearch;
+
+  @override
+  bool asks(ActiveInstance active) => active.instance.id == instanceId;
+
+  @override
+  bool offers(IndexerSearchProvider provider) => provider is IndexerStatistics;
+
+  @override
+  ServiceResult<List<IndexerStat>> read(IndexerSearchProvider provider) {
+    final now = ref.read(clockProvider)();
+    return (provider as IndexerStatistics).indexerStatistics(
+      from: now.subtract(lastWindow),
+      to: now,
+    );
+  }
+}
 
 class _IndexersRead
     extends ServiceReadNotifier<IndexerSearchProvider, Indexer> {

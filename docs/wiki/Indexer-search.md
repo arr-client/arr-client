@@ -79,11 +79,19 @@ Open Prowlarr from Home. The page counts your indexers in words, with an icon an
 - **Paused after failures** (orange): on, but Prowlarr has paused it until a time that has not passed.
 - **Turned off** (grey): turned off in Prowlarr.
 
-Under **The last day** it shows how many queries were sent to the indexers and how many grabs were made. Health
+Under **The last 24 hours** it shows how many queries were sent to the indexers and how many grabs were made. This is a rolling window, from 24 hours ago to now, not a calendar day. Health
 messages and shortcuts to Indexer search and Statistics follow.
 
 The Home tile shows the same counts. Nothing is sent when you open the page or Home: the app only reads the
 indexers, their status and their figures, once for the page and the tile together. If a read fails, the last
 counts stay with their age, and a count that was never read is not shown.
+
+## Status
+
+**Status** is on the Prowlarr service page: the version, branch, database and run time, the health
+problems, and from it the scheduled tasks, the updates and the events with a level filter. Prowlarr
+has no root folders and no disk space, so those sections are not shown. It is read only; nothing is
+restarted, updated or backed up from the app. The lines of the events are shown with keys and the
+addresses that carry keys replaced by [redacted].
 
 Back to [Home](Home).

@@ -22,7 +22,7 @@ Disk space, Requests, Services and Go to) is the other segment of Home,
   a service with nothing else to count, such as Bazarr, always; otherwise once
   there are some), and for Prowlarr indexers on, paused and off (green, orange,
   grey chips with an icon and the words) and the queries and grabs of the last
-  day, from its indexer and indexer statistics reads. While a counter has not been read it says "Name: loading",
+  24 hours (a rolling window), from its indexer and indexer statistics reads. While a counter has not been read it says "Name: loading",
   and a screen reader leaves it out.
 - It is one button for a screen reader, read as "Sonarr, Living room,
   Connected, 3 downloading, 2 new today", 120dp high at the least, and it grows

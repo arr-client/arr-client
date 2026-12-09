@@ -46,6 +46,7 @@ class _Server implements IndexerStatistics {
   ServiceFailure? statsFailure;
   var indexerReads = 0;
   var statsReads = 0;
+  final windows = <({DateTime from, DateTime to})>[];
 
   @override
   ServiceResult<List<Indexer>> indexers() async {
@@ -60,6 +61,7 @@ class _Server implements IndexerStatistics {
     required DateTime to,
   }) async {
     statsReads++;
+    windows.add((from: from, to: to));
     final failure = statsFailure;
     return failure == null ? Ok(stats) : Err(failure);
   }
@@ -201,29 +203,30 @@ void _seed(_Server server) {
 }
 
 void main() {
-  testWidgets('the page counts indexers on, paused and off, and the last day', (
-    tester,
-  ) async {
-    final semantics = tester.ensureSemantics();
-    final harness = await _Harness.start(tester, size: const Size(400, 2400));
-    _seed(harness.server);
-    await harness.pump(tester);
+  testWidgets(
+    'the page counts indexers on, paused and off, and the last 24 hours',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      final harness = await _Harness.start(tester, size: const Size(400, 2400));
+      _seed(harness.server);
+      await harness.pump(tester);
 
-    expect(find.text('Indexers'), findsOneWidget);
-    expect(find.text('The last day'), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp(r'^3\s+Turned on')), findsOneWidget);
-    expect(
-      find.bySemanticsLabel(RegExp(r'^2\s+Paused after failures')),
-      findsOneWidget,
-    );
-    expect(find.bySemanticsLabel(RegExp(r'^1\s+Turned off')), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp(r'^36\s+Queries')), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp(r'^3\s+Grabs')), findsOneWidget);
-    expect(find.byIcon(Icons.pause_circle_outline), findsOneWidget);
-    expect(find.byIcon(Icons.power_settings_new), findsOneWidget);
-    semantics.dispose();
-    await harness.stop(tester);
-  });
+      expect(find.text('Indexers'), findsOneWidget);
+      expect(find.text('The last 24 hours'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^3\s+Turned on')), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp(r'^2\s+Paused after failures')),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel(RegExp(r'^1\s+Turned off')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^36\s+Queries')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^3\s+Grabs')), findsOneWidget);
+      expect(find.byIcon(Icons.pause_circle_outline), findsOneWidget);
+      expect(find.byIcon(Icons.power_settings_new), findsOneWidget);
+      semantics.dispose();
+      await harness.stop(tester);
+    },
+  );
 
   testWidgets('opening the page reads only the indexers and their figures', (
     tester,
@@ -234,6 +237,25 @@ void main() {
 
     expect(harness.server.indexerReads, 1);
     expect(harness.server.statsReads, 1);
+    await harness.stop(tester);
+  });
+
+  testWidgets('asks for a rolling 24 hours ending now, once per read', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    _seed(harness.server);
+    await harness.pump(tester);
+
+    expect(harness.server.windows, [
+      (from: DateTime(2026, 11, 25, 12), to: _noon),
+    ]);
+    expect(
+      harness.server.windows.single.to.difference(
+        harness.server.windows.single.from,
+      ),
+      const Duration(hours: 24),
+    );
     await harness.stop(tester);
   });
 
@@ -281,14 +303,14 @@ void main() {
     expect(find.text('3 on'), findsOneWidget);
     expect(find.text('2 paused'), findsOneWidget);
     expect(find.text('1 off'), findsOneWidget);
-    expect(find.text('36 queries in the last day'), findsOneWidget);
-    expect(find.text('3 grabs in the last day'), findsOneWidget);
+    expect(find.text('36 queries in the last 24 hours'), findsOneWidget);
+    expect(find.text('3 grabs in the last 24 hours'), findsOneWidget);
     expect(find.byIcon(Icons.pause_circle_outline), findsOneWidget);
     expect(
       find.bySemanticsLabel(
         RegExp(
           r'^prowlarr, Finder, Connected, 3 on, 2 paused, 1 off, '
-          r'36 queries in the last day, 3 grabs in the last day$',
+          r'36 queries in the last 24 hours, 3 grabs in the last 24 hours$',
         ),
       ),
       findsOneWidget,

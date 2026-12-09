@@ -5,7 +5,6 @@ import '../../app/providers.dart';
 import '../activity/queue/queue_controller.dart';
 import '../calendar/calendar_data.dart';
 import '../calendar/today.dart';
-import '../statistics/statistics_data.dart';
 import 'dashboard/indexer_board_data.dart';
 import 'home_data.dart';
 import 'requests_data.dart';
@@ -27,7 +26,6 @@ Future<void> reloadHome(WidgetRef ref) {
 }
 
 Future<void> reloadIndexerCounts(WidgetRef ref) {
-  final today = ref.read(todayProvider);
   final scope = ref.read(scopeProvider);
   if (scope == null) return Future.value();
   final reads = <Future<void>>[];
@@ -35,7 +33,7 @@ Future<void> reloadIndexerCounts(WidgetRef ref) {
     final id = active.instance.id;
     final board = indexerBoardProvider(id);
     if (ref.read(board.exists)) reads.add(ref.read(board.notifier).reload());
-    final day = statisticsIndexersProvider(lastDayKey(id, today));
+    final day = lastDayProvider(id);
     if (ref.read(day.exists)) reads.add(ref.read(day.notifier).reload());
   }
   return Future.wait(reads);
