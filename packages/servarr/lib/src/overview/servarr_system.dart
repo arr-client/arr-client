@@ -4,7 +4,7 @@ import '../json_reading.dart';
 import 'servarr_health.dart';
 
 abstract base class ServarrSystemReports implements SystemReports {
-  ServarrSystemReports(this._health);
+  ServarrSystemReports(this._health, {this.providesRootFolders = true});
 
   final ServarrHealth _health;
 
@@ -23,6 +23,9 @@ abstract base class ServarrSystemReports implements SystemReports {
     required int page,
     required int pageSize,
   });
+
+  @override
+  final bool providesRootFolders;
 
   @override
   bool get providesDiskSpace => _health.providesDiskSpace;
@@ -90,6 +93,10 @@ abstract base class ServarrSystemReports implements SystemReports {
     Err(:final error) => Err(error),
   };
 }
+
+final _redactor = SecretRedactor();
+
+String? _redacted(String? text) => text == null ? null : _redactor.redact(text);
 
 Result<T, ServiceFailure> _guarded<T>(T Function() read) {
   try {
@@ -273,10 +280,10 @@ ServerLogPage _logPage(JsonObject page, int asked) {
           ServerLogEntry(
             id: requireInt(item, 'id'),
             level: _level(item),
-            message: _optionalText(item, 'message') ?? '',
+            message: _redacted(_optionalText(item, 'message')) ?? '',
             time: _time(item, 'time'),
             logger: _optionalText(item, 'logger'),
-            exception: _optionalText(item, 'exception'),
+            exception: _redacted(_optionalText(item, 'exception')),
             exceptionType: _optionalText(item, 'exceptionType'),
           ),
     ],

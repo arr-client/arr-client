@@ -71,4 +71,12 @@ older**. If a read fails, the events already read stay with how old they are, an
 Reading only: nothing is marked as failed or removed, and the addresses Prowlarr records for each
 request are not shown, because they can hold an indexer's key.
 
+## Status
+
+**Status** is on the Prowlarr service page: the version, branch, database and run time, the health
+problems, and from it the scheduled tasks, the updates and the events with a level filter. Prowlarr
+has no root folders and no disk space, so those sections are not shown. It is read only; nothing is
+restarted, updated or backed up from the app. The lines of the events are shown with keys and the
+addresses that carry keys replaced by [redacted].
+
 Back to [Home](Home).

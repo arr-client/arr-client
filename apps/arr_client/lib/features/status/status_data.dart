@@ -23,12 +23,20 @@ final statusHealthProvider = NotifierProvider.autoDispose
 
 final statusDiskProvider = NotifierProvider.autoDispose
     .family<_Read<DiskSpace>, ServiceAnswers<DiskSpace>?, String>(
-      (id) => _Read(id, (reports) => reports.diskSpace()),
+      (id) => _Read(
+        id,
+        (reports) => reports.diskSpace(),
+        (reports) => reports.providesDiskSpace,
+      ),
     );
 
 final statusRootsProvider = NotifierProvider.autoDispose
     .family<_Read<RootFolder>, ServiceAnswers<RootFolder>?, String>(
-      (id) => _Read(id, (reports) => reports.rootFolders()),
+      (id) => _Read(
+        id,
+        (reports) => reports.rootFolders(),
+        (reports) => reports.providesRootFolders,
+      ),
     );
 
 final statusTasksProvider = NotifierProvider.autoDispose
@@ -47,10 +55,11 @@ final statusUpdatesProvider = NotifierProvider.autoDispose
     );
 
 class _Read<T> extends ServiceReadNotifier<HealthProvider, T> {
-  _Read(this.instanceId, this._read);
+  _Read(this.instanceId, this._read, [this._provides]);
 
   final String instanceId;
   final ServiceResult<List<T>> Function(SystemReports reports) _read;
+  final bool Function(SystemReports reports)? _provides;
 
   @override
   CapabilityKind<HealthProvider> get kind => CapabilityKind.health;
@@ -59,7 +68,8 @@ class _Read<T> extends ServiceReadNotifier<HealthProvider, T> {
   bool asks(ActiveInstance active) => active.instance.id == instanceId;
 
   @override
-  bool offers(HealthProvider provider) => provider is SystemReports;
+  bool offers(HealthProvider provider) =>
+      provider is SystemReports && (_provides?.call(provider) ?? true);
 
   @override
   ServiceResult<List<T>> read(HealthProvider provider) =>

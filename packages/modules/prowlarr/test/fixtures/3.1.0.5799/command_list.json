@@ -1,0 +1,57 @@
+[
+  {
+    "name": "CheckHealth",
+    "commandName": "Check Health",
+    "body": {
+      "sendUpdatesToClient": true,
+      "updateScheduledTask": true,
+      "requiresDiskAccess": false,
+      "isExclusive": false,
+      "isTypeExclusive": false,
+      "name": "CheckHealth",
+      "trigger": "manual",
+      "suppressMessages": true,
+      "clientUserAgent": "redacted-1"
+    },
+    "priority": "normal",
+    "status": "started",
+    "queued": "2026-12-09T14:46:36Z",
+    "started": "2026-12-09T14:46:36Z",
+    "trigger": "manual",
+    "clientUserAgent": "redacted-1",
+    "stateChangeTime": "2026-12-09T14:46:36Z",
+    "sendUpdatesToClient": true,
+    "updateScheduledTask": true,
+    "id": 1
+  },
+  {
+    "name": "ApplicationIndexerSync",
+    "commandName": "Application Indexer Sync",
+    "message": "redacted-2",
+    "body": {
+      "forceSync": false,
+      "sendUpdatesToClient": true,
+      "completionMessage": "redacted-2",
+      "updateScheduledTask": true,
+      "requiresDiskAccess": false,
+      "isExclusive": false,
+      "isTypeExclusive": false,
+      "name": "ApplicationIndexerSync",
+      "trigger": "manual",
+      "suppressMessages": false,
+      "clientUserAgent": "redacted-1"
+    },
+    "priority": "normal",
+    "status": "completed",
+    "queued": "2026-12-09T14:46:36Z",
+    "started": "2026-12-09T14:46:36Z",
+    "ended": "2026-12-09T14:46:36Z",
+    "duration": "00:00:00.0119746",
+    "trigger": "manual",
+    "clientUserAgent": "redacted-1",
+    "stateChangeTime": "2026-12-09T14:46:36Z",
+    "sendUpdatesToClient": true,
+    "updateScheduledTask": true,
+    "id": 2
+  }
+]
