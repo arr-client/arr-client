@@ -680,8 +680,16 @@ void main() {
       {'indexerId': 2, 'disabledTill': '2999-01-01T00:00:00Z'},
     ]);
     harness.server.requests.clear();
-    await tester.ensureVisible(find.text('Read the failure status again'));
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Read the failure status again'),
+      -200,
+      scrollable: find
+          .descendant(
+            of: find.byType(StateScaffold<List<Indexer>>),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await tester.tap(find.text('Read the failure status again'));
     await tester.pumpAndSettle();
 
