@@ -136,6 +136,15 @@ final _fieldValues = <String, Set<String>>{
     'You do not have permission to delete this request.',
     'Request not found.',
     'Media does not exist.',
+    'Getting release from indexer failed',
+    'Download client rejected release: QBittorrent rejected the torrent file '
+        'due to a conflict',
+    'Download client failed to add torrent',
+    'Failed to connect to qBittorrent, check your settings.',
+    'Failed to connect to qBittorrent, please check your settings.',
+    "Torrent Download client isn't configured yet",
+    "Couldn't find requested release in cache, try searching again",
+    'Sequence contains no matching element',
   },
   'error': {'You do not have permission to access this endpoint'},
   'errormessage': {

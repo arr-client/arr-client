@@ -1,0 +1,2 @@
+New for Prowlarr: page and Home tile, indexers board, search by kind with result facts, grab with a chosen download client or several at once (every grab asks first), statistics, history, setup, status. Needs Prowlarr 1.17.2.4511 or later.
+Checked as requests on real servers, not on screens. No phone or TalkBack. Database schema 6: no downgrade. Beta, one user.

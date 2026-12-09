@@ -63,7 +63,7 @@ void main() {
     });
 
     test('states the supported minimum and the tested version', () {
-      expect(module.descriptor.minimumVersion, '1.0');
+      expect(module.descriptor.minimumVersion, '1.17.2.4511');
       expect(module.descriptor.testedVersion, '3.1.0.5799');
     });
 
@@ -125,7 +125,7 @@ void main() {
   });
 
   group('version', () {
-    for (final version in ['1.0.0.2171', '1.37.0.5076', '2.0.0.5094']) {
+    for (final version in ['1.17.2.4511', '1.37.0.5076', '2.0.0.5094']) {
       test('accepts $version', () async {
         final result = await _success(_statusWith({'version': version}));
 
@@ -134,7 +134,13 @@ void main() {
       });
     }
 
-    for (final version in ['0.4.12.1218', '0.1.0.1']) {
+    for (final version in [
+      '1.17.2.4510',
+      '1.15.0.4361',
+      '1.0.1.2220',
+      '0.4.12.1218',
+      '0.1.0.1',
+    ]) {
       test('refuses $version as too old', () async {
         expect(
           await _failure(_statusWith({'version': version})),

@@ -21,7 +21,7 @@ const _product = 'Prowlarr';
 
 const _apiPath = 'api/v1';
 
-const _minimumVersion = '1.0';
+const _minimumVersion = '1.17.2.4511';
 const _testedVersion = '3.1.0.5799';
 
 final _versionPattern = RegExp(r'^\d{1,9}(\.\d{1,9})*$');
