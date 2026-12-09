@@ -52,6 +52,7 @@ Future<_Setup> _setup() async {
     history: harness.history,
     setup: harness.setup,
     logger: harness.logger,
+    cache: harness.cache,
   );
   return _Setup(harness, container, source, releases);
 }
@@ -182,6 +183,7 @@ void main() {
       history: setup.harness.history,
       setup: setup.harness.setup,
       logger: setup.harness.logger,
+      cache: setup.harness.cache,
     );
 
     final items = await setup.grabs.grabMany(throwing, [setup.releases[0]])!;

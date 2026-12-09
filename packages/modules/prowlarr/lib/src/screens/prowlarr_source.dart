@@ -10,6 +10,7 @@ final class ProwlarrSource {
     required this.history,
     required this.setup,
     required this.logger,
+    required this.cache,
   });
 
   final String instanceId;
@@ -21,6 +22,8 @@ final class ProwlarrSource {
   final ProwlarrSetup setup;
 
   final Logger logger;
+
+  final CacheScope cache;
 
   ServiceResult<T> guard<T>(
     ServiceResult<T> Function() read, {

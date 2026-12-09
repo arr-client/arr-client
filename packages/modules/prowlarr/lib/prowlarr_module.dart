@@ -97,6 +97,7 @@ final class ProwlarrModule implements ServiceModule {
       history: ProwlarrHistory(_client(instance)),
       setup: ProwlarrSetup(_client(instance)),
       logger: instance.logger,
+      cache: instance.cache,
     ),
     name: instance.instance.name,
     onlyIndexer: int.tryParse(parameters[indexerParameter] ?? ''),

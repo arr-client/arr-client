@@ -54,6 +54,70 @@ void main() {
       ]);
     });
 
+    test('read the privacy, priority and what they serve', () async {
+      final wire = records(fixture('indexer'));
+      final found = await succeed(Harness().indexers.indexers());
+
+      expect(found.map((indexer) => indexer.privacy), [
+        IndexerPrivacy.private,
+        IndexerPrivacy.private,
+      ]);
+      expect(
+        found.map((indexer) => indexer.priority),
+        wire.map((record) => record['priority']).toList().cast<int>(),
+      );
+      expect(found.map((indexer) => indexer.content), [
+        {IndexerContent.movies, IndexerContent.tv},
+        {IndexerContent.movies, IndexerContent.tv},
+      ]);
+    });
+
+    test('read each privacy, and what is not known', () async {
+      final wire = records(fixture('indexer'));
+      wire[0]['privacy'] = 'public';
+      wire[1]['privacy'] = 'semiPrivate';
+      final harness = Harness();
+      harness.server.routes['GET indexer'] = jsonAnswer(wire);
+      expect(
+        (await succeed(harness.indexers.indexers())).map((i) => i.privacy),
+        [IndexerPrivacy.public, IndexerPrivacy.semiPrivate],
+      );
+
+      wire[0]['privacy'] = 'somethingNew';
+      wire[1].remove('privacy');
+      wire[0]['priority'] = '25';
+      wire[1].remove('priority');
+      harness.server.routes['GET indexer'] = jsonAnswer(wire);
+      final found = await succeed(harness.indexers.indexers());
+      expect(found.map((i) => i.privacy), everyElement(IndexerPrivacy.unknown));
+      expect(found.map((i) => i.priority), everyElement(isNull));
+    });
+
+    test('read audio and books, and not a custom category', () async {
+      final wire = records(fixture('indexer'));
+      wire[0]['capabilities'] = {
+        'categories': [
+          {
+            'id': 3000,
+            'name': 'Audio',
+            'subCategories': [
+              {'id': 7020, 'name': 'Books/Ebook', 'subCategories': <Object?>[]},
+            ],
+          },
+          {'id': 102000, 'name': 'Movies', 'subCategories': <Object?>[]},
+          {'id': 4000, 'name': 'PC', 'subCategories': <Object?>[]},
+        ],
+      };
+      wire[1].remove('capabilities');
+      final harness = Harness();
+      harness.server.routes['GET indexer'] = jsonAnswer(wire);
+
+      final found = await succeed(harness.indexers.indexers());
+
+      expect(found[0].content, {IndexerContent.audio, IndexerContent.books});
+      expect(found[1].content, isEmpty);
+    });
+
     test('lists them as the server does, with recent failures', () async {
       final wire = records(fixture('indexer'));
       final status = records(fixture('indexerstatus')).single;

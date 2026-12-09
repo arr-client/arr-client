@@ -770,6 +770,8 @@ void main() {
           )
           .first,
     );
+    await tester.ensureVisible(find.text('Read the failure status again'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Read the failure status again'));
     await tester.pumpAndSettle();
 

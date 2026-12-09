@@ -1,10 +1,13 @@
 library;
 
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
 
+import '../models/indexer_cache.dart';
 import 'grabs.dart';
 import 'prowlarr_source.dart';
 
@@ -277,7 +280,20 @@ final class IndexersController extends Notifier<ViewState<List<Indexer>>> {
       case Ok(:final value):
         _fetchedAt = DateTime.now();
         state = ViewData(value);
+        unawaited(_keep(value));
       case Err(:final error):
+        if (state is! ViewData<List<Indexer>>) {
+          final kept = await _kept();
+          if (!ref.mounted) return;
+          if (kept != null) {
+            _fetchedAt = kept.fetchedAt;
+            state = ViewData(
+              kept.value,
+              staleness: Staleness(fetchedAt: kept.fetchedAt, failure: error),
+            );
+            return;
+          }
+        }
         state = switch (state) {
           ViewData(:final value) => ViewData(
             value,
@@ -285,6 +301,29 @@ final class IndexersController extends Notifier<ViewState<List<Indexer>>> {
           ),
           ViewLoading() || ViewError() => ViewError(error),
         };
+    }
+  }
+
+  Future<void> _keep(List<Indexer> indexers) async {
+    try {
+      await source.cache.writeDocument(
+        indexersDocument,
+        encodeIndexers(indexers),
+      );
+    } on Object {
+      source.logger.log(LogLevel.error, 'The indexers could not be kept');
+    }
+  }
+
+  Future<Cached<List<Indexer>>?> _kept() async {
+    try {
+      final saved = await source.cache.readDocument(indexersDocument);
+      final indexers = saved == null ? null : decodeIndexers(saved.value);
+      return indexers == null
+          ? null
+          : Cached(indexers, fetchedAt: saved!.fetchedAt);
+    } on Object {
+      return null;
     }
   }
 }

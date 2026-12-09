@@ -64,7 +64,21 @@ reports failures only for indexers it has paused, so an indexer with no failure 
 failed. Prowlarr health problems also show on Home, and can be notified (see
 [Notifications](Notifications)).
 
-An indexer that has tags in Prowlarr shows them under its state.
+Each indexer is a coloured row: green for turned on, orange for paused, grey for turned off, each
+with an icon and the words. The row also shows how it is reached (Torrent or Usenet), whether it is
+Public, Semi-private or Private, its priority (1 is the highest), what it serves (Movies, TV, Audio,
+Books, from the categories Prowlarr sent) and its tags. No setting, address or key is shown.
+
+At the top, **All**, **Turned on**, **Paused** and **Turned off** count the indexers; tap one to show
+only those, tap it again to show all. **Sort by** Name, Priority or State, and **Find an indexer by
+name** narrows the list. The sort and the chosen state are kept for next time; the typed name is not.
+
+The name box ignores capital letters and accents. The app's local database moves to a new version with
+this feature, so an older build of the app cannot open it afterwards; the saved list and choices live in
+a small table of their own, cleared with the cache.
+
+The last list Prowlarr gave is kept on the device. When Prowlarr cannot be reached, that list is shown
+under a notice that says how old it is and why it could not be refreshed.
 
 **History of this indexer** under an indexer opens the History tab for that one.
 

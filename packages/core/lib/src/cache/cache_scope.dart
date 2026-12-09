@@ -27,4 +27,8 @@ abstract interface class CacheScope {
   Future<Cached<List<ServerOption>>?> readOptions();
 
   Future<void> replaceOptions(List<ServerOption> options);
+
+  Future<Cached<String>?> readDocument(String name);
+
+  Future<void> writeDocument(String name, String body);
 }

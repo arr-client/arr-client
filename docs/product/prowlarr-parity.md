@@ -14,16 +14,16 @@ Status: product owner reading of `main` at 805d572d (2026-12-09). Nothing was ru
 
 | Status | Rows |
 |---|---|
-| Done | 24 |
-| Partial | 8 |
-| Missing | 7 |
+| Done | 30 |
+| Partial | 4 |
+| Missing | 5 |
 | Out of scope | 11 |
 | Total | 50 |
 
 Left, in one place:
 
 - P1: grab refusals worded truthfully (a download client's refusal is called an indexer failure); a real-server round of Prowlarr 3.1.0.5799 and the minimum 1.0 with release notes, wiki and device checklist (the module is Unverified).
-- P2: the indexers list should survive an unreadable status and not call a paused indexer "Turned on"; the indexers as a coloured board with facts and a summary; indexer statistics; history; a Prowlarr service page with counts; search types and result facts.
+- P2: the indexers list should survive an unreadable status and not call a paused indexer "Turned on"; indexer statistics; history; a Prowlarr service page with counts; search types and result facts.
 - Already there: connection and version checks, indexer list with enabled, paused and last failure, search across indexers with category and indexer filters, sorted results, one-shot grab with an unknown outcome never repeated by itself, health on Home and notifications, secrets kept out of logs, and two writes only (the grab and the bulk grab).
 
 ## 3. What Prowlarr is, for the app
@@ -53,13 +53,13 @@ Left, in one place:
 |---|---|---|---|---|---|
 | List of indexers: name, protocol, on or off | An Indexers tab with each indexer's name, Torrent or Usenet, and Turned on or Turned off in Prowlarr (icon and words). | Done | `lib/src/screens/indexers_tab.dart` `_IndexerRow`; `adapters/indexer_search.dart` `indexers`; `test/contract/indexers_test.dart`; `test/widget/indexer_screen_test.dart` | none | |
 | Paused after failures, with the time; last failure | "Paused after failures until day, time" while the pause is in the future; the last failure time; times in the device's zone. | Done | `indexers_tab.dart`; `models/indexer_records.dart` `indexerFailures`; `indexers_test.dart` | none | The tab says that Prowlarr reports failures only for indexers it has paused. |
-| Paused is not "on" | An indexer that is on and paused is shown as "Turned on" and, under it, as paused. | Partial | `indexers_tab.dart` (`indexer.enabled` branch beside `paused`) | #514 | A paused indexer is not searched; the first line says the opposite. |
-| The list when the status cannot be read | `indexers()` reads `indexerstatus` first and returns its failure instead of the indexers; one status record without `indexerId` makes the whole list unreadable. | Partial | `adapters/indexer_search.dart` `indexers`; `models/indexer_records.dart` `_requireInt`; `search_filter_sheet.dart` | #514 | The indexer filter of the search also goes empty, because it reads the same list. |
-| Status colours, the board look | Off and paused use the error colour; nothing else is coloured; no tinted row, no state badge, no use of the shared service status palette. | Partial | `indexers_tab.dart`; `docs/design/state-colours.md` | #515 | Owner direction: graphic, colourful. |
-| Indexer facts: privacy, priority, app profile, tags, language, categories it serves | Not read: `indexer` is read for `id`, `name`, `protocol`, `enable` only. | Missing | `models/indexer_records.dart` `_indexer` | #515 | The answer already carries them (`test/fixtures/3.1.0.5799/indexer.json`). |
-| Summary: how many on, off, paused; sort; find by name | Not offered; the list is in the server's order. | Missing | `indexers_tab.dart` | #515 | |
-| Saved data while the server is down | The list is kept in memory with its age while the screen is open and a refresh fails; it is gone when the screen is left. | Partial | `search_controller.dart` `IndexersController` | #515 | Search results are not kept by design (the screen says so). |
-| Indexer settings, API keys and cookies not shown or kept | The full `indexer` answer is read and only five fields are kept; a test reads the indexers with secrets in the fields and checks logs, cache and requests. | Done | `test/contract/secrets_test.dart` ("reading the indexers leaves no trace of their settings"); `models/indexer_records.dart` | none | Memory only. |
+| Paused is not "on" | A paused indexer reads as Paused with its time (orange, pause icon); Turned on is only for one that is on and not paused; Turned off wins over both. | Done | `lib/src/screens/indexers_view.dart` `indexerStateOf`; `indexers_tab.dart` `_IndexerRow`; `test/widget/indexer_screen_test.dart`, `indexers_board_test.dart` | none | Decision 2026-12-09 (#514). |
+| The list when the status cannot be read | The indexers are listed with a warning line and a retry button; a status record without a whole-number `indexerId` is skipped; the search filter still offers the indexers. | Done | `adapters/indexer_search.dart` `indexers`; `models/indexer_records.dart`; `indexer_screen_test.dart` | none | Decision 2026-12-09 (#514). |
+| Status colours, the board look | Each row is tinted, edged and badged by its state (Turned on green, Paused orange, Turned off grey) from the shared palette (`ItemStateColors`), with icon and words, in light, dark and true black. | Done | `lib/src/screens/indexers_tab.dart` `_IndexerRow`; `test/widget/indexers_board_test.dart`; `docs/design/state-colours.md` | none | Owner direction: graphic, colourful. |
+| Indexer facts: privacy, priority, tags, what it serves | Protocol, privacy (Public, Semi-private, Private), priority, the kinds it serves (Movies, TV, Audio, Books) read from the category numbers the server sent, and tag names. | Done | `models/indexer_records.dart` `_indexer`, `_content`; `indexers_tab.dart`; `test/contract/indexers_test.dart` | none | App profile and language are not shown: the app has no list of profiles to name the first, and the second says little. Nothing from `fields`, addresses or keys is read (`secrets_test.dart`). |
+| Summary: how many on, off, paused; sort; find by name | A summary of All, Turned on, Paused and Turned off whose figures filter the list; sort by name, priority or state; a name box; the sort and the state filter are kept for next time. | Done | `indexers_tab.dart` `_Summary`, `_SortChoice`, `_NameBox`; `screens/indexers_view.dart`; `indexers_board_test.dart` | none | The typed name is not kept. |
+| Saved data while the server is down | The last good list is kept on the device with its age and shown, with the reason it is old, when Prowlarr cannot be read. | Done | `search_controller.dart` `IndexersController`; `models/indexer_cache.dart`; `packages/core/lib/src/cache/cache_scope.dart` (`readDocument`, `writeDocument`); `indexers_board_test.dart` | none | Only the app's own facts are kept, never the server's answer. Search results are not kept by design (the screen says so). |
+| Indexer settings, API keys and cookies not shown or kept | The full `indexer` answer is read and only the safe facts are kept: id, name, protocol, on or off, privacy, priority, what it serves, pages, and the pause and failure times. The last list and the sort choice are saved on the device as the app's own record of those facts (table `cache_documents`); no `fields`, address, key or cookie is read or saved. | Done | `test/contract/secrets_test.dart` ("reading the indexers leaves no trace of their settings", "the kept copy of the indexers carries no setting"); `models/indexer_records.dart`; `models/indexer_cache.dart` | none | The saved copy goes with the cache when it is cleared. |
 | Add, edit, clone, delete an indexer; schema; bulk edit | Not offered. | Out of scope | constitution principle I; FR-019 | none | |
 | Turn an indexer on or off; test one or all | Not offered. | Out of scope | constitution principle I; FR-019 | none | `indexer/test` and `testall` post the whole indexer definition and change the status the server keeps; enabling and disabling is an edit of the indexer. The owner may reverse this; see section 5. |
 | Indexer proxies, indexer tags and app profiles as settings | Not offered. | Out of scope | constitution principle I | none | |
@@ -112,7 +112,6 @@ Left, in one place:
 - #513 (P1): grab refusals worded truthfully.
 - #523 (P1): verify Prowlarr on a real server; release notes, wiki, device checklist. Last, after the others.
 - #514 (P2): the indexers list survives an unreadable status; a paused indexer is not "Turned on".
-- #515 (P2): the indexers as a coloured board with facts, summary, sort and offline age.
 - #516 (P2): search types, result facts and an honest note on what a search costs.
 - #517 (P2): indexer statistics.
 - #518 (P2): history.

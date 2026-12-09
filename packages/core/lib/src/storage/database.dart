@@ -243,6 +243,18 @@ class CacheOptions extends Table {
   Set<Column<Object>> get primaryKey => {instanceId};
 }
 
+@DataClassName('CacheDocumentRow')
+class CacheDocuments extends Table {
+  TextColumn get instanceId =>
+      text().references(Instances, #id, onDelete: KeyAction.cascade)();
+  TextColumn get name => text()();
+  TextColumn get body => text()();
+  DateTimeColumn get fetchedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {instanceId, name};
+}
+
 @DataClassName('SeenSeriesRow')
 class SeenSeries extends Table {
   TextColumn get instanceId =>
@@ -279,6 +291,7 @@ class PendingSecretDeletions extends Table {
     CacheOptions,
     SeenSeries,
     PendingSecretDeletions,
+    CacheDocuments,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -300,7 +313,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -313,6 +326,7 @@ class AppDatabase extends _$AppDatabase {
         await migrator.addColumn(appPreferences, appPreferences.timeFormat);
         await migrator.addColumn(appPreferences, appPreferences.firstWeekday);
       }
+      if (from < 6) await migrator.createTable(cacheDocuments);
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

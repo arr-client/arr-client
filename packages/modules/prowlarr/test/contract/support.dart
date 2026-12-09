@@ -107,6 +107,20 @@ class RecordingLogger implements Logger {
 
 class UnusedCache implements CacheScope {
   final used = <String>[];
+  final documents = <String, Cached<String>>{};
+  Exception? documentFailure;
+
+  @override
+  Future<Cached<String>?> readDocument(String name) async {
+    if (documentFailure case final failure?) throw failure;
+    return documents[name];
+  }
+
+  @override
+  Future<void> writeDocument(String name, String body) async {
+    if (documentFailure case final failure?) throw failure;
+    documents[name] = Cached(body, fetchedAt: DateTime.now().toUtc());
+  }
 
   @override
   Object? noSuchMethod(Invocation invocation) {
@@ -120,8 +134,9 @@ class _FakeArtwork extends Fake implements ArtworkLoader {}
 class _FakeNavigator extends Fake implements AppNavigator {}
 
 class Harness {
-  Harness({FakeProwlarr? server, ServiceHttpClient? wire})
-    : server = server ?? FakeProwlarr() {
+  Harness({FakeProwlarr? server, ServiceHttpClient? wire, UnusedCache? cache})
+    : server = server ?? FakeProwlarr(),
+      cache = cache ?? UnusedCache() {
     context = InstanceContext(
       instance: Instance(
         id: instanceId,
@@ -136,13 +151,13 @@ class Harness {
       http: AllowListClient(allowList, wire ?? this.server),
       artwork: _FakeArtwork(),
       navigator: _FakeNavigator(),
-      cache: cache,
+      cache: this.cache,
       logger: logger,
     );
   }
 
   final FakeProwlarr server;
-  final cache = UnusedCache();
+  final UnusedCache cache;
   final logger = RecordingLogger();
   late final InstanceContext context;
 

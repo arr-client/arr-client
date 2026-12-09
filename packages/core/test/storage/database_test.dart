@@ -63,7 +63,7 @@ void main() {
         );
       final database = AppDatabase(schema.newConnection());
       addTearDown(database.close);
-      await verifier.migrateAndValidate(database, 5);
+      await verifier.migrateAndValidate(database, 6);
 
       final profiles = await database.select(database.profiles).get();
       final instances = await database.select(database.instances).get();
@@ -80,6 +80,23 @@ void main() {
     });
   });
 
+  group('the saved documents', () {
+    test('are added by the upgrade from version 5, keeping the rows', () async {
+      final verifier = SchemaVerifier(GeneratedHelper());
+      final schema = await verifier.schemaAt(5);
+      schema.rawDatabase.execute(
+        'INSERT INTO app_preferences (id, true_black) VALUES (0, 1)',
+      );
+      final database = AppDatabase(schema.newConnection());
+      addTearDown(database.close);
+      await verifier.migrateAndValidate(database, 6);
+
+      final row = await database.select(database.appPreferences).getSingle();
+      expect(row.trueBlack, isTrue);
+      expect(await database.select(database.cacheDocuments).get(), isEmpty);
+    });
+  });
+
   group('the display choices', () {
     test('are added by the upgrade from version 4, keeping the rows', () async {
       final verifier = SchemaVerifier(GeneratedHelper());
@@ -89,7 +106,7 @@ void main() {
       );
       final database = AppDatabase(schema.newConnection());
       addTearDown(database.close);
-      await verifier.migrateAndValidate(database, 5);
+      await verifier.migrateAndValidate(database, 6);
 
       final row = await database.select(database.appPreferences).getSingle();
       expect(row.trueBlack, isTrue);

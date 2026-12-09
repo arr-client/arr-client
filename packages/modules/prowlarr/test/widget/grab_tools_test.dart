@@ -264,6 +264,7 @@ void main() {
         history: harness.history,
         setup: harness.setup,
         logger: harness.logger,
+        cache: harness.cache,
       );
       await container.read(grabsProvider.notifier).grab(source, release);
       harness.server.requests.clear();
