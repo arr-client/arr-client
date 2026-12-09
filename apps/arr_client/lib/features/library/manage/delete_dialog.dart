@@ -12,16 +12,23 @@ import '../../../src/l10n/generated/app_localizations.dart';
 import 'manage_calls.dart';
 import 'manage_widgets.dart';
 
-typedef _Stored = ({bool isMovie, String path, int files});
+enum _Stores { series, movie, author }
+
+typedef _Stored = ({_Stores kind, String path, int files});
 
 _Stored? _stored(LibraryItem item) => switch (item) {
   Series(:final path?, :final episodeFileCount) => (
-    isMovie: false,
+    kind: _Stores.series,
     path: path,
     files: episodeFileCount,
   ),
+  Author(:final path?, :final bookFileCount) => (
+    kind: _Stores.author,
+    path: path,
+    files: bookFileCount,
+  ),
   Movie(:final path?, :final file, :final sizeOnDisk) => (
-    isMovie: true,
+    kind: _Stores.movie,
     path: path,
     files: file != null || sizeOnDisk > 0 ? 1 : 0,
   ),
@@ -173,17 +180,20 @@ class _DeleteDialogState extends ConsumerState<DeleteDialog> {
               Text(strings.itemOnService(name)),
               if (_stored(item) case final stored?) ...[
                 Text(strings.deleteSeriesFolder(stored.path)),
-                Text(
-                  stored.isMovie
-                      ? strings.deleteMovieFileSummary(
-                          stored.files,
-                          formatBytes(context, item.sizeOnDisk),
-                        )
-                      : strings.deleteSeriesFileSummary(
-                          stored.files,
-                          formatBytes(context, item.sizeOnDisk),
-                        ),
-                ),
+                Text(switch (stored.kind) {
+                  _Stores.movie => strings.deleteMovieFileSummary(
+                    stored.files,
+                    formatBytes(context, item.sizeOnDisk),
+                  ),
+                  _Stores.series => strings.deleteSeriesFileSummary(
+                    stored.files,
+                    formatBytes(context, item.sizeOnDisk),
+                  ),
+                  _Stores.author => strings.deleteAuthorFileSummary(
+                    stored.files,
+                    formatBytes(context, item.sizeOnDisk),
+                  ),
+                }),
               ] else if (item.sizeOnDisk > 0)
                 Text(
                   strings.deleteSizeOnDisk(
@@ -203,7 +213,7 @@ class _DeleteDialogState extends ConsumerState<DeleteDialog> {
                 value: _deleteFiles,
                 title: strings.deleteFiles,
                 effect: switch (_stored(item)) {
-                  (isMovie: true, :final files, :final path)
+                  (kind: _Stores.movie, :final files, :final path)
                       when _deleteFiles =>
                     strings.deleteMovieFilesOn(
                       files,
@@ -211,7 +221,7 @@ class _DeleteDialogState extends ConsumerState<DeleteDialog> {
                       itemName(item),
                       path,
                     ),
-                  (isMovie: false, :final files, :final path)
+                  (kind: _Stores.series, :final files, :final path)
                       when _deleteFiles =>
                     strings.deleteSeriesFilesOn(
                       files,
@@ -219,10 +229,20 @@ class _DeleteDialogState extends ConsumerState<DeleteDialog> {
                       itemName(item),
                       path,
                     ),
-                  (isMovie: true, files: _, path: _) =>
+                  (kind: _Stores.author, :final files, :final path)
+                      when _deleteFiles =>
+                    strings.deleteAuthorFilesOn(
+                      files,
+                      formatBytes(context, item.sizeOnDisk),
+                      itemName(item),
+                      path,
+                    ),
+                  (kind: _Stores.movie, files: _, path: _) =>
                     strings.deleteMovieFilesOff,
-                  (isMovie: false, files: _, path: _) =>
+                  (kind: _Stores.series, files: _, path: _) =>
                     strings.deleteSeriesFilesOff,
+                  (kind: _Stores.author, files: _, path: _) =>
+                    strings.deleteAuthorFilesOff,
                   _ when _deleteFiles => strings.deleteFilesOn(kind),
                   _ => strings.deleteFilesOff,
                 },

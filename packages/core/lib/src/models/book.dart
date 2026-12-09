@@ -27,6 +27,9 @@ final class Book extends LibraryItem {
     this.parentSortTitle,
     this.hasFile = false,
     this.lastSearchTime,
+    this.pageCount,
+    this.disambiguation,
+    this.links = const [],
   });
 
   final String? seriesTitle;
@@ -48,6 +51,12 @@ final class Book extends LibraryItem {
   final bool hasFile;
 
   final DateTime? lastSearchTime;
+
+  final int? pageCount;
+
+  final String? disambiguation;
+
+  final List<ArtistLink> links;
 
   @override
   List<String> get searchTitles => [title, ?parentTitle, ?seriesTitle];

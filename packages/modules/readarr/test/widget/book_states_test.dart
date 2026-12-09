@@ -36,7 +36,7 @@ void main() {
         expect(word, findsAtLeastNWidgets(1));
         expect(find.text('Downloading', skipOffstage: false), findsNothing);
         expect(tester.takeException(), isNull);
-        await expectAccessibleThroughout(tester, bothThemes: false);
+        await expectAccessibleThroughout(tester, bothThemes: false, pages: 80);
       }
       semantics.dispose();
     });

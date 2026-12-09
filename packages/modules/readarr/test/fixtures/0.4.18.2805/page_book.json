@@ -1,0 +1,107 @@
+{
+  "title": "redacted-9",
+  "authorTitle": "redacted-22",
+  "seriesTitle": "redacted-23",
+  "disambiguation": "",
+  "authorId": 1,
+  "foreignBookId": "redacted-24",
+  "foreignEditionId": "redacted-25",
+  "titleSlug": "redacted-24",
+  "monitored": true,
+  "anyEditionOk": true,
+  "ratings": {
+    "votes": 99006,
+    "value": 3.97,
+    "popularity": 393053.82
+  },
+  "releaseDate": "2013-10-01T07:00:00Z",
+  "pageCount": 386,
+  "genres": [
+    "redacted-26",
+    "redacted-27",
+    "redacted-28",
+    "redacted-29",
+    "redacted-30",
+    "redacted-31",
+    "redacted-32",
+    "redacted-33",
+    "redacted-34",
+    "redacted-35"
+  ],
+  "author": {
+    "authorMetadataId": 1,
+    "status": "continuing",
+    "ended": false,
+    "authorName": "redacted-2",
+    "authorNameLastFirst": "redacted-3",
+    "foreignAuthorId": "redacted-4",
+    "titleSlug": "redacted-4",
+    "overview": "redacted-5",
+    "links": [
+      {
+        "url": "https://redacted.invalid/6",
+        "name": "redacted-7"
+      }
+    ],
+    "images": [
+      {
+        "url": "https://redacted.invalid/16.jpg",
+        "coverType": "poster",
+        "extension": "redacted-15"
+      }
+    ],
+    "path": "/redacted/17",
+    "qualityProfileId": 1,
+    "metadataProfileId": 1,
+    "monitored": true,
+    "monitorNewItems": "all",
+    "genres": [],
+    "cleanName": "redacted-19",
+    "sortName": "redacted-20",
+    "sortNameLastFirst": "redacted-21",
+    "tags": [],
+    "added": "2026-12-08T23:32:23Z",
+    "ratings": {
+      "votes": 262812,
+      "value": 3.998714,
+      "popularity": 1050910.023768
+    },
+    "statistics": {
+      "bookFileCount": 0,
+      "bookCount": 0,
+      "availableBookCount": 0,
+      "totalBookCount": 0,
+      "sizeOnDisk": 0,
+      "percentOfBooks": 0
+    },
+    "id": 1
+  },
+  "images": [
+    {
+      "url": "/MediaCover/Books/1/cover.jpg?lastWrite=638330470100000000",
+      "coverType": "cover",
+      "extension": "redacted-15",
+      "remoteUrl": "https://redacted.invalid/36.jpg"
+    }
+  ],
+  "links": [
+    {
+      "url": "https://redacted.invalid/37",
+      "name": "redacted-11"
+    },
+    {
+      "url": "https://redacted.invalid/38",
+      "name": "redacted-39"
+    }
+  ],
+  "statistics": {
+    "bookFileCount": 1,
+    "bookCount": 1,
+    "totalBookCount": 1,
+    "sizeOnDisk": 1217,
+    "percentOfBooks": 100
+  },
+  "added": "2026-12-08T23:32:23Z",
+  "grabbed": false,
+  "id": 1
+}

@@ -1,27 +1,25 @@
-library;
-
 import 'dart:async';
 
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ui/ui.dart';
 
-import '../l10n/generated/lidarr_localizations.dart';
+import '../l10n/generated/ui_localizations.dart';
+import 'open_web_page.dart';
 
 const _target = 48.0;
 
 const _shownAtOnce = 6;
 
-class ArtistLinks extends StatefulWidget {
-  const ArtistLinks(this.links, {super.key});
+class ExternalLinks extends StatefulWidget {
+  const ExternalLinks(this.links, {super.key});
 
   final List<ArtistLink> links;
 
   @override
-  State<ArtistLinks> createState() => _ArtistLinksState();
+  State<ExternalLinks> createState() => _ExternalLinksState();
 }
 
-class _ArtistLinksState extends State<ArtistLinks>
+class _ExternalLinksState extends State<ExternalLinks>
     with AutomaticKeepAliveClientMixin {
   var _expanded = false;
 
@@ -36,7 +34,7 @@ class _ArtistLinksState extends State<ArtistLinks>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final strings = LidarrLocalizations.of(context);
+    final strings = UiLocalizations.of(context);
     final links = widget.links;
     final labels = _labels(strings, links);
     final buttons = Wrap(
@@ -71,7 +69,7 @@ class _ArtistLinksState extends State<ArtistLinks>
   }
 }
 
-List<String> _labels(LidarrLocalizations strings, List<ArtistLink> links) {
+List<String> _labels(UiLocalizations strings, List<ArtistLink> links) {
   final named = _repeated([for (final link in links) link.name]);
   final sited = [
     for (final link in links)
@@ -112,7 +110,7 @@ class _LinkButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = LidarrLocalizations.of(context);
+    final strings = UiLocalizations.of(context);
     void open() => unawaited(
       openExternalPage(
         context,

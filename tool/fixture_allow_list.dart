@@ -68,6 +68,7 @@ final _fieldShapes = <String, RegExp>{
   'customformatscore': _number,
   'fileid': _number,
   'indexerid': _number,
+  'position': _number,
   'preferredwordscore': _number,
   'size': _number,
   'tmdbid': _number,

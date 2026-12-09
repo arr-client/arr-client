@@ -461,5 +461,46 @@
   "compactWeekdayDayMonth": "{weekday} {day} {month}",
   "@compactWeekdayDayMonth": {"description": "A short weekday name, the day of the month and a short month name.", "placeholders": {"weekday": {"type": "String"}, "day": {"type": "String"}, "month": {"type": "String"}}},
   "compactDayMonthYear": "{day} {month} {year}",
-  "@compactDayMonthYear": {"description": "The day of the month, a short month name and the year.", "placeholders": {"day": {"type": "String"}, "month": {"type": "String"}, "year": {"type": "String"}}}
+  "@compactDayMonthYear": {"description": "The day of the month, a short month name and the year.", "placeholders": {"day": {"type": "String"}, "month": {"type": "String"}, "year": {"type": "String"}}},
+  "linksShow": "{count, plural, one{Show 1 link} other{Show {count} links}}",
+  "@linksShow": {
+    "description": "Button that shows the links of an item to other sites.",
+    "placeholders": {
+      "count": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "linksHide": "Hide links",
+  "@linksHide": {
+    "description": "Button that hides the links of an item to other sites."
+  },
+  "linkWithSite": "{name} ({site})",
+  "@linkWithSite": {
+    "description": "Name of a link when two links of an item have the same name.",
+    "placeholders": {
+      "name": {"type": "String"},
+      "site": {"type": "String"}
+    }
+  },
+  "linkNumbered": "{name} {number}",
+  "@linkNumbered": {
+    "description": "Name of a link when two links of an item have the same name and site.",
+    "placeholders": {
+      "name": {"type": "String"},
+      "number": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "linkOpen": "Open {name} in the browser",
+  "@linkOpen": {
+    "description": "Spoken label of a link of an item to another site.",
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "linkFailed": "The page {url} could not be opened",
+  "@linkFailed": {
+    "description": "Shown when a link of an item could not be opened.",
+    "placeholders": {
+      "url": {"type": "String"}
+    }
+  }
 }

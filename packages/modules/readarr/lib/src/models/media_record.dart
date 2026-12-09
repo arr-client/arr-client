@@ -43,6 +43,14 @@ Uri? _webAddress(String address) {
 List<MediaImage> embeddedBookImages(JsonObject record) =>
     readImages(objectIn(record, 'book')['images']);
 
+List<ArtistLink> readLinks(Object? json) => [
+  if (json is List<Object?>)
+    for (final link in json.whereType<JsonObject>())
+      if (optionalText(link, 'name') case final name?)
+        if (_webAddress(optionalText(link, 'url') ?? '') case final url?)
+          ArtistLink(name: name, url: url),
+];
+
 MediaFile readFile(JsonObject record) {
   final media = objectIn(record, 'mediaInfo');
   final audio = [
@@ -63,5 +71,15 @@ MediaFile readFile(JsonObject record) {
       _ => null,
     },
     audio: audio.isEmpty ? null : audio,
+    audioCodec: optionalText(media, 'audioCodec'),
+    audioChannels: switch (optionalNumber(media, 'audioChannels')) {
+      final channels? when channels > 0 => channels.toDouble(),
+      _ => null,
+    },
+    audioBitRate: optionalText(media, 'audioBitRate'),
+    audioSampleRate: optionalText(media, 'audioSampleRate'),
+    audioBitDepth: optionalText(media, 'audioBits'),
+    addedAt: optionalTime(record, 'dateAdded'),
+    qualityCutoffNotMet: record['qualityCutoffNotMet'] == true,
   );
 }

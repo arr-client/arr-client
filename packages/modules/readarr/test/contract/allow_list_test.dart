@@ -72,6 +72,13 @@ void main() {
           'unmapped': ['true'],
         },
       ),
+      _send(
+        HttpMethod.get,
+        'series',
+        query: {
+          'authorId': ['1'],
+        },
+      ),
       for (final name in ['RefreshAuthor', 'RssSync', 'MissingBookSearch'])
         _send(HttpMethod.post, 'command', body: {'name': name}),
       _send(
@@ -260,6 +267,8 @@ void main() {
       ),
       _send(HttpMethod.get, 'rename'),
       _send(HttpMethod.get, 'release'),
+      _send(HttpMethod.get, 'series'),
+      _send(HttpMethod.post, 'series'),
       _send(HttpMethod.get, 'queue'),
       _send(HttpMethod.delete, 'author/1'),
       _send(

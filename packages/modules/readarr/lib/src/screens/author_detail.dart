@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../l10n/generated/readarr_localizations.dart';
-import '../readarr_routes.dart';
+import 'author_books.dart';
 import 'detail_parts.dart';
+import 'page_facts.dart';
 import 'readarr_actions.dart';
 import 'readarr_controllers.dart';
 import 'readarr_sources.dart';
@@ -113,7 +113,16 @@ class _AuthorBody extends ConsumerWidget {
     };
     final titles = {for (final book in list) book.ref: book.title};
     final overview = author.overview;
-    final facts = _facts(strings, options);
+    final facts = [
+      ...authorFacts(
+        context,
+        strings,
+        author,
+        list,
+        now: DateTime.now().toUtc(),
+      ),
+      ..._facts(strings, options),
+    ];
 
     return DetailScroll(
       slivers: [
@@ -137,10 +146,19 @@ class _AuthorBody extends ConsumerWidget {
               SectionTitle(strings.details),
               FactList(facts),
             ],
-            SectionTitle(strings.books),
+            if (author.links.isNotEmpty) ...[
+              SectionTitle(strings.linksTitle),
+              ExternalLinks(author.links),
+            ],
           ],
         ),
-        _books(context, strings),
+        AuthorBooks(
+          sources: sources,
+          author: author,
+          books: books,
+          isStale: isStale,
+          onRetry: onRetry,
+        ),
         SliverToBoxAdapter(
           child: HistorySection(
             history: history.value,
@@ -153,34 +171,6 @@ class _AuthorBody extends ConsumerWidget {
         ),
       ],
     );
-  }
-
-  Widget _books(BuildContext context, ReadarrLocalizations strings) {
-    Widget part(List<Widget> children) => SliverList.list(children: children);
-
-    switch (books) {
-      case ViewLoading():
-        return part([LinearProgressIndicator(semanticsLabel: strings.books)]);
-      case ViewError(:final failure):
-        return part([
-          Text(failureMessage(context, failure)),
-          TextButton(onPressed: onRetry, child: Text(strings.retryBooks)),
-        ]);
-      case ViewData(:final value) when value.isEmpty:
-        return part([Text(strings.noBooks)]);
-      case ViewData(:final value):
-        final sorted = [...value]..sort(_latestFirst);
-        return SliverList.builder(
-          itemCount: sorted.length,
-          itemBuilder: (context, index) =>
-              _BookRow(sources: sources, book: sorted[index]),
-        );
-    }
-  }
-
-  static int _latestFirst(Book a, Book b) {
-    final byYear = (b.year ?? 0).compareTo(a.year ?? 0);
-    return byYear != 0 ? byYear : a.sortTitle.compareTo(b.sortTitle);
   }
 
   List<(String, String)> _facts(
@@ -222,7 +212,12 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = ReadarrLocalizations.of(context);
     final theme = Theme.of(context);
-    return CoverBeside(
+    final wide = author.images.any(
+      (image) =>
+          image.type == MediaImageType.fanart ||
+          image.type == MediaImageType.banner,
+    );
+    final header = CoverBeside(
       cover: Artwork(
         images: author.images,
         types: const [MediaImageType.poster, MediaImageType.cover],
@@ -244,41 +239,64 @@ class _Header extends StatelessWidget {
             const SizedBox(height: 4),
             Text(strings.sizeOnDisk(formatBytes(context, author.sizeOnDisk))),
           ],
+          if (author.bookCount > 0) ...[
+            const SizedBox(height: 8),
+            _BooksOnDisk(author: author),
+          ],
+        ],
+      ),
+    );
+    if (!wide) return header;
+    return LayoutBuilder(
+      builder: (context, constraints) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Artwork(
+              images: author.images,
+              types: const [MediaImageType.fanart, MediaImageType.banner],
+              loader: sources.artwork,
+              width: constraints.maxWidth < 480 ? constraints.maxWidth : 480,
+              aspectRatio: 16 / 9,
+            ),
+          ),
+          const SizedBox(height: 16),
+          header,
         ],
       ),
     );
   }
 }
 
-class _BookRow extends StatelessWidget {
-  const _BookRow({required this.sources, required this.book});
+class _BooksOnDisk extends StatelessWidget {
+  const _BooksOnDisk({required this.author});
 
-  final ReadarrSources sources;
-  final Book book;
+  final Author author;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    leading: Artwork(
-      images: book.images,
-      types: const [MediaImageType.cover],
-      loader: sources.artwork,
-      width: 40,
-      aspectRatio: 2 / 3,
-      placeholder: Icons.menu_book_outlined,
-    ),
-    title: Text(book.title),
-    subtitle: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (book.seriesTitle case final series?) Text(series),
-        if (book.year case final year?) Text('$year'),
-        ItemStateLine(book.state),
-        if (!book.monitored && book.state != ItemState.unmonitored)
-          const MonitoredLine(monitored: false),
-      ],
-    ),
-    trailing: const Icon(Icons.chevron_right),
-    onTap: () => unawaited(context.push<void>(itemRoute(book.ref).location)),
-  );
+  Widget build(BuildContext context) {
+    final strings = ReadarrLocalizations.of(context);
+    final onDisk = author.availableBookCount.clamp(0, author.bookCount);
+    final tone =
+        (onDisk >= author.bookCount ? ItemState.downloaded : ItemState.partial)
+            .tone(context);
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(strings.seriesOnDisk(onDisk, author.bookCount)),
+          const SizedBox(height: 4),
+          ExcludeSemantics(
+            child: LinearProgressIndicator(
+              value: onDisk / author.bookCount,
+              color: tone.accent,
+              backgroundColor: tone.container,
+              minHeight: 6,
+              borderRadius: BorderRadius.circular(3),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

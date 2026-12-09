@@ -1,0 +1,87 @@
+{
+  "authorMetadataId": 1,
+  "status": "continuing",
+  "ended": false,
+  "authorName": "redacted-2",
+  "authorNameLastFirst": "redacted-3",
+  "foreignAuthorId": "redacted-4",
+  "titleSlug": "redacted-4",
+  "overview": "redacted-5",
+  "links": [
+    {
+      "url": "https://redacted.invalid/6",
+      "name": "redacted-7"
+    }
+  ],
+  "nextBook": {
+    "authorMetadataId": 1,
+    "foreignBookId": "redacted-8",
+    "titleSlug": "redacted-8",
+    "title": "redacted-9",
+    "releaseDate": "2099-02-01T08:00:00Z",
+    "links": [
+      {
+        "url": "https://redacted.invalid/10",
+        "name": "redacted-11"
+      }
+    ],
+    "genres": [
+      "redacted-12"
+    ],
+    "relatedBooks": [],
+    "ratings": {
+      "votes": 0,
+      "value": 0,
+      "popularity": 0
+    },
+    "cleanTitle": "redacted-13",
+    "monitored": true,
+    "anyEditionOk": true,
+    "lastInfoSync": "2026-12-08T23:32:23Z",
+    "added": "2026-12-08T23:32:23Z",
+    "addOptions": {
+      "addType": "redacted-14",
+      "searchForNewBook": false
+    },
+    "authorMetadata": null,
+    "author": null,
+    "editions": null,
+    "bookFiles": null,
+    "seriesLinks": null,
+    "id": 12
+  },
+  "images": [
+    {
+      "url": "/MediaCover/1/poster.jpg?lastWrite=636428675710000000",
+      "coverType": "poster",
+      "extension": "redacted-15",
+      "remoteUrl": "https://redacted.invalid/16.jpg"
+    }
+  ],
+  "path": "/redacted/17",
+  "qualityProfileId": 1,
+  "metadataProfileId": 1,
+  "monitored": true,
+  "monitorNewItems": "all",
+  "rootFolderPath": "/redacted/18",
+  "genres": [],
+  "cleanName": "redacted-19",
+  "sortName": "redacted-20",
+  "sortNameLastFirst": "redacted-21",
+  "tags": [],
+  "added": "2026-12-08T23:32:23Z",
+  "ratings": {
+    "votes": 262812,
+    "value": 3.998714,
+    "popularity": 1050910.023768
+  },
+  "statistics": {
+    "bookFileCount": 2,
+    "bookCount": 11,
+    "availableBookCount": 2,
+    "totalBookCount": 14,
+    "sizeOnDisk": 50259,
+    "percentOfBooks": 18.181818181818183
+  },
+  "id": 1
+}

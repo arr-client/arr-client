@@ -140,7 +140,7 @@ void main() {
       ('Distant Shore', 'Tidewater #2', shared.stateMissing),
       ('Copper Almanac', 'Tidewater #1', shared.stateDownloaded),
     ]) {
-      final row = find.widgetWithText(ListTile, book);
+      final row = find.widgetWithText(Card, book);
       await app.reveal(row);
       expect(within(row, find.text(series)), findsOneWidget, reason: book);
       expect(within(row, find.text(state)), findsOneWidget, reason: book);
@@ -155,7 +155,7 @@ void main() {
     await app.waitFor(find.text('An overview of Copper Almanac.'));
     await app.waitForPoster(find.byType(CustomScrollView).hitTestable());
     expect(find.text('Tidewater #1'), findsOneWidget);
-    expect(find.text('2011'), findsOneWidget);
+    expect(find.textContaining('2011'), findsWidgets);
     expect(find.text(shared.stateDownloaded), findsOneWidget);
     for (final fact in [
       find.text('/fake/books/Ada Quill/Copper Almanac.epub'),

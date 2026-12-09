@@ -12,6 +12,7 @@ import 'src/adapters/library.dart';
 import 'src/adapters/lookup.dart';
 import 'src/adapters/manage.dart';
 import 'src/adapters/overview.dart';
+import 'src/adapters/series.dart';
 import 'src/adapters/system.dart';
 import 'src/adapters/unmapped.dart';
 import 'src/api/readarr_api.dart';
@@ -117,6 +118,7 @@ final class ReadarrModule implements ServiceModule {
       navigator: context.navigator,
       editor: ReadarrBookEditor(ReadarrApi(context)),
       files: ReadarrFiles(ReadarrApi(context)),
+      series: ReadarrSeries(ReadarrApi(context)).ofAuthor,
       removals: context.cache.removals,
     ),
     (context) {

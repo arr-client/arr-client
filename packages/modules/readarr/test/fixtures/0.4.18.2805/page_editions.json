@@ -1,0 +1,39 @@
+[
+  {
+    "bookId": 1,
+    "foreignEditionId": "redacted-1",
+    "titleSlug": "redacted-1",
+    "asin": "redacted-2",
+    "title": "redacted-3",
+    "language": "eng",
+    "overview": "redacted-4",
+    "format": "redacted-5",
+    "isEbook": false,
+    "disambiguation": "",
+    "publisher": "redacted-6",
+    "pageCount": 386,
+    "releaseDate": "2013-10-01T07:00:00Z",
+    "images": [
+      {
+        "url": "https://redacted.invalid/7.jpg",
+        "coverType": "cover",
+        "extension": "redacted-8"
+      }
+    ],
+    "links": [
+      {
+        "url": "https://redacted.invalid/9",
+        "name": "redacted-10"
+      }
+    ],
+    "ratings": {
+      "votes": 99006,
+      "value": 3.97,
+      "popularity": 393053.82
+    },
+    "monitored": true,
+    "manualAdd": false,
+    "grabbed": false,
+    "id": 1
+  }
+]
