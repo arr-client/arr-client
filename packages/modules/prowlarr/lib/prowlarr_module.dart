@@ -9,6 +9,7 @@ import 'package:servarr/servarr.dart';
 import 'src/adapters/history.dart';
 import 'src/adapters/indexer_search.dart';
 import 'src/adapters/setup.dart';
+import 'src/adapters/system.dart';
 import 'src/screens/indexer_screen.dart';
 import 'src/screens/prowlarr_source.dart';
 import 'src/search_route.dart';
@@ -71,10 +72,7 @@ final class ProwlarrModule implements ServiceModule {
         _client(context),
         context.instance.id,
       ),
-      const (HealthProvider) => ServarrHealth(
-        _client(context),
-        providesDiskSpace: false,
-      ),
+      const (HealthProvider) => ProwlarrSystemAdapter(_client(context)),
       _ => null,
     };
     return found as T?;

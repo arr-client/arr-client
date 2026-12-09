@@ -8,6 +8,8 @@ import '../service_result.dart';
 import 'health_provider.dart';
 
 abstract interface class SystemReports implements HealthProvider {
+  bool get providesRootFolders;
+
   ServiceResult<SystemStatus> systemStatus();
 
   ServiceResult<List<RootFolder>> rootFolders();

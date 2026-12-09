@@ -14,9 +14,9 @@ Status: product owner reading of `main` at 805d572d (2026-12-09). Nothing was ru
 
 | Status | Rows |
 |---|---|
-| Done | 20 |
+| Done | 21 |
 | Partial | 8 |
-| Missing | 11 |
+| Missing | 10 |
 | Out of scope | 11 |
 | Total | 50 |
 
@@ -24,7 +24,7 @@ Left, in one place:
 
 - P1: grab refusals worded truthfully (a download client's refusal is called an indexer failure); a real-server round of Prowlarr 3.1.0.5799 and the minimum 1.0 with release notes, wiki and device checklist (the module is Unverified).
 - P2: the indexers list should survive an unreadable status and not call a paused indexer "Turned on"; the indexers as a coloured board with facts and a summary; indexer statistics; history; a Prowlarr service page with counts; search types and result facts.
-- P3: system pages; search conveniences (protocol filter, choose the download client, bulk grab).
+- P3: search conveniences (protocol filter, choose the download client, bulk grab).
 - Already there: connection and version checks, indexer list with enabled, paused and last failure, search across indexers with category and indexer filters, sorted results, one-shot grab with an unknown outcome never repeated by itself, health on Home and notifications, secrets kept out of logs, and one write only (the grab).
 
 ## 3. What Prowlarr is, for the app
@@ -98,7 +98,7 @@ Left, in one place:
 | Health | Read only, on Home, the service page and notifications; no disk space asked. | Done | `prowlarr_module.dart` (`ServarrHealth`, `providesDiskSpace: false`); `test/contract/health_test.dart` | none | |
 | Notifications: health problems | Shared engine fed by health. | Done | `docs/wiki/Notifications.md`; `packages/core/lib/src/background/notification_engine.dart` | none | |
 | Service page and Home tile | A tile with health and a More shortcut to Indexer search; no counts, no dashboard. | Partial | `apps/arr_client/lib/features/home/service_page.dart`; `docs/design/service-tiles.md` | #519 | |
-| Status, tasks, updates, logs (System pages) | Not offered for Prowlarr; Sonarr, Radarr, Lidarr and Readarr have them through `ServarrSystemReports`. | Missing | `packages/servarr` `ServarrSystemReports` | #521 | |
+| Status, tasks, updates, logs (System pages) | The Status entry of the service page and the shared four screens (status, tasks, updates, events) through `ProwlarrSystemAdapter`; no root folders or disk space; log lines redacted. | Done | `packages/modules/prowlarr/lib/src/adapters/system.dart`; `test/contract/system_test.dart`; `apps/arr_client/test/features/status/prowlarr_system_test.dart` | #521 | |
 | Writes limited to the allow-list | One write, the grab; every other write is refused and tested as refused. | Done | `test/allow_list.dart`; `test/contract/allow_list_test.dart` ("lists one write, the grab") | none | FR-019. |
 | Applications sync command, backup, restart, shutdown, update, log files | Not offered. | Out of scope | FR-019; constitution principle I | none | `ApplicationIndexerSync` changes other apps' configuration. |
 | Settings pages, indexer and application setup, notifications connections, proxies | Server configuration. | Out of scope | constitution principle I; FR-019 | none | |
@@ -119,7 +119,6 @@ Left, in one place:
 - #518 (P2): history.
 - #519 (P2): a Prowlarr service page and Home tile with counts.
 - #522 (P3): search conveniences: protocol filter, choose the download client, bulk grab.
-- #521 (P3): system pages.
 
 Owner decision to record: whether turning an indexer on or off, or testing one, stays out of scope (constitution I says it does). The audit followed the constitution.
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +15,7 @@ const _typed = 'Ünïcode & <b>tags</b> 100%';
 
 class _Server extends FakeProwlarr {
   final pages = <String, Object?>{};
+  final holds = <String, Completer<void>>{};
 
   @override
   Future<Result<ServiceResponse, HttpError>> send(
@@ -21,6 +24,8 @@ class _Server extends FakeProwlarr {
     if (asked(request) == 'GET history') {
       requests.add(request);
       final page = request.query['page']?.single ?? '1';
+      final hold = holds[page];
+      if (hold != null) await hold.future;
       final body = pages[page];
       return down ?? (body == null ? routes['GET history']! : jsonAnswer(body));
     }
@@ -208,9 +213,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilterChip, 'redacted-23'));
     await tester.pumpAndSettle();
-    expect(server.historyRequests.last.query['indexerIds'], ['2']);
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
+    expect(server.historyRequests.last.query['indexerIds'], ['2']);
     expect(find.text('Indexers, 1 chosen'), findsOneWidget);
 
     await tester.tap(find.text('Clear filters'));
@@ -270,6 +275,53 @@ void main() {
     expect(server.historyRequests.last.query['page'], ['2']);
     expect(find.byType(ListTile), findsNWidgets(4));
     expect(find.text('Show older'), findsNothing);
+  });
+
+  testWidgets('a refresh during a read of older events is not overwritten', (
+    tester,
+  ) async {
+    final rows = _rows();
+    final server = _Server()
+      ..pages['1'] = _page(rows.sublist(0, 2), pageSize: 2, total: 4);
+    await _open(tester, server: server);
+    final hold = server.holds['2'] = Completer<void>();
+    server.pages['2'] = _page(rows.sublist(2), pageSize: 2, total: 4);
+    await tester.tap(find.text('Show older'));
+    await tester.pump();
+
+    server.pages['1'] = _page(rows.sublist(0, 1), pageSize: 2, total: 4);
+    await tester.tap(find.byTooltip('Refresh'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ListTile), findsNWidgets(1));
+
+    hold.complete();
+    await tester.pumpAndSettle();
+    expect(find.byType(ListTile), findsNWidgets(1));
+  });
+
+  testWidgets('applies the indexers once the sheet is closed', (tester) async {
+    final harness = await _open(tester);
+    final server = harness.server as _Server;
+    await tester.tap(find.widgetWithText(TextButton, 'Indexers'));
+    await tester.pumpAndSettle();
+    final before = server.historyRequests.length;
+    await tester.tap(find.widgetWithText(FilterChip, 'redacted-23'));
+    await tester.pumpAndSettle();
+    expect(server.historyRequests.length, before);
+    await tester.tap(find.widgetWithText(FilterChip, 'redacted-23'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(server.historyRequests.length, before);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Indexers'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilterChip, 'redacted-23'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(server.historyRequests.length, before + 1);
+    expect(server.historyRequests.last.query['indexerIds'], ['2']);
   });
 
   testWidgets('keeps the events when older ones cannot be read', (

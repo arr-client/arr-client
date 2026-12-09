@@ -90,4 +90,12 @@ Keys, passwords, user names and addresses of applications and download clients a
 the app, shown or kept, and nothing here changes Prowlarr or starts a sync. A section that cannot be
 read says so and offers a retry; the rest stays.
 
+## Status
+
+**Status** is on the Prowlarr service page: the version, branch, database and run time, the health
+problems, and from it the scheduled tasks, the updates and the events with a level filter. Prowlarr
+has no root folders and no disk space, so those sections are not shown. It is read only; nothing is
+restarted, updated or backed up from the app. The lines of the events are shown with keys and the
+addresses that carry keys replaced by [redacted].
+
 Back to [Home](Home).

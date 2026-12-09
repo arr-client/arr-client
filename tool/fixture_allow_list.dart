@@ -8,8 +8,8 @@ bool isAllowedString(String value, String field) {
   }
   if (_fieldShapes[field]?.hasMatch(value) ?? false) return true;
   if (_fieldValues[field]?.contains(value) ?? false) return true;
-  if (field == 'commandname') {
-    return _commandNames.contains(value.replaceAll(' ', ''));
+  if (field == 'commandname' || field == 'name') {
+    if (_commandNames.contains(value.replaceAll(' ', ''))) return true;
   }
   if (field == 'indexerflags') {
     return value.split(', ').every(_indexerFlags.contains);
@@ -150,6 +150,16 @@ final _fieldValues = <String, Set<String>>{
   },
   'title': _qualityNames,
   'source': {..._healthChecks, 'Prowlarr', 'Other'},
+  'taskname': _commandNames,
+  'branch': {'master', 'develop', 'nightly'},
+  'logger': {
+    'AppSyncProfileService',
+    'CommandExecutor',
+    'ConfigureHostFilteringOptions',
+    'Microsoft.Hosting.Lifetime',
+    'ProwlarrErrorPipeline',
+    'UpdaterConfigProvider',
+  },
   'querytype': {'search', 'tvsearch', 'movie', 'music', 'book', 'caps'},
   'grabmethod': {'Redirect', 'Proxy'},
   'propertyname': {
@@ -498,12 +508,20 @@ const _commandNames = {
   'BulkRefreshAuthor',
   'BulkRefreshBook',
   'CheckHealth',
+  'ApplicationIndexerSync',
+  'ApplicationUpdateCheck',
+  'Backup',
+  'CleanUpHistory',
+  'ClearExpiredCache',
   'CutoffUnmetAlbumSearch',
   'CutoffUnmetBookSearch',
   'CutoffUnmetEpisodeSearch',
   'CutoffUnmetMoviesSearch',
   'EpisodeSearch',
+  'Housekeeping',
+  'IndexerDefinitionUpdate',
   'ManualImport',
+  'MessagingCleanup',
   'MissingAlbumSearch',
   'MissingBookSearch',
   'MissingEpisodeSearch',
@@ -758,6 +776,7 @@ const _enumFields = {
   'covertype',
   'eventtype',
   'finaletype',
+  'level',
   'mediatype',
   'minimumavailability',
   'mode',
@@ -784,6 +803,11 @@ const _enumFields = {
 
 const _enumValues = {
   'unknown',
+  'warn',
+  'fatal',
+  'debug',
+  'trace',
+  'time',
   'none',
   'all',
   'new',

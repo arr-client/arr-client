@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
@@ -13,15 +14,23 @@ Future<void> showHistoryIndexers(
   required ProwlarrSource source,
   required Set<int> chosen,
   required ValueChanged<Set<int>> onChanged,
-}) => showModalBottomSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  useRootNavigator: true,
-  useSafeArea: true,
-  showDragHandle: true,
-  builder: (context) =>
-      _Sheet(source: source, initial: chosen, onChanged: onChanged),
-);
+}) async {
+  var latest = chosen;
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useRootNavigator: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (context) => _Sheet(
+      source: source,
+      initial: chosen,
+      onChanged: (ids) => latest = ids,
+    ),
+  );
+  if (!context.mounted || setEquals(latest, chosen)) return;
+  onChanged(latest);
+}
 
 class _Sheet extends ConsumerStatefulWidget {
   const _Sheet({

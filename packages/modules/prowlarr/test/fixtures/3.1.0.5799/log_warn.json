@@ -1,0 +1,18 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "time",
+  "sortDirection": "descending",
+  "totalRecords": 1,
+  "records": [
+    {
+      "time": "2026-12-09T14:46:36Z",
+      "exception": "redacted-62",
+      "exceptionType": "redacted-63",
+      "level": "fatal",
+      "logger": "ProwlarrErrorPipeline",
+      "message": "redacted-64",
+      "id": 9
+    }
+  ]
+}
