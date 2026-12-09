@@ -107,6 +107,7 @@ final allowList = AllowList([
     'system/task',
     'update',
     'config/naming',
+    'config/metadataprovider',
     'command',
   ])
     AllowedRequest.read('api/v1/$path'),

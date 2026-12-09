@@ -412,7 +412,7 @@
   "@retagConfirmTitle": {"description": "Title of the confirmation.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
   "renameConfirmConsequence": "The server renames {count, plural, one{1 file} other{{count} files}} on its disk to the new paths shown, moving a file whose new path is in another folder. The app cannot undo this.",
   "@renameConfirmConsequence": {"description": "What renaming does.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
-  "retagConfirmConsequence": "The server rewrites {count, plural, one{1 file} other{{count} files}} with the tags shown, and may put the cover picture in them. For a book kept in Calibre it changes Calibre's details instead. The app cannot undo this.",
+  "retagConfirmConsequence": "The server rewrites {count, plural, one{1 file} other{{count} files}} with the tags shown, and may put the cover picture in them. The app cannot undo this.",
   "@retagConfirmConsequence": {"description": "What retagging does.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
   "renameConfirm": "Rename",
   "@renameConfirm": {"description": "Confirm button."},
@@ -441,5 +441,17 @@
   "previewRenameUnread": "Preview rename (the server's naming setting was not read)",
   "@previewRenameUnread": {"description": "Menu entry that cannot be chosen."},
   "renameTurnedOff": "Renaming is turned off on the server, so the app renames nothing: with it off, a rename can move files out of their book folders. Rename books is in the server's Media Management settings.",
-  "@renameTurnedOff": {"description": "Why there is no rename."}
+  "@renameTurnedOff": {"description": "Why there is no rename."},
+  "retagScrubs": "Tag scrubbing is on at the server: all other tags in these files are erased, including tags not shown here.",
+  "@retagScrubs": {"description": "In the retag confirmation."},
+  "retagScrubUnknown": "The app could not read whether the server scrubs tags, so expect that all other tags in these files are erased, including tags not shown here.",
+  "@retagScrubUnknown": {"description": "In the retag confirmation."},
+  "retagRowCalibre": "Not retagged from the app: Calibre manages this file, and a retag can make Calibre rename or move it.",
+  "@retagRowCalibre": {"description": "On a file that cannot be ticked."},
+  "retagRowUnchecked": "Not retagged from the app: it could not check that Calibre does not manage this file.",
+  "@retagRowUnchecked": {"description": "On a file that cannot be ticked."},
+  "retagCalibre": "Nothing was retagged: Calibre manages a chosen file, and a retag can make Calibre rename or move it.",
+  "@retagCalibre": {"description": "Why a retag was not sent."},
+  "retagUnchecked": "Nothing was retagged: the app could not check that Calibre does not manage every chosen file.",
+  "@retagUnchecked": {"description": "Why a retag was not sent."}
 }

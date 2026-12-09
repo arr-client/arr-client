@@ -214,6 +214,121 @@ void main() {
     );
   });
 
+  for (final version in [recordedVersion, bookshelfVersion]) {
+    for (final (name, scrub) in [
+      ('config_metadataprovider', TagScrub.off),
+      ('config_metadataprovider_scrub', TagScrub.on),
+    ]) {
+      test('tag scrubbing of $version is read as ${scrub.name}', () async {
+        final (harness, files) = _files();
+        harness.server.metadataProvider = record(name, version);
+
+        expect(await files.tagScrub(), scrub);
+        expect(harness.asked, [
+          line(HttpMethod.get, 'config/metadataprovider'),
+        ]);
+      });
+    }
+  }
+
+  for (final (name, answer) in [
+    ('refused', FakeReadarr.body('', status: 403)),
+    ('missing', FakeReadarr.body('', status: 404)),
+    ('without the setting', FakeReadarr.body('{}')),
+  ]) {
+    test('tag scrubbing is unknown when its setting is $name', () async {
+      final (harness, files) = _files();
+      harness.server.overrides['config/metadataprovider'] = answer;
+
+      expect(await files.tagScrub(), TagScrub.unknown);
+    });
+  }
+
+  test('files outside Calibre can be retagged', () async {
+    final (_, files) = _files();
+
+    final items = await ok(
+      files.preview(FileJob.retag, authorRef(_authorId())),
+    );
+
+    expect(items.map((item) => (item as RetagItem).block), [null, null, null]);
+  });
+
+  for (final (name, change, block)
+      in <(String, void Function(FakeReadarr), RetagBlock)>[
+        (
+          'in a Calibre library',
+          (server) => server.rootFolders.first['isCalibreLibrary'] = true,
+          RetagBlock.calibre,
+        ),
+        (
+          'in a Calibre library inside another folder',
+          (server) => server.rootFolders.add({
+            'path': '/redacted/',
+            'isCalibreLibrary': true,
+          }),
+          RetagBlock.calibre,
+        ),
+        (
+          'in no root folder',
+          (server) => server.rootFolders.first['path'] = '/redact',
+          RetagBlock.libraryUnknown,
+        ),
+        (
+          'in a folder of unknown kind',
+          (server) => server.rootFolders.first.remove('isCalibreLibrary'),
+          RetagBlock.libraryUnknown,
+        ),
+        (
+          'beside a root folder without a path',
+          (server) => server.rootFolders.add({'isCalibreLibrary': true}),
+          RetagBlock.libraryUnknown,
+        ),
+        (
+          'with the root folders unread',
+          (server) => server.overrides['rootfolder'] = FakeReadarr.body(
+            '',
+            status: 500,
+          ),
+          RetagBlock.libraryUnknown,
+        ),
+      ]) {
+    test('no retag is sent for files $name', () async {
+      final (harness, files) = _files();
+      change(harness.server);
+
+      final items = await ok(
+        files.preview(FileJob.retag, authorRef(_authorId())),
+      );
+      final failure = await failureOf(
+        files.run(FileJob.retag, authorRef(2), [3]),
+      );
+
+      expect(items.map((item) => (item as RetagItem).block).toSet(), {block});
+      expect(failure, isA<NotReady>());
+      expect(harness.server.writes, isEmpty);
+    });
+  }
+
+  test('no retag is sent for a file the server does not list', () async {
+    final (harness, files) = _files();
+
+    expect(
+      await failureOf(files.run(FileJob.retag, authorRef(2), [3, 999])),
+      isA<NotReady>(),
+    );
+    expect(harness.server.writes, isEmpty);
+  });
+
+  test('no retag is sent when the files cannot be read', () async {
+    final (harness, files) = _files();
+    harness.server.overrides['bookfile'] = FakeReadarr.body('', status: 500);
+
+    await failureOf(files.run(FileJob.retag, authorRef(2), [3]));
+
+    expect(harness.server.writes, isEmpty);
+  });
+
   test('nothing is run on no files or on another item', () async {
     final (harness, files) = _files();
 

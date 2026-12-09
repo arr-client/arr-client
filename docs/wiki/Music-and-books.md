@@ -169,8 +169,11 @@ screen.
   server renames by its own naming settings. **Preview rename** works only while **Rename books** is on in
   the server's Media Management settings (it is off on a new server): with it off, a rename moves files out
   of their book folders, so the app offers and sends none. The same holds when the setting cannot be read.
-  Retag does not depend on it. Retag lists audio files, and ebooks only when Calibre manages them; Calibre
-  libraries were not tried.
+  Retag does not depend on it. Retag lists audio files, and ebooks only when Calibre manages them. A file in
+  a Calibre library cannot be ticked and the app sends no retag for it, because Calibre may rename or move it;
+  the same holds when the app cannot check the library the file is in. When the server has tag scrubbing on, or
+  the app cannot read that setting, the confirmation says all other tags in the files are erased, including
+  tags the preview does not show. Calibre libraries and scrubbing were not tried on a server.
 - **Monitor new books** (all new books, no new books, or only newer books) is chosen when an author or a book
   of a new author is added, and can be changed in **Edit author**. With all new books, a book Readarr lists
   for the author later is monitored even if it is an old one.

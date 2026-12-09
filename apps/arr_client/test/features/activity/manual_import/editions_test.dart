@@ -200,6 +200,16 @@ void main() {
       find.ancestor(of: find.text('Edition'), matching: find.byType(ListTile)),
     );
     expect(fact.onTap, isNull);
+    expect(
+      find.textContaining("The book's editions could not be loaded."),
+      findsOneWidget,
+    );
+
+    queue.editionsFailure = null;
+    await tap(tester, find.text('Try loading again'));
+
+    expect(find.textContaining('could not be loaded'), findsNothing);
+    expect(find.textContaining('Paperback printing'), findsOneWidget);
     await app.stop(tester);
   });
 }

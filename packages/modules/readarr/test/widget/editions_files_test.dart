@@ -352,6 +352,111 @@ void main() {
       expect(server.writes, isEmpty);
     });
 
+    for (final (name, change, warning)
+        in <(String, void Function(FakeReadarr), String?)>[
+          ('off', (server) {}, null),
+          (
+            'on',
+            (server) => server.metadataProvider = record(
+              'config_metadataprovider_scrub',
+            ),
+            'Tag scrubbing is on at the server: all other tags',
+          ),
+          (
+            'unreadable',
+            (server) => server.overrides['config/metadataprovider'] =
+                FakeReadarr.body('', status: 500),
+            'could not read whether the server scrubs tags',
+          ),
+        ]) {
+      testWidgets('the retag confirmation with scrubbing $name', (
+        tester,
+      ) async {
+        change(server);
+        await open(tester, _bookScreen);
+        await menu(tester, 'Preview retag');
+        await tap(tester, find.text('Retag 3 files'));
+        await tester.pumpAndSettle();
+
+        expect(
+          inDialog(find.textContaining('erased')),
+          warning == null ? findsNothing : findsOne,
+        );
+        if (warning != null) {
+          expect(inDialog(find.textContaining(warning)), findsOne);
+        }
+        expect(server.writes, isEmpty);
+      });
+    }
+
+    testWidgets('nothing is retagged when scrubbing is turned on meanwhile', (
+      tester,
+    ) async {
+      await open(tester, _bookScreen);
+      await menu(tester, 'Preview retag');
+      await tap(tester, find.text('Retag 3 files'));
+      await tester.pumpAndSettle();
+      server.metadataProvider = record('config_metadataprovider_scrub');
+      await tap(tester, inDialog(find.text('Retag')));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Nothing was retagged'), findsOne);
+      expect(server.writes, isEmpty);
+    });
+
+    for (final (name, change, reason)
+        in <(String, void Function(FakeReadarr), String)>[
+          (
+            'in Calibre',
+            (server) => server.rootFolders.first['isCalibreLibrary'] = true,
+            'Calibre manages this file',
+          ),
+          (
+            'not checked',
+            (server) => server.overrides['rootfolder'] = FakeReadarr.body(
+              '',
+              status: 500,
+            ),
+            'could not check that Calibre does not manage this file',
+          ),
+        ]) {
+      testWidgets('no retag is offered for files $name', (tester) async {
+        change(server);
+        await open(tester, _bookScreen);
+        await menu(tester, 'Preview retag');
+
+        expect(find.textContaining(reason), findsNWidgets(3));
+        expect(find.byType(Checkbox), findsNothing);
+        expect(find.textContaining('Retag 3'), findsNothing);
+        expect(find.byType(FilledButton), findsNothing);
+        expect(server.writes, isEmpty);
+      });
+    }
+
+    testWidgets('only the files outside Calibre are retagged', (tester) async {
+      server.command = record('command_retag_files');
+      server.rootFolders.add({'path': '/calibre', 'isCalibreLibrary': true});
+      server.retagPreview = [
+        server.retagPreview.first,
+        {...server.retagPreview.last, 'path': '/calibre/Book.epub'},
+      ];
+      await open(tester, _authorScreen);
+      await menu(tester, 'Preview retag');
+
+      expect(find.byType(Checkbox), findsOne);
+      expect(find.textContaining('Calibre manages this file'), findsOne);
+      await tap(tester, find.text('Retag 1 file'));
+      await tester.pumpAndSettle();
+      expect(inDialog(find.textContaining('Book.epub')), findsNothing);
+      await tap(tester, inDialog(find.text('Retag')));
+
+      expect(sentBody(server.writes.single), {
+        'name': 'RetagFiles',
+        'authorId': _authorId,
+        'files': [3],
+      });
+    });
+
     testWidgets('nothing is sent when the preview changed', (tester) async {
       await open(tester, _authorScreen);
       await menu(tester, 'Preview rename');

@@ -23,6 +23,12 @@ final class ReadarrFiles {
     Err(:final error) => Err(error),
   };
 
+  Future<TagScrub> tagScrub() async => switch (await _api.scrubsAudioTags()) {
+    Ok(value: false) => TagScrub.off,
+    Ok() => TagScrub.on,
+    Err() => TagScrub.unknown,
+  };
+
   ServiceResult<List<FilePreview>> preview(
     FileJob job,
     ItemRef author, {
@@ -42,10 +48,11 @@ final class ReadarrFiles {
       case Ok(:final value):
         if (value.isEmpty) return const Ok([]);
         final titles = await _titles(authorId, bookId);
+        final rootFolders = job == FileJob.retag ? await _rootFolders() : null;
         try {
           return Ok(switch (job) {
             FileJob.rename => readRenamePreview(value, titles),
-            FileJob.retag => readRetagPreview(value, titles),
+            FileJob.retag => readRetagPreview(value, titles, rootFolders),
           });
         } on FormatException {
           return const Err(MalformedResponse());
@@ -62,9 +69,11 @@ final class ReadarrFiles {
     if (fileIds.isEmpty || fileIds.any((file) => file <= 0)) {
       throw ArgumentError.value(fileIds, 'fileIds', 'nothing to run on');
     }
-    if (job == FileJob.rename) {
-      if (await renamingAllowed() case Err(:final error)) return Err(error);
-    }
+    final allowed = switch (job) {
+      FileJob.rename => await renamingAllowed(),
+      FileJob.retag => await _retagAllowed(authorId, fileIds),
+    };
+    if (allowed case Err(:final error)) return Err(error);
     return _api.shared.startCommand(
       switch (job) {
         FileJob.rename => 'RenameFiles',
@@ -73,6 +82,41 @@ final class ReadarrFiles {
       {'authorId': authorId, 'files': fileIds},
     );
   }
+
+  ServiceResult<void> _retagAllowed(int authorId, List<int> fileIds) async {
+    final List<JsonObject> files;
+    switch (await _api.authorFiles(authorId)) {
+      case Ok(:final value):
+        files = value;
+      case Err(:final error):
+        return Err(error);
+    }
+    final rootFolders = await _rootFolders();
+    final paths = {
+      for (final file in files)
+        if (file['path'] case final String path) file['id']: path,
+    };
+    final blocks = {
+      for (final id in fileIds) retagBlock(paths[id], rootFolders),
+    };
+    if (blocks.contains(RetagBlock.calibre)) {
+      return Err(
+        NotReady((context) => ReadarrLocalizations.of(context).retagCalibre),
+      );
+    }
+    if (blocks.contains(RetagBlock.libraryUnknown)) {
+      return Err(
+        NotReady((context) => ReadarrLocalizations.of(context).retagUnchecked),
+      );
+    }
+    return const Ok(null);
+  }
+
+  Future<List<JsonObject>?> _rootFolders() async =>
+      switch (await _api.rootFolders()) {
+        Ok(:final value) => value,
+        Err() => null,
+      };
 
   Future<Map<int, String>> _titles(int authorId, int? bookId) async {
     final files = bookId == null

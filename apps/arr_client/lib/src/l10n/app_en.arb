@@ -1634,6 +1634,8 @@
   "@manualImportBookFiles": {"description": "Under a book that has files.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
   "manualImportBookFilesFailed": "The book's files could not be loaded.",
   "@manualImportBookFilesFailed": {"description": "Shown above the reason."},
+  "manualImportEditionsFailed": "The book's editions could not be loaded.",
+  "@manualImportEditionsFailed": {"description": "Shown above the reason."},
   "libraryRefresh": "Refresh",
   "@libraryRefresh": {"description": "Button that loads the library again."},
   "libraryRefreshing": "Refreshing",

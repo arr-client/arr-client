@@ -56,15 +56,54 @@ final class TagEdit {
   int get hashCode => Object.hash(field, oldValue, newValue);
 }
 
+enum TagScrub { off, on, unknown }
+
+enum RetagBlock { calibre, libraryUnknown }
+
+RetagBlock? retagBlock(String? path, List<JsonObject>? rootFolders) {
+  if (path == null || rootFolders == null) return RetagBlock.libraryUnknown;
+  final file = path.replaceAll(r'\', '/');
+  var held = false;
+  var unsure = false;
+  for (final root in rootFolders) {
+    final folder = root['path'];
+    if (folder is! String || folder.isEmpty) {
+      unsure = true;
+      continue;
+    }
+    if (!file.startsWith('${_trimmed(folder)}/')) continue;
+    switch (root['isCalibreLibrary']) {
+      case true:
+        return RetagBlock.calibre;
+      case false:
+        held = true;
+      default:
+        unsure = true;
+    }
+  }
+  return held && !unsure ? null : RetagBlock.libraryUnknown;
+}
+
+String _trimmed(String folder) {
+  var text = folder.replaceAll(r'\', '/');
+  while (text.endsWith('/')) {
+    text = text.substring(0, text.length - 1);
+  }
+  return text;
+}
+
 final class RetagItem extends FilePreview {
   const RetagItem({
     required super.fileId,
     required this.path,
     required this.changes,
     super.bookTitle,
+    this.block,
   });
 
   final String path;
+
+  final RetagBlock? block;
 
   final List<TagEdit> changes;
 
@@ -73,6 +112,7 @@ final class RetagItem extends FilePreview {
       other is RetagItem &&
       fileId == other.fileId &&
       path == other.path &&
+      block == other.block &&
       _sameChanges(other.changes);
 
   bool _sameChanges(List<TagEdit> other) {
@@ -92,7 +132,8 @@ List<RenameItem> readRenamePreview(
 List<RetagItem> readRetagPreview(
   List<JsonObject> records,
   Map<int, String> titles,
-) => [for (final record in records) _retagItem(record, titles)];
+  List<JsonObject>? rootFolders,
+) => [for (final record in records) _retagItem(record, titles, rootFolders)];
 
 int _fileId(JsonObject record) {
   final fileId = requireInt(record, 'bookFileId');
@@ -110,14 +151,20 @@ RenameItem _renameItem(JsonObject record, Map<int, String> titles) {
   );
 }
 
-RetagItem _retagItem(JsonObject record, Map<int, String> titles) {
+RetagItem _retagItem(
+  JsonObject record,
+  Map<int, String> titles,
+  List<JsonObject>? rootFolders,
+) {
   final fileId = _fileId(record);
   final changes = record['changes'];
   if (changes is! List<Object?>) throw const FormatException('No changes');
+  final path = requireText(record, 'path');
   return RetagItem(
     fileId: fileId,
     bookTitle: titles[fileId],
-    path: requireText(record, 'path'),
+    path: path,
+    block: retagBlock(path, rootFolders),
     changes: [
       for (final change in changes)
         TagEdit(

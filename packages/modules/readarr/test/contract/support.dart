@@ -165,6 +165,8 @@ class FakeReadarr implements ServiceHttpClient {
 
   Map<String, Object?> naming = record('config_naming_renaming');
 
+  Map<String, Object?> metadataProvider = record('config_metadataprovider');
+
   List<Map<String, Object?>> renamePreview = records('rename_preview_empty');
 
   List<Map<String, Object?>> retagPreview = records('retag_preview_empty');
@@ -182,6 +184,7 @@ class FakeReadarr implements ServiceHttpClient {
     bookFiles
       ..removeWhere((file) => taken.contains(file['id']))
       ..addAll(files);
+    rootFolders.first['path'] = '/redacted';
     editions[15] = [
       for (final edition in records('edition_book_audio'))
         {...edition, 'title': 'Edition ${edition['id']}'},
@@ -362,6 +365,8 @@ class FakeReadarr implements ServiceHttpClient {
         return _json(commands);
       case 'config/naming':
         return _json(naming);
+      case 'config/metadataprovider':
+        return _json(metadataProvider);
       case 'rename':
         return _json(renamePreview);
       case 'retag':

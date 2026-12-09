@@ -66,6 +66,14 @@ final class ReadarrApi {
     },
   );
 
+  ServiceResult<bool> scrubsAudioTags() => shared.read(
+    'config/metadataprovider',
+    (json) => switch (asObject(json)['scrubAudioTags']) {
+      final bool scrubs => scrubs,
+      _ => throw const FormatException('No scrub setting'),
+    },
+  );
+
   ServiceResult<List<JsonObject>> renamePreview(int authorId, {int? bookId}) =>
       shared.read(
         'rename',

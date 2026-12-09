@@ -1,0 +1,8 @@
+{
+  "writeAudioTags": "redacted-1",
+  "scrubAudioTags": true,
+  "writeBookTags": "redacted-2",
+  "updateCovers": true,
+  "embedMetadata": false,
+  "id": 1
+}

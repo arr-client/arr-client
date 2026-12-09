@@ -124,10 +124,35 @@ class _FilesPreviewPageState extends ConsumerState<FilesPreviewPage> {
     _reread();
   }
 
-  List<FilePreview> _chosen(List<FilePreview> items) => [
+  List<FilePreview> _open(List<FilePreview> items) => [
     for (final item in items)
+      if (_blockOf(item) == null) item,
+  ];
+
+  List<FilePreview> _chosen(List<FilePreview> items) => [
+    for (final item in _open(items))
       if (!_unticked.contains(item.fileId)) item,
   ];
+
+  RetagBlock? _blockOf(FilePreview item) => switch (item) {
+    RenameItem() => null,
+    RetagItem(:final block) => block,
+  };
+
+  String _consequence(ReadarrLocalizations strings, int count, TagScrub scrub) {
+    if (widget.job == FileJob.rename) {
+      return strings.renameConfirmConsequence(count);
+    }
+    return [
+      if (scrub == TagScrub.on) strings.retagScrubs,
+      if (scrub == TagScrub.unknown) strings.retagScrubUnknown,
+      strings.retagConfirmConsequence(count),
+    ].join('\n\n');
+  }
+
+  Future<TagScrub> _scrub() async => widget.job == FileJob.retag
+      ? widget.sources.files.tagScrub()
+      : TagScrub.off;
 
   void _toggle(int id) => setState(() {
     if (!_unticked.remove(id)) _unticked.add(id);
@@ -167,27 +192,29 @@ class _FilesPreviewPageState extends ConsumerState<FilesPreviewPage> {
     final strings = ReadarrLocalizations.of(context);
     final rename = widget.job == FileJob.rename;
     try {
+      final scrub = await _scrub();
+      if (!mounted) return;
       final confirmed = await showConfirmDialog(
         context,
         title: rename
             ? strings.renameConfirmTitle(chosen.length)
             : strings.retagConfirmTitle(chosen.length),
         target: _names(strings, chosen),
-        consequence: rename
-            ? strings.renameConfirmConsequence(chosen.length)
-            : strings.retagConfirmConsequence(chosen.length),
+        consequence: _consequence(strings, chosen.length, scrub),
         confirmLabel: rename ? strings.renameConfirm : strings.retagConfirm,
         destructive: false,
       );
       if (!confirmed || !mounted) return;
       final fresh = await _fresh();
+      final scrubNow = await _scrub();
       if (!mounted) return;
       final current = <int, FilePreview>{
         for (final item in fresh ?? const <FilePreview>[]) item.fileId: item,
       };
-      if (!chosen.every(
-        (item) => current[item.fileId]?.sameAs(item) ?? false,
-      )) {
+      if (scrubNow != scrub ||
+          !chosen.every(
+            (item) => current[item.fileId]?.sameAs(item) ?? false,
+          )) {
         setState(() => _outOfDate = true);
         _reread();
         return;
@@ -218,6 +245,7 @@ class _FilesPreviewPageState extends ConsumerState<FilesPreviewPage> {
       _ => const <FilePreview>[],
     };
     final chosen = _chosen(items);
+    final open = _open(items);
     final working = _busy || (_progress?.busy ?? false);
     final nothing = rename ? strings.renameNothing : strings.retagNothing;
     return Scaffold(
@@ -231,7 +259,7 @@ class _FilesPreviewPageState extends ConsumerState<FilesPreviewPage> {
           ),
         ],
       ),
-      bottomNavigationBar: items.isEmpty
+      bottomNavigationBar: open.isEmpty
           ? null
           : _RunBar(
               rename: rename,
@@ -251,20 +279,26 @@ class _FilesPreviewPageState extends ConsumerState<FilesPreviewPage> {
               _Progress(job: widget.job, progress: progress),
             if (_outOfDate) _OutOfDate(job: widget.job, onCheck: _checkAgain),
             if (items.isNotEmpty) ...[
-              _Header(
-                count: chosen.length,
-                all: chosen.length == items.length,
-                busy: working,
-                onAll: () => setState(_unticked.clear),
-                onNone: () => setState(
-                  () => _unticked.addAll(items.map((item) => item.fileId)),
+              if (_open(items).isNotEmpty)
+                _Header(
+                  count: chosen.length,
+                  all: chosen.length == _open(items).length,
+                  busy: working,
+                  onAll: () => setState(_unticked.clear),
+                  onNone: () => setState(
+                    () => _unticked.addAll(items.map((item) => item.fileId)),
+                  ),
                 ),
-              ),
               for (final item in items)
                 _FileRow(
                   item: item,
                   heading: item.bookTitle ?? fileName(_name(item)),
                   selected: !_unticked.contains(item.fileId),
+                  blocked: switch (_blockOf(item)) {
+                    null => null,
+                    RetagBlock.calibre => strings.retagRowCalibre,
+                    RetagBlock.libraryUnknown => strings.retagRowUnchecked,
+                  },
                   busy: working,
                   onToggle: () => _toggle(item.fileId),
                 ),
@@ -468,6 +502,7 @@ class _FileRow extends StatelessWidget {
     required this.item,
     required this.heading,
     required this.selected,
+    required this.blocked,
     required this.busy,
     required this.onToggle,
   });
@@ -475,6 +510,7 @@ class _FileRow extends StatelessWidget {
   final FilePreview item;
   final String heading;
   final bool selected;
+  final String? blocked;
   final bool busy;
   final VoidCallback onToggle;
 
@@ -499,15 +535,17 @@ class _FileRow extends StatelessWidget {
         _retagBody(context, strings, retag),
       ),
     };
+    final reason = blocked;
+    final tap = busy || reason != null ? null : onToggle;
     return Semantics(
       container: true,
-      checked: selected,
-      enabled: !busy,
-      label: label,
-      onTap: busy ? null : onToggle,
+      checked: reason == null ? selected : null,
+      enabled: reason == null ? !busy : null,
+      label: reason == null ? label : '$reason $label',
+      onTap: tap,
       excludeSemantics: true,
       child: InkWell(
-        onTap: busy ? null : onToggle,
+        onTap: tap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: Padding(
@@ -519,12 +557,19 @@ class _FileRow extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ExcludeSemantics(
-                  child: Checkbox(
-                    value: selected,
-                    onChanged: busy ? null : (_) => onToggle(),
+                if (reason == null)
+                  ExcludeSemantics(
+                    child: Checkbox(
+                      value: selected,
+                      onChanged: busy ? null : (_) => onToggle(),
+                    ),
+                  )
+                else
+                  const SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: Icon(Icons.lock_outline),
                   ),
-                ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -536,6 +581,11 @@ class _FileRow extends StatelessWidget {
                           style: Theme.of(context).textTheme.titleSmall,
                         ),
                       ),
+                      if (reason != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(reason),
+                        ),
                       ...body,
                     ],
                   ),
