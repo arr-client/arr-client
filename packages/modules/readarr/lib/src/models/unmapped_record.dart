@@ -2,12 +2,13 @@ library;
 
 import 'package:core/core.dart';
 
+import 'file_previews.dart';
 import 'json_fields.dart';
 import 'media_record.dart';
 
-enum UnmappedBlock { calibre, outsideRootFolders }
+export 'file_previews.dart' show TagScrub;
 
-enum TagScrub { off, on, unknown }
+enum UnmappedBlock { calibre, outsideRootFolders }
 
 final class ScanCheck {
   const ScanCheck({required this.refused, required this.scrub});

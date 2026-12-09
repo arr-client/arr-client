@@ -225,10 +225,13 @@ void main() {
 
   for (final version in [recordedVersion, bookshelfVersion]) {
     test('the tag settings recorded from $version are read', () async {
-      server().tagSettings = record('metadataprovider_default', version);
+      server().metadataProvider = record('config_metadataprovider', version);
       expect(await unmapped.tagScrub(), TagScrub.off);
 
-      server().tagSettings = record('metadataprovider_scrub_on', version);
+      server().metadataProvider = record(
+        'config_metadataprovider_all_files_scrub',
+        version,
+      );
       expect(await unmapped.tagScrub(), TagScrub.on);
     });
   }
@@ -245,7 +248,7 @@ void main() {
       server().writeTags(audio: audio, scrub: scrub);
       expect(await unmapped.tagScrub(), expected, reason: '$audio $scrub');
     }
-    server().tagSettings = {'writeAudioTags': 'allFiles'};
+    server().metadataProvider = {'writeAudioTags': 'allFiles'};
     expect(await unmapped.tagScrub(), TagScrub.unknown);
     server().goOffline();
     expect(await unmapped.tagScrub(), TagScrub.unknown);

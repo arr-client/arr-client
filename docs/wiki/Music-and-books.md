@@ -12,8 +12,9 @@ The rename and retag preview, the album details and file cards, changing a quali
 an album add and several fixes came
 [after that look](https://github.com/arr-client/arr-client/blob/main/docs/release-checks.md#after-round-2-merged-without-an-emulator-run)
 and have not been run on an emulator or a phone.
-For Readarr and Bookshelf, only what the servers do with an added author or book and with unmatched files
-was checked, on real servers with requests of the app's shape; no screen was tried against one.
+For Readarr and Bookshelf, only what the servers do with an added author or book, an edition change, a file
+quality, a rename, a retag, a manual import and unmatched files was checked, on throwaway servers with
+requests of the app's shape; no screen was tried against one.
 
 ## Music (Lidarr)
 
@@ -161,6 +162,28 @@ screen.
   is still scanning an author that was just added, another book of that author cannot be added: the scan may
   stop monitoring it, so the app says so and sends nothing. Wait for the scan to finish, then add the book,
   or monitor it if Readarr lists it by then.
+- **Change edition** on a book chooses another edition from those the server lists, each with its title,
+  format, language, publisher, ISBN or ASIN and pages. **Let the server switch editions** starts as the
+  server has it; with it on, the server may change the edition when it imports files. The app asks first and
+  says what happens to the files the book already has: Readarr leaves them on the edition they were imported
+  as, Bookshelf puts every one of them on the new edition, and neither moves or rewrites a file then. For a
+  server the app does not recognise it says both. While the server is still doing the first scan of the
+  author, nothing is sent: the scan may change the edition back.
+- **Change quality** (the button on a book's file) records another quality for the file. It asks first,
+  naming the file, and changes nothing on disk.
+- **Preview rename** and **Preview retag** are in the menu of an author and of a book. Rename lists each file
+  with its book, its path now and the path the server would give it; Retag lists the tags it would change
+  (old and new value). Every listed file starts ticked: untick the ones to leave alone. The app asks first
+  (a retag rewrites the files, and may put the cover picture in them), reads the preview again and sends
+  nothing if it changed, then shows the progress. The app cannot undo either. You never type a path: the
+  server renames by its own naming settings. **Preview rename** works only while **Rename books** is on in
+  the server's Media Management settings (it is off on a new server): with it off, a rename moves files out
+  of their book folders, so the app offers and sends none. The same holds when the setting cannot be read.
+  Retag does not depend on it. Retag lists audio files, and ebooks only when Calibre manages them. A file in
+  a Calibre library cannot be ticked and the app sends no retag for it, because Calibre may rename or move it;
+  the same holds when the app cannot check the library the file is in. When the server has tag scrubbing on, or
+  the app cannot read that setting, the confirmation says all other tags in the files are erased, including
+  tags the preview does not show. Calibre libraries and scrubbing were not tried on a server.
 - **Monitor new books** (all new books, no new books, or only newer books) is chosen when an author or a book
   of a new author is added, and can be changed in **Edit author**. With all new books, a book Readarr lists
   for the author later is monitored even if it is an old one.
@@ -189,8 +212,9 @@ screen.
 - **Manual import** works for books (see [The queue and downloads](Queue-and-downloads)). Readarr deletes
   every file the chosen book already has, of any format or edition, with their extra files, and in a
   Calibre library removes the book's formats from Calibre. It deletes for good unless the server has a
-  recycle bin, and may remove the whole download, files you did not choose included. Files matched to
-  different editions of one book cannot be imported together.
+  recycle bin, and may remove the whole download, files you did not choose included. Each file shows the
+  **Edition** it is put on; the one you choose is used for every file of that book, and importing makes it
+  the book's edition. Files on different editions of one book cannot be imported together.
 - **Unmatched files** is on the Readarr page. It lists the book files the server could not match, with name,
   folder, size and quality. **Add missing authors** asks first, then has the server scan all its root folders
   and add the authors it can match, with each root folder's profiles and monitoring; when the scan ends the

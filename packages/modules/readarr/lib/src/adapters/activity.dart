@@ -5,9 +5,10 @@ import 'package:servarr/servarr.dart';
 
 import '../api/readarr_api.dart';
 import '../models/json_fields.dart';
+import '../models/library_record.dart';
 import '../models/media_record.dart';
 
-final class ReadarrQueueAdapter implements QueueProvider {
+final class ReadarrQueueAdapter implements ImportEditions {
   ReadarrQueueAdapter(this._api);
 
   final ReadarrApi _api;
@@ -38,6 +39,34 @@ final class ReadarrQueueAdapter implements QueueProvider {
   ServiceResult<ImportRelease?> importRelease(
     ManualImportCandidate candidate,
   ) async => const Ok(null);
+
+  @override
+  ServiceResult<List<Edition>> importEditions(int bookId) async =>
+      switch (await _api.editions(bookId)) {
+        Ok(:final value) => Ok([
+          for (final record in value)
+            if (record['bookId'] == bookId) readEdition(record),
+        ]),
+        Err(:final error) => Err(error),
+      };
+
+  @override
+  String? importEditionId(ManualImportCandidate candidate) =>
+      _editionId(candidate);
+
+  @override
+  ManualImportCandidate onEdition(
+    ManualImportCandidate candidate,
+    String editionId,
+  ) => _withRawJson(candidate, {
+    ...candidate.rawJson,
+    'author': {
+      ...objectIn(candidate.rawJson, 'author'),
+      'id': candidate.matchedRef?.remoteId,
+    },
+    'book': {...objectIn(candidate.rawJson, 'book'), 'id': candidate.bookId},
+    'foreignEditionId': editionId,
+  });
 
   @override
   bool canImport(List<ManualImportCandidate> candidates) {
@@ -103,19 +132,27 @@ final class ReadarrQueueAdapter implements QueueProvider {
         answer.rawJson['foreignEditionId'] != before['foreignEditionId']) {
       return answer;
     }
-    return ManualImportCandidate(
-      path: answer.path,
-      size: answer.size,
-      downloadId: answer.downloadId,
-      selected: answer.selected,
-      matchedRef: answer.matchedRef,
-      bookId: answer.bookId,
-      quality: answer.quality,
-      languages: answer.languages,
-      rejections: answer.rejections,
-      rawJson: {...answer.rawJson}..remove('foreignEditionId'),
+    return _withRawJson(
+      answer,
+      {...answer.rawJson}..remove('foreignEditionId'),
     );
   }
+
+  ManualImportCandidate _withRawJson(
+    ManualImportCandidate candidate,
+    JsonObject rawJson,
+  ) => ManualImportCandidate(
+    path: candidate.path,
+    size: candidate.size,
+    downloadId: candidate.downloadId,
+    selected: candidate.selected,
+    matchedRef: candidate.matchedRef,
+    bookId: candidate.bookId,
+    quality: candidate.quality,
+    languages: candidate.languages,
+    rejections: candidate.rejections,
+    rawJson: rawJson,
+  );
 
   ServarrImportMapping get _mapping => (match: _match, ids: _ids);
 

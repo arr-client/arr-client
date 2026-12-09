@@ -19,12 +19,15 @@ final class Book extends LibraryItem {
     super.parentTitle,
     this.seriesTitle,
     this.editions = const [],
+    this.switchesEditions = false,
     this.files = const [],
   });
 
   final String? seriesTitle;
 
   final List<Edition> editions;
+
+  final bool switchesEditions;
 
   final List<MediaFile> files;
 }

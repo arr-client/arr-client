@@ -6,6 +6,8 @@ import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 
 import 'src/adapters/activity.dart';
+import 'src/adapters/book_editor.dart';
+import 'src/adapters/files.dart';
 import 'src/adapters/library.dart';
 import 'src/adapters/lookup.dart';
 import 'src/adapters/manage.dart';
@@ -106,6 +108,8 @@ final class ReadarrModule implements ServiceModule {
       commands: ReadarrCommandAdapter(ReadarrApi(context)),
       artwork: context.artwork,
       navigator: context.navigator,
+      editor: ReadarrBookEditor(ReadarrApi(context)),
+      files: ReadarrFiles(ReadarrApi(context)),
       removals: context.cache.removals,
     ),
     (context) {

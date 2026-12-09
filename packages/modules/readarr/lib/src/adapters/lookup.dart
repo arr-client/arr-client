@@ -8,6 +8,7 @@ import '../l10n/generated/readarr_localizations.dart';
 import '../models/json_fields.dart';
 import '../models/library_record.dart';
 import '../models/media_record.dart';
+import 'first_scan.dart';
 import 'monitor_options.dart';
 
 final readarrLookupHelp = Uri.https(
@@ -180,7 +181,6 @@ final class ReadarrLookupAdapter implements ExplainedLookup {
 
   ServiceResult<JsonObject?> _heldAuthor(String foreignAuthorId) async {
     final JsonObject author;
-    final int id;
     switch (await _api.authors()) {
       case Err(:final error):
         return Err(error);
@@ -194,22 +194,17 @@ final class ReadarrLookupAdapter implements ExplainedLookup {
             .firstOrNull;
         if (found == null) return const Ok(null);
         author = found;
-        id = requireInt(found, 'id');
     }
-    if (author['addOptions'] is! JsonObject) return Ok(author);
-    switch (await _api.commands()) {
-      case Err(:final error):
-        return Err(error);
-      case Ok(:final value):
-        if (!value.any((command) => _scans(command, id))) return Ok(author);
-        final name = optionalText(author, 'authorName') ?? '';
-        return Err(
-          NotReady(
-            (context) =>
-                ReadarrLocalizations.of(context).bookAddWhileScanning(name),
-          ),
-        );
-    }
+    return switch (await firstScanOf(_api, author)) {
+      Err(:final error) => Err(error),
+      Ok(value: null) => Ok(author),
+      Ok(value: final name?) => Err(
+        NotReady(
+          (context) =>
+              ReadarrLocalizations.of(context).bookAddWhileScanning(name),
+        ),
+      ),
+    };
   }
 
   ServiceResult<JsonObject> _newAuthor(
@@ -324,23 +319,6 @@ CandidateFacts _facts(bool isAuthor, JsonObject record) {
     },
     pageCount: isAuthor ? null : optionalPositive(record, 'pageCount'),
   );
-}
-
-bool _scans(JsonObject command, int authorId) {
-  if (!const {
-        'RefreshAuthor',
-        'BulkRefreshAuthor',
-        'RescanFolders',
-      }.contains(command['name']) ||
-      !const {'queued', 'started'}.contains(command['status'])) {
-    return false;
-  }
-  final body = objectIn(command, 'body');
-  if (body['authorId'] case final int one) return one == authorId;
-  return switch (body['authorIds']) {
-    final List<Object?> ids when ids.isNotEmpty => ids.contains(authorId),
-    _ => true,
-  };
 }
 
 String _resultField(MediaKind kind) =>

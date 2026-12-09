@@ -25,8 +25,8 @@ extension UnmappedServer on FakeReadarr {
     String books = 'newFiles',
     bool? scrub,
   }) {
-    tagSettings = {
-      ...tagSettings,
+    metadataProvider = {
+      ...metadataProvider,
       'writeAudioTags': audio,
       'writeBookTags': books,
       'scrubAudioTags': ?scrub,
