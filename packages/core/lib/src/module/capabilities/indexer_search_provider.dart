@@ -1,5 +1,6 @@
 import '../../models/indexer.dart';
 import '../../models/indexer_category.dart';
+import '../../models/indexer_search_type.dart';
 import '../../models/release.dart';
 import '../capability.dart';
 import '../module_route.dart';
@@ -14,6 +15,7 @@ abstract interface class IndexerSearchProvider implements Capability {
     String term, {
     Set<int> categoryIds = const {},
     Set<int> indexerIds = const {},
+    IndexerSearchType type = IndexerSearchType.search,
   });
 
   ServiceResult<void> grab(Release release);

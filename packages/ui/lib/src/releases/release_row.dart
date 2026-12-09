@@ -16,6 +16,7 @@ class ReleaseRow extends StatelessWidget {
     required this.unknownNote,
     required this.onGrab,
     this.showScore = true,
+    this.extraFacts = const [],
     this.onOverride,
     super.key,
   });
@@ -29,6 +30,8 @@ class ReleaseRow extends StatelessWidget {
   final VoidCallback? onGrab;
 
   final bool showScore;
+
+  final List<String> extraFacts;
 
   final VoidCallback? onOverride;
 
@@ -67,6 +70,7 @@ class ReleaseRow extends StatelessWidget {
       if (releaseFlagNames(context, release) case final names
           when names.isNotEmpty)
         strings.releaseFlags(names.join(', ')),
+      ...extraFacts,
     ].nonNulls;
     final reasons = releaseRejections(context, release);
     final note = theme.textTheme.bodyMedium?.copyWith(
