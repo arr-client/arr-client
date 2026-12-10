@@ -110,7 +110,7 @@ Left, in order of priority:
 
 | Bazarr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
-| Graphic, colourful state | Browse is a coloured board (state tint, edge, badge, icon and words from the shared palette); History rows are still plain text, no artwork. | Partial | `browse_board.dart`; `wanted_board.dart`; `docs/design/state-colours.md` | #546 | Owner direction. |
+| Graphic, colourful state | Browse and Wanted are coloured boards (state tint, edge, badge, icon and words from the shared palette); History rows carry a coloured action badge; no artwork. | Partial | `browse_board.dart`; `wanted_board.dart`; `docs/design/state-colours.md` | #546 | Owner direction. |
 | Accessibility of the Subtitles screens | Labelled buttons naming the file or language; headings; live regions for the request note; tested at 320 dp and 200% text, tab and chip labels whole to 300%. | Partial | `subtitle_screens_test.dart` (lines 387-420) | #554 | TalkBack on a device was not tried; three themes are not each tested. |
 
 ## 5. Open issues

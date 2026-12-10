@@ -14,7 +14,6 @@ import 'bazarr_source.dart';
 import 'browse_board.dart';
 import 'history_event_tile.dart';
 import 'history_filter.dart';
-import 'labels.dart';
 import 'list_controllers.dart';
 import 'paged_list.dart';
 import 'wanted_board.dart';
@@ -188,21 +187,4 @@ class _SubtitleTabViewState extends ConsumerState<SubtitleTabView>
         );
     }
   }
-}
-
-class _Row extends StatelessWidget {
-  const _Row({required this.title, required this.lines, required this.onTap});
-
-  final String title;
-  final List<String> lines;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    title: Text(serverText(title) ?? BazarrLocalizations.of(context).untitled),
-    subtitle: lines.isEmpty ? null : Text(lines.join('\n')),
-    trailing: const Icon(Icons.chevron_right),
-    onTap: onTap,
-  );
 }
