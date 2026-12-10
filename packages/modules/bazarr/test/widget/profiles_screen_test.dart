@@ -47,6 +47,7 @@ Future<Harness> _open(
   WidgetTester tester,
   String location, {
   FakeBazarr? server,
+  FakeCache? cache,
   Size size = const Size(400, 3000),
   double textScale = 1,
   _Look look = _Look.light,
@@ -54,7 +55,7 @@ Future<Harness> _open(
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final harness = Harness(latest, server ?? _server());
+  final harness = Harness(latest, server ?? _server(), cache);
   final module = BazarrModule();
   final router = GoRouter(
     initialLocation: location,
@@ -325,7 +326,10 @@ void main() {
       ..routes[_route] = failedAnswer(const Unreachable());
     await _open(tester, _movie, server: server);
 
-    expect(find.text('Language profile: Profile 1'), findsOneWidget);
+    expect(
+      find.text('Language profile 1 (name could not be read)'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('names the profile by its number when none matches', (
@@ -333,7 +337,10 @@ void main() {
   ) async {
     await _open(tester, _movie, server: _server([_wire().last]));
     expect(find.text('Language profile: redacted-2'), findsNothing);
-    expect(find.text('Language profile: Profile 1'), findsOneWidget);
+    expect(
+      find.text('Language profile 1 (name could not be read)'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('says a title with no profile is not searched, in orange', (
@@ -371,6 +378,125 @@ void main() {
     expect(find.textContaining('Language profile'), findsNothing);
     expect(find.textContaining('No language profile'), findsNothing);
   });
+
+  testWidgets('shows the profile of a series with no episodes', (tester) async {
+    final server = _server()
+      ..routes['GET episodes'] = jsonAnswer({'data': <Object?>[]});
+    await _open(tester, _series, server: server);
+
+    expect(find.text('Language profile: redacted-1'), findsOneWidget);
+    expect(
+      find.text('Bazarr lists no episodes for this series.'),
+      findsOneWidget,
+    );
+    expect(
+      tester.getTopLeft(find.text('Language profile: redacted-1')).dy,
+      lessThan(
+        tester
+            .getTopLeft(find.text('Bazarr lists no episodes for this series.'))
+            .dy,
+      ),
+    );
+  });
+
+  testWidgets('shows the no profile notice of a series with no episodes', (
+    tester,
+  ) async {
+    final server = _server()
+      ..routes['GET series'] = jsonAnswer(fixture('series_no_profile'))
+      ..routes['GET episodes'] = jsonAnswer({'data': <Object?>[]});
+    await _open(tester, _series, server: server);
+
+    expect(
+      find.text('No language profile: Bazarr does not search this title'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Bazarr lists no episodes for this series.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('does not count from a list kept by an older build', (
+    tester,
+  ) async {
+    final cache = FakeCache();
+    for (final type in ['movie', 'episode']) {
+      cache.documents['bazarr.browse.titles.$type'] = Cached(
+        jsonEncode({
+          'pages': 1,
+          'total': 1,
+          'titles': [
+            {
+              'id': 1,
+              'title': 'Old',
+              'year': null,
+              'count': 0,
+              'missing': <Object?>[],
+              'files': null,
+              'profile': true,
+              'monitored': true,
+              'aired': null,
+            },
+          ],
+        }),
+        fetchedAt: DateTime.utc(2026),
+      );
+    }
+    final server = _server()
+      ..routes['GET movies'] = failedAnswer(const Unreachable())
+      ..routes['GET series'] = failedAnswer(const Unreachable());
+    await _open(tester, _profiles, server: server, cache: cache);
+
+    expect(find.textContaining('Not counted'), findsNWidgets(2));
+    expect(find.textContaining('use it'), findsNothing);
+    expect(find.textContaining('No movies'), findsNothing);
+    expect(find.text('redacted-1'), findsOneWidget);
+  });
+
+  testWidgets('shows no profile line for a title kept by an older build', (
+    tester,
+  ) async {
+    final server = _server()
+      ..routes['GET movies'] = jsonAnswer({
+        'data': [
+          for (final record in records('movies'))
+            {...record}..remove('profileId'),
+        ],
+        'total': 3,
+      });
+    await _open(tester, _movie, server: server);
+
+    expect(find.textContaining('Language profile'), findsNothing);
+  });
+
+  for (final scale in [2.0, 3.0]) {
+    testWidgets('reaches every Subtitles button at 320 dp, $scale text', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await _open(tester, _main, size: const Size(320, 640), textScale: scale);
+
+      for (final (tooltip, icon) in [
+        ('See the providers', Icons.dns_outlined),
+        ('See the language profiles', Icons.translate),
+      ]) {
+        final button = find.widgetWithIcon(IconButton, icon);
+        expect(button, findsOneWidget);
+        expect(tester.widget<IconButton>(button).tooltip, tooltip);
+        expect(find.byTooltip(tooltip), findsOneWidget);
+        final box = tester.getRect(button);
+        expect(box.left, greaterThanOrEqualTo(0));
+        expect(box.right, lessThanOrEqualTo(320));
+        expect(box.width, greaterThanOrEqualTo(48));
+        expect(box.height, greaterThanOrEqualTo(48));
+      }
+      expect(tester.takeException(), isNull);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      semantics.dispose();
+    });
+  }
 
   for (final look in _Look.values) {
     for (final scale in [2.0, 3.0]) {

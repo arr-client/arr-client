@@ -148,6 +148,13 @@ class _ProfileCard extends StatelessWidget {
     }
     final movieList = (movies as ViewData<Pages<SubtitleTitle>>).value;
     final seriesList = (series as ViewData<Pages<SubtitleTitle>>).value;
+    final unknown = [
+      ...movieList.items,
+      ...seriesList.items,
+    ].any((title) => title.hasProfile == true && title.profileId == null);
+    if (unknown) {
+      return [(icon: Icons.info_outline, text: strings.profileUsageUnknown)];
+    }
     final partial = [
       movieList,
       seriesList,

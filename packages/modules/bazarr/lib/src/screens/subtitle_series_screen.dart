@@ -46,8 +46,6 @@ class SubtitleSeriesScreen extends ConsumerWidget {
             state: ref.watch(provider),
             onRetry: () => unawaited(refresh()),
             itemId: target.media,
-            isEmpty: (episodes) => episodes.isEmpty,
-            emptyMessage: strings.seriesNoEpisodes,
             builder: (context, episodes, {required isStale}) => LayoutBuilder(
               builder: (context, constraints) => ListView.separated(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -55,7 +53,7 @@ class SubtitleSeriesScreen extends ConsumerWidget {
                   horizontal: screenMargin(constraints.maxWidth),
                   vertical: 8,
                 ),
-                itemCount: episodes.length + 1,
+                itemCount: (episodes.isEmpty ? 1 : episodes.length) + 1,
                 separatorBuilder: (context, index) => index == 0
                     ? const SizedBox.shrink()
                     : const Divider(height: 1),
@@ -66,6 +64,7 @@ class SubtitleSeriesScreen extends ConsumerWidget {
                       title: ref.watch(seriesTitleProvider(target)).value,
                     );
                   }
+                  if (episodes.isEmpty) return Text(strings.seriesNoEpisodes);
                   final episode = episodes[index - 1];
                   return ListTile(
                     contentPadding: EdgeInsets.zero,

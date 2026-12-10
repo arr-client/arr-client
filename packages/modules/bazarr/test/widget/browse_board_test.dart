@@ -573,7 +573,10 @@ void main() {
       );
     await _open(tester, server: server, series: false);
 
-    expect(find.text('Language profile: Profile 1'), findsNWidgets(3));
+    expect(
+      find.text('Language profile 1 (name could not be read)'),
+      findsNWidgets(3),
+    );
   });
 
   testWidgets('names no profile for a title with none, but says so', (

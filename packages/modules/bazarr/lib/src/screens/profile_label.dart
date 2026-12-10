@@ -25,7 +25,7 @@ String? profileFactOf(
   }
   return switch (profiles) {
     ViewLoading() => null,
-    _ => strings.profileFact(strings.profileNumbered(id)),
+    _ => strings.profileFactUnnamed(id),
   };
 }
 
