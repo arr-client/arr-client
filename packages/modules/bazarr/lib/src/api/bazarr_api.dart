@@ -74,6 +74,24 @@ final class BazarrApi {
     },
   );
 
+  ServiceResult<T> titleHistory<T>(
+    SubtitleMediaType kind,
+    int id,
+    T Function(Object? json) decode, {
+    required int length,
+  }) => _read(
+    '${_plural(kind)}/history',
+    decode,
+    query: {
+      'start': '0',
+      'length': '$length',
+      switch (kind) {
+        SubtitleMediaType.movie => 'radarrid',
+        SubtitleMediaType.episode => 'episodeid',
+      }: '$id',
+    },
+  );
+
   ServiceResult<T> providers<T>(
     SubtitleMediaType kind,
     int id,
