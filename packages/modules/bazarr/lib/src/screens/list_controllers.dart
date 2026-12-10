@@ -187,3 +187,22 @@ final class HistoryController extends PagedController<SubtitleHistoryEvent> {
       .source
       .guard(() => key.source.provider.history(key.type, page: number));
 }
+
+final blacklistProvider = NotifierProvider.autoDispose
+    .family<
+      BlacklistController,
+      ViewState<Pages<SubtitleBlacklistEntry>>,
+      ListKey
+    >(BlacklistController.new);
+
+final class BlacklistController
+    extends PagedController<SubtitleBlacklistEntry> {
+  BlacklistController(this.key);
+
+  final ListKey key;
+
+  @override
+  ServiceResult<ResultPage<SubtitleBlacklistEntry>> fetch(int number) => key
+      .source
+      .guard(() => key.source.provider.blacklist(key.type, page: number));
+}

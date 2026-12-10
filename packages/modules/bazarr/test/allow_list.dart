@@ -38,8 +38,10 @@ final allowList = AllowList([
     'movies/wanted',
     'episodes/history',
     'movies/history',
+    'episodes/blacklist',
   ])
     AllowedRequest.read('api/$path', query: _page),
+  AllowedRequest.read('api/movies/blacklist'),
   AllowedRequest.read(
     'api/episodes/history',
     query: {..._page, 'episodeid': _id},
