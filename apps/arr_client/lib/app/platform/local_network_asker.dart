@@ -4,6 +4,8 @@ import 'package:core/core.dart';
 
 typedef ExplainPermission = Future<bool> Function();
 
+typedef StillDenied = Future<void> Function();
+
 final class LocalNetworkAsker {
   LocalNetworkAsker({required this._permission, required this._log});
 
@@ -17,8 +19,9 @@ final class LocalNetworkAsker {
 
   Future<void> ensure(
     Iterable<Instance> instances,
-    ExplainPermission explain,
-  ) async {
+    ExplainPermission explain, [
+    StillDenied? stillDenied,
+  ]) async {
     if (_busy || _settled) return;
     _busy = true;
     try {
@@ -30,7 +33,11 @@ final class LocalNetworkAsker {
           continue;
         }
         _settled = true;
-        if (await explain()) await _permission.request(host);
+        if (!await explain()) return;
+        final after = await _permission.request(host);
+        if (after == LocalNetworkPermissionState.denied) {
+          await stillDenied?.call();
+        }
         return;
       }
     } catch (error) {

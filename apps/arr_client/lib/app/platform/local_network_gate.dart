@@ -51,12 +51,22 @@ class _LocalNetworkGateState extends ConsumerState<LocalNetworkGate> {
     await ref.read(appServicesProvider).lock.unlocked;
     await WidgetsBinding.instance.endOfFrame;
     if (!mounted || widget.navigatorKey.currentContext == null) return;
-    await _asker.ensure(_instances, () async {
-      final context = widget.navigatorKey.currentContext;
-      return context != null && context.mounted
-          ? explainLocalNetwork(context)
-          : false;
-    });
+    await _asker.ensure(
+      _instances,
+      () async {
+        final context = widget.navigatorKey.currentContext;
+        return context != null && context.mounted
+            ? explainLocalNetwork(context)
+            : false;
+      },
+      () async {
+        final context = widget.navigatorKey.currentContext;
+        if (context == null || !context.mounted) return;
+        if (await explainLocalNetworkDenied(context)) {
+          await ref.read(appServicesProvider).openLocalNetworkSettings();
+        }
+      },
+    );
   }
 
   @override
