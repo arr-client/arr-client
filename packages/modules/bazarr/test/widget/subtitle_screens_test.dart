@@ -609,7 +609,7 @@ void main() {
     );
 
     expect(_writes(harness), hasLength(1));
-    expect(find.textContaining('It was not sent again'), findsOneWidget);
+    expect(find.textContaining('It was not sent again'), findsNWidgets(2));
   });
 
   testWidgets('searches the providers and downloads once', (tester) async {
