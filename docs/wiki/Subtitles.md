@@ -39,6 +39,20 @@ profile needs a movie or series service to link.
   Bazarr gives.
 - The subtitle screen of a movie or episode ends with **Recent history**: the last ten events of
   that title. It only reads.
+- **Wanted** says how many movies or episodes Bazarr lists as missing subtitles ("50 of 120 loaded"
+  while more remain). Each row is tinted and badged in words and with an icon: **Missing** with
+  how many (red), **Only forced or hearing impaired missing** (amber), or **Nothing listed as
+  missing** (grey). A button per missing language searches it and downloads the best match, after
+  a question that names the cost. **Select titles** picks at most 10 titles and 20 requests and
+  asks once, saying how many requests will be sent; they go one after another, each once. A
+  request with no answer stops the run and is never sent again, and the result lists, per title
+  and language, what was requested, refused, left without an answer, not sent or left out. A
+  title whose earlier request had no answer is left out. **Requested** means Bazarr took the
+  request, not that a subtitle was found. **Stop after this request** ends a run: the request under
+  way finishes and is reported, the rest are not sent. Keep the app open while a run works: what was
+  sent is remembered only while the app is open, so if the app is closed mid-run a title could be
+  searched again and spend provider limits twice. Refreshing the list forgets what was sent.
+  Nothing is searched when the tab opens.
 - The subtitle screen of an item can search and download a missing language, search the providers
   and pick a candidate (the search can take up to two minutes), synchronize a file, or delete one.
   Synchronizing and deleting ask first, and neither can be undone.
