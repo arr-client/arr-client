@@ -66,15 +66,3 @@ String _head(String text, int runes) =>
 
 String? tidyLine(String text, {required int cap}) =>
     tidyLogText(text, cap: cap)?.replaceAll(_whitespace, ' ');
-
-String? tidyFact(String text, {required int cap}) {
-  final clean = _redactor
-      .redact(text.replaceAll(_control, ' '))
-      .replaceAll(_whitespace, ' ')
-      .trim();
-  if (clean.isEmpty) return null;
-  final runes = clean.runes;
-  return runes.length > cap
-      ? '${String.fromCharCodes(runes.take(cap))}…'
-      : clean;
-}

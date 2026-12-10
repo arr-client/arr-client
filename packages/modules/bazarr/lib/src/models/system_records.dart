@@ -28,11 +28,6 @@ String? _text(JsonObject record, String field, {int cap = _factCap}) =>
       _ => null,
     };
 
-String? _fact(JsonObject record, String field) => switch (record[field]) {
-  final String value => tidyFact(value, cap: _factCap),
-  _ => null,
-};
-
 String _required(JsonObject record, String field, {int cap = _nameCap}) =>
     _text(record, field, cap: cap) ??
     (throw const FormatException('A text is missing'));
@@ -66,8 +61,6 @@ SystemStatus readStatus(Object? json) {
     runtimeVersion: python,
     osName: _text(record, 'operating_system'),
     databaseType: _text(record, 'database_engine'),
-    appDataPath: _fact(record, 'bazarr_config_directory'),
-    startupPath: _fact(record, 'bazarr_directory'),
     packageVersion: _text(record, 'package_version'),
     timeZone: _text(record, 'timezone'),
     linkedVersions: [

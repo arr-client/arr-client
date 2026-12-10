@@ -140,8 +140,8 @@ void main() {
         expect(status.runtimeVersion, raw['python_version']);
         expect(status.osName, raw['operating_system']);
         expect(status.timeZone, raw['timezone']);
-        expect(status.appDataPath, raw['bazarr_config_directory']);
-        expect(status.startupPath, raw['bazarr_directory']);
+        expect(status.appDataPath, isNull);
+        expect(status.startupPath, isNull);
         expect(status.packageVersion, raw['package_version']);
         expect(status.databaseType, raw['database_engine']);
         expect(

@@ -80,7 +80,7 @@ On the Bazarr service page, **Status** opens the same pages Sonarr and Radarr ha
 
 - **Status** shows the version of Bazarr, Python, the operating system, the time zone, when Bazarr
   started and for how long, the versions of Sonarr and Radarr it reports, and its health problems.
-  The two folders Bazarr runs from are shown as text. There are no root folders and no disk space.
+  The folders Bazarr runs from are not shown. There are no root folders and no disk space.
 - **Scheduled tasks** and the **jobs** queue are on the tasks page. A task says in Bazarr's own
   words how often it runs and when it runs next, and **Running** when Bazarr is working on it. A
   running or waiting job shows its state with a colour, an icon and a word, how far it has got and

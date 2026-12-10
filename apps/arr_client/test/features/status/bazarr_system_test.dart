@@ -191,8 +191,8 @@ void main() {
     expect(find.text('4.0.20.3014'), findsOneWidget);
     expect(find.text('7.0.3.10918'), findsOneWidget);
     expect(find.text('Python 3.12.16'), findsOneWidget);
-    expect(find.text('App data folder'), findsOneWidget);
-    expect(find.text('Startup folder'), findsOneWidget);
+    expect(find.text('App data folder'), findsNothing);
+    expect(find.text('Startup folder'), findsNothing);
     expect(find.text('Root folders'), findsNothing);
     expect(find.text('Disk space'), findsNothing);
     expect(find.text('No root folders.'), findsNothing);
@@ -206,21 +206,15 @@ void main() {
     await harness.stop(tester);
   });
 
-  testWidgets('a directory is plain text: no link, no button', (tester) async {
-    final server = _Server();
-    final harness = await _start(tester, server, _status);
+  testWidgets('no directory of Bazarr is shown, as text or as a link', (
+    tester,
+  ) async {
+    final harness = await _start(tester, _Server(), _status);
     final data = (_fixture('system_status')! as Map)['data']! as Map;
-    final path = data['bazarr_config_directory']! as String;
 
-    expect(find.text(path), findsOneWidget);
-    expect(
-      find.ancestor(of: find.text(path), matching: find.byType(InkWell)),
-      findsNothing,
-    );
-    expect(
-      find.ancestor(of: find.text(path), matching: find.byType(TextButton)),
-      findsNothing,
-    );
+    expect(find.text(data['bazarr_config_directory']! as String), findsNothing);
+    expect(find.text(data['bazarr_directory']! as String), findsNothing);
+    expect(find.textContaining('/redacted/'), findsNothing);
     await harness.stop(tester);
   });
 
