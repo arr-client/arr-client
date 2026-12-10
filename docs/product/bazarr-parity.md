@@ -14,15 +14,15 @@ Status: product owner reading of `main` at 797bb5df (2026-12-09). Nothing was ru
 
 | Status | Rows |
 |---|---|
-| Done | 24 |
-| Partial | 6 |
+| Done | 26 |
+| Partial | 4 |
 | Missing | 10 |
 | Out of scope | 10 |
 | Total | 50 |
 
 Left, in order of priority:
 
-- Left (P1): #543 the 30 second write timeout against Bazarr's inline search and sync (probable defect, read not run); #554 a round on a real Bazarr, release notes, wiki and device checklist.
+- Left (P1): #554 a round on a real Bazarr, release notes, wiki and device checklist.
 - Left (P2): #545 Wanted with totals and search from a row; #546 history statistics strip (optional); #548 service page, Home tile, health; #549 blacklist read only.
 - Left (P3): #551 system pages; #552 and #553 are held for owner decisions (blacklist changes; upload, translate, extract).
 - Already there: connection and version checks, linked services (Sonarr and Radarr), the Subtitles block on a movie, series and episode, Wanted, History and Browse for movies and episodes, automatic search for a language, manual provider search with candidates and download, synchronize and delete after a confirmation, every write one-shot with an unknown outcome never repeated, an allow-list of exactly the writes used, and no secret read.
@@ -72,11 +72,11 @@ Left, in order of priority:
 |---|---|---|---|---|---|
 | Title screen: missing languages, subtitle files with paths, refresh | Missing languages with a search button each, files with language and path (the end of a long path stays visible), two buttons per file. | Done | `lib/src/screens/subtitle_title_screen.dart`; `labels.dart` `pathText`; `subtitle_screens_test.dart` | none | The server's own path is shown as text only, never changed. |
 | The Subtitles block on a movie, series and episode | Missing languages, files and "Manage in Bazarr" on the Radarr and Sonarr screens, for a linked Bazarr; refreshed with the screen. | Done | `apps/arr_client/lib/app/slots/subtitles_slot.dart`; `docs/wiki/Subtitles.md` | none | Tracks inside the video are not listed. |
-| Search and download one missing language | `PATCH {movies,episodes}/subtitles` with language, forced, hi; said to be "sent, not done"; sent once; no answer is never repeated. | Partial | `title_actions.dart`; `bazarr_api.dart`; `test/contract/search_test.dart`; `subtitle_screens_test.dart` ("says an automatic search was sent, not done") | #543 | A one-line note on provider limits is on the title screen; the write has a 30 s timeout while Bazarr searches inside the request. |
+| Search and download one missing language | `PATCH {movies,episodes}/subtitles` with language, forced, hi; said to be "sent, not done"; sent once; no answer is never repeated. | Done | `title_actions.dart`; `bazarr_api.dart`; `test/contract/search_test.dart`; `subtitle_screens_test.dart` ("says an automatic search was sent, not done") | none | A one-line note on provider limits is on the title screen. Waits up to 5 minutes (#543), says so while waiting and that leaving the screen does not cancel it; real durations not measured. |
 | Manual search of the providers | A search screen: one request (up to 2 minutes), candidates with provider, language, score, what matches and what does not; an empty answer is worded; search again on a tap. | Done | `subtitle_search_screen.dart`; `bazarr_api.dart:7,74`; `search_test.dart` | none | Truthful: "The providers offered no subtitles" (a throttle shows as the server's text, #226). The cost note is on the title screen, see the next row. |
 | What a search costs | One line on the title screen: every provider Bazarr has is asked, some limit searches and downloads per day, and the app searches only when asked, once. | Done | `bazarr_en.arb` `searchCostNote`; `subtitle_title_screen.dart`; `subtitle_screens_test.dart` ("says on the title screen what a search costs") | none | One line on the title screen. |
 | Download a chosen candidate | `POST providers/*` with the provider, token and `original_format`; once per candidate, a refused one can be tried again, an unknown one cannot; said to be "requested". | Done | `title_actions.dart` `downloadSubtitle`; `subtitle_search_screen.dart`; `test/contract/download_test.dart`; `subtitle_screens_test.dart` | none | Asks first when a file of the same language and flags is listed or the list is unknown, saying "may replace". Bazarr names files by flags and may have a single-language setting, so no question is not a guarantee. |
-| Synchronize a file | Confirmation, `PATCH subtitles?action=sync`, said to be "requested"; the file must still be listed. | Partial | `title_actions.dart`; `bazarr_en.arb` `syncConsequence`; `test/contract/files_test.dart` | #543 | The confirmation says in place, no copy, cannot be undone; 30 s timeout for a job that can take minutes. |
+| Synchronize a file | Confirmation, `PATCH subtitles?action=sync`, said to be "requested"; the file must still be listed. | Done | `title_actions.dart`; `bazarr_en.arb` `syncConsequence`; `test/contract/files_test.dart` | none | The confirmation says in place, no copy, cannot be undone. Waits up to 5 minutes (#543); real durations not measured. |
 | Delete a subtitle file | Confirmation naming the file and "This cannot be undone", `DELETE`, one-shot, the file must still be listed, list reloaded. | Done | `title_actions.dart:47-72`; `files_test.dart`; `subtitle_screens_test.dart` ("deletes only the file confirmed, naming it") | none | Run on 1.5 and 1.6 in round 2. |
 | One change at a time, unknown outcome never repeated | A title takes one request at a time, also after leaving; an answer lost is marked "may still be running", refresh to see; never re-sent. | Done | `lib/src/screens/requests.dart`; `request_note.dart`; `subtitle_screens_test.dart` ("sends one change of a title at a time, also after leaving") | none | |
 | Writes limited to the allow-list | Four kinds of write (search, download, delete, sync) with exact parameters; everything else refused and tested as refused. | Done | `packages/modules/bazarr/test/allow_list.dart`; `test/contract/allow_list_test.dart` | none | FR-019. |
@@ -115,7 +115,7 @@ Left, in order of priority:
 
 ## 5. Open issues
 
-- P1: #543, #554.
+- P1: #554.
 - P2: #545, #546, #548, #549.
 - P3: #551, #552 (owner decision), #553 (owner decision).
 

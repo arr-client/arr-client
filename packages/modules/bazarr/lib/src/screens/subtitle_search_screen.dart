@@ -105,7 +105,7 @@ class _SubtitleSearchScreenState extends ConsumerState<SubtitleSearchScreen> {
                 builder: (_, candidates, {required isStale}) => _results(
                   candidates,
                   request,
-                  enabled: !isStale && request != RequestState.sending,
+                  enabled: !isStale && request?.isBusy != true,
                 ),
               ),
       ),

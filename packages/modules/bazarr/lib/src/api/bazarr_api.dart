@@ -6,6 +6,8 @@ import 'package:core/core.dart';
 
 const _searchTimeout = Duration(minutes: 2);
 
+const _inlineWriteTimeout = Duration(minutes: 5);
+
 String _plural(SubtitleMediaType kind) => switch (kind) {
   SubtitleMediaType.movie => 'movies',
   SubtitleMediaType.episode => 'episodes',
@@ -107,6 +109,7 @@ final class BazarrApi {
     '${_plural(kind)}/subtitles',
     query: ids,
     form: _language(language),
+    timeout: _inlineWriteTimeout,
   );
 
   ServiceResult<void> download(
@@ -124,6 +127,7 @@ final class BazarrApi {
       'provider': candidate.provider,
       'subtitle': candidate.token,
     },
+    timeout: _inlineWriteTimeout,
   );
 
   ServiceResult<void> delete(Map<String, String> ids, SubtitleFile file) =>
@@ -147,6 +151,7 @@ final class BazarrApi {
       ..._language(file.language),
       'path': file.path,
     },
+    timeout: _inlineWriteTimeout,
   );
 
   Map<String, String> _language(SubtitleLanguage language) => {
@@ -188,6 +193,7 @@ final class BazarrApi {
     String path, {
     required Map<String, String> query,
     required Map<String, String> form,
+    Duration? timeout,
   }) async {
     final answer = await _http.send(
       ServiceRequest(
@@ -195,6 +201,7 @@ final class BazarrApi {
         'api/$path',
         query: _single(query),
         body: FormBody(form),
+        timeout: timeout,
       ),
     );
     switch (answer) {

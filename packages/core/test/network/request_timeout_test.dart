@@ -76,23 +76,40 @@ void main() {
   });
 
   for (final method in writeMethods) {
-    test('${method.name} ignores it', () async {
+    ServiceRequest write([Duration? timeout]) => ServiceRequest(
+      method,
+      'api',
+      body: const JsonBody({'id': 1}),
+      timeout: timeout,
+    );
+
+    test('${method.name} waits for its answer as long as it says', () async {
+      final server = await _slow(const Duration(milliseconds: 600));
+
+      expectOk(await _client(server.url()).send(write(_long)));
+
+      expect(server.requests, hasLength(1));
+    });
+
+    test('${method.name} without it keeps the limit of the client', () async {
+      final server = await _slow(const Duration(milliseconds: 600));
+
+      expectFailure<OutcomeUnknown>(await _client(server.url()).send(write()));
+
+      expect(server.requests, hasLength(1));
+    });
+
+    test('${method.name} gives up after its own time, once', () async {
       final server = await RawServer.start((Socket _, String _) {});
-      final client = _client(server.url());
+      final client = _client(server.url(), _long);
       final elapsed = Stopwatch()..start();
 
       expectFailure<OutcomeUnknown>(
-        await client.send(
-          ServiceRequest(
-            method,
-            'api',
-            body: const JsonBody({'id': 1}),
-            timeout: _long,
-          ),
-        ),
+        await client.send(write(const Duration(milliseconds: 300))),
       );
 
       expect(elapsed.elapsed, lessThan(_long));
+      await pause();
       expect(server.requests, hasLength(1));
     });
   }

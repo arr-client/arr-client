@@ -10,6 +10,8 @@ import '../allow_list.dart';
 
 const instanceId = 'i1';
 
+const clientLimit = Duration(seconds: 30);
+
 const versions = ['1.5.0', '1.6.2'];
 
 const latest = '1.6.2';
@@ -91,6 +93,8 @@ class FakeBazarr implements ServiceHttpClient {
 
   Result<ServiceResponse, HttpError>? down;
 
+  Duration answersAfter = Duration.zero;
+
   final requests = <ServiceRequest>[];
 
   List<String> get sent => requests.map(asked).toList();
@@ -100,6 +104,9 @@ class FakeBazarr implements ServiceHttpClient {
     ServiceRequest request,
   ) async {
     requests.add(request);
+    if (answersAfter > (request.timeout ?? clientLimit)) {
+      return failedAnswer(const OutcomeUnknown());
+    }
     return down ??
         routes[asked(request)] ??
         failedAnswer(const NotFound(), status: 404);
