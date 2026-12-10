@@ -67,6 +67,12 @@ profile needs a movie or series service to link.
   **Not working** or **Status unknown**. Throttled providers come first. The manual search offers
   **See the providers** when nothing was found. The list is read only: no account details are read,
   and resetting throttled providers is done in Bazarr.
+- The language profiles button on the Subtitles page lists each profile Bazarr has: its languages
+  (forced and hearing impaired in words and icons), its cutoff in words, and how many movies and
+  series use it. The counts cover the titles loaded (50 at a time) and say so. A Browse row, the
+  screen of a movie or series, and an episode (through its series) name the profile of the title.
+  A title with no profile reads, in orange, "No language profile: Bazarr does not search this
+  title". Profiles are read only; they and the profile of a title are changed in Bazarr.
 
 Bazarr does a search, a download or a synchronization before it answers, so the app waits up to five
 minutes and says so while it waits. You can leave the screen meanwhile; the request carries on and

@@ -12,6 +12,7 @@ final class SubtitleTitle {
     this.files = const [],
     this.episodeFileCount,
     this.hasProfile,
+    this.profileId,
     this.monitored,
     this.lastAired,
   });
@@ -31,6 +32,8 @@ final class SubtitleTitle {
   final int? episodeFileCount;
 
   final bool? hasProfile;
+
+  final int? profileId;
 
   final bool? monitored;
 

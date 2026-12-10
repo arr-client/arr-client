@@ -858,4 +858,73 @@ void main() {
       expect(harness.server.requests, isEmpty);
     });
   });
+
+  testWidgets('keeps a request in flight marked when the list is refreshed', (
+    tester,
+  ) async {
+    final server = _Server();
+    server.held[1] = Completer();
+    final harness = await _open(tester, server: server);
+    await _tap(tester, find.text('Search fr').first);
+    await tester.tap(find.text('Search and download'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(server.patches, 1);
+
+    await tester.tap(find.text('Refresh'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final first = tester.widget<TextButton>(
+      find.ancestor(
+        of: find.text('Search fr').first,
+        matching: find.bySubtype<TextButton>(),
+      ),
+    );
+    expect(first.onPressed, isNull);
+    await _select(tester, [_title(3), _title(1)]);
+    await _tap(tester, find.text('Search selected'));
+    await _tap(tester, find.text('Send 7 requests'));
+
+    expect(server.patches, 4);
+    expect(
+      find.text(
+        '3 requested, 0 refused, 0 with no answer, 0 not sent, 4 left out',
+      ),
+      findsOneWidget,
+    );
+    await _tap(tester, find.text('Close'));
+    server.held.remove(1)!.complete();
+    await tester.pumpAndSettle();
+    expect(_writes(harness), hasLength(4));
+  });
+
+  testWidgets('does not say anything was left unsent after the last request', (
+    tester,
+  ) async {
+    final server = _Server();
+    server.held[3] = Completer();
+    await _open(tester, server: server);
+    await _select(tester, [_title(1)]);
+    await _tap(tester, find.text('Search selected'));
+    await tester.tap(find.text('Send 3 requests'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(server.patches, 3);
+
+    await tester.tap(find.text('Stop after this request'));
+    await tester.pump();
+    server.held.remove(3)!.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Search finished'), findsOneWidget);
+    expect(
+      find.text(
+        '3 requested, 0 refused, 0 with no answer, 0 not sent, 0 left out',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('what was not sent is marked'), findsNothing);
+  });
 }

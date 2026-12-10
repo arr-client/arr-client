@@ -154,7 +154,7 @@ class _RunDialog extends StatelessWidget {
               if (run.done) ...[
                 const SizedBox(height: 8),
                 Text(strings.wantedRunNote),
-                if (run.stopped || run.userStopped)
+                if (run.leftUnsent && (run.stopped || run.userStopped))
                   Text(strings.wantedRunStopped),
               ],
               for (final want in titles) ...[

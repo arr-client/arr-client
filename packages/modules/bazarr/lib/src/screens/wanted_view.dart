@@ -92,6 +92,9 @@ final class SearchRun extends ChangeNotifier {
   int count(SearchOutcome outcome) =>
       steps.where((step) => step.outcome == outcome).length;
 
+  bool get leftUnsent =>
+      count(SearchOutcome.notSent) + count(SearchOutcome.stopped) > 0;
+
   int get answered => steps
       .where(
         (step) =>
