@@ -68,7 +68,7 @@ class SubtitlesScreen extends StatelessWidget {
           child: TabBarView(
             children: [
               for (final tab in SubtitleTab.values)
-                SubtitleTabView(source: source, tab: tab),
+                SubtitleTabView(source: source, name: name, tab: tab),
             ],
           ),
         ),

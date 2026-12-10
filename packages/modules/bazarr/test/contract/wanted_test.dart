@@ -15,6 +15,7 @@ void main() {
 
         final wire = records('movies_wanted', version);
         expect(page.page, 1);
+        expect(page.total, fixture('movies_wanted', version)['total']);
         expect(page.hasMore, isFalse);
         expect(page.items, hasLength(wire.length));
         for (final (index, want) in page.items.indexed) {
@@ -37,6 +38,7 @@ void main() {
         );
 
         final wire = records('episodes_wanted', version);
+        expect(page.total, fixture('episodes_wanted', version)['total']);
         expect(page.items, hasLength(wire.length));
         for (final (index, want) in page.items.indexed) {
           final record = wire[index];
