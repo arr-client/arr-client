@@ -578,7 +578,7 @@ recorded manual check exist for it (constitution V); until then the documentatio
 | Radarr | 5.6 | 5.6 is the first version with the wanted lists |
 | Lidarr | 2.0 | |
 | Readarr | 0.4 | Upstream retired and archived in 2025; Bookshelf, an API-compatible fork, best effort. Other successors are not claimed |
-| Prowlarr | 1.0 | |
+| Prowlarr | 1.17.2.4511 | Raised from 1.0 on 2026-12-09 (#539, #541): older servers answered 200 to a failed grab and ignored the chosen download client |
 | Bazarr | 1.5 | |
 | Seerr | 3.0 | Overseerr (archived) 1.34+ and Jellyseerr 2.x best effort |
 | qBittorrent | 4.4 | Read only. API key from 5.2, otherwise user name and password |
