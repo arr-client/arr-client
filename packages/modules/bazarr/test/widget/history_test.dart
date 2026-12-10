@@ -241,6 +241,16 @@ void main() {
     expect(find.textContaining('The filters cover only'), findsNothing);
   });
 
+  testWidgets('has no partial note when every event is loaded', (tester) async {
+    await _history(tester);
+
+    await _tap(tester, find.widgetWithText(ChoiceChip, 'Deleted'));
+
+    expect(_tiles(), greaterThan(0));
+    expect(find.textContaining('The filters cover only'), findsNothing);
+    expect(find.textContaining('Show more'), findsNothing);
+  });
+
   testWidgets('says nothing loaded matches while older events wait', (
     tester,
   ) async {
