@@ -4,6 +4,7 @@ import 'package:ui/ui.dart';
 
 import '../subtitles_route.dart';
 import 'bazarr_source.dart';
+import 'providers_screen.dart';
 import 'subtitle_search_screen.dart';
 import 'subtitle_series_screen.dart';
 import 'subtitle_title_screen.dart';
@@ -70,6 +71,10 @@ List<ModuleScreen> bazarrScreens(
     screen(
       subtitlesPattern,
       (source, name, number) => SubtitlesScreen(source: source, name: name),
+    ),
+    screen(
+      providersPattern,
+      (source, name, number) => ProvidersScreen(source: source),
     ),
     title(moviePattern, _movie),
     search(movieSearchPattern, _movie),

@@ -30,6 +30,12 @@ profile needs a movie or series service to link.
   and pick a candidate (the search can take up to two minutes), synchronize a file, or delete one.
   Synchronizing and deleting ask first, and deleting cannot be undone.
 
+- The providers button on the Subtitles page lists each provider Bazarr uses, with a coloured badge,
+  an icon and a word: **Good**, **Throttled** (with Bazarr's reason and when it tries again),
+  **Not working** or **Status unknown**. Throttled providers come first. The manual search offers
+  **See the providers** when nothing was found. The list is read only: no account details are read,
+  and resetting throttled providers is done in Bazarr.
+
 Bazarr acts on its own time. A request that was sent may still be working, and a failure may show
 only in Bazarr's log; refresh to see what changed.
 

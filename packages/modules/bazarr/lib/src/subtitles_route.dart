@@ -4,6 +4,8 @@ import 'package:core/core.dart';
 
 const subtitlesPattern = 'bazarr/subtitles';
 
+const providersPattern = '$subtitlesPattern/providers';
+
 const moviePattern = '$subtitlesPattern/movies/:radarrId';
 
 const seriesPattern = '$subtitlesPattern/series/:seriesId';
@@ -23,6 +25,9 @@ String _path(SubtitleMedia media) => switch (media.kind) {
 
 ModuleRoute mediaRoute(String instanceId, SubtitleMedia media) =>
     ModuleRoute(instanceId: instanceId, path: _path(media));
+
+ModuleRoute providersRoute(String instanceId) =>
+    ModuleRoute(instanceId: instanceId, path: providersPattern);
 
 ModuleRoute searchRoute(String instanceId, SubtitleMedia media) =>
     ModuleRoute(instanceId: instanceId, path: '${_path(media)}/search');

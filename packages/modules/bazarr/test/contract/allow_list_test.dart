@@ -47,6 +47,7 @@ void main() {
         'movies/history',
       ])
         _send(HttpMethod.get, path, query: {'start': '0', 'length': '50'}),
+      _send(HttpMethod.get, 'providers'),
       _send(HttpMethod.get, 'providers/episodes', query: {'episodeid': '2'}),
       _send(HttpMethod.get, 'providers/movies', query: _movie),
       for (final (path, ids) in [
@@ -86,6 +87,11 @@ void main() {
         _send(HttpMethod.delete, '$path/blacklist', form: {}),
       ],
       _send(HttpMethod.post, 'providers', form: {'action': 'reset'}),
+      _send(HttpMethod.post, 'providers', query: {'action': 'reset'}),
+      _send(HttpMethod.get, 'providers', query: {'history': 'true'}),
+      _send(HttpMethod.get, 'providers', query: {'action': 'reset'}),
+      _send(HttpMethod.patch, 'providers', form: {'action': 'reset'}),
+      _send(HttpMethod.delete, 'providers'),
       for (final action in ['translate', 'extract', 'remove_HI'])
         _send(
           HttpMethod.patch,

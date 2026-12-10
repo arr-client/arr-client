@@ -59,6 +59,7 @@ final class BazarrModule implements ServiceModule {
       _sources[context.http] ??= BazarrSource(
         instanceId: context.instance.id,
         provider: _provider(context),
+        api: BazarrApi(context.http),
         logger: context.logger,
         cache: context.cache,
       );
