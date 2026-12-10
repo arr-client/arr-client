@@ -10,6 +10,8 @@ final class ServerTask {
     this.started,
     this.progress,
     this.detail,
+    this.ended,
+    this.finishedList = false,
   });
 
   final int id;
@@ -28,8 +30,16 @@ final class ServerTask {
 
   final String? detail;
 
+  final DateTime? ended;
+
+  final bool finishedList;
+
   bool get isRunning =>
       status == CommandStatus.queued || status == CommandStatus.started;
+
+  bool get isFinished =>
+      finishedList &&
+      (status == CommandStatus.completed || status == CommandStatus.failed);
 
   String get title => switch (label) {
     final text? when text.isNotEmpty => text,

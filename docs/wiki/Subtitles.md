@@ -93,7 +93,11 @@ On the Bazarr service page, **Status** opens the same pages Sonarr and Radarr ha
 - **Scheduled tasks** and the **jobs** queue are on the tasks page. A task says in Bazarr's own
   words how often it runs and when it runs next, and **Running** when Bazarr is working on it. A
   running or waiting job shows its state with a colour, an icon and a word, how far it has got and
-  Bazarr's message. Bazarr 1.5 has no jobs queue, so none are listed. The app cannot run a task or
+  Bazarr's message. Under **Finished recently** are the last jobs Bazarr finished, failed ones
+  first, each with Failed or Completed in a colour, an icon and a word, and when it finished. A
+  failed job shows Bazarr's name for it and any message, with addresses, folders and keys hidden;
+  Bazarr keeps only the last 10 failed and the last 10 completed jobs, and forgets them when it
+  restarts. Bazarr 1.5 has no jobs queue, so none are listed. The app cannot run a task or
   change a job: that is done in Bazarr.
 - **Updates** lists the latest releases with their notes. Bazarr is updated on its own server. When your version is not in Bazarr's short list, the app compares it with the newest release and says so only if yours is older.
 - **Events** lists the log lines, with a filter for warnings and errors. Bazarr's log can hold
@@ -101,10 +105,13 @@ On the Bazarr service page, **Status** opens the same pages Sonarr and Radarr ha
   those hidden as `[redacted]` and cut to a length; a bare account name written in a sentence cannot
   be told from other words and may show. The time of a line is Bazarr's own, in its own time zone. The app reads the log once and pages it on the phone, keeping only the hidden-and-cut text in memory until you pull down to read it again or close the app. Only the newest 2000 lines are kept, and the page says so when there are more.
 
-Bazarr does a search, a download or a synchronization before it answers, so the app waits up to five
-minutes and says so while it waits. You can leave the screen meanwhile; the request carries on and
-is not cancelled. If there is still no answer, the app says the request may still be running and
-does not send it again; refresh the item to see what changed.
+Bazarr 1.6 answers a search, a download or a synchronization at once and does the work afterwards
+in its jobs queue, where it can fail: the app then says that Bazarr took the request, which does not
+mean it worked, and offers **Check Tasks** to see the result. Bazarr 1.5 does the work before it
+answers, so the app waits up to five minutes and says so while it waits. You can leave the screen
+meanwhile; the request carries on and is not cancelled. If there is still no answer, the app says
+the request may still be running and does not send it again; refresh the item to see what changed.
+The app does not match a failed job to a title; it lists the jobs.
 
 - **Home** has a tile for Bazarr and a page behind it. The tile and the page count the movies and
   the episodes that lack a subtitle, in words and with an icon (orange while there are some, green

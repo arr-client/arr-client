@@ -79,6 +79,37 @@ void main() {
     },
   );
 
+  test(
+    'finished jobs list failed first, newest first, and only when marked',
+    () {
+      ServerTask task(
+        int id,
+        CommandStatus status, {
+        DateTime? ended,
+        bool marked = true,
+      }) => ServerTask(
+        id: id,
+        name: 'T$id',
+        status: status,
+        ended: ended,
+        finishedList: marked,
+      );
+      final finished = finishedTasks([
+        task(1, CommandStatus.completed, ended: DateTime.utc(2026, 1, 1, 5)),
+        task(2, CommandStatus.failed, ended: DateTime.utc(2026, 1, 1, 1)),
+        task(3, CommandStatus.failed, ended: DateTime.utc(2026, 1, 1, 2)),
+        task(4, CommandStatus.completed, ended: DateTime.utc(2026, 1, 1, 6)),
+        task(5, CommandStatus.failed, marked: false),
+        task(6, CommandStatus.completed, marked: false),
+        task(7, CommandStatus.started),
+        task(8, CommandStatus.failed),
+      ]);
+
+      expect(finished.map((t) => t.id), [3, 2, 8, 4, 1]);
+      expect(runningTasks(finished), isEmpty);
+    },
+  );
+
   test('a task is titled by its label, else its name', () {
     expect(
       const ServerTask(

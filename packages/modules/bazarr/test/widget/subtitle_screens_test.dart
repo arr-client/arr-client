@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bazarr/bazarr_module.dart';
 import 'package:bazarr/src/screens/read_controllers.dart';
 import 'package:bazarr/src/screens/subtitle_search_screen.dart';
+import 'package:bazarr/src/subtitles_route.dart';
 import 'package:core/core.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,6 +48,11 @@ Future<Harness> _open(
   final router = GoRouter(
     initialLocation: location,
     routes: [
+      GoRoute(
+        path: '/services/:instanceId/status/tasks',
+        builder: (context, state) =>
+            Text('Tasks page of ${state.pathParameters['instanceId']}'),
+      ),
       for (final screen in module.routes())
         GoRoute(
           path: '/instances/:instanceId/${screen.path}',
@@ -210,7 +216,7 @@ void main() {
 
     expect(_writes(harness), hasLength(1));
     expect(find.text('Search request sent to Home.'), findsOneWidget);
-    expect(find.textContaining('It may still be working'), findsOneWidget);
+    expect(find.textContaining('check Tasks for the result'), findsOneWidget);
     expect(find.textContaining('done'), findsNothing);
 
     harness.server.requests.clear();
@@ -219,7 +225,45 @@ void main() {
       harness.server.sent,
       unorderedEquals(['GET movies', 'GET movies/history']),
     );
-    expect(find.textContaining('It may still be working'), findsNothing);
+    expect(find.textContaining('check Tasks for the result'), findsNothing);
+  });
+
+  testWidgets('offers Tasks only once the request was taken', (tester) async {
+    final server = _Server();
+    server.held['PATCH movies/subtitles'] = Completer();
+    final harness = await _open(tester, _movie, server: server);
+
+    await tester.tap(find.text('Search and download').first);
+    await tester.pump();
+    expect(find.text('Check Tasks'), findsNothing);
+
+    server.held.remove('PATCH movies/subtitles')!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Check Tasks'), findsOneWidget);
+    expect(_writes(harness), hasLength(1));
+
+    harness.server.requests.clear();
+    await _tap(tester, find.text('Check Tasks'));
+    expect(find.text('Tasks page of $instanceId'), findsOneWidget);
+    expect(harness.server.requests, isEmpty);
+  });
+
+  testWidgets('does not offer Tasks when the request got no answer', (
+    tester,
+  ) async {
+    final server = _Server();
+    server.routes['PATCH movies/subtitles'] = failedAnswer(
+      const OutcomeUnknown(),
+    );
+    await _open(tester, _movie, server: server);
+
+    await _tap(tester, find.text('Search and download').first);
+
+    expect(find.text('Check Tasks'), findsNothing);
+  });
+
+  test('the Tasks shortcut is the path of the shared Tasks screen', () {
+    expect(tasksLocation('abc'), '/services/abc/status/tasks');
   });
 
   testWidgets('says a request without an answer may still be running', (
@@ -271,7 +315,7 @@ void main() {
   });
 
   for (final (name, answer, expected) in <(String, Object?, String)>[
-    ('sent', null, 'Request sent to Home.'),
+    ('sent', null, 'Home took the request.'),
     (
       'with no answer',
       const OutcomeUnknown(),
@@ -393,7 +437,7 @@ void main() {
 
     expect(formOf(_writes(harness).single)['path'], _file()['path']);
     expect(find.text('Synchronization requested from Home.'), findsOneWidget);
-    expect(find.textContaining('It may still be working'), findsOneWidget);
+    expect(find.textContaining('check Tasks for the result'), findsOneWidget);
   });
 
   final looks = {
@@ -660,7 +704,7 @@ void main() {
 
     await _tap(tester, find.text('Back to subtitles'));
     expect(find.text('Subtitle files'), findsOneWidget);
-    expect(find.textContaining('It may still be working'), findsOneWidget);
+    expect(find.textContaining('check Tasks for the result'), findsOneWidget);
   });
 
   testWidgets('lets a refused download be tried again', (tester) async {

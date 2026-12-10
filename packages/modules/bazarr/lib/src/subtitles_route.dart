@@ -38,3 +38,6 @@ ModuleRoute profilesRoute(String instanceId) =>
 
 ModuleRoute searchRoute(String instanceId, SubtitleMedia media) =>
     ModuleRoute(instanceId: instanceId, path: '${_path(media)}/search');
+
+String tasksLocation(String instanceId) =>
+    Uri(path: '/services/$instanceId/status/tasks').toString();

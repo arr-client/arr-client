@@ -241,7 +241,7 @@ void main() {
 
     expect(_searched(harness), ['3:de:False:True']);
     expect(find.text('Search request sent to Home.'), findsOneWidget);
-    expect(find.textContaining('Request sent to Home.'), findsOneWidget);
+    expect(find.textContaining('Home took the request.'), findsOneWidget);
     expect(
       harness.server.sent.where((s) => s == 'GET movies/wanted'),
       hasLength(1),

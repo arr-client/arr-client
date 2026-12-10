@@ -910,6 +910,9 @@ void main() {
             'last_run_time': '2026-12-10T07:06:48.586571+00:00',
           },
           {'status': 'running'},
+          {'job_name': 'Searching ZZ for Throwaway Movie', 'status': 'failed'},
+          {'job_name': 'Searching subtitles', 'status': 'completed'},
+          {'job_name': 'Manually downloading Subtitles'},
           {'name': 'v1.6.2', 'date': '2026-09-26', 'current': true},
           {
             'timestamp': '2026-12-10 07:06:37',

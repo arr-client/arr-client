@@ -1,0 +1,70 @@
+{
+  "data": [
+    {
+      "job_id": 6,
+      "job_name": "Searching ZZ for Throwaway Movie",
+      "status": "failed",
+      "last_run_time": "2026-12-10T15:02:34.628620+00:00",
+      "is_progress": false,
+      "is_signalr": false,
+      "progress_value": 0,
+      "progress_max": 1,
+      "progress_message": ""
+    },
+    {
+      "job_id": 1,
+      "job_name": "Searching subtitles",
+      "status": "completed",
+      "last_run_time": "2026-12-10T15:01:23.090062+00:00",
+      "is_progress": false,
+      "is_signalr": false,
+      "progress_value": 0,
+      "progress_max": 1,
+      "progress_message": ""
+    },
+    {
+      "job_id": 2,
+      "job_name": "Searching subtitles",
+      "status": "completed",
+      "last_run_time": "2026-12-10T15:01:29.595882+00:00",
+      "is_progress": false,
+      "is_signalr": false,
+      "progress_value": 0,
+      "progress_max": 1,
+      "progress_message": ""
+    },
+    {
+      "job_id": 3,
+      "job_name": "Manually downloading Subtitles",
+      "status": "completed",
+      "last_run_time": "2026-12-10T15:01:40.102042+00:00",
+      "is_progress": false,
+      "is_signalr": false,
+      "progress_value": 0,
+      "progress_max": 0,
+      "progress_message": ""
+    },
+    {
+      "job_id": 4,
+      "job_name": "Searching subtitles",
+      "status": "completed",
+      "last_run_time": "2026-12-10T15:01:57.606986+00:00",
+      "is_progress": false,
+      "is_signalr": false,
+      "progress_value": 0,
+      "progress_max": 1,
+      "progress_message": ""
+    },
+    {
+      "job_id": 5,
+      "job_name": "Searching subtitles",
+      "status": "completed",
+      "last_run_time": "2026-12-10T15:02:08.610424+00:00",
+      "is_progress": false,
+      "is_signalr": false,
+      "progress_value": 0,
+      "progress_max": 1,
+      "progress_message": ""
+    }
+  ]
+}
