@@ -7,7 +7,7 @@ import 'log_text.dart';
 const _nameCap = 120;
 const _factCap = 200;
 const _messageCap = 2000;
-const _exceptionCap = 8000;
+const _exceptionCap = 4000;
 const _changeCap = 300;
 const _detailCap = 200;
 const _jobsCap = 200;
@@ -27,6 +27,19 @@ String? _text(JsonObject record, String field, {int cap = _factCap}) =>
       final String value => tidyLine(value, cap: cap),
       _ => null,
     };
+
+final _versionShape = RegExp(r'^v?\d+(?:\.\d+)*(?:[-+._A-Za-z0-9]*)$');
+
+String? _versionText(
+  JsonObject record,
+  String field,
+) => switch (record[field]) {
+  final String value
+      when value.trim().length <= 40 && _versionShape.hasMatch(value.trim()) =>
+    value.trim(),
+  final String value when value.trim().toLowerCase() == 'unknown' => 'unknown',
+  _ => null,
+};
 
 String _required(JsonObject record, String field, {int cap = _nameCap}) =>
     _text(record, field, cap: cap) ??
@@ -51,11 +64,13 @@ SystemStatus readStatus(Object? json) {
       ),
     _ => null,
   };
-  final python = _text(record, 'python_version');
-  final sonarr = _text(record, 'sonarr_version');
-  final radarr = _text(record, 'radarr_version');
+  final python = _versionText(record, 'python_version');
+  final sonarr = _versionText(record, 'sonarr_version');
+  final radarr = _versionText(record, 'radarr_version');
+  final version = _versionText(record, 'bazarr_version');
+  if (version == null) throw const FormatException('A version is missing');
   return SystemStatus(
-    version: _required(record, 'bazarr_version'),
+    version: version,
     startTime: started,
     runtimeName: python == null ? null : 'Python',
     runtimeVersion: python,
@@ -203,41 +218,80 @@ ServerLogLevel _level(Object? type) => switch (type) {
 
 final _stamp = RegExp(r'^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}$');
 
-ServerLogPage readLogs(
-  Object? json, {
+const logKept = 2000;
+
+final class LogSnapshot {
+  const LogSnapshot(this.records, this.ids, {required this.truncated});
+
+  final List<JsonObject> records;
+
+  final List<int> ids;
+
+  final bool truncated;
+}
+
+LogSnapshot readLogSnapshot(Object? json) {
+  final all = switch (_object(json)['data']) {
+    final List<Object?> items => items,
+    _ => throw const FormatException('Not a list'),
+  };
+  final records = [for (final item in all.take(logKept)) _object(item)];
+  final seen = <String, int>{};
+  final ids = List.filled(records.length, 0);
+  for (var at = records.length - 1; at >= 0; at--) {
+    final record = records[at];
+    final key =
+        '${record['timestamp']}|${record['type']}|${record['message']}|'
+        '${record['exception']}';
+    final occurrence = seen.update(key, (n) => n + 1, ifAbsent: () => 0);
+    ids[at] = (_fingerprint(key) + occurrence * 1000003) & _positive;
+  }
+  return LogSnapshot(records, ids, truncated: all.length > logKept);
+}
+
+const _positive = 0x7fffffffffffffff;
+
+int _fingerprint(String text) {
+  var hash = 0xcbf29ce484222325;
+  for (final unit in text.codeUnits) {
+    hash = (hash ^ unit) * 0x100000001b3;
+  }
+  return hash & _positive;
+}
+
+ServerLogPage pageOfLog(
+  LogSnapshot log, {
   required ServerLogLevel? atLeast,
   required int page,
   required int pageSize,
 }) {
-  final records = _data(json);
   final wanted = [
-    for (final record in records)
-      if (atLeast == null || _atLeast(_level(record['type']), atLeast)) record,
+    for (final (at, record) in log.records.indexed)
+      if (atLeast == null || _atLeast(_level(record['type']), atLeast)) at,
   ];
   final first = (page - 1) * pageSize;
   final shown = first >= wanted.length
-      ? const <JsonObject>[]
+      ? const <int>[]
       : wanted.sublist(first, (first + pageSize).clamp(0, wanted.length));
   return ServerLogPage(
     page: page,
     total: wanted.length,
-    entries: [
-      for (final (index, record) in shown.indexed)
-        _entry(record, first + index),
-    ],
+    limit: logKept,
+    truncated: log.truncated,
+    entries: [for (final at in shown) _entry(log.records[at], log.ids[at])],
   );
 }
 
 bool _atLeast(ServerLogLevel level, ServerLogLevel floor) =>
     level != ServerLogLevel.unknown && level.index >= floor.index;
 
-ServerLogEntry _entry(JsonObject record, int index) {
+ServerLogEntry _entry(JsonObject record, int id) {
   final stamp = switch (record['timestamp']) {
     final String text when _stamp.hasMatch(text.trim()) => text.trim(),
     _ => null,
   };
   return ServerLogEntry(
-    id: index,
+    id: id,
     level: _level(record['type']),
     message: switch (record['message']) {
       final String text => tidyLogText(text, cap: _messageCap) ?? '',
@@ -249,4 +303,68 @@ ServerLogEntry _entry(JsonObject record, int index) {
     },
     timeText: stamp,
   );
+}
+
+final _numbers = RegExp(r'^v?(\d+(?:\.\d+)*)');
+
+List<int>? _versionNumbers(String? text) {
+  final match = text == null ? null : _numbers.firstMatch(text.trim());
+  if (match == null) return null;
+  return [for (final part in match[1]!.split('.')) int.tryParse(part) ?? 0];
+}
+
+int _compare(List<int> a, List<int> b) {
+  for (var at = 0; at < a.length || at < b.length; at++) {
+    final left = at < a.length ? a[at] : 0;
+    final right = at < b.length ? b[at] : 0;
+    if (left != right) return left.compareTo(right);
+  }
+  return 0;
+}
+
+ServerUpdate _copy(
+  ServerUpdate update, {
+  bool? installed,
+  bool? latest,
+  bool? installable,
+}) => ServerUpdate(
+  version: update.version,
+  installed: installed ?? update.installed,
+  latest: latest ?? update.latest,
+  installable: installable ?? update.installable,
+  branch: update.branch,
+  releasedAt: update.releasedAt,
+  added: update.added,
+  fixed: update.fixed,
+);
+
+List<ServerUpdate> reconcileInstalled(
+  List<ServerUpdate> releases,
+  String? installedVersion,
+) {
+  if (releases.isEmpty || releases.any((release) => release.installed)) {
+    return releases;
+  }
+  final current = _versionNumbers(installedVersion);
+  final newest = _versionNumbers(releases.first.version);
+  if (current == null || newest == null) {
+    return [for (final release in releases) _copy(release, latest: false)];
+  }
+  final shown = ServerUpdate(
+    version: installedVersion!.trim(),
+    installed: true,
+    latest: false,
+  );
+  final order = _compare(current, newest);
+  if (order == 0) {
+    return [_copy(releases.first, installed: true), ...releases.skip(1)];
+  }
+  if (order > 0) {
+    return [
+      shown,
+      _copy(releases.first, installable: false),
+      ...releases.skip(1),
+    ];
+  }
+  return [...releases, shown];
 }

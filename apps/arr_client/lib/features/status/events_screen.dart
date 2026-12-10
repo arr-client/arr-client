@@ -145,7 +145,7 @@ class _Footer extends StatelessWidget {
         ),
       );
     }
-    if (state.capped) return Text(strings.sysEventsCapped(eventCap));
+    if (state.cutOff) return Text(strings.sysEventsCapped(state.cutAt));
     return const SizedBox.shrink();
   }
 }

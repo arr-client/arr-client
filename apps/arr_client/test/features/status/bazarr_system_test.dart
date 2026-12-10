@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:arr_client/features/status/events_controller.dart';
 import 'package:arr_client/features/status/events_screen.dart';
 import 'package:arr_client/features/status/status_screen.dart';
 import 'package:arr_client/features/status/tasks_screen.dart';
@@ -34,6 +35,8 @@ class _Server implements ServiceHttpClient {
   Result<ServiceResponse, HttpError>? failure;
 
   List<Map<String, Object?>> jobs = [];
+
+  List<Map<String, Object?>>? lines;
 
   final asked = <String>[];
 
@@ -78,6 +81,8 @@ class _Server implements ServiceHttpClient {
   }
 
   Object? _logs() {
+    final own = lines;
+    if (own != null) return {'data': own};
     final page = _fixture('system_logs')! as Map<String, Object?>;
     return {
       ...page,
@@ -296,6 +301,72 @@ void main() {
     expect(find.text('Time: 2026-12-10 08:59:00'), findsOneWidget);
     expect(logger.lines.where((line) => line.contains(_password)), isEmpty);
     expect(server.asked, ['system/logs']);
+    await harness.stop(tester);
+  });
+
+  List<Map<String, Object?>> _many(int count, {int warnings = 0}) => [
+    for (var i = 0; i < count; i++)
+      {
+        'timestamp': '2026-12-10 07:00:${(i % 60).toString().padLeft(2, '0')}',
+        'type': i < warnings ? 'WARNING' : 'INFO',
+        'message': 'Line number $i',
+        'exception': null,
+      },
+  ];
+
+  testWidgets('the log is read once: a filter and Show more page it here', (
+    tester,
+  ) async {
+    final server = _Server()..lines = _many(130);
+    final harness = await _start(tester, server, _events);
+    int reads() => server.asked.where((p) => p == 'system/logs').length;
+
+    expect(reads(), 1);
+    await tester.tap(find.byKey(ValueKey(EventFilter.all)));
+    await tester.pumpAndSettle();
+    expect(find.text('Line number 0'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Show older events'),
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Show older events'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Line number 60'),
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(reads(), 1);
+
+    await tester.tap(find.byIcon(Icons.refresh));
+    await tester.pumpAndSettle();
+    expect(reads(), 2);
+    await harness.stop(tester);
+  });
+
+  testWidgets(
+    'a log longer than two thousand lines says the newest are shown',
+    (tester) async {
+      final server = _Server()..lines = _many(2100, warnings: 3);
+      final harness = await _start(tester, server, _events);
+
+      expect(find.text('Line number 0'), findsOneWidget);
+      expect(
+        find.text(
+          'The newest 2,000 events are shown. Older ones stay on the server.',
+        ),
+        findsOneWidget,
+      );
+      await harness.stop(tester);
+    },
+  );
+
+  testWidgets('a short log does not say it was cut', (tester) async {
+    final server = _Server()..lines = _many(30, warnings: 3);
+    final harness = await _start(tester, server, _events);
+
+    expect(find.textContaining('The newest'), findsNothing);
     await harness.stop(tester);
   });
 

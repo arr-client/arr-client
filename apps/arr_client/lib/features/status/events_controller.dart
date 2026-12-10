@@ -32,6 +32,8 @@ final class EventsState {
     this.failure,
     this.moreFailure,
     this.fetchedAt,
+    this.limit,
+    this.truncated = false,
   });
 
   final EventFilter filter;
@@ -52,7 +54,15 @@ final class EventsState {
 
   final DateTime? fetchedAt;
 
-  bool get capped => (entries?.length ?? 0) >= eventCap;
+  final int? limit;
+
+  final bool truncated;
+
+  int get cutAt => limit ?? eventCap;
+
+  bool get capped => (entries?.length ?? 0) >= cutAt;
+
+  bool get cutOff => capped || (truncated && !hasMore);
 
   bool get hasMore {
     final shown = entries?.length ?? 0;
@@ -71,6 +81,8 @@ final class EventsState {
     total: total,
     page: page,
     fetchedAt: fetchedAt,
+    limit: limit,
+    truncated: truncated,
     refreshing: refreshing ?? false,
     loadingMore: loadingMore ?? false,
     failure: failure,
@@ -96,14 +108,14 @@ final class EventsController extends Notifier<EventsState> {
   Future<void> choose(EventFilter filter) {
     if (filter == state.filter) return Future.value();
     state = EventsState(filter: filter);
-    return refresh();
+    return refresh(reload: false);
   }
 
-  Future<void> refresh() async {
+  Future<void> refresh({bool reload = true}) async {
     final generation = ++_generation;
     final filter = state.filter;
     state = state._with(refreshing: true, failure: state.failure);
-    final result = await _read(filter, 1);
+    final result = await _read(filter, 1, reload: reload);
     if (result == null || generation != _generation) return;
     state = switch (result) {
       Ok(:final value) => EventsState(
@@ -113,6 +125,8 @@ final class EventsController extends Notifier<EventsState> {
         page: 1,
         refreshing: false,
         fetchedAt: DateTime.now(),
+        limit: value.limit,
+        truncated: value.truncated,
       ),
       Err(:final error) => state._with(failure: error),
     };
@@ -141,6 +155,8 @@ final class EventsController extends Notifier<EventsState> {
         page: value.entries.isEmpty ? state.page : page,
         refreshing: false,
         fetchedAt: state.fetchedAt,
+        limit: value.limit ?? state.limit,
+        truncated: value.truncated,
       ),
       Err(:final error) => state._with(moreFailure: error),
     };
@@ -148,11 +164,14 @@ final class EventsController extends Notifier<EventsState> {
 
   Future<Result<ServerLogPage, ServiceFailure>?> _read(
     EventFilter filter,
-    int page,
-  ) async {
+    int page, {
+    bool reload = false,
+  }) async {
     final active = ref.read(scopeProvider)?.instance(instanceId);
     final provider = active?.capability(CapabilityKind.health);
     if (active == null || provider is! SystemReports) return null;
+    final Object memory = provider;
+    if (reload && memory is EventsMemory) memory.forgetEvents();
     final log = ref.read(appServicesProvider).log;
     Result<ServerLogPage, ServiceFailure> result;
     if (active.instance.authFailed) {

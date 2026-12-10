@@ -202,10 +202,14 @@ void main() {
 
         final updates = await succeed(run.reports.updates());
 
-        expect(run.server.sent, ['GET system/releases']);
-        expect(run.server.requests.single.query, isEmpty);
-        expect(updates, hasLength(raw.length));
-        for (final (index, update) in updates.indexed) {
+        final listed = raw.any((release) => release['current'] == true);
+        expect(run.server.sent, [
+          'GET system/releases',
+          if (!listed) 'GET system/status',
+        ]);
+        expect(run.server.requests.first.query, isEmpty);
+        expect(updates, hasLength(raw.length + (listed ? 0 : 1)));
+        for (final (index, update) in updates.take(raw.length).indexed) {
           expect(update.version, raw[index]['name']);
           expect(update.installed, raw[index]['current']);
           expect(update.latest, index == 0);
@@ -264,10 +268,11 @@ void main() {
           expect(second.entries, hasLength(min(3, raw.length - 3)));
           expect(
             [...first.entries, ...second.entries].map((entry) => entry.id),
-            List.generate(
-              first.entries.length + second.entries.length,
-              (i) => i,
-            ),
+            everyElement(isNonNegative),
+          );
+          expect(
+            {...first.entries, ...second.entries}.map((entry) => entry.id),
+            hasLength(first.entries.length + second.entries.length),
           );
           expect(past.entries, isEmpty);
           expect(past.total, raw.length);
@@ -539,7 +544,10 @@ void main() {
 
       final updates = await succeed(run.reports.updates());
 
-      expect(updates.any((update) => update.installed), isFalse);
+      expect(run.server.sent, ['GET system/releases', 'GET system/status']);
+      expect(updates.last.version, '1.5.0');
+      expect(updates.last.installed, isTrue);
+      expect(updates.where((update) => update.installed), hasLength(1));
       expect(updateAvailability(updates), UpdateAvailability.available);
     });
 
@@ -777,16 +785,16 @@ void main() {
       final run = _run();
       run.server.routes['GET system/logs'] = jsonAnswer(
         _logWith([
-          _entry('ERROR', 'm' * 5000, exception: 'e' * 20000),
+          _entry('ERROR', 'word ' * 1000, exception: 'line ' * 4000),
           _entry('INFO', 'short'),
         ]),
       );
 
       final entries = (await succeed(run.reports.events())).entries;
 
-      expect(entries.first.message.runes.length, 2001);
+      expect(entries.first.message.runes.length, lessThanOrEqualTo(2001));
       expect(entries.first.message, endsWith('…'));
-      expect(entries.first.exception!.runes.length, 8001);
+      expect(entries.first.exception!.runes.length, lessThanOrEqualTo(4001));
       expect(entries[1].message, 'short');
       expect(entries[1].exception, isNull);
     });

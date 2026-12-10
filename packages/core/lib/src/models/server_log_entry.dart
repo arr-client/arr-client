@@ -34,6 +34,8 @@ final class ServerLogPage {
     required this.entries,
     required this.page,
     required this.total,
+    this.limit,
+    this.truncated = false,
   });
 
   final List<ServerLogEntry> entries;
@@ -41,4 +43,8 @@ final class ServerLogPage {
   final int page;
 
   final int total;
+
+  final int? limit;
+
+  final bool truncated;
 }
