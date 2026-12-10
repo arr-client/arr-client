@@ -69,10 +69,16 @@ class EventDetails extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                if (time != null)
+                if (time != null || entry.timeText != null)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Text(strings.sysEventTime(whenText(context, time))),
+                    child: Text(
+                      strings.sysEventTime(
+                        time == null
+                            ? entry.timeText!
+                            : whenText(context, time),
+                      ),
+                    ),
                   ),
                 if (source != null)
                   Padding(

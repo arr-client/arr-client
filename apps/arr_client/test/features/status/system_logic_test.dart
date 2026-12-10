@@ -95,6 +95,31 @@ void main() {
     test('is scheduled when there is no next run', () {
       expect(scheduleState(_task(), const [], _now), ScheduleState.scheduled);
     });
+
+    test('is running when the server says the task runs, with no command', () {
+      const running = ScheduledTask(
+        id: 1,
+        name: 'Sync',
+        interval: Duration.zero,
+        running: true,
+      );
+
+      expect(scheduleState(running, const [], _now), ScheduleState.running);
+      expect(
+        scheduleState(
+          ScheduledTask(
+            id: 1,
+            name: 'Sync',
+            interval: Duration.zero,
+            running: true,
+            nextRun: _now.subtract(const Duration(hours: 1)),
+          ),
+          const [],
+          _now,
+        ),
+        ScheduleState.running,
+      );
+    });
   });
 
   test('tasks are ordered by state, then next run, then name', () {

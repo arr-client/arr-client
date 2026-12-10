@@ -1,3 +1,11 @@
+final class LinkedVersion {
+  const LinkedVersion(this.name, this.version);
+
+  final String name;
+
+  final String version;
+}
+
 final class SystemStatus {
   const SystemStatus({
     required this.version,
@@ -21,6 +29,8 @@ final class SystemStatus {
     this.packageUpdateMechanism,
     this.isDocker = false,
     this.isContainerized = false,
+    this.timeZone,
+    this.linkedVersions = const [],
   });
 
   final String version;
@@ -64,6 +74,10 @@ final class SystemStatus {
   final bool isDocker;
 
   final bool isContainerized;
+
+  final String? timeZone;
+
+  final List<LinkedVersion> linkedVersions;
 
   bool get runsInContainer => isDocker || isContainerized;
 

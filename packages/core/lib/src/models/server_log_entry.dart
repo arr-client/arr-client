@@ -9,6 +9,7 @@ final class ServerLogEntry {
     this.logger,
     this.exception,
     this.exceptionType,
+    this.timeText,
   });
 
   final int id;
@@ -24,6 +25,8 @@ final class ServerLogEntry {
   final String? exception;
 
   final String? exceptionType;
+
+  final String? timeText;
 }
 
 final class ServerLogPage {
@@ -31,6 +34,8 @@ final class ServerLogPage {
     required this.entries,
     required this.page,
     required this.total,
+    this.limit,
+    this.truncated = false,
   });
 
   final List<ServerLogEntry> entries;
@@ -38,4 +43,8 @@ final class ServerLogPage {
   final int page;
 
   final int total;
+
+  final int? limit;
+
+  final bool truncated;
 }

@@ -1,8 +1,13 @@
 library;
 
 import 'dart:convert';
+import 'dart:isolate';
 
 import 'package:core/core.dart';
+
+const logLimit = 16 * 1024 * 1024;
+
+const _offIsolateAbove = 1024 * 1024;
 
 const _searchTimeout = Duration(minutes: 2);
 
@@ -18,6 +23,18 @@ String _flag(bool value) => value ? 'True' : 'False';
 Map<String, List<String>> _single(Map<String, String> query) => {
   for (final MapEntry(:key, :value) in query.entries) key: [value],
 };
+
+Object? _parsed(String text) {
+  try {
+    return jsonDecode(text);
+  } on FormatException {
+    return const _Unreadable();
+  }
+}
+
+final class _Unreadable {
+  const _Unreadable();
+}
 
 bool isWebPage(String text) => text.trimLeft().startsWith('<');
 
@@ -74,6 +91,23 @@ final class BazarrApi {
         'length': '$length',
       },
     },
+  );
+
+  ServiceResult<T> systemTasks<T>(T Function(Object? json) decode) =>
+      _read('system/tasks', decode, query: const {});
+
+  ServiceResult<T> systemJobs<T>(T Function(Object? json) decode) =>
+      _read('system/jobs', decode, query: const {});
+
+  ServiceResult<T> systemReleases<T>(T Function(Object? json) decode) =>
+      _read('system/releases', decode, query: const {});
+
+  ServiceResult<T> systemLogs<T>(T Function(Object? json) decode) => _read(
+    'system/logs',
+    decode,
+    query: const {},
+    maxBytes: logLimit,
+    apart: true,
   );
 
   ServiceResult<T> titleHistory<T>(
@@ -217,6 +251,8 @@ final class BazarrApi {
     T Function(Object? json) decode, {
     required Map<String, String> query,
     Duration? timeout,
+    int? maxBytes,
+    bool apart = false,
   }) async {
     final answer = await _http.send(
       ServiceRequest(
@@ -224,6 +260,7 @@ final class BazarrApi {
         'api/$path',
         query: _single(query),
         timeout: timeout,
+        maxBytes: maxBytes ?? ResponseLimit.api,
       ),
     );
     switch (answer) {
@@ -233,7 +270,11 @@ final class BazarrApi {
         final text = value.text;
         if (isWebPage(text)) return const Err(ProxyInterception());
         try {
-          return Ok(decode(jsonDecode(text)));
+          final json = apart && text.length > _offIsolateAbove
+              ? await Isolate.run(() => _parsed(text))
+              : jsonDecode(text);
+          if (json is _Unreadable) return const Err(MalformedResponse());
+          return Ok(decode(json));
         } on FormatException {
           return const Err(MalformedResponse());
         }

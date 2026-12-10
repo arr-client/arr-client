@@ -180,6 +180,7 @@ export 'src/module/capabilities/calendar_provider.dart';
 export 'src/module/capabilities/command_provider.dart';
 export 'src/module/capabilities/discovery_provider.dart';
 export 'src/module/capabilities/download_progress_provider.dart';
+export 'src/module/capabilities/events_memory.dart';
 export 'src/module/capabilities/existing_import.dart';
 export 'src/module/capabilities/health_provider.dart';
 export 'src/module/capabilities/history_provider.dart';

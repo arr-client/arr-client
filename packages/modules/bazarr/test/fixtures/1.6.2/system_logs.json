@@ -1,0 +1,76 @@
+{
+  "data": [
+    {
+      "timestamp": "2026-12-10 07:06:48",
+      "type": "ERROR",
+      "message": "redacted-282",
+      "exception": "redacted-283"
+    },
+    {
+      "timestamp": "2026-12-10 07:06:37",
+      "type": "ERROR",
+      "message": "redacted-284",
+      "exception": "redacted-285"
+    },
+    {
+      "timestamp": "2026-12-10 07:06:37",
+      "type": "ERROR",
+      "message": "redacted-282",
+      "exception": "redacted-283"
+    },
+    {
+      "timestamp": "2026-12-10 07:05:33",
+      "type": "INFO",
+      "message": "redacted-286",
+      "exception": null
+    },
+    {
+      "timestamp": "2026-12-10 07:05:33",
+      "type": "INFO",
+      "message": "redacted-287",
+      "exception": null
+    },
+    {
+      "timestamp": "2026-12-10 07:05:33",
+      "type": "INFO",
+      "message": "redacted-288",
+      "exception": null
+    },
+    {
+      "timestamp": "2026-12-10 07:05:33",
+      "type": "INFO",
+      "message": "redacted-289",
+      "exception": null
+    },
+    {
+      "timestamp": "2026-12-10 07:05:31",
+      "type": "INFO",
+      "message": "redacted-290",
+      "exception": null
+    },
+    {
+      "timestamp": "2026-12-10 06:59:39",
+      "type": "INFO",
+      "message": "redacted-286",
+      "exception": null
+    },
+    {
+      "timestamp": "2026-12-10 06:59:39",
+      "type": "INFO",
+      "message": "redacted-287",
+      "exception": null
+    },
+    {
+      "timestamp": "2026-12-10 06:59:39",
+      "type": "INFO",
+      "message": "redacted-289",
+      "exception": null
+    },
+    {
+      "timestamp": "2026-12-10 06:59:37",
+      "type": "INFO",
+      "message": "redacted-290",
+      "exception": null
+    }
+  ]
+}

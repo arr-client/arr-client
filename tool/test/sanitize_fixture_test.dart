@@ -874,6 +874,74 @@ void main() {
     });
   });
 
+  group('Bazarr system pages', () {
+    void unchanged(Object? json) {
+      expect(FixtureSanitizer().sanitizeJson(json), json);
+    }
+
+    test('keeps tasks, jobs, releases and log levels', () {
+      unchanged({
+        'data': [
+          {
+            'interval': 'every 3 hours',
+            'job_id': 'update_release',
+            'job_running': false,
+            'name': 'Update Release Info',
+            'next_run_in': 'in 3 hours',
+            'next_run_time': 'in 3 hours',
+          },
+          {
+            'interval': 'every Sunday at 3:00',
+            'job_id': 'backup',
+            'name': 'Backup Database and Configuration File',
+            'next_run_in': 'day after',
+            'next_run_time': 'Never',
+          },
+          {'interval': 'every day at 4:00', 'next_run_time': 'tomorrow'},
+          {
+            'interval': 'every 1 hour, 30 minutes',
+            'next_run_time': 'in 5 minutes',
+          },
+          {'interval': 'None', 'next_run_time': 'in an hour'},
+          {
+            'job_id': 4,
+            'job_name': 'Syncing series with Sonarr',
+            'status': 'pending',
+            'last_run_time': '2026-12-10T07:06:48.586571+00:00',
+          },
+          {'status': 'running'},
+          {'name': 'v1.6.2', 'date': '2026-09-26', 'current': true},
+          {
+            'timestamp': '2026-12-10 07:06:37',
+            'type': 'WARNING',
+            'exception': null,
+          },
+        ],
+      });
+      for (final type in ['DEBUG', 'INFO', 'ERROR', 'CRITICAL']) {
+        unchanged({'type': type});
+      }
+    });
+
+    test('redacts what a log, a task or a job could carry', () {
+      final redacted = FixtureSanitizer().sanitizeJson({
+        'type': 'Login failed for fakeperson',
+        'interval': 'every fakehostname',
+        'next_run_time': 'at fakehostname',
+        'job_id': 'fake_private_job',
+        'job_name': 'Syncing fakehostname',
+        'name': 'v1.6.2 fakehostname',
+        'message': 'password=fakesecret at 10.0.0.1',
+        'exception': 'Traceback File "/srv/fake/path.py"',
+        'status': 'stuck at fakehostname',
+      });
+      expect(
+        (redacted! as Map<String, Object?>).values,
+        everyElement(startsWith('redacted-')),
+      );
+    });
+  });
+
   group('refuses what it cannot parse', () {
     for (final body in [
       '<html><body>fakeperson</body></html>',
