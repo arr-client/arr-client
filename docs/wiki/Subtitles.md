@@ -13,8 +13,13 @@ profile needs a movie or series service to link.
 
 - On a linked movie or series screen, a **Subtitles** section shows the languages that are missing,
   the subtitle files, and **Manage in Bazarr**. Tracks inside the video are not listed.
-- **More**, **Subtitles** has tabs for what is **Wanted**, **History** and **Browse**, for movies
-  and episodes.
+- **More**, **Subtitles** has tabs for what is **Wanted**, **History**, **Blacklist** and **Browse**,
+  for movies and episodes.
+- **Blacklist** lists the subtitles Bazarr was told never to use again, which is why a good-looking
+  file is not picked: the title, the language (forced and hearing impaired in words), the provider
+  and when. Tap an entry to open its title; an episode entry opens its series. It is read only: the
+  blacklist is changed in Bazarr. The identifier of the subtitle is not shown. Movies come as one
+  list; episodes 50 at a time with **Show more**.
 - **Browse** is a coloured board. Each movie or series is tinted and badged with its state, in words
   and with an icon: **Complete** (nothing missing, green), **Missing** with how many (red), or **No
   language profile** (orange: Bazarr never searches a title that has no language profile), or, for a
