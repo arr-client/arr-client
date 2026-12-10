@@ -580,6 +580,35 @@ void main() {
       unchanged({'bazarr_version': '1.5.2', 'sonarr_version': 'unknown'});
     });
 
+    test('Bazarr providers, and redacts a status or a retry in free text', () {
+      const providers = {
+        'data': [
+          {
+            'name': 'subf2m',
+            'status': 'ConfigurationError',
+            'retry': 'in 12 hours',
+          },
+          {'name': 'tvsubtitles', 'status': 'Good', 'retry': '-'},
+          {
+            'name': 'opensubtitlescom',
+            'status': 'TooManyRequests',
+            'retry': 'now',
+          },
+        ],
+      };
+      unchanged(providers);
+      final redacted = FixtureSanitizer().sanitizeJson({
+        'name': 'my private provider',
+        'status': 'Login failed for fakeperson',
+        'retry': 'at fakehostname',
+      });
+      expect(redacted, {
+        'name': 'redacted-1',
+        'status': 'redacted-2',
+        'retry': 'redacted-3',
+      });
+    });
+
     test('add errors', () {
       const error = {
         'propertyName': 'TmdbId',

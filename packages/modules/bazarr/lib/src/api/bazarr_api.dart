@@ -76,6 +76,9 @@ final class BazarrApi {
     timeout: _searchTimeout,
   );
 
+  ServiceResult<T> providerStatuses<T>(T Function(Object? json) decode) =>
+      _read('providers', decode, query: const {});
+
   ServiceResult<void> search(
     SubtitleMediaType kind,
     Map<String, String> ids,
