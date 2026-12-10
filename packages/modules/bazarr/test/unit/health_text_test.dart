@@ -50,6 +50,41 @@ void main() {
     expect(tidyHealthText('Reached 999.1.1.1 fine'), contains('999.1.1.1'));
   });
 
+  group('redacts an IPv4 address whatever follows or precedes it', () {
+    for (final text in [
+      'Cannot reach 10.0.0.5.',
+      'Cannot reach 10.0.0.5. Retrying',
+      'Cannot reach 10.0.0.5, retrying',
+      'Cannot reach (10.0.0.5)',
+      'Cannot reach 10.0.0.5; retrying',
+      'Cannot reach 10.0.0.5:8989.',
+      'at dev 10.0.0.5',
+      'srv 192.168.1.1 down',
+      'hv 10.0.0.5',
+      'prev 10.0.0.1',
+      'Dev 10.0.0.5',
+      'serverv 10.0.0.5',
+    ]) {
+      test(text, () {
+        final out = tidyHealthText(text)!;
+
+        expect(out, contains(_gone));
+        expect(out, isNot(matches(RegExp(r'\d+\.\d+\.\d+\.\d+'))));
+      });
+    }
+  });
+
+  group('keeps a version', () {
+    for (final text in [
+      'Version 4.0.1.2 required',
+      'v4.0.1.2',
+      'needs version 1.2.3.4.',
+      'Seen 1.2.3.4.5 here',
+    ]) {
+      test(text, () => expect(tidyHealthText(text), text));
+    }
+  });
+
   test('cuts at 300 characters without splitting a pair', () {
     final out = tidyHealthText('😀 ' * 400)!;
 

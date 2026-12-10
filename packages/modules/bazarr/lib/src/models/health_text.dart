@@ -20,10 +20,13 @@ final _ipv6 = RegExp(
 );
 
 final _ipv4 = RegExp(
-  r'(?<![\d.])\d{1,3}(?:\.\d{1,3}){3}(?::\d{1,5})?(?![\d.])',
+  r'(?<![\d.])\d{1,3}(?:\.\d{1,3}){3}(?::\d{1,5})?(?!\d|\.\d)',
 );
 
-final _version = RegExp(r'(?:version|v)\s*$', caseSensitive: false);
+final _version = RegExp(
+  r'(?<![A-Za-z])(?:version|v)\s*$',
+  caseSensitive: false,
+);
 
 final _hostPort = RegExp(
   r'(?<![\w.-])(?:[A-Za-z0-9][A-Za-z0-9-]{0,62}(?:\.[A-Za-z0-9-]{1,63})+:\d{2,5}'
