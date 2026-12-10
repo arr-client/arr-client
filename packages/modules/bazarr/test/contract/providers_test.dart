@@ -34,6 +34,7 @@ BazarrSource _source(Harness harness, _Logger logger) {
     provider: harness.subtitles,
     api: api,
     logger: logger,
+    cache: harness.cache,
   );
 }
 

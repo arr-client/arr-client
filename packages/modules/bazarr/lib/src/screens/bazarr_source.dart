@@ -9,6 +9,7 @@ final class BazarrSource {
     required this.provider,
     required this.api,
     required this.logger,
+    required this.cache,
   });
 
   final String instanceId;
@@ -21,6 +22,8 @@ final class BazarrSource {
       guard(() => api.providerStatuses(readProviderStatuses));
 
   final Logger logger;
+
+  final CacheScope cache;
 
   ServiceResult<T> guard<T>(
     ServiceResult<T> Function() request, {

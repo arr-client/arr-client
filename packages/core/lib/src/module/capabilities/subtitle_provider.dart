@@ -28,6 +28,8 @@ abstract interface class SubtitleProvider implements Capability {
     int page = 1,
   });
 
+  ServiceResult<List<SubtitleHistoryEvent>> titleHistory(SubtitleMedia media);
+
   ServiceResult<SubtitleTitle> forMedia(SubtitleMedia media);
 
   ServiceResult<void> autoSearch(

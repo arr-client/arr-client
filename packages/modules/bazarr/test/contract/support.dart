@@ -137,11 +137,32 @@ class _FakeArtwork extends Fake implements ArtworkLoader {}
 
 class _FakeNavigator extends Fake implements AppNavigator {}
 
-class _FakeCache extends Fake implements CacheScope {}
+class FakeCache extends Fake implements CacheScope {
+  final documents = <String, Cached<String>>{};
+
+  Exception? documentFailure;
+
+  final used = <String>[];
+
+  @override
+  Future<Cached<String>?> readDocument(String name) async {
+    used.add('read $name');
+    if (documentFailure case final failure?) throw failure;
+    return documents[name];
+  }
+
+  @override
+  Future<void> writeDocument(String name, String body) async {
+    used.add('write $name');
+    if (documentFailure case final failure?) throw failure;
+    documents[name] = Cached(body, fetchedAt: DateTime.now().toUtc());
+  }
+}
 
 class Harness {
-  Harness([String version = latest, FakeBazarr? server])
-    : server = server ?? FakeBazarr(version) {
+  Harness([String version = latest, FakeBazarr? server, FakeCache? cache])
+    : server = server ?? FakeBazarr(version),
+      cache = cache ?? FakeCache() {
     context = InstanceContext(
       instance: Instance(
         id: instanceId,
@@ -156,12 +177,13 @@ class Harness {
       http: AllowListClient(allowList, this.server),
       artwork: _FakeArtwork(),
       navigator: _FakeNavigator(),
-      cache: _FakeCache(),
+      cache: this.cache,
       logger: _SilentLogger(),
     );
   }
 
   final FakeBazarr server;
+  final FakeCache cache;
   late final InstanceContext context;
 
   SubtitleProvider get subtitles =>

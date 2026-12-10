@@ -14,16 +14,16 @@ Status: product owner reading of `main` at 797bb5df (2026-12-09). Nothing was ru
 
 | Status | Rows |
 |---|---|
-| Done | 22 |
-| Partial | 3 |
-| Missing | 15 |
+| Done | 25 |
+| Partial | 4 |
+| Missing | 11 |
 | Out of scope | 10 |
 | Total | 50 |
 
 Left, in order of priority:
 
 - Left (P1): #554 a round on a real Bazarr, release notes, wiki and device checklist.
-- Left (P2): #544 coloured Browse board with coverage and no-profile state; #545 Wanted with totals and search from a row; #546 history facts and filters; #548 service page, Home tile, health; #549 blacklist read only.
+- Left (P2): #545 Wanted with totals and search from a row; #546 history statistics strip (optional); #548 service page, Home tile, health; #549 blacklist read only.
 - Left (P3): #550 language profiles read only; #551 system pages; #552 and #553 are held for owner decisions (blacklist changes; upload, translate, extract).
 - Already there: connection and version checks, linked services (Sonarr and Radarr), the Subtitles block on a movie, series and episode, Wanted, History and Browse for movies and episodes, automatic search for a language, manual provider search with candidates and download, synchronize and delete after a confirmation, every write one-shot with an unknown outcome never repeated, an allow-list of exactly the writes used, and no secret read.
 
@@ -57,14 +57,14 @@ Left, in order of priority:
 | Forced and hearing-impaired worded | A language reads "en (forced)", "en (hearing impaired)". | Done | `lib/src/screens/labels.dart`; `subtitle_screens_test.dart` | none | |
 | Wanted total, coloured rows | No total is shown (`total` is read only to decide "Show more"); rows are plain. | Missing | `lib/src/models/bazarr_records.dart:20-24`; `docs/design/service-tiles.md:38-40` | #545 | Bazarr sends `total`. |
 | Search from a Wanted row; search several | Not offered; one must open the title. | Missing | `subtitle_tabs.dart:94-107` | #545 | Costs provider quota; the note of #542 is on the title screen, not yet on a row. |
-| Browse movies and series, with missing counts | Browse tab: movies and series, "N subtitles missing", opens the title or the series' episodes. | Done | `subtitle_tabs.dart`; `list_controllers.dart` `TitlesController`; `test/contract/browse_test.dart` | none | |
-| Coverage as a coloured board; summary, sort, filter, name box | Plain rows; only a missing count; no episodes-with-subtitles figure, no sort or filter. | Missing | `subtitle_tabs.dart:150-165`; `bazarr_records.dart:73-81` | #544 | `episodeFileCount`, `episodeMissingCount`, `monitored` are sent. |
-| A title without a language profile (never searched) | Not shown. | Missing | `bazarr_records.dart` (`profileId` unread) | #544 | A title Bazarr will not search looks the same as a complete one. |
+| Browse movies and series, with missing counts | Browse tab: movies and series, coloured board (below), opens the title or the series' episodes. | Done | `subtitle_tabs.dart`; `list_controllers.dart` `TitlesController`; `test/contract/browse_test.dart` | none | |
+| Coverage as a coloured board; summary, sort, filter, name box | Rows tinted and badged Complete, Missing N, No language profile or No episode files, in words and icons; series bar with "3 of 4 episodes have every subtitle"; summary chips that filter (honest about the titles loaded); sort by name, most missing, last aired; Unicode-folded name box; total shown; sort and filter kept. | Done | `lib/src/screens/browse_board.dart`; `browse_view.dart`; `test/widget/browse_board_test.dart`; `test/unit/browse_view_test.dart`; `test/contract/browse_test.dart` | none | Counts cover the titles loaded (50 a page); decision 2026-12-09-bazarr-browse-board. |
+| A title without a language profile (never searched) | Read from `profileId`: shown as No language profile (orange, icon and words), counted and filtered in the summary. | Done | `bazarr_records.dart` `_hasProfile`; `browse_view.dart` `coverageOf`; fixture `1.6.2/series_no_profile.json` | none | |
 | Series, then its episodes, with files and missing | The series screen lists episodes with missing languages and file counts; opens an episode. | Done | `lib/src/screens/subtitle_series_screen.dart`; `browse_test.dart` | none | |
 | History of subtitle events for movies and episodes | History tab: description, language, provider, score, Bazarr's time text; paged. | Done | `subtitle_tabs.dart:104-122`; `list_controllers.dart` `HistoryController`; `test/contract/history_test.dart` | none | Time shown as Bazarr gives it (spec line ~442). |
-| History action badges, blacklisted and upgradable tags, filters, a title's own history | Not read: `action`, `blacklisted`, `upgradable`; no filter. | Missing | `bazarr_records.dart:136-150` | #546 | |
+| History action badges, blacklisted and upgradable tags, filters, a title's own history | Coloured badge with icon and words per action, Blacklisted and Can be upgraded tags, filters by action, language and provider on the loaded events, and the last 10 events on the title screen. | Done | `history_event_tile.dart`; `history_filter.dart`; `bazarr_records.dart` `historyRecord`; `test/contract/history_test.dart`; `test/widget/history_test.dart` | none | Filters cover only the loaded events; says so. |
 | History statistics | Not offered. | Missing | `history/stats` unread | #546 | Optional, read only. |
-| Saved data while Bazarr is down | Lists and screens keep what was read with its age and say why it is old; pull to refresh; nothing is saved on the device. | Done | `read_controllers.dart`; `list_controllers.dart`; `subtitle_screens_test.dart` ("keeps what was read when a refresh fails") | none | A saved copy across restarts is not made (story #544 for the board). |
+| Saved data while Bazarr is down | Lists and screens keep what was read with its age and say why it is old; pull to refresh; nothing is saved on the device. | Done | `read_controllers.dart`; `list_controllers.dart`; `subtitle_screens_test.dart` ("keeps what was read when a refresh fails") | none | The Browse board keeps its last good list and its sort and filter across restarts (`CacheScope` documents); Wanted and History do not. |
 
 ### The title screen and its writes
 
@@ -110,13 +110,13 @@ Left, in order of priority:
 
 | Bazarr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
-| Graphic, colourful state | Rows and states are plain text and grey; no state colour, no artwork. | Missing | `subtitle_tabs.dart`; `docs/design/state-colours.md` | #544, #545, #546 | Owner direction. |
+| Graphic, colourful state | Browse is a coloured board (state tint, edge, badge, icon and words from the shared palette); Wanted and History rows are still plain text, no artwork. | Partial | `browse_board.dart`; `subtitle_tabs.dart`; `docs/design/state-colours.md` | #545, #546 | Owner direction. |
 | Accessibility of the Subtitles screens | Labelled buttons naming the file or language; headings; live regions for the request note; tested at 320 dp and 200% text, tab and chip labels whole to 300%. | Partial | `subtitle_screens_test.dart` (lines 387-420) | #554 | TalkBack on a device was not tried; three themes are not each tested. |
 
 ## 5. Open issues
 
 - P1: #554.
-- P2: #544, #545, #546, #548, #549.
+- P2: #545, #546, #548, #549.
 - P3: #550, #551, #552 (owner decision), #553 (owner decision).
 
 Owner decisions to record: whether the blacklist may be changed (#552), whether upload, translate and extract are in (#553), and whether the own-choice exclusions above stand (reset of providers, a title's profile, in-place file edits). The audit followed the constitution and called the rest "own choice".
