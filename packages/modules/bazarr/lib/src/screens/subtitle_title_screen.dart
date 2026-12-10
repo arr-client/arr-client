@@ -74,7 +74,7 @@ class SubtitleTitleScreen extends ConsumerWidget {
               title,
               series,
               request,
-              enabled: !isStale && request != RequestState.sending,
+              enabled: !isStale && request?.isBusy != true,
             ),
           ),
         ),
