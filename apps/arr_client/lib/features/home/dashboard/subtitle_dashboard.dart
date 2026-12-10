@@ -70,20 +70,20 @@ class _Counts extends StatelessWidget {
           ),
         if (companions != null) ...[
           _Companion(
-            key: const ValueKey('companion-sonarr'),
-            text: switch (companions.sonarrVersion) {
-              final version? => strings.subtitleBoardSonarr(version),
-              null => strings.subtitleBoardSonarrOff,
+            key: const ValueKey('companion-series'),
+            text: switch (companions.seriesVersion) {
+              final version? => strings.subtitleBoardSeries(version),
+              null => strings.subtitleBoardSeriesOff,
             },
-            connected: companions.sonarrVersion != null,
+            connected: companions.seriesVersion != null,
           ),
           _Companion(
-            key: const ValueKey('companion-radarr'),
-            text: switch (companions.radarrVersion) {
-              final version? => strings.subtitleBoardRadarr(version),
-              null => strings.subtitleBoardRadarrOff,
+            key: const ValueKey('companion-movie'),
+            text: switch (companions.movieVersion) {
+              final version? => strings.subtitleBoardMovie(version),
+              null => strings.subtitleBoardMovieOff,
             },
-            connected: companions.radarrVersion != null,
+            connected: companions.movieVersion != null,
           ),
         ],
       ],

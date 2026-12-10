@@ -108,8 +108,8 @@ void main() {
             fixture('system_status')['data']! as Map<String, Object?>;
         expect(summary.wantedMovies, 41);
         expect(summary.wantedEpisodes, 7);
-        expect(summary.companions?.sonarrVersion, status['sonarr_version']);
-        expect(summary.companions?.radarrVersion, status['radarr_version']);
+        expect(summary.companions?.seriesVersion, status['sonarr_version']);
+        expect(summary.companions?.movieVersion, status['radarr_version']);
       },
     );
 
@@ -142,8 +142,8 @@ void main() {
       final summary = await succeed(_overview(harness).summary());
 
       expect(summary.companions, isNotNull);
-      expect(summary.companions?.sonarrVersion, isNull);
-      expect(summary.companions?.radarrVersion, isNull);
+      expect(summary.companions?.seriesVersion, isNull);
+      expect(summary.companions?.movieVersion, isNull);
     });
 
     test('leaves out the part that could not be read', () async {

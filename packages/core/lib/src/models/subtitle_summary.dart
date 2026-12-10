@@ -1,9 +1,9 @@
 final class SubtitleCompanions {
-  const SubtitleCompanions({this.sonarrVersion, this.radarrVersion});
+  const SubtitleCompanions({this.seriesVersion, this.movieVersion});
 
-  final String? sonarrVersion;
+  final String? seriesVersion;
 
-  final String? radarrVersion;
+  final String? movieVersion;
 }
 
 final class SubtitleSummary {

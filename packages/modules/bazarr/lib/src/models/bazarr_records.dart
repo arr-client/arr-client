@@ -46,8 +46,8 @@ SubtitleCompanions companions(Object? json) {
     _ => null,
   };
   return SubtitleCompanions(
-    sonarrVersion: version('sonarr_version'),
-    radarrVersion: version('radarr_version'),
+    seriesVersion: version('sonarr_version'),
+    movieVersion: version('radarr_version'),
   );
 }
 

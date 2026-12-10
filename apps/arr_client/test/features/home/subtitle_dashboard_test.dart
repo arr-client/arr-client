@@ -24,8 +24,8 @@ class _Server implements SubtitleOverview {
     wantedMovies: 3,
     wantedEpisodes: 12,
     companions: SubtitleCompanions(
-      sonarrVersion: '4.0.20.3014',
-      radarrVersion: '7.0.3.10918',
+      seriesVersion: '4.0.20.3014',
+      movieVersion: '7.0.3.10918',
     ),
   );
   ServiceFailure? failure;
@@ -209,7 +209,7 @@ void main() {
     harness.server.summaryValue = const SubtitleSummary(
       wantedMovies: 0,
       wantedEpisodes: 0,
-      companions: SubtitleCompanions(radarrVersion: '7.0.3.10918'),
+      companions: SubtitleCompanions(movieVersion: '7.0.3.10918'),
     );
     await harness.pump(tester);
 
