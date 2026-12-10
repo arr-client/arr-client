@@ -142,6 +142,12 @@ final _fieldShapes = <String, RegExp>{
 };
 
 final _fieldValues = <String, Set<String>>{
+  '': {
+    'Subtitles file not found or permission issue.',
+    'Subtitles file not found. Path mapping issue?',
+    'Episode not found',
+    'Movie not found',
+  },
   'appname': {'Sonarr', 'Radarr', 'Lidarr', 'Readarr', 'Prowlarr'},
   'message': {
     'invalid csrf token',

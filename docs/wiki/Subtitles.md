@@ -101,10 +101,18 @@ On the Bazarr service page, **Status** opens the same pages Sonarr and Radarr ha
   those hidden as `[redacted]` and cut to a length; a bare account name written in a sentence cannot
   be told from other words and may show. The time of a line is Bazarr's own, in its own time zone. The app reads the log once and pages it on the phone, keeping only the hidden-and-cut text in memory until you pull down to read it again or close the app. Only the newest 2000 lines are kept, and the page says so when there are more.
 
-Bazarr does a search, a download or a synchronization before it answers, so the app waits up to five
-minutes and says so while it waits. You can leave the screen meanwhile; the request carries on and
-is not cancelled. If there is still no answer, the app says the request may still be running and
-does not send it again; refresh the item to see what changed.
+A search, a download or a synchronization can take a while on Bazarr's side, so the app waits up to
+five minutes (two for the manual search of the providers) and says so while it waits. You can leave
+the screen meanwhile; the request carries on and is not cancelled. If there is still no answer, the
+app says the request may still be running and does not send it again; refresh the item to see what
+changed.
+
+What a real Bazarr did in a test with one local provider: Bazarr 1.6.2 queues the work, answers at
+once and finishes within a second; Bazarr 1.5.0 does the work before it answers, in under half a
+second. How long a search with several real providers takes was not measured. Because 1.6.2 answers
+before the work is done, a search or a download it accepted can still fail in its job queue (for
+example a candidate it no longer holds), and the app does not list failed jobs yet: "sent" means
+Bazarr took the request.
 
 - **Home** has a tile for Bazarr and a page behind it. The tile and the page count the movies and
   the episodes that lack a subtitle, in words and with an icon (orange while there are some, green
