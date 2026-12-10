@@ -39,19 +39,39 @@ ServiceResult<void> changeAlbumsUnlessScanning(
   ServiceResult<void> Function() write,
 ) => _unlessScanning(api, () => _artistsOf(api, albumIds), write);
 
+typedef _Scanned = ({JsonObject? waiting, JsonObject? refreshed});
+
 ServiceResult<void> _unlessScanning(
   LidarrApi api,
   ServiceResult<List<int>> Function() artistIds,
   ServiceResult<void> Function() write,
-) async => switch (await _waiting(api, artistIds)) {
-  Err(:final error) => Err(error),
-  Ok(value: null) => await write(),
-  Ok(value: final artist?) => Err(
-    stillScanning(artist, (strings, name) => strings.changeWhileScanning(name)),
-  ),
-};
+) async {
+  switch (await _waiting(api, artistIds)) {
+    case Err(:final error):
+      return Err(error);
+    case Ok(value: (waiting: final artist?, refreshed: _)):
+      return Err(
+        stillScanning(
+          artist,
+          (strings, name) => strings.changeWhileScanning(name),
+        ),
+      );
+    case Ok(value: (waiting: _, refreshed: final artist?)):
+      return switch (await write()) {
+        Err(:final error) => Err(error),
+        Ok() => Err(
+          stillScanning(
+            artist,
+            (strings, name) => strings.changeWhileRefreshing(name),
+          ),
+        ),
+      };
+    case Ok():
+      return write();
+  }
+}
 
-ServiceResult<JsonObject?> _waiting(
+ServiceResult<_Scanned> _waiting(
   LidarrApi api,
   ServiceResult<List<int>> Function() artistIds,
 ) async {
@@ -61,12 +81,12 @@ ServiceResult<JsonObject?> _waiting(
     case Ok(:final value):
       final scans = value.where(_isScan).toList();
       return scans.isEmpty
-          ? const Ok(null)
+          ? const Ok((waiting: null, refreshed: null))
           : _waitingFor(api, scans, artistIds);
   }
 }
 
-ServiceResult<JsonObject?> _waitingFor(
+ServiceResult<_Scanned> _waitingFor(
   LidarrApi api,
   List<JsonObject> scans,
   ServiceResult<List<int>> Function() artistIds,
@@ -79,21 +99,39 @@ ServiceResult<JsonObject?> _waitingFor(
         for (final id in value)
           if (scans.any((command) => scansArtist(command, id))) id,
       };
-      return scanned.isEmpty ? const Ok(null) : _firstScanned(api, scanned);
+      final refreshed = {
+        for (final id in scanned)
+          if (scans.any(
+            (command) => _isRefresh(command) && scansArtist(command, id),
+          ))
+            id,
+      };
+      return scanned.isEmpty
+          ? const Ok((waiting: null, refreshed: null))
+          : _firstScanned(api, scanned, refreshed);
   }
 }
 
-ServiceResult<JsonObject?> _firstScanned(LidarrApi api, Set<int> ids) async =>
-    switch (await _artists(api, ids)) {
-      Err(:final error) => Err(error),
-      Ok(:final value) => Ok(
-        value
-            .where(
-              (artist) => ids.contains(artist['id']) && awaitsFirstScan(artist),
-            )
-            .firstOrNull,
-      ),
-    };
+ServiceResult<_Scanned> _firstScanned(
+  LidarrApi api,
+  Set<int> ids,
+  Set<int> refreshed,
+) async => switch (await _artists(api, ids)) {
+  Err(:final error) => Err(error),
+  Ok(:final value) => Ok((
+    waiting: value
+        .where(
+          (artist) => ids.contains(artist['id']) && awaitsFirstScan(artist),
+        )
+        .firstOrNull,
+    refreshed: value
+        .where(
+          (artist) =>
+              refreshed.contains(artist['id']) && !awaitsFirstScan(artist),
+        )
+        .firstOrNull,
+  )),
+};
 
 ServiceResult<List<int>> _artistsOf(LidarrApi api, List<int> albumIds) async {
   final artistIds = <int>[];
@@ -132,9 +170,8 @@ ServiceFailure _ofAList(ServiceFailure failure) =>
     failure is NotFound ? const ServerError(statusCode: 404) : failure;
 
 bool _isScan(JsonObject command) =>
-    const {
-      'RefreshArtist',
-      'BulkRefreshArtist',
-      'RescanFolders',
-    }.contains(command['name']) &&
+    (_isRefresh(command) || command['name'] == 'RescanFolders') &&
     const {'queued', 'started'}.contains(command['status']);
+
+bool _isRefresh(JsonObject command) =>
+    const {'RefreshArtist', 'BulkRefreshArtist'}.contains(command['name']);

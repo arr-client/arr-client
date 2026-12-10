@@ -910,6 +910,13 @@
       "artist": {"type": "String"}
     }
   },
+  "changeWhileRefreshing": "The change was sent, but Lidarr is refreshing {artist} and may put the old values back. Check {artist} when the refresh has finished and change it again if needed.",
+  "@changeWhileRefreshing": {
+    "description": "A change to an artist or to one of its albums was sent while the server refreshes the artist, which can undo it, so it is not reported as done.",
+    "placeholders": {
+      "artist": {"type": "String"}
+    }
+  },
   "listMonitorNone": "Nothing",
   "@listMonitorNone": {
     "description": "What an import list monitors when it adds an artist: nothing."

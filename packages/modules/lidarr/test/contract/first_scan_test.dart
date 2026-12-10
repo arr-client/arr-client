@@ -177,8 +177,21 @@ void main() {
           expect(_written(harness), [write]);
         });
 
-        test('$name is sent once the scan has taken its options', () async {
+        test('$name is sent but not called done while it refreshes', () async {
           final harness = scanning();
+          byId(harness.server.artists, 1).remove('addOptions');
+
+          expect(await failureOf(change(harness)), isA<NotReady>());
+
+          expect(_written(harness), [write]);
+        });
+
+        test('$name is done when only its folder is scanned', () async {
+          final harness = scanning(
+            commands: [
+              {...running(), 'name': 'RescanFolders'},
+            ],
+          );
           byId(harness.server.artists, 1).remove('addOptions');
 
           await ok(change(harness));
@@ -251,6 +264,43 @@ void main() {
         ]);
       });
 
+      testWidgets('says the change may be undone, naming the artist', (
+        tester,
+      ) async {
+        final harness = scanning();
+        byId(harness.server.artists, 1).remove('addOptions');
+        final failure = await failureOf(
+          harness.library.edit(
+            artistRef(1),
+            const ItemEdit(qualityProfileId: 2),
+          ),
+        );
+        late String said;
+
+        await tester.pumpWidget(
+          Localizations(
+            locale: const Locale('en'),
+            delegates: const [
+              LidarrLocalizations.delegate,
+              DefaultWidgetsLocalizations.delegate,
+            ],
+            child: Builder(
+              builder: (context) {
+                said = (failure as NotReady).reason(context);
+                return const SizedBox();
+              },
+            ),
+          ),
+        );
+
+        final name = byId(records('artist'), 1)['artistName'];
+        expect(
+          said,
+          startsWith('The change was sent, but Lidarr is refreshing $name'),
+        );
+        expect(said, contains('may put the old values back'));
+      });
+
       testWidgets('says why, naming the artist', (tester) async {
         final failure = await failureOf(
           scanning().library.setMonitored(album(), true),
@@ -319,10 +369,13 @@ void main() {
     ]);
   });
 
-  test('a refresh of all artists leaves scanned ones changeable', () async {
+  test('a refresh of all artists is sent but not called done', () async {
     final harness = refreshingAll();
 
-    await ok(_wanted(harness).setMonitored([albumRef(1)], true));
+    expect(
+      await failureOf(_wanted(harness).setMonitored([albumRef(1)], true)),
+      isA<NotReady>(),
+    );
 
     expect(harness.asked, [
       line(HttpMethod.get, 'command'),
@@ -338,7 +391,7 @@ void main() {
   test('the artists of a large selection are read in parts', () async {
     final harness = refreshingAll();
 
-    await ok(
+    await failureOf(
       _wanted(harness)
           .setMonitored([for (var id = 1; id <= 250; id++) albumRef(id)], true),
     );
