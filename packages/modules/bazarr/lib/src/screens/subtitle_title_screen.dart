@@ -28,6 +28,11 @@ class SubtitleTitleScreen extends ConsumerWidget {
 
   final String name;
 
+  Future<void> _reread(WidgetRef ref) {
+    unawaited(ref.read(titleHistoryProvider(target).notifier).reload());
+    return ref.read(titleProvider(target).notifier).reload();
+  }
+
   Future<void> _refresh(WidgetRef ref) {
     ref.read(requestsProvider.notifier).forget(target.source, target.media);
     unawaited(ref.read(titleHistoryProvider(target).notifier).reload());
@@ -248,7 +253,7 @@ class SubtitleTitleScreen extends ConsumerWidget {
                     target,
                     name,
                     event,
-                    reload: () => unawaited(_refresh(ref)),
+                    reload: () => unawaited(_reread(ref)),
                   ),
                 )
               : null,

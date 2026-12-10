@@ -325,6 +325,49 @@ void main() {
       );
     });
 
+    testWidgets('says more may go when the blacklist is only partly loaded', (
+      tester,
+    ) async {
+      final wire = records('episodes_blacklist').first;
+      final server = FakeBazarr()
+        ..routes['GET episodes/blacklist'] = jsonAnswer({
+          'data': List.filled(50, wire),
+        });
+      await _open(tester, server: server);
+      await _tap(tester, find.widgetWithText(ChoiceChip, 'Episodes'));
+
+      await _tap(tester, _removeButton.first);
+
+      expect(
+        find.textContaining(
+          'more entries than the 50 loaded here with this pair may be removed',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('says more may go even for one entry when more are unloaded', (
+      tester,
+    ) async {
+      final wire = records('episodes_blacklist').first;
+      final server = FakeBazarr()
+        ..routes['GET episodes/blacklist'] = jsonAnswer({
+          'data': [
+            wire,
+            for (var i = 0; i < 49; i++) {...wire, 'subs_id': 'other$i'},
+          ],
+        });
+      await _open(tester, server: server);
+      await _tap(tester, find.widgetWithText(ChoiceChip, 'Episodes'));
+
+      await _tap(tester, _removeButton.first);
+
+      expect(
+        find.textContaining('more entries than the 1 loaded here'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('does not say it for a single entry', (tester) async {
       await _open(tester);
 

@@ -430,6 +430,8 @@
   "@blacklistRemoveConsequence": {"description": "What removing an entry does.", "placeholders": {"name": {"type": "String"}}},
   "blacklistRemoveMany": "{count} entries from this provider for the same subtitle will be removed. {name} may download this subtitle again the next time it searches. No file is deleted. The request is sent once and not repeated.",
   "@blacklistRemoveMany": {"description": "What removing does when several listed entries share the provider and id.", "placeholders": {"count": {"type": "int"}, "name": {"type": "String"}}},
+  "blacklistRemoveAtLeast": "Bazarr removes every entry with this provider and subtitle id. The blacklist is only partly loaded, so more entries than the {count} loaded here with this pair may be removed. {name} may download this subtitle again the next time it searches. No file is deleted. The request is sent once and not repeated.",
+  "@blacklistRemoveAtLeast": {"description": "What removing does when the blacklist is only partly loaded.", "placeholders": {"count": {"type": "int"}, "name": {"type": "String"}}},
   "blacklistRemoveConfirm": "Remove",
   "@blacklistRemoveConfirm": {"description": "Confirms removing an entry."},
   "blacklistRemoved": "The entry was removed from the blacklist of {name}.",

@@ -198,8 +198,8 @@ Future<void> unblacklistSubtitle(
     final language = languageLabel(strings, entry.language);
     final provider = serverText(entry.provider) ?? strings.untitled;
     final title = serverText(entry.title) ?? strings.untitled;
-    final sharing = switch (ref.read(blacklistProvider(list))) {
-      ViewData(:final value) =>
+    final (sharing, partial) = switch (ref.read(blacklistProvider(list))) {
+      ViewData(:final value) => (
         value.items
             .where(
               (listed) =>
@@ -207,13 +207,17 @@ Future<void> unblacklistSubtitle(
                   listed.provider == entry.provider,
             )
             .length,
-      _ => 1,
+        value.hasMore,
+      ),
+      _ => (1, false),
     };
     final confirmed = await showConfirmDialog(
       context,
       title: strings.blacklistRemoveTitle,
       target: strings.blacklistAddTarget(title, language, provider),
-      consequence: sharing > 1
+      consequence: partial
+          ? strings.blacklistRemoveAtLeast(sharing, name)
+          : sharing > 1
           ? strings.blacklistRemoveMany(sharing, name)
           : strings.blacklistRemoveConsequence(name),
       confirmLabel: strings.blacklistRemoveConfirm,

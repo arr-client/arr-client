@@ -646,6 +646,26 @@ void main() {
     });
   });
 
+  testWidgets('keeps the no-answer note on the title after the reread', (
+    tester,
+  ) async {
+    final server = _Server();
+    server.routes[_post] = failedAnswer(const OutcomeUnknown());
+    final harness = await _open(
+      tester,
+      _movie2,
+      server: _serving([_event(action: 2, subsId: 'one')], server),
+    );
+    await _tap(tester, _blacklistButton);
+
+    await _tap(tester, _confirm);
+
+    final sent = harness.server.sent;
+    expect(sent.sublist(sent.indexOf(_post) + 1), contains('GET movies'));
+    expect(find.textContaining('No answer from Home'), findsWidgets);
+    expect(find.widgetWithText(OutlinedButton, 'Refresh'), findsOneWidget);
+  });
+
   for (final look in _Look.values) {
     for (final scale in const [2.0, 3.0]) {
       testWidgets('fits 320dp at ${scale * 100}% text: ${look.name}', (

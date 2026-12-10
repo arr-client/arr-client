@@ -59,7 +59,9 @@ Remove:
 - After the confirmation the entry must still be in the list as read now (the list is not stale), else nothing is sent.
   The write is `DELETE {episodes,movies}/blacklist` with `provider` and `subs_id` only, once; an unknown outcome is
   worded as such and never repeated; the list is read again after it. Bazarr removes every row with that provider and id,
-  so when more than one loaded entry shares the pair the confirmation says how many entries will be removed.
+  so when more than one loaded entry shares the pair the confirmation says how many entries will be removed, and when the
+  blacklist is only partly loaded (more pages) it says more than the loaded ones may be removed. The reread after a
+  blacklisting on a title screen keeps the "No answer" note, so it stays until the person refreshes on purpose.
 
 The write allow-list stays closed: `POST {episodes,movies}/blacklist` with the two id query parameters of its kind
 (`seriesid` and `episodeid`, or `radarrid`) and exactly `provider`, `subs_id`, `language` and `subtitles_path` as form
