@@ -103,7 +103,9 @@ void main() {
     final harness = await _open(tester, _main);
     final wanted = records('movies_wanted');
 
-    expect(find.byType(ListTile), findsNWidgets(wanted.length));
+    for (final record in wanted) {
+      expect(find.text(record['title']! as String), findsOneWidget);
+    }
     expect(
       find.textContaining('Missing: fr, de (hearing impaired), es'),
       findsWidgets,
@@ -112,7 +114,7 @@ void main() {
 
     await _tap(tester, find.widgetWithText(ChoiceChip, 'Episodes'));
     expect(
-      find.byType(ListTile),
+      find.textContaining('Missing: '),
       findsNWidgets(records('episodes_wanted').length),
     );
 
@@ -161,7 +163,8 @@ void main() {
 
     await _tap(tester, find.text('Show more'));
 
-    expect(find.byType(ListTile), findsNWidgets(2));
+    expect(find.text(wanted.first['title']! as String), findsOneWidget);
+    expect(find.text(wanted.last['title']! as String), findsOneWidget);
     expect(queryOf(harness.server.requests.last)['start'], '50');
     expect(find.text('Show more'), findsNothing);
   });

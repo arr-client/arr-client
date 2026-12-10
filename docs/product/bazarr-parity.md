@@ -14,16 +14,16 @@ Status: product owner reading of `main` at 797bb5df (2026-12-09). Nothing was ru
 
 | Status | Rows |
 |---|---|
-| Done | 28 |
+| Done | 30 |
 | Partial | 4 |
-| Missing | 8 |
+| Missing | 6 |
 | Out of scope | 10 |
 | Total | 50 |
 
 Left, in order of priority:
 
 - Left (P1): #554 a round on a real Bazarr, release notes, wiki and device checklist.
-- Left (P2): #545 Wanted with totals and search from a row; #546 history statistics strip (optional); #548 service page, Home tile, health.
+- Left (P2): #546 history statistics strip (optional); #548 service page, Home tile, health.
 - Left (P3): #552 and #553 are held for owner decisions (blacklist changes; upload, translate, extract).
 - Already there: connection and version checks, linked services (Sonarr and Radarr), the Subtitles block on a movie, series and episode, Wanted, History, Blacklist (read only) and Browse for movies and episodes, automatic search for a language, manual provider search with candidates and download, synchronize and delete after a confirmation, every write one-shot with an unknown outcome never repeated, an allow-list of exactly the writes used, and no secret read.
 
@@ -53,10 +53,10 @@ Left, in order of priority:
 
 | Bazarr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
-| Wanted movies and episodes with the missing languages | Wanted tab, movies and episodes chips, rows with "Missing: en, fr", 50 a page, "Show more", refresh, opens the title. | Done | `lib/src/screens/subtitle_tabs.dart`; `list_controllers.dart` `WantedController`; `test/contract/wanted_test.dart`; `test/widget/subtitle_screens_test.dart` | none | |
+| Wanted movies and episodes with the missing languages | Wanted tab, movies and episodes chips, coloured rows with "Missing: en, fr", 50 a page, "Show more", refresh, opens the title. | Done | `lib/src/screens/wanted_board.dart`; `list_controllers.dart` `WantedController`; `test/contract/wanted_test.dart`; `test/widget/subtitle_screens_test.dart`; `test/widget/wanted_board_test.dart` | none | |
 | Forced and hearing-impaired worded | A language reads "en (forced)", "en (hearing impaired)". | Done | `lib/src/screens/labels.dart`; `subtitle_screens_test.dart` | none | |
-| Wanted total, coloured rows | No total is shown (`total` is read only to decide "Show more"); rows are plain. | Missing | `lib/src/models/bazarr_records.dart:20-24`; `docs/design/service-tiles.md:38-40` | #545 | Bazarr sends `total`. |
-| Search from a Wanted row; search several | Not offered; one must open the title. | Missing | `subtitle_tabs.dart:94-107` | #545 | Costs provider quota; the note of #542 is on the title screen, not yet on a row. |
+| Wanted total, coloured rows | The tab says "3 movies are missing subtitles" from Bazarr's `total`, or "50 of 120 loaded" while more remain. Rows are tinted and badged in words and an icon: Missing N (red), Only forced or hearing impaired missing (amber), Nothing listed as missing (grey); the spoken label starts with the state. | Done | `lib/src/screens/wanted_board.dart`; `wanted_view.dart` `wantedKindOf`; `test/widget/wanted_board_test.dart`; `test/contract/wanted_test.dart`; decision 2026-12-10-bazarr-wanted-search | #545 | The colours are the shared item-state palette; no new colour. |
+| Search from a Wanted row; search several | A button per missing language on each row, named for TalkBack with the title and the language, asks first and names the cost (every provider, daily limits, sent once). Select titles (at most 10 titles and 20 requests) and one confirmation that counts the requests; they go one after another, each once; a request with no answer stops the run and is never sent again; the result lists requested, refused, no answer, not sent and left out per title and language. | Done | `lib/src/screens/wanted_board.dart`; `wanted_batch.dart`; `wanted_view.dart` `SearchRun`; `title_actions.dart` `searchWanted`; `test/unit/wanted_view_test.dart`; `test/widget/wanted_board_test.dart` | #545 | "Requested" means Bazarr took the request, not that a subtitle was found: the answer of `PATCH` says nothing more. Each search can take minutes (#557). |
 | Browse movies and series, with missing counts | Browse tab: movies and series, coloured board (below), opens the title or the series' episodes. | Done | `subtitle_tabs.dart`; `list_controllers.dart` `TitlesController`; `test/contract/browse_test.dart` | none | |
 | Coverage as a coloured board; summary, sort, filter, name box | Rows tinted and badged Complete, Missing N, No language profile or No episode files, in words and icons; series bar with "3 of 4 episodes have every subtitle"; summary chips that filter (honest about the titles loaded); sort by name, most missing, last aired; Unicode-folded name box; total shown; sort and filter kept. | Done | `lib/src/screens/browse_board.dart`; `browse_view.dart`; `test/widget/browse_board_test.dart`; `test/unit/browse_view_test.dart`; `test/contract/browse_test.dart` | none | Counts cover the titles loaded (50 a page); decision 2026-12-09-bazarr-browse-board. |
 | A title without a language profile (never searched) | Read from `profileId`: shown as No language profile (orange, icon and words), counted and filtered in the summary. | Done | `bazarr_records.dart` `_hasProfile`; `browse_view.dart` `coverageOf`; fixture `1.6.2/series_no_profile.json` | none | |
@@ -110,13 +110,13 @@ Left, in order of priority:
 
 | Bazarr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
-| Graphic, colourful state | Browse is a coloured board (state tint, edge, badge, icon and words from the shared palette); Wanted and History rows are still plain text, no artwork. | Partial | `browse_board.dart`; `subtitle_tabs.dart`; `docs/design/state-colours.md` | #545, #546 | Owner direction. |
+| Graphic, colourful state | Browse and Wanted are coloured boards (state tint, edge, badge, icon and words from the shared palette); History rows carry a coloured action badge; no artwork. | Partial | `browse_board.dart`; `wanted_board.dart`; `docs/design/state-colours.md` | #546 | Owner direction. |
 | Accessibility of the Subtitles screens | Labelled buttons naming the file or language; headings; live regions for the request note; tested at 320 dp and 200% text, tab and chip labels whole to 300%. | Partial | `subtitle_screens_test.dart` (lines 387-420) | #554 | TalkBack on a device was not tried; three themes are not each tested. |
 
 ## 5. Open issues
 
 - P1: #554.
-- P2: #545, #546, #548.
+- P2: #546, #548.
 - P3: #552 (owner decision), #553 (owner decision).
 
 Owner decisions to record: whether the blacklist may be changed (#552), whether upload, translate and extract are in (#553), and whether the own-choice exclusions above stand (reset of providers, a title's profile, in-place file edits). The audit followed the constitution and called the rest "own choice".

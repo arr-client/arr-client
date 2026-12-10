@@ -35,9 +35,9 @@ providers, so a tile costs no request that the overview does not. Pulling down
 reads those again, and not disk space or recent imports, which no tile shows.
 
 Counters that are not shown, as no read the app makes has them: how many items
-are missing (the wanted lists are read a page at a time without a total, and
-reading them for a tile would be a new heavy read) and how many subtitles are
-missing (Bazarr's wanted lists). Bazarr's tile has its status only. A download
+are missing (reading the wanted lists for a tile would be a new heavy read) and
+how many subtitles are missing (Bazarr's wanted lists, whose tab shows the total
+Bazarr sends once it is opened). Bazarr's tile has its status only. A download
 speed for qBittorrent is not read either; its tile counts its queue.
 
 Instances of one service each have a tile, named by the instance, not chips
