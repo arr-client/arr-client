@@ -8,6 +8,7 @@ import 'profiles_screen.dart';
 import 'providers_screen.dart';
 import 'subtitle_search_screen.dart';
 import 'subtitle_series_screen.dart';
+import 'subtitle_tabs.dart';
 import 'subtitle_title_screen.dart';
 import 'subtitles_screen.dart';
 
@@ -69,9 +70,13 @@ List<ModuleScreen> bazarrScreens(
       );
 
   return [
-    screen(
-      subtitlesPattern,
-      (source, name, number) => SubtitlesScreen(source: source, name: name),
+    ModuleScreen(
+      path: subtitlesPattern,
+      builder: (context, instance, parameters) => SubtitlesScreen(
+        source: sourceOf(instance),
+        name: instance.instance.name,
+        initial: SubtitleTab.values.asNameMap()[parameters[tabParameter]],
+      ),
     ),
     screen(
       providersPattern,

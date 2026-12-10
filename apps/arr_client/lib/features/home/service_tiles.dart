@@ -30,7 +30,7 @@ Future<void> refreshServiceTiles(WidgetRef ref) {
     ref.read(importedOnProvider(today).notifier).reload(),
     ref.read(healthProvider.notifier).reload(),
     ref.read(homeRequestsProvider(HomeRequests.pending).notifier).reload(),
-    reloadIndexerCounts(ref),
+    reloadBoardCounts(ref),
   ]);
 }
 
@@ -170,24 +170,31 @@ class ServiceTile extends StatelessWidget {
         TileCounterKind.indexersOff => strings.tileIndexersOff(count),
         TileCounterKind.queries => strings.tileQueries(count),
         TileCounterKind.grabs => strings.tileGrabs(count),
+        TileCounterKind.wantedMovies => strings.tileWantedMovies(count),
+        TileCounterKind.wantedEpisodes => strings.tileWantedEpisodes(count),
       };
     }
 
-    (StateTone, IconData)? pillOf(TileCounterKind kind) => switch (kind) {
-      TileCounterKind.indexersOn => (
-        palette.connected,
-        Icons.check_circle_outline,
-      ),
-      TileCounterKind.indexersPaused => (
-        palette.warning,
-        Icons.pause_circle_outline,
-      ),
-      TileCounterKind.indexersOff => (
-        palette.neutral,
-        Icons.power_settings_new,
-      ),
-      _ => null,
-    };
+    (StateTone, IconData)? pillOf(TileCounter counter) =>
+        switch (counter.kind) {
+          TileCounterKind.indexersOn => (
+            palette.connected,
+            Icons.check_circle_outline,
+          ),
+          TileCounterKind.indexersPaused => (
+            palette.warning,
+            Icons.pause_circle_outline,
+          ),
+          TileCounterKind.indexersOff => (
+            palette.neutral,
+            Icons.power_settings_new,
+          ),
+          TileCounterKind.wantedMovies || TileCounterKind.wantedEpisodes =>
+            (counter.count ?? 0) > 0
+                ? (palette.warning, Icons.subtitles_off_outlined)
+                : (palette.connected, Icons.check_circle_outline),
+          _ => null,
+        };
 
     final label = [
       strings.tileLabel(serviceName, info.instance.name, statusText),
@@ -267,7 +274,7 @@ class ServiceTile extends StatelessWidget {
                     for (final counter in info.counters)
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
-                        child: switch (pillOf(counter.kind)) {
+                        child: switch (pillOf(counter)) {
                           (final pillTone, final pillIcon) => DecoratedBox(
                             decoration: BoxDecoration(
                               color: pillTone.container,

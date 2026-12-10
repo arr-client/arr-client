@@ -78,6 +78,12 @@ void main() {
       ('a loopback IPv6 address', 'Cannot reach ::1 now', '::1'),
       ('a bracketed IPv6 address', 'Cannot reach [fe80::1]:6767 now', 'fe80'),
       ('an IPv4 address', 'Cannot reach 10.0.0.5:8989 now', '10.0.0.5'),
+      ('a dotted run over 255', 'Cannot reach 999.1.1.1 now', '999.1.1.1'),
+      (
+        'an address after a full stop',
+        'Cannot reach 10.0.0.5. Retry',
+        '10.0.0.5',
+      ),
       ('a host with a port', 'Cannot reach host.local:6767 now', 'host.local'),
       ('a bare host with a port', 'Cannot reach sonarr:8989 now', 'sonarr'),
       ('an email', 'Sent by jo.smith+x@example.org today', 'jo.smith'),

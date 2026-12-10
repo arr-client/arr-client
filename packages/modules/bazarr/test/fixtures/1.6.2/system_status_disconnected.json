@@ -1,0 +1,17 @@
+{
+  "data": {
+    "bazarr_version": "1.6.2",
+    "package_version": "redacted-3",
+    "sonarr_version": "",
+    "radarr_version": "",
+    "operating_system": "redacted-4",
+    "python_version": "3.12.16",
+    "database_engine": "redacted-5",
+    "database_migration": "redacted-6",
+    "bazarr_directory": "/redacted/7",
+    "bazarr_config_directory": "/redacted/8",
+    "start_time": 1796874320.5532155,
+    "timezone": "redacted-9",
+    "cpu_cores": 32
+  }
+}

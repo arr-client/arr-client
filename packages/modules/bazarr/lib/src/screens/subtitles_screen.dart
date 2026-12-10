@@ -9,17 +9,25 @@ import 'bazarr_source.dart';
 import 'subtitle_tabs.dart';
 
 class SubtitlesScreen extends StatelessWidget {
-  const SubtitlesScreen({required this.source, required this.name, super.key});
+  const SubtitlesScreen({
+    required this.source,
+    required this.name,
+    this.initial,
+    super.key,
+  });
 
   final BazarrSource source;
 
   final String name;
+
+  final SubtitleTab? initial;
 
   @override
   Widget build(BuildContext context) {
     final strings = BazarrLocalizations.of(context);
     return DefaultTabController(
       length: SubtitleTab.values.length,
+      initialIndex: initial?.index ?? 0,
       child: Scaffold(
         appBar: AppBar(
           title: Text(name),
