@@ -14,6 +14,7 @@ import '../models/queue_severity.dart';
 import '../models/request_status.dart';
 import '../models/result_page.dart';
 import '../module/capabilities/history_provider.dart';
+import '../module/capabilities/system_reports.dart';
 import '../module/capability_kind.dart';
 import '../module/result.dart';
 import '../module/service_result.dart';
@@ -45,9 +46,12 @@ class NotificationEngine {
           NotificationEventType.imported => history,
           NotificationEventType.downloadProblem =>
             history || kinds.contains(CapabilityKind.queue),
-          NotificationEventType.healthIssue => kinds.contains(
-            CapabilityKind.health,
-          ),
+          NotificationEventType.healthIssue =>
+            kinds.contains(CapabilityKind.health) &&
+                switch (instance.capability(CapabilityKind.health)) {
+                  null || SystemReports() => true,
+                  _ => false,
+                },
           NotificationEventType.pendingRequest ||
           NotificationEventType.ownRequestUpdate => requests,
         })

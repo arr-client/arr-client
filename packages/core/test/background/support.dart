@@ -225,8 +225,21 @@ class _Queue implements QueueProvider {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _Health implements HealthProvider {
+class _Health implements SystemReports {
   _Health(this.server);
+
+  final FakeServer server;
+
+  @override
+  ServiceResult<List<HealthIssue>> health() =>
+      server._answer(healthRead, () => [...server.issues]);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _PlainHealth implements HealthProvider {
+  _PlainHealth(this.server);
 
   final FakeServer server;
 
@@ -276,6 +289,7 @@ const _arrKinds = <CapabilityKind>{
   CapabilityKind.health,
 };
 const _requestKinds = <CapabilityKind>{CapabilityKind.request};
+const _plainKinds = <CapabilityKind>{CapabilityKind.health};
 
 class _Module implements ServiceModule {
   _Module(this.id, this.kinds, this.servers);
@@ -313,7 +327,8 @@ class _Module implements ServiceModule {
     final Capability? found = switch (T) {
       const (HistoryProvider) => _History(server),
       const (QueueProvider) => _Queue(server),
-      const (HealthProvider) => _Health(server),
+      const (HealthProvider) =>
+        id == 'plain' ? _PlainHealth(server) : _Health(server),
       const (RequestProvider) => _Requests(server),
       _ => null,
     };
@@ -346,6 +361,7 @@ class World {
   late final _modules = [
     _Module('arr', _arrKinds, servers),
     _Module('requests', _requestKinds, servers),
+    _Module('plain', _plainKinds, servers),
   ];
   late final preferences = PreferencesRepository(database);
   late final profiles = ProfileRepository(
@@ -400,7 +416,11 @@ class World {
     probe: ProbeSnapshot(
       product: 'Fake',
       version: '1',
-      capabilities: serviceType == 'arr' ? _arrKinds : _requestKinds,
+      capabilities: switch (serviceType) {
+        'arr' => _arrKinds,
+        'plain' => _plainKinds,
+        _ => _requestKinds,
+      },
     ),
   );
 

@@ -63,7 +63,7 @@ void main() {
       expect(module.descriptor.testedVersion, '1.6.2');
     });
 
-    test('offers subtitles, and nothing else', () {
+    test('offers subtitles and health, and nothing else', () {
       final module = BazarrModule();
 
       expect(
@@ -71,14 +71,16 @@ void main() {
           const ProbeResult(product: 'Bazarr', version: '1.6.2'),
           null,
         ),
-        {CapabilityKind.subtitle},
+        {CapabilityKind.subtitle, CapabilityKind.health},
       );
 
       final harness = Harness();
       for (final kind in CapabilityKind.values) {
         expect(
           kind.of(module, harness.context),
-          kind == CapabilityKind.subtitle ? isNotNull : isNull,
+          kind == CapabilityKind.subtitle || kind == CapabilityKind.health
+              ? isNotNull
+              : isNull,
           reason: kind.name,
         );
       }

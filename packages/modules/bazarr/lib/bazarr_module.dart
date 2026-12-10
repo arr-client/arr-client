@@ -3,6 +3,7 @@ library;
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 
+import 'src/adapters/health.dart';
 import 'src/adapters/probe.dart';
 import 'src/adapters/subtitles.dart';
 import 'src/api/bazarr_api.dart';
@@ -41,12 +42,13 @@ final class BazarrModule implements ServiceModule {
   Set<CapabilityKind> capabilitiesFor(
     ProbeResult probe,
     SessionInfo? session,
-  ) => const {CapabilityKind.subtitle};
+  ) => const {CapabilityKind.subtitle, CapabilityKind.health};
 
   @override
   T? capability<T extends Capability>(InstanceContext context) {
     final Capability? found = switch (T) {
       const (SubtitleProvider) => _provider(context),
+      const (HealthProvider) => BazarrHealth(BazarrApi(context.http)),
       _ => null,
     };
     return found as T?;

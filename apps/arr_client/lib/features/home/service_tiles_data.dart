@@ -9,6 +9,7 @@ import '../calendar/calendar_data.dart';
 import '../calendar/service_answer.dart';
 import '../calendar/today.dart';
 import 'dashboard/indexer_board_data.dart';
+import 'dashboard/subtitle_board_data.dart';
 import 'home_data.dart';
 import 'requests_data.dart';
 
@@ -33,6 +34,8 @@ enum TileCounterKind {
   indexersOff,
   queries,
   grabs,
+  wantedMovies,
+  wantedEpisodes,
 }
 
 typedef TileCounter = ({TileCounterKind kind, int? count});
@@ -104,12 +107,20 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
           final day = reads == true
               ? of(ref.watch(lastDayProvider(id)), id)
               : null;
+          final reading = scope
+              ?.instance(id)
+              ?.capability(CapabilityKind.subtitle);
+          final subtitles = reading is SubtitleOverview
+              ? of(ref.watch(subtitleBoardProvider(id)), id)
+              : null;
+          final summary = subtitles?.value?.firstOrNull;
           final others =
               queue != null ||
               released != null ||
               imported != null ||
               boards != null ||
-              day != null;
+              day != null ||
+              subtitles != null;
           final failures = [
             ?queue?.failure,
             ?released?.failure,
@@ -118,6 +129,7 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
             ?pending?.failure,
             ?boards?.failure,
             ?day?.failure,
+            ?subtitles?.failure,
           ];
           final unread = <TileCounterKind>{
             if (queue != null && queue.items == null && queue.failure != null)
@@ -148,6 +160,12 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
             if (day != null && day.value == null && day.failure != null) ...[
               TileCounterKind.queries,
               TileCounterKind.grabs,
+            ],
+            if (subtitles != null &&
+                subtitles.value == null &&
+                subtitles.failure != null) ...[
+              TileCounterKind.wantedMovies,
+              TileCounterKind.wantedEpisodes,
             ],
           };
           final counts = boards?.value == null
@@ -193,6 +211,18 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
               if (day != null) ...[
                 (kind: TileCounterKind.queries, count: dayCounts?.queries),
                 (kind: TileCounterKind.grabs, count: dayCounts?.grabs),
+              ],
+              if (subtitles != null) ...[
+                if (summary == null || summary.wantedMovies != null)
+                  (
+                    kind: TileCounterKind.wantedMovies,
+                    count: summary?.wantedMovies,
+                  ),
+                if (summary == null || summary.wantedEpisodes != null)
+                  (
+                    kind: TileCounterKind.wantedEpisodes,
+                    count: summary?.wantedEpisodes,
+                  ),
               ],
               if (issues != null && (!others || (problems ?? 0) > 0))
                 (kind: TileCounterKind.problems, count: problems),

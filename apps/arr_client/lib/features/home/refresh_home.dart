@@ -6,6 +6,7 @@ import '../activity/queue/queue_controller.dart';
 import '../calendar/calendar_data.dart';
 import '../calendar/today.dart';
 import 'dashboard/indexer_board_data.dart';
+import 'dashboard/subtitle_board_data.dart';
 import 'home_data.dart';
 import 'requests_data.dart';
 
@@ -21,11 +22,11 @@ Future<void> reloadHome(WidgetRef ref) {
     ref.read(diskSpaceProvider.notifier).reload(),
     for (final which in HomeRequests.values)
       ref.read(homeRequestsProvider(which).notifier).reload(),
-    reloadIndexerCounts(ref),
+    reloadBoardCounts(ref),
   ]);
 }
 
-Future<void> reloadIndexerCounts(WidgetRef ref) {
+Future<void> reloadBoardCounts(WidgetRef ref) {
   final scope = ref.read(scopeProvider);
   if (scope == null) return Future.value();
   final reads = <Future<void>>[];
@@ -35,6 +36,13 @@ Future<void> reloadIndexerCounts(WidgetRef ref) {
     if (ref.read(board.exists)) reads.add(ref.read(board.notifier).reload());
     final day = lastDayProvider(id);
     if (ref.read(day.exists)) reads.add(ref.read(day.notifier).reload());
+  }
+  for (final (active, provider) in scope.providers(CapabilityKind.subtitle)) {
+    if (provider is! SubtitleOverview) continue;
+    final summary = subtitleBoardProvider(active.instance.id);
+    if (ref.read(summary.exists)) {
+      reads.add(ref.read(summary.notifier).reload());
+    }
   }
   return Future.wait(reads);
 }
