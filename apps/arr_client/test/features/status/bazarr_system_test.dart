@@ -304,7 +304,7 @@ void main() {
     await harness.stop(tester);
   });
 
-  List<Map<String, Object?>> _many(int count, {int warnings = 0}) => [
+  List<Map<String, Object?>> manyLines(int count, {int warnings = 0}) => [
     for (var i = 0; i < count; i++)
       {
         'timestamp': '2026-12-10 07:00:${(i % 60).toString().padLeft(2, '0')}',
@@ -317,7 +317,7 @@ void main() {
   testWidgets('the log is read once: a filter and Show more page it here', (
     tester,
   ) async {
-    final server = _Server()..lines = _many(130);
+    final server = _Server()..lines = manyLines(130);
     final harness = await _start(tester, server, _events);
     int reads() => server.asked.where((p) => p == 'system/logs').length;
 
@@ -348,7 +348,7 @@ void main() {
   testWidgets(
     'a log longer than two thousand lines says the newest are shown',
     (tester) async {
-      final server = _Server()..lines = _many(2100, warnings: 3);
+      final server = _Server()..lines = manyLines(2100, warnings: 3);
       final harness = await _start(tester, server, _events);
 
       expect(find.text('Line number 0'), findsOneWidget);
@@ -363,7 +363,7 @@ void main() {
   );
 
   testWidgets('a short log does not say it was cut', (tester) async {
-    final server = _Server()..lines = _many(30, warnings: 3);
+    final server = _Server()..lines = manyLines(30, warnings: 3);
     final harness = await _start(tester, server, _events);
 
     expect(find.textContaining('The newest'), findsNothing);
