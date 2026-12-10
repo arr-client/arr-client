@@ -7,7 +7,7 @@ The phone makes the notifications itself: there is no push service and no server
 
 You can be told about imports, failed downloads, health problems (Sonarr, Radarr, Lidarr, Readarr,
 Prowlarr), new requests waiting for approval, and your own requests being approved, declined or
-available (Seerr). Bazarr and qBittorrent give none. Turning one on starts from what the server
+available (Seerr). Bazarr and qBittorrent give none. Bazarr's health problems show on its Home tile and page, but the app does not offer to notify you of them. Bazarr had no health reading before, so no one had that notification switched on; a health notification that is already on for a service keeps working and can still be turned off. Turning one on starts from what the server
 shows now. A Radarr import or download problem names the movie when Radarr knows it, and the release name
 when it does not; tapping a download problem opens its queue entry. Android's settings have a channel for each kind. Tapping one opens the related screen.
 

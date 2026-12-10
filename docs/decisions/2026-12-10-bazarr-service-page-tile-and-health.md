@@ -16,3 +16,7 @@ The counts and companions come through a core capability, `SubtitleOverview`, wh
 - The versions are on the page and not the tile: a tile counter is a number.
 - Health texts could carry a host or path; they are shown as text only, and the redaction of system pages stays with #551.
 - The 1.6.2 fixtures `system_health.json` and `system_status_disconnected.json` were recorded from a throwaway Bazarr in a container (no language profile, no Sonarr or Radarr) and sanitised with `tool/sanitize_fixture.dart`.
+- Bazarr's `object` (a mapped path) and `issue` (database error text) are tidied before they are shown: control characters become spaces, the shared `SecretRedactor` runs, addresses, IPv4 addresses and everything from the start of a path are replaced by the redaction marker, and the text is cut at 300 characters.
+- Bazarr's code (`sonarr/info.py`, `radarr/info.py`, v1.6.2) gives an empty text when the server is disabled and `unknown` when it cannot be reached; both read as not connected. No recording of the `unknown` case was made, as it needs Bazarr's settings changed; the test derives it from the recorded status.
+- The notification gate only decides what the settings screen offers. A subscription already stored keeps being checked and shown, and can be turned off; none exists for Bazarr, which had no health reading before.
+- The versions stay on the service page, not the tile (owner decision).

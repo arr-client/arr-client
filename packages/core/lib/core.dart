@@ -157,6 +157,7 @@ export 'src/models/service_permission.dart';
 export 'src/models/service_user.dart';
 export 'src/models/session_info.dart';
 export 'src/models/session_user.dart';
+export 'src/models/subtitle_blacklist_entry.dart';
 export 'src/models/subtitle_candidate.dart';
 export 'src/models/subtitle_file.dart';
 export 'src/models/subtitle_history_event.dart';

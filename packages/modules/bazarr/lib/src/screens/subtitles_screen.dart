@@ -49,6 +49,7 @@ class SubtitlesScreen extends StatelessWidget {
                   text: switch (tab) {
                     SubtitleTab.wanted => strings.wantedTab,
                     SubtitleTab.history => strings.historyTab,
+                    SubtitleTab.blacklist => strings.blacklistTab,
                     SubtitleTab.browse => strings.browseTab,
                   },
                 ),

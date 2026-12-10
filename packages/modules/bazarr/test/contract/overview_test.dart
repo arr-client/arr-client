@@ -50,6 +50,73 @@ void main() {
       expect(harness.server.sent, ['GET system/health']);
     });
 
+    test('tidies what Bazarr says: no path, key, address or control', () async {
+      final harness = _harness();
+      const key = '0123456789abcdef0123456789abcdef';
+      harness.server.routes['GET system/health'] = jsonAnswer({
+        'data': [
+          {
+            'object': '/mnt/media/tv/Show (2020)/Season 1',
+            'issue':
+                'Cannot reach http://10.0.0.5:8989/api?apikey=$key and '
+                '192.168.1.20:7878, see C:\\Users\\me\\bazarr\\db.sqlite and '
+                '/config/db/bazarr.db\u0007\n${'x' * 400}',
+          },
+        ],
+      });
+
+      final issue = (await succeed(_health(harness).health())).single;
+
+      expect(issue.source, '[redacted]');
+      for (final secret in [
+        key,
+        '10.0.0.5',
+        '192.168.1.20',
+        '/config',
+        'C:\\',
+        'bazarr.db',
+        '\u0007',
+        '\n',
+        'mnt',
+      ]) {
+        expect(issue.message, isNot(contains(secret)));
+        expect(issue.source, isNot(contains(secret)));
+      }
+      expect(issue.message, contains('Cannot reach'));
+      expect(issue.message.runes.length, lessThanOrEqualTo(301));
+    });
+
+    test('caps a long text', () async {
+      final harness = _harness();
+      harness.server.routes['GET system/health'] = jsonAnswer({
+        'data': [
+          {'object': 'Database', 'issue': 'word ' * 200},
+        ],
+      });
+
+      final issue = (await succeed(_health(harness).health())).single;
+
+      expect(issue.message.runes.length, 301);
+      expect(issue.message, endsWith('…'));
+    });
+
+    test('keeps a plain sentence as it is', () async {
+      final harness = _harness();
+      harness.server.routes['GET system/health'] = jsonAnswer({
+        'data': [
+          {
+            'object': 'Missing languages profile',
+            'issue': 'You must create at least one languages profile.',
+          },
+        ],
+      });
+
+      final issue = (await succeed(_health(harness).health())).single;
+
+      expect(issue.source, 'Missing languages profile');
+      expect(issue.message, 'You must create at least one languages profile.');
+    });
+
     test('reads nothing for disk space', () async {
       final harness = _harness();
 
@@ -144,6 +211,25 @@ void main() {
       expect(summary.companions, isNotNull);
       expect(summary.companions?.seriesVersion, isNull);
       expect(summary.companions?.movieVersion, isNull);
+    });
+
+    test('reads unknown, in any case, as not connected', () async {
+      for (final word in ['unknown', 'Unknown', ' UNKNOWN ']) {
+        final harness = _harness();
+        harness.server.routes['GET system/status'] = jsonAnswer({
+          'data': {
+            ...(fixture('system_status')['data']! as Map<String, Object?>),
+            'sonarr_version': word,
+            'radarr_version': word,
+          },
+        });
+
+        final summary = await succeed(_overview(harness).summary());
+
+        expect(summary.companions, isNotNull, reason: word);
+        expect(summary.companions?.seriesVersion, isNull, reason: word);
+        expect(summary.companions?.movieVersion, isNull, reason: word);
+      }
     });
 
     test('leaves out the part that could not be read', () async {

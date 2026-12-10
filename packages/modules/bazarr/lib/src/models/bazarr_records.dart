@@ -2,6 +2,8 @@ library;
 
 import 'package:core/core.dart';
 
+import 'health_text.dart';
+
 JsonObject _object(Object? json) =>
     json is JsonObject ? json : throw const FormatException('Not an object');
 
@@ -34,15 +36,17 @@ int wantedTotal(Object? json) {
 }
 
 HealthIssue healthIssue(JsonObject record) => HealthIssue(
-  source: _requireString(record, 'object'),
+  source: tidyHealthText(_requireString(record, 'object')) ?? '',
   level: HealthLevel.warning,
-  message: _requireString(record, 'issue'),
+  message: tidyHealthText(_requireString(record, 'issue')) ?? '',
 );
 
 SubtitleCompanions companions(Object? json) {
   final status = _object(_object(json)['data']);
   String? version(String field) => switch (status[field]) {
-    final String text when text.trim().isNotEmpty => text,
+    final String text
+        when text.trim().isNotEmpty && text.trim().toLowerCase() != 'unknown' =>
+      text,
     _ => null,
   };
   return SubtitleCompanions(
@@ -207,6 +211,48 @@ SubtitleHistoryEvent historyRecord(JsonObject record, SubtitleMediaType type) =>
       blacklisted: record['blacklisted'] == true,
       upgradable: record['upgradable'] == true,
     );
+
+SubtitleBlacklistEntry blacklistRecord(
+  JsonObject record,
+  SubtitleMediaType type,
+) => SubtitleBlacklistEntry(
+  whenText: [
+    ?_text(record['timestamp']),
+    ?_text(record['parsed_timestamp']),
+  ].join(', '),
+  mediaRef: switch (type) {
+    SubtitleMediaType.movie => SubtitleMedia.movie(
+      _requireInt(record, 'radarrId'),
+    ),
+    SubtitleMediaType.episode => SubtitleMedia.series(
+      _requireInt(record, 'sonarrSeriesId'),
+    ),
+  },
+  title: _listedTitle(record, type),
+  language: switch (record['language']) {
+    final JsonObject language when language['code2'] is String => _language(
+      language,
+    ),
+    _ => const SubtitleLanguage(code: ''),
+  },
+  provider: _text(record['provider']),
+);
+
+ResultPage<SubtitleBlacklistEntry> blacklistPage(
+  Object? json,
+  SubtitleMediaType type, {
+  required int page,
+  int? length,
+}) {
+  final entries = dataRecords(json)
+      .map((record) => blacklistRecord(record, type))
+      .toList();
+  return ResultPage(
+    items: entries,
+    page: page,
+    hasMore: length != null && entries.length >= length,
+  );
+}
 
 SubtitleCandidate candidateRecord(JsonObject record) => SubtitleCandidate(
   provider: _requireString(record, 'provider'),
