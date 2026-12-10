@@ -26,6 +26,16 @@ profile needs a movie or series service to link.
   how many are loaded of the total, and the figures, the filters and the name box work on the titles
   loaded until you choose **Show more**; each figure says so to a screen reader and in its tooltip. If Bazarr cannot be reached, the last list read is shown
   with its age. Bazarr's own file path of a title is never read.
+- **Wanted** says how many movies or episodes Bazarr lists as missing subtitles ("50 of 120 loaded"
+  while more remain). Each row is tinted and badged in words and with an icon: **Missing** with
+  how many (red), **Only forced or hearing impaired missing** (amber), or **Nothing listed as
+  missing** (grey). A button per missing language searches it and downloads the best match, after
+  a question that names the cost. **Select titles** picks at most 10 titles and 20 requests and
+  asks once, saying how many requests will be sent; they go one after another, each once. A
+  request with no answer stops the run and is never sent again, and the result lists, per title
+  and language, what was requested, refused, left without an answer, not sent or left out. A
+  title whose earlier request had no answer is left out. **Requested** means Bazarr took the
+  request, not that a subtitle was found. Nothing is searched when the tab opens.
 - The subtitle screen of an item can search and download a missing language, search the providers
   and pick a candidate (the search can take up to two minutes), synchronize a file, or delete one.
   Synchronizing and deleting ask first, and neither can be undone.

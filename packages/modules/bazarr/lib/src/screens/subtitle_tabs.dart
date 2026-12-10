@@ -15,13 +15,21 @@ import 'browse_board.dart';
 import 'labels.dart';
 import 'list_controllers.dart';
 import 'paged_list.dart';
+import 'wanted_board.dart';
 
 enum SubtitleTab { wanted, history, browse }
 
 class SubtitleTabView extends ConsumerStatefulWidget {
-  const SubtitleTabView({required this.source, required this.tab, super.key});
+  const SubtitleTabView({
+    required this.source,
+    required this.name,
+    required this.tab,
+    super.key,
+  });
 
   final BazarrSource source;
+
+  final String name;
 
   final SubtitleTab tab;
 
@@ -86,22 +94,14 @@ class _SubtitleTabViewState extends ConsumerState<SubtitleTabView>
     final movies = _type == SubtitleMediaType.movie;
     switch (widget.tab) {
       case SubtitleTab.wanted:
-        final provider = wantedProvider(key);
-        return PagedList<SubtitleWant>(
-          state: ref.watch(provider),
-          controller: ref.read(provider.notifier),
-          storageKey: storageKey,
+        return WantedBoard(
+          key: ValueKey(key),
+          listKey: key,
+          name: widget.name,
           emptyMessage: movies
               ? strings.wantedNoMovies
               : strings.wantedNoEpisodes,
-          row: (want) => _Row(
-            title: want.title,
-            lines: [
-              if (want.missing.isNotEmpty)
-                strings.missingLanguages(languageList(strings, want.missing)),
-            ],
-            onTap: () => _open(want.media),
-          ),
+          onOpen: _open,
         );
       case SubtitleTab.history:
         final provider = historyProvider(key);

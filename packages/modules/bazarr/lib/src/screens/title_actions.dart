@@ -28,6 +28,46 @@ Future<void> searchSubtitle(
   acceptedMessage: BazarrLocalizations.of(context).searchSent(name),
 );
 
+Future<void> searchWanted(
+  BuildContext context,
+  WidgetRef ref,
+  MediaKey target,
+  String name,
+  String title,
+  SubtitleLanguage language,
+) async {
+  final strings = BazarrLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final label = languageLabel(strings, language);
+  final confirmed = await showConfirmDialog(
+    context,
+    title: strings.wantedSearchConfirmTitle(label),
+    target: strings.wantedBatchLine(title, label),
+    consequence: strings.wantedSearchConfirmBody(label, name),
+    confirmLabel: strings.wantedSearchConfirmButton,
+    destructive: false,
+  );
+  if (!confirmed) return;
+  if (!context.mounted) {
+    if (messenger.mounted) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(strings.serviceChanged(name))),
+      );
+    }
+    return;
+  }
+  await _send(
+    context,
+    ref,
+    target,
+    name,
+    () => target.source.provider.autoSearch(target.media, language),
+    queued: true,
+    acceptedMessage: strings.searchSent(name),
+    reloadTitle: false,
+  );
+}
+
 Future<bool> downloadSubtitle(
   BuildContext context,
   WidgetRef ref,
@@ -195,6 +235,7 @@ Future<bool> _send(
   ServiceResult<void> Function() write, {
   required bool queued,
   required String acceptedMessage,
+  bool reloadTitle = true,
 }) async {
   final strings = BazarrLocalizations.of(context);
   final sending = ref
@@ -203,7 +244,7 @@ Future<bool> _send(
   if (sending == null) return false;
 
   void reload() {
-    if (context.mounted) {
+    if (reloadTitle && context.mounted) {
       unawaited(ref.read(titleProvider(target).notifier).reload());
     }
   }
