@@ -609,6 +609,35 @@ void main() {
       });
     });
 
+    test('Bazarr language profiles, and redacts a profile name', () {
+      const profiles = [
+        {
+          'profileId': 1,
+          'name': 'redacted-1',
+          'cutoff': 2,
+          'items': [
+            {
+              'id': 1,
+              'language': 'en',
+              'audio_exclude': 'True',
+              'hi': 'False',
+              'forced': 'True',
+            },
+          ],
+          'mustContain': <Object?>[],
+          'mustNotContain': <Object?>[],
+          'originalFormat': null,
+          'tag': null,
+        },
+      ];
+      unchanged(profiles);
+      final redacted = FixtureSanitizer().sanitizeJson({
+        'name': 'Grandma kids shows',
+        'audio_exclude': 'maybe fakeperson',
+      });
+      expect(redacted, {'name': 'redacted-1', 'audio_exclude': 'redacted-2'});
+    });
+
     test('add errors', () {
       const error = {
         'propertyName': 'TmdbId',

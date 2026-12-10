@@ -33,6 +33,13 @@ class SubtitlesScreen extends StatelessWidget {
           title: Text(name),
           actions: [
             IconButton(
+              tooltip: strings.seeProfiles,
+              icon: const Icon(Icons.translate),
+              onPressed: () => unawaited(
+                context.push<void>(profilesRoute(source.instanceId).location),
+              ),
+            ),
+            IconButton(
               tooltip: strings.seeProviders,
               icon: const Icon(Icons.dns_outlined),
               onPressed: () => unawaited(

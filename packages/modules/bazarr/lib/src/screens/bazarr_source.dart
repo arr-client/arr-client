@@ -1,6 +1,7 @@
 import 'package:core/core.dart';
 
 import '../api/bazarr_api.dart';
+import '../models/language_profile.dart';
 import '../models/provider_status.dart';
 
 final class BazarrSource {
@@ -20,6 +21,9 @@ final class BazarrSource {
 
   ServiceResult<List<ProviderStatus>> providerStatuses() =>
       guard(() => api.providerStatuses(readProviderStatuses));
+
+  ServiceResult<List<LanguageProfile>> languageProfiles() =>
+      guard(() => api.languageProfiles(readLanguageProfiles));
 
   final Logger logger;
 

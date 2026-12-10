@@ -184,6 +184,31 @@ void main() {
       expect(title.files, isEmpty);
     });
 
+    test('keeps the profile number of a title, and of one saved before', () {
+      final pages = Pages(
+        items: [
+          const SubtitleTitle(
+            media: SubtitleMedia.movie(1),
+            title: 'a',
+            hasProfile: true,
+            profileId: 4,
+          ),
+        ],
+        pages: 1,
+        hasMore: false,
+      );
+
+      final back = decodeTitles(encodeTitles(pages), SubtitleMediaType.movie)!;
+      final old = decodeTitles(
+        encodeTitles(pages).replaceAll('"profileId":4,', ''),
+        SubtitleMediaType.movie,
+      )!;
+
+      expect(back.items.single.profileId, 4);
+      expect(old.items.single.profileId, isNull);
+      expect(old.items.single.hasProfile, isTrue);
+    });
+
     test('keeps a series as a series', () {
       final pages = Pages(
         items: [_title(4, 'Show', aired: '2001-01-01')],
