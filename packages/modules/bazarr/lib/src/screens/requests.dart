@@ -54,6 +54,12 @@ final class RequestsController extends Notifier<Map<RequestKey, RequestState>> {
     return result;
   }
 
+  final _confirming = <Object>{};
+
+  bool beginConfirm(Object what) => _confirming.add(what);
+
+  void endConfirm(Object what) => _confirming.remove(what);
+
   void forget(BazarrSource source, SubtitleMedia media) {
     final key = (instanceId: source.instanceId, media: media);
     if (state[key] case RequestState.sent || RequestState.unknown) {

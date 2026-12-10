@@ -13,8 +13,13 @@ profile needs a movie or series service to link.
 
 - On a linked movie or series screen, a **Subtitles** section shows the languages that are missing,
   the subtitle files, and **Manage in Bazarr**. Tracks inside the video are not listed.
-- **More**, **Subtitles** has tabs for what is **Wanted**, **History** and **Browse**, for movies
-  and episodes.
+- **More**, **Subtitles** has tabs for what is **Wanted**, **History**, **Blacklist** and **Browse**,
+  for movies and episodes.
+- **Blacklist** lists the subtitles Bazarr was told never to use again, which is why a good-looking
+  file is not picked: the title, the language (forced and hearing impaired in words), the provider
+  and when. Tap an entry to open its title; an episode entry opens its series. It is read only: the
+  blacklist is changed in Bazarr. The identifier of the subtitle is not shown. Movies come as one
+  list; episodes 50 at a time with **Show more**.
 - **Browse** is a coloured board. Each movie or series is tinted and badged with its state, in words
   and with an icon: **Complete** (nothing missing, green), **Missing** with how many (red), or **No
   language profile** (orange: Bazarr never searches a title that has no language profile), or, for a
@@ -43,7 +48,11 @@ profile needs a movie or series service to link.
   request with no answer stops the run and is never sent again, and the result lists, per title
   and language, what was requested, refused, left without an answer, not sent or left out. A
   title whose earlier request had no answer is left out. **Requested** means Bazarr took the
-  request, not that a subtitle was found. Nothing is searched when the tab opens.
+  request, not that a subtitle was found. **Stop after this request** ends a run: the request under
+  way finishes and is reported, the rest are not sent. Keep the app open while a run works: what was
+  sent is remembered only while the app is open, so if the app is closed mid-run a title could be
+  searched again and spend provider limits twice. Refreshing the list forgets what was sent.
+  Nothing is searched when the tab opens.
 - The subtitle screen of an item can search and download a missing language, search the providers
   and pick a candidate (the search can take up to two minutes), synchronize a file, or delete one.
   Synchronizing and deleting ask first, and neither can be undone.

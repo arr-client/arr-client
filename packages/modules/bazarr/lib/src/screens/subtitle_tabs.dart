@@ -14,11 +14,12 @@ import 'bazarr_source.dart';
 import 'browse_board.dart';
 import 'history_event_tile.dart';
 import 'history_filter.dart';
+import 'labels.dart';
 import 'list_controllers.dart';
 import 'paged_list.dart';
 import 'wanted_board.dart';
 
-enum SubtitleTab { wanted, history, browse }
+enum SubtitleTab { wanted, history, blacklist, browse }
 
 class SubtitleTabView extends ConsumerStatefulWidget {
   const SubtitleTabView({
@@ -177,6 +178,28 @@ class _SubtitleTabViewState extends ConsumerState<SubtitleTabView>
             ),
           ],
         );
+      case SubtitleTab.blacklist:
+        final provider = blacklistProvider(key);
+        return PagedList<SubtitleBlacklistEntry>(
+          state: ref.watch(provider),
+          controller: ref.read(provider.notifier),
+          storageKey: storageKey,
+          emptyMessage: movies
+              ? strings.blacklistNoMovies
+              : strings.blacklistNoEpisodes,
+          note: strings.blacklistNote,
+          row: (entry) => _Row(
+            title: entry.title,
+            lines: [
+              strings.historyLanguage(languageLabel(strings, entry.language)),
+              if (serverText(entry.provider) case final provider?)
+                strings.provider(provider),
+              ?serverText(entry.whenText),
+            ],
+            leading: const Icon(Icons.block),
+            onTap: () => _open(entry.mediaRef),
+          ),
+        );
       case SubtitleTab.browse:
         return BrowseBoard(
           listKey: key,
@@ -187,4 +210,29 @@ class _SubtitleTabViewState extends ConsumerState<SubtitleTabView>
         );
     }
   }
+}
+
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.title,
+    required this.lines,
+    required this.onTap,
+    this.leading,
+  });
+
+  final Widget? leading;
+
+  final String title;
+  final List<String> lines;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    leading: leading,
+    title: Text(serverText(title) ?? BazarrLocalizations.of(context).untitled),
+    subtitle: lines.isEmpty ? null : Text(lines.join('\n')),
+    trailing: const Icon(Icons.chevron_right),
+    onTap: onTap,
+  );
 }

@@ -60,6 +60,22 @@ final class BazarrApi {
   }) =>
       titles('${_plural(kind)}/history', decode, start: start, length: length);
 
+  ServiceResult<T> blacklist<T>(
+    SubtitleMediaType kind,
+    T Function(Object? json) decode, {
+    int? start,
+    int? length,
+  }) => _read(
+    '${_plural(kind)}/blacklist',
+    decode,
+    query: {
+      if (start != null && length != null) ...{
+        'start': '$start',
+        'length': '$length',
+      },
+    },
+  );
+
   ServiceResult<T> titleHistory<T>(
     SubtitleMediaType kind,
     int id,

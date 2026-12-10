@@ -176,6 +176,7 @@ void main() {
     final series = records('series').first;
     final episode = records('episodes_series_1').first;
 
+    await tester.ensureVisible(find.text('Browse'));
     await _tap(tester, find.text('Browse'));
     await _tap(tester, find.widgetWithText(ChoiceChip, 'Series'));
     await _tap(tester, find.textContaining(series['title']! as String));
@@ -713,7 +714,7 @@ void main() {
   ) async {
     await _open(tester, _main, size: const Size(320, 640), textScale: 2);
 
-    for (final label in const ['Wanted', 'History', 'Browse']) {
+    for (final label in const ['Wanted', 'History', 'Blacklist', 'Browse']) {
       final text = tester.renderObject<RenderParagraph>(
         find.descendant(of: find.text(label), matching: find.byType(RichText)),
       );

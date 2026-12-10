@@ -56,6 +56,7 @@ enum SearchOutcome {
   refused,
   noAnswer,
   notSent,
+  stopped,
   leftOut,
 }
 
@@ -80,6 +81,14 @@ final class SearchRun extends ChangeNotifier {
 
   var stopped = false;
 
+  var userStopped = false;
+
+  void stop() {
+    if (done || userStopped) return;
+    userStopped = true;
+    notifyListeners();
+  }
+
   int count(SearchOutcome outcome) =>
       steps.where((step) => step.outcome == outcome).length;
 
@@ -98,6 +107,10 @@ final class SearchRun extends ChangeNotifier {
       if (step.outcome == SearchOutcome.leftOut) continue;
       if (stopped) {
         step.outcome = SearchOutcome.notSent;
+        continue;
+      }
+      if (userStopped) {
+        step.outcome = SearchOutcome.stopped;
         continue;
       }
       final sending = send(step);

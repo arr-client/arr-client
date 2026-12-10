@@ -39,6 +39,9 @@ Future<void> searchWanted(
   final strings = BazarrLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final label = languageLabel(strings, language);
+  final requests = ref.read(requestsProvider.notifier);
+  final confirming = (target.source.instanceId, target.media);
+  if (!requests.beginConfirm(confirming)) return;
   final confirmed = await showConfirmDialog(
     context,
     title: strings.wantedSearchConfirmTitle(label),
@@ -47,6 +50,7 @@ Future<void> searchWanted(
     confirmLabel: strings.wantedSearchConfirmButton,
     destructive: false,
   );
+  requests.endConfirm(confirming);
   if (!confirmed) return;
   if (!context.mounted) {
     if (messenger.mounted) {

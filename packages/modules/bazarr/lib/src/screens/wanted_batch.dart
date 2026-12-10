@@ -28,6 +28,8 @@ Future<bool> searchSelected(
       requestCount(wants) > searchRequestLimit) {
     return false;
   }
+  final confirming = (source.instanceId, #batch);
+  if (!requests.beginConfirm(confirming)) return false;
   final confirmed = await showConfirmDialog(
     context,
     title: strings.wantedBatchTitle(wants.length),
@@ -42,6 +44,7 @@ Future<bool> searchSelected(
     confirmLabel: strings.wantedBatchConfirm(requestCount(wants)),
     destructive: false,
   );
+  requests.endConfirm(confirming);
   if (!confirmed) return false;
   if (!context.mounted) {
     if (messenger.mounted) {
@@ -52,10 +55,8 @@ Future<bool> searchSelected(
     return false;
   }
   final held = {
-    for (final MapEntry(:key, :value) in ref.read(requestsProvider).entries)
-      if (key.instanceId == source.instanceId &&
-          (value.isBusy || value == RequestState.unknown))
-        key.media,
+    for (final key in ref.read(requestsProvider).keys)
+      if (key.instanceId == source.instanceId) key.media,
   };
   final run = SearchRun(planSearch(wants, held: held.contains));
   unawaited(
@@ -103,6 +104,7 @@ class _RunDialog extends StatelessWidget {
           ),
           null => strings.wantedOutcomeNotSent,
         },
+        SearchOutcome.stopped => strings.wantedOutcomeStopped,
         SearchOutcome.leftOut => strings.wantedOutcomeLeftOut,
       };
       return PopScope(
@@ -127,7 +129,8 @@ class _RunDialog extends StatelessWidget {
                           run.count(SearchOutcome.requested),
                           run.count(SearchOutcome.refused),
                           run.count(SearchOutcome.noAnswer),
-                          run.count(SearchOutcome.notSent),
+                          run.count(SearchOutcome.notSent) +
+                              run.count(SearchOutcome.stopped),
                           run.count(SearchOutcome.leftOut),
                         )
                       : strings.wantedRunProgress(
@@ -139,6 +142,8 @@ class _RunDialog extends StatelessWidget {
               ),
               if (!run.done) ...[
                 const SizedBox(height: 8),
+                Text(strings.wantedRunKeepOpen),
+                const SizedBox(height: 8),
                 LinearProgressIndicator(
                   value: run.steps.isEmpty
                       ? null
@@ -149,7 +154,8 @@ class _RunDialog extends StatelessWidget {
               if (run.done) ...[
                 const SizedBox(height: 8),
                 Text(strings.wantedRunNote),
-                if (run.stopped) Text(strings.wantedRunStopped),
+                if (run.stopped || run.userStopped)
+                  Text(strings.wantedRunStopped),
               ],
               for (final want in titles) ...[
                 const SizedBox(height: 12),
@@ -177,10 +183,23 @@ class _RunDialog extends StatelessWidget {
             ],
           ),
           actions: [
-            TextButton(
-              onPressed: run.done ? () => Navigator.pop(context) : null,
-              child: Text(strings.wantedRunClose),
-            ),
+            if (run.done)
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(strings.wantedRunClose),
+              )
+            else
+              TextButton(
+                onPressed: run.userStopped ? null : run.stop,
+                child: Text(
+                  run.userStopped
+                      ? strings.wantedRunStopping
+                      : strings.wantedRunStop,
+                  semanticsLabel: run.userStopped
+                      ? strings.wantedRunStopping
+                      : strings.wantedRunStopLabel,
+                ),
+              ),
           ],
         ),
       );

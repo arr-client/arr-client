@@ -207,6 +207,45 @@ void main() {
       expect(_outcomes(run), [SearchOutcome.leftOut, SearchOutcome.requested]);
     });
 
+    test('stops after the request under way and marks the rest', () async {
+      final run = planned([
+        _want(1, [_en, _fr]),
+        _want(2, [_de]),
+      ]);
+      final asked = <String>[];
+
+      await run.run((step) async {
+        asked.add(step.language.code);
+        run.stop();
+        return const Ok(null);
+      });
+
+      expect(asked, ['en']);
+      expect(_outcomes(run), [
+        SearchOutcome.requested,
+        SearchOutcome.stopped,
+        SearchOutcome.stopped,
+      ]);
+      expect(run.userStopped, isTrue);
+      expect(run.done, isTrue);
+    });
+
+    test(
+      'keeps the outcome of a request with no answer after a stop',
+      () async {
+        final run = planned([
+          _want(1, [_en, _fr]),
+        ]);
+
+        await run.run((step) async {
+          run.stop();
+          return const Err(OutcomeUnknown());
+        });
+
+        expect(_outcomes(run), [SearchOutcome.noAnswer, SearchOutcome.notSent]);
+      },
+    );
+
     test('counts what was answered while it runs', () async {
       final run = planned([
         _want(1, [_en, _fr]),

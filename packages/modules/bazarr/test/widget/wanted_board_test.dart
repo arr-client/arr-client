@@ -2,6 +2,9 @@ import 'dart:async';
 import 'dart:ui' show CheckedState;
 
 import 'package:bazarr/bazarr_module.dart';
+import 'package:bazarr/src/api/bazarr_api.dart';
+import 'package:bazarr/src/screens/bazarr_source.dart';
+import 'package:bazarr/src/screens/wanted_batch.dart';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -375,11 +378,9 @@ void main() {
       expect(find.text('Searching'), findsOneWidget);
       expect(find.text('0 of 3 requests answered'), findsOneWidget);
       expect(_writes(harness), hasLength(1));
-      expect(find.text('Close').evaluate(), isNotEmpty);
-      final close = tester.widget<TextButton>(
-        find.widgetWithText(TextButton, 'Close'),
-      );
-      expect(close.onPressed, isNull);
+      expect(find.text('Close'), findsNothing);
+      expect(find.text('Stop after this request'), findsOneWidget);
+      expect(find.textContaining('Keep the app open'), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('Searching'), findsOneWidget);
@@ -585,5 +586,276 @@ void main() {
 
     expect(find.text('M0'), findsOneWidget);
     expect(find.text('M49', skipOffstage: false), findsNothing);
+  });
+
+  group('stopping a run', () {
+    Future<_Server> startHeld(
+      WidgetTester tester, {
+      Size size = const Size(400, 3000),
+      double textScale = 1,
+    }) async {
+      final server = _Server();
+      server.held[1] = Completer();
+      await _open(tester, server: server, size: size, textScale: textScale);
+      await _select(tester, [_title(1), _title(2)]);
+      await _tap(tester, find.text('Search selected'));
+      await tester.tap(find.text('Send 7 requests'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      return server;
+    }
+
+    testWidgets('lets the request under way finish and sends no more', (
+      tester,
+    ) async {
+      final server = await startHeld(tester);
+      expect(server.patches, 1);
+
+      await tester.tap(find.text('Stop after this request'));
+      await tester.pump();
+
+      expect(find.text('Stopping after this request'), findsOneWidget);
+      expect(find.text('Close'), findsNothing);
+      server.held.remove(1)!.complete();
+      await tester.pumpAndSettle();
+
+      expect(server.patches, 1);
+      expect(find.text('Search finished'), findsOneWidget);
+      expect(
+        find.text(
+          '1 requested, 0 refused, 0 with no answer, 6 not sent, 0 left out',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('fr: Requested'), findsOneWidget);
+      expect(
+        find.text('de (hearing impaired): Not sent: you stopped the run'),
+        findsNWidgets(2),
+      );
+      expect(
+        find.text('The run stopped, and what was not sent is marked.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('still reports a request with no answer after the stop', (
+      tester,
+    ) async {
+      final server = _Server();
+      server.held[1] = Completer();
+      server.answers[1] = failedAnswer(const OutcomeUnknown());
+      await _open(tester, server: server);
+      await _select(tester, [_title(1)]);
+      await _tap(tester, find.text('Search selected'));
+      await tester.tap(find.text('Send 3 requests'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      await tester.tap(find.text('Stop after this request'));
+      server.held.remove(1)!.complete();
+      await tester.pumpAndSettle();
+
+      expect(server.patches, 1);
+      expect(
+        find.text(
+          '0 requested, 0 refused, 1 with no answer, 2 not sent, 0 left out',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('names the stop button for TalkBack and fits 320 dp at 300%', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final server = await startHeld(
+        tester,
+        size: const Size(320, 9000),
+        textScale: 3,
+      );
+
+      expect(
+        find.bySemanticsLabel(
+          'Stop the run after the request being sent. '
+          'That request is not cancelled and its outcome is shown.',
+        ),
+        findsOneWidget,
+      );
+      expectTextFits(find.byType(Text));
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.text('Stop after this request'));
+      server.held.remove(1)!.complete();
+      await tester.pumpAndSettle();
+      expectTextFits(find.byType(Text));
+      expect(tester.takeException(), isNull);
+      semantics.dispose();
+    });
+  });
+
+  testWidgets('does not stack two confirmations on a double activation', (
+    tester,
+  ) async {
+    final harness = await _open(tester);
+    final button = tester.widget<TextButton>(
+      find.ancestor(
+        of: find.text('Search fr').first,
+        matching: find.bySubtype<TextButton>(),
+      ),
+    );
+
+    button.onPressed!();
+    button.onPressed!();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await _tap(tester, find.text('Search and download'));
+    expect(_writes(harness), hasLength(1));
+  });
+
+  testWidgets('does not stack two confirmations of a run', (tester) async {
+    final harness = await _open(tester);
+    await _select(tester, [_title(1)]);
+    final button = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Search selected'),
+    );
+
+    button.onPressed!();
+    button.onPressed!();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await _tap(tester, find.text('Send 3 requests'));
+    expect(_writes(harness), hasLength(3));
+  });
+
+  testWidgets('leaves out a title whose earlier request was sent', (
+    tester,
+  ) async {
+    final harness = await _open(tester);
+    await _tap(tester, find.text('Search en').first);
+    await _tap(tester, find.text('Search and download'));
+    expect(_writes(harness), hasLength(1));
+
+    await _select(tester, [_title(1), _title(2)]);
+    await _tap(tester, find.text('Search selected'));
+    await _tap(tester, find.text('Send 7 requests'));
+
+    expect(_writes(harness), hasLength(5));
+    expect(
+      find.text(
+        '4 requested, 0 refused, 0 with no answer, 0 not sent, 3 left out',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('already under way, was sent, or has no answer'),
+      findsNWidgets(3),
+    );
+  });
+
+  testWidgets('forgets what was sent when the list is refreshed', (
+    tester,
+  ) async {
+    final harness = await _open(tester);
+    await _tap(tester, find.text('Search en').first);
+    await _tap(tester, find.text('Search and download'));
+    await _tap(tester, find.text('Refresh'));
+
+    await _select(tester, [_title(1)]);
+    await _tap(tester, find.text('Search selected'));
+    await _tap(tester, find.text('Send 3 requests'));
+
+    expect(_writes(harness), hasLength(4));
+  });
+
+  group('the guard of searchSelected', () {
+    SubtitleWant want(int id, int languages) => SubtitleWant(
+      media: SubtitleMedia.movie(id),
+      title: 'W$id',
+      missing: [
+        for (var index = 0; index < languages; index++)
+          SubtitleLanguage(code: 'l$index'),
+      ],
+    );
+
+    Future<(Harness, List<bool>)> call(
+      WidgetTester tester,
+      List<SubtitleWant> wants,
+    ) async {
+      final harness = Harness(latest);
+      final source = BazarrSource(
+        instanceId: instanceId,
+        provider: harness.subtitles,
+        api: BazarrApi(harness.context.http),
+        logger: harness.context.logger,
+        cache: harness.context.cache,
+      );
+      final results = <bool>[];
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            theme: ArrTheme.light(),
+            localizationsDelegates: const [
+              BazarrLocalizations.delegate,
+              ...uiLocalizationsDelegates,
+            ],
+            home: Consumer(
+              builder: (context, ref, _) => TextButton(
+                onPressed: () async => results.add(
+                  await searchSelected(context, ref, source, 'Home', wants),
+                ),
+                child: const Text('Go'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Go'));
+      await tester.pumpAndSettle();
+      return (harness, results);
+    }
+
+    testWidgets('refuses more than 10 titles', (tester) async {
+      final (harness, results) = await call(tester, [
+        for (var id = 0; id < 11; id++) want(id, 1),
+      ]);
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(results, [false]);
+      expect(harness.server.requests, isEmpty);
+    });
+
+    testWidgets('refuses more than 20 requests', (tester) async {
+      final (harness, results) = await call(tester, [
+        want(1, 8),
+        want(2, 8),
+        want(3, 5),
+      ]);
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(results, [false]);
+      expect(harness.server.requests, isEmpty);
+    });
+
+    testWidgets('refuses nothing to search', (tester) async {
+      final (_, results) = await call(tester, const []);
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(results, [false]);
+    });
+
+    testWidgets('asks for a list at the limits', (tester) async {
+      final (harness, results) = await call(tester, [want(1, 10), want(2, 10)]);
+
+      expect(find.text('Search 2 titles?'), findsOneWidget);
+      expect(results, isEmpty);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(results, [false]);
+      expect(harness.server.requests, isEmpty);
+    });
   });
 }

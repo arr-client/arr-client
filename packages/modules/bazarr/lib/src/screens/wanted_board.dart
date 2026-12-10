@@ -105,9 +105,20 @@ class _WantedBoardState extends ConsumerState<WantedBoard> {
     final provider = wantedProvider(key);
     final controller = ref.read(provider.notifier);
     final requests = ref.watch(requestsProvider);
-    void refresh() => unawaited(controller.reload());
+    Future<void> reload() {
+      final notes = ref.read(requestsProvider.notifier);
+      final current = ref.read(provider);
+      if (current is ViewData<Pages<SubtitleWant>>) {
+        for (final want in current.value.items) {
+          notes.forget(key.source, want.media);
+        }
+      }
+      return controller.reload();
+    }
+
+    void refresh() => unawaited(reload());
     return RefreshIndicator(
-      onRefresh: controller.reload,
+      onRefresh: reload,
       child: StateScaffold<Pages<SubtitleWant>>(
         state: ref.watch(provider),
         onRetry: refresh,
