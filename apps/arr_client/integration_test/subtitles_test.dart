@@ -62,15 +62,18 @@ void main() {
     );
     await app.openSubtitles();
 
-    final movieRow = find.widgetWithText(ListTile, FakeBazarr.movieTitle);
     final episodeRow = find.widgetWithText(
       ListTile,
       '${FakeBazarr.seriesTitle} - 1x3 - ${FakeBazarr.episodeTitle}',
     );
-    await app.waitFor(movieRow);
+    final wantedMovie = find.text(FakeBazarr.movieTitle);
+    final wantedEpisode = find.text(
+      '${FakeBazarr.seriesTitle} - 1x3 - ${FakeBazarr.episodeTitle}',
+    );
+    await app.waitFor(wantedMovie);
     expect(find.text(words.missingLanguages('es, fr')), findsOneWidget);
     await app.tap(find.widgetWithText(ChoiceChip, words.episodes));
-    await app.waitFor(episodeRow);
+    await app.waitFor(wantedEpisode);
     expect(
       find.text(
         words.missingLanguages(
@@ -95,7 +98,7 @@ void main() {
 
     await app.tap(find.widgetWithText(Tab, words.wantedTab));
     await app.tap(find.widgetWithText(ChoiceChip, words.movies));
-    await app.tap(movieRow);
+    await app.tap(wantedMovie);
     await app.tap(labelled(words.automaticSearchFor('es')));
     await app.waitFor(find.text(words.sentNote('Bazarr')));
     expectWrite(
