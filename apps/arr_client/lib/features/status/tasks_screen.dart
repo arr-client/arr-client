@@ -111,9 +111,12 @@ class ScheduledRow extends StatelessWidget {
         strings.sysTaskScheduled,
       ),
     };
-    final every = task.interval == Duration.zero
-        ? strings.sysTaskNoRepeat
-        : strings.sysTaskEvery(spanText(strings, intervalSpan(task.interval)));
+    final intervalText = task.intervalText;
+    final every = task.interval != Duration.zero
+        ? strings.sysTaskEvery(spanText(strings, intervalSpan(task.interval)))
+        : intervalText != null
+        ? preview(intervalText, cap: 80)
+        : strings.sysTaskNoRepeat;
     final lastRun = task.lastRun;
     final last = lastRun == null
         ? strings.sysTaskNeverRun
@@ -126,9 +129,12 @@ class ScheduledRow extends StatelessWidget {
             null => strings.sysTaskTookLittle,
           };
     final nextRun = task.nextRun;
-    final next = nextRun == null
-        ? strings.sysTaskNoNextRun
-        : strings.sysTaskNextRun(whenText(context, nextRun));
+    final nextRunText = task.nextRunText;
+    final next = nextRun != null
+        ? strings.sysTaskNextRun(whenText(context, nextRun))
+        : nextRunText != null
+        ? strings.sysTaskNextRun(preview(nextRunText, cap: 80))
+        : strings.sysTaskNoNextRun;
     final lines = [every, last, ?took, next];
     return StatusRow(
       colors: stateColors(tone),

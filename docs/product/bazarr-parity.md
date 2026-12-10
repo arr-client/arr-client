@@ -14,9 +14,9 @@ Status: product owner reading of `main` at 797bb5df (2026-12-09). Nothing was ru
 
 | Status | Rows |
 |---|---|
-| Done | 26 |
+| Done | 27 |
 | Partial | 4 |
-| Missing | 10 |
+| Missing | 9 |
 | Out of scope | 10 |
 | Total | 50 |
 
@@ -24,17 +24,17 @@ Left, in order of priority:
 
 - Left (P1): #554 a round on a real Bazarr, release notes, wiki and device checklist.
 - Left (P2): #545 Wanted with totals and search from a row; #546 history statistics strip (optional); #548 service page, Home tile, health.
-- Left (P3): #550 language profiles read only; #551 system pages; #552 and #553 are held for owner decisions (blacklist changes; upload, translate, extract).
+- Left (P3): #550 language profiles read only; #552 and #553 are held for owner decisions (blacklist changes; upload, translate, extract).
 - Already there: connection and version checks, linked services (Sonarr and Radarr), the Subtitles block on a movie, series and episode, Wanted, History, Blacklist (read only) and Browse for movies and episodes, automatic search for a language, manual provider search with candidates and download, synchronize and delete after a confirmation, every write one-shot with an unknown outcome never repeated, an allow-list of exactly the writes used, and no secret read.
 
 ## 3. What Bazarr is, for the app
 
 - Bazarr takes the movies of Radarr and the series of Sonarr, and downloads subtitles for the languages of each title's language profile from many providers (OpenSubtitles, Podnapisi and so on). A title with no profile is not searched. Providers throttle by themselves or by a daily limit.
-- The reads the app uses: `GET system/status`, `series`, `movies`, `episodes`, `{episodes,movies}/wanted`, `{episodes,movies}/history` (all paged by `start` and `length` with a `total`), `episodes/blacklist` (paged, no `total`) and `movies/blacklist` (not paged: Bazarr 1.6.2 answers 500 when it is asked for a page), and `providers/{episodes,movies}` (the manual search: it asks every provider and can take minutes).
+- The reads the app uses: `GET system/status`, `system/tasks`, `system/jobs`, `system/releases`, `system/logs`, `series`, `movies`, `episodes`, `{episodes,movies}/wanted`, `{episodes,movies}/history` (all paged by `start` and `length` with a `total`), `episodes/blacklist` (paged, no `total`) and `movies/blacklist` (not paged: Bazarr 1.6.2 answers 500 when it is asked for a page), and `providers/{episodes,movies}` (the manual search: it asks every provider and can take minutes).
 - The writes the app uses: `PATCH {episodes,movies}/subtitles` (search a language and download the best match), `POST providers/{episodes,movies}` (download one chosen candidate), `DELETE {episodes,movies}/subtitles` (delete a file from the disk), `PATCH subtitles?action=sync` (rewrite the timing of a file in place). Bazarr runs the search and the sync inside the request and answers 204 when done.
-- Reads the app does not use yet: `GET providers` (name, status, retry), `system/languages/profiles`, `system/health`, `system/tasks`, `system/jobs`, `system/logs`, `system/releases`, `history/stats`, and from the lists the fields `profileId`, `episodeFileCount`, `monitored`, history `action`, `blacklisted`, `upgradable`. `GET series` also sends the media `path`, which the app does not read.
+- Reads the app does not use yet: `GET providers` (name, status, retry), `system/languages/profiles`, `system/health`, `history/stats`, and from the lists the fields `profileId`, `episodeFileCount`, `monitored`, history `action`, `blacklisted`, `upgradable`. `GET series` also sends the media `path`, which the app does not read.
 - Writes the app must not make (constitution I, FR-019, or own choice): `system/settings`, `POST system/tasks` (runs a task such as searching every wanted title), `POST system/jobs`, backups, restart and shutdown, `POST providers` `action=reset`, `PATCH series` and `PATCH movies` (language profile of a title), the in-place `PATCH subtitles` actions other than `sync`.
-- Secrets: Bazarr's settings hold provider passwords and tokens and the Sonarr and Radarr API keys; the app never requests `system/settings`. Logs and health texts could carry them or paths, so any screen that shows them must redact (#551).
+- Secrets: Bazarr's settings hold provider passwords and tokens and the Sonarr and Radarr API keys; the app never requests `system/settings`. Logs and health texts could carry them or paths, so every screen that shows them redacts: the system pages (#551) pass each text through the shared secret redactor and mask addresses, hosts and paths.
 
 ## 4. Feature by feature
 
@@ -99,7 +99,7 @@ Left, in order of priority:
 | Edit or assign a language profile | Not offered. | Out of scope | constitution principle I; FR-019 | none | A title's profile change is own choice, same reasoning. |
 | Health | Not read; no `HealthProvider`. | Missing | `packages/modules/bazarr/lib/bazarr_module.dart:41-44` | #548 | `system/health`. |
 | Service page and Home tile with counts | Reachability only; the page offers the Subtitles shortcut. | Missing | `apps/arr_client/lib/features/home/service_page.dart:187-192`; `docs/design/service-tiles.md:40` | #548 | |
-| Status, tasks, jobs, updates, logs | Not offered. | Missing | `system/*` unused | #551 | Logs need redaction. |
+| Status, tasks, jobs, updates, logs | The shared status, tasks, updates and events screens, read only: versions of Bazarr, Sonarr and Radarr, Python, time zone, start time and the two directories as text; the scheduled tasks (Bazarr's own words for the interval and the next run) and the jobs queue with state, colour, icon and progress; the releases; the log lines with a level filter. Every text is redacted of keys, addresses, hosts and paths and cut to a length. No root folders, no disk space. | Done | `packages/modules/bazarr/lib/src/adapters/system.dart`; `lib/src/models/system_records.dart`, `log_text.dart`; `test/contract/system_test.dart`, `allow_list_test.dart`; `apps/arr_client/test/features/status/bazarr_system_test.dart`; `docs/decisions/2026-12-10-bazarr-system-pages-are-the-shared-screens.md` | none | Fixtures of 1.5.0 and 1.6.2 (1.5.0 has no `system/jobs`: the jobs list is empty there). Bazarr answers the whole log in one read, so a page is cut on the phone. Running a task and acting on a job stay out of scope (next row). |
 | Run a task, backups, restart, shutdown, update | Not offered. | Out of scope | FR-019; constitution principle I | none | A task such as "search all missing" asks every provider for every wanted title. |
 | Settings pages, Sonarr and Radarr connections inside Bazarr | Server configuration. | Out of scope | constitution principle I; FR-019 | none | |
 | Notifications | Bazarr offers none to the app; none is sent. | Out of scope | `docs/wiki/Notifications.md` | none | |
@@ -117,7 +117,7 @@ Left, in order of priority:
 
 - P1: #554.
 - P2: #545, #546, #548, #549.
-- P3: #550, #551, #552 (owner decision), #553 (owner decision).
+- P3: #550, #552 (owner decision), #553 (owner decision).
 
 Owner decisions to record: whether the blacklist may be changed (#552), whether upload, translate and extract are in (#553), and whether the own-choice exclusions above stand (reset of providers, a title's profile, in-place file edits). The audit followed the constitution and called the rest "own choice".
 

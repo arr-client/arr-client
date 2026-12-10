@@ -54,6 +54,24 @@ profile needs a movie or series service to link.
   **See the providers** when nothing was found. The list is read only: no account details are read,
   and resetting throttled providers is done in Bazarr.
 
+## Status, tasks, updates and events
+
+On the Bazarr service page, **Status** opens the same pages Sonarr and Radarr have, read only.
+
+- **Status** shows the version of Bazarr, Python, the operating system, the time zone, when Bazarr
+  started and for how long, the versions of Sonarr and Radarr it reports, and its health problems.
+  The two folders Bazarr runs from are shown as text. There are no root folders and no disk space.
+- **Scheduled tasks** and the **jobs** queue are on the tasks page. A task says in Bazarr's own
+  words how often it runs and when it runs next, and **Running** when Bazarr is working on it. A
+  running or waiting job shows its state with a colour, an icon and a word, how far it has got and
+  Bazarr's message. Bazarr 1.5 has no jobs queue, so none are listed. The app cannot run a task or
+  change a job: that is done in Bazarr.
+- **Updates** lists the latest releases with their notes. Bazarr is updated on its own server.
+- **Events** lists the log lines, with a filter for warnings and errors. Bazarr's log can hold
+  addresses, host names, folders, keys and the accounts of providers, so every line is shown with
+  those hidden as `[redacted]` and cut to a length; a bare account name written in a sentence cannot
+  be told from other words and may show. The time of a line is Bazarr's own, in its own time zone.
+
 Bazarr does a search, a download or a synchronization before it answers, so the app waits up to five
 minutes and says so while it waits. You can leave the screen meanwhile; the request carries on and
 is not cancelled. If there is still no answer, the app says the request may still be running and

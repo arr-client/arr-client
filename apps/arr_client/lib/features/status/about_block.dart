@@ -159,6 +159,8 @@ List<(String, String)> aboutFacts(
     if (status.startupPath case final path?) (strings.sysFactStartup, path),
     (strings.sysFactUrlBase, status.urlBase ?? strings.sysNone),
     if (status.mode case final mode?) (strings.sysFactMode, _titleCase(mode)),
+    if (status.timeZone case final zone?) (strings.sysFactTimeZone, zone),
+    for (final linked in status.linkedVersions) (linked.name, linked.version),
     if (started != null) (strings.sysFactStarted, _when(context, started)),
     if (uptime != null)
       (strings.sysFactUptime, formatDuration(context, uptime)),

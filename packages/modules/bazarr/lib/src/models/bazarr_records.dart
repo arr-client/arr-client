@@ -2,6 +2,8 @@ library;
 
 import 'package:core/core.dart';
 
+import 'health_text.dart';
+
 JsonObject _object(Object? json) =>
     json is JsonObject ? json : throw const FormatException('Not an object');
 
@@ -25,6 +27,12 @@ ResultPage<T> pageOf<T>(
     total: total,
   );
 }
+
+HealthIssue healthIssue(JsonObject record) => HealthIssue(
+  source: tidyHealthText(_requireString(record, 'object')) ?? '',
+  level: HealthLevel.warning,
+  message: tidyHealthText(_requireString(record, 'issue')) ?? '',
+);
 
 int _requireInt(JsonObject record, String field) => switch (record[field]) {
   final int value => value,

@@ -163,7 +163,7 @@ class EventRow extends StatelessWidget {
         ? strings.sysEventNoMessage
         : preview(boundedText(entry.message, cap: 400));
     final time = entry.time;
-    final when = time == null ? null : whenText(context, time);
+    final when = time == null ? entry.timeText : whenText(context, time);
     final lines = [?when, ?entry.logger];
     return StatusRow(
       colors: style.colors,

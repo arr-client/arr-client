@@ -76,6 +76,18 @@ final class BazarrApi {
     },
   );
 
+  ServiceResult<T> systemTasks<T>(T Function(Object? json) decode) =>
+      _read('system/tasks', decode, query: const {});
+
+  ServiceResult<T> systemJobs<T>(T Function(Object? json) decode) =>
+      _read('system/jobs', decode, query: const {});
+
+  ServiceResult<T> systemReleases<T>(T Function(Object? json) decode) =>
+      _read('system/releases', decode, query: const {});
+
+  ServiceResult<T> systemLogs<T>(T Function(Object? json) decode) =>
+      _read('system/logs', decode, query: const {});
+
   ServiceResult<T> titleHistory<T>(
     SubtitleMediaType kind,
     int id,
@@ -109,6 +121,12 @@ final class BazarrApi {
     },
     timeout: _searchTimeout,
   );
+
+  ServiceResult<T> systemHealth<T>(T Function(Object? json) decode) =>
+      _read('system/health', decode, query: const {});
+
+  ServiceResult<T> systemStatus<T>(T Function(Object? json) decode) =>
+      _read('system/status', decode, query: const {});
 
   ServiceResult<T> providerStatuses<T>(T Function(Object? json) decode) =>
       _read('providers', decode, query: const {});

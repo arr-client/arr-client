@@ -64,13 +64,22 @@ class TaskRow extends StatelessWidget {
             : strings.sysTaskQueuedAt(when(instant)),
       null => null,
     };
+    final progress = task.progress;
+    final done = progress == null
+        ? null
+        : strings.sysTaskProgress((progress * 100).round());
+    final detail = switch (task.detail) {
+      final text? when text.trim().isNotEmpty => preview(text, cap: 200),
+      _ => null,
+    };
+    final lines = [?time, ?done, ?detail];
     return StatusRow(
       colors: stateColors(tone),
       icon: icon,
       word: word,
       title: task.title,
-      lines: [?time],
-      sentence: [word, task.title, ?time].join('. '),
+      lines: lines,
+      sentence: [word, task.title, ...lines].join('. '),
     );
   }
 }

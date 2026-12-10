@@ -9,6 +9,9 @@ final class ScheduledTask {
     this.lastRun,
     this.nextRun,
     this.lastDuration,
+    this.intervalText,
+    this.nextRunText,
+    this.running = false,
   });
 
   final int id;
@@ -24,6 +27,12 @@ final class ScheduledTask {
   final DateTime? nextRun;
 
   final Duration? lastDuration;
+
+  final String? intervalText;
+
+  final String? nextRunText;
+
+  final bool running;
 
   bool get hasRun => lastRun != null;
 
