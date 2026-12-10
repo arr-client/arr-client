@@ -273,7 +273,13 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
 
-      expect(find.textContaining(expected), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(ListView),
+          matching: find.textContaining(expected),
+        ),
+        findsOneWidget,
+      );
       expect(find.textContaining('carries on'), findsNothing);
     });
   }
