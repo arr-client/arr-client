@@ -47,7 +47,7 @@ void main() {
 
   test('a version is kept but an address with the same shape is not', () {
     expect(tidyHealthText('Reached 192.168.1.20 fine'), 'Reached $_gone fine');
-    expect(tidyHealthText('Reached 999.1.1.1 fine'), contains('999.1.1.1'));
+    expect(tidyHealthText('Reached 999.1.1.1 fine'), 'Reached $_gone fine');
   });
 
   group('redacts an IPv4 address whatever follows or precedes it', () {
@@ -79,9 +79,99 @@ void main() {
       'Version 4.0.1.2 required',
       'v4.0.1.2',
       'needs version 1.2.3.4.',
-      'Seen 1.2.3.4.5 here',
     ]) {
       test(text, () => expect(tidyHealthText(text), text));
+    }
+  });
+
+  group('redacts every dotted run of numbers', () {
+    for (final text in [
+      '::ffff:10.0.0.5',
+      '[::ffff:10.0.0.5]:8080',
+      '::FFFF:192.168.1.1',
+      '64:ff9b::10.0.0.5',
+      '::10.0.0.5',
+      '-v 10.0.0.5',
+      'srv_v 10.0.0.5',
+      '5v 10.0.0.5',
+      'failed.10.0.0.5',
+      'failed.10.0.0.5 failed.10.0.0.6',
+      '10.0.0.1..10.0.0.9',
+      '10.0.0.5.5',
+      '1.10.0.0.5',
+    ]) {
+      test(text, () {
+        final out = tidyHealthText(text)!;
+
+        expect(out, contains(_gone));
+        expect(out, isNot(contains('0.0.5')));
+        expect(out, isNot(contains('0.0.6')));
+        expect(out, isNot(contains('0.0.9')));
+        expect(out, isNot(contains('168.1.1')));
+      });
+    }
+  });
+
+  test('no address leaves three of its numbers, whatever is around it', () {
+    const addresses = ['10.0.0.5', '192.168.1.20', '172.16.254.3'];
+    const prefixes = [
+      '',
+      'version ',
+      'v',
+      'Version: ',
+      '-v ',
+      'srv ',
+      'dev ',
+      '(',
+      '[',
+      '=',
+      ':',
+      '/',
+      '@',
+      'failed.',
+      '::ffff:',
+      '7',
+      'a_v ',
+      'version',
+      'V. ',
+    ];
+    const suffixes = [
+      '',
+      '.',
+      ',',
+      ';',
+      ':',
+      ')',
+      ']',
+      '/24',
+      ':8080',
+      '.5',
+      '..',
+      ' ',
+      '.x',
+    ];
+    final allowed = RegExp(
+      r'^(?:\(|)(?:version|v)[:.]? ?$',
+      caseSensitive: false,
+    );
+    for (final address in addresses) {
+      final parts = address.split('.');
+      final tails = [
+        '${parts[0]}.${parts[1]}.${parts[2]}',
+        '${parts[1]}.${parts[2]}.${parts[3]}',
+      ];
+      for (final prefix in prefixes) {
+        for (final suffix in suffixes) {
+          final text = 'x $prefix$address$suffix y';
+          final out = tidyHealthText(text)!;
+          if (allowed.hasMatch(prefix.trimLeft().isEmpty ? '-' : prefix)) {
+            continue;
+          }
+          for (final tail in tails) {
+            expect(out, isNot(contains(tail)), reason: text);
+          }
+        }
+      }
     }
   });
 
