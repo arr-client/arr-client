@@ -20,7 +20,7 @@ profile needs a movie or series service to link.
   Synchronizing and deleting ask first, and neither can be undone.
 - **Synchronize** changes the subtitle file in place on the server. No copy is kept.
 - **Download** asks first when a file for that language (with the same forced and hearing-impaired
-  setting) is already listed, because it may replace that file.
+  setting) is already listed, or when the list of files could not be read, because it may replace that file. Bazarr names files by language and flags and has a single-language setting, so a download with no question can still replace a file: the word is "may".
 - **Search and download** and **Search providers** ask every provider Bazarr has. Some providers
   limit searches and downloads per day. The app searches only when you ask, once.
 

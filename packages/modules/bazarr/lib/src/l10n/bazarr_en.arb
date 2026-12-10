@@ -112,6 +112,8 @@
   "@downloadReplaceTitle": {"description": "Title of a confirmation."},
   "downloadReplaceConsequence": "{name} already has a {language} subtitle file. Downloading from {provider} may replace it. This cannot be undone.",
   "@downloadReplaceConsequence": {"description": "What downloading may do when a file of that language is listed.", "placeholders": {"name": {"type": "String"}, "language": {"type": "String"}, "provider": {"type": "String"}}},
+  "downloadReplaceUnknown": "Could not check whether {name} already has a {language} subtitle file. Downloading from {provider} may replace one. This cannot be undone.",
+  "@downloadReplaceUnknown": {"description": "What downloading may do when the list of files could not be read.", "placeholders": {"name": {"type": "String"}, "language": {"type": "String"}, "provider": {"type": "String"}}},
   "downloadReplaceButton": "Download and replace",
   "@downloadReplaceButton": {"description": "Confirms a download that may replace a file."},
   "searchCostNote": "Bazarr asks every provider it has. Some providers limit searches and downloads per day. The app searches only when you ask, once.",

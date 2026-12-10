@@ -37,26 +37,22 @@ Future<bool> downloadSubtitle(
 ) async {
   final strings = BazarrLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
-  final replaces = switch (ref.read(titleProvider(target))) {
-    ViewData(:final value) => value.files.any(
+  final known = switch (ref.read(titleProvider(target))) {
+    ViewData(:final value, staleness: null) => value.files.any(
       (file) => _sameLanguage(file.language, candidate.language),
     ),
-    _ => true,
+    _ => null,
   };
-  if (replaces) {
+  if (known != false) {
     final language = languageLabel(strings, candidate.language);
+    final provider = serverText(candidate.provider) ?? strings.untitled;
     final confirmed = await showConfirmDialog(
       context,
       title: strings.downloadReplaceTitle,
-      target: strings.downloadFrom(
-        language,
-        serverText(candidate.provider) ?? strings.untitled,
-      ),
-      consequence: strings.downloadReplaceConsequence(
-        name,
-        language,
-        serverText(candidate.provider) ?? strings.untitled,
-      ),
+      target: strings.downloadFrom(language, provider),
+      consequence: known == null
+          ? strings.downloadReplaceUnknown(name, language, provider)
+          : strings.downloadReplaceConsequence(name, language, provider),
       confirmLabel: strings.downloadReplaceButton,
     );
     if (!confirmed) return false;
