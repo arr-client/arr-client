@@ -161,7 +161,14 @@ class _SubtitleTabViewState extends ConsumerState<SubtitleTabView>
                     : movies
                     ? strings.historyNoMovies
                     : strings.historyNoEpisodes,
-                emptyNote: _filter.isEmpty ? null : strings.historyFilterNone,
+                note: switch (state) {
+                  ViewData(:final value)
+                      when !_filter.isEmpty && value.hasMore =>
+                    events.any((event) => _filter.matches(strings, event))
+                        ? strings.historyFilterPartial
+                        : strings.historyFilterNoneMore,
+                  _ => null,
+                },
                 row: (event) => HistoryEventTile(
                   event: event,
                   onTap: () => _open(event.mediaRef),

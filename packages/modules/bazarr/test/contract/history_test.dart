@@ -234,7 +234,7 @@ void main() {
       expect(asked(request), 'GET movies/history');
       expect(queryOf(request)['radarrid'], '2');
       expect(queryOf(request)['start'], '0');
-      expect(int.parse(queryOf(request)['length']!), greaterThan(0));
+      expect(queryOf(request)['length'], '10');
       expect(events, isNotEmpty);
       expect(
         events.every((event) => event.mediaRef == const SubtitleMedia.movie(2)),
@@ -251,6 +251,8 @@ void main() {
       final request = harness.server.requests.single;
       expect(asked(request), 'GET episodes/history');
       expect(queryOf(request)['episodeid'], '4');
+      expect(queryOf(request)['start'], '0');
+      expect(queryOf(request)['length'], '10');
       expect(events, isNotEmpty);
       expect(events.every((event) => event.mediaRef == media), isTrue);
     });
@@ -266,6 +268,31 @@ void main() {
           .where((record) => record['radarrId'] == 1)
           .length;
       expect(events, hasLength(wire));
+    });
+
+    test('cannot trust a server that ignored the filter', () async {
+      final harness = Harness();
+
+      expect(
+        await failureOf(
+          harness.subtitles.titleHistory(const SubtitleMedia.movie(99)),
+        ),
+        isA<MalformedResponse>(),
+      );
+    });
+
+    test('has no events when the server sent none', () async {
+      final harness = Harness();
+      harness.server.routes['GET movies/history'] = jsonAnswer({
+        'data': <Object?>[],
+        'total': 0,
+      });
+
+      final events = await succeed(
+        harness.subtitles.titleHistory(const SubtitleMedia.movie(1)),
+      );
+
+      expect(events, isEmpty);
     });
 
     test('asks nothing for a series', () async {

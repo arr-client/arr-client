@@ -13,7 +13,7 @@ class PagedList<T> extends StatelessWidget {
     required this.emptyMessage,
     required this.row,
     required this.storageKey,
-    this.emptyNote,
+    this.note,
     super.key,
   });
 
@@ -27,7 +27,7 @@ class PagedList<T> extends StatelessWidget {
 
   final Object storageKey;
 
-  final String? emptyNote;
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -60,10 +60,10 @@ class PagedList<T> extends StatelessWidget {
                       icon: const Icon(Icons.refresh),
                       label: Text(strings.refresh),
                     ),
-                    if (emptyNote != null && pages.items.isEmpty)
+                    if (note != null)
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Text(emptyNote!),
+                        child: Text(note!),
                       ),
                   ],
                 );

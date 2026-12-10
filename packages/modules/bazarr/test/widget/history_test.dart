@@ -203,7 +203,9 @@ void main() {
     expect(find.widgetWithText(TextButton, 'Provider: beta'), findsOneWidget);
   });
 
-  testWidgets('says when no loaded event matches', (tester) async {
+  testWidgets('says plainly that no event matches when all are loaded', (
+    tester,
+  ) async {
     await _history(tester);
 
     await _tap(tester, find.widgetWithText(ChoiceChip, 'Synchronized'));
@@ -211,10 +213,32 @@ void main() {
     await _tap(tester, find.widgetWithText(MenuItemButton, 'fr'));
 
     expect(_tiles(), 0);
+    expect(find.text('No event matches the filters.'), findsOneWidget);
+    expect(find.textContaining('Show more'), findsNothing);
+  });
+
+  testWidgets('says the filters cover only the loaded events', (tester) async {
+    final server = FakeBazarr();
+    server.routes['GET movies/history'] = jsonAnswer({
+      'data': records('movies_history'),
+      'total': 500,
+    });
+    await _history(tester, server: server);
+
+    await _tap(tester, find.widgetWithText(ChoiceChip, 'Deleted'));
+
+    expect(_tiles(), greaterThan(0));
     expect(
-      find.text('No loaded event matches. Show more to read older ones.'),
+      find.text(
+        'The filters cover only the events loaded so far. '
+        'Show more to read older ones.',
+      ),
       findsOneWidget,
     );
+    expect(find.text('Show more'), findsOneWidget);
+
+    await _tap(tester, find.widgetWithText(ChoiceChip, 'All actions'));
+    expect(find.textContaining('The filters cover only'), findsNothing);
   });
 
   testWidgets('says nothing loaded matches while older events wait', (
@@ -270,6 +294,17 @@ void main() {
     await _open(tester, _movie, server: server);
 
     expect(find.text('Bazarr has no history for this title.'), findsOneWidget);
+  });
+
+  testWidgets('says the history could not be read when the filter is ignored', (
+    tester,
+  ) async {
+    final other = records('movies_history').where((r) => r['radarrId'] != 1);
+    final server = _serving(other.toList());
+    await _open(tester, _movie, server: server);
+
+    expect(find.text('The history could not be read.'), findsOneWidget);
+    expect(find.text('Bazarr has no history for this title.'), findsNothing);
   });
 
   testWidgets('says the title history could not be read', (tester) async {

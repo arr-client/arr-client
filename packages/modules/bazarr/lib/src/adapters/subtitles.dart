@@ -101,17 +101,19 @@ final class BazarrSubtitleProvider implements SubtitleProvider {
   ) async {
     final target = _target(media);
     if (target == null) return const Ok([]);
-    return _api.titleHistory(
-      target.kind,
-      target.id,
-      (json) => [
-        for (final record in dataRecords(json))
+    return _api.titleHistory(target.kind, target.id, (json) {
+      final records = dataRecords(json);
+      final own = [
+        for (final record in records)
           if (historyRecord(record, target.kind) case final event
               when event.mediaRef == media)
             event,
-      ],
-      length: _titleHistoryLength,
-    );
+      ];
+      if (own.isEmpty && records.isNotEmpty) {
+        throw const FormatException('The filter was ignored');
+      }
+      return own;
+    }, length: _titleHistoryLength);
   }
 
   @override
