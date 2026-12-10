@@ -1,0 +1,76 @@
+{
+  "data": [
+    {
+      "interval": "every 60 minutes",
+      "job_id": "update_series",
+      "job_running": false,
+      "name": "Sync with Sonarr",
+      "next_run_in": "in 60 minutes",
+      "next_run_time": "in 60 minutes"
+    },
+    {
+      "interval": "every 3 hours",
+      "job_id": "update_release",
+      "job_running": false,
+      "name": "Update Release Info",
+      "next_run_in": "in 3 hours",
+      "next_run_time": "in 3 hours"
+    },
+    {
+      "interval": "every 6 hours",
+      "job_id": "check_health",
+      "job_running": false,
+      "name": "Check Health",
+      "next_run_in": "in 5 hours",
+      "next_run_time": "in 5 hours"
+    },
+    {
+      "interval": "every 6 hours",
+      "job_id": "update_announcements",
+      "job_running": false,
+      "name": "Update Announcements File",
+      "next_run_in": "in 5 hours",
+      "next_run_time": "in 5 hours"
+    },
+    {
+      "interval": "every 6 hours",
+      "job_id": "wanted_search_missing_subtitles_series",
+      "job_running": false,
+      "name": "Search for Missing Series Subtitles",
+      "next_run_in": "in 6 hours",
+      "next_run_time": "in 6 hours"
+    },
+    {
+      "interval": "every 12 hours",
+      "job_id": "upgrade_subtitles",
+      "job_running": false,
+      "name": "Upgrade Previously Downloaded Subtitles",
+      "next_run_in": "in 10 hours",
+      "next_run_time": "in 10 hours"
+    },
+    {
+      "interval": "every day at 4:00",
+      "job_id": "redacted-291",
+      "job_running": false,
+      "name": "redacted-292",
+      "next_run_in": "in 21 hours",
+      "next_run_time": "in 21 hours"
+    },
+    {
+      "interval": "every 24 hours",
+      "job_id": "cache_cleanup",
+      "job_running": false,
+      "name": "Cache Maintenance",
+      "next_run_in": "in 22 hours",
+      "next_run_time": "in 22 hours"
+    },
+    {
+      "interval": "every Sunday at 3:00",
+      "job_id": "backup",
+      "job_running": false,
+      "name": "Backup Database and Configuration File",
+      "next_run_in": "day after",
+      "next_run_time": "day after"
+    }
+  ]
+}

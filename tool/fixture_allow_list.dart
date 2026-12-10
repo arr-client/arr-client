@@ -58,6 +58,11 @@ final _languageTag = RegExp(
 );
 final _languageList = RegExp(r'^[a-z]{2,3}(/[a-z]{2,3}){0,30}$');
 final _pythonBool = RegExp(r'^(True|False)$');
+final _nextRun = RegExp(
+  r'^(Never|now|just now|tomorrow|day after|'
+  r'in (a|an|\d{1,3}) (second|minute|hour|day|week|month|year)s?'
+  r'(, \d{1,3} (second|minute|hour|day)s?)?)$',
+);
 final _number = RegExp(r'^-?\d{1,19}(\.\d{1,20})?$');
 final _isbn = RegExp(r'^97[89]\d{10}$');
 
@@ -113,6 +118,15 @@ final _fieldShapes = <String, RegExp>{
     r'(a|an|\d{1,4}) (second|minute|hour|day|week|month|year)s? ago)$',
   ),
 
+  'interval': RegExp(
+    r'^(None|every (\d{1,3} (second|minute|hour|day|week|month|year)s?'
+    r'(, \d{1,3} (second|minute|hour|day|week|month|year)s?){0,3}|day|'
+    r'(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day)( at \d{1,2}:00)?)$',
+  ),
+  'nextrunin': _nextRun,
+  'nextruntime': _nextRun,
+  'name': RegExp(r'^v\d{1,2}\.\d{1,3}\.\d{1,3}$'),
+
   'retry': RegExp(
     r'^(-|now|in \d{1,3} (second|minute|hour|day)s?'
     r'(, \d{1,3} (second|minute|hour|day)s?)?)$',
@@ -162,11 +176,15 @@ final _fieldValues = <String, Set<String>>{
     ..._languageNames,
     ..._indexerCategories,
     ..._subtitleProviders,
+    ..._bazarrTaskNames,
   },
   'title': _qualityNames,
   'source': {..._healthChecks, 'Prowlarr', 'Other'},
   'taskname': _commandNames,
   'branch': {'master', 'develop', 'nightly'},
+  'type': {'DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'},
+  'jobid': _bazarrTaskIds,
+  'jobname': {'Syncing series with Sonarr', 'Checking Health'},
   'logger': {
     'AppSyncProfileService',
     'CommandExecutor',
@@ -464,6 +482,37 @@ const _subtitleProviders = {
   'yavkanet',
   'yifysubtitles',
   'zimuku',
+};
+
+const _bazarrTaskIds = {
+  'backup',
+  'cache_cleanup',
+  'check_health',
+  'movies_full_scan_subtitles',
+  'series_full_scan_subtitles',
+  'update_announcements',
+  'update_bazarr',
+  'update_movies',
+  'update_release',
+  'update_series',
+  'upgrade_subtitles',
+  'wanted_search_missing_subtitles_movies',
+  'wanted_search_missing_subtitles_series',
+};
+
+const _bazarrTaskNames = {
+  'Backup Database and Configuration File',
+  'Cache Maintenance',
+  'Check Health',
+  'Index All Existing Episodes Subtitles',
+  'Index All Existing Movies Subtitles',
+  'Search for Missing Movies Subtitles',
+  'Search for Missing Series Subtitles',
+  'Sync with Radarr',
+  'Sync with Sonarr',
+  'Update Announcements File',
+  'Update Release Info',
+  'Upgrade Previously Downloaded Subtitles',
 };
 
 const _providerStatuses = {
@@ -928,6 +977,8 @@ const _enumValues = {
   'downloadFailed',
   'downloadFailedPending',
   'started',
+  'pending',
+  'running',
   'aborted',
   'cancelled',
   'orphaned',

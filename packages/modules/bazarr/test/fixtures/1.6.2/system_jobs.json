@@ -1,0 +1,37 @@
+{
+  "data": [
+    {
+      "job_id": 2,
+      "job_name": "Syncing series with Sonarr",
+      "status": "pending",
+      "last_run_time": "2026-12-10T07:06:48.586571+00:00",
+      "is_progress": true,
+      "is_signalr": false,
+      "progress_value": 0,
+      "progress_max": 0,
+      "progress_message": ""
+    },
+    {
+      "job_id": 3,
+      "job_name": "Checking Health",
+      "status": "pending",
+      "last_run_time": "2026-12-10T07:06:48.727284+00:00",
+      "is_progress": false,
+      "is_signalr": false,
+      "progress_value": 0,
+      "progress_max": 0,
+      "progress_message": ""
+    },
+    {
+      "job_id": 1,
+      "job_name": "Syncing series with Sonarr",
+      "status": "completed",
+      "last_run_time": "2026-12-10T07:06:37.979224+00:00",
+      "is_progress": true,
+      "is_signalr": false,
+      "progress_value": 0,
+      "progress_max": 0,
+      "progress_message": ""
+    }
+  ]
+}

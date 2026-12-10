@@ -52,6 +52,7 @@ ScheduleState scheduleState(
   List<ServerTask> commands,
   DateTime now,
 ) {
+  if (task.running) return ScheduleState.running;
   final command = task.command;
   if (command != null) {
     final mine = [

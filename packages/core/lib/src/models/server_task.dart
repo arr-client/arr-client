@@ -8,6 +8,8 @@ final class ServerTask {
     this.label,
     this.queued,
     this.started,
+    this.progress,
+    this.detail,
   });
 
   final int id;
@@ -21,6 +23,10 @@ final class ServerTask {
   final DateTime? queued;
 
   final DateTime? started;
+
+  final double? progress;
+
+  final String? detail;
 
   bool get isRunning =>
       status == CommandStatus.queued || status == CommandStatus.started;

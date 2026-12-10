@@ -28,6 +28,10 @@ const _candidate = {
 final allowList = AllowList([
   AllowedRequest.read('api/system/status'),
   AllowedRequest.read('api/system/health'),
+  AllowedRequest.read('api/system/tasks'),
+  AllowedRequest.read('api/system/jobs'),
+  AllowedRequest.read('api/system/releases'),
+  AllowedRequest.read('api/system/logs'),
   AllowedRequest.read('api/series', query: {..._page, 'seriesid[]': _any}),
   AllowedRequest.read('api/movies', query: {..._page, 'radarrid[]': _any}),
   AllowedRequest.read(
