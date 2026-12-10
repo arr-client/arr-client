@@ -10,6 +10,7 @@ class RequestNote extends StatelessWidget {
     required this.actionLabel,
     required this.actionIcon,
     required this.onAction,
+    this.onOpenTasks,
     super.key,
   });
 
@@ -22,6 +23,8 @@ class RequestNote extends StatelessWidget {
   final IconData actionIcon;
 
   final VoidCallback onAction;
+
+  final VoidCallback? onOpenTasks;
 
   @override
   Widget build(BuildContext context) {
@@ -48,10 +51,22 @@ class RequestNote extends StatelessWidget {
                   : strings.sending(name),
             )
           else
-            OutlinedButton.icon(
-              onPressed: onAction,
-              icon: Icon(actionIcon),
-              label: Text(actionLabel),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (state == RequestState.sent && onOpenTasks != null)
+                  FilledButton.tonalIcon(
+                    onPressed: onOpenTasks,
+                    icon: const Icon(Icons.fact_check_outlined),
+                    label: Text(strings.openTasks),
+                  ),
+                OutlinedButton.icon(
+                  onPressed: onAction,
+                  icon: Icon(actionIcon),
+                  label: Text(actionLabel),
+                ),
+              ],
             ),
         ],
       ),

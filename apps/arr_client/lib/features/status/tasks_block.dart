@@ -29,10 +29,32 @@ class TasksBlock extends ConsumerWidget {
       ),
       body: (context, value) {
         final running = runningTasks(value);
-        if (running.isEmpty) return Text(strings.sysNoTasks);
+        final finished = finishedTasks(value);
+        if (finished.isEmpty) {
+          if (running.isEmpty) return Text(strings.sysNoTasks);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [for (final task in running) TaskRow(task: task)],
+          );
+        }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [for (final task in running) TaskRow(task: task)],
+          children: [
+            if (running.isEmpty) Text(strings.sysNoTasks),
+            for (final task in running) TaskRow(task: task),
+            Padding(
+              padding: const EdgeInsets.only(top: 16, bottom: 4),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  strings.sysFinishedHeading,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
+            ),
+            Text(strings.sysFinishedNote),
+            for (final task in finished) TaskRow(task: task),
+          ],
         );
       },
     );
@@ -49,19 +71,41 @@ class TaskRow extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     final tones = ItemStateColors.ofContext(context);
     final started = task.status == CommandStatus.started;
-    final (tone, icon, word) = started
-        ? (tones.downloading, Icons.autorenew, strings.sysTaskRunning)
-        : (tones.unreleased, Icons.schedule, strings.sysTaskQueued);
-    final at = started ? task.started ?? task.queued : task.queued;
+    final (tone, icon, word) = switch (task.status) {
+      CommandStatus.started => (
+        tones.downloading,
+        Icons.autorenew,
+        strings.sysTaskRunning,
+      ),
+      CommandStatus.failed => (
+        tones.missing,
+        Icons.error_outline,
+        strings.sysTaskFailed,
+      ),
+      CommandStatus.completed => (
+        tones.downloaded,
+        Icons.check_circle_outline,
+        strings.sysTaskCompleted,
+      ),
+      _ => (tones.unreleased, Icons.schedule, strings.sysTaskQueued),
+    };
+    final at = switch (task.status) {
+      CommandStatus.failed || CommandStatus.completed => task.ended,
+      _ => started ? task.started ?? task.queued : task.queued,
+    };
     String when(DateTime instant) => strings.sysDateTime(
       formatDay(context, instant),
       formatTime(context, instant),
     );
     final time = switch (at) {
-      final instant? =>
-        started
-            ? strings.sysTaskStarted(when(instant))
-            : strings.sysTaskQueuedAt(when(instant)),
+      final instant? => switch (task.status) {
+        CommandStatus.failed ||
+        CommandStatus.completed => strings.sysTaskFinishedAt(when(instant)),
+        _ =>
+          started
+              ? strings.sysTaskStarted(when(instant))
+              : strings.sysTaskQueuedAt(when(instant)),
+      },
       null => null,
     };
     final progress = task.progress;

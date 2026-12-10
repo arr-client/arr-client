@@ -122,6 +122,9 @@ class SubtitleTitleScreen extends ConsumerWidget {
               actionLabel: strings.refresh,
               actionIcon: Icons.refresh,
               onAction: () => unawaited(_refresh(ref)),
+              onOpenTasks: () => unawaited(
+                context.push<void>(tasksLocation(target.source.instanceId)),
+              ),
             ),
           if (serverText(series?.title) case final series?)
             Text(series, style: theme.textTheme.titleMedium),

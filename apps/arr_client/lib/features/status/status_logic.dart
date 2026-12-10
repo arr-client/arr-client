@@ -176,3 +176,19 @@ List<ServerTask> runningTasks(List<ServerTask> tasks) =>
       }
       return a.id.compareTo(b.id);
     });
+
+List<ServerTask> finishedTasks(List<ServerTask> tasks) =>
+    [
+      for (final task in tasks)
+        if (task.isFinished) task,
+    ]..sort((a, b) {
+      final failed = (b.status == CommandStatus.failed ? 1 : 0).compareTo(
+        a.status == CommandStatus.failed ? 1 : 0,
+      );
+      if (failed != 0) return failed;
+      final byTime = (b.ended?.millisecondsSinceEpoch ?? 0).compareTo(
+        a.ended?.millisecondsSinceEpoch ?? 0,
+      );
+      if (byTime != 0) return byTime;
+      return b.id.compareTo(a.id);
+    });

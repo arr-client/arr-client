@@ -1,2 +1,2 @@
-New for Bazarr: page and Home tile, Wanted and Browse boards, search from a row, manual search and download, synchronize, delete, blacklist, history, providers, language profiles, status. Needs Bazarr 1.5 or later.
+New for Bazarr: page and Home tile, Wanted and Browse boards, search from a row, manual search and download, synchronize, delete, blacklist, history, providers, language profiles, status; failed jobs show on Tasks. Needs Bazarr 1.5 or later.
 Checked as requests on real servers, not on screens; no real subtitle provider. No phone or TalkBack. Blacklist and delete removes the file. Beta, one user.

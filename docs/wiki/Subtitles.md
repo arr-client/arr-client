@@ -98,7 +98,11 @@ On the Bazarr service page, **Status** opens the same pages Sonarr and Radarr ha
 - **Scheduled tasks** and the **jobs** queue are on the tasks page. A task says in Bazarr's own
   words how often it runs and when it runs next, and **Running** when Bazarr is working on it. A
   running or waiting job shows its state with a colour, an icon and a word, how far it has got and
-  Bazarr's message. Bazarr 1.5 has no jobs queue, so none are listed. The app cannot run a task or
+  Bazarr's message. Under **Finished recently** are the last jobs Bazarr finished, failed ones
+  first, each with Failed or Completed in a colour, an icon and a word, and when it finished. A
+  failed job shows Bazarr's name for it and any message, with addresses, folders and keys hidden;
+  Bazarr keeps only the last 10 failed and the last 10 completed jobs, and forgets them when it
+  restarts. Bazarr 1.5 has no jobs queue, so none are listed. The app cannot run a task or
   change a job: that is done in Bazarr.
 - **Updates** lists the latest releases with their notes. Bazarr is updated on its own server. When your version is not in Bazarr's short list, the app compares it with the newest release and says so only if yours is older.
 - **Events** lists the log lines, with a filter for warnings and errors. Bazarr's log can hold
@@ -116,8 +120,9 @@ What a real Bazarr did in a test with one local provider: Bazarr 1.6.2 queues th
 once and finishes within a second; Bazarr 1.5.0 does the work before it answers, in under half a
 second. How long a search with several real providers takes was not measured. Because 1.6.2 answers
 before the work is done, a search or a download it accepted can still fail in its job queue (for
-example a candidate it no longer holds), and the app does not list failed jobs yet: "sent" means
-Bazarr took the request.
+example a candidate it no longer holds). The app then says that Bazarr took the request, which does
+not mean it worked, and offers **Check Tasks**: the tasks page lists the last failed and completed
+jobs. The app does not match a failed job to a title; it lists the jobs.
 
 - **Home** has a tile for Bazarr and a page behind it. The tile and the page count the movies and
   the episodes that lack a subtitle, in words and with an icon (orange while there are some, green

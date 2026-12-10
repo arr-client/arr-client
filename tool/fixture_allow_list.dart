@@ -190,7 +190,13 @@ final _fieldValues = <String, Set<String>>{
   'branch': {'master', 'develop', 'nightly'},
   'type': {'DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'},
   'jobid': _bazarrTaskIds,
-  'jobname': {'Syncing series with Sonarr', 'Checking Health'},
+  'jobname': {
+    'Syncing series with Sonarr',
+    'Checking Health',
+    'Searching subtitles',
+    'Manually downloading Subtitles',
+    'Searching ZZ for Throwaway Movie',
+  },
   'logger': {
     'AppSyncProfileService',
     'CommandExecutor',

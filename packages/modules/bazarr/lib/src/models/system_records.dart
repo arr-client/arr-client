@@ -137,14 +137,18 @@ ServerTask _job(JsonObject record) {
     final String text => DateTime.tryParse(text)?.toUtc(),
     _ => null,
   };
+  final finished =
+      status == CommandStatus.completed || status == CommandStatus.failed;
   return ServerTask(
     id: id,
     name: _required(record, 'job_name'),
     status: status,
     queued: status == CommandStatus.queued ? time : null,
     started: status == CommandStatus.started ? time : null,
+    ended: finished ? time : null,
+    finishedList: finished,
     progress: status == CommandStatus.started ? _progress(record) : null,
-    detail: status == CommandStatus.started
+    detail: status == CommandStatus.started || status == CommandStatus.failed
         ? _text(record, 'progress_message', cap: _detailCap)
         : null,
   );

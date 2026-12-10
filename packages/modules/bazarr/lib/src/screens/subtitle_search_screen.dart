@@ -137,6 +137,11 @@ class _SubtitleSearchScreenState extends ConsumerState<SubtitleSearchScreen> {
                     actionLabel: strings.backToSubtitles,
                     actionIcon: Icons.arrow_back,
                     onAction: () => Navigator.of(context).pop(),
+                    onOpenTasks: () => unawaited(
+                      context.push<void>(
+                        tasksLocation(widget.target.source.instanceId),
+                      ),
+                    ),
                   );
           }
           final candidate = candidates[index - 1];

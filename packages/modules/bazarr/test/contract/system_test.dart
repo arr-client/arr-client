@@ -344,6 +344,72 @@ void main() {
       },
     );
 
+    test('1.6.2: a failed job, as recorded, is a finished one', () async {
+      final run = _run();
+      final raw = records('system_jobs_failed');
+      run.server.routes['GET system/jobs'] = jsonAnswer(
+        fixture('system_jobs_failed'),
+      );
+
+      final jobs = await succeed(run.reports.tasks());
+
+      expect(run.server.sent, ['GET system/jobs']);
+      expect(run.server.requests.single.query, isEmpty);
+      expect(jobs.map((job) => job.name), raw.map((job) => job['job_name']));
+      final failed = jobs.first;
+      expect(failed.name, 'Searching ZZ for Throwaway Movie');
+      expect(failed.status, CommandStatus.failed);
+      expect(failed.isFinished, isTrue);
+      expect(failed.isRunning, isFalse);
+      expect(failed.ended, DateTime.utc(2026, 12, 10, 15, 2, 34, 628, 620));
+      expect(failed.queued, isNull);
+      expect(failed.started, isNull);
+      expect(failed.detail, isNull);
+      expect(jobs.skip(1).map((job) => job.status), [
+        for (final _ in jobs.skip(1)) CommandStatus.completed,
+      ]);
+      expect(jobs.every((job) => job.isFinished), isTrue);
+      expect(run.server.requests.map((r) => r.method), {HttpMethod.get});
+    });
+
+    test('a queued or running job is not a finished one', () async {
+      final run = _run();
+
+      final jobs = await succeed(run.reports.tasks());
+
+      expect(jobs.where((job) => job.isFinished).map((job) => job.status), [
+        CommandStatus.completed,
+      ]);
+      expect(jobs.where((job) => job.isRunning).map((job) => job.isFinished), [
+        false,
+        false,
+      ]);
+    });
+
+    test('a failed job keeps its message, redacted; a done one has none', () async {
+      final run = _run();
+      final raw = records('system_jobs_failed');
+      run.server.routes['GET system/jobs'] = jsonAnswer({
+        'data': [
+          {
+            ...raw.first,
+            'job_name': 'Searching EN for $_folder/movie.mkv token=$_apiKey',
+            'progress_message':
+                "Movie path doesn't exists: $_folder/movie.mkv password=$_password",
+          },
+          {...raw[1], 'progress_message': 'Series 3 of 4'},
+        ],
+      });
+
+      final jobs = await succeed(run.reports.tasks());
+
+      expect(jobs.first.detail, contains('exists'));
+      expect(jobs.first.detail, isNot(matches(_secret)));
+      expect(jobs.first.name, isNot(matches(_secret)));
+      expect(jobs.first.detail, isNot(contains(_folder)));
+      expect(jobs.last.detail, isNull);
+    });
+
     test('a running job has a start, a progress and a message', () async {
       final run = _run();
       final raw = records('system_jobs');

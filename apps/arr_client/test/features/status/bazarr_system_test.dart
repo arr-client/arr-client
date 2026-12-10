@@ -4,16 +4,19 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:arr_client/app/navigation/locations.dart';
 import 'package:arr_client/features/status/events_controller.dart';
 import 'package:arr_client/features/status/events_screen.dart';
 import 'package:arr_client/features/status/status_screen.dart';
 import 'package:arr_client/features/status/tasks_screen.dart';
 import 'package:arr_client/features/status/updates_screen.dart';
 import 'package:bazarr/bazarr_module.dart';
+import 'package:bazarr/src/subtitles_route.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
+import 'package:ui/ui.dart';
 
 import '../../app/support.dart';
 import '../../text_fits.dart';
@@ -36,6 +39,8 @@ class _Server implements ServiceHttpClient {
 
   List<Map<String, Object?>> jobs = [];
 
+  String jobsFile = 'system_jobs';
+
   List<Map<String, Object?>>? lines;
 
   final asked = <String>[];
@@ -55,10 +60,7 @@ class _Server implements ServiceHttpClient {
       'system/health' => _fixture('system_health'),
       'system/tasks' => _tasks(),
       'system/jobs' => {
-        'data': [
-          ...jobs,
-          ...(_fixture('system_jobs')! as Map)['data']! as List,
-        ],
+        'data': [...jobs, ...(_fixture(jobsFile)! as Map)['data']! as List],
       },
       'system/releases' => _fixture('system_releases'),
       'system/logs' => _logs(),
@@ -265,6 +267,75 @@ void main() {
     await harness.stop(tester);
   });
 
+  testWidgets('a failed job shows with its name, a failed word and a time', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final server = _Server()..jobsFile = 'system_jobs_failed';
+    final harness = await _start(tester, server, _tasks);
+
+    expect(find.text('Finished recently'), findsOneWidget);
+    expect(find.text('Nothing is running on the server.'), findsOneWidget);
+    expect(find.text('Failed'), findsOneWidget);
+    expect(find.text('Completed'), findsNWidgets(5));
+    expect(find.text('Searching ZZ for Throwaway Movie'), findsOneWidget);
+    expect(find.textContaining('Finished '), findsWidgets);
+    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle_outline), findsNWidgets(5));
+    expect(
+      find.bySemanticsLabel(
+        RegExp(r'^Failed\. Searching ZZ for Throwaway Movie\. Finished '),
+      ),
+      findsOneWidget,
+    );
+    Color? colorOf(String text) => tester
+        .widget<Material>(
+          find
+              .ancestor(of: find.text(text), matching: find.byType(Material))
+              .first,
+        )
+        .color;
+    expect(colorOf('Failed'), ItemStateColors.light.missing.container);
+    expect(colorOf('Completed'), ItemStateColors.light.downloaded.container);
+    final failed = tester.getTopLeft(find.text('Failed'));
+    final completed = tester.getTopLeft(find.text('Completed').first);
+    expect(failed.dy, lessThan(completed.dy));
+    expect(server.asked.where((path) => path == 'system/jobs'), hasLength(1));
+    expect(server.methods, {HttpMethod.get});
+    semantics.dispose();
+    await harness.stop(tester);
+  });
+
+  testWidgets('a failed job message with a path or a password is redacted', (
+    tester,
+  ) async {
+    final server = _Server()
+      ..jobs = [
+        {
+          'job_id': 41,
+          'job_name': 'Searching EN for Movie',
+          'status': 'failed',
+          'last_run_time': '2026-12-10T11:00:00+00:00',
+          'is_progress': false,
+          'is_signalr': false,
+          'progress_value': 0,
+          'progress_max': 1,
+          'progress_message':
+              "Movie path doesn't exists: /srv/private/movie.mkv password=$_password",
+        },
+      ];
+    final harness = await _start(tester, server, _tasks);
+
+    expect(find.textContaining("Movie path doesn't exists"), findsOneWidget);
+    expect(find.textContaining('/srv/private'), findsNothing);
+    expect(find.textContaining(_password), findsNothing);
+    await harness.stop(tester);
+  });
+
+  test('the Check Tasks shortcut of Bazarr leads to the shared Tasks page', () {
+    expect(tasksLocation('abc'), instanceTasksLocation('abc'));
+  });
+
   testWidgets('the updates page says the installed version is current', (
     tester,
   ) async {
@@ -422,7 +493,10 @@ void main() {
             final semantics = tester.ensureSemantics();
             final harness = await _start(
               tester,
-              _Server(),
+              _Server()
+                ..jobsFile = name == 'tasks'
+                    ? 'system_jobs_failed'
+                    : 'system_jobs',
               screen,
               size: Size(320, name == 'events' ? 1400 : 640),
               textScale: scale,

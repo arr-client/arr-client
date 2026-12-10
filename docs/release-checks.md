@@ -2781,8 +2781,8 @@ fixed here, and one gap was filed:
    synchronization is done inside the request and may take minutes. On 1.6.2 every one of them was queued and answered in 2 to 20 ms; the work
    finished within a second. The five-minute limit is still right for 1.5.0 (which does the work inside the request, in 0.1 to 0.5 s here) and as a
    safe limit, but it has not been reached by anything yet. The documents now say what was seen.
-2. **A queued job that fails is not shown anywhere in the app**, so on 1.6.2 an accepted request can end as failed without a word
-   ([#569](https://github.com/arr-client/arr-client/issues/569)). The message "Search request sent to {name}." is true: Bazarr took it.
+2. **A queued job that fails was not shown anywhere in the app**, so on 1.6.2 an accepted request could end as failed without a word
+   ([#569](https://github.com/arr-client/arr-client/issues/569), fixed in #571: the Tasks screen lists the last failed and completed jobs). The message "Search request sent to {name}." is true: Bazarr took it.
 3. **1.5.0 writes the blacklist row before it deletes the file**, so a refused add (`500`) can leave the entry. The app already reads again after any
    answer; this round saw the row.
 
@@ -2930,7 +2930,12 @@ The steps that only a real server and a working provider can answer are **Search
 - [ ] **Status.** The version of Bazarr, Python, the operating system, the time zone, the start time and the connected Sonarr and Radarr versions; no
   folder path, no root folders and no disk space. TalkBack: [ ]. 200%: [ ].
 - [ ] **Tasks and jobs.** Bazarr's scheduled tasks with its own words for the interval and the next run, **Running** while one works, and the jobs
-  queue on 1.6 (none on 1.5). A job that failed is not listed ([#569](https://github.com/arr-client/arr-client/issues/569)). TalkBack: [ ]. 200%: [ ].
+  queue on 1.6 (none on 1.5). Under **Finished recently** the last failed jobs (Failed, red, with an icon) and then the completed ones, each with its finish time; Bazarr keeps only the last 10 of each, and loses them when it restarts ([#569](https://github.com/arr-client/arr-client/issues/569)). TalkBack: [ ]. 200%: [ ].
+- [ ] **A request Bazarr took that then fails.** On Bazarr 1.6 start a search for a title whose file Bazarr cannot read, or download a candidate after it
+  expired: the note says Bazarr took the request, which does not mean it worked, and offers **Check Tasks**. TalkBack: [ ]. 200%: [ ].
+- [ ] **Check Tasks.** The button opens the tasks page with one read of the jobs; a pull down reads again; the failed job is at the top of **Finished
+  recently** with its name and no folder, address or key. TalkBack: [ ]. 300%: [ ].
+- [ ] **Bazarr 1.5 has no finished list.** Tasks shows no jobs and no error; the note after a request still offers Check Tasks. TalkBack: [ ].
 - [ ] **Updates and events.** The latest releases with their notes; the log lines with the warnings and errors filter. TalkBack: [ ]. 200%: [ ].
 - [ ] **Redaction.** Make Bazarr log an address, a path and a key (a provider with a wrong password, a path that is not mapped): none shows in Events
   or Status; an address shows as hidden and a key as [redacted]. TalkBack: [ ].
