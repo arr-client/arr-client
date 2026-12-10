@@ -148,7 +148,7 @@ void main() {
 
   test('the health text is the same pipeline, one line, cut at 300', () {
     expect(tidyHealthText('Reached 192.168.1.20 fine'), 'Reached $_gone fine');
-    expect(tidyHealthText('Reached 999.1.1.1 fine'), contains('999.1.1.1'));
+    expect(tidyHealthText('Reached 999.1.1.1 fine'), 'Reached $_gone fine');
     expect(tidyHealthText('a\nb'), 'a b');
     expect(tidyHealthText('word ' * 400)!.runes.length, lessThanOrEqualTo(301));
   });

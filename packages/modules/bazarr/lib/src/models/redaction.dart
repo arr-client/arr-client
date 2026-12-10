@@ -29,11 +29,12 @@ final _ipv6 = RegExp(
   r'[0-9A-Fa-f:]{2,39}(?![\w:])',
 );
 
-final _ipv4 = RegExp(
-  r'(?<![\d.])\d{1,3}(?:\.\d{1,3}){3}(?::\d{1,5})?(?![\d.])',
-);
+final _ipv4 = RegExp(r'\d{1,3}(?:\.\d{1,3}){3}(?::\d{1,5})?');
 
-final _version = RegExp(r'(?:version|v)\s*$', caseSensitive: false);
+final _version = RegExp(
+  r'(?:^|[\s(])(?:version|v)[:.]?\s*$',
+  caseSensitive: false,
+);
 
 final _hostPort = RegExp(
   r'(?<![\w.-])(?:[A-Za-z0-9][A-Za-z0-9-]{0,62}(?:\.[A-Za-z0-9-]{1,63})+:\d{2,5}'
@@ -76,14 +77,13 @@ String _addresses(String text) => text
     .replaceAll(_address, _marker)
     .replaceAll(_email, _marker)
     .replaceAll(_bracketed, _marker)
+    .replaceAllMapped(
+      _ipv4,
+      (match) => _version.hasMatch(match.input.substring(0, match.start))
+          ? match[0]!
+          : _marker,
+    )
     .replaceAll(_ipv6, _marker)
-    .replaceAllMapped(_ipv4, (match) {
-      final octets = match[0]!.split(':').first.split('.');
-      final before = match.input.substring(0, match.start);
-      final isVersion = _version.hasMatch(before);
-      final real = octets.every((part) => int.parse(part) <= 255);
-      return real && !isVersion ? _marker : match[0]!;
-    })
     .replaceAll(_hostPort, _marker);
 
 String _paths(String text, {required bool lines}) => text
