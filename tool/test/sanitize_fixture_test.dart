@@ -609,6 +609,21 @@ void main() {
       });
     });
 
+    test('Bazarr refusal texts, and redacts any other bare text', () {
+      for (final text in [
+        'Subtitles file not found or permission issue.',
+        'Subtitles file not found. Path mapping issue?',
+        'Episode not found',
+        'Movie not found',
+      ]) {
+        unchanged(text);
+      }
+      expect(
+        FixtureSanitizer().sanitizeJson('Episode 9 not found'),
+        'redacted-1',
+      );
+    });
+
     test('Bazarr language profiles, and redacts a profile name', () {
       const profiles = [
         {

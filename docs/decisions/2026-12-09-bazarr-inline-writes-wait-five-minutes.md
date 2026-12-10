@@ -3,6 +3,8 @@ date: 2026-12-09
 title: "Bazarr searches, downloads and synchronizations wait up to five minutes (#543)"
 ---
 
+**Correction, 2026-12-10 (the real-server round of #554, [release checks](../release-checks.md#bazarr-against-real-servers)).** The text below, kept as history, says Bazarr 1.6.2 runs these writes inside the request. It does not. Bazarr 1.6.2 queues a job and answers `204` in 2 to 20 ms; the work finishes in Bazarr a second later, or fails there ([#569](https://github.com/arr-client/arr-client/issues/569)). Only Bazarr 1.5.0 works inside the request (72 to 448 ms in the round). The five-minute wait is therefore a safe limit for 1.5.0 and for providers that answer slowly; nothing in the round came near it, and on 1.6.2 the queue never reaches it. The real durations with real providers are still not measured.
+
 ## Decision
 
 Bazarr 1.6.2 runs the automatic search (`PATCH {movies,episodes}/subtitles`), the manual download (`POST providers/*`) and the synchronization (`PATCH subtitles`) inside the request and answers only when the job is done (its `episodes_subtitles.py`, `providers_episodes.py` and `subtitles.py`). These three writes now wait up to 5 minutes instead of the client's 30 seconds. Deleting keeps the default.
