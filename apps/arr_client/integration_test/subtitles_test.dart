@@ -137,7 +137,7 @@ void main() {
     await app.back();
 
     await app.tap(find.widgetWithText(ChoiceChip, words.episodes));
-    await app.tap(episodeRow);
+    await app.tap(wantedEpisode);
     final german = words.languageHi('de');
     await app.tap(labelled(words.automaticSearchFor(german)));
     await app.waitFor(find.text(words.sentNote('Bazarr')));
