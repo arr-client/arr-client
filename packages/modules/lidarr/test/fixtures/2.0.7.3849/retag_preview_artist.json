@@ -1,0 +1,332 @@
+[
+  {
+    "artistId": 1,
+    "albumId": 2,
+    "trackNumbers": [
+      6
+    ],
+    "trackFileId": 6,
+    "path": "/redacted/9.mp3",
+    "changes": [
+      {
+        "field": "redacted-11",
+        "oldValue": "redacted-12",
+        "newValue": "redacted-13"
+      },
+      {
+        "field": "redacted-14",
+        "newValue": "redacted-15"
+      },
+      {
+        "field": "redacted-16",
+        "oldValue": "redacted-17",
+        "newValue": "redacted-18"
+      },
+      {
+        "field": "redacted-19",
+        "oldValue": "redacted-20",
+        "newValue": "redacted-21"
+      },
+      {
+        "field": "redacted-22",
+        "oldValue": "redacted-20",
+        "newValue": "redacted-23"
+      },
+      {
+        "field": "redacted-24",
+        "oldValue": "redacted-20",
+        "newValue": "redacted-23"
+      },
+      {
+        "field": "redacted-25",
+        "newValue": "redacted-26"
+      },
+      {
+        "field": "redacted-27",
+        "newValue": "1994-10-17"
+      },
+      {
+        "field": "redacted-28",
+        "newValue": "1994-08-22"
+      },
+      {
+        "field": "redacted-29",
+        "newValue": "redacted-30"
+      },
+      {
+        "field": "redacted-31",
+        "oldValue": "",
+        "newValue": "redacted-32"
+      },
+      {
+        "field": "redacted-33",
+        "oldValue": "redacted-20",
+        "newValue": "redacted-34"
+      }
+    ]
+  },
+  {
+    "artistId": 1,
+    "albumId": 2,
+    "trackNumbers": [
+      7
+    ],
+    "trackFileId": 7,
+    "path": "/redacted/7.mp3",
+    "changes": [
+      {
+        "field": "redacted-11",
+        "oldValue": "redacted-35",
+        "newValue": "redacted-36"
+      },
+      {
+        "field": "redacted-14",
+        "newValue": "redacted-15"
+      },
+      {
+        "field": "redacted-16",
+        "oldValue": "redacted-37",
+        "newValue": "redacted-38"
+      },
+      {
+        "field": "redacted-19",
+        "oldValue": "redacted-20",
+        "newValue": "redacted-21"
+      },
+      {
+        "field": "redacted-22",
+        "oldValue": "redacted-20",
+        "newValue": "redacted-23"
+      },
+      {
+        "field": "redacted-24",
+        "oldValue": "redacted-20",
+        "newValue": "redacted-23"
+      },
+      {
+        "field": "redacted-25",
+        "newValue": "redacted-26"
+      },
+      {
+        "field": "redacted-27",
+        "newValue": "1994-10-17"
+      },
+      {
+        "field": "redacted-28",
+        "newValue": "1994-08-22"
+      },
+      {
+        "field": "redacted-29",
+        "newValue": "redacted-30"
+      },
+      {
+        "field": "redacted-31",
+        "oldValue": "",
+        "newValue": "redacted-32"
+      },
+      {
+        "field": "redacted-33",
+        "oldValue": "redacted-20",
+        "newValue": "redacted-34"
+      }
+    ]
+  },
+  {
+    "artistId": 1,
+    "albumId": 2,
+    "trackNumbers": [
+      8
+    ],
+    "trackFileId": 8,
+    "path": "/redacted/5.mp3",
+    "changes": [
+      {
+        "field": "redacted-11",
+        "oldValue": "redacted-39",
+        "newValue": "redacted-40"
+      },
+      {
+        "field": "redacted-14",
+        "newValue": "redacted-15"
+      },
+      {
+        "field": "redacted-16",
+        "oldValue": "redacted-23",
+        "newValue": "redacted-41"
+      },
+      {
+        "field": "redacted-19",
+        "oldValue": "redacted-20",
+        "newValue": "redacted-21"
+      },
+      {
+        "field": "redacted-22",
+        "oldValue": "redacted-20",
+        "newValue": "redacted-23"
+      },
+      {
+        "field": "redacted-24",
+        "oldValue": "redacted-20",
+        "newValue": "redacted-23"
+      },
+      {
+        "field": "redacted-25",
+        "newValue": "redacted-26"
+      },
+      {
+        "field": "redacted-27",
+        "newValue": "1994-10-17"
+      },
+      {
+        "field": "redacted-28",
+        "newValue": "1994-08-22"
+      },
+      {
+        "field": "redacted-29",
+        "newValue": "redacted-30"
+      },
+      {
+        "field": "redacted-31",
+        "oldValue": "",
+        "newValue": "redacted-32"
+      },
+      {
+        "field": "redacted-33",
+        "oldValue": "redacted-20",
+        "newValue": "redacted-34"
+      }
+    ]
+  },
+  {
+    "artistId": 1,
+    "albumId": 2,
+    "trackNumbers": [
+      9
+    ],
+    "trackFileId": 9,
+    "path": "/redacted/3.mp3",
+    "changes": [
+      {
+        "field": "redacted-11",
+        "oldValue": "redacted-42",
+        "newValue": "redacted-43"
+      },
+      {
+        "field": "redacted-14",
+        "newValue": "redacted-15"
+      },
+      {
+        "field": "redacted-16",
+        "oldValue": "redacted-44",
+        "newValue": "redacted-45"
+      },
+      {
+        "field": "redacted-19",
+        "oldValue": "redacted-20",
+        "newValue": "redacted-21"
+      },
+      {
+        "field": "redacted-22",
+        "oldValue": "redacted-20",
+        "newValue": "redacted-23"
+      },
+      {
+        "field": "redacted-24",
+        "oldValue": "redacted-20",
+        "newValue": "redacted-23"
+      },
+      {
+        "field": "redacted-25",
+        "newValue": "redacted-26"
+      },
+      {
+        "field": "redacted-27",
+        "newValue": "1994-10-17"
+      },
+      {
+        "field": "redacted-28",
+        "newValue": "1994-08-22"
+      },
+      {
+        "field": "redacted-29",
+        "newValue": "redacted-30"
+      },
+      {
+        "field": "redacted-31",
+        "oldValue": "",
+        "newValue": "redacted-32"
+      },
+      {
+        "field": "redacted-33",
+        "oldValue": "redacted-20",
+        "newValue": "redacted-34"
+      }
+    ]
+  },
+  {
+    "artistId": 1,
+    "albumId": 2,
+    "trackNumbers": [
+      10
+    ],
+    "trackFileId": 10,
+    "path": "/redacted/1.mp3",
+    "changes": [
+      {
+        "field": "redacted-11",
+        "oldValue": "redacted-46",
+        "newValue": "redacted-47"
+      },
+      {
+        "field": "redacted-14",
+        "newValue": "redacted-15"
+      },
+      {
+        "field": "redacted-16",
+        "oldValue": "redacted-48",
+        "newValue": "redacted-49"
+      },
+      {
+        "field": "redacted-19",
+        "oldValue": "redacted-20",
+        "newValue": "redacted-21"
+      },
+      {
+        "field": "redacted-22",
+        "oldValue": "redacted-20",
+        "newValue": "redacted-23"
+      },
+      {
+        "field": "redacted-24",
+        "oldValue": "redacted-20",
+        "newValue": "redacted-23"
+      },
+      {
+        "field": "redacted-25",
+        "newValue": "redacted-26"
+      },
+      {
+        "field": "redacted-27",
+        "newValue": "1994-10-17"
+      },
+      {
+        "field": "redacted-28",
+        "newValue": "1994-08-22"
+      },
+      {
+        "field": "redacted-29",
+        "newValue": "redacted-30"
+      },
+      {
+        "field": "redacted-31",
+        "oldValue": "",
+        "newValue": "redacted-32"
+      },
+      {
+        "field": "redacted-33",
+        "oldValue": "redacted-20",
+        "newValue": "redacted-34"
+      }
+    ]
+  }
+]
