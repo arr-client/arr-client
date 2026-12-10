@@ -1,5 +1,6 @@
 import 'package:bazarr/bazarr_module.dart';
 import 'package:bazarr/src/api/bazarr_api.dart';
+import 'package:bazarr/src/models/system_records.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -47,6 +48,29 @@ Result<ServiceResponse, HttpError> _log(List<Map<String, Object?>> lines) =>
     jsonAnswer({'data': lines});
 
 void main() {
+  test('the kept log holds only redacted text', () {
+    final log = readLogSnapshot({
+      'data': [
+        {
+          ..._line('login password=hunter2 at 10.0.0.5 by jo@example.org'),
+          'exception': 'Trace /data/tv/secret/file.py host.lan:6767',
+        },
+      ],
+    });
+
+    final kept = '${log.entries.map((e) => '${e.message} ${e.exception}')}';
+
+    for (final secret in [
+      'hunter2',
+      '10.0.0.5',
+      'example.org',
+      'secret/file',
+      'host.lan',
+    ]) {
+      expect(kept, isNot(contains(secret)));
+    }
+  });
+
   group('the log is read once and paged here', () {
     test(
       'a page after the first, and another filter, do not read again',
@@ -264,6 +288,12 @@ void main() {
       ('1.6.1.9', UpdateAvailability.available),
       ('0.9', UpdateAvailability.available),
       ('1.10', UpdateAvailability.upToDate),
+      ('1.6.2-dev', UpdateAvailability.unknown),
+      ('1.6.2.0-beta1', UpdateAvailability.unknown),
+      ('1.6.3-dev', UpdateAvailability.upToDate),
+      ('1.6.1-dev', UpdateAvailability.available),
+      ('99999999999999999999.1', UpdateAvailability.unknown),
+      ('1.99999999999999999999', UpdateAvailability.unknown),
       ('dev', UpdateAvailability.unknown),
       ('', UpdateAvailability.unknown),
       ('nightly-2026', UpdateAvailability.unknown),

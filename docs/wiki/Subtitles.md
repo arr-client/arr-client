@@ -90,7 +90,7 @@ On the Bazarr service page, **Status** opens the same pages Sonarr and Radarr ha
 - **Events** lists the log lines, with a filter for warnings and errors. Bazarr's log can hold
   addresses, host names, folders, keys and the accounts of providers, so every line is shown with
   those hidden as `[redacted]` and cut to a length; a bare account name written in a sentence cannot
-  be told from other words and may show. The time of a line is Bazarr's own, in its own time zone. The app reads the log once when you open the page and pages it on the phone; pull down to read it again. Only the newest 2000 lines are kept, and the page says so when there are more.
+  be told from other words and may show. The time of a line is Bazarr's own, in its own time zone. The app reads the log once and pages it on the phone, keeping only the hidden-and-cut text in memory until you pull down to read it again or close the app. Only the newest 2000 lines are kept, and the page says so when there are more.
 
 Bazarr does a search, a download or a synchronization before it answers, so the app waits up to five
 minutes and says so while it waits. You can leave the screen meanwhile; the request carries on and

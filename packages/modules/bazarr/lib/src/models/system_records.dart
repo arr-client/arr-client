@@ -221,11 +221,9 @@ final _stamp = RegExp(r'^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}$');
 const logKept = 2000;
 
 final class LogSnapshot {
-  const LogSnapshot(this.records, this.ids, {required this.truncated});
+  const LogSnapshot(this.entries, {required this.truncated});
 
-  final List<JsonObject> records;
-
-  final List<int> ids;
+  final List<ServerLogEntry> entries;
 
   final bool truncated;
 }
@@ -246,7 +244,9 @@ LogSnapshot readLogSnapshot(Object? json) {
     final occurrence = seen.update(key, (n) => n + 1, ifAbsent: () => 0);
     ids[at] = (_fingerprint(key) + occurrence * 1000003) & _positive;
   }
-  return LogSnapshot(records, ids, truncated: all.length > logKept);
+  return LogSnapshot([
+    for (final (at, record) in records.indexed) _entry(record, ids[at]),
+  ], truncated: all.length > logKept);
 }
 
 const _positive = 0x7fffffffffffffff;
@@ -266,19 +266,19 @@ ServerLogPage pageOfLog(
   required int pageSize,
 }) {
   final wanted = [
-    for (final (at, record) in log.records.indexed)
-      if (atLeast == null || _atLeast(_level(record['type']), atLeast)) at,
+    for (final entry in log.entries)
+      if (atLeast == null || _atLeast(entry.level, atLeast)) entry,
   ];
   final first = (page - 1) * pageSize;
   final shown = first >= wanted.length
-      ? const <int>[]
+      ? const <ServerLogEntry>[]
       : wanted.sublist(first, (first + pageSize).clamp(0, wanted.length));
   return ServerLogPage(
     page: page,
     total: wanted.length,
     limit: logKept,
     truncated: log.truncated,
-    entries: [for (final at in shown) _entry(log.records[at], log.ids[at])],
+    entries: shown,
   );
 }
 
@@ -305,12 +305,20 @@ ServerLogEntry _entry(JsonObject record, int id) {
   );
 }
 
-final _numbers = RegExp(r'^v?(\d+(?:\.\d+)*)');
+final _numbers = RegExp(r'^v?(\d+(?:\.\d+)*)(.*)$', dotAll: true);
 
-List<int>? _versionNumbers(String? text) {
+typedef _Version = ({List<int> numbers, bool preRelease});
+
+_Version? _versionNumbers(String? text) {
   final match = text == null ? null : _numbers.firstMatch(text.trim());
   if (match == null) return null;
-  return [for (final part in match[1]!.split('.')) int.tryParse(part) ?? 0];
+  final numbers = <int>[];
+  for (final part in match[1]!.split('.')) {
+    final number = int.tryParse(part);
+    if (number == null) return null;
+    numbers.add(number);
+  }
+  return (numbers: numbers, preRelease: match[2]!.trim().isNotEmpty);
 }
 
 int _compare(List<int> a, List<int> b) {
@@ -355,7 +363,10 @@ List<ServerUpdate> reconcileInstalled(
     installed: true,
     latest: false,
   );
-  final order = _compare(current, newest);
+  final order = _compare(current.numbers, newest.numbers);
+  if (order == 0 && current.preRelease) {
+    return [for (final release in releases) _copy(release, latest: false)];
+  }
   if (order == 0) {
     return [_copy(releases.first, installed: true), ...releases.skip(1)];
   }
