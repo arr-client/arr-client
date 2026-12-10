@@ -1,0 +1,126 @@
+# Bazarr parity: what Bazarr does, what the app does, what is left
+
+Status: product owner reading of `main` at 797bb5df (2026-12-09). Nothing was run for the reading itself, on a device or against a server, and Bazarr was not built or started: every row was checked by locating the code, and the test that covers it where there is one. Where a row says Done, the files named were found; the tests run against fakes and against fixtures of Bazarr 1.5.0 and 1.6.2 (`packages/modules/bazarr/test/fixtures`), not against a phone and not against a real server during this audit.
+
+## 1. How this was made
+
+- Upstream read: the source of [morpheus65535/bazarr](https://github.com/morpheus65535/bazarr) at tag v1.6.2 (the latest release, the version the module names as tested): `bazarr/api` (`episodes/*`, `movies/*`, `series/series.py`, `providers/*`, `subtitles/subtitles.py`, `history/stats.py`, `system/{status,health,tasks,jobs,logs,languages_profiles}.py`). The files were fetched as untrusted text into a scratch directory and only read.
+- Source read here: `packages/modules/bazarr` (module, API, adapter, models, screens, contract and widget tests, fixtures, allow-list), `apps/arr_client` (the Subtitles block of the Sonarr and Radarr screens, More entry, service page), `docs/` (wiki Subtitles, verification matrix, supported versions, release checks, service tiles) and `specs/001-arr-companion-app` (user story 10, FR-050, FR-051, FR-019) and the constitution.
+- The format and the status words are those of [prowlarr-parity.md](prowlarr-parity.md): Done (the code on `main` delivers the row), Partial (some of it is on `main`; the Note says what is not), Missing (nothing on `main`), Out of scope (an owner decision or FR-019 and constitution principle I; the Note cites it).
+- Rule for scope: the app is for using the services. Constitution principle I and FR-019 forbid creating or editing server configuration. Spec story 10 and FR-050 ask for wanted lists, history, automatic and manual subtitle search, download, and deleting and synchronizing a subtitle; FR-051 asks for linking a subtitle instance to the movie and series instances it serves. What follows from those: Bazarr's settings, language profiles as something to edit, providers' accounts, and everything under Settings are out of scope; reading more of what Bazarr knows (providers status, profiles, blacklist, system pages) is in scope when nothing secret is shown. My own choices, not the constitution's, are marked "own choice" in the Note: resetting throttled providers, changing a title's language profile, and the in-place file edits other than synchronize. No path editing and no file moving (decision 2026-12-05); no iCal address; the owner is the only user.
+- Every Missing and Partial row names the story that carries it (opened with this document).
+
+## 2. Summary
+
+| Status | Rows |
+|---|---|
+| Done | 17 |
+| Partial | 6 |
+| Missing | 17 |
+| Out of scope | 10 |
+| Total | 50 |
+
+Left, in order of priority:
+
+- Left (P1): #542 words and confirmations of the writes (synchronize says "changes the timing" but rewrites the file in place with no copy; download and search have no confirmation and no note on provider limits); #543 the 30 second write timeout against Bazarr's inline search and sync (probable defect, read not run); #554 a round on a real Bazarr, release notes, wiki and device checklist.
+- Left (P2): #544 coloured Browse board with coverage and no-profile state; #545 Wanted with totals and search from a row; #546 history facts and filters; #547 providers status; #548 service page, Home tile, health; #549 blacklist read only.
+- Left (P3): #550 language profiles read only; #551 system pages; #552 and #553 are held for owner decisions (blacklist changes; upload, translate, extract).
+- Already there: connection and version checks, linked services (Sonarr and Radarr), the Subtitles block on a movie, series and episode, Wanted, History and Browse for movies and episodes, automatic search for a language, manual provider search with candidates and download, synchronize and delete after a confirmation, every write one-shot with an unknown outcome never repeated, an allow-list of exactly the writes used, and no secret read.
+
+## 3. What Bazarr is, for the app
+
+- Bazarr takes the movies of Radarr and the series of Sonarr, and downloads subtitles for the languages of each title's language profile from many providers (OpenSubtitles, Podnapisi and so on). A title with no profile is not searched. Providers throttle by themselves or by a daily limit.
+- The reads the app uses: `GET system/status`, `series`, `movies`, `episodes`, `{episodes,movies}/wanted`, `{episodes,movies}/history` (all paged by `start` and `length` with a `total`), and `providers/{episodes,movies}` (the manual search: it asks every provider and can take minutes).
+- The writes the app uses: `PATCH {episodes,movies}/subtitles` (search a language and download the best match), `POST providers/{episodes,movies}` (download one chosen candidate), `DELETE {episodes,movies}/subtitles` (delete a file from the disk), `PATCH subtitles?action=sync` (rewrite the timing of a file in place). Bazarr runs the search and the sync inside the request and answers 204 when done.
+- Reads the app does not use yet: `GET providers` (name, status, retry), `{episodes,movies}/blacklist`, `system/languages/profiles`, `system/health`, `system/tasks`, `system/jobs`, `system/logs`, `system/releases`, `history/stats`, and from the lists the fields `profileId`, `episodeFileCount`, `monitored`, history `action`, `blacklisted`, `upgradable`. `GET series` also sends the media `path`, which the app does not read.
+- Writes the app must not make (constitution I, FR-019, or own choice): `system/settings`, `POST system/tasks` (runs a task such as searching every wanted title), `POST system/jobs`, backups, restart and shutdown, `POST providers` `action=reset`, `PATCH series` and `PATCH movies` (language profile of a title), the in-place `PATCH subtitles` actions other than `sync`.
+- Secrets: Bazarr's settings hold provider passwords and tokens and the Sonarr and Radarr API keys; the app never requests `system/settings`. Logs and health texts could carry them or paths, so any screen that shows them must redact (#551).
+
+## 4. Feature by feature
+
+### Connection and versions
+
+| Bazarr feature | What the app does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Connect with the API key, name and version | Probe `api/system/status`, port 6767, key in `X-API-KEY`; `data.bazarr_version` must be present and well formed. | Done | `packages/modules/bazarr/lib/src/adapters/probe.dart`; `test/contract/probe_test.dart` | none | |
+| Failure classes | Wrong service, rejected key, proxy page, no answer, malformed answer. | Done | `probe.dart` `_readStatus`; `probe_test.dart` | none | |
+| Minimum 1.5, newer than tested | Older refused, newer allowed with a notice. | Done | `probe.dart` `minimumVersion`, `testedVersion` | #554 | Tested 1.6.2. Versions 1.0 to 1.4 were never seen; the minimum is a spec figure (spec line 582), not one that ran. |
+| Link to the movie and series services it serves | Linked services chooser; offers only supported Sonarr and Radarr; the Subtitles block appears only where linked. | Done | `apps/arr_client/lib/features/settings/instances/links.dart`; `apps/arr_client/lib/app/slots/subtitles_slot.dart`; FR-051; #184 | none | |
+| Contract fixtures of a real server | Fixtures of 1.5.0 and 1.6.2 for the reads and the failed delete. | Partial | `packages/modules/bazarr/test/fixtures` | #554 | No fixture for the real wording of a refused search, a refused download, a throttled provider or a failed sync. |
+| Real-server round, release notes, wiki, device checklist | Real 1.5.3 and 1.6.2 only through Sonarr's and Radarr's Subtitles block (rounds 2 to 7; made-up subtitle files; no provider reachable, nothing found or downloaded). | Partial | `docs/release-checks.md` (Bazarr, in detail); `docs/verification-matrix.md:43`; `docs/user/supported-versions.md:26` | #554 | No round of the Subtitles tabs and the search screen with content. Matrix says Unverified. |
+
+### Wanted, Browse, History
+
+| Bazarr feature | What the app does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Wanted movies and episodes with the missing languages | Wanted tab, movies and episodes chips, rows with "Missing: en, fr", 50 a page, "Show more", refresh, opens the title. | Done | `lib/src/screens/subtitle_tabs.dart`; `list_controllers.dart` `WantedController`; `test/contract/wanted_test.dart`; `test/widget/subtitle_screens_test.dart` | none | |
+| Forced and hearing-impaired worded | A language reads "en (forced)", "en (hearing impaired)". | Done | `lib/src/screens/labels.dart`; `subtitle_screens_test.dart` | none | |
+| Wanted total, coloured rows | No total is shown (`total` is read only to decide "Show more"); rows are plain. | Missing | `lib/src/models/bazarr_records.dart:20-24`; `docs/design/service-tiles.md:38-40` | #545 | Bazarr sends `total`. |
+| Search from a Wanted row; search several | Not offered; one must open the title. | Missing | `subtitle_tabs.dart:94-107` | #545 | Costs provider quota; needs the confirmation of #542. |
+| Browse movies and series, with missing counts | Browse tab: movies and series, "N subtitles missing", opens the title or the series' episodes. | Done | `subtitle_tabs.dart`; `list_controllers.dart` `TitlesController`; `test/contract/browse_test.dart` | none | |
+| Coverage as a coloured board; summary, sort, filter, name box | Plain rows; only a missing count; no episodes-with-subtitles figure, no sort or filter. | Missing | `subtitle_tabs.dart:150-165`; `bazarr_records.dart:73-81` | #544 | `episodeFileCount`, `episodeMissingCount`, `monitored` are sent. |
+| A title without a language profile (never searched) | Not shown. | Missing | `bazarr_records.dart` (`profileId` unread) | #544 | A title Bazarr will not search looks the same as a complete one. |
+| Series, then its episodes, with files and missing | The series screen lists episodes with missing languages and file counts; opens an episode. | Done | `lib/src/screens/subtitle_series_screen.dart`; `browse_test.dart` | none | |
+| History of subtitle events for movies and episodes | History tab: description, language, provider, score, Bazarr's time text; paged. | Done | `subtitle_tabs.dart:104-122`; `list_controllers.dart` `HistoryController`; `test/contract/history_test.dart` | none | Time shown as Bazarr gives it (spec line ~442). |
+| History action badges, blacklisted and upgradable tags, filters, a title's own history | Not read: `action`, `blacklisted`, `upgradable`; no filter. | Missing | `bazarr_records.dart:136-150` | #546 | |
+| History statistics | Not offered. | Missing | `history/stats` unread | #546 | Optional, read only. |
+| Saved data while Bazarr is down | Lists and screens keep what was read with its age and say why it is old; pull to refresh; nothing is saved on the device. | Done | `read_controllers.dart`; `list_controllers.dart`; `subtitle_screens_test.dart` ("keeps what was read when a refresh fails") | none | A saved copy across restarts is not made (story #544 for the board). |
+
+### The title screen and its writes
+
+| Bazarr feature | What the app does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Title screen: missing languages, subtitle files with paths, refresh | Missing languages with a search button each, files with language and path (the end of a long path stays visible), two buttons per file. | Done | `lib/src/screens/subtitle_title_screen.dart`; `labels.dart` `pathText`; `subtitle_screens_test.dart` | none | The server's own path is shown as text only, never changed. |
+| The Subtitles block on a movie, series and episode | Missing languages, files and "Manage in Bazarr" on the Radarr and Sonarr screens, for a linked Bazarr; refreshed with the screen. | Done | `apps/arr_client/lib/app/slots/subtitles_slot.dart`; `docs/wiki/Subtitles.md` | none | Tracks inside the video are not listed. |
+| Search and download one missing language | `PATCH {movies,episodes}/subtitles` with language, forced, hi; said to be "sent, not done"; sent once; no answer is never repeated. | Partial | `lib/src/screens/title_actions.dart:15-29`; `bazarr_api.dart`; `test/contract/search_test.dart`; `subtitle_screens_test.dart` ("says an automatic search was sent, not done") | #542, #543 | No confirmation and no note about provider limits; the write has a 30 s timeout while Bazarr searches inside the request. |
+| Manual search of the providers | A search screen: one request (up to 2 minutes), candidates with provider, language, score, what matches and what does not; an empty answer is worded; search again on a tap. | Done | `subtitle_search_screen.dart`; `bazarr_api.dart:7,74`; `search_test.dart` | none | Truthful: "The providers offered no subtitles" (a throttle shows as the server's text, #226). Cost note missing, see next row. |
+| What a search costs | Not said: that every provider is asked and that providers count searches and downloads. | Missing | `bazarr_en.arb` (`searching`, `manualSearch`) | #542 | |
+| Download a chosen candidate | `POST providers/*` with the provider, token and `original_format`; once per candidate, a refused one can be tried again, an unknown one cannot; said to be "requested". | Partial | `title_actions.dart:31-45`; `subtitle_search_screen.dart`; `test/contract/download_test.dart` | #542 | No confirmation; may replace a file of the same language, not said. |
+| Synchronize a file | Confirmation, `PATCH subtitles?action=sync`, said to be "requested"; the file must still be listed. | Partial | `title_actions.dart:74-96`; `bazarr_en.arb` `syncConsequence`; `test/contract/files_test.dart` | #542, #543 | Does not say that the file is rewritten in place with no copy and cannot be undone; 30 s timeout for a job that can take minutes. |
+| Delete a subtitle file | Confirmation naming the file and "This cannot be undone", `DELETE`, one-shot, the file must still be listed, list reloaded. | Done | `title_actions.dart:47-72`; `files_test.dart`; `subtitle_screens_test.dart` ("deletes only the file confirmed, naming it") | none | Run on 1.5 and 1.6 in round 2. |
+| One change at a time, unknown outcome never repeated | A title takes one request at a time, also after leaving; an answer lost is marked "may still be running", refresh to see; never re-sent. | Done | `lib/src/screens/requests.dart`; `request_note.dart`; `subtitle_screens_test.dart` ("sends one change of a title at a time, also after leaving") | none | |
+| Writes limited to the allow-list | Four kinds of write (search, download, delete, sync) with exact parameters; everything else refused and tested as refused. | Done | `packages/modules/bazarr/test/allow_list.dart`; `test/contract/allow_list_test.dart` | none | FR-019. |
+| Secrets kept out | No setting, provider account or key is requested; logs carry only the error type. | Done | `bazarr_source.dart` `guard`; `allow_list.dart` (no `system/settings`) | none | Replayed on a real server in #554. |
+| Upload a subtitle file | Not offered; no multipart request. | Missing | `bazarr_api.dart` (form bodies only) | #553 | Owner decision; adds a file. |
+| Translate; extract an embedded track | Not offered. | Missing | `PATCH subtitles` `translate`, `extract` unused | #553 | Owner decision; translate sends the text to an outside service. |
+| In-place edits (remove hearing-impaired tags, fix OCR, fix upper case, reverse right-to-left, common) | Not offered. | Out of scope | allow-list admits `sync` only | none | Own choice: rewrite the file in place with no undo, rarely wanted on a phone. |
+| Delete or search from a bulk "mass editor" | Not offered. | Out of scope | | none | Bazarr's bulk actions are configuration and runs; own choice. |
+
+### Providers, blacklist, profiles, system
+
+| Bazarr feature | What the app does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Providers status: good or throttled until | Not offered. | Missing | `GET providers` unused | #547 | |
+| Reset the throttled providers | Not offered. | Out of scope | | none | Own choice: it changes server state and invites more requests to providers that asked Bazarr to stop. |
+| Provider accounts and settings | Not offered. | Out of scope | constitution principle I; FR-019 | none | Passwords and tokens; never requested. |
+| Blacklist, read | Not offered. | Missing | `{episodes,movies}/blacklist` unused | #549 | |
+| Blacklist, add and remove | Not offered. | Missing | | #552 | Owner decision: adding deletes the file; removing all re-opens bad subtitles. |
+| Language profiles, read; a title's profile | Not offered; `profileId` unread. | Missing | `system/languages/profiles` unused | #550 | |
+| Edit or assign a language profile | Not offered. | Out of scope | constitution principle I; FR-019 | none | A title's profile change is own choice, same reasoning. |
+| Health | Not read; no `HealthProvider`. | Missing | `packages/modules/bazarr/lib/bazarr_module.dart:41-44` | #548 | `system/health`. |
+| Service page and Home tile with counts | Reachability only; the page offers the Subtitles shortcut. | Missing | `apps/arr_client/lib/features/home/service_page.dart:187-192`; `docs/design/service-tiles.md:40` | #548 | |
+| Status, tasks, jobs, updates, logs | Not offered. | Missing | `system/*` unused | #551 | Logs need redaction. |
+| Run a task, backups, restart, shutdown, update | Not offered. | Out of scope | FR-019; constitution principle I | none | A task such as "search all missing" asks every provider for every wanted title. |
+| Settings pages, Sonarr and Radarr connections inside Bazarr | Server configuration. | Out of scope | constitution principle I; FR-019 | none | |
+| Notifications | Bazarr offers none to the app; none is sent. | Out of scope | `docs/wiki/Notifications.md` | none | |
+| Calendar, queue, library editing | Bazarr has none of its own. | Out of scope | | none | |
+| iCal feed address | Not offered. | Out of scope | owner decision: no iCal address | none | |
+
+### Look and access
+
+| Bazarr feature | What the app does | Status | Our refs | Story | Note |
+|---|---|---|---|---|---|
+| Graphic, colourful state | Rows and states are plain text and grey; no state colour, no artwork. | Missing | `subtitle_tabs.dart`; `docs/design/state-colours.md` | #544, #545, #546 | Owner direction. |
+| Accessibility of the Subtitles screens | Labelled buttons naming the file or language; headings; live regions for the request note; tested at 320 dp and 200% text, tab and chip labels whole to 300%. | Partial | `subtitle_screens_test.dart` (lines 387-420) | #554 | TalkBack on a device was not tried; three themes are not each tested. |
+
+## 5. Open issues
+
+- P1: #542, #543, #554.
+- P2: #544, #545, #546, #547, #548, #549.
+- P3: #550, #551, #552 (owner decision), #553 (owner decision).
+
+Owner decisions to record: whether the blacklist may be changed (#552), whether upload, translate and extract are in (#553), and whether the own-choice exclusions above stand (reset of providers, a title's profile, in-place file edits). The audit followed the constitution and called the rest "own choice".
+
+## 6. Verification: what is not verified
+
+Bazarr is unverified as a service of its own. Real Bazarr 1.5.3 and 1.6.2 were used only through the Subtitles block of Sonarr and Radarr, with made-up subtitle files and no reachable provider, so no subtitle was ever found or downloaded and the search results screen was never seen with results. The Subtitles tabs, the title screen on a server with content, TalkBack and 300% text on a device were not run. Every Done row rests on code and on tests against fakes or the fixtures.
