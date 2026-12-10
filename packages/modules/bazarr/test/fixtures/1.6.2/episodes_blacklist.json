@@ -1,0 +1,38 @@
+{
+  "data": [
+    {
+      "seriesTitle": "redacted-8",
+      "episode_number": "1x1",
+      "episodeTitle": "redacted-9",
+      "sonarrSeriesId": 1,
+      "provider": "redacted-4",
+      "subs_id": "redacted-10",
+      "language": {
+        "name": "Spanish",
+        "code2": "es",
+        "code3": "spa",
+        "forced": false,
+        "hi": false
+      },
+      "timestamp": "5 hours ago",
+      "parsed_timestamp": "12/09/26 22:49:37"
+    },
+    {
+      "seriesTitle": "redacted-8",
+      "episode_number": "1x1",
+      "episodeTitle": "redacted-9",
+      "sonarrSeriesId": 1,
+      "provider": "redacted-11",
+      "subs_id": "redacted-12",
+      "language": {
+        "name": "English",
+        "code2": "en",
+        "code3": "eng",
+        "forced": false,
+        "hi": false
+      },
+      "timestamp": "yesterday",
+      "parsed_timestamp": "12/09/26 03:49:37"
+    }
+  ]
+}

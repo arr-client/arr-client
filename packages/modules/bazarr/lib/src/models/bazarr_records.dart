@@ -180,6 +180,48 @@ SubtitleHistoryEvent historyRecord(JsonObject record, SubtitleMediaType type) =>
       action: _text(record['description']) ?? '',
     );
 
+SubtitleBlacklistEntry blacklistRecord(
+  JsonObject record,
+  SubtitleMediaType type,
+) => SubtitleBlacklistEntry(
+  whenText: [
+    ?_text(record['timestamp']),
+    ?_text(record['parsed_timestamp']),
+  ].join(', '),
+  mediaRef: switch (type) {
+    SubtitleMediaType.movie => SubtitleMedia.movie(
+      _requireInt(record, 'radarrId'),
+    ),
+    SubtitleMediaType.episode => SubtitleMedia.series(
+      _requireInt(record, 'sonarrSeriesId'),
+    ),
+  },
+  title: _listedTitle(record, type),
+  language: switch (record['language']) {
+    final JsonObject language when language['code2'] is String => _language(
+      language,
+    ),
+    _ => const SubtitleLanguage(code: ''),
+  },
+  provider: _text(record['provider']),
+);
+
+ResultPage<SubtitleBlacklistEntry> blacklistPage(
+  Object? json,
+  SubtitleMediaType type, {
+  required int page,
+  int? length,
+}) {
+  final entries = dataRecords(json)
+      .map((record) => blacklistRecord(record, type))
+      .toList();
+  return ResultPage(
+    items: entries,
+    page: page,
+    hasMore: length != null && entries.length >= length,
+  );
+}
+
 SubtitleCandidate candidateRecord(JsonObject record) => SubtitleCandidate(
   provider: _requireString(record, 'provider'),
   language: SubtitleLanguage(

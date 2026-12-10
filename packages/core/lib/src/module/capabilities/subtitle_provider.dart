@@ -1,4 +1,5 @@
 import '../../models/result_page.dart';
+import '../../models/subtitle_blacklist_entry.dart';
 import '../../models/subtitle_candidate.dart';
 import '../../models/subtitle_file.dart';
 import '../../models/subtitle_history_event.dart';
@@ -24,6 +25,11 @@ abstract interface class SubtitleProvider implements Capability {
   });
 
   ServiceResult<ResultPage<SubtitleHistoryEvent>> history(
+    SubtitleMediaType type, {
+    int page = 1,
+  });
+
+  ServiceResult<ResultPage<SubtitleBlacklistEntry>> blacklist(
     SubtitleMediaType type, {
     int page = 1,
   });

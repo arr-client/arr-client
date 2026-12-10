@@ -1,0 +1,49 @@
+{
+  "data": [
+    {
+      "title": "redacted-1",
+      "radarrId": 1,
+      "provider": "redacted-2",
+      "subs_id": "redacted-3",
+      "language": {
+        "name": "French",
+        "code2": "fr",
+        "code3": "fra",
+        "forced": true,
+        "hi": false
+      },
+      "timestamp": "2 hours ago",
+      "parsed_timestamp": "12/10/26 01:49:37"
+    },
+    {
+      "title": "redacted-1",
+      "radarrId": 1,
+      "provider": "redacted-4",
+      "subs_id": "redacted-5",
+      "language": {
+        "name": "English",
+        "code2": "en",
+        "code3": "eng",
+        "forced": false,
+        "hi": false
+      },
+      "timestamp": "3 days ago",
+      "parsed_timestamp": "12/07/26 03:49:37"
+    },
+    {
+      "title": "redacted-1",
+      "radarrId": 1,
+      "provider": "redacted-6",
+      "subs_id": "redacted-7",
+      "language": {
+        "name": "German",
+        "code2": "de",
+        "code3": "deu",
+        "forced": false,
+        "hi": true
+      },
+      "timestamp": "last month",
+      "parsed_timestamp": "10/31/26 03:49:37"
+    }
+  ]
+}

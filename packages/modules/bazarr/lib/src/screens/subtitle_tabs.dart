@@ -16,7 +16,7 @@ import 'labels.dart';
 import 'list_controllers.dart';
 import 'paged_list.dart';
 
-enum SubtitleTab { wanted, history, browse }
+enum SubtitleTab { wanted, history, blacklist, browse }
 
 class SubtitleTabView extends ConsumerStatefulWidget {
   const SubtitleTabView({required this.source, required this.tab, super.key});
@@ -126,6 +126,31 @@ class _SubtitleTabViewState extends ConsumerState<SubtitleTabView>
             onTap: () => _open(event.mediaRef),
           ),
         );
+      case SubtitleTab.blacklist:
+        final provider = blacklistProvider(key);
+        return PagedList<SubtitleBlacklistEntry>(
+          state: ref.watch(provider),
+          controller: ref.read(provider.notifier),
+          storageKey: storageKey,
+          emptyMessage: movies
+              ? strings.blacklistNoMovies
+              : strings.blacklistNoEpisodes,
+          header: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(strings.blacklistNote),
+          ),
+          row: (entry) => _Row(
+            title: entry.title,
+            lines: [
+              strings.historyLanguage(languageLabel(strings, entry.language)),
+              if (serverText(entry.provider) case final provider?)
+                strings.provider(provider),
+              ?serverText(entry.whenText),
+            ],
+            leading: const Icon(Icons.block),
+            onTap: () => _open(entry.mediaRef),
+          ),
+        );
       case SubtitleTab.browse:
         return BrowseBoard(
           listKey: key,
@@ -139,7 +164,14 @@ class _SubtitleTabViewState extends ConsumerState<SubtitleTabView>
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.title, required this.lines, required this.onTap});
+  const _Row({
+    required this.title,
+    required this.lines,
+    required this.onTap,
+    this.leading,
+  });
+
+  final Widget? leading;
 
   final String title;
   final List<String> lines;
@@ -148,6 +180,7 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListTile(
     contentPadding: EdgeInsets.zero,
+    leading: leading,
     title: Text(serverText(title) ?? BazarrLocalizations.of(context).untitled),
     subtitle: lines.isEmpty ? null : Text(lines.join('\n')),
     trailing: const Icon(Icons.chevron_right),

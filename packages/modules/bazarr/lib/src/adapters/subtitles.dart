@@ -95,6 +95,23 @@ final class BazarrSubtitleProvider implements SubtitleProvider {
   );
 
   @override
+  ServiceResult<ResultPage<SubtitleBlacklistEntry>> blacklist(
+    SubtitleMediaType type, {
+    int page = 1,
+  }) => switch (type) {
+    SubtitleMediaType.movie => _api.blacklist(
+      type,
+      (json) => blacklistPage(json, type, page: 1),
+    ),
+    SubtitleMediaType.episode => _api.blacklist(
+      type,
+      (json) => blacklistPage(json, type, page: page, length: _pageLength),
+      start: (page - 1) * _pageLength,
+      length: _pageLength,
+    ),
+  };
+
+  @override
   ServiceResult<SubtitleTitle> forMedia(SubtitleMedia media) async {
     final found = await _recordsOf(media);
     return switch (found) {
