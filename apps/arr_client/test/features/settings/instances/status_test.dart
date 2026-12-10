@@ -220,14 +220,17 @@ void main() {
   testWidgets('blocks a version too old until a check finds otherwise', (
     tester,
   ) async {
-    final module = films()..failure = const UnsupportedVersion(version: '0.9');
+    final module = films()
+      ..failure = const UnsupportedVersion(version: '0.9', minimum: '1');
     final app = await start(tester, module);
     final id = await app.add(module, 'Films');
     await openList(tester, app);
 
     expect(find.text('Server version not supported'), findsOneWidget);
     expect(
-      find.text('Server version 0.9 is not supported. Update the server.'),
+      find.text(
+        'Server version 0.9 is not supported. Update the server to version 1 or later.',
+      ),
       findsOneWidget,
     );
     expect((await saved(app, id)).unsupportedVersion, '0.9');

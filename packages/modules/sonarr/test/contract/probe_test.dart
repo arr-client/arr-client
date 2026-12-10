@@ -284,11 +284,9 @@ void main() {
 
       expect(
         await _failure(answer),
-        isA<UnsupportedVersion>().having(
-          (failure) => failure.version,
-          'version',
-          '3.0.9.1549',
-        ),
+        isA<UnsupportedVersion>()
+            .having((failure) => failure.version, 'version', '3.0.9.1549')
+            .having((failure) => failure.minimum, 'minimum', '4.0'),
       );
     });
 

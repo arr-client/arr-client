@@ -116,11 +116,9 @@ void main() {
       test('refuses $version as too old', () async {
         expect(
           failureOf(await _probeVersion('v$version')),
-          isA<UnsupportedVersion>().having(
-            (failure) => failure.version,
-            'version',
-            version,
-          ),
+          isA<UnsupportedVersion>()
+              .having((failure) => failure.version, 'version', version)
+              .having((failure) => failure.minimum, 'minimum', '4.4'),
         );
       });
     }

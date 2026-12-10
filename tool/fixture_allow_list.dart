@@ -160,7 +160,6 @@ final _fieldValues = <String, Set<String>>{
     'Download client rejected release: QBittorrent rejected the torrent file '
         'due to a conflict',
     'Download client failed to add torrent',
-    'Failed to connect to qBittorrent, check your settings.',
     'Failed to connect to qBittorrent, please check your settings.',
     "Torrent Download client isn't configured yet",
     "Couldn't find requested release in cache, try searching again",

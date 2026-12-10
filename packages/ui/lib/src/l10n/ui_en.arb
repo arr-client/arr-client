@@ -123,15 +123,23 @@
   "@failureHostRejected": {
     "description": "Error: host name rejected."
   },
-  "failureUnsupportedVersion": "This server version is not supported. Update the server.",
+  "failureUnsupportedVersion": "This server version is not supported. Update the server to version {minimum} or later.",
   "@failureUnsupportedVersion": {
-    "description": "Error: server too old."
+    "description": "Error: server too old.",
+    "placeholders": {
+      "minimum": {
+        "type": "String"
+      }
+    }
   },
-  "failureUnsupportedVersionNumber": "Server version {version} is not supported. Update the server.",
+  "failureUnsupportedVersionNumber": "Server version {version} is not supported. Update the server to version {minimum} or later.",
   "@failureUnsupportedVersionNumber": {
     "description": "Error: server too old, version known.",
     "placeholders": {
       "version": {
+        "type": "String"
+      },
+      "minimum": {
         "type": "String"
       }
     }
