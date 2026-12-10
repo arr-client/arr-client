@@ -19,8 +19,10 @@ Flutter, GPL-3.0.
 > Lidarr screen has been run on a phone. Readarr 0.4.18.2805 and Bookshelf 0.4.21.182 were run
 > as adapters only, in containers, with no screen on an emulator or a phone, and the Readarr work on
 > `main` is not in v0.5.0-beta.1. Prowlarr 3.1.0.5799 and 1.17.2.4511 were run the same way, and
-> its work on `main` is not in v0.5.0-beta.1 either. Radarr, Lidarr, Readarr, Bookshelf, Prowlarr and
-> qBittorrent are partly verified on `main`. In v0.5.0-beta.1 the other services are in the app but unverified. Try anything that deletes,
+> its work on `main` is not in v0.5.0-beta.1 either. Bazarr 1.6.2 and 1.5.0 were run the same way,
+> with a local subtitle provider only: no real provider was reached, so no search on a provider's site
+> was seen, and its work on `main` is not in v0.5.0-beta.1 either. Radarr, Lidarr, Readarr, Bookshelf,
+> Prowlarr, Bazarr and qBittorrent are partly verified on `main`. In v0.5.0-beta.1 the other services are in the app but unverified. Try anything that deletes,
 > renames, retags, changes an edition or imports on a library you can lose first. The
 > [release notes](docs/release-notes/v0.5.0-beta.1.md) and the
 > [verification matrix](docs/verification-matrix.md) have the details.
@@ -48,7 +50,7 @@ and token, test it, and go. It needs Android 8.0 or later.
 | Libraries | Readarr (and Bookshelf) | Partly verified (0.4.18 and Bookshelf 0.4.21) |
 | Requests | Seerr (Overseerr and Jellyseerr best effort) | Unverified |
 | Search | Prowlarr | Partly verified (1.17 to 3.1) |
-| Subtitles | Bazarr | Unverified |
+| Subtitles | Bazarr | Partly verified (1.5 to 1.6) |
 | Real download progress (read only) | qBittorrent | Partly verified (4.4) |
 
 Minimum versions are in [Supported versions](docs/user/supported-versions.md).

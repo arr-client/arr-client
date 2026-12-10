@@ -65,6 +65,11 @@ profile needs a movie or series service to link.
 - The subtitle screen of an item can search and download a missing language, search the providers
   and pick a candidate (the search can take up to two minutes), synchronize a file, or delete one.
   Synchronizing and deleting ask first, and neither can be undone.
+- **What sends at once and what asks.** **Search and download** on a title screen sends at once, with
+  no question ("Search request sent to {name}."), and a search can write a new subtitle file: in a test it
+  did, for a language that had none. Choosing a candidate for a language that has no file also sends at
+  once. A search from a Wanted row, a run over several titles, a synchronization, a delete, a blacklist
+  add or removal, and a download that may replace a file all ask first.
 - **Synchronize** changes the subtitle file in place on the server. No copy is kept.
 - **Download** asks first when a file for that language (with the same forced and hearing-impaired
   setting) is already listed, or when the list of files could not be read, because it may replace that file. Bazarr names files by language and flags and has a single-language setting, so a download with no question can still replace a file: the word is "may".
@@ -105,13 +110,19 @@ On the Bazarr service page, **Status** opens the same pages Sonarr and Radarr ha
   those hidden as `[redacted]` and cut to a length; a bare account name written in a sentence cannot
   be told from other words and may show. The time of a line is Bazarr's own, in its own time zone. The app reads the log once and pages it on the phone, keeping only the hidden-and-cut text in memory until you pull down to read it again or close the app. Only the newest 2000 lines are kept, and the page says so when there are more.
 
-Bazarr 1.6 answers a search, a download or a synchronization at once and does the work afterwards
-in its jobs queue, where it can fail: the app then says that Bazarr took the request, which does not
-mean it worked, and offers **Check Tasks** to see the result. Bazarr 1.5 does the work before it
-answers, so the app waits up to five minutes and says so while it waits. You can leave the screen
-meanwhile; the request carries on and is not cancelled. If there is still no answer, the app says
-the request may still be running and does not send it again; refresh the item to see what changed.
-The app does not match a failed job to a title; it lists the jobs.
+A search, a download or a synchronization can take a while on Bazarr's side, so the app waits up to
+five minutes (two for the manual search of the providers) and says so while it waits. You can leave
+the screen meanwhile; the request carries on and is not cancelled. If there is still no answer, the
+app says the request may still be running and does not send it again; refresh the item to see what
+changed.
+
+What a real Bazarr did in a test with one local provider: Bazarr 1.6.2 queues the work, answers at
+once and finishes within a second; Bazarr 1.5.0 does the work before it answers, in under half a
+second. How long a search with several real providers takes was not measured. Because 1.6.2 answers
+before the work is done, a search or a download it accepted can still fail in its job queue (for
+example a candidate it no longer holds). The app then says that Bazarr took the request, which does
+not mean it worked, and offers **Check Tasks**: the tasks page lists the last failed and completed
+jobs. The app does not match a failed job to a title; it lists the jobs.
 
 - **Home** has a tile for Bazarr and a page behind it. The tile and the page count the movies and
   the episodes that lack a subtitle, in words and with an icon (orange while there are some, green

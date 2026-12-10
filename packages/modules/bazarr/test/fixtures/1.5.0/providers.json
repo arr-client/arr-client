@@ -1,0 +1,14 @@
+{
+  "data": [
+    {
+      "name": "embeddedsubtitles",
+      "status": "Good",
+      "retry": "-"
+    },
+    {
+      "name": "podnapisi",
+      "status": "ConnectionError",
+      "retry": "in 9 minutes"
+    }
+  ]
+}

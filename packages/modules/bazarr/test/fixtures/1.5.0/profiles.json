@@ -1,0 +1,48 @@
+[
+  {
+    "profileId": 1,
+    "name": "English",
+    "cutoff": null,
+    "items": [
+      {
+        "id": 1,
+        "language": "en",
+        "audio_exclude": "False",
+        "audio_only_include": "redacted-1",
+        "hi": "False",
+        "forced": "False"
+      }
+    ],
+    "mustContain": [],
+    "mustNotContain": [],
+    "originalFormat": 0,
+    "tag": null
+  },
+  {
+    "profileId": 2,
+    "name": "redacted-2",
+    "cutoff": null,
+    "items": [
+      {
+        "id": 1,
+        "language": "fr",
+        "audio_exclude": "False",
+        "audio_only_include": "redacted-1",
+        "hi": "False",
+        "forced": "False"
+      },
+      {
+        "id": 2,
+        "language": "en",
+        "audio_exclude": "False",
+        "audio_only_include": "redacted-1",
+        "hi": "True",
+        "forced": "False"
+      }
+    ],
+    "mustContain": [],
+    "mustNotContain": [],
+    "originalFormat": 0,
+    "tag": null
+  }
+]
