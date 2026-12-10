@@ -14,16 +14,16 @@ Status: product owner reading of `main` at 797bb5df (2026-12-09). Nothing was ru
 
 | Status | Rows |
 |---|---|
-| Done | 17 |
+| Done | 18 |
 | Partial | 6 |
-| Missing | 17 |
+| Missing | 16 |
 | Out of scope | 10 |
 | Total | 50 |
 
 Left, in order of priority:
 
 - Left (P1): #542 words and confirmations of the writes (synchronize says "changes the timing" but rewrites the file in place with no copy; download and search have no confirmation and no note on provider limits); #543 the 30 second write timeout against Bazarr's inline search and sync (probable defect, read not run); #554 a round on a real Bazarr, release notes, wiki and device checklist.
-- Left (P2): #544 coloured Browse board with coverage and no-profile state; #545 Wanted with totals and search from a row; #546 history facts and filters; #547 providers status; #548 service page, Home tile, health; #549 blacklist read only.
+- Left (P2): #544 coloured Browse board with coverage and no-profile state; #545 Wanted with totals and search from a row; #546 history facts and filters; #548 service page, Home tile, health; #549 blacklist read only.
 - Left (P3): #550 language profiles read only; #551 system pages; #552 and #553 are held for owner decisions (blacklist changes; upload, translate, extract).
 - Already there: connection and version checks, linked services (Sonarr and Radarr), the Subtitles block on a movie, series and episode, Wanted, History and Browse for movies and episodes, automatic search for a language, manual provider search with candidates and download, synchronize and delete after a confirmation, every write one-shot with an unknown outcome never repeated, an allow-list of exactly the writes used, and no secret read.
 
@@ -90,7 +90,7 @@ Left, in order of priority:
 
 | Bazarr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
-| Providers status: good or throttled until | Not offered. | Missing | `GET providers` unused | #547 | |
+| Providers status: good or throttled until | Providers screen from the Subtitles page and from an empty manual search: coloured badge, icon and word (Good, Throttled with Bazarr's reason and retry, Not working, Status unknown), throttled first, read only. | Done | `packages/modules/bazarr/lib/src/screens/providers_screen.dart`; `lib/src/models/provider_status.dart`; `test/contract/providers_test.dart`; `test/widget/providers_screen_test.dart`; `docs/decisions/2026-12-09-bazarr-providers-status-read-only.md` | none | Only name, status and retry are read. Fixture of 1.6.2 only; 1.5.x not recorded. |
 | Reset the throttled providers | Not offered. | Out of scope | | none | Own choice: it changes server state and invites more requests to providers that asked Bazarr to stop. |
 | Provider accounts and settings | Not offered. | Out of scope | constitution principle I; FR-019 | none | Passwords and tokens; never requested. |
 | Blacklist, read | Not offered. | Missing | `{episodes,movies}/blacklist` unused | #549 | |
@@ -116,7 +116,7 @@ Left, in order of priority:
 ## 5. Open issues
 
 - P1: #542, #543, #554.
-- P2: #544, #545, #546, #547, #548, #549.
+- P2: #544, #545, #546, #548, #549.
 - P3: #550, #551, #552 (owner decision), #553 (owner decision).
 
 Owner decisions to record: whether the blacklist may be changed (#552), whether upload, translate and extract are in (#553), and whether the own-choice exclusions above stand (reset of providers, a title's profile, in-place file edits). The audit followed the constitution and called the rest "own choice".
