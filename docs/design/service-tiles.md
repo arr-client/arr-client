@@ -19,8 +19,10 @@ Disk space, Requests, Services and Go to) is the other segment of Home,
   downloading (its queue), new today (its imports of today), coming up (its
   releases in the next 30 days), pending (requests waiting for approval, for an
   identity that manages requests) and problems (health errors and warnings; for
-  a service with nothing else to count, such as Bazarr, always; otherwise once
-  there are some), and for Prowlarr indexers on, paused and off (green, orange,
+  a service with nothing else to count always; otherwise once there are some),
+  for Bazarr the movies and the episodes without subtitles (an orange chip with
+  an icon and the words while there are some, a green one when there are none),
+  and for Prowlarr indexers on, paused and off (green, orange,
   grey chips with an icon and the words) and the queries and grabs of the last
   24 hours (a rolling window), from its indexer and indexer statistics reads. While a counter has not been read it says "Name: loading",
   and a screen reader leaves it out.
@@ -34,10 +36,15 @@ calendar, imports of today, health, pending requests), through the same
 providers, so a tile costs no request that the overview does not. Pulling down
 reads those again, and not disk space or recent imports, which no tile shows.
 
+Bazarr's two counters are the `total` of a one row read of its wanted movies and
+its wanted episodes (`start=0&length=1`), with its status for the versions of
+Sonarr and Radarr it reports; a count that could not be read is left out. The
+problems counter of Bazarr is its health (`system/health`), a warning each, and
+no notification is offered for it.
+
 Counters that are not shown, as no read the app makes has them: how many items
-are missing (reading the wanted lists for a tile would be a new heavy read) and
-how many subtitles are missing (Bazarr's wanted lists, whose tab shows the total
-Bazarr sends once it is opened). Bazarr's tile has its status only. A download
+are missing (the wanted lists of the other services are read a page at a time
+without a total, and reading them for a tile would be a new heavy read). A download
 speed for qBittorrent is not read either; its tile counts its queue.
 
 Instances of one service each have a tile, named by the instance, not chips
@@ -56,7 +63,10 @@ provides what it shows.
 
 The ways in follow the instance's capabilities and use the existing screens:
 Library, Calendar, Wanted, Queue, History, Search and add, Discover, Subtitles,
-Indexer search and Service settings (the form of the instance). Those screens
+Indexer search and Service settings (the form of the instance). A Bazarr page
+shows the movies and episodes without subtitles, the Sonarr and Radarr versions
+Bazarr reports ("Sonarr not connected" when it reports none) and opens Wanted,
+History, Browse and the providers. Those screens
 cover the whole profile, not only this instance (the library by kind of item,
 Wanted and the queue for every service that has them).
 

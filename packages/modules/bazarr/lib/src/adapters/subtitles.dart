@@ -36,7 +36,7 @@ const _blacklistable = {
   SubtitleAction.upgraded,
 };
 
-final class BazarrSubtitleProvider implements SubtitleProvider {
+final class BazarrSubtitleProvider implements SubtitleOverview {
   BazarrSubtitleProvider(this._api, this.instanceId);
 
   final BazarrApi _api;
@@ -263,6 +263,43 @@ final class BazarrSubtitleProvider implements SubtitleProvider {
       subsId: subsId,
     );
   }
+
+  @override
+  ServiceResult<SubtitleSummary> summary() async {
+    final answers = await Future.wait([
+      _api.wanted(SubtitleMediaType.movie, wantedTotal, start: 0, length: 1),
+      _api.wanted(SubtitleMediaType.episode, wantedTotal, start: 0, length: 1),
+      _api.systemStatus(companions),
+    ]);
+    final [movies, episodes, status] = answers;
+    final failure = [
+      for (final answer in answers)
+        if (answer case Err(:final error)) error,
+    ];
+    if (failure.length == answers.length) return Err(failure.first);
+    return Ok(
+      SubtitleSummary(
+        wantedMovies: movies is Ok<int, ServiceFailure> ? movies.value : null,
+        wantedEpisodes: episodes is Ok<int, ServiceFailure>
+            ? episodes.value
+            : null,
+        companions: status is Ok<SubtitleCompanions, ServiceFailure>
+            ? status.value
+            : null,
+      ),
+    );
+  }
+
+  @override
+  ModuleRoute tabRoute(SubtitleEntryTab tab) => ModuleRoute(
+    instanceId: instanceId,
+    path: subtitlesPattern,
+    query: {tabParameter: tab.name},
+  );
+
+  @override
+  ModuleRoute providersRoute() =>
+      ModuleRoute(instanceId: instanceId, path: providersPattern);
 
   @override
   ModuleRoute entryRoute() =>
