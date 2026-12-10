@@ -65,6 +65,11 @@ profile needs a movie or series service to link.
 - The subtitle screen of an item can search and download a missing language, search the providers
   and pick a candidate (the search can take up to two minutes), synchronize a file, or delete one.
   Synchronizing and deleting ask first, and neither can be undone.
+- **What sends at once and what asks.** **Search and download** on a title screen sends at once, with
+  no question ("Search request sent to {name}."), and a search can write a new subtitle file: in a test it
+  did, for a language that had none. Choosing a candidate for a language that has no file also sends at
+  once. A search from a Wanted row, a run over several titles, a synchronization, a delete, a blacklist
+  add or removal, and a download that may replace a file all ask first.
 - **Synchronize** changes the subtitle file in place on the server. No copy is kept.
 - **Download** asks first when a file for that language (with the same forced and hearing-impaired
   setting) is already listed, or when the list of files could not be read, because it may replace that file. Bazarr names files by language and flags and has a single-language setting, so a download with no question can still replace a file: the word is "may".

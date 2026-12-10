@@ -2782,7 +2782,7 @@ fixed here, and one gap was filed:
    finished within a second. The five-minute limit is still right for 1.5.0 (which does the work inside the request, in 0.1 to 0.5 s here) and as a
    safe limit, but it has not been reached by anything yet. The documents now say what was seen.
 2. **A queued job that fails is not shown anywhere in the app**, so on 1.6.2 an accepted request can end as failed without a word
-   ([#569](https://github.com/arr-client/arr-client/issues/569)). The message "Request sent to Bazarr. It may still be working" is true.
+   ([#569](https://github.com/arr-client/arr-client/issues/569)). The message "Search request sent to {name}." is true: Bazarr took it.
 3. **1.5.0 writes the blacklist row before it deletes the file**, so a refused add (`500`) can leave the entry. The app already reads again after any
    answer; this round saw the row.
 
