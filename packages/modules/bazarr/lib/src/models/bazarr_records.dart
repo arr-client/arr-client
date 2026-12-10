@@ -26,6 +26,31 @@ ResultPage<T> pageOf<T>(
   );
 }
 
+int wantedTotal(Object? json) {
+  final total = _requireInt(_object(json), 'total');
+  return total >= 0
+      ? total
+      : throw const FormatException('A count is negative');
+}
+
+HealthIssue healthIssue(JsonObject record) => HealthIssue(
+  source: _requireString(record, 'object'),
+  level: HealthLevel.warning,
+  message: _requireString(record, 'issue'),
+);
+
+SubtitleCompanions companions(Object? json) {
+  final status = _object(_object(json)['data']);
+  String? version(String field) => switch (status[field]) {
+    final String text when text.trim().isNotEmpty => text,
+    _ => null,
+  };
+  return SubtitleCompanions(
+    sonarrVersion: version('sonarr_version'),
+    radarrVersion: version('radarr_version'),
+  );
+}
+
 int _requireInt(JsonObject record, String field) => switch (record[field]) {
   final int value => value,
   _ => throw const FormatException('A number is missing'),

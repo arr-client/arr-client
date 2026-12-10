@@ -4,6 +4,8 @@ import 'package:core/core.dart';
 
 const subtitlesPattern = 'bazarr/subtitles';
 
+const tabParameter = 'tab';
+
 const providersPattern = '$subtitlesPattern/providers';
 
 const moviePattern = '$subtitlesPattern/movies/:radarrId';

@@ -129,6 +129,18 @@ void main() {
       });
     });
 
+    test(
+      'do not offer health issues of a server that only reads them',
+      () async {
+        final plain = await world.add(
+          FakeServer('plain'),
+          serviceType: 'plain',
+        );
+
+        expect(world.engine.offered(world.active(plain)), isEmpty);
+      },
+    );
+
     test('ignore a type the instance does not offer', () async {
       await world.subscribe(id, [NotificationEventType.pendingRequest]);
 

@@ -19,6 +19,7 @@ import 'dashboard/indexer_dashboard.dart';
 import 'dashboard/movie_dashboard.dart';
 import 'dashboard/music_dashboard.dart';
 import 'dashboard/series_dashboard.dart';
+import 'dashboard/subtitle_dashboard.dart';
 import 'downloaded_today_section.dart';
 import 'health_section.dart';
 import 'home_freshness.dart';
@@ -77,6 +78,9 @@ class ServicePage extends ConsumerWidget {
     final indexerBoard =
         descriptor.category == ModuleCategory.indexers &&
         offered.contains(CapabilityKind.indexerSearch);
+    final subtitleBoard =
+        descriptor.category == ModuleCategory.subtitles &&
+        active.capability(CapabilityKind.subtitle) is SubtitleOverview;
     final dashboard = seriesBoard || movieBoard || musicBoard || bookBoard;
     Future<void> refresh() => seriesBoard
         ? refreshSeriesPage(context, ref, instanceId)
@@ -190,6 +194,43 @@ class ServicePage extends ConsumerWidget {
           strings.moreSubtitles,
           () => context.go(moreLocation(MoreEntry.subtitles)),
         ),
+      if (active.capability(CapabilityKind.subtitle)
+          case final SubtitleOverview subtitles) ...[
+        (
+          Icons.search_off_outlined,
+          strings.servicePageSubtitlesWanted,
+          () => unawaited(
+            context.push<void>(
+              subtitles.tabRoute(SubtitleEntryTab.wanted).location,
+            ),
+          ),
+        ),
+        (
+          Icons.history,
+          strings.servicePageSubtitlesHistory,
+          () => unawaited(
+            context.push<void>(
+              subtitles.tabRoute(SubtitleEntryTab.history).location,
+            ),
+          ),
+        ),
+        (
+          Icons.video_library_outlined,
+          strings.servicePageSubtitlesBrowse,
+          () => unawaited(
+            context.push<void>(
+              subtitles.tabRoute(SubtitleEntryTab.browse).location,
+            ),
+          ),
+        ),
+        (
+          Icons.dns_outlined,
+          strings.servicePageSubtitleProviders,
+          () => unawaited(
+            context.push<void>(subtitles.providersRoute().location),
+          ),
+        ),
+      ],
       if (offered.contains(CapabilityKind.indexerSearch))
         (
           Icons.travel_explore,
@@ -309,6 +350,7 @@ class ServicePage extends ConsumerWidget {
                             ...musicDashboard(context, instanceId),
                           if (bookBoard) ...bookDashboard(context, instanceId),
                           if (indexerBoard) ...indexerDashboard(instanceId),
+                          if (subtitleBoard) ...subtitleDashboard(instanceId),
                           HealthSection(instanceId: instanceId),
                           SliverToBoxAdapter(
                             child: Column(

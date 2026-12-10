@@ -41,6 +41,14 @@ profile needs a movie or series service to link.
   **See the providers** when nothing was found. The list is read only: no account details are read,
   and resetting throttled providers is done in Bazarr.
 
+- **Home** has a tile for Bazarr and a page behind it. The tile and the page count the movies and
+  the episodes that lack a subtitle, in words and with an icon (orange while there are some, green
+  when there are none). The page also names the versions of Sonarr and Radarr that Bazarr is
+  connected to, or says "not connected", and shows what Bazarr reports as a problem, such as a
+  missing language profile, as plain text. It opens **Wanted subtitles**, **Subtitle history**,
+  **Browse subtitles** and **Subtitle providers**. A count that could not be read is left out, and
+  an old one is shown with its age. Bazarr gives no notifications.
+
 Bazarr acts on its own time. A request that was sent may still be working, and a failure may show
 only in Bazarr's log; refresh to see what changed.
 

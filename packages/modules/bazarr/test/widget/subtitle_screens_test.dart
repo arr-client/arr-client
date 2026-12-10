@@ -98,7 +98,23 @@ String _titleOf(int movie) =>
     records('movies').singleWhere((r) => r['radarrId'] == movie)['title']!
         as String;
 
+int _tab(WidgetTester tester) =>
+    DefaultTabController.of(tester.element(find.byType(TabBar))).index;
+
 void main() {
+  testWidgets('opens the tab the link names, and Wanted without one', (
+    tester,
+  ) async {
+    await _open(tester, '$_main?tab=history');
+    expect(_tab(tester), 1);
+    await _open(tester, '$_main?tab=browse');
+    expect(_tab(tester), 2);
+    await _open(tester, '$_main?tab=nonsense');
+    expect(_tab(tester), 0);
+    await _open(tester, _main);
+    expect(_tab(tester), 0);
+  });
+
   testWidgets('lists what is wanted and opens a title', (tester) async {
     final harness = await _open(tester, _main);
     final wanted = records('movies_wanted');

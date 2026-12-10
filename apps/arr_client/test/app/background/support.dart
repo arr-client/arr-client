@@ -141,7 +141,7 @@ class _History implements HistoryProvider {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _Health implements HealthProvider {
+class _Health implements SystemReports {
   _Health(this.reports);
 
   final FakeReports reports;

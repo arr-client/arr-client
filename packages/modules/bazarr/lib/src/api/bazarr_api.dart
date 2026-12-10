@@ -74,6 +74,12 @@ final class BazarrApi {
     timeout: _searchTimeout,
   );
 
+  ServiceResult<T> systemHealth<T>(T Function(Object? json) decode) =>
+      _read('system/health', decode, query: const {});
+
+  ServiceResult<T> systemStatus<T>(T Function(Object? json) decode) =>
+      _read('system/status', decode, query: const {});
+
   ServiceResult<T> providerStatuses<T>(T Function(Object? json) decode) =>
       _read('providers', decode, query: const {});
 

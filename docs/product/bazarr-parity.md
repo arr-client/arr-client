@@ -14,16 +14,16 @@ Status: product owner reading of `main` at 797bb5df (2026-12-09). Nothing was ru
 
 | Status | Rows |
 |---|---|
-| Done | 22 |
+| Done | 24 |
 | Partial | 6 |
-| Missing | 12 |
+| Missing | 10 |
 | Out of scope | 10 |
 | Total | 50 |
 
 Left, in order of priority:
 
 - Left (P1): #543 the 30 second write timeout against Bazarr's inline search and sync (probable defect, read not run); #554 a round on a real Bazarr, release notes, wiki and device checklist.
-- Left (P2): #545 Wanted with totals and search from a row; #546 history facts and filters; #548 service page, Home tile, health; #549 blacklist read only.
+- Left (P2): #545 Wanted with totals and search from a row; #546 history facts and filters; #549 blacklist read only.
 - Left (P3): #550 language profiles read only; #551 system pages; #552 and #553 are held for owner decisions (blacklist changes; upload, translate, extract).
 - Already there: connection and version checks, linked services (Sonarr and Radarr), the Subtitles block on a movie, series and episode, Wanted, History and Browse for movies and episodes, automatic search for a language, manual provider search with candidates and download, synchronize and delete after a confirmation, every write one-shot with an unknown outcome never repeated, an allow-list of exactly the writes used, and no secret read.
 
@@ -97,8 +97,8 @@ Left, in order of priority:
 | Blacklist, add and remove | Not offered. | Missing | | #552 | Owner decision: adding deletes the file; removing all re-opens bad subtitles. |
 | Language profiles, read; a title's profile | Not offered; `profileId` unread. | Missing | `system/languages/profiles` unused | #550 | |
 | Edit or assign a language profile | Not offered. | Out of scope | constitution principle I; FR-019 | none | A title's profile change is own choice, same reasoning. |
-| Health | Not read; no `HealthProvider`. | Missing | `packages/modules/bazarr/lib/bazarr_module.dart:41-44` | #548 | `system/health`. |
-| Service page and Home tile with counts | Reachability only; the page offers the Subtitles shortcut. | Missing | `apps/arr_client/lib/features/home/service_page.dart:187-192`; `docs/design/service-tiles.md:40` | #548 | |
+| Health | `system/health` is read as a `HealthProvider` (no disk space); the problems show on Home, the service page and the instance status, as plain text, with the instance's tile turning amber. | Done | `packages/modules/bazarr/lib/src/adapters/health.dart`; `docs/decisions/2026-12-10-bazarr-service-page-tile-and-health.md` | #548 | No notification is offered for it. |
+| Service page and Home tile with counts | The page shows the movies and episodes without subtitles (totals of a one row read), the Sonarr and Radarr versions Bazarr reports (or that one is not connected) and shortcuts to Wanted, History, Browse and the providers; the tile shows the two counts. | Done | `apps/arr_client/lib/features/home/dashboard/subtitle_dashboard.dart`; `service_tiles_data.dart`; `docs/design/service-tiles.md` | #548 | The versions are on the page, not the tile. |
 | Status, tasks, jobs, updates, logs | Not offered. | Missing | `system/*` unused | #551 | Logs need redaction. |
 | Run a task, backups, restart, shutdown, update | Not offered. | Out of scope | FR-019; constitution principle I | none | A task such as "search all missing" asks every provider for every wanted title. |
 | Settings pages, Sonarr and Radarr connections inside Bazarr | Server configuration. | Out of scope | constitution principle I; FR-019 | none | |
@@ -116,7 +116,7 @@ Left, in order of priority:
 ## 5. Open issues
 
 - P1: #543, #554.
-- P2: #545, #546, #548, #549.
+- P2: #545, #546, #549.
 - P3: #550, #551, #552 (owner decision), #553 (owner decision).
 
 Owner decisions to record: whether the blacklist may be changed (#552), whether upload, translate and extract are in (#553), and whether the own-choice exclusions above stand (reset of providers, a title's profile, in-place file edits). The audit followed the constitution and called the rest "own choice".
