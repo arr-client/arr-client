@@ -63,6 +63,7 @@ class _SubtitleSearchScreenState extends ConsumerState<SubtitleSearchScreen> {
     final strings = BazarrLocalizations.of(context);
     final target = widget.target;
     final state = ref.watch(candidatesProvider(target));
+    ref.watch(titleProvider(target));
     final request = ref.watch(
       requestsProvider,
     )[(instanceId: target.source.instanceId, media: target.media)];

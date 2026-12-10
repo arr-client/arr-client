@@ -15,6 +15,17 @@ profile needs a movie or series service to link.
   the subtitle files, and **Manage in Bazarr**. Tracks inside the video are not listed.
 - **More**, **Subtitles** has tabs for what is **Wanted**, **History** and **Browse**, for movies
   and episodes.
+- **Browse** is a coloured board. Each movie or series is tinted and badged with its state, in words
+  and with an icon: **Complete** (nothing missing, green), **Missing** with how many (red), or **No
+  language profile** (orange: Bazarr never searches a title that has no language profile), or, for a
+  series with no episode file, **No episode files** (grey; it is not called complete). A title
+  that is not monitored says so. A series shows a bar and the words "3 of 4 episodes have every
+  subtitle". The figures above the list (All, Complete, Missing, No profile) filter it. Sort by
+  name, most missing or, for series, last aired; the name box finds a title with or without accents.
+  The sort and the filter are kept for next time. Bazarr lists 50 titles at a time: the board says
+  how many are loaded of the total, and the figures, the filters and the name box work on the titles
+  loaded until you choose **Show more**; each figure says so to a screen reader and in its tooltip. If Bazarr cannot be reached, the last list read is shown
+  with its age. Bazarr's own file path of a title is never read.
 - **History** shows each event with a coloured badge, in words and with an icon: Downloaded,
   Downloaded by hand, Upgraded, Uploaded, Synchronized, Translated or Deleted (an action number the
   app does not know reads Other, with the description Bazarr gave). A **Blacklisted** or **Can be
@@ -25,7 +36,12 @@ profile needs a movie or series service to link.
   that title. It only reads.
 - The subtitle screen of an item can search and download a missing language, search the providers
   and pick a candidate (the search can take up to two minutes), synchronize a file, or delete one.
-  Synchronizing and deleting ask first, and deleting cannot be undone.
+  Synchronizing and deleting ask first, and neither can be undone.
+- **Synchronize** changes the subtitle file in place on the server. No copy is kept.
+- **Download** asks first when a file for that language (with the same forced and hearing-impaired
+  setting) is already listed, or when the list of files could not be read, because it may replace that file. Bazarr names files by language and flags and has a single-language setting, so a download with no question can still replace a file: the word is "may".
+- **Search and download** and **Search providers** ask every provider Bazarr has. Some providers
+  limit searches and downloads per day. The app searches only when you ask, once.
 
 - The providers button on the Subtitles page lists each provider Bazarr uses, with a coloured badge,
   an icon and a word: **Good**, **Throttled** (with Bazarr's reason and when it tries again),

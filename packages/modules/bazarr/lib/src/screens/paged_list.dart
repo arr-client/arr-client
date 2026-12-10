@@ -71,7 +71,7 @@ class PagedList<T> extends StatelessWidget {
               if (index <= pages.items.length) {
                 return row(pages.items[index - 1]);
               }
-              return _Next(
+              return PagedMore(
                 pages: pages,
                 onMore: isStale ? null : () => unawaited(controller.loadMore()),
               );
@@ -83,8 +83,8 @@ class PagedList<T> extends StatelessWidget {
   }
 }
 
-class _Next extends StatelessWidget {
-  const _Next({required this.pages, required this.onMore});
+class PagedMore extends StatelessWidget {
+  const PagedMore({required this.pages, required this.onMore, super.key});
 
   final Pages<Object?> pages;
   final VoidCallback? onMore;

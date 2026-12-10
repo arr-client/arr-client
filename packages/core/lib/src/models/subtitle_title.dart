@@ -10,6 +10,10 @@ final class SubtitleTitle {
     this.missingCount = 0,
     this.missing = const [],
     this.files = const [],
+    this.episodeFileCount,
+    this.hasProfile,
+    this.monitored,
+    this.lastAired,
   });
 
   final SubtitleMedia media;
@@ -23,4 +27,12 @@ final class SubtitleTitle {
   final List<SubtitleLanguage> missing;
 
   final List<SubtitleFile> files;
+
+  final int? episodeFileCount;
+
+  final bool? hasProfile;
+
+  final bool? monitored;
+
+  final String? lastAired;
 }

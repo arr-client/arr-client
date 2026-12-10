@@ -145,6 +145,8 @@ class SubtitleTitleScreen extends ConsumerWidget {
               ],
             ),
           const SizedBox(height: 8),
+          Text(strings.searchCostNote, style: theme.textTheme.bodySmall),
+          const SizedBox(height: 8),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: FilledButton.icon(

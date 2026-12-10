@@ -11,6 +11,7 @@ import 'package:ui/ui.dart';
 import '../l10n/generated/bazarr_localizations.dart';
 import '../subtitles_route.dart';
 import 'bazarr_source.dart';
+import 'browse_board.dart';
 import 'history_event_tile.dart';
 import 'history_filter.dart';
 import 'labels.dart';
@@ -178,28 +179,12 @@ class _SubtitleTabViewState extends ConsumerState<SubtitleTabView>
           ],
         );
       case SubtitleTab.browse:
-        final provider = titlesProvider(key);
-        return PagedList<SubtitleTitle>(
-          state: ref.watch(provider),
-          controller: ref.read(provider.notifier),
-          storageKey: storageKey,
+        return BrowseBoard(
+          listKey: key,
           emptyMessage: movies
               ? strings.browseNoMovies
               : strings.browseNoSeries,
-          row: (title) {
-            final name = serverText(title.title) ?? strings.untitled;
-            return _Row(
-              title: switch (title.year) {
-                final year? => strings.titleWithYear(name, '$year'),
-                null => name,
-              },
-              lines: [
-                if (title.missingCount > 0)
-                  strings.missingCount(title.missingCount),
-              ],
-              onTap: () => _open(title.media),
-            );
-          },
+          onOpen: _open,
         );
     }
   }

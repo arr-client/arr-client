@@ -37,6 +37,10 @@ void _expectMovie(SubtitleTitle title, Map<String, Object?> record) {
   final missing = wireTags(record['missing_subtitles']);
   expect(title.missing.map(tag), missing);
   expect(title.missingCount, missing.length);
+  expect(title.hasProfile, record['profileId'] != null);
+  expect(title.monitored, record['monitored']);
+  expect(title.episodeFileCount, isNull);
+  expect(title.lastAired, isNull);
   _expectFiles(title, record, SubtitleMediaType.movie);
 }
 
@@ -47,6 +51,10 @@ void _expectSeries(SubtitleTitle title, Map<String, Object?> record) {
   expect(title.missingCount, record['episodeMissingCount']);
   expect(title.missing, isEmpty);
   expect(title.files, isEmpty);
+  expect(title.episodeFileCount, record['episodeFileCount']);
+  expect(title.hasProfile, record['profileId'] != null);
+  expect(title.monitored, record['monitored']);
+  expect(title.lastAired, record['lastAired']);
 }
 
 void _expectEpisode(SubtitleTitle title, Map<String, Object?> record) {
@@ -174,6 +182,68 @@ void main() {
 
     expect(title.files, hasLength(1));
     _expectMovie(title, wire);
+  });
+
+  group('coverage', () {
+    test('reads a series with no language profile', () async {
+      final harness = Harness();
+      harness.server.routes['GET series'] = jsonAnswer(
+        fixture('series_no_profile'),
+      );
+      final wire = records('series_no_profile');
+      expect(wire.map((record) => record['profileId']), everyElement(isNull));
+
+      final page = await succeed(harness.subtitles.browseSeries());
+
+      expect(page.items, hasLength(wire.length));
+      for (final (index, title) in page.items.indexed) {
+        expect(title.hasProfile, isFalse);
+        _expectSeries(title, wire[index]);
+      }
+    });
+
+    test('reads a series with a profile as having one', () async {
+      final harness = Harness();
+
+      final page = await succeed(harness.subtitles.browseSeries());
+
+      expect(page.items.map((title) => title.hasProfile), everyElement(isTrue));
+      expect(page.items.first.episodeFileCount, 4);
+      expect(page.items.first.missingCount, 4);
+    });
+
+    test(
+      'does not know whether a title has a profile when it is not sent',
+      () async {
+        final wire = records('series').first..remove('profileId');
+        final harness = Harness();
+        harness.server.routes['GET series'] = jsonAnswer({
+          'data': [wire],
+          'total': 1,
+        });
+
+        final page = await succeed(harness.subtitles.browseSeries());
+
+        expect(page.items.single.hasProfile, isNull);
+      },
+    );
+
+    for (final name in ['movies', 'series']) {
+      test('carries the total of $name', () async {
+        final harness = Harness();
+        harness.server.routes['GET $name'] = jsonAnswer({
+          ...fixture(name),
+          'total': 321,
+        });
+
+        final browse = name == 'movies'
+            ? harness.subtitles.browseMovies
+            : harness.subtitles.browseSeries;
+        final page = await succeed(browse());
+
+        expect(page.total, 321);
+      });
+    }
   });
 
   group('paging', () {
