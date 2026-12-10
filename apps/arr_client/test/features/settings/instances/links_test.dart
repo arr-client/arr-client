@@ -210,7 +210,7 @@ void main() {
   ) async {
     final (app, old) = await startWithBroken(
       tester,
-      const UnsupportedVersion(version: '0.9'),
+      const UnsupportedVersion(version: '0.9', minimum: '1.2'),
     );
     await app.add(_shows, 'Shows');
     final stale = await app.add(old, 'Old shows');

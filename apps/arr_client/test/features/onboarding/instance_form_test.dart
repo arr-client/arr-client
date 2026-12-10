@@ -668,7 +668,7 @@ void main() {
         ProxyInterception(),
         Redirected(host: 'elsewhere.test'),
         HostRejected(),
-        UnsupportedVersion(version: '1.0'),
+        UnsupportedVersion(version: '1.0', minimum: '2.0'),
         PermissionDenied(),
         ServerError(statusCode: 500),
         MalformedResponse(),

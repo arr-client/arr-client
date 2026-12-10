@@ -135,11 +135,9 @@ void main() {
       test('refuses $version as too old', () async {
         expect(
           await _failure(_statusWith({'bazarr_version': version})),
-          isA<UnsupportedVersion>().having(
-            (f) => f.version,
-            'version',
-            version,
-          ),
+          isA<UnsupportedVersion>()
+              .having((f) => f.version, 'version', version)
+              .having((f) => f.minimum, 'minimum', '1.5'),
         );
       });
     }

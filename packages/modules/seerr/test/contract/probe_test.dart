@@ -134,15 +134,29 @@ void main() {
       });
     }
 
-    for (final version in ['1.33.2', '1.9.2', '0.9.0']) {
-      test('refuses $version as too old', () async {
+    final minimums = {
+      '1.9.2': '1.34',
+      '1.34.0': '1.34',
+      '2.0.0': '2.0',
+      '2.9.0': '2.0',
+      '3.0.0': '3.0',
+      '4.1.0': '3.0',
+      'develop-0123456': '3.0',
+    };
+    for (final MapEntry(key: version, value: minimum) in minimums.entries) {
+      test('the stored $version is told the minimum $minimum', () {
+        expect(SeerrModule().descriptor.minimumFor(version), minimum);
+      });
+    }
+
+    final refused = {'1.33.2': '1.34', '1.9.2': '1.34', '0.9.0': '1.34'};
+    for (final MapEntry(key: version, value: minimum) in refused.entries) {
+      test('refuses $version as too old, naming $minimum', () async {
         expect(
           failureOf(await _probeVersion(version)),
-          isA<UnsupportedVersion>().having(
-            (failure) => failure.version,
-            'version',
-            version,
-          ),
+          isA<UnsupportedVersion>()
+              .having((failure) => failure.version, 'version', version)
+              .having((failure) => failure.minimum, 'minimum', minimum),
         );
       });
     }

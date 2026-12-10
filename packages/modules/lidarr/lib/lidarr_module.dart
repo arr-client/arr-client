@@ -148,7 +148,9 @@ Result<ProbeResult, ServiceFailure> _readStatus(ServiceResponse response) {
     return const Err(MalformedResponse());
   }
   if (_compareVersions(version, _descriptor.minimumVersion) < 0) {
-    return Err(UnsupportedVersion(version: version));
+    return Err(
+      UnsupportedVersion(version: version, minimum: _descriptor.minimumVersion),
+    );
   }
   return Ok(
     ProbeResult(
