@@ -54,7 +54,7 @@ Future<bool> searchSelected(
   final held = {
     for (final MapEntry(:key, :value) in ref.read(requestsProvider).entries)
       if (key.instanceId == source.instanceId &&
-          (value == RequestState.sending || value == RequestState.unknown))
+          (value.isBusy || value == RequestState.unknown))
         key.media,
   };
   final run = SearchRun(planSearch(wants, held: held.contains));

@@ -333,7 +333,7 @@ class _Row extends ConsumerWidget {
     final onTone = theme.textTheme.bodyMedium?.copyWith(
       color: tone.onContainer,
     );
-    final sending = request == RequestState.sending;
+    final sending = request?.isBusy ?? false;
     final VoidCallback? tap = selecting
         ? (canToggle ? onToggle : null)
         : () => onOpen(want.media);
@@ -412,6 +412,7 @@ class _Row extends ConsumerWidget {
                     liveRegion: true,
                     child: Text(switch (request!) {
                       RequestState.sending => strings.sending(name),
+                      RequestState.deleting => strings.deleting(name),
                       RequestState.sent => strings.sentNote(name),
                       RequestState.unknown => strings.unknownNote(name),
                     }, style: onTone),

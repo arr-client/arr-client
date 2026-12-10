@@ -253,7 +253,10 @@ void main() {
     await _tap(tester, find.text('Search fr').first);
     await _tap(tester, find.text('Search and download'));
 
-    expect(find.textContaining('No answer from Home.'), findsOneWidget);
+    expect(
+      find.textContaining('No answer from Home in time.'),
+      findsNWidgets(2),
+    );
     expect(_writes(harness), hasLength(1));
   });
 
@@ -269,7 +272,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('Sending the request to Home.'), findsOneWidget);
+    expect(find.textContaining('Sending the request to Home.'), findsOneWidget);
     final first = tester.widget<TextButton>(
       find.ancestor(
         of: find.text('Search fr').first,
@@ -420,7 +423,7 @@ void main() {
       );
 
       await _tap(tester, find.text('Close'));
-      await _tap(tester, find.textContaining('No answer from Home.'));
+      await _tap(tester, find.textContaining('No answer from Home in time.'));
 
       expect(_writes(harness), hasLength(2));
     });
