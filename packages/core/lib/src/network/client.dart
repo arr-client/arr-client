@@ -224,7 +224,7 @@ final class InstanceHttpClient implements ServiceHttpClient {
           headers,
           body,
           request.maxBytes,
-          wait: isRead ? request.timeout : null,
+          wait: request.timeout,
         );
       } on _ResponseTooLarge {
         return _failed(
