@@ -6,6 +6,7 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
 
+import '../models/provider_status.dart';
 import 'bazarr_source.dart';
 
 typedef MediaKey = ({BazarrSource source, SubtitleMedia media});
@@ -116,6 +117,23 @@ final class EpisodesController extends ReadController<List<SubtitleTitle>> {
   ServiceResult<List<SubtitleTitle>> read() => key.source.guard(
     () => key.source.provider.browseEpisodes(key.media.seriesId ?? 0),
   );
+}
+
+final providerStatusesProvider = NotifierProvider.autoDispose
+    .family<
+      ProviderStatusesController,
+      ViewState<List<ProviderStatus>>,
+      BazarrSource
+    >(ProviderStatusesController.new);
+
+final class ProviderStatusesController
+    extends ReadController<List<ProviderStatus>> {
+  ProviderStatusesController(this.source);
+
+  final BazarrSource source;
+
+  @override
+  ServiceResult<List<ProviderStatus>> read() => source.providerStatuses();
 }
 
 final candidatesProvider = NotifierProvider.autoDispose

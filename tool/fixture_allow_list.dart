@@ -112,6 +112,11 @@ final _fieldShapes = <String, RegExp>{
     r'(a|an|\d{1,4}) (second|minute|hour|day|week|month|year)s? ago)$',
   ),
 
+  'retry': RegExp(
+    r'^(-|now|in \d{1,3} (second|minute|hour|day)s?'
+    r'(, \d{1,3} (second|minute|hour|day)s?)?)$',
+  ),
+
   'errorcode': RegExp(r'^([A-Z][a-z]+){1,6}Validator$'),
 
   'sortkey': RegExp(
@@ -156,6 +161,7 @@ final _fieldValues = <String, Set<String>>{
     ..._qualityNames,
     ..._languageNames,
     ..._indexerCategories,
+    ..._subtitleProviders,
   },
   'title': _qualityNames,
   'source': {..._healthChecks, 'Prowlarr', 'Other'},
@@ -372,6 +378,8 @@ final _fieldValues = <String, Set<String>>{
     'Returning Series',
     'Ended',
     'Pilot',
+    'Good',
+    ..._providerStatuses,
   },
 
   'matches': _subtitleMatches,
@@ -407,6 +415,69 @@ const _applicationAndClientKinds = {
   'UsenetBlackhole',
   'UsenetDownloadStation',
   'Vuze',
+};
+
+const _subtitleProviders = {
+  'animetosho',
+  'assrt',
+  'avistaz',
+  'betaseries',
+  'bsplayer',
+  'cinemaz',
+  'embeddedsubtitles',
+  'gestdown',
+  'greeksubs',
+  'greeksubtitles',
+  'hdbits',
+  'jimaku',
+  'karagarga',
+  'ktuvit',
+  'legendasdivx',
+  'legendasnet',
+  'napiprojekt',
+  'napisy24',
+  'nekur',
+  'opensubtitles',
+  'opensubtitlescom',
+  'podnapisi',
+  'regielive',
+  'soustitreseu',
+  'subdivx',
+  'subf2m',
+  'subs4free',
+  'subs4series',
+  'subssabbz',
+  'subsunacs',
+  'subsynchro',
+  'subtitrarinoi',
+  'subtitulamostv',
+  'supersubtitles',
+  'titlovi',
+  'titrari',
+  'titulky',
+  'turkcealtyazi',
+  'tusubtitulo',
+  'tvsubtitles',
+  'whisperai',
+  'wizdom',
+  'xsubs',
+  'yavkanet',
+  'yifysubtitles',
+  'zimuku',
+};
+
+const _providerStatuses = {
+  'APIThrottled',
+  'AuthenticationError',
+  'ConfigurationError',
+  'ConnectionError',
+  'DownloadLimitExceeded',
+  'HTTPError',
+  'IPAddressBlocked',
+  'ParseResponseError',
+  'ServiceUnavailable',
+  'Timeout',
+  'TooManyRequests',
 };
 
 const _matchTypes = {'Unknown', 'Title', 'Alias', 'Id', 'Grabbed'};

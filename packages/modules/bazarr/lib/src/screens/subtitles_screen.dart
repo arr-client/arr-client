@@ -1,6 +1,10 @@
+import 'dart:async';
+
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/bazarr_localizations.dart';
+import '../subtitles_route.dart';
 import 'bazarr_source.dart';
 import 'subtitle_tabs.dart';
 
@@ -19,6 +23,15 @@ class SubtitlesScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text(name),
+          actions: [
+            IconButton(
+              tooltip: strings.seeProviders,
+              icon: const Icon(Icons.dns_outlined),
+              onPressed: () => unawaited(
+                context.push<void>(providersRoute(source.instanceId).location),
+              ),
+            ),
+          ],
           bottom: TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.start,
