@@ -218,11 +218,9 @@ void main() {
 
         expect(
           failure,
-          isA<UnsupportedVersion>().having(
-            (f) => f.version,
-            'version',
-            version,
-          ),
+          isA<UnsupportedVersion>()
+              .having((f) => f.version, 'version', version)
+              .having((f) => f.minimum, 'minimum', '5.6'),
         );
       });
     }

@@ -18,6 +18,8 @@ export 'src/l10n/generated/seerr_localizations.dart' show SeerrLocalizations;
 
 const _product = 'Seerr';
 
+String _minimumFor(String version) => seerrMinimum(version, '3.0');
+
 const _descriptor = ModuleDescriptor(
   displayName: _product,
   icon: IconData(0xe05f, fontFamily: 'MaterialIcons'),
@@ -34,6 +36,7 @@ const _descriptor = ModuleDescriptor(
   ),
   defaultPort: 5055,
   minimumVersion: '3.0',
+  minimumForVersion: _minimumFor,
   testedVersion: '3.5.2',
 );
 

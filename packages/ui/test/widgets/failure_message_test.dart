@@ -6,6 +6,33 @@ import 'package:ui/ui.dart';
 import 'app.dart';
 
 void main() {
+  testWidgets('a long version and minimum fit at 320dp and 300% text', (
+    tester,
+  ) async {
+    useSmallScreen(tester);
+    await tester.pumpWidget(
+      testApp(
+        Builder(
+          builder: (context) => SingleChildScrollView(
+            child: Text(
+              failureMessage(
+                context,
+                const UnsupportedVersion(
+                  version: '1.17.2.4511-nightly.20260101.abcdef0123456789',
+                  minimum: '1.17.2.4511',
+                ),
+              ),
+            ),
+          ),
+        ),
+        textScale: 3,
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('1.17.2.4511 or later'), findsOneWidget);
+  });
+
   testWidgets('every failure has its own message', (tester) async {
     await tester.pumpWidget(testApp(const SizedBox()));
     final context = tester.element(find.byType(SizedBox));
@@ -22,7 +49,7 @@ void main() {
       ProxyInterception(),
       Redirected(),
       HostRejected(),
-      UnsupportedVersion(),
+      UnsupportedVersion(minimum: '1.5'),
       WritesRefused(),
       PermissionDenied(),
       NotFound(),
@@ -53,7 +80,11 @@ void main() {
       message(const Redirected(host: 'login.example.test')),
       contains('login.example.test'),
     );
-    expect(message(const UnsupportedVersion(version: '3.2')), contains('3.2'));
+    expect(
+      message(const UnsupportedVersion(version: '3.2', minimum: '4.0')),
+      allOf(contains('3.2'), contains('4.0')),
+    );
+    expect(message(const UnsupportedVersion(minimum: '4.0')), contains('4.0'));
     expect(
       message(const Unreachable(networkNotCovered: true)),
       allOf(

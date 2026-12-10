@@ -26,10 +26,11 @@ String failureMessage(BuildContext context, ServiceFailure failure) {
     Redirected(:final host?) => l10n.failureRedirectedTo(host),
     Redirected() => l10n.failureRedirected,
     HostRejected() => l10n.failureHostRejected,
-    UnsupportedVersion(:final version?) => l10n.failureUnsupportedVersionNumber(
-      version,
+    UnsupportedVersion(:final version?, :final minimum) =>
+      l10n.failureUnsupportedVersionNumber(version, minimum),
+    UnsupportedVersion(:final minimum) => l10n.failureUnsupportedVersion(
+      minimum,
     ),
-    UnsupportedVersion() => l10n.failureUnsupportedVersion,
     WritesRefused() => l10n.failureWritesRefused,
     PermissionDenied() => l10n.failureLocalNetworkPermission,
     NotReady(:final reason) => reason(context),

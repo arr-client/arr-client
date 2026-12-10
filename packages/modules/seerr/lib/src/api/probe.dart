@@ -23,6 +23,16 @@ const _Product _jellyseerr = (
   tested: '2.7.3',
 );
 
+String seerrMinimum(String version, String fallback) {
+  final numbers = releaseNumbers(version);
+  if (numbers == null) return fallback;
+  return switch (int.parse(numbers.split('.').first)) {
+    0 || 1 => _overseerr.minimum,
+    2 => _jellyseerr.minimum,
+    _ => fallback,
+  };
+}
+
 String? releaseNumbers(String version) => _release.firstMatch(version)?[1];
 
 ServiceResult<ProbeResult> probeSeerr(
@@ -62,7 +72,9 @@ ServiceResult<ProbeResult> probeSeerr(
       _ => detected,
     };
     if (compareVersions(numbers, detected.minimum) < 0) {
-      return Err(UnsupportedVersion(version: version));
+      return Err(
+        UnsupportedVersion(version: version, minimum: detected.minimum),
+      );
     }
     newer = compareVersions(numbers, detected.tested) > 0;
   }

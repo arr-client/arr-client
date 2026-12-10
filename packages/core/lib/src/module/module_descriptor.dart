@@ -15,6 +15,7 @@ final class ModuleDescriptor {
     required this.minimumVersion,
     required this.testedVersion,
     this.accent,
+    this.minimumForVersion,
     this.apiKeyHeader,
     this.authNotes = const [],
   });
@@ -36,6 +37,11 @@ final class ModuleDescriptor {
   final String minimumVersion;
 
   final String testedVersion;
+
+  final String Function(String version)? minimumForVersion;
+
+  String minimumFor(String version) =>
+      minimumForVersion?.call(version) ?? minimumVersion;
 
   final List<AuthNote> authNotes;
 }
