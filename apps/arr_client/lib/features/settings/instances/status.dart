@@ -133,6 +133,9 @@ class _InstanceStatusState extends ConsumerState<InstanceStatus> {
               context,
               UnsupportedVersion(
                 version: unsupported.isEmpty ? null : unsupported,
+                minimum: unsupported.isEmpty
+                    ? widget.module.descriptor.minimumVersion
+                    : widget.module.descriptor.minimumFor(unsupported),
               ),
             ),
             actions: [

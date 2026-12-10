@@ -78,7 +78,7 @@ class FakeModule implements ServiceModule {
     if (probeThrows) throw StateError('broken');
     return switch (await context.http.send(get('status'))) {
       Ok(:final value) when tooOld => Err(
-        UnsupportedVersion(version: value.text),
+        UnsupportedVersion(version: value.text, minimum: '9.9'),
       ),
       Ok(:final value) => Ok(
         ProbeResult(

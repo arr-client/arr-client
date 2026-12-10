@@ -37,7 +37,7 @@ Best effort, which means they are meant to work but are not promised:
 | Jellyseerr (add it as Seerr) | 2.x | 2.7.3 | Unverified |
 
 - A server **older** than the minimum is reported as **Server version not supported**. If you save it
-  anyway, the app offers nothing from it until it is updated.
+  anyway, the app offers nothing from it until it is updated. The message names the version found and the minimum for that service.
 - A server **newer** than the version in the third column works as usual, with a notice. A
   development build of Seerr counts as newer.
 - Readarr is retired and archived by its authors, who say its metadata

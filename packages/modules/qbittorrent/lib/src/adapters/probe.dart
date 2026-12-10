@@ -29,7 +29,7 @@ ServiceResult<ProbeResult> probeQbittorrent(
   final numbers = match[1]!;
   final version = '$numbers${match[2] ?? ''}';
   if (_compareVersions(numbers, minimumVersion) < 0) {
-    return Err(UnsupportedVersion(version: version));
+    return Err(UnsupportedVersion(version: version, minimum: minimumVersion));
   }
   return Ok(
     ProbeResult(

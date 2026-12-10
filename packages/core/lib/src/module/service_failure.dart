@@ -70,9 +70,11 @@ final class HostRejected extends ServiceFailure {
 }
 
 final class UnsupportedVersion extends ServiceFailure {
-  const UnsupportedVersion({this.version});
+  const UnsupportedVersion({this.version, required this.minimum});
 
   final String? version;
+
+  final String minimum;
 }
 
 final class WritesRefused extends ServiceFailure {
