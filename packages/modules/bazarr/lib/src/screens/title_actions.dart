@@ -18,7 +18,7 @@ Future<void> searchSubtitle(
   MediaKey target,
   String name,
   SubtitleLanguage language,
-) => _send(
+) => sendRequest(
   context,
   ref,
   target,
@@ -60,7 +60,7 @@ Future<void> searchWanted(
     }
     return;
   }
-  await _send(
+  await sendRequest(
     context,
     ref,
     target,
@@ -109,7 +109,7 @@ Future<bool> downloadSubtitle(
       return false;
     }
   }
-  return _send(
+  return sendRequest(
     context,
     ref,
     target,
@@ -220,7 +220,7 @@ Future<void> _confirmed(
     say(strings.fileChanged);
     return;
   }
-  await _send(
+  await sendRequest(
     context,
     ref,
     target,
@@ -231,7 +231,7 @@ Future<void> _confirmed(
   );
 }
 
-Future<bool> _send(
+Future<bool> sendRequest(
   BuildContext context,
   WidgetRef ref,
   MediaKey target,
@@ -240,6 +240,7 @@ Future<bool> _send(
   required bool queued,
   required String acceptedMessage,
   bool reloadTitle = true,
+  VoidCallback? reloadWith,
 }) async {
   final strings = BazarrLocalizations.of(context);
   final sending = ref
@@ -248,6 +249,10 @@ Future<bool> _send(
   if (sending == null) return false;
 
   void reload() {
+    if (reloadWith != null) {
+      if (context.mounted) reloadWith();
+      return;
+    }
     if (reloadTitle && context.mounted) {
       unawaited(ref.read(titleProvider(target).notifier).reload());
     }

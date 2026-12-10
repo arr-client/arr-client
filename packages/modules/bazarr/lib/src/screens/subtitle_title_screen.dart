@@ -8,6 +8,7 @@ import 'package:ui/ui.dart';
 
 import '../l10n/generated/bazarr_localizations.dart';
 import '../subtitles_route.dart';
+import 'blacklist_actions.dart';
 import 'history_event_tile.dart';
 import 'labels.dart';
 import 'profile_line.dart';
@@ -26,6 +27,11 @@ class SubtitleTitleScreen extends ConsumerWidget {
   final MediaKey target;
 
   final String name;
+
+  Future<void> _reread(WidgetRef ref) {
+    unawaited(ref.read(titleHistoryProvider(target).notifier).reload());
+    return ref.read(titleProvider(target).notifier).reload();
+  }
 
   Future<void> _refresh(WidgetRef ref) {
     ref.read(requestsProvider.notifier).forget(target.source, target.media);
@@ -208,7 +214,7 @@ class SubtitleTitleScreen extends ConsumerWidget {
             ),
           if (title.media.kind != SubtitleKind.series) ...[
             heading(strings.titleHistoryHeading),
-            ..._history(context, ref, strings),
+            ..._history(context, ref, strings, enabled: enabled),
           ],
         ],
       ),
@@ -218,8 +224,9 @@ class SubtitleTitleScreen extends ConsumerWidget {
   List<Widget> _history(
     BuildContext context,
     WidgetRef ref,
-    BazarrLocalizations strings,
-  ) => switch (ref.watch(titleHistoryProvider(target))) {
+    BazarrLocalizations strings, {
+    required bool enabled,
+  }) => switch (ref.watch(titleHistoryProvider(target))) {
     ViewLoading() => [
       LinearProgressIndicator(
         semanticsLabel: UiLocalizations.of(context).loading,
@@ -233,7 +240,24 @@ class SubtitleTitleScreen extends ConsumerWidget {
     ],
     ViewData(:final value) => [
       for (final event in value)
-        HistoryEventTile(event: event, onTap: null, showTitle: false),
+        HistoryEventTile(
+          event: event,
+          onTap: null,
+          showTitle: false,
+          onBlacklist:
+              enabled && canBlacklist(event) && isCurrentSource(event, value)
+              ? () => unawaited(
+                  blacklistSubtitle(
+                    context,
+                    ref,
+                    target,
+                    name,
+                    event,
+                    reload: () => unawaited(_reread(ref)),
+                  ),
+                )
+              : null,
+        ),
     ],
   };
 }

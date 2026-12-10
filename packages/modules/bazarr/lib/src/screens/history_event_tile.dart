@@ -96,6 +96,7 @@ class HistoryEventTile extends StatelessWidget {
   const HistoryEventTile({
     required this.event,
     required this.onTap,
+    this.onBlacklist,
     this.showTitle = true,
     super.key,
   });
@@ -103,6 +104,8 @@ class HistoryEventTile extends StatelessWidget {
   final SubtitleHistoryEvent event;
 
   final VoidCallback? onTap;
+
+  final VoidCallback? onBlacklist;
 
   final bool showTitle;
 
@@ -125,7 +128,7 @@ class HistoryEventTile extends StatelessWidget {
       ?serverText(event.whenText),
     ];
     final title = serverText(event.title) ?? strings.untitled;
-    return StateAccent(
+    final tile = StateAccent(
       state: look.state,
       child: Semantics(
         button: onTap != null,
@@ -177,6 +180,31 @@ class HistoryEventTile extends StatelessWidget {
           onTap: onTap,
         ),
       ),
+    );
+    final onBlacklist = this.onBlacklist;
+    if (onBlacklist == null) return tile;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        tile,
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            onPressed: onBlacklist,
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+            ),
+            icon: const Icon(Icons.delete_forever),
+            label: Text(
+              strings.blacklistAddButton,
+              semanticsLabel: strings.blacklistAddFor(
+                languageLabel(strings, event.language),
+                title,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

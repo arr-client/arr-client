@@ -30,6 +30,12 @@ _Target? _target(SubtitleMedia media) => switch (media) {
 
 const _unsupported = Validation([]);
 
+const _blacklistable = {
+  SubtitleAction.downloaded,
+  SubtitleAction.manuallyDownloaded,
+  SubtitleAction.upgraded,
+};
+
 final class BazarrSubtitleProvider implements SubtitleOverview {
   BazarrSubtitleProvider(this._api, this.instanceId);
 
@@ -215,6 +221,48 @@ final class BazarrSubtitleProvider implements SubtitleOverview {
 
   @override
   ServiceResult<void> sync(SubtitleFile file) => _api.sync(file);
+
+  @override
+  ServiceResult<void> addToBlacklist(SubtitleHistoryEvent event) async {
+    final source = event.blacklistSource;
+    final provider = event.provider;
+    final code = event.language.code;
+    final target = _target(event.mediaRef);
+    final subsId = source?.subsId;
+    if (source == null ||
+        subsId == null ||
+        provider == null ||
+        code.isEmpty ||
+        target == null ||
+        event.blacklisted ||
+        !_blacklistable.contains(event.kind)) {
+      return const Err(_unsupported);
+    }
+    return _api.blacklistAdd(
+      target.kind,
+      target.query,
+      provider: provider,
+      subsId: subsId,
+      language: code,
+      path: source.path,
+    );
+  }
+
+  @override
+  ServiceResult<void> removeFromBlacklist(SubtitleBlacklistEntry entry) async {
+    final provider = entry.provider;
+    final subsId = entry.subsId;
+    if (provider == null || subsId == null) return const Err(_unsupported);
+    return _api.blacklistRemove(
+      switch (entry.mediaRef.kind) {
+        SubtitleKind.movie => SubtitleMediaType.movie,
+        SubtitleKind.series ||
+        SubtitleKind.episode => SubtitleMediaType.episode,
+      },
+      provider: provider,
+      subsId: subsId,
+    );
+  }
 
   @override
   ServiceResult<SubtitleSummary> summary() async {

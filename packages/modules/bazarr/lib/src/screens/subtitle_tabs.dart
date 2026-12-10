@@ -11,6 +11,7 @@ import 'package:ui/ui.dart';
 import '../l10n/generated/bazarr_localizations.dart';
 import '../subtitles_route.dart';
 import 'bazarr_source.dart';
+import 'blacklist_actions.dart';
 import 'browse_board.dart';
 import 'history_event_tile.dart';
 import 'history_filter.dart';
@@ -173,6 +174,20 @@ class _SubtitleTabViewState extends ConsumerState<SubtitleTabView>
                 row: (event) => HistoryEventTile(
                   event: event,
                   onTap: () => _open(event.mediaRef),
+                  onBlacklist:
+                      canBlacklist(event) && isCurrentSource(event, events)
+                      ? () => unawaited(
+                          blacklistSubtitle(
+                            context,
+                            ref,
+                            (source: widget.source, media: event.mediaRef),
+                            widget.name,
+                            event,
+                            reload: () =>
+                                unawaited(ref.read(provider.notifier).reload()),
+                          ),
+                        )
+                      : null,
                 ),
               ),
             ),
@@ -198,6 +213,27 @@ class _SubtitleTabViewState extends ConsumerState<SubtitleTabView>
             ],
             leading: const Icon(Icons.block),
             onTap: () => _open(entry.mediaRef),
+            action: canUnblacklist(entry)
+                ? TextButton.icon(
+                    onPressed: () => unawaited(
+                      unblacklistSubtitle(
+                        context,
+                        ref,
+                        key,
+                        widget.name,
+                        entry,
+                      ),
+                    ),
+                    icon: const Icon(Icons.playlist_remove),
+                    label: Text(
+                      strings.blacklistRemoveButton,
+                      semanticsLabel: strings.blacklistRemoveFor(
+                        languageLabel(strings, entry.language),
+                        serverText(entry.title) ?? strings.untitled,
+                      ),
+                    ),
+                  )
+                : null,
           ),
         );
       case SubtitleTab.browse:
@@ -218,21 +254,37 @@ class _Row extends StatelessWidget {
     required this.lines,
     required this.onTap,
     this.leading,
+    this.action,
   });
 
   final Widget? leading;
+
+  final Widget? action;
 
   final String title;
   final List<String> lines;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    leading: leading,
-    title: Text(serverText(title) ?? BazarrLocalizations.of(context).untitled),
-    subtitle: lines.isEmpty ? null : Text(lines.join('\n')),
-    trailing: const Icon(Icons.chevron_right),
-    onTap: onTap,
-  );
+  Widget build(BuildContext context) {
+    final tile = ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: leading,
+      title: Text(
+        serverText(title) ?? BazarrLocalizations.of(context).untitled,
+      ),
+      subtitle: lines.isEmpty ? null : Text(lines.join('\n')),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: onTap,
+    );
+    final action = this.action;
+    if (action == null) return tile;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        tile,
+        Align(alignment: AlignmentDirectional.centerStart, child: action),
+      ],
+    );
+  }
 }

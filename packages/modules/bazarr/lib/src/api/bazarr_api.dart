@@ -210,6 +210,36 @@ final class BazarrApi {
     timeout: _inlineWriteTimeout,
   );
 
+  ServiceResult<void> blacklistAdd(
+    SubtitleMediaType kind,
+    Map<String, String> ids, {
+    required String provider,
+    required String subsId,
+    required String language,
+    required String path,
+  }) => _write(
+    HttpMethod.post,
+    '${_plural(kind)}/blacklist',
+    query: ids,
+    form: {
+      'provider': provider,
+      'subs_id': subsId,
+      'language': language,
+      'subtitles_path': path,
+    },
+  );
+
+  ServiceResult<void> blacklistRemove(
+    SubtitleMediaType kind, {
+    required String provider,
+    required String subsId,
+  }) => _write(
+    HttpMethod.delete,
+    '${_plural(kind)}/blacklist',
+    query: const {},
+    form: {'provider': provider, 'subs_id': subsId},
+  );
+
   Map<String, String> _language(SubtitleLanguage language) => {
     'language': language.code,
     'forced': _flag(language.forced),
@@ -272,7 +302,7 @@ final class BazarrApi {
         return Err(error.failure);
       case Ok(:final value):
         return switch (value.text.trim()) {
-          '' || 'null' => const Ok(null),
+          '' || 'null' || '""' => const Ok(null),
           final text when isWebPage(text) => const Err(ProxyInterception()),
           _ => const Err(MalformedResponse()),
         };

@@ -217,7 +217,17 @@ SubtitleHistoryEvent historyRecord(JsonObject record, SubtitleMediaType type) =>
       kind: SubtitleAction.fromWire(record['action']),
       blacklisted: record['blacklisted'] == true,
       upgradable: record['upgradable'] == true,
+      blacklistSource: _blacklistSource(record),
     );
+
+SubtitleBlacklistSource? _blacklistSource(JsonObject record) =>
+    switch (_text(record['subtitles_path'])) {
+      final path? => SubtitleBlacklistSource(
+        path: path,
+        subsId: _text(record['subs_id']),
+      ),
+      null => null,
+    };
 
 SubtitleBlacklistEntry blacklistRecord(
   JsonObject record,
@@ -243,6 +253,7 @@ SubtitleBlacklistEntry blacklistRecord(
     _ => const SubtitleLanguage(code: ''),
   },
   provider: _text(record['provider']),
+  subsId: _text(record['subs_id']),
 );
 
 ResultPage<SubtitleBlacklistEntry> blacklistPage(
