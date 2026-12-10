@@ -14,16 +14,16 @@ Status: product owner reading of `main` at 797bb5df (2026-12-09). Nothing was ru
 
 | Status | Rows |
 |---|---|
-| Done | 22 |
+| Done | 23 |
 | Partial | 6 |
-| Missing | 12 |
+| Missing | 11 |
 | Out of scope | 10 |
 | Total | 50 |
 
 Left, in order of priority:
 
 - Left (P1): #543 the 30 second write timeout against Bazarr's inline search and sync (probable defect, read not run); #554 a round on a real Bazarr, release notes, wiki and device checklist.
-- Left (P2): #545 Wanted with totals and search from a row; #546 history facts and filters; #548 service page, Home tile, health; #549 blacklist read only.
+- Left (P2): #545 Wanted with totals and search from a row; #546 history statistics strip (optional); #548 service page, Home tile, health; #549 blacklist read only.
 - Left (P3): #550 language profiles read only; #551 system pages; #552 and #553 are held for owner decisions (blacklist changes; upload, translate, extract).
 - Already there: connection and version checks, linked services (Sonarr and Radarr), the Subtitles block on a movie, series and episode, Wanted, History and Browse for movies and episodes, automatic search for a language, manual provider search with candidates and download, synchronize and delete after a confirmation, every write one-shot with an unknown outcome never repeated, an allow-list of exactly the writes used, and no secret read.
 
@@ -62,7 +62,7 @@ Left, in order of priority:
 | A title without a language profile (never searched) | Read from `profileId`: shown as No language profile (orange, icon and words), counted and filtered in the summary. | Done | `bazarr_records.dart` `_hasProfile`; `browse_view.dart` `coverageOf`; fixture `1.6.2/series_no_profile.json` | none | |
 | Series, then its episodes, with files and missing | The series screen lists episodes with missing languages and file counts; opens an episode. | Done | `lib/src/screens/subtitle_series_screen.dart`; `browse_test.dart` | none | |
 | History of subtitle events for movies and episodes | History tab: description, language, provider, score, Bazarr's time text; paged. | Done | `subtitle_tabs.dart:104-122`; `list_controllers.dart` `HistoryController`; `test/contract/history_test.dart` | none | Time shown as Bazarr gives it (spec line ~442). |
-| History action badges, blacklisted and upgradable tags, filters, a title's own history | Not read: `action`, `blacklisted`, `upgradable`; no filter. | Missing | `bazarr_records.dart:136-150` | #546 | |
+| History action badges, blacklisted and upgradable tags, filters, a title's own history | Coloured badge with icon and words per action, Blacklisted and Can be upgraded tags, filters by action, language and provider on the loaded events, and the last 10 events on the title screen. | Done | `history_event_tile.dart`; `history_filter.dart`; `bazarr_records.dart` `historyRecord`; `test/contract/history_test.dart`; `test/widget/history_test.dart` | none | Filters cover only the loaded events; says so. |
 | History statistics | Not offered. | Missing | `history/stats` unread | #546 | Optional, read only. |
 | Saved data while Bazarr is down | Lists and screens keep what was read with its age and say why it is old; pull to refresh; nothing is saved on the device. | Done | `read_controllers.dart`; `list_controllers.dart`; `subtitle_screens_test.dart` ("keeps what was read when a refresh fails") | none | The Browse board keeps its last good list and its sort and filter across restarts (`CacheScope` documents); Wanted and History do not. |
 

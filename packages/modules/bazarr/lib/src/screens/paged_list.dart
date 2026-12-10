@@ -13,6 +13,7 @@ class PagedList<T> extends StatelessWidget {
     required this.emptyMessage,
     required this.row,
     required this.storageKey,
+    this.note,
     super.key,
   });
 
@@ -25,6 +26,8 @@ class PagedList<T> extends StatelessWidget {
   final Widget Function(T item) row;
 
   final Object storageKey;
+
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -49,13 +52,20 @@ class PagedList<T> extends StatelessWidget {
             separatorBuilder: (context, index) => const Divider(height: 1),
             itemBuilder: (context, index) {
               if (index == 0) {
-                return Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
-                    onPressed: refresh,
-                    icon: const Icon(Icons.refresh),
-                    label: Text(strings.refresh),
-                  ),
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextButton.icon(
+                      onPressed: refresh,
+                      icon: const Icon(Icons.refresh),
+                      label: Text(strings.refresh),
+                    ),
+                    if (note != null)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Text(note!),
+                      ),
+                  ],
                 );
               }
               if (index <= pages.items.length) {

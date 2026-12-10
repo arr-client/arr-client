@@ -195,7 +195,10 @@ void main() {
 
     harness.server.requests.clear();
     await _tap(tester, find.widgetWithText(OutlinedButton, 'Refresh'));
-    expect(harness.server.sent, ['GET movies']);
+    expect(
+      harness.server.sent,
+      unorderedEquals(['GET movies', 'GET movies/history']),
+    );
     expect(find.textContaining('It may still be working'), findsNothing);
   });
 
