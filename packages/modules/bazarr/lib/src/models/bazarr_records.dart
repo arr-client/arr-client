@@ -178,6 +178,9 @@ SubtitleHistoryEvent historyRecord(JsonObject record, SubtitleMediaType type) =>
       provider: _text(record['provider']),
       score: _text(record['score']),
       action: _text(record['description']) ?? '',
+      kind: SubtitleAction.fromWire(record['action']),
+      blacklisted: record['blacklisted'] == true,
+      upgradable: record['upgradable'] == true,
     );
 
 SubtitleCandidate candidateRecord(JsonObject record) => SubtitleCandidate(

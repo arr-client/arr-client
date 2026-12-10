@@ -71,6 +71,24 @@ final class TitleController extends ReadController<SubtitleTitle> {
       key.source.guard(() => key.source.provider.forMedia(key.media));
 }
 
+final titleHistoryProvider = NotifierProvider.autoDispose
+    .family<
+      TitleHistoryController,
+      ViewState<List<SubtitleHistoryEvent>>,
+      MediaKey
+    >(TitleHistoryController.new);
+
+final class TitleHistoryController
+    extends ReadController<List<SubtitleHistoryEvent>> {
+  TitleHistoryController(this.key);
+
+  final MediaKey key;
+
+  @override
+  ServiceResult<List<SubtitleHistoryEvent>> read() =>
+      key.source.guard(() => key.source.provider.titleHistory(key.media));
+}
+
 final seriesNameProvider = FutureProvider.autoDispose.family<String?, MediaKey>(
   _seriesName,
 );
