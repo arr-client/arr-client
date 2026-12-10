@@ -165,6 +165,7 @@ String encodeTitles(Pages<SubtitleTitle> pages) => jsonEncode({
         ],
         'files': title.episodeFileCount,
         'profile': title.hasProfile,
+        'profileId': title.profileId,
         'monitored': title.monitored,
         'aired': title.lastAired,
       },
@@ -213,6 +214,7 @@ SubtitleTitle _title(Map<String, Object?> record, SubtitleMediaType type) {
     ],
     episodeFileCount: record['files'] as int?,
     hasProfile: record['profile'] as bool?,
+    profileId: record['profileId'] as int?,
     monitored: record['monitored'] as bool?,
     lastAired: record['aired'] as String?,
   );

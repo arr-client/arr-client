@@ -6,6 +6,8 @@ const subtitlesPattern = 'bazarr/subtitles';
 
 const providersPattern = '$subtitlesPattern/providers';
 
+const profilesPattern = '$subtitlesPattern/profiles';
+
 const moviePattern = '$subtitlesPattern/movies/:radarrId';
 
 const seriesPattern = '$subtitlesPattern/series/:seriesId';
@@ -28,6 +30,9 @@ ModuleRoute mediaRoute(String instanceId, SubtitleMedia media) =>
 
 ModuleRoute providersRoute(String instanceId) =>
     ModuleRoute(instanceId: instanceId, path: providersPattern);
+
+ModuleRoute profilesRoute(String instanceId) =>
+    ModuleRoute(instanceId: instanceId, path: profilesPattern);
 
 ModuleRoute searchRoute(String instanceId, SubtitleMedia media) =>
     ModuleRoute(instanceId: instanceId, path: '${_path(media)}/search');

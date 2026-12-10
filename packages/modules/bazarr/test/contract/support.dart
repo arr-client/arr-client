@@ -73,6 +73,7 @@ class FakeBazarr implements ServiceHttpClient {
     ]) {
       routes[route] = jsonAnswer(fixture(name, version));
     }
+    routes['GET system/languages/profiles'] = textAnswer(recorded('profiles'));
     for (final route in const [
       'PATCH episodes/subtitles',
       'PATCH movies/subtitles',

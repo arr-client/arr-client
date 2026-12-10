@@ -101,6 +101,7 @@ final _fieldShapes = <String, RegExp>{
   'resolution': RegExp(r'^\d{3,5}x\d{3,5}$'),
 
   'episodenumber': RegExp(r'^\d{1,4}x\d{1,4}$'),
+  'audioexclude': _pythonBool,
   'forced': _pythonBool,
   'hearingimpaired': _pythonBool,
   'hi': _pythonBool,

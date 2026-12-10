@@ -78,6 +78,11 @@ List<SubtitleFile> _files(
 bool? _hasProfile(JsonObject record) =>
     record.containsKey('profileId') ? record['profileId'] is int : null;
 
+int? _profileId(JsonObject record) {
+  final id = record['profileId'];
+  return id is int && id >= 0 ? id : null;
+}
+
 bool? _flag(Object? value) => value is bool ? value : null;
 
 int? _count(Object? value) => value is int && value >= 0 ? value : null;
@@ -95,6 +100,7 @@ SubtitleTitle movieTitle(JsonObject record) {
     missingCount: missing.length,
     files: _files(record, SubtitleMediaType.movie, id),
     hasProfile: _hasProfile(record),
+    profileId: _profileId(record),
     monitored: _flag(record['monitored']),
   );
 }
@@ -109,6 +115,7 @@ SubtitleTitle seriesTitle(JsonObject record) => SubtitleTitle(
   },
   episodeFileCount: _count(record['episodeFileCount']),
   hasProfile: _hasProfile(record),
+  profileId: _profileId(record),
   monitored: _flag(record['monitored']),
   lastAired: _text(record['lastAired']),
 );

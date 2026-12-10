@@ -10,6 +10,7 @@ import '../l10n/generated/bazarr_localizations.dart';
 import '../subtitles_route.dart';
 import 'history_event_tile.dart';
 import 'labels.dart';
+import 'profile_line.dart';
 import 'read_controllers.dart';
 import 'request_note.dart';
 import 'requests.dart';
@@ -43,7 +44,7 @@ class SubtitleTitleScreen extends ConsumerWidget {
       SubtitleMedia(kind: SubtitleKind.episode, :final seriesId?) =>
         ref
             .watch(
-              seriesNameProvider((
+              seriesTitleProvider((
                 source: target.source,
                 media: SubtitleMedia.series(seriesId),
               )),
@@ -88,7 +89,7 @@ class SubtitleTitleScreen extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     SubtitleTitle title,
-    String? series,
+    SubtitleTitle? series,
     RequestState? request, {
     required bool enabled,
   }) {
@@ -116,12 +117,16 @@ class SubtitleTitleScreen extends ConsumerWidget {
               actionIcon: Icons.refresh,
               onAction: () => unawaited(_refresh(ref)),
             ),
-          if (serverText(series) case final series?)
+          if (serverText(series?.title) case final series?)
             Text(series, style: theme.textTheme.titleMedium),
           Text(switch (title.year) {
             final year? => strings.titleWithYear(heads, '$year'),
             null => heads,
           }, style: theme.textTheme.titleLarge),
+          ProfileLine(
+            source: target.source,
+            title: title.media.kind == SubtitleKind.episode ? series : title,
+          ),
           heading(strings.missingHeading),
           if (title.missing.isEmpty) Text(strings.nothingMissing),
           for (final language in title.missing)

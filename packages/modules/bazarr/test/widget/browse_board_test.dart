@@ -525,6 +525,71 @@ void main() {
     expect(find.widgetWithText(FilterChip, 'No profile 1'), findsOneWidget);
   });
 
+  testWidgets('names the profile of each row after one read of profiles', (
+    tester,
+  ) async {
+    final movies = records('movies');
+    movies.last['profileId'] = 2;
+    final harness = await _open(
+      tester,
+      server: _Library(movies: movies),
+      series: false,
+    );
+
+    expect(find.text('Language profile: redacted-1'), findsNWidgets(2));
+    expect(find.text('Language profile: redacted-2'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(StateAccent),
+        matching: find.byIcon(Icons.translate),
+      ),
+      findsNWidgets(3),
+    );
+    expect(
+      harness.server.sent.where((r) => r == 'GET system/languages/profiles'),
+      hasLength(1),
+    );
+  });
+
+  testWidgets('says the profile in the spoken label of a row', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _open(tester, server: _Library(series: _mixed()));
+
+    expect(
+      find.bySemanticsLabel(
+        RegExp(r'^Complete: .*Language profile: redacted-1'),
+      ),
+      findsWidgets,
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('names a profile by its number when names cannot be read', (
+    tester,
+  ) async {
+    final server = _Library(movies: records('movies'))
+      ..routes['GET system/languages/profiles'] = failedAnswer(
+        const Unreachable(),
+      );
+    await _open(tester, server: server, series: false);
+
+    expect(find.text('Language profile: Profile 1'), findsNWidgets(3));
+  });
+
+  testWidgets('names no profile for a title with none, but says so', (
+    tester,
+  ) async {
+    final movies = records('movies');
+    movies.first['profileId'] = null;
+    await _open(tester, server: _Library(movies: movies), series: false);
+
+    expect(find.text('Language profile: redacted-1'), findsNWidgets(2));
+    expect(
+      find.text('Bazarr never searches a title with no language profile.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('says a title is not monitored where Bazarr says so', (
     tester,
   ) async {

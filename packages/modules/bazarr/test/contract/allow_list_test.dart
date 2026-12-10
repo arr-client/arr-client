@@ -48,6 +48,7 @@ void main() {
       ])
         _send(HttpMethod.get, path, query: {'start': '0', 'length': '50'}),
       _send(HttpMethod.get, 'providers'),
+      _send(HttpMethod.get, 'system/languages/profiles'),
       _send(HttpMethod.get, 'providers/episodes', query: {'episodeid': '2'}),
       _send(HttpMethod.get, 'providers/movies', query: _movie),
       for (final (path, ids) in [
@@ -75,6 +76,21 @@ void main() {
       _send(HttpMethod.get, 'system/settings'),
       _send(HttpMethod.post, 'system/settings', form: {}),
       _send(HttpMethod.get, 'system/logs'),
+      _send(HttpMethod.get, 'system/languages'),
+      _send(
+        HttpMethod.get,
+        'system/languages/profiles',
+        query: {'profileid': '1'},
+      ),
+      _send(HttpMethod.post, 'system/languages/profiles', form: {}),
+      _send(
+        HttpMethod.post,
+        'system/languages/profiles',
+        form: {'name': 'New profile'},
+      ),
+      _send(HttpMethod.patch, 'system/languages/profiles', form: {}),
+      _send(HttpMethod.delete, 'system/languages/profiles'),
+      _send(HttpMethod.put, 'system/languages/profiles', form: {}),
       _send(HttpMethod.post, 'system/tasks', form: {'taskid': 'backup'}),
       _send(HttpMethod.post, 'system', query: {'action': 'restart'}),
       for (final path in ['series', 'movies']) ...[

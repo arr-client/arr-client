@@ -9,6 +9,7 @@ import 'package:ui/ui.dart';
 import '../l10n/generated/bazarr_localizations.dart';
 import '../subtitles_route.dart';
 import 'labels.dart';
+import 'profile_line.dart';
 import 'read_controllers.dart';
 
 class SubtitleSeriesScreen extends ConsumerWidget {
@@ -22,7 +23,7 @@ class SubtitleSeriesScreen extends ConsumerWidget {
     final provider = episodesProvider(target);
     final name = ref.watch(seriesNameProvider(target)).value;
     Future<void> refresh() {
-      ref.invalidate(seriesNameProvider(target));
+      ref.invalidate(seriesTitleProvider(target));
       return ref.read(provider.notifier).reload();
     }
 
@@ -54,10 +55,18 @@ class SubtitleSeriesScreen extends ConsumerWidget {
                   horizontal: screenMargin(constraints.maxWidth),
                   vertical: 8,
                 ),
-                itemCount: episodes.length,
-                separatorBuilder: (context, index) => const Divider(height: 1),
+                itemCount: episodes.length + 1,
+                separatorBuilder: (context, index) => index == 0
+                    ? const SizedBox.shrink()
+                    : const Divider(height: 1),
                 itemBuilder: (context, index) {
-                  final episode = episodes[index];
+                  if (index == 0) {
+                    return ProfileLine(
+                      source: target.source,
+                      title: ref.watch(seriesTitleProvider(target)).value,
+                    );
+                  }
+                  final episode = episodes[index - 1];
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(serverText(episode.title) ?? strings.untitled),
