@@ -2699,6 +2699,25 @@ date, device, Android version and commit beside a box when you tick it.
 - [ ] **Wi-Fi off, address local.** Turn Wi-Fi off, keep mobile data, test a service at a private
   address. Expect: **No answer** with the paragraph about the hotspot or USB tether.
 
+## Bazarr: how long the inline writes take (#543)
+
+**Not measured yet.** The app waits up to 5 minutes for `PATCH {movies,episodes}/subtitles`,
+`POST providers/*` and `PATCH subtitles` (Bazarr 1.6.2 does the whole job before it answers), and 2
+minutes for the manual provider read. Those limits come from reading Bazarr's source, not from a
+run: the throwaway Bazarr of the dev stack has no provider set up, so its searches end at once. Measure on a real
+Bazarr with working providers and write the seconds beside each line, with the Bazarr version and
+the date. Raise a limit if one run reaches 80% of it.
+
+- [ ] **Automatic search of one movie and one episode** with three or more providers: seconds [ ].
+- [ ] **Download of one chosen candidate** from the manual search: seconds [ ].
+- [ ] **Synchronization of a subtitle file** of a feature-length video: seconds [ ].
+- [ ] **Leaving the screen while it waits.** Start a search, go back at once, return after a minute:
+  the item shows the request as sent or as with no answer, and nothing was sent twice (Bazarr's
+  History shows one search).
+- [ ] **A request that outlasts its limit** (stop Bazarr's network or block the provider): the message
+  says there was no answer, that the request may still be running and was not sent again, and
+  **Refresh** shows the real state. TalkBack reads the waiting text: [ ].
+
 ## How to run them
 
 On NixOS or x86_64 Linux, from the repository root, in

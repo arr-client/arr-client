@@ -244,8 +244,73 @@ void main() {
     )) {
       expect(button.onPressed, isNull);
     }
-    expect(find.text('Sending the request to Home.'), findsOneWidget);
+    expect(
+      find.textContaining('You can leave this screen; the request carries on.'),
+      findsOneWidget,
+    );
     server.held.remove('PATCH movies/subtitles')!.complete();
+    await tester.pumpAndSettle();
+    expect(_writes(harness), hasLength(1));
+  });
+
+  for (final (name, answer, expected) in <(String, Object?, String)>[
+    ('sent', null, 'Request sent to Home.'),
+    (
+      'with no answer',
+      const OutcomeUnknown(),
+      'No answer from Home in time. The request may still be running. It was not sent again. Refresh to see what changed.',
+    ),
+  ]) {
+    testWidgets('shows the request as $name after leaving and returning', (
+      tester,
+    ) async {
+      final server = _Server();
+      server.held['PATCH movies/subtitles'] = Completer();
+      if (answer case final ServiceFailure failure) {
+        server.routes['PATCH movies/subtitles'] = failedAnswer(failure);
+      }
+      await _open(tester, _main, server: server);
+      await _tap(tester, find.text(_titleOf(1)));
+      await tester.tap(find.text('Search and download').first);
+      await tester.pump();
+      await tester.pageBack();
+      await tester.pump(const Duration(seconds: 1));
+
+      server.held.remove('PATCH movies/subtitles')!.complete();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text(_titleOf(1)));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(
+        find.descendant(
+          of: find.byType(ListView),
+          matching: find.textContaining(expected),
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('carries on'), findsNothing);
+    });
+  }
+
+  testWidgets('says a delete is under way in plain words', (tester) async {
+    final server = _Server();
+    server.held['DELETE movies/subtitles'] = Completer();
+    final harness = await _open(tester, _movie, server: server);
+
+    await _tap(tester, find.text('Delete subtitle').first);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.bySubtype<FilledButton>(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('Deleting from Home.'), findsOneWidget);
+    expect(find.textContaining('minutes'), findsNothing);
+    server.held.remove('DELETE movies/subtitles')!.complete();
     await tester.pumpAndSettle();
     expect(_writes(harness), hasLength(1));
   });
@@ -550,7 +615,7 @@ void main() {
     );
 
     expect(_writes(harness), hasLength(1));
-    expect(find.textContaining('It was not sent again'), findsOneWidget);
+    expect(find.textContaining('It was not sent again'), findsNWidgets(2));
   });
 
   testWidgets('searches the providers and downloads once', (tester) async {

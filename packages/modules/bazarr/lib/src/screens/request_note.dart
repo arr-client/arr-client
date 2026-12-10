@@ -35,13 +35,18 @@ class RequestNote extends StatelessWidget {
             liveRegion: true,
             child: Text(switch (state) {
               RequestState.sending => strings.sending(name),
+              RequestState.deleting => strings.deleting(name),
               RequestState.sent => strings.sentNote(name),
               RequestState.unknown => strings.unknownNote(name),
             }),
           ),
           const SizedBox(height: 8),
-          if (state == RequestState.sending)
-            LinearProgressIndicator(semanticsLabel: strings.sending(name))
+          if (state.isBusy)
+            LinearProgressIndicator(
+              semanticsLabel: state == RequestState.deleting
+                  ? strings.deleting(name)
+                  : strings.sending(name),
+            )
           else
             OutlinedButton.icon(
               onPressed: onAction,
