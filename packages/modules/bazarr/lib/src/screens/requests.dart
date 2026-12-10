@@ -7,7 +7,14 @@ import 'bazarr_source.dart';
 
 typedef RequestKey = ({String instanceId, SubtitleMedia media});
 
-enum RequestState { sending, sent, unknown }
+enum RequestState {
+  sending,
+  deleting,
+  sent,
+  unknown;
+
+  bool get isBusy => this == sending || this == deleting;
+}
 
 final requestsProvider =
     NotifierProvider<RequestsController, Map<RequestKey, RequestState>>(
@@ -25,8 +32,8 @@ final class RequestsController extends Notifier<Map<RequestKey, RequestState>> {
     required bool queued,
   }) {
     final key = (instanceId: source.instanceId, media: media);
-    if (state[key] == RequestState.sending) return null;
-    _mark(key, RequestState.sending);
+    if (state[key]?.isBusy ?? false) return null;
+    _mark(key, queued ? RequestState.sending : RequestState.deleting);
     return _send(source, key, write, queued);
   }
 

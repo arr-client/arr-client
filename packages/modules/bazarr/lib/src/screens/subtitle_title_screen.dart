@@ -8,6 +8,7 @@ import 'package:ui/ui.dart';
 
 import '../l10n/generated/bazarr_localizations.dart';
 import '../subtitles_route.dart';
+import 'history_event_tile.dart';
 import 'labels.dart';
 import 'read_controllers.dart';
 import 'request_note.dart';
@@ -27,6 +28,7 @@ class SubtitleTitleScreen extends ConsumerWidget {
 
   Future<void> _refresh(WidgetRef ref) {
     ref.read(requestsProvider.notifier).forget(target.source, target.media);
+    unawaited(ref.read(titleHistoryProvider(target).notifier).reload());
     return ref.read(titleProvider(target).notifier).reload();
   }
 
@@ -74,7 +76,7 @@ class SubtitleTitleScreen extends ConsumerWidget {
               title,
               series,
               request,
-              enabled: !isStale && request != RequestState.sending,
+              enabled: !isStale && request?.isBusy != true,
             ),
           ),
         ),
@@ -199,10 +201,36 @@ class SubtitleTitleScreen extends ConsumerWidget {
                 ),
               ],
             ),
+          if (title.media.kind != SubtitleKind.series) ...[
+            heading(strings.titleHistoryHeading),
+            ..._history(context, ref, strings),
+          ],
         ],
       ),
     );
   }
+
+  List<Widget> _history(
+    BuildContext context,
+    WidgetRef ref,
+    BazarrLocalizations strings,
+  ) => switch (ref.watch(titleHistoryProvider(target))) {
+    ViewLoading() => [
+      LinearProgressIndicator(
+        semanticsLabel: UiLocalizations.of(context).loading,
+      ),
+    ],
+    ViewError() => [
+      Semantics(liveRegion: true, child: Text(strings.titleHistoryFailed)),
+    ],
+    ViewData(:final value) when value.isEmpty => [
+      Text(strings.titleHistoryNone),
+    ],
+    ViewData(:final value) => [
+      for (final event in value)
+        HistoryEventTile(event: event, onTap: null, showTitle: false),
+    ],
+  };
 }
 
 class _Action extends StatelessWidget {

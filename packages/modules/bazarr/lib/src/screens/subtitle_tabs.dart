@@ -12,6 +12,8 @@ import '../l10n/generated/bazarr_localizations.dart';
 import '../subtitles_route.dart';
 import 'bazarr_source.dart';
 import 'browse_board.dart';
+import 'history_event_tile.dart';
+import 'history_filter.dart';
 import 'labels.dart';
 import 'list_controllers.dart';
 import 'paged_list.dart';
@@ -32,6 +34,7 @@ class SubtitleTabView extends ConsumerStatefulWidget {
 class _SubtitleTabViewState extends ConsumerState<SubtitleTabView>
     with AutomaticKeepAliveClientMixin {
   var _type = SubtitleMediaType.movie;
+  var _filter = const SubtitleHistoryFilter();
 
   @override
   bool get wantKeepAlive => true;
@@ -69,7 +72,10 @@ class _SubtitleTabViewState extends ConsumerState<SubtitleTabView>
                       SubtitleMediaType.episode => strings.episodes,
                     },
                     selected: _type == type,
-                    onSelected: (_) => setState(() => _type = type),
+                    onSelected: (_) => setState(() {
+                      _type = type;
+                      _filter = const SubtitleHistoryFilter();
+                    }),
                   ),
               ],
             ),
@@ -105,26 +111,72 @@ class _SubtitleTabViewState extends ConsumerState<SubtitleTabView>
         );
       case SubtitleTab.history:
         final provider = historyProvider(key);
-        return PagedList<SubtitleHistoryEvent>(
-          state: ref.watch(provider),
-          controller: ref.read(provider.notifier),
-          storageKey: storageKey,
-          emptyMessage: movies
-              ? strings.historyNoMovies
-              : strings.historyNoEpisodes,
-          row: (event) => _Row(
-            title: event.title,
-            lines: [
-              ?serverText(event.action),
-              strings.historyLanguage(languageLabel(strings, event.language)),
-              if (serverText(event.provider) case final provider?)
-                strings.provider(provider),
-              if (serverText(event.score) case final score?)
-                strings.score(score),
-              ?serverText(event.whenText),
-            ],
-            onTap: () => _open(event.mediaRef),
-          ),
+        final state = ref.watch(provider);
+        final events = switch (state) {
+          ViewData(:final value) => value.items,
+          _ => const <SubtitleHistoryEvent>[],
+        };
+        final shown = switch (state) {
+          ViewData(:final value, :final staleness) when !_filter.isEmpty =>
+            ViewData(
+              Pages(
+                items: filtered(strings, _filter, value.items),
+                pages: value.pages,
+                hasMore: value.hasMore,
+                loadingMore: value.loadingMore,
+                moreFailure: value.moreFailure,
+              ),
+              staleness: staleness,
+            ),
+          _ => state,
+        };
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (events.isNotEmpty)
+              LayoutBuilder(
+                builder: (context, constraints) => ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.sizeOf(context).height / 3,
+                  ),
+                  child: SingleChildScrollView(
+                    primary: false,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: screenMargin(constraints.maxWidth),
+                    ),
+                    child: SubtitleHistoryFilterBar(
+                      events: events,
+                      filter: _filter,
+                      onChanged: (changed) => setState(() => _filter = changed),
+                    ),
+                  ),
+                ),
+              ),
+            Expanded(
+              child: PagedList<SubtitleHistoryEvent>(
+                state: shown,
+                controller: ref.read(provider.notifier),
+                storageKey: storageKey,
+                emptyMessage: !_filter.isEmpty
+                    ? strings.historyFilterNone
+                    : movies
+                    ? strings.historyNoMovies
+                    : strings.historyNoEpisodes,
+                note: switch (state) {
+                  ViewData(:final value)
+                      when !_filter.isEmpty && value.hasMore =>
+                    events.any((event) => _filter.matches(strings, event))
+                        ? strings.historyFilterPartial
+                        : strings.historyFilterNoneMore,
+                  _ => null,
+                },
+                row: (event) => HistoryEventTile(
+                  event: event,
+                  onTap: () => _open(event.mediaRef),
+                ),
+              ),
+            ),
+          ],
         );
       case SubtitleTab.browse:
         return BrowseBoard(
