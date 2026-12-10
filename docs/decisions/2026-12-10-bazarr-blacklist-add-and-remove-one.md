@@ -46,7 +46,9 @@ Add:
   write is under way opens nothing. The write goes through the one request mark of the title, so it is also refused
   while another write to that title is under way. It is sent once. A request with no answer says "No answer from
   Home in time ... It was not sent again. Refresh to see what changed" and is never repeated; a refusal says so and is
-  not repeated. A new tap asks again with fresh reads. The list is read again after an accepted write.
+  not repeated. A new tap asks again with fresh reads. Bazarr 1.5.0 records the blacklist row before it tries to delete the
+  file, so after any answer, a refusal included, the history, and the blacklist if its tab is open, are read again; a row
+  that was already added then shows as Blacklisted and the button is not offered again.
 
 Remove:
 
@@ -56,7 +58,8 @@ Remove:
   and that the request is sent once; it is not in the delete colour.
 - After the confirmation the entry must still be in the list as read now (the list is not stale), else nothing is sent.
   The write is `DELETE {episodes,movies}/blacklist` with `provider` and `subs_id` only, once; an unknown outcome is
-  worded as such and never repeated; the list is read again after it.
+  worded as such and never repeated; the list is read again after it. Bazarr removes every row with that provider and id,
+  so when more than one loaded entry shares the pair the confirmation says how many entries will be removed.
 
 The write allow-list stays closed: `POST {episodes,movies}/blacklist` with the two id query parameters of its kind
 (`seriesid` and `episodeid`, or `radarrid`) and exactly `provider`, `subs_id`, `language` and `subtitles_path` as form

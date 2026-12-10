@@ -539,6 +539,57 @@ void main() {
       await _tap(tester, _confirm);
 
       expect(find.textContaining('was deleted and blacklisted'), findsNothing);
+      expect(
+        find.textContaining('The server reported error 500.'),
+        findsOneWidget,
+      );
+      expect(_writes(harness), hasLength(1));
+    });
+
+    testWidgets('reads everything again after a refusal, as a row may exist', (
+      tester,
+    ) async {
+      final server = _Server();
+      server.routes[_post] = failedAnswer(
+        const ServerError(statusCode: 500),
+        status: 500,
+      );
+      final harness = await _history(
+        tester,
+        server: _serving([_event(action: 2, subsId: 'one')], server),
+      );
+      await _tap(tester, find.text('Blacklist'));
+      await _tap(tester, find.text('History'));
+      await _tap(tester, _blacklistButton);
+      harness.server.requests.clear();
+
+      await _tap(tester, _confirm);
+
+      final sent = harness.server.sent;
+      final after = sent.sublist(sent.indexOf(_post) + 1);
+      expect(
+        after,
+        containsAll(['GET movies/history', 'GET movies/blacklist']),
+      );
+    });
+
+    testWidgets('does not offer the button again once the row shows it', (
+      tester,
+    ) async {
+      final server = _Server();
+      server.routes[_post] = failedAnswer(
+        const ServerError(statusCode: 500),
+        status: 500,
+      );
+      final harness = await _openDialog(tester, server: server);
+      harness.server.routes['GET movies/history'] = jsonAnswer({
+        'data': [_event(action: 2, subsId: 'one', blacklisted: true)],
+        'total': 1,
+      });
+
+      await _tap(tester, _confirm);
+
+      expect(_blacklistButton, findsNothing);
       expect(_writes(harness), hasLength(1));
     });
 

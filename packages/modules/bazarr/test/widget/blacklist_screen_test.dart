@@ -305,6 +305,34 @@ void main() {
       expect(find.textContaining(_secret), findsNothing);
     });
 
+    testWidgets('says how many entries share the provider and id', (
+      tester,
+    ) async {
+      final wire = records('movies_blacklist').first;
+      final server = FakeBazarr()
+        ..routes['GET movies/blacklist'] = jsonAnswer({
+          'data': [wire, wire, wire],
+        });
+      await _open(tester, server: server);
+
+      await _tap(tester, _removeButton.first);
+
+      expect(
+        find.textContaining(
+          '3 entries from this provider for the same subtitle will be removed.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('does not say it for a single entry', (tester) async {
+      await _open(tester);
+
+      await _tap(tester, _removeButton.first);
+
+      expect(find.textContaining('entries from this provider'), findsNothing);
+    });
+
     testWidgets('sends nothing when cancelled', (tester) async {
       final harness = await _open(tester);
       await _tap(tester, _removeButton.first);

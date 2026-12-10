@@ -146,7 +146,20 @@ Future<void> blacklistSubtitle(
       say(strings.blacklistSourceChanged(name));
       return;
     }
-    await sendRequest(
+    final listKey = (
+      source: source,
+      type: event.mediaRef.kind == SubtitleKind.movie
+          ? SubtitleMediaType.movie
+          : SubtitleMediaType.episode,
+    );
+    void reloadAll() {
+      reload();
+      if (ref.read(blacklistProvider(listKey).exists)) {
+        unawaited(ref.read(blacklistProvider(listKey).notifier).reload());
+      }
+    }
+
+    final sent = await sendRequest(
       context,
       ref,
       target,
@@ -154,8 +167,9 @@ Future<void> blacklistSubtitle(
       () => source.provider.addToBlacklist(event),
       queued: false,
       acceptedMessage: strings.blacklistAdded(name),
-      reloadWith: reload,
+      reloadWith: reloadAll,
     );
+    if (!sent && context.mounted) reloadAll();
   } finally {
     requests.endConfirm(confirming);
   }
@@ -184,11 +198,24 @@ Future<void> unblacklistSubtitle(
     final language = languageLabel(strings, entry.language);
     final provider = serverText(entry.provider) ?? strings.untitled;
     final title = serverText(entry.title) ?? strings.untitled;
+    final sharing = switch (ref.read(blacklistProvider(list))) {
+      ViewData(:final value) =>
+        value.items
+            .where(
+              (listed) =>
+                  listed.subsId == entry.subsId &&
+                  listed.provider == entry.provider,
+            )
+            .length,
+      _ => 1,
+    };
     final confirmed = await showConfirmDialog(
       context,
       title: strings.blacklistRemoveTitle,
       target: strings.blacklistAddTarget(title, language, provider),
-      consequence: strings.blacklistRemoveConsequence(name),
+      consequence: sharing > 1
+          ? strings.blacklistRemoveMany(sharing, name)
+          : strings.blacklistRemoveConsequence(name),
       confirmLabel: strings.blacklistRemoveConfirm,
       destructive: false,
     );
