@@ -15,6 +15,17 @@ profile needs a movie or series service to link.
   the subtitle files, and **Manage in Bazarr**. Tracks inside the video are not listed.
 - **More**, **Subtitles** has tabs for what is **Wanted**, **History** and **Browse**, for movies
   and episodes.
+- **Browse** is a coloured board. Each movie or series is tinted and badged with its state, in words
+  and with an icon: **Complete** (nothing missing, green), **Missing** with how many (red), or **No
+  language profile** (orange: Bazarr never searches a title that has no language profile), or, for a
+  series with no episode file, **No episode files** (grey; it is not called complete). A title
+  that is not monitored says so. A series shows a bar and the words "3 of 4 episodes have every
+  subtitle". The figures above the list (All, Complete, Missing, No profile) filter it. Sort by
+  name, most missing or, for series, last aired; the name box finds a title with or without accents.
+  The sort and the filter are kept for next time. Bazarr lists 50 titles at a time: the board says
+  how many are loaded of the total, and the figures, the filters and the name box work on the titles
+  loaded until you choose **Show more**; each figure says so to a screen reader and in its tooltip. If Bazarr cannot be reached, the last list read is shown
+  with its age. Bazarr's own file path of a title is never read.
 - The subtitle screen of an item can search and download a missing language, search the providers
   and pick a candidate (the search can take up to two minutes), synchronize a file, or delete one.
   Synchronizing and deleting ask first, and neither can be undone.

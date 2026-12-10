@@ -22,6 +22,7 @@ ResultPage<T> pageOf<T>(
     items: dataRecords(json).map(read).toList(),
     page: page,
     hasMore: page * length < total,
+    total: total,
   );
 }
 
@@ -74,6 +75,13 @@ List<SubtitleFile> _files(
   _ => const [],
 };
 
+bool? _hasProfile(JsonObject record) =>
+    record.containsKey('profileId') ? record['profileId'] is int : null;
+
+bool? _flag(Object? value) => value is bool ? value : null;
+
+int? _count(Object? value) => value is int && value >= 0 ? value : null;
+
 int? _year(Object? value) => value is String ? int.tryParse(value) : null;
 
 SubtitleTitle movieTitle(JsonObject record) {
@@ -86,6 +94,8 @@ SubtitleTitle movieTitle(JsonObject record) {
     missing: missing,
     missingCount: missing.length,
     files: _files(record, SubtitleMediaType.movie, id),
+    hasProfile: _hasProfile(record),
+    monitored: _flag(record['monitored']),
   );
 }
 
@@ -97,6 +107,10 @@ SubtitleTitle seriesTitle(JsonObject record) => SubtitleTitle(
     final int count => count,
     _ => 0,
   },
+  episodeFileCount: _count(record['episodeFileCount']),
+  hasProfile: _hasProfile(record),
+  monitored: _flag(record['monitored']),
+  lastAired: _text(record['lastAired']),
 );
 
 SubtitleTitle episodeTitle(JsonObject record) {

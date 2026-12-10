@@ -189,10 +189,7 @@ void main() {
     await app.tap(find.widgetWithText(Tab, words.browseTab));
 
     await app.tap(
-      find.widgetWithText(
-        ListTile,
-        words.titleWithYear(FakeBazarr.movieTitle, '2020'),
-      ),
+      find.text(words.titleWithYear(FakeBazarr.movieTitle, '2020')),
     );
     await app.syncAndDelete(
       words,
@@ -207,10 +204,7 @@ void main() {
 
     await app.tap(find.widgetWithText(ChoiceChip, words.series));
     await app.tap(
-      find.widgetWithText(
-        ListTile,
-        words.titleWithYear(FakeBazarr.seriesTitle, '2019'),
-      ),
+      find.text(words.titleWithYear(FakeBazarr.seriesTitle, '2019')),
     );
     await app.tap(
       find.widgetWithText(ListTile, '1x3 - ${FakeBazarr.episodeTitle}'),
