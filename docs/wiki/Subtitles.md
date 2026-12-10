@@ -17,9 +17,11 @@ profile needs a movie or series service to link.
   for movies and episodes.
 - **Blacklist** lists the subtitles Bazarr was told never to use again, which is why a good-looking
   file is not picked: the title, the language (forced and hearing impaired in words), the provider
-  and when. Tap an entry to open its title; an episode entry opens its series. It is read only: the
-  blacklist is changed in Bazarr. The identifier of the subtitle is not shown. Movies come as one
-  list; episodes 50 at a time with **Show more**.
+  and when. Tap an entry to open its title; an episode entry opens its series. **Remove from
+  blacklist** takes one entry off, after a question that names it: Bazarr may then download that
+  subtitle again, and no file is deleted. There is no way to empty the blacklist from the app. The
+  identifier of the subtitle is not shown. Movies come as one list; episodes 50 at a time with
+  **Show more**.
 - **Browse** is a coloured board. Each movie or series is tinted and badged with its state, in words
   and with an icon: **Complete** (nothing missing, green), **Missing** with how many (red), or **No
   language profile** (orange: Bazarr never searches a title that has no language profile), or, for a
@@ -36,9 +38,16 @@ profile needs a movie or series service to link.
   app does not know reads Other, with the description Bazarr gave). A **Blacklisted** or **Can be
   upgraded** tag appears where Bazarr says so. Filter chips and menus narrow the events already
   loaded by action, language and provider; **Show more** loads older ones. The time is the text
-  Bazarr gives.
+  Bazarr gives. A download that is still the file on disk has **Blacklist and delete**, here and in
+  the recent history of a title: it asks first, naming the title, the language and the provider,
+  and says that Bazarr **deletes the subtitle file from the disk, which cannot be undone**, never
+  uses that subtitle again and searches for a replacement (some providers limit searches per day).
+  The app checks just before, and again after you confirm, that Bazarr still lists that file and
+  that this download is the latest change to it; if not, nothing is sent. The request is sent once;
+  if Bazarr does not answer in time the app says so and does not send it again, so refresh to see
+  what happened. The path of the file is never shown.
 - The subtitle screen of a movie or episode ends with **Recent history**: the last ten events of
-  that title. It only reads.
+  that title. It reads, and offers **Blacklist and delete** on a download, as above.
 - **Wanted** says how many movies or episodes Bazarr lists as missing subtitles ("50 of 120 loaded"
   while more remain). Each row is tinted and badged in words and with an icon: **Missing** with
   how many (red), **Only forced or hearing impaired missing** (amber), or **Nothing listed as

@@ -28,6 +28,12 @@ const _candidate = {
   'provider': 'p',
   'subtitle': 's',
 };
+const _entry = {'provider': 'p', 'subs_id': 's'};
+const _blacklisted = {
+  ..._entry,
+  'language': 'en',
+  'subtitles_path': '/a.en.srt',
+};
 const _sync = {..._file, 'type': 'movie', 'id': '1'};
 
 void main() {
@@ -60,6 +66,13 @@ void main() {
         _send(HttpMethod.patch, '$path/subtitles', query: ids, form: _language),
         _send(HttpMethod.delete, '$path/subtitles', query: ids, form: _file),
         _send(HttpMethod.post, 'providers/$path', query: ids, form: _candidate),
+        _send(
+          HttpMethod.post,
+          '$path/blacklist',
+          query: ids,
+          form: _blacklisted,
+        ),
+        _send(HttpMethod.delete, '$path/blacklist', form: _entry),
       ],
       _send(
         HttpMethod.patch,
@@ -103,6 +116,99 @@ void main() {
         _send(HttpMethod.post, '$path/subtitles', form: _language),
         _send(HttpMethod.post, '$path/blacklist', form: {}),
         _send(HttpMethod.delete, '$path/blacklist', form: {}),
+        _send(HttpMethod.delete, '$path/blacklist'),
+        _send(HttpMethod.delete, '$path/blacklist', form: {'all': 'true'}),
+        _send(HttpMethod.delete, '$path/blacklist', form: {'all': 'True'}),
+        _send(
+          HttpMethod.delete,
+          '$path/blacklist',
+          form: {..._entry, 'all': 'true'},
+        ),
+        _send(
+          HttpMethod.delete,
+          '$path/blacklist',
+          form: {..._entry, 'all': ''},
+        ),
+        _send(
+          HttpMethod.delete,
+          '$path/blacklist',
+          query: {'all': 'true'},
+          form: _entry,
+        ),
+        _send(
+          HttpMethod.delete,
+          '$path/blacklist',
+          query: _entry,
+          form: _entry,
+        ),
+        _send(HttpMethod.delete, '$path/blacklist', form: {'provider': 'p'}),
+        _send(HttpMethod.delete, '$path/blacklist', form: {'subs_id': 's'}),
+        _send(
+          HttpMethod.delete,
+          '$path/blacklist',
+          form: {'provider': 'p', 'subs_id': ''},
+        ),
+        _send(
+          HttpMethod.delete,
+          '$path/blacklist',
+          form: {'provider': '', 'subs_id': 's'},
+        ),
+        _send(
+          HttpMethod.delete,
+          '$path/blacklist',
+          form: {..._entry, 'subtitles_path': '/a.srt'},
+        ),
+        _send(HttpMethod.post, '$path/blacklist', form: _blacklisted),
+        _send(
+          HttpMethod.post,
+          '$path/blacklist',
+          query: path == 'movies' ? _episode : _movie,
+          form: _blacklisted,
+        ),
+        _send(
+          HttpMethod.post,
+          '$path/blacklist',
+          query: path == 'movies' ? _movie : _episode,
+          form: {..._blacklisted, 'forced': 'True'},
+        ),
+        _send(
+          HttpMethod.post,
+          '$path/blacklist',
+          query: path == 'movies' ? _movie : _episode,
+          form: {..._blacklisted, 'all': 'true'},
+        ),
+        for (final missing in _blacklisted.keys)
+          _send(
+            HttpMethod.post,
+            '$path/blacklist',
+            query: path == 'movies' ? _movie : _episode,
+            form: {..._blacklisted}..remove(missing),
+          ),
+        for (final empty in _blacklisted.keys)
+          _send(
+            HttpMethod.post,
+            '$path/blacklist',
+            query: path == 'movies' ? _movie : _episode,
+            form: {..._blacklisted, empty: ' '},
+          ),
+        _send(
+          HttpMethod.post,
+          '$path/blacklist',
+          query: {...(path == 'movies' ? _movie : _episode), 'all': 'true'},
+          form: _blacklisted,
+        ),
+        _send(
+          HttpMethod.put,
+          '$path/blacklist',
+          query: path == 'movies' ? _movie : _episode,
+          form: _blacklisted,
+        ),
+        _send(
+          HttpMethod.patch,
+          '$path/blacklist',
+          query: path == 'movies' ? _movie : _episode,
+          form: _blacklisted,
+        ),
       ],
       _send(
         HttpMethod.get,
@@ -124,6 +230,18 @@ void main() {
         'movies/blacklist',
         query: _movie,
         form: {'provider': 'p', 'subs_id': 's', 'language': 'en'},
+      ),
+      _send(
+        HttpMethod.post,
+        'episodes/blacklist',
+        query: {'seriesid': '1'},
+        form: _blacklisted,
+      ),
+      _send(
+        HttpMethod.post,
+        'episodes/blacklist',
+        query: {'episodeid': '2'},
+        form: _blacklisted,
       ),
       _send(HttpMethod.post, 'providers', form: {'action': 'reset'}),
       _send(HttpMethod.post, 'providers', query: {'action': 'reset'}),

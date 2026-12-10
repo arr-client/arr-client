@@ -1,3 +1,4 @@
+import 'subtitle_blacklist_source.dart';
 import 'subtitle_language.dart';
 import 'subtitle_media.dart';
 
@@ -33,6 +34,7 @@ final class SubtitleHistoryEvent {
     this.kind = SubtitleAction.other,
     this.blacklisted = false,
     this.upgradable = false,
+    this.blacklistSource,
   });
 
   final String whenText;
@@ -54,4 +56,6 @@ final class SubtitleHistoryEvent {
   final bool blacklisted;
 
   final bool upgradable;
+
+  final SubtitleBlacklistSource? blacklistSource;
 }

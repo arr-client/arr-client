@@ -8,6 +8,7 @@ final class SubtitleBlacklistEntry {
     required this.title,
     required this.language,
     this.provider,
+    this.subsId,
   });
 
   final String whenText;
@@ -19,4 +20,6 @@ final class SubtitleBlacklistEntry {
   final SubtitleLanguage language;
 
   final String? provider;
+
+  final String? subsId;
 }

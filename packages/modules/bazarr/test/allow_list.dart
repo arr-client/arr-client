@@ -25,6 +25,14 @@ const _candidate = {
   'subtitle': _id,
 };
 
+const _blacklistEntry = {'provider': _id, 'subs_id': _id};
+
+const _blacklisted = {
+  ..._blacklistEntry,
+  'language': _id,
+  'subtitles_path': _id,
+};
+
 final allowList = AllowList([
   AllowedRequest.read('api/system/status'),
   AllowedRequest.read('api/series', query: {..._page, 'seriesid[]': _any}),
@@ -63,6 +71,17 @@ final allowList = AllowList([
       'api/$path/subtitles',
       query: ids,
       body: const BodyRule.form({..._language, 'path': _id}),
+    ),
+    AllowedRequest.write(
+      HttpMethod.post,
+      'api/$path/blacklist',
+      query: ids,
+      body: const BodyRule.form(_blacklisted),
+    ),
+    AllowedRequest.write(
+      HttpMethod.delete,
+      'api/$path/blacklist',
+      body: const BodyRule.form(_blacklistEntry),
     ),
     AllowedRequest.write(
       HttpMethod.post,

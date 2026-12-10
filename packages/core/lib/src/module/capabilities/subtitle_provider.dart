@@ -54,6 +54,10 @@ abstract interface class SubtitleProvider implements Capability {
 
   ServiceResult<void> sync(SubtitleFile file);
 
+  ServiceResult<void> addToBlacklist(SubtitleHistoryEvent event);
+
+  ServiceResult<void> removeFromBlacklist(SubtitleBlacklistEntry entry);
+
   ModuleRoute entryRoute();
 
   ModuleRoute detailRoute(SubtitleMedia media);
