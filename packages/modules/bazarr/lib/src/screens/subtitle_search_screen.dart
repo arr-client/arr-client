@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../l10n/generated/bazarr_localizations.dart';
+import '../subtitles_route.dart';
 import 'labels.dart';
 import 'read_controllers.dart';
 import 'request_note.dart';
@@ -50,6 +52,12 @@ class _SubtitleSearchScreenState extends ConsumerState<SubtitleSearchScreen> {
     );
   }
 
+  static bool _nothingFound(ViewState<List<SubtitleCandidate>> state) =>
+      switch (state) {
+        ViewData(:final value, staleness: null) => value.isEmpty,
+        _ => false,
+      };
+
   @override
   Widget build(BuildContext context) {
     final strings = BazarrLocalizations.of(context);
@@ -74,6 +82,20 @@ class _SubtitleSearchScreenState extends ConsumerState<SubtitleSearchScreen> {
         top: false,
         child: state is ViewLoading<List<SubtitleCandidate>>
             ? ProgressMessage(message: strings.searching)
+            : _nothingFound(state)
+            ? StateMessage(
+                icon: Icons.inbox_outlined,
+                message: strings.searchNone,
+                action: FilledButton.icon(
+                  onPressed: () => unawaited(
+                    context.push<void>(
+                      providersRoute(target.source.instanceId).location,
+                    ),
+                  ),
+                  icon: const Icon(Icons.dns_outlined),
+                  label: Text(strings.seeProviders),
+                ),
+              )
             : StateScaffold<List<SubtitleCandidate>>(
                 state: state,
                 onRetry: _searchAgain,

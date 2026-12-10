@@ -1,15 +1,24 @@
 import 'package:core/core.dart';
 
+import '../api/bazarr_api.dart';
+import '../models/provider_status.dart';
+
 final class BazarrSource {
   BazarrSource({
     required this.instanceId,
     required this.provider,
+    required this.api,
     required this.logger,
   });
 
   final String instanceId;
 
   final SubtitleProvider provider;
+
+  final BazarrApi api;
+
+  ServiceResult<List<ProviderStatus>> providerStatuses() =>
+      guard(() => api.providerStatuses(readProviderStatuses));
 
   final Logger logger;
 
