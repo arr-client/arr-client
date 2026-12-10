@@ -8,10 +8,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../l10n/generated/bazarr_localizations.dart';
+import '../models/language_profile.dart';
 import 'browse_view.dart';
 import 'labels.dart';
 import 'list_controllers.dart';
 import 'paged_list.dart';
+import 'profile_label.dart';
+import 'read_controllers.dart';
 
 typedef _Look = ({IconData icon, StateTone tone, String word});
 
@@ -79,6 +82,7 @@ class _BrowseBoardState extends ConsumerState<BrowseBoard> {
     final controller = ref.read(provider.notifier);
     final view = ref.watch(browseViewProvider(key));
     final viewController = ref.read(browseViewProvider(key).notifier);
+    final profiles = ref.watch(languageProfilesProvider(key.source));
     void refresh() => unawaited(controller.reload());
     return RefreshIndicator(
       onRefresh: controller.reload,
@@ -126,7 +130,11 @@ class _BrowseBoardState extends ConsumerState<BrowseBoard> {
                   );
                 }
                 if (index <= titles.length) {
-                  return _Row(titles[index - 1], onOpen: widget.onOpen);
+                  return _Row(
+                    titles[index - 1],
+                    profiles: profiles,
+                    onOpen: widget.onOpen,
+                  );
                 }
                 return PagedMore(
                   pages: pages,
@@ -428,9 +436,11 @@ class _NameBox extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row(this.title, {required this.onOpen});
+  const _Row(this.title, {required this.profiles, required this.onOpen});
 
   final SubtitleTitle title;
+
+  final ViewState<List<LanguageProfile>> profiles;
 
   final ValueChanged<SubtitleMedia> onOpen;
 
@@ -456,6 +466,8 @@ class _Row extends StatelessWidget {
     final facts = <(IconData, String)>[
       if (coverageOf(title) == Coverage.noProfile)
         (Icons.info_outline, strings.browseNoProfileFact),
+      if (profileFactOf(strings, title, profiles) case final fact?)
+        (Icons.translate, fact),
       if (!series && title.missing.isNotEmpty)
         (
           Icons.subtitles_off_outlined,

@@ -130,7 +130,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.byType(IconButton), findsOneWidget);
+    expect(find.byType(IconButton), findsNWidgets(2));
     expect(find.byType(Dismissible), findsNothing);
     expect(find.byType(Checkbox), findsNothing);
     expect(find.textContaining('Remove'), findsNothing);
@@ -166,9 +166,11 @@ void main() {
 
     await _tap(tester, find.byType(ListTile).first);
 
-    expect(harness.server.sent.last, 'GET episodes');
+    final read = harness.server.requests.lastWhere(
+      (request) => asked(request) == 'GET episodes',
+    );
     expect(
-      queryOf(harness.server.requests.last)['seriesid[]'],
+      queryOf(read)['seriesid[]'],
       '${records('episodes_blacklist').first['sonarrSeriesId']}',
     );
   });

@@ -14,9 +14,9 @@ Status: product owner reading of `main` at 797bb5df (2026-12-09). Nothing was ru
 
 | Status | Rows |
 |---|---|
-| Done | 27 |
+| Done | 28 |
 | Partial | 4 |
-| Missing | 9 |
+| Missing | 8 |
 | Out of scope | 10 |
 | Total | 50 |
 
@@ -24,7 +24,7 @@ Left, in order of priority:
 
 - Left (P1): #554 a round on a real Bazarr, release notes, wiki and device checklist.
 - Left (P2): #545 Wanted with totals and search from a row; #546 history statistics strip (optional); #548 service page, Home tile, health.
-- Left (P3): #550 language profiles read only; #552 and #553 are held for owner decisions (blacklist changes; upload, translate, extract).
+- Left (P3): #552 and #553 are held for owner decisions (blacklist changes; upload, translate, extract).
 - Already there: connection and version checks, linked services (Sonarr and Radarr), the Subtitles block on a movie, series and episode, Wanted, History, Blacklist (read only) and Browse for movies and episodes, automatic search for a language, manual provider search with candidates and download, synchronize and delete after a confirmation, every write one-shot with an unknown outcome never repeated, an allow-list of exactly the writes used, and no secret read.
 
 ## 3. What Bazarr is, for the app
@@ -32,7 +32,7 @@ Left, in order of priority:
 - Bazarr takes the movies of Radarr and the series of Sonarr, and downloads subtitles for the languages of each title's language profile from many providers (OpenSubtitles, Podnapisi and so on). A title with no profile is not searched. Providers throttle by themselves or by a daily limit.
 - The reads the app uses: `GET system/status`, `system/tasks`, `system/jobs`, `system/releases`, `system/logs`, `series`, `movies`, `episodes`, `{episodes,movies}/wanted`, `{episodes,movies}/history` (all paged by `start` and `length` with a `total`), `episodes/blacklist` (paged, no `total`) and `movies/blacklist` (not paged: Bazarr 1.6.2 answers 500 when it is asked for a page), and `providers/{episodes,movies}` (the manual search: it asks every provider and can take minutes).
 - The writes the app uses: `PATCH {episodes,movies}/subtitles` (search a language and download the best match), `POST providers/{episodes,movies}` (download one chosen candidate), `DELETE {episodes,movies}/subtitles` (delete a file from the disk), `PATCH subtitles?action=sync` (rewrite the timing of a file in place). Bazarr runs the search and the sync inside the request and answers 204 when done.
-- Reads the app does not use yet: `GET providers` (name, status, retry), `system/languages/profiles`, `system/health`, `history/stats`, and from the lists the fields `profileId`, `episodeFileCount`, `monitored`, history `action`, `blacklisted`, `upgradable`. `GET series` also sends the media `path`, which the app does not read.
+- Reads the app does not use yet: `system/health`, `history/stats`. `GET series` also sends the media `path`, which the app does not read.
 - Writes the app must not make (constitution I, FR-019, or own choice): `system/settings`, `POST system/tasks` (runs a task such as searching every wanted title), `POST system/jobs`, backups, restart and shutdown, `POST providers` `action=reset`, `PATCH series` and `PATCH movies` (language profile of a title), the in-place `PATCH subtitles` actions other than `sync`.
 - Secrets: Bazarr's settings hold provider passwords and tokens and the Sonarr and Radarr API keys; the app never requests `system/settings`. Logs and health texts could carry them or paths, so every screen that shows them redacts: the system pages (#551) pass each text through the shared secret redactor and mask addresses, hosts and paths.
 
@@ -95,7 +95,7 @@ Left, in order of priority:
 | Provider accounts and settings | Not offered. | Out of scope | constitution principle I; FR-019 | none | Passwords and tokens; never requested. |
 | Blacklist, read | A Blacklist tab for movies and episodes: title, language (forced and hearing impaired worded), provider and time as Bazarr gives it; read only, says it is changed in Bazarr; an entry opens its title (an episode entry opens its series, Bazarr gives no episode id). | Done | `packages/modules/bazarr/lib/src/screens/subtitle_tabs.dart`; `lib/src/models/bazarr_records.dart`; `test/contract/blacklist_test.dart`; `test/widget/blacklist_screen_test.dart`; `docs/decisions/2026-12-10-bazarr-blacklist-read-only.md` | none | `subs_id` is never read. Bazarr 1.6.2 answers 500 to a paged `movies/blacklist` (see the decision), so movies are one read. Fixture of 1.6.2 only. |
 | Blacklist, add and remove | Not offered. | Missing | | #552 | Owner decision: adding deletes the file; removing all re-opens bad subtitles. |
-| Language profiles, read; a title's profile | Not offered; `profileId` unread. | Missing | `system/languages/profiles` unused | #550 | |
+| Language profiles, read; a title's profile | Language profiles screen from the Subtitles page: each profile with its languages (forced and hearing impaired in words and icons), cutoff in words and the movies and series that use it (counted among the titles loaded, says so); the profile is named on a Browse row, a movie, a series and an episode (through its series) from the `profileId` already sent, with no request per row. | Done | `packages/modules/bazarr/lib/src/screens/profiles_screen.dart`; `profile_line.dart`; `lib/src/models/language_profile.dart`; `test/contract/profiles_test.dart`; `test/widget/profiles_screen_test.dart`; `docs/decisions/2026-12-10-bazarr-language-profiles-read-only.md` | none | Only the number, name, languages and cutoff are read; the word lists are not. Fixture of 1.6.2 only. The cutoff 65535 as "any" comes from Bazarr's code, not a run. |
 | Edit or assign a language profile | Not offered. | Out of scope | constitution principle I; FR-019 | none | A title's profile change is own choice, same reasoning. |
 | Health | Not read; no `HealthProvider`. | Missing | `packages/modules/bazarr/lib/bazarr_module.dart:41-44` | #548 | `system/health`. |
 | Service page and Home tile with counts | Reachability only; the page offers the Subtitles shortcut. | Missing | `apps/arr_client/lib/features/home/service_page.dart:187-192`; `docs/design/service-tiles.md:40` | #548 | |
@@ -116,8 +116,8 @@ Left, in order of priority:
 ## 5. Open issues
 
 - P1: #554.
-- P2: #545, #546, #548, #549.
-- P3: #550, #552 (owner decision), #553 (owner decision).
+- P2: #545, #546, #548.
+- P3: #552 (owner decision), #553 (owner decision).
 
 Owner decisions to record: whether the blacklist may be changed (#552), whether upload, translate and extract are in (#553), and whether the own-choice exclusions above stand (reset of providers, a title's profile, in-place file edits). The audit followed the constitution and called the rest "own choice".
 

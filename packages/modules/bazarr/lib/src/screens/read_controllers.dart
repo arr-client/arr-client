@@ -6,6 +6,7 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
 
+import '../models/language_profile.dart';
 import '../models/provider_status.dart';
 import 'bazarr_source.dart';
 
@@ -89,19 +90,22 @@ final class TitleHistoryController
       key.source.guard(() => key.source.provider.titleHistory(key.media));
 }
 
-final seriesNameProvider = FutureProvider.autoDispose.family<String?, MediaKey>(
-  _seriesName,
-);
+final seriesTitleProvider = FutureProvider.autoDispose
+    .family<SubtitleTitle?, MediaKey>(_seriesTitle);
 
-Future<String?> _seriesName(Ref ref, MediaKey key) async {
+Future<SubtitleTitle?> _seriesTitle(Ref ref, MediaKey key) async {
   final answer = await key.source.guard(
     () => key.source.provider.forMedia(key.media),
   );
   return switch (answer) {
-    Ok(:final value) => value.title,
+    Ok(:final value) => value,
     Err() => null,
   };
 }
+
+final seriesNameProvider = FutureProvider.autoDispose.family<String?, MediaKey>(
+  (ref, key) async => (await ref.watch(seriesTitleProvider(key).future))?.title,
+);
 
 final episodesProvider = NotifierProvider.autoDispose
     .family<EpisodesController, ViewState<List<SubtitleTitle>>, MediaKey>(
@@ -134,6 +138,23 @@ final class ProviderStatusesController
 
   @override
   ServiceResult<List<ProviderStatus>> read() => source.providerStatuses();
+}
+
+final languageProfilesProvider = NotifierProvider.autoDispose
+    .family<
+      LanguageProfilesController,
+      ViewState<List<LanguageProfile>>,
+      BazarrSource
+    >(LanguageProfilesController.new);
+
+final class LanguageProfilesController
+    extends ReadController<List<LanguageProfile>> {
+  LanguageProfilesController(this.source);
+
+  final BazarrSource source;
+
+  @override
+  ServiceResult<List<LanguageProfile>> read() => source.languageProfiles();
 }
 
 final candidatesProvider = NotifierProvider.autoDispose

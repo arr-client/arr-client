@@ -131,6 +131,9 @@ final class BazarrApi {
   ServiceResult<T> providerStatuses<T>(T Function(Object? json) decode) =>
       _read('providers', decode, query: const {});
 
+  ServiceResult<T> languageProfiles<T>(T Function(Object? json) decode) =>
+      _read('system/languages/profiles', decode, query: const {});
+
   ServiceResult<void> search(
     SubtitleMediaType kind,
     Map<String, String> ids,
