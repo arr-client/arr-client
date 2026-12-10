@@ -108,7 +108,7 @@ void main() {
     await _open(tester, '$_main?tab=history');
     expect(_tab(tester), 1);
     await _open(tester, '$_main?tab=browse');
-    expect(_tab(tester), 2);
+    expect(_tab(tester), 3);
     await _open(tester, '$_main?tab=nonsense');
     expect(_tab(tester), 0);
     await _open(tester, _main);
