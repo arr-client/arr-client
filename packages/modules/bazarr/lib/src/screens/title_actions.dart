@@ -34,15 +34,50 @@ Future<bool> downloadSubtitle(
   MediaKey target,
   String name,
   SubtitleCandidate candidate,
-) => _send(
-  context,
-  ref,
-  target,
-  name,
-  () => target.source.provider.download(target.media, candidate),
-  queued: true,
-  acceptedMessage: BazarrLocalizations.of(context).downloadSent(name),
-);
+) async {
+  final strings = BazarrLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final known = switch (ref.read(titleProvider(target))) {
+    ViewData(:final value, staleness: null) => value.files.any(
+      (file) => _sameLanguage(file.language, candidate.language),
+    ),
+    _ => null,
+  };
+  if (known != false) {
+    final language = languageLabel(strings, candidate.language);
+    final provider = serverText(candidate.provider) ?? strings.untitled;
+    final confirmed = await showConfirmDialog(
+      context,
+      title: strings.downloadReplaceTitle,
+      target: strings.downloadFrom(language, provider),
+      consequence: known == null
+          ? strings.downloadReplaceUnknown(name, language, provider)
+          : strings.downloadReplaceConsequence(name, language, provider),
+      confirmLabel: strings.downloadReplaceButton,
+    );
+    if (!confirmed) return false;
+    if (!context.mounted) {
+      if (messenger.mounted) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(strings.serviceChanged(name))),
+        );
+      }
+      return false;
+    }
+  }
+  return _send(
+    context,
+    ref,
+    target,
+    name,
+    () => target.source.provider.download(target.media, candidate),
+    queued: true,
+    acceptedMessage: strings.downloadSent(name),
+  );
+}
+
+bool _sameLanguage(SubtitleLanguage a, SubtitleLanguage b) =>
+    a.code == b.code && a.forced == b.forced && a.hi == b.hi;
 
 Future<void> deleteSubtitle(
   BuildContext context,

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:bazarr/bazarr_module.dart';
+import 'package:bazarr/src/screens/read_controllers.dart';
+import 'package:bazarr/src/screens/subtitle_search_screen.dart';
 import 'package:core/core.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,6 +37,7 @@ Future<Harness> _open(
   FakeBazarr? server,
   Size size = const Size(400, 3000),
   double textScale = 1,
+  ThemeData? theme,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -59,7 +62,7 @@ Future<Harness> _open(
   await tester.pumpWidget(
     ProviderScope(
       child: MaterialApp.router(
-        theme: ArrTheme.light(),
+        theme: theme ?? ArrTheme.light(),
         localizationsDelegates: const [
           BazarrLocalizations.delegate,
           ...uiLocalizationsDelegates,
@@ -301,8 +304,247 @@ void main() {
     );
 
     expect(formOf(_writes(harness).single)['path'], _file()['path']);
-    expect(find.text('Synchronization request sent to Home.'), findsOneWidget);
+    expect(find.text('Synchronization requested from Home.'), findsOneWidget);
     expect(find.textContaining('It may still be working'), findsOneWidget);
+  });
+
+  final looks = {
+    'light': ArrTheme.light(),
+    'dark': ArrTheme.dark(),
+    'true black': ArrTheme.dark(trueBlack: true),
+  };
+
+  for (final MapEntry(key: look, value: theme) in looks.entries) {
+    testWidgets('warns that a synchronization is in place and final: $look', (
+      tester,
+    ) async {
+      final harness = await _open(
+        tester,
+        _movie,
+        theme: theme,
+        size: const Size(320, 3000),
+        textScale: 2,
+      );
+
+      await _tap(tester, find.text('Synchronize').first);
+
+      final dialog = find.byType(AlertDialog);
+      expect(
+        find.descendant(
+          of: dialog,
+          matching: find.textContaining('changed in place on the server'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: dialog,
+          matching: find.textContaining(
+            'No copy is kept and this cannot be undone',
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await _tap(tester, find.text('Cancel'));
+      expect(_writes(harness), isEmpty);
+    });
+
+    testWidgets('asks before a download that may replace a file: $look', (
+      tester,
+    ) async {
+      final harness = await _open(
+        tester,
+        _movieSearch,
+        theme: theme,
+        size: const Size(320, 3000),
+        textScale: 2,
+      );
+
+      await _tap(tester, find.text('Download').last);
+
+      final dialog = find.byType(AlertDialog);
+      expect(
+        find.descendant(
+          of: dialog,
+          matching: find.text('Download and replace this subtitle?'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: dialog,
+          matching: find.textContaining('may replace it'),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await _tap(tester, find.text('Cancel'));
+      expect(_writes(harness), isEmpty);
+      expect(find.text('Download requested'), findsNothing);
+      expect(find.text('Download'), findsNWidgets(2));
+    });
+  }
+
+  testWidgets('does not say a file exists when the list could not be read', (
+    tester,
+  ) async {
+    final server = FakeBazarr();
+    server.routes['GET movies'] = failedAnswer(const Unreachable());
+    final harness = await _open(tester, _movieSearch, server: server);
+
+    await _tap(tester, find.text('Download').first);
+
+    final dialog = find.byType(AlertDialog);
+    expect(
+      find.descendant(
+        of: dialog,
+        matching: find.textContaining('Could not check whether Home already'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('may replace it'), findsNothing);
+    await _tap(tester, find.text('Cancel'));
+    expect(_writes(harness), isEmpty);
+    await _tap(tester, find.text('Download').first);
+    await _tap(
+      tester,
+      find.descendant(of: dialog, matching: find.bySubtype<FilledButton>()),
+    );
+    expect(_writes(harness), hasLength(1));
+  });
+
+  testWidgets('counts a stale list of files as unknown', (tester) async {
+    final harness = await _open(tester, _movieSearch);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SubtitleSearchScreen)),
+    );
+    final screen = tester.widget<SubtitleSearchScreen>(
+      find.byType(SubtitleSearchScreen),
+    );
+    harness.server.routes['GET movies'] = failedAnswer(const Unreachable());
+    await container.read(titleProvider(screen.target).notifier).reload();
+    await tester.pumpAndSettle();
+    expect(
+      container.read(titleProvider(screen.target)),
+      isA<ViewData<SubtitleTitle>>().having((s) => s.staleness, 's', isNotNull),
+    );
+
+    await _tap(tester, find.text('Download').first);
+
+    expect(
+      find.textContaining('Could not check whether Home already'),
+      findsOneWidget,
+    );
+  });
+
+  for (final route in [_movie, _movieSearch]) {
+    testWidgets('fits the dialogs and the cost note at 300% text: $route', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await _open(tester, route, size: const Size(320, 9000), textScale: 3);
+      if (route == _movie) {
+        await _tap(tester, find.text('Synchronize').first);
+      } else {
+        await _tap(tester, find.text('Download').last);
+      }
+
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await _tap(tester, find.text('Cancel'));
+      if (route == _movie) {
+        expect(
+          find.textContaining('searches only when you ask'),
+          findsOneWidget,
+        );
+      }
+      semantics.dispose();
+    });
+  }
+
+  testWidgets('sends the download that may replace a file once confirmed', (
+    tester,
+  ) async {
+    final harness = await _open(tester, _movieSearch);
+
+    await _tap(tester, find.text('Download').last);
+    await _tap(
+      tester,
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.bySubtype<FilledButton>(),
+      ),
+    );
+
+    expect(_writes(harness), hasLength(1));
+    expect(
+      formOf(_writes(harness).single)['subtitle'],
+      records('providers_movies').last['subtitle'],
+    );
+    expect(find.text('Download request sent to Home.'), findsOneWidget);
+  });
+
+  testWidgets('downloads a language with no file without asking', (
+    tester,
+  ) async {
+    final harness = await _open(tester, _movieSearch);
+
+    await _tap(tester, find.text('Download').first);
+
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(_writes(harness), hasLength(1));
+  });
+
+  testWidgets('does not take a forced file for the same language', (
+    tester,
+  ) async {
+    final server = FakeBazarr();
+    final movies = records('movies');
+    ((movies.first['subtitles']! as List<Object?>).first!
+            as Map<String, Object?>)['forced'] =
+        true;
+    server.routes['GET movies'] = jsonAnswer({'data': movies, 'total': 3});
+    final harness = await _open(tester, _movieSearch, server: server);
+
+    await _tap(tester, find.text('Download').last);
+
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(_writes(harness), hasLength(1));
+  });
+
+  testWidgets('says on the title screen what a search costs', (tester) async {
+    await _open(tester, _movie);
+
+    expect(
+      find.text(
+        'Bazarr asks every provider it has. Some providers limit searches '
+        'and downloads per day. The app searches only when you ask, once.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('does not repeat a synchronization with no answer', (
+    tester,
+  ) async {
+    final server = FakeBazarr();
+    server.routes['PATCH subtitles'] = failedAnswer(const OutcomeUnknown());
+    final harness = await _open(tester, _movie, server: server);
+
+    await _tap(tester, find.text('Synchronize').first);
+    await _tap(
+      tester,
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.bySubtype<FilledButton>(),
+      ),
+    );
+
+    expect(_writes(harness), hasLength(1));
+    expect(find.textContaining('It was not sent again'), findsOneWidget);
   });
 
   testWidgets('searches the providers and downloads once', (tester) async {
