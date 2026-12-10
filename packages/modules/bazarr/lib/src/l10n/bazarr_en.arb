@@ -181,5 +181,9 @@
   "browseLastAired": "Last aired {date}",
   "@browseLastAired": {"description": "When the series last aired.", "placeholders": {"date": {"type": "String"}}},
   "browseRowLabel": "{word}: {name}. {facts}",
-  "@browseRowLabel": {"description": "Spoken label of a Browse row, the state first.", "placeholders": {"word": {"type": "String"}, "name": {"type": "String"}, "facts": {"type": "String"}}}
+  "@browseRowLabel": {"description": "Spoken label of a Browse row, the state first.", "placeholders": {"word": {"type": "String"}, "name": {"type": "String"}, "facts": {"type": "String"}}},
+  "browseSummaryNoFiles": "No files {count}",
+  "@browseSummaryNoFiles": {"description": "Summary chip: series with no episode file.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "browseSummaryLabelLoaded": "{word}: {count} of the {loaded} titles loaded",
+  "@browseSummaryLabelLoaded": {"description": "Spoken label and tooltip of a summary chip while more titles remain unloaded.", "placeholders": {"word": {"type": "String"}, "count": {"type": "int", "format": "decimalPattern"}, "loaded": {"type": "int", "format": "decimalPattern"}}}
 }

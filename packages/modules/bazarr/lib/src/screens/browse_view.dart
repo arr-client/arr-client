@@ -10,7 +10,7 @@ import 'package:ui/ui.dart' show ViewState, foldName;
 
 import 'list_controllers.dart';
 
-enum Coverage { complete, missing, noProfile }
+enum Coverage { complete, missing, noProfile, noFiles }
 
 enum BrowseSort { name, missing, aired }
 
@@ -20,7 +20,8 @@ const browseTitlesDocument = 'bazarr.browse.titles';
 
 Coverage coverageOf(SubtitleTitle title) {
   if (title.hasProfile == false) return Coverage.noProfile;
-  return title.missingCount > 0 ? Coverage.missing : Coverage.complete;
+  if (title.missingCount > 0) return Coverage.missing;
+  return title.episodeFileCount == 0 ? Coverage.noFiles : Coverage.complete;
 }
 
 int _idOf(SubtitleTitle title) =>

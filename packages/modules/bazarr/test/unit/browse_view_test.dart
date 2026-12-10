@@ -55,6 +55,23 @@ void main() {
       expect(coverageOf(_title(1, 'a')), Coverage.complete);
     });
 
+    test('does not call a series with no episode files complete', () {
+      expect(
+        coverageOf(
+          const SubtitleTitle(
+            media: SubtitleMedia.series(1),
+            title: 'a',
+            episodeFileCount: 0,
+          ),
+        ),
+        Coverage.noFiles,
+      );
+      expect(
+        coverageOf(_title(1, 'a', profile: false, missing: 0)),
+        Coverage.noProfile,
+      );
+    });
+
     test('does not call a title with an unknown profile unsearched', () {
       expect(coverageOf(_title(1, 'a', profile: null)), Coverage.complete);
       expect(

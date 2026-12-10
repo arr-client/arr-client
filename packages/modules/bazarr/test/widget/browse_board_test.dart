@@ -44,6 +44,16 @@ class _Library extends FakeBazarr {
   }
 }
 
+List<Map<String, Object?>> _more() => [
+  for (var index = 0; index < 120; index++)
+    {
+      ...records('series').first,
+      'episodeMissingCount': 0,
+      'sonarrSeriesId': 100 + index,
+      'title': 'T$index',
+    },
+];
+
 const _main = '/instances/$instanceId/bazarr/subtitles';
 
 List<Map<String, Object?>> _mixed() {
@@ -51,7 +61,9 @@ List<Map<String, Object?>> _mixed() {
   for (final (index, record) in noProfile.indexed) {
     record['sonarrSeriesId'] = 10 + index;
   }
-  return [...records('series'), ...noProfile];
+  final series = records('series');
+  series.last['episodeFileCount'] = 2;
+  return [...series, ...noProfile];
 }
 
 Future<Harness> _open(
@@ -154,7 +166,7 @@ void main() {
     expect(find.byIcon(Icons.check_circle_outline), findsWidgets);
     expect(find.byIcon(Icons.block), findsWidgets);
     expect(find.text('0 of 4 episodes have every subtitle'), findsOneWidget);
-    expect(find.text('No episode files'), findsNWidgets(3));
+    expect(find.text('No episode files'), findsNWidgets(2));
     expect(
       find.text('Bazarr never searches a title with no language profile.'),
       findsNWidgets(2),
@@ -166,6 +178,67 @@ void main() {
       isEmpty,
     );
     semantics.dispose();
+  });
+
+  testWidgets('does not call a series with no episode files complete', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _open(tester, server: _Library(series: records('series')));
+
+    expect(find.text('Complete'), findsNothing);
+    expect(find.text('No episode files'), findsOneWidget);
+    expect(find.byIcon(Icons.folder_off_outlined), findsWidgets);
+    expect(find.widgetWithText(FilterChip, 'Complete 0'), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, 'No files 1'), findsOneWidget);
+    expect(
+      _spoken(tester, _row('No episode files')),
+      startsWith('No episode files: '),
+    );
+
+    await _tap(tester, find.widgetWithText(FilterChip, 'Complete 0'));
+    expect(find.text('No episode files'), findsNothing);
+    await _tap(tester, find.widgetWithText(FilterChip, 'Complete 0'));
+    await _tap(tester, find.widgetWithText(FilterChip, 'No files 1'));
+    expect(find.text('Missing 4'), findsNothing);
+    expect(find.text('No episode files'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('says what the figures cover while titles are not loaded', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _open(tester, server: _Library(series: _more()));
+
+    expect(
+      find.textContaining('Counts, filters and the name box'),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel('Complete: 50 of the 50 titles loaded'),
+      findsOneWidget,
+    );
+    expect(find.byTooltip('All: 50 of the 50 titles loaded'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('says it for a kept list when Bazarr is down', (tester) async {
+    final cache = FakeCache();
+    await _open(
+      tester,
+      server: _Library(series: _more()),
+      cache: cache,
+    );
+    final down = _Library(series: _more())
+      ..down = failedAnswer(const Unreachable());
+    await _open(tester, server: down, cache: cache);
+
+    expect(find.text('50 of 120 loaded'), findsOneWidget);
+    expect(
+      find.textContaining('Counts, filters and the name box'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('says the state first to a screen reader', (tester) async {

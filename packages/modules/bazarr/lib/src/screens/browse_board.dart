@@ -32,6 +32,11 @@ _Look _look(
       tone: colors.missing,
       word: strings.browseWordMissing(title.missingCount),
     ),
+    Coverage.noFiles => (
+      icon: Icons.folder_off_outlined,
+      tone: colors.unmonitored,
+      word: strings.browseNoEpisodeFiles,
+    ),
     Coverage.noProfile => (
       icon: Icons.block,
       tone: colors.needsAttention,
@@ -190,6 +195,8 @@ class _Header extends StatelessWidget {
       children: [
         _Summary(
           titles: pages.items,
+          total: total,
+          series: series,
           selected: view.coverage,
           onSelected: onCoverage,
         ),
@@ -198,7 +205,7 @@ class _Header extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 4),
             child: Text(totalText),
           ),
-        if (pages.hasMore) Text(strings.browseLoadedNote),
+        if (total != null && total > loaded) Text(strings.browseLoadedNote),
         _SortChoice(selected: view.sort, series: series, onSelected: onSort),
         _NameBox(controller: controller, onChanged: onName),
         TextButton.icon(
@@ -225,11 +232,17 @@ class _Header extends StatelessWidget {
 class _Summary extends StatelessWidget {
   const _Summary({
     required this.titles,
+    required this.total,
+    required this.series,
     required this.selected,
     required this.onSelected,
   });
 
   final List<SubtitleTitle> titles;
+
+  final int? total;
+
+  final bool series;
 
   final Coverage? selected;
 
@@ -253,6 +266,10 @@ class _Summary extends StatelessWidget {
       required int count,
     }) {
       final isSelected = selected == coverage;
+      final partial = total != null && total! > titles.length;
+      final spoken = partial
+          ? strings.browseSummaryLabelLoaded(word, count, titles.length)
+          : strings.browseSummaryLabel(word, count);
       final base = ChipTheme.of(context);
       return ChipTheme(
         data: base.copyWith(
@@ -269,7 +286,8 @@ class _Summary extends StatelessWidget {
         ),
         child: WrappingChip.filter(
           label: label,
-          semanticsLabel: strings.browseSummaryLabel(word, count),
+          semanticsLabel: spoken,
+          tooltip: partial ? spoken : null,
           selected: isSelected,
           avatar: Icon(icon, color: tone?.accent),
           onSelected: (_) => onSelected(isSelected ? null : coverage),
@@ -307,6 +325,15 @@ class _Summary extends StatelessWidget {
             word: strings.browseCoverageMissing,
             count: counts[Coverage.missing]!,
           ),
+          if (series)
+            chip(
+              coverage: Coverage.noFiles,
+              icon: Icons.folder_off_outlined,
+              tone: colors.unmonitored,
+              label: strings.browseSummaryNoFiles(counts[Coverage.noFiles]!),
+              word: strings.browseNoEpisodeFiles,
+              count: counts[Coverage.noFiles]!,
+            ),
           chip(
             coverage: Coverage.noProfile,
             icon: Icons.block,
@@ -434,7 +461,7 @@ class _Row extends StatelessWidget {
           Icons.subtitles_off_outlined,
           strings.missingLanguages(languageList(strings, title.missing)),
         ),
-      if (series && files != null)
+      if (series && files != null && coverageOf(title) != Coverage.noFiles)
         (
           Icons.video_library_outlined,
           files == 0
