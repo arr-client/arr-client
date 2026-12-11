@@ -1,0 +1,114 @@
+[
+  {
+    "msg": "",
+    "num_downloaded": 0,
+    "num_leeches": 0,
+    "num_peers": 0,
+    "num_seeds": 0,
+    "status": 2,
+    "tier": -1,
+    "url": "** [DHT] **"
+  },
+  {
+    "msg": "",
+    "num_downloaded": 0,
+    "num_leeches": 0,
+    "num_peers": 0,
+    "num_seeds": 0,
+    "status": 2,
+    "tier": -1,
+    "url": "** [PeX] **"
+  },
+  {
+    "msg": "",
+    "num_downloaded": 0,
+    "num_leeches": 0,
+    "num_peers": 0,
+    "num_seeds": 0,
+    "status": 2,
+    "tier": -1,
+    "url": "** [LSD] **"
+  },
+  {
+    "endpoints": [
+      {
+        "bt_version": 1,
+        "min_announce": 1796985271,
+        "msg": "redacted-10",
+        "name": "redacted-11",
+        "next_announce": 1796985293,
+        "num_downloaded": -1,
+        "num_leeches": -1,
+        "num_peers": -1,
+        "num_seeds": -1,
+        "status": 4,
+        "updating": false
+      },
+      {
+        "bt_version": 1,
+        "min_announce": 1796985271,
+        "msg": "redacted-10",
+        "name": "redacted-12",
+        "next_announce": 1796985293,
+        "num_downloaded": -1,
+        "num_leeches": -1,
+        "num_peers": -1,
+        "num_seeds": -1,
+        "status": 4,
+        "updating": false
+      }
+    ],
+    "min_announce": 1796985271,
+    "msg": "redacted-10",
+    "next_announce": 1796985293,
+    "num_downloaded": -1,
+    "num_leeches": -1,
+    "num_peers": -1,
+    "num_seeds": -1,
+    "status": 4,
+    "tier": 0,
+    "updating": false,
+    "url": "https://redacted.invalid/13"
+  },
+  {
+    "endpoints": [
+      {
+        "bt_version": 1,
+        "min_announce": 1796985271,
+        "msg": "",
+        "name": "redacted-11",
+        "next_announce": 1796985271,
+        "num_downloaded": -1,
+        "num_leeches": -1,
+        "num_peers": -1,
+        "num_seeds": -1,
+        "status": 1,
+        "updating": true
+      },
+      {
+        "bt_version": 1,
+        "min_announce": 1796985271,
+        "msg": "",
+        "name": "redacted-12",
+        "next_announce": 1796985271,
+        "num_downloaded": -1,
+        "num_leeches": -1,
+        "num_peers": -1,
+        "num_seeds": -1,
+        "status": 1,
+        "updating": true
+      }
+    ],
+    "min_announce": 1796985271,
+    "msg": "",
+    "next_announce": 1796985271,
+    "num_downloaded": -1,
+    "num_leeches": -1,
+    "num_peers": -1,
+    "num_seeds": -1,
+    "status": 1,
+    "tier": 1,
+    "updating": true,
+    "url": "redacted-14"
+  }
+]

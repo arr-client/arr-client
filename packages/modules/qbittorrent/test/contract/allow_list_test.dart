@@ -25,6 +25,14 @@ void main() {
           'rid': ['0'],
         },
       ),
+      for (final path in ['properties', 'files', 'trackers'])
+        _request(
+          HttpMethod.get,
+          'torrents/$path',
+          query: {
+            'hash': ['abcdef0000000000000000000000000000000001'],
+          },
+        ),
       _request(
         HttpMethod.post,
         'auth/login',
@@ -44,6 +52,14 @@ void main() {
       'app/shutdown',
       'auth/logout',
       'torrents/add',
+      'torrents/addTrackers',
+      'torrents/editTracker',
+      'torrents/removeTrackers',
+      'torrents/filePrio',
+      'torrents/reannounce',
+      'torrents/rename',
+      'torrents/renameFile',
+      'torrents/setLocation',
       'torrents/delete',
       'torrents/pause',
       'torrents/recheck',
@@ -67,6 +83,44 @@ void main() {
         ),
       ],
       _request(HttpMethod.get, 'torrents/info'),
+      for (final path in ['properties', 'files', 'trackers']) ...[
+        _request(HttpMethod.get, 'torrents/$path'),
+        _request(
+          HttpMethod.get,
+          'torrents/$path',
+          query: {
+            'hash': ['abc'],
+            'hashes': ['abc'],
+          },
+        ),
+        _request(
+          HttpMethod.post,
+          'torrents/$path',
+          query: {
+            'hash': ['abc'],
+          },
+        ),
+        _request(
+          HttpMethod.post,
+          'torrents/$path',
+          body: const FormBody({'hash': 'abc'}),
+        ),
+        _request(
+          HttpMethod.delete,
+          'torrents/$path',
+          query: {
+            'hash': ['abc'],
+          },
+        ),
+      ],
+      for (final path in ['webseeds', 'pieceStates', 'pieceHashes', 'export'])
+        _request(
+          HttpMethod.get,
+          'torrents/$path',
+          query: {
+            'hash': ['abc'],
+          },
+        ),
       _request(HttpMethod.get, 'sync/maindata'),
       _request(
         HttpMethod.post,

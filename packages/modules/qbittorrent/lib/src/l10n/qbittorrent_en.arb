@@ -24,6 +24,375 @@
   "@torrentsEmpty": {
     "description": "The server lists no torrent."
   },
+  "torrentRowOpen": "Shows the details, files and trackers.",
+  "@torrentRowOpen": {
+    "description": "Spoken hint of a torrent row that opens its details."
+  },
+  "torrentDetailTitle": "Torrent",
+  "@torrentDetailTitle": {
+    "description": "Title of the screen of one torrent when its name is not known."
+  },
+  "torrentDetailTabDetails": "Details",
+  "@torrentDetailTabDetails": {
+    "description": "Tab with the facts of one torrent."
+  },
+  "torrentDetailTabFiles": "Files",
+  "@torrentDetailTabFiles": {
+    "description": "Tab with the files of one torrent."
+  },
+  "torrentDetailTabTrackers": "Trackers",
+  "@torrentDetailTabTrackers": {
+    "description": "Tab with the trackers of one torrent."
+  },
+  "torrentDetailHidden": "Save locations, links and tracker addresses are not shown.",
+  "@torrentDetailHidden": {
+    "description": "Note on the details of a torrent: what is left out on purpose."
+  },
+  "torrentDetailSectionTransfer": "Transfer",
+  "@torrentDetailSectionTransfer": {
+    "description": "Heading of the transfer facts of a torrent."
+  },
+  "torrentDetailSectionDates": "Dates and times",
+  "@torrentDetailSectionDates": {
+    "description": "Heading of the dates and times of a torrent."
+  },
+  "torrentDetailSectionSwarm": "Pieces and peers",
+  "@torrentDetailSectionSwarm": {
+    "description": "Heading of the pieces and peers of a torrent."
+  },
+  "torrentDetailProgress": "Progress",
+  "@torrentDetailProgress": {
+    "description": "Label of the progress of a torrent."
+  },
+  "torrentDetailSize": "Size",
+  "@torrentDetailSize": {
+    "description": "Label of the total size of a torrent."
+  },
+  "torrentDetailDownloaded": "Downloaded",
+  "@torrentDetailDownloaded": {
+    "description": "Label of the amount downloaded."
+  },
+  "torrentDetailUploaded": "Uploaded",
+  "@torrentDetailUploaded": {
+    "description": "Label of the amount uploaded."
+  },
+  "torrentDetailWasted": "Wasted",
+  "@torrentDetailWasted": {
+    "description": "Label of the amount of data thrown away."
+  },
+  "torrentDetailRatio": "Share ratio",
+  "@torrentDetailRatio": {
+    "description": "Label of the share ratio."
+  },
+  "torrentDetailActive": "Active for",
+  "@torrentDetailActive": {
+    "description": "Label of how long the torrent has been active."
+  },
+  "torrentDetailSeeding": "Seeding for",
+  "@torrentDetailSeeding": {
+    "description": "Label of how long the torrent has been seeding."
+  },
+  "torrentDetailAdded": "Added",
+  "@torrentDetailAdded": {
+    "description": "Label of when the torrent was added."
+  },
+  "torrentDetailCompleted": "Completed",
+  "@torrentDetailCompleted": {
+    "description": "Label of when the torrent was completed."
+  },
+  "torrentDetailCreated": "Created",
+  "@torrentDetailCreated": {
+    "description": "Label of when the torrent file was created."
+  },
+  "torrentDetailLastSeen": "Last seen complete",
+  "@torrentDetailLastSeen": {
+    "description": "Label of when a full copy was last seen."
+  },
+  "torrentDetailPieces": "Pieces",
+  "@torrentDetailPieces": {
+    "description": "Label of the pieces of a torrent."
+  },
+  "torrentDetailPiecesValue": "{have} of {total}, {size} each",
+  "@torrentDetailPiecesValue": {
+    "description": "Pieces held of all pieces, with the size of one piece.",
+    "placeholders": {
+      "have": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "torrentDetailConnections": "Connections",
+  "@torrentDetailConnections": {
+    "description": "Label of the number of connections."
+  },
+  "torrentDetailSeeds": "Seeds",
+  "@torrentDetailSeeds": {
+    "description": "Label of the seeds of a torrent."
+  },
+  "torrentDetailPeers": "Peers",
+  "@torrentDetailPeers": {
+    "description": "Label of the peers of a torrent."
+  },
+  "torrentDetailSwarm": "{connected} connected, {total} in the swarm",
+  "@torrentDetailSwarm": {
+    "description": "Connected and known count of seeds or peers.",
+    "placeholders": {
+      "connected": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "torrentDetailSpeed": "Speed now",
+  "@torrentDetailSpeed": {
+    "description": "Label of the current speeds."
+  },
+  "torrentDetailAverage": "Average speed",
+  "@torrentDetailAverage": {
+    "description": "Label of the average speeds."
+  },
+  "torrentDetailEta": "Time left",
+  "@torrentDetailEta": {
+    "description": "Label of the time left."
+  },
+  "torrentDetailKind": "Kind",
+  "@torrentDetailKind": {
+    "description": "Label of whether a torrent is private."
+  },
+  "torrentDetailPrivate": "Private",
+  "@torrentDetailPrivate": {
+    "description": "The torrent is private."
+  },
+  "torrentDetailPublic": "Public",
+  "@torrentDetailPublic": {
+    "description": "The torrent is not private."
+  },
+  "torrentDetailUnknown": "Not known",
+  "@torrentDetailUnknown": {
+    "description": "Value of a length of time the server does not give."
+  },
+  "torrentDetailNever": "Not yet",
+  "@torrentDetailNever": {
+    "description": "Value of a date that has not happened."
+  },
+  "torrentFilesEmpty": "This torrent lists no files.",
+  "@torrentFilesEmpty": {
+    "description": "A torrent without files."
+  },
+  "torrentFilesSummary": "{count, plural, =1{1 file} other{{count} files}}, {size}",
+  "@torrentFilesSummary": {
+    "description": "How many files a torrent has and their total size.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "torrentFileUntitled": "Unnamed file {number}",
+  "@torrentFileUntitled": {
+    "description": "A file without a name.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "torrentFilePriorityLabel": "Priority: {word}",
+  "@torrentFilePriorityLabel": {
+    "description": "The priority of a file.",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "torrentFilePrioritySkipped": "Skipped",
+  "@torrentFilePrioritySkipped": {
+    "description": "A file that is not downloaded."
+  },
+  "torrentFilePriorityNormal": "Normal",
+  "@torrentFilePriorityNormal": {
+    "description": "A file of normal priority."
+  },
+  "torrentFilePriorityHigh": "High",
+  "@torrentFilePriorityHigh": {
+    "description": "A file of high priority."
+  },
+  "torrentFilePriorityMaximal": "Maximal",
+  "@torrentFilePriorityMaximal": {
+    "description": "A file of maximal priority."
+  },
+  "torrentFilePriorityMixed": "Mixed",
+  "@torrentFilePriorityMixed": {
+    "description": "A folder whose files have different priorities."
+  },
+  "torrentFilePriorityUnknown": "Unknown",
+  "@torrentFilePriorityUnknown": {
+    "description": "A file with a priority this app does not know."
+  },
+  "torrentFileDone": "Complete",
+  "@torrentFileDone": {
+    "description": "A file that is fully downloaded."
+  },
+  "torrentFileRowLabel": "{name}. {priority}. {percent}. {size}.",
+  "@torrentFileRowLabel": {
+    "description": "Spoken label of a file row.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "priority": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "torrentTrackersEmpty": "This torrent lists no trackers.",
+  "@torrentTrackersEmpty": {
+    "description": "A torrent without trackers."
+  },
+  "torrentTrackersNote": "Only the host of a tracker is shown. The full address can hold a private key, so it stays hidden.",
+  "@torrentTrackersNote": {
+    "description": "Note above the trackers of a torrent."
+  },
+  "torrentTrackerDht": "DHT",
+  "@torrentTrackerDht": {
+    "description": "The distributed hash table entry among the trackers."
+  },
+  "torrentTrackerPex": "Peer exchange",
+  "@torrentTrackerPex": {
+    "description": "The peer exchange entry among the trackers."
+  },
+  "torrentTrackerLsd": "Local peer discovery",
+  "@torrentTrackerLsd": {
+    "description": "The local peer discovery entry among the trackers."
+  },
+  "torrentTrackerHidden": "Tracker {number}, address hidden",
+  "@torrentTrackerHidden": {
+    "description": "A tracker whose host is not shown.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "torrentTrackerTier": "Tier {tier}",
+  "@torrentTrackerTier": {
+    "description": "The tier of a tracker.",
+    "placeholders": {
+      "tier": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "torrentTrackerPeers": "Peers {count}",
+  "@torrentTrackerPeers": {
+    "description": "Peers a tracker knows.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "torrentTrackerSeeds": "Seeds {count}",
+  "@torrentTrackerSeeds": {
+    "description": "Seeds a tracker knows.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "torrentTrackerLeeches": "Leeches {count}",
+  "@torrentTrackerLeeches": {
+    "description": "Leeches a tracker knows.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "torrentTrackerDownloads": "Downloads {count}",
+  "@torrentTrackerDownloads": {
+    "description": "Completed downloads a tracker knows.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "torrentTrackerMessage": "Message: {reason}",
+  "@torrentTrackerMessage": {
+    "description": "The message of a tracker.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "torrentTrackerDisabled": "Disabled",
+  "@torrentTrackerDisabled": {
+    "description": "A tracker that is not used."
+  },
+  "torrentTrackerNotContacted": "Not contacted",
+  "@torrentTrackerNotContacted": {
+    "description": "A tracker that was not asked yet."
+  },
+  "torrentTrackerWorking": "Working",
+  "@torrentTrackerWorking": {
+    "description": "A tracker that answers."
+  },
+  "torrentTrackerUpdating": "Updating",
+  "@torrentTrackerUpdating": {
+    "description": "A tracker that is being asked now."
+  },
+  "torrentTrackerNotWorking": "Not working",
+  "@torrentTrackerNotWorking": {
+    "description": "A tracker that does not answer."
+  },
+  "torrentTrackerRowLabel": "{status}: {name}. {facts}",
+  "@torrentTrackerRowLabel": {
+    "description": "Spoken label of a tracker row, the status first.",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "facts": {
+        "type": "String"
+      }
+    }
+  },
   "torrentsCount": "{count, plural, =1{1 torrent} other{{count} torrents}}",
   "@torrentsCount": {
     "description": "How many torrents qBittorrent lists.",

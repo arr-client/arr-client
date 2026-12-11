@@ -45,9 +45,10 @@ void main() {
       });
     });
 
-    test('has the torrent board as its only screen', () {
+    test('has the torrent board and the torrent screen', () {
       expect(module.routes().map((screen) => screen.path), [
         'qbittorrent/torrents',
+        'qbittorrent/torrent',
       ]);
     });
 

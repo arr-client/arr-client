@@ -157,6 +157,7 @@ possible cause and never retried automatically.
 
 - **A** `POST auth/login`, `auth/logout`
 - **R** `app/version`, `app/webapiVersion`, `sync/maindata` (query `rid` only)
+- **R** `torrents/properties`, `torrents/files`, `torrents/trackers` (query `hash` only; a hash the server no longer has answers 404)
 
 Login responses differ by version:
 
