@@ -167,6 +167,42 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('reads each tab once however often it is switched to', (
+      tester,
+    ) async {
+      final server = _recordedServer('5.3.1');
+      await _open(tester, server);
+
+      for (final tab in ['Files', 'Details', 'Files', 'Trackers', 'Files']) {
+        await _tab(tester, tab);
+      }
+
+      int reads(String name) =>
+          server.paths.where((p) => p == 'api/v2/torrents/$name').length;
+      expect(reads('properties'), 1);
+      expect(reads('files'), 1);
+      expect(reads('trackers'), 1);
+    });
+
+    testWidgets('leaving the screen and coming back reads again', (
+      tester,
+    ) async {
+      final server = _recordedServer('5.3.1');
+      await _open(tester, server, location: _board);
+      int reads() =>
+          server.paths.where((p) => p == 'api/v2/torrents/properties').length;
+
+      await tester.tap(find.text('Sample.Show.S01'));
+      await tester.pumpAndSettle();
+      expect(reads(), 1);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sample.Show.S01'));
+      await tester.pumpAndSettle();
+
+      expect(reads(), 2);
+    });
+
     testWidgets('reads only what the tabs need', (tester) async {
       final server = _recordedServer('5.3.1');
       await _open(tester, server);

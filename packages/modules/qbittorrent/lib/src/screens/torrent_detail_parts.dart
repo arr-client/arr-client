@@ -11,7 +11,7 @@ import 'torrent_detail_controllers.dart';
 
 typedef Row3 = (IconData, String, String);
 
-class DetailsTab extends ConsumerWidget {
+class DetailsTab extends ConsumerStatefulWidget {
   const DetailsTab({required this.partKey, required this.header, super.key});
 
   final PartKey partKey;
@@ -19,7 +19,19 @@ class DetailsTab extends ConsumerWidget {
   final Widget header;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DetailsTab> createState() => _DetailsTabState();
+}
+
+class _DetailsTabState extends ConsumerState<DetailsTab>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    final partKey = widget.partKey;
+    final header = widget.header;
     final strings = QbittorrentLocalizations.of(context);
     final controller = ref.read(torrentDetailsProvider(partKey).notifier);
     return RefreshIndicator(
@@ -216,7 +228,7 @@ class _Section extends StatelessWidget {
   }
 }
 
-class FilesTab extends ConsumerWidget {
+class FilesTab extends ConsumerStatefulWidget {
   const FilesTab({required this.partKey, required this.header, super.key});
 
   final PartKey partKey;
@@ -224,7 +236,19 @@ class FilesTab extends ConsumerWidget {
   final Widget header;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<FilesTab> createState() => _FilesTabState();
+}
+
+class _FilesTabState extends ConsumerState<FilesTab>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    final partKey = widget.partKey;
+    final header = widget.header;
     final strings = QbittorrentLocalizations.of(context);
     final controller = ref.read(torrentFilesProvider(partKey).notifier);
     return RefreshIndicator(
@@ -378,7 +402,7 @@ class FileRow extends StatelessWidget {
   }
 }
 
-class TrackersTab extends ConsumerWidget {
+class TrackersTab extends ConsumerStatefulWidget {
   const TrackersTab({required this.partKey, required this.header, super.key});
 
   final PartKey partKey;
@@ -386,7 +410,19 @@ class TrackersTab extends ConsumerWidget {
   final Widget header;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TrackersTab> createState() => _TrackersTabState();
+}
+
+class _TrackersTabState extends ConsumerState<TrackersTab>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    final partKey = widget.partKey;
+    final header = widget.header;
     final strings = QbittorrentLocalizations.of(context);
     final controller = ref.read(torrentTrackersProvider(partKey).notifier);
     return RefreshIndicator(

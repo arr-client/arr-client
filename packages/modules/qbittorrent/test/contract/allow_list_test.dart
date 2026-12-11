@@ -183,6 +183,53 @@ void main() {
     }
   });
 
+  test('refuses a hash that is not 40 or 64 hexadecimal characters', () {
+    final bad = [
+      '',
+      'all',
+      'abc',
+      '../x',
+      'g' * 40,
+      'a' * 39,
+      'a' * 41,
+      'a' * 63,
+      'a' * 65,
+      '${'a' * 40}&x=1',
+      '${'a' * 40}\n',
+    ];
+    for (final path in ['properties', 'files', 'trackers']) {
+      for (final hash in bad) {
+        expect(
+          allowList.permits(
+            _request(
+              HttpMethod.get,
+              'torrents/$path',
+              query: {
+                'hash': [hash],
+              },
+            ),
+          ),
+          isFalse,
+          reason: '$path "$hash"',
+        );
+      }
+      for (final hash in ['a' * 40, 'A' * 64]) {
+        expect(
+          allowList.permits(
+            _request(
+              HttpMethod.get,
+              'torrents/$path',
+              query: {
+                'hash': [hash],
+              },
+            ),
+          ),
+          isTrue,
+        );
+      }
+    }
+  });
+
   test('lists nothing but reads and the login', () {
     for (final entry in allowList.entries) {
       switch (entry.requestClass) {

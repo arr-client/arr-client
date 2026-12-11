@@ -627,4 +627,15 @@ void main() {
       expect('$violation', isNot(contains('secret')));
     });
   });
+
+  group('a parameter rule that matches', () {
+    final rule = ParamRule.matching((value) => value == 'ok');
+
+    test('permits one matching value only', () {
+      expect(rule.permits(['ok']), isTrue);
+      expect(rule.permits(['no']), isFalse);
+      expect(rule.permits(['ok', 'ok']), isFalse);
+      expect(rule.permits(const []), isFalse);
+    });
+  });
 }
