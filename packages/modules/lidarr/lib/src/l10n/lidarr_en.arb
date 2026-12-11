@@ -910,11 +910,20 @@
       "artist": {"type": "String"}
     }
   },
-  "changeWhileRefreshing": "The change was sent, but Lidarr is refreshing {artist} and may put the old values back. Check {artist} when the refresh has finished and change it again if needed.",
+  "changeWhileRefreshing": "Lidarr is refreshing {artist} ({state, select, queued{queued} other{running}}). Changes made now can be undone by the refresh, so nothing was sent. Try again when the refresh has finished.",
   "@changeWhileRefreshing": {
-    "description": "A change to an artist or to one of its albums was sent while the server refreshes the artist, which can undo it, so it is not reported as done.",
+    "description": "A change to an artist or to one of its albums was refused because the server refreshes the artist; it says whether the refresh is queued or running.",
     "placeholders": {
-      "artist": {"type": "String"}
+      "artist": {"type": "String"},
+      "state": {"type": "String"}
+    }
+  },
+  "changeWhileRefreshingSome": "Lidarr is refreshing {count} of the selected artists ({state, select, queued{queued} other{running}}). Changes made now can be undone by the refresh, so nothing was sent for any of them. Try again when the refresh has finished.",
+  "@changeWhileRefreshingSome": {
+    "description": "A change to a selection was refused as a whole because the server refreshes some of its artists; it says how many and whether the refresh is queued or running.",
+    "placeholders": {
+      "count": {"type": "int"},
+      "state": {"type": "String"}
     }
   },
   "listMonitorNone": "Nothing",

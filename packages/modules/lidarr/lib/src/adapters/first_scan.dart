@@ -39,7 +39,11 @@ ServiceResult<void> changeAlbumsUnlessScanning(
   ServiceResult<void> Function() write,
 ) => _unlessScanning(api, () => _artistsOf(api, albumIds), write);
 
-typedef _Scanned = ({JsonObject? waiting, JsonObject? refreshed});
+typedef _Refreshing = ({JsonObject artist, int count, bool queued});
+
+typedef _Scanned = ({JsonObject? waiting, _Refreshing? refreshing});
+
+const _none = Ok<_Scanned, ServiceFailure>((waiting: null, refreshing: null));
 
 ServiceResult<void> _unlessScanning(
   LidarrApi api,
@@ -49,26 +53,29 @@ ServiceResult<void> _unlessScanning(
   switch (await _waiting(api, artistIds)) {
     case Err(:final error):
       return Err(error);
-    case Ok(value: (waiting: final artist?, refreshed: _)):
+    case Ok(value: (waiting: final artist?, refreshing: _)):
       return Err(
         stillScanning(
           artist,
           (strings, name) => strings.changeWhileScanning(name),
         ),
       );
-    case Ok(value: (waiting: _, refreshed: final artist?)):
-      return switch (await write()) {
-        Err(:final error) => Err(error),
-        Ok() => Err(
-          stillScanning(
-            artist,
-            (strings, name) => strings.changeWhileRefreshing(name),
-          ),
-        ),
-      };
+    case Ok(value: (waiting: _, refreshing: final refreshing?)):
+      return Err(_stillRefreshing(refreshing));
     case Ok():
       return write();
   }
+}
+
+NotReady _stillRefreshing(_Refreshing refreshing) {
+  final name = optionalText(refreshing.artist, 'artistName') ?? '';
+  final state = refreshing.queued ? 'queued' : 'running';
+  return NotReady(
+    (context) => refreshing.count > 1
+        ? LidarrLocalizations.of(context)
+              .changeWhileRefreshingSome(refreshing.count, state)
+        : LidarrLocalizations.of(context).changeWhileRefreshing(name, state),
+  );
 }
 
 ServiceResult<_Scanned> _waiting(
@@ -80,9 +87,7 @@ ServiceResult<_Scanned> _waiting(
       return Err(_ofAList(error));
     case Ok(:final value):
       final scans = value.where(_isScan).toList();
-      return scans.isEmpty
-          ? const Ok((waiting: null, refreshed: null))
-          : _waitingFor(api, scans, artistIds);
+      return scans.isEmpty ? _none : _waitingFor(api, scans, artistIds);
   }
 }
 
@@ -104,18 +109,20 @@ ServiceResult<_Scanned> _waitingFor(
           if (scans.any(
             (command) => _isRefresh(command) && scansArtist(command, id),
           ))
-            id,
+            id: scans
+                .where(
+                  (command) => _isRefresh(command) && scansArtist(command, id),
+                )
+                .any((command) => command['status'] == 'started'),
       };
-      return scanned.isEmpty
-          ? const Ok((waiting: null, refreshed: null))
-          : _firstScanned(api, scanned, refreshed);
+      return scanned.isEmpty ? _none : _firstScanned(api, scanned, refreshed);
   }
 }
 
 ServiceResult<_Scanned> _firstScanned(
   LidarrApi api,
   Set<int> ids,
-  Set<int> refreshed,
+  Map<int, bool> refreshed,
 ) async => switch (await _artists(api, ids)) {
   Err(:final error) => Err(error),
   Ok(:final value) => Ok((
@@ -124,14 +131,21 @@ ServiceResult<_Scanned> _firstScanned(
           (artist) => ids.contains(artist['id']) && awaitsFirstScan(artist),
         )
         .firstOrNull,
-    refreshed: value
-        .where(
-          (artist) =>
-              refreshed.contains(artist['id']) && !awaitsFirstScan(artist),
-        )
-        .firstOrNull,
+    refreshing: _refreshing(value, refreshed),
   )),
 };
+
+_Refreshing? _refreshing(List<JsonObject> artists, Map<int, bool> refreshed) {
+  final first = artists
+      .where((artist) => refreshed.containsKey(artist['id']))
+      .firstOrNull;
+  if (first == null) return null;
+  return (
+    artist: first,
+    count: refreshed.length,
+    queued: !refreshed[first['id']]!,
+  );
+}
 
 ServiceResult<List<int>> _artistsOf(LidarrApi api, List<int> albumIds) async {
   final artistIds = <int>[];
