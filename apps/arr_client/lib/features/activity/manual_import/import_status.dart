@@ -58,7 +58,35 @@ class ImportStatus extends StatelessWidget {
       onAction: () => unawaited(controller.retry()),
     );
 
+    Widget alert(String text) => Card.filled(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      color: theme.colorScheme.errorContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Semantics(
+          liveRegion: true,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.error_outline,
+                color: theme.colorScheme.onErrorContainer,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  text,
+                  style: TextStyle(color: theme.colorScheme.onErrorContainer),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
     final command = state.command;
+    final loss = state.loss;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -80,8 +108,11 @@ class ImportStatus extends StatelessWidget {
                 onAction: () => unawaited(controller.checkCommand()),
               ),
             },
+            CommandOutcome.succeeded when loss != null =>
+              const SizedBox.shrink(),
             CommandOutcome.succeeded => notice([
               strings.manualImportSucceeded(instanceName),
+              if (state.lossUnchecked) strings.manualImportFilesUnchecked,
             ]),
             CommandOutcome.failed => notice([
               strings.manualImportFailed(instanceName),
@@ -91,6 +122,10 @@ class ImportStatus extends StatelessWidget {
               strings.manualImportOutcomeUnknown(instanceName),
             ]),
           },
+        if (loss != null)
+          alert(
+            strings.manualImportLoss(loss.deleted, loss.imported, instanceName),
+          ),
         if (!state.isStale) ...[
           if (state.itemsFailure case final failure?)
             loadFailure(strings.manualImportItemsFailed, failure),

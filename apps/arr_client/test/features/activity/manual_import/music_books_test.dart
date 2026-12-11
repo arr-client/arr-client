@@ -371,6 +371,179 @@ void main() {
     await app.stop(tester);
   });
 
+  MediaFile held(int id, String path) => MediaFile(id: id, path: path, size: 1);
+
+  void haveFiles(List<MediaFile> files) {
+    queue.tracks[50] = const [
+      ImportTrack(
+        id: 501,
+        title: 'Opening',
+        number: '1',
+        discNumber: 1,
+        hasFile: true,
+        fileId: 1,
+      ),
+      ImportTrack(
+        id: 502,
+        title: 'Closing',
+        number: '2',
+        discNumber: 1,
+        hasFile: false,
+      ),
+    ];
+    module.films.albumFiles[5] = files;
+  }
+
+  Future<void> importOne(WidgetTester tester) async {
+    await tap(tester, find.text('one.flac'));
+    await tap(tester, button('Import 1 file'));
+    await tap(tester, inDialog('Import 1 file'));
+    await tester.pump(const Duration(seconds: 3));
+    await step(tester);
+  }
+
+  testWidgets('says plainly that an import deleted files and imported none', (
+    tester,
+  ) async {
+    await start(tester, MediaKind.artist);
+    haveFiles([held(1, '/music/Band/01.mp3'), held(2, '/music/Band/02.mp3')]);
+    queue
+      ..files = [song('one.flac')]
+      ..afterImport = () =>
+          module.films.albumFiles[5] = [held(2, '/music/Band/02.mp3')];
+    await open(tester);
+
+    await importOne(tester);
+
+    expect(
+      find.textContaining('Collection deleted 1 file and imported none.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Files were lost'), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    expect(
+      find.textContaining('reports that the import finished'),
+      findsNothing,
+    );
+    await app.stop(tester);
+  });
+
+  testWidgets('keeps the finished notice when a file replaced the file', (
+    tester,
+  ) async {
+    await start(tester, MediaKind.artist);
+    haveFiles([held(1, '/music/Band/01.mp3'), held(2, '/music/Band/02.mp3')]);
+    queue
+      ..files = [song('one.flac')]
+      ..afterImport = () => module.films.albumFiles[5] = [
+        held(3, '/music/Band/one.flac'),
+        held(2, '/music/Band/02.mp3'),
+      ];
+    await open(tester);
+
+    await importOne(tester);
+
+    expect(find.textContaining('Files were lost'), findsNothing);
+    expect(find.byIcon(Icons.error_outline), findsNothing);
+    expect(
+      find.textContaining('Collection reports that the import finished.'),
+      findsOneWidget,
+    );
+    await app.stop(tester);
+  });
+
+  testWidgets('says when the files could not be compared', (tester) async {
+    await start(tester, MediaKind.artist);
+    haveFiles([held(1, '/music/Band/01.mp3')]);
+    queue
+      ..files = [song('one.flac')]
+      ..afterImport = () => module.films.albumFiles[5] = [];
+    await open(tester);
+    module.films.filesFailure = const Unreachable();
+
+    await importOne(tester);
+
+    expect(find.textContaining('Files were lost'), findsNothing);
+    expect(
+      find.textContaining('not known whether any were lost'),
+      findsOneWidget,
+    );
+    await app.stop(tester);
+  });
+
+  testWidgets('warns of a file name the album already has', (tester) async {
+    await start(tester, MediaKind.artist);
+    haveFiles([
+      held(1, '/music/Band/one.flac'),
+      held(2, '/music/Band/Two.FLAC'),
+    ]);
+    queue.files = [
+      song('one.flac'),
+      song('two.flac', trackIds: const [502]),
+    ];
+    await open(tester);
+    await tap(tester, find.text('one.flac'));
+    await tap(tester, find.text('two.flac'));
+
+    await tap(tester, button('Import 2 files'));
+
+    expect(
+      inConfirmation('1 file is matched to a track that already has a file'),
+      findsOneWidget,
+    );
+    expect(
+      inConfirmation(
+        'This file has the name of a file this album already has: two.flac.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      inConfirmation('may fail to import it after it deleted'),
+      findsOneWidget,
+    );
+    await app.stop(tester);
+  });
+
+  testWidgets('does not warn of a name only the replaced file has', (
+    tester,
+  ) async {
+    await start(tester, MediaKind.artist);
+    haveFiles([held(1, '/music/Band/one.flac')]);
+    queue.files = [song('one.flac')];
+    await open(tester);
+    await tap(tester, find.text('one.flac'));
+
+    await tap(tester, button('Import 1 file'));
+
+    expect(
+      inConfirmation('is matched to a track that already has a file'),
+      findsOneWidget,
+    );
+    expect(inConfirmation('already has:'), findsNothing);
+    await app.stop(tester);
+  });
+
+  testWidgets('says plainly that a book import deleted files', (tester) async {
+    await start(tester, MediaKind.author);
+    queue
+      ..files = [candidate('novel.epub', match: module.ref(1))]
+      ..afterImport = () => module.films.bookFiles[7] = 0;
+    await open(tester);
+    await tap(tester, find.text('None chosen'));
+    await tap(tester, inDialog('Novel'));
+    await tap(tester, find.text('novel.epub'));
+    await tap(tester, button('Import 1 file'));
+    await tap(tester, inDialog('Import 1 file'));
+    await tester.pump(const Duration(seconds: 3));
+    await step(tester);
+
+    expect(
+      find.textContaining('Collection deleted 2 files and imported none.'),
+      findsOneWidget,
+    );
+    await app.stop(tester);
+  });
+
   testWidgets('warns of everything a book import deletes', (tester) async {
     await start(tester, MediaKind.author, size: const Size(360, 800));
     queue.files = [

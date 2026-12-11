@@ -1,0 +1,142 @@
+{
+  "name": "ManualImport",
+  "commandName": "Manual Import",
+  "message": "redacted-1",
+  "body": {
+    "files": [
+      {
+        "path": "/redacted/2.mp3",
+        "artistId": 1,
+        "albumId": 2,
+        "albumReleaseId": 27,
+        "trackIds": [
+          290
+        ],
+        "quality": {
+          "quality": {
+            "id": 22,
+            "name": "MP3-128"
+          },
+          "revision": {
+            "version": 1,
+            "real": 0,
+            "isRepack": false
+          }
+        },
+        "indexerFlags": 0,
+        "disableReleaseSwitching": false
+      },
+      {
+        "path": "/redacted/3.mp3",
+        "artistId": 1,
+        "albumId": 2,
+        "albumReleaseId": 27,
+        "trackIds": [
+          292
+        ],
+        "quality": {
+          "quality": {
+            "id": 22,
+            "name": "MP3-128"
+          },
+          "revision": {
+            "version": 1,
+            "real": 0,
+            "isRepack": false
+          }
+        },
+        "indexerFlags": 0,
+        "disableReleaseSwitching": false
+      },
+      {
+        "path": "/redacted/4.mp3",
+        "artistId": 1,
+        "albumId": 2,
+        "albumReleaseId": 27,
+        "trackIds": [
+          289
+        ],
+        "quality": {
+          "quality": {
+            "id": 22,
+            "name": "MP3-128"
+          },
+          "revision": {
+            "version": 1,
+            "real": 0,
+            "isRepack": false
+          }
+        },
+        "indexerFlags": 0,
+        "disableReleaseSwitching": false
+      },
+      {
+        "path": "/redacted/5.mp3",
+        "artistId": 1,
+        "albumId": 2,
+        "albumReleaseId": 27,
+        "trackIds": [
+          291
+        ],
+        "quality": {
+          "quality": {
+            "id": 22,
+            "name": "MP3-128"
+          },
+          "revision": {
+            "version": 1,
+            "real": 0,
+            "isRepack": false
+          }
+        },
+        "indexerFlags": 0,
+        "disableReleaseSwitching": false
+      },
+      {
+        "path": "/redacted/6.mp3",
+        "artistId": 1,
+        "albumId": 2,
+        "albumReleaseId": 27,
+        "trackIds": [
+          288
+        ],
+        "quality": {
+          "quality": {
+            "id": 22,
+            "name": "MP3-128"
+          },
+          "revision": {
+            "version": 1,
+            "real": 0,
+            "isRepack": false
+          }
+        },
+        "indexerFlags": 0,
+        "disableReleaseSwitching": false
+      }
+    ],
+    "sendUpdatesToClient": true,
+    "requiresDiskAccess": true,
+    "importMode": "redacted-7",
+    "replaceExistingFiles": false,
+    "updateScheduledTask": true,
+    "isExclusive": false,
+    "isTypeExclusive": false,
+    "isLongRunning": false,
+    "name": "ManualImport",
+    "trigger": "manual",
+    "suppressMessages": false
+  },
+  "priority": "high",
+  "status": "completed",
+  "result": "successful",
+  "queued": "2026-12-11T06:11:31Z",
+  "started": "2026-12-11T06:11:31Z",
+  "ended": "2026-12-11T06:11:31Z",
+  "duration": "00:00:00.1204880",
+  "trigger": "manual",
+  "stateChangeTime": "2026-12-11T06:11:31Z",
+  "sendUpdatesToClient": true,
+  "updateScheduledTask": true,
+  "id": 10
+}
