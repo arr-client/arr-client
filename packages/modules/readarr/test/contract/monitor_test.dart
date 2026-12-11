@@ -30,6 +30,7 @@ void main() {
         await ok(harness.library.setMonitored(author(), monitored));
 
         expect(harness.asked, [
+          line(HttpMethod.get, 'command'),
           line(HttpMethod.get, 'author/1'),
           line(HttpMethod.put, 'author/1'),
         ]);

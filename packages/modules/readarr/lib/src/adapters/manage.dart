@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 
 import '../api/readarr_api.dart';
 import '../models/json_fields.dart';
+import 'first_scan.dart';
 import 'monitor_options.dart';
 
 final class ReadarrLibraryWrites {
@@ -19,9 +20,13 @@ final class ReadarrLibraryWrites {
         case MediaKind.author:
           return _forgettingGone(
             ref,
-            _api.shared.edit(
-              'author/${ref.remoteId}',
-              ItemEdit(monitored: monitored),
+            changeAuthorsUnlessRefreshing(
+              _api,
+              [ref.remoteId],
+              () => _api.shared.edit(
+                'author/${ref.remoteId}',
+                ItemEdit(monitored: monitored),
+              ),
             ),
           );
         case MediaKind.book:
@@ -93,18 +98,19 @@ final class ReadarrLibraryWrites {
 
   ServiceResult<void> edit(ItemRef ref, ItemEdit changes) {
     if (_isAuthor(ref)) {
+      final sent = ItemEdit(
+        monitored: changes.monitored,
+        qualityProfileId: changes.qualityProfileId,
+        metadataProfileId: changes.metadataProfileId,
+        monitorNewItems: changes.monitorNewItems,
+        tagIds: changes.tagIds,
+      );
+      ServiceResult<void> write() => _api.shared.edit(_path(ref), sent);
       return _forgettingGone(
         ref,
-        _api.shared.edit(
-          _path(ref),
-          ItemEdit(
-            monitored: changes.monitored,
-            qualityProfileId: changes.qualityProfileId,
-            metadataProfileId: changes.metadataProfileId,
-            monitorNewItems: changes.monitorNewItems,
-            tagIds: changes.tagIds,
-          ),
-        ),
+        _changesAnything(sent)
+            ? changeAuthorsUnlessRefreshing(_api, [ref.remoteId], write)
+            : write(),
       );
     }
     final monitored = changes.monitored;
@@ -112,13 +118,18 @@ final class ReadarrLibraryWrites {
     return _forgettingGone(ref, _editBook(ref.remoteId, monitored));
   }
 
-  ServiceResult<void> bulkEdit(List<ItemRef> refs, BulkEdit changes) =>
-      _api.shared.bulkEdit(
-        'author/editor',
-        idsField: 'authorIds',
-        ids: refs.map(_authorId).toList(),
-        changes: changes,
-      );
+  ServiceResult<void> bulkEdit(List<ItemRef> refs, BulkEdit changes) {
+    final ids = refs.map(_authorId).toList();
+    ServiceResult<void> write() => _api.shared.bulkEdit(
+      'author/editor',
+      idsField: 'authorIds',
+      ids: ids,
+      changes: changes,
+    );
+    return ids.isNotEmpty && _changesAny(changes)
+        ? changeAuthorsUnlessRefreshing(_api, ids, write)
+        : write();
+  }
 
   ServiceResult<void> delete(
     ItemRef ref, {
@@ -325,3 +336,25 @@ final class ReadarrReleaseAdapter implements ReleaseProvider {
 
 ArgumentError _unsupported(ItemRef ref) =>
     ArgumentError.value(ref.kind, 'kind', 'not a target of this operation');
+
+bool _changesAnything(ItemEdit edit) =>
+    edit.monitored != null ||
+    edit.qualityProfileId != null ||
+    edit.metadataProfileId != null ||
+    edit.tagIds != null ||
+    _isChoice(edit.monitorNewItems);
+
+bool _changesAny(BulkEdit edit) =>
+    edit.monitored != null ||
+    edit.qualityProfileId != null ||
+    edit.metadataProfileId != null ||
+    _changesTags(edit) ||
+    _isChoice(edit.monitorNewItems);
+
+bool _changesTags(BulkEdit edit) => switch (edit.tagIds) {
+  null => false,
+  final ids => ids.isNotEmpty || edit.tagChange == TagChange.replace,
+};
+
+bool _isChoice(MonitorNewItems? newItems) =>
+    newItems != null && newItems != MonitorNewItems.unknown;

@@ -23,6 +23,7 @@ void main() {
       );
 
       expect(harness.asked, [
+        line(HttpMethod.get, 'command'),
         line(HttpMethod.get, 'author/1'),
         line(HttpMethod.put, 'author/1'),
       ]);
@@ -177,7 +178,10 @@ void main() {
         ),
       );
 
-      expect(harness.asked, [line(HttpMethod.put, 'author/editor')]);
+      expect(harness.asked, [
+        line(HttpMethod.get, 'command'),
+        line(HttpMethod.put, 'author/editor'),
+      ]);
       expect(sentBody(harness.server.writes.single), {
         'authorIds': [1, 2],
         'monitored': true,
@@ -185,6 +189,14 @@ void main() {
         'tags': [1],
         'applyTags': 'remove',
       });
+    });
+
+    test('with nothing set sends nothing', () async {
+      final harness = Harness();
+
+      await ok(harness.library.bulkEdit([authorRef(1)], const BulkEdit()));
+
+      expect(harness.server.requests, isEmpty);
     });
 
     test('none of them sends nothing', () async {
