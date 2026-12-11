@@ -1,4 +1,4 @@
-import 'package:core/core.dart';
+import 'secret_redactor.dart';
 
 const _marker = SecretRedactor.marker;
 

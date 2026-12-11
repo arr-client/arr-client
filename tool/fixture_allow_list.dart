@@ -63,6 +63,7 @@ final _nextRun = RegExp(
   r'in (a|an|\d{1,3}) (second|minute|hour|day|week|month|year)s?'
   r'(, \d{1,3} (second|minute|hour|day)s?)?)$',
 );
+final _libraryVersion = RegExp(r'^\d{1,2}(\.\d{1,3}){1,3}$');
 final _number = RegExp(r'^-?\d{1,19}(\.\d{1,20})?$');
 final _isbn = RegExp(r'^97[89]\d{10}$');
 
@@ -79,6 +80,11 @@ final _fieldShapes = <String, RegExp>{
   'position': _number,
   'preferredwordscore': _number,
   'size': _number,
+  'qt': _libraryVersion,
+  'libtorrent': _libraryVersion,
+  'boost': _libraryVersion,
+  'openssl': _libraryVersion,
+  'zlib': _libraryVersion,
   'tmdbid': _number,
   'tvdbid': _number,
   'protocol': RegExp(r'^[12]$'),
@@ -151,6 +157,7 @@ final _fieldValues = <String, Set<String>>{
     'Movie file not found. Path mapping issue?',
     'Unable to save subtitles file. Permission or path mapping issue?',
   },
+  'platform': {'linux'},
   'appname': {'Sonarr', 'Radarr', 'Lidarr', 'Readarr', 'Prowlarr'},
   'message': {
     'Internal Server Error',

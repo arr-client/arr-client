@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import 'src/adapters/probe.dart';
 import 'src/adapters/progress.dart';
+import 'src/adapters/system.dart';
 import 'src/adapters/torrent_feed.dart';
 import 'src/api/qbittorrent_api.dart';
 import 'src/api/session_handler.dart';
@@ -48,6 +49,8 @@ const _descriptor = ModuleDescriptor(
 final class QbittorrentModule implements ServiceModule {
   final _feeds = Expando<TorrentFeed>();
 
+  final _systems = Expando<QbittorrentSystem>();
+
   @override
   String get id => 'qbittorrent';
 
@@ -69,7 +72,7 @@ final class QbittorrentModule implements ServiceModule {
   Set<CapabilityKind> capabilitiesFor(
     ProbeResult probe,
     SessionInfo? session,
-  ) => const {CapabilityKind.downloadProgress};
+  ) => const {CapabilityKind.downloadProgress, CapabilityKind.health};
 
   @override
   T? capability<T extends Capability>(InstanceContext context) {
@@ -77,6 +80,9 @@ final class QbittorrentModule implements ServiceModule {
       const (DownloadProgressProvider) => QbittorrentProgressAdapter(
         context,
         _feed(context),
+      ),
+      const (HealthProvider) => _systems[context.http] ??= QbittorrentSystem(
+        QbittorrentApi(context),
       ),
       _ => null,
     };

@@ -33,6 +33,19 @@ give a reason; it is shown cut short and with addresses and paths hidden.
 - Pull down, or **Refresh**, to read again. After the first read only what changed is fetched. If
   qBittorrent cannot be reached, the last list stays with its age and a **Retry** button.
 
+## Status
+
+A qBittorrent service has a **Status** button on its page. It shows the qBittorrent version, the
+Web API version and, when qBittorrent gives them, the platform and the versions of Qt, libtorrent,
+Boost, OpenSSL and zlib. **Events** shows qBittorrent's log, newest first, with a filter for warnings
+and errors, and keeps the newest 2000 messages. The time is the server's.
+
+The log is read only, and the app never clears it. Before a message is shown, anything in quotes
+(torrent names, folders, trackers, addresses) is hidden, and so is anything that looks like an
+address, a host name, a path, an e-mail address or a key. A torrent name that qBittorrent does not
+put in quotes can still show. qBittorrent has no tasks or updates for the app to list, so those parts
+of the page are empty, and its settings are never read.
+
 ## What it does not show
 
 Tracker addresses, magnet links and the folders and file paths of a torrent are never read, because

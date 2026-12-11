@@ -48,6 +48,7 @@ export 'src/logging/log_entry.dart';
 export 'src/logging/log_level.dart';
 export 'src/logging/logger.dart';
 export 'src/logging/secret_redactor.dart';
+export 'src/logging/text_redaction.dart' show redactText;
 export 'src/models/add_candidate.dart';
 export 'src/models/add_choices.dart';
 export 'src/models/add_options.dart';

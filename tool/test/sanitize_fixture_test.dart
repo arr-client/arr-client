@@ -421,6 +421,44 @@ void main() {
       }
     });
 
+    test('keeps what qBittorrent says of its build, and hides the rest', () {
+      final build = {
+        'bitness': 64,
+        'boost': '1.92.0',
+        'libtorrent': '2.1.3.0',
+        'openssl': '4.1.0',
+        'platform': 'linux',
+        'qt': '6.12.1',
+        'zlib': '1.3.2',
+      };
+      expect(FixtureSanitizer().sanitizeJson(build), build);
+      final other = FixtureSanitizer().sanitizeJson({
+        'qt': 'my-host.lan',
+        'libtorrent': '10.0.0.5 ',
+        'zlib': '/data/x',
+        'platform': 'nas.home.lan',
+        'boost': 'x.1.2',
+      })!;
+      for (final value in (other as Map<String, Object?>).values) {
+        expect(value, matches(r'^/?redacted'));
+      }
+    });
+
+    test('keeps the id, kind and time of a qBittorrent log line only', () {
+      final input = {
+        'id': 3,
+        'message': 'Torrent: "Some Show" from 10.0.0.5',
+        'timestamp': 1796992214,
+        'type': 4,
+      };
+      expect(FixtureSanitizer().sanitizeJson(input), {
+        'id': 3,
+        'message': 'redacted-1',
+        'timestamp': 1796992214,
+        'type': 4,
+      });
+    });
+
     test('keeps those values in their own fields and spelling only', () {
       for (final input in [
         {'title': 'True'},
