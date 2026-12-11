@@ -51,6 +51,29 @@
       "author": {"type": "String"}
     }
   },
+  "changeWhileScanning": "Readarr is still scanning {author}. The scan may undo this change, so nothing was sent. Try again when the scan has finished.",
+  "@changeWhileScanning": {
+    "description": "A change to an author was refused because the server has not finished the first scan of the author.",
+    "placeholders": {
+      "author": {"type": "String"}
+    }
+  },
+  "changeWhileRefreshing": "Readarr is refreshing {author} ({state, select, queued{queued} other{running}}). Changes made now can be undone by the refresh, so nothing was sent. Try again when the refresh has finished.",
+  "@changeWhileRefreshing": {
+    "description": "A change to an author was refused because the server refreshes the author; it says whether the refresh is queued or running.",
+    "placeholders": {
+      "author": {"type": "String"},
+      "state": {"type": "String"}
+    }
+  },
+  "changeWhileRefreshingSome": "Readarr is refreshing {count} of the selected authors ({state, select, queued{queued} other{running}}). Changes made now can be undone by the refresh, so nothing was sent for any of them. Try again when the refresh has finished.",
+  "@changeWhileRefreshingSome": {
+    "description": "A change to a selection of authors was refused as a whole because the server refreshes some of them; it says how many and whether the refresh is queued or running.",
+    "placeholders": {
+      "count": {"type": "int"},
+      "state": {"type": "String"}
+    }
+  },
   "metadataMayBeTheCause": "The server's metadata source may be the cause. The library, queue and history still work.",
   "@metadataMayBeTheCause": {
     "description": "Follows the error a server reported for a book or author search, or for adding one. The metadata source is the web service the server asks about books and authors."
