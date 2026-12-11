@@ -28,6 +28,9 @@ class LocalNetworkPlatform {
   Future<bool> requestPermission() async =>
       (await _channel.invokeMethod<bool>('requestPermission'))!;
 
+  Future<bool> openSettings() async =>
+      (await _channel.invokeMethod<bool>('openSettings')) ?? false;
+
   static List<NetworkRoute> _routes(List<Object?> values) => [
     for (final route in values.cast<Map<Object?, Object?>>())
       NetworkRoute(

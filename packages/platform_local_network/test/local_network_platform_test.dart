@@ -79,4 +79,12 @@ void main() {
 
     expect(await platform.requestPermission(), isTrue);
   });
+
+  test('opens the app settings and says whether they opened', () async {
+    answer({'openSettings': true});
+    expect(await platform.openSettings(), isTrue);
+
+    answer({'openSettings': false});
+    expect(await platform.openSettings(), isFalse);
+  });
 }

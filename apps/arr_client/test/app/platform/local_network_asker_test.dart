@@ -6,6 +6,7 @@ class _Permission implements LocalNetworkPermission {
   _Permission(this.states);
 
   final Map<String, LocalNetworkPermissionState> states;
+  var answerToRequest = LocalNetworkPermissionState.granted;
   final asked = <String>[];
   final requested = <String>[];
   Exception? failure;
@@ -20,7 +21,7 @@ class _Permission implements LocalNetworkPermission {
   @override
   Future<LocalNetworkPermissionState> request(String host) async {
     requested.add(host);
-    return LocalNetworkPermissionState.granted;
+    return answerToRequest;
   }
 }
 
@@ -66,6 +67,45 @@ void main() {
     expect(explained, 1);
     expect(permission.requested, ['192.168.1.5']);
     expect(asker.settled, isTrue);
+  });
+
+  test('says so when the system still denies after the request', () async {
+    final permission = _Permission({'192.168.1.5': denied})
+      ..answerToRequest = denied;
+    final asker = LocalNetworkAsker(permission: permission, log: log);
+    var told = 0;
+
+    await asker.ensure([_instance('http://192.168.1.5')], explain, () async {
+      told++;
+    });
+
+    expect(told, 1);
+  });
+
+  test('says nothing more after the request is granted', () async {
+    final permission = _Permission({'192.168.1.5': denied});
+    final asker = LocalNetworkAsker(permission: permission, log: log);
+    var told = 0;
+
+    await asker.ensure([_instance('http://192.168.1.5')], explain, () async {
+      told++;
+    });
+
+    expect(told, 0);
+  });
+
+  test('says nothing more when the explanation was cancelled', () async {
+    answer = false;
+    final permission = _Permission({'192.168.1.5': denied})
+      ..answerToRequest = denied;
+    final asker = LocalNetworkAsker(permission: permission, log: log);
+    var told = 0;
+
+    await asker.ensure([_instance('http://192.168.1.5')], explain, () async {
+      told++;
+    });
+
+    expect(told, 0);
   });
 
   test('asks once for several hosts', () async {

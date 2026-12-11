@@ -9,6 +9,7 @@ import '../support.dart';
 class _Denied implements LocalNetworkPermission {
   var requests = 0;
   var state = LocalNetworkPermissionState.denied;
+  var afterRequest = LocalNetworkPermissionState.denied;
 
   @override
   Future<LocalNetworkPermissionState> status(String host) async => state;
@@ -16,7 +17,7 @@ class _Denied implements LocalNetworkPermission {
   @override
   Future<LocalNetworkPermissionState> request(String host) async {
     requests++;
-    return state;
+    return afterRequest;
   }
 }
 
@@ -43,6 +44,65 @@ void main() {
 
     expect(permission.requests, 1);
     expect(find.text('Allow local network access'), findsNothing);
+    expect(find.text('Local network access is off'), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  testWidgets('a denial offers the settings and opens them', (tester) async {
+    usePhone(tester);
+    var opened = 0;
+    final app = await TestApp.start(
+      tester,
+      localNetwork: _Denied(),
+      openLocalNetworkSettings: () async => ++opened > 0,
+    );
+    await app.add(movies, 'Films');
+
+    await app.pump(tester);
+    await tester.tap(_button('Continue'));
+    await tester.pumpAndSettle();
+    expect(opened, 0);
+    await tester.tap(_button('Open settings'));
+    await tester.pumpAndSettle();
+
+    expect(opened, 1);
+    expect(find.text('Local network access is off'), findsNothing);
+    await app.stop(tester);
+  });
+
+  testWidgets('not now leaves the settings closed', (tester) async {
+    usePhone(tester);
+    var opened = 0;
+    final app = await TestApp.start(
+      tester,
+      localNetwork: _Denied(),
+      openLocalNetworkSettings: () async => ++opened > 0,
+    );
+    await app.add(movies, 'Films');
+
+    await app.pump(tester);
+    await tester.tap(_button('Continue'));
+    await tester.pumpAndSettle();
+    await tester.tap(_button('Not now'));
+    await tester.pumpAndSettle();
+
+    expect(opened, 0);
+    expect(find.text('Local network access is off'), findsNothing);
+    await app.stop(tester);
+  });
+
+  testWidgets('allowing shows no denial dialog', (tester) async {
+    usePhone(tester);
+    final permission = _Denied()
+      ..afterRequest = LocalNetworkPermissionState.granted;
+    final app = await TestApp.start(tester, localNetwork: permission);
+    await app.add(movies, 'Films');
+
+    await app.pump(tester);
+    await tester.tap(_button('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Local network access is off'), findsNothing);
     await app.stop(tester);
   });
 

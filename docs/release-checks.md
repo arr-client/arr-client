@@ -2684,6 +2684,14 @@ date, device, Android version and commit beside a box when you tick it.
   app is started again. Light, dark and true black: [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Asked when a service appears.** With the app open and the permission not given, add a
   service at a private address (or import one). Expect: the same dialog, once.
+- [ ] **Denied twice, then settings (#164).** On Android 17 or later, answer Android's question with
+  **Don't allow** (twice if it asks again), then reopen the app. Expect: after **Continue** the dialog
+  **Local network access is off** appears; **Open settings** opens this app's page in Android's settings
+  and the permission can be allowed there; **Not now** closes it. Record whether Android showed its own
+  question at all on the second and later tries (the app does not assume it does). Light, dark and true
+  black: [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Allowed in settings, back in the app.** After allowing in the settings, return to the app and
+  open a local service. Expect: it connects with no further dialog.
 - [ ] **Not asked when not needed.** With the permission given, or with only public addresses saved,
   open the app. Expect: no dialog.
 - [ ] **Hotspot (#27).** Turn on the phone's own Wi-Fi hotspot, join it with a laptop or another
