@@ -33,6 +33,14 @@ ImportKind? importKind(ActiveInstance instance) =>
 
 typedef ImportReleaseKey = (int albumId, int releaseId);
 
+final class ImportLoss {
+  const ImportLoss({required this.deleted, required this.imported});
+
+  final int deleted;
+
+  final int imported;
+}
+
 ImportReleaseKey? importReleaseKey(ManualImportCandidate candidate) =>
     switch ((candidate.albumId, candidate.albumReleaseId)) {
       (final album?, final release?) => (album, release),
@@ -61,6 +69,9 @@ final class ManualImportState {
     this.releaseFailures = const {},
     this.bookFiles = const {},
     this.bookFileFailures = const {},
+    this.albumFiles = const {},
+    this.loss,
+    this.lossUnchecked = false,
     this.choosesEditions = false,
     this.editionId = _noEdition,
     this.editions = const {},
@@ -97,6 +108,12 @@ final class ManualImportState {
 
   final Map<int, int> bookFiles;
   final Map<int, ServiceFailure> bookFileFailures;
+
+  final Map<int, List<MediaFile>> albumFiles;
+
+  final ImportLoss? loss;
+
+  final bool lossUnchecked;
 
   final bool choosesEditions;
 
@@ -165,6 +182,41 @@ final class ManualImportState {
     return named && canImport([candidate]);
   }
 
+  Set<int> replacedFileIds(Iterable<ImportFile> files) => {
+    for (final file in files)
+      for (final id in file.candidate.trackIds)
+        ?track(file.candidate, id)?.fileId,
+  };
+
+  int replacingCount(Iterable<ImportFile> files) => kind != ImportKind.music
+      ? 0
+      : files
+            .where(
+              (file) => file.candidate.trackIds.any(
+                (id) => track(file.candidate, id)?.hasFile ?? false,
+              ),
+            )
+            .length;
+
+  List<String> collidingNames(Iterable<ImportFile> files) {
+    if (kind != ImportKind.music) return const [];
+    final replaced = replacedFileIds(files);
+    final names = <String>[];
+    for (final file in files) {
+      final existing = albumFiles[file.candidate.albumId] ?? const [];
+      final name = _baseName(file.candidate.path).toLowerCase();
+      final collides = existing.any(
+        (held) =>
+            !replaced.contains(held.id) &&
+            _baseName(held.path).toLowerCase() == name,
+      );
+      if (collides) names.add(_baseName(file.candidate.path));
+    }
+    return names;
+  }
+
+  static String _baseName(String path) => path.split(RegExp(r'[/\\]')).last;
+
   bool _named(ItemRef parent, int? id) =>
       id != null && child(parent, id) != null;
 
@@ -217,6 +269,12 @@ final class ManualImportController extends Notifier<ManualImportState> {
   final _bookFiles = <int, int>{};
   final _bookFileFailures = <int, ServiceFailure>{};
   final _readingBookFiles = <int>{};
+  final _albumFiles = <int, List<MediaFile>>{};
+  final _readingAlbumFiles = <int>{};
+  Map<ItemRef, Set<int>>? _before;
+  Set<ItemRef> _touched = const {};
+  ImportLoss? _loss;
+  var _lossUnchecked = false;
   final _editions = <int, List<Edition>>{};
   final _editionFailures = <int, ServiceFailure>{};
   final _readingEditions = <int>{};
@@ -286,6 +344,8 @@ final class ManualImportController extends Notifier<ManualImportState> {
         _bookFiles.clear();
         _bookFileFailures.clear();
         _readingBookFiles.clear();
+        _albumFiles.clear();
+        _readingAlbumFiles.clear();
         _editions.clear();
         _editionFailures.clear();
         _readingEditions.clear();
@@ -532,7 +592,15 @@ final class ManualImportController extends Notifier<ManualImportState> {
     _outcomeUnknown = false;
     _command = null;
     _commandFailure = null;
+    _loss = null;
+    _lossUnchecked = false;
+    _touched = _filesTouched(candidates);
+    _before = null;
     _publish();
+    if (_touched.isNotEmpty) {
+      _before = await _fileIds(_touched);
+      if (!ref.mounted) return const Err(Unreachable());
+    }
     final result = await _send(
       (provider) => provider.importFiles(candidates),
       'A manual import failed',
@@ -549,12 +617,14 @@ final class ManualImportController extends Notifier<ManualImportState> {
         ];
       case Err(error: OutcomeUnknown()):
         _outcomeUnknown = true;
+        _touched = const {};
       case Err():
-        break;
+        _touched = const {};
     }
     _publish();
     if (result case Ok(:final value)) {
       if (value.isFinished) {
+        await _checkFiles();
         unawaited(reload());
       } else {
         _schedule();
@@ -604,6 +674,7 @@ final class ManualImportController extends Notifier<ManualImportState> {
     _publish();
     if (_command?.isFinished ?? false) {
       unawaited(ref.read(queueProvider.notifier).refresh(key.instanceId));
+      await _checkFiles();
       await reload();
     } else if (_commandFailure == null) {
       _schedule();
@@ -674,6 +745,21 @@ final class ManualImportController extends Notifier<ManualImportState> {
           _readingReleases.add(release)) {
         unawaited(_readReleaseOf(release, candidate));
       }
+      final albumId = candidate.albumId;
+      if (_kind == ImportKind.music &&
+          albumId != null &&
+          !_albumFiles.containsKey(albumId) &&
+          _readingAlbumFiles.add(albumId)) {
+        unawaited(
+          _readAlbumFilesOf(
+            ItemRef(
+              instanceId: match.instanceId,
+              kind: MediaKind.album,
+              remoteId: albumId,
+            ),
+          ),
+        );
+      }
       final book = candidate.bookId;
       if (_kind == ImportKind.book &&
           book != null &&
@@ -699,6 +785,79 @@ final class ManualImportController extends Notifier<ManualImportState> {
         );
       }
     }
+  }
+
+  Future<void> _readAlbumFilesOf(ItemRef album) async {
+    final epoch = _childEpoch;
+    final result = await _read(
+      CapabilityKind.library,
+      (library) => library.files(album),
+    );
+    if (epoch != _childEpoch) return;
+    _readingAlbumFiles.remove(album.remoteId);
+    if (result case Ok(:final value)) {
+      _albumFiles[album.remoteId] = value;
+      _publish();
+    }
+  }
+
+  Set<ItemRef> _filesTouched(List<ManualImportCandidate> candidates) => {
+    for (final candidate in candidates)
+      if (candidate.matchedRef case final match?)
+        if (_kind == ImportKind.music && candidate.albumId != null)
+          ItemRef(
+            instanceId: match.instanceId,
+            kind: MediaKind.album,
+            remoteId: candidate.albumId!,
+          )
+        else if (_kind == ImportKind.book && candidate.bookId != null)
+          ItemRef(
+            instanceId: match.instanceId,
+            kind: MediaKind.book,
+            remoteId: candidate.bookId!,
+          ),
+  };
+
+  Future<Map<ItemRef, Set<int>>?> _fileIds(Set<ItemRef> refs) async {
+    final held = <ItemRef, Set<int>>{};
+    for (final item in refs) {
+      final result = await _read(
+        CapabilityKind.library,
+        (library) => library.files(item),
+      );
+      if (result case Ok(:final value)) {
+        held[item] = {for (final file in value) file.id};
+      } else {
+        return null;
+      }
+    }
+    return held;
+  }
+
+  Future<void> _checkFiles() async {
+    final before = _before;
+    final touched = _touched;
+    _before = null;
+    _touched = const {};
+    if (touched.isEmpty) return;
+    final after = before == null ? null : await _fileIds(touched);
+    if (!ref.mounted) return;
+    if (before == null || after == null) {
+      _lossUnchecked = true;
+    } else {
+      var deleted = 0;
+      var imported = 0;
+      for (final item in touched) {
+        final was = before[item] ?? const <int>{};
+        final now = after[item] ?? const <int>{};
+        deleted += was.difference(now).length;
+        imported += now.difference(was).length;
+      }
+      if (deleted > imported) {
+        _loss = ImportLoss(deleted: deleted, imported: imported);
+      }
+    }
+    _publish();
   }
 
   Future<void> _readEditionsOf(int book) async {
@@ -872,6 +1031,9 @@ final class ManualImportController extends Notifier<ManualImportState> {
       releaseFailures: {..._releaseFailures},
       bookFiles: {..._bookFiles},
       bookFileFailures: {..._bookFileFailures},
+      albumFiles: {..._albumFiles},
+      loss: _loss,
+      lossUnchecked: _lossUnchecked,
       choosesEditions: _importEditions() != null,
       editionId: _editionId,
       editions: {..._editions},

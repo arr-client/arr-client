@@ -5,6 +5,7 @@ final class ImportTrack {
     required this.number,
     required this.discNumber,
     required this.hasFile,
+    this.fileId,
   });
 
   final int id;
@@ -16,4 +17,6 @@ final class ImportTrack {
   final int discNumber;
 
   final bool hasFile;
+
+  final int? fileId;
 }

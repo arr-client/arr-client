@@ -69,6 +69,8 @@ class FakeImportQueue extends FakeQueue {
 
   Completer<void>? importGate;
 
+  void Function()? afterImport;
+
   var fileReads = 0;
 
   @override
@@ -102,6 +104,7 @@ class FakeImportQueue extends FakeQueue {
   ) async {
     imports.add(candidates);
     await importGate?.future;
+    if (importFailure == null) afterImport?.call();
     return switch (importFailure) {
       final failure? => Err(failure),
       null => const Ok(
@@ -194,6 +197,8 @@ class FakeEpisodes extends FakeLibrary {
 
   final bookFiles = <int, int>{};
 
+  final albumFiles = <int, List<MediaFile>>{};
+
   ServiceFailure? filesFailure;
 
   Completer<void>? filesGate;
@@ -201,6 +206,9 @@ class FakeEpisodes extends FakeLibrary {
   @override
   ServiceResult<List<MediaFile>> files(ItemRef ref) async {
     if (filesFailure case final failure?) return Err(failure);
+    if (ref.kind == MediaKind.album && albumFiles.containsKey(ref.remoteId)) {
+      return Ok(List.of(albumFiles[ref.remoteId]!));
+    }
     final held = [
       for (var i = 0; i < (bookFiles[ref.remoteId] ?? 0); i++)
         MediaFile(id: i + 1, path: '/books/$i.epub', size: 1),

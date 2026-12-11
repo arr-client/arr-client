@@ -304,6 +304,7 @@ List<ImportTrack> readImportTracks(
         number: optionalText(record, 'trackNumber') ?? '',
         discNumber: disc(record),
         hasFile: record['hasFile'] == true,
+        fileId: optionalPositive(record, 'trackFileId'),
       ),
   ];
 }
