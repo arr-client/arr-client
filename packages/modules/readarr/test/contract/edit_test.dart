@@ -23,6 +23,7 @@ void main() {
       );
 
       expect(harness.asked, [
+        line(HttpMethod.get, 'command'),
         line(HttpMethod.get, 'author/1'),
         line(HttpMethod.put, 'author/1'),
       ]);
@@ -158,7 +159,7 @@ void main() {
 
     await ok(harness.library.edit(authorRef(1), const ItemEdit()));
 
-    expect(harness.server.requests, isEmpty);
+    expect(harness.server.writes, isEmpty);
   });
 
   group('several authors', () {
@@ -177,7 +178,10 @@ void main() {
         ),
       );
 
-      expect(harness.asked, [line(HttpMethod.put, 'author/editor')]);
+      expect(harness.asked, [
+        line(HttpMethod.get, 'command'),
+        line(HttpMethod.put, 'author/editor'),
+      ]);
       expect(sentBody(harness.server.writes.single), {
         'authorIds': [1, 2],
         'monitored': true,

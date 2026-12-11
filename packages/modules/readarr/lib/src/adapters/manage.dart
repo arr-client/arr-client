@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 
 import '../api/readarr_api.dart';
 import '../models/json_fields.dart';
+import 'first_scan.dart';
 import 'monitor_options.dart';
 
 final class ReadarrLibraryWrites {
@@ -19,9 +20,13 @@ final class ReadarrLibraryWrites {
         case MediaKind.author:
           return _forgettingGone(
             ref,
-            _api.shared.edit(
-              'author/${ref.remoteId}',
-              ItemEdit(monitored: monitored),
+            changeAuthorsUnlessRefreshing(
+              _api,
+              [ref.remoteId],
+              () => _api.shared.edit(
+                'author/${ref.remoteId}',
+                ItemEdit(monitored: monitored),
+              ),
             ),
           );
         case MediaKind.book:
@@ -95,14 +100,18 @@ final class ReadarrLibraryWrites {
     if (_isAuthor(ref)) {
       return _forgettingGone(
         ref,
-        _api.shared.edit(
-          _path(ref),
-          ItemEdit(
-            monitored: changes.monitored,
-            qualityProfileId: changes.qualityProfileId,
-            metadataProfileId: changes.metadataProfileId,
-            monitorNewItems: changes.monitorNewItems,
-            tagIds: changes.tagIds,
+        changeAuthorsUnlessRefreshing(
+          _api,
+          [ref.remoteId],
+          () => _api.shared.edit(
+            _path(ref),
+            ItemEdit(
+              monitored: changes.monitored,
+              qualityProfileId: changes.qualityProfileId,
+              metadataProfileId: changes.metadataProfileId,
+              monitorNewItems: changes.monitorNewItems,
+              tagIds: changes.tagIds,
+            ),
           ),
         ),
       );
@@ -112,13 +121,19 @@ final class ReadarrLibraryWrites {
     return _forgettingGone(ref, _editBook(ref.remoteId, monitored));
   }
 
-  ServiceResult<void> bulkEdit(List<ItemRef> refs, BulkEdit changes) =>
-      _api.shared.bulkEdit(
+  ServiceResult<void> bulkEdit(List<ItemRef> refs, BulkEdit changes) {
+    final ids = refs.map(_authorId).toList();
+    return changeAuthorsUnlessRefreshing(
+      _api,
+      ids,
+      () => _api.shared.bulkEdit(
         'author/editor',
         idsField: 'authorIds',
-        ids: refs.map(_authorId).toList(),
+        ids: ids,
         changes: changes,
-      );
+      ),
+    );
+  }
 
   ServiceResult<void> delete(
     ItemRef ref, {
