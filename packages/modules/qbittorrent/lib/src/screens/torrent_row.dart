@@ -39,7 +39,9 @@ class TorrentRow extends StatelessWidget {
         (Icons.schedule, strings.torrentFactEta(formatDuration(context, eta))),
       (
         Icons.balance,
-        strings.torrentFactRatio(torrent.ratio.toStringAsFixed(2)),
+        torrent.ratio < 0
+            ? strings.torrentFactRatioAbove
+            : strings.torrentFactRatio(torrent.ratio.toStringAsFixed(2)),
       ),
       if (torrent.seeds > 0 || torrent.peers > 0)
         (

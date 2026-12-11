@@ -1,0 +1,152 @@
+[
+  {
+    "artistId": 1,
+    "albumId": 2,
+    "path": "/redacted/13.mp3",
+    "size": 83507,
+    "dateAdded": "2026-12-11T06:10:31Z",
+    "quality": {
+      "quality": {
+        "id": 22,
+        "name": "MP3-128"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 14,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "mediaInfo": {
+      "audioChannels": 2,
+      "audioBitRate": "128 kbps",
+      "audioCodec": "MP3",
+      "audioBits": "",
+      "audioSampleRate": "44.1kHz"
+    },
+    "qualityCutoffNotMet": false,
+    "id": 6
+  },
+  {
+    "artistId": 1,
+    "albumId": 2,
+    "path": "/redacted/14.mp3",
+    "size": 83500,
+    "dateAdded": "2026-12-11T06:10:31Z",
+    "quality": {
+      "quality": {
+        "id": 22,
+        "name": "MP3-128"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 14,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "mediaInfo": {
+      "audioChannels": 2,
+      "audioBitRate": "128 kbps",
+      "audioCodec": "MP3",
+      "audioBits": "",
+      "audioSampleRate": "44.1kHz"
+    },
+    "qualityCutoffNotMet": false,
+    "id": 7
+  },
+  {
+    "artistId": 1,
+    "albumId": 2,
+    "path": "/redacted/15.mp3",
+    "size": 83501,
+    "dateAdded": "2026-12-11T06:10:31Z",
+    "quality": {
+      "quality": {
+        "id": 22,
+        "name": "MP3-128"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 14,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "mediaInfo": {
+      "audioChannels": 2,
+      "audioBitRate": "128 kbps",
+      "audioCodec": "MP3",
+      "audioBits": "",
+      "audioSampleRate": "44.1kHz"
+    },
+    "qualityCutoffNotMet": false,
+    "id": 8
+  },
+  {
+    "artistId": 1,
+    "albumId": 2,
+    "path": "/redacted/16.mp3",
+    "size": 83504,
+    "dateAdded": "2026-12-11T06:10:31Z",
+    "quality": {
+      "quality": {
+        "id": 22,
+        "name": "MP3-128"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 14,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "mediaInfo": {
+      "audioChannels": 2,
+      "audioBitRate": "128 kbps",
+      "audioCodec": "MP3",
+      "audioBits": "",
+      "audioSampleRate": "44.1kHz"
+    },
+    "qualityCutoffNotMet": false,
+    "id": 9
+  },
+  {
+    "artistId": 1,
+    "albumId": 2,
+    "path": "/redacted/17.mp3",
+    "size": 83504,
+    "dateAdded": "2026-12-11T06:10:31Z",
+    "quality": {
+      "quality": {
+        "id": 22,
+        "name": "MP3-128"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 14,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "mediaInfo": {
+      "audioChannels": 2,
+      "audioBitRate": "128 kbps",
+      "audioCodec": "MP3",
+      "audioBits": "",
+      "audioSampleRate": "44.1kHz"
+    },
+    "qualityCutoffNotMet": false,
+    "id": 10
+  }
+]

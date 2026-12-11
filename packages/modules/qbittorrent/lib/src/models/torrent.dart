@@ -185,6 +185,7 @@ final class Torrent {
       state: wire is String ? stateOfWire(wire) : state,
       ratio: switch (fields['ratio']) {
         final num value when value.isFinite && value >= 0 => value.toDouble(),
+        final num value when value == -1 => -1,
         _ => ratio,
       },
       category: switch (fields['category']) {

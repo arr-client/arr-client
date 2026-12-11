@@ -332,6 +332,10 @@
       }
     }
   },
+  "torrentFactRatioAbove": "Ratio above the maximum",
+  "@torrentFactRatioAbove": {
+    "description": "Fact: qBittorrent sends -1 for a share ratio above the highest it reports."
+  },
   "torrentFactPeers": "Seeds {seeds}, peers {peers}",
   "@torrentFactPeers": {
     "description": "Fact: connected seeds and peers.",

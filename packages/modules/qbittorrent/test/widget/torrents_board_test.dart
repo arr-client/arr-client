@@ -553,6 +553,37 @@ void main() {
       }
     });
 
+    testWidgets('says a ratio above the maximum, not an old ratio', (
+      tester,
+    ) async {
+      var round = 0;
+      final server = _Server(
+        (_) => json(
+          round++ == 0
+              ? _full([
+                  _torrent('Shared', 'stalledUP', more: {'ratio': 2.5}),
+                ])
+              : {
+                  'rid': 2,
+                  'torrents': {
+                    _hash(1): {'ratio': -1},
+                  },
+                },
+        ),
+      );
+      await _open(tester, server);
+      expect(_inRow('Shared', find.text('Ratio 2.50')), findsOneWidget);
+
+      await tester.tap(find.text('Refresh'));
+      await tester.pumpAndSettle();
+
+      expect(
+        _inRow('Shared', find.text('Ratio above the maximum')),
+        findsOneWidget,
+      );
+      expect(find.text('Ratio 2.50'), findsNothing);
+    });
+
     testWidgets('gives no time left for a finished torrent', (tester) async {
       final server = _Server(
         (_) => json(
@@ -742,6 +773,18 @@ void main() {
 
       expect(server.rids, hasLength(2));
       expect(server.rids.last, 1);
+    });
+
+    testWidgets('says an answer that is too large could not be read', (
+      tester,
+    ) async {
+      final server = _Server((_) => error(const MalformedResponse()));
+      await _open(tester, server);
+
+      expect(find.byIcon(Icons.error_outline), findsWidgets);
+      expect(find.byType(FilledButton), findsOneWidget);
+      expect(find.byType(StateAccent), findsNothing);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('shows a login page as a failure', (tester) async {

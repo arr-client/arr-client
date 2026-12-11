@@ -116,6 +116,14 @@ Future<void> confirmImport(
           strings.manualImportConsequenceBookFolder,
         ],
       },
+      if (state.replacingCount(files) case final count when count > 0)
+        strings.manualImportConsequenceReplaces(count, instanceName),
+      if (state.collidingNames(files) case final names when names.isNotEmpty)
+        strings.manualImportConsequenceCollision(
+          names.length,
+          names.join(', '),
+          instanceName,
+        ),
       if (rejected > 0) strings.manualImportConsequenceRejected(rejected),
       if (files.any((file) => file.unchecked))
         strings.manualImportConsequenceUnchecked,

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:qbittorrent/qbittorrent_module.dart';
 import 'package:qbittorrent/src/adapters/torrent_feed.dart';
 import 'package:qbittorrent/src/api/qbittorrent_api.dart';
 import 'package:qbittorrent/src/models/torrent.dart';
@@ -378,6 +379,67 @@ void main() {
       });
       expect(snapshot.categories, ['tv']);
       expect(snapshot.tags, ['a', 'b']);
+    });
+  });
+
+  group('readers', () {
+    Answer fullAnswer(int rid) => json({
+      'rid': rid + 1,
+      'full_update': rid == 0,
+      'torrents': rid == 0
+          ? {
+              _hash(1): {'name': 'a', 'state': 'stalledDL'},
+            }
+          : <String, Object?>{},
+    });
+
+    test('a queue read and the board share one feed and one rid', () async {
+      final http = FakeHttp(
+        (request) => fullAnswer(int.parse(request.query['rid']!.single)),
+      );
+      final instance = context(http);
+      final module = QbittorrentModule();
+      final queue = module.capability<DownloadProgressProvider>(instance)!;
+      final again = module.capability<DownloadProgressProvider>(instance)!;
+
+      valueOf(await queue.progress());
+      valueOf(await again.progress());
+      valueOf(await queue.progress());
+
+      expect(_rids(http), ['0', '1', '2']);
+    });
+
+    test('two instances keep separate rids', () async {
+      final left = FakeHttp(
+        (request) => fullAnswer(int.parse(request.query['rid']!.single)),
+      );
+      final right = FakeHttp(
+        (request) => fullAnswer(int.parse(request.query['rid']!.single)),
+      );
+      final module = QbittorrentModule();
+      final one = module.capability<DownloadProgressProvider>(context(left))!;
+      final two = module.capability<DownloadProgressProvider>(context(right))!;
+
+      valueOf(await one.progress());
+      valueOf(await one.progress());
+      valueOf(await two.progress());
+
+      expect(_rids(left), ['0', '1']);
+      expect(_rids(right), ['0']);
+    });
+
+    test('an answer over the limit fails one instance only', () async {
+      final large = FakeHttp.always(error(const MalformedResponse()));
+      final fine = FakeHttp.server('5.3.1');
+      final module = QbittorrentModule();
+      final broken = module.capability<DownloadProgressProvider>(
+        context(large),
+      )!;
+      final other = module.capability<DownloadProgressProvider>(context(fine))!;
+
+      expect(failureOf(await broken.progress()), isA<MalformedResponse>());
+      expect(valueOf(await other.progress()), hasLength(8));
+      expect(failureOf(await broken.progress()), isA<MalformedResponse>());
     });
   });
 
