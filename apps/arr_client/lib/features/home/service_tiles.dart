@@ -172,29 +172,63 @@ class ServiceTile extends StatelessWidget {
         TileCounterKind.grabs => strings.tileGrabs(count),
         TileCounterKind.wantedMovies => strings.tileWantedMovies(count),
         TileCounterKind.wantedEpisodes => strings.tileWantedEpisodes(count),
+        TileCounterKind.torrentsCompleted => strings.tileTorrentsCompleted(
+          count,
+        ),
+        TileCounterKind.torrentsStalled => strings.tileTorrentsStalled(count),
+        TileCounterKind.torrentsPaused => strings.tileTorrentsPaused(count),
+        TileCounterKind.torrentsErrored => strings.tileTorrentsErrored(count),
+        TileCounterKind.downSpeed => strings.tileDownSpeed(
+          formatSpeed(context, count),
+        ),
+        TileCounterKind.upSpeed => strings.tileUpSpeed(
+          formatSpeed(context, count),
+        ),
       };
     }
 
-    (StateTone, IconData)? pillOf(TileCounter counter) =>
-        switch (counter.kind) {
-          TileCounterKind.indexersOn => (
-            palette.connected,
-            Icons.check_circle_outline,
-          ),
-          TileCounterKind.indexersPaused => (
-            palette.warning,
-            Icons.pause_circle_outline,
-          ),
-          TileCounterKind.indexersOff => (
-            palette.neutral,
-            Icons.power_settings_new,
-          ),
-          TileCounterKind.wantedMovies || TileCounterKind.wantedEpisodes =>
-            (counter.count ?? 0) > 0
-                ? (palette.warning, Icons.subtitles_off_outlined)
-                : (palette.connected, Icons.check_circle_outline),
-          _ => null,
-        };
+    final states = ItemStateColors.ofContext(context);
+
+    (StateTone, IconData)? pillOf(
+      TileCounter counter,
+    ) => switch (counter.kind) {
+      TileCounterKind.torrentsCompleted => (
+        states.downloaded,
+        Icons.check_circle_outline,
+      ),
+      TileCounterKind.torrentsStalled => (
+        states.needsAttention,
+        Icons.hourglass_empty,
+      ),
+      TileCounterKind.torrentsPaused => (
+        states.needsAttention,
+        Icons.pause_circle_outline,
+      ),
+      TileCounterKind.torrentsErrored => (states.missing, Icons.error_outline),
+      TileCounterKind.downSpeed => (states.downloading, Icons.arrow_downward),
+      TileCounterKind.upSpeed => (states.downloaded, Icons.arrow_upward),
+      TileCounterKind.downloading
+          when info.module?.descriptor.category ==
+              ModuleCategory.downloadClient =>
+        (states.downloading, Icons.downloading),
+      TileCounterKind.indexersOn => (
+        palette.connected,
+        Icons.check_circle_outline,
+      ),
+      TileCounterKind.indexersPaused => (
+        palette.warning,
+        Icons.pause_circle_outline,
+      ),
+      TileCounterKind.indexersOff => (
+        palette.neutral,
+        Icons.power_settings_new,
+      ),
+      TileCounterKind.wantedMovies || TileCounterKind.wantedEpisodes =>
+        (counter.count ?? 0) > 0
+            ? (palette.warning, Icons.subtitles_off_outlined)
+            : (palette.connected, Icons.check_circle_outline),
+      _ => null,
+    };
 
     final label = [
       strings.tileLabel(serviceName, info.instance.name, statusText),

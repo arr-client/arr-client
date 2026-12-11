@@ -4,6 +4,17 @@ A qBittorrent service has a **Torrents** button on its page (Home, then the serv
 every torrent qBittorrent has. It is read only: the app does not pause, remove or add a torrent,
 change a limit, a category or a tag, or touch qBittorrent's settings.
 
+## The service page and the Home tile
+
+The tile of a qBittorrent service on Home, and its page, count the torrents in words and icons:
+purple for downloading, green for completed or seeding, orange for stalled and for paused or
+stopped, red for an error. They show the download and upload speed, the speed limits qBittorrent
+has set (as numbers; the app cannot change them), whether qBittorrent is connected, firewalled or
+disconnected, the free disk space, the totals it has downloaded and uploaded, and the share ratio.
+**Firewalled**, **Disconnected** and free space under 5 GiB are warnings: the tile turns to
+Warning, and they appear under Health and Disk space on Home. No notification is sent for them.
+Everything comes from the same read as the Torrents screen, so it costs no extra request.
+
 ## The board
 
 Each torrent is a tinted row with its state in words and an icon, a progress bar with the percent,

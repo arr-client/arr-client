@@ -14,16 +14,16 @@ Status: product owner reading of `main` at bfd5df28 (2026-12-10). Nothing was ru
 
 | Status | Rows |
 |---|---|
-| Done | 20 |
-| Partial | 3 |
-| Missing | 5 |
+| Done | 24 |
+| Partial | 2 |
+| Missing | 2 |
 | Out of scope | 30 |
 | Total | 58 |
 
 Left, in order of priority:
 
 - Left (P1): #575 the real-server round (read only, 4.4 and 5.x) with release notes, wiki, matrix and device checklist.
-- Left (P2): #578 service page and Home tile with speeds, counts and health. The torrent list board (#576, with `sync/maindata` and `rid`) and the torrent screen (#577: details, files, trackers; read only, redacted) are done.
+- Left (P2): none. The torrent list board (#576, with `sync/maindata` and `rid`), the torrent screen (#577: details, files, trackers; read only, redacted) and the service page and Home tile with speeds, counts and health (#578) are done.
 - Left (P3): #587 notification for a finished or errored torrent (read only; owner may still decline), #588 system pages (versions, build, log; redacted).
 - Decided out: every write (decision of 2026-12-11; stories #572, #573, #574, #579 to #586 and #589 closed).
 - Already there: the torrent list board (read only, coloured by state, with search, filters, sort and an incremental `sync/maindata` read), connection with user name and password or an API key, the version check (4.4 up to newer than tested), the failure classes (wrong password, ban, host name refused, proxy page), the session cookie under any name, the progress, speed, time left and state of a torrent in a Sonarr or Radarr queue row, hashes of version 1 and 2, and an allow-list of exactly the reads and the login.
@@ -78,10 +78,10 @@ Left, in order of priority:
 | Files of a torrent, progress and priority | A Files tab: a card per file with its name relative inside the torrent, a progress bar with the percent, size and the priority in words with an icon (Skipped, Normal, High, Maximal, Mixed, Unknown); no priority buttons. | Done | `torrent_detail_parts.dart`; `torrent_detail.dart`; `test/contract/detail_test.dart`; `test/widget/torrent_detail_test.dart`; W5 lines 1550-1611 | none | An absolute path in a name is cut to the file name and `..` parts are dropped. Folder rows of 4.4 (priority -1) read as Mixed. |
 | Trackers of a torrent, status | A Trackers tab: a card per tracker with its host only, its tier, its status in words and an icon (Disabled, Not contacted, Working, Updating, Not working), peers, seeds, leeches and downloads, and the tracker's message cut and redacted; DHT, peer exchange and local peer discovery by name; no edit buttons. | Done | `torrent_detail_parts.dart`; `torrent_detail.dart`; `test/contract/detail_test.dart`; `test/widget/torrent_detail_test.dart`; W5 lines 1454-1510 | none | The full address can carry a passkey, so only the host is kept; an address host, or a URL that is not http, https, udp, ws or wss, shows as "Tracker N, address hidden". The 5.x `endpoints` (local addresses) are not read. |
 | Categories and tags, read | The `category` and `tags` of each torrent are chips on the row and choices that filter; no change to them (out of scope). | Done | `torrent_row.dart`; `torrents_screen.dart`; `torrent_store.dart` | none | Taken from the torrents themselves, so a category with no torrent is not listed. |
-| Global speeds, limits, connection status | Not read. | Missing | `transfer/info` W5 lines 1038-1096; `transfercontroller.cpp` 5.x lines 66-88 | #578 | |
-| Free disk space | Not read; no `DiskSpace` provider. | Missing | `sync/maindata` `server_state.free_space_on_disk`, `synccontroller.cpp` lines 87, 460 | #578 | Free space of the default save path only. |
-| Service page and Home tile | The tile shows the connection status only; no counts, no speeds, no health. | Partial | `qbittorrent_module.dart:63-67`; `docs/design/service-tiles.md:47-48` | #578 | |
-| Health (disconnected, firewalled, errored torrents) | No `HealthProvider`. | Missing | `transfer/info` `connection_status` W5 lines 1066-1076 | #578 | |
+| Global speeds, limits, connection status | The service page and the Home tile show the download and upload speed, the limits as numbers only, and the connection status (connected, firewalled, disconnected) in words and icons; read from the `server_state` of the `sync/maindata` the Torrents screen already reads, so no request is added. | Done | `lib/src/models/server_state.dart`; `lib/src/models/torrent_store.dart`; `lib/src/adapters/progress.dart`; `apps/arr_client/lib/features/home/dashboard/client_dashboard.dart`; `test/contract/overview_test.dart`; `apps/arr_client/test/features/home/client_dashboard_test.dart` | none | Recorded on 4.4.5 (firewalled) and 5.3.1 (connected), both idle: speeds are 0 in the fixtures. No toggle of the alternative limits. |
+| Free disk space | A `DiskSpace` entry (free only, no total) in Home's disk space section, a line on the service page, and a warning under 5 GiB. | Done | `lib/src/adapters/health.dart`; `lib/src/models/server_state.dart`; `docs/decisions/2026-12-11-qbittorrent-service-page-tile-and-health.md` | none | Free space of the default save path only; `-1` (4.4.5 in the fixture) is not shown. |
+| Service page and Home tile | The page counts the torrents by state (purple downloading, green completed or seeding, orange stalled and paused or stopped, red error) with words and icons, shows speeds, limits, connection, free space, totals and ratio, and has the Torrents shortcut. The tile counts the same, hides empty orange and red counters, and shows the speeds. | Done | `apps/arr_client/lib/features/home/dashboard/client_dashboard.dart`; `service_tiles_data.dart`; `service_tiles.dart`; `docs/design/service-tiles.md` | none | Widget tests at 320 dp, 200 and 300% text, three themes; no TalkBack on a device. |
+| Health (disconnected, firewalled, errored torrents) | A `HealthProvider` from the same read: disconnected, firewalled and low disk space are warnings; errored torrents are counted in red on the page and the tile, not as health. No notification is offered or subscribed. | Done | `lib/src/adapters/health.dart`; `apps/arr_client/lib/app/health_wording.dart`; `test/contract/overview_test.dart` | none | The notification engine offers health only for `SystemReports`, which qBittorrent is not; a notification stays #587. |
 | Version, build and log, redacted | Version only (probe). | Missing | `app/buildInfo` W5 line 227; `log/main` W5 line 786 | #588 | Logs carry client addresses and paths. |
 
 ### Writing to qBittorrent (out of scope by owner decision of 2026-12-11)
@@ -129,12 +129,12 @@ Left, in order of priority:
 | qBittorrent feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
 | Graphic, colourful state | The Torrents board is tinted by state: downloading and getting metadata purple, completed and seeding green, error and missing files red, stalled, queued, paused and stopped orange, checking, allocating, moving and unknown grey; each with its icon and its word. | Done | `lib/src/screens/torrent_look.dart`; `docs/design/state-colours.md`; `test/widget/torrents_board_test.dart` | none | No new colour. 320 dp at 100%, 200% and 300% text in the light, dark and true black themes by widget tests; no device. |
-| Accessibility of qBittorrent screens | The Torrents board has a spoken label for each row (state first, and a hint that it opens the torrent) and each summary chip, a live region for "no match", and was checked for tap target, label and contrast guidelines at 320 dp and 300% text. | Partial | `test/widget/torrents_board_test.dart`; `qbittorrent_en.arb` | #578 | Widget tests only, no TalkBack on a device. The torrent screen (details, files and trackers tabs) has a spoken label for each card and was checked for tap target, label and contrast guidelines at 320 dp and 200% and 300% text in three themes; the service page is still to do. |
+| Accessibility of qBittorrent screens | The Torrents board has a spoken label for each row (state first, and a hint that it opens the torrent) and each summary chip, a live region for "no match", and was checked for tap target, label and contrast guidelines at 320 dp and 300% text. | Partial | `test/widget/torrents_board_test.dart`; `qbittorrent_en.arb` | none | Widget tests only, no TalkBack on a device. The service page and the Home tile were checked at 320 dp and 300% text. The torrent screen (details, files and trackers tabs) has a spoken label for each card and was checked for tap target, label and contrast guidelines at 320 dp and 200% and 300% text in three themes; the service page is still to do. |
 
 ## 5. Open issues
 
 - P1: #575.
-- P2: #578.
+- P2: none.
 - P3: #587 (read only), #588.
 
 ## 6. Owner decisions
