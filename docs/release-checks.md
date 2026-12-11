@@ -1912,7 +1912,7 @@ phone.** All have automated tests. What each pull request records as tried on a 
 ### Round 3: the whole Lidarr module on `main`, against both versions
 
 Verdict of round 3: **no crash, and two defects filed**: a manual import that replaces files can delete them and import nothing while the command reads
-`Completed` on Lidarr 2.0.7.3849 ([#593](https://github.com/arr-client/arr-client/issues/593), P1, because it can lose data), and a monitor option applied to an
+`Completed`, on both Lidarr 2.0.7.3849 and 3.1.6.5079 ([#593](https://github.com/arr-client/arr-client/issues/593), P1, because it can lose data), and a monitor option applied to an
 artist that was set to None never turns the artist monitored again ([#594](https://github.com/arr-client/arr-client/issues/594), P3). Everything else read and
 wrote as designed on Lidarr 2.0.7.3849 and 3.1.6.5079. Lidarr stays **partly verified**: this round ran the app's adapters, not a screen, a phone, an
 emulator or a real indexer.
@@ -1966,7 +1966,7 @@ Servers, all throwaway containers on one network, removed afterwards with their 
 | Queue | A completed entry reads importPending, then **import blocked** with "Has missing tracks" (five times), severity warning, needs a manual import; Remove with client and blocklist empties the queue, adds one blocklist entry and the removal also deletes the downloaded files; unblocking empties the blocklist | Both | Pass |
 | History | After a grab, a removal and Mark as failed: grabbed, failed and importIncomplete events; the history of an album and of an artist; since a date; the seven kinds as filters (grabbed 1, failed 2 and so on) and 38 qualities to filter by | Both | Pass |
 | Manual import | Five candidates, each matched to the artist, album and track, rejection "Has missing tracks", 38 qualities to choose; tracks chosen by hand and reprocessed; the import: 3.1 "Manually imported 5 files", the album's files 5 to 10, `downloadImported` and five `imported` events, the queue entry gone; 2.0.7 the same with the message `Completed` | Both | Pass. In two runs Lidarr's reprocess **answered other tracks than the ones sent** (or none, "Has unmatched tracks") when the album already had files; the app marks that as overruled and cannot import |
-| Manual import | Files that replace the files of tracks that already have one, with file names already taken in the artist folder | 2.0.7 | **Finding** [#593](https://github.com/arr-client/arr-client/issues/593): the five old files were deleted, none was imported (`DestinationAlreadyExistsException`), the command read `Completed`, the album went from 10 to 5 files. Not run on 3.1 |
+| Manual import | Files that replace the files of tracks that already have one, with file names already taken in the artist folder | Both | **Finding** [#593](https://github.com/arr-client/arr-client/issues/593): on 2.0.7 the five old files were deleted, none was imported (`DestinationAlreadyExistsException`), the command read `Completed`, the album went from 10 to 5 files. The builder of the fix reproduced the loss on 3.1.6.5079 too: five files deleted, none imported, and 3.1.6.5079 answered "Manually imported 5 files". The server's own message cannot be trusted. In this release the app warns before sending (how many chosen tracks already have a file, and name collisions) and reports after the command ("deleted N files and imported none") for music and books; it does not prevent the loss, and the after-check compares file ids, so it cannot see a loss if a rescan adds files meanwhile. Readarr's book path is covered by a fake only |
 | Wanted | Missing sorted by release date, title and artist (3.1 also by last search), monitored; unmonitored shows 2 albums; Cutoff unmet is empty | Both | Pass. 2.0.7 sends no search time and the app offers three sorts there |
 | Calendar | All dates with unmonitored: 5 albums; the coming week: none; recently added: none (before any import) | Both | Pass. An announced album was **not** made this round |
 | Rename | Renaming is refused while Lidarr's Rename Tracks is off (`RenamingRefused`); with it on, the preview lists 5 files with the names Lidarr would give; renaming two files changed their names on disk; the preview then lists 3 | Both | Pass |
@@ -2086,7 +2086,7 @@ commit beside a box when you tick it; leave the box empty if you did not run the
 
 Do not read a box here as a result. A step that fails is a new issue, not an edit of this list. Known
 problems that a step can meet: a manual import that replaces files whose names are already taken in the artist folder can delete the old files and import
-nothing on Lidarr 2.0.7 ([#593](https://github.com/arr-client/arr-client/issues/593)), a monitor option applied after None leaves the artist unmonitored
+nothing, on 2.0.7 and 3.1.6.5079 ([#593](https://github.com/arr-client/arr-client/issues/593)), a monitor option applied after None leaves the artist unmonitored
 ([#594](https://github.com/arr-client/arr-client/issues/594)), monitoring an album from the artist or album page while Lidarr does the first
 scan of a new artist is undone by Lidarr when the scan ends, and
 [#420](https://github.com/arr-client/arr-client/issues/420) (Statistics has no albums by type).
@@ -2233,8 +2233,8 @@ rename**, **Preview retag** and **Delete a track file**.
   artist, album and tracks, the rejections, and a confirmation that says Lidarr deletes the file each
   chosen track already has (with its extra files) and may remove the whole download; after it the track
   files are on the server. Files matched to different releases of one album cannot be imported together.
-  Use a download and tracks you can lose, and note the file names already in the artist folder: on 2.0.7 Lidarr deleted the old files and imported
-  nothing when the names were taken ([#593](https://github.com/arr-client/arr-client/issues/593)). Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+  Use a download and tracks you can lose, and note the file names already in the artist folder: on 2.0.7 and 3.1.6.5079 Lidarr deleted the old files and imported
+  nothing when the names were taken (the app now warns and reports, it does not prevent it, [#593](https://github.com/arr-client/arr-client/issues/593)). Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **History and blocklist.** History names each event with its album; the event and quality filters
   narrow it; **Mark as failed** asks first and adds a blocklist entry; the blocklist filters by protocol
   and removes an entry after a confirmation. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
