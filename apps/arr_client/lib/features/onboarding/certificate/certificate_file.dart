@@ -1,11 +1,11 @@
 library;
 
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
+
+import '../../../app/platform/file_chooser.dart' show removeCopy;
 
 typedef ChooseCertificateFile = Future<Uint8List?> Function();
 
@@ -19,14 +19,6 @@ Future<Uint8List?> _chooseFile() async {
   try {
     return await file.readAsBytes();
   } finally {
-    await _removeCopy(file.path);
+    await removeCopy(file.path);
   }
-}
-
-Future<void> _removeCopy(String path) async {
-  if (!Platform.isAndroid) return;
-  try {
-    final cache = (await getTemporaryDirectory()).path;
-    if (path.startsWith('$cache/')) await File(path).delete();
-  } on FileSystemException catch (_) {}
 }

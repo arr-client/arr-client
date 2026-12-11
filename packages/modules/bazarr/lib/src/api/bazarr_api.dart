@@ -20,6 +20,8 @@ String _plural(SubtitleMediaType kind) => switch (kind) {
 
 String _flag(bool value) => value ? 'True' : 'False';
 
+String _lowerFlag(bool value) => value ? 'true' : 'false';
+
 Map<String, List<String>> _single(Map<String, String> query) => {
   for (final MapEntry(:key, :value) in query.entries) key: [value],
 };
@@ -210,6 +212,32 @@ final class BazarrApi {
     timeout: _inlineWriteTimeout,
   );
 
+  ServiceResult<void> upload(
+    SubtitleMediaType kind,
+    Map<String, String> ids,
+    SubtitleUpload upload,
+  ) => _writeBody(
+    HttpMethod.post,
+    '${_plural(kind)}/subtitles',
+    query: ids,
+    body: MultipartBody(
+      fields: {
+        'language': upload.language.code,
+        'forced': _lowerFlag(upload.language.forced),
+        'hi': _lowerFlag(upload.language.hi),
+      },
+      file: MultipartFile(
+        field: 'file',
+        filename: upload.filename,
+        bytes: upload.bytes,
+      ),
+    ),
+    timeout: _inlineWriteTimeout,
+  );
+
+  ServiceResult<T> languages<T>(T Function(Object? json) decode) =>
+      _read('system/languages', decode, query: const {});
+
   ServiceResult<void> blacklistAdd(
     SubtitleMediaType kind,
     Map<String, String> ids, {
@@ -287,13 +315,27 @@ final class BazarrApi {
     required Map<String, String> query,
     required Map<String, String> form,
     Duration? timeout,
+  }) => _writeBody(
+    method,
+    path,
+    query: query,
+    body: FormBody(form),
+    timeout: timeout,
+  );
+
+  ServiceResult<void> _writeBody(
+    HttpMethod method,
+    String path, {
+    required Map<String, String> query,
+    required RequestBody body,
+    Duration? timeout,
   }) async {
     final answer = await _http.send(
       ServiceRequest(
         method,
         'api/$path',
         query: _single(query),
-        body: FormBody(form),
+        body: body,
         timeout: timeout,
       ),
     );

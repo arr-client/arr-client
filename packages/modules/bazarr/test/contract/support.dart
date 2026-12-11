@@ -76,6 +76,9 @@ class FakeBazarr implements ServiceHttpClient {
       routes[route] = jsonAnswer(fixture(name, version));
     }
     routes['GET system/languages/profiles'] = textAnswer(recorded('profiles'));
+    routes['GET system/languages'] = textAnswer(
+      recorded('system_languages', version),
+    );
     for (final (route, name) in const [
       ('GET episodes/blacklist', 'episodes_blacklist'),
       ('GET movies/blacklist', 'movies_blacklist'),
@@ -85,6 +88,8 @@ class FakeBazarr implements ServiceHttpClient {
     for (final route in const [
       'PATCH episodes/subtitles',
       'PATCH movies/subtitles',
+      'POST episodes/subtitles',
+      'POST movies/subtitles',
       'DELETE episodes/subtitles',
       'DELETE movies/subtitles',
       'POST providers/episodes',
@@ -130,6 +135,9 @@ Map<String, String> queryOf(ServiceRequest request) => {
 Map<String, String> formOf(ServiceRequest request) =>
     (request.body! as FormBody).fields;
 
+MultipartBody multipartOf(ServiceRequest request) =>
+    request.body! as MultipartBody;
+
 class _SilentLogger implements Logger {
   @override
   void log(
@@ -167,9 +175,13 @@ class FakeCache extends Fake implements CacheScope {
 }
 
 class Harness {
-  Harness([String version = latest, FakeBazarr? server, FakeCache? cache])
-    : server = server ?? FakeBazarr(version),
-      cache = cache ?? FakeCache() {
+  Harness([
+    String version = latest,
+    FakeBazarr? server,
+    FakeCache? cache,
+    FileChooser? files,
+  ]) : server = server ?? FakeBazarr(version),
+       cache = cache ?? FakeCache() {
     context = InstanceContext(
       instance: Instance(
         id: instanceId,
@@ -185,6 +197,7 @@ class Harness {
       artwork: _FakeArtwork(),
       navigator: _FakeNavigator(),
       cache: this.cache,
+      files: files,
       logger: _SilentLogger(),
     );
   }

@@ -11,6 +11,8 @@ import 'src/screens/bazarr_screens.dart';
 import 'src/screens/bazarr_source.dart';
 
 export 'src/l10n/generated/bazarr_localizations.dart' show BazarrLocalizations;
+export 'src/models/upload_rules.dart'
+    show uploadExtensions, uploadMaxBytes, uploadMimeTypes;
 
 final class BazarrModule implements ServiceModule {
   final _sources = Expando<BazarrSource>();
@@ -64,6 +66,7 @@ final class BazarrModule implements ServiceModule {
         api: BazarrApi(context.http),
         logger: context.logger,
         cache: context.cache,
+        files: context.files,
       );
 
   BazarrSubtitleProvider _provider(InstanceContext context) =>
