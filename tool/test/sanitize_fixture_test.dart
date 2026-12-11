@@ -472,6 +472,18 @@ void main() {
       }
     });
 
+    test('hides an address-shaped value in a qBittorrent build field', () {
+      for (final key in ['qt', 'libtorrent', 'boost', 'openssl', 'zlib']) {
+        for (final value in ['203.0.113.7', '10.0.0.5', '1.1.1.1', '2.1.3.7']) {
+          final out = FixtureSanitizer().sanitizeJson({key: value})!;
+          expect((out as Map<String, Object?>)[key], isNot(value));
+        }
+      }
+      expect(FixtureSanitizer().sanitizeJson({'libtorrent': '2.0.10.0'}), {
+        'libtorrent': '2.0.10.0',
+      });
+    });
+
     test('keeps the id, kind and time of a qBittorrent log line only', () {
       final input = {
         'id': 3,

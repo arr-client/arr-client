@@ -23,6 +23,12 @@ final class QbittorrentSystem
   bool get providesRootFolders => false;
 
   @override
+  bool get providesTasks => false;
+
+  @override
+  bool get providesUpdates => false;
+
+  @override
   bool get providesDiskSpace => _health?.providesDiskSpace ?? false;
 
   @override

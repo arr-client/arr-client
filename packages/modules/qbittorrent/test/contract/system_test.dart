@@ -321,6 +321,8 @@ void main() {
 
     expect(system, isA<SystemReports>());
     expect(system, isA<EventsMemory>());
+    expect((system! as SystemReports).providesTasks, isFalse);
+    expect((system as SystemReports).providesUpdates, isFalse);
     expect(
       module.capabilitiesFor(
         const ProbeResult(product: 'qBittorrent', version: '5.3.1'),

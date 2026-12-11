@@ -162,6 +162,11 @@ void main() {
     expect(find.text('Qt'), findsOneWidget);
     expect(find.text('App data folder'), findsNothing);
     expect(find.text('Root folders'), findsNothing);
+    expect(find.text('Running now'), findsNothing);
+    expect(find.text('Nothing is running on the server.'), findsNothing);
+    expect(find.text('Scheduled tasks'), findsNothing);
+    expect(find.text('Updates'), findsNothing);
+    expect(find.text('Events'), findsOneWidget);
     expect(
       server.asked,
       containsAll(['app/version', 'app/webapiVersion', 'app/buildInfo']),

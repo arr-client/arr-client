@@ -52,10 +52,13 @@ Boost, OpenSSL and zlib. **Events** shows qBittorrent's log, newest first, with 
 and errors, and keeps the newest 2000 messages. The time is the server's.
 
 The log is read only, and the app never clears it. Before a message is shown, anything in quotes
-(torrent names, folders, trackers, addresses) is hidden, and so is anything that looks like an
-address, a host name, a path, an e-mail address or a key. A torrent name that qBittorrent does not
-put in quotes can still show. qBittorrent has no tasks or updates for the app to list, so those parts
-of the page are empty, and its settings are never read.
+(torrent names, folders, trackers, addresses) is hidden, and so is everything after a label such as
+`Torrent:`, `File:`, `Username:` or `Path:` to the end of the line, and anything that looks like an
+address, a host name, a path, an e-mail address or a key. If a quote is not closed, the rest of the
+line is hidden. So some useful words are hidden with the names. A torrent name that appears in a
+sentence with no label and no quote can still show; the app cannot know it is a name. qBittorrent has
+no scheduled tasks or updates, so the Status page does not show those parts, and its settings are
+never read.
 
 ## What it does not show
 
