@@ -248,7 +248,7 @@ void main() {
     expect(page.entries, hasLength(5));
     expect(page.total, 2000);
     for (final entry in page.entries) {
-      expect(entry.message, 'Tracker [redacted] at [redacted]');
+      expect(entry.message, 'Tracker [redacted]');
     }
   });
 

@@ -3,6 +3,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
@@ -11,30 +12,40 @@ import '../l10n/generated/qbittorrent_localizations.dart';
 import '../models/torrent.dart';
 import '../models/torrent_store.dart';
 import '../models/torrent_view.dart';
+import '../torrent_route.dart';
 import 'torrent_controllers.dart';
 import 'torrent_row.dart';
 
 class TorrentsScreen extends StatelessWidget {
-  const TorrentsScreen({required this.feed, required this.name, super.key});
+  const TorrentsScreen({
+    required this.feed,
+    required this.name,
+    required this.instanceId,
+    super.key,
+  });
 
   final TorrentFeed feed;
 
   final String name;
+
+  final String instanceId;
 
   @override
   Widget build(BuildContext context) {
     final strings = QbittorrentLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text('${strings.torrentsTitle}: $name')),
-      body: TorrentBoard(feed: feed),
+      body: TorrentBoard(feed: feed, instanceId: instanceId),
     );
   }
 }
 
 class TorrentBoard extends ConsumerStatefulWidget {
-  const TorrentBoard({required this.feed, super.key});
+  const TorrentBoard({required this.feed, required this.instanceId, super.key});
 
   final TorrentFeed feed;
+
+  final String instanceId;
 
   @override
   ConsumerState<TorrentBoard> createState() => _TorrentBoardState();
@@ -114,6 +125,14 @@ class _TorrentBoardState extends ConsumerState<TorrentBoard> {
                   child: TorrentRow(
                     torrents[index - 1],
                     key: ValueKey(torrents[index - 1].hash),
+                    onTap: () => unawaited(
+                      context.push<void>(
+                        torrentRoute(
+                          widget.instanceId,
+                          torrents[index - 1].hash,
+                        ).location,
+                      ),
+                    ),
                   ),
                 );
               },

@@ -1,0 +1,174 @@
+library;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
+
+import '../adapters/torrent_detail_reader.dart';
+import '../adapters/torrent_feed.dart';
+import '../l10n/generated/qbittorrent_localizations.dart';
+import '../models/torrent.dart';
+import 'torrent_controllers.dart';
+import 'torrent_detail_card.dart';
+import 'torrent_detail_controllers.dart';
+import 'torrent_detail_parts.dart';
+import 'torrent_look.dart';
+
+class TorrentDetailScreen extends StatelessWidget {
+  const TorrentDetailScreen({
+    required this.reader,
+    required this.feed,
+    required this.hash,
+    super.key,
+  });
+
+  final TorrentDetailReader reader;
+
+  final TorrentFeed feed;
+
+  final String hash;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = QbittorrentLocalizations.of(context);
+    final key = PartKey(reader, hash);
+    final header = TorrentHeader(feed: feed, hash: hash);
+    return DefaultTabController(
+      length: 3,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(strings.torrentDetailTitle),
+          bottom: TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            tabs: [
+              Tab(text: strings.torrentDetailTabDetails),
+              Tab(text: strings.torrentDetailTabFiles),
+              Tab(text: strings.torrentDetailTabTrackers),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          children: [
+            DetailsTab(partKey: key, header: header),
+            FilesTab(partKey: key, header: header),
+            TrackersTab(partKey: key, header: header),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class TorrentHeader extends ConsumerWidget {
+  const TorrentHeader({required this.feed, required this.hash, super.key});
+
+  final TorrentFeed feed;
+
+  final String hash;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = QbittorrentLocalizations.of(context);
+    final state = ref.watch(torrentListProvider(feed));
+    final snapshot = switch (state) {
+      ViewData(:final value) => value,
+      _ => feed.last,
+    };
+    Torrent? torrent;
+    for (final candidate in snapshot?.items ?? const <Torrent>[]) {
+      if (candidate.hash == hash) {
+        torrent = candidate;
+        break;
+      }
+    }
+    if (torrent == null) return const SizedBox.shrink();
+    final look = lookOf(context, strings, torrent);
+    final tone = look.tone;
+    final name = serverText(torrent.name) ?? strings.torrentUntitled;
+    final percent = strings.torrentPercent((torrent.progress * 100).floor());
+    final theme = Theme.of(context);
+    final reason = serverText(torrent.error);
+    return ToneCard(
+      tone: tone,
+      spoken: strings.torrentRowLabel(
+        look.word,
+        name,
+        [
+          percent,
+          if (reason != null) strings.torrentErrorReason(reason),
+        ].join(', '),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              StateBadge(
+                tone: tone,
+                icon: look.icon,
+                word: look.word,
+                announce: false,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: tone.onContainer,
+                      ),
+                    ),
+                    Text(
+                      look.word,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: tone.onContainer,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: LinearProgressIndicator(
+                    value: torrent.progress,
+                    minHeight: 8,
+                    borderRadius: BorderRadius.circular(4),
+                    color: tone.accent,
+                    backgroundColor: tone.onContainer.withValues(alpha: 0.25),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  percent,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: tone.onContainer,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (reason != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                strings.torrentErrorReason(reason),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: tone.onContainer,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

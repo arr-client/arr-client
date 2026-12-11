@@ -64,7 +64,9 @@ final _nextRun = RegExp(
   r'(, \d{1,3} (second|minute|hour|day)s?)?)$',
 );
 final _libraryVersion = RegExp(r'^\d{1,2}(\.\d{1,3}){1,2}$');
-final _libtorrentVersion = RegExp(r'^\d{1,2}(\.\d{1,3}){1,2}$|^\d{1,2}\.\d{1,3}\.\d{1,3}\.0$');
+final _libtorrentVersion = RegExp(
+  r'^\d{1,2}(\.\d{1,3}){1,2}$|^\d{1,2}\.\d{1,3}\.\d{1,3}\.0$',
+);
 final _number = RegExp(r'^-?\d{1,19}(\.\d{1,20})?$');
 final _isbn = RegExp(r'^97[89]\d{10}$');
 
@@ -162,6 +164,8 @@ final _fieldValues = <String, Set<String>>{
   },
   'platform': {'linux'},
   'appname': {'Sonarr', 'Radarr', 'Lidarr', 'Readarr', 'Prowlarr'},
+  'url': {'** [DHT] **', '** [PeX] **', '** [LSD] **'},
+  'msg': {'This torrent is private'},
   'message': {
     'Internal Server Error',
     'invalid csrf token',

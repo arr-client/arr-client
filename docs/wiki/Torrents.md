@@ -60,10 +60,31 @@ sentence with no label and no quote can still show; the app cannot know it is a 
 no scheduled tasks or updates, so the Status page does not show those parts, and its settings are
 never read.
 
+## One torrent
+
+Tap a row to open the torrent. It has three tabs, all read only, with the torrent's state, name and
+progress above each.
+
+- **Details**: size, what was downloaded and uploaded, what was wasted, the share ratio, the speed now
+  and on average, the time left, when it was added and completed, how long it was active and seeding,
+  the pieces, the connections, the seeds and peers, and whether the torrent is private (qBittorrent 5.x
+  says so; 4.4 does not).
+- **Files**: each file with its name inside the torrent, a progress bar with the percent, its size and its
+  priority in words (Skipped, Normal, High, Maximal, Mixed). The app cannot change a priority.
+- **Trackers**: each tracker with its host, its tier, its status in words and an icon (Disabled, Not
+  contacted, Working, Updating, Not working), the peers, seeds, leeches and downloads it reports, and
+  its message. DHT, peer exchange and local peer discovery are listed by name.
+
+Pull down on a tab to read again. If qBittorrent cannot be reached, the last answer stays with its age
+and a **Retry** button. If the torrent was removed meanwhile, the screen says it no longer exists.
+
 ## What it does not show
 
-Tracker addresses, magnet links and the folders and file paths of a torrent are never read, because
-they can carry a passkey or a name. A torrent's files and trackers have no screen yet.
+Tracker addresses, magnet links and the folders and file paths of a torrent are never shown, because
+they can carry a passkey or a name. A tracker is shown by its host only, and a tracker whose address is
+an IP address, or not a web or UDP address, is shown as "Tracker N, address hidden". File names are shown
+as they are inside the torrent, never with a folder on the server. A tracker's message has addresses,
+paths and keys hidden.
 
 ## Limits
 

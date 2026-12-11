@@ -7,11 +7,15 @@ import 'src/adapters/health.dart';
 import 'src/adapters/probe.dart';
 import 'src/adapters/progress.dart';
 import 'src/adapters/system.dart';
+
+import 'src/adapters/torrent_detail_reader.dart';
 import 'src/adapters/torrent_feed.dart';
 import 'src/api/qbittorrent_api.dart';
 import 'src/api/session_handler.dart';
 import 'src/l10n/texts.dart';
+import 'src/screens/torrent_detail_screen.dart';
 import 'src/screens/torrents_screen.dart';
+import 'src/torrent_route.dart';
 import 'src/torrents_route.dart';
 
 export 'src/l10n/generated/qbittorrent_localizations.dart'
@@ -51,6 +55,8 @@ final class QbittorrentModule implements ServiceModule {
   final _feeds = Expando<TorrentFeed>();
 
   final _systems = Expando<QbittorrentSystem>();
+
+  final _readers = Expando<TorrentDetailReader>();
 
   @override
   String get id => 'qbittorrent';
@@ -95,10 +101,27 @@ final class QbittorrentModule implements ServiceModule {
   List<ModuleScreen> routes() => [
     ModuleScreen(
       path: torrentsPattern,
-      builder: (context, instance, parameters) =>
-          TorrentsScreen(feed: _feed(instance), name: instance.instance.name),
+      builder: (context, instance, parameters) => TorrentsScreen(
+        feed: _feed(instance),
+        name: instance.instance.name,
+        instanceId: instance.instance.id,
+      ),
+    ),
+    ModuleScreen(
+      path: torrentPattern,
+      builder: (context, instance, parameters) => TorrentDetailScreen(
+        reader: _reader(instance),
+        feed: _feed(instance),
+        hash: parameters[torrentHashParameter] ?? '',
+      ),
     ),
   ];
+
+  TorrentDetailReader _reader(InstanceContext context) =>
+      _readers[context.http] ??= TorrentDetailReader(
+        QbittorrentApi(context),
+        context.logger,
+      );
 
   TorrentFeed _feed(InstanceContext context) => _feeds[context.http] ??=
       TorrentFeed(QbittorrentApi(context), context.logger, context.cache);
