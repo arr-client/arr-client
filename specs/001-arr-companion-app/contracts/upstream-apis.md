@@ -156,7 +156,7 @@ failures count toward an address ban: with basic auth configured, a 401 is repor
 possible cause and never retried automatically.
 
 - **A** `POST auth/login`, `auth/logout`
-- **R** `app/version`, `app/webapiVersion`, `torrents/info`
+- **R** `app/version`, `app/webapiVersion`, `sync/maindata` (query `rid` only)
 
 Login responses differ by version:
 

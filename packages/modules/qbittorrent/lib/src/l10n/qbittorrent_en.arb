@@ -15,5 +15,390 @@
   "signInRefusedHint": "qBittorrent may have banned this address after too many failed sign-ins. Wait for the ban to end, or restart qBittorrent, before trying again.",
   "@signInRefusedHint": {
     "description": "Possible cause shown with a failed sign-in when qBittorrent answered 403."
+  },
+  "torrentsTitle": "Torrents",
+  "@torrentsTitle": {
+    "description": "Title of the screen listing the torrents of qBittorrent."
+  },
+  "torrentsEmpty": "qBittorrent has no torrents.",
+  "@torrentsEmpty": {
+    "description": "The server lists no torrent."
+  },
+  "torrentsCount": "{count, plural, =1{1 torrent} other{{count} torrents}}",
+  "@torrentsCount": {
+    "description": "How many torrents qBittorrent lists.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "torrentsShown": "Showing {shown} of {total} torrents",
+  "@torrentsShown": {
+    "description": "How many torrents the filters and the name box leave of all.",
+    "placeholders": {
+      "shown": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "torrentsNoMatch": "No torrent matches the filters or the name.",
+  "@torrentsNoMatch": {
+    "description": "Nothing is left by the filters."
+  },
+  "torrentsShowEvery": "Show every torrent",
+  "@torrentsShowEvery": {
+    "description": "Button that clears the filters and the name box."
+  },
+  "torrentsRefresh": "Refresh",
+  "@torrentsRefresh": {
+    "description": "Button that reads from the server again."
+  },
+  "torrentsFind": "Find a torrent by name",
+  "@torrentsFind": {
+    "description": "Label of the name box."
+  },
+  "torrentsFindClear": "Clear the name",
+  "@torrentsFindClear": {
+    "description": "Button that empties the name box."
+  },
+  "torrentsSortTitle": "Sort by",
+  "@torrentsSortTitle": {
+    "description": "Heading of the sort choices."
+  },
+  "torrentsSortName": "Name",
+  "@torrentsSortName": {
+    "description": "Sort by name."
+  },
+  "torrentsSortAdded": "Added",
+  "@torrentsSortAdded": {
+    "description": "Sort by the day the torrent was added, newest first."
+  },
+  "torrentsSortProgress": "Progress",
+  "@torrentsSortProgress": {
+    "description": "Sort by how much is done, most first."
+  },
+  "torrentsSortSpeed": "Speed",
+  "@torrentsSortSpeed": {
+    "description": "Sort by transfer speed, fastest first."
+  },
+  "torrentsSortSize": "Size",
+  "@torrentsSortSize": {
+    "description": "Sort by size, largest first."
+  },
+  "torrentsCategoryTitle": "Category",
+  "@torrentsCategoryTitle": {
+    "description": "Heading of the category choices."
+  },
+  "torrentsTagTitle": "Tag",
+  "@torrentsTagTitle": {
+    "description": "Heading of the tag choices."
+  },
+  "torrentsAnyCategory": "Any category",
+  "@torrentsAnyCategory": {
+    "description": "Choice that does not filter by category."
+  },
+  "torrentsAnyTag": "Any tag",
+  "@torrentsAnyTag": {
+    "description": "Choice that does not filter by tag."
+  },
+  "torrentsGroupAll": "All {count}",
+  "@torrentsGroupAll": {
+    "description": "Summary chip: every torrent.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "torrentsGroupDownloading": "Downloading {count}",
+  "@torrentsGroupDownloading": {
+    "description": "Summary chip: torrents downloading.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "torrentsGroupStalled": "Stalled {count}",
+  "@torrentsGroupStalled": {
+    "description": "Summary chip: torrents that wait for peers.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "torrentsGroupPaused": "Paused {count}",
+  "@torrentsGroupPaused": {
+    "description": "Summary chip: torrents paused or stopped before they finished.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "torrentsGroupCompleted": "Completed {count}",
+  "@torrentsGroupCompleted": {
+    "description": "Summary chip: finished and seeding torrents.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "torrentsGroupError": "Error {count}",
+  "@torrentsGroupError": {
+    "description": "Summary chip: torrents with an error or missing files.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "torrentsWordAll": "All",
+  "@torrentsWordAll": {
+    "description": "Spoken word of the chip for every torrent."
+  },
+  "torrentsWordDownloading": "Downloading",
+  "@torrentsWordDownloading": {
+    "description": "Word for the downloading group."
+  },
+  "torrentsWordStalled": "Stalled",
+  "@torrentsWordStalled": {
+    "description": "Word for the stalled group."
+  },
+  "torrentsWordPaused": "Paused or stopped",
+  "@torrentsWordPaused": {
+    "description": "Word for the paused group."
+  },
+  "torrentsWordCompleted": "Completed",
+  "@torrentsWordCompleted": {
+    "description": "Word for the completed group."
+  },
+  "torrentsWordError": "Error",
+  "@torrentsWordError": {
+    "description": "Word for the error group."
+  },
+  "torrentsSummaryLabel": "{word}: {count}",
+  "@torrentsSummaryLabel": {
+    "description": "Spoken label of a summary chip.",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "torrentStateDownloading": "Downloading",
+  "@torrentStateDownloading": {
+    "description": "State of a torrent that downloads."
+  },
+  "torrentStateMetadata": "Getting metadata",
+  "@torrentStateMetadata": {
+    "description": "State of a torrent that looks up its description."
+  },
+  "torrentStateStalled": "Stalled",
+  "@torrentStateStalled": {
+    "description": "State of a torrent that downloads nothing now."
+  },
+  "torrentStateQueued": "Queued",
+  "@torrentStateQueued": {
+    "description": "State of a torrent that waits for a free slot."
+  },
+  "torrentStatePaused": "Paused",
+  "@torrentStatePaused": {
+    "description": "State of a torrent paused before it finished (qBittorrent 4.4)."
+  },
+  "torrentStateStopped": "Stopped",
+  "@torrentStateStopped": {
+    "description": "State of a torrent stopped before it finished (qBittorrent 5)."
+  },
+  "torrentStateCompletedQueued": "Completed, queued",
+  "@torrentStateCompletedQueued": {
+    "description": "State of a finished torrent that waits for a slot to seed."
+  },
+  "torrentStateCompletedPaused": "Completed, paused",
+  "@torrentStateCompletedPaused": {
+    "description": "State of a finished torrent that is paused (qBittorrent 4.4)."
+  },
+  "torrentStateCompletedStopped": "Completed, stopped",
+  "@torrentStateCompletedStopped": {
+    "description": "State of a finished torrent that is stopped (qBittorrent 5)."
+  },
+  "torrentStateSeeding": "Seeding",
+  "@torrentStateSeeding": {
+    "description": "State of a finished torrent that uploads."
+  },
+  "torrentStateSeedingIdle": "Seeding, idle",
+  "@torrentStateSeedingIdle": {
+    "description": "State of a finished torrent that offers its data and uploads nothing now."
+  },
+  "torrentStateChecking": "Checking",
+  "@torrentStateChecking": {
+    "description": "State of a torrent whose files are checked."
+  },
+  "torrentStateAllocating": "Allocating",
+  "@torrentStateAllocating": {
+    "description": "State of a torrent whose disk space is reserved."
+  },
+  "torrentStateMoving": "Moving",
+  "@torrentStateMoving": {
+    "description": "State of a torrent whose files are moved."
+  },
+  "torrentStateError": "Error",
+  "@torrentStateError": {
+    "description": "State of a torrent that stopped on an error."
+  },
+  "torrentStateMissingFiles": "Missing files",
+  "@torrentStateMissingFiles": {
+    "description": "State of a torrent whose files are gone."
+  },
+  "torrentStateUnknown": "Unknown state",
+  "@torrentStateUnknown": {
+    "description": "State the app does not know."
+  },
+  "torrentStateUnknownNamed": "Unknown state: {state}",
+  "@torrentStateUnknownNamed": {
+    "description": "State the app does not know, with the word qBittorrent sent.",
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "torrentUntitled": "Unnamed torrent",
+  "@torrentUntitled": {
+    "description": "Name of a torrent that has none."
+  },
+  "torrentPercent": "{percent}%",
+  "@torrentPercent": {
+    "description": "How much of a torrent is done.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "torrentFactDown": "Down {speed}",
+  "@torrentFactDown": {
+    "description": "Fact: download speed.",
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "torrentFactUp": "Up {speed}",
+  "@torrentFactUp": {
+    "description": "Fact: upload speed.",
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "torrentFactEta": "{time} left",
+  "@torrentFactEta": {
+    "description": "Fact: time left.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "torrentFactRatio": "Ratio {ratio}",
+  "@torrentFactRatio": {
+    "description": "Fact: share ratio.",
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "torrentFactRatioAbove": "Ratio above the maximum",
+  "@torrentFactRatioAbove": {
+    "description": "Fact: qBittorrent sends -1 for a share ratio above the highest it reports."
+  },
+  "torrentFactPeers": "Seeds {seeds}, peers {peers}",
+  "@torrentFactPeers": {
+    "description": "Fact: connected seeds and peers.",
+    "placeholders": {
+      "seeds": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "peers": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "torrentFactAdded": "Added {date}",
+  "@torrentFactAdded": {
+    "description": "Fact: the day the torrent was added.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "torrentFactCategory": "Category {name}",
+  "@torrentFactCategory": {
+    "description": "Spoken label of a category chip.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "torrentFactTag": "Tag {name}",
+  "@torrentFactTag": {
+    "description": "Spoken label of a tag chip.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "torrentErrorReason": "Reason: {text}",
+  "@torrentErrorReason": {
+    "description": "The reason qBittorrent gives for an error.",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "torrentRowLabel": "{state}: {name}. {facts}",
+  "@torrentRowLabel": {
+    "description": "Spoken label of a torrent row, the state first.",
+    "placeholders": {
+      "state": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "facts": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -8,7 +8,7 @@ const _required = ParamRule.any(required: true);
 final allowList = AllowList([
   AllowedRequest.read('api/v2/app/version'),
   AllowedRequest.read('api/v2/app/webapiVersion'),
-  AllowedRequest.read('api/v2/torrents/info'),
+  AllowedRequest.read('api/v2/sync/maindata', query: {'rid': _required}),
   AllowedRequest.authentication(
     HttpMethod.post,
     'api/v2/auth/login',

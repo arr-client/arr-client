@@ -1,0 +1,888 @@
+import 'dart:convert';
+
+import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:qbittorrent/qbittorrent_module.dart';
+import 'package:ui/testing/text_fits.dart';
+import 'package:ui/ui.dart';
+
+import '../contract/support.dart';
+
+const _location = '/instances/i1/qbittorrent/torrents';
+
+String _hash(int n) => 'abcdef${'$n'.padLeft(34, '0')}';
+
+Map<String, Object?> _torrent(
+  String name,
+  String state, {
+  double progress = 0,
+  int size = 1048576,
+  Map<String, Object?> more = const {},
+}) => {
+  'name': name,
+  'state': state,
+  'progress': progress,
+  'size': size,
+  'dlspeed': 0,
+  'upspeed': 0,
+  'eta': 8640000,
+  'ratio': 0,
+  'category': '',
+  'tags': '',
+  'added_on': 1795700540,
+  'num_seeds': 0,
+  'num_leechs': 0,
+  ...more,
+};
+
+Map<String, Object?> _full(
+  List<Map<String, Object?>> torrents, {
+  int rid = 1,
+}) => {
+  'rid': rid,
+  'full_update': true,
+  'torrents': {
+    for (final (index, torrent) in torrents.indexed) _hash(index + 1): torrent,
+  },
+};
+
+class _Server {
+  _Server(this.answer);
+
+  _Server.fixture(String version) : answer = ((_) => json(maindata(version)));
+
+  Answer Function(int rid) answer;
+
+  final rids = <int>[];
+
+  late final FakeHttp http = FakeHttp((request) {
+    rids.add(int.parse(request.query['rid']!.single));
+    return answer(rids.last);
+  });
+}
+
+Future<void> _open(
+  WidgetTester tester,
+  _Server server, {
+  FakeCache? cache,
+  Size size = const Size(400, 3000),
+  double textScale = 1,
+  ThemeData? theme,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final instance = context(server.http, cache: cache ?? FakeCache());
+  final module = QbittorrentModule();
+  final router = GoRouter(
+    initialLocation: _location,
+    routes: [
+      for (final screen in module.routes())
+        GoRoute(
+          path: '/instances/:instanceId/${screen.path}',
+          builder: (context, state) => screen.builder(context, instance, {
+            ...state.pathParameters,
+            ...state.uri.queryParameters,
+          }),
+        ),
+    ],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    ProviderScope(
+      child: MaterialApp.router(
+        theme: theme ?? ArrTheme.light(),
+        localizationsDelegates: const [
+          QbittorrentLocalizations.delegate,
+          ...uiLocalizationsDelegates,
+        ],
+        routerConfig: router,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+StateTone? _toneOf(WidgetTester tester, String name) => tester
+    .widget<StateAccent>(
+      find.ancestor(of: find.text(name), matching: find.byType(StateAccent)),
+    )
+    .tone;
+
+Finder _inRow(String name, Finder matching) => find.descendant(
+  of: find.ancestor(of: find.text(name), matching: find.byType(StateAccent)),
+  matching: matching,
+);
+
+List<String> _order(WidgetTester tester, List<String> names) {
+  final found = [
+    for (final name in names)
+      if (find.text(name).evaluate().isNotEmpty)
+        (name, tester.getTopLeft(find.text(name)).dy),
+  ]..sort((a, b) => a.$2.compareTo(b.$2));
+  return [for (final (name, _) in found) name];
+}
+
+void main() {
+  group('state of a row', () {
+    final cases =
+        <(String, String, IconData, StateTone Function(ItemStateColors))>[
+          (
+            'downloading',
+            'Downloading',
+            Icons.downloading,
+            (c) => c.downloading,
+          ),
+          (
+            'metaDL',
+            'Getting metadata',
+            Icons.cloud_sync_outlined,
+            (c) => c.downloading,
+          ),
+          (
+            'stalledDL',
+            'Stalled',
+            Icons.hourglass_empty,
+            (c) => c.needsAttention,
+          ),
+          ('queuedDL', 'Queued', Icons.low_priority, (c) => c.needsAttention),
+          (
+            'pausedDL',
+            'Paused',
+            Icons.pause_circle_outline,
+            (c) => c.needsAttention,
+          ),
+          (
+            'stoppedDL',
+            'Stopped',
+            Icons.stop_circle_outlined,
+            (c) => c.needsAttention,
+          ),
+          (
+            'queuedUP',
+            'Completed, queued',
+            Icons.check_circle,
+            (c) => c.downloaded,
+          ),
+          (
+            'pausedUP',
+            'Completed, paused',
+            Icons.check_circle,
+            (c) => c.downloaded,
+          ),
+          (
+            'stoppedUP',
+            'Completed, stopped',
+            Icons.check_circle,
+            (c) => c.downloaded,
+          ),
+          ('uploading', 'Seeding', Icons.upload, (c) => c.downloaded),
+          ('forcedUP', 'Seeding', Icons.upload, (c) => c.downloaded),
+          ('stalledUP', 'Seeding, idle', Icons.upload, (c) => c.downloaded),
+          (
+            'checkingUP',
+            'Checking',
+            Icons.fact_check_outlined,
+            (c) => c.unmonitored,
+          ),
+          ('allocating', 'Allocating', Icons.storage, (c) => c.unmonitored),
+          (
+            'moving',
+            'Moving',
+            Icons.drive_file_move_outlined,
+            (c) => c.unmonitored,
+          ),
+          ('error', 'Error', Icons.error_outline, (c) => c.missing),
+          (
+            'missingFiles',
+            'Missing files',
+            Icons.folder_off_outlined,
+            (c) => c.missing,
+          ),
+          (
+            'someFutureState',
+            'Unknown state: someFutureState',
+            Icons.help_outline,
+            (c) => c.unmonitored,
+          ),
+        ];
+    for (final (wire, word, icon, tone) in cases) {
+      testWidgets('$wire says "$word" with its icon and colour', (
+        tester,
+      ) async {
+        final server = _Server((_) => json(_full([_torrent('Row one', wire)])));
+        await _open(tester, server);
+
+        expect(_inRow('Row one', find.text(word)), findsWidgets);
+        expect(_inRow('Row one', find.byIcon(icon)), findsWidgets);
+        expect(
+          _toneOf(tester, 'Row one'),
+          tone(ItemStateColors.ofContext(tester.element(find.text('Row one')))),
+        );
+      });
+    }
+
+    testWidgets('the state words of 4.4 and 5.x differ and group together', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final server = _Server(
+        (_) => json(
+          _full([
+            _torrent('Old paused', 'pausedDL'),
+            _torrent('New stopped', 'stoppedDL'),
+          ]),
+        ),
+      );
+      await _open(tester, server);
+
+      expect(_inRow('Old paused', find.text('Paused')), findsWidgets);
+      expect(_inRow('New stopped', find.text('Stopped')), findsWidgets);
+      expect(find.bySemanticsLabel('Paused or stopped: 2'), findsOneWidget);
+      expect(find.widgetWithText(FilterChip, 'Paused 2'), findsOneWidget);
+      semantics.dispose();
+    });
+  });
+
+  for (final version in ['4.4.5', '5.3.1']) {
+    group('recorded list of $version', () {
+      testWidgets('shows every torrent with its state word', (tester) async {
+        await _open(tester, _Server.fixture(version));
+
+        final recorded = maindata(version)['torrents']! as Map<String, Object?>;
+        expect(find.byType(StateAccent), findsNWidgets(recorded.length));
+        final stopWord = version == '4.4.5' ? 'Paused' : 'Stopped';
+        expect(find.text(stopWord), findsWidgets);
+        expect(
+          find.text(version == '4.4.5' ? 'Stopped' : 'Paused'),
+          findsNothing,
+        );
+        expect(find.text('Error'), findsWidgets);
+        expect(find.text('8 torrents'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('merges the partial answer after a refresh', (tester) async {
+        final server = _Server(
+          (rid) => rid == 0
+              ? json(maindata(version))
+              : json(maindata(version, 'maindata_partial.json')),
+        );
+        await _open(tester, server);
+        expect(find.text('8 torrents'), findsOneWidget);
+
+        await tester.tap(find.text('Refresh'));
+        await tester.pumpAndSettle();
+
+        expect(server.rids, [0, maindata(version)['rid']]);
+        expect(find.text('7 torrents'), findsOneWidget);
+      });
+
+      testWidgets('replaces the list on a full update with a wrong rid', (
+        tester,
+      ) async {
+        final server = _Server(
+          (rid) => rid == 0
+              ? json(maindata(version))
+              : json(maindata(version, 'maindata_wrong_rid.json')),
+        );
+        await _open(tester, server);
+
+        await tester.tap(find.text('Refresh'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('7 torrents'), findsOneWidget);
+        expect(find.byType(StateAccent), findsNWidgets(7));
+      });
+    });
+  }
+
+  group('summary and filters', () {
+    final torrents = [
+      _torrent(
+        'Alpha show',
+        'downloading',
+        progress: 0.5,
+        size: 5000,
+        more: {'category': 'tv', 'tags': 'new', 'added_on': 300},
+      ),
+      _torrent(
+        'Bravo film',
+        'stalledDL',
+        progress: 0.9,
+        size: 9000,
+        more: {'category': 'movies', 'added_on': 200},
+      ),
+      _torrent(
+        'Café Ünïcode',
+        'pausedUP',
+        progress: 1,
+        size: 100,
+        more: {'tags': 'new,old', 'upspeed': 5000, 'added_on': 100},
+      ),
+      _torrent('Delta', 'error', progress: 0.1, size: 7000),
+      _torrent('Echo', 'seedingNothing', size: 1),
+    ];
+    Future<_Server> open(WidgetTester tester, {FakeCache? cache}) async {
+      final server = _Server((_) => json(_full(torrents)));
+      await _open(tester, server, cache: cache);
+      return server;
+    }
+
+    testWidgets('counts every group of the loaded torrents', (tester) async {
+      await open(tester);
+
+      expect(find.widgetWithText(FilterChip, 'All 5'), findsOneWidget);
+      expect(find.widgetWithText(FilterChip, 'Downloading 1'), findsOneWidget);
+      expect(find.widgetWithText(FilterChip, 'Completed 1'), findsOneWidget);
+      expect(find.widgetWithText(FilterChip, 'Paused 0'), findsOneWidget);
+      expect(find.widgetWithText(FilterChip, 'Stalled 1'), findsOneWidget);
+      expect(find.widgetWithText(FilterChip, 'Error 1'), findsOneWidget);
+    });
+
+    testWidgets('a chip shows only that group, and again shows all', (
+      tester,
+    ) async {
+      await open(tester);
+
+      await tester.tap(find.widgetWithText(FilterChip, 'Stalled 1'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Bravo film'), findsOneWidget);
+      expect(find.text('Alpha show'), findsNothing);
+      expect(find.text('Showing 1 of 5 torrents'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(FilterChip, 'Stalled 1'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('5 torrents'), findsOneWidget);
+    });
+
+    testWidgets('a chip says its word and count to a screen reader', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await open(tester);
+
+      expect(find.bySemanticsLabel('Error: 1'), findsOneWidget);
+      expect(find.bySemanticsLabel('Paused or stopped: 0'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('sorts by name, added, progress, speed and size', (
+      tester,
+    ) async {
+      await open(tester);
+      const names = ['Alpha show', 'Bravo film', 'Café Ünïcode', 'Delta'];
+
+      expect(_order(tester, names), names);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Added'));
+      await tester.pumpAndSettle();
+      expect(_order(tester, names), [
+        'Delta',
+        'Alpha show',
+        'Bravo film',
+        'Café Ünïcode',
+      ]);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Progress'));
+      await tester.pumpAndSettle();
+      expect(_order(tester, names), [
+        'Café Ünïcode',
+        'Bravo film',
+        'Alpha show',
+        'Delta',
+      ]);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Speed'));
+      await tester.pumpAndSettle();
+      expect(_order(tester, names).first, 'Café Ünïcode');
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Size'));
+      await tester.pumpAndSettle();
+      expect(_order(tester, names), [
+        'Bravo film',
+        'Delta',
+        'Alpha show',
+        'Café Ünïcode',
+      ]);
+    });
+
+    testWidgets('finds a name without regard to accents or case', (
+      tester,
+    ) async {
+      await open(tester);
+
+      await tester.enterText(find.byType(TextField), 'CAFE unicode');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Café Ünïcode'), findsOneWidget);
+      expect(find.text('Alpha show'), findsNothing);
+      expect(find.text('Showing 1 of 5 torrents'), findsOneWidget);
+    });
+
+    testWidgets('filters by category and by tag', (tester) async {
+      await open(tester);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'movies'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bravo film'), findsOneWidget);
+      expect(find.text('Alpha show'), findsNothing);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Any category'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'old'));
+      await tester.pumpAndSettle();
+      expect(find.text('Café Ünïcode'), findsOneWidget);
+      expect(find.text('Alpha show'), findsNothing);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'new'));
+      await tester.pumpAndSettle();
+      expect(find.text('Café Ünïcode'), findsOneWidget);
+      expect(find.text('Alpha show'), findsOneWidget);
+    });
+
+    testWidgets('says when nothing matches and clears the filters', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.enterText(find.byType(TextField), 'zzz');
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('No torrent matches the filters or the name.'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Show every torrent'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('5 torrents'), findsOneWidget);
+      expect(find.byType(StateAccent), findsNWidgets(5));
+    });
+
+    testWidgets('keeps the sort and the filters in the cache', (tester) async {
+      final cache = FakeCache();
+      await open(tester, cache: cache);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Size'));
+      await tester.tap(find.widgetWithText(FilterChip, 'Error 1'));
+      await tester.pumpAndSettle();
+
+      expect(jsonDecode(cache.documents['qbittorrent.torrents.view']!.value), {
+        'sort': 'size',
+        'group': 'error',
+        'category': null,
+        'tag': null,
+      });
+    });
+
+    testWidgets('opens on the saved filter', (tester) async {
+      final cache = FakeCache();
+      cache.documents['qbittorrent.torrents.view'] = Cached(
+        jsonEncode({'sort': 'size', 'group': 'error'}),
+        fetchedAt: DateTime.utc(2026),
+      );
+      await open(tester, cache: cache);
+
+      expect(find.text('Delta'), findsOneWidget);
+      expect(find.text('Alpha show'), findsNothing);
+      expect(find.text('Showing 1 of 5 torrents'), findsOneWidget);
+    });
+
+    testWidgets('shows facts and chips of a row without paths', (tester) async {
+      await open(tester);
+
+      expect(_inRow('Alpha show', find.text('Category tv')), findsOneWidget);
+      expect(_inRow('Alpha show', find.text('Tag new')), findsOneWidget);
+      expect(_inRow('Alpha show', find.text('50%')), findsOneWidget);
+      expect(_inRow('Alpha show', find.text('Ratio 0.00')), findsOneWidget);
+      expect(
+        _inRow('Café Ünïcode', find.textContaining('Up ')),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('facts', () {
+    testWidgets('shows speeds, time left, seeds and peers', (tester) async {
+      final server = _Server(
+        (_) => json(
+          _full([
+            _torrent(
+              'Moving along',
+              'downloading',
+              progress: 0.42,
+              size: 3 * 1048576,
+              more: {
+                'dlspeed': 1048576,
+                'upspeed': 2048,
+                'eta': 300,
+                'ratio': 1.5,
+                'num_seeds': 3,
+                'num_leechs': 4,
+              },
+            ),
+          ]),
+        ),
+      );
+      await _open(tester, server);
+
+      for (final text in [
+        '42%',
+        'Down 1.0 MiB/s',
+        'Up 2.0 KiB/s',
+        '5 min left',
+        'Ratio 1.50',
+        'Seeds 3, peers 4',
+        '3.0 MiB',
+      ]) {
+        expect(
+          _inRow('Moving along', find.text(text)),
+          findsOneWidget,
+          reason: text,
+        );
+      }
+    });
+
+    testWidgets('says a ratio above the maximum, not an old ratio', (
+      tester,
+    ) async {
+      var round = 0;
+      final server = _Server(
+        (_) => json(
+          round++ == 0
+              ? _full([
+                  _torrent('Shared', 'stalledUP', more: {'ratio': 2.5}),
+                ])
+              : {
+                  'rid': 2,
+                  'torrents': {
+                    _hash(1): {'ratio': -1},
+                  },
+                },
+        ),
+      );
+      await _open(tester, server);
+      expect(_inRow('Shared', find.text('Ratio 2.50')), findsOneWidget);
+
+      await tester.tap(find.text('Refresh'));
+      await tester.pumpAndSettle();
+
+      expect(
+        _inRow('Shared', find.text('Ratio above the maximum')),
+        findsOneWidget,
+      );
+      expect(find.text('Ratio 2.50'), findsNothing);
+    });
+
+    testWidgets('gives no time left for a finished torrent', (tester) async {
+      final server = _Server(
+        (_) => json(
+          _full([
+            _torrent('All done', 'stalledUP', progress: 1, more: {'eta': 300}),
+          ]),
+        ),
+      );
+      await _open(tester, server);
+
+      expect(find.textContaining('left'), findsNothing);
+      expect(_inRow('All done', find.text('100%')), findsOneWidget);
+    });
+
+    testWidgets('says all of it in the spoken label', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final server = _Server(
+        (_) => json(
+          _full([
+            _torrent(
+              'Moving along',
+              'downloading',
+              progress: 0.42,
+              more: {'dlspeed': 1048576, 'eta': 300, 'category': 'tv'},
+            ),
+          ]),
+        ),
+      );
+      await _open(tester, server);
+
+      expect(
+        find.bySemanticsLabel(
+          RegExp(
+            r'^Downloading: Moving along\. 42%.*Down 1\.0 MiB/s.*5 min left.*Category tv',
+          ),
+        ),
+        findsOneWidget,
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('names a torrent that has no name', (tester) async {
+      final server = _Server(
+        (_) => json(
+          _full([
+            {'state': 'stalledDL'},
+          ]),
+        ),
+      );
+      await _open(tester, server);
+
+      expect(find.text('Unnamed torrent'), findsOneWidget);
+    });
+  });
+
+  group('what is never shown', () {
+    testWidgets('leaves out trackers, links and paths', (tester) async {
+      final server = _Server(
+        (_) => json(
+          _full([
+            _torrent(
+              'Plain name',
+              'downloading',
+              more: {
+                'tracker': 'http://t.invalid/announce?passkey=SECRETKEY',
+                'magnet_uri': 'magnet:?xt=urn:btih:SECRETKEY',
+                'save_path': '/home/someone/SECRETPATH',
+                'content_path': '/home/someone/SECRETPATH/a',
+              },
+            ),
+          ]),
+        ),
+      );
+      await _open(tester, server);
+
+      final shown = [
+        for (final text in find.byType(Text).evaluate())
+          (text.widget as Text).data ?? '',
+      ].join(' ');
+      expect(shown, contains('Plain name'));
+      for (final secret in ['SECRETKEY', 'SECRETPATH', 'passkey', 'magnet']) {
+        expect(shown, isNot(contains(secret)));
+      }
+    });
+
+    testWidgets('shows the reason of an error cut and redacted', (
+      tester,
+    ) async {
+      final server = _Server(
+        (_) => json(
+          _full([
+            _torrent(
+              'Broken one',
+              'error',
+              more: {
+                'error':
+                    'Could not write /home/someone/Media/a.mkv to 192.168.1.20 '
+                    'http://t.invalid/a?passkey=SECRET',
+              },
+            ),
+          ]),
+        ),
+      );
+      await _open(tester, server);
+
+      final text = tester
+          .widgetList<Text>(find.textContaining('Reason: '))
+          .single
+          .data!;
+      expect(text, contains('[redacted]'));
+      for (final secret in ['/home/someone', '192.168', 'passkey']) {
+        expect(text, isNot(contains(secret)));
+      }
+    });
+
+    testWidgets('offers no way to change qBittorrent', (tester) async {
+      final server = _Server.fixture('5.3.1');
+      await _open(tester, server);
+
+      expect(find.byType(PopupMenuButton), findsNothing);
+      expect(find.byType(Dismissible), findsNothing);
+      expect(find.byType(Switch), findsNothing);
+      expect(find.byType(Checkbox), findsNothing);
+      expect(
+        server.http.requests.map((r) => '${r.method.name} ${r.path}'),
+        everyElement('get api/v2/sync/maindata'),
+      );
+      await tester.tap(find.byType(StateAccent).first, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(
+        server.http.requests.every((r) => r.method == HttpMethod.get),
+        isTrue,
+      );
+    });
+  });
+
+  group('states of the screen', () {
+    testWidgets('says that qBittorrent has no torrents', (tester) async {
+      await _open(tester, _Server((_) => json(_full([]))));
+
+      expect(find.text('qBittorrent has no torrents.'), findsOneWidget);
+    });
+
+    testWidgets('shows a failure and reads again on retry', (tester) async {
+      final server = _Server((_) => error(const Unreachable()));
+      await _open(tester, server);
+      expect(find.byType(FilledButton), findsOneWidget);
+
+      server.answer = (_) => json(_full([_torrent('Back again', 'stalledDL')]));
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Back again'), findsOneWidget);
+    });
+
+    testWidgets('keeps the last list and says it is old while offline', (
+      tester,
+    ) async {
+      final server = _Server(
+        (_) => json(_full([_torrent('Still here', 'stalledDL')])),
+      );
+      await _open(tester, server);
+      server.answer = (_) => error(const Unreachable());
+
+      await tester.tap(find.text('Refresh'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Still here'), findsOneWidget);
+      expect(find.byType(StaleNotice), findsOneWidget);
+
+      server.answer = (_) => json(_full([_torrent('Still here', 'stalledDL')]));
+      await tester.tap(find.text('Refresh'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(StaleNotice), findsNothing);
+      expect(server.rids, [0, 1, 0]);
+    });
+
+    testWidgets('reads again when pulled down', (tester) async {
+      final server = _Server(
+        (_) => json(_full([_torrent('Pulled', 'stalledDL')])),
+      );
+      await _open(tester, server);
+
+      await tester.fling(find.byType(ListView), const Offset(0, 500), 1000);
+      await tester.pumpAndSettle();
+
+      expect(server.rids, hasLength(2));
+      expect(server.rids.last, 1);
+    });
+
+    testWidgets('says an answer that is too large could not be read', (
+      tester,
+    ) async {
+      final server = _Server((_) => error(const MalformedResponse()));
+      await _open(tester, server);
+
+      expect(find.byIcon(Icons.error_outline), findsWidgets);
+      expect(find.byType(FilledButton), findsOneWidget);
+      expect(find.byType(StateAccent), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('shows a login page as a failure', (tester) async {
+      final server = _Server((_) => ok(loginPage, type: null));
+      await _open(tester, server);
+
+      expect(find.byType(FilledButton), findsOneWidget);
+      expect(find.byType(StateAccent), findsNothing);
+    });
+  });
+
+  group('layout and access', () {
+    List<Map<String, Object?>> every() => [
+      for (final (index, wire) in [
+        'downloading',
+        'metaDL',
+        'stalledDL',
+        'queuedDL',
+        'pausedDL',
+        'stoppedDL',
+        'queuedUP',
+        'pausedUP',
+        'stoppedUP',
+        'uploading',
+        'stalledUP',
+        'checkingDL',
+        'allocating',
+        'moving',
+        'error',
+        'missingFiles',
+        'unknown',
+        'brandNewState',
+      ].indexed)
+        _torrent(
+          'A very long torrent name that goes on and on number $index',
+          wire,
+          progress: 0.37,
+          more: {
+            'dlspeed': 1048576,
+            'upspeed': 20480,
+            'eta': 7300,
+            'category': 'a category with a long name',
+            'tags': 'one tag,another long tag',
+            'ratio': 12.34,
+            'num_seeds': 12,
+            'num_leechs': 34,
+            if (wire == 'error')
+              'error': 'The disk reports that the folder cannot be written',
+          },
+        ),
+    ];
+
+    for (final (name, theme) in [
+      ('light', ArrTheme.light()),
+      ('dark', ArrTheme.dark()),
+      ('true black', ArrTheme.dark(trueBlack: true)),
+    ]) {
+      for (final scale in [1.0, 2.0, 3.0]) {
+        testWidgets('fits 320 dp at $scale x text in the $name theme', (
+          tester,
+        ) async {
+          final semantics = tester.ensureSemantics();
+          await _open(
+            tester,
+            _Server((_) => json(_full(every()))),
+            size: const Size(320, 640),
+            textScale: scale,
+            theme: theme,
+          );
+
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          expect(tester.takeException(), isNull);
+          semantics.dispose();
+        });
+      }
+    }
+
+    testWidgets('fits long names and every state at 320 dp and 300% text', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        _Server((_) => json(_full(every()))),
+        size: const Size(320, 20000),
+        textScale: 3,
+      );
+
+      expectChipLabelsFit(['Name', 'Added', 'Progress', 'Speed', 'Size']);
+      expectTextFits(find.byType(Text));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('has a title naming the service', (tester) async {
+      await _open(tester, _Server((_) => json(_full([]))));
+
+      expect(find.text('Torrents: Downloads'), findsOneWidget);
+    });
+  });
+}

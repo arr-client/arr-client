@@ -9,7 +9,7 @@ detail screen shows its queue entries.
 Each entry shows its state (queued, downloading, paused, delayed, downloaded, warning, failed, and
 whether it waits to import or is blocked) and its progress. If a qBittorrent service is in the same
 profile, the app also shows its live progress and state for a matching download. qBittorrent is only
-read; nothing is changed in it. Open an entry to see the reasons the server gives.
+read; nothing is changed in it. Its own list of torrents is on its service page (see [Torrents](Torrents)). Open an entry to see the reasons the server gives.
 
 A Radarr entry shows the movie with its year and its poster, with the release name under it; the details also give the indexer, the languages and the custom format score. A download Radarr has not matched to a movie shows the release name and no poster.
 

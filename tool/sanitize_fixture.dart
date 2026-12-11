@@ -56,7 +56,11 @@ class FixtureSanitizer {
     final isSetting = object.keys.map(_normalize).any(_settingNames.contains);
     final result = <String, Object?>{};
     for (final MapEntry(:key, :value) in object.entries) {
-      var name = _isFieldName(key) ? key : _renamedKey(key);
+      var name = _hexHash.hasMatch(key)
+          ? _fakeHash(key)
+          : _isFieldName(key)
+          ? key
+          : _renamedKey(key);
       while (result.containsKey(name)) {
         name = '${name}_';
       }
@@ -150,6 +154,7 @@ const _hashFields = {
   'infohashv1',
   'infohashv2',
   'torrentinfohash',
+  'torrentsremoved',
   'downloadid',
 };
 

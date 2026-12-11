@@ -1,0 +1,32 @@
+{
+  "rid": 4,
+  "server_state": {
+    "alltime_dl": 83588,
+    "alltime_ul": 126585,
+    "dht_nodes": 569,
+    "global_ratio": "redacted-37"
+  },
+  "torrents": {
+    "abcdef0000000000000000000000000000000004": {
+      "priority": 5
+    },
+    "abcdef0000000000000000000000000000000006": {
+      "priority": 4,
+      "seeding_time": 65,
+      "time_active": 94
+    },
+    "abcdef0000000000000000000000000000000007": {
+      "reannounce": 2,
+      "time_active": 70
+    },
+    "abcdef0000000000000000000000000000000008": {
+      "has_other_announce_error": false,
+      "reannounce": 0,
+      "state": "stoppedDL",
+      "time_active": 68
+    }
+  },
+  "torrents_removed": [
+    "abcdef0000000000000000000000000000000001"
+  ]
+}

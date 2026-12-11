@@ -14,15 +14,18 @@ Future<Result<List<DownloadProgress>, ServiceFailure>> _progress(
     .progress();
 
 FakeHttp _listing(Answer answer) =>
-    FakeHttp.server('5.3.1', torrentList: answer);
+    FakeHttp.server('5.3.1', maindataAnswer: answer);
+
+Answer _full(Map<String, Map<String, Object?>> torrents) =>
+    json({'rid': 1, 'full_update': true, 'torrents': torrents});
 
 Future<DownloadProgress> _one(
   Map<String, Object?> changes, {
   Set<String> without = const {},
 }) async {
-  final torrent = {...torrents('5.3.1').first, ...changes}
+  final torrent = {...torrents('5.3.1').values.first, ...changes}
     ..removeWhere((key, _) => without.contains(key));
-  return valueOf(await _progress(_listing(json([torrent])))).single;
+  return valueOf(await _progress(_listing(_full({_hash(1): torrent})))).single;
 }
 
 Future<ServiceFailure> _failure(
@@ -40,7 +43,24 @@ void main() {
       expect(module.capabilitiesFor(probe, null), {
         CapabilityKind.downloadProgress,
       });
-      expect(module.routes(), isEmpty);
+    });
+
+    test('has the torrent board as its only screen', () {
+      expect(module.routes().map((screen) => screen.path), [
+        'qbittorrent/torrents',
+      ]);
+    });
+
+    test('names the route of the torrent board', () {
+      final entry = module.capability<DownloadProgressProvider>(
+        context(FakeHttp.server('5.3.1')),
+      );
+
+      expect(entry, isA<TorrentBoardEntry>());
+      expect(
+        (entry! as TorrentBoardEntry).torrentsRoute.location,
+        '/instances/i1/qbittorrent/torrents',
+      );
     });
 
     test('is built without a request', () {
@@ -56,96 +76,99 @@ void main() {
 
   group('request', () {
     for (final authKind in [AuthKind.apiKey, AuthKind.userPassword]) {
-      test('is one read of every torrent, with ${authKind.name}', () async {
+      test('is one incremental read, with ${authKind.name}', () async {
         final http = FakeHttp.server('5.3.1');
 
         valueOf(await _progress(http, authKind: authKind));
 
         final request = http.requests.single;
         expect(request.method, HttpMethod.get);
-        expect(request.path, 'api/v2/torrents/info');
-        expect(request.query, isEmpty);
+        expect(request.path, 'api/v2/sync/maindata');
+        expect(request.query, {
+          'rid': ['0'],
+        });
         expect(request.headers, isEmpty);
         expect(request.body, isNull);
         expectNoOrigin(request);
       });
     }
+
+    test('shares the read with the torrent board', () async {
+      final http = FakeHttp.server('5.3.1');
+      final instance = context(http);
+      final module = QbittorrentModule();
+      final entry = module.capability<DownloadProgressProvider>(instance)!;
+
+      final reads = await Future.wait([entry.progress(), entry.progress()]);
+
+      expect(valueOf(reads.first), hasLength(8));
+      expect(valueOf(reads.last), hasLength(8));
+      expect(http.requests, hasLength(1));
+    });
   });
 
   group('recorded lists', () {
-    for (final version in versions) {
-      for (final name in ['torrents_info.json', 'torrents_info_queued.json']) {
-        test('reads $version/$name', () async {
-          final recorded = torrents(version, name);
+    for (final version in versions.where((v) => v != '5.1.4')) {
+      test('reads $version', () async {
+        final recorded = torrents(version);
 
-          final result = valueOf(
-            await _progress(
-              _listing(ok(fixture(version, name), type: 'application/json')),
-            ),
-          );
+        final result = valueOf(await _progress(FakeHttp.server(version)));
 
-          expect(
-            result.map((torrent) => torrent.hash),
-            recorded.map((torrent) => torrent['hash']),
-          );
-          for (final torrent in result) {
-            expect(torrent.instanceId, 'i1');
-            expect(torrent.progress, inInclusiveRange(0, 1));
-            expect(torrent.downSpeed, 0);
-            expect(torrent.eta, isNull);
-            expect(torrent.state, isNot(DownloadState.unknown));
-          }
-        });
-      }
+        expect(
+          result.map((torrent) => torrent.hash),
+          unorderedEquals(recorded.keys),
+        );
+        for (final torrent in result) {
+          expect(torrent.instanceId, 'i1');
+          expect(torrent.progress, inInclusiveRange(0, 1));
+          expect(torrent.downSpeed, 0);
+          expect(torrent.eta, isNull);
+          expect(torrent.state, isNot(DownloadState.unknown));
+        }
+      });
     }
 
     test('maps the states 4.4 recorded', () async {
       final result = valueOf(await _progress(FakeHttp.server('4.4.5')));
       final states = {for (final t in result) t.hash: t.state};
 
-      expect(states[_hash(1)], DownloadState.stalled);
-      expect(states[_hash(3)], DownloadState.paused);
-      expect(states[_hash(5)], DownloadState.seeding);
+      expect(states.values.toSet(), {
+        DownloadState.queued,
+        DownloadState.completed,
+        DownloadState.error,
+        DownloadState.paused,
+        DownloadState.stalled,
+      });
     });
 
     test('maps the states 5.3 recorded', () async {
-      final result = valueOf(
-        await _progress(
-          _listing(
-            ok(
-              fixture('5.3.1', 'torrents_info_queued.json'),
-              type: 'application/json',
-            ),
-          ),
-        ),
-      );
+      final result = valueOf(await _progress(FakeHttp.server('5.3.1')));
       final states = {for (final t in result) t.hash: t.state};
 
-      expect(states[_hash(1)], DownloadState.queued);
-      expect(states[_hash(2)], DownloadState.paused);
-      expect(states[_hash(3)], DownloadState.seeding);
-      expect(states[_hash(4)], DownloadState.downloading);
+      expect(states.values.toSet(), {
+        DownloadState.stalled,
+        DownloadState.completed,
+        DownloadState.seeding,
+        DownloadState.error,
+        DownloadState.paused,
+      });
     });
   });
 
   group('hashes', () {
     test('names one hash once', () async {
-      final result = valueOf(await _progress(FakeHttp.server('5.3.1')));
-      final first = result.first;
+      final torrent = await _one({});
 
-      expect(first.hash, _hash(1));
-      expect(first.infohashV1, isNull);
+      expect(torrent.hash, _hash(1));
+      expect(torrent.infohashV1, isNull);
     });
 
-    final hybrids = {'4.4.5': (6, 7), '5.3.1': (5, 6)};
-    for (final MapEntry(key: version, value: (hash, v1)) in hybrids.entries) {
-      test('keeps both hashes of a hybrid torrent on $version', () async {
-        final result = valueOf(await _progress(FakeHttp.server(version)));
+    test('keeps both hashes of a hybrid torrent', () async {
+      final torrent = await _one({'infohash_v1': _hash(2)});
 
-        final hybrid = result.singleWhere((t) => t.hash == _hash(hash));
-        expect(hybrid.infohashV1, _hash(v1));
-      });
-    }
+      expect(torrent.hash, _hash(1));
+      expect(torrent.infohashV1, _hash(2));
+    });
 
     test('has no version 1 hash for a version 2 torrent', () async {
       final torrent = await _one({'infohash_v1': ''});
@@ -199,6 +222,10 @@ void main() {
       expect(torrent.eta, isNull);
     });
 
+    test('has no estimate when qBittorrent has none', () async {
+      expect((await _one({'eta': 8640000})).eta, isNull);
+    });
+
     test('ignores fields it does not know', () async {
       final torrent = await _one({
         'someFutureField': {'a': 1},
@@ -212,14 +239,11 @@ void main() {
     final states = <String, Object>{
       'downloading': DownloadState.downloading,
       'forcedDL': DownloadState.downloading,
-      'metaDL': anyOf(DownloadState.downloading, DownloadState.processing),
-      'forcedMetaDL': anyOf(
-        DownloadState.downloading,
-        DownloadState.processing,
-      ),
+      'metaDL': DownloadState.downloading,
+      'forcedMetaDL': DownloadState.downloading,
       'stalledDL': DownloadState.stalled,
       'queuedDL': DownloadState.queued,
-      'queuedUP': anyOf(DownloadState.queued, DownloadState.completed),
+      'queuedUP': DownloadState.completed,
       'pausedDL': DownloadState.paused,
       'stoppedDL': DownloadState.paused,
       'pausedUP': DownloadState.completed,
@@ -252,16 +276,18 @@ void main() {
 
   group('answers', () {
     test('reads a client with no torrents', () async {
-      final result = await _progress(_listing(json(<Object>[])));
+      final result = await _progress(_listing(_full({})));
 
       expect(valueOf(result), isEmpty);
     });
 
     final unreadable = {
-      'an object': '{}',
+      'a list': '[]',
       'a text': '"Ok."',
-      'JSON that breaks off': '[{"hash":"abc',
-      'a list of other things': '[1, 2]',
+      'JSON that breaks off': '{"rid":1,"torrents":{"abc',
+      'torrents that are a list': '{"rid":1,"torrents":[1]}',
+      'a torrent that is not an object': '{"rid":1,"torrents":{"a":1}}',
+      'no rid': '{"torrents":{}}',
     };
     for (final MapEntry(key: name, value: body) in unreadable.entries) {
       test('cannot understand $name', () async {

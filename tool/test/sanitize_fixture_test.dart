@@ -521,6 +521,28 @@ void main() {
       expect(queue['downloadId'], fake.toUpperCase());
     });
 
+    test('keeps hashes used as keys and in removal lists in step', () {
+      final hash = '1234567890' * 3 + 'aabbccddee';
+      final other = 'fedcba9876' * 4;
+      final sanitizer = FixtureSanitizer();
+      final answer =
+          sanitizer.sanitizeJson({
+                'torrents': {
+                  hash: {'hash': hash},
+                  other: {'state': 'stalledDL'},
+                },
+                'torrents_removed': [hash, other],
+              })!
+              as Map<String, Object?>;
+      final torrents = answer['torrents']! as Map<String, Object?>;
+      final removed = answer['torrents_removed']! as List<Object?>;
+      expect(torrents.keys, removed);
+      expect(torrents.keys, isNot(contains(hash)));
+      expect((torrents[removed.first]! as Map)['hash'], removed.first);
+      expect(removed.first, matches(r'^[0-9a-f]{40}$'));
+      expect(removed.first, isNot(removed.last));
+    });
+
     test('is stable when run on its own output', () {
       final once = FixtureSanitizer().sanitize(
         jsonEncode({
