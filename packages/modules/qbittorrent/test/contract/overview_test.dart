@@ -140,9 +140,9 @@ void main() {
 
       final issues = await setup.issues();
 
-      expect(_keys(issues), ['QbittorrentFirewalledMessage']);
+      expect(_keys(issues), ['TorrentClientFirewalledMessage']);
       expect(issues.single.level, HealthLevel.warning);
-      expect(issues.single.messageKey, 'QbittorrentFirewalledMessage');
+      expect(issues.single.messageKey, 'TorrentClientFirewalledMessage');
       expect(valueOf(await setup.health.diskSpace()), isEmpty);
     });
 
@@ -234,7 +234,7 @@ void main() {
 
       final issues = await setup.issues();
 
-      expect(_keys(issues), ['QbittorrentDisconnectedMessage']);
+      expect(_keys(issues), ['TorrentClientDisconnectedMessage']);
       expect(issues.single.level, HealthLevel.warning);
     });
 
@@ -246,7 +246,7 @@ void main() {
         _answer(_state('5.3.1', {'free_space_on_disk': 5 * _gib})),
       );
 
-      expect(_keys(await low.issues()), ['QbittorrentDiskSpaceLowMessage']);
+      expect(_keys(await low.issues()), ['TorrentClientDiskSpaceLowMessage']);
       expect((await low.summary()).lowSpace, isTrue);
       expect(await enough.issues(), isEmpty);
       expect((await enough.summary()).lowSpace, isFalse);

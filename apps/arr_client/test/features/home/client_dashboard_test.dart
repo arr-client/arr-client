@@ -410,17 +410,17 @@ void main() {
       HealthIssue(
         source: 'qBittorrent',
         level: HealthLevel.warning,
-        message: 'QbittorrentFirewalledMessage',
+        message: 'TorrentClientFirewalledMessage',
       ),
       HealthIssue(
         source: 'qBittorrent',
         level: HealthLevel.warning,
-        message: 'QbittorrentDiskSpaceLowMessage',
+        message: 'TorrentClientDiskSpaceLowMessage',
       ),
       HealthIssue(
         source: 'qBittorrent',
         level: HealthLevel.warning,
-        message: 'QbittorrentDisconnectedMessage',
+        message: 'TorrentClientDisconnectedMessage',
       ),
     ];
     await harness.pump(tester);
@@ -528,7 +528,7 @@ void main() {
       HealthIssue(
         source: 'qBittorrent',
         level: HealthLevel.warning,
-        message: 'QbittorrentFirewalledMessage',
+        message: 'TorrentClientFirewalledMessage',
       ),
     ];
     await harness.pump(tester);

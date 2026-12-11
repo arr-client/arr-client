@@ -39,18 +39,18 @@ List<HealthIssue> healthIssues(ClientConnection connection, int? freeSpace) => [
     const HealthIssue(
       source: _product,
       level: HealthLevel.warning,
-      message: 'QbittorrentDisconnectedMessage',
+      message: 'TorrentClientDisconnectedMessage',
     ),
   if (connection == ClientConnection.firewalled)
     const HealthIssue(
       source: _product,
       level: HealthLevel.warning,
-      message: 'QbittorrentFirewalledMessage',
+      message: 'TorrentClientFirewalledMessage',
     ),
   if (freeSpace != null && freeSpace < lowDiskSpaceBytes)
     const HealthIssue(
       source: _product,
       level: HealthLevel.warning,
-      message: 'QbittorrentDiskSpaceLowMessage',
+      message: 'TorrentClientDiskSpaceLowMessage',
     ),
 ];
