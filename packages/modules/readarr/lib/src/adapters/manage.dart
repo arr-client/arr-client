@@ -98,22 +98,19 @@ final class ReadarrLibraryWrites {
 
   ServiceResult<void> edit(ItemRef ref, ItemEdit changes) {
     if (_isAuthor(ref)) {
+      final sent = ItemEdit(
+        monitored: changes.monitored,
+        qualityProfileId: changes.qualityProfileId,
+        metadataProfileId: changes.metadataProfileId,
+        monitorNewItems: changes.monitorNewItems,
+        tagIds: changes.tagIds,
+      );
+      ServiceResult<void> write() => _api.shared.edit(_path(ref), sent);
       return _forgettingGone(
         ref,
-        changeAuthorsUnlessRefreshing(
-          _api,
-          [ref.remoteId],
-          () => _api.shared.edit(
-            _path(ref),
-            ItemEdit(
-              monitored: changes.monitored,
-              qualityProfileId: changes.qualityProfileId,
-              metadataProfileId: changes.metadataProfileId,
-              monitorNewItems: changes.monitorNewItems,
-              tagIds: changes.tagIds,
-            ),
-          ),
-        ),
+        _changesAnything(sent)
+            ? changeAuthorsUnlessRefreshing(_api, [ref.remoteId], write)
+            : write(),
       );
     }
     final monitored = changes.monitored;
@@ -123,16 +120,15 @@ final class ReadarrLibraryWrites {
 
   ServiceResult<void> bulkEdit(List<ItemRef> refs, BulkEdit changes) {
     final ids = refs.map(_authorId).toList();
-    return changeAuthorsUnlessRefreshing(
-      _api,
-      ids,
-      () => _api.shared.bulkEdit(
-        'author/editor',
-        idsField: 'authorIds',
-        ids: ids,
-        changes: changes,
-      ),
+    ServiceResult<void> write() => _api.shared.bulkEdit(
+      'author/editor',
+      idsField: 'authorIds',
+      ids: ids,
+      changes: changes,
     );
+    return ids.isNotEmpty && _changesAny(changes)
+        ? changeAuthorsUnlessRefreshing(_api, ids, write)
+        : write();
   }
 
   ServiceResult<void> delete(
@@ -340,3 +336,25 @@ final class ReadarrReleaseAdapter implements ReleaseProvider {
 
 ArgumentError _unsupported(ItemRef ref) =>
     ArgumentError.value(ref.kind, 'kind', 'not a target of this operation');
+
+bool _changesAnything(ItemEdit edit) =>
+    edit.monitored != null ||
+    edit.qualityProfileId != null ||
+    edit.metadataProfileId != null ||
+    edit.tagIds != null ||
+    _isChoice(edit.monitorNewItems);
+
+bool _changesAny(BulkEdit edit) =>
+    edit.monitored != null ||
+    edit.qualityProfileId != null ||
+    edit.metadataProfileId != null ||
+    _changesTags(edit) ||
+    _isChoice(edit.monitorNewItems);
+
+bool _changesTags(BulkEdit edit) => switch (edit.tagIds) {
+  null => false,
+  final ids => ids.isNotEmpty || edit.tagChange == TagChange.replace,
+};
+
+bool _isChoice(MonitorNewItems? newItems) =>
+    newItems != null && newItems != MonitorNewItems.unknown;

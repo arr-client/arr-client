@@ -12,6 +12,8 @@ A queued or started `RefreshAuthor` or `BulkRefreshAuthor` that names the author
 - An author that has not finished its first scan (`addOptions` present) is reported as that, ahead of the refresh message.
 - `RescanFolders` alone does not refuse: it did not undo a change.
 - A refresh of all authors (the scheduled one) refuses edits to every author while it is queued or running; this is the cost the owner accepted for Lidarr.
+- There is no command-age guard: a command that stays listed as queued or started, even a stuck one, blocks edits for as long as it stays listed (same as Lidarr).
+- An edit or bulk edit that changes nothing is not checked and sends nothing.
 - Not guarded, because the same check on the server kept them: monitoring a book, applying a monitoring option to an author.
 
 Limit: the check and the write are two requests. A refresh that starts between them cannot be detected, and the write can still be undone. A queued refresh was not seen on the server (a started one always was, for the commands tried); queued is refused on the same reading as for Lidarr and was tested with a recorded command whose status was set to queued. The same server setup was not tried on Bookshelf.

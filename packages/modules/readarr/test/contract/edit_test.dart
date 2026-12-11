@@ -159,7 +159,7 @@ void main() {
 
     await ok(harness.library.edit(authorRef(1), const ItemEdit()));
 
-    expect(harness.server.writes, isEmpty);
+    expect(harness.server.requests, isEmpty);
   });
 
   group('several authors', () {
@@ -189,6 +189,14 @@ void main() {
         'tags': [1],
         'applyTags': 'remove',
       });
+    });
+
+    test('with nothing set sends nothing', () async {
+      final harness = Harness();
+
+      await ok(harness.library.bulkEdit([authorRef(1)], const BulkEdit()));
+
+      expect(harness.server.requests, isEmpty);
     });
 
     test('none of them sends nothing', () async {

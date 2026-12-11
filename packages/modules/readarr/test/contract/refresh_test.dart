@@ -156,6 +156,15 @@ void main() {
     expect(harness.server.writes, isEmpty);
   });
 
+  test('an edit that changes nothing is not refused', () async {
+    final harness = _refreshing('command_list_refresh_author');
+
+    await ok(harness.library.edit(authorRef(1), const ItemEdit()));
+    await ok(harness.library.bulkEdit([authorRef(1)], const BulkEdit()));
+
+    expect(harness.server.requests, isEmpty);
+  });
+
   test('a selection of none sends nothing and reads nothing', () async {
     final harness = _refreshing('command_list_refresh_author');
 
