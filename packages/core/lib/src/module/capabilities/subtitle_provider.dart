@@ -7,6 +7,7 @@ import '../../models/subtitle_language.dart';
 import '../../models/subtitle_media.dart';
 import '../../models/subtitle_media_type.dart';
 import '../../models/subtitle_title.dart';
+import '../../models/subtitle_upload.dart';
 import '../../models/subtitle_want.dart';
 import '../capability.dart';
 import '../module_route.dart';
@@ -53,6 +54,8 @@ abstract interface class SubtitleProvider implements Capability {
   ServiceResult<void> delete(SubtitleFile file);
 
   ServiceResult<void> sync(SubtitleFile file);
+
+  ServiceResult<void> upload(SubtitleMedia media, SubtitleUpload upload);
 
   ServiceResult<void> addToBlacklist(SubtitleHistoryEvent event);
 

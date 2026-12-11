@@ -362,6 +362,7 @@ final class InstanceHttpClient implements ServiceHttpClient {
         'content-type': switch (body) {
           JsonBody() => 'application/json; charset=utf-8',
           FormBody() => 'application/x-www-form-urlencoded',
+          MultipartBody(:final contentType) => contentType,
         },
     };
     final cookies = <String>[];
@@ -575,6 +576,7 @@ Uint8List? _encodeBody(RequestBody? body) => switch (body) {
         '${Uri.encodeQueryComponent(key)}=${Uri.encodeQueryComponent(value)}',
     ].join('&'),
   ),
+  final MultipartBody multipart => multipart.encode(),
 };
 
 bool _isSendable(String value) => value.codeUnits.every(
@@ -610,6 +612,7 @@ List<String> _messages(ServiceResponse response, Credential credential) {
       for (final entry in json)
         if (entry case {'errorMessage': final String message})
           ?_tidy(message, credential),
+    if (json case final String message) ?_tidy(message, credential),
     if (json case {'message': final String message})
       ?_tidy(message, credential),
     if (json case {'errors': final Map<String, Object?> errors})

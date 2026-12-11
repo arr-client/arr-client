@@ -90,6 +90,37 @@ void main() {
     expect((error.failure as Conflict).messages, ['Series is being moved']);
   });
 
+  test('a conflict carries a bare JSON string of the server', () async {
+    final error = await _answered(
+      409,
+      body:
+          '"Unable to save subtitles file. Permission or path mapping '
+          'issue?"',
+    );
+
+    expect((error.failure as Conflict).messages, [
+      'Unable to save subtitles file. Permission or path mapping issue?',
+    ]);
+  });
+
+  test('a conflict string has no markup or secret', () async {
+    final error = await _answered(
+      409,
+      body: jsonEncode('<b>Taken</b> by $apiKey'),
+    );
+
+    final messages = (error.failure as Conflict).messages;
+    expect(messages.single, contains('Taken'));
+    expect(messages.single, isNot(contains('<')));
+    expect(messages.single, isNot(contains(apiKey)));
+  });
+
+  test('a validation string is carried the same way', () async {
+    final error = await _answered(400, body: '"Bad language"');
+
+    expect((error.failure as Validation).messages, ['Bad language']);
+  });
+
   for (final status in [400, 409]) {
     test(
       'status $status shows a long message cut and markup removed',

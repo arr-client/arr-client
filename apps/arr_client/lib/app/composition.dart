@@ -18,6 +18,7 @@ import 'lock/locked_documents.dart';
 import 'modules.dart';
 import 'navigation/router_app_navigator.dart';
 import 'platform/connectivity.dart';
+import 'platform/file_chooser.dart';
 import 'platform/local_network.dart';
 import 'platform/secret_store.dart';
 import 'platform/text_sharer.dart';
@@ -84,6 +85,7 @@ final class AppServices {
       log: log,
       localNetwork: localNetwork,
       seen: seen,
+      files: const AppFileChooser(),
     );
     backup = SetupBackup(
       database: database,

@@ -147,9 +147,13 @@ final _fieldValues = <String, Set<String>>{
     'Subtitles file not found. Path mapping issue?',
     'Episode not found',
     'Movie not found',
+    'Episode file not found. Path mapping issue?',
+    'Movie file not found. Path mapping issue?',
+    'Unable to save subtitles file. Permission or path mapping issue?',
   },
   'appname': {'Sonarr', 'Radarr', 'Lidarr', 'Readarr', 'Prowlarr'},
   'message': {
+    'Internal Server Error',
     'invalid csrf token',
     'Access denied.',
     'INVALID_CREDENTIALS',

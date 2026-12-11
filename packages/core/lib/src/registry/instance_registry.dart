@@ -12,6 +12,7 @@ import '../logging/log_level.dart';
 import '../module/app_navigator.dart';
 import '../module/instance_context.dart';
 import '../module/service_module.dart';
+import '../platform/file_chooser.dart';
 import '../platform/local_network_permission.dart';
 import '../preferences/preferences_repository.dart';
 import '../seen/seen_repository.dart';
@@ -33,6 +34,7 @@ final class InstanceRegistry {
     required this._log,
     required this._localNetwork,
     this._seen,
+    this._files,
     this._timeout = const Duration(seconds: 30),
   });
 
@@ -41,6 +43,7 @@ final class InstanceRegistry {
   final PreferencesRepository _preferences;
   final CacheRepository _cache;
   final SeenRepository? _seen;
+  final FileChooser? _files;
   final ArtworkCache _artwork;
   final AppNavigator _navigator;
   final DiagnosticLog _log;
@@ -249,6 +252,7 @@ final class InstanceRegistry {
         null => null,
       },
       logger: _log,
+      files: _files,
       session: _signsIn(instance, module) ? lease : null,
     ),
   );
