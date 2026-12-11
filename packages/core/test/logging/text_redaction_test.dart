@@ -58,6 +58,31 @@ void main() {
     });
   }
 
+  group('redactText with a very long input', () {
+    for (final unit in ['1.2.3.4 ', '1.', 'a:1234 ', 'version 1.2.3.4 ']) {
+      test('takes 100000 characters of $unit under a second', () {
+        final clock = Stopwatch()..start();
+
+        final out = redactText(_repeat(unit), cap: 100000);
+
+        clock.stop();
+        expect(clock.elapsedMilliseconds, lessThan(1000));
+        expect(out, isNotNull);
+      });
+    }
+
+    test('hides an address after a long run of text and a version word', () {
+      expect(
+        redactText('${'x' * 100}v 10.0.0.5', cap: 2000),
+        isNot(contains('10.0.0.5')),
+      );
+      expect(
+        redactText('${'a ' * 100}version 10.0.0.5', cap: 2000),
+        contains('10.0.0.5'),
+      );
+    });
+  });
+
   group('redactText hides', () {
     for (final (name, text, secret) in [
       ('a URL', 'See https://media.lan:6767/x?apikey=1 now', 'media.lan'),
