@@ -615,9 +615,17 @@ void main() {
         'Subtitles file not found. Path mapping issue?',
         'Episode not found',
         'Movie not found',
+        'Episode file not found. Path mapping issue?',
+        'Movie file not found. Path mapping issue?',
+        'Unable to save subtitles file. Permission or path mapping issue?',
       ]) {
         unchanged(text);
       }
+      unchanged({'message': 'Internal Server Error'});
+      expect(
+        FixtureSanitizer().sanitizeJson({'message': 'Internal Server Error 7'}),
+        {'message': 'redacted-1'},
+      );
       expect(
         FixtureSanitizer().sanitizeJson('Episode 9 not found'),
         'redacted-1',

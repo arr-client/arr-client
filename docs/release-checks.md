@@ -2785,6 +2785,14 @@ date, device, Android version and commit beside a box when you tick it.
   app is started again. Light, dark and true black: [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Asked when a service appears.** With the app open and the permission not given, add a
   service at a private address (or import one). Expect: the same dialog, once.
+- [ ] **Denied twice, then settings (#164).** On Android 17 or later, answer Android's question with
+  **Don't allow** (twice if it asks again), then reopen the app. Expect: after **Continue** the dialog
+  **Local network access is off** appears; **Open settings** opens this app's page in Android's settings
+  and the permission can be allowed there; **Not now** closes it. Record whether Android showed its own
+  question at all on the second and later tries (the app does not assume it does). Light, dark and true
+  black: [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Allowed in settings, back in the app.** After allowing in the settings, return to the app and
+  open a local service. Expect: it connects with no further dialog.
 - [ ] **Not asked when not needed.** With the permission given, or with only public addresses saved,
   open the app. Expect: no dialog.
 - [ ] **Hotspot (#27).** Turn on the phone's own Wi-Fi hotspot, join it with a laptop or another
@@ -2905,11 +2913,40 @@ fixed here, and one gap was filed:
 - **Versions**: 1.0 to 1.4.4, 1.5.1 onward and anything after 1.6.2. 1.4.5 was only refused.
 - **Scale**: hundreds of titles, a wanted list of thousands, and a log of megabytes.
 - **Notifications**: Bazarr gives none.
-- **What the app does not offer**: Bazarr's settings, providers' accounts, language profiles, uploading, translating and extracting, which were done
+- **What the app does not offer**: Bazarr's settings, providers' accounts, language profiles, translating and extracting, which were done
   by hand or not at all.
 
 What only a person or a device can check (a physical phone, TalkBack, real providers, the release-key update path) is, as for the other services, not
 claimed by anything in this section ([the list](#sonarr-what-is-left-for-the-owner)).
+
+## Bazarr upload against real servers (#553)
+
+Date: 2026-12-10, two throwaway containers (`lscr.io/linuxserver/bazarr:v1.6.2-ls374` and `docker.io/linuxserver/bazarr:1.5.0`), each with one episode and
+one film in its database, a 3-second black video for each, a profile of English and French, and English, French and Dutch turned on. No Sonarr, no Radarr, no
+provider, no phone and no screen: the requests were made with `curl` in the shape the app sends (multipart form, `forced` and `hi` in lower case), so this
+checks what Bazarr does with them, not the app. The adapters and the screens are tested against fixtures recorded here. Containers, volumes and the
+scratch files were removed afterwards.
+
+| Check | 1.6.2 | 1.5.0 |
+|---|---|---|
+| Upload `.srt`, language `nl`, no flags (episode and film) | `204` in 8 to 82 ms, job `Uploading ...` completed in about a second, file `name.nl.srt` | `204` in 83 to 101 ms, file `name.nl.srt` |
+| Upload for `en`, which has a file | `204`, the file `name.en.srt` took the new text (replaced) | the same |
+| `fr` with forced and hearing impaired | `204`, file `name.fr.forced.srt` (forced wins) | the same |
+| `.exe` | `500` `{"message": "Internal Server Error"}` | the same |
+| `.srt` of random bytes | `204`, saved as `name.en.hi.srt` with the bytes | `204`, **nothing saved** |
+| Language `zz` and an empty language | `204`, then the job **failed** (`None is not a valid language`) | `500` `{"message": "Internal Server Error"}` |
+| `UPPER.SRT` | `204`, saved | `204`, saved |
+| `forced=True` (capital) | `204`, read as false | `204`, read as false |
+| Unknown episode, unknown film | `404` `"Episode not found"`, `"Movie not found"` | the same |
+| Video moved away | `500` `"Episode file not found. Path mapping issue?"` | the same |
+| Folder made read-only, a new language | `204`, nothing saved, **no `409`** | `204`, nothing saved, **no `409`** |
+
+A first run on 1.6.2 failed every job after saving the file because the profile written for the round lacked a field Bazarr reads; that was the throwaway's
+profile, not Bazarr, and the round was run again with a complete profile. Not run: a real provider, a real Sonarr or Radarr, a `409`, `forced` and `hi` set
+to anything but the two words, files above 10 MB, a file name with non-ASCII letters, and any version but these two.
+
+Recordings (sanitised with `tool/sanitize_fixture.dart`, the texts added to the closed list of `tool/fixture_allow_list.dart`): `system_languages` on both
+versions, `upload_no_video` on both, `upload_server_error` on 1.5.0.
 
 ## Bazarr contract fixtures
 
@@ -2945,12 +2982,12 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Bazarr: what is left to run
 
-All 34 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 41 steps below are unchecked. The order that covers the most with the fewest steps is:
 
 1. **Bazarr tile on Home**, **Bazarr service page**, **Subtitles page and its tabs**.
 2. **Wanted board**, **Search from a Wanted row**, **Search several titles**, **Browse board**, **A title with no language profile**.
 3. **A title and its files**, **Search and download**, **Manual search**, **Download one candidate**, **Replace a file**, **Synchronize**, **Delete a
-   file**, **Blacklist and delete**, **Remove from the blacklist**, **Waiting for an answer**, **Leaving while it waits**.
+   file**, **Upload a subtitle file**, **Upload that is refused before it is sent**, **Upload when Bazarr cannot save it**, **The uploaded file is not kept**, **Blacklist and delete**, **Remove from the blacklist**, **Waiting for an answer**, **Leaving while it waits**.
 4. **History**, **Blacklist tab**, **Providers**, **Language profiles**, **Status**, **Tasks and jobs**, **Updates and events**, **Redaction**.
 5. **The Subtitles block on a series, an episode and a film**, **A server that is down**, **Bazarr 1.5**, **A wrong key and a wrong address**,
    **Update over the previous release**.
@@ -3008,6 +3045,18 @@ The steps that only a real server and a working provider can answer are **Search
   provider and says Bazarr **deletes the file from the disk, which cannot be undone**, will not use that subtitle again and searches for a
   replacement. After it the row reads Blacklisted and the button is gone. On Bazarr 1.5: remove the file in Bazarr first, then try: the answer is a
   refusal and the row may nevertheless read Blacklisted. TalkBack: [ ].
+- [ ] **Upload a subtitle file.** On a film and on an episode, tap **Upload subtitle file**: the Android picker opens and the .srt files you have are
+  visible in it (note if not: [ ]). Choose one: a dialog lists the languages Bazarr has turned on and **Continue** is off until one is chosen. The
+  confirmation names the file, the language, forced, hearing impaired and the video. Choose a language that already has a file: it says the file is
+  replaced and the button reads **Upload and replace**. Confirm: "Upload requested" and **Check Tasks**; on Bazarr 1.6 the job then appears under
+  Finished recently as "Uploading ...". Seconds from the tap to the file on Bazarr: [ ]. After a refresh the list shows the file. TalkBack: [ ]. 200%: [ ].
+- [ ] **Upload that is refused before it is sent.** Choose a video file, an empty file and a file above 10 MB: each is refused with a message and
+  nothing is sent (Bazarr's History shows nothing). Cancel at the picker, the language dialog and the confirmation: nothing is sent. TalkBack: [ ].
+- [ ] **Upload when Bazarr cannot save it.** Upload for a video whose file Bazarr cannot find (a path that is not mapped): the message carries Bazarr's
+  own words, once, and the app does not send again. Upload with Bazarr stopped half-way: the message says there was no answer and that it was not sent again.
+  TalkBack: [ ].
+- [ ] **The uploaded file is not kept.** After an upload, look for the file in the phone's app storage and cache (or reinstall-free check with a file
+  manager): no copy of the subtitle remains. Done: [ ].
 - [ ] **Remove from the blacklist.** On a Blacklist entry: the confirmation says Bazarr may download the subtitle again and that no file is deleted;
   after it the entry is gone. TalkBack: [ ].
 - [ ] **Waiting for an answer.** Start a search and watch the note: on Bazarr 1.6 it is sent at once; on 1.5 it waits for the answer (up to 5

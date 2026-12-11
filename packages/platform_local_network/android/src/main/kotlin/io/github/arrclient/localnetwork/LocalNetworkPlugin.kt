@@ -2,12 +2,16 @@ package io.github.arrclient.localnetwork
 
 import android.Manifest
 import android.annotation.TargetApi
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.RouteInfo
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
@@ -45,6 +49,7 @@ class LocalNetworkPlugin :
         when (call.method) {
             "snapshot" -> result.success(snapshot())
             "requestPermission" -> requestPermission(result)
+            "openSettings" -> result.success(openSettings())
             else -> result.notImplemented()
         }
     }
@@ -113,6 +118,19 @@ class LocalNetworkPlugin :
                 arrayOf(Manifest.permission.ACCESS_LOCAL_NETWORK),
                 REQUEST_CODE,
             )
+        }
+    }
+
+    private fun openSettings(): Boolean {
+        val intent = Intent(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Uri.fromParts("package", context.packageName, null),
+        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return try {
+            (activityBinding?.activity ?: context).startActivity(intent)
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
         }
     }
 

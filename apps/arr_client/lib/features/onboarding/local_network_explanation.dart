@@ -27,3 +27,26 @@ Future<bool> explainLocalNetwork(BuildContext context) async {
   );
   return goOn ?? false;
 }
+
+Future<bool> explainLocalNetworkDenied(BuildContext context) async {
+  final strings = AppLocalizations.of(context);
+  final open = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      scrollable: true,
+      title: Text(strings.localNetworkDeniedTitle),
+      content: Text(strings.localNetworkDeniedExplanation),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(strings.localNetworkNotNow),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(strings.localNetworkOpenSettings),
+        ),
+      ],
+    ),
+  );
+  return open ?? false;
+}

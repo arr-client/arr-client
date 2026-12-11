@@ -83,7 +83,7 @@ Future<bool> downloadSubtitle(
   final messenger = ScaffoldMessenger.of(context);
   final known = switch (ref.read(titleProvider(target))) {
     ViewData(:final value, staleness: null) => value.files.any(
-      (file) => _sameLanguage(file.language, candidate.language),
+      (file) => sameSubtitleLanguage(file.language, candidate.language),
     ),
     _ => null,
   };
@@ -120,7 +120,7 @@ Future<bool> downloadSubtitle(
   );
 }
 
-bool _sameLanguage(SubtitleLanguage a, SubtitleLanguage b) =>
+bool sameSubtitleLanguage(SubtitleLanguage a, SubtitleLanguage b) =>
     a.code == b.code && a.forced == b.forced && a.hi == b.hi;
 
 Future<void> deleteSubtitle(

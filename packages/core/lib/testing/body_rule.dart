@@ -22,6 +22,12 @@ sealed class BodyRule {
 
   const factory BodyRule.form(Map<String, ParamRule> fields) = _Form;
 
+  const factory BodyRule.multipart(
+    Map<String, ParamRule> fields, {
+    required String fileField,
+    required Set<String> fileExtensions,
+  }) = _Multipart;
+
   bool permits(RequestBody? body);
 }
 
@@ -121,4 +127,30 @@ final class _Form extends BodyRule {
       ParamRule.permitsAll(fields, {
         for (final field in body.fields.entries) field.key: [field.value],
       });
+}
+
+final class _Multipart extends BodyRule {
+  const _Multipart(
+    this.fields, {
+    required this.fileField,
+    required this.fileExtensions,
+  });
+
+  final Map<String, ParamRule> fields;
+  final String fileField;
+  final Set<String> fileExtensions;
+
+  @override
+  bool permits(RequestBody? body) {
+    if (body is! MultipartBody) return false;
+    final file = body.file;
+    final name = file.filename.toLowerCase();
+    return file.field == fileField &&
+        !fields.containsKey(fileField) &&
+        file.bytes.isNotEmpty &&
+        fileExtensions.any(name.endsWith) &&
+        ParamRule.permitsAll(fields, {
+          for (final field in body.fields.entries) field.key: [field.value],
+        });
+  }
 }

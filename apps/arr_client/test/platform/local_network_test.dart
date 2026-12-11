@@ -23,6 +23,9 @@ class FakePlatform implements LocalNetworkPlatform {
     requests++;
     return grantOnRequest;
   }
+
+  @override
+  Future<bool> openSettings() async => true;
 }
 
 LocalNetworkSnapshot snapshotWith({

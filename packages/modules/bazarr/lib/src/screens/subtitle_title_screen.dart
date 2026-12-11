@@ -16,6 +16,7 @@ import 'read_controllers.dart';
 import 'request_note.dart';
 import 'requests.dart';
 import 'title_actions.dart';
+import 'upload_actions.dart';
 
 class SubtitleTitleScreen extends ConsumerWidget {
   const SubtitleTitleScreen({
@@ -215,6 +216,33 @@ class SubtitleTitleScreen extends ConsumerWidget {
                 ),
               ],
             ),
+          if (title.media.kind != SubtitleKind.series &&
+              target.source.files != null) ...[
+            const SizedBox(height: 8),
+            Text(strings.uploadNote, style: theme.textTheme.bodySmall),
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                onPressed: enabled
+                    ? () => unawaited(
+                        uploadSubtitle(context, ref, target, name, switch ((
+                          serverText(series?.title),
+                          title.year == null
+                              ? heads
+                              : strings.titleWithYear(heads, '${title.year}'),
+                        )) {
+                          (final series?, final own) =>
+                            strings.uploadEpisodeName(series, own),
+                          (null, final own) => own,
+                        }),
+                      )
+                    : null,
+                icon: const Icon(Icons.upload_file),
+                label: Text(strings.uploadButton),
+              ),
+            ),
+          ],
           if (title.media.kind != SubtitleKind.series) ...[
             heading(strings.titleHistoryHeading),
             ..._history(context, ref, strings, enabled: enabled),

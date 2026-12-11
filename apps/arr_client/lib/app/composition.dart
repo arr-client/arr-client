@@ -7,6 +7,7 @@ import 'package:core/core.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:platform_local_network/platform_local_network.dart';
 
 import '../features/settings/backup/setup_documents.dart';
 import 'background/device_notifications.dart';
@@ -18,6 +19,7 @@ import 'lock/locked_documents.dart';
 import 'modules.dart';
 import 'navigation/router_app_navigator.dart';
 import 'platform/connectivity.dart';
+import 'platform/file_chooser.dart';
 import 'platform/local_network.dart';
 import 'platform/secret_store.dart';
 import 'platform/text_sharer.dart';
@@ -27,6 +29,7 @@ Future<AppServices> startOnDevice({
   Future<Directory> Function() cacheDirectory = getApplicationCacheDirectory,
   SecretStore secrets = const KeystoreSecretStore(),
   LocalNetworkPermission? localNetwork,
+  Future<bool> Function()? openLocalNetworkSettings,
   bool inBackground = false,
 }) async {
   final directory = await dataDirectory();
@@ -41,6 +44,8 @@ Future<AppServices> startOnDevice({
     secrets: secrets,
     connectivity: DeviceNetworkConnectivity(),
     localNetwork: localNetwork ?? DeviceLocalNetworkPermission(),
+    openLocalNetworkSettings:
+        openLocalNetworkSettings ?? const LocalNetworkPlatform().openSettings,
     cacheDirectory: cacheDirectory,
     notifications: LocalNotifications(),
     periodicCheck: WorkmanagerCheck(),
@@ -61,6 +66,7 @@ final class AppServices {
     required SecretStore secrets,
     required this.connectivity,
     required this.localNetwork,
+    required this.openLocalNetworkSettings,
     required this.sharer,
     required SetupDocuments documents,
     required DeviceLock deviceLock,
@@ -84,6 +90,7 @@ final class AppServices {
       log: log,
       localNetwork: localNetwork,
       seen: seen,
+      files: const AppFileChooser(),
     );
     backup = SetupBackup(
       database: database,
@@ -114,6 +121,7 @@ final class AppServices {
     required SecretStore secrets,
     required NetworkConnectivity connectivity,
     required LocalNetworkPermission localNetwork,
+    Future<bool> Function()? openLocalNetworkSettings,
     required Future<Directory> Function() cacheDirectory,
     Iterable<ServiceModule>? modules,
     TextSharer sharer = const SystemTextSharer(),
@@ -144,6 +152,8 @@ final class AppServices {
       secrets: secrets,
       connectivity: connectivity,
       localNetwork: localNetwork,
+      openLocalNetworkSettings:
+          openLocalNetworkSettings ?? const LocalNetworkPlatform().openSettings,
       sharer: sharer,
       documents: documents,
       deviceLock: deviceLock,
@@ -167,6 +177,7 @@ final class AppServices {
   final ModuleRegistry modules;
 
   final LocalNetworkPermission localNetwork;
+  final Future<bool> Function() openLocalNetworkSettings;
   final NetworkConnectivity connectivity;
 
   final TextSharer sharer;

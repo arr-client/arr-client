@@ -347,6 +347,7 @@ class TestApp {
     WidgetTester tester, {
     Iterable<ServiceModule>? modules,
     LocalNetworkPermission? localNetwork,
+    Future<bool> Function()? openLocalNetworkSettings,
     Future<Directory> Function()? cacheDirectory,
     DeviceNotifications notifications = const NoNotifications(),
     PeriodicCheck periodicCheck = const NoPeriodicCheck(),
@@ -366,6 +367,7 @@ class TestApp {
       secrets: secrets,
       connectivity: FakeConnectivity(),
       localNetwork: localNetwork ?? FakePermission(),
+      openLocalNetworkSettings: openLocalNetworkSettings,
       cacheDirectory:
           cacheDirectory ?? () async => Directory('build/test-cache'),
       modules: modules ?? [movies, series, subtitles, downloads],

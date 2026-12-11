@@ -62,6 +62,7 @@ void main() {
       _send(HttpMethod.get, 'movies/blacklist'),
       _send(HttpMethod.get, 'providers'),
       _send(HttpMethod.get, 'system/languages/profiles'),
+      _send(HttpMethod.get, 'system/languages'),
       _send(HttpMethod.get, 'providers/episodes', query: {'episodeid': '2'}),
       _send(HttpMethod.get, 'providers/movies', query: _movie),
       for (final (path, ids) in [
@@ -95,7 +96,8 @@ void main() {
     final unlisted = [
       _send(HttpMethod.get, 'system/settings'),
       _send(HttpMethod.post, 'system/settings', form: {}),
-      _send(HttpMethod.get, 'system/languages'),
+      _send(HttpMethod.get, 'system/languages', query: {'history': 'true'}),
+      _send(HttpMethod.post, 'system/languages', form: {}),
       _send(
         HttpMethod.get,
         'system/languages/profiles',
