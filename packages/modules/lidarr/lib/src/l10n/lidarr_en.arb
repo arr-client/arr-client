@@ -910,6 +910,22 @@
       "artist": {"type": "String"}
     }
   },
+  "changeWhileRefreshing": "Lidarr is refreshing {artist} ({state, select, queued{queued} other{running}}). Changes made now can be undone by the refresh, so nothing was sent. Try again when the refresh has finished.",
+  "@changeWhileRefreshing": {
+    "description": "A change to an artist or to one of its albums was refused because the server refreshes the artist; it says whether the refresh is queued or running.",
+    "placeholders": {
+      "artist": {"type": "String"},
+      "state": {"type": "String"}
+    }
+  },
+  "changeWhileRefreshingSome": "Lidarr is refreshing {count} of the selected artists ({state, select, queued{queued} other{running}}). Changes made now can be undone by the refresh, so nothing was sent for any of them. Try again when the refresh has finished.",
+  "@changeWhileRefreshingSome": {
+    "description": "A change to a selection was refused as a whole because the server refreshes some of its artists; it says how many and whether the refresh is queued or running.",
+    "placeholders": {
+      "count": {"type": "int"},
+      "state": {"type": "String"}
+    }
+  },
   "listMonitorNone": "Nothing",
   "@listMonitorNone": {
     "description": "What an import list monitors when it adds an artist: nothing."
