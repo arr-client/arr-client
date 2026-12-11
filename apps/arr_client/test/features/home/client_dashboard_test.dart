@@ -334,6 +334,19 @@ void main() {
 
     expect(find.text('Low disk space: 2.0 GiB free'), findsOneWidget);
     expect(find.byIcon(Icons.warning_amber_outlined), findsOneWidget);
+    final box = tester.widget<DecoratedBox>(
+      find.descendant(
+        of: find.byKey(const ValueKey('client-space')),
+        matching: find.byType(DecoratedBox),
+      ),
+    );
+    final colors = ItemStateColors.ofContext(
+      tester.element(find.byKey(const ValueKey('client-space'))),
+    );
+    expect(
+      (box.decoration as BoxDecoration).color,
+      colors.needsAttention.container,
+    );
     await harness.stop(tester);
   });
 
