@@ -4,14 +4,23 @@ Add Lidarr for music, and Readarr (or Bookshelf, added as Readarr) for books, as
 [Getting started](Getting-started). Readarr is retired by its authors; see
 [supported versions](https://github.com/arr-client/arr-client/blob/main/docs/user/supported-versions.md).
 
-How far each has been checked: Lidarr 2.0.7.3849 and 3.1.6.5079 were checked against real servers in two
-rounds, the second with a look at most screens on an emulator (no phone, no TalkBack); the record and what
-was not run are in the
+How far each has been checked: Lidarr 2.0.7.3849 and 3.1.6.5079 were checked against real servers in three
+rounds. The first two ran the app's requests, and the second also looked at most screens once on an emulator
+(no phone, no TalkBack). The third, on 2026-12-10, ran the requests of the whole of Lidarr as it is on `main`
+against both versions: connecting and its failures, the library, artists and albums, search and add with every
+monitor option, importing an existing folder, monitoring and editing, interactive search and grab, the queue,
+history, a manual import, Wanted, the calendar, rename, retag, edition and quality, deletes and the status
+reads. **No screen was opened in that round**, and no real indexer or download over a network was used. The
+record and what was not run are in the
 [release checks](https://github.com/arr-client/arr-client/blob/main/docs/release-checks.md#lidarr-against-real-servers).
-The rename and retag preview, the album details and file cards, changing a quality or an edition, search on
-an album add and several fixes came
-[after that look](https://github.com/arr-client/arr-client/blob/main/docs/release-checks.md#after-round-2-merged-without-an-emulator-run)
-and have not been run on an emulator or a phone.
+Of the 2.0 line only 2.0.7.3849 was run, so the minimum is Lidarr 2.0.7 and the app refuses 2.0.0 to 2.0.6.
+Lidarr 2.0.7.3849 could not sign in to qBittorrent 5.3.1 (4.4.5 worked). Two findings are open: a manual import over files whose names are already taken in the
+artist folder deleted the old files and imported nothing on 2.0.7 and on 3.1.6.5079; the app warns before sending and
+reports afterwards but does not prevent it
+([#593](https://github.com/arr-client/arr-client/issues/593)), and after the monitor option None a later option
+leaves the artist unmonitored ([#594](https://github.com/arr-client/arr-client/issues/594)). The device
+checklist, with every box empty, is in the
+[release checks](https://github.com/arr-client/arr-client/blob/main/docs/release-checks.md#lidarr-screens-device-checklist).
 For Readarr and Bookshelf, only what the servers do with an added author or book, an edition change, a file
 quality, a rename, a retag, a manual import, unmatched files, the wanted lists, history, blocklist and
 import lists was checked, on throwaway servers with requests of the app's shape; no screen was tried
@@ -147,6 +156,22 @@ with no listed image the app asks the server for its poster, and shows the place
 ([#460](https://github.com/arr-client/arr-client/issues/460)). The artist page has no wide picture above the
 poster for such an artist. This was tested against recordings and the server's answers, not looked at on a
 screen.
+
+### What Lidarr in the app does not do
+
+- It **never edits a path, moves files or changes a root folder**; renaming is Lidarr's, by its own naming
+  settings, after a preview and a question.
+- **No iCal address** and **no import of any folder by typing its path**; importing existing artists works from
+  the folders of your root folders only.
+- **Not offered**: statistics of albums by type, a table view of the library, discovery of music (the discovery
+  source is Seerr, which has no music), and Lidarr's settings, import list setup, exclusions, root folders and
+  metadata profiles. Do those in Lidarr.
+- **Read only**: import lists, and the status pages (version, health, disk space, scheduled tasks, updates and
+  events).
+- **Try on a library you can lose first**: deleting an artist, an album or a file, renaming, retagging, changing
+  an edition (the files are matched again and one that does not match is left unlinked), changing a quality and a
+  manual import (Lidarr deletes the file each chosen track already has, and on 2.0.7 and 3.1.6.5079 it deleted files and
+  imported nothing when the file names were already taken, so the app warns and reports but cannot prevent it, [#593](https://github.com/arr-client/arr-client/issues/593)).
 
 ## Books (Readarr)
 

@@ -576,7 +576,7 @@ recorded manual check exist for it (constitution V); until then the documentatio
 |---|---|---|
 | Sonarr | 4.0 | v5 is in beta; supported through its v3-compatible interface, best effort |
 | Radarr | 5.6 | 5.6 is the first version with the wanted lists |
-| Lidarr | 2.0 | |
+| Lidarr | 2.0.7 | Raised from 2.0 on 2026-12-11 (#414): only 2.0.7.3849 of the 2.0 line was ever run |
 | Readarr | 0.4 | Upstream retired and archived in 2025; Bookshelf, an API-compatible fork, best effort. Other successors are not claimed |
 | Prowlarr | 1.17.2.4511 | Raised from 1.0 on 2026-12-09 (#539, #541): older servers answered 200 to a failed grab and ignored the chosen download client |
 | Bazarr | 1.5 | |

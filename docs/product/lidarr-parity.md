@@ -14,17 +14,18 @@ Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merg
 
 | Status | Rows |
 |---|---|
-| Done | 65 |
+| Done | 66 |
 | Partial | 2 |
-| Missing | 1 |
+| Missing | 0 |
 | Out of scope | 8 |
 | Total | 76 |
 
 Left, in one place:
 
-- P1, blockers for a Lidarr release: #411 (an unreleased album reads Missing, a stuck download reads Downloading), #412 (queue, history, blocklist, calendar and Home do not name the album or show its cover), #414 (Lidarr is not verified on a real server; no release notes, no device checklist, a stale wiki page).
+- P1, blockers for a Lidarr release: #411 (an unreleased album reads Missing, a stuck download reads Downloading), #412 (queue, history, blocklist, calendar and Home do not name the album or show its cover), #414 (done: three real-server rounds, release notes, wiki and a device checklist; Lidarr stays partly verified).
+- P1 found by the third round: #593 (a manual import that replaces files can delete them and import nothing, on both 2.0.7.3849 and 3.1.6.5079; the app now warns before and reports after, it does not prevent it). P3: #594 (a monitor option after None leaves the artist unmonitored). Manual import for music (deletion warning, album, release and track pickers) is not listed as fine while #593 is open.
 - P2: #420 (statistics: albums by type; the service page dashboard is done).
-- Already fine and not to be redone: manual import for music (deletion warning, album, release and track pickers, #110 and #136 closed), interactive search, add of an artist and of an album of a new artist, edit and delete of an artist, delete of a track file, offline cache, calendar of releases, Wanted lists.
+- Already fine and not to be redone: interactive search, add of an artist and of an album of a new artist, edit and delete of an artist, delete of a track file, offline cache, calendar of releases, Wanted lists.
 
 ## 3. Feature by feature
 
@@ -34,9 +35,9 @@ Left, in one place:
 |---|---|---|---|---|---|
 | Connect with the API key, name and version | Probe `api/v1/system/status`, port 8686, key in `X-Api-Key`. | Done | `packages/modules/lidarr/lib/lidarr_module.dart` (`probe`); `packages/modules/lidarr/test/contract/probe_test.dart` | none | |
 | Failure classes | Wrong service, rejected key, proxy page, rejected host name, no answer. | Done | `lidarr_module.dart` `_classify`, `_readStatus`; `probe_test.dart` | none | |
-| Minimum 2.0, tested 3.1.6.5079 | Older refused, newer allowed with a notice. | Done | `lidarr_module.dart` `_descriptor`, `_compareVersions`; `probe_test.dart` group version | none | A Lidarr 2.0.7.3849 answers every read and write of the module as the adapter expects (`versions_test.dart`, over its recordings); 2.0.0 to 2.0.6 and the 2.x line up to 3.1.6 were not run. |
+| Minimum 2.0.7, tested 3.1.6.5079 | Older refused, newer allowed with a notice. | Done | `lidarr_module.dart` `_descriptor`, `_compareVersions`; `probe_test.dart` group version | none | A Lidarr 2.0.7.3849 answers every read and write of the module as the adapter expects (`versions_test.dart`, over its recordings); 2.0.0 to 2.0.6 and the 2.x line up to 3.1.6 were not run. |
 | Contract fixtures for each version | Recorded sets of 3.1.6.5079 and of 2.0.7.3849; the 2.0.7 set is read by `versions_test.dart` (every read, and every write against the closed allow-list). | Done | `packages/modules/lidarr/test/fixtures/3.1.6.5079`; `packages/modules/lidarr/test/fixtures/2.0.7.3849`; `packages/modules/lidarr/test/contract/versions_test.dart` | none | The differences seen are in the release checks; no reader needed a change. Versions between and below were not recorded. |
-| Real-server rounds, release notes, wiki, device checklist | None. The verification matrix says Unverified; no Lidarr section in the release checks; the Music wiki page says it is not in v0.1.0-beta.1. | Missing | `docs/verification-matrix.md` line 39; `docs/release-checks.md` (no Lidarr section); `docs/wiki/Music-and-books.md` | #414 | |
+| Real-server rounds, release notes, wiki, device checklist | Three rounds against Lidarr 2.0.7.3849 and 3.1.6.5079 (the last on `main` at bfd5df28, adapters only), the release notes of v0.9.0-beta.1, the Music wiki page, and a device checklist with every box empty. | Done | `docs/release-checks.md` (Lidarr against real servers, round 3, device checklist); `docs/release-notes/v0.9.0-beta.1.md`; `docs/wiki/Music-and-books.md` | #414 | The round found #593 (P1) and #594 (P3). No Lidarr screen has been run on a phone, and Lidarr stays partly verified. |
 
 ### Library
 
@@ -112,7 +113,7 @@ Left, in one place:
 | Queue entries name the artist and album with the cover | A row and its details show "Artist - Album" with the square album cover, the release name beneath, the indexer and the score; an entry no artist matches keeps the release name. | Done | `lidarr_api.dart` `queue`; `models/queue_record.dart`; `apps/arr_client/lib/features/activity/queue/queue_tab.dart`; `test/contract/queue_test.dart`; `apps/arr_client/test/features/activity/queue/queue_test.dart` | none | Lidarr sends no languages on a queue record. |
 | Needs attention (the one rule, filter, badge) | The shared `QueueEffect` rule on the queue tab. | Done | `packages/core` `QueueEffect`; `apps/arr_client/lib/features/activity/queue`; `test/contract/queue_test.dart` ("a download that could not be imported awaits help") | #336, #344 | The library, Wanted and calendar do not use it for Lidarr (#411). |
 | Remove (client copy, blocklist, skip redownload), several, grab now | Confirmed, sent once. | Done | `activity.dart` `remove`, `removeMany`, `grabNow`; `queue_test.dart` group actions | none | |
-| Manual import from a queue entry | Matches, rejections; album, release and track pickers cleared when the artist changes; reprocess after choosing an album; warning that each chosen track's file, lyrics and extra files are deleted, and that files not chosen may go with the download; files matched to different releases of one album refused. | Done | `activity.dart` `importCandidates`, `importRelease`, `canImport`, `reprocess`, `importFiles`; `test/contract/manual_import_test.dart`; `apps/arr_client/test/features/activity/manual_import/music_books_test.dart`; `docs/wiki/Music-and-books.md` | #110, #136 (closed) | Not run on a real server (#414). |
+| Manual import from a queue entry | Matches, rejections; album, release and track pickers cleared when the artist changes; reprocess after choosing an album; warning that each chosen track's file, lyrics and extra files are deleted, and that files not chosen may go with the download; files matched to different releases of one album refused. | Done | `activity.dart` `importCandidates`, `importRelease`, `canImport`, `reprocess`, `importFiles`; `test/contract/manual_import_test.dart`; `apps/arr_client/test/features/activity/manual_import/music_books_test.dart`; `docs/wiki/Music-and-books.md` | #110, #136 (closed) | Run on a real server in round 3 (#414) on both versions; see #593 for what it found on both versions. |
 | Manual import of any folder | Not offered: it needs a typed path. | Out of scope | `docs/decisions/` 2026-12-05 (#261, #268) | none | |
 | History overall and per artist and album; mark as failed | Newest first, event icons and words. | Done | `activity.dart` `LidarrHistoryAdapter`; `test/contract/history_test.dart`, `test/widget/event_labels_test.dart`; `apps/arr_client/test/features/activity/history/history_tab_test.dart` | none | |
 | History and Blocklist name the artist and album | A history row and its sheet read "Album: Artist - Album"; a blocklist row names the artist. | Done | `packages/servarr/lib/src/records/history_record.dart` `embeddedSubject`; `activity/blocklist_record.dart`; `test/contract/history_test.dart`; `apps/arr_client/test/features/activity/history/history_albums_test.dart` | none | The server sends no album title with a blocklist record, so it names the artist only. |

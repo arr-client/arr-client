@@ -1,0 +1,1 @@
+Lidarr, checked against real servers: three rounds on Lidarr 2.0.7 and 3.1.6, as requests, not on a phone. Findings: a manual import over files can delete them and import nothing (2.0.7); a monitor option after None leaves the artist unmonitored. No real indexer, no TalkBack. Beta, one user.
