@@ -13,8 +13,9 @@ Flutter, GPL-3.0.
 > what v0.2.0-beta.1 could do. The Sonarr screens added in v0.3.0-beta.1 and the Radarr screens
 > added in v0.4.0-beta.1 have not been run on a phone or on a release build; the new Radarr
 > requests were run as adapters against Radarr 5.6.0.8846 and 7.0.3.10918. Lidarr was checked
-> against 2.0.7.3849 and 3.1.6.5079, and a release build on an Android 36 emulator showed most
-> screens against 3.1.6.5079 and a few against 2.0.7.3849. The import existing artists and import
+> against 2.0.7.3849 and 3.1.6.5079 in three rounds, the last (on `main`, 2026-12-10) as adapters only
+> with no screen, and a release build on an Android 36 emulator showed most screens against
+> 3.1.6.5079 and a few against 2.0.7.3849 in the second round. The import existing artists and import
 > lists screens were not in that build, work merged after it was not run on the emulator, and no
 > Lidarr screen has been run on a phone. Readarr 0.4.18.2805 and Bookshelf 0.4.21.182 were run
 > as adapters only, in containers, with no screen on an emulator or a phone, and the Readarr work on
@@ -46,7 +47,7 @@ and token, test it, and go. It needs Android 8.0 or later.
 |---|---|---|
 | Libraries | Sonarr | Verified (4.0, and 5 beta best effort) |
 | Libraries | Radarr | Partly verified (5.6 to 7.0) |
-| Libraries | Lidarr | Partly verified (2.0 to 3.1) |
+| Libraries | Lidarr | Partly verified (2.0.7 to 3.1) |
 | Libraries | Readarr (and Bookshelf) | Partly verified (0.4.18 and Bookshelf 0.4.21) |
 | Requests | Seerr (Overseerr and Jellyseerr best effort) | Unverified |
 | Search | Prowlarr | Partly verified (1.17 to 3.1) |

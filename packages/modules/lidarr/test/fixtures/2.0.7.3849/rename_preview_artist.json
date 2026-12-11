@@ -1,0 +1,52 @@
+[
+  {
+    "artistId": 1,
+    "albumId": 2,
+    "trackNumbers": [
+      10
+    ],
+    "trackFileId": 10,
+    "existingPath": "/redacted/1.mp3",
+    "newPath": "/redacted/2.mp3"
+  },
+  {
+    "artistId": 1,
+    "albumId": 2,
+    "trackNumbers": [
+      9
+    ],
+    "trackFileId": 9,
+    "existingPath": "/redacted/3.mp3",
+    "newPath": "/redacted/4.mp3"
+  },
+  {
+    "artistId": 1,
+    "albumId": 2,
+    "trackNumbers": [
+      8
+    ],
+    "trackFileId": 8,
+    "existingPath": "/redacted/5.mp3",
+    "newPath": "/redacted/6.mp3"
+  },
+  {
+    "artistId": 1,
+    "albumId": 2,
+    "trackNumbers": [
+      7
+    ],
+    "trackFileId": 7,
+    "existingPath": "/redacted/7.mp3",
+    "newPath": "/redacted/8.mp3"
+  },
+  {
+    "artistId": 1,
+    "albumId": 2,
+    "trackNumbers": [
+      6
+    ],
+    "trackFileId": 6,
+    "existingPath": "/redacted/9.mp3",
+    "newPath": "/redacted/10.mp3"
+  }
+]

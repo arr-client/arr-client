@@ -1640,6 +1640,8 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
 
 ## Lidarr against real servers
 
+Three rounds are recorded here: round 1 (2026-12-07, adapters), [round 2](#round-2-the-lidarr-work-merged-since-round-1-and-a-first-look-at-the-screens) (2026-12-08, adapters and a first look at the screens on an emulator) and [round 3](#round-3-the-whole-lidarr-module-on-main-against-both-versions) (2026-12-10, adapters, the whole module on `main` at bfd5df28). The newest is the one that describes `main`; the earlier ones are kept as they were written.
+
 Verdict of round 1: **no crash found, and one write that ends in the wrong state**. Adding an album of an
 artist that is not in the library leaves the album and the artist unmonitored once Lidarr has refreshed
 the new artist ([#425](https://github.com/arr-client/arr-client/issues/425)). Three smaller findings:
@@ -1907,6 +1909,91 @@ phone.** All have automated tests. What each pull request records as tried on a 
 | Artist poster with no listed image ([#466](https://github.com/arr-client/arr-client/pull/466)) | 2.0.7.3849: the server's answers at the poster address | The app showing it |
 | Wrapping filter chips ([#457](https://github.com/arr-client/arr-client/pull/457)); the same network is not a change ([#465](https://github.com/arr-client/arr-client/pull/465)) | Nothing | A device |
 
+### Round 3: the whole Lidarr module on `main`, against both versions
+
+Verdict of round 3: **no crash, and two defects filed**: a manual import that replaces files can delete them and import nothing while the command reads
+`Completed`, on both Lidarr 2.0.7.3849 and 3.1.6.5079 ([#593](https://github.com/arr-client/arr-client/issues/593), P1, because it can lose data), and a monitor option applied to an
+artist that was set to None never turns the artist monitored again ([#594](https://github.com/arr-client/arr-client/issues/594), P3). Everything else read and
+wrote as designed on Lidarr 2.0.7.3849 and 3.1.6.5079. Lidarr stays **partly verified**: this round ran the app's adapters, not a screen, a phone, an
+emulator or a real indexer.
+
+Date: 2026-12-10, from about 22:30 to 23:10 UTC (the container clock). **How it was run**: no emulator and no APK. The app's own code ran in throwaway Dart
+tests (not committed): the app's real HTTP client (`InstanceHttpClient`, the `X-Api-Key` header) behind the module's closed allow-list client, into the real
+`LidarrModule.probe`, `LidarrLibraryAdapter` (reads, `setMonitored`, `edit`, `applyMonitorOption`, `bulkEdit`, `delete`, `deleteFile`),
+`LidarrLookupAdapter` (lookup, add, `importRoots`, `addExisting`, `importLists`), `LidarrCommandAdapter` (including the library commands),
+`LidarrReleaseAdapter`, `LidarrQueueAdapter` (manual import included), `LidarrHistoryAdapter` (with its filters), `LidarrCalendarAdapter`,
+`LidarrWantedAdapter` (its sorts), `LidarrSystemAdapter`, `LidarrFiles` (rename and retag, preview and run) and `LidarrAlbumEditor` (edition and quality).
+No request left the module's allow-list. Results were read back from the server by a separate plain request unless a row says otherwise. Code under test:
+main at **bfd5df28**, so every Lidarr pull request merged to that point (#446 to #508 among them) was in the code. The set-up of the servers, and the
+recording of fixtures, were plain requests and `podman exec`, not the app.
+
+Servers, all throwaway containers on one network, removed afterwards with their volumes and the network:
+
+- **Lidarr 2.0.7.3849** (`lscr.io/linuxserver/lidarr:2.0.7.3849-ls153`, the newest 2.0.x; the app enforced a minimum of 2.0 during the round and raised it to 2.0.7 afterwards, on 2026-12-11; **2.0.0 to 2.0.6 were not
+  run**) and **Lidarr 3.1.6.5079** (`3.1.6.5079-ls50`, the tested version and, on the day, the newest stable release; the prereleases 3.2.x and 4.0.0 were not
+  run).
+- **qBittorrent 4.4.5** (`4.4.5-r3-ls230`) for 2.0.7 and **qBittorrent 5.3.1** (`5.3.1_v2.1.3-ls490`) for 3.1. Lidarr 2.0.7.3849 **cannot sign in to
+  qBittorrent 5.3.1** ("Authentication failure" when saving the download client); 3.1.6.5079 can. That is Lidarr's, not the app's, and it was seen only with these two versions.
+- **nginx 1.31.10** as a fake Torznab indexer (one release, "Portishead - Dummy (1994) [MP3 320]") and as the host of one generated `.torrent` file, made of the
+  five generated MP3 stand-ins (sine waves at 192 kb/s tagged as Portishead's Dummy). The data was already on the downloads folder, so qBittorrent
+  completed each torrent at once; **no transfer over a network happened**.
+- Lidarr's real metadata service answered the lookups. It failed some requests during the round ("Invalid response received from LidarrAPI", seen in Lidarr's
+  log for an album lookup of "four tet" and "Nils Frahm").
+- Two artists were added first (Portishead, with the five files; Burial, with none); the other artists below were added by the round itself. "Rename
+  tracks" was **off**, as Lidarr ships it, until the rename rows.
+
+#### Results of round 3
+
+"Both" is 2.0.7.3849 and 3.1.6.5079.
+
+| Area | Check | Versions | Result |
+|---|---|---|---|
+| Connect | The probe reads the name and version | Both | Pass: `Lidarr`, `2.0.7.3849` and `3.1.6.5079`, neither newer than tested |
+| Connect | A wrong key; a closed port; the address of the server's own web page (a path of the UI); the base address `/api/v1` | Both | Pass: `AuthFailed`, `Unreachable`, `ProxyInterception`, `WrongService`. A non-Lidarr JSON answer was not run |
+| Library | Every artist equals the server (name, monitored, track files, tracks, albums, size on disk); states read Partly downloaded for 5 of 45 tracks and Missing for 0 of 30 | Both | Pass. 3.1 lists four images for an artist and the poster address carries `lastWrite`; 2.0.7 lists none and the app builds the poster address |
+| Library | The albums of each artist equal the raw list (title, type, monitored, track files, tracks); an album's tracks and track files (quality MP3-192, codec, bit rate, sample rate, size); an album's genres, 20 editions, duration; the root folder, 3 quality profiles, 2 metadata profiles; an unknown artist reads NotFound | Both | Pass |
+| Lookup | "portishead": 3 artists and 10 albums; `lidarr:<id>` finds the artist held (one existing reference); the add options offer the seven monitor options and the three choices for new albums | Both | Pass. One run on 3.1 returned the 3 artists and **no albums** while Lidarr's album lookup failed in its metadata service: the app showed what it had. The same term gave 10 albums on the next run |
+| Add | An artist with each monitor option: All 5 of 5 albums monitored; Future 0 of 14; Missing 6 of 6; Existing 0; First 1 of 19; Latest 1 of 12; None 0 of 12 and **the artist unmonitored**; each with Monitor new albums "all" and the folder under the root | Both | Pass. Adding the same artist again is a `Conflict` |
+| Add | An album of a new artist (Kraftwerk, Autobahn): the album and the artist are monitored; a second album of that artist while Lidarr scans it is refused (`NotReady`, [#469](https://github.com/arr-client/arr-client/pull/469)); after the scan only that album is monitored (1 of 10) | Both | Pass |
+| Import existing | The folders of the root offered are the two not held by an artist; a folder name finds ten artists; adding Nils Frahm with the folder the server listed keeps `/music/Nils Frahm/` and monitor None; the folder leaves the list | Both | Pass. Import lists: **none existed**, so the read returned an empty list; the mapping of a real list was run in round 2 |
+| Monitoring | The artist switch off and on; an album's switch off and on | Both | Pass |
+| Monitoring | The seven monitor options on one artist with two albums: None 0 of 2, Existing 0, Missing 2, Latest 1, First 1, Future 0, All 2 | Both | Pass for the albums. **The artist was unmonitored by None and stayed so after every other option** ([#594](https://github.com/arr-client/arr-client/issues/594)) |
+| Edit | A quality profile and a tag change only those fields (3.1 also shows `lastAlbum` changing, the artist copy inside it); changing them back leaves the record equal to the one read before; Monitor new albums all, none and new read back | Both | Pass |
+| Bulk edit | Quality profile and a tag added to two artists, then removed | Both | Pass |
+| Commands | Refresh, rescan, artist search and album search complete; Update all and RSS sync from the library commands complete; the running list is empty afterwards; the missing count is 3. **Search all missing was not run** | Both | Pass |
+| Release | Interactive search of an album: one release, MP3-320, no rejection, from the fake indexer | Both | Pass |
+| Grab | A grab whose torrent file Lidarr cannot read is answered 500 ("The hash root is missing for file ...") and read as a `ServerError`; with a valid torrent the grab is accepted, the entry is in the queue and `grabbed` is in the history | Both | Pass. What the screen says for the 500 was not run |
+| Queue | A completed entry reads importPending, then **import blocked** with "Has missing tracks" (five times), severity warning, needs a manual import; Remove with client and blocklist empties the queue, adds one blocklist entry and the removal also deletes the downloaded files; unblocking empties the blocklist | Both | Pass |
+| History | After a grab, a removal and Mark as failed: grabbed, failed and importIncomplete events; the history of an album and of an artist; since a date; the seven kinds as filters (grabbed 1, failed 2 and so on) and 38 qualities to filter by | Both | Pass |
+| Manual import | Five candidates, each matched to the artist, album and track, rejection "Has missing tracks", 38 qualities to choose; tracks chosen by hand and reprocessed; the import: 3.1 "Manually imported 5 files", the album's files 5 to 10, `downloadImported` and five `imported` events, the queue entry gone; 2.0.7 the same with the message `Completed` | Both | Pass. In two runs Lidarr's reprocess **answered other tracks than the ones sent** (or none, "Has unmatched tracks") when the album already had files; the app marks that as overruled and cannot import |
+| Manual import | Files that replace the files of tracks that already have one, with file names already taken in the artist folder | Both | **Finding** [#593](https://github.com/arr-client/arr-client/issues/593): on 2.0.7 the five old files were deleted, none was imported (`DestinationAlreadyExistsException`), the command read `Completed`, the album went from 10 to 5 files. The builder of the fix reproduced the loss on 3.1.6.5079 too: five files deleted, none imported, and 3.1.6.5079 answered "Manually imported 5 files". The server's own message cannot be trusted. In this release the app warns before sending (how many chosen tracks already have a file, and name collisions) and reports after the command ("deleted N files and imported none") for music and books; it does not prevent the loss, and the after-check compares file ids, so it cannot see a loss if a rescan adds files meanwhile. Readarr's book path is covered by a fake only |
+| Wanted | Missing sorted by release date, title and artist (3.1 also by last search), monitored; unmonitored shows 2 albums; Cutoff unmet is empty | Both | Pass. 2.0.7 sends no search time and the app offers three sorts there |
+| Calendar | All dates with unmonitored: 5 albums; the coming week: none; recently added: none (before any import) | Both | Pass. An announced album was **not** made this round |
+| Rename | Renaming is refused while Lidarr's Rename Tracks is off (`RenamingRefused`); with it on, the preview lists 5 files with the names Lidarr would give; renaming two files changed their names on disk; the preview then lists 3 | Both | Pass |
+| Retag | The tag scrub setting reads off; the preview lists the files with their tag changes; retagging two files empties them from the preview | Both | Pass |
+| Edition | Choosing another of the 20 editions: the album has **no linked file at once** (5 to 0); choosing the first back: the files were linked again within 2 seconds, 5 of 5 on 3.1 and 3 of 5 on 2.0.7 (the other two had been matched to other tracks by hand earlier) | Both | Pass as documented in the decision of [#416](https://github.com/arr-client/arr-client/pull/456); a read made at once shows no files |
+| Quality | A track file's quality set to FLAC reads FLAC, the path and size are unchanged; set back to MP3-192 | Both | Pass |
+| Delete | A track file: gone from the server and from the disk. An artist with neither option (folder kept), with files (folder gone), with the exclusion (one more on the list; an artist can still be added by hand). An album: the count falls by one | Both | Pass |
+| System | Status, root folders, running commands (39 and 42), scheduled tasks (10), updates (5; 2.0.7 lists 3.1.6.5079 as available), events (50), health (none on 3.1; "New update is available" on 2.0.7), disk space (2) | Both | Pass |
+
+Seen and not filed: Lidarr 2.0.7.3849 lists the folders of `/` for `filesystem?path=/music` (no trailing slash) and the folders of the music folder for
+`/music/`; the app adds the slash and was not affected.
+
+#### Not run in round 3
+
+- **Every screen, the release build, an emulator and a phone**; TalkBack, 200% and 300% text, the dark and true black themes. The device checklist below
+  is the list of what a person has to run.
+- **A real indexer and a real download**: the torrents were complete on disk before Lidarr saw them, so a download that transfers, a slow one, a failed one,
+  a download client that is down, and Lidarr's decision on real releases were not seen.
+- **An announced album** (Unreleased, the calendar's coming up, Home's Upcoming), notifications and the background checks, Home.
+- **Versions**: 2.0.0 to 2.0.6, the 2.x lines between 2.0.7 and 3.1.5, 3.2 and 4.0 prereleases, and a Lidarr below 2.0.
+- **Connect**: HTTPS, a self-signed or changed certificate, a proxy or a sub-path, basic authentication, a slow or cut answer, a restart, a locked database,
+  a non-Lidarr JSON answer.
+- **Manual import**: the replacement of files on 3.1, a mix of releases of one album, a folder of many files, the recycle bin set, files of two artists.
+- **Library commands**: Search all missing. **Import lists** with real data, and a Lidarr with an artist of 500 or more.
+- **Real audio**: bit depth, lossless files and the quality cutoff flag of a file, a release group and a scene name.
+- **Notifications and Home** use the same adapters as the history, queue and health reads above and were not run as features.
+
 ## Lidarr 2.0.7.3849 contract fixtures
 
 Recorded on 2026-12-07 (UTC) for [#414](https://github.com/arr-client/arr-client/issues/414), from a
@@ -1961,6 +2048,15 @@ Differences between 2.0.7.3849 and 3.1.6.5079 seen in the recordings, none of wh
   track files of an album; 500 "Expected query to return 1 rows but returned 0" for the editor, the studio
   and the bulk delete. The sanitiser redacts that message, so the recordings cannot carry it.
 
+Round 3 (2026-12-10 UTC, [#414](https://github.com/arr-client/arr-client/issues/414)) recorded new bodies from a throwaway container of the same image, with a
+qBittorrent 4.4.5 and a fake Torznab indexer, sanitised with `tool/sanitize_fixture.dart` and never written by hand, for what the 2.0.7.3849 set did not
+have: `rename_preview_artist` and `rename_preview_empty`, `retag_preview_artist` and `retag_preview_empty`, `rename_command_files` and
+`retag_command_files` (the commands of [#446](https://github.com/arr-client/arr-client/pull/446)), `trackfile_editor_accepted` (the answer of the quality
+write of [#456](https://github.com/arr-client/arr-client/pull/456)), `system_task`, `update_list`, `log_info` and `command_list` (the system screens), and
+`importlist` (empty). `packages/modules/lidarr/test/contract/recorded_2_0_7_files_test.dart` reads each through the module's adapters. 3.1.6.5079 already
+had every one of these (recorded for the pull requests named), and no new recording of it was needed. The containers, volumes and the network were removed
+afterwards.
+
 Not recorded and not claimed: a queue entry that downloads (the torrents had no peers), a failed or a
 blocked download client, history pages past one, the event kinds retagged, renamed and ignored, cutoff-unmet
 albums (the recording has none), an album that was really announced (the one with a release date to come was
@@ -1971,6 +2067,8 @@ emulator or phone.
 
 **Nobody has run this list.** Every box is unchecked and no result is recorded. The Lidarr screens were
 tested at widget level over recorded fixtures and with fakes.
+[Round 3](#round-3-the-whole-lidarr-module-on-main-against-both-versions) ran the app's adapters for every request these steps send, on both versions, and
+opened no screen; it is not a result for any box here.
 [Round 2](#round-2-the-lidarr-work-merged-since-round-1-and-a-first-look-at-the-screens) opened most of them
 once on an emulator (light theme, default text size, no TalkBack); that is not a result for any box here.
 What was [merged after it](#after-round-2-merged-without-an-emulator-run) has not been opened on an
@@ -1987,7 +2085,9 @@ word and an icon as well as a colour. Write the date, device, Android version, L
 commit beside a box when you tick it; leave the box empty if you did not run the step.
 
 Do not read a box here as a result. A step that fails is a new issue, not an edit of this list. Known
-problems that a step can meet: monitoring an album from the artist or album page while Lidarr does the first
+problems that a step can meet: a manual import that replaces files whose names are already taken in the artist folder can delete the old files and import
+nothing, on 2.0.7 and 3.1.6.5079 ([#593](https://github.com/arr-client/arr-client/issues/593)), a monitor option applied after None leaves the artist unmonitored
+([#594](https://github.com/arr-client/arr-client/issues/594)), monitoring an album from the artist or album page while Lidarr does the first
 scan of a new artist is undone by Lidarr when the scan ends, and
 [#420](https://github.com/arr-client/arr-client/issues/420) (Statistics has no albums by type).
 
@@ -2133,7 +2233,8 @@ rename**, **Preview retag** and **Delete a track file**.
   artist, album and tracks, the rejections, and a confirmation that says Lidarr deletes the file each
   chosen track already has (with its extra files) and may remove the whole download; after it the track
   files are on the server. Files matched to different releases of one album cannot be imported together.
-  Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+  Use a download and tracks you can lose, and note the file names already in the artist folder: on 2.0.7 and 3.1.6.5079 Lidarr deleted the old files and imported
+  nothing when the names were taken (the app now warns and reports, it does not prevent it, [#593](https://github.com/arr-client/arr-client/issues/593)). Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **History and blocklist.** History names each event with its album; the event and quality filters
   narrow it; **Mark as failed** asks first and adds a blocklist entry; the blocklist filters by protocol
   and removes an entry after a confirmation. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].

@@ -134,7 +134,7 @@ void main() {
     expect(descriptor.apiKeyHeader?.name, 'X-Api-Key');
     expect(descriptor.apiKeyHeader?.prefix, '');
     expect(descriptor.defaultPort, 8686);
-    expect(descriptor.minimumVersion, startsWith('2.0'));
+    expect(descriptor.minimumVersion, '2.0.7');
     expect(descriptor.testedVersion, recordedVersion);
     expect(module.sessionHandler, isNull);
   });
@@ -286,15 +286,31 @@ void main() {
         await _failure(answer),
         isA<UnsupportedVersion>()
             .having((failure) => failure.version, 'version', '1.4.1.3564')
-            .having((failure) => failure.minimum, 'minimum', '2.0'),
+            .having((failure) => failure.minimum, 'minimum', '2.0.7'),
       );
     });
 
-    test('the first release of the minimum is accepted', () async {
-      final found = await _found(_statusWith({'version': '2.0.0.0'}));
+    for (final version in ['2.0.6.3800', '2.0.0.0', '2.0.6.99999']) {
+      test('$version is refused, naming the minimum', () async {
+        final answer = _statusWith({'version': version});
 
-      expect(found.newerThanTested, isFalse);
-    });
+        expect(
+          await _failure(answer),
+          isA<UnsupportedVersion>()
+              .having((failure) => failure.version, 'version', version)
+              .having((failure) => failure.minimum, 'minimum', '2.0.7'),
+        );
+      });
+    }
+
+    for (final version in ['2.0.7', '2.0.7.3849', '2.0.10', '2.0.10.4000']) {
+      test('$version is accepted and not newer than tested', () async {
+        final found = await _found(_statusWith({'version': version}));
+
+        expect(found.version, version);
+        expect(found.newerThanTested, isFalse);
+      });
+    }
 
     for (final version in ['3.1.6.5080', '3.2.0.1', '10.0.0.1']) {
       test('$version is accepted as newer than tested', () async {
