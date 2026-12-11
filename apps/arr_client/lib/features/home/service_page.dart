@@ -15,6 +15,7 @@ import '../server_commands/server_commands_page.dart';
 import '../settings/instances/status.dart';
 import 'active_downloads_section.dart';
 import 'dashboard/book_dashboard.dart';
+import 'dashboard/client_dashboard.dart';
 import 'dashboard/indexer_dashboard.dart';
 import 'dashboard/movie_dashboard.dart';
 import 'dashboard/music_dashboard.dart';
@@ -81,6 +82,10 @@ class ServicePage extends ConsumerWidget {
     final subtitleBoard =
         descriptor.category == ModuleCategory.subtitles &&
         active.capability(CapabilityKind.subtitle) is SubtitleOverview;
+    final clientBoard =
+        descriptor.category == ModuleCategory.downloadClient &&
+        active.capability(CapabilityKind.downloadProgress)
+            is TorrentClientOverview;
     final dashboard = seriesBoard || movieBoard || musicBoard || bookBoard;
     Future<void> refresh() => seriesBoard
         ? refreshSeriesPage(context, ref, instanceId)
@@ -358,6 +363,7 @@ class ServicePage extends ConsumerWidget {
                           if (bookBoard) ...bookDashboard(context, instanceId),
                           if (indexerBoard) ...indexerDashboard(instanceId),
                           if (subtitleBoard) ...subtitleDashboard(instanceId),
+                          if (clientBoard) ...clientDashboard(instanceId),
                           HealthSection(instanceId: instanceId),
                           SliverToBoxAdapter(
                             child: Column(

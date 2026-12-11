@@ -44,8 +44,14 @@ no notification is offered for it.
 
 Counters that are not shown, as no read the app makes has them: how many items
 are missing (the wanted lists of the other services are read a page at a time
-without a total, and reading them for a tile would be a new heavy read). A download
-speed for qBittorrent is not read either; its tile counts its queue.
+without a total, and reading them for a tile would be a new heavy read).
+
+qBittorrent's tile counts its torrents from the `server_state` and torrents of the one
+`sync/maindata` read the Torrents screen shares, so it costs no request of its own: downloading
+(purple), completed or seeding (green), stalled, and paused or stopped (orange) and with an error
+(red), the last three only while above zero, and the download and upload speed. Disconnected,
+firewalled and low disk space (under 5 GiB) are health warnings, so they turn the tile to Warning
+and count as problems. No notification is offered for them.
 
 Instances of one service each have a tile, named by the instance, not chips
 under one tile: two Sonarr servers are two tiles. Hiding and reordering tiles
@@ -66,7 +72,9 @@ Library, Calendar, Wanted, Queue, History, Search and add, Discover, Subtitles,
 Indexer search and Service settings (the form of the instance). A Bazarr page
 shows the movies and episodes without subtitles, the Sonarr and Radarr versions
 Bazarr reports ("Sonarr not connected" when it reports none) and opens Wanted,
-History, Browse and the providers. Those screens
+History, Browse and the providers. A qBittorrent page shows the same counts as its tile in tinted
+boxes with words and icons, then the speeds, the limits as numbers only, the connection, the free
+space, the totals and the ratio, and opens the Torrents screen; it changes nothing. Those screens
 cover the whole profile, not only this instance (the library by kind of item,
 Wanted and the queue for every service that has them).
 

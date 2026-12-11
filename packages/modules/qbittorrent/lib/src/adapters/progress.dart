@@ -6,7 +6,7 @@ import '../models/torrent.dart';
 import '../torrents_route.dart' as route;
 import 'torrent_feed.dart';
 
-final class QbittorrentProgressAdapter implements TorrentBoardEntry {
+final class QbittorrentProgressAdapter implements TorrentClientOverview {
   QbittorrentProgressAdapter(InstanceContext context, this._feed)
     : _instanceId = context.instance.id;
 
@@ -16,6 +16,14 @@ final class QbittorrentProgressAdapter implements TorrentBoardEntry {
 
   @override
   ModuleRoute get torrentsRoute => route.torrentsRoute(_instanceId);
+
+  @override
+  ServiceResult<ClientSummary> summary() async => switch (await _feed.read()) {
+    Ok(:final value) => Ok(
+      value.server.summary(value.counts, value.items.length),
+    ),
+    Err(:final error) => Err(error),
+  };
 
   @override
   ServiceResult<List<DownloadProgress>> progress() async =>
