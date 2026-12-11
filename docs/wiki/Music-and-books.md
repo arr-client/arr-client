@@ -13,8 +13,8 @@ history, a manual import, Wanted, the calendar, rename, retag, edition and quali
 reads. **No screen was opened in that round**, and no real indexer or download over a network was used. The
 record and what was not run are in the
 [release checks](https://github.com/arr-client/arr-client/blob/main/docs/release-checks.md#lidarr-against-real-servers).
-Of the 2.0 line only 2.0.7.3849 was run (2.0.0 to 2.0.6 were not), and a Lidarr 2.0 needs qBittorrent 4.4: it
-cannot sign in to 5.x. Two findings are open: a manual import over files whose names are already taken in the
+Of the 2.0 line only 2.0.7.3849 was run, so the minimum is Lidarr 2.0.7 and the app refuses 2.0.0 to 2.0.6.
+Lidarr 2.0.7.3849 could not sign in to qBittorrent 5.3.1 (4.4.5 worked). Two findings are open: a manual import over files whose names are already taken in the
 artist folder deleted the old files and imported nothing on 2.0.7
 ([#593](https://github.com/arr-client/arr-client/issues/593)), and after the monitor option None a later option
 leaves the artist unmonitored ([#594](https://github.com/arr-client/arr-client/issues/594)). The device

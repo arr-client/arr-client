@@ -1929,11 +1929,11 @@ recording of fixtures, were plain requests and `podman exec`, not the app.
 
 Servers, all throwaway containers on one network, removed afterwards with their volumes and the network:
 
-- **Lidarr 2.0.7.3849** (`lscr.io/linuxserver/lidarr:2.0.7.3849-ls153`, the newest 2.0.x; the minimum the app enforces is 2.0 and **2.0.0 to 2.0.6 were not
+- **Lidarr 2.0.7.3849** (`lscr.io/linuxserver/lidarr:2.0.7.3849-ls153`, the newest 2.0.x; the app enforced a minimum of 2.0 during the round and raised it to 2.0.7 afterwards, on 2026-12-11; **2.0.0 to 2.0.6 were not
   run**) and **Lidarr 3.1.6.5079** (`3.1.6.5079-ls50`, the tested version and, on the day, the newest stable release; the prereleases 3.2.x and 4.0.0 were not
   run).
 - **qBittorrent 4.4.5** (`4.4.5-r3-ls230`) for 2.0.7 and **qBittorrent 5.3.1** (`5.3.1_v2.1.3-ls490`) for 3.1. Lidarr 2.0.7.3849 **cannot sign in to
-  qBittorrent 5.3.1** ("Authentication failure" when saving the download client); 3.1.6.5079 can. That is Lidarr's, not the app's.
+  qBittorrent 5.3.1** ("Authentication failure" when saving the download client); 3.1.6.5079 can. That is Lidarr's, not the app's, and it was seen only with these two versions.
 - **nginx 1.31.10** as a fake Torznab indexer (one release, "Portishead - Dummy (1994) [MP3 320]") and as the host of one generated `.torrent` file, made of the
   five generated MP3 stand-ins (sine waves at 192 kb/s tagged as Portishead's Dummy). The data was already on the downloads folder, so qBittorrent
   completed each torrent at once; **no transfer over a network happened**.

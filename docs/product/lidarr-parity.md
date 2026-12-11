@@ -23,9 +23,9 @@ Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merg
 Left, in one place:
 
 - P1, blockers for a Lidarr release: #411 (an unreleased album reads Missing, a stuck download reads Downloading), #412 (queue, history, blocklist, calendar and Home do not name the album or show its cover), #414 (done: three real-server rounds, release notes, wiki and a device checklist; Lidarr stays partly verified).
-- P1 found by the third round: #593 (a manual import that replaces files can delete them and import nothing on 2.0.7). P3: #594 (a monitor option after None leaves the artist unmonitored).
+- P1 found by the third round: #593 (a manual import that replaces files can delete them and import nothing on 2.0.7). P3: #594; manual import for music (deletion warning, album, release and track pickers) has its own open P1, #593 (a monitor option after None leaves the artist unmonitored).
 - P2: #420 (statistics: albums by type; the service page dashboard is done).
-- Already fine and not to be redone: manual import for music (deletion warning, album, release and track pickers, #110 and #136 closed), interactive search, add of an artist and of an album of a new artist, edit and delete of an artist, delete of a track file, offline cache, calendar of releases, Wanted lists.
+- Already fine and not to be redone: interactive search, add of an artist and of an album of a new artist, edit and delete of an artist, delete of a track file, offline cache, calendar of releases, Wanted lists.
 
 ## 3. Feature by feature
 
@@ -35,7 +35,7 @@ Left, in one place:
 |---|---|---|---|---|---|
 | Connect with the API key, name and version | Probe `api/v1/system/status`, port 8686, key in `X-Api-Key`. | Done | `packages/modules/lidarr/lib/lidarr_module.dart` (`probe`); `packages/modules/lidarr/test/contract/probe_test.dart` | none | |
 | Failure classes | Wrong service, rejected key, proxy page, rejected host name, no answer. | Done | `lidarr_module.dart` `_classify`, `_readStatus`; `probe_test.dart` | none | |
-| Minimum 2.0, tested 3.1.6.5079 | Older refused, newer allowed with a notice. | Done | `lidarr_module.dart` `_descriptor`, `_compareVersions`; `probe_test.dart` group version | none | A Lidarr 2.0.7.3849 answers every read and write of the module as the adapter expects (`versions_test.dart`, over its recordings); 2.0.0 to 2.0.6 and the 2.x line up to 3.1.6 were not run. |
+| Minimum 2.0.7, tested 3.1.6.5079 | Older refused, newer allowed with a notice. | Done | `lidarr_module.dart` `_descriptor`, `_compareVersions`; `probe_test.dart` group version | none | A Lidarr 2.0.7.3849 answers every read and write of the module as the adapter expects (`versions_test.dart`, over its recordings); 2.0.0 to 2.0.6 and the 2.x line up to 3.1.6 were not run. |
 | Contract fixtures for each version | Recorded sets of 3.1.6.5079 and of 2.0.7.3849; the 2.0.7 set is read by `versions_test.dart` (every read, and every write against the closed allow-list). | Done | `packages/modules/lidarr/test/fixtures/3.1.6.5079`; `packages/modules/lidarr/test/fixtures/2.0.7.3849`; `packages/modules/lidarr/test/contract/versions_test.dart` | none | The differences seen are in the release checks; no reader needed a change. Versions between and below were not recorded. |
 | Real-server rounds, release notes, wiki, device checklist | Three rounds against Lidarr 2.0.7.3849 and 3.1.6.5079 (the last on `main` at bfd5df28, adapters only), the release notes of v0.9.0-beta.1, the Music wiki page, and a device checklist with every box empty. | Done | `docs/release-checks.md` (Lidarr against real servers, round 3, device checklist); `docs/release-notes/v0.9.0-beta.1.md`; `docs/wiki/Music-and-books.md` | #414 | The round found #593 (P1) and #594 (P3). No Lidarr screen has been run on a phone, and Lidarr stays partly verified. |
 

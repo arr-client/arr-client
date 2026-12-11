@@ -19,8 +19,8 @@ progress. The [connections page](https://github.com/arr-client/arr-client/blob/m
 has the table with usual ports, and
 [supported versions](https://github.com/arr-client/arr-client/blob/main/docs/user/supported-versions.md)
 the minimum versions. Only Sonarr is verified; Radarr, Lidarr, Readarr, Bookshelf, Prowlarr, Bazarr and qBittorrent are
-partly verified and the others are unverified. Lidarr was run as 2.0.7.3849 and 3.1.6.5079, as requests and a first look on an emulator, never on a phone; a Lidarr 2.0 needs
-qBittorrent 4.4 (it cannot sign in to 5.x).
+partly verified and the others are unverified. Lidarr was run as 2.0.7.3849 and 3.1.6.5079, as requests and a first look on an emulator, never on a phone; Lidarr 2.0.7.3849 could not sign in to qBittorrent 5.3.1
+(4.4.5 worked); the minimum is Lidarr 2.0.7.
 
 ## HTTP and HTTPS
 

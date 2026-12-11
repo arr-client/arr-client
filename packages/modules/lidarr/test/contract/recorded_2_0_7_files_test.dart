@@ -56,7 +56,12 @@ class _Server extends FakeLidarr {
     }
     if (request.method == HttpMethod.put && path == 'trackfile/editor') {
       requests.add(request);
-      return FakeLidarr.body('[]', status: 202, write: true);
+      return FakeLidarr.body(
+        File('test/fixtures/$_version/trackfile_editor_accepted.json')
+            .readAsStringSync(),
+        status: 202,
+        write: true,
+      );
     }
     return super.send(request);
   }
@@ -171,6 +176,21 @@ void main() {
       expect(_list('importlist'), isEmpty);
       final lists = await ok((harness.lookup as ImportLists).importLists());
       expect(lists, isEmpty);
+    });
+
+    test('a track file quality is written and the answer is read', () async {
+      final editor = LidarrAlbumEditor(LidarrApi(harness.context));
+      final files = await ok(harness.library.files(albumRef(2)));
+      final choices = await ok(editor.qualities());
+      final flac = choices.firstWhere((c) => c.quality.name == 'FLAC');
+
+      await ok(editor.setQuality(albumRef(2), files.first, flac));
+
+      final write = server.writes.single;
+      expect(write.path, 'api/v1/trackfile/editor');
+      final body = sentBody(write)! as Map<String, Object?>;
+      expect(body['trackFileIds'], [files.first.id]);
+      expect(((body['quality']! as Map)['quality']! as Map)['name'], 'FLAC');
     });
 
     test(

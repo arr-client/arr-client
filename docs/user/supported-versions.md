@@ -17,13 +17,13 @@ failed answered as if it had worked and the download client you chose was ignore
 versions. Bazarr was run as 1.6.2 and 1.5.0 (and 1.4.5, which the app refuses), against throwaway servers with a
 local subtitle provider only, without a screen; no real subtitle provider was reached and no other version was run.
 Lidarr was run as 2.0.7.3849 and 3.1.6.5079 in three rounds against throwaway servers (the second with a first look at most screens on an emulator),
-and no other version was run; 2.0.0 to 2.0.6 and everything from 3.2 on were not.
+and no other version was run; 2.0.0 to 2.0.6 are refused and everything from 3.2 on was not run.
 
 | Service | Minimum | Newer-version notice above | Status |
 |---|---|---|---|
 | Sonarr | 4.0 | 4.0.20.3014 | Verified |
 | Radarr | 5.6 | 7.0.3.10918 | Partly verified |
-| Lidarr | 2.0 | 3.1.6.5079 | Partly verified |
+| Lidarr | 2.0.7 | 3.1.6.5079 | Partly verified |
 | Readarr | 0.4 | 0.4.21.182 | Partly verified |
 | Prowlarr | 1.17.2.4511 | 3.1.0.5799 | Partly verified |
 | Bazarr | 1.5 | 1.6.2 | Partly verified |
@@ -227,8 +227,8 @@ existing folder, monitoring and edits, commands, interactive search and grab, th
 retag, edition and quality, deletes, and the system reads. Everything read and wrote as designed except two findings:
 [#593](https://github.com/arr-client/arr-client/issues/593), where on 2.0.7.3849 a manual import over files whose names were taken deleted the old files and
 imported nothing, and [#594](https://github.com/arr-client/arr-client/issues/594), where an artist set to None stays unmonitored after a later monitor option.
-Of the 2.0 line only **2.0.7.3849** was run, so the minimum 2.0 stands on that one version; 2.0.0 to 2.0.6 were not. Lidarr 2.0.7.3849 cannot sign in to
-qBittorrent 5.x, so use qBittorrent 4.4 with a Lidarr 2.0. The [release
+Of the 2.0 line only **2.0.7.3849** was run, so on 2026-12-11 the minimum was raised from 2.0 to **2.0.7** (the app refuses 2.0.0 to 2.0.6, which were never run). Lidarr 2.0.7.3849 could not sign in to
+qBittorrent 5.3.1 (the only 5.x tried); 4.4.5 worked with it. The [release
 checks](../release-checks.md#round-3-the-whole-lidarr-module-on-main-against-both-versions) have the results, and the device checklist is
 [there too](../release-checks.md#lidarr-screens-device-checklist), every box empty.
 

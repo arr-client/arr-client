@@ -47,7 +47,7 @@ and token, test it, and go. It needs Android 8.0 or later.
 |---|---|---|
 | Libraries | Sonarr | Verified (4.0, and 5 beta best effort) |
 | Libraries | Radarr | Partly verified (5.6 to 7.0) |
-| Libraries | Lidarr | Partly verified (2.0 to 3.1) |
+| Libraries | Lidarr | Partly verified (2.0.7 to 3.1) |
 | Libraries | Readarr (and Bookshelf) | Partly verified (0.4.18 and Bookshelf 0.4.21) |
 | Requests | Seerr (Overseerr and Jellyseerr best effort) | Unverified |
 | Search | Prowlarr | Partly verified (1.17 to 3.1) |
