@@ -708,6 +708,8 @@
   "@servicePageSubtitlesHistory": {"description": "Button on a Bazarr service's page that opens what Bazarr did."},
   "servicePageSubtitlesBrowse": "Browse subtitles",
   "@servicePageSubtitlesBrowse": {"description": "Button on a Bazarr service's page that opens the movies and series with their subtitles."},
+  "servicePageTorrents": "Torrents",
+  "@servicePageTorrents": {"description": "Button on a qBittorrent service's page that opens the list of its torrents."},
   "servicePageSubtitleProviders": "Subtitle providers",
   "@servicePageSubtitleProviders": {"description": "Button on a Bazarr service's page that opens the state of the subtitle providers."},
   "tileLabel": "{service}, {name}, {status}",

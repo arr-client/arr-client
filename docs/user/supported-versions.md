@@ -52,7 +52,7 @@ Best effort, which means they are meant to work but are not promised:
   Other successors than Bookshelf are not claimed. On 2026-12-09 a stock Readarr 0.4.18.2805 pointed at
   `https://api.bookinfo.pro` found authors and books by name, while Bookshelf 0.4.21.182 with its default
   source failed every name search (its own call to Goodreads answered 403) and found them only by id.
-- qBittorrent is only read, for download progress. The app changes nothing in it.
+- qBittorrent is only read, for download progress and for the list of its torrents (a Torrents screen on its service page). The app changes nothing in it: no pause, no remove, no add, no limit, no category or tag. Both the 4.4 states (`pausedDL`) and the 5.x ones (`stoppedDL`) are read.
 
 SABnzbd, NZBGet, Transmission, Deluge and media servers such as Jellyfin and Plex are not supported
 as services.

@@ -125,7 +125,7 @@ void main() {
     expect(unavailable, findsNothing);
 
     expect(qbServer.writes, isEmpty);
-    expect(qbServer.paths, {'/api/v2/app/version', '/api/v2/torrents/info'});
+    expect(qbServer.paths, {'/api/v2/app/version', '/api/v2/sync/maindata'});
     expect(radarr.changes, isEmpty);
   });
 
@@ -191,7 +191,7 @@ void main() {
     var failing = true;
     final reads = <DateTime>[];
     final qbServer = await app.serve((request) {
-      if (request.path == '/api/v2/torrents/info') {
+      if (request.path == '/api/v2/sync/maindata') {
         reads.add(DateTime.now());
         if (failing) return const Reply(503);
       }

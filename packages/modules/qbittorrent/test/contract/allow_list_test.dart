@@ -18,7 +18,13 @@ void main() {
     final listed = [
       _request(HttpMethod.get, 'app/version'),
       _request(HttpMethod.get, 'app/webapiVersion'),
-      _request(HttpMethod.get, 'torrents/info'),
+      _request(
+        HttpMethod.get,
+        'sync/maindata',
+        query: {
+          'rid': ['0'],
+        },
+      ),
       _request(
         HttpMethod.post,
         'auth/login',
@@ -60,8 +66,32 @@ void main() {
           body: const FormBody({'hashes': 'all'}),
         ),
       ],
-      _request(HttpMethod.post, 'torrents/info'),
-      _request(HttpMethod.delete, 'torrents/info'),
+      _request(HttpMethod.get, 'torrents/info'),
+      _request(HttpMethod.get, 'sync/maindata'),
+      _request(
+        HttpMethod.post,
+        'sync/maindata',
+        query: {
+          'rid': ['0'],
+        },
+      ),
+      _request(
+        HttpMethod.get,
+        'sync/maindata',
+        query: {
+          'rid': ['0'],
+          'hashes': ['abc'],
+        },
+      ),
+      _request(
+        HttpMethod.get,
+        'sync/torrentPeers',
+        query: {
+          'hash': ['abc'],
+          'rid': ['0'],
+        },
+      ),
+      _request(HttpMethod.delete, 'sync/maindata'),
       _request(HttpMethod.get, 'app/preferences'),
       _request(
         HttpMethod.get,

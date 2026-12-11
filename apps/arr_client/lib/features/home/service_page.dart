@@ -231,6 +231,13 @@ class ServicePage extends ConsumerWidget {
           ),
         ),
       ],
+      if (active.capability(CapabilityKind.downloadProgress)
+          case final TorrentBoardEntry torrents)
+        (
+          Icons.downloading_outlined,
+          strings.servicePageTorrents,
+          () => unawaited(context.push<void>(torrents.torrentsRoute.location)),
+        ),
       if (offered.contains(CapabilityKind.indexerSearch))
         (
           Icons.travel_explore,

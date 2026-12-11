@@ -105,7 +105,10 @@ class _Server {
         200,
         fixture(version, 'app_webapi_version.txt'),
       ),
-      '/api/v2/torrents/info' => (200, fixture(version, 'torrents_info.json')),
+      '/api/v2/sync/maindata' => (
+        200,
+        fixture(version == '5.1.4' ? '5.3.1' : version, 'maindata_full.json'),
+      ),
       _ => (404, 'Not Found'),
     };
   }
@@ -253,7 +256,7 @@ void main() {
         final setup = await _Setup.start(version);
 
         expect(valueOf(await setup.probe()).version, version);
-        expect(valueOf(await setup.progress()), hasLength(6));
+        expect(valueOf(await setup.progress()), hasLength(8));
 
         expect(setup.server.logins, hasLength(1));
         for (final request in setup.server.requests) {
@@ -292,7 +295,7 @@ void main() {
       valueOf(await setup.progress());
       setup.server.sessions.clear();
 
-      expect(valueOf(await setup.progress()), hasLength(6));
+      expect(valueOf(await setup.progress()), hasLength(8));
 
       expect(setup.server.logins, hasLength(2));
       expect(setup.server.requests, hasLength(5));
@@ -311,7 +314,7 @@ void main() {
       );
 
       valueOf(await setup.probe());
-      expect(valueOf(await setup.progress()), hasLength(6));
+      expect(valueOf(await setup.progress()), hasLength(8));
 
       expect(setup.server.logins, isEmpty);
       for (final request in setup.server.requests) {
@@ -374,7 +377,7 @@ void main() {
     test('works before 5.2, which ignores the header', () async {
       final setup = await _Setup.start('5.1.4', credential: credential);
 
-      expect(valueOf(await setup.progress()), hasLength(6));
+      expect(valueOf(await setup.progress()), hasLength(8));
     });
 
     test('is not retried when 5.2 refuses it', () async {

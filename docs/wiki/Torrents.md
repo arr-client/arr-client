@@ -1,0 +1,44 @@
+# Torrents
+
+A qBittorrent service has a **Torrents** button on its page (Home, then the service). The screen lists
+every torrent qBittorrent has. It is read only: the app does not pause, remove or add a torrent,
+change a limit, a category or a tag, or touch qBittorrent's settings.
+
+## The board
+
+Each torrent is a tinted row with its state in words and an icon, a progress bar with the percent,
+and what is known of it: size, download and upload speed, time left, share ratio, seeds and peers, the
+day it was added, its category and its tags.
+
+| Colour | States |
+|---|---|
+| Purple | Downloading, Getting metadata |
+| Green | Completed (also "Completed, paused", "Completed, stopped" and "Completed, queued"), Seeding, Seeding idle |
+| Red | Error, Missing files |
+| Orange | Stalled, Queued, Paused, Stopped |
+| Grey | Checking, Allocating, Moving, and a state the app does not know (it says "Unknown state" and the name qBittorrent sent) |
+
+qBittorrent 4.4 says **Paused** and 5.x says **Stopped**; the board uses the word of the version it
+reads, and counts both under **Paused or stopped**. For an error, qBittorrent 5.x newer than 5.3 may
+give a reason; it is shown cut short and with addresses and paths hidden.
+
+## Find, filter and sort
+
+- The chips at the top count the torrents (All, Downloading, Completed, Paused or stopped, Stalled,
+  Error) and filter by one of them.
+- **Sort by** name, added (newest first), progress, speed and size (largest first).
+- The name box ignores case and accents.
+- Category and tag choices appear when qBittorrent has any.
+- The sort and the filters are kept for the next visit. The text in the name box is not.
+- Pull down, or **Refresh**, to read again. After the first read only what changed is fetched. If
+  qBittorrent cannot be reached, the last list stays with its age and a **Retry** button.
+
+## What it does not show
+
+Tracker addresses, magnet links and the folders and file paths of a torrent are never read, because
+they can carry a passkey or a name. A torrent's files and trackers have no screen yet.
+
+## Limits
+
+A qBittorrent with about 40000 torrents or more answers too much for the first read, and the app says
+the answer could not be read. The screen was tested with 100000 torrents in the app's own tests.

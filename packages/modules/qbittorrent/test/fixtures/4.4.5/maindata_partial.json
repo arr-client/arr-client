@@ -1,0 +1,18 @@
+{
+  "rid": 2,
+  "server_state": {
+    "dht_nodes": 323,
+    "free_space_on_disk": 556870930432
+  },
+  "torrents": {
+    "abcdef0000000000000000000000000000000004": {
+      "priority": 4
+    },
+    "abcdef0000000000000000000000000000000008": {
+      "state": "pausedDL"
+    }
+  },
+  "torrents_removed": [
+    "abcdef0000000000000000000000000000000001"
+  ]
+}

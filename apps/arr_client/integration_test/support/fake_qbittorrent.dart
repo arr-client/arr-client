@@ -9,6 +9,8 @@ class FakeQbittorrent {
 
   final torrents = <Map<String, Object?>>[];
 
+  var _reads = 0;
+
   Map<String, Object?> torrent(
     String hash, {
     double progress = 0.5,
@@ -36,7 +38,17 @@ class FakeQbittorrent {
     }
     return switch (request.path) {
       '/api/v2/app/version' => const Reply(200, body: 'v5.3.1'),
-      '/api/v2/torrents/info' => Reply.json(torrents),
+      '/api/v2/sync/maindata' => Reply.json({
+        'rid': ++_reads,
+        'full_update': true,
+        'torrents': {
+          for (final torrent in torrents)
+            torrent['hash']! as String: {
+              for (final MapEntry(:key, :value) in torrent.entries)
+                if (key != 'hash') key: value,
+            },
+        },
+      }),
       _ => const Reply(404),
     };
   }
@@ -51,6 +63,6 @@ extension QbittorrentRequests on FakeServer {
   Set<String> get paths => {for (final request in requests) request.path};
 
   int get torrentReads => requests
-      .where((request) => request.path == '/api/v2/torrents/info')
+      .where((request) => request.path == '/api/v2/sync/maindata')
       .length;
 }

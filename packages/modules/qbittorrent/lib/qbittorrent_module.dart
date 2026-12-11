@@ -5,8 +5,12 @@ import 'package:flutter/widgets.dart';
 
 import 'src/adapters/probe.dart';
 import 'src/adapters/progress.dart';
+import 'src/adapters/torrent_feed.dart';
+import 'src/api/qbittorrent_api.dart';
 import 'src/api/session_handler.dart';
 import 'src/l10n/texts.dart';
+import 'src/screens/torrents_screen.dart';
+import 'src/torrents_route.dart';
 
 export 'src/l10n/generated/qbittorrent_localizations.dart'
     show QbittorrentLocalizations;
@@ -42,6 +46,8 @@ const _descriptor = ModuleDescriptor(
 );
 
 final class QbittorrentModule implements ServiceModule {
+  final _feeds = Expando<TorrentFeed>();
+
   @override
   String get id => 'qbittorrent';
 
@@ -68,12 +74,24 @@ final class QbittorrentModule implements ServiceModule {
   @override
   T? capability<T extends Capability>(InstanceContext context) {
     final Capability? found = switch (T) {
-      const (DownloadProgressProvider) => QbittorrentProgressAdapter(context),
+      const (DownloadProgressProvider) => QbittorrentProgressAdapter(
+        context,
+        _feed(context),
+      ),
       _ => null,
     };
     return found as T?;
   }
 
   @override
-  List<ModuleScreen> routes() => const [];
+  List<ModuleScreen> routes() => [
+    ModuleScreen(
+      path: torrentsPattern,
+      builder: (context, instance, parameters) =>
+          TorrentsScreen(feed: _feed(instance), name: instance.instance.name),
+    ),
+  ];
+
+  TorrentFeed _feed(InstanceContext context) => _feeds[context.http] ??=
+      TorrentFeed(QbittorrentApi(context), context.logger, context.cache);
 }

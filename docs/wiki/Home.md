@@ -27,6 +27,7 @@ say what it holds and what was checked. You can also
 - [Requests](Requests) (Seerr)
 - [Subtitles](Subtitles) (Bazarr)
 - [Indexer search](Indexer-search) (Prowlarr)
+- [Torrents](Torrents) (qBittorrent, read only)
 - [Music and books](Music-and-books) (Lidarr, Readarr)
 - [Notifications](Notifications)
 - [Export and import](Export-and-import)

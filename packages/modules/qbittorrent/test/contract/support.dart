@@ -12,13 +12,16 @@ const versions = ['4.4.5', '5.1.4', '5.3.1'];
 String fixture(String version, String name) =>
     File('test/fixtures/$version/$name').readAsStringSync().trimRight();
 
-List<Map<String, Object?>> torrents(
+Map<String, Object?> maindata(
   String version, [
-  String name = 'torrents_info.json',
-]) => [
-  for (final entry in jsonDecode(fixture(version, name)) as List<Object?>)
-    entry! as Map<String, Object?>,
-];
+  String name = 'maindata_full.json',
+]) => jsonDecode(fixture(version, name)) as Map<String, Object?>;
+
+Map<String, Map<String, Object?>> torrents(String version) => {
+  for (final MapEntry(:key, :value)
+      in (maindata(version)['torrents']! as Map<String, Object?>).entries)
+    key: value! as Map<String, Object?>,
+};
 
 const setCookies = {
   '4.4.5': 'SID=zqSession445; HttpOnly; path=/; SameSite=Strict',
@@ -83,7 +86,7 @@ class FakeHttp implements ServiceHttpClient {
 
   FakeHttp.always(Answer answer) : this((_) => answer);
 
-  FakeHttp.server(String version, {String? appVersion, Answer? torrentList})
+  FakeHttp.server(String version, {String? appVersion, Answer? maindataAnswer})
     : this(
         (request) => switch (request.path) {
           'api/v2/app/version' => ok(
@@ -92,10 +95,10 @@ class FakeHttp implements ServiceHttpClient {
           'api/v2/app/webapiVersion' => ok(
             fixture(version, 'app_webapi_version.txt'),
           ),
-          'api/v2/torrents/info' =>
-            torrentList ??
+          'api/v2/sync/maindata' =>
+            maindataAnswer ??
                 ok(
-                  fixture(version, 'torrents_info.json'),
+                  fixture(version, 'maindata_full.json'),
                   type: 'application/json',
                 ),
           _ => error(const NotFound(), status: 404, body: 'Not Found'),
@@ -116,7 +119,17 @@ class _FakeArtwork extends Fake implements ArtworkLoader {}
 
 class _FakeNavigator extends Fake implements AppNavigator {}
 
-class _FakeCache extends Fake implements CacheScope {}
+class FakeCache extends Fake implements CacheScope {
+  final documents = <String, Cached<String>>{};
+
+  @override
+  Future<Cached<String>?> readDocument(String name) async => documents[name];
+
+  @override
+  Future<void> writeDocument(String name, String body) async {
+    documents[name] = Cached(body, fetchedAt: DateTime.now().toUtc());
+  }
+}
 
 class _SilentLogger implements Logger {
   @override
@@ -133,6 +146,7 @@ InstanceContext context(
   AuthKind authKind = AuthKind.userPassword,
   Instance? instance,
   SessionAuthenticator? session,
+  CacheScope? cache,
 }) => InstanceContext(
   instance:
       instance ??
@@ -149,7 +163,7 @@ InstanceContext context(
   http: AllowListClient(allowList, http),
   artwork: _FakeArtwork(),
   navigator: _FakeNavigator(),
-  cache: _FakeCache(),
+  cache: cache ?? FakeCache(),
   logger: _SilentLogger(),
   session: session,
 );
