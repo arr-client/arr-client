@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../activity/queue/queue_controller.dart';
 import '../calendar/calendar_data.dart';
 import '../calendar/today.dart';
+import 'dashboard/client_board_data.dart';
 import 'dashboard/indexer_board_data.dart';
 import 'dashboard/subtitle_board_data.dart';
 import 'home_data.dart';
@@ -40,6 +41,15 @@ Future<void> reloadBoardCounts(WidgetRef ref) {
   for (final (active, provider) in scope.providers(CapabilityKind.subtitle)) {
     if (provider is! SubtitleOverview) continue;
     final summary = subtitleBoardProvider(active.instance.id);
+    if (ref.read(summary.exists)) {
+      reads.add(ref.read(summary.notifier).reload());
+    }
+  }
+  for (final (active, provider) in scope.providers(
+    CapabilityKind.downloadProgress,
+  )) {
+    if (provider is! TorrentClientOverview) continue;
+    final summary = clientBoardProvider(active.instance.id);
     if (ref.read(summary.exists)) {
       reads.add(ref.read(summary.notifier).reload());
     }

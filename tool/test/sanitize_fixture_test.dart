@@ -81,6 +81,34 @@ void main() {
     }
   });
 
+  test('keeps the connection and ratio of a qBittorrent server state', () {
+    final state = {
+      'connection_status': 'firewalled',
+      'global_ratio': '1.24',
+      'last_external_address_v4': '203.0.113.9',
+    };
+
+    final out =
+        FixtureSanitizer().sanitizeJson({'server_state': state})!
+            as Map<String, Object?>;
+    final kept = out['server_state']! as Map<String, Object?>;
+
+    expect(kept['connection_status'], 'firewalled');
+    expect(kept['global_ratio'], '1.24');
+    expect(kept['last_external_address_v4'], isNot('203.0.113.9'));
+    for (final (field, value) in [
+      ('connection_status', 'my-nas.local'),
+      ('connection_status', '192.0.2.17'),
+      ('global_ratio', '192.0.2.17'),
+      ('global_ratio', 'fakeperson'),
+    ]) {
+      final hidden =
+          FixtureSanitizer().sanitizeJson({field: value})!
+              as Map<String, Object?>;
+      expect(hidden[field], isNot(value));
+    }
+  });
+
   group('secrets do not survive', () {
     const fields = [
       'apiKey',
