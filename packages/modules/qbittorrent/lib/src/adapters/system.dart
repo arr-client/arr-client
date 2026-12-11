@@ -6,7 +6,8 @@ import '../api/qbittorrent_api.dart';
 import '../models/log_snapshot.dart';
 import '../models/system_info.dart';
 
-final class QbittorrentSystem implements SystemReports, EventsMemory {
+final class QbittorrentSystem
+    implements SystemReports, EventsMemory, WithoutHealthAlerts {
   QbittorrentSystem(this._api, [this._health]);
 
   final QbittorrentApi _api;

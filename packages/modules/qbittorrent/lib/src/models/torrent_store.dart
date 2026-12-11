@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import 'server_state.dart';
 import 'torrent.dart';
 
 enum SyncOutcome { applied, restart, malformed }
@@ -17,6 +18,7 @@ final class TorrentSnapshot {
     required this.counts,
     required this.categories,
     required this.tags,
+    required this.server,
   });
 
   final List<Torrent> items;
@@ -30,10 +32,14 @@ final class TorrentSnapshot {
   final List<String> categories;
 
   final List<String> tags;
+
+  final ServerState server;
 }
 
 final class TorrentStore {
   final _byHash = <String, Torrent>{};
+
+  final _server = <String, Object?>{};
 
   var _rid = 0;
 
@@ -90,7 +96,13 @@ final class TorrentStore {
     if (!full && requested != 0 && rid <= requested) {
       return SyncOutcome.restart;
     }
-    if (full || requested == 0) _byHash.clear();
+    if (full || requested == 0) {
+      _byHash.clear();
+      _server.clear();
+    }
+    if (json['server_state'] case final Map<String, Object?> state) {
+      _server.addAll(state);
+    }
     for (final hash in removed) {
       _byHash.remove(hash);
     }
@@ -119,6 +131,7 @@ final class TorrentStore {
       counts: counts,
       categories: (categories.toList()..sort()),
       tags: (tags.toList()..sort()),
+      server: ServerState.of(_server),
     );
   }
 }

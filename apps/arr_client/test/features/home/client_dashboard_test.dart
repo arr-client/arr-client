@@ -1,0 +1,609 @@
+library;
+
+import 'package:arr_client/app/localization.dart';
+import 'package:arr_client/app/providers.dart';
+import 'package:arr_client/features/calendar/today.dart';
+import 'package:arr_client/features/home/service_page.dart';
+import 'package:arr_client/features/home/service_tiles.dart';
+import 'package:arr_client/src/l10n/generated/app_localizations.dart';
+import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ui/testing/accessibility.dart';
+import 'package:ui/ui.dart';
+
+import '../../app/support.dart';
+import '../../text_fits.dart';
+
+final _noon = DateTime(2026, 11, 26, 12);
+
+const _busy = ClientSummary(
+  downloading: 2,
+  completed: 5,
+  stalled: 1,
+  paused: 3,
+  errored: 1,
+  total: 12,
+  downSpeed: 1572864,
+  upSpeed: 262144,
+  downLimit: 2097152,
+  upLimit: 524288,
+  connection: ClientConnection.connected,
+  freeSpace: 549755813888,
+  allTimeDownloaded: 10737418240,
+  allTimeUploaded: 21474836480,
+  ratio: 2,
+);
+
+class _Server implements TorrentClientOverview {
+  var summaryValue = _busy;
+  ServiceFailure? failure;
+  var reads = 0;
+
+  @override
+  ServiceResult<ClientSummary> summary() async {
+    reads++;
+    final failed = failure;
+    return failed == null ? Ok(summaryValue) : Err(failed);
+  }
+
+  @override
+  ModuleRoute get torrentsRoute =>
+      const ModuleRoute(instanceId: 'i', path: 'qbittorrent/torrents');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Health implements HealthProvider {
+  var issues = <HealthIssue>[];
+
+  @override
+  bool get providesDiskSpace => false;
+
+  @override
+  ServiceResult<List<HealthIssue>> health() async => Ok(issues);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Module extends FakeModule {
+  _Module(this.server, this.health)
+    : super(
+        'qbittorrent',
+        offers: const {CapabilityKind.downloadProgress, CapabilityKind.health},
+        category: ModuleCategory.downloadClient,
+      );
+
+  final _Server server;
+  final _Health health;
+
+  @override
+  T? capability<T extends Capability>(InstanceContext context) {
+    final Capability? found = switch (T) {
+      const (DownloadProgressProvider) => server,
+      const (HealthProvider) => health,
+      _ => null,
+    };
+    return found as T?;
+  }
+}
+
+class _Harness {
+  _Harness._(this.app, this.server, this.health, this.id, this.tiles);
+
+  final TestApp app;
+  final _Server server;
+  final _Health health;
+  final String id;
+  final bool tiles;
+
+  static Future<_Harness> start(
+    WidgetTester tester, {
+    required Size size,
+    bool tiles = false,
+  }) async {
+    tester.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final server = _Server();
+    final health = _Health();
+    final module = _Module(server, health);
+    final app = await TestApp.start(tester, modules: [module]);
+    final id = await app.add(module, 'Seedbox');
+    return _Harness._(app, server, health, id, tiles);
+  }
+
+  Future<void> pump(
+    WidgetTester tester, {
+    double textScale = 1,
+    bool trueBlack = false,
+    ThemeMode mode = ThemeMode.system,
+    void Function(String location)? onOpen,
+  }) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => tiles
+              ? Scaffold(
+                  body: Consumer(
+                    builder: (context, ref, _) => ServiceTiles(
+                      instances: [
+                        for (final active
+                            in ref.watch(scopeProvider)?.instances ??
+                                const <ActiveInstance>[])
+                          active.instance,
+                      ],
+                    ),
+                  ),
+                )
+              : ServicePage(instanceId: id),
+        ),
+        GoRoute(
+          path: '/instances/:id/:path(.*)',
+          builder: (context, state) {
+            onOpen?.call(state.uri.toString());
+            return ServicePage(instanceId: id);
+          },
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appServicesProvider.overrideWithValue(app.services),
+          clockProvider.overrideWithValue(() => _noon),
+        ],
+        retry: (_, _) => null,
+        child: MaterialApp.router(
+          routerConfig: router,
+          theme: ArrTheme.light(),
+          darkTheme: ArrTheme.dark(trueBlack: trueBlack),
+          themeMode: mode,
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
+        ),
+      ),
+    );
+    await settle(tester);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> stop(WidgetTester tester) => app.stop(tester);
+}
+
+ClientSummary _with({
+  ClientConnection connection = ClientConnection.connected,
+  int? freeSpace = 549755813888,
+  int total = 12,
+  int downloading = 2,
+  int completed = 5,
+  int stalled = 0,
+  int paused = 0,
+  int errored = 0,
+  int? downLimit,
+  int? upLimit,
+  double? ratio,
+}) => ClientSummary(
+  downloading: downloading,
+  completed: completed,
+  stalled: stalled,
+  paused: paused,
+  errored: errored,
+  total: total,
+  downSpeed: 0,
+  upSpeed: 0,
+  downLimit: downLimit,
+  upLimit: upLimit,
+  connection: connection,
+  freeSpace: freeSpace,
+  ratio: ratio,
+);
+
+void main() {
+  testWidgets('the page counts the torrents by state, in words and icons', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    await harness.pump(tester);
+
+    expect(find.text('Torrents'), findsWidgets);
+    for (final (label, count) in [
+      ('Downloading', 2),
+      ('Completed or seeding', 5),
+      ('Stalled', 1),
+      ('Paused or stopped', 3),
+      ('With an error', 1),
+    ]) {
+      expect(
+        find.bySemanticsLabel(RegExp('^$count\\s+$label')),
+        findsOneWidget,
+        reason: label,
+      );
+    }
+    expect(find.byIcon(Icons.downloading), findsWidgets);
+    expect(find.byIcon(Icons.check_circle), findsWidgets);
+    expect(find.byIcon(Icons.hourglass_empty), findsOneWidget);
+    expect(find.byIcon(Icons.pause_circle_outline), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline), findsWidgets);
+    semantics.dispose();
+    await harness.stop(tester);
+  });
+
+  testWidgets('the page says speeds, limits as numbers, space and totals', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    await harness.pump(tester);
+
+    expect(find.text('Downloading at 1.5 MiB/s'), findsOneWidget);
+    expect(find.text('Uploading at 256.0 KiB/s'), findsOneWidget);
+    expect(find.text('Limit 2.0 MiB/s'), findsOneWidget);
+    expect(find.text('Limit 512.0 KiB/s'), findsOneWidget);
+    expect(find.text('512.0 GiB free on disk'), findsOneWidget);
+    expect(
+      find.text('All time: 10.0 GiB downloaded, 20.0 GiB uploaded'),
+      findsOneWidget,
+    );
+    expect(find.text('Share ratio 2.00'), findsOneWidget);
+    expect(find.text('Connected to the network'), findsOneWidget);
+    expect(find.byType(Switch), findsNothing);
+    expect(find.byType(Slider), findsNothing);
+    await harness.stop(tester);
+  });
+
+  testWidgets('leaves out the limits, totals and ratio it was not told', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    harness.server.summaryValue = _with(freeSpace: null);
+    await harness.pump(tester);
+
+    expect(find.textContaining('Limit'), findsNothing);
+    expect(find.textContaining('All time'), findsNothing);
+    expect(find.textContaining('Share ratio'), findsNothing);
+    expect(find.textContaining('free on disk'), findsNothing);
+    await harness.stop(tester);
+  });
+
+  testWidgets('a firewalled connection is a warning in words and an icon', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    harness.server.summaryValue = _with(
+      connection: ClientConnection.firewalled,
+    );
+    await harness.pump(tester);
+
+    expect(
+      find.text('Firewalled: incoming connections may be blocked'),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.shield_outlined), findsOneWidget);
+    expect(find.text('Connected to the network'), findsNothing);
+    await harness.stop(tester);
+  });
+
+  testWidgets('a disconnected client is a warning in words and an icon', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    harness.server.summaryValue = _with(
+      connection: ClientConnection.disconnected,
+    );
+    await harness.pump(tester);
+
+    expect(
+      find.text('Disconnected: qBittorrent has no network connection'),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.link_off), findsOneWidget);
+    await harness.stop(tester);
+  });
+
+  testWidgets('an unknown connection says nothing about the connection', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    harness.server.summaryValue = _with(connection: ClientConnection.unknown);
+    await harness.pump(tester);
+
+    expect(find.text('Connected to the network'), findsNothing);
+    expect(find.textContaining('Firewalled'), findsNothing);
+    expect(find.textContaining('Disconnected'), findsNothing);
+    await harness.stop(tester);
+  });
+
+  testWidgets('low disk space is a warning in words and an icon', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    harness.server.summaryValue = _with(freeSpace: 2147483648);
+    await harness.pump(tester);
+
+    expect(find.text('Low disk space: 2.0 GiB free'), findsOneWidget);
+    expect(find.byIcon(Icons.warning_amber_outlined), findsOneWidget);
+    final box = tester.widget<DecoratedBox>(
+      find.descendant(
+        of: find.byKey(const ValueKey('client-space')),
+        matching: find.byType(DecoratedBox),
+      ),
+    );
+    final colors = ItemStateColors.ofContext(
+      tester.element(find.byKey(const ValueKey('client-space'))),
+    );
+    expect(
+      (box.decoration as BoxDecoration).color,
+      colors.needsAttention.container,
+    );
+    await harness.stop(tester);
+  });
+
+  testWidgets('an empty client says so and still shows its state', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    harness.server.summaryValue = _with(
+      total: 0,
+      downloading: 0,
+      completed: 0,
+      ratio: 1.5,
+    );
+    await harness.pump(tester);
+
+    expect(find.text('qBittorrent has no torrents.'), findsOneWidget);
+    expect(find.text('Completed or seeding'), findsNothing);
+    expect(find.text('Connected to the network'), findsOneWidget);
+    await harness.stop(tester);
+  });
+
+  testWidgets('opening the page reads the summary once', (tester) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    await harness.pump(tester);
+
+    expect(harness.server.reads, 1);
+    await harness.stop(tester);
+  });
+
+  testWidgets('shows no count that could not be read, and offers a retry', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    harness.server.failure = const Unreachable();
+    await harness.pump(tester);
+
+    expect(find.text('Completed or seeding'), findsNothing);
+    expect(find.text('Retry'), findsOneWidget);
+    await harness.stop(tester);
+  });
+
+  testWidgets('keeps the last counts with their age when a read fails', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    await harness.pump(tester);
+    harness.server.failure = const Unreachable();
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 400));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Completed or seeding'), findsOneWidget);
+    expect(find.textContaining('Saved data from'), findsWidgets);
+    await harness.stop(tester);
+  });
+
+  testWidgets('shows what qBittorrent health says through the Home sentences', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    harness.health.issues = const [
+      HealthIssue(
+        source: 'qBittorrent',
+        level: HealthLevel.warning,
+        message: 'TorrentClientFirewalledMessage',
+      ),
+      HealthIssue(
+        source: 'qBittorrent',
+        level: HealthLevel.warning,
+        message: 'TorrentClientDiskSpaceLowMessage',
+      ),
+      HealthIssue(
+        source: 'qBittorrent',
+        level: HealthLevel.warning,
+        message: 'TorrentClientDisconnectedMessage',
+      ),
+    ];
+    await harness.pump(tester);
+
+    expect(
+      find.textContaining('reports that it is firewalled'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('reports low free disk space'), findsOneWidget);
+    expect(
+      find.textContaining('reports that it is disconnected'),
+      findsOneWidget,
+    );
+    await harness.stop(tester);
+  });
+
+  testWidgets('the Torrents shortcut opens the torrent board', (tester) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    final opened = <String>[];
+    await harness.pump(tester, onOpen: opened.add);
+
+    await tester.ensureVisible(find.byKey(const ValueKey('Torrents')));
+    await tester.tap(find.byKey(const ValueKey('Torrents')));
+    await tester.pumpAndSettle();
+
+    expect(opened.last, '/instances/i/qbittorrent/torrents');
+    await harness.stop(tester);
+  });
+
+  testWidgets('the page offers no way to change qBittorrent', (tester) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    await harness.pump(tester);
+
+    expect(find.byType(Switch), findsNothing);
+    expect(find.byType(Checkbox), findsNothing);
+    expect(find.byType(FilledButton), findsNothing);
+    expect(find.text('Pause'), findsNothing);
+    expect(find.textContaining('Resume'), findsNothing);
+    expect(find.textContaining('Remove'), findsNothing);
+    await harness.stop(tester);
+  });
+
+  testWidgets('the Home tile shows speeds and counts in words with icons', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final harness = await _Harness.start(
+      tester,
+      size: const Size(400, 1200),
+      tiles: true,
+    );
+    await harness.pump(tester);
+
+    expect(find.text('2 downloading'), findsOneWidget);
+    expect(find.text('5 completed'), findsOneWidget);
+    expect(find.text('1 stalled'), findsOneWidget);
+    expect(find.text('3 paused or stopped'), findsOneWidget);
+    expect(find.text('1 torrent with an error'), findsOneWidget);
+    expect(find.text('Download 1.5 MiB/s'), findsOneWidget);
+    expect(find.text('Upload 256.0 KiB/s'), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_downward), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_upward), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(
+        RegExp(
+          r'^qbittorrent, Seedbox, Connected, 2 downloading, 5 completed, '
+          r'1 stalled, 3 paused or stopped, 1 torrent with an error, '
+          r'Download 1\.5 MiB/s, Upload 256\.0 KiB/s$',
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(harness.server.reads, 1);
+    semantics.dispose();
+    await harness.stop(tester);
+  });
+
+  testWidgets('the Home tile leaves out the states with nothing in them', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(
+      tester,
+      size: const Size(400, 1200),
+      tiles: true,
+    );
+    harness.server.summaryValue = _with();
+    await harness.pump(tester);
+
+    expect(find.text('2 downloading'), findsOneWidget);
+    expect(find.textContaining('stalled'), findsNothing);
+    expect(find.textContaining('paused or stopped'), findsNothing);
+    expect(find.textContaining('with an error'), findsNothing);
+    await harness.stop(tester);
+  });
+
+  testWidgets('the Home tile turns amber for a connection warning', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(
+      tester,
+      size: const Size(400, 1200),
+      tiles: true,
+    );
+    harness.health.issues = const [
+      HealthIssue(
+        source: 'qBittorrent',
+        level: HealthLevel.warning,
+        message: 'TorrentClientFirewalledMessage',
+      ),
+    ];
+    await harness.pump(tester);
+
+    expect(find.text('Warning'), findsOneWidget);
+    expect(find.text('1 problem'), findsOneWidget);
+    await harness.stop(tester);
+  });
+
+  testWidgets('the Home tile shows no count that could not be read', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(
+      tester,
+      size: const Size(400, 1200),
+      tiles: true,
+    );
+    harness.server.failure = const Unreachable();
+    await harness.pump(tester);
+
+    expect(find.textContaining('downloading'), findsNothing);
+    expect(find.textContaining('Download '), findsNothing);
+    expect(find.text('Problem'), findsOneWidget);
+    await harness.stop(tester);
+  });
+
+  testWidgets('wraps long text on a small phone at 300% text', (tester) async {
+    final harness = await _Harness.start(tester, size: const Size(320, 2400));
+    harness.server.summaryValue = _with(
+      connection: ClientConnection.firewalled,
+      freeSpace: 2147483648,
+      downLimit: 2097152,
+      ratio: 1,
+    );
+    await harness.pump(tester, textScale: 3);
+
+    expectTextFits(find.text('Completed or seeding'));
+    expectTextFits(
+      find.text('Firewalled: incoming connections may be blocked'),
+    );
+    expectTextFits(find.text('Low disk space: 2.0 GiB free'));
+    expect(tester.takeException(), isNull);
+    await harness.stop(tester);
+  });
+
+  for (final tiles in [false, true]) {
+    for (final trueBlack in [false, true]) {
+      testWidgets('is accessible at 320 dp and 300% text, '
+          '${tiles ? 'Home tile' : 'service page'}, '
+          '${trueBlack ? 'true black' : 'regular'} themes', (tester) async {
+        final semantics = tester.ensureSemantics();
+        final harness = await _Harness.start(
+          tester,
+          size: const Size(320, 640),
+          tiles: tiles,
+        );
+        harness.server.summaryValue = const ClientSummary(
+          downloading: 2,
+          completed: 5,
+          stalled: 1,
+          paused: 3,
+          errored: 1,
+          total: 12,
+          downSpeed: 1572864,
+          upSpeed: 262144,
+          connection: ClientConnection.firewalled,
+          freeSpace: 2147483648,
+        );
+        await harness.pump(tester, textScale: 3, trueBlack: trueBlack);
+
+        expect(tester.takeException(), isNull);
+        await expectAccessibleThroughout(tester, pages: 200);
+        semantics.dispose();
+        await harness.stop(tester);
+      });
+    }
+  }
+}

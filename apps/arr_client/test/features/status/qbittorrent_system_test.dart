@@ -47,6 +47,7 @@ class _Server implements ServiceHttpClient {
       'app/webapiVersion' => _fixture('app_webapi_version.txt'),
       'app/buildInfo' => _fixture('build_info.json'),
       'log/main' => jsonEncode(_lines()),
+      'sync/maindata' => _fixture('maindata_full.json'),
       _ => fail('unexpected read $path'),
     };
     return Ok(
@@ -181,7 +182,7 @@ void main() {
     expect(find.textContaining(_torrent), findsNothing);
     expect(find.textContaining('secret-host'), findsNothing);
     expect(find.textContaining('10.1.2.3'), findsNothing);
-    expect(server.asked, ['log/main']);
+    expect(server.asked, contains('log/main'));
     expect(server.methods, {HttpMethod.get});
     await harness.stop(tester);
   });

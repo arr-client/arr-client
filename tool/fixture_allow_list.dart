@@ -77,6 +77,7 @@ final _fieldShapes = <String, RegExp>{
   'elapsedtime': _number,
   'queryresults': _number,
   'cached': RegExp(r'^[01]$'),
+  'globalratio': RegExp(r'^(-|\d{1,6}(\.\d{1,2})?)$'),
   'position': _number,
   'preferredwordscore': _number,
   'size': _number,
@@ -148,6 +149,7 @@ final _fieldShapes = <String, RegExp>{
 };
 
 final _fieldValues = <String, Set<String>>{
+  'connectionstatus': {'connected', 'firewalled', 'disconnected'},
   '': {
     'Subtitles file not found or permission issue.',
     'Subtitles file not found. Path mapping issue?',

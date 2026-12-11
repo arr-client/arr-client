@@ -81,4 +81,9 @@ final _sentences = <String, String Function(AppLocalizations)>{
       s.healthKeyAllowedHostsNotConfigured,
   'ApiKeyValidationHealthCheckMessage': (s) => s.healthKeyApiKeyValidation,
   'AppDataLocationHealthCheckMessage': (s) => s.healthKeyAppDataLocation,
+  'TorrentClientDisconnectedMessage': (s) =>
+      s.healthKeyTorrentClientDisconnected,
+  'TorrentClientFirewalledMessage': (s) => s.healthKeyTorrentClientFirewalled,
+  'TorrentClientDiskSpaceLowMessage': (s) =>
+      s.healthKeyTorrentClientDiskSpaceLow,
 };

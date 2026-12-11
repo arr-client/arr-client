@@ -37,11 +37,12 @@ void main() {
   group('capability', () {
     final module = QbittorrentModule();
 
-    test('offers download progress and nothing else', () {
+    test('offers download progress and health, and nothing else', () {
       const probe = ProbeResult(product: 'qBittorrent', version: '5.3.1');
 
       expect(module.capabilitiesFor(probe, null), {
         CapabilityKind.downloadProgress,
+        CapabilityKind.health,
       });
     });
 

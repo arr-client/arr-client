@@ -3,6 +3,7 @@ library;
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 
+import 'src/adapters/health.dart';
 import 'src/adapters/probe.dart';
 import 'src/adapters/progress.dart';
 import 'src/adapters/system.dart';
@@ -83,6 +84,7 @@ final class QbittorrentModule implements ServiceModule {
       ),
       const (HealthProvider) => _systems[context.http] ??= QbittorrentSystem(
         QbittorrentApi(context),
+        QbittorrentHealth(_feed(context)),
       ),
       _ => null,
     };

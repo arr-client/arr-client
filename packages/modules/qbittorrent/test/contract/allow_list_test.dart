@@ -83,12 +83,22 @@ void main() {
       _request(HttpMethod.get, 'log/peers', query: _log()),
       _request(HttpMethod.post, 'log/main', query: _log()),
       _request(HttpMethod.get, 'log/main'),
-      _request(HttpMethod.get, 'log/main', query: {..._log(), 'x': ['1']}),
+      _request(
+        HttpMethod.get,
+        'log/main',
+        query: {
+          ..._log(),
+          'x': ['1'],
+        },
+      ),
       for (final kind in ['normal', 'info', 'warning', 'critical'])
         _request(
           HttpMethod.get,
           'log/main',
-          query: {..._log(), kind: ['false']},
+          query: {
+            ..._log(),
+            kind: ['false'],
+          },
         ),
       _request(HttpMethod.post, 'app/buildInfo'),
       _request(

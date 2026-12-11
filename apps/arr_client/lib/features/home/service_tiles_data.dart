@@ -8,6 +8,7 @@ import '../activity/queue/queue_controller.dart';
 import '../calendar/calendar_data.dart';
 import '../calendar/service_answer.dart';
 import '../calendar/today.dart';
+import 'dashboard/client_board_data.dart';
 import 'dashboard/indexer_board_data.dart';
 import 'dashboard/subtitle_board_data.dart';
 import 'home_data.dart';
@@ -36,6 +37,12 @@ enum TileCounterKind {
   grabs,
   wantedMovies,
   wantedEpisodes,
+  torrentsCompleted,
+  torrentsStalled,
+  torrentsPaused,
+  torrentsErrored,
+  downSpeed,
+  upSpeed,
 }
 
 typedef TileCounter = ({TileCounterKind kind, int? count});
@@ -114,8 +121,15 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
               ? of(ref.watch(subtitleBoardProvider(id)), id)
               : null;
           final summary = subtitles?.value?.firstOrNull;
+          final torrents =
+              scope?.instance(id)?.capability(CapabilityKind.downloadProgress)
+                  is TorrentClientOverview
+              ? of(ref.watch(clientBoardProvider(id)), id)
+              : null;
+          final client = torrents?.value?.firstOrNull;
           final others =
               queue != null ||
+              torrents != null ||
               released != null ||
               imported != null ||
               boards != null ||
@@ -130,6 +144,7 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
             ?boards?.failure,
             ?day?.failure,
             ?subtitles?.failure,
+            ?torrents?.failure,
           ];
           final unread = <TileCounterKind>{
             if (queue != null && queue.items == null && queue.failure != null)
@@ -167,6 +182,14 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
               TileCounterKind.wantedMovies,
               TileCounterKind.wantedEpisodes,
             ],
+            if (torrents != null &&
+                torrents.value == null &&
+                torrents.failure != null) ...[
+              TileCounterKind.downloading,
+              TileCounterKind.torrentsCompleted,
+              TileCounterKind.downSpeed,
+              TileCounterKind.upSpeed,
+            ],
           };
           final counts = boards?.value == null
               ? null
@@ -189,6 +212,28 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
             counters: <TileCounter>[
               if (queue != null)
                 (kind: TileCounterKind.downloading, count: queue.items?.length),
+              if (torrents != null) ...[
+                (kind: TileCounterKind.downloading, count: client?.downloading),
+                if (client == null || client.completed > 0)
+                  (
+                    kind: TileCounterKind.torrentsCompleted,
+                    count: client?.completed,
+                  ),
+                if (client != null && client.stalled > 0)
+                  (
+                    kind: TileCounterKind.torrentsStalled,
+                    count: client.stalled,
+                  ),
+                if (client != null && client.paused > 0)
+                  (kind: TileCounterKind.torrentsPaused, count: client.paused),
+                if (client != null && client.errored > 0)
+                  (
+                    kind: TileCounterKind.torrentsErrored,
+                    count: client.errored,
+                  ),
+                (kind: TileCounterKind.downSpeed, count: client?.downSpeed),
+                (kind: TileCounterKind.upSpeed, count: client?.upSpeed),
+              ],
               if (imported != null)
                 (kind: TileCounterKind.newToday, count: imported.value?.length),
               if (released != null)
