@@ -3,6 +3,7 @@ import '../cache/cache_scope.dart';
 import '../instances/instance.dart';
 import '../logging/logger.dart';
 import '../network/service_http_client.dart';
+import '../platform/file_chooser.dart';
 import '../preferences/episode_columns.dart';
 import '../seen/seen_repository.dart';
 import 'app_navigator.dart';
@@ -19,6 +20,7 @@ final class InstanceContext {
     this.session,
     this.seen,
     this.episodeColumns,
+    this.files,
   });
 
   final Instance instance;
@@ -38,4 +40,6 @@ final class InstanceContext {
   final SeenScope? seen;
 
   final EpisodeColumnsScope? episodeColumns;
+
+  final FileChooser? files;
 }

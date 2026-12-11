@@ -484,6 +484,90 @@ void main() {
     });
   });
 
+  group('a multipart body', () {
+    final list = AllowList([
+      AllowedRequest.write(
+        HttpMethod.post,
+        'api/upload',
+        body: const BodyRule.multipart(
+          {
+            'language': ParamRule.nonEmpty(),
+            'forced': ParamRule.only({'true', 'false'}),
+          },
+          fileField: 'file',
+          fileExtensions: {'.srt', '.vtt'},
+        ),
+      ),
+    ]);
+
+    MultipartBody body({
+      Map<String, String> fields = const {'language': 'nl', 'forced': 'false'},
+      String field = 'file',
+      String filename = 'a.srt',
+      List<int> bytes = const [49],
+    }) => MultipartBody(
+      fields: fields,
+      file: MultipartFile(
+        field: field,
+        filename: filename,
+        bytes: Uint8List.fromList(bytes),
+      ),
+    );
+
+    bool permits(RequestBody? body) =>
+        list.permits(ServiceRequest(HttpMethod.post, 'api/upload', body: body));
+
+    test('is permitted when everything matches', () {
+      expect(permits(body()), isTrue);
+      expect(permits(body(filename: 'A.VTT')), isTrue);
+    });
+
+    test('is refused for any other body or none', () {
+      expect(permits(null), isFalse);
+      expect(
+        permits(const FormBody({'language': 'nl', 'forced': 'false'})),
+        isFalse,
+      );
+      expect(permits(const JsonBody({'language': 'nl'})), isFalse);
+    });
+
+    test('is refused for a file under another name, empty, or misnamed', () {
+      expect(permits(body(field: 'other')), isFalse);
+      expect(permits(body(bytes: const [])), isFalse);
+      expect(permits(body(filename: 'a.exe')), isFalse);
+      expect(permits(body(filename: 'srt')), isFalse);
+      expect(permits(body(filename: 'a.srt.exe')), isFalse);
+    });
+
+    test('is refused for a field that is missing, extra or wrong', () {
+      expect(permits(body(fields: const {'language': 'nl'})), isFalse);
+      expect(
+        permits(body(fields: const {'language': 'nl', 'forced': 'False'})),
+        isFalse,
+      );
+      expect(
+        permits(body(fields: const {'language': ' ', 'forced': 'false'})),
+        isFalse,
+      );
+      expect(
+        permits(
+          body(
+            fields: const {'language': 'nl', 'forced': 'false', 'path': '/x'},
+          ),
+        ),
+        isFalse,
+      );
+      expect(
+        permits(
+          body(
+            fields: const {'language': 'nl', 'forced': 'false', 'file': 'x'},
+          ),
+        ),
+        isFalse,
+      );
+    });
+  });
+
   group('AllowListClient', () {
     late _FakeClient inner;
     late List<Object> reported;

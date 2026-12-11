@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,11 +30,21 @@ ServiceResult<void> _download(Harness harness) =>
 
 ServiceResult<void> _sync(Harness harness) => harness.subtitles.sync(_file);
 
+ServiceResult<void> _upload(Harness harness) => harness.subtitles.upload(
+  _movie,
+  SubtitleUpload(
+    filename: 'film.es.srt',
+    bytes: Uint8List.fromList([49, 10]),
+    language: _language,
+  ),
+);
+
 void main() {
   for (final (name, write) in <(String, ServiceResult<void> Function(Harness))>[
     ('automatic search', _search),
     ('download', _download),
     ('synchronization', _sync),
+    ('upload', _upload),
   ]) {
     group(name, () {
       test('is given at least the time of the manual search', () async {

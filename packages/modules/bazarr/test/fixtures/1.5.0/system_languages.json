@@ -1,0 +1,1124 @@
+[
+  {
+    "name": "redacted-1",
+    "code2": "ab",
+    "code3": "abk",
+    "enabled": false
+  },
+  {
+    "name": "redacted-2",
+    "code2": "aa",
+    "code3": "aar",
+    "enabled": false
+  },
+  {
+    "name": "Afrikaans",
+    "code2": "af",
+    "code3": "afr",
+    "enabled": false
+  },
+  {
+    "name": "redacted-3",
+    "code2": "ak",
+    "code3": "aka",
+    "enabled": false
+  },
+  {
+    "name": "Albanian",
+    "code2": "sq",
+    "code3": "sqi",
+    "enabled": false
+  },
+  {
+    "name": "redacted-4",
+    "code2": "am",
+    "code3": "amh",
+    "enabled": false
+  },
+  {
+    "name": "Arabic",
+    "code2": "ar",
+    "code3": "ara",
+    "enabled": false
+  },
+  {
+    "name": "redacted-5",
+    "code2": "an",
+    "code3": "arg",
+    "enabled": false
+  },
+  {
+    "name": "redacted-6",
+    "code2": "hy",
+    "code3": "hye",
+    "enabled": false
+  },
+  {
+    "name": "redacted-7",
+    "code2": "as",
+    "code3": "asm",
+    "enabled": false
+  },
+  {
+    "name": "redacted-8",
+    "code2": "av",
+    "code3": "ava",
+    "enabled": false
+  },
+  {
+    "name": "redacted-9",
+    "code2": "ae",
+    "code3": "ave",
+    "enabled": false
+  },
+  {
+    "name": "redacted-10",
+    "code2": "ay",
+    "code3": "aym",
+    "enabled": false
+  },
+  {
+    "name": "Azerbaijani",
+    "code2": "az",
+    "code3": "aze",
+    "enabled": false
+  },
+  {
+    "name": "redacted-11",
+    "code2": "bm",
+    "code3": "bam",
+    "enabled": false
+  },
+  {
+    "name": "redacted-12",
+    "code2": "ba",
+    "code3": "bak",
+    "enabled": false
+  },
+  {
+    "name": "redacted-13",
+    "code2": "eu",
+    "code3": "eus",
+    "enabled": false
+  },
+  {
+    "name": "redacted-14",
+    "code2": "be",
+    "code3": "bel",
+    "enabled": false
+  },
+  {
+    "name": "Bengali",
+    "code2": "bn",
+    "code3": "ben",
+    "enabled": false
+  },
+  {
+    "name": "redacted-15",
+    "code2": "bi",
+    "code3": "bis",
+    "enabled": false
+  },
+  {
+    "name": "Bosnian",
+    "code2": "bs",
+    "code3": "bos",
+    "enabled": false
+  },
+  {
+    "name": "redacted-16",
+    "code2": "br",
+    "code3": "bre",
+    "enabled": false
+  },
+  {
+    "name": "Bulgarian",
+    "code2": "bg",
+    "code3": "bul",
+    "enabled": false
+  },
+  {
+    "name": "redacted-17",
+    "code2": "my",
+    "code3": "mya",
+    "enabled": false
+  },
+  {
+    "name": "Catalan",
+    "code2": "ca",
+    "code3": "cat",
+    "enabled": false
+  },
+  {
+    "name": "redacted-18",
+    "code2": "ch",
+    "code3": "cha",
+    "enabled": false
+  },
+  {
+    "name": "redacted-19",
+    "code2": "ce",
+    "code3": "che",
+    "enabled": false
+  },
+  {
+    "name": "redacted-21",
+    "code2": "zh",
+    "code3": "zho",
+    "enabled": false
+  },
+  {
+    "name": "redacted-22",
+    "code2": "zt",
+    "code3": "zht",
+    "enabled": false
+  },
+  {
+    "name": "redacted-23",
+    "code2": "cu",
+    "code3": "chu",
+    "enabled": false
+  },
+  {
+    "name": "redacted-24",
+    "code2": "cv",
+    "code3": "chv",
+    "enabled": false
+  },
+  {
+    "name": "redacted-25",
+    "code2": "kw",
+    "code3": "cor",
+    "enabled": false
+  },
+  {
+    "name": "redacted-26",
+    "code2": "co",
+    "code3": "cos",
+    "enabled": false
+  },
+  {
+    "name": "redacted-27",
+    "code2": "cr",
+    "code3": "cre",
+    "enabled": false
+  },
+  {
+    "name": "Croatian",
+    "code2": "hr",
+    "code3": "hrv",
+    "enabled": false
+  },
+  {
+    "name": "Czech",
+    "code2": "cs",
+    "code3": "ces",
+    "enabled": false
+  },
+  {
+    "name": "Danish",
+    "code2": "da",
+    "code3": "dan",
+    "enabled": false
+  },
+  {
+    "name": "redacted-130",
+    "code2": "dv",
+    "code3": "div",
+    "enabled": false
+  },
+  {
+    "name": "Dutch",
+    "code2": "nl",
+    "code3": "nld",
+    "enabled": true
+  },
+  {
+    "name": "redacted-29",
+    "code2": "dz",
+    "code3": "dzo",
+    "enabled": false
+  },
+  {
+    "name": "English",
+    "code2": "en",
+    "code3": "eng",
+    "enabled": true
+  },
+  {
+    "name": "redacted-30",
+    "code2": "eo",
+    "code3": "epo",
+    "enabled": false
+  },
+  {
+    "name": "Estonian",
+    "code2": "et",
+    "code3": "est",
+    "enabled": false
+  },
+  {
+    "name": "redacted-31",
+    "code2": "ee",
+    "code3": "ewe",
+    "enabled": false
+  },
+  {
+    "name": "redacted-32",
+    "code2": "fo",
+    "code3": "fao",
+    "enabled": false
+  },
+  {
+    "name": "redacted-33",
+    "code2": "fj",
+    "code3": "fij",
+    "enabled": false
+  },
+  {
+    "name": "Finnish",
+    "code2": "fi",
+    "code3": "fin",
+    "enabled": false
+  },
+  {
+    "name": "French",
+    "code2": "fr",
+    "code3": "fra",
+    "enabled": true
+  },
+  {
+    "name": "redacted-34",
+    "code2": "ff",
+    "code3": "ful",
+    "enabled": false
+  },
+  {
+    "name": "redacted-35",
+    "code2": "gl",
+    "code3": "glg",
+    "enabled": false
+  },
+  {
+    "name": "redacted-36",
+    "code2": "lg",
+    "code3": "lug",
+    "enabled": false
+  },
+  {
+    "name": "Georgian",
+    "code2": "ka",
+    "code3": "kat",
+    "enabled": false
+  },
+  {
+    "name": "German",
+    "code2": "de",
+    "code3": "deu",
+    "enabled": false
+  },
+  {
+    "name": "Greek",
+    "code2": "el",
+    "code3": "ell",
+    "enabled": false
+  },
+  {
+    "name": "redacted-37",
+    "code2": "gn",
+    "code3": "grn",
+    "enabled": false
+  },
+  {
+    "name": "redacted-38",
+    "code2": "gu",
+    "code3": "guj",
+    "enabled": false
+  },
+  {
+    "name": "redacted-39",
+    "code2": "ht",
+    "code3": "hat",
+    "enabled": false
+  },
+  {
+    "name": "redacted-40",
+    "code2": "ha",
+    "code3": "hau",
+    "enabled": false
+  },
+  {
+    "name": "Hebrew",
+    "code2": "he",
+    "code3": "heb",
+    "enabled": false
+  },
+  {
+    "name": "redacted-41",
+    "code2": "hz",
+    "code3": "her",
+    "enabled": false
+  },
+  {
+    "name": "Hindi",
+    "code2": "hi",
+    "code3": "hin",
+    "enabled": false
+  },
+  {
+    "name": "redacted-42",
+    "code2": "ho",
+    "code3": "hmo",
+    "enabled": false
+  },
+  {
+    "name": "Hungarian",
+    "code2": "hu",
+    "code3": "hun",
+    "enabled": false
+  },
+  {
+    "name": "Icelandic",
+    "code2": "is",
+    "code3": "isl",
+    "enabled": false
+  },
+  {
+    "name": "redacted-43",
+    "code2": "io",
+    "code3": "ido",
+    "enabled": false
+  },
+  {
+    "name": "redacted-44",
+    "code2": "ig",
+    "code3": "ibo",
+    "enabled": false
+  },
+  {
+    "name": "Indonesian",
+    "code2": "id",
+    "code3": "ind",
+    "enabled": false
+  },
+  {
+    "name": "redacted-45",
+    "code2": "ia",
+    "code3": "ina",
+    "enabled": false
+  },
+  {
+    "name": "redacted-46",
+    "code2": "ie",
+    "code3": "ile",
+    "enabled": false
+  },
+  {
+    "name": "redacted-47",
+    "code2": "iu",
+    "code3": "iku",
+    "enabled": false
+  },
+  {
+    "name": "redacted-48",
+    "code2": "ik",
+    "code3": "ipk",
+    "enabled": false
+  },
+  {
+    "name": "Irish",
+    "code2": "ga",
+    "code3": "gle",
+    "enabled": false
+  },
+  {
+    "name": "Italian",
+    "code2": "it",
+    "code3": "ita",
+    "enabled": false
+  },
+  {
+    "name": "Japanese",
+    "code2": "ja",
+    "code3": "jpn",
+    "enabled": false
+  },
+  {
+    "name": "redacted-49",
+    "code2": "jv",
+    "code3": "jav",
+    "enabled": false
+  },
+  {
+    "name": "redacted-50",
+    "code2": "kl",
+    "code3": "kal",
+    "enabled": false
+  },
+  {
+    "name": "Kannada",
+    "code2": "kn",
+    "code3": "kan",
+    "enabled": false
+  },
+  {
+    "name": "redacted-51",
+    "code2": "kr",
+    "code3": "kau",
+    "enabled": false
+  },
+  {
+    "name": "redacted-52",
+    "code2": "ks",
+    "code3": "kas",
+    "enabled": false
+  },
+  {
+    "name": "redacted-53",
+    "code2": "kk",
+    "code3": "kaz",
+    "enabled": false
+  },
+  {
+    "name": "redacted-54",
+    "code2": "km",
+    "code3": "khm",
+    "enabled": false
+  },
+  {
+    "name": "redacted-55",
+    "code2": "ki",
+    "code3": "kik",
+    "enabled": false
+  },
+  {
+    "name": "redacted-56",
+    "code2": "rw",
+    "code3": "kin",
+    "enabled": false
+  },
+  {
+    "name": "redacted-57",
+    "code2": "ky",
+    "code3": "kir",
+    "enabled": false
+  },
+  {
+    "name": "redacted-58",
+    "code2": "kv",
+    "code3": "kom",
+    "enabled": false
+  },
+  {
+    "name": "redacted-59",
+    "code2": "kg",
+    "code3": "kon",
+    "enabled": false
+  },
+  {
+    "name": "Korean",
+    "code2": "ko",
+    "code3": "kor",
+    "enabled": false
+  },
+  {
+    "name": "redacted-60",
+    "code2": "kj",
+    "code3": "kua",
+    "enabled": false
+  },
+  {
+    "name": "redacted-61",
+    "code2": "ku",
+    "code3": "kur",
+    "enabled": false
+  },
+  {
+    "name": "redacted-62",
+    "code2": "lo",
+    "code3": "lao",
+    "enabled": false
+  },
+  {
+    "name": "redacted-63",
+    "code2": "la",
+    "code3": "lat",
+    "enabled": false
+  },
+  {
+    "name": "Latvian",
+    "code2": "lv",
+    "code3": "lav",
+    "enabled": false
+  },
+  {
+    "name": "redacted-64",
+    "code2": "li",
+    "code3": "lim",
+    "enabled": false
+  },
+  {
+    "name": "redacted-65",
+    "code2": "ln",
+    "code3": "lin",
+    "enabled": false
+  },
+  {
+    "name": "Lithuanian",
+    "code2": "lt",
+    "code3": "lit",
+    "enabled": false
+  },
+  {
+    "name": "redacted-66",
+    "code2": "lu",
+    "code3": "lub",
+    "enabled": false
+  },
+  {
+    "name": "redacted-67",
+    "code2": "lb",
+    "code3": "ltz",
+    "enabled": false
+  },
+  {
+    "name": "Macedonian",
+    "code2": "mk",
+    "code3": "mkd",
+    "enabled": false
+  },
+  {
+    "name": "redacted-68",
+    "code2": "mg",
+    "code3": "mlg",
+    "enabled": false
+  },
+  {
+    "name": "redacted-69",
+    "code2": "ms",
+    "code3": "msa",
+    "enabled": false
+  },
+  {
+    "name": "Malayalam",
+    "code2": "ml",
+    "code3": "mal",
+    "enabled": false
+  },
+  {
+    "name": "redacted-70",
+    "code2": "mt",
+    "code3": "mlt",
+    "enabled": false
+  },
+  {
+    "name": "redacted-71",
+    "code2": "gv",
+    "code3": "glv",
+    "enabled": false
+  },
+  {
+    "name": "redacted-72",
+    "code2": "mi",
+    "code3": "mri",
+    "enabled": false
+  },
+  {
+    "name": "Marathi",
+    "code2": "mr",
+    "code3": "mar",
+    "enabled": false
+  },
+  {
+    "name": "redacted-73",
+    "code2": "mh",
+    "code3": "mah",
+    "enabled": false
+  },
+  {
+    "name": "Mongolian",
+    "code2": "mn",
+    "code3": "mon",
+    "enabled": false
+  },
+  {
+    "name": "redacted-74",
+    "code2": "na",
+    "code3": "nau",
+    "enabled": false
+  },
+  {
+    "name": "redacted-75",
+    "code2": "nv",
+    "code3": "nav",
+    "enabled": false
+  },
+  {
+    "name": "redacted-76",
+    "code2": "ng",
+    "code3": "ndo",
+    "enabled": false
+  },
+  {
+    "name": "redacted-77",
+    "code2": "ne",
+    "code3": "nep",
+    "enabled": false
+  },
+  {
+    "name": "redacted-78",
+    "code2": "nd",
+    "code3": "nde",
+    "enabled": false
+  },
+  {
+    "name": "redacted-79",
+    "code2": "se",
+    "code3": "sme",
+    "enabled": false
+  },
+  {
+    "name": "Norwegian",
+    "code2": "no",
+    "code3": "nor",
+    "enabled": false
+  },
+  {
+    "name": "redacted-80",
+    "code2": "nb",
+    "code3": "nob",
+    "enabled": false
+  },
+  {
+    "name": "redacted-81",
+    "code2": "nn",
+    "code3": "nno",
+    "enabled": false
+  },
+  {
+    "name": "redacted-131",
+    "code2": "ny",
+    "code3": "nya",
+    "enabled": false
+  },
+  {
+    "name": "redacted-82",
+    "code2": "oc",
+    "code3": "oci",
+    "enabled": false
+  },
+  {
+    "name": "redacted-83",
+    "code2": "oj",
+    "code3": "oji",
+    "enabled": false
+  },
+  {
+    "name": "redacted-84",
+    "code2": "or",
+    "code3": "ori",
+    "enabled": false
+  },
+  {
+    "name": "redacted-85",
+    "code2": "om",
+    "code3": "orm",
+    "enabled": false
+  },
+  {
+    "name": "redacted-86",
+    "code2": "os",
+    "code3": "oss",
+    "enabled": false
+  },
+  {
+    "name": "redacted-87",
+    "code2": "pi",
+    "code3": "pli",
+    "enabled": false
+  },
+  {
+    "name": "redacted-88",
+    "code2": "pa",
+    "code3": "pan",
+    "enabled": false
+  },
+  {
+    "name": "Persian",
+    "code2": "fa",
+    "code3": "fas",
+    "enabled": false
+  },
+  {
+    "name": "Polish",
+    "code2": "pl",
+    "code3": "pol",
+    "enabled": false
+  },
+  {
+    "name": "Portuguese",
+    "code2": "pt",
+    "code3": "por",
+    "enabled": false
+  },
+  {
+    "name": "Portuguese (Brazil)",
+    "code2": "pb",
+    "code3": "pob",
+    "enabled": false
+  },
+  {
+    "name": "redacted-89",
+    "code2": "ps",
+    "code3": "pus",
+    "enabled": false
+  },
+  {
+    "name": "redacted-90",
+    "code2": "qu",
+    "code3": "que",
+    "enabled": false
+  },
+  {
+    "name": "Romanian",
+    "code2": "ro",
+    "code3": "ron",
+    "enabled": false
+  },
+  {
+    "name": "Romansh",
+    "code2": "rm",
+    "code3": "roh",
+    "enabled": false
+  },
+  {
+    "name": "redacted-91",
+    "code2": "rn",
+    "code3": "run",
+    "enabled": false
+  },
+  {
+    "name": "Russian",
+    "code2": "ru",
+    "code3": "rus",
+    "enabled": false
+  },
+  {
+    "name": "redacted-92",
+    "code2": "sm",
+    "code3": "smo",
+    "enabled": false
+  },
+  {
+    "name": "redacted-93",
+    "code2": "sg",
+    "code3": "sag",
+    "enabled": false
+  },
+  {
+    "name": "redacted-94",
+    "code2": "sa",
+    "code3": "san",
+    "enabled": false
+  },
+  {
+    "name": "redacted-95",
+    "code2": "sc",
+    "code3": "srd",
+    "enabled": false
+  },
+  {
+    "name": "redacted-96",
+    "code2": "gd",
+    "code3": "gla",
+    "enabled": false
+  },
+  {
+    "name": "Serbian",
+    "code2": "sr",
+    "code3": "srp",
+    "enabled": false
+  },
+  {
+    "name": "redacted-97",
+    "code2": "sh",
+    "code3": "hbs",
+    "enabled": false
+  },
+  {
+    "name": "redacted-98",
+    "code2": "sn",
+    "code3": "sna",
+    "enabled": false
+  },
+  {
+    "name": "redacted-99",
+    "code2": "ii",
+    "code3": "iii",
+    "enabled": false
+  },
+  {
+    "name": "redacted-100",
+    "code2": "sd",
+    "code3": "snd",
+    "enabled": false
+  },
+  {
+    "name": "redacted-101",
+    "code2": "si",
+    "code3": "sin",
+    "enabled": false
+  },
+  {
+    "name": "Slovak",
+    "code2": "sk",
+    "code3": "slk",
+    "enabled": false
+  },
+  {
+    "name": "Slovenian",
+    "code2": "sl",
+    "code3": "slv",
+    "enabled": false
+  },
+  {
+    "name": "redacted-102",
+    "code2": "so",
+    "code3": "som",
+    "enabled": false
+  },
+  {
+    "name": "redacted-103",
+    "code2": "nr",
+    "code3": "nbl",
+    "enabled": false
+  },
+  {
+    "name": "redacted-104",
+    "code2": "st",
+    "code3": "sot",
+    "enabled": false
+  },
+  {
+    "name": "Spanish",
+    "code2": "es",
+    "code3": "spa",
+    "enabled": false
+  },
+  {
+    "name": "Spanish (Latino)",
+    "code2": "ea",
+    "code3": "spl",
+    "enabled": false
+  },
+  {
+    "name": "redacted-105",
+    "code2": "su",
+    "code3": "sun",
+    "enabled": false
+  },
+  {
+    "name": "redacted-106",
+    "code2": "sw",
+    "code3": "swa",
+    "enabled": false
+  },
+  {
+    "name": "redacted-107",
+    "code2": "ss",
+    "code3": "ssw",
+    "enabled": false
+  },
+  {
+    "name": "Swedish",
+    "code2": "sv",
+    "code3": "swe",
+    "enabled": false
+  },
+  {
+    "name": "Tagalog",
+    "code2": "tl",
+    "code3": "tgl",
+    "enabled": false
+  },
+  {
+    "name": "redacted-108",
+    "code2": "ty",
+    "code3": "tah",
+    "enabled": false
+  },
+  {
+    "name": "redacted-109",
+    "code2": "tg",
+    "code3": "tgk",
+    "enabled": false
+  },
+  {
+    "name": "Tamil",
+    "code2": "ta",
+    "code3": "tam",
+    "enabled": false
+  },
+  {
+    "name": "redacted-110",
+    "code2": "tt",
+    "code3": "tat",
+    "enabled": false
+  },
+  {
+    "name": "Telugu",
+    "code2": "te",
+    "code3": "tel",
+    "enabled": false
+  },
+  {
+    "name": "Thai",
+    "code2": "th",
+    "code3": "tha",
+    "enabled": false
+  },
+  {
+    "name": "redacted-111",
+    "code2": "bo",
+    "code3": "bod",
+    "enabled": false
+  },
+  {
+    "name": "redacted-112",
+    "code2": "ti",
+    "code3": "tir",
+    "enabled": false
+  },
+  {
+    "name": "redacted-113",
+    "code2": "to",
+    "code3": "ton",
+    "enabled": false
+  },
+  {
+    "name": "redacted-114",
+    "code2": "ts",
+    "code3": "tso",
+    "enabled": false
+  },
+  {
+    "name": "redacted-115",
+    "code2": "tn",
+    "code3": "tsn",
+    "enabled": false
+  },
+  {
+    "name": "Turkish",
+    "code2": "tr",
+    "code3": "tur",
+    "enabled": false
+  },
+  {
+    "name": "redacted-116",
+    "code2": "tk",
+    "code3": "tuk",
+    "enabled": false
+  },
+  {
+    "name": "redacted-117",
+    "code2": "tw",
+    "code3": "twi",
+    "enabled": false
+  },
+  {
+    "name": "redacted-118",
+    "code2": "ug",
+    "code3": "uig",
+    "enabled": false
+  },
+  {
+    "name": "Ukrainian",
+    "code2": "uk",
+    "code3": "ukr",
+    "enabled": false
+  },
+  {
+    "name": "Urdu",
+    "code2": "ur",
+    "code3": "urd",
+    "enabled": false
+  },
+  {
+    "name": "Uzbek",
+    "code2": "uz",
+    "code3": "uzb",
+    "enabled": false
+  },
+  {
+    "name": "redacted-119",
+    "code2": "ve",
+    "code3": "ven",
+    "enabled": false
+  },
+  {
+    "name": "Vietnamese",
+    "code2": "vi",
+    "code3": "vie",
+    "enabled": false
+  },
+  {
+    "name": "redacted-120",
+    "code2": "vo",
+    "code3": "vol",
+    "enabled": false
+  },
+  {
+    "name": "redacted-121",
+    "code2": "wa",
+    "code3": "wln",
+    "enabled": false
+  },
+  {
+    "name": "redacted-122",
+    "code2": "cy",
+    "code3": "cym",
+    "enabled": false
+  },
+  {
+    "name": "redacted-123",
+    "code2": "fy",
+    "code3": "fry",
+    "enabled": false
+  },
+  {
+    "name": "redacted-124",
+    "code2": "wo",
+    "code3": "wol",
+    "enabled": false
+  },
+  {
+    "name": "redacted-125",
+    "code2": "xh",
+    "code3": "xho",
+    "enabled": false
+  },
+  {
+    "name": "redacted-126",
+    "code2": "yi",
+    "code3": "yid",
+    "enabled": false
+  },
+  {
+    "name": "redacted-127",
+    "code2": "yo",
+    "code3": "yor",
+    "enabled": false
+  },
+  {
+    "name": "redacted-128",
+    "code2": "za",
+    "code3": "zha",
+    "enabled": false
+  },
+  {
+    "name": "redacted-129",
+    "code2": "zu",
+    "code3": "zul",
+    "enabled": false
+  }
+]

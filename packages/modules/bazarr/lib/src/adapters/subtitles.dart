@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 
 import '../api/bazarr_api.dart';
 import '../models/bazarr_records.dart';
+import '../models/upload_rules.dart';
 import '../subtitles_route.dart';
 
 const _pageLength = 50;
@@ -221,6 +222,19 @@ final class BazarrSubtitleProvider implements SubtitleOverview {
 
   @override
   ServiceResult<void> sync(SubtitleFile file) => _api.sync(file);
+
+  @override
+  ServiceResult<void> upload(SubtitleMedia media, SubtitleUpload upload) async {
+    final target = _target(media);
+    if (target == null ||
+        upload.language.code.isEmpty ||
+        upload.bytes.isEmpty ||
+        upload.bytes.length > uploadMaxBytes ||
+        !isUploadName(upload.filename)) {
+      return const Err(_unsupported);
+    }
+    return _api.upload(target.kind, target.query, upload);
+  }
 
   @override
   ServiceResult<void> addToBlacklist(SubtitleHistoryEvent event) async {

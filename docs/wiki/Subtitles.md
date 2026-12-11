@@ -69,8 +69,19 @@ profile needs a movie or series service to link.
   no question ("Search request sent to {name}."), and a search can write a new subtitle file: in a test it
   did, for a language that had none. Choosing a candidate for a language that has no file also sends at
   once. A search from a Wanted row, a run over several titles, a synchronization, a delete, a blacklist
-  add or removal, and a download that may replace a file all ask first.
+  add or removal, an upload, and a download that may replace a file all ask first.
 - **Synchronize** changes the subtitle file in place on the server. No copy is kept.
+- **Upload subtitle file**, on the screen of a movie or an episode, sends a subtitle file from the phone to Bazarr, which
+  saves it next to the video. Choose the file (the picker is limited to the endings Bazarr takes: .srt, .sub, .smi, .txt, .ssa,
+  .ass, .mpl and .vtt; a file with another ending, an empty one or one above 10 MB is refused with a message and nothing is
+  sent), then the language from those Bazarr has turned on, with **Forced** and **Hearing impaired**. The confirmation names
+  the file, the language and flags and the video, and says whether a file of that language is listed and would be replaced,
+  which cannot be undone, or that the list could not be read. The request is sent once; the app does not keep the file. As with
+  the other writes, "Upload requested" means Bazarr took the request, not that a subtitle was saved: Bazarr checks only the
+  ending of the file name, so it can answer yes and save nothing, or save a file that is not a subtitle. Check the list of files
+  and **Check Tasks** afterwards. If Bazarr refuses (for example it cannot find the video: "Path mapping issue?"), the app
+  shows Bazarr's own words. Translating and extracting subtitles are not offered: translation sends the text to an outside
+  service chosen in Bazarr.
 - **Download** asks first when a file for that language (with the same forced and hearing-impaired
   setting) is already listed, or when the list of files could not be read, because it may replace that file. Bazarr names files by language and flags and has a single-language setting, so a download with no question can still replace a file: the word is "may".
 - **Search and download** and **Search providers** ask every provider Bazarr has. Some providers

@@ -10,6 +10,19 @@ const _flag = ParamRule.only({'True', 'False', 'true', 'false'});
 
 const _exactFlag = ParamRule.only({'True', 'False'});
 
+const _lowerFlag = ParamRule.only({'true', 'false'});
+
+const _uploadExtensions = {
+  '.srt',
+  '.sub',
+  '.smi',
+  '.txt',
+  '.ssa',
+  '.ass',
+  '.mpl',
+  '.vtt',
+};
+
 const _page = {'start': _any, 'length': _any};
 
 const _episode = {'seriesid': _id, 'episodeid': _id};
@@ -62,6 +75,7 @@ final allowList = AllowList([
   AllowedRequest.read('api/movies/history', query: {..._page, 'radarrid': _id}),
   AllowedRequest.read('api/providers'),
   AllowedRequest.read('api/system/languages/profiles'),
+  AllowedRequest.read('api/system/languages'),
   AllowedRequest.read('api/providers/episodes', query: {'episodeid': _id}),
   AllowedRequest.read('api/providers/movies', query: {'radarrid': _id}),
   for (final (path, ids) in [('episodes', _episode), ('movies', _movie)]) ...[
@@ -70,6 +84,16 @@ final allowList = AllowList([
       'api/$path/subtitles',
       query: ids,
       body: const BodyRule.form(_language),
+    ),
+    AllowedRequest.write(
+      HttpMethod.post,
+      'api/$path/subtitles',
+      query: ids,
+      body: const BodyRule.multipart(
+        {'language': _id, 'forced': _lowerFlag, 'hi': _lowerFlag},
+        fileField: 'file',
+        fileExtensions: _uploadExtensions,
+      ),
     ),
     AllowedRequest.write(
       HttpMethod.delete,
