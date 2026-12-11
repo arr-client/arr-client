@@ -154,6 +154,8 @@ final _fieldValues = <String, Set<String>>{
     'Unable to save subtitles file. Permission or path mapping issue?',
   },
   'appname': {'Sonarr', 'Radarr', 'Lidarr', 'Readarr', 'Prowlarr'},
+  'url': {'** [DHT] **', '** [PeX] **', '** [LSD] **'},
+  'msg': {'This torrent is private'},
   'message': {
     'Internal Server Error',
     'invalid csrf token',

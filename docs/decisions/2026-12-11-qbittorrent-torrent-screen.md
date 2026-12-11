@@ -1,0 +1,15 @@
+---
+date: 2026-12-11
+title: "The qBittorrent torrent screen (#577) is read only, shows tracker hosts and relative file names, and reads three allow-listed GETs with a hash"
+---
+
+The torrent screen of qBittorrent (#577) follows the decision of 2026-12-11 (`qbittorrent-read-only-screens`) and the board of #576 (`qbittorrent-torrent-board`).
+
+- A tap on a board row opens the torrent at `qbittorrent/torrent?hash=...`, with three tabs: Details, Files and Trackers. Each tab reads its own answer, so one failing read does not hide the others, and each has the states loading, error with retry, old data with its age, empty and "no longer exists".
+- The allow-list gains exactly three reads: `GET torrents/properties`, `GET torrents/files` and `GET torrents/trackers`, each with the one query parameter `hash`. A request with another parameter, another method or a body is refused. No write is added; the file priority, tracker, reannounce, rename and location writes stay refused.
+- A hash that is not 40 or 64 hexadecimal characters is never sent: the screen says the torrent no longer exists. A torrent removed meanwhile answers 404 on all three reads, and the screen says so with the shared "no longer exists" message instead of an error.
+- Tracker URLs carry the user's passkey, so the URL is never kept: the model keeps the host of an http, https, udp, ws or wss URL, lowercased, and nothing else. A host that is an IP address, and a URL of another kind, show as "Tracker N, address hidden". The 5.x `endpoints` of a tracker (local addresses) are not read. DHT, PeX and LSD are recognised by their fixed names. A tracker's `msg` goes through the error-text redactor of the board and is cut to 160 characters.
+- A file name is shown relative inside the torrent. Backslashes read as slashes, `.` and `..` parts and empty parts are dropped, and a name that looks absolute (a leading slash or a drive letter) is cut to its last part. `save_path`, `download_path`, `comment`, `created_by`, `magnet_uri` and every other field of the three answers are not read into the model.
+- File priorities read as words with icons and no buttons: 0 Skipped, 1 to 5 Normal, 6 High, 7 Maximal, -1 Mixed (a folder of 4.4), anything else Unknown. Tracker status reads 0 Disabled, 1 Not contacted, 2 Working, 3 Updating and anything else Not working. Every state has its word and its icon as well as its colour, using the existing state colours.
+- `is_private` (or `private`) is read when the server sends it; 4.4.5 does not send it, and the screen then says nothing about it.
+- Fixtures: `properties`, `files` and `trackers` of 4.4.5 and 5.3.1 were recorded from throwaway servers (podman, no network, torrents of a few kilobytes with a private tracker URL with a fake key on a `.invalid` host) and sanitised with `tool/sanitize_fixture.dart`. The closed allow-list of that tool gained two entries: the field `url` may hold `** [DHT] **`, `** [PeX] **` or `** [LSD] **`, and the field `msg` may hold `This torrent is private`. Everything else in those answers is replaced.

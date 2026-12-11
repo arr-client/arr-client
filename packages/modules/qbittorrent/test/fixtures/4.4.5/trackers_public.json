@@ -1,0 +1,52 @@
+[
+  {
+    "msg": "",
+    "num_downloaded": 0,
+    "num_leeches": 0,
+    "num_peers": 0,
+    "num_seeds": 0,
+    "status": 2,
+    "tier": -1,
+    "url": "** [DHT] **"
+  },
+  {
+    "msg": "",
+    "num_downloaded": 0,
+    "num_leeches": 0,
+    "num_peers": 0,
+    "num_seeds": 0,
+    "status": 2,
+    "tier": -1,
+    "url": "** [PeX] **"
+  },
+  {
+    "msg": "",
+    "num_downloaded": 0,
+    "num_leeches": 0,
+    "num_peers": 0,
+    "num_seeds": 0,
+    "status": 2,
+    "tier": -1,
+    "url": "** [LSD] **"
+  },
+  {
+    "msg": "redacted-8",
+    "num_downloaded": -1,
+    "num_leeches": -1,
+    "num_peers": -1,
+    "num_seeds": -1,
+    "status": 4,
+    "tier": 0,
+    "url": "https://redacted.invalid/9"
+  },
+  {
+    "msg": "redacted-8",
+    "num_downloaded": -1,
+    "num_leeches": -1,
+    "num_peers": -1,
+    "num_seeds": -1,
+    "status": 4,
+    "tier": 1,
+    "url": "redacted-10"
+  }
+]

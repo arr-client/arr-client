@@ -25,6 +25,14 @@ void main() {
           'rid': ['0'],
         },
       ),
+      for (final path in ['properties', 'files', 'trackers'])
+        _request(
+          HttpMethod.get,
+          'torrents/$path',
+          query: {
+            'hash': ['abcdef0000000000000000000000000000000001'],
+          },
+        ),
       _request(
         HttpMethod.post,
         'auth/login',
@@ -44,6 +52,14 @@ void main() {
       'app/shutdown',
       'auth/logout',
       'torrents/add',
+      'torrents/addTrackers',
+      'torrents/editTracker',
+      'torrents/removeTrackers',
+      'torrents/filePrio',
+      'torrents/reannounce',
+      'torrents/rename',
+      'torrents/renameFile',
+      'torrents/setLocation',
       'torrents/delete',
       'torrents/pause',
       'torrents/recheck',
@@ -67,6 +83,44 @@ void main() {
         ),
       ],
       _request(HttpMethod.get, 'torrents/info'),
+      for (final path in ['properties', 'files', 'trackers']) ...[
+        _request(HttpMethod.get, 'torrents/$path'),
+        _request(
+          HttpMethod.get,
+          'torrents/$path',
+          query: {
+            'hash': ['abc'],
+            'hashes': ['abc'],
+          },
+        ),
+        _request(
+          HttpMethod.post,
+          'torrents/$path',
+          query: {
+            'hash': ['abc'],
+          },
+        ),
+        _request(
+          HttpMethod.post,
+          'torrents/$path',
+          body: const FormBody({'hash': 'abc'}),
+        ),
+        _request(
+          HttpMethod.delete,
+          'torrents/$path',
+          query: {
+            'hash': ['abc'],
+          },
+        ),
+      ],
+      for (final path in ['webseeds', 'pieceStates', 'pieceHashes', 'export'])
+        _request(
+          HttpMethod.get,
+          'torrents/$path',
+          query: {
+            'hash': ['abc'],
+          },
+        ),
       _request(HttpMethod.get, 'sync/maindata'),
       _request(
         HttpMethod.post,
@@ -126,6 +180,53 @@ void main() {
         isFalse,
         reason: '${request.method.name} ${request.path}',
       );
+    }
+  });
+
+  test('refuses a hash that is not 40 or 64 hexadecimal characters', () {
+    final bad = [
+      '',
+      'all',
+      'abc',
+      '../x',
+      'g' * 40,
+      'a' * 39,
+      'a' * 41,
+      'a' * 63,
+      'a' * 65,
+      '${'a' * 40}&x=1',
+      '${'a' * 40}\n',
+    ];
+    for (final path in ['properties', 'files', 'trackers']) {
+      for (final hash in bad) {
+        expect(
+          allowList.permits(
+            _request(
+              HttpMethod.get,
+              'torrents/$path',
+              query: {
+                'hash': [hash],
+              },
+            ),
+          ),
+          isFalse,
+          reason: '$path "$hash"',
+        );
+      }
+      for (final hash in ['a' * 40, 'A' * 64]) {
+        expect(
+          allowList.permits(
+            _request(
+              HttpMethod.get,
+              'torrents/$path',
+              query: {
+                'hash': [hash],
+              },
+            ),
+          ),
+          isTrue,
+        );
+      }
     }
   });
 

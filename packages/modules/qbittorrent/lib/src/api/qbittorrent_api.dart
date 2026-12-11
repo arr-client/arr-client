@@ -18,6 +18,27 @@ final class QbittorrentApi {
     },
   );
 
+  ServiceResult<String> properties(String hash) => _read(
+    'torrents/properties',
+    query: {
+      'hash': [hash],
+    },
+  );
+
+  ServiceResult<String> files(String hash) => _read(
+    'torrents/files',
+    query: {
+      'hash': [hash],
+    },
+  );
+
+  ServiceResult<String> trackers(String hash) => _read(
+    'torrents/trackers',
+    query: {
+      'hash': [hash],
+    },
+  );
+
   ServiceResult<String> _read(
     String path, {
     Map<String, List<String>> query = const {},

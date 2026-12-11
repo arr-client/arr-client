@@ -1,0 +1,27 @@
+[
+  {
+    "availability": 0,
+    "index": 0,
+    "is_seed": false,
+    "name": "redacted-6",
+    "piece_range": [
+      0,
+      0
+    ],
+    "priority": 1,
+    "progress": 0,
+    "size": 5000
+  },
+  {
+    "availability": 0,
+    "index": 1,
+    "name": "redacted-7",
+    "piece_range": [
+      0,
+      0
+    ],
+    "priority": 0,
+    "progress": 0,
+    "size": 100
+  }
+]
