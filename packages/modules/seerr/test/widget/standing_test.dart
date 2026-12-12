@@ -89,6 +89,29 @@ class _Paged extends HeldServer {
   }
 }
 
+class _ByChoice extends HeldServer {
+  @override
+  Answer decide(ServiceRequest request) {
+    if (request.path != 'api/v1/request') return super.decide(request);
+    if (request.query.containsKey('mediaType')) {
+      return answered(400, '{"message":"unknown parameter"}');
+    }
+    final all = results('requests');
+    final narrowed = request.query.containsKey('filter');
+    return json({
+      'pageInfo': {'pages': 1, 'pageSize': 20, 'results': all.length},
+      'results': narrowed ? [all.first] : all,
+    });
+  }
+}
+
+_ByChoice _manager() => _ByChoice()
+  ..set('GET api/v1/auth/me', ok(fixture('auth_me_admin')))
+  ..set('GET api/v1/user/1/quota', ok(fixture('quota_used')))
+  ..set('GET api/v1/movie/19', ok(fixture('movie_requested')))
+  ..set('GET api/v1/movie/10331', ok(fixture('movie_requested')))
+  ..set('GET api/v1/tv/1100', ok(fixture('tv')));
+
 void main() {
   group('the series page', () {
     testWidgets('lists every season with its state and requester', (
@@ -415,6 +438,54 @@ void main() {
       final reads = server.reads('request').length;
       await tapOn(tester, find.text('Retry'));
       expect(server.reads('request').length, greaterThan(reads));
+    });
+  });
+
+  group('opened from a title page where a filter would hide the request', () {
+    testWidgets('widens the default Waiting filter of a manager, and says so', (
+      tester,
+    ) async {
+      final server = _manager();
+
+      await openSeerr(tester, server, at: 'seerr/requests?request=9');
+
+      expect(
+        find.text(
+          'Showing all requests, so that the request from the title page is listed.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Opened from the title page'), findsOneWidget);
+      expect(server.reads('request').last.query.containsKey('filter'), isFalse);
+      expect(server.writes, isEmpty);
+    });
+
+    testWidgets('does not say so where nothing was hiding it', (tester) async {
+      final server = _manager()
+        ..set('GET api/v1/auth/me', ok(fixture('auth_me_member')))
+        ..set('GET api/v1/user/2/quota', ok(fixture('quota_used')));
+
+      await openSeerr(tester, server, at: 'seerr/requests?request=9');
+
+      expect(find.textContaining('Showing all requests'), findsNothing);
+      expect(find.text('Opened from the title page'), findsOneWidget);
+    });
+
+    testWidgets('widens a chosen filter and a type the server refuses', (
+      tester,
+    ) async {
+      final server = _manager();
+      final router = await openSeerr(tester, server, at: 'seerr/requests');
+      await tapOn(tester, find.text('Failed'));
+      await tapOn(tester, find.text('Series'));
+      unawaited(router.push('/instances/i1/seerr/requests?request=9'));
+      await settle(tester);
+
+      expect(find.textContaining('Showing all requests'), findsOneWidget);
+      expect(find.text('Opened from the title page'), findsOneWidget);
+      final last = server.reads('request').last.query;
+      expect(last.containsKey('filter'), isFalse);
+      expect(last.containsKey('mediaType'), isFalse);
     });
   });
 

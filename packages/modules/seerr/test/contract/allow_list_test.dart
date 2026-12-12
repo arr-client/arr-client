@@ -77,6 +77,56 @@ void main() {
       _get('user/2/quota'),
       _get('request', query: _paging),
       _get('request/count'),
+      for (final filter in [
+        'pending',
+        'approved',
+        'processing',
+        'completed',
+        'available',
+        'failed',
+      ])
+        _get(
+          'request',
+          query: {
+            ..._paging,
+            'filter': [filter],
+          },
+        ),
+      _get(
+        'request',
+        query: {
+          ..._paging,
+          'mediaType': ['movie'],
+        },
+      ),
+      _get(
+        'request',
+        query: {
+          ..._paging,
+          'mediaType': ['tv'],
+        },
+      ),
+      _get(
+        'request',
+        query: {
+          ..._paging,
+          'sort': ['modified'],
+        },
+      ),
+      _get(
+        'request',
+        query: {
+          ..._paging,
+          'sortDirection': ['asc'],
+        },
+      ),
+      _get(
+        'request',
+        query: {
+          ..._paging,
+          'requestedBy': ['2'],
+        },
+      ),
       _get('issue', query: _paging),
       _get('issue/4'),
       _post('request', _movie),
@@ -190,6 +240,54 @@ void main() {
         allowList.permits(request),
         isFalse,
         reason: '${request.method.name} ${request.path}',
+      );
+    }
+  });
+
+  test('refuses a request list asked for outside the closed values', () {
+    final refused = [
+      {
+        'filter': ['declined'],
+      },
+      {
+        'filter': ['all'],
+      },
+      {
+        'filter': ['deleted'],
+      },
+      {
+        'filter': ['pending', 'failed'],
+      },
+      {
+        'sort': ['added'],
+      },
+      {
+        'sort': ['requestedBy'],
+      },
+      {
+        'sortDirection': ['desc'],
+      },
+      {
+        'sortDirection': ['sideways'],
+      },
+      {
+        'mediaType': ['music'],
+      },
+      {
+        'mediaType': ['all'],
+      },
+      {
+        'mediaType': ['movie', 'tv'],
+      },
+      {
+        'search': ['a'],
+      },
+    ];
+    for (final extra in refused) {
+      expect(
+        allowList.permits(_get('request', query: {..._paging, ...extra})),
+        isFalse,
+        reason: '$extra',
       );
     }
   });

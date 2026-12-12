@@ -35,6 +35,7 @@ Set<ServicePermission> permissionsOf(
     if (series4k && has(_request4k | _request4kTv))
       ServicePermission.request4kSeries,
     if (has(_manageRequests)) ServicePermission.manageRequests,
+    if (has(_manageRequests | _requestView)) ServicePermission.viewRequests,
     if (has(_autoApprove | _autoApproveMovie | _manageRequests))
       ServicePermission.autoApproveMovies,
     if (has(_autoApprove | _autoApproveTv | _manageRequests))

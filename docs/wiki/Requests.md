@@ -47,6 +47,23 @@ status of the first download, with a bar. Discover and the title page use the sa
 the 4K version; a title that is there says so even if its newest request was declined or failed, and adds a line
 about that request.
 
+## Filter and sort the Requests list
+
+The chips at the top of **Requests** choose which requests are listed, each with an icon and its words:
+**All**, **Waiting for approval** (orange), **Approved, being fetched** (purple), **Available** (green)
+and **Failed** (red). **Movies** and **Series** narrow the list to one type; tap the chosen one again to
+clear it. **Sort** lists them by when they were added or last changed, newest or oldest first. An
+account that approves requests opens on Waiting for approval; any other account opens on All. Your
+choices are kept while the app runs, per Seerr service.
+
+An account that may see every request also gets **Everyone's** and **Mine**. Any other account sees its
+own requests only, and the screen says so. When nothing matches, the list says which filter found
+nothing ("There are no failed requests."). Declined requests have no chip, because Seerr cannot filter
+on them: they are in **All**, with their status. Overseerr cannot narrow by type or list oldest first, Jellyseerr
+older than 2.6 cannot narrow by type, and Jellyseerr older than 2.2 cannot list oldest first, so those
+controls are not offered there. If a server rejects a choice, the screen says so and offers **Show all
+requests**.
+
 ## The Seerr page and tile
 
 The Seerr page and its tile on Home count the requests in words with icons: waiting for approval (orange),

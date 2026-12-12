@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
+import '../../adapters/request_query.dart';
 import '../../l10n/generated/seerr_localizations.dart';
 import '../../routes.dart';
 import '../labels.dart';
@@ -19,6 +20,7 @@ import 'listing_controller.dart';
 import 'manage_changes.dart';
 import 'manage_parts.dart';
 import 'manage_rules.dart';
+import 'request_filter_bar.dart';
 import 'send_change.dart';
 
 class RequestsScreen extends ConsumerStatefulWidget {
@@ -39,6 +41,45 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
   var _seeking = false;
   var _missing = false;
   var _stalled = false;
+  var _widened = false;
+  var _announce = false;
+
+  void _say(ViewState<Listing<MediaRequest>> state) {
+    if (!_announce || state is! ViewData<Listing<MediaRequest>>) return;
+    _announce = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(SeerrLocalizations.of(context).requestFocusedWidened),
+            showCloseIcon: true,
+            persist: true,
+          ),
+        );
+    });
+  }
+
+  void _widen(RequestView view, RequestQuery query) {
+    if (widget.focus == null || _widened || view.user == null) return;
+    _widened = true;
+    if (query.filter == RequestFilter.all && query.kind == RequestKind.all) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref
+          .read(requestViewProvider(widget.source.instanceId).notifier)
+          .choose(
+            view.choices.copyWith(
+              filter: RequestFilter.all,
+              kind: RequestKind.all,
+            ),
+          );
+      _announce = true;
+    });
+  }
 
   void _seek(ViewState<Listing<MediaRequest>> state) {
     final focus = widget.focus;
@@ -308,8 +349,12 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
     final strings = SeerrLocalizations.of(context);
     final source = widget.source;
     final state = ref.watch(requestListProvider(source));
-    _seek(state);
+    final view = ref.watch(requestViewProvider(source.instanceId));
+    final query = view.choices.resolve(view.user);
     final focus = widget.focus;
+    _widen(view, query);
+    _say(state);
+    _seek(state);
     return ListingScaffold<MediaRequest>(
       title: strings.requestsTitle,
       state: switch (state) {
@@ -320,7 +365,18 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
         _ => state,
       },
       controller: ref.read(requestListProvider(source).notifier),
-      emptyMessage: strings.requestsNone,
+      header: RequestFilterBar(source: source),
+      forbiddenMessage: strings.requestsForbidden,
+      rejectedMessage: strings.requestsRejected,
+      rejectedLabel: strings.requestsShowAll,
+      onRejected: () => ref
+          .read(requestViewProvider(source.instanceId).notifier)
+          .choose(const RequestChoices(filter: RequestFilter.all)),
+      emptyMessage: requestsEmptyMessage(
+        strings,
+        query,
+        ownOnlyChoice: query.owner == RequestOwner.mine,
+      ),
       row: (listing, request, {required isStale}) => _RequestRow(
         key: ValueKey(request.id),
         source: source,

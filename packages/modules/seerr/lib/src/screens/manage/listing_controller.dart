@@ -91,6 +91,12 @@ abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
 
   DiscoveryRef? titleOf(T item) => null;
 
+  @protected
+  SessionUser? sessionUser;
+
+  @protected
+  void sessionRead(SessionUser? user) {}
+
   DateTime _fetchedAt = DateTime.now();
   var _reads = 0;
   final _titles = <DiscoveryRef, DiscoveryTitle>{};
@@ -124,6 +130,12 @@ abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
     return _read(upTo);
   }
 
+  Future<void> restart() {
+    if (!ref.mounted) return Future.value();
+    state = const ViewLoading();
+    return _read(1);
+  }
+
   Future<void> _read(int upTo) async {
     if (!ref.mounted) return;
     final number = ++_reads;
@@ -137,6 +149,8 @@ abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
       Ok() => null,
       Err(:final error) => error,
     };
+    sessionUser = user;
+    sessionRead(user);
     final permitted = mayList(user);
     if (permitted == null) {
       _fail(userFailure!);

@@ -132,8 +132,8 @@ void main() {
       expect(find.text('Nosferatu'), findsOneWidget);
       expect(find.text('Movie · 1927 · 4K'), findsOneWidget);
       expect(find.text('Requested by User 2'), findsNWidgets(2));
-      expect(find.text(_pending), findsOneWidget);
-      expect(find.text(_fetching), findsOneWidget);
+      expect(inList(_pending), findsOneWidget);
+      expect(inList(_fetching), findsOneWidget);
     });
 
     testWidgets('keeps a request whose title cannot be read', (tester) async {
@@ -225,7 +225,7 @@ void main() {
         find.text('Approved Metropolis. Seerr is sending it to Radarr.'),
         findsOneWidget,
       );
-      expect(find.text(_fetching), findsOneWidget);
+      expect(inList(_fetching), findsOneWidget);
       expect(_textButton('Approve'), findsNothing);
     });
 
@@ -697,7 +697,10 @@ void main() {
     testWidgets('says that there are none', (tester) async {
       await open(tester, _server(requests: []));
 
-      expect(find.text('There are no requests.'), findsOneWidget);
+      expect(
+        find.text('There are no requests waiting for approval.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('opens the title of a request', (tester) async {
