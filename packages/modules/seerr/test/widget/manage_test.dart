@@ -12,6 +12,8 @@ import 'support.dart';
 
 const _admin = 1;
 const _member = 2;
+const _pending = 'Waiting for approval';
+const _fetching = 'Approved, being fetched';
 
 Answer _me(int id, int bits) => json({
   ...recorded(id == _admin ? 'auth_me_admin' : 'auth_me_member'),
@@ -130,8 +132,8 @@ void main() {
       expect(find.text('Nosferatu'), findsOneWidget);
       expect(find.text('Movie · 1927 · 4K'), findsOneWidget);
       expect(find.text('Requested by User 2'), findsNWidgets(2));
-      expect(find.text('Request waiting for approval'), findsOneWidget);
-      expect(find.text('Request approved'), findsOneWidget);
+      expect(find.text(_pending), findsOneWidget);
+      expect(find.text(_fetching), findsOneWidget);
     });
 
     testWidgets('keeps a request whose title cannot be read', (tester) async {
@@ -223,7 +225,7 @@ void main() {
         find.text('Approved Metropolis. Seerr is sending it to Radarr.'),
         findsOneWidget,
       );
-      expect(find.text('Request approved'), findsOneWidget);
+      expect(find.text(_fetching), findsOneWidget);
       expect(_textButton('Approve'), findsNothing);
     });
 

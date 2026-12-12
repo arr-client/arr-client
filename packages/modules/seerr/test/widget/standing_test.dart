@@ -40,6 +40,12 @@ Map<String, Object?> _editedSeries({
   };
 }
 
+Map<String, Object?> _recordedRequest() =>
+    ((recorded('tv')['mediaInfo']! as Map<String, Object?>)['requests']!
+                as List<Object?>)
+            .first!
+        as Map<String, Object?>;
+
 Map<String, Object?> _request(
   int id,
   int status, {
@@ -47,19 +53,41 @@ Map<String, Object?> _request(
   String name = 'Grace',
   bool is4k = false,
   List<int> seasons = const [1],
-}) => {
-  'id': id,
-  'status': status,
-  'is4k': is4k,
-  'createdAt': '2026-11-26T22:09:30.000Z',
-  'requestedBy': {'id': by, 'displayName': name},
-  'seasons': [
-    for (final number in seasons) {'seasonNumber': number},
-  ],
-};
+  Map<String, Object?> user = const {},
+}) {
+  final base = _recordedRequest();
+  return {
+    ...base,
+    'id': id,
+    'status': status,
+    'is4k': is4k,
+    'requestedBy': {
+      ...(base['requestedBy']! as Map<String, Object?>),
+      'id': by,
+      'displayName': name,
+      ...user,
+    },
+    'seasons': [
+      for (final number in seasons) {'seasonNumber': number},
+    ],
+  };
+}
 
 Finder _row(String season) =>
     find.ancestor(of: find.text(season), matching: find.byType(InkWell));
+
+class _Paged extends HeldServer {
+  @override
+  Answer decide(ServiceRequest request) {
+    if (request.path != 'api/v1/request') return super.decide(request);
+    final skip = request.query['skip']?.single;
+    if (skip != '0') return answered(500, '{}');
+    return json({
+      'pageInfo': {'pages': 2, 'pageSize': 1, 'results': 2},
+      'results': [results('requests').first],
+    });
+  }
+}
 
 void main() {
   group('the series page', () {
@@ -100,7 +128,7 @@ void main() {
 
       await openSeerr(tester, server, at: _series);
 
-      expect(find.text('Waiting for approval'), findsNWidgets(3));
+      expect(find.text('Waiting for approval'), findsNWidgets(4));
       expect(find.text('Not requested'), findsOneWidget);
       expect(find.textContaining('Standard:'), findsNothing);
       expect(find.textContaining('4K:'), findsNothing);
@@ -314,7 +342,7 @@ void main() {
 
         expect(find.text('Requested by Grace'), findsWidgets);
         expect(find.text('Requested by Ada'), findsOneWidget);
-        expect(find.text('Request declined'), findsNWidgets(2));
+        expect(find.text('Declined'), findsNWidgets(2));
         expect(find.textContaining('4K'), findsWidgets);
       },
     );
@@ -352,7 +380,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('4K'), findsWidgets);
-      expect(find.text('Request failed'), findsWidgets);
+      expect(find.text('Failed'), findsWidgets);
       expect(find.text('Seasons'), findsNothing);
     });
 
@@ -366,52 +394,133 @@ void main() {
     });
   });
 
-  group('on a narrow screen with large text', () {
-    for (final brightness in Brightness.values) {
-      for (final scale in [2.0, 3.0]) {
-        testWidgets('fits, on an edited copy, $brightness at $scale', (
-          tester,
-        ) async {
-          final server = _server(
-            series: _editedSeries(
-              seasons: [
-                {'seasonNumber': 1, 'status': 5, 'status4k': 4},
-                {'seasonNumber': 2, 'status': 3, 'status4k': 2},
-              ],
-              requests: [
-                _request(
-                  3,
-                  1,
-                  by: 1,
-                  name: 'A long display name',
-                  seasons: [0],
-                ),
-                _request(4, 1, by: 2, name: 'Mine', seasons: [1, 2]),
-              ],
+  group('opened from a title page', () {
+    testWidgets('says so when the next page cannot be read, and tries again', (
+      tester,
+    ) async {
+      final server = _Paged()
+        ..set('GET api/v1/auth/me', ok(fixture('auth_me_member')))
+        ..set('GET api/v1/user/2/quota', ok(fixture('quota_used')))
+        ..set('GET api/v1/movie/19', ok(fixture('movie_requested')));
+
+      await openSeerr(tester, server, at: 'seerr/requests?request=9');
+
+      expect(
+        find.text(
+          'That request could not be found yet: '
+          'the next page of requests could not be read.',
+        ),
+        findsOneWidget,
+      );
+      final reads = server.reads('request').length;
+      await tapOn(tester, find.text('Retry'));
+      expect(server.reads('request').length, greaterThan(reads));
+    });
+  });
+
+  group('the requester of a request', () {
+    testWidgets('never shows more than the name, on an edited copy', (
+      tester,
+    ) async {
+      final server = _server(
+        series: _editedSeries(
+          seasons: const [],
+          requests: [
+            _request(
+              3,
+              1,
+              user: {
+                'email': 'grace@example.test',
+                'plexUsername': 'grace-plex',
+                'jellyfinUsername': 'grace-jf',
+                'avatar': 'https://avatar.example.test/grace.png',
+              },
             ),
-          );
-          final router = await openSeerr(
-            tester,
-            server,
-            at: _series,
-            size: const Size(320, 6000),
-            textScale: scale,
-            brightness: brightness,
-          );
+          ],
+        ),
+      );
 
-          expect(tester.takeException(), isNull);
-          expectTextFits(find.text('Standard: Waiting for approval'));
-          expectTextFits(find.text('Requested by A long display name'));
+      await openSeerr(tester, server, at: _series);
 
-          unawaited(router.push('/instances/i1/$_series/seasons/1'));
-          await settle(tester);
-          expect(tester.takeException(), isNull);
-          expectTextFits(find.text('1. redacted-105'));
+      expect(find.text('Requested by Grace'), findsWidgets);
+      for (final leaked in [
+        'grace@example.test',
+        'grace-plex',
+        'grace-jf',
+        'avatar.example.test',
+      ]) {
+        expect(find.textContaining(leaked), findsNothing, reason: leaked);
+      }
+    });
 
-          unawaited(router.push('/instances/i1/$_movie'));
-          await settle(tester);
-          expect(tester.takeException(), isNull);
-        });
+    testWidgets('shows no name where the server gives no display name', (
+      tester,
+    ) async {
+      final request = _request(3, 1);
+      (request['requestedBy']! as Map<String, Object?>).remove('displayName');
+      final server = _server(
+        series: _editedSeries(seasons: const [], requests: [request]),
+      );
+
+      await openSeerr(tester, server, at: _series);
+
+      expect(find.textContaining('Requested by'), findsNothing);
+      expect(find.textContaining('redacted-10'), findsNothing);
+    });
+  });
+
+  group('on a narrow screen with large text', () {
+    for (final (brightness, trueBlack) in [
+      (Brightness.light, false),
+      (Brightness.dark, false),
+      (Brightness.dark, true),
+    ]) {
+      for (final scale in [2.0, 3.0]) {
+        testWidgets(
+          'fits, on an edited copy, $brightness, true black $trueBlack, at $scale',
+          (tester) async {
+            final server = _server(
+              series: _editedSeries(
+                seasons: [
+                  {'seasonNumber': 1, 'status': 5, 'status4k': 4},
+                  {'seasonNumber': 2, 'status': 3, 'status4k': 2},
+                ],
+                requests: [
+                  _request(
+                    3,
+                    1,
+                    by: 1,
+                    name: 'A long display name',
+                    seasons: [0],
+                  ),
+                  _request(4, 1, by: 2, name: 'Mine', seasons: [1, 2]),
+                ],
+              ),
+            );
+            final router = await openSeerr(
+              tester,
+              server,
+              at: _series,
+              size: const Size(320, 6000),
+              textScale: scale,
+              brightness: brightness,
+              trueBlack: trueBlack,
+            );
+
+            expect(tester.takeException(), isNull);
+            expectTextFits(find.text('Standard: Waiting for approval'));
+            expectTextFits(find.text('Requested by A long display name'));
+
+            unawaited(router.push('/instances/i1/$_series/seasons/1'));
+            await settle(tester);
+            expect(tester.takeException(), isNull);
+            expectTextFits(find.text('1. redacted-105'));
+
+            unawaited(router.push('/instances/i1/$_movie'));
+            await settle(tester);
+            expect(tester.takeException(), isNull);
+          },
+        );
       }
     }
 

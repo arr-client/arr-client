@@ -69,6 +69,7 @@ Future<GoRouter> openSeerr(
   Size size = const Size(400, 2000),
   double textScale = 1,
   Brightness brightness = Brightness.light,
+  bool trueBlack = false,
   Set<ServicePermission> permissions = const {ServicePermission.requestMovies},
 }) async {
   tester.view.physicalSize = size;
@@ -105,7 +106,7 @@ Future<GoRouter> openSeerr(
         routerConfig: router,
         theme: brightness == Brightness.light
             ? ArrTheme.light()
-            : ArrTheme.dark(),
+            : ArrTheme.dark(trueBlack: trueBlack),
         localizationsDelegates: const [
           SeerrLocalizations.delegate,
           ...uiLocalizationsDelegates,

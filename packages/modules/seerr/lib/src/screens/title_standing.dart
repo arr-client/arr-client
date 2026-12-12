@@ -10,6 +10,7 @@ import 'package:ui/ui.dart';
 import '../adapters/standing.dart';
 import '../l10n/generated/seerr_localizations.dart';
 import '../routes.dart';
+import 'request_look.dart';
 import 'seerr_source.dart';
 import 'standing_look.dart';
 
@@ -177,12 +178,15 @@ class _SeasonRow extends StatelessWidget {
 class RequestsSection extends StatelessWidget {
   const RequestsSection({
     required this.source,
+    required this.title,
     required this.standing,
     required this.with4k,
     super.key,
   });
 
   final SeerrSource source;
+
+  final DiscoveryTitle title;
 
   final TitleStanding standing;
 
@@ -227,7 +231,14 @@ class RequestsSection extends StatelessWidget {
               ),
             ),
           for (final request in requests)
-            _RequestRow(source: source, request: request, with4k: with4k),
+            _RequestRow(
+              source: source,
+              request: request,
+              availability: request.is4k
+                  ? title.availability4k
+                  : title.availability,
+              with4k: with4k,
+            ),
         ],
       ],
     );
@@ -238,12 +249,15 @@ class _RequestRow extends StatelessWidget {
   const _RequestRow({
     required this.source,
     required this.request,
+    required this.availability,
     required this.with4k,
   });
 
   final SeerrSource source;
 
   final TitleRequest request;
+
+  final Availability availability;
 
   final bool with4k;
 
@@ -253,7 +267,7 @@ class _RequestRow extends StatelessWidget {
     final theme = Theme.of(context);
     final name = serverText(request.requestedBy.name);
     final created = request.createdAt;
-    final look = requestLook(strings, request.status);
+    final look = requestLook(strings, request.status, availability);
     final facts = [
       if (created != null) strings.requestedOn(formatDay(context, created)),
       if (with4k) request.is4k ? strings.variant4k : strings.variantStandard,
@@ -277,7 +291,7 @@ class _RequestRow extends StatelessWidget {
                 if (look != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: StandingChip(look),
+                    child: RequestStateChip(look),
                   ),
               ],
             ),

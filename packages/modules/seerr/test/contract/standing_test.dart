@@ -49,16 +49,27 @@ Map<String, Object?> _request(
   int by = 2,
   String name = 'Ada',
   List<int> seasons = const [1],
-}) => {
-  'id': id,
-  'status': status,
-  'is4k': is4k,
-  'createdAt': '2026-11-26T22:09:30.000Z',
-  'requestedBy': {'id': by, 'displayName': name},
-  'seasons': [
-    for (final number in seasons) {'seasonNumber': number},
-  ],
-};
+}) {
+  final base =
+      ((recorded('tv')['mediaInfo']! as Map<String, Object?>)['requests']!
+                  as List<Object?>)
+              .first!
+          as Map<String, Object?>;
+  return {
+    ...base,
+    'id': id,
+    'status': status,
+    'is4k': is4k,
+    'requestedBy': {
+      ...(base['requestedBy']! as Map<String, Object?>),
+      'id': by,
+      'displayName': name,
+    },
+    'seasons': [
+      for (final number in seasons) {'seasonNumber': number},
+    ],
+  };
+}
 
 SeasonStanding _season(TitleStanding standing, int number) =>
     standing.seasons.singleWhere((season) => season.number == number);

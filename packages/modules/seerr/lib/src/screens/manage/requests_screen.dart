@@ -9,6 +9,7 @@ import 'package:ui/ui.dart';
 import '../../l10n/generated/seerr_localizations.dart';
 import '../../routes.dart';
 import '../labels.dart';
+import '../request_look.dart';
 import '../request_sends.dart';
 import '../seerr_source.dart';
 import '../standing_look.dart';
@@ -37,10 +38,11 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
   final _asking = <int>{};
   var _seeking = false;
   var _missing = false;
+  var _stalled = false;
 
   void _seek(ViewState<Listing<MediaRequest>> state) {
     final focus = widget.focus;
-    if (focus == null || _seeking || _missing) return;
+    if (focus == null || _seeking || _missing || _stalled) return;
     if (state is! ViewData<Listing<MediaRequest>> || state.staleness != null) {
       return;
     }
@@ -56,6 +58,29 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
             ref.read(requestListProvider(widget.source).notifier).loadMore(),
           );
         }
+        return;
+      }
+      if (listing.hasMore && listing.moreFailure != null) {
+        _stalled = true;
+        final strings = SeerrLocalizations.of(context);
+        ScaffoldMessenger.of(context)
+          ..clearSnackBars()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(strings.requestFocusedUnread),
+              action: SnackBarAction(
+                label: UiLocalizations.of(context).retry,
+                onPressed: () {
+                  _stalled = false;
+                  unawaited(
+                    ref
+                        .read(requestListProvider(widget.source).notifier)
+                        .loadMore(),
+                  );
+                },
+              ),
+            ),
+          );
         return;
       }
       if (!listing.hasMore) {
@@ -390,9 +415,48 @@ class _RequestRow extends ConsumerWidget {
     ];
 
     final requester = serverText(request.requestedBy.name);
-    final row = Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
+    final look = requestLook(strings, request.status, request.availability);
+    final tone = look?.tone(context);
+    final fetching = isFetching(request.status, request.availability);
+    final first = request.fetches.isEmpty ? null : request.fetches.first;
+    final progress = first == null
+        ? null
+        : [
+            if (first.fraction case final fraction?)
+              strings.fetchPercent((fraction * 100).floor()),
+            if (first.timeLeft case final left?)
+              strings.fetchTimeLeft(formatDuration(context, left)),
+            if (first.status case final status?) strings.fetchStatus(status),
+          ].join(' · ');
+    final created = request.createdAt;
+
+    Widget card(Widget child) {
+      if (tone == null || look == null) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: child,
+        );
+      }
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: StateAccent(
+          state: look.state,
+          child: ColoredBox(
+            color: tone.container,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 8, 8),
+              child: DefaultTextStyle.merge(
+                style: TextStyle(color: tone.onContainer),
+                child: child,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final row = card(
+      Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           MergeSemantics(
@@ -420,6 +484,7 @@ class _RequestRow extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (look != null) RequestStateChip(look),
                         Text(name, style: theme.textTheme.titleMedium),
                         Text(
                           [
@@ -432,13 +497,36 @@ class _RequestRow extends ConsumerWidget {
                           Text(seasons),
                         if (requester != null)
                           Text(strings.requestedBy(requester)),
-                        if (requestStatusLabel(strings, request.status)
-                            case final status?)
-                          IconLine(Icons.assignment_outlined, status),
-                        IconLine(
-                          availabilityIcon(request.availability),
-                          availabilityLabel(strings, request.availability),
-                        ),
+                        if (created != null)
+                          Text(
+                            strings.requestedOn(formatDay(context, created)),
+                          ),
+                        if (fetching &&
+                            progress == null &&
+                            request.availability != Availability.partial)
+                          IconLine(
+                            Icons.hourglass_empty,
+                            strings.approvedNotAvailable,
+                          ),
+                        if (fetching && progress != null && progress.isNotEmpty)
+                          IconLine(Icons.downloading, progress),
+                        if (fetching && first?.fraction != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: LinearProgressIndicator(
+                              value: first!.fraction,
+                              color: tone?.accent,
+                              backgroundColor: tone?.accent.withValues(
+                                alpha: 0.25,
+                              ),
+                              semanticsLabel: progress,
+                            ),
+                          ),
+                        if (look == null)
+                          IconLine(
+                            availabilityIcon(request.availability),
+                            availabilityLabel(strings, request.availability),
+                          ),
                       ],
                     ),
                   ),

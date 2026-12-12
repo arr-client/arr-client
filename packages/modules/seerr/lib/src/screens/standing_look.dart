@@ -53,36 +53,6 @@ StandingLook seasonLook(SeerrLocalizations strings, SeasonState state) =>
       ),
     };
 
-StandingLook? requestLook(SeerrLocalizations strings, RequestStatus status) =>
-    switch (status) {
-      RequestStatus.pending => (
-        tone: ItemState.needsAttention,
-        icon: Icons.schedule,
-        word: strings.requestPending,
-      ),
-      RequestStatus.approved => (
-        tone: ItemState.downloading,
-        icon: Icons.task_alt,
-        word: strings.requestApproved,
-      ),
-      RequestStatus.declined => (
-        tone: ItemState.missing,
-        icon: Icons.cancel_outlined,
-        word: strings.requestDeclined,
-      ),
-      RequestStatus.failed => (
-        tone: ItemState.missing,
-        icon: Icons.error_outline,
-        word: strings.requestFailedStatus,
-      ),
-      RequestStatus.completed => (
-        tone: ItemState.downloaded,
-        icon: Icons.check_circle_outline,
-        word: strings.requestCompleted,
-      ),
-      RequestStatus.unknown => null,
-    };
-
 class StandingChip extends StatelessWidget {
   const StandingChip(this.look, {this.text, super.key});
 
