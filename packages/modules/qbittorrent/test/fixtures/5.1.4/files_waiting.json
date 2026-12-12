@@ -1,0 +1,15 @@
+[
+  {
+    "availability": 0,
+    "index": 0,
+    "is_seed": false,
+    "name": "redacted-19",
+    "piece_range": [
+      0,
+      4
+    ],
+    "priority": 1,
+    "progress": 0,
+    "size": 5242880
+  }
+]

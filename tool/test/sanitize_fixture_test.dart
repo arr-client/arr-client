@@ -682,6 +682,26 @@ void main() {
       );
     });
 
+    test(
+      'the fixed messages of a qBittorrent tracker, and redacts any other',
+      () {
+        for (final text in [
+          'This torrent is private',
+          'Connection refused',
+          'timed out',
+          'skipping tracker announce (unreachable)',
+        ]) {
+          unchanged({'msg': text});
+        }
+        final other =
+            FixtureSanitizer().sanitizeJson({
+                  'msg': 'Tracker 192.0.2.17 said no',
+                })!
+                as Map<String, Object?>;
+        expect(other['msg'], 'redacted-1');
+      },
+    );
+
     test('Bazarr language profiles, and redacts a profile name', () {
       const profiles = [
         {

@@ -72,5 +72,7 @@ paths and keys hidden.
 
 ## Limits
 
-A qBittorrent with about 40000 torrents or more answers too much for the first read, and the app says
-the answer could not be read. The screen was tested with 100000 torrents in the app's own tests.
+A qBittorrent with about 40,000 torrents (fewer when the names, folders, categories and tags are long) answers
+more than the app reads at once, 64 MiB, and the app says the answer could not be read. It was measured on 5.3.1:
+20,000 short torrents are 32 MB and take about 5 seconds the first time, 41,000 are 65 MB and take about 14 seconds,
+and 42,600 fail. qBittorrent 4.4 needs about 2.5 seconds for every read of 20,000 torrents, even when nothing changed. The screen was tested with 100000 torrents in the app's own tests.
