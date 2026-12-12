@@ -2093,7 +2093,7 @@ scan of a new artist is undone by Lidarr when the scan ends, and
 
 ### Lidarr: what is left to run
 
-All 35 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
+All 36 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
 and a Lidarr 2.0.7.3849, the order that covers the most with the fewest steps is:
 
 1. **Lidarr page**, **Music library**, **Sort, filter and display**, **Artist posters and covers**,
@@ -2189,6 +2189,10 @@ rename**, **Preview retag** and **Delete a track file**.
   metadata profile asks first and says that Lidarr removes albums; do not confirm it on an artist you
   cannot lose. Check on the server that nothing else of the artist changed. Themes: [ ], [ ], [ ].
   TalkBack: [ ]. 200%: [ ].
+- [ ] **No change while Lidarr refreshes the artist (#495).** Start **Refresh metadata** on an artist and, while it is queued or running, switch
+  the artist or an album off, choose a monitor option, edit the artist and change an edition. Expect each to send nothing, to say that Lidarr is
+  refreshing and to ask you to try again, and a selection of artists that includes the refreshing one to be refused whole. After the refresh has
+  ended the same changes are sent. Not tried on 2.0.7.3849 by the builder. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Delete.** **Delete artist** and **Delete album** name the item, have Delete files and the import
   exclusion off until chosen, and cancelling sends nothing; the item leaves the library and, with Delete
   files, the folder is gone. Use an artist you can lose. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
@@ -2450,7 +2454,7 @@ step that moves, rewrites or deletes files on a library you can lose.
 
 ### Readarr: what is left to run
 
-All 30 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 31 steps below are unchecked. The order that covers the most with the fewest steps is:
 
 1. **Readarr page**, **Books library**, **Sort, filter and display**, **Author page**, **Book page**.
 2. **Monitoring**, **Search and interactive search**.
@@ -2502,6 +2506,10 @@ The steps that only a real server can answer are **Monitoring**, **Add a book**,
 - [ ] **Search for it now.** The same with **Search for it now** on. Expect one search for that book.
 - [ ] **Edit author.** Change the quality profile, metadata profile, **Monitor new books** and tags. A new
   metadata profile asks first. No path field. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **No change while Readarr refreshes the author (#599).** Start a refresh of an author and, while it is queued or running, switch the author
+  off, edit the author and edit a selection that includes it. Expect each to send nothing and to say that Readarr is refreshing, and the selection
+  to be refused whole. Book monitoring is not refused. After the refresh has ended the same changes are sent. Themes: [ ], [ ], [ ]. TalkBack: [ ].
+  200%: [ ].
 - [ ] **Delete.** Delete an author and a book you can lose. Expect the folder, the number of files and their
   size named, Delete files off at first, and the exclusion off. TalkBack: [ ]. 200%: [ ].
 - [ ] **Selection.** Select several authors; set monitoring, profile, tags; **Rename files**; delete; search.
@@ -3310,7 +3318,7 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### qBittorrent: what is left to run
 
-All 22 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 25 steps below are unchecked. The order that covers the most with the fewest steps is:
 
 1. **Add qBittorrent**, **qBittorrent tile on Home**, **qBittorrent service page**.
 2. **Torrents board**, **Filter, sort and search**, **Paused or stopped**, **Refresh**.
@@ -3386,6 +3394,17 @@ services** and **A long list**.
   and password of qBittorrent) and accepted certificates are kept.
 - [ ] **Light, dark and true black, and 300%.** The board, the torrent screen's three tabs, the page and the tile in each theme and at the largest text
   size: nothing cut, overlapped or unreadable. TalkBack reads every control's name and state. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 300%: [ ].
+- [ ] **A torrent with an error.** Make a torrent fail (a read-only folder): record the reason qBittorrent gives (5.x with Web API 2.17.0 or later) and
+  whether the app shows it cut short and with addresses and paths hidden. No version of the round sent an error text.
+- [ ] **No writes.** Look for any button that pauses, removes, adds, sets a limit, a category or a tag, or opens qBittorrent's settings: there must be
+  none, and qBittorrent must show no change after a whole session.
+
+### System pages
+
+- [ ] **Status and Events.** Open Status from the qBittorrent service: versions, Web API version and, where qBittorrent gives them, platform, Qt,
+  libtorrent, Boost, OpenSSL and zlib. Events lists qBittorrent's log newest first, paged and filtered by level, with torrent names, folders, trackers and
+  addresses hidden (an unquoted torrent name can still show: record it). On 5.3.1 the time reads right (seconds), on 4.4 too (milliseconds). There is no
+  Tasks or Updates section and no notification for qBittorrent. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 
 ## How to run them
 

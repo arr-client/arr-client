@@ -18,6 +18,11 @@ versions. Bazarr was run as 1.6.2 and 1.5.0 (and 1.4.5, which the app refuses), 
 local subtitle provider only, without a screen; no real subtitle provider was reached and no other version was run.
 Lidarr was run as 2.0.7.3849 and 3.1.6.5079 in three rounds against throwaway servers (the second with a first look at most screens on an emulator),
 and no other version was run; 2.0.0 to 2.0.6 are refused and everything from 3.2 on was not run.
+Since then the app sends no change to a Lidarr artist or a Readarr author while the server refreshes it (reproduced on Lidarr 3.1.6.5079 and Readarr
+0.4.18.2805; not run on a screen), and a manual import warns before it is sent and reports after when files were lost, which the app cannot prevent. Readarr
+and Bookshelf remain only partly verified: adapters only, no screen. The Bazarr upload of a subtitle file was sent to Bazarr 1.6.2 and 1.5.0 with
+`curl`, not from the app and with no real provider. qBittorrent's requests (sign-in, the feed, details, files, trackers, the Status page reads) were run through the app's adapters
+against six real servers, 4.4.3.1 to 5.3.1; its screens were tested on recordings only and none was run on a phone or an emulator.
 
 | Service | Minimum | Newer-version notice above | Status |
 |---|---|---|---|
@@ -54,7 +59,7 @@ Best effort, which means they are meant to work but are not promised:
   Other successors than Bookshelf are not claimed. On 2026-12-09 a stock Readarr 0.4.18.2805 pointed at
   `https://api.bookinfo.pro` found authors and books by name, while Bookshelf 0.4.21.182 with its default
   source failed every name search (its own call to Goodreads answered 403) and found them only by id.
-- qBittorrent is only read, for download progress and for the list of its torrents (a Torrents screen on its service page). The app changes nothing in it: no pause, no remove, no add, no limit, no category or tag. Both the 4.4 states (`pausedDL`) and the 5.x ones (`stoppedDL`) are read.
+- qBittorrent is only read, for download progress, for the list of its torrents (a Torrents screen on its service page), for one torrent's details, files and trackers, for its service page and Home tile, and for a Status page with its versions and a redacted log. The app changes nothing in it: no pause, no remove, no add, no limit, no category or tag, and no notifications. Both the 4.4 states (`pausedDL`) and the 5.x ones (`stoppedDL`) are read. The requests were run on six versions; the screens were not run on a device or an emulator. A list of more than about 42,000 torrents cannot be read ([#622](https://github.com/arr-client/arr-client/issues/622)).
 
 SABnzbd, NZBGet, Transmission, Deluge and media servers such as Jellyfin and Plex are not supported
 as services.
