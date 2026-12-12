@@ -10,6 +10,7 @@ import '../l10n/generated/seerr_localizations.dart';
 import '../routes.dart';
 import 'labels.dart';
 import 'manage/manage_rules.dart';
+import 'request_look.dart';
 import 'request_rules.dart';
 import 'seasons_controller.dart';
 import 'seerr_source.dart';
@@ -196,12 +197,19 @@ class _Title extends ConsumerWidget {
           style: Theme.of(context).textTheme.titleMedium,
         ),
       ),
-      IconLine(
-        availabilityIcon(availability),
-        availabilityLabel(strings, availability),
-      ),
-      if (requestStatusLabel(strings, status) case final text?)
-        IconLine(Icons.assignment_outlined, text),
+      if (requestLook(strings, status, availability) case final look?)
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: RequestStateChip(look),
+          ),
+        )
+      else
+        IconLine(
+          availabilityIcon(availability),
+          availabilityLabel(strings, availability),
+        ),
       if (offer == _Offer.noSeasons) ...[
         const SizedBox(height: 8),
         Text(strings.noSeasonsOpen),
