@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 
 const _admin = 2;
 const _manageRequests = 16;
+const _requestView = 16384;
 const _request = 32;
 const _autoApprove = 128;
 const _autoApproveMovie = 256;
@@ -34,6 +35,7 @@ Set<ServicePermission> permissionsOf(
     if (series4k && has(_request4k | _request4kTv))
       ServicePermission.request4kSeries,
     if (has(_manageRequests)) ServicePermission.manageRequests,
+    if (has(_manageRequests | _requestView)) ServicePermission.viewRequests,
     if (has(_autoApprove | _autoApproveMovie | _manageRequests))
       ServicePermission.autoApproveMovies,
     if (has(_autoApprove | _autoApproveTv | _manageRequests))
