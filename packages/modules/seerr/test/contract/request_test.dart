@@ -412,6 +412,29 @@ void main() {
   });
 
   group('list', () {
+    test('hides a requester named by an email, on an edited copy', () async {
+      final body = recorded('requests');
+      final first =
+          (body['results']! as List<Object?>).first! as Map<String, Object?>;
+      final edited = {
+        ...body,
+        'results': [
+          {
+            ...first,
+            'requestedBy': {
+              ...(first['requestedBy']! as Map<String, Object?>),
+              'displayName': 'someone@example.test',
+            },
+          },
+        ],
+      };
+      final http = FakeSeerr()..set('GET api/v1/request', json(edited));
+
+      final page = valueOf(await requests(http).list());
+
+      expect(page.items.single.requestedBy.name, '');
+    });
+
     for (final product in Product.values) {
       test('reads the requests of ${product.label}', () async {
         final http = FakeSeerr(product: product)

@@ -78,6 +78,18 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
             tooltip: strings.refresh,
             onPressed: () => unawaited(refresh()),
           ),
+          IconButton(
+            icon: const Icon(Icons.account_circle_outlined),
+            tooltip: strings.accountTitle,
+            onPressed: () => unawaited(
+              context.push<void>(
+                ModuleRoute(
+                  instanceId: widget.source.instanceId,
+                  path: accountPattern,
+                ).location,
+              ),
+            ),
+          ),
           if (widget.offersQuota)
             IconButton(
               icon: const Icon(Icons.data_usage),

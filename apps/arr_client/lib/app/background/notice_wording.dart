@@ -128,10 +128,16 @@ Future<_Words> _words(
         channel: NotificationChannelId.pendingRequest,
         key: request.id,
         title: strings.notificationPendingRequest,
-        body: strings.notificationRequestedBy(
+        body: switch ((
           await _requestTitle(request, instance, strings),
           request.requestedBy.name,
-        ),
+        )) {
+          (final title, '') => title,
+          (final title, final user) => strings.notificationRequestedBy(
+            title,
+            user,
+          ),
+        },
         place: NotificationPlace.requests,
         item: null,
       );
