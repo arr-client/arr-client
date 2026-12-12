@@ -208,8 +208,9 @@ void main() {
         ..held['POST api/v1/request/10/approve'] = Completer<void>();
       await open(tester, server);
 
-      await tester.tap(_textButton('Approve'));
-      await tester.pump();
+      await tapOn(tester, _textButton('Approve'));
+      await tester.tap(filledButton('Approve and send'));
+      await _pumpAWhile(tester);
       for (final label in ['Approve', 'Decline', 'Delete']) {
         expect(_pressable(tester, _textButton(label)), isFalse, reason: label);
       }
@@ -218,18 +219,249 @@ void main() {
       await settle(tester);
 
       expect(_writes(server), ['POST api/v1/request/10/approve']);
-      expect(find.text('Approved the request for Metropolis.'), findsOneWidget);
+      expect(
+        find.text('Approved Metropolis. Seerr is sending it to Radarr.'),
+        findsOneWidget,
+      );
       expect(find.text('Request approved'), findsOneWidget);
       expect(_textButton('Approve'), findsNothing);
     });
 
-    testWidgets('retries a failed request', (tester) async {
+    testWidgets('asks before it approves and says what happens', (
+      tester,
+    ) async {
+      final server = _server();
+      await open(tester, server);
+
+      await tapOn(tester, _textButton('Approve'));
+
+      expect(find.text('Approve this request?'), findsOneWidget);
+      expect(find.text('Metropolis · Requested by User 2'), findsOneWidget);
+      expect(
+        find.text(
+          'The request is approved and sent to Radarr now. Radarr will add '
+          'Metropolis and search for it.',
+        ),
+        findsOneWidget,
+      );
+      await tapOn(tester, find.text('Cancel'));
+      expect(server.writes, isEmpty);
+
+      await tapOn(tester, _textButton('Approve'));
+      await tapOn(tester, filledButton('Approve and send'));
+      expect(_writes(server), ['POST api/v1/request/10/approve']);
+    });
+
+    testWidgets('names the series, seasons, 4K and Sonarr when approving', (
+      tester,
+    ) async {
+      final wire = _request(10, is4k: true);
+      final server =
+          _server(
+            requests: [
+              {
+                ...wire,
+                'type': 'tv',
+                'media': {
+                  ...wire['media']! as Map<String, Object?>,
+                  'mediaType': 'tv',
+                },
+                'seasons': [
+                  {'seasonNumber': 2},
+                  {'seasonNumber': 1},
+                ],
+              },
+            ],
+          )..set(
+            'GET api/v1/tv/19',
+            json({
+              'id': 19,
+              'name': 'Metropolis',
+              'firstAirDate': '1927-02-06',
+              'mediaInfo': {'id': 4, 'status': 2, 'status4k': 1},
+            }),
+          );
+      await open(tester, server);
+
+      await tapOn(tester, _textButton('Approve'));
+
+      expect(
+        find.text('Metropolis · 4K · Seasons 1, 2 · Requested by User 2'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('sent to Sonarr now'), findsOneWidget);
+    });
+
+    testWidgets('does not send an approval that someone else made', (
+      tester,
+    ) async {
+      final server = _server();
+      await open(tester, server);
+      await tapOn(tester, _textButton('Approve'));
+      server.set('GET api/v1/request', _page([_request(10, status: 3)]));
+
+      await tapOn(tester, filledButton('Approve and send'));
+
+      expect(server.writes, isEmpty);
+      expect(
+        find.textContaining('Metropolis is no longer waiting for approval.'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('shows it as: Request declined'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('does not send when it cannot check first', (tester) async {
+      final server = _server();
+      await open(tester, server);
+      await tapOn(tester, _textButton('Approve'));
+      server.set('GET api/v1/request', unsent(const Unreachable()));
+
+      await tapOn(tester, filledButton('Approve and send'));
+
+      expect(server.writes, isEmpty);
+      expect(find.textContaining('Metropolis was not sent.'), findsOneWidget);
+    });
+
+    testWidgets('shows a status other than the one it asked for', (
+      tester,
+    ) async {
+      final server = _server()
+        ..set(
+          'POST api/v1/request/10/approve',
+          json({...recorded('approve'), 'status': 4}),
+        );
+      await open(tester, server);
+
+      await tapOn(tester, _textButton('Approve'));
+      await tapOn(tester, filledButton('Approve and send'));
+
+      expect(
+        find.text(
+          'The server answered for Metropolis with the status: Request failed.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Seerr is sending'), findsNothing);
+    });
+
+    final refusals = <(String, Answer, String)>[
+      (
+        '409',
+        answered(409, fixture('approve_again')),
+        'Metropolis is no longer waiting for approval.',
+      ),
+      ('404', answered(404, fixture('delete_missing')), 'Metropolis is gone.'),
+      ('403', answered(403, '{}'), 'Your account may not do this.'),
+      ('500', answered(500, '{}'), 'Metropolis was not changed.'),
+    ];
+    for (final (code, answer, words) in refusals) {
+      testWidgets('says what a $code on approve means', (tester) async {
+        final server = _server()..set('POST api/v1/request/10/approve', answer);
+        await open(tester, server);
+
+        await tapOn(tester, _textButton('Approve'));
+        await tapOn(tester, filledButton('Approve and send'));
+
+        expect(find.textContaining(words), findsOneWidget);
+        expect(_writes(server), ['POST api/v1/request/10/approve']);
+      });
+    }
+
+    testWidgets('reads a 409 back and names the status', (tester) async {
+      final held = Completer<void>();
+      final server = _server()
+        ..set('POST api/v1/request/10/approve', answered(409, '{}'))
+        ..held['POST api/v1/request/10/approve'] = held;
+      await open(tester, server);
+      await tapOn(tester, _textButton('Approve'));
+      await tester.tap(filledButton('Approve and send'));
+      await _pumpAWhile(tester);
+      server.set('GET api/v1/request', _page([_request(10, status: 2)]));
+      held.complete();
+      await settle(tester);
+
+      expect(
+        find.textContaining('shows it as: Request approved'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('reads back after an unknown outcome and repeats nothing', (
+      tester,
+    ) async {
+      final server = _server()
+        ..set('POST api/v1/request/10/approve', unsent(const OutcomeUnknown()));
+      await open(tester, server);
+
+      await tapOn(tester, _textButton('Approve'));
+      await tapOn(tester, filledButton('Approve and send'));
+
+      expect(
+        find.textContaining('It is not known whether the change'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('shows it as: Request waiting for approval'),
+        findsOneWidget,
+      );
+      expect(server.writes, hasLength(1));
+    });
+
+    testWidgets('asks before it retries and says it failed before', (
+      tester,
+    ) async {
       final server = _server(requests: [_request(10, status: 4)]);
       await open(tester, server);
 
       await tapOn(tester, _textButton('Try again'));
 
+      expect(find.text('Try this request again?'), findsOneWidget);
+      expect(find.textContaining('The request failed before.'), findsOneWidget);
+      await tapOn(tester, find.text('Cancel'));
+      expect(server.writes, isEmpty);
+
+      await tapOn(tester, _textButton('Try again'));
+      await tapOn(tester, filledButton('Try again and send'));
       expect(_writes(server), ['POST api/v1/request/10/retry']);
+      expect(
+        find.text(
+          'The server answered for Metropolis with the status: '
+          'Request failed.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('says it is sending a retry only for the approved status', (
+      tester,
+    ) async {
+      final server = _server(requests: [_request(10, status: 4)])
+        ..set(
+          'POST api/v1/request/10/retry',
+          json({...recorded('retry'), 'status': 2}),
+        );
+      await open(tester, server);
+
+      await tapOn(tester, _textButton('Try again'));
+      await tapOn(tester, filledButton('Try again and send'));
+
+      expect(
+        find.text('Trying Metropolis again. Seerr is sending it to Radarr.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('says declined for the declined status', (tester) async {
+      final server = _server();
+      await open(tester, server);
+
+      await tapOn(tester, _textButton('Decline'));
+      await tapOn(tester, filledButton('Decline request'));
+
+      expect(find.text('Declined the request for Metropolis.'), findsOneWidget);
     });
 
     for (final (label, confirm, write) in [
@@ -260,8 +492,9 @@ void main() {
           ..set('DELETE api/v1/request/11', answered(204, ''))
           ..held['POST api/v1/request/10/approve'] = Completer<void>();
         await open(tester, server);
-        await tester.tap(_textButton('Approve').first);
-        await tester.pump();
+        await tapOn(tester, _textButton('Approve').first);
+        await tester.tap(filledButton('Approve and send'));
+        await _pumpAWhile(tester);
         await tester.tap(_textButton('Delete').at(1));
         await _pumpAWhile(tester);
 
@@ -313,6 +546,9 @@ void main() {
       await tester.tap(_textButton('Approve'));
       await tester.tap(_textButton('Approve'));
       await _pumpAWhile(tester);
+      expect(find.text('Approve this request?'), findsOneWidget);
+      await tester.tap(filledButton('Approve and send'));
+      await _pumpAWhile(tester);
       server.held['POST api/v1/request/10/approve']!.complete();
       await settle(tester);
 
@@ -327,8 +563,9 @@ void main() {
       final router = await openSeerr(tester, server);
       unawaited(router.push('/instances/i1/seerr/requests'));
       await settle(tester);
-      await tester.tap(_textButton('Approve'));
-      await tester.pump();
+      await tapOn(tester, _textButton('Approve'));
+      await tester.tap(filledButton('Approve and send'));
+      await _pumpAWhile(tester);
 
       router.pop();
       await _pumpAWhile(tester);
@@ -396,9 +633,10 @@ void main() {
       final reads = server.reads('request').length;
 
       await tapOn(tester, _textButton('Approve'));
+      await tapOn(tester, filledButton('Approve and send'));
 
       expect(
-        find.textContaining('Metropolis was not changed.'),
+        find.textContaining('Metropolis is no longer waiting for approval.'),
         findsOneWidget,
       );
       expect(server.reads('request').length, greaterThan(reads));
@@ -412,6 +650,7 @@ void main() {
       await open(tester, server);
 
       await tapOn(tester, _textButton('Approve'));
+      await tapOn(tester, filledButton('Approve and send'));
 
       expect(
         find.textContaining('It is not known whether the change'),
@@ -814,6 +1053,29 @@ void main() {
       await tester.ensureVisible(_textButton('Delete'));
       await settle(tester);
       await tapOn(tester, _textButton('Delete'));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final scale in [2.0, 3.0]) {
+    testWidgets('fits the approval dialog at 320 dp and $scale times text', (
+      tester,
+    ) async {
+      await openSeerr(
+        tester,
+        _server(requests: [_request(10)]),
+        size: const Size(320, 640),
+        textScale: scale,
+        at: 'seerr/requests',
+      );
+      await tester.ensureVisible(_textButton('Approve'));
+      await settle(tester);
+      await tapOn(tester, _textButton('Approve'));
+
+      expect(find.text('Approve this request?'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.ensureVisible(filledButton('Approve and send'));
+      expect(filledButton('Approve and send'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

@@ -1,6 +1,6 @@
 # Seerr parity: what Seerr, Overseerr and Jellyseerr do, what the app does, what is left
 
-Status: product owner reading of `main` at 2752ff25 (2026-12-11). Nothing was run for the reading itself, on a device or against a server, and no Seerr, Overseerr or Jellyseerr was built or started: every row was checked by locating the code, and the test that covers it where there is one. Where a row says Done, the files named were found; the tests run against fixtures of Seerr 3.5.2 (51 files), Jellyseerr 2.7.3 and Overseerr 1.35.0 (17 files each, reads only) in `packages/modules/seerr/test/fixtures`, not against a phone and not against a real server during this audit. `docs/verification-matrix.md:44-46` and `docs/user/supported-versions.md:30,39-40` still list all three as Unverified.
+Status: product owner reading of `main` at 2752ff25 (2026-12-11). Nothing was run for the reading itself, on a device or against a server, and no Seerr, Overseerr or Jellyseerr was built or started: every row was checked by locating the code, and the test that covers it where there is one. Where a row says Done, the files named were found; the tests run against fixtures of Seerr 3.5.2 (58 files), Jellyseerr 2.7.3 and Overseerr 1.35.0 (17 files each, reads only) in `packages/modules/seerr/test/fixtures`, not against a phone and not against a real server during this audit. `docs/verification-matrix.md:44-46` and `docs/user/supported-versions.md:30,39-40` still list all three as Unverified.
 
 ## 1. How this was made
 
@@ -15,18 +15,18 @@ Status: product owner reading of `main` at 2752ff25 (2026-12-11). Nothing was ru
 
 | Status | Rows |
 |---|---|
-| Done | 32 |
-| Partial | 11 |
-| Missing | 13 |
+| Done | 36 |
+| Partial | 9 |
+| Missing | 11 |
 | Out of scope | 14 |
 | Total | 70 |
 
 Left, in order of priority:
 
-- Left (P1): #606 approve and retry say what they set going and every change is read back; #607 the real-server round on Seerr 3.5.2 and Jellyseerr 2.7.3 (Overseerr cannot be set up without a Plex account), with recorded writes for 2.7.3.
-- Left (P2): #608 request rows coloured and worded by state, with what is being fetched; #609 filter and sort the request list; #610 service page and Home tile with request counts and the servers Seerr cannot reach; #611 notification for a failed request (owner decision); #612 title page with season states and requests.
+- Left (P1): #607 the real-server round on Seerr 3.5.2 and Jellyseerr 2.7.3 (Overseerr cannot be set up without a Plex account), with recorded writes for 2.7.3.
+- Left (P2): #608 request rows coloured and worded by state, with what is being fetched; #609 filter and sort the request list; #611 notification for a failed request (owner decision); #612 title page with season states and requests.
 - Left (P3): #613 choose server, profile and root folder among the server's own (held for the owner); #614 a Sonarr series or Radarr movie says whether it was requested; #615 issue filters, counts, season or episode; #616 Discover extras; #617 account page; #618 Jellyfin Quick Connect (owner decision); #619 quiet status probe and version table.
-- Already there: Discover (trending, popular, upcoming, search, genre, network and studio, recommendations), the title page with the standard and 4K state, requests of a movie, a series by season and in 4K with quota, permission and duplicate checks, an unknown outcome that is never repeated by itself, approve, decline, retry and delete with confirmation for the destructive two, issues (list, report, comment, resolve, reopen), the Requests list, Home's waiting and own requests, notifications for a new request and for an own request being approved, declined or available, sign-in with a local account, a media server account or an API key, CSRF and the session cookie, version recognition of the three products, and an allow-list of exactly these reads and writes.
+- Already there: the service page and Home tile with request counts and the servers Seerr cannot reach, Discover (trending, popular, upcoming, search, genre, network and studio, recommendations), the title page with the standard and 4K state, requests of a movie, a series by season and in 4K with quota, permission and duplicate checks, an unknown outcome that is never repeated by itself, approve, decline, retry and delete, each asking first, issues (list, report, comment, resolve, reopen), the Requests list, Home's waiting and own requests, notifications for a new request and for an own request being approved, declined or available, sign-in with a local account, a media server account or an API key, CSRF and the session cookie, version recognition of the three products, and an allow-list of exactly these reads and writes.
 
 ## 3. What Seerr is, for the app
 
@@ -56,7 +56,7 @@ Left, in order of priority:
 | Failure classes of a sign-in | Wrong password, disabled login, a login page served as success, a firewall page, no answer: each worded. | Done | `session_handler.dart:52-70`; `probe_test.dart:181-280`; `login_test.dart:97-127` | none | |
 | Product and minimum by version | Major 0 or 1 is Overseerr (minimum 1.34), 2 Jellyseerr (2.0), newer Seerr (3.0); development builds accepted; newer than tested noticed; too old refused with the minimum named. | Done | `seerr/lib/src/api/probe.dart:11-95`; `probe_test.dart:60-180`; `docs/user/supported-versions.md:30,39-40` | none | Tested 3.5.2, 2.7.3, 1.35.0. |
 | Status read without the server's update check | The probe reads bare `status`, which makes the server ask GitHub when its `versionCheck` is on. | Partial | `probe.dart:42-52`; `S server/routes/index.ts` 50-102 | #619 | `?checkUpdateAvailable=false` skips it. Observation from source; to confirm in the round. |
-| Version table and recorded writes for Jellyseerr and Overseerr | Fixtures of 1.35.0 and 2.7.3 are reads only (17 files); 3.5.2 has 51 including every write. | Partial | `seerr/test/fixtures`; `seerr/test/contract/request_test.dart:192-210` | #607 | Provenance of the 1.35.0 and 2.7.3 files is not recorded in the repository. |
+| Version table and recorded writes for Jellyseerr and Overseerr | Fixtures of 1.35.0 and 2.7.3 are reads only (17 files); 3.5.2 has 58 including every write. | Partial | `seerr/test/fixtures`; `seerr/test/contract/request_test.dart:192-210` | #607 | Provenance of the 1.35.0 and 2.7.3 files is not recorded in the repository. |
 | Real-server round, release notes, wiki, device checklist | None; Discover-with-Seerr boxes only. | Partial | `docs/verification-matrix.md:44-46`; `docs/release-checks.md:1179-1189,1605` | #607 | Matrix says Unverified. A Seerr 3.5.2 and a Jellyseerr 2.7.3 can be run with a Jellyfin from `tool/devstack`; Overseerr needs Plex. |
 
 ### Discover and search
@@ -91,13 +91,13 @@ Left, in order of priority:
 | Status colours, words and icons | Status and availability as two plain lines with icons and words; no state colour (none of `ItemStateColors` in the module). | Partial | `requests_screen.dart:196-206`; `labels.dart:27-70`; `docs/design/state-colours.md` | #608 | Wanted: pending orange, approved or processing purple, available green, declined and failed red. |
 | Filters, sort, movies or series, mine or everyone's | None on the screen (Home asks for waiting and own). | Missing | `S request.ts` 38-127 (`filter`, `sort`, `sortDirection`, `mediaType`, `requestedBy`); `seerr/test/allow_list.dart:41-45` | #609 | |
 | Waiting requests and own requests on Home | Two sections; a manager sees waiting ones, anyone their own; tap opens the title or the list. | Done | `apps/arr_client/lib/features/home/requests_section.dart`; `requests_data.dart`; `docs/design/service-tiles.md:20-21` | none | |
-| Request counts on the service page and the Home tile | The tile counts waiting requests (a list read); there is no Seerr board on the page; `request/count` is allow-listed and never read. | Missing | `apps/arr_client/lib/features/home/service_tiles_data.dart:31,74,106,163,248`; `service_page.dart:65-89,358-365`; `S request.ts` 348-435; `S seerr-api.yml` 6646 | #610 | |
-| Servers Seerr cannot reach (health) | `serviceErrors` of the list answer is ignored. | Missing | `S request.ts` 280-300 | #610 | |
+| Request counts on the service page and the Home tile | The page and the tile read `request/count` once (own counts from filtered list reads for an account that sees only its own requests); waiting orange, approved or processing purple, available green, declined and failed red, with words and icons; a warning while requests wait for an account that manages them; the own quota; Requests, Issues and Discover shortcuts. | Done | `seerr/lib/src/adapters/board.dart`; `apps/arr_client/lib/features/home/dashboard/request_dashboard.dart`; `service_tiles_data.dart`; `seerr/test/contract/board_test.dart`; `apps/arr_client/test/features/home/request_dashboard_test.dart`; `docs/decisions/2026-12-12-seerr-service-page-tile-and-health.md` | none | Recorded on 3.5.2 (`request_count.json`); a count of `processing` and `available` above 0 is not in the recording. |
+| Servers Seerr cannot reach (health) | `serviceErrors` of the failed-requests list read is a warning per server, for an account that sees every request; no notification is offered. | Done | `seerr/lib/src/adapters/board.dart`; `seerr/test/contract/board_test.dart`; `S request.ts` 280-300 | none | Recorded on 3.5.2 (`requests_failed.json`); Overseerr 1.35.0 and Jellyseerr 2.7.3 send no `serviceErrors`. |
 | Request a movie | A form from a title or a tile: standard or 4K, with the rights and quota checked first. | Done | `seerr/lib/src/screens/request_screen.dart`; `adapters/requests.dart:98-127`; `request_test.dart:60-95` | none | |
 | Request a series with chosen seasons, all remaining, specials | Season rows with their state; "all seasons" where the server takes only that (`partialRequestsEnabled` false); specials follow `enableSpecialEpisodes`; no season left blocks the request. | Done | `adapters/seasons.dart`; `screens/seasons_controller.dart`; `seerr/test/contract/seasons_test.dart`; `S MediaRequest.ts` 439-445 | none | |
 | Request in 4K | A second button where `movie4kEnabled` or `series4kEnabled` and the account may. | Done | `api/permissions.dart:20-34`; `api/probe.dart:95-110`; `request_test.dart:76` | none | |
 | Say what the request will do before sending | The form says whether the account's request is approved at once and passed on to Radarr or Sonarr if one is set up, or waits for a manager, from the auto-approve, manage requests and admin bits. | Done | `seerr/lib/src/api/permissions.dart`; `seerr/lib/src/screens/request_screen.dart`; `core/lib/src/models/request_rules.dart`; `identity_test.dart`; `S MediaRequest.ts` 335-365, 450-480 | none | The rule and the bit values are the same in O 1.35.0, J 2.7.3 and S 3.5.2. Checked on a throwaway Seerr 3.5.2: an administrator's request came back status 2 and the movie appeared in Radarr; a member's came back status 1 and Radarr had nothing. Sonarr, 4K, Overseerr and Jellyseerr were not run; series and 4K are covered by labelled edited-copy tests only. |
-| Say what happened (the answer's status) | The message is worded from the status of the 201 answer: waiting, approved and sent, approved and being fetched, or not said. | Done | `seerr/lib/src/screens/request_screen.dart`; `seerr/lib/src/l10n/seerr_en.arb` (`requestSent*`); `request_test.dart`; `screens_test.dart` | none | Recorded 3.5.2 answers `request_created_admin` and `request_created_user`. |
+| Say what happened (the answer's status) | The message is worded from the status of the 201 answer: waiting, approved and passed on, approved and being fetched, or not said. | Done | `seerr/lib/src/screens/request_screen.dart`; `seerr/lib/src/l10n/seerr_en.arb` (`requestSent*`); `request_test.dart`; `screens_test.dart` | none | Recorded 3.5.2 answers `request_created_admin` and `request_created_user`. |
 | Quota | The own quota (movies, series by season, days) shown before and after a request. | Done | `adapters/requests.dart:62-85`; `screens/quota_screen.dart`; `S user/index.ts` 832-862 | none | Another user's quota needs two rights; not read. |
 | Duplicate, blocklisted, no permission, quota exceeded, no seasons | Each worded from the server's message; 202 is not taken for a request. | Done | `adapters/requests.dart:106-125`; `request_test.dart:116-145`; `S request.ts` 322-337 | none | |
 | Unknown outcome: not sent again by itself | "It is not known whether it arrived. Check its status before sending it again", with a confirm to send again; no automatic read-back. | Partial | `screens/request_sends.dart`; `request_test.dart:145-155`; `seerr_en.arb` (`requestOutcomeUnknown`, `sendAgain`) | #606 | Read back from the title's `mediaInfo.requests`. |
@@ -109,11 +109,11 @@ Left, in order of priority:
 
 | Seerr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
-| Approve | A button for an account that manages requests, on a waiting request; no confirmation; the list is read again. | Partial | `requests_screen.dart:38-115`; `adapters/requests.dart:176-183`; `S request.ts` 794-840; `S MediaRequestSubscriber.ts` 1101-1115 | #606 | Approve is the write that sends the title to Radarr or Sonarr; it says nothing of it. |
+| Approve | A button for an account that manages requests, on a waiting request; asks first (title, 4K, seasons, requester, sent to Radarr or Sonarr now); the list is read again before sending; the status of the answer is read. | Partial | `requests_screen.dart`; `adapters/requests.dart:176-183`; `S request.ts` 794-840; `S MediaRequestSubscriber.ts` 1101-1115 | to open | The server and quality profile name the requester chose are not shown: no recording carries `profileName`. |
 | Decline | Asks first ("nothing is fetched for it"). | Done | `requests_screen.dart:40-62`; `seerr_en.arb` (`declineConsequence`) | none | |
-| Retry a failed request | A button on failed requests; no confirmation; sends it again. | Partial | `manage_rules.dart:9-11`; `S request.ts` 754-790 | #606 | |
+| Retry a failed request | A button on failed requests; asks first and says it failed before and is sent to Radarr or Sonarr now; the answer's status is read. | Done | `manage_rules.dart:9-11`; `requests_screen.dart`; `S request.ts` 754-790 | none | The recorded 3.5.2 retry answers the failed status. |
 | Delete a request | Asks first; "Files and downloads are not deleted"; a member may delete own waiting requests. | Done | `requests_screen.dart:40-62`; `S request.ts` 719-750; `S MediaRequestSubscriber.ts` 1180-1190 | none | Source confirms delete removes only the request. |
-| Truth of a change | The list is read again after each change; "unknown" says it is not known; 409 and 404 are worded generically. | Partial | `manage/manage_changes.dart`; `manage/send_change.dart`; `request_test.dart:322-360` | #606 | |
+| Truth of a change | The list is read again after each change; the answer's status is named; 409 (with the status read back), 404 and 401/403 have own words; "unknown" says it is not known and reads back. | Done | `manage/manage_changes.dart`; `manage/send_change.dart`; `requests_screen.dart`; `request_test.dart` | none | |
 | Mark available, delete media, delete the files | Not offered; not allow-listed. | Out of scope | `S media.ts` 98-310 | none | Destroys files in Radarr or Sonarr; own choice. |
 | Blocklist a title; watchlist; override rules | Not offered. | Out of scope | `S blocklist.ts`; `S watchlist.ts`; `S overrideRule.ts`; `J blacklist` | none | Own choice (blocklist) and configuration (override rules). |
 
@@ -160,8 +160,8 @@ Left, in order of priority:
 
 ## 5. Open issues
 
-- P1: #606, #607.
-- P2: #608, #609, #610, #611 (owner decision), #612.
+- P1: #607.
+- P2: #608, #609, #611 (owner decision), #612.
 - P3: #613 (held for the owner), #614, #615, #616, #617, #618 (owner decision), #619.
 
 ## 6. Owner decisions
@@ -171,7 +171,7 @@ Left, in order of priority:
 3. Notification for a request waiting for approval: already offered (a switch per service, off at first; `docs/user/notifications.md:21`); no decision is needed unless the owner wants it on by default or grouped.
 4. Jellyfin Quick Connect sign-in (#618): wanted or not.
 5. Plex sign-in stays out (spec); confirm that an Overseerr with only Plex users is served by a local password or the API key.
-6. Confirmation for Approve and Retry (#606) is proposed because they act on Radarr and Sonarr; confirm the owner does not want a one-tap approve for managers.
+6. Settled (2026-12-11): Approve and Retry ask first (#606).
 7. Whether the API key may be used for approvals at all (it is the first administrator): the audit proposes a notice, not a refusal (#617).
 8. Cross-service link on Sonarr and Radarr pages (#614): read only, one read of Seerr per page; confirm it may cost that read.
 9. Changes to Seerr's own settings (servers, users, notifications, jobs) stay held for the owner and are not proposed.

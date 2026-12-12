@@ -25,9 +25,19 @@ and does not send it again by itself. Check the status first.
 ## Manage requests and issues
 
 When your account may, **Discover** also has **Requests** and **Issues** tabs. Requests can be
-approved, declined (asks first), retried or deleted (asks first; files and downloads stay). Issues can
+approved (asks first; it is sent to Radarr or Sonarr at once), declined (asks first), retried (asks first) or deleted (asks first; files and downloads stay). The app says what the server answered. Issues can
 be commented on, resolved or reopened, and you can report one from a title. Home shows requests
 waiting for approval and your own requests.
+
+## The Seerr page and tile
+
+The Seerr page and its tile on Home count the requests in words with icons: waiting for approval (orange),
+approved or processing (purple), available (green), declined and failed (red). An account that may see
+every request gets the numbers of the whole server; any other account gets the numbers of its own
+requests, and the page says which. An account that approves requests is warned while some wait. The page
+also shows your request quota and opens Requests, Issues and Discover. If Seerr cannot reach one of its
+Radarr or Sonarr servers, the page and the tile show a warning with the server's name (newer Seerr
+versions report this; Overseerr and Jellyseerr 2.7 do not). No notification is offered for it.
 
 Seerr can also notify you; see [Notifications](Notifications).
 

@@ -367,6 +367,31 @@ void main() {
       });
     }
 
+    for (final (name, status, run) in [
+      (
+        'approve',
+        RequestStatus.approved,
+        (RequestProvider provider) => provider.approve(9),
+      ),
+      (
+        'decline',
+        RequestStatus.declined,
+        (RequestProvider provider) => provider.decline(9),
+      ),
+      (
+        'retry',
+        RequestStatus.failed,
+        (RequestProvider provider) => provider.retry(9),
+      ),
+    ]) {
+      test('reads the status the server answered to $name', () async {
+        final http = FakeSeerr()
+          ..set('POST api/v1/request/9/$name', ok(fixture(name)));
+
+        expect(valueOf(await run(requests(http))), status);
+      });
+    }
+
     test('reports a request that is no longer pending', () async {
       final http = FakeSeerr()
         ..set(

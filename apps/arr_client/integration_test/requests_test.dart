@@ -160,6 +160,7 @@ void main() {
 
     await app.openRequests();
     await app.tap(rowButton(app, cometRequest, words.approve));
+    await app.tap(app.button(words.approveAndSend));
     await app.expectWrite(
       seerr,
       admin,
@@ -180,6 +181,7 @@ void main() {
 
     await app.waitFor(rowText(failed, words.requestFailedStatus));
     await app.tap(rowButton(app, failed, words.retryRequest));
+    await app.tap(app.button(words.retryAndSend));
     await app.expectWrite(seerr, admin, 'POST request/${failed.id}/retry');
     await app.waitFor(rowText(failed, words.requestApproved));
     expect(rowButton(app, failed, words.retryRequest), findsNothing);

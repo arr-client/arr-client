@@ -1,0 +1,23 @@
+{
+  "pageInfo": {
+    "pages": 0,
+    "pageSize": 1,
+    "results": 0,
+    "page": 1
+  },
+  "results": [],
+  "serviceErrors": {
+    "radarr": [
+      {
+        "id": 0,
+        "name": "redacted-3"
+      }
+    ],
+    "sonarr": [
+      {
+        "id": 0,
+        "name": "redacted-4"
+      }
+    ]
+  }
+}
