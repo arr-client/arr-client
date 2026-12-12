@@ -137,7 +137,7 @@ void main() {
     }
 
     test('does not read again after another refusal', () async {
-      final http = FakeSeerr.always(answered(403, '{"message":"no"}'));
+      final http = FakeSeerr.always(answered(403, fixture('auth_me_rejected')));
 
       await _probe(http);
 
