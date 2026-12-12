@@ -42,6 +42,20 @@ final class Listing<T> {
 
   final Map<DiscoveryRef, DiscoveryTitle> titles;
 
+  Listing<T> firstOf(bool Function(T item) wanted) {
+    final at = items.indexWhere(wanted);
+    if (at <= 0) return this;
+    return _with(
+      items: List.unmodifiable([
+        items[at],
+        ...items.take(at),
+        ...items.skip(at + 1),
+      ]),
+      loadingMore: loadingMore,
+      moreFailure: moreFailure,
+    );
+  }
+
   Listing<T> _with({
     List<T>? items,
     int? pages,

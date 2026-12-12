@@ -50,3 +50,6 @@ Set<ServicePermission> permissionsOf(
     if (has(_manageIssues)) ServicePermission.manageIssues,
   };
 }
+
+bool seesEveryRequest(int bits) =>
+    bits & (_admin | _manageRequests | _requestView) != 0;
