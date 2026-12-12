@@ -779,7 +779,10 @@ void main() {
         tester,
       ) async {
         final server = _server(me: 'auth_me_admin')
-          ..set('POST api/v1/request', json(approved('approve'), status: 201));
+          ..set(
+            'POST api/v1/request',
+            answered(201, fixture('request_created_admin')),
+          );
         await openRequest(tester, server);
 
         expect(
@@ -798,7 +801,7 @@ void main() {
         );
       });
 
-      testWidgets('names Sonarr for a series', (tester) async {
+      testWidgets('names Sonarr for a series (edited copy)', (tester) async {
         final server = _server(me: 'auth_me_admin')
           ..set(
             'POST api/v1/request',
@@ -821,25 +824,26 @@ void main() {
         );
       });
 
-      testWidgets('says so when the title is already being fetched', (
-        tester,
-      ) async {
-        final server = _server(me: 'auth_me_admin')
-          ..set(
-            'POST api/v1/request',
-            json(approved('approve', media: 3), status: 201),
+      testWidgets(
+        'says so when the title is already being fetched (edited copy)',
+        (tester) async {
+          final server = _server(me: 'auth_me_admin')
+            ..set(
+              'POST api/v1/request',
+              json(approved('request_created_admin', media: 3), status: 201),
+            );
+          await openRequest(tester, server);
+
+          await tapOn(tester, filledButton('Request movie'));
+
+          expect(
+            find.text(
+              'Requested Metropolis. Seerr approved it and it is being fetched.',
+            ),
+            findsOneWidget,
           );
-        await openRequest(tester, server);
-
-        await tapOn(tester, filledButton('Request movie'));
-
-        expect(
-          find.text(
-            'Requested Metropolis. Seerr approved it and it is being fetched.',
-          ),
-          findsOneWidget,
-        );
-      });
+        },
+      );
 
       testWidgets('never says approved when the server says waiting', (
         tester,
@@ -858,29 +862,30 @@ void main() {
         expect(find.textContaining('approved it'), findsNothing);
       });
 
-      testWidgets('says it does not know when the answer has no state', (
-        tester,
-      ) async {
-        final server = _server()
-          ..set(
-            'POST api/v1/request',
-            json({
-              ...recorded('request_created_movie'),
-              'status': 9,
-            }, status: 201),
+      testWidgets(
+        'says it does not know when the answer has no state (edited copy)',
+        (tester) async {
+          final server = _server()
+            ..set(
+              'POST api/v1/request',
+              json({
+                ...recorded('request_created_movie'),
+                'status': 9,
+              }, status: 201),
+            );
+          await openRequest(tester, server);
+
+          await tapOn(tester, filledButton('Request movie'));
+
+          expect(
+            find.text(
+              'Requested Metropolis. The server did not say whether it is '
+              'approved. Check the Requests list.',
+            ),
+            findsOneWidget,
           );
-        await openRequest(tester, server);
-
-        await tapOn(tester, filledButton('Request movie'));
-
-        expect(
-          find.text(
-            'Requested Metropolis. The server did not say whether it is '
-            'approved. Check the Requests list.',
-          ),
-          findsOneWidget,
-        );
-      });
+        },
+      );
 
       for (final me in ['auth_me_member', 'auth_me_admin']) {
         testWidgets('fits 320 dp at 300% text, $me', (tester) async {

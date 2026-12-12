@@ -15,15 +15,15 @@ Status: product owner reading of `main` at 2752ff25 (2026-12-11). Nothing was ru
 
 | Status | Rows |
 |---|---|
-| Done | 30 |
-| Partial | 12 |
-| Missing | 14 |
+| Done | 32 |
+| Partial | 11 |
+| Missing | 13 |
 | Out of scope | 14 |
 | Total | 70 |
 
 Left, in order of priority:
 
-- Left (P1): #605 the request form says what the request will do (auto-approved and sent to Radarr or Sonarr, or waiting) and the answer says what happened; #606 approve and retry say what they set going and every change is read back; #607 the real-server round on Seerr 3.5.2 and Jellyseerr 2.7.3 (Overseerr cannot be set up without a Plex account), with recorded writes for 2.7.3.
+- Left (P1): #606 approve and retry say what they set going and every change is read back; #607 the real-server round on Seerr 3.5.2 and Jellyseerr 2.7.3 (Overseerr cannot be set up without a Plex account), with recorded writes for 2.7.3.
 - Left (P2): #608 request rows coloured and worded by state, with what is being fetched; #609 filter and sort the request list; #610 service page and Home tile with request counts and the servers Seerr cannot reach; #611 notification for a failed request (owner decision); #612 title page with season states and requests.
 - Left (P3): #613 choose server, profile and root folder among the server's own (held for the owner); #614 a Sonarr series or Radarr movie says whether it was requested; #615 issue filters, counts, season or episode; #616 Discover extras; #617 account page; #618 Jellyfin Quick Connect (owner decision); #619 quiet status probe and version table.
 - Already there: Discover (trending, popular, upcoming, search, genre, network and studio, recommendations), the title page with the standard and 4K state, requests of a movie, a series by season and in 4K with quota, permission and duplicate checks, an unknown outcome that is never repeated by itself, approve, decline, retry and delete with confirmation for the destructive two, issues (list, report, comment, resolve, reopen), the Requests list, Home's waiting and own requests, notifications for a new request and for an own request being approved, declined or available, sign-in with a local account, a media server account or an API key, CSRF and the session cookie, version recognition of the three products, and an allow-list of exactly these reads and writes.
@@ -96,11 +96,11 @@ Left, in order of priority:
 | Request a movie | A form from a title or a tile: standard or 4K, with the rights and quota checked first. | Done | `seerr/lib/src/screens/request_screen.dart`; `adapters/requests.dart:98-127`; `request_test.dart:60-95` | none | |
 | Request a series with chosen seasons, all remaining, specials | Season rows with their state; "all seasons" where the server takes only that (`partialRequestsEnabled` false); specials follow `enableSpecialEpisodes`; no season left blocks the request. | Done | `adapters/seasons.dart`; `screens/seasons_controller.dart`; `seerr/test/contract/seasons_test.dart`; `S MediaRequest.ts` 439-445 | none | |
 | Request in 4K | A second button where `movie4kEnabled` or `series4kEnabled` and the account may. | Done | `api/permissions.dart:20-34`; `api/probe.dart:95-110`; `request_test.dart:76` | none | |
-| Say what the request will do before sending | The form does not say whether the request is approved at once and sent to Radarr or Sonarr, or waits for a manager. | Missing | `S MediaRequest.ts` 335-365, 450-480 (auto-approve, manage requests, admin); `api/permissions.dart` (no auto-approve bit) | #605 | A request is a write that starts a download. |
-| Say what happened (the answer's status) | The 201 is decoded to a request, then dropped; the message reads "Requested {title}." for both. | Partial | `adapters/requests.dart:117-127`; `seerr/lib/src/l10n/seerr_en.arb` (`requestSent`); `S request.ts` 313-345 | #605 | |
+| Say what the request will do before sending | The form says whether the account's request is approved at once and sent to Radarr or Sonarr, or waits for a manager, from the auto-approve, manage requests and admin bits. | Done | `seerr/lib/src/api/permissions.dart`; `seerr/lib/src/screens/request_screen.dart`; `core/lib/src/models/request_rules.dart`; `identity_test.dart`; `S MediaRequest.ts` 335-365, 450-480 | none | The rule and the bit values are the same in O 1.35.0, J 2.7.3 and S 3.5.2. Checked on a throwaway Seerr 3.5.2: an administrator's request came back status 2 and the movie appeared in Radarr; a member's came back status 1 and Radarr had nothing. |
+| Say what happened (the answer's status) | The message is worded from the status of the 201 answer: waiting, approved and sent, approved and being fetched, or not said. | Done | `seerr/lib/src/screens/request_screen.dart`; `seerr/lib/src/l10n/seerr_en.arb` (`requestSent*`); `request_test.dart`; `screens_test.dart` | none | Recorded 3.5.2 answers `request_created_admin` and `request_created_user`. |
 | Quota | The own quota (movies, series by season, days) shown before and after a request. | Done | `adapters/requests.dart:62-85`; `screens/quota_screen.dart`; `S user/index.ts` 832-862 | none | Another user's quota needs two rights; not read. |
 | Duplicate, blocklisted, no permission, quota exceeded, no seasons | Each worded from the server's message; 202 is not taken for a request. | Done | `adapters/requests.dart:106-125`; `request_test.dart:116-145`; `S request.ts` 322-337 | none | |
-| Unknown outcome: not sent again by itself | "It is not known whether it arrived. Check its status before sending it again", with a confirm to send again; no automatic read-back. | Partial | `screens/request_sends.dart`; `request_test.dart:145-155`; `seerr_en.arb` (`requestOutcomeUnknown`, `sendAgain`) | #605 | Read back from the title's `mediaInfo.requests`. |
+| Unknown outcome: not sent again by itself | "It is not known whether it arrived. Check its status before sending it again", with a confirm to send again; no automatic read-back. | Partial | `screens/request_sends.dart`; `request_test.dart:145-155`; `seerr_en.arb` (`requestOutcomeUnknown`, `sendAgain`) | #606 | Read back from the title's `mediaInfo.requests`. |
 | Choose server, quality profile, root folder, tags | Not offered: the server's defaults apply. | Out of scope | `S MediaRequest.ts` 265-292; `S service.ts` 14-170; constitution principle I | #613 | Held for the owner (section 6): choosing among server-offered options is usage; a root folder is a path. |
 | Typed root folder or path, request on behalf of another user, ignore quota, language profile | Not offered, not sent: the allow-list body is closed. | Out of scope | `S requestInterfaces.ts` 12-27; `seerr/test/allow_list.dart:57-65` | none | Owner rule: no path editing; the rest is user management. |
 | Edit a pending request | Not offered. | Out of scope | `S request.ts` 470-715 | none | Sends server, profile, root folder, seasons, owner. Own choice: decline and request again. |
@@ -160,7 +160,7 @@ Left, in order of priority:
 
 ## 5. Open issues
 
-- P1: #605, #606, #607.
+- P1: #606, #607.
 - P2: #608, #609, #610, #611 (owner decision), #612.
 - P3: #613 (held for the owner), #614, #615, #616, #617, #618 (owner decision), #619.
 
